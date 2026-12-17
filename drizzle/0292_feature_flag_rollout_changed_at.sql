@@ -1,0 +1,1 @@
+ALTER TABLE "platform_feature_flags" ADD COLUMN "rollout_changed_at" timestamp;

@@ -564,7 +564,8 @@
       "feederStop": "Point d'arrêt du chargeur",
       "feeder": "Alimentation",
       "test": "Autotest",
-      "moduleDelays": "Module {{module}} sur {{total}} · Délais"
+      "moduleDelays": "Module {{module}} sur {{total}} · Délais",
+      "sorter": "Trieuse"
     },
     "partsHeading": "Les pièces que tu vas régler",
     "aboutPart": "À propos : {{servo}}",
@@ -580,6 +581,17 @@
       "description": "Ensuite, cadrez la caméra sur la carte, puis choisissez quelles cartes vont dans quel bac.",
       "cameraSettings": "Réglages de la caméra",
       "sortingRules": "Règles de tri"
+    },
+    "sorter": {
+      "heading": "Nommer cette trieuse",
+      "body": "Donnez-lui un nom que vous reconnaîtrez dans la liste des trieuses, puis choisissez si elle se reconnecte toute seule.",
+      "name": "Nom de la trieuse",
+      "autoConnect": "Reconnecter automatiquement",
+      "autoConnectDescription": "Connecte cette trieuse à l'ouverture de l'app ou quand la trieuse est branchée ou allumée. Vous pouvez changer cela dans le menu des trieuses.",
+      "firmwareCurrent": "Firmware v{{version}}, à jour.",
+      "firmwareOutdatedTitle": "Le firmware v{{version}} est plus ancien que v{{latest}}",
+      "firmwareOutdatedBody": "Vous pouvez continuer. Mettez-le à jour plus tard depuis la bannière en haut de la page.",
+      "saveFailed": "Impossible d'enregistrer le nom de la trieuse"
     }
   },
   "connectionSettings": {

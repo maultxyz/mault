@@ -324,6 +324,27 @@ export const featureHighlightViews = pgTable(
   ],
 ).enableRLS();
 
+export const pushDevices = pgTable(
+  "push_devices",
+  {
+    token: text("token").primaryKey(),
+    userId: text("user_id").notNull(),
+    platform: text("platform").notNull(),
+    locale: text("locale").notNull(),
+    kinds: text("kinds").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("push_devices_user_idx").on(table.userId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
+    }),
+  ],
+).enableRLS();
+
 export const planSettings = pgTable(
   "plan_settings",
   {
@@ -470,7 +491,7 @@ export const devices = pgTable(
     moduleCount: integer("module_count").notNull().default(3),
     channelLayout: text("channel_layout"),
     setupCompletedAt: timestamp("setup_completed_at"),
-    pipelinedFeed: boolean("pipelined_feed").notNull().default(false),
+    pipelinedFeed: boolean("pipelined_feed").notNull().default(true),
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),
@@ -2518,6 +2539,7 @@ export const platformFeatureFlags = pgTable("platform_feature_flags", {
   key: text("key").primaryKey(),
   rollout: text("rollout").notNull(),
   organizationIds: text("organization_ids").array().notNull(),
+  rolloutChangedAt: timestamp("rollout_changed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

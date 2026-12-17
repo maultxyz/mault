@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
-import { ConnectSorterMenuItems } from "@/features/scanner/components/connect-sorter-menu-items";
+import { ConnectSorterButtons } from "@/features/scanner/components/connect-sorter-buttons";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
 import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
@@ -275,22 +275,12 @@ export function ScannerOverlay({
           <span className="flex-1">
             {t("scannerOverlay.scannerNotConnected")}
           </span>
-          {bluetoothSupported || hasWifiSorters ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button />}>
-                {t("connect")}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <ConnectSorterMenuItems
-                  onConnectUsb={onConnectScanner}
-                  onConnectBluetooth={onConnectScannerBluetooth}
-                  onConnectCloud={onConnectScannerCloud}
-                />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button onClick={() => onConnectScanner()}>{t("connect")}</Button>
-          )}
+          <ConnectSorterButtons
+            onConnectUsb={onConnectScanner}
+            onConnectBluetooth={onConnectScannerBluetooth}
+            onConnectCloud={onConnectScannerCloud}
+            offersOtherConnections={!!bluetoothSupported || hasWifiSorters}
+          />
           <Button variant="secondary" onClick={onEnableHandScan}>
             {t("scannerOverlay.scanByHand")}
           </Button>

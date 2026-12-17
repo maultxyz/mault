@@ -35,7 +35,6 @@ import {
   IconEdit,
   IconLoader2,
   IconLock,
-  IconLockOpen,
   IconPlus,
   IconSelector,
   IconShare,
@@ -63,13 +62,7 @@ export function CollectionMenu() {
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const hasActiveGames = games.some((game) => game.isActive);
   const { isLockedByOther } = useCollectionLocks();
-  const {
-    isLockedByMe,
-    isSharing,
-    isReleasing,
-    copyMonitorLink,
-    releaseScanSession,
-  } = useActiveCollectionSessionActions();
+  const { isSharing, copyMonitorLink } = useActiveCollectionSessionActions();
   const [createOpen, setCreateOpen] = useState(false);
   const [startBuyOpen, setStartBuyOpen] = useState(false);
   const { canStartBuy } = useOpenBuy(activeCollection?.guid);
@@ -247,23 +240,6 @@ export function CollectionMenu() {
               <IconEye size={14} />
               {t("business:scannerBuy.startPrompt.show")}
             </DropdownMenuItem>
-          )}
-          {isLockedByMe && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={isReleasing}
-                onClick={releaseScanSession}
-                className="text-warning-foreground focus:text-warning-foreground"
-              >
-                {isReleasing ? (
-                  <IconLoader2 size={14} className="animate-spin" />
-                ) : (
-                  <IconLockOpen size={14} />
-                )}
-                {t("switcher.giveUpSession")}
-              </DropdownMenuItem>
-            </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

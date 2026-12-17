@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Lecture du texte des cartes (OCR)",
-        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client nécessite l’app de bureau Mault : dans un navigateur classique, le serveur lit toujours le texte."
+        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client le lit dans le navigateur ou l’app de bureau sur un ordinateur (l’app de bureau est plus rapide) ; sur téléphone, le serveur le lit toujours. Les premiers scans après le chargement de la page passent encore par le serveur pendant le téléchargement des modèles de texte."
       }
     }
   },
@@ -978,6 +978,18 @@
       "none": "Aucune organisation ajoutée."
     },
     "flags": {
+      "documentScannerSpeedups": {
+        "name": "Scanner de documents plus rapide",
+        "description": "Reconnaît une carte du scanner de documents pendant qu'elle tombe dans le trieur, ne numérise que la face à 200 DPI dans une bande plus étroite apprise des cartes précédentes, lit chaque page une seule fois et numérise la carte suivante à l'avance sans trieur (web sur ordinateur et application)."
+      },
+      "documentScannerContinuousFeed": {
+        "name": "Alimentation continue du scanner de documents",
+        "description": "Garde une seule tâche de numérisation du chargeur ouverte pendant toute la session au lieu d'en lancer une par carte, ce qui réduit le temps de démarrage du scanner pour chaque carte (application de bureau). À tester sur chaque modèle de scanner."
+      },
+      "documentScannerEarlyFeed": {
+        "name": "Alimentation anticipée du scanner de documents",
+        "description": "Fait passer la carte suivante du scanner de documents dès que le module 1 est libre, au lieu d'attendre que la carte triée atteigne son bac (web sur ordinateur et application, micrologiciel 2.16.0 ou plus récent)."
+      },
       "rollerCleaning": {
         "name": "Nettoyage des rouleaux",
         "description": "Un bouton Nettoyer les rouleaux dans la barre de Réglage du trieur, qui fait tourner l'alimentation jusqu'à ce que vous l'arrêtiez pour pouvoir essuyer les rouleaux (web, application mobile et hôte Raspberry Pi)."
@@ -1317,7 +1329,43 @@
       "sorterOnlyScanLocks": {
         "name": "Seuls les trieurs verrouillent les collections",
         "description": "Les scans à la main, depuis un téléphone et les piles classées ne verrouillent plus la collection et ne comptent plus comme un trieur connecté. Seuls les scans d'un trieur connecté verrouillent la collection. Le verrou du trieur d'un autre membre bloque toujours les enregistrements des autres."
+      },
+      "pushNotifications": {
+        "name": "Notifications push",
+        "description": "L'application mobile peut s'inscrire aux notifications push. Chaque personne choisit lesquelles elle reçoit dans l'application sous Paramètres > Notifications : nouvelles offres d'échange, contre-offres et offres envoyées refusées, demandes de réservation, nouvelles ventes sur les places de marché et alertes du trieur. Application mobile uniquement."
+      },
+      "mobileShopTools": {
+        "name": "Outils de boutique sur téléphone",
+        "description": "Apporte les contrôles par échantillon, les contre-offres, les étiquettes de prix et les bordereaux d'expédition à l'application mobile et au web mobile. Les contre-offres demandent aussi Contre-offres, et les étiquettes en rouleau thermique demandent Étiquettes en rouleau thermique."
+      },
+      "ledRulesTransfer": {
+        "name": "Exporter et importer les règles lumineuses",
+        "description": "Copier, exporter et importer les règles lumineuses sous forme de fichier dans les réglages Sons et lumières (web et application mobile), pour les déplacer vers une autre organisation ou en garder une sauvegarde."
+      },
+      "sorterConnectFlow": {
+        "name": "Connexion des trieuses simplifiée",
+        "description": "Web sur ordinateur : une première étape de configuration pour nommer une nouvelle trieuse et la reconnecter automatiquement, une option Reconnecter automatiquement dans le menu des trieuses, un bouton Connecter en un clic pour la dernière trieuse et des onglets de trieuses dans la barre du haut (G puis 1 à 3) quand plusieurs sont connectées."
+      },
+      "feederSetupPrompt": {
+        "name": "Invite de configuration du chargeur",
+        "description": "App de bureau : ouvre la configuration des cartes du chargeur (face de la feuille, bord d'entrée et orientation de la carte) la première fois qu'un scanner de documents est utilisé en mode chargeur, comme l'étape de position de la carte sur la vitre."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} depuis {{count}} jour",
+      "days_other": "{{rollout}} depuis {{count}} jours",
+      "today": "{{rollout}} depuis aujourd'hui",
+      "untracked": "{{rollout}} depuis avant le début du suivi des changements"
+    },
+    "removalReport": {
+      "heading": "Prêts à supprimer",
+      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
+      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
+      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
+      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
     }
   },
   "organizations": {

@@ -4,6 +4,7 @@ import {
   SERIAL_FED_EVENT,
   SERIAL_FEED_TIMEOUT_ERROR_PREFIX,
   SERIAL_JAM_ERROR,
+  SERIAL_MODULE_ONE_CLEAR_EVENT,
   SERIAL_READY_STATUS,
   SERIAL_RESET_REASONS,
   SERIAL_RETRACTED_STATUS,
@@ -55,6 +56,10 @@ export function isEmergencyStopReply(message: unknown): boolean {
 
 export function isFedEvent(message: unknown): message is Record<string, unknown> {
   return asFields(message)?.event === SERIAL_FED_EVENT;
+}
+
+export function isModuleOneClearEvent(message: unknown): boolean {
+  return asFields(message)?.event === SERIAL_MODULE_ONE_CLEAR_EVENT;
 }
 
 export function isFailedRouteResponse(response: unknown): boolean {

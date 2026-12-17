@@ -33,6 +33,7 @@ export interface RouteOptions {
   feedNext?: boolean;
   requireLoadedCard?: boolean;
   firmwareChecksLoadedCard?: boolean;
+  announceModuleOneClear?: boolean;
 }
 
 export interface SkippedRouteResponse {

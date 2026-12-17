@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.15.0"
+#define FIRMWARE_VERSION "2.16.2"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -287,6 +287,11 @@ const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12};
 // loose lands well within this, and a shorter wait keeps a 4-module jam
 // inside the app's 15s route timeout.
 #define UNSEEN_CARD_ARRIVAL_WAIT_MS 1000
+// How long a route waits for the falling card before it starts flapping
+// paddles. A card that drops cleanly lands in well under a second; one that
+// hasn't after this is caught, and waiting the full IR_TIMEOUT_MS first only
+// held the whole sorter up. Waits after a flap stay at IR_TIMEOUT_MS.
+#define FIRST_ARRIVAL_WAIT_MS 1500
 #define SERIAL_CONNECT_WAIT_MS 1500
 
 // Every blocking wait goes through waitMs(), which keeps the watchdog fed,
@@ -303,6 +308,7 @@ const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12};
 // Gap between consecutive servo moves in setAllNeutral(), so a full reset
 // doesn't start every servo at once and pull the supply down.
 #define SERVO_STAGGER_MS 25
+#define MODULE_ONE_CLEAR_CLOSE_GRACE_MS 120
 
 #if defined(ARDUINO_ARCH_ESP32)
 // Brownout resets in a row, kept in RTC memory (survives a reset, not a power
@@ -1265,13 +1271,17 @@ void wiggleModulePaddle(int module, int arrivalModule = 0) {
   // clamping down on it.
   int bottomHalfClosed = (c.bottomOpen + c.bottomClosed) / 2;
 
+  // The paddle and flap never start together: a card wedged against them
+  // stalls both servos, and their combined inrush browned out ESP32 boards
+  // mid-recovery, resetting the sorter instead of freeing the card.
   for (int i = 0; i < 3; i++) {
-    // Jiggle both the side paddle and front/bottom flap together.
     setServoPosition(paddleChannel, c.paddleOpen);
+    waitMs(SERVO_STAGGER_MS);
     setServoPosition(bottomChannel, bottomHalfClosed);
     waitMs(150);
 
     setServoPosition(paddleChannel, c.paddleClosed);
+    waitMs(SERVO_STAGGER_MS);
     setServoPosition(bottomChannel, c.bottomOpen);
     waitMs(150);
 
@@ -1283,6 +1293,7 @@ void wiggleModulePaddle(int module, int arrivalModule = 0) {
   // routeCard() calls this recovery after the bottom has already been opened,
   // so leave the front/bottom flap open for the retry.
   setServoPosition(bottomChannel, c.bottomOpen);
+  waitMs(SERVO_STAGGER_MS);
   setServoPosition(paddleChannel, c.paddleClosed);
 }
 
@@ -1515,7 +1526,18 @@ void printRoutedResponse(int module, const char* direction, bool feedNext, Print
 // its trailing edge between modules 1 and 2, out of every sensor's view.
 // DELAY_CARD_ENTER counts from the card's arrival, so the close and the feed
 // already cover it and the push doesn't wait it out again.
-void routeCard(int targetModule, const char* direction, bool feedNext, Print& reply) {
+//
+// announceClear (2.16.0+) is for cards that come from outside the sorter (a
+// document scanner dropping straight into module 1). From 2.16.2 the firmware
+// closes module 1's bottom and prints {"event":"moduleOneClear"} once module
+// 1's sensor has read clear for MODULE_ONE_CLEAR_CLOSE_GRACE_MS while the card
+// falls, before it reaches the target, so the next card always lands on a
+// closed bottom. If the routed card jams on the way, the next one may already
+// be on its way, so the client pauses on the route error as usual. feedNext wins when
+// both are set. Routes to module 1 never print it (module 1 is busy until the
+// end).
+void routeCard(int targetModule, const char* direction, bool feedNext,
+               bool announceClear, Print& reply) {
   ensureServoDriver();
   if (!feedNextCard(reply)) return;
 
@@ -1528,7 +1550,12 @@ void routeCard(int targetModule, const char* direction, bool feedNext, Print& re
       if (m > 1) waitMs(SERVO_STAGGER_MS);
       setServoPosition(getChannel(m, 0), moduleConfig[m - 1].bottomOpen);
     }
-    int stuckModule = dropCardThroughToModule(targetModule);
+    bool announcedClear = false;
+    int stuckModule = announceClear && !feedNext
+        ? (waitForCardAnnouncingModuleOneClear(targetModule, announcedClear, reply)
+               ? 0
+               : recoverCardFallingTo(targetModule))
+        : dropCardThroughToModule(targetModule);
     unsigned long arrivedAt = millis();
     if (stuckModule != 0) {
       reply.print(F("{\"error\":\"timeout: no card detected at module "));
@@ -1537,11 +1564,16 @@ void routeCard(int targetModule, const char* direction, bool feedNext, Print& re
       setAllNeutral();
       return;
     }
-    if (feedNext && waitForClear(1)) {
+    if ((feedNext || announceClear) && waitForClear(1)) {
       setModuleNeutral(1, 0);
-      waitMs(200);
-      feedAndReportEvent(reply);
-      nextFed = true;
+      if (!feedNext && !announcedClear) reply.println(F("{\"event\":\"moduleOneClear\"}"));
+      if (feedNext) {
+        waitMs(200);
+        feedAndReportEvent(reply);
+        nextFed = true;
+      } else {
+        waitMs(SERVO_STAGGER_MS);
+      }
     }
     unsigned long sinceArrival = millis() - arrivedAt;
     if (sinceArrival < DELAY_CARD_ENTER) waitMs(DELAY_CARD_ENTER - sinceArrival);
@@ -1573,7 +1605,41 @@ void routeCard(int targetModule, const char* direction, bool feedNext, Print& re
 // flapped once, top down, until the target sees the card. That happens once
 // per route, followed by a short wait (UNSEEN_CARD_ARRIVAL_WAIT_MS).
 int dropCardThroughToModule(int targetModule) {
-  if (waitForCard(targetModule)) return 0;
+  if (waitForCard(targetModule, FIRST_ARRIVAL_WAIT_MS)) return 0;
+  return recoverCardFallingTo(targetModule);
+}
+
+// Waits like dropCardThroughToModule()'s first wait, but once module 1's
+// sensor has read clear for MODULE_ONE_CLEAR_CLOSE_GRACE_MS it closes module
+// 1's bottom and prints {"event":"moduleOneClear"}, so a card from outside the
+// sorter can start on its way while this one is still falling. announced
+// tells the caller whether the line went out.
+bool waitForCardAnnouncingModuleOneClear(int targetModule, bool& announced, Print& reply) {
+  unsigned long start = millis();
+  unsigned long clearSince = 0;
+  bool moduleOneSeenClear = false;
+  for (;;) {
+    if (!announced) {
+      if (cardPresent(1)) {
+        moduleOneSeenClear = false;
+      } else if (!moduleOneSeenClear) {
+        moduleOneSeenClear = true;
+        clearSince = millis();
+      } else if (millis() - clearSince >= MODULE_ONE_CLEAR_CLOSE_GRACE_MS) {
+        setServoPosition(getChannel(1, 0), moduleConfig[0].bottomClosed);
+        reply.println(F("{\"event\":\"moduleOneClear\"}"));
+        announced = true;
+      }
+    }
+    if (cardPresent(targetModule)) return true;
+    if (emergencyStopped || millis() - start >= FIRST_ARRIVAL_WAIT_MS) return false;
+    waitMs(5);
+  }
+}
+
+// The recovery half of dropCardThroughToModule(), for a card that didn't
+// land within the first wait.
+int recoverCardFallingTo(int targetModule) {
   bool flappedForUnseenCard = false;
   for (int attempt = 1; attempt < targetModule; attempt++) {
     int stuckModule = findCardBeforeModule(targetModule);
@@ -2230,7 +2296,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
     return;
   }
 
-  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool}} — see routeCard()
+  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool, "announceClear": bool}}, see routeCard()
   if (!doc["route"].isNull()) {
     JsonObjectConst route = doc["route"];
     int module = route["module"] | 0;
@@ -2248,7 +2314,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
       reply.println(F("{\"error\":\"no card loaded at module 1\",\"noLoadedCard\":true}"));
       return;
     }
-    routeCard(module, direction, route["feedNext"] | false, reply);
+    routeCard(module, direction, route["feedNext"] | false, isTrue(route["announceClear"]), reply);
     return;
   }
 

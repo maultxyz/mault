@@ -339,3 +339,12 @@ export interface PriceUpdatesQueryState {
 export interface BusinessSalesChannelMixProps {
   channels: BusinessOverviewSalesChannel[];
 }
+
+export interface AccuracyVerdictButtonProps {
+  label: string;
+  icon: IconName;
+  isWrongVerdict: boolean;
+  selected: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}

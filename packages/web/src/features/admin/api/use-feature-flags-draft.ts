@@ -37,6 +37,7 @@ export function useFeatureFlagsDraft() {
 
   return {
     form,
+    rolloutChangedAt: data?.rolloutChangedAt ?? {},
     isLoading: isPending && !isError,
     isError: isError && !data,
     refetch,

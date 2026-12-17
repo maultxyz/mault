@@ -18,6 +18,9 @@ export interface FeatureFlagAudience {
   isStaff: boolean;
 }
 
+export type FeatureFlagRolloutChangedAt = Partial<Record<FeatureFlagKey, string | null>>;
+
 export interface AdminFeatureFlagsResponse {
   flags: FeatureFlagSettings;
+  rolloutChangedAt: FeatureFlagRolloutChangedAt;
 }

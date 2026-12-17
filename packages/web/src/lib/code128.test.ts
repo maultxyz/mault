@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeCode128 } from "./code128";
-import { CODE128_QUIET_ZONE_MODULES } from "./constants/code128";
+import { CODE128_QUIET_ZONE_MODULES, encodeCode128 } from "@magic-vault/shared";
 
 const REFERENCE_SKU = "MTG-M10-146-EN-F-NM-K7Q2";
 const REFERENCE_MODULES =

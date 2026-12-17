@@ -796,9 +796,8 @@
     },
     "setup": {
       "title": "Terminez la configuration de ce trieur",
-      "description": "Étalonnez d'abord les servos dans Étalonnage. Touchez ensuite Terminer la configuration : le trieur lance un autotest et est prêt à scanner une fois le test réussi.",
-      "failed": "La configuration n'a pas été terminée. Vérifiez que l'autotest réussit et que vous êtes en ligne, puis réessayez.",
-      "finish": "Terminer la configuration"
+      "description": "Suivez l'assistant de configuration pour étalonner ce trieur. Il lance un autotest à la fin et le trieur est prêt à scanner une fois le test réussi.",
+      "start": "Configurer le trieur"
     },
     "runSelfTest": "Lancer l'autotest",
     "startScanning": "Commencer à scanner",
@@ -2451,7 +2450,11 @@
       "reverseDurationLabel": "Recul après l'alimentation (ms)",
       "reverseDurationDescription": "Quand une carte atteint le module 1, le rouleau tourne en arrière pendant cette durée pour retirer la carte suivante du chargeur au lieu de la laisser avancer et provoquer une double alimentation. 0 le désactive.",
       "reverseSpeedLabel": "Vitesse de recul",
-      "off": "Désactivé"
+      "off": "Désactivé",
+      "stopPulseLabel": "Point d'arrêt",
+      "stopPulseDescription": "L'impulsion à laquelle ce moteur du chargeur reste immobile. Elle varie un peu d'un servo à l'autre. Ajustez-la jusqu'à ce que le chargeur ne bouge plus pendant le court aperçu ; les pourcentages de vitesse sont alors mesurés à partir de ce point.",
+      "stopPulseDefault": "Par défaut ({{pulse}})",
+      "resetStopPulse": "Réinitialiser le point d'arrêt"
     },
     "feederTest": {
       "heading": "Test du chargeur",
@@ -2706,6 +2709,184 @@
       },
       "timings": "Habituel {{typical}} ms, premier passage {{first}} ms",
       "finished": "Test terminé"
+    },
+    "storedCalibration": {
+      "title": "L'étalonnage diffère de celui du trieur",
+      "description": "{{name}} contient un étalonnage enregistré qui ne correspond pas à celui enregistré dans l'application. Choisissez lequel conserver.",
+      "setting": "Réglage",
+      "app": "Application",
+      "sorter": "Trieur",
+      "module": "Module {{module}}",
+      "feeder": "Chargeur",
+      "hint": "Utiliser l'étalonnage de l'application remplace celui du trieur. Utiliser celui du trieur enregistre ses valeurs dans l'application.",
+      "useSorter": "Celui du trieur",
+      "useApp": "Celui de l'application",
+      "rowLabel": "{{setting}} : application {{app}}, trieur {{sorter}}",
+      "fields": {
+        "bottomClosed": "Fond fermé",
+        "bottomOpen": "Fond ouvert",
+        "paddleClosed": "Volets fermés",
+        "paddleOpen": "Volets ouverts",
+        "pusherLeft": "Poussoir gauche",
+        "pusherNeutral": "Poussoir neutre",
+        "pusherRight": "Poussoir droite",
+        "pusherHoldDuration": "Maintien du poussoir (ms)",
+        "paddleCloseDelay": "Délai de fermeture des volets (ms)",
+        "paddleOpenDelay": "Délai d'ouverture des volets (ms)",
+        "speed": "Vitesse",
+        "duration": "Délai maximal (ms)",
+        "pulseDuration": "Impulsion (ms)",
+        "pauseDuration": "Pause (ms)",
+        "settleDuration": "Délai de détection finale (ms)",
+        "reverseSpeed": "Vitesse de recul",
+        "reverseDuration": "Durée de recul (ms)"
+      },
+      "toasts": {
+        "adopted": "Étalonnage du trieur enregistré dans l'application",
+        "adoptFailed": "Impossible d'enregistrer l'étalonnage du trieur, celui de l'application est utilisé"
+      }
+    },
+    "setupWizard": {
+      "completeFailed": "Impossible d'enregistrer la fin de la configuration. Réessaie.",
+      "title": "Configurer ton trieur",
+      "stepCounter": "Étape {{current}} sur {{total}}",
+      "skip": "Passer la configuration",
+      "back": "Retour",
+      "next": "Suivant",
+      "finish": "Terminer",
+      "percent": "{{value}} %",
+      "positionLabel": "Position",
+      "intro": {
+        "heading": "Calibrons ce trieur",
+        "body": "Chaque servo s'arrête à un endroit légèrement différent, donc chaque position doit être réglée une fois avant que ce trieur puisse fonctionner. Tu vas les parcourir une par une. Chaque curseur déplace le vrai servo pendant que tu le fais glisser, alors garde un œil sur le trieur pendant les réglages.",
+        "parts": {
+          "feeder": {
+            "name": "Alimentation",
+            "desc": "Le rouleau sous la trémie qui amène une carte à la fois dans le module 1."
+          },
+          "module": {
+            "name": "Modules",
+            "desc": "Les étages de tri empilés. Chacun reçoit la carte, puis la pousse dans l'un de ses deux bacs ou la laisse tomber dans le module du dessous."
+          },
+          "bottom": {
+            "name": "Trappe inférieure",
+            "desc": "La trappe au fond de chaque module. Fermée, elle retient la carte ; ouverte, elle la laisse tomber dans le module suivant."
+          },
+          "paddle": {
+            "name": "Palettes",
+            "desc": "Les portes latérales. Elles maintiennent la carte et s'ouvrent pour qu'elle soit poussée dehors."
+          },
+          "pusher": {
+            "name": "Poussoir",
+            "desc": "Le bras qui balaie la carte sur le côté dans un bac."
+          }
+        },
+        "skipNote": "Vous pouvez passer cette étape et étalonner plus tard depuis Étalonnage."
+      },
+      "moduleCount": {
+        "heading": "Combien de modules a ce trieur ?",
+        "body": "Compte les modules de tri empilés, sans l'alimentation. Chaque module ajoute deux bacs."
+      },
+      "servos": {
+        "bottom": "La trappe inférieure est le fond du module. Elle retient la carte pendant que le module décide où elle va.",
+        "paddle": "Les palettes sont les portes latérales. Elles maintiennent la carte jusqu'à ce qu'elle soit poussée dans un bac.",
+        "pusher": "Le poussoir est le bras qui balaie la carte sur le côté, hors du module, dans l'un de ses deux bacs."
+      },
+      "positions": {
+        "bottomClosed": {
+          "title": "Trappe inférieure : fermée",
+          "body": "Fais glisser jusqu'à ce que la trappe ferme le fond du module, pour qu'une carte posée dessus ne puisse pas tomber. Elle n'a pas besoin d'être parfaitement à l'horizontale. Arrête dès qu'elle est fermée ; forcer davantage fatigue le servo."
+        },
+        "bottomOpen": {
+          "title": "Trappe inférieure : ouverte",
+          "body": "Fais glisser jusqu'à ce que la trappe s'ouvre entièrement et qu'une carte tombe proprement dans le module du dessous. Arrête là où elle ne bouge plus."
+        },
+        "paddleClosed": {
+          "title": "Palettes : fermées",
+          "body": "Fais glisser jusqu'à ce que les palettes se referment et maintiennent une carte sans la pincer."
+        },
+        "paddleOpen": {
+          "title": "Palettes : ouvertes",
+          "body": "Fais glisser jusqu'à ce que les palettes soient assez ouvertes pour qu'une carte sorte sur le côté."
+        },
+        "pusherNeutral": {
+          "title": "Poussoir : neutre",
+          "body": "Fais glisser jusqu'à ce que le bras soit centré et hors du trajet des cartes, pour qu'elles tombent sans le toucher."
+        },
+        "pusherLeft": {
+          "title": "Poussoir : gauche",
+          "body": "Fais glisser jusqu'à ce que le bras pivote vers la paroi intérieure du module, poussant une carte vers la droite quand tu fais face au trieur. Arrête-toi avant que le bras ne touche la paroi, à environ {{min}}-{{max}} % du neutre. Le poussoir n'a pas besoin de toucher la paroi pour éjecter la carte, et appuyer dessus force le servo."
+        },
+        "pusherRight": {
+          "title": "Poussoir : droite",
+          "body": "Maintenant dans l'autre sens : fais glisser jusqu'à ce que le bras pivote vers la paroi intérieure de l'autre côté, poussant une carte vers la gauche quand tu fais face au trieur. Là encore, arrête-toi avant qu'il ne touche la paroi, à environ {{min}}-{{max}} % du neutre."
+        }
+      },
+      "irSensors": {
+        "heading": "Vérifier les capteurs",
+        "body": "Chaque module a un capteur infrarouge à sa porte qui voit quand une carte arrive, et un autre dans la trémie voit quand des cartes attendent. Tiens une carte devant chaque capteur, un par un, et regarde sa ligne s'allumer. Chaque capteur est coché dès qu'il a vu une carte.",
+        "moduleSensor": "Porte du module {{module}}",
+        "moduleHint": "Tiens une carte là où la carte repose dans ce module.",
+        "hopperSensor": "Trémie",
+        "hopperHint": "Mets quelques cartes dans la trémie.",
+        "present": "Carte",
+        "clear": "Libre",
+        "verified": "Capteur vérifié",
+        "waiting": "En attente de la première lecture du trieur…",
+        "footnote": "Un capteur qui ne s'allume jamais est souvent débranché, câblé sur la mauvaise broche ou mal orienté par rapport au trajet des cartes. Tu peux continuer et corriger ça plus tard. Si un capteur s'allume sans rien devant lui, ou ne voit une carte que collée contre lui, tourne la vis de son boîtier bleu (le potentiomètre) jusqu'à ce qu'il détecte une carte à 2,5 cm."
+      },
+      "feederStop": {
+        "heading": "Point d'arrêt du chargeur",
+        "body": "Chaque moteur de chargeur a un point d'immobilité légèrement différent. À chaque changement, le rouleau tourne brièvement à 0 % de vitesse : au bon point d'arrêt, il ne bouge pas du tout.",
+        "pulseLabel": "Impulsion d'arrêt",
+        "hint": "Utilise les boutons pour avancer d'une impulsion à la fois.",
+        "guide": {
+          "zero": "Observe le rouleau après chaque changement. Cette étape le fait toujours tourner à 0 % de vitesse.",
+          "stops": "Déplace le point d'arrêt jusqu'à ce que le rouleau s'arrête. Note cette valeur, par exemple 330.",
+          "starts": "Continue dans le même sens jusqu'à ce que le rouleau se remette à bouger. Note aussi cette valeur, par exemple 344.",
+          "middle": "Place le point d'arrêt à mi-chemin entre les deux. Pour 330 et 344, c'est 337."
+        }
+      },
+      "feeder": {
+        "heading": "Vitesse d'alimentation",
+        "body": "Le rouleau d'alimentation tire la carte du dessous de la trémie jusque dans le module 1. Fais glisser jusqu'à ce qu'il tourne dans le sens qui fait entrer les cartes, à vitesse régulière.",
+        "speedLabel": "Vitesse",
+        "hint": "0 % correspond à l'arrêt. Fais glisser dans un sens pour le faire tourner dans ce sens. Il s'arrête tout seul quelques secondes après que tu relâches."
+      },
+      "test": {
+        "heading": "Lancer l'autotest",
+        "body": "Le trieur ouvre chaque trappe inférieure et chaque palette, fait balayer chaque poussoir dans les deux sens, puis fait tourner brièvement l'alimentation. Vérifie qu'il n'y a aucune carte dans les modules, puis lance-le.",
+        "run": "Lancer le test",
+        "running": "Test en cours…",
+        "passed": "Test réussi. Ce trieur est prêt à l'emploi.",
+        "failed": "Échec du test",
+        "failedHint": "Reviens en arrière, ajuste chaque position qui ne bougeait pas proprement, puis relance le test."
+      },
+      "sections": {
+        "intro": "Pour commencer",
+        "moduleCount": "Ton trieur",
+        "module": "Module {{module}} sur {{total}} · {{servo}}",
+        "irSensors": "Capteurs",
+        "feederStop": "Point d'arrêt du chargeur",
+        "feeder": "Alimentation",
+        "test": "Autotest",
+        "moduleDelays": "Module {{module}} sur {{total}} · Délais"
+      },
+      "partsHeading": "Les pièces que tu vas régler",
+      "aboutPart": "À propos : {{servo}}",
+      "howToSet": "Comment le régler",
+      "moduleDelays": {
+        "heading": "Délais",
+        "body": "Ces délais contrôlent la façon dont une carte est poussée hors de ce module. Les valeurs par défaut conviennent à la plupart des trieurs : ne les modifiez que si les cartes sont poussées avant que la palette soit baissée ou si le poussoir recule trop tôt.",
+        "testHint": "Utilisez le test de poussée pour voir une poussée complète avec ces valeurs. Il se fait sur un module vide."
+      },
+      "finished": "Trieur configuré. Ensuite, cadrez la caméra sur la carte, puis choisissez quelles cartes vont dans quel bac.",
+      "entryTitle": "Assistant de configuration",
+      "entrySubtitle": "Passez en revue chaque servo, les capteurs et le chargeur, une étape à la fois",
+      "pushTestFailed": "Échec du test de poussée : {{detail}}",
+      "pushTestUnsupported": "Ce firmware ne prend pas en charge les tests de poussée. Mettez à jour le firmware du trieur.",
+      "noResponse": "Aucune réponse du trieur.",
+      "saveFailed": "Impossible d'enregistrer cette étape. Vérifiez que vous êtes en ligne, puis réessayez."
     }
   },
   "storage": {
@@ -2924,6 +3105,37 @@
     "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans."
   },
   "settings": {
+    "pushNotifications": {
+      "heading": "Notifications push sur ce téléphone",
+      "description": "Choisissez les alertes que reçoit ce téléphone. En activer une demande l'autorisation d'envoyer des notifications.",
+      "androidChannelName": "Alertes",
+      "permissionDenied": {
+        "title": "Les notifications sont désactivées pour Mault",
+        "description": "Autorisez les notifications pour Mault dans les réglages de votre téléphone pour recevoir ces alertes."
+      },
+      "kinds": {
+        "tradeOffers": {
+          "title": "Nouvelles offres d'échange",
+          "description": "Quelqu'un envoie une offre d'échange via un lien d'échange ou un catalogue."
+        },
+        "tradeOfferReplies": {
+          "title": "Réponses à mes offres d'échange",
+          "description": "Une boutique fait une contre-offre ou refuse une offre d'échange que vous avez envoyée."
+        },
+        "cardReservations": {
+          "title": "Nouvelles réservations",
+          "description": "Quelqu'un réserve des cartes depuis un catalogue."
+        },
+        "marketplaceSales": {
+          "title": "Ventes sur les places de marché",
+          "description": "Une nouvelle vente Mana Pool arrive comme préparation."
+        },
+        "sorterAlerts": {
+          "title": "Alertes de la trieuse",
+          "description": "Une trieuse se bloque, n'a plus de cartes, se déconnecte ou a besoin d'entretien."
+        }
+      }
+    },
     "search": {
       "placeholder": "Rechercher dans les paramètres",
       "noResults": "Aucun paramètre ne correspond à « {{query}} »"
@@ -3672,6 +3884,27 @@
         "soundDescription": "Joue un clip de ta bibliothèque de sons sur l'appareil qui scanne.",
         "lightsDescription": "Affiche des couleurs et des effets sur la bande lumineuse du trieur.",
         "lightsOff": "Active pour allumer le trieur quand cette règle s'applique."
+      },
+      "transfer": {
+        "heading": "Partager les règles lumineuses",
+        "description": "Copiez ou exportez vos règles lumineuses pour les utiliser dans une autre organisation ou en garder une sauvegarde. L'import ajoute les règles du fichier aux vôtres. Les sons ne sont pas inclus, et les règles de cartes ne s'importent que dans une collection du même jeu.",
+        "copy": "Copier les règles",
+        "export": "Exporter les règles",
+        "import": "Importer depuis un fichier",
+        "importing": "Importation…",
+        "toasts": {
+          "copied": "Règles lumineuses copiées",
+          "copyFailed": "Impossible de copier les règles lumineuses",
+          "invalid": "Ce fichier n'est pas un fichier de règles lumineuses valide",
+          "nothingToImport": "Ce fichier ne contient aucune règle lumineuse utilisable par cette collection",
+          "importFailed": "Impossible d'importer les règles lumineuses",
+          "imported_one": "{{count}} règle lumineuse importée",
+          "imported_other": "{{count}} règles lumineuses importées",
+          "importedSome": "{{imported}} règles lumineuses importées sur {{total}}",
+          "cardRulesSkipped_one": "{{count}} règle de carte a été ignorée car elle concerne un autre jeu.",
+          "cardRulesSkipped_other": "{{count}} règles de cartes ont été ignorées car elles concernent un autre jeu.",
+          "exportFailed": "Impossible d'exporter les règles lumineuses"
+        }
       }
     },
     "business": {
@@ -4284,6 +4517,8 @@
       "stages": {
         "feed": "Alimentation / résultat anticipé",
         "captureAndSettle": "Capture et stabilisation de la caméra",
+        "documentScanner": "Scanner de documents (numérisation et enregistrement)",
+        "cardLanding": "Chute de la carte dans le trieur",
         "decode": "Décoder l'image",
         "detectCorners": "Détecter les coins",
         "dewarpAndEncode": "Redresser et encoder l'image",
@@ -5756,7 +5991,27 @@
       "waitingTitle": "Vous avez envoyé une contre-offre",
       "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
       "yourNote": "Votre message : « {{note}} »",
-      "badge": "Contre-offre"
+      "badge": "Contre-offre",
+      "button": "Contre-offre",
+      "title": "Contre-offre à {{name}}",
+      "titleFallback": "Contre-offre",
+      "description": "Modifiez ce que vous donnez et ce que vous demandez. {{name}} peut l’accepter ou la refuser.",
+      "getDescription": "Cartes que vous voulez de {{name}}",
+      "getEmpty": "Recherchez les cartes que vous voulez de {{name}}.",
+      "searchCollection": "Rechercher des cartes dans",
+      "termsTitle": "Argent et message",
+      "termsDescription": "Facultatif. {{name}} voit votre message avec la contre-offre.",
+      "noteLabel": "Message à {{name}}",
+      "whenAccepted": "En cas d’acceptation",
+      "send": "Envoyer la contre-offre",
+      "sent": "Contre-offre envoyée à {{name}}",
+      "sendFailed": "Impossible d’envoyer la contre-offre. Réessayez.",
+      "confirmTitle": "Envoyer cette contre-offre ?",
+      "confirmDescription": "Si {{name}} accepte, l’échange est conclu avec ces cartes et cet argent.",
+      "readyHint": "Vérifiez les deux côtés, puis envoyez-la à {{name}}.",
+      "emptyHint": "Ajoutez des cartes ou de l’argent pour faire une contre-offre.",
+      "discardDescription": "Les modifications apportées à cette contre-offre seront perdues.",
+      "unavailable": "Cette offre ne peut plus recevoir de contre-offre."
     },
     "inbox": {
       "kindLabel": "Afficher",
@@ -6131,6 +6386,111 @@
     }
   },
   "business": {
+    "priceLabels": {
+      "title": "Étiquettes de prix",
+      "description": "Imprimez des étiquettes de prix pour les cartes d'une collection, d'un emplacement de rangement ou d'une entrée de stock.",
+      "printForLot": "Imprimer les étiquettes de prix",
+      "print": "Imprimer",
+      "sharePdf": "Partager le PDF",
+      "printFailed": "Impossible d'imprimer les étiquettes. Réessayez.",
+      "shareFailed": "Impossible de créer le PDF. Réessayez.",
+      "setupTitle": "Étiquettes",
+      "printTip": "Imprimez à l'échelle 100 % (taille réelle) sans marges pour que les étiquettes s'alignent sur la planche.",
+      "rollPrintTip": "Choisissez votre imprimante d'étiquettes, réglez le format du papier sur 40 x 30 mm sans marges et imprimez à l'échelle 100 %. Chaque étiquette s'imprime sur sa propre page.",
+      "form": {
+        "source": "Cartes de",
+        "template": "Type d'étiquette",
+        "startPosition": "Commencer à l'étiquette",
+        "startPositionHint": "Ignorez les étiquettes déjà utilisées sur une planche entamée. Elles se comptent de gauche à droite, de haut en bas.",
+        "showPrices": "Afficher les prix",
+        "showPricesHint": "Désactivez pour imprimer des étiquettes avec seulement la carte et son code de rangement.",
+        "showBarcodes": "Afficher les codes-barres",
+        "showBarcodesHint": "Imprime un code-barres Code 128 avec le SKU de la carte, pour scanner les étiquettes en caisse.",
+        "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte défini dans Achat & vente > Prix. Touchez le prix d'une carte pour en imprimer un autre."
+      },
+      "sources": {
+        "collection": "Collection",
+        "location": "Emplacement de rangement",
+        "lot": "Entrée de stock"
+      },
+      "sourceItems": {
+        "collection": "Collection",
+        "location": "Emplacement de rangement",
+        "lot": "Entrée de stock"
+      },
+      "sourcePlaceholders": {
+        "collection": "Choisissez une collection",
+        "location": "Choisissez un emplacement",
+        "lot": "Choisissez une entrée de stock"
+      },
+      "sourceEmpty": {
+        "collection": "Aucune collection pour l'instant.",
+        "location": "Aucun emplacement de rangement pour l'instant.",
+        "lot": "Aucune entrée de stock pour l'instant."
+      },
+      "templates": {
+        "avery-5160": "Avery 5160 (30 par planche, 2,625 x 1 po)",
+        "avery-5163": "Avery 5163 (10 par planche, 4 x 2 po)",
+        "avery-5164": "Avery 5164 (6 par planche, 4 x 3,33 po)",
+        "thermal-40x30": "Rouleau thermique (40 x 30 mm)"
+      },
+      "cards": {
+        "title": "Cartes à étiqueter",
+        "selected_one": "{{count}} carte sur {{total}} sélectionnée",
+        "selected_other": "{{count}} cartes sur {{total}} sélectionnées",
+        "selectAll": "Tout sélectionner",
+        "selectNone": "Tout désélectionner",
+        "include": "Active ou désactive l'étiquette de cette carte",
+        "labelPriceFor": "Prix de l'étiquette pour {{name}} : {{price}}",
+        "customPriceFor": "Prix personnalisé pour {{name}} : {{price}}",
+        "editPriceHint": "Modifie le prix imprimé sur cette étiquette",
+        "noPrice": "aucun prix",
+        "truncated": "Affichage des {{shown}} premières cartes sur {{total}}. Imprimez les étiquettes des autres depuis un emplacement de rangement ou une entrée de stock."
+      },
+      "customPrice": {
+        "title": "Prix de l'étiquette pour {{name}}",
+        "description": "S'imprime uniquement sur cette étiquette. Le prix de vente de la carte ne change pas.",
+        "label": "Prix personnalisé ({{currency}})",
+        "useSellPrice": "Utiliser le prix de vente",
+        "sellPrice": "Prix de vente : {{price}}",
+        "noSellPrice": "Cette carte n'a pas de prix de vente."
+      },
+      "empty": {
+        "pickSourceTitle": "Choisissez d'où viennent les cartes",
+        "pickSourceDescription": "Choisissez une collection, un emplacement de rangement ou une entrée de stock pour lister ses cartes.",
+        "noCardsTitle": "Aucune carte ici",
+        "noCardsDescription": "Scannez ou ajoutez d'abord des cartes, puis imprimez leurs étiquettes."
+      }
+    },
+    "packingSlips": {
+      "print": "Imprimer le bon de livraison",
+      "title": "Bon de livraison",
+      "pageTitle": "Bons de livraison",
+      "count_one": "{{count}} bon, un par commande de la place de marché",
+      "count_other": "{{count}} bons, un par commande de la place de marché",
+      "showPrices": "Afficher les prix",
+      "showImages": "Afficher les images",
+      "printButton": "Imprimer",
+      "sharePdf": "Partager le PDF",
+      "printFailed": "Impossible d'imprimer le bon de livraison. Réessayez.",
+      "shareFailed": "Impossible de créer le PDF. Réessayez.",
+      "orderRef": "Commande {{order}}",
+      "quantity": "Qté",
+      "image": "Image de la carte",
+      "card": "Carte",
+      "set": "Édition",
+      "condition": "État",
+      "unitPrice": "Unité",
+      "lineTotal": "Total",
+      "items": "Articles",
+      "subtotal": "Sous-total",
+      "unavailableTitle": "Non inclus",
+      "unavailableLine_one": "{{count}} x {{name}}",
+      "unavailableLine_other": "{{count}} x {{name}}",
+      "thanks": "Merci pour votre commande !",
+      "emptyTitle": "Aucun bon de livraison",
+      "emptyDescription": "Les préparations annulées n'ont pas de bon de livraison."
+    },
     "viewSwitcher": "Sections Achat et vente",
     "title": "Achat et vente",
     "locked": "L'achat et la vente font partie d'une offre supérieure",
@@ -6256,13 +6616,71 @@
       }
     },
     "views": {
+      "labels": "Étiquettes",
       "overview": "Vue d’ensemble",
       "intake": "Entrées de stock",
       "picks": "Préparations",
       "reservations": "Réservations",
       "sales": "Ventes",
       "catalogs": "Catalogues",
-      "pricing": "Tarifs"
+      "pricing": "Tarifs",
+      "accuracy": "Contrôles"
+    },
+    "accuracy": {
+      "description": "Comparez un échantillon de scans à leurs correspondances pour estimer la précision d'une collection.",
+      "collection": "Collection",
+      "pickCollection": "Choisissez une collection à contrôler",
+      "startButton": "Lancer un contrôle",
+      "startTitle": "Lancer un contrôle par échantillon",
+      "startDescription": "Tire des cartes au hasard dans {{name}} pour que vous les compariez à la correspondance trouvée. Le résultat estime la précision de tout le lot.",
+      "sampleSize": "Taille de l'échantillon",
+      "sampleCards_one": "{{count}} carte",
+      "sampleCards_other": "{{count}} cartes",
+      "sampleHint": "Plus de cartes donnent une estimation plus précise.",
+      "unreviewedOnly": "Seulement les cartes que personne n'a vérifiées",
+      "start": "Lancer",
+      "startFailed": "Impossible de lancer le contrôle",
+      "batchHeading": "Lot",
+      "stats": {
+        "cards": "Cartes",
+        "corrected": "Corrigées",
+        "lowConfidence": "Peu sûres",
+        "alternatives": "Avec alternatives",
+        "reviewed": "Vérifiées",
+        "unmatched": "Non reconnues"
+      },
+      "statsNote": "Les corrections ne comptent que les erreurs remarquées. Un contrôle par échantillon estime celles que personne n'a encore vues.",
+      "checks": "Contrôles",
+      "noChecks": "Aucun contrôle",
+      "noChecksDescription": "Contrôlez un échantillon avant de mettre un lot en vente pour savoir à quel point vous pouvez vous y fier.",
+      "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} contrôlées · Précision {{estimate}} ({{range}})",
+      "unknownPerson": "Quelqu'un",
+      "status": {
+        "open": "Ouvert",
+        "completed": "Terminé"
+      },
+      "loadFailed": "Impossible de charger les contrôles",
+      "checkLoadFailed": "Impossible de charger le contrôle",
+      "checked": "Contrôlées",
+      "wrong": "Erreurs",
+      "estimate": "Précision",
+      "range": "Intervalle à 95 %",
+      "checkTitle": "Contrôle : {{name}}",
+      "finish": "Terminer",
+      "finished": "Contrôle terminé",
+      "saveFailed": "Impossible d'enregistrer la réponse",
+      "progress": "Progression",
+      "position": "Carte {{current}} sur {{total}}",
+      "previous": "Carte précédente",
+      "next": "Carte suivante",
+      "scanned": "Scannée",
+      "matched": "Reconnue comme",
+      "cardGone": "Cette carte n'est plus dans la collection.",
+      "markWrong": "Erreur",
+      "markCorrect": "Correcte",
+      "wrongList": "Mauvaises correspondances",
+      "fix": "Corriger",
+      "fixHint": "Ouvre la carte pour corriger la correspondance"
     },
     "status": {
       "open": "Ouvert",

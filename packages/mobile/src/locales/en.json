@@ -796,9 +796,8 @@
     },
     "setup": {
       "title": "Finish setting up this sorter",
-      "description": "Calibrate the servos under Calibration first. Then tap Finish setup: the sorter runs a self-test and is ready to scan once it passes.",
-      "failed": "Setup wasn't finished. Check that the self-test passes and that you're online, then try again.",
-      "finish": "Finish setup"
+      "description": "Walk through the setup wizard to calibrate this sorter. It runs a self-test at the end and is ready to scan once it passes.",
+      "start": "Set up sorter"
     },
     "runSelfTest": "Run self-test",
     "startScanning": "Start scanning",
@@ -2451,7 +2450,11 @@
       "reverseDurationLabel": "Roll Back After Feed (ms)",
       "reverseDurationDescription": "Once a card reaches module 1, spin the roller backward this long so the next card in the hopper is pulled back instead of creeping forward into a double feed. 0 turns it off.",
       "reverseSpeedLabel": "Roll Back Speed",
-      "off": "Off"
+      "off": "Off",
+      "stopPulseLabel": "Stop Point",
+      "stopPulseDescription": "The pulse where this feeder motor stands still. It differs a little from servo to servo. Adjust it until the feeder stops moving during the short preview; the speed percentages are then measured from here.",
+      "stopPulseDefault": "Default ({{pulse}})",
+      "resetStopPulse": "Reset stop point"
     },
     "feederTest": {
       "heading": "Feeder test",
@@ -2706,6 +2709,184 @@
       },
       "timings": "Typical {{typical}} ms, first run {{first}} ms",
       "finished": "Benchmark finished"
+    },
+    "storedCalibration": {
+      "title": "Calibration differs from the sorter",
+      "description": "{{name}} has calibration saved on it that doesn't match the calibration saved in the app. Choose which one to keep.",
+      "setting": "Setting",
+      "app": "App",
+      "sorter": "Sorter",
+      "module": "Module {{module}}",
+      "feeder": "Feeder",
+      "hint": "Using the app's calibration overwrites the sorter's. Using the sorter's saves its values to the app.",
+      "useSorter": "Use sorter's",
+      "useApp": "Use app's",
+      "rowLabel": "{{setting}}: app {{app}}, sorter {{sorter}}",
+      "fields": {
+        "bottomClosed": "Bottom closed",
+        "bottomOpen": "Bottom open",
+        "paddleClosed": "Paddles closed",
+        "paddleOpen": "Paddles open",
+        "pusherLeft": "Pusher left",
+        "pusherNeutral": "Pusher neutral",
+        "pusherRight": "Pusher right",
+        "pusherHoldDuration": "Pusher hold time (ms)",
+        "paddleCloseDelay": "Paddle close delay (ms)",
+        "paddleOpenDelay": "Paddle open delay (ms)",
+        "speed": "Speed",
+        "duration": "Timeout (ms)",
+        "pulseDuration": "Pulse (ms)",
+        "pauseDuration": "Pause (ms)",
+        "settleDuration": "Final detection delay (ms)",
+        "reverseSpeed": "Roll back speed",
+        "reverseDuration": "Roll back time (ms)"
+      },
+      "toasts": {
+        "adopted": "Saved the sorter's calibration to the app",
+        "adoptFailed": "Couldn't save the sorter's calibration, using the app's instead"
+      }
+    },
+    "setupWizard": {
+      "completeFailed": "Couldn't save that setup is finished. Try again.",
+      "title": "Set up your sorter",
+      "stepCounter": "Step {{current}} of {{total}}",
+      "skip": "Skip setup",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "percent": "{{value}}%",
+      "positionLabel": "Position",
+      "intro": {
+        "heading": "Let's calibrate this sorter",
+        "body": "Every servo stops in a slightly different place, so each position needs setting once before this sorter can run. This walks through them one at a time. Every slider moves the real servo as you drag it, so watch the sorter while you adjust.",
+        "parts": {
+          "feeder": {
+            "name": "Feeder",
+            "desc": "The roller under the hopper that pulls one card at a time into module 1."
+          },
+          "module": {
+            "name": "Modules",
+            "desc": "The stacked sorting stages. Each one catches the card, then pushes it into one of its two bins or drops it to the module below."
+          },
+          "bottom": {
+            "name": "Bottom paddle",
+            "desc": "The floor of each module. Closed holds the card, open drops it to the next module."
+          },
+          "paddle": {
+            "name": "Paddles",
+            "desc": "The side gates. They hold the card in place and open to let it be pushed out."
+          },
+          "pusher": {
+            "name": "Pusher",
+            "desc": "The arm that sweeps the card sideways into a bin."
+          }
+        },
+        "skipNote": "You can skip this and calibrate later from Calibration."
+      },
+      "moduleCount": {
+        "heading": "How many modules does this sorter have?",
+        "body": "Count the sorting modules stacked on this sorter, not including the feeder. Each module adds two bins."
+      },
+      "servos": {
+        "bottom": "The bottom paddle is the module's floor. It holds the card while the module decides where it goes.",
+        "paddle": "The paddles are the side gates. They keep the card in place until it's pushed out to a bin.",
+        "pusher": "The pusher is the arm that sweeps the card sideways out of the module into one of its two bins."
+      },
+      "positions": {
+        "bottomClosed": {
+          "title": "Bottom paddle: closed",
+          "body": "Drag until the bottom paddle closes off the bottom of the module, so a card resting on it can't fall through. It doesn't have to be perfectly level. Stop as soon as it's closed; pushing further strains the servo."
+        },
+        "bottomOpen": {
+          "title": "Bottom paddle: open",
+          "body": "Drag until the bottom paddle swings fully open and a card would drop cleanly to the module below. Stop where it stops moving."
+        },
+        "paddleClosed": {
+          "title": "Paddles: closed",
+          "body": "Drag until the paddles close in and hold a card in place without pinching it."
+        },
+        "paddleOpen": {
+          "title": "Paddles: open",
+          "body": "Drag until the paddles open wide enough for a card to slide out sideways."
+        },
+        "pusherNeutral": {
+          "title": "Pusher: neutral",
+          "body": "Drag until the arm sits centered and clear of the card path, so cards drop straight past it."
+        },
+        "pusherLeft": {
+          "title": "Pusher: left",
+          "body": "Drag until the arm swings toward the inner wall of the module, pushing a card out on the right side as you face the sorter. Stop before the arm touches the wall, about {{min}}-{{max}}% away from neutral. The pusher doesn't need to hit the wall to fling the card, and pressing against it strains the servo."
+        },
+        "pusherRight": {
+          "title": "Pusher: right",
+          "body": "Now the other way: drag until the arm swings toward the inner wall on the other side, pushing a card out on the left side as you face the sorter. Again, stop before it touches the wall, about {{min}}-{{max}}% away from neutral."
+        }
+      },
+      "irSensors": {
+        "heading": "Check the sensors",
+        "body": "Each module has an infrared sensor at its gate that sees when a card arrives, and one more in the hopper that sees when cards are waiting. Hold a card in front of each sensor, one at a time, and watch its row light up. Each sensor gets a check once it has seen a card.",
+        "moduleSensor": "Module {{module}} gate",
+        "moduleHint": "Hold a card where the card rests in this module.",
+        "hopperSensor": "Hopper",
+        "hopperHint": "Put a few cards in the hopper.",
+        "present": "Card",
+        "clear": "Clear",
+        "verified": "Sensor verified",
+        "waiting": "Waiting for the first reading from the sorter…",
+        "footnote": "A sensor that never lights up is usually unplugged, wired to the wrong pin, or pointed away from the card path. You can continue and fix it later. If a sensor lights up with nothing in front of it, or only sees a card pressed right against it, turn the screw on its blue box (the potentiometer) until it detects a card 1 inch (2.5 cm) away."
+      },
+      "feederStop": {
+        "heading": "Feeder stop point",
+        "body": "Every feeder motor has a slightly different point where it stands still. Each change runs the roller at 0% speed for a moment, so at the right stop point it doesn't move at all.",
+        "pulseLabel": "Stop pulse",
+        "hint": "Use the buttons to step one pulse at a time.",
+        "guide": {
+          "zero": "Watch the roller after each change. This step always runs it at 0% speed.",
+          "stops": "Move the stop point until the roller stops moving. Note that number, for example 330.",
+          "starts": "Keep going the same way until the roller starts moving again. Note that number too, for example 344.",
+          "middle": "Set the stop point halfway between the two. For 330 and 344 that's 337."
+        }
+      },
+      "feeder": {
+        "heading": "Feeder speed",
+        "body": "The feeder roller pulls the bottom card out of the hopper and into module 1. Drag until it spins in the direction that pulls cards in, at a steady speed.",
+        "speedLabel": "Speed",
+        "hint": "0% is stopped. Drag either way to spin it in that direction. It stops on its own a few seconds after you let go."
+      },
+      "test": {
+        "heading": "Run the self-test",
+        "body": "The sorter opens every bottom paddle and side paddle, sweeps every pusher both ways, then briefly spins the feeder. Make sure no cards are in the modules, then run it.",
+        "run": "Run test",
+        "running": "Testing…",
+        "passed": "Test passed. This sorter is ready to use.",
+        "failed": "Test failed",
+        "failedHint": "Go back and adjust any position that didn't move cleanly, then run the test again."
+      },
+      "sections": {
+        "intro": "Getting started",
+        "moduleCount": "Your sorter",
+        "module": "Module {{module}} of {{total}} · {{servo}}",
+        "irSensors": "Sensors",
+        "feederStop": "Feeder stop point",
+        "feeder": "Feeder",
+        "test": "Self-test",
+        "moduleDelays": "Module {{module}} of {{total}} · Timing"
+      },
+      "partsHeading": "The parts you'll set",
+      "aboutPart": "About the {{servo}}",
+      "howToSet": "How to set it",
+      "moduleDelays": {
+        "heading": "Timing",
+        "body": "These delays control how a card is pushed off this module. The defaults suit most sorters, so only change them if cards are pushed before the paddle is down or the pusher pulls back too early.",
+        "testHint": "Use the push test to watch a full push with these values. It runs on an empty module."
+      },
+      "finished": "Sorter set up. Next, line up the camera on the card, then decide which cards go in which bin.",
+      "entryTitle": "Setup wizard",
+      "entrySubtitle": "Walk through every servo, the sensors and the feeder one step at a time",
+      "pushTestFailed": "Push test failed: {{detail}}",
+      "pushTestUnsupported": "This firmware doesn't support push tests. Update the sorter firmware.",
+      "noResponse": "No response from sorter.",
+      "saveFailed": "Couldn't save this step. Check that you're online, then try again."
     }
   },
   "storage": {
@@ -2924,6 +3105,37 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
   },
   "settings": {
+    "pushNotifications": {
+      "heading": "Push notifications on this phone",
+      "description": "Choose what this phone alerts you about. Turning one on asks for permission to send notifications.",
+      "androidChannelName": "Alerts",
+      "permissionDenied": {
+        "title": "Notifications are turned off for Mault",
+        "description": "Allow notifications for Mault in your phone's settings to get these alerts."
+      },
+      "kinds": {
+        "tradeOffers": {
+          "title": "New trade offers",
+          "description": "Someone sends a trade offer through a trade link or catalog."
+        },
+        "tradeOfferReplies": {
+          "title": "Replies to my trade offers",
+          "description": "A shop counters or declines a trade offer you sent."
+        },
+        "cardReservations": {
+          "title": "New reservations",
+          "description": "Someone reserves cards from a catalog."
+        },
+        "marketplaceSales": {
+          "title": "Marketplace sales",
+          "description": "A new Mana Pool sale arrives as a pick."
+        },
+        "sorterAlerts": {
+          "title": "Sorter alerts",
+          "description": "A sorter jams, runs out of cards, goes offline or needs maintenance."
+        }
+      }
+    },
     "search": {
       "placeholder": "Search settings",
       "noResults": "No settings match \"{{query}}\""
@@ -3672,6 +3884,27 @@
         "soundDescription": "Play a clip from your sound library on the scanning device.",
         "lightsDescription": "Show colors and effects on the sorter's light strip.",
         "lightsOff": "Turn on to light the sorter when this rule plays."
+      },
+      "transfer": {
+        "heading": "Share light rules",
+        "description": "Copy or export your light rules to use them in another organization or keep a backup. Importing adds the file's rules to yours. Sounds are not included, and card rules only import into a collection of the same game.",
+        "copy": "Copy rules",
+        "export": "Export rules",
+        "import": "Import from file",
+        "importing": "Importing…",
+        "toasts": {
+          "copied": "Light rules copied",
+          "copyFailed": "Couldn't copy the light rules",
+          "invalid": "That isn't a valid light rules file",
+          "nothingToImport": "That file has no light rules this collection can use",
+          "importFailed": "Couldn't import the light rules",
+          "imported_one": "Imported {{count}} light rule",
+          "imported_other": "Imported {{count}} light rules",
+          "importedSome": "Imported {{imported}} of {{total}} light rules",
+          "cardRulesSkipped_one": "{{count}} card rule was skipped because it is for a different game.",
+          "cardRulesSkipped_other": "{{count}} card rules were skipped because they are for a different game.",
+          "exportFailed": "Couldn't export the light rules"
+        }
       }
     },
     "business": {
@@ -4284,6 +4517,8 @@
       "stages": {
         "feed": "Feed / buffered feed pickup",
         "captureAndSettle": "Camera capture and settling",
+        "documentScanner": "Document scanner (scan and save)",
+        "cardLanding": "Card drop into the sorter",
         "decode": "Decode camera image",
         "detectCorners": "Detect card corners",
         "dewarpAndEncode": "Straighten and encode image",
@@ -5756,7 +5991,27 @@
       "waitingTitle": "You sent a counter offer",
       "waitingDescription": "Sent on {{date}}. Waiting for {{name}} to accept or decline it. Declining the trade withdraws your counter.",
       "yourNote": "Your message: “{{note}}”",
-      "badge": "Countered"
+      "badge": "Countered",
+      "button": "Counter",
+      "title": "Counter offer to {{name}}",
+      "titleFallback": "Counter offer",
+      "description": "Change what you give and what you ask for. {{name}} can accept it or decline it.",
+      "getDescription": "Cards you want from {{name}}",
+      "getEmpty": "Search to add cards you want from {{name}}.",
+      "searchCollection": "Search cards from",
+      "termsTitle": "Cash and message",
+      "termsDescription": "Optional. {{name}} sees your message with the counter offer.",
+      "noteLabel": "Message to {{name}}",
+      "whenAccepted": "When they accept",
+      "send": "Send counter offer",
+      "sent": "Counter offer sent to {{name}}",
+      "sendFailed": "Couldn't send the counter offer. Try again.",
+      "confirmTitle": "Send this counter offer?",
+      "confirmDescription": "If {{name}} accepts, the trade is done with these cards and cash.",
+      "readyHint": "Check both sides, then send it to {{name}}.",
+      "emptyHint": "Add cards or cash to make a counter offer.",
+      "discardDescription": "The changes you made to this counter offer will be lost.",
+      "unavailable": "This offer can't be countered anymore."
     },
     "inbox": {
       "kindLabel": "Show",
@@ -6131,6 +6386,111 @@
     }
   },
   "business": {
+    "priceLabels": {
+      "title": "Price labels",
+      "description": "Print price stickers for cards from a collection, storage location or intake.",
+      "printForLot": "Print price labels",
+      "print": "Print",
+      "sharePdf": "Share PDF",
+      "printFailed": "Couldn't print the labels. Try again.",
+      "shareFailed": "Couldn't make the PDF. Try again.",
+      "setupTitle": "Labels",
+      "printTip": "Print at 100% scale (actual size) with no margins so the labels line up with the sticker sheet.",
+      "rollPrintTip": "Choose your label printer, set the paper size to 40 x 30 mm with no margins and print at 100% scale. Each label prints as its own page.",
+      "form": {
+        "source": "Cards from",
+        "template": "Label type",
+        "startPosition": "Start at label",
+        "startPositionHint": "Skip labels already used on a partial sheet. Labels count left to right, top to bottom.",
+        "showPrices": "Show prices",
+        "showPricesHint": "Turn off to print labels with the card and its storage code only.",
+        "showBarcodes": "Show barcodes",
+        "showBarcodesHint": "Prints a Code 128 barcode of the card's SKU, so you can scan labels at the register.",
+        "sellPriceHint": "Labels print each card's sell price from Buy and sell > Pricing. Tap a card's price to print a different one."
+      },
+      "sources": {
+        "collection": "Collection",
+        "location": "Storage location",
+        "lot": "Intake"
+      },
+      "sourceItems": {
+        "collection": "Collection",
+        "location": "Storage location",
+        "lot": "Intake"
+      },
+      "sourcePlaceholders": {
+        "collection": "Choose a collection",
+        "location": "Choose a location",
+        "lot": "Choose an intake"
+      },
+      "sourceEmpty": {
+        "collection": "No collections yet.",
+        "location": "No storage locations yet.",
+        "lot": "No intakes yet."
+      },
+      "templates": {
+        "avery-5160": "Avery 5160 (30 per sheet, 2.625 x 1 in)",
+        "avery-5163": "Avery 5163 (10 per sheet, 4 x 2 in)",
+        "avery-5164": "Avery 5164 (6 per sheet, 4 x 3.33 in)",
+        "thermal-40x30": "Thermal roll (40 x 30 mm)"
+      },
+      "cards": {
+        "title": "Cards to label",
+        "selected_one": "{{count}} of {{total}} card selected",
+        "selected_other": "{{count}} of {{total}} cards selected",
+        "selectAll": "Select all",
+        "selectNone": "Select none",
+        "include": "Turns this card's label on or off",
+        "labelPriceFor": "Label price for {{name}}: {{price}}",
+        "customPriceFor": "Custom label price for {{name}}: {{price}}",
+        "editPriceHint": "Changes the price printed on this label",
+        "noPrice": "no price",
+        "truncated": "Showing the first {{shown}} of {{total}} cards. Print labels from a storage location or intake to label the rest."
+      },
+      "customPrice": {
+        "title": "Label price for {{name}}",
+        "description": "Prints on this label only. The card's sell price doesn't change.",
+        "label": "Custom price ({{currency}})",
+        "useSellPrice": "Use sell price",
+        "sellPrice": "Sell price: {{price}}",
+        "noSellPrice": "This card has no sell price."
+      },
+      "empty": {
+        "pickSourceTitle": "Choose where the cards come from",
+        "pickSourceDescription": "Pick a collection, storage location or intake to list its cards.",
+        "noCardsTitle": "No cards here",
+        "noCardsDescription": "Scan or add cards first, then print their labels."
+      }
+    },
+    "packingSlips": {
+      "print": "Print packing slip",
+      "title": "Packing slip",
+      "pageTitle": "Packing slips",
+      "count_one": "{{count}} slip, one per marketplace order",
+      "count_other": "{{count}} slips, one per marketplace order",
+      "showPrices": "Show prices",
+      "showImages": "Show images",
+      "printButton": "Print",
+      "sharePdf": "Share PDF",
+      "printFailed": "Couldn't print the packing slip. Try again.",
+      "shareFailed": "Couldn't make the PDF. Try again.",
+      "orderRef": "Order {{order}}",
+      "quantity": "Qty",
+      "image": "Card image",
+      "card": "Card",
+      "set": "Set",
+      "condition": "Condition",
+      "unitPrice": "Each",
+      "lineTotal": "Total",
+      "items": "Items",
+      "subtotal": "Subtotal",
+      "unavailableTitle": "Not included",
+      "unavailableLine_one": "{{count}} x {{name}}",
+      "unavailableLine_other": "{{count}} x {{name}}",
+      "thanks": "Thank you for your order!",
+      "emptyTitle": "No packing slips",
+      "emptyDescription": "Cancelled picks don't get packing slips."
+    },
     "viewSwitcher": "Buy and sell sections",
     "title": "Buy and sell",
     "locked": "Buy and sell is part of a higher plan",
@@ -6256,13 +6616,71 @@
       }
     },
     "views": {
+      "labels": "Labels",
       "overview": "Overview",
       "intake": "Intake",
       "picks": "Picks",
       "reservations": "Reservations",
       "sales": "Sales",
       "catalogs": "Catalogs",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "accuracy": "Spot checks"
+    },
+    "accuracy": {
+      "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
+      "collection": "Collection",
+      "pickCollection": "Choose a collection to check",
+      "startButton": "Start spot check",
+      "startTitle": "Start a spot check",
+      "startDescription": "Picks random cards from {{name}} for you to compare against the match. The result estimates how accurate the whole batch is.",
+      "sampleSize": "Sample size",
+      "sampleCards_one": "{{count}} card",
+      "sampleCards_other": "{{count}} cards",
+      "sampleHint": "More cards give a tighter estimate.",
+      "unreviewedOnly": "Only cards nobody has reviewed",
+      "start": "Start",
+      "startFailed": "Couldn't start the spot check",
+      "batchHeading": "Batch",
+      "stats": {
+        "cards": "Cards",
+        "corrected": "Corrected",
+        "lowConfidence": "Low confidence",
+        "alternatives": "Had alternatives",
+        "reviewed": "Reviewed",
+        "unmatched": "Unmatched"
+      },
+      "statsNote": "Corrections only count mistakes someone noticed. A spot check estimates the ones nobody has looked at yet.",
+      "checks": "Spot checks",
+      "noChecks": "No spot checks yet",
+      "noChecksDescription": "Check a sample before listing a batch to know how much to trust it.",
+      "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} checked · Accuracy {{estimate}} ({{range}})",
+      "unknownPerson": "Someone",
+      "status": {
+        "open": "Open",
+        "completed": "Finished"
+      },
+      "loadFailed": "Couldn't load spot checks",
+      "checkLoadFailed": "Couldn't load the spot check",
+      "checked": "Checked",
+      "wrong": "Wrong",
+      "estimate": "Accuracy",
+      "range": "95% range",
+      "checkTitle": "Spot check: {{name}}",
+      "finish": "Finish",
+      "finished": "Spot check finished",
+      "saveFailed": "Couldn't save the answer",
+      "progress": "Progress",
+      "position": "Card {{current}} of {{total}}",
+      "previous": "Previous card",
+      "next": "Next card",
+      "scanned": "Scanned",
+      "matched": "Matched as",
+      "cardGone": "This card is no longer in the collection.",
+      "markWrong": "Wrong",
+      "markCorrect": "Correct",
+      "wrongList": "Wrong matches",
+      "fix": "Fix",
+      "fixHint": "Opens the card so you can correct the match"
     },
     "status": {
       "open": "Open",

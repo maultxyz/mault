@@ -20,7 +20,7 @@ import {
   FAKE_SCANNER_NAME,
 } from "./constants/desktop";
 import { documentScanImageMimeType } from "./document-scan-folder";
-import type { DocumentScannerSession } from "./interfaces/desktop";
+import type { DocumentScannerSession, DocumentScannerSessionOptions } from "./interfaces/desktop";
 import { findScannerHelperPath, openHelperSession } from "./scanner-helper";
 
 function fakeScannerDirectory(): string | null {
@@ -83,13 +83,22 @@ function openFakeSession(
 function helperCommandFor(request: DesktopDocumentScannerCaptureRequest): string {
   if (request.kind === "flatbed") return `flatbed ${request.scanHeightMm.toFixed(1)}`;
   if (request.kind === "flatbed-preview") return "preview";
-  return `feed ${request.sheetSide ?? "front"}`;
+  return [
+    "feed",
+    request.sheetSide ?? "front",
+    ...(request.scansOtherSide === undefined
+      ? []
+      : [`sides=${request.scansOtherSide ? "both" : "one"}`]),
+    ...(request.dpi === undefined ? [] : [`dpi=${request.dpi}`]),
+    ...(request.scanWidthMm === undefined ? [] : [`width=${request.scanWidthMm.toFixed(1)}`]),
+  ].join(" ");
 }
 
 async function openHelperBackedSession(
   sessionId: string,
   webContents: WebContents,
   scanner: DesktopDocumentScannerSelection,
+  options: DocumentScannerSessionOptions,
 ): Promise<DocumentScannerSession> {
   const helperPath = findScannerHelperPath();
   if (!helperPath) throw new Error("The scanner helper is not installed");
@@ -103,6 +112,7 @@ async function openHelperBackedSession(
     scanner.scannerName,
     "--output-dir",
     outputDirectory,
+    ...(options.keepsFeederJobOpen ? ["--keep-feeder-job-open", "true"] : []),
   ]).catch(async (error: unknown) => {
     await rm(outputDirectory, { recursive: true, force: true });
     throw error;
@@ -149,7 +159,9 @@ async function openHelperBackedSession(
       paperSource: message.paperSource === "flatbed" ? "flatbed" : "feeder",
       scanWidthMm: message.scanWidthMm,
       scanHeightMm: message.scanHeightMm,
+      dpi: message.dpi,
       otherSide,
+      scannerTimings: message.scannerTimings ?? undefined,
     };
   };
 
@@ -168,10 +180,11 @@ export function openDocumentScannerSession(
   sessionId: string,
   webContents: WebContents,
   scanner: DesktopDocumentScannerSelection,
+  options: DocumentScannerSessionOptions,
 ): Promise<DocumentScannerSession> {
   const directory = fakeScannerDirectory();
   if (directory && scanner.scannerId === FAKE_SCANNER_ID) {
     return Promise.resolve(openFakeSession(sessionId, webContents, directory));
   }
-  return openHelperBackedSession(sessionId, webContents, scanner);
+  return openHelperBackedSession(sessionId, webContents, scanner, options);
 }

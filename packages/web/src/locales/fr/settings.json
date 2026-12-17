@@ -326,6 +326,8 @@
     "stages": {
       "feed": "Alimentation / résultat anticipé",
       "captureAndSettle": "Capture et stabilisation de la caméra",
+      "documentScanner": "Scanner de documents (numérisation et enregistrement)",
+      "cardLanding": "Chute de la carte dans le trieur",
       "decode": "Décoder l'image",
       "detectCorners": "Détecter les coins",
       "dewarpAndEncode": "Redresser et encoder l'image",

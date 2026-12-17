@@ -44,6 +44,7 @@ import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-s
 import {
   TRADE_OFFER_THEY_OFFER_TITLE_KEYS,
   canCounterTradeOffer,
+  canCreateTradeOfferCounters,
   isTradeOfferCountered,
   isTradeOfferBeingPicked,
   tradeOfferOfferKind,
@@ -70,7 +71,12 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
   const isPending = offer.status === "pending";
   const isCountered = isTradeOfferCountered(offer);
   const counterView = tradeOfferCounterView(offer);
-  const canCounter = useFeatureFlag("tradeCounterOffers") && !isMobile && canCounterTradeOffer(offer);
+  const canCounter =
+    canCreateTradeOfferCounters({
+      tradeCounterOffers: useFeatureFlag("tradeCounterOffers"),
+      mobileShopTools: useFeatureFlag("mobileShopTools"),
+      isPhone: isMobile,
+    }) && canCounterTradeOffer(offer);
   const [termsView, setTermsView] = useState<TradeOfferTermsView>("counter");
   const isPicking = isTradeOfferBeingPicked(offer);
   const acceptMode = tradeOfferAcceptMode({
@@ -140,6 +146,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
       {canCounter && (
         <Button
           variant="outline"
+          className="max-md:flex-1"
           disabled={isBusy}
           nativeButton={false}
           render={<Link to={tradeOfferCounterPagePath(offer.guid)} />}

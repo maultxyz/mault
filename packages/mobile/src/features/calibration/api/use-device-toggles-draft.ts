@@ -16,7 +16,7 @@ export function useDeviceTogglesDraft(): DeviceTogglesDraft {
     () => ({
       autoConnect: device?.autoConnect ?? false,
       testOnConnect: device?.testOnConnect ?? true,
-      pipelinedFeed: device?.pipelinedFeed ?? false,
+      pipelinedFeed: device?.pipelinedFeed ?? true,
     }),
     [device?.autoConnect, device?.testOnConnect, device?.pipelinedFeed],
   );

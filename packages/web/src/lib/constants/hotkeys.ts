@@ -73,6 +73,9 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
     group: "navigation",
     keys: [{ key: "g" }, { key: "n" }],
   },
+  goSorter1: { group: "navigation", keys: [{ key: "g" }, { key: "1" }] },
+  goSorter2: { group: "navigation", keys: [{ key: "g" }, { key: "2" }] },
+  goSorter3: { group: "navigation", keys: [{ key: "g" }, { key: "3" }] },
   scanPauseResume: { group: "scanner", keys: [{ key: " " }] },
   scanEmergencyStop: { group: "scanner", keys: [{ key: "x", shift: true }] },
   scanNow: { group: "scanner", keys: [{ key: "s" }] },
@@ -121,6 +124,8 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   pickToggle: { group: "pickWalk", keys: [{ key: " " }] },
   pickMissing: { group: "pickWalk", keys: [{ key: "m" }] },
 };
+
+export const SORTER_SWITCH_HOTKEY_IDS = ["goSorter1", "goSorter2", "goSorter3"] as const satisfies readonly HotkeyId[];
 
 export const HOTKEY_ROUTES = {
   goScanner: "/app",

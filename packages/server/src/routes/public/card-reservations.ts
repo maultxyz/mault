@@ -26,6 +26,7 @@ import {
   CARD_RESERVATIONS_NOT_ALLOWED_MESSAGE,
 } from "../../lib/constants/card-reservations";
 import { sendCardReservationCreatedDiscordNotification } from "../../lib/discord/card-reservation";
+import { notifyCardReservationRequested } from "../../lib/push-notifications/notify";
 import { randomUUID } from "node:crypto";
 import { guestKeyHashFromHeader, hashGuestKey } from "../../lib/guest-keys";
 import type { CardReservationSelection } from "../../lib/interfaces/card-reservations";
@@ -141,6 +142,11 @@ export function createPublicCardReservationsRoute(
           emitToOrg(catalog.orgId, CARD_RESERVATIONS_CHANGED_EVENT, result.changed);
           scheduleMarketplaceStockSync(catalog.orgId);
           if (result.changed.createdReservation) {
+            notifyCardReservationRequested(
+              catalog.orgId,
+              result.changed.createdReservation.guestName,
+              result.changed.createdReservation.cardNames.length,
+            );
             void sendCardReservationCreatedDiscordNotification({
               orgId: catalog.orgId,
               catalogName: catalog.name,

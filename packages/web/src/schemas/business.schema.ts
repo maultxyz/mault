@@ -9,7 +9,6 @@ import {
   orderDecklistSchema,
   salesChannelFieldSchema,
   orderSortCatchAllBin,
-  ACCURACY_SAMPLE_SIZES,
   intakeAcceptSchema,
 } from "@magic-vault/shared";
 import { PICK_IMPORT_CREATE_MODES } from "@/lib/constants/business";
@@ -102,14 +101,3 @@ export const orderBinsSchema = (binCount: number) =>
   });
 
 export type OrderBinsFormValues = z.infer<ReturnType<typeof orderBinsSchema>>;
-
-export const accuracyCheckSchema = z.object({
-  sampleSize: z
-    .number()
-    .refine((value) =>
-      (ACCURACY_SAMPLE_SIZES as readonly number[]).includes(value),
-    ),
-  unreviewedOnly: z.boolean(),
-});
-
-export type AccuracyCheckFormValues = z.infer<typeof accuracyCheckSchema>;

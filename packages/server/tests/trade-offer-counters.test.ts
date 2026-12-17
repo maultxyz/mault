@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canCounterTradeOffer, isTradeOfferCountered, tradeOfferCounterRequestSchema } from "@magic-vault/shared";
+import {
+  buildTradeOfferCounterRequest,
+  canCounterTradeOffer,
+  canCreateTradeOfferCounters,
+  isTradeOfferCountered,
+  tradeOfferCounterRemovesWantedCardsWhenPicked,
+  tradeOfferCounterRequestSchema,
+} from "@magic-vault/shared";
 import { toOutgoingTradeOffer, toTradeOfferCounterTerms } from "../src/lib/guest-trade-offers";
 import type { TradeOfferRow } from "../src/lib/interfaces/trade-offers";
 
@@ -102,4 +109,36 @@ test("senders see counter terms only while the offer is pending and countered", 
     note: "Add five dollars",
   });
   assert.equal("counter" in toOutgoingTradeOffer({ ...countered, status: "declined" }, "Shop"), false);
+});
+
+test("phones create counter offers only while the mobile shop tools flag is on too", () => {
+  assert.equal(canCreateTradeOfferCounters({ tradeCounterOffers: true, mobileShopTools: false, isPhone: false }), true);
+  assert.equal(canCreateTradeOfferCounters({ tradeCounterOffers: true, mobileShopTools: false, isPhone: true }), false);
+  assert.equal(canCreateTradeOfferCounters({ tradeCounterOffers: true, mobileShopTools: true, isPhone: true }), true);
+  assert.equal(canCreateTradeOfferCounters({ tradeCounterOffers: false, mobileShopTools: true, isPhone: true }), false);
+});
+
+test("the counter request carries cash in the chosen direction and the pick choice", () => {
+  const quote = { wantedScanIds: ["11111111-1111-4111-8111-111111111111"], offered: [] };
+  const received = buildTradeOfferCounterRequest({
+    quote,
+    cash: "5,50",
+    cashDirection: "received",
+    note: "",
+    removeWantedCardsWhenPicked: tradeOfferCounterRemovesWantedCardsWhenPicked("askForPick", "pick"),
+    pickName: "Trade with Alex",
+  });
+  assert.deepEqual(received, { ...quote, offeredCashAmount: 5.5, removeWantedCardsWhenPicked: true, pickName: "Trade with Alex" });
+  assert.equal(tradeOfferCounterRequestSchema.safeParse(received).success, true);
+  const given = buildTradeOfferCounterRequest({
+    quote,
+    cash: "2",
+    cashDirection: "given",
+    note: "Thanks",
+    removeWantedCardsWhenPicked: tradeOfferCounterRemovesWantedCardsWhenPicked("removeNow", "pick"),
+    pickName: "Trade with Alex",
+  });
+  assert.deepEqual(given, { ...quote, givenCashAmount: 2, note: "Thanks", removeWantedCardsWhenPicked: false, pickName: "Trade with Alex" });
+  assert.equal(tradeOfferCounterRemovesWantedCardsWhenPicked("pickList", "removeNow"), true);
+  assert.equal(tradeOfferCounterRemovesWantedCardsWhenPicked("askForPick", "removeNow"), false);
 });

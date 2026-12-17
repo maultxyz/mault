@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Kartentext lesen (OCR)",
-        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client braucht die Mault-Desktop-App: In einem normalen Browser liest weiterhin der Server den Text."
+        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client liest ihn im Browser oder in der Desktop-App auf einem Computer (die Desktop-App ist schneller); auf Telefonen liest immer der Server. Die ersten Scans nach dem Laden der Seite gehen noch an den Server, während die Textmodelle geladen werden."
       }
     }
   },
@@ -978,6 +978,18 @@
       "none": "Keine Organisationen hinzugefügt."
     },
     "flags": {
+      "documentScannerSpeedups": {
+        "name": "Schnellerer Dokumentenscanner",
+        "description": "Erkennt eine Karte vom Dokumentenscanner, während sie in den Sortierer fällt, scannt nur die Vorderseite mit 200 DPI in einem schmaleren Streifen, der aus früheren Karten gelernt wird, liest jede Seite nur einmal und holt ohne Sortierer die nächste Karte vorab (Desktop-Web und App)."
+      },
+      "documentScannerContinuousFeed": {
+        "name": "Durchgehender Einzug am Dokumentenscanner",
+        "description": "Hält einen Scanauftrag für den Einzug die ganze Sitzung offen, statt für jede Karte einen neuen zu starten, und spart so die Startzeit des Scanners pro Karte (Desktop-App). Muss mit jedem Scannermodell getestet werden."
+      },
+      "documentScannerEarlyFeed": {
+        "name": "Früher Einzug am Dokumentenscanner",
+        "description": "Zieht die nächste Karte aus dem Dokumentenscanner ein, sobald Modul 1 frei ist, statt zu warten, bis die sortierte Karte ihr Fach erreicht (Desktop-Web und App, Firmware 2.16.0 oder neuer)."
+      },
       "rollerCleaning": {
         "name": "Rollenreinigung",
         "description": "Eine Schaltfläche Rollen reinigen in der Leiste von Sortierer einrichten, die die Zuführung dreht, bis du sie stoppst, damit die Rollen abgewischt werden können (Web, mobile App und Raspberry-Pi-Host)."
@@ -1317,7 +1329,43 @@
       "sorterOnlyScanLocks": {
         "name": "Nur Sortierer sperren Sammlungen",
         "description": "Handscans, Handyscans und abgelegte Stapel sperren eine Sammlung nicht mehr und zählen nicht als verbundener Sortierer. Nur Scans von einem verbundenen Sortierer sperren die Sammlung. Die Sortierersperre eines anderen Mitglieds hält weiterhin Speicherungen anderer fern."
+      },
+      "pushNotifications": {
+        "name": "Push-Benachrichtigungen",
+        "description": "Die mobile App kann sich für Push-Benachrichtigungen registrieren. Jede Person wählt in der App unter Einstellungen > Benachrichtigungen, welche sie erhält: neue Tauschangebote, Gegenangebote und abgelehnte eigene Angebote, Reservierungsanfragen, neue Marktplatzverkäufe und Sortierer-Warnungen. Nur in der mobilen App."
+      },
+      "mobileShopTools": {
+        "name": "Shop-Werkzeuge auf dem Handy",
+        "description": "Bringt Stichproben, Gegenangebote, Preisetiketten und Lieferscheine in die mobile App und ins mobile Web. Gegenangebote brauchen zusätzlich Gegenangebote, Thermorollen-Etiketten zusätzlich Thermorollen-Etiketten."
+      },
+      "ledRulesTransfer": {
+        "name": "Lichtregeln exportieren und importieren",
+        "description": "Lichtregeln in den Einstellungen für Töne und Licht als Datei kopieren, exportieren und importieren (Web und mobile App), um sie in eine andere Organisation zu übernehmen oder zu sichern."
+      },
+      "sorterConnectFlow": {
+        "name": "Einfacheres Verbinden von Sortierern",
+        "description": "Desktop-Web: ein erster Einrichtungsschritt, um einen neuen Sortierer zu benennen und automatisch neu zu verbinden, ein Schalter Automatisch neu verbinden im Sortierer-Menü, eine Verbinden-Schaltfläche mit einem Klick für den letzten Sortierer und Sortierer-Tabs in der oberen Leiste (G, dann 1 bis 3), wenn mehrere verbunden sind."
+      },
+      "feederSetupPrompt": {
+        "name": "Hinweis zur Einzugseinrichtung",
+        "description": "Desktop-App: öffnet die Karteneinrichtung für den Einzug (Blattseite, Einzugskante und Kartenausrichtung), wenn ein Dokumentenscanner zum ersten Mal im Einzugsmodus verwendet wird, wie den Schritt für die Kartenposition auf dem Flachbett."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} seit {{count}} Tag",
+      "days_other": "{{rollout}} seit {{count}} Tagen",
+      "today": "{{rollout}} seit heute",
+      "untracked": "{{rollout}} seit vor Beginn der Änderungsverfolgung"
+    },
+    "removalReport": {
+      "heading": "Bereit zum Entfernen",
+      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
+      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
     }
   },
   "organizations": {

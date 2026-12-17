@@ -279,6 +279,9 @@
       "goSettings": "Zu den Einstellungen",
       "goAdmin": "Zum Admin-Bereich",
       "goNextSorterNeedingAttention": "Zum nächsten Sortierer, der Hilfe braucht",
+      "goSorter1": "Zu Sortierer 1 wechseln",
+      "goSorter2": "Zu Sortierer 2 wechseln",
+      "goSorter3": "Zu Sortierer 3 wechseln",
       "scanPauseResume": "Scannen pausieren oder fortsetzen",
       "scanEmergencyStop": "Not-Stopp",
       "scanNow": "Jetzt scannen",
@@ -1247,5 +1250,19 @@
   "exportFormats": {
     "builtIn": "Integriert",
     "custom": "Eigene"
+  },
+  "localVision": {
+    "recognition": {
+      "paused": "Die Kartenerkennung auf diesem Computer hatte einen Fehler, daher übernimmt vorerst der Browser. In 30 Sekunden wird es erneut versucht.",
+      "stopped": "Die Kartenerkennung auf diesem Computer schlägt wiederholt fehl, daher übernimmt der Browser, bis du die Seite neu lädst."
+    },
+    "textReading": {
+      "paused": "Das Lesen des Kartentexts auf diesem Computer hatte einen Fehler, daher liest vorerst der Server. In 30 Sekunden wird es erneut versucht.",
+      "stopped": "Das Lesen des Kartentexts auf diesem Computer schlägt wiederholt fehl, daher liest der Server, bis du die Seite neu lädst."
+    },
+    "browserTextReading": {
+      "paused": "Das Lesen des Kartentexts im Browser hat zu lange gedauert, daher liest vorerst der Server. In 30 Sekunden wird es erneut versucht.",
+      "stopped": "Das Lesen des Kartentexts im Browser funktioniert nicht mehr, daher liest der Server, bis du die Seite neu lädst."
+    }
   }
 }

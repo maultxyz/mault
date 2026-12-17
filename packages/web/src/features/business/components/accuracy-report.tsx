@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { MobileListRow } from "@/components/mobile-list-row";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { StatGroup } from "@/components/stat-group";
 import { StatGroupSkeleton } from "@/components/stat-group-skeleton";
@@ -28,6 +29,7 @@ import { StartCheckDialog } from "@/features/business/components/start-check-dia
 import { StatusBadge } from "@/features/business/components/status-badge";
 import { formatDateTime, formatPercent } from "@/features/business/lib/format";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   ACCURACY_CHECKS_SKELETON_COLUMNS,
   BUSINESS_TABLE_SKELETON_ROWS,
@@ -46,6 +48,7 @@ export function AccuracyReportView({
 }: AccuracyReportViewProps) {
   const { t } = useTranslation("business");
   const { access } = useBusinessAccess();
+  const isMobile = useIsMobile();
   const { collections, activeCollection } = useCollections();
   const selectedGuid = collectionGuid ?? activeCollection?.guid ?? null;
   const selected = collections.find((c) => c.guid === selectedGuid);
@@ -165,6 +168,26 @@ export function AccuracyReportView({
               title={t("accuracy.noChecks")}
               description={t("accuracy.noChecksDescription")}
             />
+          ) : isMobile ? (
+            <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+              {report.checks.map((check) => (
+                <MobileListRow
+                  key={check.guid}
+                  label={formatDateTime(check.createdAt)}
+                  description={t("accuracy.checkRowSubtitle", {
+                    person: check.createdByName ?? "-",
+                    checked: check.checked,
+                    total: check.sampleSize,
+                    estimate: formatPercent(check.estimate?.accuracy),
+                    range: check.estimate
+                      ? `${formatPercent(check.estimate.low)} - ${formatPercent(check.estimate.high)}`
+                      : "-",
+                  })}
+                  trailing={<StatusBadge status={check.status} />}
+                  onClick={() => onCheckChange(check.guid)}
+                />
+              ))}
+            </div>
           ) : (
             <div>
               <Table>

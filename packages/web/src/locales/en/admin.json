@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Card text reading (OCR)",
-        "description": "Where card text is read during scanning and auto-check. Client needs the Mault desktop app: in a plain browser the server still reads the text."
+        "description": "Where card text is read during scanning and auto-check. Client reads it in the browser or desktop app on a computer (the desktop app is faster); phones always leave it to the server. The first scans after a page load still go to the server while the text models download."
       }
     }
   },
@@ -978,6 +978,18 @@
       "none": "No organizations added."
     },
     "flags": {
+      "documentScannerSpeedups": {
+        "name": "Faster document scanner",
+        "description": "Recognizes a document scanner card while it drops into the sorter, scans the face only at 200 DPI in a narrower strip learned from earlier cards, reads each page once and fetches the next card early without a sorter (desktop web and app)."
+      },
+      "documentScannerContinuousFeed": {
+        "name": "Continuous document scanner feed",
+        "description": "Keeps one feeder scan job open for the whole session instead of starting a new one for every card, cutting the scanner's per-card startup time (desktop app). Needs testing on each scanner model."
+      },
+      "documentScannerEarlyFeed": {
+        "name": "Early document scanner feed",
+        "description": "Feeds the next card from the document scanner as soon as module 1 is clear, instead of waiting for the routed card to reach its bin (desktop web and app, firmware 2.16.0 or later)."
+      },
       "rollerCleaning": {
         "name": "Roller cleaning",
         "description": "A Clean rollers button in the Sorter setup toolbar that spins the feeder until you stop it, so the rollers can be wiped (web, mobile app and Raspberry Pi host)."
@@ -1317,7 +1329,43 @@
       "sorterOnlyScanLocks": {
         "name": "Only sorters lock collections",
         "description": "Hand scans, phone scans and piles filed into a collection no longer lock it or count as a connected sorter. Only scans from a connected sorter lock the collection. Someone else's sorter lock still keeps other members' saves out."
+      },
+      "pushNotifications": {
+        "name": "Push notifications",
+        "description": "The mobile app can register for push notifications. Each person picks which ones they get in the app under Settings > Notifications: new trade offers, counter offers and declined offers they sent, reservation requests, new marketplace sales and sorter alerts. Mobile app only."
+      },
+      "mobileShopTools": {
+        "name": "Shop tools on phones",
+        "description": "Brings spot checks, counter offers, price labels and packing slips to the mobile app and mobile web. Counter offers also need Counter offers on, and thermal roll labels need Thermal roll labels."
+      },
+      "ledRulesTransfer": {
+        "name": "Export and import light rules",
+        "description": "Copy, export and import light rules as a file on Sounds and lights settings (web and mobile app), to move them to another organization or keep a backup."
+      },
+      "sorterConnectFlow": {
+        "name": "Easier sorter connecting",
+        "description": "Desktop web: a first setup step to name a new sorter and keep it reconnecting automatically, a Reconnect automatically toggle in the sorter menu, a one-click Connect button for the last sorter, and sorter tabs in the top bar (G then 1 to 3) when several are connected."
+      },
+      "feederSetupPrompt": {
+        "name": "Feeder setup prompt",
+        "description": "Desktop app: opens the feeder card setup (sheet side, feed edge and card orientation) the first time a document scanner is used in feeder mode, like the flatbed card position step."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} for {{count}} day",
+      "days_other": "{{rollout}} for {{count}} days",
+      "today": "{{rollout}} since today",
+      "untracked": "{{rollout}} since before change tracking started"
+    },
+    "removalReport": {
+      "heading": "Ready to remove",
+      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "empty": "No flags have been on for everyone long enough to remove yet.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
+      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
     }
   },
   "organizations": {

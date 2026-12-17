@@ -24,26 +24,17 @@ import { PriceLabelSetup } from "@/features/business/components/price-label-setu
 import { PriceLabelSourceFields } from "@/features/business/components/price-label-source-fields";
 import { PriceLabelSheet } from "@/features/business/components/price-label-sheet";
 import { LabelPrintRoot } from "@/components/label-print-root";
-import { isLabelRoll, labelSheetPageCount, labelSheetPrintPageStyle } from "@/lib/label-sheet";
+import { labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { PosExportMenu } from "@/features/business/components/pos-export-menu";
-import {
-  buildPriceLabelItems,
-  labelPriceFormatter,
-  toPriceLabelSource,
-} from "@/features/business/lib/price-labels";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useLabelSheetPreview } from "@/hooks/use-label-sheet-preview";
 import { useLabelSheetPrinting } from "@/hooks/use-label-sheet-printing";
-import {
-  LABEL_SHEET_TEMPLATES,
-} from "@/lib/constants/label-sheets";
 import { ORDERS_PATH } from "@/lib/constants/business";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
 } from "@/lib/constants/nav";
 import {
-  PRICE_LABEL_DEFAULT_VALUES,
   PRICE_LABEL_SOURCE_GUID_PARAM,
   PRICE_LABEL_SOURCE_PARAM,
 } from "@/lib/constants/price-labels";
@@ -54,10 +45,17 @@ import {
 import type { PriceLabelsViewProps } from "@/lib/interfaces/price-labels";
 import { cn } from "@/lib/utils";
 import {
+  buildPriceLabelItems,
+  isLabelRoll,
+  LABEL_SHEET_TEMPLATES,
+  labelPriceFormatter,
+  labelSheetPageCount,
+  PRICE_LABEL_CARDS_MAX,
+  PRICE_LABEL_DEFAULT_VALUES,
   priceLabelOptionsSchema,
+  toPriceLabelSource,
   type PriceLabelOptionsFormValues,
-} from "@/schemas/price-labels.schema";
-import { PRICE_LABEL_CARDS_MAX } from "@magic-vault/shared";
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconInfoCircle, IconPrinter, IconTag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";

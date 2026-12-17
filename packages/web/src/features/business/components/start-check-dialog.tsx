@@ -16,8 +16,6 @@ import type { StartCheckDialogProps } from "@/lib/interfaces/business";
 import {
   accuracyCheckSchema,
   type AccuracyCheckFormValues,
-} from "@/schemas/business.schema";
-import {
   ACCURACY_DEFAULT_SAMPLE_SIZE,
   ACCURACY_SAMPLE_SIZES,
 } from "@magic-vault/shared";

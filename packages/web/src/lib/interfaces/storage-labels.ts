@@ -1,7 +1,8 @@
 import type { StorageLocation } from "@magic-vault/shared";
 import type { STORAGE_LABEL_SHEET_KINDS } from "@/lib/constants/storage-labels";
 import type { CardSheetGrid } from "@/lib/interfaces/card-sheets";
-import type { LabelSheetPageRange, LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
+import type { LabelSheetPageRange } from "@/lib/interfaces/label-sheets";
+import type { LabelSheetTemplate } from "@magic-vault/shared";
 import type { StorageLabelOptionsFormValues } from "@/schemas/storage-labels.schema";
 import type { UseFormReturn } from "react-hook-form";
 

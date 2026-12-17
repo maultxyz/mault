@@ -5,14 +5,34 @@ import {
   FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY,
   fullResolutionScanPhotoSize,
   type CardContour,
+  type Point,
   type ScanOrientation,
 } from "@magic-vault/shared";
 
+export function scaleCardContour(contour: CardContour, scaleX: number, scaleY: number): CardContour {
+  const scale = ({ x, y }: Point): Point => ({ x: x * scaleX, y: y * scaleY });
+  return {
+    topLeft: scale(contour.topLeft),
+    topRight: scale(contour.topRight),
+    bottomRight: scale(contour.bottomRight),
+    bottomLeft: scale(contour.bottomLeft),
+  };
+}
+
 export function fullResolutionScanPhotoDataUrl(
-  frame: HTMLCanvasElement,
-  contour: CardContour,
+  liveFrame: HTMLCanvasElement,
+  fullResolutionFrame: HTMLCanvasElement | null,
+  liveContour: CardContour,
   orientation: ScanOrientation,
 ): string {
+  const frame = fullResolutionFrame ?? liveFrame;
+  const contour = fullResolutionFrame
+    ? scaleCardContour(
+        liveContour,
+        fullResolutionFrame.width / liveFrame.width,
+        fullResolutionFrame.height / liveFrame.height,
+      )
+    : liveContour;
   const { width, height } = fullResolutionScanPhotoSize(contour);
   const upright = dewarpCard(frame, contour, width, height);
   const oriented = orientation === "rotated" ? rotateCanvas180(upright) : upright;

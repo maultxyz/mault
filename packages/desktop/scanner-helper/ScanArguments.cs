@@ -2,7 +2,12 @@ using NAPS2.Scan;
 
 namespace MaultScannerHelper;
 
-public sealed record ScanArguments(Driver Driver, string ScannerId, string ScannerName, string OutputDirectory)
+public sealed record ScanArguments(
+    Driver Driver,
+    string ScannerId,
+    string ScannerName,
+    string OutputDirectory,
+    bool KeepsFeederJobOpen)
 {
     public static ScanArguments Parse(IReadOnlyList<string> arguments)
     {
@@ -16,7 +21,8 @@ public sealed record ScanArguments(Driver Driver, string ScannerId, string Scann
             ParseDriver(Require(values, "--driver")),
             Require(values, "--scanner-id"),
             Require(values, "--scanner-name"),
-            Require(values, "--output-dir"));
+            Require(values, "--output-dir"),
+            values.TryGetValue("--keep-feeder-job-open", out var keepsFeederJobOpen) && keepsFeederJobOpen == "true");
     }
 
     public static Driver ParseDriver(string driverName) => driverName switch

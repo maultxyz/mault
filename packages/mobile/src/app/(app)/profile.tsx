@@ -27,7 +27,8 @@ import { describeUserAgent } from "@/features/account/lib/user-agent";
 import { SeasonalDecorSection } from "@/features/seasonal/components/seasonal-decor-section";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
-import { getSessionToken, refreshOrganizations, signOut, useSession } from "@/lib/auth/session";
+import { signOutAndForgetPushDevice } from "@/features/push-notifications/lib/sign-out";
+import { getSessionToken, refreshOrganizations, useSession } from "@/lib/auth/session";
 import { AUTH_PROVIDER } from "@/lib/constants/config";
 import { formatShortDate } from "@/lib/dates";
 import type { AuthSessionRow } from "@/lib/interfaces/auth";
@@ -78,7 +79,7 @@ export default function ProfileScreen() {
     onSuccess: (_, row) => {
       if (row.token === currentToken) {
         queryClient.clear();
-        void signOut();
+        void signOutAndForgetPushDevice();
         return;
       }
       setMessage({ tone: "success", text: t("account.profile.sessions.revoked") });

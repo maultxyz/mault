@@ -21,6 +21,15 @@ export function loadFeederCardSetup(scannerKey: string): FeederCardSetup {
   }
 }
 
+export function hasStoredFeederCardSetup(scannerKey: string): boolean {
+  try {
+    const raw = localStorage.getItem(FEEDER_CARD_SETUP_STORAGE_KEY_PREFIX + scannerKey);
+    return !!raw && feederCardSetupSchema.safeParse(JSON.parse(raw)).success;
+  } catch {
+    return false;
+  }
+}
+
 export function storeFeederCardSetup(scannerKey: string, setup: FeederCardSetup) {
   try {
     localStorage.setItem(
@@ -44,6 +53,29 @@ export function otherSideMirrorAxis(
   rotationDegrees: FeederCardRotationDegrees,
 ): ScanPageMirrorAxis {
   return rotationDegrees === 90 || rotationDegrees === 270 ? "vertical" : "horizontal";
+}
+
+export async function decodeRotatedScanPage(
+  page: File,
+  rotationDegrees: FeederCardRotationDegrees,
+): Promise<ImageBitmap> {
+  const bitmap = await createImageBitmap(page);
+  if (rotationDegrees === 0) return bitmap;
+  const canvas = document.createElement("canvas");
+  try {
+    const swapsSides = rotationDegrees === 90 || rotationDegrees === 270;
+    canvas.width = swapsSides ? bitmap.height : bitmap.width;
+    canvas.height = swapsSides ? bitmap.width : bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not get canvas context");
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate((rotationDegrees * Math.PI) / 180);
+    context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+    return await createImageBitmap(canvas);
+  } finally {
+    bitmap.close();
+    releaseCanvases([canvas]);
+  }
 }
 
 export async function rotateScanPage(

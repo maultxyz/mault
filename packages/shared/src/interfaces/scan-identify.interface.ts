@@ -69,12 +69,16 @@ export interface ScanImageSearchOptions<T extends ScanImageCandidate> {
   ocrMode?: ScanOcrMode | ((candidate: T) => ScanOcrMode);
   search: (
     orientation: ScanOrientation,
-    reportImageResult: (imageResult: CardSearchResult) => void,
+    reportImageResult: (
+      imageResult: CardSearchResult,
+      candidate?: T,
+    ) => void,
   ) => Promise<T>;
   readText?: (
     candidate: T,
   ) => Promise<(T & { ocr: OcrDiagnostics | null }) | null>;
   onImageMatchBeforeText?: (image: T & { alternate: T | null }) => void;
+  routesEarlyBeforeEveryScanText?: boolean;
 }
 
 export interface ScanImageSearchOutcome<T extends ScanImageCandidate> {
@@ -85,14 +89,28 @@ export interface ScanImageSearchOutcome<T extends ScanImageCandidate> {
   lowConfidenceMatch: boolean;
 }
 
+export interface IdentifyRequestAttempt {
+  attempt: number;
+  timeoutMs: number | undefined;
+}
+
 export interface IdentifyRequestRetryOptions {
   retryDelaysMs?: readonly number[];
+  timeoutsMs?: readonly number[];
   wait?: (delayMs: number) => Promise<void>;
 }
 
 export interface CardSettleObservation {
   cardPresent: boolean;
   contour: CardContour | null;
+  sharpness?: number | null;
+}
+
+export interface SharpnessBaseline {
+  record: (sharpness: number | null | undefined) => void;
+  isSharpEnough: (sharpness: number | null | undefined) => boolean;
+  minimumSharpness: () => number | null;
+  reset: () => void;
 }
 
 export interface CardSettleTracker {

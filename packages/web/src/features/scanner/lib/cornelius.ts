@@ -53,6 +53,8 @@ export async function detectCardCorners(
     );
   } else if (detection.rejectReason === "unusable_quad") {
     scanWarn("[scanner] card rejected: corners formed an unusable quad");
+  } else if (detection.rejectReason === "implausible_outline") {
+    scanWarn("[scanner] card rejected: the outline is not shaped like a card");
   }
 
   return detection;

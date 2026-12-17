@@ -1,12 +1,11 @@
-import type { OcrRegion } from "@magic-vault/shared";
 import {
   OCR_ANCHOR_HEIGHT_WEIGHT,
   OCR_ANCHOR_MIN_LINE_HEIGHT_RATIO,
   OCR_SEARCH_MARGIN_X,
   OCR_SEARCH_MARGIN_Y,
-} from "./constants/ocr";
-import type { OcrAnchor } from "./interfaces/ocr";
-import type { OcrBox, OcrPageLine } from "./interfaces/ocr-calibration";
+} from "./constants/ocr-pipeline.constant";
+import type { OcrRegion } from "./interfaces/ocr-region.interface";
+import type { OcrAnchor, OcrBox, OcrPageLine } from "./interfaces/ocr-pipeline.interface";
 
 export function regionBox(region: OcrRegion): OcrBox {
   return {

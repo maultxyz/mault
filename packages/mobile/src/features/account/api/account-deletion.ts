@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { AccountDeletionPlan, AccountDeletionRequest, Result } from "@magic-vault/shared";
 import { apiRequest, unwrap } from "@/lib/api/client";
+import { forgetPushDevice } from "@/features/push-notifications/lib/push-device";
 import { neonAuthRequest } from "@/lib/auth/neon-backend";
 import { getSessionToken } from "@/lib/auth/session";
 
@@ -29,6 +30,7 @@ export const authSessionCreatedAtQueryOptions = () =>
 
 export async function deleteAccount({ plan, email, password }: AccountDeletionRequest): Promise<void> {
   if (password) await neonAuthRequest("/sign-in/email", token(), { email, password });
+  await forgetPushDevice();
   for (const organization of plan.organizations) {
     if (organization.isDeletedWithAccount) {
       await unwrap(

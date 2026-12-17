@@ -1,4 +1,4 @@
-import { LABEL_SHEET_DEFAULT_TEMPLATE_ID } from "@/lib/constants/label-sheets";
+import { LABEL_SHEET_DEFAULT_TEMPLATE_ID } from "@magic-vault/shared";
 import type {
   BatchDividerSheetLayout,
   StorageLabelSheetKind,

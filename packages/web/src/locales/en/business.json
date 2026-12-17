@@ -192,7 +192,8 @@
     "reservations": "Reservations",
     "sales": "Sales",
     "catalogs": "Catalogs",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "accuracy": "Spot checks"
   },
   "offerEditor": {
     "title": "Offer for {{name}}",
@@ -893,6 +894,7 @@
     }
   },
   "accuracy": {
+    "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
     "pickCollection": "Choose a collection to check",
     "startButton": "Start spot check",
     "startTitle": "Start a spot check",
@@ -914,6 +916,7 @@
     },
     "statsNote": "Corrections only count mistakes someone noticed. A spot check estimates the ones nobody has looked at yet.",
     "checks": "Spot checks",
+    "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} checked · Accuracy {{estimate}} ({{range}})",
     "noChecks": "No spot checks yet",
     "noChecksDescription": "Check a sample before listing a batch to know how much to trust it.",
     "checked": "Checked",

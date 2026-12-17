@@ -112,6 +112,7 @@ export interface PiScanLive {
   lastScannedCardBinNumber: number | null;
   storageBatchStartBins: Set<number>;
   lastMatchedOrientation: "upright" | "rotated" | null;
+  sharpnessBaseline: import("@magic-vault/shared").SharpnessBaseline;
   removalEnabled: boolean;
   removalBinNumber: number | null;
   removalEntries: ScanRemovalEntry[];

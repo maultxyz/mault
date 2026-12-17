@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
 import {
-  isLabelRoll,
   isLabelSheetPageVisible,
-  labelSheetPageCount,
   labelSheetPreviewPageRange,
   labelSheetPrintPageStyle,
-  layoutLabelSheetPages,
 } from "@/lib/label-sheet";
+import {
+  isLabelRoll,
+  LABEL_SHEET_TEMPLATES,
+  labelSheetPageCount,
+  layoutLabelSheetPages,
+} from "@magic-vault/shared";
 
 describe("layoutLabelSheetPages", () => {
   const template = LABEL_SHEET_TEMPLATES["avery-5160"];

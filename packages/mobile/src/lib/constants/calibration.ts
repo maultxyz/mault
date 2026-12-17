@@ -4,6 +4,8 @@ import type {
   DeviceToggleKey,
   ModuleDelayField,
   ServoConfig,
+  SetupIntroPartConfig,
+  SetupIrSeen,
   SetupServoPosition,
 } from "@/lib/interfaces/calibration";
 
@@ -20,14 +22,33 @@ export const SERVOS: ServoConfig[] = [
 ];
 
 export const SETUP_SERVO_POSITIONS: SetupServoPosition[] = [
-  { servo: "bottom", position: "closed", calKey: "bottomClosed" },
-  { servo: "bottom", position: "open", calKey: "bottomOpen" },
-  { servo: "paddle", position: "closed", calKey: "paddleClosed" },
-  { servo: "paddle", position: "open", calKey: "paddleOpen" },
-  { servo: "pusher", position: "neutral", calKey: "pusherNeutral" },
-  { servo: "pusher", position: "left", calKey: "pusherLeft" },
-  { servo: "pusher", position: "right", calKey: "pusherRight" },
+  { servo: "bottom", position: "closed", calKey: "bottomClosed", restKey: "bottomClosed" },
+  { servo: "bottom", position: "open", calKey: "bottomOpen", restKey: "bottomClosed" },
+  { servo: "paddle", position: "closed", calKey: "paddleClosed", restKey: "paddleClosed" },
+  { servo: "paddle", position: "open", calKey: "paddleOpen", restKey: "paddleClosed" },
+  { servo: "pusher", position: "neutral", calKey: "pusherNeutral", restKey: "pusherNeutral" },
+  { servo: "pusher", position: "left", calKey: "pusherLeft", restKey: "pusherNeutral" },
+  { servo: "pusher", position: "right", calKey: "pusherRight", restKey: "pusherNeutral" },
 ];
+
+export const SETUP_INTRO_PARTS: SetupIntroPartConfig[] = [
+  { key: "feeder", icon: "refresh" },
+  { key: "module", icon: "layout" },
+  { key: "bottom", icon: "arrowDown" },
+  { key: "paddle", icon: "switchSides" },
+  { key: "pusher", icon: "arrowRight" },
+];
+
+export const FEEDER_STOP_GUIDE_STEPS = ["zero", "stops", "starts", "middle"] as const;
+
+export const PUSHER_SUGGESTED_OFFSET_PERCENT = { min: 10, max: 12 };
+
+export const SETUP_IR_POLL_MS = 300;
+export const SETUP_IR_RESPONSE_TIMEOUT_MS = 1000;
+
+export function emptySetupIrSeen(): SetupIrSeen {
+  return { modules: new Set(), hopper: false };
+}
 
 export const MODULE_DELAY_FIELDS: ModuleDelayField[] = ["paddleOpenDelay", "pusherHoldDuration", "paddleCloseDelay"];
 
@@ -48,6 +69,7 @@ export const FEEDER_PULSE_DURATION_SLIDER_MAX = 500;
 export const FEEDER_PAUSE_DURATION_SLIDER_MAX = 1_000;
 export const FEEDER_SETTLE_DURATION_SLIDER_MAX = 2_000;
 export const FEEDER_REVERSE_DURATION_SLIDER_MAX = 1_000;
+export const FEEDER_STOP_PULSE_SLIDER_RANGE = 50;
 
 export const PUSHER_NEUTRAL_OFFSET_WARNING_THRESHOLD_PERCENT = 16;
 export const PUSHER_NEUTRAL_OFFSET_WARNING_THRESHOLD = Math.round(

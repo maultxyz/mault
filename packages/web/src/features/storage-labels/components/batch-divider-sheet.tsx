@@ -9,7 +9,8 @@ import type {
   BatchDividerSheetProps,
   BatchDividerTextLine,
 } from "@/lib/interfaces/storage-labels";
-import { fittedLabelFontSize, isLabelSheetPageVisible } from "@/lib/label-sheet";
+import { isLabelSheetPageVisible } from "@/lib/label-sheet";
+import { fittedLabelFontSize } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }: BatchDividerSheetProps) {

@@ -1,0 +1,56 @@
+import {
+  PUSH_NOTIFICATION_KINDS,
+  PUSH_NOTIFICATION_LOCALES,
+  type PushNotificationKind,
+  type PushNotificationLocale,
+} from "@magic-vault/shared";
+import { PUSH_NOTIFICATION_MESSAGES } from "../constants/push-notifications";
+import type {
+  PushNotificationEvent,
+  PushNotificationText,
+} from "../interfaces/push-notifications";
+
+export function toPushNotificationLocale(value: string): PushNotificationLocale {
+  return PUSH_NOTIFICATION_LOCALES.find((locale) => locale === value) ?? "en";
+}
+
+export function toPushNotificationKinds(values: readonly string[]): PushNotificationKind[] {
+  return PUSH_NOTIFICATION_KINDS.filter((kind) => values.includes(kind));
+}
+
+function eventPlaceholders(event: PushNotificationEvent): Record<string, string> {
+  switch (event.type) {
+    case "tradeOfferReceived":
+      return { guestName: event.guestName };
+    case "tradeOfferCountered":
+    case "tradeOfferDeclined":
+      return { orgName: event.orgName };
+    case "reservationRequested":
+      return { guestName: event.guestName, cardCount: String(event.cardCount) };
+    case "marketplaceSale":
+      return { orderName: event.orderName };
+    case "sorterAlert":
+      return {
+        details: event.sorterName ? `${event.sorterName}: ${event.alertTitle}` : event.alertTitle,
+      };
+  }
+}
+
+function fillTemplate(template: string, placeholders: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => placeholders[key] ?? match);
+}
+
+export function buildPushNotificationText(
+  event: PushNotificationEvent,
+  locale: string,
+): PushNotificationText {
+  const template = PUSH_NOTIFICATION_MESSAGES[toPushNotificationLocale(locale)][event.type];
+  const body =
+    event.type === "reservationRequested" && event.cardCount === 1 && template.bodyForOne
+      ? template.bodyForOne
+      : template.body;
+  return {
+    title: template.title,
+    body: fillTemplate(body, eventPlaceholders(event)),
+  };
+}

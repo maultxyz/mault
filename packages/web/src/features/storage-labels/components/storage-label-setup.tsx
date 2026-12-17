@@ -1,9 +1,8 @@
 import { LabelSetupPanel } from "@/components/label-print-layout";
 import { LabelSheetOptionFields } from "@/components/label-sheet-option-fields";
 import { Switch } from "@/components/ui/switch";
-import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
 import type { StorageLabelSetupProps } from "@/lib/interfaces/storage-labels";
-import { isLabelRoll } from "@/lib/label-sheet";
+import { isLabelRoll, LABEL_SHEET_TEMPLATES } from "@magic-vault/shared";
 import { Controller, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 

@@ -13,6 +13,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
+import { useLedRulesTransferEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useLedRulesTransfer } from "@/features/led-rules/api/use-led-rules-transfer";
 import { ledStepText } from "@/features/led-rules/lib/led-step-text";
 import { summarizeRulesPlainly } from "@/features/rules/lib/rules";
 import { RuleEnabledSwitch } from "@/features/settings/components/rule-enabled-switch";
@@ -41,6 +43,8 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
   const copyKey = withSounds ? "settings.ledRules.unified" : "settings.ledRules";
   const eventRules = orderedRules.filter((rule) => rule.trigger === "event");
   const cardRules = orderedRules.filter((rule) => rule.trigger === "card");
+  const canTransferRules = useLedRulesTransferEnabled();
+  const transfer = useLedRulesTransfer(rulesQuery.data ?? [], gameGuid, collection?.game?.key ?? null, withSounds);
 
   const openRule = (rule?: LedRule, trigger?: LedRule["trigger"]) =>
     router.push({
@@ -163,6 +167,34 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
           </>
         ) : null}
       </SettingsSection>
+
+      {canTransferRules ? (
+        <SettingsSection
+          title={t("settings.ledRules.transfer.heading")}
+          description={t("settings.ledRules.transfer.description")}
+        >
+          <ListGroup>
+            <ListRow
+              icon="copy"
+              title={t("settings.ledRules.transfer.copy")}
+              disabled={!transfer.canExport}
+              onPress={transfer.copy}
+            />
+            <ListRow
+              icon="share"
+              title={t("settings.ledRules.transfer.export")}
+              disabled={!transfer.canExport}
+              onPress={transfer.share}
+            />
+            <ListRow
+              icon="upload"
+              title={t(transfer.isImporting ? "settings.ledRules.transfer.importing" : "settings.ledRules.transfer.import")}
+              disabled={!rulesQuery.data || atLightRuleLimit || transfer.isImporting}
+              onPress={transfer.importFile}
+            />
+          </ListGroup>
+        </SettingsSection>
+      ) : null}
 
       <OptionSheet
         visible={!!ruleActions}

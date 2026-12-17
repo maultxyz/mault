@@ -5,6 +5,7 @@ import type {
   PublicTradeOffer,
   TradeOffer,
   TradeOfferCardGroup,
+  TradeOfferCardOption,
   TradeOfferCash,
   TradeOfferCounterTerms,
   TradeOfferPickListItem,
@@ -117,6 +118,21 @@ export interface InPersonGivenTradeCard {
   name: string;
   subtitle: string;
   imageUrl: string | null;
+}
+
+export interface TradeGivenCardSearchProps {
+  selectedScanIds: string[];
+  onAdd: (card: InPersonGivenTradeCard) => boolean;
+}
+
+export interface TradeCatalogCardSearchProps {
+  collectionGuid: string;
+  gameKey: string;
+  onAdd: (option: TradeOfferCardOption) => boolean;
+}
+
+export interface TradeOfferCounterFormProps {
+  offer: TradeOffer;
 }
 
 export interface TradeOfferReviewSkeletonProps {

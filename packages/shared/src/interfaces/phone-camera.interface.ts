@@ -1,3 +1,4 @@
+import type { SharpnessBaseline } from "./scan-identify.interface";
 import type { CardContour, ScanRegion } from "./scanner.interface";
 
 export type PhoneCameraMessageKind =
@@ -22,6 +23,7 @@ export interface PhoneCameraCardObservation {
   cardPresent: boolean;
   contour: CardContour | null;
   frameLongSidePx: number;
+  sharpness?: number | null;
 }
 
 export interface WaitUntilCardSettlesOptions {
@@ -29,4 +31,5 @@ export interface WaitUntilCardSettlesOptions {
   maxWaitMs: number;
   isCancelled?: () => boolean;
   minimumGapBetweenObservationsMs?: number;
+  sharpnessBaseline?: SharpnessBaseline;
 }

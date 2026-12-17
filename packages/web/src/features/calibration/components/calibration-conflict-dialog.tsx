@@ -15,10 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { groupDifferences } from "@/features/calibration/lib/stored-calibration";
 import type { CalibrationConflictDialogProps } from "@/lib/interfaces/calibration";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
+import { groupDifferences } from "@magic-vault/shared";
 
 export function CalibrationConflictDialog({
   conflict,

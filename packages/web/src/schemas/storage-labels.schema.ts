@@ -3,7 +3,7 @@ import { STORAGE_LABEL_SHEET_KINDS } from "@/lib/constants/storage-labels";
 import {
   labelSheetOptionsShape,
   refineLabelSheetStartPosition,
-} from "@/schemas/label-sheets.schema";
+} from "@magic-vault/shared";
 
 export const storageLabelOptionsSchema = z
   .object({

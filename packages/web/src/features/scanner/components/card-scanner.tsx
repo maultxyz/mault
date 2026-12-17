@@ -19,6 +19,7 @@ import { useStandaloneDocumentFeeder } from "@/features/scanner/api/use-standalo
 import { FlatbedPlacementDialog } from "@/features/scanner/components/flatbed-placement-dialog";
 import { FeederCardSetupDialog } from "@/features/scanner/components/feeder-card-setup-dialog";
 import { documentScanErrorMessage } from "@/features/scanner/lib/document-scan-errors";
+import { releaseDocumentScannerPages } from "@/features/scanner/lib/scan-page-source";
 import { usePiScanSession } from "@/features/scanner/api/use-pi-scan-session";
 import {
   useLinkedPiScanTarget,
@@ -50,11 +51,14 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHost } from "@/hooks/use-pi-host";
 import { useRole } from "@/hooks/use-role";
 import {
+  DOCUMENT_SCANNER_EARLY_FEED_FLAG,
+  DOCUMENT_SCANNER_SPEEDUPS_FLAG,
   PAUSE_WHEN_HIDDEN_STATUSES,
   PAUSED_AFTER_UNMATCHED_SCANS_TOAST_ID,
   PAUSED_TAB_HIDDEN_TOAST_ID,
   SESSION_TIMER_RUNNING_STATUSES,
   STATION_ATTENTION_FIXES,
+  FEEDER_SETUP_PROMPT_FLAG,
 } from "@/lib/constants/scanner";
 import { cn } from "@/lib/utils";
 import type {
@@ -123,6 +127,7 @@ export function CardScanner({
     setAutoFeed,
     registerCardArrivedHook,
     registerFeedSource,
+    setPendingCardArrival,
     feedOneCard,
     registerPauseHook,
     registerResumeHook,
@@ -179,10 +184,15 @@ export function CardScanner({
     documentScannerMode,
     isSimulatedDocumentScanner,
     feedDocumentScannerCard,
+    prefetchDocumentScannerCard,
+    discardPrefetchedDocumentScannerCard,
     scanFlatbedCard,
     takeDocumentScannerPages,
     flatbedPlacement,
+    isFeederCardSetupSaved,
   } = useCameraContext();
+  const promptsFeederSetup = useFeatureFlag(FEEDER_SETUP_PROMPT_FLAG);
+  const feederCardSetupPromptedRef = useRef<string | null>(null);
   const { t: tCards } = useTranslation("cards");
   const [flatbedPlacementOpen, setFlatbedPlacementOpen] = useState(false);
   const [feederCardSetupOpen, setFeederCardSetupOpen] = useState(false);
@@ -309,6 +319,8 @@ export function CardScanner({
     stopPhonePairing,
     hasStillPhoto,
     isAtScanLimit,
+    beginDocumentScannerFeedTiming,
+    measureDocumentScannerCardLanding,
   } = useCardScanner({
     pileScope: scansIntoPile ? scanPile.scope : null,
     onSearchResults: (
@@ -756,7 +768,7 @@ export function CardScanner({
     readIR,
     scanFlatbedCard,
     discardDocumentScannerPage: () => {
-      takeDocumentScannerPages();
+      releaseDocumentScannerPages(takeDocumentScannerPages());
     },
     onCardReady: handleCardArrived,
     onScanFailed: (reason) =>
@@ -767,19 +779,39 @@ export function CardScanner({
       toast.error(t("documentScannerFeed.moduleOneNotEmpty")),
   });
 
+  const isDocumentScannerSpeedupsEnabled = useFeatureFlag(DOCUMENT_SCANNER_SPEEDUPS_FLAG);
+  const isDocumentScannerEarlyFeedEnabled = useFeatureFlag(DOCUMENT_SCANNER_EARLY_FEED_FLAG);
+  const feedDocumentScannerCardWithTiming = useCallback(async () => {
+    const feedTiming = beginDocumentScannerFeedTiming();
+    const result = await feedDocumentScannerCard();
+    feedTiming?.finish(result);
+    return result;
+  }, [beginDocumentScannerFeedTiming, feedDocumentScannerCard]);
+
   const isFeederMode =
     cameraSource === "document-scanner" &&
     documentScannerMode === "feeder" &&
     isCameraActive;
   const isStandaloneFeederMode = isFeederMode && !isConnected;
 
+  useEffect(() => {
+    if (!promptsFeederSetup || !isFeederMode || isFeederCardSetupSaved || !selectedCameraId) return;
+    if (feederCardSetupPromptedRef.current === selectedCameraId) return;
+    feederCardSetupPromptedRef.current = selectedCameraId;
+    setFeederCardSetupOpen(true);
+  }, [promptsFeederSetup, isFeederMode, isFeederCardSetupSaved, selectedCameraId]);
+
   const standaloneFeeder = useStandaloneDocumentFeeder({
     isEnabled: isStandaloneFeederMode,
     isAutoFeedEnabled: autoFeed,
     scannerStatus: status,
-    feedDocumentScannerCard,
+    feedDocumentScannerCard: feedDocumentScannerCardWithTiming,
+    prefetchDocumentScannerCard: isDocumentScannerSpeedupsEnabled
+      ? prefetchDocumentScannerCard
+      : undefined,
+    discardPrefetchedDocumentScannerCard,
     discardDocumentScannerPage: () => {
-      takeDocumentScannerPages();
+      releaseDocumentScannerPages(takeDocumentScannerPages());
     },
     onCardReady: handleCardArrived,
     onHopperEmpty: () => {
@@ -811,11 +843,18 @@ export function CardScanner({
   useEffect(() => {
     if (cameraSource !== "document-scanner" || documentScannerMode !== "feeder")
       return;
-    return registerFeedSource(() =>
-      feedCardFromDocumentScanner({
-        feedDocumentScannerCard,
-        readIR,
-        ignoreIrSensors,
+    const identifiesBeforeCardLands =
+      isDocumentScannerSpeedupsEnabled && !ignoreIrSensors && !isSimulatedDocumentScanner;
+    return registerFeedSource(
+      (feedOptions) =>
+        feedCardFromDocumentScanner({
+          feedDocumentScannerCard: feedDocumentScannerCardWithTiming,
+          readIR,
+          ignoreIrSensors,
+          moduleOneIsClear: feedOptions?.moduleOneIsClear,
+          identifiesBeforeCardLands,
+          onCardArrivalPending: setPendingCardArrival,
+          onCardLanding: measureDocumentScannerCardLanding,
         describeScannerError: (reason) =>
           documentScanErrorMessage(tCards, reason),
         deliverCardWithSorterFeeder: isSimulatedDocumentScanner
@@ -829,12 +868,17 @@ export function CardScanner({
         cardDidNotArriveMessage: t("documentScannerFeed.cardDidNotArrive"),
         moduleOneNotEmptyMessage: t("documentScannerFeed.moduleOneNotEmpty"),
       }),
+      { feedsEarlyWhenModuleOneClears: isDocumentScannerEarlyFeedEnabled && !ignoreIrSensors },
     );
   }, [
     cameraSource,
     documentScannerMode,
     registerFeedSource,
-    feedDocumentScannerCard,
+    setPendingCardArrival,
+    measureDocumentScannerCardLanding,
+    feedDocumentScannerCardWithTiming,
+    isDocumentScannerSpeedupsEnabled,
+    isDocumentScannerEarlyFeedEnabled,
     isSimulatedDocumentScanner,
     sendRequest,
     readIR,
@@ -920,16 +964,19 @@ export function CardScanner({
 
   const canScan = isCameraActive;
   const wasReadyRef = useRef(canScan);
+  const pausedByCameraLossRef = useRef(false);
   useEffect(() => {
     if (piScan.cameraReady) {
       wasReadyRef.current = canScan;
       return;
     }
     if (!canScan && wasReadyRef.current) {
+      pausedByCameraLossRef.current = status !== "paused";
       handlePause();
     }
-    if (canScan && !wasReadyRef.current && status === "paused") {
-      handleResume();
+    if (canScan && !wasReadyRef.current) {
+      if (status === "paused" && pausedByCameraLossRef.current) handleResume();
+      pausedByCameraLossRef.current = false;
     }
     wasReadyRef.current = canScan;
   }, [canScan, handlePause, handleResume, piScan.cameraReady, status]);

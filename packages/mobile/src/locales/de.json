@@ -796,9 +796,8 @@
     },
     "setup": {
       "title": "Schließe die Einrichtung dieses Sortierers ab",
-      "description": "Kalibriere zuerst die Servos unter Kalibrierung. Tippe dann auf Einrichtung abschließen: Der Sortierer führt einen Selbsttest aus und ist nach bestandenem Test bereit zum Scannen.",
-      "failed": "Die Einrichtung wurde nicht abgeschlossen. Prüfe, ob der Selbsttest besteht und du online bist, und versuch es noch einmal.",
-      "finish": "Einrichtung abschließen"
+      "description": "Kalibriere diesen Sortierer mit dem Einrichtungsassistenten. Am Ende führt er einen Selbsttest aus und ist nach bestandenem Test bereit zum Scannen.",
+      "start": "Sortierer einrichten"
     },
     "runSelfTest": "Selbsttest ausführen",
     "startScanning": "Scannen starten",
@@ -2451,7 +2450,11 @@
       "reverseDurationLabel": "Nach dem Einzug zurückrollen (ms)",
       "reverseDurationDescription": "Sobald eine Karte Modul 1 erreicht, dreht die Rolle so lange rückwärts, damit die nächste Karte im Magazin zurückgezogen wird, statt nachzurutschen und doppelt eingezogen zu werden. 0 schaltet es aus.",
       "reverseSpeedLabel": "Rückrollgeschwindigkeit",
-      "off": "Aus"
+      "off": "Aus",
+      "stopPulseLabel": "Haltepunkt",
+      "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
+      "stopPulseDefault": "Standard ({{pulse}})",
+      "resetStopPulse": "Haltepunkt zurücksetzen"
     },
     "feederTest": {
       "heading": "Zuführungstest",
@@ -2706,6 +2709,184 @@
       },
       "timings": "Typisch {{typical}} ms, erster Durchlauf {{first}} ms",
       "finished": "Benchmark abgeschlossen"
+    },
+    "storedCalibration": {
+      "title": "Kalibrierung weicht vom Sortierer ab",
+      "description": "Auf {{name}} ist eine Kalibrierung gespeichert, die nicht mit der in der App gespeicherten übereinstimmt. Wähle, welche du behalten möchtest.",
+      "setting": "Einstellung",
+      "app": "App",
+      "sorter": "Sortierer",
+      "module": "Modul {{module}}",
+      "feeder": "Zuführung",
+      "hint": "Mit der Kalibrierung der App wird die des Sortierers überschrieben. Mit der des Sortierers werden seine Werte in der App gespeichert.",
+      "useSorter": "Vom Sortierer",
+      "useApp": "Aus der App",
+      "rowLabel": "{{setting}}: App {{app}}, Sortierer {{sorter}}",
+      "fields": {
+        "bottomClosed": "Boden geschlossen",
+        "bottomOpen": "Boden offen",
+        "paddleClosed": "Klappen geschlossen",
+        "paddleOpen": "Klappen offen",
+        "pusherLeft": "Schieber links",
+        "pusherNeutral": "Schieber neutral",
+        "pusherRight": "Schieber rechts",
+        "pusherHoldDuration": "Haltezeit Schieber (ms)",
+        "paddleCloseDelay": "Schließverzögerung Klappen (ms)",
+        "paddleOpenDelay": "Öffnungsverzögerung Klappen (ms)",
+        "speed": "Geschwindigkeit",
+        "duration": "Zeitlimit (ms)",
+        "pulseDuration": "Impuls (ms)",
+        "pauseDuration": "Pause (ms)",
+        "settleDuration": "Verzögerung letzte Erkennung (ms)",
+        "reverseSpeed": "Rücklaufgeschwindigkeit",
+        "reverseDuration": "Rücklaufzeit (ms)"
+      },
+      "toasts": {
+        "adopted": "Kalibrierung des Sortierers in der App gespeichert",
+        "adoptFailed": "Kalibrierung des Sortierers konnte nicht gespeichert werden, die der App wird verwendet"
+      }
+    },
+    "setupWizard": {
+      "completeFailed": "Der Abschluss der Einrichtung konnte nicht gespeichert werden. Versuche es noch einmal.",
+      "title": "Sortierer einrichten",
+      "stepCounter": "Schritt {{current}} von {{total}}",
+      "skip": "Einrichtung überspringen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "finish": "Fertig",
+      "percent": "{{value}} %",
+      "positionLabel": "Position",
+      "intro": {
+        "heading": "Lass uns diesen Sortierer kalibrieren",
+        "body": "Jeder Servo hält an einer leicht anderen Stelle, deshalb muss jede Position einmal eingestellt werden, bevor dieser Sortierer laufen kann. Hier gehst du sie nacheinander durch. Jeder Schieberegler bewegt den echten Servo, während du ziehst, also behalte den Sortierer beim Einstellen im Blick.",
+        "parts": {
+          "feeder": {
+            "name": "Zuführung",
+            "desc": "Die Rolle unter dem Trichter, die jeweils eine Karte in Modul 1 zieht."
+          },
+          "module": {
+            "name": "Module",
+            "desc": "Die gestapelten Sortierstufen. Jedes fängt die Karte auf und schiebt sie in eines seiner zwei Fächer oder lässt sie ins Modul darunter fallen."
+          },
+          "bottom": {
+            "name": "Bodenklappe",
+            "desc": "Die Klappe am Boden jedes Moduls. Geschlossen hält sie die Karte, offen lässt sie sie ins nächste Modul fallen."
+          },
+          "paddle": {
+            "name": "Paddel",
+            "desc": "Die seitlichen Tore. Sie halten die Karte und öffnen sich, damit sie hinausgeschoben werden kann."
+          },
+          "pusher": {
+            "name": "Schieber",
+            "desc": "Der Arm, der die Karte seitlich in ein Fach schiebt."
+          }
+        },
+        "skipNote": "Du kannst das überspringen und später unter Kalibrierung kalibrieren."
+      },
+      "moduleCount": {
+        "heading": "Wie viele Module hat dieser Sortierer?",
+        "body": "Zähle die gestapelten Sortiermodule, ohne die Zuführung. Jedes Modul bringt zwei Fächer."
+      },
+      "servos": {
+        "bottom": "Die Bodenklappe ist der Boden des Moduls. Sie hält die Karte, während das Modul entscheidet, wohin sie geht.",
+        "paddle": "Die Paddel sind die seitlichen Tore. Sie halten die Karte, bis sie in ein Fach geschoben wird.",
+        "pusher": "Der Schieber ist der Arm, der die Karte seitlich aus dem Modul in eines seiner zwei Fächer schiebt."
+      },
+      "positions": {
+        "bottomClosed": {
+          "title": "Bodenklappe: geschlossen",
+          "body": "Ziehe, bis die Bodenklappe den Boden des Moduls verschließt, sodass eine aufliegende Karte nicht durchfallen kann. Sie muss nicht ganz waagerecht sein. Hör auf, sobald sie zu ist; weiter drücken belastet den Servo."
+        },
+        "bottomOpen": {
+          "title": "Bodenklappe: offen",
+          "body": "Ziehe, bis die Bodenklappe ganz aufschwingt und eine Karte sauber ins Modul darunter fallen würde. Hör dort auf, wo sie sich nicht mehr bewegt."
+        },
+        "paddleClosed": {
+          "title": "Paddel: geschlossen",
+          "body": "Ziehe, bis die Paddel zugehen und eine Karte festhalten, ohne sie einzuklemmen."
+        },
+        "paddleOpen": {
+          "title": "Paddel: offen",
+          "body": "Ziehe, bis die Paddel weit genug offen sind, damit eine Karte seitlich hinausgleiten kann."
+        },
+        "pusherNeutral": {
+          "title": "Schieber: neutral",
+          "body": "Ziehe, bis der Arm mittig und außerhalb des Kartenwegs steht, sodass Karten gerade an ihm vorbeifallen."
+        },
+        "pusherLeft": {
+          "title": "Schieber: links",
+          "body": "Ziehe, bis der Arm zur Innenwand des Moduls schwingt und eine Karte, von vorne gesehen, rechts hinausschiebt. Stoppe, bevor der Arm die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt. Der Schieber muss die Wand nicht treffen, um die Karte hinauszuschleudern, und Druck dagegen belastet den Servo."
+        },
+        "pusherRight": {
+          "title": "Schieber: rechts",
+          "body": "Jetzt in die andere Richtung: Ziehe, bis der Arm zur Innenwand auf der anderen Seite schwingt und eine Karte, von vorne gesehen, links hinausschiebt. Stoppe auch hier, bevor er die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt."
+        }
+      },
+      "irSensors": {
+        "heading": "Sensoren prüfen",
+        "body": "Jedes Modul hat am Tor einen Infrarotsensor, der erkennt, wenn eine Karte ankommt, und ein weiterer im Trichter erkennt, ob Karten warten. Halte nacheinander eine Karte vor jeden Sensor und beobachte, wie seine Zeile aufleuchtet. Jeder Sensor bekommt einen Haken, sobald er eine Karte erkannt hat.",
+        "moduleSensor": "Tor von Modul {{module}}",
+        "moduleHint": "Halte eine Karte dorthin, wo die Karte in diesem Modul liegt.",
+        "hopperSensor": "Trichter",
+        "hopperHint": "Lege ein paar Karten in den Trichter.",
+        "present": "Karte",
+        "clear": "Frei",
+        "verified": "Sensor geprüft",
+        "waiting": "Warte auf den ersten Messwert vom Sortierer…",
+        "footnote": "Ein Sensor, der nie aufleuchtet, ist meist nicht eingesteckt, am falschen Pin angeschlossen oder zeigt nicht auf den Kartenweg. Du kannst weitermachen und das später beheben. Leuchtet ein Sensor auf, obwohl nichts vor ihm ist, oder erkennt er eine Karte nur direkt davor, drehe an der Schraube in seinem blauen Gehäuse (dem Potentiometer), bis er eine Karte in 2,5 cm Entfernung erkennt."
+      },
+      "feederStop": {
+        "heading": "Haltepunkt der Zuführung",
+        "body": "Jeder Zuführmotor hat einen etwas anderen Punkt, an dem er stillsteht. Bei jeder Änderung läuft die Rolle kurz mit 0 % Geschwindigkeit, am richtigen Haltepunkt bewegt sie sich also gar nicht.",
+        "pulseLabel": "Halteimpuls",
+        "hint": "Mit den Tasten gehst du jeweils einen Impuls weiter.",
+        "guide": {
+          "zero": "Beobachte die Rolle nach jeder Änderung. Dieser Schritt lässt sie immer mit 0 % Geschwindigkeit laufen.",
+          "stops": "Verschiebe den Haltepunkt, bis die Rolle stillsteht. Merke dir diesen Wert, zum Beispiel 330.",
+          "starts": "Mach in dieselbe Richtung weiter, bis sich die Rolle wieder bewegt. Merke dir auch diesen Wert, zum Beispiel 344.",
+          "middle": "Stelle den Haltepunkt genau in die Mitte der beiden Werte. Bei 330 und 344 ist das 337."
+        }
+      },
+      "feeder": {
+        "heading": "Zuführgeschwindigkeit",
+        "body": "Die Zuführrolle zieht die unterste Karte aus dem Trichter in Modul 1. Ziehe, bis sie in die Richtung dreht, die Karten hineinzieht, mit gleichmäßiger Geschwindigkeit.",
+        "speedLabel": "Geschwindigkeit",
+        "hint": "0 % ist Stillstand. Ziehe in eine Richtung, um sie so drehen zu lassen. Sie stoppt ein paar Sekunden nach dem Loslassen von selbst."
+      },
+      "test": {
+        "heading": "Selbsttest ausführen",
+        "body": "Der Sortierer öffnet jede Bodenklappe und jedes Paddel, schwenkt jeden Schieber in beide Richtungen und dreht kurz die Zuführung. Achte darauf, dass keine Karten in den Modulen sind, und starte ihn dann.",
+        "run": "Test ausführen",
+        "running": "Test läuft…",
+        "passed": "Test bestanden. Dieser Sortierer ist einsatzbereit.",
+        "failed": "Test fehlgeschlagen",
+        "failedHint": "Geh zurück, stelle jede Position nach, die sich nicht sauber bewegt hat, und führe den Test erneut aus."
+      },
+      "sections": {
+        "intro": "Erste Schritte",
+        "moduleCount": "Dein Sortierer",
+        "module": "Modul {{module}} von {{total}} · {{servo}}",
+        "irSensors": "Sensoren",
+        "feederStop": "Haltepunkt der Zuführung",
+        "feeder": "Zuführung",
+        "test": "Selbsttest",
+        "moduleDelays": "Modul {{module}} von {{total}} · Timing"
+      },
+      "partsHeading": "Die Teile, die du einstellst",
+      "aboutPart": "Über: {{servo}}",
+      "howToSet": "So stellst du es ein",
+      "moduleDelays": {
+        "heading": "Timing",
+        "body": "Diese Verzögerungen steuern, wie eine Karte von diesem Modul geschoben wird. Die Standardwerte passen für die meisten Sortierer. Ändere sie nur, wenn Karten geschoben werden, bevor die Klappe unten ist, oder der Schieber zu früh zurückfährt.",
+        "testHint": "Mit dem Schiebetest siehst du einen kompletten Schiebevorgang mit diesen Werten. Er läuft auf einem leeren Modul."
+      },
+      "finished": "Sortierer eingerichtet. Richte als Nächstes die Kamera auf die Karte aus und lege dann fest, welche Karten in welches Fach kommen.",
+      "entryTitle": "Einrichtungsassistent",
+      "entrySubtitle": "Gehe Schritt für Schritt durch jeden Servo, die Sensoren und die Zuführung",
+      "pushTestFailed": "Schiebetest fehlgeschlagen: {{detail}}",
+      "pushTestUnsupported": "Diese Firmware unterstützt keine Schiebetests. Aktualisiere die Sortierer-Firmware.",
+      "noResponse": "Keine Antwort vom Sortierer.",
+      "saveFailed": "Dieser Schritt konnte nicht gespeichert werden. Prüfe, ob du online bist, und versuch es noch einmal."
     }
   },
   "storage": {
@@ -2924,6 +3105,37 @@
     "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt."
   },
   "settings": {
+    "pushNotifications": {
+      "heading": "Push-Benachrichtigungen auf diesem Handy",
+      "description": "Wähle, worüber dich dieses Handy informiert. Beim Einschalten wird um die Erlaubnis für Benachrichtigungen gebeten.",
+      "androidChannelName": "Hinweise",
+      "permissionDenied": {
+        "title": "Benachrichtigungen für Mault sind ausgeschaltet",
+        "description": "Erlaube Benachrichtigungen für Mault in den Einstellungen deines Handys, um diese Hinweise zu erhalten."
+      },
+      "kinds": {
+        "tradeOffers": {
+          "title": "Neue Tauschangebote",
+          "description": "Jemand schickt ein Tauschangebot über einen Tauschlink oder Katalog."
+        },
+        "tradeOfferReplies": {
+          "title": "Antworten auf meine Tauschangebote",
+          "description": "Ein Shop macht ein Gegenangebot oder lehnt dein Tauschangebot ab."
+        },
+        "cardReservations": {
+          "title": "Neue Reservierungen",
+          "description": "Jemand reserviert Karten aus einem Katalog."
+        },
+        "marketplaceSales": {
+          "title": "Marktplatz-Verkäufe",
+          "description": "Ein neuer Mana-Pool-Verkauf kommt als Pick an."
+        },
+        "sorterAlerts": {
+          "title": "Sortierer-Warnungen",
+          "description": "Ein Sortierer klemmt, hat keine Karten mehr, geht offline oder braucht Wartung."
+        }
+      }
+    },
     "search": {
       "placeholder": "Einstellungen durchsuchen",
       "noResults": "Keine Einstellungen passen zu „{{query}}“"
@@ -3672,6 +3884,27 @@
         "soundDescription": "Spiele einen Clip aus deiner Sound-Bibliothek auf dem scannenden Gerät ab.",
         "lightsDescription": "Zeige Farben und Effekte auf dem Lichtstreifen des Sortierers.",
         "lightsOff": "Einschalten, damit der Sortierer bei dieser Regel leuchtet."
+      },
+      "transfer": {
+        "heading": "Lichtregeln teilen",
+        "description": "Kopiere oder exportiere deine Lichtregeln, um sie in einer anderen Organisation zu nutzen oder zu sichern. Beim Import werden die Regeln aus der Datei zu deinen hinzugefügt. Töne sind nicht enthalten, und Kartenregeln lassen sich nur in eine Sammlung desselben Spiels importieren.",
+        "copy": "Regeln kopieren",
+        "export": "Regeln exportieren",
+        "import": "Aus Datei importieren",
+        "importing": "Wird importiert…",
+        "toasts": {
+          "copied": "Lichtregeln kopiert",
+          "copyFailed": "Lichtregeln konnten nicht kopiert werden",
+          "invalid": "Das ist keine gültige Lichtregel-Datei",
+          "nothingToImport": "Die Datei enthält keine Lichtregeln, die diese Sammlung nutzen kann",
+          "importFailed": "Lichtregeln konnten nicht importiert werden",
+          "imported_one": "{{count}} Lichtregel importiert",
+          "imported_other": "{{count}} Lichtregeln importiert",
+          "importedSome": "{{imported}} von {{total}} Lichtregeln importiert",
+          "cardRulesSkipped_one": "{{count}} Kartenregel wurde übersprungen, weil sie für ein anderes Spiel ist.",
+          "cardRulesSkipped_other": "{{count}} Kartenregeln wurden übersprungen, weil sie für ein anderes Spiel sind.",
+          "exportFailed": "Lichtregeln konnten nicht exportiert werden"
+        }
       }
     },
     "business": {
@@ -4284,6 +4517,8 @@
       "stages": {
         "feed": "Zuführung / gepuffertes Ergebnis",
         "captureAndSettle": "Kameraaufnahme und Beruhigung",
+        "documentScanner": "Dokumentenscanner (Scannen und Speichern)",
+        "cardLanding": "Karte fällt in den Sortierer",
         "decode": "Kamerabild dekodieren",
         "detectCorners": "Kartenecken erkennen",
         "dewarpAndEncode": "Bild entzerren und kodieren",
@@ -5756,7 +5991,27 @@
       "waitingTitle": "Du hast ein Gegenangebot gesendet",
       "waitingDescription": "Gesendet am {{date}}. Warte darauf, dass {{name}} es annimmt oder ablehnt. Wenn du den Tausch ablehnst, ziehst du dein Gegenangebot zurück.",
       "yourNote": "Deine Nachricht: „{{note}}“",
-      "badge": "Gegenangebot"
+      "badge": "Gegenangebot",
+      "button": "Gegenangebot",
+      "title": "Gegenangebot an {{name}}",
+      "titleFallback": "Gegenangebot",
+      "description": "Ändere, was du gibst und was du dir wünschst. {{name}} kann es annehmen oder ablehnen.",
+      "getDescription": "Karten, die du von {{name}} möchtest",
+      "getEmpty": "Suche Karten, die du von {{name}} möchtest.",
+      "searchCollection": "Karten suchen in",
+      "termsTitle": "Bargeld und Nachricht",
+      "termsDescription": "Optional. {{name}} sieht deine Nachricht zusammen mit dem Gegenangebot.",
+      "noteLabel": "Nachricht an {{name}}",
+      "whenAccepted": "Bei Annahme",
+      "send": "Gegenangebot senden",
+      "sent": "Gegenangebot an {{name}} gesendet",
+      "sendFailed": "Das Gegenangebot konnte nicht gesendet werden. Versuche es erneut.",
+      "confirmTitle": "Dieses Gegenangebot senden?",
+      "confirmDescription": "Wenn {{name}} annimmt, ist der Tausch mit diesen Karten und diesem Bargeld abgeschlossen.",
+      "readyHint": "Prüfe beide Seiten und sende es dann an {{name}}.",
+      "emptyHint": "Füge Karten oder Bargeld hinzu, um ein Gegenangebot zu machen.",
+      "discardDescription": "Deine Änderungen an diesem Gegenangebot gehen verloren.",
+      "unavailable": "Auf dieses Angebot ist kein Gegenangebot mehr möglich."
     },
     "inbox": {
       "kindLabel": "Anzeigen",
@@ -6131,6 +6386,111 @@
     }
   },
   "business": {
+    "priceLabels": {
+      "title": "Preisetiketten",
+      "description": "Drucke Preisaufkleber für Karten aus einer Sammlung, einem Lagerort oder einem Wareneingang.",
+      "printForLot": "Preisetiketten drucken",
+      "print": "Drucken",
+      "sharePdf": "PDF teilen",
+      "printFailed": "Die Etiketten konnten nicht gedruckt werden. Versuche es noch einmal.",
+      "shareFailed": "Das PDF konnte nicht erstellt werden. Versuche es noch einmal.",
+      "setupTitle": "Etiketten",
+      "printTip": "Drucke mit 100 % Skalierung (tatsächliche Größe) und ohne Ränder, damit die Etiketten auf den Etikettenbogen passen.",
+      "rollPrintTip": "Wähle deinen Etikettendrucker, stelle das Papierformat auf 40 x 30 mm ohne Ränder und drucke mit 100 % Skalierung. Jedes Etikett wird als eigene Seite gedruckt.",
+      "form": {
+        "source": "Karten aus",
+        "template": "Etikettentyp",
+        "startPosition": "Bei Etikett beginnen",
+        "startPositionHint": "Überspringe Etiketten, die auf einem angebrochenen Bogen schon verwendet wurden. Gezählt wird von links nach rechts, von oben nach unten.",
+        "showPrices": "Preise anzeigen",
+        "showPricesHint": "Ausschalten, um Etiketten nur mit der Karte und ihrem Lagercode zu drucken.",
+        "showBarcodes": "Barcodes anzeigen",
+        "showBarcodesHint": "Druckt einen Code-128-Barcode mit der SKU der Karte, damit du die Etiketten an der Kasse scannen kannst.",
+        "sellPriceHint": "Etiketten zeigen den Verkaufspreis jeder Karte aus An- & Verkauf > Preise. Tippe auf den Preis einer Karte, um einen anderen zu drucken."
+      },
+      "sources": {
+        "collection": "Sammlung",
+        "location": "Lagerort",
+        "lot": "Wareneingang"
+      },
+      "sourceItems": {
+        "collection": "Sammlung",
+        "location": "Lagerort",
+        "lot": "Wareneingang"
+      },
+      "sourcePlaceholders": {
+        "collection": "Sammlung wählen",
+        "location": "Lagerort wählen",
+        "lot": "Wareneingang wählen"
+      },
+      "sourceEmpty": {
+        "collection": "Noch keine Sammlungen.",
+        "location": "Noch keine Lagerorte.",
+        "lot": "Noch keine Wareneingänge."
+      },
+      "templates": {
+        "avery-5160": "Avery 5160 (30 pro Bogen, 2,625 x 1 Zoll)",
+        "avery-5163": "Avery 5163 (10 pro Bogen, 4 x 2 Zoll)",
+        "avery-5164": "Avery 5164 (6 pro Bogen, 4 x 3,33 Zoll)",
+        "thermal-40x30": "Thermorolle (40 x 30 mm)"
+      },
+      "cards": {
+        "title": "Karten für Etiketten",
+        "selected_one": "{{count}} von {{total}} Karte ausgewählt",
+        "selected_other": "{{count}} von {{total}} Karten ausgewählt",
+        "selectAll": "Alle auswählen",
+        "selectNone": "Keine auswählen",
+        "include": "Schaltet das Etikett dieser Karte ein oder aus",
+        "labelPriceFor": "Etikettenpreis für {{name}}: {{price}}",
+        "customPriceFor": "Eigener Etikettenpreis für {{name}}: {{price}}",
+        "editPriceHint": "Ändert den Preis auf diesem Etikett",
+        "noPrice": "kein Preis",
+        "truncated": "Die ersten {{shown}} von {{total}} Karten werden angezeigt. Drucke die Etiketten für die übrigen über einen Lagerort oder Wareneingang."
+      },
+      "customPrice": {
+        "title": "Etikettenpreis für {{name}}",
+        "description": "Wird nur auf diesem Etikett gedruckt. Der Verkaufspreis der Karte bleibt gleich.",
+        "label": "Eigener Preis ({{currency}})",
+        "useSellPrice": "Verkaufspreis verwenden",
+        "sellPrice": "Verkaufspreis: {{price}}",
+        "noSellPrice": "Diese Karte hat keinen Verkaufspreis."
+      },
+      "empty": {
+        "pickSourceTitle": "Wähle, woher die Karten kommen",
+        "pickSourceDescription": "Wähle eine Sammlung, einen Lagerort oder einen Wareneingang, um seine Karten aufzulisten.",
+        "noCardsTitle": "Hier sind keine Karten",
+        "noCardsDescription": "Scanne oder füge zuerst Karten hinzu und drucke dann ihre Etiketten."
+      }
+    },
+    "packingSlips": {
+      "print": "Lieferschein drucken",
+      "title": "Lieferschein",
+      "pageTitle": "Lieferscheine",
+      "count_one": "{{count}} Lieferschein, einer pro Marktplatz-Bestellung",
+      "count_other": "{{count}} Lieferscheine, einer pro Marktplatz-Bestellung",
+      "showPrices": "Preise anzeigen",
+      "showImages": "Bilder anzeigen",
+      "printButton": "Drucken",
+      "sharePdf": "PDF teilen",
+      "printFailed": "Der Lieferschein konnte nicht gedruckt werden. Versuche es noch einmal.",
+      "shareFailed": "Das PDF konnte nicht erstellt werden. Versuche es noch einmal.",
+      "orderRef": "Bestellung {{order}}",
+      "quantity": "Anz.",
+      "image": "Kartenbild",
+      "card": "Karte",
+      "set": "Set",
+      "condition": "Zustand",
+      "unitPrice": "Stück",
+      "lineTotal": "Summe",
+      "items": "Artikel",
+      "subtotal": "Zwischensumme",
+      "unavailableTitle": "Nicht enthalten",
+      "unavailableLine_one": "{{count}} x {{name}}",
+      "unavailableLine_other": "{{count}} x {{name}}",
+      "thanks": "Danke für deine Bestellung!",
+      "emptyTitle": "Keine Lieferscheine",
+      "emptyDescription": "Abgebrochene Picks bekommen keinen Lieferschein."
+    },
     "viewSwitcher": "Bereiche von Kaufen und Verkaufen",
     "title": "Ankauf und Verkauf",
     "locked": "Ankauf und Verkauf gehört zu einem höheren Tarif",
@@ -6256,13 +6616,71 @@
       }
     },
     "views": {
+      "labels": "Etiketten",
       "overview": "Übersicht",
       "intake": "Wareneingang",
       "picks": "Picks",
       "reservations": "Reservierungen",
       "sales": "Verkäufe",
       "catalogs": "Kataloge",
-      "pricing": "Preise"
+      "pricing": "Preise",
+      "accuracy": "Stichproben"
+    },
+    "accuracy": {
+      "description": "Vergleiche eine Auswahl von Scans mit ihren Treffern, um zu schätzen, wie genau eine Sammlung ist.",
+      "collection": "Sammlung",
+      "pickCollection": "Wähle eine Sammlung zum Prüfen",
+      "startButton": "Stichprobe starten",
+      "startTitle": "Stichprobe starten",
+      "startDescription": "Wählt zufällige Karten aus {{name}}, die du mit dem Treffer vergleichst. Das Ergebnis schätzt, wie genau die ganze Charge ist.",
+      "sampleSize": "Stichprobengröße",
+      "sampleCards_one": "{{count}} Karte",
+      "sampleCards_other": "{{count}} Karten",
+      "sampleHint": "Mehr Karten ergeben eine genauere Schätzung.",
+      "unreviewedOnly": "Nur Karten, die noch niemand geprüft hat",
+      "start": "Starten",
+      "startFailed": "Stichprobe konnte nicht gestartet werden",
+      "batchHeading": "Charge",
+      "stats": {
+        "cards": "Karten",
+        "corrected": "Korrigiert",
+        "lowConfidence": "Unsicher",
+        "alternatives": "Mit Alternativen",
+        "reviewed": "Geprüft",
+        "unmatched": "Nicht erkannt"
+      },
+      "statsNote": "Korrekturen zählen nur Fehler, die jemand bemerkt hat. Eine Stichprobe schätzt die, die sich noch niemand angesehen hat.",
+      "checks": "Stichproben",
+      "noChecks": "Noch keine Stichproben",
+      "noChecksDescription": "Prüfe eine Stichprobe, bevor du eine Charge einstellst, damit du weißt, wie sehr du ihr trauen kannst.",
+      "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} geprüft · Genauigkeit {{estimate}} ({{range}})",
+      "unknownPerson": "Jemand",
+      "status": {
+        "open": "Offen",
+        "completed": "Abgeschlossen"
+      },
+      "loadFailed": "Stichproben konnten nicht geladen werden",
+      "checkLoadFailed": "Die Stichprobe konnte nicht geladen werden",
+      "checked": "Geprüft",
+      "wrong": "Falsch",
+      "estimate": "Genauigkeit",
+      "range": "95%-Bereich",
+      "checkTitle": "Stichprobe: {{name}}",
+      "finish": "Abschließen",
+      "finished": "Stichprobe abgeschlossen",
+      "saveFailed": "Antwort konnte nicht gespeichert werden",
+      "progress": "Fortschritt",
+      "position": "Karte {{current}} von {{total}}",
+      "previous": "Vorherige Karte",
+      "next": "Nächste Karte",
+      "scanned": "Gescannt",
+      "matched": "Erkannt als",
+      "cardGone": "Diese Karte ist nicht mehr in der Sammlung.",
+      "markWrong": "Falsch",
+      "markCorrect": "Richtig",
+      "wrongList": "Falsche Treffer",
+      "fix": "Korrigieren",
+      "fixHint": "Öffnet die Karte, damit du den Treffer korrigieren kannst"
     },
     "status": {
       "open": "Offen",

@@ -69,6 +69,7 @@ import {
   intakeReceiptPath,
 } from "@/lib/constants/business";
 import { priceLabelsPath } from "@/lib/constants/price-labels";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { MOBILE_SCAN_PATH } from "@/lib/constants/nav";
 import { toServerPagination } from "@/lib/pagination";
 import type {
@@ -108,6 +109,7 @@ export function IntakeLotDetail({
   const isMobile = useIsMobile();
   const { format } = usePriceSource();
   const navigate = useNavigate();
+  const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const { access, settings } = useBusinessAccess();
   const { activateCollection } = useCollections();
   const run = useBusinessAction();
@@ -352,6 +354,12 @@ export function IntakeLotDetail({
                 >
                   <IconPlus />
                   {t("intake.addCard")}
+                </DropdownMenuItem>
+              )}
+              {hasMobileShopTools && !access?.isLocked && (
+                <DropdownMenuItem onClick={() => navigate(priceLabelsPath("lot", lot.guid))}>
+                  <IconTag />
+                  {t("priceLabels.printForLot")}
                 </DropdownMenuItem>
               )}
               {access?.canAcceptIntake && !isAccepting && (

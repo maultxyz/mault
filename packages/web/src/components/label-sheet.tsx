@@ -1,12 +1,12 @@
 import type { LabelSheetProps } from "@/lib/interfaces/label-sheets";
 import { LABEL_ROLL_PREVIEW_SCALE } from "@/lib/constants/label-sheets";
+import { isLabelSheetPageVisible } from "@/lib/label-sheet";
 import {
   isLabelRoll,
-  isLabelSheetPageVisible,
   labelsPerSheet,
   layoutLabelSheetPages,
   toCssMillimetres,
-} from "@/lib/label-sheet";
+} from "@magic-vault/shared";
 import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 

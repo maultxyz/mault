@@ -49,7 +49,7 @@ DECLARE
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
     'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
   ];
-  user_scoped_tables text[] := ARRAY['feature_highlight_views'];
+  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices'];
   tbl text;
 BEGIN
   -- Global read-only tables (crudPolicy read: true, modify: false) - written
@@ -74,7 +74,7 @@ BEGIN
   END LOOP;
 
   -- User-scoped tables (crudPolicy read/modify: user_id = the claim's sub)
-  -- with composite primary keys, so there is no sequence to grant.
+  -- with composite or text primary keys, so there is no sequence to grant.
   FOREACH tbl IN ARRAY user_scoped_tables LOOP
     IF to_regclass('public.' || tbl) IS NOT NULL THEN
       EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO authenticated', tbl);

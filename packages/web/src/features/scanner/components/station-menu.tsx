@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -9,10 +10,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNextSorterNeedingAttention } from "@/features/scanner/api/use-next-sorter-needing-attention";
-import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection";
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
 import { useStationName } from "@/features/scanner/api/use-station-name";
+import { useStationStatus } from "@/features/scanner/api/use-station-status";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { HotkeyHint } from "@/components/hotkey-hint";
+import { SORTER_SWITCH_HOTKEY_IDS } from "@/lib/constants/hotkeys";
 import { useStations } from "@/features/scanner/api/use-stations";
+import { useConnectedStations } from "@/features/scanner/api/use-connected-stations";
+import { useDeviceAutoConnect } from "@/features/scanner/api/use-device-auto-connect";
+import { usePiHostState } from "@/hooks/use-pi-host";
 import {
   piScanHoldsPort,
   stopPiScanSession,
@@ -25,7 +32,6 @@ import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
 import type {
   StationIdentityProps,
   StationMenuItemProps,
-  StationStatus,
 } from "@/lib/interfaces/stations";
 import { cn } from "@/lib/utils";
 import {
@@ -43,16 +49,11 @@ import { useNavigate } from "react-router-dom";
 
 function StationMenuItem({ station, index, isActive }: StationMenuItemProps) {
   const { t } = useTranslation("scanner");
-  const { setActiveStation, stationAttention } = useStations();
-  const { runningKeys } = useSorterSelection();
+  const { setActiveStation } = useStations();
   const name = useStationName(station, index);
   const attentionLabel = useStationAttentionLabel();
-  const attention = stationAttention.get(station.id);
-  const status: StationStatus = attention
-    ? "attention"
-    : runningKeys.has(station.deviceGuid ?? station.id)
-      ? "sorting"
-      : "paused";
+  const { status, attention } = useStationStatus(station);
+  const canSwitchSorters = useFeatureFlag("sorterConnectFlow");
   return (
     <DropdownMenuItem onClick={() => setActiveStation(station.id)}>
       <StationStatusDot status={status} />
@@ -71,6 +72,9 @@ function StationMenuItem({ station, index, isActive }: StationMenuItemProps) {
           </span>
         )}
       </span>
+      {canSwitchSorters && index < SORTER_SWITCH_HOTKEY_IDS.length && (
+        <HotkeyHint id={SORTER_SWITCH_HOTKEY_IDS[index]} />
+      )}
       <IconCheck
         className={isActive ? "shrink-0 text-primary" : "invisible shrink-0"}
       />
@@ -119,19 +123,34 @@ function DisconnectActiveStationItem({
   );
 }
 
+function AutoConnectActiveStationItem({ station, index }: StationIdentityProps) {
+  const { t } = useTranslation("scanner");
+  const name = useStationName(station, index);
+  const { device, autoConnect, isSaving, setAutoConnect } = useDeviceAutoConnect(
+    station.deviceGuid ?? null,
+  );
+  if (!device) return null;
+  return (
+    <DropdownMenuCheckboxItem
+      checked={autoConnect}
+      disabled={isSaving}
+      closeOnClick={false}
+      onCheckedChange={(checked) => setAutoConnect(checked)}
+    >
+      {t("stations.autoConnect.label", { name })}
+    </DropdownMenuCheckboxItem>
+  );
+}
+
 export function StationMenu() {
   const { t } = useTranslation("scanner");
   const navigate = useNavigate();
-  const {
-    stations,
-    activeStationId,
-    connectedStationIds,
-    stationIdsNeedingAttention,
-  } = useStations();
+  const { activeStationId, stationIdsNeedingAttention } = useStations();
   const { goToNextSorterNeedingAttention } = useNextSorterNeedingAttention();
-  const connectedStations = stations.filter((station) =>
-    connectedStationIds.has(station.id),
-  );
+  const connectedStations = useConnectedStations();
+  const isConnectFlowEnabled = useFeatureFlag("sorterConnectFlow");
+  const { piHost } = usePiHostState();
+  const showsQuickSwitch = isConnectFlowEnabled && connectedStations.length > 1;
   const activeIndex = connectedStations.findIndex(
     (station) => station.id === activeStationId,
   );
@@ -170,9 +189,12 @@ export function StationMenu() {
               className={cn(
                 "truncate font-semibold",
                 hasConnectedStations ? "text-foreground" : "text-foreground/70",
+                showsQuickSwitch && "sr-only",
               )}
             >
-              {activeStation ? (
+              {showsQuickSwitch ? (
+                t("stations.tabsLabel")
+              ) : activeStation ? (
                 <ActiveStationName
                   station={activeStation}
                   index={activeIndex}
@@ -225,6 +247,12 @@ export function StationMenu() {
         {activeStation && (
           <>
             <DropdownMenuSeparator />
+            {isConnectFlowEnabled && !piHost && (
+              <AutoConnectActiveStationItem
+                station={activeStation}
+                index={activeIndex}
+              />
+            )}
             <DisconnectActiveStationItem
               station={activeStation}
               index={activeIndex}

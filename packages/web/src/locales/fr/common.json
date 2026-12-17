@@ -279,6 +279,9 @@
       "goSettings": "Aller aux paramètres",
       "goAdmin": "Aller à l'administration",
       "goNextSorterNeedingAttention": "Aller à la prochaine trieuse à vérifier",
+      "goSorter1": "Aller à la trieuse 1",
+      "goSorter2": "Aller à la trieuse 2",
+      "goSorter3": "Aller à la trieuse 3",
       "scanPauseResume": "Mettre en pause ou reprendre le scan",
       "scanEmergencyStop": "Arrêt d'urgence",
       "scanNow": "Scanner maintenant",
@@ -1247,5 +1250,19 @@
   "exportFormats": {
     "builtIn": "Intégrés",
     "custom": "Personnalisés"
+  },
+  "localVision": {
+    "recognition": {
+      "paused": "La reconnaissance des cartes sur cet ordinateur a rencontré une erreur, le navigateur prend donc le relais pour l'instant. Nouvel essai dans 30 secondes.",
+      "stopped": "La reconnaissance des cartes sur cet ordinateur échoue à répétition, le navigateur prend donc le relais jusqu'au rechargement de la page."
+    },
+    "textReading": {
+      "paused": "La lecture du texte des cartes sur cet ordinateur a rencontré une erreur, le serveur le lit donc pour l'instant. Nouvel essai dans 30 secondes.",
+      "stopped": "La lecture du texte des cartes sur cet ordinateur échoue à répétition, le serveur le lit donc jusqu'au rechargement de la page."
+    },
+    "browserTextReading": {
+      "paused": "La lecture du texte des cartes dans le navigateur a pris trop de temps, le serveur le lit donc pour l'instant. Nouvel essai dans 30 secondes.",
+      "stopped": "La lecture du texte des cartes dans le navigateur ne fonctionne plus, le serveur le lit donc jusqu'au rechargement de la page."
+    }
   }
 }

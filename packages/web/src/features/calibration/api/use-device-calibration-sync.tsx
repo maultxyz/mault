@@ -7,33 +7,31 @@ import {
   saveModuleConfig,
 } from "@/features/calibration/api/module-configs";
 import { CalibrationConflictDialog } from "@/features/calibration/components/calibration-conflict-dialog";
-import {
-  adoptStoredModules,
-  diffCalibration,
-  mergeCalibrationChanges,
-  parseStoredFeeder,
-  parseStoredModule,
-} from "@/features/calibration/lib/stored-calibration";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import type {
-  CalibrationConflict,
-  CalibrationDifference,
-  CalibrationSource,
-  DeviceCalibration,
   DeviceCalibrationSyncContextValue,
-  StoredCalibration,
-  StoredCalibrationRead,
   Device,
   QueuedDeviceApply,
 } from "@/lib/interfaces/calibration";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import {
+  adoptedModuleNumbers,
+  adoptStoredModules,
+  type CalibrationConflict,
+  type CalibrationDifference,
+  type CalibrationSource,
   CHANNEL_OFFSET,
   DEFAULT_CHANNEL_LAYOUT,
+  type DeviceCalibration,
+  diffCalibration,
+  differencesTouchFeeder,
   isBusyResponse,
   isFirmwareFeatureSupported,
-  type ModuleConfig,
+  isStoredCalibrationInSync,
+  mergeCalibrationChanges,
   parseSerialReply,
+  readStoredCalibration as readStoredCalibrationFrom,
+  type StoredCalibration,
   SERIAL_BUSY_RETRY_ATTEMPTS,
   SERIAL_BUSY_RETRY_DELAY_MS,
   STORE_CONFIG_TIMEOUT_MS,
@@ -142,33 +140,11 @@ export function DeviceCalibrationSyncProvider({
   }, [toast, request, t]);
 
   const readStoredCalibration = useCallback(
-    async (moduleCount: number): Promise<StoredCalibrationRead> => {
-      const { parsed: summary } = await request({ getStoredConfig: true });
-      if (typeof summary?.stored !== "boolean") return { status: "unsupported" };
-      if (!summary.stored) return { status: "empty" };
-      const storedCount = Math.min(moduleCount, Number(summary.modules) || 0);
-      const modules: ModuleConfig[] = [];
-      for (let moduleNumber = 1; moduleNumber <= storedCount; moduleNumber++) {
-        const { parsed } = await request({ getStoredConfig: moduleNumber });
-        const calibration = parseStoredModule(parsed);
-        if (!calibration) return { status: "empty" };
-        modules.push({ moduleNumber, calibration });
-      }
-      const { parsed: feederReply } = await request({
-        getStoredConfig: "feeder",
-      });
-      const feeder = parseStoredFeeder(feederReply);
-      if (!feeder) return { status: "empty" };
-      return {
-        status: "stored",
-        calibration: {
-          channelOffset: Number(summary.channelOffset),
-          dirty: summary.dirty === true,
-          modules,
-          feeder,
-        },
-      };
-    },
+    (moduleCount: number) =>
+      readStoredCalibrationFrom(
+        async (command) => (await request(command)).parsed,
+        moduleCount,
+      ),
     [request],
   );
 
@@ -222,14 +198,8 @@ export function DeviceCalibrationSyncProvider({
       stored: StoredCalibration,
       differences: CalibrationDifference[],
     ): Promise<DeviceCalibration> => {
-      const moduleNumbers = [
-        ...new Set(
-          differences.flatMap((d) =>
-            d.moduleNumber === null ? [] : [d.moduleNumber],
-          ),
-        ),
-      ];
-      const feederChanged = differences.some((d) => d.moduleNumber === null);
+      const moduleNumbers = adoptedModuleNumbers(differences);
+      const feederChanged = differencesTouchFeeder(differences);
       const adopted: DeviceCalibration = {
         modules: adoptStoredModules(app.modules, stored, moduleNumbers),
         feeder: feederChanged ? { ...app.feeder, ...stored.feeder } : app.feeder,
@@ -289,9 +259,11 @@ export function DeviceCalibrationSyncProvider({
           target.moduleCount,
         );
         if (
-          differences.length === 0 &&
-          !stored.calibration.dirty &&
-          stored.calibration.channelOffset === channelOffset
+          isStoredCalibrationInSync(
+            differences,
+            stored.calibration,
+            channelOffset,
+          )
         ) {
           return;
         }

@@ -23,6 +23,7 @@ import {
   IconTag,
   IconCheck,
   IconCopy,
+  IconDownload,
   IconExternalLink,
   IconRosette,
   IconSparkles,
@@ -30,7 +31,9 @@ import {
   IconSquare,
   IconTrash,
 } from "@tabler/icons-react";
-import { CARD_CONDITIONS } from "@magic-vault/shared";
+import { useDownloadScanImage } from "@/features/cards/api/use-download-scan-image";
+import { loadCollectionScanImageDownload } from "@/features/cards/api/scan-image-download";
+import { CARD_CONDITIONS, scanImageDownloadFileName } from "@magic-vault/shared";
 import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,6 +69,7 @@ export function CardContextMenu({
     moveToLocation,
     moveToCollection,
   } = actions;
+  const { downloadScanImage, isDownloading } = useDownloadScanImage();
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
   const [moveToLocationOpen, setMoveToLocationOpen] = useState(false);
   const storedCount = entry.storedCount ?? (entry.storageLocation ? 1 : 0);
@@ -196,6 +200,25 @@ export function CardContextMenu({
             <IconCopy />
             {t("cardContextMenu.copyName")}
           </ContextMenuItem>
+          {sourceCollectionGuid && (
+            <ContextMenuItem
+              disabled={isDownloading}
+              onClick={() =>
+                void downloadScanImage({
+                  loadImage: () =>
+                    loadCollectionScanImageDownload(
+                      sourceCollectionGuid,
+                      entry.scanId,
+                      "front",
+                    ),
+                  fileName: scanImageDownloadFileName(entry.card.name, "front"),
+                })
+              }
+            >
+              <IconDownload />
+              {t("downloadScanImage.action")}
+            </ContextMenuItem>
+          )}
           <ContextMenuSeparator />
           <ContextMenuItem variant="destructive" onClick={requestRemove}>
             <IconTrash />

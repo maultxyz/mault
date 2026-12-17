@@ -24,6 +24,8 @@ import IconDownload from "@tabler/icons-react-native/IconDownload";
 import IconUsers from "@tabler/icons-react-native/IconUsers";
 import IconDeviceGamepad2 from "@tabler/icons-react-native/IconDeviceGamepad2";
 import IconShare from "@tabler/icons-react-native/IconShare";
+import IconPrinter from "@tabler/icons-react-native/IconPrinter";
+import IconTag from "@tabler/icons-react-native/IconTag";
 import IconBuildingStore from "@tabler/icons-react-native/IconBuildingStore";
 import IconBookmark from "@tabler/icons-react-native/IconBookmark";
 import IconBolt from "@tabler/icons-react-native/IconBolt";
@@ -137,6 +139,8 @@ export const ICONS = {
   apple: IconBrandAppleFilled,
   camera: IconCamera,
   share: IconShare,
+  printer: IconPrinter,
+  tag: IconTag,
   store: IconBuildingStore,
   bookmark: IconBookmark,
   torchOn: IconBolt,

@@ -61,6 +61,7 @@ import {
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { getCardById } from "@/features/cards/api/card-search";
 import { recordSupportPromptScan } from "@/features/billing/lib/support-prompt";
+import { createDeferredScanPublication } from "@/features/scanner/lib/deferred-scan-publication";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { announcePolitely } from "@/lib/live-announcer";
 import { useFeederConfig } from "@/features/calibration/api/use-feeder-config";
@@ -212,8 +213,8 @@ export function ScannedCardsProvider({
   const { feederConfig } = useFeederConfig();
   const feedRetryCountRef = useRef(feederConfig.feedRetryCount);
   feedRetryCountRef.current = feederConfig.feedRetryCount;
-  const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? false);
-  pipelinedFeedRef.current = device?.pipelinedFeed ?? false;
+  const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? true);
+  pipelinedFeedRef.current = device?.pipelinedFeed ?? true;
   const hasCustomFeedSourceRef = useRef<() => boolean>(() => false);
   const isPipelinedFeedEnabled = useCallback(
     () => pipelinedFeedRef.current && !hasCustomFeedSourceRef.current(),
@@ -420,7 +421,9 @@ export function ScannedCardsProvider({
     triggerAutoFeedAfterRoutedCard,
     registerCardArrivedHook,
     registerFeedSource,
+    setPendingCardArrival,
     hasCustomFeedSource,
+    routeFeedCoordination,
     feedOneCard,
     registerPauseHook,
     resume,
@@ -923,6 +926,7 @@ export function ScannedCardsProvider({
           deferredNextFeed = feedNextCard;
         },
         onJam: showJamToast,
+        feedCoordination: routeFeedCoordination,
         onRouted: () => timing?.confirmSorted(),
       }));
       return {
@@ -939,6 +943,7 @@ export function ScannedCardsProvider({
       };
     },
     [
+      routeFeedCoordination,
       toast,
       t,
       scanRoutingContext,
@@ -985,6 +990,7 @@ export function ScannedCardsProvider({
       const scannedAt = earlyRoute?.scannedAt ?? Date.now();
       if (timing) Object.assign(timing.metadata, { scanId, matched: true, attempts: details?.diagnostics?.attempts?.length });
       let placement: ScanPlacement | null = null;
+      const scanPublication = createDeferredScanPublication();
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
         const feedNextCard = deferredNextFeed;
@@ -993,6 +999,7 @@ export function ScannedCardsProvider({
       };
       let savingScan: Promise<void> | null = null;
       const saveScan = (decision: MatchedScanPlan) => measureScanTiming(timing, "persist", async () => {
+        scanPublication.flush();
         const record = decision.record;
         const matchedBin = decision.bin;
         if (!record) return;
@@ -1185,13 +1192,15 @@ export function ScannedCardsProvider({
             binNumber: record.binNumber ?? null,
           };
           recordSupportPromptScan();
-          announcePolitely(
-            record.binNumber != null
-              ? t("a11y.scanRoutedToBin", {
-                  name: card.name,
-                  binNumber: record.binNumber,
-                })
-              : card.name,
+          scanPublication.defer(() =>
+            announcePolitely(
+              record.binNumber != null
+                ? t("a11y.scanRoutedToBin", {
+                    name: card.name,
+                    binNumber: record.binNumber,
+                  })
+                : card.name,
+            ),
           );
           if (record.binNumber != null) {
             storageBatchStartBinsRef.current.delete(record.binNumber);
@@ -1207,24 +1216,26 @@ export function ScannedCardsProvider({
             record.scannedAt,
           ]);
           setSessionScanCount((count) => count + 1);
-          sessionScans.add({
-            scanId: record.scanId,
-            scannedAt: record.scannedAt,
-            collectionGuid: collection.guid,
-            card: record.card,
-            binNumber: record.binNumber,
-            capturedImageUrl: record.capturedImageUrl,
-            lowConfidence: !!record.lowConfidenceMatch,
-            condition: record.condition,
-            isFoil: record.isFoil,
-            foilType: record.foilType,
-            alternatives: scanPanelAlternatives(
-              record.card,
-              record.alternativeMatches,
-            ),
-            saveState:
-              decision.persistence.kind === "cards" ? "saving" : "notSaved",
-          });
+          scanPublication.defer(() =>
+            sessionScans.add({
+              scanId: record.scanId,
+              scannedAt: record.scannedAt,
+              collectionGuid: collection.guid,
+              card: record.card,
+              binNumber: record.binNumber,
+              capturedImageUrl: record.capturedImageUrl,
+              lowConfidence: !!record.lowConfidenceMatch,
+              condition: record.condition,
+              isFoil: record.isFoil,
+              foilType: record.foilType,
+              alternatives: scanPanelAlternatives(
+                record.card,
+                record.alternativeMatches,
+              ),
+              saveState:
+                decision.persistence.kind === "cards" ? "saving" : "notSaved",
+            }),
+          );
 
           if (decision.binContent && tracksBinContents()) {
             binContentsRef.current = [
@@ -1260,7 +1271,7 @@ export function ScannedCardsProvider({
           }
           if (decision.persistence.kind === "cards") {
             collectionCopiesRef.current?.track(record.scanId, record.card);
-            pendingScanCardsStore.add({
+            const pendingCard = {
               scanId: record.scanId,
               collectionGuid: collection.guid,
               card: decision.persistence.record.card,
@@ -1270,7 +1281,8 @@ export function ScannedCardsProvider({
                 stamp: record.stamp,
               },
               condition: record.condition,
-            });
+            };
+            scanPublication.defer(() => pendingScanCardsStore.add(pendingCard));
           }
         },
         pick: (decision) => {
@@ -1288,6 +1300,7 @@ export function ScannedCardsProvider({
           const matchedBin = decision.bin;
           if (matchedBin && timing) timing.metadata.binNumber = matchedBin.binNumber;
           const undoUnroutedScan = () => {
+            scanPublication.flush();
             sessionScans.update(scanId, { saveState: "notSaved" });
             binContentsRef.current = binContentsRef.current.filter(
               (c) => c.scanId !== scanId,
@@ -1342,6 +1355,7 @@ export function ScannedCardsProvider({
               deferredNextFeed = feedNextCard;
             },
             onJam: showJamToast,
+            feedCoordination: routeFeedCoordination,
             onRouted: () => timing?.confirmSorted(),
           });
           if (routed) savingScan = saveScan(decision);
@@ -1359,6 +1373,7 @@ export function ScannedCardsProvider({
       return placement;
     },
     [
+      routeFeedCoordination,
       sessionScans,
       toast,
       t,
@@ -1482,10 +1497,12 @@ export function ScannedCardsProvider({
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed,
         onJam: showJamToast,
+        feedCoordination: routeFeedCoordination,
         onRouted: () => timing?.confirmSorted(),
       });
     },
     [
+      routeFeedCoordination,
       toast,
       t,
       resolveRoute,
@@ -1530,6 +1547,7 @@ export function ScannedCardsProvider({
       const scanId = generateScanId();
       const scannedAt = Date.now();
       if (timing) Object.assign(timing.metadata, { scanId, matched: false, attempts: details?.diagnostics?.attempts?.length });
+      const scanPublication = createDeferredScanPublication();
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
         const feedNextCard = deferredNextFeed;
@@ -1538,6 +1556,7 @@ export function ScannedCardsProvider({
       };
       let savingScan: Promise<void> | null = null;
       const saveScan = (plan: UnmatchedScanPlan) => measureScanTiming(timing, "persist", async () => {
+        scanPublication.flush();
         if (plan.persistence.kind === "none") return;
         const record = plan.record;
         const catchAll = plan.bin;
@@ -1616,17 +1635,19 @@ export function ScannedCardsProvider({
             collectionName: collection.name,
             binNumber: record.binNumber ?? null,
           };
-          sessionScans.add({
-            scanId: record.scanId,
-            scannedAt: record.scannedAt,
-            collectionGuid: collection.guid,
-            card: null,
-            binNumber: record.binNumber,
-            capturedImageUrl: record.capturedImageUrl,
-            lowConfidence: false,
-            alternatives: [],
-            saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
-          });
+          scanPublication.defer(() =>
+            sessionScans.add({
+              scanId: record.scanId,
+              scannedAt: record.scannedAt,
+              collectionGuid: collection.guid,
+              card: null,
+              binNumber: record.binNumber,
+              capturedImageUrl: record.capturedImageUrl,
+              lowConfidence: false,
+              alternatives: [],
+              saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
+            }),
+          );
           if (record.binNumber != null) {
             storageBatchStartBinsRef.current.delete(record.binNumber);
             setLastRoutedBin({
@@ -1667,6 +1688,7 @@ export function ScannedCardsProvider({
           if (routed) {
             savingScan = saveScan(plan);
           } else {
+            scanPublication.flush();
             sessionScans.update(scanId, { saveState: "notSaved" });
             forgetPendingBinCard(scanId);
             if (plan.persistence.kind !== "none") {
@@ -2398,6 +2420,7 @@ export function ScannedCardsProvider({
         setScanCondition: setScanConditionValue,
         registerCardArrivedHook,
         registerFeedSource,
+        setPendingCardArrival,
         feedOneCard,
         registerPauseHook,
         registerResumeHook,
@@ -2473,6 +2496,7 @@ export function ScannedCardsProvider({
       setScanConditionValue,
       registerCardArrivedHook,
       registerFeedSource,
+      setPendingCardArrival,
       feedOneCard,
       registerPauseHook,
       registerResumeHook,

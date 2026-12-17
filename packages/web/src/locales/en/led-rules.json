@@ -170,5 +170,25 @@
       "description": "Show colors and effects on the sorter's light strip.",
       "off": "Turn on to light the sorter when this rule plays."
     }
+  },
+  "transfer": {
+    "heading": "Share light rules",
+    "description": "Copy or export your light rules to use them in another organization or keep a backup. Importing adds the file's rules to yours. Sounds are not included, and card rules only import into a collection of the same game.",
+    "copy": "Copy rules",
+    "export": "Export to file",
+    "import": "Import from file",
+    "importing": "Importing…",
+    "toasts": {
+      "copied": "Light rules copied",
+      "copyFailed": "Couldn't copy the light rules",
+      "invalid": "That isn't a valid light rules file",
+      "nothingToImport": "That file has no light rules this collection can use",
+      "importFailed": "Couldn't import the light rules",
+      "imported_one": "Imported {{count}} light rule",
+      "imported_other": "Imported {{count}} light rules",
+      "importedSome": "Imported {{imported}} of {{total}} light rules",
+      "cardRulesSkipped_one": "{{count}} card rule was skipped because it is for a different game.",
+      "cardRulesSkipped_other": "{{count}} card rules were skipped because they are for a different game."
+    }
   }
 }

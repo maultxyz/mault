@@ -899,7 +899,24 @@
         "emergencyStopped": "Vérifiez que rien n'est coincé dans la trieuse, puis réinitialisez l'arrêt d'urgence.",
         "piStopped": "Le tri s'est arrêté. Corrigez ce qu'indique le message, puis lancez un nouveau tri."
       }
-    }
+    },
+    "quickSwitch": {
+      "label": "Trieuses connectées",
+      "tabTitle": "Passer à {{name}} (G puis {{number}})",
+      "status": {
+        "sorting": "Tri en cours",
+        "paused": "En pause",
+        "ready": "Prête",
+        "attention": "A besoin de vous",
+        "offline": "Hors ligne"
+      }
+    },
+    "autoConnect": {
+      "label": "Reconnecter {{name}} automatiquement",
+      "saveFailed": "Impossible d'enregistrer le réglage de reconnexion"
+    },
+    "connectLast": "Connecter {{name}}",
+    "otherConnections": "Autres façons de se connecter"
   },
   "watchPage": {
     "liveBadge": "En direct",
@@ -1409,6 +1426,10 @@
   "feederCardSetup": {
     "title": "Face et orientation de la carte",
     "description": "Indiquez de quel côté de la feuille se trouve la face de la carte et comment la carte sort du scanner.",
+    "savesBackPhoto": {
+      "label": "Enregistrer une photo du dos de la carte",
+      "description": "Numérise les deux faces de chaque carte. Laissez désactivé pour ne numériser que la face de la carte, c'est plus rapide."
+    },
     "sheetSide": {
       "label": "Côté numérisé",
       "options": {

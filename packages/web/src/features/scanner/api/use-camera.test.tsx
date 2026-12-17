@@ -25,6 +25,8 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: undefined }),
   useQueryClient: () => mocks.queryClient,
 }));
+vi.mock("@/features/companies/api/use-organization", () => ({ useOrg: () => ({ activeOrg: null }) }));
+vi.mock("@/features/companies/api/org-settings", () => ({ orgSettingsQueryOptions: () => ({}) }));
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t }) }));
 vi.mock("@/features/collections/api/use-collections", () => ({
@@ -41,6 +43,7 @@ vi.mock("./use-stations", () => ({
     isStationLive: () => false,
   }),
 }));
+vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({ useFeatureFlag: () => false }));
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: mocks.isMobile }));
 vi.mock("@/hooks/use-pi-host", () => ({ usePiHost: () => true }));
 vi.mock("@/features/scanner/api/use-pi-scan-mode", async () => {
@@ -64,6 +67,8 @@ vi.mock("../lib/camera-zoom", () => ({
 }));
 vi.mock("../lib/camera-stream", () => ({
   acquireFreeStream: mocks.acquireStream,
+  applyCameraResolution: async () => {},
+  cameraResolutionFor: () => ({ width: 1920, height: 1080 }),
   camerasHeldByOtherStations: () => new Set(),
   stopMediaStream: mocks.stopStream,
   waitForTrackSetup: async () => {},

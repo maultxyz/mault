@@ -23,7 +23,8 @@ import { forgetRecentSearches } from "@/features/search/lib/recent-searches";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
-import { signOut, useSession } from "@/lib/auth/session";
+import { signOutAndForgetPushDevice } from "@/features/push-notifications/lib/sign-out";
+import { useSession } from "@/lib/auth/session";
 import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
 import { API_BASE, WEB_URL } from "@/lib/constants/config";
 import { SETUP_GUIDE_PATH } from "@/lib/constants/onboarding";
@@ -56,7 +57,7 @@ export default function MenuScreen() {
           onPress: () => {
             queryClient.clear();
             forgetRecentSearches();
-            void signOut();
+            void signOutAndForgetPushDevice();
           },
         },
       ],

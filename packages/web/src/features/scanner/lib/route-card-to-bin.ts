@@ -18,17 +18,31 @@ export async function routeCardToBin({
   deferNextFeed,
   onJam,
   onRouted,
+  feedCoordination,
 }: RouteCardToBinParams): Promise<boolean> {
+  const landingError = feedCoordination ? await feedCoordination.waitForCardToLand() : null;
+  if (landingError) {
+    toast.error(t("scannedCards.sorterError.title"), {
+      description: landingError,
+      duration: Infinity,
+      dismissible: true,
+    });
+    pause();
+    return false;
+  }
   const feedNext = isAutoFeedEnabled() && isPipelinedFeedEnabled();
+  const announceModuleOneClear = feedCoordination?.beginRoute(feedNext) ?? false;
   const response = await sendRoute(route, {
     feedNext,
     requireLoadedCard: true,
+    announceModuleOneClear,
   });
+  const startedNextFeedEarly = feedCoordination?.finishRoute() ?? false;
   const outcome = classifyRouteReply(response);
 
   if (outcome.kind === "routed") {
     onRouted?.();
-    if (!outcome.fedNext && isAutoFeedEnabled()) {
+    if (!outcome.fedNext && !startedNextFeedEarly && isAutoFeedEnabled()) {
       if (deferNextFeed) deferNextFeed(triggerAutoFeedAfterRoutedCard);
       else await triggerAutoFeedAfterRoutedCard();
     }

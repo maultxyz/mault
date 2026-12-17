@@ -564,7 +564,8 @@
       "feederStop": "Feeder stop point",
       "feeder": "Feeder",
       "test": "Self-test",
-      "moduleDelays": "Module {{module}} of {{total}} · Timing"
+      "moduleDelays": "Module {{module}} of {{total}} · Timing",
+      "sorter": "Sorter"
     },
     "partsHeading": "The parts you'll set",
     "aboutPart": "About the {{servo}}",
@@ -580,6 +581,17 @@
       "description": "Next, line up the camera on the card, then decide which cards go in which bin.",
       "cameraSettings": "Camera settings",
       "sortingRules": "Sorting rules"
+    },
+    "sorter": {
+      "heading": "Name this sorter",
+      "body": "Give it a name you'll recognize in the sorter list, then choose whether it reconnects by itself.",
+      "name": "Sorter name",
+      "autoConnect": "Reconnect automatically",
+      "autoConnectDescription": "Connects this sorter when the app opens or the sorter is plugged in or turned on. You can change this in the sorter menu.",
+      "firmwareCurrent": "Firmware v{{version}}, up to date.",
+      "firmwareOutdatedTitle": "Firmware v{{version}} is older than v{{latest}}",
+      "firmwareOutdatedBody": "You can keep going. Update it later from the banner at the top of the page.",
+      "saveFailed": "Couldn't save the sorter name"
     }
   },
   "connectionSettings": {

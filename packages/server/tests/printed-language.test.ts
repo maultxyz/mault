@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   OCR_REGIONS_BY_GAME_KEY,
+  acceptsLineText,
   prefersTextMatch,
   readPrintedLanguage,
   readsPrintedLanguageEveryScan,
   scanOcrMode,
   type CardSearchResult,
 } from "@magic-vault/shared";
-import { acceptsLineText } from "../src/lib/ocr-anchor";
 
 function languageRegion(gameKey: string) {
   const region = OCR_REGIONS_BY_GAME_KEY[gameKey]?.find(

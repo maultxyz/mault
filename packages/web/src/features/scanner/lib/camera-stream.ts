@@ -3,12 +3,32 @@ import {
   CAMERA_BUSY_ERROR_NAMES,
   CAMERA_BUSY_RETRY_DELAYS_MS,
   CAMERA_FALLBACK_RESOLUTIONS,
-  CAMERA_IDEAL_HEIGHT,
-  CAMERA_IDEAL_WIDTH,
+  CAMERA_FULL_RESOLUTION_PHOTO_RESOLUTION,
+  CAMERA_STANDARD_RESOLUTION,
   SCANNER_CAMERA_FRAME_RATE,
 } from "@/lib/constants/scanner";
-import type { CameraTrackCapabilities } from "@/lib/interfaces/scanner";
+import type { CameraResolution, CameraTrackCapabilities } from "@/lib/interfaces/scanner";
 import type { StationState } from "@/lib/interfaces/stations";
+
+const requestedResolutions = new WeakMap<MediaStreamTrack, CameraResolution>();
+
+export function cameraResolutionFor(savesFullResolutionPhotos: boolean): CameraResolution {
+  return savesFullResolutionPhotos ? CAMERA_FULL_RESOLUTION_PHOTO_RESOLUTION : CAMERA_STANDARD_RESOLUTION;
+}
+
+export async function applyCameraResolution(
+  track: MediaStreamTrack,
+  resolution: CameraResolution,
+): Promise<void> {
+  if (track.readyState !== "live" || requestedResolutions.get(track) === resolution) return;
+  requestedResolutions.set(track, resolution);
+  await track.applyConstraints({
+    ...track.getConstraints(),
+    width: { ideal: resolution.width },
+    height: { ideal: resolution.height },
+  });
+  console.warn("[camera] resolution changed", resolution, track.getSettings());
+}
 
 export function stopMediaStream(stream: MediaStream | null | undefined) {
   if (!stream) return;
@@ -59,6 +79,7 @@ async function openAtLowerResolution(
 export async function acquireStream(
   deviceId?: string,
   preferRear = false,
+  resolution: CameraResolution = CAMERA_STANDARD_RESOLUTION,
 ): Promise<MediaStream> {
   assertHardwareAllowedWhileImpersonating();
   const startedAt = performance.now();
@@ -69,8 +90,8 @@ export async function acquireStream(
       : {};
   const video: MediaTrackConstraints = {
     ...source,
-    width: { ideal: CAMERA_IDEAL_WIDTH },
-    height: { ideal: CAMERA_IDEAL_HEIGHT },
+    width: { ideal: resolution.width },
+    height: { ideal: resolution.height },
     frameRate: { ideal: SCANNER_CAMERA_FRAME_RATE },
   };
   const stream = await navigator.mediaDevices
@@ -84,10 +105,13 @@ export async function acquireStream(
 
   console.warn("[camera] opened", {
     deviceId,
+    requestedResolution: resolution,
+    openedResolution: stream.getVideoTracks()[0]?.getSettings(),
     milliseconds: Math.round(performance.now() - startedAt),
   });
 
   const track = stream.getVideoTracks()[0];
+  if (track) requestedResolutions.set(track, resolution);
   if (track) trackSetups.set(track, applyContinuousFocusAndWidestZoom(track));
 
   return stream;
@@ -140,17 +164,18 @@ export async function acquireFreeStream(
   preferredId: string | undefined,
   takenIds: Set<string>,
   preferRear = false,
+  resolution: CameraResolution = CAMERA_STANDARD_RESOLUTION,
 ): Promise<MediaStream | null> {
   if (preferredId && !takenIds.has(preferredId)) {
     try {
-      return await acquireStream(preferredId);
+      return await acquireStream(preferredId, false, resolution);
     } catch {}
   }
-  if (takenIds.size === 0) return acquireStream(undefined, preferRear);
+  if (takenIds.size === 0) return acquireStream(undefined, preferRear, resolution);
   const excluded = new Set(takenIds);
   if (preferredId) excluded.add(preferredId);
   const freeId = await pickUnusedCamera(excluded);
-  return freeId ? acquireStream(freeId) : null;
+  return freeId ? acquireStream(freeId, false, resolution) : null;
 }
 
 export function camerasHeldByOtherStations(

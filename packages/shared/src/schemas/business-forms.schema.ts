@@ -1,6 +1,7 @@
 import { SALES_CHANNEL_KEYS } from "../constants/sales-channels.constant";
 import { z } from "zod";
 import {
+  ACCURACY_SAMPLE_SIZES,
   BUSINESS_PERMISSION_KEYS,
   BUYLIST_CREDIT_BONUS_MAX,
   BUYLIST_PERCENT_MAX,
@@ -188,3 +189,12 @@ export const marketplaceSettingsFormSchema = z.object({
 });
 
 export type MarketplaceSettingsFormValues = z.infer<typeof marketplaceSettingsFormSchema>;
+
+export const accuracyCheckSchema = z.object({
+  sampleSize: z
+    .number()
+    .refine((value) => (ACCURACY_SAMPLE_SIZES as readonly number[]).includes(value)),
+  unreviewedOnly: z.boolean(),
+});
+
+export type AccuracyCheckFormValues = z.infer<typeof accuracyCheckSchema>;

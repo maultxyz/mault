@@ -1,14 +1,12 @@
 import { BrandIcon } from "@/components/brand-icon";
-import {
-  LABEL_BRAND_GAP_RATIO,
-  LABEL_BRAND_MARK_HEIGHT_RATIO,
-} from "@/lib/constants/label-sheets";
 import { SITE_NAME } from "@/lib/constants/seo";
 import type { LabelBrandProps } from "@/lib/interfaces/label-sheets";
 import { cn } from "@/lib/utils";
 import {
   BRAND_ICON_TIGHT_ASPECT_RATIO,
   BRAND_ICON_TIGHT_VIEW_BOX,
+  LABEL_BRAND_GAP_RATIO,
+  LABEL_BRAND_MARK_HEIGHT_RATIO,
 } from "@magic-vault/shared";
 
 export function LabelBrand({ fontSize, className }: LabelBrandProps) {

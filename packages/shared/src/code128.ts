@@ -6,8 +6,8 @@ import {
   CODE128_SET_B_LAST_CHAR_CODE,
   CODE128_START_B,
   CODE128_STOP,
-} from "@/lib/constants/code128";
-import type { Code128Bars } from "@/lib/interfaces/code128";
+} from "./constants/code128.constant";
+import type { Code128Bars } from "./interfaces/code128.interface";
 
 export function encodeCode128(text: string): Code128Bars {
   const values = [...text].map((character) => {

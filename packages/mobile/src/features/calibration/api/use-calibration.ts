@@ -7,11 +7,14 @@ import {
   DEFAULT_MODULE_COUNT,
   type FeederCalibration,
   PUSH_TEST_RESPONSE_TIMEOUT_MS,
+  recenterSpeedPulse,
+  SERVO_PULSE_CENTER,
   type ServoCalibration,
 } from "@magic-vault/shared";
 import {
   feederConfigQueryOptions,
   moduleConfigsQueryOptions,
+  saveDevice,
   saveFeederConfig,
   saveModuleConfig,
 } from "@/features/calibration/api/calibration-configs";
@@ -27,6 +30,7 @@ import { BUSY_PHASES } from "@/lib/constants/sorter";
 import type {
   ActivePositions,
   CalibrationState,
+  FeederSpeedAnchor,
   ModuleDelayField,
   ServoName,
   SliderKey,
@@ -50,14 +54,19 @@ export function useCalibration(): CalibrationState {
   const [sliderValues, setSliderValues] = useState<Partial<Record<SliderKey, number>>>({});
   const [pendingCalibration, setPendingCalibration] = useState<Record<number, Partial<ServoCalibration>>>({});
   const [feederDraft, setFeederDraft] = useState<Partial<FeederCalibration>>({});
+  const [feederStopDraft, setFeederStopDraft] = useState<number | null | undefined>(undefined);
+  const savedFeederStopPulse = sorter.device?.feederStopPulse ?? null;
+  const feederStopPulse = feederStopDraft === undefined ? savedFeederStopPulse : feederStopDraft;
+  const isFeederStopDirty = feederStopDraft !== undefined && feederStopDraft !== savedFeederStopPulse;
   const [testingServos, setTestingServos] = useState<Partial<Record<SliderKey, boolean>>>({});
   const [pushTestingModule, setPushTestingModule] = useState<number | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
-  const latest = useRef({ active, configs, pendingCalibration, feederConfig, feederDraft, canCalibrate, sorter });
-  latest.current = { active, configs, pendingCalibration, feederConfig, feederDraft, canCalibrate, sorter };
+  const latest = useRef({ active, configs, pendingCalibration, feederConfig, feederDraft, feederStopPulse, canCalibrate, sorter });
+  latest.current = { active, configs, pendingCalibration, feederConfig, feederDraft, feederStopPulse, canCalibrate, sorter };
+  const feederSpeedAnchorRef = useRef<FeederSpeedAnchor | null>(null);
   const servoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feederDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feederStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -95,7 +104,7 @@ export function useCalibration(): CalibrationState {
     (field) => feederDraft[field] !== feederConfig[field],
   );
   const dirtyModules = modules.filter((m) => pendingCalibration[m] && Object.keys(pendingCalibration[m]).length > 0);
-  const isDirty = isFeederDirty || dirtyModules.length > 0;
+  const isDirty = isFeederDirty || isFeederStopDirty || dirtyModules.length > 0;
 
   const moveServo = useCallback((module: number, servo: ServoName, value: number) => {
     latest.current.sorter.sendCommand({ servo, module, value });
@@ -241,16 +250,51 @@ export function useCalibration(): CalibrationState {
     feederStopRef.current = setTimeout(() => s.sendCommand({ feederStop: true }), FEEDER_PREVIEW_STOP_MS);
   }, []);
 
-  const handleFeederChange = useCallback(
-    (field: keyof FeederCalibration, value: number) => {
-      setFeederDraft((prev) => ({ ...prev, [field]: value }));
-      if ((field === "speed" || field === "reverseSpeed") && latest.current.canCalibrate) {
-        if (feederDebounceRef.current) clearTimeout(feederDebounceRef.current);
-        feederDebounceRef.current = setTimeout(() => previewFeederSpeed(value), CALIBRATION_PREVIEW_DEBOUNCE_MS);
-      }
+  const scheduleFeederPreview = useCallback(
+    (value: number) => {
+      if (feederDebounceRef.current) clearTimeout(feederDebounceRef.current);
+      feederDebounceRef.current = setTimeout(() => previewFeederSpeed(value), CALIBRATION_PREVIEW_DEBOUNCE_MS);
     },
     [previewFeederSpeed],
   );
+
+  const handleFeederChange = useCallback(
+    (field: keyof FeederCalibration, value: number) => {
+      feederSpeedAnchorRef.current = null;
+      setFeederDraft((prev) => ({ ...prev, [field]: value }));
+      if ((field === "speed" || field === "reverseSpeed") && latest.current.canCalibrate) scheduleFeederPreview(value);
+    },
+    [scheduleFeederPreview],
+  );
+
+  const moveFeederStopPulse = useCallback((value: number | null) => {
+    const { feederConfig: config, feederDraft: draft, feederStopPulse: stopPulse } = latest.current;
+    const current = { ...config, ...draft };
+    const anchor = feederSpeedAnchorRef.current ?? {
+      center: stopPulse ?? SERVO_PULSE_CENTER,
+      speed: current.speed,
+      reverseSpeed: current.reverseSpeed,
+    };
+    feederSpeedAnchorRef.current = anchor;
+    const toCenter = value ?? SERVO_PULSE_CENTER;
+    setFeederDraft((prev) => ({
+      ...prev,
+      speed: recenterSpeedPulse(anchor.speed, anchor.center, toCenter),
+      reverseSpeed: recenterSpeedPulse(anchor.reverseSpeed, anchor.center, toCenter),
+    }));
+    setFeederStopDraft(value);
+  }, []);
+
+  const handleFeederStopPulseChange = useCallback(
+    (value: number) => {
+      if (!latest.current.canCalibrate) return;
+      moveFeederStopPulse(value);
+      scheduleFeederPreview(value);
+    },
+    [moveFeederStopPulse, scheduleFeederPreview],
+  );
+
+  const handleResetFeederStopPulse = useCallback(() => moveFeederStopPulse(null), [moveFeederStopPulse]);
 
   const handleTest = useCallback(async () => {
     setIsTesting(true);
@@ -310,6 +354,13 @@ export function useCalibration(): CalibrationState {
         draftsOnDeviceRef.current.feeder = false;
         setFeederDraft({});
       }
+      if (isFeederStopDirty) {
+        const savedDevice = await saveDevice(deviceGuid, { feederStopPulse });
+        latest.current.sorter.updateDevice(savedDevice);
+        void queryClient.invalidateQueries({ queryKey: ["devices"] });
+        setFeederStopDraft(undefined);
+      }
+      feederSpeedAnchorRef.current = null;
       for (const module of dirtyModules) {
         const next = await saveModuleConfig(deviceGuid, module, {
           ...savedFor(module),
@@ -325,11 +376,13 @@ export function useCalibration(): CalibrationState {
     } finally {
       setIsSaving(false);
     }
-  }, [deviceGuid, dirtyModules, feederValues, isFeederDirty, queryClient]);
+  }, [deviceGuid, dirtyModules, feederStopPulse, feederValues, isFeederDirty, isFeederStopDirty, queryClient]);
 
   const discard = useCallback(() => {
     setPendingCalibration({});
     setFeederDraft({});
+    setFeederStopDraft(undefined);
+    feederSpeedAnchorRef.current = null;
     setSliderValues({});
     setActive({});
     void restoreSavedOnDevice();
@@ -350,6 +403,7 @@ export function useCalibration(): CalibrationState {
     isTesting,
     isUnconfigured,
     feederValues,
+    feederStopPulse,
     isDirty,
     isSaving,
     saveError,
@@ -359,6 +413,8 @@ export function useCalibration(): CalibrationState {
     handlePushTest,
     handleModuleDelayChange,
     handleFeederChange,
+    handleFeederStopPulseChange,
+    handleResetFeederStopPulse,
     handleTest,
     handleFeed,
     handleDropCard,

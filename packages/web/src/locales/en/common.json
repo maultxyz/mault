@@ -279,6 +279,9 @@
       "goSettings": "Go to settings",
       "goAdmin": "Go to admin",
       "goNextSorterNeedingAttention": "Go to next sorter needing attention",
+      "goSorter1": "Go to sorter 1",
+      "goSorter2": "Go to sorter 2",
+      "goSorter3": "Go to sorter 3",
       "scanPauseResume": "Pause or resume scanning",
       "scanEmergencyStop": "Emergency stop",
       "scanNow": "Scan now",
@@ -1247,5 +1250,19 @@
   "exportFormats": {
     "builtIn": "Built in",
     "custom": "Custom"
+  },
+  "localVision": {
+    "recognition": {
+      "paused": "Card recognition on this computer hit an error, so the browser does it for now. It tries again in 30 seconds.",
+      "stopped": "Card recognition on this computer keeps failing, so the browser does it until you reload the page."
+    },
+    "textReading": {
+      "paused": "Reading card text on this computer hit an error, so the server reads it for now. It tries again in 30 seconds.",
+      "stopped": "Reading card text on this computer keeps failing, so the server reads it until you reload the page."
+    },
+    "browserTextReading": {
+      "paused": "Reading card text in the browser took too long, so the server reads it for now. It tries again in 30 seconds.",
+      "stopped": "Reading card text in the browser stopped working, so the server reads it until you reload the page."
+    }
   }
 }

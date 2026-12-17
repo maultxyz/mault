@@ -10,6 +10,8 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-draft";
+import { FeatureFlagRemovalReport } from "@/features/admin/components/feature-flag-removal-report";
+import { daysSinceRolloutChange } from "@/features/admin/lib/feature-flag-age";
 import { useRole } from "@/hooks/use-role";
 import {
   ALL_FEATURE_FLAG_ROLLOUTS,
@@ -25,7 +27,8 @@ import { useTranslation } from "react-i18next";
 export function FeatureFlagsManager() {
   const { t } = useTranslation("admin");
   const idPrefix = useId();
-  const { form, isLoading, isError, refetch, save } = useFeatureFlagsDraft();
+  const { form, rolloutChangedAt, isLoading, isError, refetch, save } = useFeatureFlagsDraft();
+  const [now] = useState(() => Date.now());
   const { isDirty, isSubmitting } = form.formState;
   const flags = useWatch({ control: form.control, name: "flags" });
   const heading = t("featureFlags.heading");
@@ -37,6 +40,14 @@ export function FeatureFlagsManager() {
   const savedFlags = form.formState.defaultValues?.flags;
   const savedRolloutOf = (key: (typeof FEATURE_FLAG_KEYS)[number]) =>
     savedFlags?.[key]?.rollout ?? "off";
+  const rolloutAgeText = (key: (typeof FEATURE_FLAG_KEYS)[number]) => {
+    const rollout = t(`featureFlags.rollouts.${savedRolloutOf(key)}`);
+    const days = daysSinceRolloutChange(rolloutChangedAt, key, now);
+    if (days === null) return t("featureFlags.rolloutAge.untracked", { rollout });
+    return days === 0
+      ? t("featureFlags.rolloutAge.today", { rollout })
+      : t("featureFlags.rolloutAge.days", { rollout, count: days });
+  };
   const flagCountFor = (filter: FeatureFlagRolloutFilter) =>
     filter === ALL_FEATURE_FLAG_ROLLOUTS
       ? FEATURE_FLAG_KEYS.length
@@ -92,6 +103,11 @@ export function FeatureFlagsManager() {
         />
         {!isAdmin && <Callout>{t("featureFlags.readOnlyNote")}</Callout>}
       </SettingsSection>
+      <FeatureFlagRemovalReport
+        savedRolloutOf={savedRolloutOf}
+        rolloutChangedAt={rolloutChangedAt}
+        now={now}
+      />
       {visibleKeys.length === 0 && <EmptyState title={t("featureFlags.noMatches")} />}
       {visibleKeys.map((key) => {
         const organizationsId = `${idPrefix}-${key}-organizations`;
@@ -110,6 +126,7 @@ export function FeatureFlagsManager() {
             >
               <p className="text-sm font-medium">{t(`featureFlags.rollouts.${rollout}`)}</p>
               <p className="text-xs text-foreground/70">{t(`featureFlags.rolloutHints.${rollout}`)}</p>
+              <p className="text-xs text-foreground/70">{rolloutAgeText(key)}</p>
               {rollout === "organizations" && (
                 <div className="flex flex-col gap-1">
                   <h3 className="text-sm font-medium">{t("featureFlags.organizations.label")}</h3>
@@ -151,6 +168,7 @@ export function FeatureFlagsManager() {
             <p className="text-xs text-foreground/70">
               {t(`featureFlags.rolloutHints.${rollout}`)}
             </p>
+            <p className="text-xs text-foreground/70">{rolloutAgeText(key)}</p>
             {rollout === "organizations" && (
               <Field>
                 <FieldLabel htmlFor={organizationsId}>{t("featureFlags.organizations.label")}</FieldLabel>

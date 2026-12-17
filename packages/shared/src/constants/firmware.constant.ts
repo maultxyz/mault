@@ -35,6 +35,7 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   ledEffects: "2.15.0",
   sensorCheckedCommands: "2.13.4",
   sorterName: "2.14.0",
+  moduleOneClearEvent: "2.16.0",
 };
 
 export const PI_CONTROLLER_VERSIONS: readonly string[] = [
@@ -79,6 +80,7 @@ export function isFirmwareFeatureSupported(
       feature !== "ledStrips" &&
       feature !== "ledEffects" &&
       feature !== "sorterName" &&
+      feature !== "moduleOneClearEvent" &&
       !isFirmwareVersionOutdated(
         version,
         PI_CONTROLLER_FEATURE_MIN_VERSIONS[feature] ?? PI_CONTROLLER_VERSIONS[0],
@@ -92,6 +94,7 @@ export function isFirmwareFeatureSupported(
 }
 
 export const SERIAL_FED_EVENT = "fed";
+export const SERIAL_MODULE_ONE_CLEAR_EVENT = "moduleOneClear";
 export const SENSOR_CHECKED_FEED_COMMAND = {
   feeder: true,
   requireEmptyModuleOne: true,

@@ -27,6 +27,7 @@ import {
 import { readScannerControlCode } from "@/features/scanner/lib/scanner-control-code";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import { drawScanPageCardRegion } from "@/features/scanner/lib/scan-image-file";
+import { releaseDocumentScannerPages } from "@/features/scanner/lib/scan-page-source";
 import {
   orientDocumentScanImages,
   scanPageCardCropDataUrl,
@@ -37,17 +38,21 @@ import {
   HAND_SCAN_REARM_FINGERPRINT_DIFF,
   HAND_SCAN_TRACKING_STATUSES,
   SCANNABLE_STATUSES,
+  SCANNER_HELPER_DPI,
   SCANNER_LIVE_DETECTION_INTERVAL_MS,
   LIVE_DETECTION_STATUSES,
 } from "@/lib/constants/scanner";
 import {
+  drawFullResolutionVideoFrame,
   drawVideoFrame,
   fitCanvasesToContainer,
+  liveScanFrameSize,
   observeContainerResize,
 } from "@/features/scanner/lib/canvas-fit";
 import type {
   BrowserScanOutcome,
   CardScannerOptions,
+  DocumentScannerFeedTiming,
   DocumentScanSavedImages,
   EarlyRoutedScan,
   ScanSecondAttemptHoldView,
@@ -65,6 +70,7 @@ import {
   OCR_REGIONS_BY_GAME_KEY,
   type CardContour,
   type CornerDetection,
+  type ScanTiming,
   HAND_SCAN_MAX_CORNER_SHIFT_RATIO,
   HAND_SCAN_REARM_SHIFT_RATIO,
   HAND_SCAN_REMOVAL_TICKS,
@@ -74,8 +80,11 @@ import {
   runScanWorkflow,
   scanSecondAttemptSettings,
   type ScanSecondAttemptChoice,
+  CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
   CARD_SETTLE_POLL_INTERVAL_MS,
+  CARD_SETTLE_STABLE_TICKS,
   createCardSettleTracker,
+  createSharpnessBaseline,
   type ScanOrientation,
   type PlayingCardWithDistance,
   type ScannerStatus,
@@ -86,7 +95,7 @@ import {
   type ScanOcrMode,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -171,6 +180,36 @@ export function useCardScanner({
   timingConfigurationRef.current = { orgId: activeOrg?.id, enabled: timingSettings?.enabled ?? false };
   const timingSessionRef = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
   const pendingTimingCaptureRef = useRef<BrowserScanTimingCapture | null>(null);
+  const pendingFeedTimingRef = useRef<ScanTiming | null>(null);
+  const beginDocumentScannerFeedTiming = useCallback((): DocumentScannerFeedTiming | null => {
+    const configuration = timingConfigurationRef.current;
+    if (!configuration.enabled || !configuration.orgId) return null;
+    const timing = createBrowserScanTiming(configuration.orgId, timingSessionRef.current);
+    const finishFeed = timing.start("feed");
+    return {
+      finish: (result) => {
+        finishFeed(result.type === "page" ? "ok" : "failed");
+        if (result.type !== "page") return;
+        const scannerTimings = result.scannerTimings;
+        if (scannerTimings) {
+          timing.recordSpanEndingNow(
+            "documentScanner",
+            scannerTimings.waitedForPageMs + scannerTimings.savedPageMs,
+          );
+        }
+        pendingFeedTimingRef.current = timing;
+      },
+    };
+  }, []);
+  const measureDocumentScannerCardLanding = useCallback((landing: Promise<boolean>) => {
+    const timing = pendingFeedTimingRef.current;
+    if (!timing) return;
+    const finishLanding = timing.start("cardLanding");
+    landing.then(
+      (arrived) => finishLanding(arrived ? "ok" : "failed"),
+      () => finishLanding("failed"),
+    );
+  }, []);
 
   const device = useDevice();
   const { isActive: isActiveStation } = useStation();
@@ -254,10 +293,22 @@ export function useCardScanner({
     null,
   );
   const settleWatchRunRef = useRef(0);
-  const [settleTracker] = useState(() => createCardSettleTracker());
+  const [sharpnessBaseline] = useState(() => createSharpnessBaseline());
+  const [settleTracker] = useState(() =>
+    createCardSettleTracker(
+      CARD_SETTLE_STABLE_TICKS,
+      CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
+      sharpnessBaseline,
+    ),
+  );
   const settleFrameRef = useRef<HTMLCanvasElement | null>(null);
+  const sharpestSettleFrameRef = useRef<HTMLCanvasElement | null>(null);
+  const sharpestSettledCaptureRef = useRef<SettledCardCapture | null>(null);
+  const settleFullResolutionFrameRef = useRef<HTMLCanvasElement | null>(null);
+  const captureFullResolutionFrameRef = useRef<HTMLCanvasElement | null>(null);
   const cardArrivedWhileCapturingRef = useRef(false);
   const preferredOrientationRef = useRef<ScanOrientation | null>(null);
+  const preferredDocumentScanOrientationRef = useRef<ScanOrientation | null>(null);
   const onSearchResultsRef = useRef(onSearchResults);
   const onNoMatchRef = useRef(onNoMatch);
   const onControlCodeRef = useRef(onControlCode);
@@ -314,16 +365,18 @@ export function useCardScanner({
   const ocrSupported =
     (pileScope != null || !activeCollection?.sortsByGame) &&
     (OCR_REGIONS_BY_GAME_KEY[scanGameKey ?? ""]?.length ?? 0) > 0;
+  const readsPrintedLanguageEveryScanRef = useRef(false);
+  readsPrintedLanguageEveryScanRef.current = readsPrintedLanguageEveryScan(
+    pileScope
+      ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES }
+      : activeCollection,
+    scanGameKey,
+  );
   const ocrModeRef = useRef<ScanOcrMode>("off");
   ocrModeRef.current = scanOcrMode(
     orgSettings,
     ocrSupported,
-    readsPrintedLanguageEveryScan(
-      pileScope
-        ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES }
-        : activeCollection,
-      scanGameKey,
-    ),
+    readsPrintedLanguageEveryScanRef.current,
   );
   const savesFullResolutionPhotoRef = useRef(false);
   savesFullResolutionPhotoRef.current = orgSettings?.saveFullResolutionScanPhotos === true;
@@ -401,6 +454,17 @@ export function useCardScanner({
     if (ctx) drawVideoFrame(ctx, video, flipCameraRef.current);
   }, []);
 
+  const captureFullResolutionFrameInto = useCallback(
+    (target: RefObject<HTMLCanvasElement | null>) => {
+      const video = videoRef.current;
+      const canvas = displayCanvasRef.current;
+      if (!savesFullResolutionPhotoRef.current || !video || !canvas) return null;
+      target.current ??= document.createElement("canvas");
+      return drawFullResolutionVideoFrame(target.current, video, canvas, flipCameraRef.current);
+    },
+    [],
+  );
+
   const performCapture = useCallback(
     async (
       checkDuplicate: boolean,
@@ -410,6 +474,10 @@ export function useCardScanner({
       settledCapture: SettledCardCapture | null = null,
     ) => {
       const isDocumentScan = !!documentScanImages;
+      const searchesLikeLiveVideo = fromLiveVideo || isDocumentScan;
+      const orientationRef = isDocumentScan
+        ? preferredDocumentScanOrientationRef
+        : preferredOrientationRef;
       const {
         savedImageUrl,
         capturedBackImageUrl: scannedBackImageUrl,
@@ -476,13 +544,17 @@ export function useCardScanner({
               matchesNeededRef.current,
               isDocumentScan || checkBothOrientationsRef.current,
               gameKeyRef.current,
-              fromLiveVideo ? preferredOrientationRef.current : null,
+              searchesLikeLiveVideo ? orientationRef.current : null,
               documentScanImages?.cardContour ?? null,
               {
                 settledCapture,
                 timing,
+                routesEarlyBeforeEveryScanText: !readsPrintedLanguageEveryScanRef.current,
                 savesFullResolutionPhoto: !isDocumentScan && savesFullResolutionPhotoRef.current,
-                onImageMatchBeforeText: fromLiveVideo
+                captureFullResolutionFrame: fromLiveVideo
+                  ? () => captureFullResolutionFrameInto(captureFullResolutionFrameRef)
+                  : undefined,
+                onImageMatchBeforeText: searchesLikeLiveVideo
                   ? (provisional) =>
                       offerEarlyRoute({
                         card: provisional.card,
@@ -508,8 +580,8 @@ export function useCardScanner({
                   backMirrorAxis,
                 );
             if (!isControlHandled) {
-              if (fromLiveVideo && matchedOrientation)
-                preferredOrientationRef.current = matchedOrientation;
+              if (searchesLikeLiveVideo && matchedOrientation)
+                orientationRef.current = matchedOrientation;
               setDebugImageUrl(debugImageUrl);
               capturedImageUrlRef.current = images.capturedImageUrl;
               capturedBackImageUrlRef.current = images.capturedBackImageUrl;
@@ -706,6 +778,7 @@ export function useCardScanner({
       updateStatus,
       allowDuplicates,
       drawLatestVideoFrame,
+      captureFullResolutionFrameInto,
       outlineAnimator,
       playLedRuleEvent,
       t,
@@ -714,8 +787,10 @@ export function useCardScanner({
 
   useEffect(
     () => () => {
-      if (settleFrameRef.current) releaseCanvases([settleFrameRef.current]);
-      settleFrameRef.current = null;
+      for (const ref of [settleFrameRef, sharpestSettleFrameRef, settleFullResolutionFrameRef, captureFullResolutionFrameRef]) {
+        if (ref.current) releaseCanvases([ref.current]);
+        ref.current = null;
+      }
     },
     [],
   );
@@ -732,6 +807,7 @@ export function useCardScanner({
     if (!stream) return;
 
     cameraGenerationRef.current += 1;
+    sharpnessBaseline.reset();
     let cancelled = false;
     let stopObservingResize: () => void = () => {};
     const video = videoRef.current;
@@ -745,19 +821,19 @@ export function useCardScanner({
         await video.play();
         if (cancelled) return;
 
-        const { videoWidth, videoHeight } = video;
+        const frameSize = liveScanFrameSize(video.videoWidth, video.videoHeight);
         for (const ref of [displayCanvasRef, overlayCanvasRef]) {
           if (ref.current) {
-            ref.current.width = videoWidth;
-            ref.current.height = videoHeight;
+            ref.current.width = frameSize.width;
+            ref.current.height = frameSize.height;
           }
         }
 
         const fit = () =>
           fitCanvasesToContainer(
             [displayCanvasRef.current, overlayCanvasRef.current],
-            videoWidth,
-            videoHeight,
+            frameSize.width,
+            frameSize.height,
             rotatedRef.current,
           );
         fit();
@@ -813,7 +889,7 @@ export function useCardScanner({
       }
       video.srcObject = null;
     };
-  }, [stream, updateStatus, outlineAnimator]);
+  }, [stream, updateStatus, outlineAnimator, sharpnessBaseline]);
 
   const liveDetectingRef = useRef(false);
   useEffect(() => {
@@ -1048,23 +1124,39 @@ export function useCardScanner({
         handleErrorRef.current(t("scanEngine.documentScannerNoPage"));
         return;
       }
-      const source = await drawScanPageCardRegion(pages.face).catch(() => null);
-      if (!source) {
+      const dpi = pages.dpi ?? SCANNER_HELPER_DPI;
+      const processed = await (async () => {
+        try {
+          const source = await drawScanPageCardRegion(
+            pages.face,
+            undefined,
+            pages.detectsCardOnce,
+          ).catch(() => null);
+          if (!source) return null;
+          if (source.cardContourOnPage) pages.reportCardPosition?.(source.cardContourOnPage);
+          const savedImageUrl = source.cardContourOnPage
+            ? await scanPageCardCropDataUrl(pages.face, source.cardContourOnPage, dpi)
+            : await scanPageImageDataUrl(pages.face);
+          const backSide = pages.otherSide
+            ? await scanPageCardImageDataUrl(
+                pages.otherSide,
+                source.cardContourOnPage && pages.otherSideMirrorAxis
+                  ? { cardOnPage: source.cardContourOnPage, mirrorAxis: pages.otherSideMirrorAxis }
+                  : undefined,
+                dpi,
+              )
+            : null;
+          return { source, savedImageUrl, backSide };
+        } finally {
+          releaseDocumentScannerPages(pages);
+        }
+      })();
+      if (!processed) {
         isCapturingRef.current = false;
         handleErrorRef.current(t("scanEngine.documentScannerPageUnreadable"));
         return;
       }
-      const savedImageUrl = source.cardContourOnPage
-        ? await scanPageCardCropDataUrl(pages.face, source.cardContourOnPage)
-        : await scanPageImageDataUrl(pages.face);
-      const backSide = pages.otherSide
-        ? await scanPageCardImageDataUrl(
-            pages.otherSide,
-            source.cardContourOnPage && pages.otherSideMirrorAxis
-              ? { cardOnPage: source.cardContourOnPage, mirrorAxis: pages.otherSideMirrorAxis }
-              : undefined,
-          )
-        : null;
+      const { source, savedImageUrl, backSide } = processed;
       const contour = showStillImage(
         source.canvas,
         source.canvas.width,
@@ -1153,6 +1245,7 @@ export function useCardScanner({
       const isCurrent = () =>
         settleWatchRunRef.current === run && settleTimeoutRef.current !== null;
       settleTracker.reset();
+      sharpestSettledCaptureRef.current = null;
       const checkFrame = async () => {
         settleWatchTimerRef.current = null;
         const canvas = displayCanvasRef.current;
@@ -1161,8 +1254,10 @@ export function useCardScanner({
         let settled: SettledCardCapture | null = null;
         try {
           drawLatestVideoFrame();
-          const frame = settleTracker.settlesOnNextStillFrame()
-            ? snapshotSettleFrame(canvas)
+          const settlesOnThisFrame = settleTracker.settlesOnNextStillFrame();
+          const frame = snapshotSettleFrame(canvas);
+          const fullResolutionFrame = frame && settlesOnThisFrame
+            ? captureFullResolutionFrameInto(settleFullResolutionFrameRef)
             : null;
           const detection = await detectCardCorners(frame ?? canvas);
           if (!isCurrent()) return;
@@ -1170,8 +1265,18 @@ export function useCardScanner({
             detection,
             Math.max(canvas.width, canvas.height),
           );
-          if (frame && detection.cardPresent && detection.contour)
-            settled = { frame, detection };
+          if (frame && detection.cardPresent && detection.contour) {
+            settled = { frame, detection, fullResolutionFrame };
+            const sharpest = sharpestSettledCaptureRef.current;
+            if (
+              !sharpest ||
+              (detection.sharpness ?? 0) >= (sharpest.detection.sharpness ?? 0)
+            ) {
+              settleFrameRef.current = sharpestSettleFrameRef.current;
+              sharpestSettleFrameRef.current = frame;
+              sharpestSettledCaptureRef.current = settled;
+            }
+          }
           if (
             isActiveStationRef.current &&
             document.visibilityState === "visible"
@@ -1198,7 +1303,13 @@ export function useCardScanner({
       };
       void checkFrame();
     },
-    [settleTracker, drawLatestVideoFrame, outlineAnimator, snapshotSettleFrame],
+    [
+      settleTracker,
+      drawLatestVideoFrame,
+      outlineAnimator,
+      snapshotSettleFrame,
+      captureFullResolutionFrameInto,
+    ],
   );
 
   const captureCard = useCallback(() => {
@@ -1211,8 +1322,11 @@ export function useCardScanner({
 
     isCapturingRef.current = true;
     const timingConfiguration = timingConfigurationRef.current;
+    const feedTiming = cameraSource === "document-scanner" ? pendingFeedTimingRef.current : null;
+    pendingFeedTimingRef.current = null;
     if (timingConfiguration.enabled && timingConfiguration.orgId) {
-      const timing = createBrowserScanTiming(timingConfiguration.orgId, timingSessionRef.current);
+      const timing =
+        feedTiming ?? createBrowserScanTiming(timingConfiguration.orgId, timingSessionRef.current);
       pendingTimingCaptureRef.current = { timing, finishCapture: timing.start("captureAndSettle") };
     }
 
@@ -1253,7 +1367,12 @@ export function useCardScanner({
     };
     const settleDelayMs = captureSettleDelayMsRef.current;
     settleTimeoutRef.current = setTimeout(
-      () => captureSettledCard(null),
+      () => {
+        const sharpest = sharpestSettledCaptureRef.current;
+        captureSettledCard(
+          sharpest ? { ...sharpest, fullResolutionFrame: null } : null,
+        );
+      },
       settleDelayMs + captureStillCardTimeoutMsRef.current,
     );
     watchForSettledCard(captureSettledCard, Date.now() + settleDelayMs);
@@ -1345,5 +1464,7 @@ export function useCardScanner({
     stopPhonePairing,
     hasStillPhoto,
     isAtScanLimit,
+    beginDocumentScannerFeedTiming,
+    measureDocumentScannerCardLanding,
   };
 }

@@ -29,11 +29,19 @@ import {
   zoomRangeForTrack,
 } from "@/features/scanner/lib/pi-camera";
 import {
+  DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG,
+  DOCUMENT_SCANNER_FAST_DPI,
+  DOCUMENT_SCANNER_SPEEDUPS_FLAG,
   DOCUMENT_SCANNERS_QUERY_KEY,
   FEEDER_CARD_DEFAULT_SETUP,
+  FEEDER_SCAN_LANE_INITIAL_STATE,
   FLATBED_DEFAULT_PLACEMENT,
   PI_CAMERA_DEVICE_ID,
+  SCANNER_HELPER_DPI,
 } from "@/lib/constants/scanner";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { feederCardSpan, nextFeederScanLane } from "@/features/scanner/lib/feeder-scan-lane";
+import { releaseDocumentScannerPages } from "@/features/scanner/lib/scan-page-source";
 import {
   documentScannerKey,
   documentScannerModeOf,
@@ -44,8 +52,10 @@ import {
 } from "@/features/scanner/lib/document-scan-bridge";
 import { logScannedPageSize } from "@/features/scanner/lib/scan-page-card-image";
 import {
+  decodeRotatedScanPage,
   feederCardRotationDegrees,
   otherSideMirrorAxis,
+  hasStoredFeederCardSetup,
   loadFeederCardSetup,
   rotateScanPage,
   storeFeederCardSetup,
@@ -59,12 +69,17 @@ import {
 import { generateScanId } from "@/lib/utils";
 import {
   piHostSupports,
+  type CardContour,
   type DesktopDocumentScannerCaptureRequest,
   type DesktopDocumentScannerFeedResult,
 } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
+import { useOrg } from "@/features/companies/api/use-organization";
 import {
   acquireFreeStream,
+  applyCameraResolution,
+  cameraResolutionFor,
   camerasHeldByOtherStations,
   stopMediaStream,
   waitForTrackSetup,
@@ -81,7 +96,10 @@ import type {
   DocumentScannerOption,
   DocumentScannerPages,
   DocumentScannerSessionState,
+  FeederCardRotationDegrees,
+  FeederCapture,
   FeederCardSetup,
+  FeederScanLaneState,
   FeederCardSetupTestScan,
   FlatbedPlacement,
 } from "@/lib/interfaces/scanner";
@@ -103,6 +121,13 @@ const cameraPreviewClaims = new Map<string, string>();
 export function CameraProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation("scanner");
   const isMobile = useIsMobile();
+  const { activeOrg } = useOrg();
+  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(activeOrg?.id));
+  const cameraResolution = cameraResolutionFor(
+    !isMobile && orgSettings?.saveFullResolutionScanPhotos === true,
+  );
+  const cameraResolutionRef = useRef(cameraResolution);
+  cameraResolutionRef.current = cameraResolution;
   const piRemote = usePiHost();
   const { linkedPi } = usePiScanMode();
   const usesLinkedPiCamera = !!linkedPi;
@@ -185,6 +210,20 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
     null,
   );
   const documentScannerPageRef = useRef<DocumentScannerPages | null>(null);
+  const feederScanLaneRef = useRef<FeederScanLaneState>(FEEDER_SCAN_LANE_INITIAL_STATE);
+  const prefetchedFeederCaptureRef = useRef<Promise<FeederCapture> | null>(null);
+  const isDocumentScannerSpeedupsEnabled = useFeatureFlag(DOCUMENT_SCANNER_SPEEDUPS_FLAG);
+  const isDocumentScannerContinuousFeedEnabled = useFeatureFlag(
+    DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG,
+  );
+  const documentScannerFlagsRef = useRef({
+    speedups: isDocumentScannerSpeedupsEnabled,
+    continuousFeed: isDocumentScannerContinuousFeedEnabled,
+  });
+  documentScannerFlagsRef.current = {
+    speedups: isDocumentScannerSpeedupsEnabled,
+    continuousFeed: isDocumentScannerContinuousFeedEnabled,
+  };
   const { data: documentScannerList } = useQuery({
     queryKey: DOCUMENT_SCANNERS_QUERY_KEY,
     queryFn: () =>
@@ -230,6 +269,9 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         : FEEDER_CARD_DEFAULT_SETUP,
     [selectedScannerKey, feederSetupsByScanner],
   );
+  const isFeederCardSetupSaved =
+    !!selectedScannerKey &&
+    (selectedScannerKey in feederSetupsByScanner || hasStoredFeederCardSetup(selectedScannerKey));
   const feederCardSetupRef = useRef(feederCardSetup);
   feederCardSetupRef.current = feederCardSetup;
   const activeCollection = useOptionalActiveCollection();
@@ -290,7 +332,11 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   const closeDocumentScannerSession = useCallback(() => {
     const session = documentScannerSessionRef.current;
     documentScannerSessionRef.current = null;
+    releaseDocumentScannerPages(documentScannerPageRef.current);
     documentScannerPageRef.current = null;
+    const prefetched = prefetchedFeederCaptureRef.current;
+    prefetchedFeederCaptureRef.current = null;
+    void prefetched?.then(({ pages }) => releaseDocumentScannerPages(pages));
     if (session) documentScannerBridge?.closeDocumentScannerSession(session.sessionId);
   }, [documentScannerBridge]);
 
@@ -323,13 +369,18 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
             scannerName: scanner.name,
             driver: scanner.driver,
           },
+          keepsFeederJobOpen:
+            documentScannerFlagsRef.current.continuousFeed &&
+            documentScannerModeOf(cameraId) === "feeder",
         });
         if (attempt !== cameraStartAttemptRef.current) {
           bridge.closeDocumentScannerSession(session.sessionId);
           return;
         }
         documentScannerSessionRef.current = session;
+        releaseDocumentScannerPages(documentScannerPageRef.current);
         documentScannerPageRef.current = null;
+        feederScanLaneRef.current = FEEDER_SCAN_LANE_INITIAL_STATE;
         stationsRef.current.setStationCamera(stationId, cameraId);
         setStatus("ready");
       } catch (err) {
@@ -364,6 +415,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
           result.scanWidthMm,
           result.scanHeightMm,
           !!result.otherSide,
+          result.dpi ?? SCANNER_HELPER_DPI,
         ).catch(() => {});
       }
       return { result, page };
@@ -371,10 +423,86 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
     [documentScannerBridge],
   );
 
+  const reportFeederCardPosition = useCallback(
+    (rotationDegrees: FeederCardRotationDegrees, face: ImageBitmap, dpi: number) =>
+      (cardOnPage: CardContour) => {
+        feederScanLaneRef.current = nextFeederScanLane(
+          feederScanLaneRef.current,
+          feederCardSpan({
+            cardOnPage,
+            pageWidthPx: face.width,
+            pageHeightPx: face.height,
+            rotationDegrees,
+            dpi,
+          }),
+        );
+      },
+    [],
+  );
+
+  const captureFeederCardQuickly = useCallback(
+    async (
+      setup: FeederCardSetup,
+    ): Promise<FeederCapture> => {
+      const savesBackPhoto = setup.savesBackPhoto === true;
+      const { result, page } = await captureDocumentScannerPage({
+        kind: "feeder",
+        sheetSide: setup.sheetSide,
+        scansOtherSide: savesBackPhoto,
+        ...(documentScannerFlagsRef.current.speedups
+          ? {
+              dpi: DOCUMENT_SCANNER_FAST_DPI,
+              scanWidthMm: feederScanLaneRef.current.widthMm ?? undefined,
+            }
+          : {}),
+      });
+      if (!page || result.type !== "page") return { result, pages: null };
+      const rotationDegrees = feederCardRotationDegrees(setup);
+      const dpi = result.dpi ?? SCANNER_HELPER_DPI;
+      try {
+        const face = await decodeRotatedScanPage(page, rotationDegrees);
+        const otherSide =
+          savesBackPhoto && result.otherSide
+            ? await decodeRotatedScanPage(
+                new File([result.otherSide.imageBytes.slice()], result.otherSide.fileName, {
+                  type: result.otherSide.mimeType,
+                }),
+                rotationDegrees,
+              ).catch((error: unknown) => {
+                face.close();
+                throw error;
+              })
+            : null;
+        return {
+          result,
+          pages: {
+            face,
+            otherSide,
+            otherSideMirrorAxis: otherSideMirrorAxis(rotationDegrees),
+            dpi,
+            detectsCardOnce: documentScannerFlagsRef.current.speedups,
+            reportCardPosition: documentScannerFlagsRef.current.speedups
+              ? reportFeederCardPosition(rotationDegrees, face, dpi)
+              : undefined,
+          },
+        };
+      } catch (error) {
+        console.error("[camera] decoding the feeder scan failed:", error);
+        return {
+          result: { type: "error", reason: "unknown", message: String(error) },
+          pages: null,
+        };
+      }
+    },
+    [captureDocumentScannerPage, reportFeederCardPosition],
+  );
+
   const captureFeederCard = useCallback(
     async (
       setup: FeederCardSetup,
-    ): Promise<{ result: DesktopDocumentScannerFeedResult; pages: DocumentScannerPages | null }> => {
+    ): Promise<FeederCapture> => {
+      const flags = documentScannerFlagsRef.current;
+      if (flags.speedups || flags.continuousFeed) return captureFeederCardQuickly(setup);
       const { result, page } = await captureDocumentScannerPage({
         kind: "feeder",
         sheetSide: setup.sheetSide,
@@ -393,6 +521,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
             face: await rotateScanPage(page, rotationDegrees),
             otherSide: otherSidePage ? await rotateScanPage(otherSidePage, rotationDegrees) : null,
             otherSideMirrorAxis: otherSideMirrorAxis(rotationDegrees),
+            dpi: result.dpi ?? SCANNER_HELPER_DPI,
           },
         };
       } catch (error) {
@@ -403,12 +532,33 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         };
       }
     },
-    [captureDocumentScannerPage],
+    [captureDocumentScannerPage, captureFeederCardQuickly],
   );
 
+  const discardPrefetchedDocumentScannerCard = useCallback(() => {
+    const prefetched = prefetchedFeederCaptureRef.current;
+    prefetchedFeederCaptureRef.current = null;
+    void prefetched?.then(({ pages }) => releaseDocumentScannerPages(pages));
+  }, []);
+
+  const prefetchDocumentScannerCard = useCallback(() => {
+    if (prefetchedFeederCaptureRef.current || !documentScannerSessionRef.current) return;
+    prefetchedFeederCaptureRef.current = captureFeederCard(feederCardSetupRef.current).catch(
+      (error: unknown): FeederCapture => ({
+        result: { type: "error", reason: "unknown", message: String(error) },
+        pages: null,
+      }),
+    );
+  }, [captureFeederCard]);
+
   const feedDocumentScannerCard = useCallback(async () => {
-    const { result, pages } = await captureFeederCard(feederCardSetupRef.current);
-    if (pages) documentScannerPageRef.current = pages;
+    const prefetched = prefetchedFeederCaptureRef.current;
+    prefetchedFeederCaptureRef.current = null;
+    const { result, pages } = await (prefetched ?? captureFeederCard(feederCardSetupRef.current));
+    if (pages) {
+      releaseDocumentScannerPages(documentScannerPageRef.current);
+      documentScannerPageRef.current = pages;
+    }
     return result;
   }, [captureFeederCard]);
 
@@ -539,6 +689,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
           deviceId === PI_CAMERA_DEVICE_ID ? undefined : deviceId,
           otherStationCameraIds(),
           isMobile,
+          cameraResolutionRef.current,
         );
         if (isSuperseded()) {
           stopMediaStream(mediaStream);
@@ -648,6 +799,14 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   const phonePairingUrl = activeCollection
     ? `${window.location.origin}${phoneCameraPath(activeCollection.guid)}`
     : null;
+
+  useEffect(() => {
+    const track = stream?.getVideoTracks()[0];
+    if (!track || isPiRelayTrack(track)) return;
+    void applyCameraResolution(track, cameraResolution).catch((error: unknown) =>
+      console.error("[camera] changing the camera resolution failed:", error),
+    );
+  }, [stream, cameraResolution]);
 
   const releaseLocalStream = useCallback(() => {
     stopMediaStream(streamRef.current);
@@ -880,11 +1039,14 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         documentScannerMode,
         isSimulatedDocumentScanner,
         feedDocumentScannerCard,
+        prefetchDocumentScannerCard,
+        discardPrefetchedDocumentScannerCard,
         scanFlatbedCard,
         previewFlatbedGlass,
         flatbedPlacement,
         saveFlatbedPlacement,
         feederCardSetup,
+        isFeederCardSetupSaved,
         saveFeederCardSetup,
         testFeederCardSetup,
         takeDocumentScannerPages,

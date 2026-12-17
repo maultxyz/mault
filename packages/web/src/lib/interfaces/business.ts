@@ -32,7 +32,6 @@ import type {
   ComposedCsvOrder,
   CsvOrderImportResult,
   CsvImportComposition,
-  CardCondition,
   CardSellPriceChange,
   CardPricing,
   CardSellRule,
@@ -41,7 +40,7 @@ import type {
   RepriceScope,
   OrderLineInput,
   OrderSource,
-  PlayingCardImage,
+  PackingSlipData,
   PickWalkEntry,
   PickWalkStop,
   StatsRange,
@@ -384,33 +383,6 @@ export interface PickReservationPromptProps {
 
 export interface OrderBatchPickProps {
   orderGuids: string[];
-}
-
-export interface PackingSlipRow {
-  key: string;
-  image: PlayingCardImage | null;
-  name: string;
-  setCode: string | null;
-  collectorNumber: string | null;
-  condition: CardCondition | null;
-  isFoil: boolean;
-  quantity: number;
-  unitPrice: number | null;
-}
-
-export interface PackingSlipUnavailableLine {
-  name: string;
-  quantity: number;
-}
-
-export interface PackingSlipData {
-  key: string;
-  orderGuid: string;
-  pickName: string;
-  orderRef: string | null;
-  date: string;
-  rows: PackingSlipRow[];
-  unavailable: PackingSlipUnavailableLine[];
 }
 
 export type BatchPickView = "list" | "pick" | "focus" | "box" | "sort";

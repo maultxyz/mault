@@ -535,6 +535,12 @@ export const deviceNameFormSchema = z.object({
 
 export type DeviceNameFormValues = z.infer<typeof deviceNameFormSchema>;
 
+export const sorterSetupFormSchema = deviceNameFormSchema.extend({
+  autoConnect: z.boolean(),
+});
+
+export type SorterSetupFormValues = z.infer<typeof sorterSetupFormSchema>;
+
 export const presetDetailsFormSchema = presetDescriptionFormSchema.extend({
   name: nameSchema(SET_NAME_MAX_LENGTH),
 });

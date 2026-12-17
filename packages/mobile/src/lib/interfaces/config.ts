@@ -7,6 +7,7 @@ export interface AppExtraConfig {
   authProvider: string;
   maultHosting: string;
   neonAuthUrl: string;
+  eas: { projectId?: string };
 }
 
 export interface PublicVersionInfo {

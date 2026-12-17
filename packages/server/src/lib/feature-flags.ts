@@ -7,9 +7,11 @@ import {
   withFeatureFlagDefaults,
   type FeatureFlagAudience,
   type FeatureFlagKey,
+  type FeatureFlagRolloutChangedAt,
   type FeatureFlagSettings,
   type ResolvedFeatureFlags,
 } from "@magic-vault/shared";
+import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { platformFeatureFlags } from "../db/schema";
 
@@ -60,8 +62,26 @@ export async function saveFeatureFlags(settings: FeatureFlagSettings): Promise<F
     };
     await db
       .insert(platformFeatureFlags)
-      .values(values)
-      .onConflictDoUpdate({ target: platformFeatureFlags.key, set: values });
+      .values({ ...values, rolloutChangedAt: updatedAt })
+      .onConflictDoUpdate({
+        target: platformFeatureFlags.key,
+        set: {
+          ...values,
+          rolloutChangedAt: sql`CASE WHEN ${platformFeatureFlags.rollout} IS DISTINCT FROM excluded.rollout THEN excluded.rollout_changed_at ELSE ${platformFeatureFlags.rolloutChangedAt} END`,
+        },
+      });
   }
   return refreshFeatureFlags();
+}
+
+export async function loadFeatureFlagRolloutChangedAt(): Promise<FeatureFlagRolloutChangedAt> {
+  const rows = await db
+    .select({ key: platformFeatureFlags.key, rolloutChangedAt: platformFeatureFlags.rolloutChangedAt })
+    .from(platformFeatureFlags);
+  const knownKeys: readonly string[] = FEATURE_FLAG_KEYS;
+  return Object.fromEntries(
+    rows
+      .filter((row) => knownKeys.includes(row.key))
+      .map((row) => [row.key, row.rolloutChangedAt?.toISOString() ?? null]),
+  );
 }

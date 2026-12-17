@@ -9,6 +9,7 @@ import type {
   ScanPileScope,
   ScanSaveState,
   ScanSessionSummary,
+  OcrRegionReadouts,
 } from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
@@ -127,6 +128,11 @@ export type CameraTrackSettings = MediaTrackSettings & {
   zoom?: number;
 };
 
+export interface CameraResolution {
+  width: number;
+  height: number;
+}
+
 export type CameraTrackCapabilities = MediaTrackCapabilities & {
   focusMode?: string[];
   focusDistance?: CameraRange;
@@ -167,11 +173,14 @@ export interface CameraContextValue {
   documentScannerMode: DocumentScannerMode | null;
   isSimulatedDocumentScanner: boolean;
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
+  prefetchDocumentScannerCard: () => void;
+  discardPrefetchedDocumentScannerCard: () => void;
   scanFlatbedCard: () => Promise<DesktopDocumentScannerFeedResult>;
   previewFlatbedGlass: () => Promise<DesktopDocumentScannerFeedResult>;
   flatbedPlacement: FlatbedPlacement | null;
   saveFlatbedPlacement: (placement: FlatbedPlacement) => void;
   feederCardSetup: FeederCardSetup;
+  isFeederCardSetupSaved: boolean;
   saveFeederCardSetup: (setup: FeederCardSetup) => void;
   testFeederCardSetup: (
     setup: FeederCardSetup,
@@ -186,10 +195,40 @@ export interface DocumentScanSavedImages {
   cardContour?: CardContour;
 }
 
+export type ScanPageSource = File | ImageBitmap;
+
 export interface DocumentScannerPages {
-  face: File;
-  otherSide: File | null;
+  face: ScanPageSource;
+  otherSide: ScanPageSource | null;
   otherSideMirrorAxis?: ScanPageMirrorAxis;
+  dpi?: number;
+  detectsCardOnce?: boolean;
+  reportCardPosition?: (cardOnPage: CardContour) => void;
+}
+
+export interface FeederScanLaneState {
+  observedCardCount: number;
+  halfWidthMm: number;
+  widthMm: number | null;
+  hasFailed: boolean;
+}
+
+export interface FeederCardSpan {
+  leftMm: number;
+  rightMm: number;
+  pageWidthMm: number;
+}
+
+export interface FeederCardSpanInput {
+  cardOnPage: CardContour;
+  pageWidthPx: number;
+  pageHeightPx: number;
+  rotationDegrees: FeederCardRotationDegrees;
+  dpi: number;
+}
+
+export interface DocumentScannerFeedTiming {
+  finish: (result: DesktopDocumentScannerFeedResult) => void;
 }
 
 export interface MatchScope {
@@ -472,7 +511,8 @@ export interface ScannedCardsContextValue {
   dismissFullBins: () => void;
   countCardsInBin: (binNumber: number) => number;
   registerCardArrivedHook: (fn: () => void) => () => void;
-  registerFeedSource: (feedSource: FeedSource) => () => void;
+  registerFeedSource: (feedSource: FeedSource, options?: FeedSourceOptions) => () => void;
+  setPendingCardArrival: (arrival: Promise<string | null>) => void;
   feedOneCard: () => Promise<SerialRequestResult>;
   registerPauseHook: (fn: () => void) => () => void;
   registerResumeHook: (fn: () => void) => () => void;
@@ -1345,6 +1385,7 @@ export interface MatchedScanPlanSource {
 export interface SettledCardCapture {
   frame: HTMLCanvasElement;
   detection: CornerDetection;
+  fullResolutionFrame?: HTMLCanvasElement | null;
 }
 
 export interface CardImageSearchExtras {
@@ -1352,6 +1393,8 @@ export interface CardImageSearchExtras {
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
   savesFullResolutionPhoto?: boolean;
+  captureFullResolutionFrame?: () => HTMLCanvasElement | null;
+  routesEarlyBeforeEveryScanText?: boolean;
 }
 
 export interface EarlyRoutedScan {
@@ -1418,6 +1461,13 @@ export interface RouteCardToBinParams {
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;
   onJam: (options: JamToastOptions) => void;
   onRouted?: () => void;
+  feedCoordination?: RouteFeedCoordination;
+}
+
+export interface RouteFeedCoordination {
+  waitForCardToLand: () => Promise<string | null>;
+  beginRoute: (feedNext: boolean) => boolean;
+  finishRoute: () => boolean;
 }
 
 export type OnnxExecutionProviderPreference = "webgpu" | "wasm";
@@ -1431,6 +1481,40 @@ export interface OnnxRuntimeWasmPaths {
 
 export interface VisionModelRunOptions {
   alwaysRunOnCpu?: boolean;
+}
+
+export interface BrowserOcrWorkerInitRequest {
+  type: "init";
+  detectionModel: ArrayBuffer;
+  recognitionModel: ArrayBuffer;
+  dictionary: ArrayBuffer;
+}
+
+export interface BrowserOcrWorkerReadRequest {
+  type: "read";
+  readId: number;
+  gameKey: string;
+  pixels: ArrayBuffer;
+  width: number;
+  height: number;
+}
+
+export type BrowserOcrWorkerRequest = BrowserOcrWorkerInitRequest | BrowserOcrWorkerReadRequest;
+
+export type BrowserOcrWorkerMessage =
+  | { type: "ready" }
+  | { type: "init-error"; message: string }
+  | { type: "result"; readId: number; readouts: OcrRegionReadouts | null }
+  | { type: "read-error"; readId: number; message: string };
+
+export interface BrowserOcrWorkerScope {
+  onmessage: ((event: MessageEvent<BrowserOcrWorkerRequest>) => void) | null;
+  postMessage(message: BrowserOcrWorkerMessage): void;
+}
+
+export interface PendingBrowserOcrRead {
+  resolve: (readouts: OcrRegionReadouts | null) => void;
+  reject: (error: Error) => void;
 }
 
 export interface DesktopVisionFeatures {
@@ -1892,7 +1976,15 @@ export interface ScanImageImportDialogProps {
   documentScan: DocumentScan;
 }
 
-export type FeedSource = () => Promise<SerialRequestResult>;
+export interface FeedRequestOptions {
+  moduleOneIsClear?: boolean;
+}
+
+export type FeedSource = (options?: FeedRequestOptions) => Promise<SerialRequestResult>;
+
+export interface FeedSourceOptions {
+  feedsEarlyWhenModuleOneClears?: boolean;
+}
 
 export type DocumentScannerSessionBridge = Required<
   Pick<
@@ -1984,6 +2076,7 @@ export interface FeederCardSetup {
   sheetSide: DesktopDocumentScannerSheetSide;
   feedEdge: FeederCardFeedEdge;
   cardTop: FeederCardTop;
+  savesBackPhoto?: boolean;
 }
 
 export interface FeederCardSetupTestPage {
@@ -2022,6 +2115,11 @@ export interface FlatbedPreview {
   glassHeightMm: number;
 }
 
+export interface DeferredScanPublication {
+  defer: (publish: () => void) => void;
+  flush: () => void;
+}
+
 export interface DocumentScannerFeedParams {
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
   readIR: () => Promise<boolean[] | null>;
@@ -2031,6 +2129,10 @@ export interface DocumentScannerFeedParams {
   onFlatbedPageScanned: () => void;
   cardDidNotArriveMessage: string;
   moduleOneNotEmptyMessage: string;
+  moduleOneIsClear?: boolean;
+  identifiesBeforeCardLands?: boolean;
+  onCardArrivalPending?: (arrival: Promise<string | null>) => void;
+  onCardLanding?: (landing: Promise<boolean>) => void;
 }
 
 export interface StandaloneDocumentFeederOptions {
@@ -2038,10 +2140,17 @@ export interface StandaloneDocumentFeederOptions {
   isAutoFeedEnabled: boolean;
   scannerStatus: ScannerStatus;
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
+  prefetchDocumentScannerCard?: () => void;
+  discardPrefetchedDocumentScannerCard?: () => void;
   discardDocumentScannerPage: () => void;
   onCardReady: () => void;
   onHopperEmpty: () => void;
   onFeedFailed: (reason: DesktopDocumentScanErrorReason) => void;
+}
+
+export interface FeederCapture {
+  result: DesktopDocumentScannerFeedResult;
+  pages: DocumentScannerPages | null;
 }
 
 export type DocumentScanBridge = Required<
@@ -2265,4 +2374,25 @@ export interface SorterLedControl {
 export interface AppliedSorterLedState {
   isOn: boolean;
   brightness: number;
+}
+
+export type LocalVisionKind = "recognition" | "textReading" | "browserTextReading";
+
+export interface LocalVisionFallbackEvent {
+  kind: LocalVisionKind;
+  isPermanent: boolean;
+}
+
+export interface LocalVisionRecovery {
+  isAvailable: () => boolean;
+  recordSuccess: () => void;
+  recordFailure: () => void;
+  stop: () => void;
+}
+
+export interface ConnectSorterButtonsProps {
+  onConnectUsb: (recentDeviceGuid?: string) => void;
+  onConnectBluetooth: (bluetoothDevice?: BluetoothDevice) => void;
+  onConnectCloud: (deviceGuid: string) => void;
+  offersOtherConnections: boolean;
 }

@@ -28,6 +28,7 @@ import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions, updateOrder } from "@/features/business/api/business";
 import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
+import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
@@ -47,12 +48,14 @@ import {
   BUSINESS_STATUS_TONES,
   ORDER_ACTION_CANCEL,
   ORDER_ACTION_DELETE,
+  ORDER_ACTION_PACKING_SLIP,
   ORDER_ACTION_REALLOCATE,
   ORDER_ACTION_SALES_CHANNEL,
   ORDER_LINE_ACTION_REMOVE,
   ORDER_LINE_ACTION_SUBSTITUTE,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
+import { PACKING_SLIP_PATHNAME } from "@/lib/constants/packing-slips";
 
 export default function OrderScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -67,6 +70,7 @@ export default function OrderScreen() {
   const { run: runAction } = useBusinessAction();
   const [menuOpen, setMenuOpen] = useState(false);
   const editsSalesChannel = useSalesChannelsEnabled();
+  const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
   const [isSalesChannelSheetOpen, setIsSalesChannelSheetOpen] = useState(false);
   const detail = order.data;
   const isOpen = detail?.status === "open";
@@ -103,6 +107,9 @@ export default function OrderScreen() {
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (!detail) return;
+    if (action === ORDER_ACTION_PACKING_SLIP) {
+      router.push({ pathname: PACKING_SLIP_PATHNAME, params: { guid: detail.guid } });
+    }
     if (action === ORDER_ACTION_SALES_CHANNEL) setIsSalesChannelSheetOpen(true);
     if (action === ORDER_ACTION_REALLOCATE) {
       Alert.alert(t("business.order.reallocateTitle"), t("business.order.reallocateDescription"), [
@@ -177,25 +184,32 @@ export default function OrderScreen() {
     }
   };
 
-  const menuOptions = isOpen
-    ? [
-        {
-          value: ORDER_ACTION_REALLOCATE,
-          label: t("business.order.reallocate"),
-          description: t("business.order.reallocateHint"),
-        },
-        ...(editsSalesChannel && detail?.salesChannel !== TRADE_SALES_CHANNEL
-          ? [
-              {
-                value: ORDER_ACTION_SALES_CHANNEL,
-                label: t("business.salesChannels.change"),
-                description: t("business.salesChannels.hint"),
-              },
-            ]
-          : []),
-        { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
-      ]
-    : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
+  const canPrintPackingSlip = isMobileShopToolsEnabled && !!detail && detail.status !== "cancelled";
+  const packingSlipOptions = canPrintPackingSlip
+    ? [{ value: ORDER_ACTION_PACKING_SLIP, label: t("business.packingSlips.print") }]
+    : [];
+  const managementOptions = !canAct
+    ? []
+    : isOpen
+      ? [
+          {
+            value: ORDER_ACTION_REALLOCATE,
+            label: t("business.order.reallocate"),
+            description: t("business.order.reallocateHint"),
+          },
+          ...(editsSalesChannel && detail?.salesChannel !== TRADE_SALES_CHANNEL
+            ? [
+                {
+                  value: ORDER_ACTION_SALES_CHANNEL,
+                  label: t("business.salesChannels.change"),
+                  description: t("business.salesChannels.hint"),
+                },
+              ]
+            : []),
+          { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
+        ]
+      : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
+  const menuOptions = [...packingSlipOptions, ...managementOptions];
 
   const lineMenuOptions = actionLine
     ? [
@@ -254,7 +268,7 @@ export default function OrderScreen() {
           actions={
             <>
               <BusinessTipsButton onPress={tips.open} />
-              {detail && canAct ? (
+              {detail && menuOptions.length > 0 ? (
                 <IconButton icon="more" accessibilityLabel={t("business.order.moreActions")} onPress={() => setMenuOpen(true)} />
               ) : null}
             </>

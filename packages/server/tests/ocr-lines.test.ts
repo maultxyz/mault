@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toPageLines } from "../src/lib/ocr";
+import { toPageLines } from "@magic-vault/shared";
 
 const textBox = (text: string, x0: number, x1: number, y0 = 0.05, y1 = 0.09, confidence = 0.95) => ({
   text,

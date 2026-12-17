@@ -899,7 +899,24 @@
         "emergencyStopped": "Make sure nothing is stuck in the sorter, then reset the emergency stop.",
         "piStopped": "The run stopped. Fix what the message says, then start a new run."
       }
-    }
+    },
+    "quickSwitch": {
+      "label": "Connected sorters",
+      "tabTitle": "Switch to {{name}} (G then {{number}})",
+      "status": {
+        "sorting": "Sorting",
+        "paused": "Paused",
+        "ready": "Ready",
+        "attention": "Needs you",
+        "offline": "Offline"
+      }
+    },
+    "autoConnect": {
+      "label": "Reconnect {{name}} automatically",
+      "saveFailed": "Couldn't save the reconnect setting"
+    },
+    "connectLast": "Connect {{name}}",
+    "otherConnections": "Other ways to connect"
   },
   "watchPage": {
     "liveBadge": "Live",
@@ -1409,6 +1426,10 @@
   "feederCardSetup": {
     "title": "Card side and orientation",
     "description": "Tell the app which side of the sheet has the card face and how the card comes out of the scanner.",
+    "savesBackPhoto": {
+      "label": "Save a photo of the card back",
+      "description": "Scans both sides of every card. Leave this off to scan only the card face, which is faster."
+    },
     "sheetSide": {
       "label": "Scanned side",
       "options": {

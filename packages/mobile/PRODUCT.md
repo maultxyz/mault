@@ -17,7 +17,7 @@ The Expo app is Mault in the pocket: hand-scan first into a phone-local target, 
 ## Capabilities and Constraints
 
 - Native controls per OS: Compose on Android (base files), SwiftUI on iOS (`*.ios.tsx`); radii from `theme.ts` by role. Follow each platform's conventions rather than the web look.
-- Sorters connect over BLE or the Wi-Fi relay, never USB. Hardware calibration, developer tools and impersonation stay web-only.
+- Sorters connect over BLE or the Wi-Fi relay, never USB. Sorter calibration (servos, feeder, layout, setup wizard, stored-calibration check) matches the web; firmware flashing, the 3D calibration view, calibration history and import/export, developer tools and impersonation stay web-only.
 - App Store rules: copy never says "upgrade" or points to the web to buy or manage a plan; in-app account deletion stays reachable.
 - Locales: English, German, French with identical keys (`locales/{en,de,fr}.json`); no em dashes.
 - Loading uses skeletons or `LoadingLogo`; failed loads render `QueryErrorState`.

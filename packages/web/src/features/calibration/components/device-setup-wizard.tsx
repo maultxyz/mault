@@ -11,6 +11,19 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { useSorterSetupForm } from "@/features/calibration/api/use-sorter-setup-form";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useLatestFirmwareVersion } from "@/hooks/use-latest-firmware-version";
+import { Controller } from "react-hook-form";
+import {
   saveDevice,
   writeDeviceToCache,
 } from "@/features/calibration/api/devices";
@@ -62,6 +75,8 @@ import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { cn } from "@/lib/utils";
 import {
   CHANNEL_OFFSET,
+  DEVICE_NAME_MAX_LENGTH,
+  isFirmwareVersionOutdated,
   DEFAULT_CALIBRATION,
   DEFAULT_CHANNEL_LAYOUT,
   pulseToPercent,
@@ -96,8 +111,13 @@ import { useTranslation } from "react-i18next";
 function buildSteps(
   moduleCount: number,
   isOffline: boolean,
+  includesSorterStep: boolean,
 ): SetupWizardStep[] {
-  const steps: SetupWizardStep[] = [{ kind: "intro" }, { kind: "moduleCount" }];
+  const steps: SetupWizardStep[] = [
+    ...(includesSorterStep ? [{ kind: "sorter" } as const] : []),
+    { kind: "intro" },
+    { kind: "moduleCount" },
+  ];
   for (let module = 1; module <= moduleCount; module++) {
     for (const position of SETUP_SERVO_POSITIONS) {
       steps.push({ kind: "servo", module, position });
@@ -119,6 +139,11 @@ export function DeviceSetupWizard() {
   const { t } = useTranslation("calibration");
   const feederStopSliderLabelId = useId();
   const feederSpeedSliderLabelId = useId();
+  const sorterNameId = useId();
+  const autoConnectId = useId();
+  const autoConnectHintId = useId();
+  const isConnectFlowEnabled = useFeatureFlag("sorterConnectFlow");
+  const latestFirmwareVersion = useLatestFirmwareVersion();
   const toast = useStationToast();
   const navigate = useNavigate();
   const { isOpen, isOffline, close } = useSetupWizard();
@@ -133,7 +158,10 @@ export function DeviceSetupWizard() {
     runTest,
     isReady,
     isConnected,
+    firmwareVersion,
   } = useSerial();
+  const sorterSetup = useSorterSetupForm(device);
+  const isFirmwareOutdated = isFirmwareVersionOutdated(firmwareVersion, latestFirmwareVersion);
   const { resetToNeutral } = useResetToNeutral();
   const { configs, saveConfig, moveServo } = useModuleConfigs();
   const {
@@ -162,8 +190,13 @@ export function DeviceSetupWizard() {
   const feederSpeedAnchorRef = useRef<SetupFeederSpeedAnchor | null>(null);
 
   const steps = useMemo(
-    () => buildSteps(moduleCount.displayCount, isOffline),
-    [moduleCount.displayCount, isOffline],
+    () =>
+      buildSteps(
+        moduleCount.displayCount,
+        isOffline,
+        isConnectFlowEnabled && !isOffline && !!device?.guid,
+      ),
+    [moduleCount.displayCount, isOffline, isConnectFlowEnabled, device?.guid],
   );
   const step = steps[Math.min(stepIndex, steps.length - 1)];
 
@@ -393,6 +426,7 @@ export function DeviceSetupWizard() {
   const handleNext = async () => {
     setIsAdvancing(true);
     try {
+      if (step.kind === "sorter" && !(await sorterSetup.save())) return;
       await leaveStep();
       setStepIndex((i) => Math.min(i + 1, steps.length - 1));
     } finally {
@@ -522,6 +556,74 @@ export function DeviceSetupWizard() {
       )}
 
       <div className="flex min-h-80 flex-col gap-4 overflow-y-auto py-1 text-sm">
+        {step.kind === "sorter" && (
+          <>
+            <StepHeading
+              title={t("setupWizard.sorter.heading")}
+              body={t("setupWizard.sorter.body")}
+            />
+            <Controller
+              control={sorterSetup.form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={!!fieldState.error}>
+                  <FieldLabel htmlFor={sorterNameId}>
+                    {t("setupWizard.sorter.name")}
+                  </FieldLabel>
+                  <Input
+                    id={sorterNameId}
+                    autoFocus
+                    maxLength={DEVICE_NAME_MAX_LENGTH}
+                    aria-invalid={!!fieldState.error}
+                    {...field}
+                  />
+                  <FieldError errors={[fieldState.error]} />
+                </Field>
+              )}
+            />
+            <Controller
+              control={sorterSetup.form.control}
+              name="autoConnect"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <Switch
+                    id={autoConnectId}
+                    checked={field.value}
+                    aria-describedby={autoConnectHintId}
+                    onCheckedChange={field.onChange}
+                  />
+                  <FieldContent>
+                    <FieldLabel htmlFor={autoConnectId}>
+                      {t("setupWizard.sorter.autoConnect")}
+                    </FieldLabel>
+                    <FieldDescription id={autoConnectHintId}>
+                      {t("setupWizard.sorter.autoConnectDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+            {isFirmwareOutdated ? (
+              <Callout
+                variant="warning"
+                icon={IconAlertTriangle}
+                title={t("setupWizard.sorter.firmwareOutdatedTitle", {
+                  version: firmwareVersion,
+                  latest: latestFirmwareVersion,
+                })}
+              >
+                {t("setupWizard.sorter.firmwareOutdatedBody")}
+              </Callout>
+            ) : (
+              firmwareVersion && (
+                <p className="text-xs text-foreground/70">
+                  {t("setupWizard.sorter.firmwareCurrent", { version: firmwareVersion })}
+                </p>
+              )
+            )}
+          </>
+        )}
+
         {step.kind === "intro" && (
           <>
             <StepHeading

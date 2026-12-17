@@ -18,6 +18,7 @@ import {
   purgeOrgServerData,
 } from "./org-purge";
 import { invalidateOrgReadCaches } from "./org-read-cache";
+import { deleteUserPushDevices } from "./push-notifications/devices";
 import { deleteScanImagePrefix, orgScanImagePrefix } from "./scan-images";
 import { detachOrgScanStats } from "./scan-stats";
 
@@ -73,6 +74,7 @@ export async function deleteUserAccount(userId: string): Promise<void> {
   await db
     .delete(featureHighlightViews)
     .where(eq(featureHighlightViews.userId, userId));
+  await deleteUserPushDevices(userId);
   await db
     .update(tradeOffers)
     .set({ guestUserId: null })

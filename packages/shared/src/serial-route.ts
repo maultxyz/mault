@@ -52,6 +52,9 @@ export async function requestSorterRoute(
         ...(options.feedNext && routeAllowsPipelinedFeed(route)
           ? { feedNext: true }
           : {}),
+        ...(!options.feedNext && options.announceModuleOneClear && routeAllowsPipelinedFeed(route)
+          ? { announceClear: true }
+          : {}),
         ...(firmwareChecksLoadedCard ? { requireLoaded: true } : {}),
       },
     },

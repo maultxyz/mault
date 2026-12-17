@@ -5,7 +5,7 @@ import {
   autoCheckCollectionReviewCards,
   collectionsQueryOptions,
 } from "@/features/collections/api/collections";
-import { desktopReadsCardText } from "@/features/scanner/lib/desktop-vision";
+import { clientReadsCardText } from "@/features/scanner/lib/client-card-text";
 import { useVisionWorkLocation } from "@/features/vision-work/api/use-vision-work-location";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { ReviewAutoCheckOptions } from "@/lib/interfaces/cards";
@@ -117,7 +117,7 @@ export function useReviewAutoCheck({
 
   const checkCollectionCards = async (collectionGuid: string, scanIds: string[]) => {
     const sendsEmbeddings = !isMobile && embeddingWorkLocation === "client";
-    const sendsOcrReadouts = !isMobile && desktopReadsCardText();
+    const sendsOcrReadouts = !isMobile && clientReadsCardText();
     if (!sendsEmbeddings && !sendsOcrReadouts) {
       return autoCheckCollectionReviewCards(collectionGuid, scanIds);
     }

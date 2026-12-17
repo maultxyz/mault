@@ -30,6 +30,7 @@ import {
 } from "../../lib/constants/trade-offers";
 import type { PublicTradeOfferLink } from "../../lib/interfaces/trade-offers";
 import { sendTradeOfferCreatedDiscordNotification } from "../../lib/discord";
+import { notifyTradeOfferReceived } from "../../lib/push-notifications/notify";
 import { emitToOrg } from "../../lib/session-stream";
 import {
   createTradeOffer,
@@ -188,6 +189,7 @@ export function createPublicTradeOffersRoute(
             sendCreatedTradeOfferStatusMessageInBackground(guestUserId, result.guid);
           }
           emitToOrg(link.scope.orgId, TRADE_OFFERS_CHANGED_EVENT, result.changed);
+          notifyTradeOfferReceived(link.scope.orgId, result.guid, parsed.data.guestName);
           void sendTradeOfferCreatedDiscordNotification({
             scope: link.scope,
             offerGuid: result.guid,

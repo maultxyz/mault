@@ -14,6 +14,7 @@ import {
 } from "./device-leases";
 import { sendDiscordNotification } from "./discord";
 import { invalidateOrgReadCaches } from "./org-read-cache";
+import { notifySorterAlert } from "./push-notifications/notify";
 import type { DeviceAlertInput } from "./interfaces/business";
 import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
 import { dataSectionIsOn } from "./data-sections";
@@ -47,6 +48,7 @@ export async function raiseDeviceAlert(input: DeviceAlertInput): Promise<void> {
       description: input.description,
     });
     invalidateOrgReadCaches(input.orgId);
+    notifySorterAlert(input.orgId, input.title, device?.name ?? null);
     const description = device
       ? `**Sorter:** ${device.name}\n${input.description}`
       : input.description;

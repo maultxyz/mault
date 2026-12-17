@@ -1,5 +1,8 @@
 import {
   DESKTOP_DOCUMENT_SCAN_DRIVERS,
+  DESKTOP_DOCUMENT_SCANNER_DPIS,
+  DESKTOP_DOCUMENT_SCANNER_MAX_FEED_WIDTH_MM,
+  DESKTOP_DOCUMENT_SCANNER_MIN_FEED_WIDTH_MM,
   type DesktopDocumentScanDriver,
   type DesktopDocumentScanErrorReason,
   type DesktopDocumentScanEvent,
@@ -98,7 +101,20 @@ function parseScanRequest(value: unknown): DesktopDocumentScanRequest {
 function parseSessionRequest(value: unknown): DesktopDocumentScannerSessionRequest {
   const request = (value ?? {}) as Record<string, unknown>;
   if (!isBoundedString(request.sessionId)) throw new Error("Invalid scanner session id");
-  return { sessionId: request.sessionId, scanner: parseScannerSelection(request.scanner) };
+  return {
+    sessionId: request.sessionId,
+    scanner: parseScannerSelection(request.scanner),
+    keepsFeederJobOpen: request.keepsFeederJobOpen === true,
+  };
+}
+
+function parseFeederScanWidthMm(value: unknown): number | undefined {
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= DESKTOP_DOCUMENT_SCANNER_MIN_FEED_WIDTH_MM &&
+    value <= DESKTOP_DOCUMENT_SCANNER_MAX_FEED_WIDTH_MM
+    ? value
+    : undefined;
 }
 
 function parseCaptureRequest(value: unknown): DesktopDocumentScannerCaptureRequest | null {
@@ -108,6 +124,12 @@ function parseCaptureRequest(value: unknown): DesktopDocumentScannerCaptureReque
     return {
       kind: "feeder",
       sheetSide: request.sheetSide === "back" ? "back" : "front",
+      scansOtherSide: typeof request.scansOtherSide === "boolean" ? request.scansOtherSide : undefined,
+      dpi:
+        typeof request.dpi === "number" && DESKTOP_DOCUMENT_SCANNER_DPIS.includes(request.dpi)
+          ? request.dpi
+          : undefined,
+      scanWidthMm: parseFeederScanWidthMm(request.scanWidthMm),
     };
   }
   if (request.kind === "flatbed-preview") return { kind: request.kind };
@@ -344,13 +366,15 @@ export function registerDocumentScanIpc() {
 
   ipcMain.handle(DOCUMENT_SCAN_CHANNELS.openSession, async (event, value: unknown) => {
     assertAppOrigin(event);
-    const { sessionId, scanner } = parseSessionRequest(value);
+    const { sessionId, scanner, keepsFeederJobOpen } = parseSessionRequest(value);
     if (scannerSession?.sessionId === sessionId) return;
     if (scannerSession?.webContents === event.sender) closeScannerSession();
     if (isScannerInUse()) throw new Error("The document scanner is already in use");
     isOpeningScannerSession = true;
     try {
-      scannerSession = await openDocumentScannerSession(sessionId, event.sender, scanner);
+      scannerSession = await openDocumentScannerSession(sessionId, event.sender, scanner, {
+        keepsFeederJobOpen: !!keepsFeederJobOpen,
+      });
     } finally {
       isOpeningScannerSession = false;
     }

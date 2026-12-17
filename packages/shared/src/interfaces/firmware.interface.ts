@@ -13,7 +13,8 @@ export type FirmwareFeature =
   | "ledStrips"
   | "ledEffects"
   | "sensorCheckedCommands"
-  | "sorterName";
+  | "sorterName"
+  | "moduleOneClearEvent";
 
 export type RetractCardOutcome = "retracted" | "rollback_off" | "failed";
 
