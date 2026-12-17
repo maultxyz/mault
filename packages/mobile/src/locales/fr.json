@@ -3108,6 +3108,11 @@
     "pushNotifications": {
       "heading": "Notifications push sur ce téléphone",
       "description": "Choisissez les alertes que reçoit ce téléphone. En activer une demande l'autorisation d'envoyer des notifications.",
+      "saveFailed": {
+        "token": "Ce téléphone n'a pas obtenu de jeton push auprès d'Apple : {{reason}}",
+        "server": "Mault n'a pas pu enregistrer les notifications de ce téléphone : {{reason}}",
+        "other": "Impossible d'activer les notifications : {{reason}}"
+      },
       "androidChannelName": "Alertes",
       "permissionDenied": {
         "title": "Les notifications sont désactivées pour Mault",

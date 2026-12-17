@@ -8,6 +8,7 @@ import {
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { loadPushDeviceSettings, registerPushDevice, unregisterPushDevice } from "@/features/push-notifications/api/push-devices";
+import { PushTokenError } from "@/features/push-notifications/lib/push-token-error";
 import { EAS_PROJECT_ID } from "@/lib/constants/config";
 import { PUSH_DEVICE_STORAGE_KEY } from "@/lib/constants/push-notifications";
 import i18n from "@/lib/i18n";
@@ -55,10 +56,14 @@ export async function ensurePushNotificationChannel(): Promise<void> {
 }
 
 async function currentExpoPushToken(): Promise<string> {
-  if (!EAS_PROJECT_ID) throw new Error("Push notifications need an EAS project id.");
+  if (!EAS_PROJECT_ID) throw new PushTokenError("Push notifications need an EAS project id.");
   await ensurePushNotificationChannel();
-  const token = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID });
-  return token.data;
+  try {
+    const token = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID });
+    return token.data;
+  } catch (error) {
+    throw new PushTokenError(error instanceof Error ? error.message : String(error));
+  }
 }
 
 function currentPlatform(): PushNotificationPlatform {

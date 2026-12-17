@@ -8,8 +8,10 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { AppState } from "react-native";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { pushNotificationSaveErrorMessage } from "@/features/push-notifications/lib/push-notification-save-error";
 import {
   loadCurrentPushNotificationKinds,
   readPushPermission,
@@ -26,6 +28,7 @@ import type {
 } from "@/lib/interfaces/push-notifications";
 
 export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraft {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user, activeOrgId } = useSession();
   const userId = user?.id ?? "";
@@ -47,6 +50,7 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
   const [permission, setPermission] = useState<PushPermissionState | null>(null);
   const [isRequestingPermission, setIsRequestingPermission] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAvailable) return;
@@ -88,6 +92,7 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
   const save = async (): Promise<boolean> => {
     if (!form.formState.isDirty) return true;
     setIsSaving(true);
+    setSaveErrorMessage(null);
     try {
       const saved = await savePushNotificationKinds(userId, form.getValues("kinds"));
       queryClient.setQueryData(queryKey, saved);
@@ -95,6 +100,7 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
       return true;
     } catch (error) {
       console.warn("Saving push notification settings failed", error);
+      setSaveErrorMessage(pushNotificationSaveErrorMessage(error, t));
       return false;
     } finally {
       setIsSaving(false);
@@ -108,6 +114,7 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
     isRequestingPermission,
     isDirty: isAvailable && form.formState.isDirty,
     isSaving,
+    saveErrorMessage,
     setKindEnabled,
     save,
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),

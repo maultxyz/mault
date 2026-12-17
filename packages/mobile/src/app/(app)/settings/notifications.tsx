@@ -366,6 +366,7 @@ export default function NotificationsSettingsScreen() {
       isDirty={(!isLoadError && form.formState.isDirty) || pushNotifications.isDirty}
       isSaving={form.formState.isSubmitting || pushNotifications.isSaving}
       saveError={saveError}
+      saveErrorMessage={pushNotifications.saveErrorMessage ?? undefined}
       onSave={() => void saveAll()}
       onDiscard={() => {
         form.reset(values, DISCARD_RESET_OPTIONS);

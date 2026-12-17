@@ -3108,6 +3108,11 @@
     "pushNotifications": {
       "heading": "Push notifications on this phone",
       "description": "Choose what this phone alerts you about. Turning one on asks for permission to send notifications.",
+      "saveFailed": {
+        "token": "This phone couldn't get a push token from Apple: {{reason}}",
+        "server": "Mault couldn't save this phone's notifications: {{reason}}",
+        "other": "Couldn't turn on notifications: {{reason}}"
+      },
       "androidChannelName": "Alerts",
       "permissionDenied": {
         "title": "Notifications are turned off for Mault",
