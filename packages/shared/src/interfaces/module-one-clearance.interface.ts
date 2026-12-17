@@ -6,6 +6,7 @@ export interface FeedNextCardAfterRoutedCardOptions<TFeedResult> {
   feedOnceRequiringEmptyModuleOne?: () => Promise<TFeedResult>;
   replyOf: (result: TFeedResult) => SerialReply | null;
   retryCount: number;
+  isStopRequested?: () => boolean;
 }
 
 export type FeedNextCardAfterRoutedCardOutcome<TFeedResult> =

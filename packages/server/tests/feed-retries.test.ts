@@ -60,3 +60,20 @@ test("an empty hopper or no retries sends the feed only once", async () => {
   );
   assert.equal(sends, 1);
 });
+
+test("a timed-out feed is not resent once a stop was requested", async () => {
+  let sends = 0;
+  let isPaused = false;
+  const timedOut = await feedWithRetries(
+    async () => {
+      sends++;
+      isPaused = true;
+      return { detected: false, empty: false };
+    },
+    (reply) => reply,
+    5,
+    () => isPaused,
+  );
+  assert.equal(timedOut.detected, false);
+  assert.equal(sends, 1);
+});

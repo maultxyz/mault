@@ -19,7 +19,9 @@
       "updateSuccess": "{{name}} enregistré",
       "deleteError": "Échec de la suppression du jeu",
       "deleteSuccess": "Jeu supprimé"
-    }
+    },
+    "searchPlaceholder": "Rechercher des jeux",
+    "noSearchMatches": "Aucun jeu ne correspond à « {{search}} »"
   },
   "gamesTransfer": {
     "label": "Importer / exporter",

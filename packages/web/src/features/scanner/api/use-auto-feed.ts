@@ -221,6 +221,7 @@ export function useAutoFeed({
           dismissible: true,
         });
       } else if (outcome.kind === "noCardDetected") {
+        if (haltedRef.current) return;
         pauseForAttention({ kind: "noCardDetected" });
         toast.error(t("cardScanner.noCardDetected.title"), {
           description: t("cardScanner.noCardDetected.description"),
@@ -302,9 +303,14 @@ export function useAutoFeed({
   const sendAutoFeed = useCallback(
     async (retryCount: number, options?: FeedRequestOptions) =>
       handleFeedRequestResult(
-        await feedWithRetries(() => feedOneCard(options), replyOfFeedRequest, retryCount),
+        await feedWithRetries(
+          () => feedOneCard(options),
+          replyOfFeedRequest,
+          retryCount,
+          isFeedHalted,
+        ),
       ),
-    [feedOneCard, handleFeedRequestResult],
+    [feedOneCard, handleFeedRequestResult, isFeedHalted],
   );
 
   const triggerAutoFeed = useCallback(
@@ -337,6 +343,7 @@ export function useAutoFeed({
         : undefined,
       replyOf: replyOfFeedRequest,
       retryCount: feedRetryCount(),
+      isStopRequested: isFeedHalted,
     });
     if (outcome.kind === "fed") {
       handleFeedRequestResult(outcome.result);
@@ -354,6 +361,7 @@ export function useAutoFeed({
     triggerAutoFeed,
     feedOneCard,
     feedRetryCount,
+    isFeedHalted,
     handleFeedRequestResult,
     pauseForAttention,
     toast,
@@ -398,7 +406,7 @@ export function useAutoFeed({
   useSerialMessage((message) => {
     if (!isFedEvent(message) || !autoFeedRef.current) return;
     const retryCount = feedRetryCount();
-    if (retryCount > 0 && isFeedTimeoutReply(message)) {
+    if (retryCount > 0 && isFeedTimeoutReply(message) && !isFeedHalted()) {
       void serialRef.current.runAfterRoutes(() => sendAutoFeed(retryCount - 1));
       return;
     }

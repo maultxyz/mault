@@ -19,7 +19,9 @@
       "updateSuccess": "{{name}} gespeichert",
       "deleteError": "Spiel konnte nicht gelöscht werden",
       "deleteSuccess": "Spiel gelöscht"
-    }
+    },
+    "searchPlaceholder": "Spiele suchen",
+    "noSearchMatches": "Keine Spiele passen zu „{{search}}“"
   },
   "gamesTransfer": {
     "label": "Import / Export",

@@ -20,7 +20,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
-import { GAME_EDITOR_BASE_PATH, NEW_GAME_PATH } from "@/lib/constants/games";
+import {
+  GAME_EDITOR_BASE_PATH,
+  GAMES_MANAGER_PAGE_SIZE,
+  NEW_GAME_PATH,
+} from "@/lib/constants/games";
+import { ListPagination } from "@/components/list-pagination";
+import { ListSearchInput } from "@/components/list-search-input";
+import { gamesMatchingSearch } from "@/features/games/lib/games-search";
+import { useClientPagination } from "@/hooks/use-client-pagination";
 import { Link } from "react-router-dom";
 import { GamesTransferMenu } from "./games-transfer-menu";
 
@@ -30,6 +38,16 @@ export function GamesManager() {
   const [deleteTarget, setDeleteTarget] = useState<Game | null>(null);
 
   const gamesQuery = useQuery(gamesQueryOptions);
+  const [search, setSearch] = useState("");
+  const matchingGames = gamesMatchingSearch(gamesQuery.data ?? [], search);
+  const gamesPagination = useClientPagination(
+    matchingGames,
+    GAMES_MANAGER_PAGE_SIZE,
+  );
+  const changeSearch = (nextSearch: string) => {
+    setSearch(nextSearch);
+    gamesPagination.setPage(1);
+  };
 
   function setGames(games: Game[]) {
     queryClient.setQueryData(gamesQueryOptions.queryKey, games);
@@ -65,13 +83,22 @@ export function GamesManager() {
         </div>
       }
     >
+      {!!gamesQuery.data?.length && (
+        <div className="px-4 pt-2.5">
+          <ListSearchInput
+            value={search}
+            onChange={changeSearch}
+            placeholder={t("gamesManager.searchPlaceholder")}
+          />
+        </div>
+      )}
       <div className="divide-y divide-border empty:hidden">
         {gamesQuery.isLoading && (
           <p className="text-sm text-foreground/70 text-center py-6">
             {t("gamesManager.loading")}
           </p>
         )}
-        {gamesQuery.data?.map((game) => (
+        {gamesPagination.pageItems.map((game) => (
           <div key={game.guid} className="flex items-center gap-3 px-4 py-2.5">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
@@ -126,7 +153,13 @@ export function GamesManager() {
             {t("noGamesConfigured")}
           </p>
         )}
+        {!!gamesQuery.data?.length && matchingGames.length === 0 && (
+          <p role="status" className="text-sm text-foreground/70 text-center py-6">
+            {t("gamesManager.noSearchMatches", { search: search.trim() })}
+          </p>
+        )}
       </div>
+      <ListPagination pagination={gamesPagination} className="px-4 py-2.5" />
 
       <DeleteDialog
         open={!!deleteTarget}

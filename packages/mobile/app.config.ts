@@ -67,6 +67,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: optionalEnv("MOBILE_IOS_BUNDLE_ID"),
     supportsTablet: false,
+    entitlements: {
+      "com.apple.developer.applesignin": ["Default"],
+    },
     infoPlist: {
       NSCameraUsageDescription:
         "Mault uses the camera to identify the cards you scan and to read Mault QR codes.",

@@ -32,7 +32,12 @@ export async function runFeederTest({
   while (cardsToSend === null || cardsSent < cardsToSend) {
     if (isStopRequested()) return { outcome: "stopped", cardsSent, error: null };
     await prepareNextCard?.();
-    const feedReply = await feedWithRetries(feedOnce, (reply) => reply, currentFeedRetryCount());
+    const feedReply = await feedWithRetries(
+      feedOnce,
+      (reply) => reply,
+      currentFeedRetryCount(),
+      isStopRequested,
+    );
     if (feedReply?.empty === true) {
       return { outcome: "hopperEmpty", cardsSent, error: null };
     }

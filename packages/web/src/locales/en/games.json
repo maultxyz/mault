@@ -19,7 +19,9 @@
       "updateSuccess": "Saved {{name}}",
       "deleteError": "Failed to delete game",
       "deleteSuccess": "Game deleted"
-    }
+    },
+    "searchPlaceholder": "Search games",
+    "noSearchMatches": "No games match \"{{search}}\""
   },
   "gamesTransfer": {
     "label": "Import / export",

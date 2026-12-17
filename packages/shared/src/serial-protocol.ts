@@ -130,11 +130,14 @@ export async function feedWithRetries<TResult>(
   feedOnce: () => Promise<TResult>,
   replyOf: (result: TResult) => Record<string, unknown> | null,
   retryCount: number,
+  isStopRequested: () => boolean = () => false,
 ): Promise<TResult> {
   let result = await feedOnce();
   for (
     let retry = 0;
-    retry < retryCount && isFeedTimeoutReply(replyOf(result));
+    retry < retryCount &&
+    isFeedTimeoutReply(replyOf(result)) &&
+    !isStopRequested();
     retry++
   ) {
     result = await feedOnce();
