@@ -122,6 +122,7 @@ export type ScannerPauseReason =
   | "card-stuck-in-module-one"
   | "feed-failed"
   | "route-failed"
+  | "identify-failed"
   | "jam"
   | "bin-full"
   | "scan-limit"

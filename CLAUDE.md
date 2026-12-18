@@ -621,7 +621,7 @@ Sign-in:
 
 ## Deploys
 
-- `deploy.yml` builds GHCR images; Coolify pulls `:latest` (master) or `:dev`. Files the plan stage changes reach later stages only through the `release-overlay` artifact, so never change build inputs in a later stage.
+- `deploy.yml` builds GHCR images from master only: every push to master deploys the development instance (`:dev`, no release commit or tag), and production (`:latest`, version bump, commit and tag) is a manual dispatch; dispatching with `environment: development` redeploys dev by hand. Files the plan stage changes reach later stages only through the `release-overlay` artifact, so never change build inputs in a later stage.
 - Anything that changes a baked-in file (e.g. firmware) must dispatch `deploy.yml`. The bundled firmware version is read from `firmware/main/main.ino` `FIRMWARE_VERSION` by the server and served via `/public/version`.
 - The web image rebuilds only when its change filter matches: add any new file the image copies to that filter. A new file the Pi bundle copies goes in `BUNDLE_SOURCES` in `pi-release.yml`.
 - A release with `deploy_to_coolify` off tags the work as released, so the next release won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).

@@ -962,6 +962,10 @@
         "title": "Couldn't sort the card",
         "description": "Check the sorter, then tap Resume. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Couldn’t identify the card",
+        "description": "The card search didn’t answer in time. Check your connection, then tap Resume."
+      },
       "emergency-stop": {
         "title": "Sorter stopped",
         "stopped": "Remove any card left in the sorter, then reset it to continue.",

@@ -39,6 +39,7 @@ export const PAUSE_TONES = {
   "storage-unavailable": "warning",
   "feed-failed": "destructive",
   "route-failed": "destructive",
+  "identify-failed": "destructive",
   "emergency-stop": "destructive",
   jam: "destructive",
   "save-failed": "destructive",

@@ -962,6 +962,10 @@
         "title": "Karte konnte nicht einsortiert werden",
         "description": "Prüfe den Sortierer und tippe dann auf Fortsetzen. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Karte konnte nicht erkannt werden",
+        "description": "Die Kartensuche hat nicht rechtzeitig geantwortet. Prüfe deine Verbindung und tippe dann auf Fortsetzen."
+      },
       "emergency-stop": {
         "title": "Sortierer gestoppt",
         "stopped": "Entferne alle Karten, die noch im Sortierer liegen, und setze ihn dann zurück, um fortzufahren.",
