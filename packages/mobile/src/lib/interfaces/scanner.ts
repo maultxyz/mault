@@ -9,6 +9,7 @@ import type {
   BinSet,
   CardCondition,
   CardContour,
+  CornerDetection,
   PersistedScanSettings,
   CardSearchResult,
   CardSearchScope,
@@ -49,6 +50,7 @@ export interface CapturedFrame {
   image: Image;
   pixels: RgbaImage;
   scale: number;
+  detection?: CornerDetection;
 }
 
 export type Orientation = "upright" | "rotated";
@@ -395,7 +397,10 @@ export interface HandScanTracker {
   isWaitingForStillCard: () => boolean;
 }
 
-export type LiveDetectionListener = (corners: LiveCorners | null) => LiveDetectionCadence | void;
+export type LiveDetectionListener = (
+  corners: LiveCorners | null,
+  liveFrame: LiveDetectedFrame | null,
+) => LiveDetectionCadence | void;
 
 export type LiveDetectionCadence = "fast" | "normal";
 
@@ -586,6 +591,23 @@ export interface TorchControlProps {
 export interface LiveFrameSource {
   liveFrameOutput: CameraFrameOutput | null;
   grabLiveFrame: () => Promise<Image>;
+}
+
+export interface LiveFrameTargetResolution {
+  width: number;
+  height: number;
+}
+
+export interface PendingLiveFrame {
+  resolve: (image: Image) => void;
+  reject: (error: Error) => void;
+  timeout: ReturnType<typeof setTimeout>;
+}
+
+export interface LiveDetectedFrame {
+  image: Image;
+  detection: CornerDetection;
+  retain: () => void;
 }
 
 export interface CameraPermissionEmptyStateProps {

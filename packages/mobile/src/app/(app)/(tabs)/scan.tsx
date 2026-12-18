@@ -81,7 +81,8 @@ import { ScannerControlsSheet } from "@/features/scanner/components/scanner-cont
 import { SessionScansSheet } from "@/features/scanner/components/session-scans-sheet";
 import { OrderSortProgressSheet } from "@/features/scanner/components/order-sort-progress-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
-import { captureFrame } from "@/features/scanner/lib/frame";
+import { captureFrame, liveImageToCapturedFrame } from "@/features/scanner/lib/frame";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useAppState } from "@/hooks/use-app-state";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -96,10 +97,12 @@ import {
   IDENTIFYING_PHASES,
   HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES,
   LIVE_DETECTION_PAUSED_PHASES,
+  LIVE_FRAME_TARGET_RESOLUTION,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
   SECOND_ATTEMPT_PAUSE_REASON_VALUES,
   RUNNING_PHASES,
+  SCAN_FRAME_TARGET_RESOLUTION,
   SCAN_REMOVAL_NOTICE_TONES,
   SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
@@ -198,7 +201,20 @@ export default function ScanScreen() {
     targetResolution: CAPTURE_TARGET_RESOLUTION,
     qualityPrioritization: "speed",
   });
-  const capture = useCallback(() => captureFrame(photoOutput), [photoOutput]);
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const capturesVideoFrames = billing?.featureFlags?.phoneVideoFrameCapture === true;
+  const cameraRef = useRef<CameraRef>(null);
+  const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(
+    cameraRef,
+    capturesVideoFrames ? SCAN_FRAME_TARGET_RESOLUTION : LIVE_FRAME_TARGET_RESOLUTION,
+  );
+  const capture = useCallback(
+    async () =>
+      capturesVideoFrames
+        ? liveImageToCapturedFrame(await grabLiveFrame(), null)
+        : captureFrame(photoOutput),
+    [capturesVideoFrames, grabLiveFrame, photoOutput],
+  );
   const session = useScanSession({ capture });
   const scanPile = useScanPile();
   const inPile = session.scansIntoPile;
@@ -340,9 +356,7 @@ export default function ScanScreen() {
         .join(", ")
     : "";
   const working = RUNNING_PHASES.includes(session.phase);
-  const cameraRef = useRef<CameraRef>(null);
   const torch = useCameraTorch(device, cameraRef);
-  const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(cameraRef);
   const isLiveDetectionActive =
     cameraMounted && appState === "active" && !!device && permission.hasPermission && !session.modelError;
   const openStorageLabel = useOpenStorageLabel();

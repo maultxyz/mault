@@ -76,6 +76,7 @@ export function useLiveCorners(
       const startedAt = Date.now();
       void grabLiveFrame()
         .then(async (image) => {
+          let isRetained = false;
           try {
             if (pausedRef.current) return;
             const detection = await detectCornersInImage(image, image.width, image.height);
@@ -85,18 +86,26 @@ export function useLiveCorners(
                 ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
                 : null;
             show(next);
-            cadence = onDetectionRef.current?.(next) ?? "normal";
+            const liveFrame = {
+              image,
+              detection,
+              retain: () => {
+                isRetained = true;
+              },
+            };
+            cadence = onDetectionRef.current?.(next, liveFrame) ?? "normal";
+            if (isRetained) return;
             try {
               await onLiveFrameRef.current?.(image, next !== null);
             } catch {}
           } finally {
-            image.dispose();
+            if (!isRetained) image.dispose();
           }
         })
         .catch(() => {
           if (cancelled) return;
           show(null);
-          cadence = onDetectionRef.current?.(null) ?? "normal";
+          cadence = onDetectionRef.current?.(null, null) ?? "normal";
         })
         .finally(() => {
           busyRef.current = false;

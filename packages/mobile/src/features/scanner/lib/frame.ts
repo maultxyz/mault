@@ -1,6 +1,6 @@
 import { Images, type Image, type RawPixelData } from "react-native-nitro-image";
 import type { CameraPhotoOutput } from "react-native-vision-camera";
-import type { RgbaImage } from "@magic-vault/shared";
+import type { CardContour, CornerDetection, Point, RgbaImage } from "@magic-vault/shared";
 import { bytesToBase64 } from "@/features/sorter/lib/bytes";
 import { WORKING_LONG_SIDE } from "@/lib/constants/scanner";
 import type { CapturedFrame } from "@/lib/interfaces/scanner";
@@ -92,6 +92,42 @@ export async function captureFrame(
 ): Promise<CapturedFrame> {
   const { image, scale } = await capturePhotoImage(output, workingLongSide, coverPreviewAspectRatio);
   return { image, pixels: await imageToRgba(image), scale };
+}
+
+function scaledContour(contour: CardContour, scale: number): CardContour {
+  const scalePoint = (point: Point) => ({ x: point.x * scale, y: point.y * scale });
+  return {
+    topLeft: scalePoint(contour.topLeft),
+    topRight: scalePoint(contour.topRight),
+    bottomRight: scalePoint(contour.bottomRight),
+    bottomLeft: scalePoint(contour.bottomLeft),
+  };
+}
+
+export async function liveImageToCapturedFrame(
+  liveImage: Image,
+  detection: CornerDetection | null,
+  workingLongSide: number = WORKING_LONG_SIDE,
+): Promise<CapturedFrame> {
+  const longSide = Math.max(liveImage.width, liveImage.height);
+  const scale = longSide > workingLongSide ? workingLongSide / longSide : 1;
+  const image =
+    scale === 1
+      ? liveImage
+      : await liveImage
+          .resizeAsync(Math.round(liveImage.width * scale), Math.round(liveImage.height * scale))
+          .finally(() => liveImage.dispose());
+  const pixels = await imageToRgba(image).catch((error: unknown) => {
+    image.dispose();
+    throw error;
+  });
+  if (!detection) return { image, pixels, scale };
+  return {
+    image,
+    pixels,
+    scale,
+    detection: detection.contour ? { ...detection, contour: scaledContour(detection.contour, scale) } : detection,
+  };
 }
 
 export async function resizedPixels(image: Image, width: number, height: number): Promise<RgbaImage> {

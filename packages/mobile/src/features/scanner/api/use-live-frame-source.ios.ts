@@ -3,13 +3,7 @@ import { Images, type Image, type PixelFormat } from "react-native-nitro-image";
 import { type CameraRef, type Frame, useFrameOutput } from "react-native-vision-camera";
 import { createSynchronizable, scheduleOnRN } from "react-native-worklets";
 import { LIVE_FRAME_TARGET_RESOLUTION, LIVE_FRAME_TIMEOUT_MS } from "@/lib/constants/scanner";
-import type { LiveFrameSource } from "@/lib/interfaces/scanner";
-
-interface PendingLiveFrame {
-  resolve: (image: Image) => void;
-  reject: (error: Error) => void;
-  timeout: ReturnType<typeof setTimeout>;
-}
+import type { LiveFrameSource, LiveFrameTargetResolution, PendingLiveFrame } from "@/lib/interfaces/scanner";
 
 function tightlyPackedPixels(buffer: ArrayBuffer, width: number, height: number, bytesPerRow: number): ArrayBuffer {
   const tightBytesPerRow = width * 4;
@@ -22,34 +16,41 @@ function tightlyPackedPixels(buffer: ArrayBuffer, width: number, height: number,
   return packed.buffer;
 }
 
-export function useLiveFrameSource(_cameraRef: RefObject<CameraRef | null>): LiveFrameSource {
+export function useLiveFrameSource(
+  _cameraRef: RefObject<CameraRef | null>,
+  targetResolution: LiveFrameTargetResolution = LIVE_FRAME_TARGET_RESOLUTION,
+): LiveFrameSource {
   const liveFrameRequested = useMemo(() => createSynchronizable(false, { fixedType: true }), []);
-  const pendingLiveFrameRef = useRef<PendingLiveFrame | null>(null);
+  const pendingLiveFramesRef = useRef(new Set<PendingLiveFrame>());
 
-  const settlePendingLiveFrame = useCallback(() => {
-    const pending = pendingLiveFrameRef.current;
-    pendingLiveFrameRef.current = null;
-    if (pending) clearTimeout(pending.timeout);
+  const settlePendingLiveFrames = useCallback(() => {
+    const pending = [...pendingLiveFramesRef.current];
+    pendingLiveFramesRef.current.clear();
+    for (const request of pending) clearTimeout(request.timeout);
     return pending;
   }, []);
 
   const deliverLiveFrame = useCallback(
     (buffer: ArrayBuffer, width: number, height: number, bytesPerRow: number, pixelFormat: PixelFormat) => {
-      const pending = settlePendingLiveFrame();
-      if (!pending) return;
-      Images.loadFromRawPixelDataAsync({
-        buffer: tightlyPackedPixels(buffer, width, height, bytesPerRow),
-        width,
-        height,
-        pixelFormat,
-      }).then(pending.resolve, pending.reject);
+      const pending = settlePendingLiveFrames();
+      const packed = tightlyPackedPixels(buffer, width, height, bytesPerRow);
+      pending.forEach((request, index) => {
+        Images.loadFromRawPixelDataAsync({
+          buffer: index === 0 ? packed : packed.slice(0),
+          width,
+          height,
+          pixelFormat,
+        }).then(request.resolve, request.reject);
+      });
     },
-    [settlePendingLiveFrame],
+    [settlePendingLiveFrames],
   );
 
   const failLiveFrame = useCallback(
-    (reason: string) => settlePendingLiveFrame()?.reject(new Error(reason)),
-    [settlePendingLiveFrame],
+    (reason: string) => {
+      for (const request of settlePendingLiveFrames()) request.reject(new Error(reason));
+    },
+    [settlePendingLiveFrames],
   );
 
   const onFrame = useCallback(
@@ -78,27 +79,30 @@ export function useLiveFrameSource(_cameraRef: RefObject<CameraRef | null>): Liv
   );
 
   const liveFrameOutput = useFrameOutput({
-    targetResolution: LIVE_FRAME_TARGET_RESOLUTION,
+    targetResolution,
     pixelFormat: "rgb",
     enablePhysicalBufferRotation: true,
     onFrame,
   });
 
-  useEffect(() => () => settlePendingLiveFrame()?.reject(new Error("Live frame source closed")), [settlePendingLiveFrame]);
+  useEffect(() => () => failLiveFrame("Live frame source closed"), [failLiveFrame]);
 
   const grabLiveFrame = useCallback(
     () =>
       new Promise<Image>((resolve, reject) => {
-        settlePendingLiveFrame()?.reject(new Error("Live frame superseded"));
-        const timeout = setTimeout(() => {
-          pendingLiveFrameRef.current = null;
-          liveFrameRequested.setDirty(false);
-          reject(new Error("Timed out waiting for a live frame"));
-        }, LIVE_FRAME_TIMEOUT_MS);
-        pendingLiveFrameRef.current = { resolve, reject, timeout };
+        const request: PendingLiveFrame = {
+          resolve,
+          reject,
+          timeout: setTimeout(() => {
+            pendingLiveFramesRef.current.delete(request);
+            if (pendingLiveFramesRef.current.size === 0) liveFrameRequested.setDirty(false);
+            reject(new Error("Timed out waiting for a live frame"));
+          }, LIVE_FRAME_TIMEOUT_MS),
+        };
+        pendingLiveFramesRef.current.add(request);
         liveFrameRequested.setDirty(true);
       }),
-    [liveFrameRequested, settlePendingLiveFrame],
+    [liveFrameRequested],
   );
 
   return { liveFrameOutput, grabLiveFrame };

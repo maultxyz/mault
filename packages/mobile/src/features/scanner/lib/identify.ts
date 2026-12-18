@@ -57,9 +57,9 @@ async function detectWithRetry(
   const start = Date.now();
   const captureAndDetect = async () => {
     const frame = await measureScanTiming(timing, "captureAndSettle", capture);
-    const detection = await measureScanTiming(timing, "detectCorners", () =>
-      detectCorners(frame, minSharpness),
-    );
+    const detection = frame.detection?.cardPresent
+      ? frame.detection
+      : await measureScanTiming(timing, "detectCorners", () => detectCorners(frame, minSharpness));
     return { frame, detection };
   };
   let captured = await captureAndDetect();

@@ -1349,6 +1349,10 @@
       "feederSetupPrompt": {
         "name": "Hinweis zur Einzugseinrichtung",
         "description": "Desktop-App: öffnet die Karteneinrichtung für den Einzug (Blattseite, Einzugskante und Kartenausrichtung), wenn ein Dokumentenscanner zum ersten Mal im Einzugsmodus verwendet wird, wie den Schritt für die Kartenposition auf dem Flachbett."
+      },
+      "phoneVideoFrameCapture": {
+        "name": "Videobild-Aufnahme am Handy",
+        "description": "Im Scan-Tab der mobilen App: Karten werden aus dem Videobild der Kamera erkannt statt aus einem Foto. Beim Scannen von Hand wird genau das Bild verwendet, das die Stillhalte-Prüfung bestanden hat, also ohne Fotoverzögerung und ohne zweite Kartenerkennung."
       }
     },
     "rolloutAge": {

@@ -80,6 +80,7 @@ import {
   createPhoneScanTiming,
   scanTimingSettingsQueryOptions,
 } from "@/features/scanner/api/scan-timings";
+import { liveImageToCapturedFrame } from "@/features/scanner/lib/frame";
 import {
   binHeightsQueryOptions,
   feederConfigQueryOptions,
@@ -149,6 +150,7 @@ import type {
   IdentifyOutcome,
   Orientation,
   LiveCorners,
+  LiveDetectedFrame,
   LiveDetectionCadence,
   RoutedCardTarget,
   ScanFeedEntry,
@@ -187,6 +189,14 @@ export function useScanSession({
   );
   const { data: isScanTimingEnabled = false } = useQuery(scanTimingSettingsQueryOptions(orgId));
   const scanTimingRef = useRef<ScanTiming | null>(null);
+  const stillLiveFrameRef = useRef<LiveDetectedFrame | null>(null);
+  useEffect(
+    () => () => {
+      stillLiveFrameRef.current?.image.dispose();
+      stillLiveFrameRef.current = null;
+    },
+    [],
+  );
   const [scanTimingSessionId] = useState(() => Crypto.randomUUID());
   const binHeightsFailed = binHeightsRequestFailed && !binHeights;
 
@@ -355,6 +365,7 @@ export function useScanSession({
     handScanActive,
     usesPhoneUnmatchedScanRules:
       billing?.featureFlags?.phoneUnmatchedScans === true,
+    capturesVideoFrames: billing?.featureFlags?.phoneVideoFrameCapture === true,
     removal,
     openStorageLabel,
     storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
@@ -1440,8 +1451,10 @@ export function useScanSession({
     ],
   );
 
-  const runCapture = useCallback(async () => {
-    const ctx = latestRef.current;
+  const runCaptureWithFrameSource = useCallback(async (
+    ctx: typeof latestRef.current,
+    takeFrame: () => Promise<CapturedFrame>,
+  ) => {
     if (!ctx.collection && !ctx.scansIntoPile) return;
     const device = ctx.sorter.device;
     const atLimit =
@@ -1508,7 +1521,7 @@ export function useScanSession({
         identify: async (captured) => {
           const isSorterScan = ctx.sorter.isReady;
           const outcome = await identifyCard(
-            async () => (captured.frame = await ctx.capture()),
+            async () => (captured.frame = await takeFrame()),
             {
               scope: {
                 collectionGuid: pileScope ? null : ctx.collection!.guid,
@@ -1605,6 +1618,23 @@ export function useScanSession({
     sendToBin,
     setPhase,
   ]);
+
+  const runCapture = useCallback(async () => {
+    const ctx = latestRef.current;
+    let stillLiveFrame = stillLiveFrameRef.current;
+    stillLiveFrameRef.current = null;
+    try {
+      await runCaptureWithFrameSource(ctx, () => {
+        const liveFrame = stillLiveFrame;
+        stillLiveFrame = null;
+        return liveFrame
+          ? liveImageToCapturedFrame(liveFrame.image, liveFrame.detection)
+          : ctx.capture();
+      });
+    } finally {
+      stillLiveFrame?.image.dispose();
+    }
+  }, [runCaptureWithFrameSource]);
 
   const isFeedStopRequested = useCallback(
     () => emergencyStoppedRef.current || phaseRef.current === "paused",
@@ -1894,7 +1924,7 @@ export function useScanSession({
 
   const handScanTrackerRef = useRef(createHandScanTracker());
   const trackLiveCorners = useCallback(
-    (corners: LiveCorners | null): LiveDetectionCadence => {
+    (corners: LiveCorners | null, liveFrame: LiveDetectedFrame | null): LiveDetectionCadence => {
       if (!latestRef.current.handScanActive) return "normal";
       const canCapture = runningRef.current && phaseRef.current === "ready";
       const tracker = handScanTrackerRef.current;
@@ -1903,6 +1933,11 @@ export function useScanSession({
         captures ? 1 : canCapture ? tracker.holdStillProgress() : 0,
       );
       if (captures) {
+        if (liveFrame && latestRef.current.capturesVideoFrames) {
+          liveFrame.retain();
+          stillLiveFrameRef.current?.image.dispose();
+          stillLiveFrameRef.current = liveFrame;
+        }
         void runCapture();
         return "normal";
       }

@@ -1349,6 +1349,10 @@
       "feederSetupPrompt": {
         "name": "Feeder setup prompt",
         "description": "Desktop app: opens the feeder card setup (sheet side, feed edge and card orientation) the first time a document scanner is used in feeder mode, like the flatbed card position step."
+      },
+      "phoneVideoFrameCapture": {
+        "name": "Phone video frame capture",
+        "description": "In the mobile app scan tab: identify cards from the camera video frame instead of taking a photo. Hand scans use the exact frame that passed the hold-still check, so there is no photo delay and no second card detection."
       }
     },
     "rolloutAge": {
