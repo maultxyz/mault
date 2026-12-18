@@ -544,9 +544,11 @@ export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
-  onToggleIncluded: (key: string) => void;
+  gameKey: string | null;
+  gameFoilTypes: string[];
+  onToggleIncluded: () => void;
   onChangeFoilType: (foilType: string | null => void;
-  onCorrect?: (key: string) => void;
+  onCorrect?: () => void;
 }
 
 export interface BatchScanCorrectionSheetProps {
