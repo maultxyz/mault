@@ -254,6 +254,7 @@ export function CardScanner({
     !piScan.state.autoFeed &&
     piScan.state.activity == null;
   const { recordScanOutcome } = useUnmatchedRateToast();
+  const isHandScanRepeatTapEnabled = useFeatureFlag("handScanRepeatTap");
   const usesPhoneUnmatchedScanRules =
     useFeatureFlag("phoneUnmatchedScans") && isMobile;
   const consecutiveUnmatchedScansRef = useRef(0);
@@ -301,6 +302,7 @@ export function CardScanner({
     captureArrivedCard,
     handleForceScan,
     handleForceAddDuplicate,
+    duplicateCard,
     handlePause,
     handleResume,
     handleRetryError,
@@ -395,6 +397,7 @@ export function CardScanner({
     checkFoilByLighting: isRemoveModeActive ? undefined : checkFoilByLighting,
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
+    holdsHandScanRepeats: isHandScanRepeatTapEnabled,
     pausesForSecondAttempt: isReady && !handScanActive && !scansIntoPile,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
@@ -1177,6 +1180,10 @@ export function CardScanner({
         {renderChrome({
           status: displayStatus,
           secondAttemptHold,
+          heldRepeatCard:
+            isHandScanRepeatTapEnabled && handScanActive && !piRemote && displayStatus === "duplicate" && duplicateCard
+              ? { cardName: duplicateCard.name, onAdd: handleForceAddDuplicate }
+              : null,
           errorMessage,
           isCameraActive,
           isConnected: isConnected || piScanLive,

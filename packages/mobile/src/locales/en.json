@@ -1400,6 +1400,12 @@
     },
     "sorterLeds": {
       "label": "Sorter lights"
+    },
+    "repeatCard": {
+      "title": "Same card as your last scan: {{name}}",
+      "description": "Tap the camera to add another copy, or show the next card.",
+      "action": "Add copy",
+      "tapArea": "Add another copy of {{name}}"
     }
   },
   "home": {
@@ -5058,7 +5064,8 @@
     "reviewRemoval_other": "Review {{count}} cards to remove",
     "removalLookupFailedTitle_one": "Couldn't look up {{count}} card",
     "removalLookupFailedTitle_other": "Couldn't look up {{count}} cards",
-    "removalLookupFailedDescription": "Check your connection and try again."
+    "removalLookupFailedDescription": "Check your connection and try again.",
+    "nonFoil": "Non-Foil"
   },
   "admin": {
     "title": "Admin",

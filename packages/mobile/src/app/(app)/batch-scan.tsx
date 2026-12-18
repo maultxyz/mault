@@ -115,7 +115,7 @@ export default function BatchScanScreen() {
         previewSize.width > 0 && previewSize.height > 0 ? previewSize.width / previewSize.height : undefined,
       );
       setIsCapturing(false);
-      await batch.processPhoto(frame);
+      await batch.processPhoto(frame).finally(() => frame.image.dispose());
     } catch {
       setIsCapturing(false);
       showToast({ message: t("batchScan.captureFailed"), tone: "destructive" });
@@ -196,7 +196,7 @@ export default function BatchScanScreen() {
                 />
               </View>
             ) : null}
-            <BatchScanPhoto photo={batch.photo} cards={batch.cards} onToggleIncluded={batch.toggleIncluded} />
+            <BatchScanPhoto photo={batch.photo} cards={batch.cards} onToggleIncluded={batch.toggleIncluded} onCorrect={correctionScope ? setCorrectingKey : undefined} />
             {progressText ? (
               <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
                 {progressText}
@@ -214,8 +214,11 @@ export default function BatchScanScreen() {
                   <BatchScanRow
                     index={index}
                     card={card}
+                    gameKey={batch.scanGame?.key ?? null}
+                    gameFoilTypes={batch.scanGame?.foilTypes ?? []}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
+                    onChangeFoilType={(foilType) => batch.setFoilType(card.key, foilType)}
                     onCorrect={correctionScope ? () => setCorrectingKey(card.key) : undefined}
                   />
                 </View>

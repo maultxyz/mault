@@ -1178,7 +1178,13 @@
       "stopSessionDescription": "Stop scanning and release the sorter"
     },
     "condition": "Condition",
-    "foilType": "Foil type"
+    "foilType": "Foil type",
+    "repeatCard": {
+      "title": "Same card as your last scan: {{name}}",
+      "description": "Tap the camera to add another copy, or show the next card.",
+      "action": "Add copy",
+      "tapArea": "Add another copy of {{name}}"
+    }
   },
   "mobileSorter": {
     "title": "Sorter",

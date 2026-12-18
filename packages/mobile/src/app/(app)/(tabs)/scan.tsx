@@ -3,7 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
 import {
   binSetMode,
@@ -81,7 +81,8 @@ import { ScannerControlsSheet } from "@/features/scanner/components/scanner-cont
 import { SessionScansSheet } from "@/features/scanner/components/session-scans-sheet";
 import { OrderSortProgressSheet } from "@/features/scanner/components/order-sort-progress-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
-import { captureFrame } from "@/features/scanner/lib/frame";
+import { captureFrame, liveImageToCapturedFrame } from "@/features/scanner/lib/frame";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useAppState } from "@/hooks/use-app-state";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -94,11 +95,14 @@ import {
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   IDENTIFYING_PHASES,
+  HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES,
   LIVE_DETECTION_PAUSED_PHASES,
+  LIVE_FRAME_TARGET_RESOLUTION,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
   SECOND_ATTEMPT_PAUSE_REASON_VALUES,
   RUNNING_PHASES,
+  SCAN_FRAME_TARGET_RESOLUTION,
   SCAN_REMOVAL_NOTICE_TONES,
   SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
@@ -197,7 +201,20 @@ export default function ScanScreen() {
     targetResolution: CAPTURE_TARGET_RESOLUTION,
     qualityPrioritization: "speed",
   });
-  const capture = useCallback(() => captureFrame(photoOutput), [photoOutput]);
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const capturesVideoFrames = billing?.featureFlags?.phoneVideoFrameCapture === true;
+  const cameraRef = useRef<CameraRef>(null);
+  const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(
+    cameraRef,
+    capturesVideoFrames ? SCAN_FRAME_TARGET_RESOLUTION : LIVE_FRAME_TARGET_RESOLUTION,
+  );
+  const capture = useCallback(
+    async () =>
+      capturesVideoFrames
+        ? liveImageToCapturedFrame(await grabLiveFrame(), null)
+        : captureFrame(photoOutput),
+    [capturesVideoFrames, grabLiveFrame, photoOutput],
+  );
   const session = useScanSession({ capture });
   const scanPile = useScanPile();
   const inPile = session.scansIntoPile;
@@ -339,9 +356,7 @@ export default function ScanScreen() {
         .join(", ")
     : "";
   const working = RUNNING_PHASES.includes(session.phase);
-  const cameraRef = useRef<CameraRef>(null);
   const torch = useCameraTorch(device, cameraRef);
-  const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(cameraRef);
   const isLiveDetectionActive =
     cameraMounted && appState === "active" && !!device && permission.hasPermission && !session.modelError;
   const openStorageLabel = useOpenStorageLabel();
@@ -740,6 +755,20 @@ export default function ScanScreen() {
         }
       : null,
     pauseReasonNotice ? { key: `pause-${session.pauseReason}`, element: pauseReasonNotice } : null,
+    session.heldHandScanRepeat
+      ? {
+          key: "repeat-card",
+          element: (
+            <CameraNotice
+              tone="info"
+              title={t("scan.repeatCard.title", { name: session.heldHandScanRepeat.cardName })}
+              description={t("scan.repeatCard.description")}
+              actionLabel={t("scan.repeatCard.action")}
+              onAction={session.addHeldHandScanRepeat}
+            />
+          ),
+        }
+      : null,
     collectionNotice ? { key: "collection", element: collectionNotice } : null,
     collection && presetPicker.isError
       ? { key: "preset", element: <CameraNotice tone="destructive" title={t("rules.activateFailed")} /> }
@@ -965,12 +994,23 @@ export default function ScanScreen() {
         <LiveCardOutline
           grabLiveFrame={grabLiveFrame}
           isActive={isLiveDetectionActive}
-          isPaused={LIVE_DETECTION_PAUSED_PHASES.includes(session.phase)}
+          isPaused={(session.handScanActive
+            ? HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES
+            : LIVE_DETECTION_PAUSED_PHASES
+          ).includes(session.phase)}
           color={colors.primary}
           holdStillProgress={session.isRunning && session.handScanActive ? session.holdStillProgress : null}
           isIdentifying={IDENTIFYING_PHASES.includes(session.phase)}
           onDetection={session.trackLiveCorners}
           onLiveFrame={scannerQr.inspectLiveFrame}
+        />
+      ) : null}
+      {session.heldHandScanRepeat ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("scan.repeatCard.tapArea", { name: session.heldHandScanRepeat.cardName })}
+          onPress={session.addHeldHandScanRepeat}
+          style={StyleSheet.absoluteFill}
         />
       ) : null}
 

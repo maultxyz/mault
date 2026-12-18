@@ -233,7 +233,7 @@ pnpm + Turborepo, one root `.env`:
 
 Scan decisions live in `shared` (`runScanWorkflow`, `runScanDisposition`, scan plans, identify helpers), never only in a React hook or a separate Pi algorithm. Camera, inference, serial/GPIO, HTTP and UI effects stay in adapters; new host state goes through org-scoped session snapshots/events. Checklist: `CONTRIBUTING.md#shared-scanning-features-and-pi-host`.
 
-Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in server memory until restart/cache clear, and must never change scan ordering or invalidate inventory caches. Native app instrumentation is not implemented; the report UI is desktop web/Electron and Pi mobile web.
+Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in server memory until restart/cache clear, and must never change scan ordering or invalidate inventory caches. The Expo scan tab reports as source `browser` (store app versions and the server accept nothing else); the report UI is desktop web/Electron and Pi mobile web.
 
 ### Card matching
 
@@ -301,7 +301,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - An onnxruntime-web WASM `RuntimeError` or failed worker start is permanent for the page; never retry. Desktop native recognition, desktop text reading and browser text reading timeouts pause through `createLocalVisionRecovery` (retry after `LOCAL_VISION_RETRY_AFTER_FAILURE_MS`, off for the page after `LOCAL_VISION_MAX_CONSECUTIVE_FAILURES`), with a warning toast from `DesktopFeatureSync`.
 - Never use the Asyncify ORT build for WASM (iOS 26 Safari uses gigabytes compiling it, WebKit bug 304810); it's only for WebGPU models (`inference-webgpu.worker.ts`).
 - Multithreading needs cross-origin isolation (COOP `same-origin` + COEP `credentialless`), so cross-origin iframes need `credentialless` and auth/checkout can't rely on popups. Threaded workers load ORT glue from its own file; the bundled copy hangs.
-- The web detector runs on WASM (`alwaysRunOnCpu`) at the default optimization level; server and mobile keep `disabled` (onnxruntime-node 1.21 crashes in `GatherSliceToSplitFusion`).
+- The web and Expo detectors run at the default optimization level (web on WASM, `alwaysRunOnCpu`); the server keeps `disabled` (onnxruntime-node 1.21 crashed in `GatherSliceToSplitFusion`).
 - Server ONNX sessions (detector, Milo, PaddleOCR) take `hostOnnxSessionOptions()`: on a Pi host a fixed intra-op thread count with spinning off, so models, card-match workers and the camera helper share four cores.
 - ORT versions are exact pins (web 1.30.0, Expo iOS/Android 1.30.0, node 1.31.1 on server and desktop): change one deliberately and check embeddings still match across web, mobile and server.
 - Mobile Safari reloads canvas-heavy tabs: reuse scratch canvases, free per-scan ones with `releaseCanvases`, warp on the CPU (`warpRgba`), never WebGL.

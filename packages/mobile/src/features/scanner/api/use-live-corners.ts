@@ -8,13 +8,13 @@ import {
   LIVE_OUTLINE_DEADBAND_RATIO,
   LIVE_OUTLINE_MISSES_BEFORE_HIDE,
 } from "@/lib/constants/scanner";
-import type { LiveCorners, LiveFrameInspector } from "@/lib/interfaces/scanner";
+import type { LiveCorners, LiveDetectionCadence, LiveDetectionListener, LiveFrameInspector } from "@/lib/interfaces/scanner";
 
 export function useLiveCorners(
   grabLiveFrame: () => Promise<Image>,
   active: boolean,
   paused: boolean,
-  onDetection?: (corners: LiveCorners | null) => void,
+  onDetection?: LiveDetectionListener,
   onLiveFrame?: LiveFrameInspector,
 ): LiveCorners | null {
   const [corners, setCorners] = useState<LiveCorners | null>(null);
@@ -59,6 +59,7 @@ export function useLiveCorners(
     };
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let cadence: LiveDetectionCadence = "normal";
     const scheduleNextDetection = (delayMs: number) => {
       if (!cancelled) timer = setTimeout(detectOnce, delayMs);
     };
@@ -75,29 +76,41 @@ export function useLiveCorners(
       const startedAt = Date.now();
       void grabLiveFrame()
         .then(async (image) => {
-          if (pausedRef.current) return;
-          const detection = await detectCornersInImage(image, image.width, image.height);
-          if (cancelled || pausedRef.current) return;
-          const next =
-            detection.cardPresent && detection.contour
-              ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
-              : null;
-          show(next);
-          onDetectionRef.current?.(next);
+          let isRetained = false;
           try {
-            await onLiveFrameRef.current?.(image, next !== null);
-          } catch {}
+            if (pausedRef.current) return;
+            const detection = await detectCornersInImage(image, image.width, image.height);
+            if (cancelled || pausedRef.current) return;
+            const next =
+              detection.cardPresent && detection.contour
+                ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
+                : null;
+            show(next);
+            const liveFrame = {
+              image,
+              detection,
+              retain: () => {
+                isRetained = true;
+              },
+            };
+            cadence = onDetectionRef.current?.(next, liveFrame) ?? "normal";
+            if (isRetained) return;
+            try {
+              await onLiveFrameRef.current?.(image, next !== null);
+            } catch {}
+          } finally {
+            if (!isRetained) image.dispose();
+          }
         })
         .catch(() => {
           if (cancelled) return;
           show(null);
-          onDetectionRef.current?.(null);
+          cadence = onDetectionRef.current?.(null, null) ?? "normal";
         })
         .finally(() => {
           busyRef.current = false;
-          scheduleNextDetection(
-            Math.max(LIVE_DETECTION_MIN_GAP_MS, LIVE_DETECTION_INTERVAL_MS - (Date.now() - startedAt)),
-          );
+          const intervalMs = cadence === "fast" ? LIVE_DETECTION_MIN_GAP_MS : LIVE_DETECTION_INTERVAL_MS;
+          scheduleNextDetection(Math.max(LIVE_DETECTION_MIN_GAP_MS, intervalMs - (Date.now() - startedAt)));
         });
     };
     scheduleNextDetection(LIVE_DETECTION_INTERVAL_MS);

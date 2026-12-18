@@ -23,7 +23,7 @@ function cropImage(image: Image, box: PixelBox): Promise<Image> {
 
 async function detectCompleteCardInWindow(frame: CapturedFrame, window: PixelBox): Promise<MultiCardCandidate | null> {
   const crop = await cropImage(frame.image, window);
-  const detection = await detectCornersInImage(crop, window.width, window.height);
+  const detection = await detectCornersInImage(crop, window.width, window.height).finally(() => crop.dispose());
   if (!detection.cardPresent || !detection.contour) return null;
   if (!isCompleteCardInWindow(detection.contour, window.width, window.height)) return null;
   return { contour: offsetContour(detection.contour, window), confidence: detection.confidence };
@@ -71,6 +71,10 @@ export async function identifyCardInFrame(
 ): Promise<IdentifyOutcome> {
   const window = multiCardVerifyWindow(contour, frame.pixels.width, frame.pixels.height);
   const image = await cropImage(frame.image, window);
-  const cardFrame: CapturedFrame = { image, pixels: await imageToRgba(image), scale: frame.scale };
-  return identifyCard(async () => cardFrame, options, scanRegion);
+  try {
+    const cardFrame: CapturedFrame = { image, pixels: await imageToRgba(image), scale: frame.scale };
+    return await identifyCard(async () => cardFrame, options, scanRegion);
+  } finally {
+    image.dispose();
+  }
 }

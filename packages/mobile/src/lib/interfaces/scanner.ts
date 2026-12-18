@@ -9,6 +9,7 @@ import type {
   BinSet,
   CardCondition,
   CardContour,
+  CornerDetection,
   PersistedScanSettings,
   CardSearchResult,
   CardSearchScope,
@@ -35,6 +36,7 @@ import type {
   ScanRemovalEntry,
   ScanSaveState,
   ScanSessionSummary,
+  ScanTiming,
   SerialCommand,
   SerialEventReport,
   UnmatchedCard,
@@ -48,6 +50,7 @@ export interface CapturedFrame {
   image: Image;
   pixels: RgbaImage;
   scale: number;
+  detection?: CornerDetection;
 }
 
 export type Orientation = "upright" | "rotated";
@@ -72,6 +75,7 @@ export interface OrientedPick {
 export interface ScanAttempt extends ScanAttemptResult {
   contour: CardContour | null;
   pixels: RgbaImage | null;
+  encodingCapturedImageUrl?: Promise<string | null> | null;
   fullResolutionPixels?: RgbaImage | null;
 }
 
@@ -84,6 +88,7 @@ export interface IdentifyOptions {
   gameKey: string | null;
   minSharpness?: number;
   savesFullResolutionPhoto?: boolean;
+  timing?: ScanTiming;
 }
 
 export interface IdentifyOutcome {
@@ -292,7 +297,7 @@ export interface ScanSessionValue extends ScanSessionState {
   orderSortProgress: OrderSortProgress | null;
   pauseBinNumbers: number[];
   sortsCards: boolean;
-  trackLiveCorners: (corners: LiveCorners | null) => void;
+  trackLiveCorners: LiveDetectionListener;
   forcedFoilType: string | null;
   setForcedFoilType: (foilType: string | null) => void;
   forcedSetCodes: string[];
@@ -309,7 +314,13 @@ export interface ScanSessionValue extends ScanSessionState {
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;
+  heldHandScanRepeat: HeldHandScanRepeat | null;
+  addHeldHandScanRepeat: () => void;
   updateFeedEntry: (scanId: string, patch: ScanFeedEntryPatch) => void;
+}
+
+export interface HeldHandScanRepeat {
+  cardName: string;
 }
 
 export type ScanRemovalNoticeKind = "no-match" | "lookup-failed" | "removed";
@@ -387,9 +398,17 @@ export interface SmoothedCorners extends LiveCorners {
 }
 
 export interface HandScanTracker {
-  update: (corners: LiveCorners | null, canCapture: boolean) => boolean;
+  update: (corners: LiveCorners | null, canCapture: boolean, now?: number) => boolean;
   holdStillProgress: () => number;
+  isWaitingForStillCard: () => boolean;
 }
+
+export type LiveDetectionListener = (
+  corners: LiveCorners | null,
+  liveFrame: LiveDetectedFrame | null,
+) => LiveDetectionCadence | void;
+
+export type LiveDetectionCadence = "fast" | "normal";
 
 export interface SessionScansSheetProps {
   visible: boolean;
@@ -496,7 +515,7 @@ export interface LiveCardOutlineProps {
   color: string;
   holdStillProgress: number | null;
   isIdentifying: boolean;
-  onDetection?: (corners: LiveCorners | null) => void;
+  onDetection?: LiveDetectionListener;
   onLiveFrame?: LiveFrameInspector;
 }
 
@@ -518,6 +537,7 @@ export interface BatchScanCard {
   status: BatchScanCardStatus;
   outcome: IdentifyOutcome | null;
   correctedCard: PlayingCard | null;
+  foilType: string | null;
   included: boolean;
 }
 
@@ -537,13 +557,17 @@ export interface BatchScanPhotoProps {
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
   onToggleIncluded?: (key: string) => void;
+  onCorrect?: (key: string) => void;
 }
 
 export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
+  gameKey: string | null;
+  gameFoilTypes: string[];
   onToggleIncluded: () => void;
+  onChangeFoilType: (foilType: string | null) => void;
   onCorrect?: () => void;
 }
 
@@ -578,6 +602,23 @@ export interface TorchControlProps {
 export interface LiveFrameSource {
   liveFrameOutput: CameraFrameOutput | null;
   grabLiveFrame: () => Promise<Image>;
+}
+
+export interface LiveFrameTargetResolution {
+  width: number;
+  height: number;
+}
+
+export interface PendingLiveFrame {
+  resolve: (image: Image) => void;
+  reject: (error: Error) => void;
+  timeout: ReturnType<typeof setTimeout>;
+}
+
+export interface LiveDetectedFrame {
+  image: Image;
+  detection: CornerDetection;
+  retain: () => void;
 }
 
 export interface CameraPermissionEmptyStateProps {
