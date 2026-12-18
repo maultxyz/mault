@@ -111,12 +111,16 @@ test("recording sent prices only updates copies in the API key's organization", 
     ],
   );
   const updates = queries.filter((query) => query.sql.startsWith("update"));
-  assert.equal(updates.length, 2);
-  for (const update of updates) {
-    assert.match(update.sql, /"marketplace_sent_prices" = \("collection_cards"\."marketplace_sent_prices" \|\| jsonb_build_object\(\$\d+::text, \$\d+::float8\)\)/);
-    assert.match(update.sql, /"collection_cards"\."org_id" = \$\d+/);
-    assert.ok(update.params.includes("org-1"));
-  }
-  assert.ok(updates[0].params.includes(4.5));
+  assert.equal(updates.length, 1);
+  const [update] = updates;
+  assert.match(update.sql, /"marketplace_sent_prices" = \("collection_cards"\."marketplace_sent_prices" \|\| jsonb_build_object\(\$\d+::text, sent\.price\)\)/);
+  assert.match(update.sql, /"collection_cards"\."org_id" = \$\d+/);
+  assert.ok(update.params.includes("org-1"));
+  const sentPrices = JSON.parse(String(update.params.find((param) => String(param).startsWith("[")))) as { guid: string; price: number }[];
+  assert.deepEqual(sentPrices, [
+    { guid: CARD_A, price: 4.5 },
+    { guid: CARD_B, price: 2 },
+    { guid: CARD_C, price: 2 },
+  ]);
   assert.deepEqual(result, { updated: 0, collectionGuids: [] });
 });

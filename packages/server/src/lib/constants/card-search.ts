@@ -351,6 +351,7 @@ export const EXIF_ORIENTATION_TRANSPOSED_FROM = 5;
 
 export const MILO_EMBEDDING_DIM = 128;
 export const CARD_MATCH_SEARCH_MAX_WORKERS = 4;
+export const PI_CARD_MATCH_SEARCH_MAX_WORKERS = 2;
 export const CARD_MATCH_SEARCH_WORKER_COUNT_ENV = "CARD_MATCH_SEARCH_WORKERS";
 export const CARD_MATCH_ARRAYS_SHARED_WITH_WORKERS: ReadonlySet<string> = new Set([
   "frontEmbeddings",

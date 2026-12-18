@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authReadQuery } from "../../db";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { readCardsSummary } from "./cards-read";
 
@@ -9,7 +9,7 @@ export const collectionCardsSummaryRoute = new Hono<AppEnv>().get(
   requireOrg,
   async (c) => {
     const data = await readCardsSummary(
-      (fn) => authQuery(c.get("jwtClaims"), fn),
+      (fn) => authReadQuery(c.get("jwtClaims"), fn),
       c.req.param("guid"),
       c.get("orgId"),
       c.req.query(),

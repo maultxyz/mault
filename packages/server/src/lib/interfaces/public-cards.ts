@@ -21,6 +21,7 @@ export interface PublicCardBrowseScope {
   showsScans: boolean;
   usesSellPrices?: boolean;
   readsCacheKey: string | null;
+  facetsCacheKey?: string | null;
 }
 
 export interface PublicCardBrowseRouteOptions {

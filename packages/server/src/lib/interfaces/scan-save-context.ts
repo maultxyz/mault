@@ -43,3 +43,15 @@ export interface ScanSaveContext {
   resortsMatchingCards: boolean;
   resortStartedAt: Date | null;
 }
+
+export interface UnmatchedSaveContextRow {
+  collection_id: number | string;
+  scanned_by_device_id: number | string | null;
+  bin_fill: BinFill | null;
+}
+
+export interface UnmatchedSaveContext {
+  collectionId: number;
+  scannedByDeviceId: number | null;
+  binFill: BinFill | null;
+}

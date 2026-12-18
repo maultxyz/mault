@@ -104,6 +104,9 @@ pnpm + Turborepo, one root `.env`:
 - Hosted must run `auth.user_id()` in the same statement before `set_config('request.jwt.claims', ...)`: `pg_session_jwt` loading inside the membership check wipes the claims.
 - Under RLS only leakproof operators become index conditions: compare a `timestamp` column to a `timestamp`, never a `date`. Reads of `collection_cards` by collection also state `cc.org_id` as a literal; the `collection_cards_collection_org_dependency` statistic (created in a migration, not in `schema.ts`) keeps the policy's `org_id` clause from collapsing row estimates.
 - Never spread a request body into `.set()`/`.values()`: list fields explicitly (`pickCalibrationValues`).
+- `runConfiguredTransaction` sends BEGIN and the claims with the transaction's first statement (`db/transaction-start.ts`), and a transaction that never sends one skips BEGIN and COMMIT; Drizzle must only reach the connection through that client.
+- Hot GET reads use `authReadQuery` (`BEGIN READ ONLY`, answers before a background COMMIT); one that writes fails with 25006 and reruns through `authQuery` with a warning, so fix the route rather than relying on it.
+- Stream events and other effects of a transaction's writes go through `afterTransactionCommit(tx, ...)`, never `emitToOrg` mid-transaction.
 - A request holds at most one pooled connection: run cached aggregates before or after its transaction, never in parallel. Single statements issued while a transaction may be open use `singleStatementDb`, never `db`.
 - Neon scales to zero after ~5 idle minutes, so nothing may poll the DB on a timer. `/public/health` only runs `select 1` while the pool already holds connections; uptime monitors use `/public/version` and monitored endpoints never touch the database.
 
@@ -193,6 +196,7 @@ pnpm + Turborepo, one root `.env`:
 - Sync plans through `planCardSync` and writes through `buildCatalogCardRow`. `cards.source_data_hash` sends only changed cards, so a new stored column derived from `data` joins the hash. `hasPartialData` stubs never overwrite a stored row.
 - Source fields that change daily (prices, price timestamps) are left out of the hash via the adapter's `volatileDataKeys`/`withoutVolatileData`, keeping ids; otherwise every sync rewrites the catalog and refills its match flags.
 - MTG sync stamps `scryfall_land_cycle` (Scryfall `is:` land cycles, built-in list plus live searches) only on cards in a cycle: an empty key on every card would rewrite the whole MTG catalog. A failing cycle search fails the sync before writing, so tags never flicker.
+- MTG sync stamps `scryfall_symbol_set` (from `/sets`: the ancestor set with the same icon) only on cards whose set prints another set's symbol (PLCI prints LCI's), so promos share their parent's `setSymbol` printing-mark group and marks can't pick a promo over the regular printing on noise. A failing set list fails the sync.
 - Pruning runs only after a complete fetch: a source that skips cards on errors calls `markSyncFetchIncomplete`; prunes over `SYNC_PRUNE_MAX_SHARE_OF_STORED_CARDS` are refused.
 - Catalog images are embedded portrait (`toPortraitCardImage` turns landscape 90° clockwise); a no-detection fallback crop is portrait too (`getDefaultCardDewarpContour`).
 - Every embedding write stamps `CARD_EMBEDDING_VERSION`; bump it when normalization or embedding input changes. Swapping the embedding model is a breaking migration.
@@ -229,7 +233,7 @@ pnpm + Turborepo, one root `.env`:
 
 Scan decisions live in `shared` (`runScanWorkflow`, `runScanDisposition`, scan plans, identify helpers), never only in a React hook or a separate Pi algorithm. Camera, inference, serial/GPIO, HTTP and UI effects stay in adapters; new host state goes through org-scoped session snapshots/events. Checklist: `CONTRIBUTING.md#shared-scanning-features-and-pi-host`.
 
-Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in server memory until restart/cache clear, and must never change scan ordering or invalidate inventory caches. Native app instrumentation is not implemented; the report UI is desktop web/Electron and Pi mobile web.
+Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in server memory until restart/cache clear, and must never change scan ordering or invalidate inventory caches. The Expo scan tab reports as source `browser` (store app versions and the server accept nothing else); the report UI is desktop web/Electron and Pi mobile web.
 
 ### Card matching
 
@@ -255,7 +259,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - OCR runs one job at a time. Scan reads pass `refusesWhenOcrIsBusy` and get `OcrBusyError` past `OCR_QUEUE_MAX_WAITING_SCAN_JOBS`: `/cards/by-text` then answers 200 `success: false` (never 5xx, which clients retry) so the image match stands.
 - The detector only finds upright text: vertical or diagonal print needs the region's `rotationDegrees` (how far the text is turned clockwise). Rotated regions are read at their fixed box, never anchored.
 - Server OCR is PaddleOCR on onnxruntime-node (`lib/paddle-ocr.ts`). The v5 recognizer needs input height 48; the small v3 detector is deliberate (v5 server is ~9x slower on a Pi).
-- Printing marks separate same-art printings (`PRINTING_REGIONS_BY_GAME_KEY`, adapter `printingMarkGroups`); clients sample them from the camera frame (`printingMarksPayload`), never the 448 px image. Changing an area, channel or grid bumps `PRINTING_MARK_VERSION`.
+- Printing marks separate same-art printings (`PRINTING_REGIONS_BY_GAME_KEY`, adapter `printingMarkGroups`); clients sample them from the camera frame (`printingMarksPayload`), never the 448 px image. Changing an area, channel, grid or group key bumps `PRINTING_MARK_VERSION`.
 
 ### Identification flow
 
@@ -297,7 +301,8 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - An onnxruntime-web WASM `RuntimeError` or failed worker start is permanent for the page; never retry. Desktop native recognition, desktop text reading and browser text reading timeouts pause through `createLocalVisionRecovery` (retry after `LOCAL_VISION_RETRY_AFTER_FAILURE_MS`, off for the page after `LOCAL_VISION_MAX_CONSECUTIVE_FAILURES`), with a warning toast from `DesktopFeatureSync`.
 - Never use the Asyncify ORT build for WASM (iOS 26 Safari uses gigabytes compiling it, WebKit bug 304810); it's only for WebGPU models (`inference-webgpu.worker.ts`).
 - Multithreading needs cross-origin isolation (COOP `same-origin` + COEP `credentialless`), so cross-origin iframes need `credentialless` and auth/checkout can't rely on popups. Threaded workers load ORT glue from its own file; the bundled copy hangs.
-- The web detector runs on WASM (`alwaysRunOnCpu`) at the default optimization level; server and mobile keep `disabled` (onnxruntime-node 1.21 crashes in `GatherSliceToSplitFusion`).
+- The web and Expo detectors run at the default optimization level (web on WASM, `alwaysRunOnCpu`); the server keeps `disabled` (onnxruntime-node 1.21 crashed in `GatherSliceToSplitFusion`).
+- Server ONNX sessions (detector, Milo, PaddleOCR) take `hostOnnxSessionOptions()`: on a Pi host a fixed intra-op thread count with spinning off, so models, card-match workers and the camera helper share four cores.
 - ORT versions are exact pins (web 1.30.0, Expo iOS/Android 1.30.0, node 1.31.1 on server and desktop): change one deliberately and check embeddings still match across web, mobile and server.
 - Mobile Safari reloads canvas-heavy tabs: reuse scratch canvases, free per-scan ones with `releaseCanvases`, warp on the CPU (`warpRgba`), never WebGL.
 - Scan elapsed time is read through `useScanElapsedMs`, never the `useScannedCards()` context.
@@ -377,6 +382,7 @@ Camera:
 - Desktop Pi MJPEG relays are acquired only while calibration, overview or picture-in-picture consumers claim them; releasing a relay never stops the host camera or scan.
 - Camera calibration previews never persist: Discard/unmount restores the saved camera and focus; await restoration before leaving.
 - UVC focus readback can lie: force manual writes through an adjacent value and reapply after a startup settle.
+- The camera helper stops ffmpeg after `IDLE_STOP_AFTER_S` with no requests or open streams and restarts it on the next request (a few seconds with focus restore and warmup), so callers on the Pi wait at least `PI_CAMERA_FRAME_TIMEOUT_MS` for a frame.
 
 Install, updates and privileges:
 
@@ -461,7 +467,7 @@ Install, updates and privileges:
 - `/business` routes go through `businessQuery`; permission failures return 200 with `success: false`, never 403.
 - Every path that inserts `collection_cards` stamps `intake_lot_id` via `findOpenIntakeLotId`. Cards in open or cancelled lots aren't inventory (`inventoryCardSql`).
 - Write costs through `updateAcquisitionCosts`. Fulfilling an order hard-deletes its cards and writes permanent `card_sales`.
-- Pick progress is server state (`PUT /business/orders/:guid/picked`).
+- Pick progress is server state (`POST /business/orders/picked-cards` for several picks at once; store apps keep `PUT /business/orders/:guid/picked`). Clients trust the optimistic tick and refetch only on failure; pick-only routes send `orders_changed` with `onlyPickProgress` and no reservations event.
 - Sales channels (flag `salesChannels`): `fulfilment_orders.sales_channel` (shared `SALES_CHANNEL_KEYS`) says where a pick was sold, separate from `source` (the import format). Clients require it on create while the flag is on; the server never does (store apps omit it) and falls back to `salesChannelForOrderSource`. Mana Pool imports and reservation pickups set it themselves. The overview mix reads `card_sales` joined to the pick by `order_id`.
 - Order lines need a name or a `tcgplayerProductId`/`cardmarketProductId`. A line with an ID is allocated only from owned cards whose adapter `productIdSql` matches (never by name); empty names fill from the matched card, then `tcgplayer_products`/`cardmarket_products`, then an ID label.
 - Cards allocated to open picks, still owed to accepted trades (`remaining_pick_scan_ids`) or held by reservations are hidden from trade links, trade offers and pick allocation (`notHeldForPickingSql`, `notHeldByCardReservationsSql`); view links still show them. Allocation and trade accepts take `lockOrgCardHolds` first, and accepting refuses wanted cards held since the offer was sent.

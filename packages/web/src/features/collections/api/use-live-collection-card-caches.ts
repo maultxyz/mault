@@ -4,6 +4,7 @@ import {
   invalidateCollectionCards,
   invalidateUnmatchedCards,
   refreshCollectionCardsAfterScanSave,
+  refreshUnmatchedCardsAfterScanSave,
 } from "@/features/collections/lib/card-page-cache";
 import type { SessionMonitorState } from "@/lib/interfaces/scanner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,8 +15,13 @@ export function useLiveCollectionCardCaches(
   session: SessionMonitorState,
 ) {
   const queryClient = useQueryClient();
-  const { cardsVersion, scannedCardsVersion, unmatchedVersion, recentCards } =
-    session;
+  const {
+    cardsVersion,
+    scannedCardsVersion,
+    unmatchedVersion,
+    unmatchedScanVersion,
+    recentCards,
+  } = session;
 
   useEffect(() => {
     if (!collectionGuid || cardsVersion === 0) return;
@@ -36,4 +42,9 @@ export function useLiveCollectionCardCaches(
     if (!collectionGuid || unmatchedVersion === 0) return;
     void invalidateUnmatchedCards(queryClient, collectionGuid);
   }, [unmatchedVersion, collectionGuid, queryClient]);
+
+  useEffect(() => {
+    if (!collectionGuid || unmatchedScanVersion === 0) return;
+    refreshUnmatchedCardsAfterScanSave(queryClient, collectionGuid);
+  }, [unmatchedScanVersion, collectionGuid, queryClient]);
 }

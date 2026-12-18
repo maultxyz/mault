@@ -8,6 +8,7 @@ import { fillMaxSize, semantics } from "@expo/ui/jetpack-compose/modifiers";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { DISABLED_OPACITY, PAGE_HEADER_ICON_BUTTON_SIZE } from "@/lib/constants/ui";
 import type { IconButtonProps } from "@/lib/interfaces/ui";
@@ -23,6 +24,7 @@ export function IconButton({
 }: IconButtonProps) {
   const { t } = useTranslation();
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   const appearance = {
     neutral: { MaterialComponent: FilledTonalIconButton, container: colors.tonal, content: colors.foreground },
     primary: { MaterialComponent: FilledIconButton, container: colors.primary, content: colors.primaryForeground },
@@ -41,7 +43,7 @@ export function IconButton({
         opacity: disabled ? DISABLED_OPACITY : 1,
       }}
     >
-      <Host style={StyleSheet.absoluteFill}>
+      <Host colorScheme={colorScheme} style={StyleSheet.absoluteFill}>
         <MaterialComponent
           onClick={onPress}
           enabled={!disabled}

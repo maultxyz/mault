@@ -1,7 +1,7 @@
 import {
   SCAN_GIFT_REVEAL_EVENT,
   scanGiftRevealOf,
-  type ScannedCard,
+  type ScanGiftRevealScan,
 } from "@magic-vault/shared";
 import { db } from "../../db";
 import { loadOrgPricing } from "../price-source";
@@ -10,7 +10,7 @@ import { emitToOrg } from "../session-stream";
 export async function emitPiScanGiftReveal(
   orgId: string,
   collectionGuid: string,
-  record: ScannedCard,
+  record: ScanGiftRevealScan,
 ): Promise<void> {
   const pricing = await loadOrgPricing(db, orgId);
   const reveal = scanGiftRevealOf(record, pricing, collectionGuid);

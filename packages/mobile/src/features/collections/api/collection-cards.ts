@@ -248,6 +248,12 @@ export function invalidateAfterScanSave(queryClient: QueryClient, guid: string):
   });
 }
 
+export function invalidateUnmatchedAfterScanSave(queryClient: QueryClient, guid: string): void {
+  throttleScanSaveRefresh(`${guid}:unmatched`, () => {
+    void queryClient.invalidateQueries({ queryKey: ["collection-unmatched", guid] });
+  });
+}
+
 export const cardScanOriginQueryOptions = (guid: string, scanId: string) =>
   queryOptions({
     queryKey: collectionCardDetailKeys.origin(scanId),

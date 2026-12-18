@@ -51,7 +51,11 @@ async function loadCopyCards(tx: Transaction, fromSql: SQL): Promise<ScannedCard
   }
   const cards: ScannedCard[] = [];
   for (const [collectionId, { lang, scanIds }] of scanIdsByCollection) {
-    cards.push(...(await loadAllCards(tx, { id: collectionId, gameKey: MANAPOOL_GAME_KEY, lang }, scanIds)));
+    cards.push(
+      ...(await loadAllCards(tx, { id: collectionId, gameKey: MANAPOOL_GAME_KEY, lang }, scanIds, {
+        includesAlternativeMatches: false,
+      })),
+    );
   }
   return cards;
 }

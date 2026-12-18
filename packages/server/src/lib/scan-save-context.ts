@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
 import {
@@ -18,6 +18,8 @@ import type {
   ScanSaveContext,
   ScanSaveContextInput,
   ScanSaveContextRow,
+  UnmatchedSaveContext,
+  UnmatchedSaveContextRow,
 } from "./interfaces/scan-save-context";
 import { todayUtc } from "./scan-usage";
 
@@ -45,28 +47,62 @@ export function toScanSaveContext(row: ScanSaveContextRow): ScanSaveContext {
   };
 }
 
+function scannedByDeviceIdSql(orgId: string, deviceGuid: string | undefined): SQL {
+  return deviceGuid && UUID_PATTERN.test(deviceGuid)
+    ? sql`(
+        SELECT d.id FROM ${devices} d
+        WHERE d.guid = ${deviceGuid}::uuid AND d.org_id = ${orgId}
+        LIMIT 1
+      )`
+    : sql`NULL::int`;
+}
+
+function collectionBinFillSql(
+  orgId: string,
+  binNumberToCheck: number | null | undefined,
+  deviceGuid: string | undefined,
+): SQL {
+  return binNumberToCheck == null
+    ? sql`NULL::json`
+    : binFillSql({
+        orgId,
+        gameId: sql`col.game_id`,
+        collectionId: sql`col.id`,
+        binNumber: binNumberToCheck,
+        deviceGuid,
+      });
+}
+
+export async function loadUnmatchedSaveContext(
+  tx: Transaction,
+  { orgId, collectionGuid, deviceGuid, binNumberToCheck }: Omit<ScanSaveContextInput, "scanId">,
+): Promise<UnmatchedSaveContext | null> {
+  const result = await tx.execute(sql`
+    SELECT
+      col.id AS collection_id,
+      ${scannedByDeviceIdSql(orgId, deviceGuid)} AS scanned_by_device_id,
+      ${collectionBinFillSql(orgId, binNumberToCheck, deviceGuid)} AS bin_fill
+    FROM ${collections} col
+    WHERE col.guid = ${collectionGuid}::uuid
+      AND col.org_id = ${orgId}
+      AND col.is_deleted = false
+    LIMIT 1
+  `);
+  const row = result.rows[0] as unknown as UnmatchedSaveContextRow | undefined;
+  if (!row) return null;
+  return {
+    collectionId: Number(row.collection_id),
+    scannedByDeviceId: row.scanned_by_device_id == null ? null : Number(row.scanned_by_device_id),
+    binFill: row.bin_fill ?? null,
+  };
+}
+
 export async function loadScanSaveContext(
   tx: Transaction,
   { orgId, collectionGuid, scanId, deviceGuid, binNumberToCheck }: ScanSaveContextInput,
 ): Promise<ScanSaveContext | null> {
-  const scannedByDeviceId =
-    deviceGuid && UUID_PATTERN.test(deviceGuid)
-      ? sql`(
-          SELECT d.id FROM ${devices} d
-          WHERE d.guid = ${deviceGuid}::uuid AND d.org_id = ${orgId}
-          LIMIT 1
-        )`
-      : sql`NULL::int`;
-  const binFill =
-    binNumberToCheck == null
-      ? sql`NULL::json`
-      : binFillSql({
-          orgId,
-          gameId: sql`col.game_id`,
-          collectionId: sql`col.id`,
-          binNumber: binNumberToCheck,
-          deviceGuid,
-        });
+  const scannedByDeviceId = scannedByDeviceIdSql(orgId, deviceGuid);
+  const binFill = collectionBinFillSql(orgId, binNumberToCheck, deviceGuid);
   const result = await tx.execute(sql`
     SELECT
       col.id AS collection_id,

@@ -15,6 +15,10 @@ import {
   ROW_LEVEL_SECURITY_OFF_VALUE,
 } from "../lib/constants/database";
 import * as schema from "./schema";
+import { runAfterCommitCallbacks, trackAfterCommitCallbacks } from "./after-commit";
+import { TransactionStartClient } from "./transaction-start";
+import type { ConfiguredTransactionOptions } from "../lib/interfaces/transaction-start";
+import { READ_ONLY_TRANSACTION_ERROR_CODE } from "../lib/constants/database";
 
 function createPool(
   maxConnections: number,
@@ -121,9 +125,9 @@ const defaultTransactionSettings: Readonly<Record<string, string>> = {
     process.env.DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS ?? String(DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS),
 };
 
-function transactionOnClient(client: PoolClient): Transaction {
+function transactionOnClient(client: TransactionStartClient): Transaction {
   const session = new NodePgSession<typeof schema, ExtractTablesWithRelations<typeof schema>>(
-    client,
+    client as unknown as PoolClient,
     transactionDialect,
     relationalSchema,
   );
@@ -140,27 +144,60 @@ function setConfigCalls(client: PoolClient, settings: Readonly<Record<string, st
   );
 }
 
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
 async function runConfiguredTransaction<T>(
   buildSetupSelect: (client: PoolClient) => string,
   callback: (tx: Transaction) => Promise<T>,
   transactionPool: Pool = pool,
+  { isReadOnly = false }: ConfiguredTransactionOptions = {},
 ): Promise<T> {
   const client = await transactionPool.connect();
-  let brokenConnectionError: Error | undefined;
+  const startClient = new TransactionStartClient(client, [
+    isReadOnly ? "BEGIN READ ONLY" : "BEGIN",
+    buildSetupSelect(client),
+  ]);
+  const tx = transactionOnClient(startClient);
+  trackAfterCommitCallbacks(tx);
+  let result: T;
   try {
-    await client.query(`BEGIN; ${buildSetupSelect(client)}`);
-    const result = await callback(transactionOnClient(client));
-    await client.query("COMMIT");
-    return result;
+    result = await callback(tx);
   } catch (error) {
-    await client.query("ROLLBACK").catch((rollbackError: unknown) => {
-      brokenConnectionError =
-        rollbackError instanceof Error ? rollbackError : new Error(String(rollbackError));
-    });
-    throw error;
-  } finally {
+    let brokenConnectionError: Error | undefined;
+    if (startClient.hasStarted) {
+      await client.query("ROLLBACK").catch((rollbackError: unknown) => {
+        brokenConnectionError = asError(rollbackError);
+      });
+    }
     client.release(brokenConnectionError);
+    throw error;
   }
+  if (!startClient.hasStarted) {
+    client.release();
+    runAfterCommitCallbacks(tx);
+    return result;
+  }
+  if (isReadOnly) {
+    client.query("COMMIT").then(
+      () => {
+        client.release();
+        runAfterCommitCallbacks(tx);
+      },
+      (commitError: unknown) => client.release(asError(commitError)),
+    );
+    return result;
+  }
+  try {
+    await client.query("COMMIT");
+  } catch (commitError) {
+    client.release(asError(commitError));
+    throw commitError;
+  }
+  client.release();
+  runAfterCommitCallbacks(tx);
+  return result;
 }
 
 export function authQuery<T>(
@@ -169,6 +206,19 @@ export function authQuery<T>(
   transactionSettings: Readonly<Record<string, string>> = {},
 ): Promise<T> {
   return authQueryOnPool(pool, jwtClaims, callback, transactionSettings);
+}
+
+export async function authReadQuery<T>(
+  jwtClaims: string,
+  callback: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  try {
+    return await authQueryOnPool(pool, jwtClaims, callback, {}, { isReadOnly: true });
+  } catch (error) {
+    if (errorCodeOf(error) !== READ_ONLY_TRANSACTION_ERROR_CODE) throw error;
+    console.warn("[db] authReadQuery wrote to the database; rerunning it as authQuery", error);
+    return authQuery(jwtClaims, callback);
+  }
 }
 
 export function storedSnapshotAuthQuery<T>(
@@ -187,6 +237,7 @@ async function authQueryOnPool<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
   transactionSettings: Readonly<Record<string, string>>,
+  options: ConfiguredTransactionOptions = {},
 ): Promise<T> {
   const isLocalAuth = process.env.AUTH_PROVIDER === "local";
   const switchesRole = await switchesToAuthenticatedRole();
@@ -199,7 +250,7 @@ async function authQueryOnPool<T>(
     ];
     const userIdPreload = switchesRole && !isLocalAuth ? ["auth.user_id() IS NULL"] : [];
     return `SELECT ${[...userIdPreload, ...claimsAndSettings].join(", ")}`;
-  }, callback, transactionPool);
+  }, callback, transactionPool, options);
 }
 
 export async function apiKeyQuery<T>(

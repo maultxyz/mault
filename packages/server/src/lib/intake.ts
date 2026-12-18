@@ -43,6 +43,7 @@ import {
 } from "./card-price-sql";
 import type {
   IntakeLotCardPrice,
+  IntakeLotPriceGroup,
   IntakeLotRow,
 } from "./interfaces/business";
 import { bulkJobForSubjectSql, intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
@@ -291,17 +292,17 @@ export async function loadIntakeLotCards(
 }
 
 export function summarizeIntakeCards(
-  cards: Pick<IntakeLotCard, "marketPrice" | "offer">[],
+  cards: (Pick<IntakeLotCard, "marketPrice" | "offer"> & { copyCount?: number })[],
   buylist: BuylistConfig,
 ) {
   const marketTotal = roundCurrency(
-    cards.reduce((sum, card) => sum + (card.marketPrice ?? 0), 0),
+    cards.reduce((sum, card) => sum + (card.marketPrice ?? 0) * (card.copyCount ?? 1), 0),
   );
   const cashOffer = roundCurrency(
-    cards.reduce((sum, card) => sum + (card.offer ?? 0), 0),
+    cards.reduce((sum, card) => sum + (card.offer ?? 0) * (card.copyCount ?? 1), 0),
   );
   return {
-    cardCount: cards.length,
+    cardCount: cards.reduce((sum, card) => sum + (card.copyCount ?? 1), 0),
     marketTotal,
     cashOffer,
     creditOffer: creditOfferFor(cashOffer, buylist),
@@ -396,16 +397,56 @@ export async function loadIntakeLotCardPrices(
 }
 
 export function summarizeIntakePrices(
-  cards: Pick<IntakeLotCardPrice, "marketPrice" | "manualOffer">[],
+  cards: (Pick<IntakeLotCardPrice, "marketPrice" | "manualOffer"> & { copyCount?: number })[],
   buylist: BuylistConfig,
 ) {
   return summarizeIntakeCards(
     cards.map((card) => ({
       marketPrice: card.marketPrice,
       offer: intakeCardOffer(card.marketPrice, card.manualOffer, buylist),
+      copyCount: card.copyCount,
     })),
     buylist,
   );
+}
+
+async function loadIntakeLotPriceGroups(
+  tx: Transaction,
+  lotIds: number[],
+  pricing: OrgPricing,
+): Promise<IntakeLotPriceGroup[]> {
+  if (lotIds.length === 0) return [];
+  const price = collectionCardPriceSql(pricing);
+  const rows = await tx
+    .select({
+      lotId: collectionCards.intakeLotId,
+      price,
+      intakeOffer: collectionCards.intakeOffer,
+      intakeOfferCurrency: collectionCards.intakeOfferCurrency,
+      copyCount: sql<number>`count(*)::int`,
+    })
+    .from(collectionCards)
+    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
+    .leftJoin(games, eq(games.id, collections.gameId))
+    .leftJoin(cardPrices, collectionCardPricesJoinOn())
+    .where(
+      and(
+        inArray(collectionCards.intakeLotId, lotIds),
+        eq(collections.isDeleted, false),
+      ),
+    )
+    .groupBy(
+      collectionCards.intakeLotId,
+      sql`2`,
+      collectionCards.intakeOffer,
+      collectionCards.intakeOfferCurrency,
+    );
+  return rows.map((row) => ({
+    lotId: row.lotId!,
+    marketPrice: row.price === null ? null : roundCurrency(Number(row.price)),
+    manualOffer: manualIntakeOffer(row, pricing),
+    copyCount: Number(row.copyCount),
+  }));
 }
 
 export async function loadIntakeLotSummaries(
@@ -414,11 +455,11 @@ export async function loadIntakeLotSummaries(
   pricing: OrgPricing,
   buylist: BuylistConfig,
 ): Promise<Map<number, ReturnType<typeof summarizeIntakeCards>>> {
-  const cardsByLot = new Map<number, IntakeLotCardPrice[]>(
+  const cardsByLot = new Map<number, IntakeLotPriceGroup[]>(
     lotIds.map((lotId) => [lotId, []]),
   );
-  for (const card of await loadIntakeLotCardPrices(tx, lotIds, pricing)) {
-    cardsByLot.get(card.lotId)?.push(card);
+  for (const group of await loadIntakeLotPriceGroups(tx, lotIds, pricing)) {
+    cardsByLot.get(group.lotId)?.push(group);
   }
   return new Map(
     [...cardsByLot].map(([lotId, cards]) => [

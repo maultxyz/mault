@@ -1,6 +1,6 @@
 import type { BinCardCount, BinWindow } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
-import { authQuery, type Transaction } from "../../db";
+import { authReadQuery, type Transaction } from "../../db";
 import {
   COLLECTION_BIN_COUNTS_CACHE_MAX_ENTRIES,
   COLLECTION_BIN_COUNTS_CACHE_TTL_MS,
@@ -30,7 +30,7 @@ function binsHandler<T>(
 ) {
   return async (c: Context<AppEnv>) => {
     const bins = parseBinWindows(c.req.query("bins"));
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await authReadQuery(c.get("jwtClaims"), async (tx) => {
       const collection = await findCardsCollection(
         tx,
         c.req.param("guid")!,
@@ -54,7 +54,7 @@ export const collectionCardBinsRoute = new Hono<AppEnv>()
       orgId,
       JSON.stringify([collectionGuid, binNumbers]),
       () =>
-        authQuery(c.get("jwtClaims"), (tx) =>
+        authReadQuery(c.get("jwtClaims"), (tx) =>
           loadCollectionBinCounts(tx, collectionGuid, orgId, bins),
         ),
     );

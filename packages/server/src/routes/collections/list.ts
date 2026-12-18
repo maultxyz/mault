@@ -1,6 +1,6 @@
 import type { Collection } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authReadQuery } from "../../db";
 import {
   COLLECTION_PREVIEWS_REFRESH_MS,
   COLLECTION_PREVIEWS_STALE_WHILE_REFRESHING_MS,
@@ -41,9 +41,9 @@ export const listCollectionsRoute = new Hono<AppEnv>().get(
       const jwtClaims = c.get("jwtClaims");
       const storedCardCounts = await loadStoredCollectionCardCounts(orgId);
       const previewImages = await collectionPreviewsCache.get(orgId, "all", () =>
-        authQuery(jwtClaims, (tx) => loadCollectionPreviewImages(tx, orgId)),
+        authReadQuery(jwtClaims, (tx) => loadCollectionPreviewImages(tx, orgId)),
       );
-      return authQuery(jwtClaims, (tx) =>
+      return authReadQuery(jwtClaims, (tx) =>
         loadCollections(tx, orgId, storedCardCounts, previewImages),
       );
     });

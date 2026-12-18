@@ -1,9 +1,8 @@
 import type { CollectionCardDetails } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authReadQuery } from "../../db";
 import {
   hydrateCardAlternativeMatches,
-  loadCardAlternativeMatchesRow,
   loadCollectionCardDetails,
   toCardScanOrigin,
 } from "../../lib/collection-card-details";
@@ -17,14 +16,9 @@ export const collectionCardDetailsRoute = new Hono<AppEnv>().get(
   async (c) => {
     const scanId = c.req.param("scanId");
     if (!isUuid(scanId)) return c.json({ success: false, message: "Card not found." });
-    const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const details = await loadCollectionCardDetails(tx, c.get("orgId"), c.get("orgRole"), scanId);
-      if (!details) return null;
-      return {
-        ...details,
-        alternativeMatchesRow: await loadCardAlternativeMatchesRow(tx, c.get("orgId"), scanId),
-      };
-    });
+    const loaded = await authReadQuery(c.get("jwtClaims"), (tx) =>
+      loadCollectionCardDetails(tx, c.get("orgId"), c.get("orgRole"), scanId),
+    );
     if (!loaded) return c.json({ success: false, message: "Card not found." });
     const data: CollectionCardDetails = {
       ...loaded.details,

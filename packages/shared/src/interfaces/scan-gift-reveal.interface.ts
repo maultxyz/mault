@@ -1,3 +1,4 @@
+import type { ScannedCard } from "./scanner.interface";
 import type { PlayingCardImage } from "./card.interface";
 
 export interface ScanGiftReveal {
@@ -24,3 +25,5 @@ export interface ScanGiftWrapStore {
   subscribe(listener: () => void): () => void;
   version(): number;
 }
+
+export type ScanGiftRevealScan = Pick<ScannedCard, "scanId" | "card" | "isFoil" | "foilType" | "stamp" | "condition">;

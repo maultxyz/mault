@@ -4,12 +4,12 @@ import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
 import { buildOrgProfileUrl } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 
-export function usePublishedOrgProfileUrl(): string | null {
+export function usePublishedOrgProfileUrl(isNeeded = true): string | null {
   const { activeOrg } = useOrg();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
   const { data } = useQuery({
     ...orgProfileSettingsQueryOptions(activeOrg?.id),
-    enabled: !!activeOrg?.id && areSecondaryRequestsEnabled,
+    enabled: !!activeOrg?.id && areSecondaryRequestsEnabled && isNeeded,
   });
   const profile = data?.profile;
   return profile?.isPublished ? buildOrgProfileUrl(window.location.origin, profile) : null;

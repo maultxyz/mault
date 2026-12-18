@@ -32,7 +32,10 @@ import {
   PUBLIC_CARD_JOINS,
   PUBLIC_CARD_LANGUAGE,
   PUBLIC_CARD_LINK_QUERY_PARAMS,
+  PUBLIC_VIEW_LINK_FACETS_CACHE_TTL_MS,
 } from "./constants/public-cards";
+import { SHARE_LINK_CACHE_MAX_ENTRIES } from "./constants/api-keys";
+import { createTtlCache } from "./ttl-cache";
 import {
   INVENTORY_CARD_FILTER,
   STORED_CARD_CATALOG_SCOPE,
@@ -53,10 +56,20 @@ import { loadRankedIdPage } from "./ranked-id-page";
 import { summarizePublicCardFacetRows } from "./public-card-facets";
 import { integerArraySql, pgTextArray, uuidArraySql } from "./sql-arrays";
 
+function publicCardsSourceSql(scope: PublicCardBrowseScope): SQL {
+  const inCollections = sql`cc.collection_id = ANY(${integerArraySql(scope.collectionIds)})`;
+  const inLocations = sql`cc.location_id = ANY(${integerArraySql(scope.storageLocationIds)})`;
+  if (scope.collectionIds.length > 0 && scope.storageLocationIds.length > 0) {
+    return sql`(${inCollections} OR ${inLocations})`;
+  }
+  if (scope.collectionIds.length > 0) return inCollections;
+  if (scope.storageLocationIds.length > 0) return inLocations;
+  return sql`false`;
+}
+
 function publicCardsWhere(scope: PublicCardBrowseScope, gameKey: string | null = null): SQL {
   return sql`cc.org_id = ${scope.orgId}
-    AND (cc.collection_id = ANY(${integerArraySql(scope.collectionIds)})
-      OR cc.location_id = ANY(${integerArraySql(scope.storageLocationIds)}))
+    AND ${publicCardsSourceSql(scope)}
     ${scope.collectionCardIds ? sql`AND cc.id = ANY(${integerArraySql(scope.collectionCardIds)})` : sql``}
     ${scope.inventoryOnly ? sql`AND ${INVENTORY_CARD_FILTER}` : sql``}
     ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notHeldForPickingSql(scope.orgId, sql`cc.guid`)}` : sql``}
@@ -405,16 +418,37 @@ export async function loadPublicCardPage(
   return pricesForShareLink(cardPage, scope.showsPrices);
 }
 
-export function publicCardReadsKey(
-  scope: PublicCardBrowseScope,
+function publicCardReadsKeyFrom(
+  cacheKey: string | null | undefined,
   read: string,
   query: Record<string, string>,
 ): string | null {
-  if (!scope.readsCacheKey) return null;
+  if (!cacheKey) return null;
   const parameters = Object.entries(query)
     .filter(([name]) => !PUBLIC_CARD_LINK_QUERY_PARAMS.includes(name))
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([name, value]) => `${name}=${value}`)
     .join("&");
-  return `${scope.readsCacheKey}|${read}|${parameters}`;
+  return `${cacheKey}|${read}|${parameters}`;
 }
+
+export function publicCardReadsKey(
+  scope: PublicCardBrowseScope,
+  read: string,
+  query: Record<string, string>,
+): string | null {
+  return publicCardReadsKeyFrom(scope.readsCacheKey, read, query);
+}
+
+export function publicCardFacetsCacheKey(
+  scope: PublicCardBrowseScope,
+  query: Record<string, string>,
+): string | null {
+  return publicCardReadsKeyFrom(scope.facetsCacheKey, "facets", query);
+}
+
+export const publicCardFacetsCache = createTtlCache<unknown>({
+  name: "publicCards.viewLinkFacets",
+  ttlMs: PUBLIC_VIEW_LINK_FACETS_CACHE_TTL_MS,
+  maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
+});

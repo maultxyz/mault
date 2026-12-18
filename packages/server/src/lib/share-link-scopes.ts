@@ -19,6 +19,10 @@ export function collectionShareLinkScope(claims: MonitorLinkClaims): PublicCardB
     showsPrices: claims.showsPrices,
     showsScans: claims.showsScans,
     readsCacheKey: null,
+    facetsCacheKey:
+      claims.purpose === "trade"
+        ? null
+        : `collection:${claims.collectionId}|${claims.orgId}|${claims.showsPrices}|${claims.showsScans}`,
   };
 }
 
@@ -33,6 +37,10 @@ export function storageShareLinkScope(claims: StorageShareLinkClaims): PublicCar
     showsPrices: claims.showsPrices,
     showsScans: claims.showsScans,
     readsCacheKey: null,
+    facetsCacheKey:
+      claims.purpose === "trade"
+        ? null
+        : `storage:${claims.locationId}|${claims.orgId}|${claims.showsPrices}|${claims.showsScans}`,
   };
 }
 

@@ -1,12 +1,12 @@
 import { measurePiScan } from "./timing";
 import sharp from "sharp";
-import { PI_CAMERA_FRAME_URL } from "../constants/pi-scan";
+import { PI_CAMERA_FRAME_TIMEOUT_MS, PI_CAMERA_FRAME_URL } from "../constants/pi-scan";
 import type { GrabSettledCameraFrameOptions } from "../interfaces/pi-scan";
 
 export async function grabCameraFrame(cameraId?: string): Promise<Buffer> {
   const params = new URLSearchParams({ fresh: "1" });
   if (cameraId) params.set("cameraId", cameraId);
-  const response = await fetch(`${PI_CAMERA_FRAME_URL}?${params}`, { signal: AbortSignal.timeout(5_000), cache: "no-store" });
+  const response = await fetch(`${PI_CAMERA_FRAME_URL}?${params}`, { signal: AbortSignal.timeout(PI_CAMERA_FRAME_TIMEOUT_MS), cache: "no-store" });
   if (!response.ok) {
     throw new Error("The Pi camera is not running.");
   }

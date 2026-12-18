@@ -1400,6 +1400,12 @@
     },
     "sorterLeds": {
       "label": "Sortierer-Beleuchtung"
+    },
+    "repeatCard": {
+      "title": "Dieselbe Karte wie beim letzten Scan: {{name}}",
+      "description": "Tippe auf die Kamera, um ein weiteres Exemplar hinzuzufügen, oder zeige die nächste Karte.",
+      "action": "Exemplar hinzufügen",
+      "tapArea": "Weiteres Exemplar von {{name}} hinzufügen"
     }
   },
   "home": {

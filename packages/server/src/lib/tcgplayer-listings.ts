@@ -33,6 +33,7 @@ import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
   isListedOnMarketplaceSql,
   markCardsListedOnMarketplace,
+  hasMarketplaceListingsSql,
   marketplaceListedAtSql,
   marketplaceSentPriceSql,
   recordMarketplaceSentPrices,
@@ -171,7 +172,7 @@ export async function loadTcgplayerListings(
     if (!collection?.gameKey || !ADAPTERS_BY_GAME_KEY[collection.gameKey]?.tcgplayer) continue;
     const listable = await loadListableCardStates(tx, orgId, collection.id);
     if (listable.size === 0) continue;
-    const cards = (await loadAllCards(tx, collection)).filter((card) => listable.has(card.scanId));
+    const cards = await loadAllCards(tx, collection, [...listable.keys()], { includesAlternativeMatches: false });
     const sellPrices = await loadCardSellPrices(
       tx,
       orgId,
@@ -223,6 +224,7 @@ export async function loadTcgplayerRecentlyListed(
     SELECT ${listedAt} AS listed_at, count(*)::int AS quantity
     FROM collection_cards cc
     WHERE cc.org_id = ${orgId}
+      AND ${hasMarketplaceListingsSql(sql`cc.marketplace_listings`)}
       AND ${listedAt} > ${since.toISOString()}::timestamptz
     GROUP BY 1
     ORDER BY 1

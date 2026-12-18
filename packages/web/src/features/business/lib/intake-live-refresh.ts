@@ -1,11 +1,16 @@
 import {
+  SCAN_SAVE_INTAKE_REFRESH_KEY,
+  SCAN_SAVE_INTAKE_REFRESH_MS,
   collectionsChangedEventTouchesOpenIntakeLots,
+  createKeyedRefreshThrottle,
   type CollectionsChangedEvent,
   type IntakeLot,
   type PagedList,
 } from "@magic-vault/shared";
 import type { QueryClient } from "@tanstack/react-query";
 import { businessKeys } from "@/features/business/api/business";
+
+const throttleScanSaveIntakeRefresh = createKeyedRefreshThrottle(SCAN_SAVE_INTAKE_REFRESH_MS);
 
 function cachedIntakeLots(queryClient: QueryClient): IntakeLot[] {
   const intakeRoot = businessKeys.intakeRoot();
@@ -28,5 +33,7 @@ export function refreshIntakeQueriesAfterCollectionsChange(
   if (!collectionsChangedEventTouchesOpenIntakeLots(event, cachedIntakeLots(queryClient))) {
     return;
   }
-  void queryClient.invalidateQueries({ queryKey: businessKeys.intakeRoot() });
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: businessKeys.intakeRoot() });
+  if (event?.onlyScanSaves) throttleScanSaveIntakeRefresh(SCAN_SAVE_INTAKE_REFRESH_KEY, refresh);
+  else refresh();
 }

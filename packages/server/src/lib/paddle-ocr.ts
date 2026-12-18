@@ -11,9 +11,10 @@ import { InferenceSession, Tensor } from "./onnx-runtime";
 import sharp from "sharp";
 import { sharpImage } from "./sharp-image";
 import { resolvePaddleOcrModelPaths } from "./models/model-registry";
+import { hostOnnxSessionOptions } from "./onnx-session-options";
 
 let enginePromise: Promise<OcrEngine> | null = null;
-let sessionOptions: InferenceSession.SessionOptions = {};
+let sessionOptions: InferenceSession.SessionOptions | null = null;
 
 export function setPaddleOcrSessionOptions(options: InferenceSession.SessionOptions): void {
   sessionOptions = options;
@@ -92,9 +93,10 @@ export function getPaddleOcrEngine(): Promise<OcrEngine> {
   if (!enginePromise) {
     enginePromise = (async () => {
       const paths = await resolvePaddleOcrModelPaths();
+      const options = sessionOptions ?? hostOnnxSessionOptions();
       const [detection, recognition, dictionary] = await Promise.all([
-        InferenceSession.create(paths.detection, sessionOptions),
-        InferenceSession.create(paths.recognition, sessionOptions),
+        InferenceSession.create(paths.detection, options),
+        InferenceSession.create(paths.recognition, options),
         readFile(paths.dictionary, "utf8"),
       ]);
       console.log("[paddle-ocr] Detection and recognition models loaded");

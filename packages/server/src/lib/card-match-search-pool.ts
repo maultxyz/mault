@@ -2,9 +2,11 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { nearestCardFaceRows } from "./card-match-nearest";
+import { isPiHost } from "./pi-host";
 import {
   CARD_MATCH_SEARCH_MAX_WORKERS,
   CARD_MATCH_SEARCH_WORKER_COUNT_ENV,
+  PI_CARD_MATCH_SEARCH_MAX_WORKERS,
 } from "./constants/card-search";
 import type {
   CardMatchEmbeddingArrays,
@@ -24,10 +26,8 @@ export function cardMatchSearchWorkerCount(): number {
     process.env[CARD_MATCH_SEARCH_WORKER_COUNT_ENV] ?? "",
   );
   if (Number.isInteger(configured) && configured >= 0) return configured;
-  return Math.max(
-    1,
-    Math.min(CARD_MATCH_SEARCH_MAX_WORKERS, availableParallelism() - 1),
-  );
+  const maximum = isPiHost() ? PI_CARD_MATCH_SEARCH_MAX_WORKERS : CARD_MATCH_SEARCH_MAX_WORKERS;
+  return Math.max(1, Math.min(maximum, availableParallelism() - 1));
 }
 
 function resolveWorkerEntry(): { modulePath: string; execArgv: string[] } {

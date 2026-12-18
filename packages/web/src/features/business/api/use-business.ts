@@ -2,7 +2,11 @@ import { collectionCardsKeys } from "@/features/collections/api/collection-cards
 import { useOrg } from "@/features/companies/api/use-organization";
 import { toast } from "@/lib/toast";
 import type { Result } from "@magic-vault/shared";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import type {
+  BusinessActionOptions,
+  BusinessActionRefresh,
+} from "@/lib/interfaces/business";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -26,6 +30,29 @@ export function useBusinessAccess() {
   };
 }
 
+function businessActionRefreshKeys(
+  refreshes: readonly BusinessActionRefresh[] | undefined,
+): QueryKey[] {
+  if (!refreshes) return [businessKeys.root()];
+  const overviewKey = [...businessKeys.root(), "overview"];
+  const keysByRefresh: Record<BusinessActionRefresh, QueryKey[]> = {
+    orders: [businessKeys.ordersRoot(), businessKeys.salesRoot(), overviewKey],
+    intake: [businessKeys.intakeRoot(), businessKeys.buyPerformanceRoot(), overviewKey],
+    pricing: [
+      [...businessKeys.root(), "card-pricing"],
+      [...businessKeys.root(), "card-sell-prices"],
+      [...businessKeys.root(), "reprice"],
+      [...businessKeys.root(), "marketplace-price-updates"],
+      [...businessKeys.root(), "inventory-margin"],
+      [...businessKeys.root(), "settings"],
+      overviewKey,
+    ],
+    accuracy: [businessKeys.accuracyRoot()],
+    cards: [],
+  };
+  return refreshes.flatMap((refresh) => keysByRefresh[refresh]);
+}
+
 export function useBusinessAction() {
   const { t } = useTranslation("business");
   const queryClient = useQueryClient();
@@ -33,7 +60,18 @@ export function useBusinessAction() {
     async <T>(
       action: () => Promise<Result<T>>,
       successMessage?: string,
+      { refreshes }: BusinessActionOptions = {},
     ): Promise<Result<T> | null> => {
+      const refresh = () => {
+        if (!refreshes || refreshes.includes("cards")) {
+          void queryClient.invalidateQueries({ queryKey: collectionCardsKeys.root() });
+        }
+        return Promise.all(
+          businessActionRefreshKeys(refreshes).map((queryKey) =>
+            queryClient.invalidateQueries({ queryKey }),
+          ),
+        );
+      };
       try {
         const result = await action();
         if (!result.success) {
@@ -41,15 +79,12 @@ export function useBusinessAction() {
           return null;
         }
         if (successMessage) toast.success(successMessage);
-        await queryClient.invalidateQueries({ queryKey: businessKeys.root() });
+        await refresh();
         return result;
       } catch {
         toast.error(t("errors.generic"));
+        void refresh();
         return null;
-      } finally {
-        void queryClient.invalidateQueries({
-          queryKey: collectionCardsKeys.root(),
-        });
       }
     },
     [queryClient, t],

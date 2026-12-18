@@ -1,5 +1,6 @@
 import { MAX_CONNECTED_SORTERS, unreleasedPlanKeys } from "@magic-vault/shared";
 import { Hono } from "hono";
+import { PUBLIC_PRICING_CACHE_CONTROL } from "../../lib/constants/timing";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { getPlanConfig } from "../../lib/plan-config";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
@@ -21,6 +22,7 @@ function planDetails() {
 
 export const pricingRoute = new Hono<AppEnv>().get("/pricing", async (c) => {
   const planPrices = isBillingEnabled() ? await getPaidPlanPrices() : null;
+  c.header("Cache-Control", PUBLIC_PRICING_CACHE_CONTROL);
   return c.json({
     success: true,
     data: {

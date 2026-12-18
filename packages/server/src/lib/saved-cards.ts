@@ -224,7 +224,8 @@ export function withAlternativeMatchCounts<T extends SavedScanFields>(
 ): (T & { alternativeMatchCount: number })[] {
   return scans.map(({ alternativeMatches, ...scan }) => ({
     ...(scan as T),
-    alternativeMatchCount: alternativeMatches?.length ?? 0,
+    alternativeMatchCount:
+      (scan as { alternativeMatchCount?: number }).alternativeMatchCount ?? alternativeMatches?.length ?? 0,
   }));
 }
 

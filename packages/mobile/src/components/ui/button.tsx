@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { LoadingLogo } from "@/components/ui/loading-logo";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { LOADING_LOGO_INLINE_SIZE } from "@/lib/constants/loading";
 import { SPACING } from "@/lib/constants/theme";
@@ -24,6 +25,7 @@ export function Button({
   accessibilityHint,
 }: ButtonProps) {
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   const appearance = {
     primary: { MaterialComponent: MaterialButton, container: colors.primary, content: colors.primaryForeground },
     secondary: { MaterialComponent: FilledTonalButton, container: colors.tonal, content: colors.foreground },
@@ -48,7 +50,7 @@ export function Button({
         style,
       ]}
     >
-      <Host style={StyleSheet.absoluteFill}>
+      <Host colorScheme={colorScheme} style={StyleSheet.absoluteFill}>
         <MaterialComponent
           onClick={onPress}
           enabled={!inactive}

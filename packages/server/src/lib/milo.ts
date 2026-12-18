@@ -2,6 +2,7 @@ import { InferenceSession, Tensor } from "./onnx-runtime";
 import { sharpImage } from "./sharp-image";
 import { IMAGENET_MEAN, IMAGENET_STD, MILO_INPUT_SIZE } from "@magic-vault/shared";
 import { resolveMiloModelPath } from "./models/model-registry";
+import { hostOnnxSessionOptions } from "./onnx-session-options";
 
 let sessionPromise: Promise<InferenceSession> | null = null;
 
@@ -10,7 +11,7 @@ async function getSession(): Promise<InferenceSession> {
     sessionPromise = (async () => {
       const modelPath = await resolveMiloModelPath();
       console.log("[milo] Loading Milo embedder model...");
-      const session = await InferenceSession.create(modelPath);
+      const session = await InferenceSession.create(modelPath, hostOnnxSessionOptions());
       console.log("[milo] Milo model loaded (128 dimensions)");
       return session;
     })();

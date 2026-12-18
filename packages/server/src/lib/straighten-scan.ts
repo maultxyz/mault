@@ -13,13 +13,14 @@ import {
   type RgbaImage,
 } from "@magic-vault/shared";
 import { resolveCardDetectorModelPath } from "./models/model-registry";
+import { hostOnnxSessionOptions } from "./onnx-session-options";
 
 let sessionPromise: Promise<InferenceSession> | null = null;
 
 function detectorSession(): Promise<InferenceSession> {
   if (!sessionPromise) {
     sessionPromise = resolveCardDetectorModelPath().then((modelPath) =>
-      InferenceSession.create(modelPath, { graphOptimizationLevel: "disabled" }),
+      InferenceSession.create(modelPath, { ...hostOnnxSessionOptions(), graphOptimizationLevel: "disabled" }),
     );
     sessionPromise.catch(() => {
       sessionPromise = null;

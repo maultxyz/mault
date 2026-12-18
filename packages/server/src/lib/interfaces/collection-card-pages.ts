@@ -6,4 +6,5 @@ export interface CardsPageRequest {
   query: CollectionCardsQuery;
   page: number;
   pageSize: number;
+  countsAlternativeMatches: boolean;
 }

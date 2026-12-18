@@ -59,6 +59,8 @@ export interface ThemeColors {
 
 export type FontSize = keyof typeof FONT_SIZE;
 
+export type NativeColorScheme = "light" | "dark";
+
 export type StatusTone = "info" | "success" | "warning" | "destructive";
 
 export interface OrgThemeProviderProps {

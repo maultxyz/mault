@@ -11,9 +11,14 @@ import { withCardAudit } from "./audit/card-changes";
 import type { AuditRecorder } from "./interfaces/audit";
 import type { MarkedMarketplaceListed } from "./interfaces/marketplace-listings";
 import { uuidArraySql } from "./sql-arrays";
+import { UUID_PATTERN } from "./constants/validation";
+
+export function hasMarketplaceListingsSql(listings: SQL): SQL {
+  return sql`${listings} <> '{}'::jsonb`;
+}
 
 export function isListedOnMarketplaceSql(listings: SQL, marketplace: MarketplaceKey): SQL {
-  return sql`jsonb_exists(${listings}, ${marketplace}::text)`;
+  return sql`(${hasMarketplaceListingsSql(listings)} AND jsonb_exists(${listings}, ${marketplace}::text))`;
 }
 
 export function marketplaceListedAtSql(listings: SQL, marketplace: MarketplaceKey): SQL {
@@ -38,21 +43,22 @@ export async function recordMarketplaceSentPrices(
   marketplace: MarketplaceKey,
   groups: { cardIds: string[]; price: number }[],
 ): Promise<MarkedMarketplaceListed> {
-  const updated: { collectionId: number }[] = [];
+  const priceByCardId = new Map<string, number>();
   for (const group of groups) {
-    if (group.cardIds.length === 0) continue;
-    updated.push(
-      ...(await tx
-        .update(collectionCards)
-        .set({
-          marketplaceSentPrices: sql`(${collectionCards.marketplaceSentPrices} || jsonb_build_object(${marketplace}::text, ${group.price}::float8))`,
-        })
-        .where(
-          and(eq(collectionCards.orgId, orgId), sql`${collectionCards.guid} = ANY(${uuidArraySql(group.cardIds)})`),
-        )
-        .returning({ collectionId: collectionCards.collectionId })),
-    );
+    for (const cardId of group.cardIds) {
+      if (UUID_PATTERN.test(cardId)) priceByCardId.set(cardId, group.price);
+    }
   }
+  if (priceByCardId.size === 0) return { updated: 0, collectionGuids: [] };
+  const sentPrices = JSON.stringify([...priceByCardId].map(([guid, price]) => ({ guid, price })));
+  const updated = await tx
+    .update(collectionCards)
+    .set({
+      marketplaceSentPrices: sql`(${collectionCards.marketplaceSentPrices} || jsonb_build_object(${marketplace}::text, sent.price))`,
+    })
+    .from(sql`jsonb_to_recordset(${sentPrices}::jsonb) AS sent(guid uuid, price float8)`)
+    .where(and(eq(collectionCards.orgId, orgId), sql`${collectionCards.guid} = sent.guid`))
+    .returning({ collectionId: collectionCards.collectionId });
   return { updated: updated.length, collectionGuids: await collectionGuidsOf(tx, orgId, updated) };
 }
 

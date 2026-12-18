@@ -814,3 +814,9 @@ export interface ListSellPrices {
 export interface ListSellPriceProps {
   sellPrice: number | null | undefined;
 }
+
+export type BusinessActionRefresh = "orders" | "intake" | "pricing" | "accuracy" | "cards";
+
+export interface BusinessActionOptions {
+  refreshes?: readonly BusinessActionRefresh[];
+}

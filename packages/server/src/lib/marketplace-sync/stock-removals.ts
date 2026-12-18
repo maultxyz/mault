@@ -13,7 +13,7 @@ import { marketplaceStockRemovals } from "../../db/schema";
 import type { AuditRecorder } from "../interfaces/audit";
 import { UUID_TEXT_PATTERN } from "../constants/marketplace-sync";
 import type { HeldListedCopyRow, StockRemovalCopy } from "../interfaces/marketplace-sync";
-import { unmarkCardsListedOnMarketplace } from "../marketplace-listings";
+import { hasMarketplaceListingsSql, unmarkCardsListedOnMarketplace } from "../marketplace-listings";
 import { heldForPickingScanIdsSql } from "../order-reservations";
 import { hydrateSavedCards } from "../saved-cards";
 import { textArraySql, uuidArraySql } from "../sql-arrays";
@@ -70,6 +70,7 @@ export async function queueHeldListedCopies(
       LIMIT 1
     ) sold ON true
     WHERE cc.org_id = ${orgId}
+      AND ${hasMarketplaceListingsSql(sql`cc.marketplace_listings`)}
       AND jsonb_exists_any(cc.marketplace_listings, ${textArraySql(marketplaces)})
       AND (
         cc.guid = ANY(ARRAY(SELECT guid FROM held_guids))

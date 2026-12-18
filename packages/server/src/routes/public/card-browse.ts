@@ -20,6 +20,8 @@ import {
   loadPublicCardPage,
   loadPublicCardScanImage,
   parsePublicCardsRequest,
+  publicCardFacetsCache,
+  publicCardFacetsCacheKey,
   publicCardReadsKey,
 } from "../../lib/public-card-browse";
 import { loadShopPhotoRow, resolveShopPhotoUrl } from "../../lib/shop-photo";
@@ -86,11 +88,18 @@ export function createPublicCardBrowseRoute({
       const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const gameKey = c.req.query("game") || null;
-      const data = await cached(publicCardReadsKey(scope, "facets", c.req.query()), () =>
+      const load = () =>
         db.transaction(async (tx) =>
           loadPublicCardFacets(tx, scope, gameKey, await loadOrgPricing(tx, scope.orgId)),
-        ),
-      );
+        );
+      const facetsKey = publicCardFacetsCacheKey(scope, c.req.query());
+      if (!facetsKey) {
+        return c.json({ success: true, data: await cached(publicCardReadsKey(scope, "facets", c.req.query()), load) });
+      }
+      const hit = publicCardFacetsCache.get(facetsKey);
+      if (hit !== undefined) return c.json({ success: true, data: hit });
+      const data = await load();
+      publicCardFacetsCache.set(facetsKey, data);
       return c.json({ success: true, data });
     })
     .get("/cards/:scanId", async (c) => {
