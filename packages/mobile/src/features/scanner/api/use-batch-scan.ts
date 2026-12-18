@@ -263,6 +263,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     collection,
     pileScope,
     scanPileGame: scanPile.game,
+    scanGame,
     scanDestination,
     storageLocation: storageLocationGuid ? scanDestination.storageLocation : null,
     photo,
