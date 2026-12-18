@@ -13,6 +13,7 @@ import {
   scanOcrMode,
   scanPileCardOf,
   CARD_SEARCH_ALL_LANGUAGES,
+  correctedScanFoilType,
 } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
@@ -80,6 +81,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
         status: "pending",
         outcome: null,
         correctedCard: null,
+        foilType: null,
         included: true,
       }));
       setCards(found);
@@ -109,10 +111,24 @@ export function useBatchScan(initialMode: BatchScanMode) {
           const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
           const hasMatch = Boolean(outcome.card);
           const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
+          const detectedFoilType = outcome.card ? resolveScanFoilType({
+            card: outcome.card,
+            sessionFoilType: null,
+            foilDetection: null,
+            fallbackFoilTypes:
+              scanGame?.foilTypes ?? [],
+            gameKey: scanGame?.key,
+            printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
+            isNudgeFoilDetectionEnabled: false,
+            isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
+                                                                       })
+            : null;
+          
           if (isCurrentRun()) {
             updateCard(card.key, {
               status: "done",
               outcome,
+              foilType: detectedFoilType,
               included: hasMatch && !isLowConfidence,
             });
           }
@@ -139,8 +155,17 @@ export function useBatchScan(initialMode: BatchScanMode) {
       ),
     );
 
+  const setFoilType = (key: string, foilType: string | null) =>
+    updateCard(key, { foilType });
+  
   const correctCard = (key: string, correctedCard: PlayingCard) =>
-    updateCard(key, { correctedCard, included: true });
+    setCards((current) =>
+      current.map((card) =>
+        card.key === key ? {
+          ...card, correctedCard, foilType: correctedScanFoilType( correctedCard, {
+            isFoil: !!card.foilType, foilType: card.foilType },
+             scanGame?.key, ),
+      included: true, } : card, ), );
 
   const matchedScansToRemove = cards.flatMap((card) => {
     const matchedCard = card.correctedCard ?? card.outcome?.card;
@@ -177,13 +202,13 @@ export function useBatchScan(initialMode: BatchScanMode) {
         if (matchedCard) {
           const foilType = resolveScanFoilType({
             card: matchedCard,
-            sessionFoilType: null,
+            sessionFoilType: card.foilType,
             foilDetection: null,
             fallbackFoilTypes: scanGame?.foilTypes ?? [],
             gameKey: scanGame?.key,
             printedFoilMarker: outcome?.matched?.diagnostics.printedFoilMarker,
             isNudgeFoilDetectionEnabled: false,
-            isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
+            isFoilStarDetectionEnabled: false,
           });
           const record: ScannedCard = {
             scanId,
@@ -238,6 +263,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     collection,
     pileScope,
     scanPileGame: scanPile.game,
+    scanGame,
     scanDestination,
     storageLocation: storageLocationGuid ? scanDestination.storageLocation : null,
     photo,
@@ -253,6 +279,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     processPhoto,
     reset,
     toggleIncluded,
+    setFoilType,
     correctCard,
     save,
   };

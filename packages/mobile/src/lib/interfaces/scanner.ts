@@ -537,6 +537,7 @@ export interface BatchScanCard {
   status: BatchScanCardStatus;
   outcome: IdentifyOutcome | null;
   correctedCard: PlayingCard | null;
+  foilType: string | null;
   included: boolean;
 }
 
@@ -556,13 +557,17 @@ export interface BatchScanPhotoProps {
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
   onToggleIncluded?: (key: string) => void;
+  onCorrect?: (key: string) => void;
 }
 
 export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
+  gameKey: string | null;
+  gameFoilTypes: string[];
   onToggleIncluded: () => void;
+  onChangeFoilType: (foilType: string | null) => void;
   onCorrect?: () => void;
 }
 

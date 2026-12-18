@@ -5064,7 +5064,8 @@
     "reviewRemoval_other": "{{count}} Karten zum Entfernen prüfen",
     "removalLookupFailedTitle_one": "{{count}} Karte konnte nicht nachgeschlagen werden",
     "removalLookupFailedTitle_other": "{{count}} Karten konnten nicht nachgeschlagen werden",
-    "removalLookupFailedDescription": "Prüfe deine Verbindung und versuch es noch einmal."
+    "removalLookupFailedDescription": "Prüfe deine Verbindung und versuch es noch einmal.",
+    "nonFoil": "Nicht-Foil"
   },
   "admin": {
     "title": "Admin",

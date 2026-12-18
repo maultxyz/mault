@@ -5064,7 +5064,8 @@
     "reviewRemoval_other": "Vérifier {{count}} cartes à retirer",
     "removalLookupFailedTitle_one": "Impossible de rechercher {{count}} carte",
     "removalLookupFailedTitle_other": "Impossible de rechercher {{count}} cartes",
-    "removalLookupFailedDescription": "Vérifiez votre connexion et réessayez."
+    "removalLookupFailedDescription": "Vérifiez votre connexion et réessayez.",
+    "nonFoil": "Non Foil"
   },
   "admin": {
     "title": "Admin",
