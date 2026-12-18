@@ -11,3 +11,7 @@ export function playSuccessHaptic() {
 export function playErrorHaptic() {
   void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
 }
+
+export function playMediumImpactHaptic() {
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+}
