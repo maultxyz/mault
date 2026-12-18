@@ -94,6 +94,7 @@ import {
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   IDENTIFYING_PHASES,
+  HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES,
   LIVE_DETECTION_PAUSED_PHASES,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
@@ -965,7 +966,10 @@ export default function ScanScreen() {
         <LiveCardOutline
           grabLiveFrame={grabLiveFrame}
           isActive={isLiveDetectionActive}
-          isPaused={LIVE_DETECTION_PAUSED_PHASES.includes(session.phase)}
+          isPaused={(session.handScanActive
+            ? HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES
+            : LIVE_DETECTION_PAUSED_PHASES
+          ).includes(session.phase)}
           color={colors.primary}
           holdStillProgress={session.isRunning && session.handScanActive ? session.holdStillProgress : null}
           isIdentifying={IDENTIFYING_PHASES.includes(session.phase)}

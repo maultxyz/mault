@@ -19,10 +19,8 @@ import { resizedPixels } from "./frame";
 import { isPinnedModelDownloaded } from "./model-store";
 import { firstOutput, runModel, warmModel } from "./onnx";
 
-const DETECTOR_OPTIONS = { graphOptimizationLevel: "disabled" as const };
-
 export function warmCornerDetector(): Promise<void> {
-  return warmModel(DETECTOR_SESSION_KEY, CORNER_DETECTOR_MODEL, DETECTOR_OPTIONS);
+  return warmModel(DETECTOR_SESSION_KEY, CORNER_DETECTOR_MODEL);
 }
 
 export function warmScanModels(onDownloadProgress?: ScanModelsDownloadListener): Promise<void> {
@@ -39,8 +37,8 @@ export function warmScanModels(onDownloadProgress?: ScanModelsDownloadListener):
     onDownloadProgress(Math.min(100, Math.floor((written / total) * 100)));
   };
   return Promise.all([
-    warmModel(DETECTOR_SESSION_KEY, CORNER_DETECTOR_MODEL, DETECTOR_OPTIONS, reportDownload(DETECTOR_SESSION_KEY)),
-    warmModel(MILO_SESSION_KEY, MILO_MODEL, undefined, reportDownload(MILO_SESSION_KEY)),
+    warmModel(DETECTOR_SESSION_KEY, CORNER_DETECTOR_MODEL, reportDownload(DETECTOR_SESSION_KEY)),
+    warmModel(MILO_SESSION_KEY, MILO_MODEL, reportDownload(MILO_SESSION_KEY)),
   ]).then(() => undefined);
 }
 
@@ -81,7 +79,6 @@ export function runCornerDetector(input: RgbaImage) {
     CORNER_DETECTOR_MODEL,
     rgbaToChw(input, IMAGENET_MEAN, IMAGENET_STD),
     [1, 3, CORNER_DETECTOR_INPUT_SIZE, CORNER_DETECTOR_INPUT_SIZE],
-    DETECTOR_OPTIONS,
   );
 }
 

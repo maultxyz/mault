@@ -8,13 +8,13 @@ import {
   LIVE_OUTLINE_DEADBAND_RATIO,
   LIVE_OUTLINE_MISSES_BEFORE_HIDE,
 } from "@/lib/constants/scanner";
-import type { LiveCorners, LiveFrameInspector } from "@/lib/interfaces/scanner";
+import type { LiveCorners, LiveDetectionCadence, LiveDetectionListener, LiveFrameInspector } from "@/lib/interfaces/scanner";
 
 export function useLiveCorners(
   grabLiveFrame: () => Promise<Image>,
   active: boolean,
   paused: boolean,
-  onDetection?: (corners: LiveCorners | null) => void,
+  onDetection?: LiveDetectionListener,
   onLiveFrame?: LiveFrameInspector,
 ): LiveCorners | null {
   const [corners, setCorners] = useState<LiveCorners | null>(null);
@@ -59,6 +59,7 @@ export function useLiveCorners(
     };
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let cadence: LiveDetectionCadence = "normal";
     const scheduleNextDetection = (delayMs: number) => {
       if (!cancelled) timer = setTimeout(detectOnce, delayMs);
     };
@@ -84,7 +85,7 @@ export function useLiveCorners(
                 ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
                 : null;
             show(next);
-            onDetectionRef.current?.(next);
+            cadence = onDetectionRef.current?.(next) ?? "normal";
             try {
               await onLiveFrameRef.current?.(image, next !== null);
             } catch {}
@@ -95,13 +96,12 @@ export function useLiveCorners(
         .catch(() => {
           if (cancelled) return;
           show(null);
-          onDetectionRef.current?.(null);
+          cadence = onDetectionRef.current?.(null) ?? "normal";
         })
         .finally(() => {
           busyRef.current = false;
-          scheduleNextDetection(
-            Math.max(LIVE_DETECTION_MIN_GAP_MS, LIVE_DETECTION_INTERVAL_MS - (Date.now() - startedAt)),
-          );
+          const intervalMs = cadence === "fast" ? LIVE_DETECTION_MIN_GAP_MS : LIVE_DETECTION_INTERVAL_MS;
+          scheduleNextDetection(Math.max(LIVE_DETECTION_MIN_GAP_MS, intervalMs - (Date.now() - startedAt)));
         });
     };
     scheduleNextDetection(LIVE_DETECTION_INTERVAL_MS);

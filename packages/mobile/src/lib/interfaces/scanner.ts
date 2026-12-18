@@ -35,6 +35,7 @@ import type {
   ScanRemovalEntry,
   ScanSaveState,
   ScanSessionSummary,
+  ScanTiming,
   SerialCommand,
   SerialEventReport,
   UnmatchedCard,
@@ -72,6 +73,7 @@ export interface OrientedPick {
 export interface ScanAttempt extends ScanAttemptResult {
   contour: CardContour | null;
   pixels: RgbaImage | null;
+  encodingCapturedImageUrl?: Promise<string | null> | null;
   fullResolutionPixels?: RgbaImage | null;
 }
 
@@ -84,6 +86,7 @@ export interface IdentifyOptions {
   gameKey: string | null;
   minSharpness?: number;
   savesFullResolutionPhoto?: boolean;
+  timing?: ScanTiming;
 }
 
 export interface IdentifyOutcome {
@@ -292,7 +295,7 @@ export interface ScanSessionValue extends ScanSessionState {
   orderSortProgress: OrderSortProgress | null;
   pauseBinNumbers: number[];
   sortsCards: boolean;
-  trackLiveCorners: (corners: LiveCorners | null) => void;
+  trackLiveCorners: LiveDetectionListener;
   forcedFoilType: string | null;
   setForcedFoilType: (foilType: string | null) => void;
   forcedSetCodes: string[];
@@ -387,9 +390,14 @@ export interface SmoothedCorners extends LiveCorners {
 }
 
 export interface HandScanTracker {
-  update: (corners: LiveCorners | null, canCapture: boolean) => boolean;
+  update: (corners: LiveCorners | null, canCapture: boolean, now?: number) => boolean;
   holdStillProgress: () => number;
+  isWaitingForStillCard: () => boolean;
 }
+
+export type LiveDetectionListener = (corners: LiveCorners | null) => LiveDetectionCadence | void;
+
+export type LiveDetectionCadence = "fast" | "normal";
 
 export interface SessionScansSheetProps {
   visible: boolean;
@@ -496,7 +504,7 @@ export interface LiveCardOutlineProps {
   color: string;
   holdStillProgress: number | null;
   isIdentifying: boolean;
-  onDetection?: (corners: LiveCorners | null) => void;
+  onDetection?: LiveDetectionListener;
   onLiveFrame?: LiveFrameInspector;
 }
 

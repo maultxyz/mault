@@ -73,7 +73,13 @@ import {
   scanPanelAlternatives,
   toConditionMultipliers,
   storesEmptiedBinCards,
+  measureScanTiming,
+  type ScanTiming,
 } from "@magic-vault/shared";
+import {
+  createPhoneScanTiming,
+  scanTimingSettingsQueryOptions,
+} from "@/features/scanner/api/scan-timings";
 import {
   binHeightsQueryOptions,
   feederConfigQueryOptions,
@@ -143,6 +149,7 @@ import type {
   IdentifyOutcome,
   Orientation,
   LiveCorners,
+  LiveDetectionCadence,
   RoutedCardTarget,
   ScanFeedEntry,
   ScanFeedEntryPatch,
@@ -178,6 +185,9 @@ export function useScanSession({
   const { data: binHeights, isError: binHeightsRequestFailed } = useQuery(
     binHeightsQueryOptions(sorter.device?.guid ?? null),
   );
+  const { data: isScanTimingEnabled = false } = useQuery(scanTimingSettingsQueryOptions(orgId));
+  const scanTimingRef = useRef<ScanTiming | null>(null);
+  const [scanTimingSessionId] = useState(() => Crypto.randomUUID());
   const binHeightsFailed = binHeightsRequestFailed && !binHeights;
 
   const [phase, setPhaseState] = useState<ScannerPhase>("idle");
@@ -333,6 +343,7 @@ export function useScanSession({
     binHeights,
     binHeightsFailed,
     orgId,
+    isScanTimingEnabled,
     capture,
     saveCard,
     saveUnmatched,
@@ -1037,6 +1048,7 @@ export function useScanSession({
       };
 
       await runScanDisposition({
+        timing: scanTimingRef.current ?? undefined,
         prepare: () => plan,
         hold: async (plan) => {
           if (plan.action !== "pause") return false;
@@ -1196,6 +1208,7 @@ export function useScanSession({
       const countsLoad = binCountsLoadRef.current;
       let routing: Promise<boolean> = Promise.resolve(true);
       await runScanDisposition({
+        timing: scanTimingRef.current ?? undefined,
         prepare: () =>
           prepareUnmatchedScanPlan(
             {
@@ -1440,9 +1453,13 @@ export function useScanSession({
       return;
     }
     setPhase("capturing");
+    const timing = ctx.isScanTimingEnabled
+      ? createPhoneScanTiming(scanTimingSessionId)
+      : undefined;
+    scanTimingRef.current = timing ?? null;
     if (ctx.sorter.isReady)
-      await delay(
-        device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
+      await measureScanTiming(timing, "captureAndSettle", () =>
+        delay(device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS),
       );
     setPhase("identifying");
     const gameKey = ctx.scanGame?.key ?? "";
@@ -1452,8 +1469,10 @@ export function useScanSession({
         ? scanSecondAttemptSettings(ctx.orgSettings)
         : null;
     const capturedForScan: { frame: CapturedFrame | null }[] = [];
+    let workflowOutcome = "failed";
     try {
-      await runScanWorkflow<{ frame: CapturedFrame | null }, IdentifyOutcome>({
+      workflowOutcome = await runScanWorkflow<{ frame: CapturedFrame | null }, IdentifyOutcome>({
+        timing,
         controlStage: "after-miss",
         capture: async () => {
           const captured: { frame: CapturedFrame | null } = { frame: null };
@@ -1513,6 +1532,7 @@ export function useScanSession({
               gameKey: gameKey || null,
               preferredOrientation: isSorterScan ? sorterCardOrientationRef.current : "upright",
               savesFullResolutionPhoto: ctx.orgSettings?.saveFullResolutionScanPhotos === true,
+              timing,
             },
             device?.scanRegion ?? DEFAULT_SCAN_REGION,
           );
@@ -1572,6 +1592,8 @@ export function useScanSession({
       pause("route-failed", err instanceof Error ? err.message : String(err));
     } finally {
       for (const captured of capturedForScan) captured.frame?.image.dispose();
+      if (scanTimingRef.current === timing) scanTimingRef.current = null;
+      timing?.finish(workflowOutcome);
     }
   }, [
     applyControlCode,
@@ -1579,6 +1601,7 @@ export function useScanSession({
     handleMatched,
     handleUnmatched,
     pause,
+    scanTimingSessionId,
     sendToBin,
     setPhase,
   ]);
@@ -1871,15 +1894,19 @@ export function useScanSession({
 
   const handScanTrackerRef = useRef(createHandScanTracker());
   const trackLiveCorners = useCallback(
-    (corners: LiveCorners | null) => {
-      if (!latestRef.current.handScanActive) return;
+    (corners: LiveCorners | null): LiveDetectionCadence => {
+      if (!latestRef.current.handScanActive) return "normal";
       const canCapture = runningRef.current && phaseRef.current === "ready";
       const tracker = handScanTrackerRef.current;
       const captures = tracker.update(corners, canCapture);
       setHoldStillProgress(
         captures ? 1 : canCapture ? tracker.holdStillProgress() : 0,
       );
-      if (captures) void runCapture();
+      if (captures) {
+        void runCapture();
+        return "normal";
+      }
+      return canCapture && tracker.isWaitingForStillCard() ? "fast" : "normal";
     },
     [runCapture],
   );

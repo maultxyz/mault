@@ -17,10 +17,9 @@ function enqueue<T>(key: string, task: () => Promise<T>): Promise<T> {
 
 async function createSessionFromModelFile(
   model: PinnedModel,
-  options: InferenceSession.SessionOptions | undefined,
   onDownloadProgress: ModelDownloadProgressListener | undefined,
 ): Promise<InferenceSession> {
-  const sessionOptions: InferenceSession.SessionOptions = { executionProviders: ["cpu"], ...options };
+  const sessionOptions: InferenceSession.SessionOptions = { executionProviders: ["cpu"] };
   const modelUri = await ensurePinnedModelFile(model, onDownloadProgress);
   try {
     return await InferenceSession.create(modelUri, sessionOptions);
@@ -33,12 +32,11 @@ async function createSessionFromModelFile(
 function loadSession(
   key: string,
   model: PinnedModel,
-  options?: InferenceSession.SessionOptions,
   onDownloadProgress?: ModelDownloadProgressListener,
 ): Promise<InferenceSession> {
   let promise = sessions.get(key);
   if (!promise) {
-    promise = createSessionFromModelFile(model, options, onDownloadProgress);
+    promise = createSessionFromModelFile(model, onDownloadProgress);
     const created = promise;
     created.catch(() => {
       if (sessions.get(key) === created) sessions.delete(key);
@@ -51,10 +49,9 @@ function loadSession(
 export function warmModel(
   key: string,
   model: PinnedModel,
-  options?: InferenceSession.SessionOptions,
   onDownloadProgress?: ModelDownloadProgressListener,
 ): Promise<void> {
-  return loadSession(key, model, options, onDownloadProgress).then(() => undefined);
+  return loadSession(key, model, onDownloadProgress).then(() => undefined);
 }
 
 export function runModel(
@@ -62,10 +59,9 @@ export function runModel(
   model: PinnedModel,
   input: Float32Array,
   dims: number[],
-  options?: InferenceSession.SessionOptions,
 ): Promise<InferenceSession.OnnxValueMapType> {
   return enqueue(key, async () => {
-    const session = await loadSession(key, model, options);
+    const session = await loadSession(key, model);
     const tensor = new Tensor("float32", input, dims);
     return session.run({ [session.inputNames[0]]: tensor });
   });

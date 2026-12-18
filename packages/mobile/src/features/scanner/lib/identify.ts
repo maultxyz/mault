@@ -12,6 +12,8 @@ import {
   fullResolutionScanPhoto,
   getDefaultCardDewarpContour,
   identifyScanImage,
+  measureScanTiming,
+  type ScanTiming,
   identifyScanWithConsensus,
   imageResultWithParallelText,
   resolveCardSearchMatches,
@@ -50,19 +52,25 @@ import { delay } from "@/lib/delay";
 async function detectWithRetry(
   capture: () => Promise<CapturedFrame>,
   minSharpness: number | undefined,
+  timing: ScanTiming | undefined,
 ): Promise<{ frame: CapturedFrame; detection: CornerDetection }> {
   const start = Date.now();
-  let frame = await capture();
-  let detection = await detectCorners(frame, minSharpness);
+  const captureAndDetect = async () => {
+    const frame = await measureScanTiming(timing, "captureAndSettle", capture);
+    const detection = await measureScanTiming(timing, "detectCorners", () =>
+      detectCorners(frame, minSharpness),
+    );
+    return { frame, detection };
+  };
+  let captured = await captureAndDetect();
   while (
-    !detection.cardPresent &&
+    !captured.detection.cardPresent &&
     Date.now() - start < CARD_DETECTION_RETRY_TIMEOUT_MS
   ) {
     await delay(CARD_DETECTION_RETRY_INTERVAL_MS);
-    frame = await capture();
-    detection = await detectCorners(frame, minSharpness);
+    captured = await captureAndDetect();
   }
-  return { frame, detection };
+  return captured;
 }
 
 async function searchOrientationText(
@@ -88,9 +96,11 @@ async function attemptOnce(
   options: IdentifyOptions,
   scanRegion: ScanRegion,
 ): Promise<ScanAttempt> {
+  const timing = options.timing;
   const { frame, detection: corners } = await detectWithRetry(
     capture,
     options.minSharpness,
+    timing,
   );
   const detection: ScanDetectionDiagnostics = {
     cardDetected: corners.cardPresent,
@@ -105,8 +115,16 @@ async function attemptOnce(
     detection.fallbackReason = `card not detected (cardPresent=${corners.cardPresent}, sharpness=${corners.sharpness ?? "n/a"})`;
   }
 
-  const dewarped = dewarpRgba(frame.pixels, contour, DEWARP_OUTPUT_SIZE);
+  const dewarped = measureScanTiming(timing, "dewarpAndEncode", () =>
+    dewarpRgba(frame.pixels, contour, DEWARP_OUTPUT_SIZE),
+  );
   const cardContour = corners.contour;
+  const savesFullResolutionPhoto = !!options.savesFullResolutionPhoto && !!cardContour;
+  const uprightCapturedImageUrl = savesFullResolutionPhoto
+    ? null
+    : measureScanTiming(timing, "dewarpAndEncode", () =>
+        encodeJpegDataUrl(dewarped, CAPTURED_IMAGE_JPEG_QUALITY),
+      ).catch(() => null);
   let uprightOcrCrop: CapturedFrame["pixels"] | null = null;
   const ocrCrop = (contourForCrop: CardContour) =>
     (uprightOcrCrop ??= dewarpRgba(
@@ -130,13 +148,15 @@ async function attemptOnce(
   };
   const readText: ReadOrientationText = (orientation, embedding, resolvedGameKey) => {
     if (!cardContour) return Promise.resolve(null);
-    return searchOrientationText(
-      ocrCrop(cardContour),
-      orientation,
-      embedding,
-      options.scope,
-      printingMarksFor(orientation),
-      resolvedGameKey,
+    return measureScanTiming(timing, "ocrAndTextSearch", () =>
+      searchOrientationText(
+        ocrCrop(cardContour),
+        orientation,
+        embedding,
+        options.scope,
+        printingMarksFor(orientation),
+        resolvedGameKey,
+      ),
     );
   };
   const identified = await identifyScanImage({
@@ -146,9 +166,11 @@ async function attemptOnce(
     search: async (orientation, reportImageResult) => {
       const pixels =
         orientation === "rotated" ? rotateRgba180(dewarped) : dewarped;
-      const embedding = await embedCard(pixels);
+      const embedding = await measureScanTiming(timing, "embedding", () => embedCard(pixels));
       const [result, textResult] = await imageResultWithParallelText(
-        searchByVector(embedding, options.scope, printingMarksFor(orientation)).then((imageResult) => {
+        measureScanTiming(timing, "imageSearch", () =>
+          searchByVector(embedding, options.scope, printingMarksFor(orientation)),
+        ).then((imageResult) => {
           reportImageResult(imageResult);
           return imageResult;
         }),
@@ -186,8 +208,9 @@ async function attemptOnce(
     orientation: pick.orientation,
     embedding: pick.embedding,
     pixels: pick.pixels,
+    encodingCapturedImageUrl: pick.orientation === "upright" ? uprightCapturedImageUrl : null,
     fullResolutionPixels:
-      options.savesFullResolutionPhoto && cardContour
+      savesFullResolutionPhoto && cardContour
         ? fullResolutionScanPhoto(frame.pixels, cardContour, pick.orientation)
         : null,
     search: pick.result.diagnostics ?? null,
@@ -225,12 +248,14 @@ async function toOutcome(
         attempt.fullResolutionPixels,
         Math.round(FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY * 100),
       ).catch(() => null)
-    : attempt.pixels
-      ? await encodeJpegDataUrl(
-          attempt.pixels,
-          CAPTURED_IMAGE_JPEG_QUALITY,
-        ).catch(() => null)
-      : null;
+    : attempt.encodingCapturedImageUrl
+      ? await attempt.encodingCapturedImageUrl
+      : attempt.pixels
+        ? await encodeJpegDataUrl(
+            attempt.pixels,
+            CAPTURED_IMAGE_JPEG_QUALITY,
+          ).catch(() => null)
+        : null;
   return {
     card: attempt.card,
     alternativeMatches: attempt.card ? attempt.alternativeMatches : [],
