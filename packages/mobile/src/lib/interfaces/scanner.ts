@@ -518,6 +518,7 @@ export interface BatchScanCard {
   status: BatchScanCardStatus;
   outcome: IdentifyOutcome | null;
   correctedCard: PlayingCard | null;
+  foilType: string | null;
   included: boolean;
 }
 
@@ -544,6 +545,7 @@ export interface BatchScanRowProps {
   card: BatchScanCard;
   isRemoveMode: boolean;
   onToggleIncluded: (key: string) => void;
+  onChangeFoilType: (foilType: string | null => void;
   onCorrect?: (key: string) => void;
 }
 
