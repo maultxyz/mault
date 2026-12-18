@@ -55,11 +55,15 @@ export async function ensurePushNotificationChannel(): Promise<void> {
   });
 }
 
-async function currentExpoPushToken(): Promise<string> {
+let lastUsedDevicePushTokenData: unknown = null;
+
+async function currentExpoPushToken(rolledDevicePushToken?: Notifications.DevicePushToken): Promise<string> {
   if (!EAS_PROJECT_ID) throw new PushTokenError("Push notifications need an EAS project id.");
   await ensurePushNotificationChannel();
   try {
-    const token = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID });
+    const devicePushToken = rolledDevicePushToken ?? (await Notifications.getDevicePushTokenAsync());
+    lastUsedDevicePushTokenData = devicePushToken.data;
+    const token = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID, devicePushToken });
     return token.data;
   } catch (error) {
     throw new PushTokenError(error instanceof Error ? error.message : String(error));
@@ -77,6 +81,7 @@ function currentLocale(): PushNotificationLocale {
 export async function savePushNotificationKinds(
   userId: string,
   kinds: PushNotificationKind[],
+  rolledDevicePushToken?: Notifications.DevicePushToken,
 ): Promise<PushNotificationKind[]> {
   const stored = readStoredPushDevice(userId);
   if (kinds.length === 0) {
@@ -84,7 +89,7 @@ export async function savePushNotificationKinds(
     writeStoredPushDevice(null);
     return [];
   }
-  const token = await currentExpoPushToken();
+  const token = await currentExpoPushToken(rolledDevicePushToken);
   const saved = await registerPushDevice({ token, platform: currentPlatform(), locale: currentLocale(), kinds });
   if (stored && stored.token !== token) await unregisterPushDevice(stored.token).catch(() => undefined);
   writeStoredPushDevice({ userId, token, kinds: saved.kinds });
@@ -99,11 +104,15 @@ export async function loadCurrentPushNotificationKinds(userId: string): Promise<
   return remote?.kinds ?? [];
 }
 
-export async function refreshPushDeviceRegistration(userId: string): Promise<void> {
+export async function refreshPushDeviceRegistration(
+  userId: string,
+  rolledDevicePushToken?: Notifications.DevicePushToken,
+): Promise<void> {
+  if (rolledDevicePushToken && rolledDevicePushToken.data === lastUsedDevicePushTokenData) return;
   const stored = readStoredPushDevice(userId);
   if (!stored || stored.kinds.length === 0) return;
   if ((await readPushPermission()) !== "granted") return;
-  await savePushNotificationKinds(userId, stored.kinds);
+  await savePushNotificationKinds(userId, stored.kinds, rolledDevicePushToken);
 }
 
 export async function forgetPushDevice(): Promise<void> {

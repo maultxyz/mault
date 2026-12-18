@@ -563,7 +563,7 @@ Product rules:
 - A signed-in user with no organization creates one from Home (`organization-new`); the sign-in screen never links to web sign-up.
 - App copy and server messages the app can show never say "upgrade" or point at the web to buy or manage a plan (App Store 3.1.1): say what the plan includes, at most "Higher plans include more".
 - Admin is native for staff; hardware, developer and impersonation stay web-only.
-- Push notifications (flag `pushNotifications`, Expo only, no web push): devices in `push_devices` (user RLS, token primary key) behind `/me/push-devices{,/current,/unregister}`, token always in the body. Every push goes through server `lib/push-notifications/notify.ts` after the event's transaction commits; recipients are checked at send time; text is server-side `PUSH_NOTIFICATION_MESSAGES` (en/de/fr). App sign-out goes through `signOutAndForgetPushDevice`.
+- Push notifications (flag `pushNotifications`, Expo only, no web push): devices in `push_devices` (user RLS, token primary key) behind `/me/push-devices{,/current,/unregister}`, token always in the body. Every push goes through server `lib/push-notifications/notify.ts` after the event's transaction commits; recipients are checked at send time; text is server-side `PUSH_NOTIFICATION_MESSAGES` (en/de/fr). App sign-out goes through `signOutAndForgetPushDevice`. Fetching the device token re-fires `addPushTokenListener`, so the listener passes its token to `refreshPushDeviceRegistration` and never fetches one (a loop that flooded the API in builds 40 and 41).
 
 UI:
 
