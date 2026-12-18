@@ -18,7 +18,8 @@ import {
 } from "@magic-vault/shared";
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
-import type { CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
+import type { HotkeyId } from "@/lib/interfaces/hotkeys";
+import type { CardCondition, CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
 import type { FeatureFlagKey } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
@@ -524,6 +525,18 @@ export const MOBILE_SCAN_CHROME_RUNNING_STATUSES: ScannerStatus[] = [
   "searching",
   "captured",
 ];
+export const MARKABLE_SCAN_SAVE_STATES: ScanSaveState[] = ["saving", "queued", "saved"];
+
+export const SCAN_MARK_FINISH_BUTTONS_MAX = 3;
+
+export const SCAN_MARK_CONDITION_HOTKEYS = {
+  NM: "scanMarkNM",
+  LP: "scanMarkLP",
+  MP: "scanMarkMP",
+  HP: "scanMarkHP",
+  DMG: "scanMarkDMG",
+} as const satisfies Record<CardCondition, HotkeyId>;
+
 export const SCAN_SAVE_STATE_ICONS = {
   saving: IconUpload,
   saved: IconCircleCheck,

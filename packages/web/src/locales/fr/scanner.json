@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Session terminée",
     "sessionEndedDescription": "Le scanner a déconnecté cette caméra. Tu peux éteindre la caméra ou scanner un nouveau code QR pour te reconnecter."
   },
+  "scanMark": {
+    "label": "Dernière carte scannée",
+    "finish": "Finition",
+    "marked": "{{name}} marquée {{value}}"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Limite de scans quotidienne atteinte. Passe à une offre supérieure pour plus de scans par jour.",
     "upgradeButton": "Mettre à niveau",

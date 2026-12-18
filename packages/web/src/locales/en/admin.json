@@ -1362,6 +1362,10 @@
         "name": "Scan cards as they are put down",
         "description": "While hand-scanning (desktop web, mobile web and the app): cards can be dropped one after another and each is scanned once. A card left in view, nudged or covered by a hand isn't scanned again, and another copy of the same printing is added without a tap, so this replaces Tap to add repeat cards. On the web, cards put down while an earlier one is being identified wait in a short queue; the app does the same when Phone video frame capture is also on."
       },
+      "scanCardMarking": {
+        "name": "Mark cards while scanning",
+        "description": "On the desktop scanner without a sorter: a bar shows the card just scanned, with buttons and shortcut keys for its condition (1 to 5) and finish (F). Only that card changes, and an open intake's offer updates to match."
+      },
       "scanPileSwipeActions": {
         "name": "Swipe actions in the pile",
         "description": "On phones (app and mobile web): swipe a card in the pile to the left to remove it or open its actions, without opening each card first. Tapping a card still opens its actions."

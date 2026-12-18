@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Session ended",
     "sessionEndedDescription": "The scanner disconnected this camera. You can turn off the camera or scan a new QR code to reconnect."
   },
+  "scanMark": {
+    "label": "Last scanned card",
+    "finish": "Finish",
+    "marked": "{{name}} marked {{value}}"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Daily scan limit reached. Upgrade your plan for more daily scans.",
     "upgradeButton": "Upgrade plan",

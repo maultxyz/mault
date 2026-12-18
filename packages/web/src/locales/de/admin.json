@@ -1362,6 +1362,10 @@
         "name": "Karten beim Ablegen scannen",
         "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Karten können nacheinander abgelegt werden und werden je einmal gescannt. Eine liegen gelassene, verschobene oder von einer Hand verdeckte Karte wird nicht erneut gescannt, und ein weiteres Exemplar derselben Druckversion wird ohne Tippen hinzugefügt. Das ersetzt damit Wiederholte Karten per Tippen hinzufügen. Im Web warten Karten, die während der Erkennung einer früheren Karte abgelegt werden, in einer kurzen Warteschlange; in der App gilt das, wenn auch Videobild-Aufnahme am Handy aktiv ist."
       },
+      "scanCardMarking": {
+        "name": "Karten beim Scannen markieren",
+        "description": "Im Desktop-Scanner ohne Sortierer: Eine Leiste zeigt die gerade gescannte Karte mit Schaltflächen und Tastenkürzeln für Zustand (1 bis 5) und Ausführung (F). Nur diese Karte ändert sich, und das Angebot eines offenen Wareneingangs wird angepasst."
+      },
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
         "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."

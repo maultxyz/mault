@@ -1362,6 +1362,10 @@
         "name": "Scanner les cartes dès qu’elles sont posées",
         "description": "En scan à la main (web sur ordinateur, web mobile et application) : les cartes peuvent être posées l’une après l’autre et chacune est scannée une fois. Une carte laissée en vue, déplacée ou cachée par une main n’est pas scannée à nouveau, et un autre exemplaire de la même impression est ajouté sans toucher l’écran, ce qui remplace Toucher pour ajouter les cartes répétées. Sur le web, les cartes posées pendant l’identification d’une carte précédente attendent dans une courte file ; l’application fait de même si la capture d’image vidéo sur téléphone est aussi activée."
       },
+      "scanCardMarking": {
+        "name": "Marquer les cartes pendant le scan",
+        "description": "Sur le scanner de bureau sans trieuse : une barre affiche la carte qui vient d’être scannée, avec des boutons et des raccourcis pour son état (1 à 5) et sa finition (F). Seule cette carte change, et l’offre d’une entrée de stock en cours est mise à jour."
+      },
       "scanPileSwipeActions": {
         "name": "Actions par balayage dans la pile",
         "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."

@@ -343,8 +343,13 @@ export interface SessionScanEntry {
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
 >;
+
+export interface ScanCardMark {
+  condition?: CardCondition;
+  foilType?: string | null;
+}
 
 export interface SessionScansStore {
   subscribe: (listener: () => void) => () => void;
@@ -546,6 +551,7 @@ export interface ScannedCardsContextValue {
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
   setCardCondition: (scanId: string, condition: CardCondition) => void;
   setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  markScannedCard: (scanId: string, mark: ScanCardMark) => void;
   setCardLanguage: (scanId: string, language: string) => void;
   setCardStamp: (scanId: string, stamp: string | null) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
