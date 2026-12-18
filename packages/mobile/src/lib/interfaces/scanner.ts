@@ -314,7 +314,13 @@ export interface ScanSessionValue extends ScanSessionState {
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;
+  heldHandScanRepeat: HeldHandScanRepeat | null;
+  addHeldHandScanRepeat: () => void;
   updateFeedEntry: (scanId: string, patch: ScanFeedEntryPatch) => void;
+}
+
+export interface HeldHandScanRepeat {
+  cardName: string;
 }
 
 export type ScanRemovalNoticeKind = "no-match" | "lookup-failed" | "removed";

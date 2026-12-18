@@ -1065,6 +1065,7 @@ export interface CardScannerComponentProps extends CardScannerProps {
 export interface ScannerChromeContext {
   status: ScannerStatus;
   secondAttemptHold: ScanSecondAttemptHoldControls | null;
+  heldRepeatCard: HeldRepeatCardControls | null;
   errorMessage: string;
   isCameraActive: boolean;
   isConnected: boolean;
@@ -1439,6 +1440,7 @@ export interface CardScannerOptions
   scanRegion?: ScanRegion;
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
+  holdsHandScanRepeats?: boolean;
   pileScope?: ScanPileScope | null;
   pausesForSecondAttempt?: boolean;
 }
@@ -1782,6 +1784,11 @@ export type QrScannerStatus = "starting" | "scanning" | "error";
 
 export interface QrPairingScannerProps {
   onResult: (text: string) => void;
+}
+
+export interface HeldRepeatCardControls {
+  cardName: string;
+  onAdd: () => void;
 }
 
 export interface MobileScanChromeProps {

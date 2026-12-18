@@ -3,7 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
 import {
   binSetMode,
@@ -755,6 +755,20 @@ export default function ScanScreen() {
         }
       : null,
     pauseReasonNotice ? { key: `pause-${session.pauseReason}`, element: pauseReasonNotice } : null,
+    session.heldHandScanRepeat
+      ? {
+          key: "repeat-card",
+          element: (
+            <CameraNotice
+              tone="info"
+              title={t("scan.repeatCard.title", { name: session.heldHandScanRepeat.cardName })}
+              description={t("scan.repeatCard.description")}
+              actionLabel={t("scan.repeatCard.action")}
+              onAction={session.addHeldHandScanRepeat}
+            />
+          ),
+        }
+      : null,
     collectionNotice ? { key: "collection", element: collectionNotice } : null,
     collection && presetPicker.isError
       ? { key: "preset", element: <CameraNotice tone="destructive" title={t("rules.activateFailed")} /> }
@@ -989,6 +1003,14 @@ export default function ScanScreen() {
           isIdentifying={IDENTIFYING_PHASES.includes(session.phase)}
           onDetection={session.trackLiveCorners}
           onLiveFrame={scannerQr.inspectLiveFrame}
+        />
+      ) : null}
+      {session.heldHandScanRepeat ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("scan.repeatCard.tapArea", { name: session.heldHandScanRepeat.cardName })}
+          onPress={session.addHeldHandScanRepeat}
+          style={StyleSheet.absoluteFill}
         />
       ) : null}
 

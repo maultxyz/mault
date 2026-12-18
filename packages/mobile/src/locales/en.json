@@ -1400,6 +1400,12 @@
     },
     "sorterLeds": {
       "label": "Sorter lights"
+    },
+    "repeatCard": {
+      "title": "Same card as your last scan: {{name}}",
+      "description": "Tap the camera to add another copy, or show the next card.",
+      "action": "Add copy",
+      "tapArea": "Add another copy of {{name}}"
     }
   },
   "home": {

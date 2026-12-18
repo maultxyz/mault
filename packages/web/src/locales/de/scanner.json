@@ -1178,7 +1178,13 @@
       "stopSessionDescription": "Sortierung stoppen und den Sorter freigeben"
     },
     "condition": "Zustand",
-    "foilType": "Foil-Typ"
+    "foilType": "Foil-Typ",
+    "repeatCard": {
+      "title": "Dieselbe Karte wie beim letzten Scan: {{name}}",
+      "description": "Tippe auf die Kamera, um ein weiteres Exemplar hinzuzufügen, oder zeige die nächste Karte.",
+      "action": "Exemplar hinzufügen",
+      "tapArea": "Weiteres Exemplar von {{name}} hinzufügen"
+    }
   },
   "mobileSorter": {
     "title": "Sortierer",

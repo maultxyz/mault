@@ -1400,6 +1400,12 @@
     },
     "sorterLeds": {
       "label": "Éclairage du trieur"
+    },
+    "repeatCard": {
+      "title": "Même carte que le dernier scan : {{name}}",
+      "description": "Touchez la caméra pour ajouter un autre exemplaire, ou montrez la carte suivante.",
+      "action": "Ajouter un exemplaire",
+      "tapArea": "Ajouter un autre exemplaire de {{name}}"
     }
   },
   "home": {

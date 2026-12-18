@@ -147,6 +147,7 @@ import type {
   CardSaveResult,
   ControlCardNotice,
   FeedCommand,
+  HeldHandScanRepeat,
   IdentifyOutcome,
   Orientation,
   LiveCorners,
@@ -208,6 +209,8 @@ export function useScanSession({
   const [pauseBinNumbers, setPauseBinNumbers] = useState<number[]>([]);
   const [feed, setFeed] = useState<ScanFeedEntry[]>([]);
   const [holdStillProgress, setHoldStillProgress] = useState(0);
+  const [heldHandScanRepeat, setHeldHandScanRepeat] = useState<HeldHandScanRepeat | null>(null);
+  const heldHandScanRepeatRef = useRef<IdentifyOutcome | null>(null);
   const [sessionCount, setSessionCount] = useState(0);
   const [modelError, setModelError] = useState<string | null>(null);
   const [modelDownloadPercent, setModelDownloadPercent] = useState<number | null>(null);
@@ -366,6 +369,7 @@ export function useScanSession({
     usesPhoneUnmatchedScanRules:
       billing?.featureFlags?.phoneUnmatchedScans === true,
     capturesVideoFrames: billing?.featureFlags?.phoneVideoFrameCapture === true,
+    holdsHandScanRepeats: billing?.featureFlags?.handScanRepeatTap === true,
     removal,
     openStorageLabel,
     storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
@@ -391,6 +395,8 @@ export function useScanSession({
         secondAttemptResolver("stopped");
       }
       runningRef.current = false;
+      heldHandScanRepeatRef.current = null;
+      setHeldHandScanRepeat(null);
       setIsRunning(false);
       setPauseReason(reason);
       setPauseDetail(detail ?? null);
@@ -1481,6 +1487,10 @@ export function useScanSession({
       ctx.sorter.isReady && !ctx.handScanActive && !ctx.scansIntoPile
         ? scanSecondAttemptSettings(ctx.orgSettings)
         : null;
+    const holdsHandScanRepeats =
+      ctx.handScanActive && ctx.holdsHandScanRepeats && runningRef.current;
+    heldHandScanRepeatRef.current = null;
+    setHeldHandScanRepeat(null);
     const capturedForScan: { frame: CapturedFrame | null }[] = [];
     let workflowOutcome = "failed";
     try {
@@ -1578,9 +1588,15 @@ export function useScanSession({
           }
         },
         isDuplicate: (card) =>
-          !latestRef.current.allowDuplicates &&
-          lastCardIdRef.current === card.id,
+          lastCardIdRef.current === card.id &&
+          (!latestRef.current.allowDuplicates || holdsHandScanRepeats),
         duplicate: (outcome) => {
+          if (holdsHandScanRepeats) {
+            heldHandScanRepeatRef.current = outcome;
+            setHeldHandScanRepeat({ cardName: outcome.card?.name ?? "" });
+            continueAfterCard();
+            return;
+          }
           pendingDuplicateRef.current = outcome;
           pause("duplicate");
         },
@@ -1887,6 +1903,14 @@ export function useScanSession({
     void runCapture();
   }, [runCapture]);
 
+  const addHeldHandScanRepeat = useCallback(() => {
+    const repeat = heldHandScanRepeatRef.current;
+    if (!repeat || !runningRef.current || phaseRef.current !== "ready") return;
+    heldHandScanRepeatRef.current = null;
+    setHeldHandScanRepeat(null);
+    void handleMatched(repeat);
+  }, [handleMatched]);
+
   const feedOnce = useCallback(async () => {
     if (!latestRef.current.sorter.isReady || !latestRef.current.collection)
       return;
@@ -2008,6 +2032,8 @@ export function useScanSession({
     binConfigs: configs,
     removal,
     holdStillProgress,
+    heldHandScanRepeat,
+    addHeldHandScanRepeat,
     updateFeedEntry,
   };
 }

@@ -426,6 +426,14 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
 
   return (
     <>
+      {chrome.heldRepeatCard && (
+        <button
+          type="button"
+          aria-label={t("mobileScan.repeatCard.tapArea", { name: chrome.heldRepeatCard.cardName })}
+          onClick={chrome.heldRepeatCard.onAdd}
+          className="absolute inset-0 z-30"
+        />
+      )}
       <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between">
         <div className={cn("flex flex-col gap-2 px-4 pt-3 pb-6", MOBILE_SCAN_TOP_SCRIM_CLASS)}>
           <div className="flex items-center gap-2">
@@ -521,6 +529,22 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         </div>
 
         <div className="flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]">
+          {chrome.heldRepeatCard && (
+            <div
+              role="status"
+              className="pointer-events-auto flex flex-col gap-2 rounded-card bg-card p-3 text-sm text-foreground shadow-popover ring-1 ring-border"
+            >
+              <p className="font-medium">
+                {t("mobileScan.repeatCard.title", { name: chrome.heldRepeatCard.cardName })}
+              </p>
+              <p className="text-foreground/70">{t("mobileScan.repeatCard.description")}</p>
+              <div className="flex">
+                <Button variant="secondary" onClick={chrome.heldRepeatCard.onAdd}>
+                  {t("mobileScan.repeatCard.action")}
+                </Button>
+              </div>
+            </div>
+          )}
           {chrome.secondAttemptHold && (
             <div
               role="alert"

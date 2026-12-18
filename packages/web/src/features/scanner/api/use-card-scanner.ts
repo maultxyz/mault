@@ -141,6 +141,7 @@ export function useCardScanner({
   scanRegion: scanRegionProp,
   autoCapture = false,
   skipDuplicateCheck = false,
+  holdsHandScanRepeats = false,
   pileScope = null,
   pausesForSecondAttempt = false,
 }: CardScannerOptions = {}) {
@@ -230,6 +231,9 @@ export function useCardScanner({
   autoCaptureRef.current = autoCapture;
   const skipDuplicateCheckRef = useRef(skipDuplicateCheck);
   skipDuplicateCheckRef.current = skipDuplicateCheck;
+  const holdsHandScanRepeatsRef = useRef(holdsHandScanRepeats);
+  holdsHandScanRepeatsRef.current = holdsHandScanRepeats;
+  const holdsRepeatCards = () => autoCaptureRef.current && holdsHandScanRepeatsRef.current;
   const handScanArmedRef = useRef(true);
   const handScanStableTicksRef = useRef(0);
   const handScanAbsentTicksRef = useRef(0);
@@ -645,7 +649,7 @@ export function useCardScanner({
               !provisional.card ||
               !provisional.matched ||
               (checkDuplicate &&
-                !allowDuplicates &&
+                (!allowDuplicates || holdsRepeatCards()) &&
                 !skipDuplicateCheckRef.current)
             )
               return false;
@@ -666,7 +670,7 @@ export function useCardScanner({
           },
           isDuplicate: (card) =>
             checkDuplicate &&
-            !allowDuplicates &&
+            (!allowDuplicates || holdsRepeatCards()) &&
             !skipDuplicateCheckRef.current &&
             lastScannedCardIdRef.current === card.id,
           duplicate: (outcome) => {
