@@ -1587,6 +1587,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finish",
+    "finishButton": "Finish: {{finish}}",
+    "nonFoil": "Non-foil",
     "cardDetails": "Card details",
     "searchForCard": "Search for the right card",
     "chip": "{{game}} pile",

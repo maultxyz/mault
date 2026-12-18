@@ -255,6 +255,7 @@ export const SCAN_PILE_STORE_NAME = "piles";
 export const SCAN_PILE_DB_VERSION = 1;
 export const SCAN_PILE_FILING_CHOICES_STORAGE_KEY = "mault.scan-pile-filing-choices";
 export const NO_STORAGE_LOCATION_OPTION_VALUE = "none";
+export const NOT_FOIL_OPTION_VALUE = "not-foil";
 export const PENDING_SCAN_SAVES_TOAST_ID = "pending-scan-saves";
 
 export const SCAN_REGION_MASK_FILL = "rgb(0 0 0 / 0.4)";

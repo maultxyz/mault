@@ -62,6 +62,10 @@ export function swappedScanPileCard(card: ScanPileCard, alternativeKey: string):
   return correctedScanPileCard(card, alternative);
 }
 
+export function scanPileCardWithFinish(foilType: string | null): Partial<ScanPileCard> {
+  return { foilType: foilType ?? undefined, isFoil: foilType != null || undefined };
+}
+
 export function correctedScanPileCard(card: ScanPileCard, chosen: PlayingCard): Partial<ScanPileCard> {
   return {
     card: { ...chosen, distance: 0, confidence: 1 },

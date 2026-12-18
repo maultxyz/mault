@@ -1361,6 +1361,14 @@
       "scanPileSwipeActions": {
         "name": "Swipe actions in the pile",
         "description": "On phones (app and mobile web): swipe a card in the pile to the left to remove it or open its actions, without opening each card first. Tapping a card still opens its actions."
+      },
+      "batchScanRedetect": {
+        "name": "Find a photo scan card again",
+        "description": "In the mobile app's photo scan review: a card's fix sheet offers Find this card again, which looks for the card's corners in the photo again and matches it again. Useful when the outline or match came out wrong."
+      },
+      "scanPileFinish": {
+        "name": "Finish in the pile",
+        "description": "On phones (app and mobile web): a pile card's actions include its finish, so a card can be set to non-foil or any finish its printing comes in before the pile is filed. The finish shows under the card's name."
       }
     },
     "rolloutAge": {

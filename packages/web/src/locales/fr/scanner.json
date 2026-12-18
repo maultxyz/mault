@@ -1587,6 +1587,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finition",
+    "finishButton": "Finition : {{finish}}",
+    "nonFoil": "Non foil",
     "cardDetails": "Détails de la carte",
     "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",

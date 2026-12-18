@@ -1361,6 +1361,14 @@
       "scanPileSwipeActions": {
         "name": "Actions par balayage dans la pile",
         "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."
+      },
+      "batchScanRedetect": {
+        "name": "Détecter à nouveau une carte du scan photo",
+        "description": "Dans la vérification du scan photo de l'app mobile : la fiche de correction d'une carte propose Détecter à nouveau cette carte, qui recherche à nouveau les coins de la carte dans la photo et la reconnaît de nouveau. Utile quand le contour ou la correspondance est faux."
+      },
+      "scanPileFinish": {
+        "name": "Finition dans la pile",
+        "description": "Sur téléphone (app et web mobile) : les actions d'une carte de la pile incluent sa finition, pour la passer en non foil ou en toute finition de son impression avant de classer la pile. La finition s'affiche sous le nom de la carte."
       }
     },
     "rolloutAge": {
