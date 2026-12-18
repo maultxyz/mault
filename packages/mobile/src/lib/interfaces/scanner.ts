@@ -547,7 +547,7 @@ export interface BatchScanRowProps {
   gameKey: string | null;
   gameFoilTypes: string[];
   onToggleIncluded: () => void;
-  onChangeFoilType: (foilType: string | null => void;
+  onChangeFoilType: (foilType: string | null) => void;
   onCorrect?: () => void;
 }
 
