@@ -214,7 +214,7 @@ export default function BatchScanScreen() {
                     index={index}
                     card={card}
                     gameKey={batch.scanGame?.key ?? null}
-                    gameFoilType={batch.scanGame?.foilTpes ?? []}
+                    gameFoilTypes={batch.scanGame?.foilTpes ?? []}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
                     onChangeFoilType={(foilType) => batch.setFoilType(card.key, foilType)}
