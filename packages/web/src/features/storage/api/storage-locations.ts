@@ -23,7 +23,12 @@ import type {
   StorageLabelLink,
   StorageLocationCreateResult,
 } from "@magic-vault/shared";
-import { STORAGE_CARDS_PAGE_SIZE_MAX } from "@magic-vault/shared";
+import {
+  STORAGE_CARDS_PAGE_SIZE_MAX,
+  STORAGE_LOCATION_SORT_PARAM,
+} from "@magic-vault/shared";
+import { LIBRARY_NAV_ITEMS_PER_GROUP } from "@/lib/constants/nav";
+import { RECENT_STORAGE_LOCATIONS_SORT } from "@/lib/constants/storage";
 import { cardsQueryParams } from "@/features/collections/api/collection-cards";
 import { loadThroughCardDetails } from "@/features/collections/api/card-details";
 import { pageRequestParams } from "@/lib/api/page-request";
@@ -38,6 +43,8 @@ export const storageLocationKeys = {
     [...storageLocationKeys.root(), orgId] as const,
   page: (orgId: string | undefined, request: PageRequest) =>
     [...storageLocationKeys.root(), "page", orgId, request] as const,
+  recent: (orgId: string | undefined) =>
+    [...storageLocationKeys.root(), "recent", orgId] as const,
   location: (guid: string | undefined) =>
     [...storageLocationKeys.root(), "location", guid] as const,
   cards: (guid: string | undefined) =>
@@ -149,6 +156,20 @@ export const storageLocationPageQueryOptions = (
       ).then((r) => r.data ?? null),
     enabled: !!orgId,
     placeholderData: keepPreviousData,
+  });
+
+export const recentStorageLocationsQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: storageLocationKeys.recent(orgId),
+    queryFn: () =>
+      apiGet<Result<PagedList<StorageLocation>>>(
+        `/api/storage-locations/page?${new URLSearchParams({
+          limit: String(LIBRARY_NAV_ITEMS_PER_GROUP),
+          page: "1",
+          [STORAGE_LOCATION_SORT_PARAM]: RECENT_STORAGE_LOCATIONS_SORT,
+        })}`,
+      ).then((r) => r.data?.items ?? []),
+    enabled: !!orgId,
   });
 
 export const storageLocationQueryOptions = (guid: string | undefined) =>

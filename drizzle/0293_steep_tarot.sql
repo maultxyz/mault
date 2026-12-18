@@ -1,0 +1,1 @@
+CREATE INDEX "collection_cards_org_marketplace_listed_idx" ON "collection_cards" USING btree ("org_id") WHERE "collection_cards"."marketplace_listings" <> '{}'::jsonb;

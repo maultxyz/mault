@@ -1095,6 +1095,9 @@ export const collectionCards = pgTable(
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),
+    index("collection_cards_org_marketplace_listed_idx")
+      .on(table.orgId)
+      .where(sql`${table.marketplaceListings} <> '{}'::jsonb`),
     index("collection_cards_card_name_trgm_idx").using(
       "gin",
       sql`lower(${table.cardName}) gin_trgm_ops`,

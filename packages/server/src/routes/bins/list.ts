@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authReadQuery } from "../../db";
 import {
   BIN_SET_LIST_CACHE_MAX_ENTRIES,
   BIN_SET_LIST_CACHE_TTL_MS,
@@ -22,7 +22,7 @@ export const listBinSetsRoute = new Hono<AppEnv>().get(
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
     const result = await binSetListCache.get(orgId, "all", () =>
-      authQuery(jwtClaims, (tx) => loadSets(tx, orgId)),
+      authReadQuery(jwtClaims, (tx) => loadSets(tx, orgId)),
     );
     return c.json(result);
   },

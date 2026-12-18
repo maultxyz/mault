@@ -654,6 +654,10 @@ export interface CameraEmptyStateFrameProps {
   children: ReactNode;
 }
 
+export interface CameraColorScopeProps {
+  children: ReactNode;
+}
+
 export interface ScanPileStoreState {
   scope: ScanPileScope | null;
   cards: ScanPileCard[];

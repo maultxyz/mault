@@ -1,6 +1,7 @@
 import { measurePiScan } from "./timing";
 import {
   buildScanSaveRequest,
+  scanGiftRevealScanOf,
   type BinConfig,
   type BinSet,
   type Collection,
@@ -281,5 +282,8 @@ export async function revealGiftThroughRoute(
   collectionGuid: string,
   record: ScannedCard,
 ): Promise<void> {
-  await callJson(actor, "POST", `${SCAN_HOST_PATH}/gift-reveal`, { collectionGuid, record });
+  await callJson(actor, "POST", `${SCAN_HOST_PATH}/gift-reveal`, {
+    collectionGuid,
+    record: scanGiftRevealScanOf(record),
+  });
 }

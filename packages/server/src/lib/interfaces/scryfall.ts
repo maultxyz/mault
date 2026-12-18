@@ -55,6 +55,7 @@ export interface ScryfallApiCard {
   tcgplayer_id?: number;
   cardmarket_id?: number;
   englishPrintingCardmarketId?: number;
+  scryfall_symbol_set?: string;
 }
 
 export type ScryfallBulkCard = {
@@ -74,6 +75,23 @@ export type ScryfallLandCycleIndex = ReadonlyMap<string, readonly string[]>;
 export interface ScryfallLandCycleIndexLoad {
   loadedAt: number;
   index: Promise<ScryfallLandCycleIndex>;
+}
+
+export type ScryfallSymbolSetIndex = ReadonlyMap<string, string>;
+
+export interface ScryfallSymbolSetIndexLoad {
+  loadedAt: number;
+  index: Promise<ScryfallSymbolSetIndex>;
+}
+
+export interface ScryfallSet {
+  code: string;
+  parent_set_code?: string;
+  icon_svg_uri?: string;
+}
+
+export interface ScryfallSetList {
+  data?: ScryfallSet[];
 }
 
 export interface ScryfallSearchPage {

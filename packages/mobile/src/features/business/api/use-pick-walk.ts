@@ -12,7 +12,7 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
 import { useToast } from "@/components/ui/toast-provider";
-import { orderQueryKey, orderQueryOptions, setOrderPicked } from "@/features/business/api/business";
+import { orderQueryKey, orderQueryOptions, setOrdersPicked } from "@/features/business/api/business";
 import { useClaimPicksForBatch } from "@/features/business/api/use-pick-assignment";
 import { BUSINESS_ORDERS_QUERY_KEY } from "@/lib/constants/business";
 import type { PickWalk } from "@/lib/interfaces/business";
@@ -63,15 +63,16 @@ export function usePickWalk(orderGuids: string[]): PickWalk {
             current ? withOrderPicks(current, new Set(changedScanIds), isPicked) : current,
           );
         }
-        const results = await Promise.allSettled(
-          changes.map(({ orderGuid, changedScanIds }) =>
-            setOrderPicked(orderGuid, { scanIds: changedScanIds, isPicked }),
-          ),
+        const isSaved = await setOrdersPicked({
+          changes: changes.map(({ orderGuid, changedScanIds }) => ({ orderGuid, scanIds: changedScanIds })),
+          isPicked,
+        }).then(
+          () => true,
+          () => false,
         );
-        if (results.some((result) => result.status === "rejected")) {
-          showToast({ message: t("business.picks.walk.saveFailed"), tone: "destructive" });
-          AccessibilityInfo.announceForAccessibility(t("business.picks.walk.saveFailed"));
-        }
+        if (isSaved) return;
+        showToast({ message: t("business.picks.walk.saveFailed"), tone: "destructive" });
+        AccessibilityInfo.announceForAccessibility(t("business.picks.walk.saveFailed"));
         await queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY });
       })();
     },

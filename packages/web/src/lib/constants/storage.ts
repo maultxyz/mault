@@ -1,3 +1,4 @@
+import type { StorageLocationSort } from "@magic-vault/shared";
 import type { TableSkeletonColumn } from "@/lib/interfaces/skeletons";
 import type { CalloutVariant } from "@/lib/interfaces/callout";
 import type {
@@ -118,3 +119,5 @@ export const STORAGE_CHECK_LIST_SKELETON_COLUMNS: readonly TableSkeletonColumn[]
   { barClassName: "w-20", className: "hidden lg:flex" },
 ];
 export const STORAGE_LOCATION_SORT_STORAGE_KEY = "mault:storage-location-sort";
+
+export const RECENT_STORAGE_LOCATIONS_SORT: StorageLocationSort = "recent";

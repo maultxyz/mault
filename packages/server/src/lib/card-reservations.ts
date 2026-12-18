@@ -62,6 +62,7 @@ import {
 } from "./card-reservation-settlement";
 import { deleteSoldCards } from "./card-sales";
 import { endPicksOfClosedReservations } from "./reservation-pick-cleanup";
+import { afterTransactionCommit } from "../db/after-commit";
 import type { ShopCatalogClaims } from "./interfaces/share-tokens";
 import { loadOrgPricing } from "./price-source";
 import { loadCardSellPrices } from "./card-pricing";
@@ -143,7 +144,7 @@ export async function settleCardReservations(tx: Transaction, orgId: string): Pr
   }
   await lockOrgCardHolds(tx, orgId);
   const settled = await settleWhileLocked(tx, orgId, now);
-  if (settled) notifyCustomersOfOrgEvent(orgId, CARD_RESERVATIONS_CHANGED_EVENT);
+  if (settled) afterTransactionCommit(tx, () => notifyCustomersOfOrgEvent(orgId, CARD_RESERVATIONS_CHANGED_EVENT));
   return settled;
 }
 

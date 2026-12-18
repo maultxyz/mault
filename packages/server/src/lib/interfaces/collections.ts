@@ -5,6 +5,7 @@ import type {
   OrgPricing,
   PlayingCardWithDistance,
 } from "@magic-vault/shared";
+import type { StoredCardPrices } from "./card-prices";
 import type { SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import type { CatalogJoinScope } from "./saved-cards";
@@ -89,6 +90,8 @@ export interface CollectionCardRow {
   marketplace_listings: unknown;
   is_ready_to_list: boolean;
   alternative_matches: unknown;
+  alternative_match_count?: number | string | null;
+  stored_prices?: StoredCardPrices | null;
   is_corrected: boolean;
   low_confidence_match: boolean;
   route_reason: unknown;
@@ -120,6 +123,7 @@ export interface CardsPageRows {
 
 export interface UnhydratedCardsPageOptions {
   ungroupedTotalsAreLoadedSeparately?: boolean;
+  countsAlternativeMatches?: boolean;
 }
 
 export interface GroupedCardRankingRow {
@@ -163,6 +167,7 @@ export interface CollectionCardsPageEntries {
   items: GroupedScannedCard[];
   totalEntries: number;
   totalCards: number;
+  storedPrices?: Map<string, StoredCardPrices>;
 }
 
 export type TransactionRunner = <T>(fn: (tx: Transaction) => Promise<T>) => Promise<T>;
@@ -201,3 +206,7 @@ export interface InlineUnmatchedCardRow
 export type CollectionCardIdsResult =
   | { success: true; data: string[] }
   | { success: false; message: string };
+
+export interface LoadAllCardsOptions {
+  includesAlternativeMatches?: boolean;
+}

@@ -80,6 +80,7 @@ export function OrderBinsDialog({
           ),
         }),
       t("orders.orderBinsSaved"),
+      { refreshes: ["orders"] },
     );
     if (result) onOpenChange(false);
   };

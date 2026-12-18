@@ -28,6 +28,7 @@ import {
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
 } from "@magic-vault/shared";
+import { storedScanPricesFromRows } from "../../lib/card-search/card-prices";
 import { and, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { Transaction } from "../../db";
@@ -51,6 +52,7 @@ import type {
   GroupedCardRankingPage,
   GroupedCardRankingRow,
   GroupedCardRepresentativeRow,
+  LoadAllCardsOptions,
   ParsedCardSort,
   UnhydratedCardsPageOptions,
 } from "../../lib/interfaces/collections";
@@ -634,16 +636,47 @@ function rankedCardsCte(
     )`;
 }
 
-const CARD_ROW_COLUMNS = sql`
+const ALTERNATIVE_MATCH_COLUMNS = sql`cc.alternative_matches`;
+const ALTERNATIVE_MATCH_COUNT_COLUMNS = sql`NULL::jsonb AS alternative_matches,
+  CASE WHEN jsonb_typeof(cc.alternative_matches) = 'array' THEN jsonb_array_length(cc.alternative_matches) ELSE 0 END AS alternative_match_count`;
+
+function storedPricesColumnSql(collection: CardsCollection | undefined): SQL {
+  if (!collection?.gameKey) return sql``;
+  return sql`,
+  (
+    SELECT jsonb_build_object(
+      'price', p.price,
+      'priceFoil', p.price_foil,
+      'priceEur', p.price_eur,
+      'priceEurFoil', p.price_eur_foil,
+      'priceCardKingdom', p.price_card_kingdom,
+      'priceCardKingdomFoil', p.price_card_kingdom_foil,
+      'details', p.details
+    )
+    FROM card_prices p
+    WHERE p.game_key = ${collection.gameKey}
+      AND p.lang = COALESCE(cc.card_lang, ${collection.lang})
+      AND p.card_id = cc.card_id
+  ) AS stored_prices`;
+}
+
+function cardRowColumns(
+  countsAlternativeMatches = false,
+  collectionWithStoredPrices?: CardsCollection,
+): SQL {
+  return sql`
   cc.guid, cc.card, ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
   cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
   cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
-  cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
+  ${countsAlternativeMatches ? ALTERNATIVE_MATCH_COUNT_COLUMNS : ALTERNATIVE_MATCH_COLUMNS}, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
   cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
-      sl.batch_size AS location_batch_size`;
+      sl.batch_size AS location_batch_size${storedPricesColumnSql(collectionWithStoredPrices)}`;
+}
+
+const CARD_ROW_COLUMNS = cardRowColumns();
 
 function toCard(row: CollectionCardRow) {
-  return toScannedCard({
+  const scanned = toScannedCard({
     guid: row.guid,
     card: row.card,
     scannedAt: new Date(row.scanned_at_ms),
@@ -672,6 +705,9 @@ function toCard(row: CollectionCardRow) {
         }
       : null,
   });
+  return row.alternative_match_count == null
+    ? scanned
+    : { ...scanned, alternativeMatchCount: Number(row.alternative_match_count) };
 }
 
 function cardFilterUsesCatalog({ filters, search }: CollectionCardsQuery): boolean {
@@ -685,11 +721,13 @@ async function loadUngroupedCardsPage(
   page: number,
   pageSize: number,
   totalsAreLoadedSeparately: boolean,
+  countsAlternativeMatches: boolean,
 ): Promise<CardsPageRows> {
   const filter = collectionCardFilterSql(query, collection);
+  const columns = cardRowColumns(countsAlternativeMatches, collection);
   if (totalsAreLoadedSeparately) {
     const pageResult = await tx.execute(sql`
-      SELECT ${CARD_ROW_COLUMNS},
+      SELECT ${columns},
         ARRAY[cc.guid::text] AS scan_ids,
         1::int AS quantity,
         (CASE WHEN sl.id IS NULL THEN 0 ELSE 1 END)::int AS stored_count
@@ -713,7 +751,7 @@ async function loadUngroupedCardsPage(
       ${cardFilterUsesCatalog(query) ? cardCatalogJoinSql(collection, CC_ALIAS_SQL_COLUMNS) : sql``}
       WHERE cc.collection_id = ${collection.id} AND ${filter}
     )
-    SELECT ${CARD_ROW_COLUMNS},
+    SELECT ${columns},
       ARRAY[cc.guid::text] AS scan_ids,
       1::int AS quantity,
       (CASE WHEN sl.id IS NULL THEN 0 ELSE 1 END)::int AS stored_count,
@@ -748,6 +786,7 @@ async function loadGroupedCardsPage(
   query: CollectionCardsQuery,
   page: number,
   pageSize: number,
+  countsAlternativeMatches: boolean,
 ): Promise<CardsPageRows> {
   const cte = rankedCardsCte(collection, query);
   const result = await tx.execute(sql`
@@ -761,7 +800,7 @@ async function loadGroupedCardsPage(
       ORDER BY entry_rn
       LIMIT ${pageSize}::int OFFSET ${page * pageSize}::int
     )
-    SELECT ${CARD_ROW_COLUMNS},
+    SELECT ${cardRowColumns(countsAlternativeMatches, collection)},
       page.scan_ids, page.quantity, page.stored_count,
       page.total_entries, page.total_cards
     FROM page
@@ -782,10 +821,13 @@ export async function loadUnhydratedCardsPage(
   query: CollectionCardsQuery,
   page: number,
   pageSize: number,
-  { ungroupedTotalsAreLoadedSeparately = false }: UnhydratedCardsPageOptions = {},
+  {
+    ungroupedTotalsAreLoadedSeparately = false,
+    countsAlternativeMatches = false,
+  }: UnhydratedCardsPageOptions = {},
 ): Promise<CollectionCardsPageEntries> {
   const { rows, totals } = query.grouped
-    ? await loadGroupedCardsPage(tx, collection, query, page, pageSize)
+    ? await loadGroupedCardsPage(tx, collection, query, page, pageSize, countsAlternativeMatches)
     : await loadUngroupedCardsPage(
         tx,
         collection,
@@ -793,23 +835,32 @@ export async function loadUnhydratedCardsPage(
         page,
         pageSize,
         ungroupedTotalsAreLoadedSeparately,
+        countsAlternativeMatches,
       );
-  return toCardsPageEntries(rows, totals);
+  return toCardsPageEntries(collection, rows, totals);
 }
 
 function toCardsPageEntries(
+  collection: CardsCollection,
   rows: CardsPageEntryRow[],
   totals: CardsPageTotals | undefined,
 ): CollectionCardsPageEntries {
+  const items = rows.map((row) => ({
+    ...toCard(row),
+    scanIds: row.scan_ids,
+    quantity: row.quantity,
+    storedCount: row.stored_count,
+  }));
   return {
-    items: rows.map((row) => ({
-      ...toCard(row),
-      scanIds: row.scan_ids,
-      quantity: row.quantity,
-      storedCount: row.stored_count,
-    })),
+    items,
     totalEntries: totals?.total_entries ?? 0,
     totalCards: totals?.total_cards ?? 0,
+    storedPrices: collection.gameKey
+      ? storedScanPricesFromRows(
+          collection.lang,
+          items.map((item, index) => ({ card: item.card, prices: rows[index].stored_prices ?? null })),
+        )
+      : undefined,
   };
 }
 
@@ -838,6 +889,7 @@ export async function loadGroupedCardsPageFromRanking(
   tx: Transaction,
   collection: CardsCollection,
   rankingPage: GroupedCardRankingPage,
+  countsAlternativeMatches = false,
 ): Promise<CollectionCardsPageEntries> {
   const representativeRowIds = rankingPage.entries.map(
     (entry) => entry.representativeRowId,
@@ -850,7 +902,7 @@ export async function loadGroupedCardsPageFromRanking(
       ? []
       : ((
           await tx.execute(sql`
-            SELECT ${CARD_ROW_COLUMNS}, cc.id AS row_id
+            SELECT ${cardRowColumns(countsAlternativeMatches, collection)}, cc.id AS row_id
             FROM collection_cards cc
             ${STORAGE_LOCATION_JOIN}
             WHERE cc.collection_id = ${collection.id}
@@ -869,6 +921,7 @@ export async function loadGroupedCardsPageFromRanking(
           `)
         ).rows as unknown as GroupedCardMemberRow[]);
   return toCardsPageEntries(
+    collection,
     groupedCardPageRows(rankingPage, representatives, otherMembers),
     {
       total_entries: rankingPage.totalEntries,
@@ -988,13 +1041,14 @@ export async function loadAllCards(
   tx: Transaction,
   collection: { id: number; gameKey: string | null; lang: string },
   onlyScanIds?: string[],
+  { includesAlternativeMatches = true }: LoadAllCardsOptions = {},
 ) {
   const result = await tx.execute(sql`
     SELECT cc.guid, (cc.card || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
       cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
-      cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
+      ${includesAlternativeMatches ? sql`cc.alternative_matches` : sql`NULL::jsonb`} AS alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
       cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size
     FROM collection_cards cc

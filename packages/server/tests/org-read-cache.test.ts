@@ -8,6 +8,7 @@ import {
   invalidateOrgReadCachesForEvent,
   isMutatingRequestMethod,
 } from "../src/lib/org-read-cache";
+import { PICK_LIST_CHANGED_EVENT } from "@magic-vault/shared";
 
 function countingLoader() {
   let loadCount = 0;
@@ -124,4 +125,20 @@ test("a cache unaffected by scan saves keeps its value across scan saves but not
   invalidateOrgReadCaches("org-cache-scan");
   await cache.get("org-cache-scan", "previews", loader.load);
   assert.equal(loader.loadCount(), 4);
+});
+
+test("pick list events keep settings caches and refresh card caches", async () => {
+  const settingsCache = createOrgReadCache<{ loadCount: number }>("test.orgRead", 60_000, 10, 0, {
+    isUnaffectedByCardWrites: true,
+  });
+  const presetCache = createOrgReadCache<{ loadCount: number }>("test.orgRead", 60_000, 10);
+  const settingsLoader = countingLoader();
+  const presetLoader = countingLoader();
+  await settingsCache.get("org-cache-pick-list", "pricing", settingsLoader.load);
+  await presetCache.get("org-cache-pick-list", "presets", presetLoader.load);
+  invalidateOrgReadCachesForEvent("org-cache-pick-list", PICK_LIST_CHANGED_EVENT);
+  await settingsCache.get("org-cache-pick-list", "pricing", settingsLoader.load);
+  await presetCache.get("org-cache-pick-list", "presets", presetLoader.load);
+  assert.equal(settingsLoader.loadCount(), 1);
+  assert.equal(presetLoader.loadCount(), 2);
 });

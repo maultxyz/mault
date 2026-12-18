@@ -273,6 +273,9 @@ export const ORDER_SUBSTITUTE_FINISH_DIFFERENCE_COST = 3;
 export const ORDER_SUBSTITUTE_WORSE_CONDITION_EXTRA_COST = 0.5;
 
 export const ORDERS_CHANGED_EVENT = "orders_changed";
+export const ORDER_PICK_PROGRESS_REFRESH_MS = 3_000;
+export const ORDER_PICK_PROGRESS_REFRESH_KEY = "pick-progress";
+export const ORDER_PICKED_CARDS_MAX_ORDERS = 100;
 
 export const PICK_LIST_CHANGED_EVENT = "pick_list_changed";
 export const ORDER_PICKS_PATH = "/app/orders/pick";

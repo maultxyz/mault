@@ -48,8 +48,10 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
 
   const record = async (result: AccuracySampleResult) => {
     setPending(true);
-    const saved = await run(() =>
-      recordAccuracySample(check.guid, { scanId: sample.scanId, result }),
+    const saved = await run(
+      () => recordAccuracySample(check.guid, { scanId: sample.scanId, result }),
+      undefined,
+      { refreshes: ["accuracy"] },
     );
     setPending(false);
     if (saved && current < check.samples.length - 1) setIndex(current + 1);
@@ -57,7 +59,9 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
 
   const finish = async () => {
     setPending(true);
-    await run(() => completeAccuracyCheck(check.guid), t("accuracy.finished"));
+    await run(() => completeAccuracyCheck(check.guid), t("accuracy.finished"), {
+      refreshes: ["accuracy"],
+    });
     setPending(false);
   };
 

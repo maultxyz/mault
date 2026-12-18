@@ -34,7 +34,7 @@ export function useClaimPicksForBatch(orders: FulfilmentOrder[]) {
     if (!userId || !unassignedKey) return;
     for (const guid of unassignedKey.split(",")) {
       claimedGuids.current.add(guid);
-      void run(() => assignOrder(guid, { userId }));
+      void run(() => assignOrder(guid, { userId }), undefined, { refreshes: ["orders"] });
     }
   }, [unassignedKey, userId, run]);
 
@@ -79,6 +79,7 @@ export function usePickAssignment(order: FulfilmentOrder | null | undefined) {
         : assignedToUserId === userId
           ? t("orders.assignment.assignedToYou")
           : t("orders.assignment.assignedTo", { name: name ?? "" }),
+      { refreshes: ["orders"] },
     );
     if (!result) queryClient.setQueryData(key, previous);
   };
@@ -130,8 +131,10 @@ export function useBulkPickAssignment() {
         : current,
     );
     setIsAssigning(true);
-    const result = await run(() =>
-      assignOrders({ orderGuids: orders.map((order) => order.guid), userId: assignedToUserId }),
+    const result = await run(
+      () => assignOrders({ orderGuids: orders.map((order) => order.guid), userId: assignedToUserId }),
+      undefined,
+      { refreshes: ["orders"] },
     );
     setIsAssigning(false);
     if (!result?.data) {

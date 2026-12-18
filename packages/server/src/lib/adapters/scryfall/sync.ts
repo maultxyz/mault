@@ -7,6 +7,7 @@ import { CARD_API_HEADERS } from "../../constants/card-search";
 import { SCRYFALL_VOLATILE_DATA_KEYS } from "../../constants/sync";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
 import type { ScryfallBulkCard } from "../../interfaces/scryfall";
+import { loadScryfallSymbolSetIndex, withScryfallSymbolSet } from "./scryfall-sets";
 import { loadScryfallLandCycleIndex, withScryfallLandCycles } from "./scryfall-tags";
 
 function cardImageUrl(
@@ -101,6 +102,9 @@ async function downloadBulkData(
   if (!entry) throw new Error(`Could not find ${bulkType} bulk data entry`);
 
   const landCycleIndex = await loadScryfallLandCycleIndex(apiRoot(baseUrl), addLog, signal);
+  const symbolSetIndex = await loadScryfallSymbolSetIndex(apiRoot(baseUrl), addLog, signal);
+  const catalogDataOf = (raw: ScryfallBulkCard, data: string) =>
+    withScryfallSymbolSet(raw, withScryfallLandCycles(raw, data, landCycleIndex), symbolSetIndex);
 
   addLog(`Downloading bulk "${bulkType}" data...`);
 
@@ -134,14 +138,14 @@ async function downloadBulkData(
       cards.push(
         toSyncSourceCard(
           { ...raw, printed_name: undefined },
-          withScryfallLandCycles(raw, englishCatalogDataOf(line), landCycleIndex),
+          catalogDataOf(raw, englishCatalogDataOf(line)),
         ),
       );
       foreignOnlyPrintingCount++;
       continue;
     }
     if (lang && raw.lang !== lang) continue;
-    cards.push(toSyncSourceCard(raw, withScryfallLandCycles(raw, line, landCycleIndex)));
+    cards.push(toSyncSourceCard(raw, catalogDataOf(raw, line)));
   }
 
   addLog(`Scanned ${seen} cards, kept ${cards.length}.`);
@@ -229,10 +233,14 @@ async function fetchOne(id: string, baseUrl: string, lang?: string) {
         responseText,
         await englishPrintingCardmarketIdOf(baseUrl, raw),
       );
-  const data = withScryfallLandCycles(
+  const data = withScryfallSymbolSet(
     raw,
-    catalogData,
-    await loadScryfallLandCycleIndex(apiRoot(baseUrl)),
+    withScryfallLandCycles(
+      raw,
+      catalogData,
+      await loadScryfallLandCycleIndex(apiRoot(baseUrl)),
+    ),
+    await loadScryfallSymbolSetIndex(apiRoot(baseUrl)),
   );
   return {
     card: {

@@ -1,6 +1,5 @@
 import { computeBinCapacity } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
-import type { Transaction } from "../../db";
 import {
   binHeights,
   binSets,
@@ -77,25 +76,4 @@ export function fullBinFromFill(
   const count = Number(fill.count);
   if (count < effectiveCapacity) return null;
   return { binNumber, capacity: effectiveCapacity, count };
-}
-
-export async function findFullBin(
-  tx: Transaction,
-  orgId: string,
-  gameId: number | null,
-  collectionId: number,
-  binNumber: number,
-  deviceGuid: string | undefined,
-): Promise<BinLimitStatus | null> {
-  const result = await tx.execute(sql`
-    SELECT ${binFillSql({
-      orgId,
-      gameId: sql`${gameId}::int`,
-      collectionId: sql`${collectionId}`,
-      binNumber,
-      deviceGuid,
-    })} AS bin_fill
-  `);
-  const row = result.rows[0] as { bin_fill: BinFill | null } | undefined;
-  return fullBinFromFill(binNumber, row?.bin_fill ?? null);
 }

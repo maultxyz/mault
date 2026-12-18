@@ -51,3 +51,8 @@ export interface PickListTotals {
   wanted: number;
   found: number;
 }
+
+export interface PickListChangedEvent {
+  binGuid: string;
+  pickList: PickList | null;
+}

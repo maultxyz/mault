@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import {
   FIRMWARE_BINARY_CACHE_MAX_AGE_SECONDS,
   FIRMWARE_RELEASES_MAX_AGE_MS,
+  PUBLIC_FIRMWARE_RELEASES_CACHE_CONTROL,
 } from "../../lib/constants/timing";
 import {
   downloadEsp32Firmware,
@@ -14,6 +15,7 @@ export const firmwareReleasesRoute = new Hono<AppEnv>()
     const releases = await esp32FirmwareReleasesCache.get(
       FIRMWARE_RELEASES_MAX_AGE_MS,
     );
+    c.header("Cache-Control", PUBLIC_FIRMWARE_RELEASES_CACHE_CONTROL);
     return c.json({
       success: true,
       data: releases.map(({ version, publishedAt }) => ({ version, publishedAt })),

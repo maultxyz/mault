@@ -42,6 +42,18 @@ async function querySessionInit(
   const game = collection.gameId
     ? await tx.query.games.findFirst({
         where: (t, { eq }) => eq(t.id, collection.gameId!),
+        columns: {
+          guid: true,
+          key: true,
+          name: true,
+          isActive: true,
+          fieldDefinitions: true,
+          foilTypes: true,
+          apiDocsUrl: true,
+          createdAt: true,
+          updatedAt: true,
+          cardThickness: true,
+        },
       })
     : null;
 

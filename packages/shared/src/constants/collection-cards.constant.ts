@@ -31,6 +31,8 @@ export const ORG_CARD_STATS_REFRESHED_EVENT = "org_card_stats_refreshed";
 export const RECENT_SCANNED_CARDS_COUNT = 5;
 export const SCAN_SAVE_CARD_LISTS_REFRESH_MS = 15_000;
 export const SCAN_SAVE_COLLECTIONS_REFRESH_MS = 30_000;
+export const SCAN_SAVE_INTAKE_REFRESH_MS = 30_000;
+export const SCAN_SAVE_INTAKE_REFRESH_KEY = "intake";
 
 export const UNMATCHED_PREVIEW_COUNT = 5;
 

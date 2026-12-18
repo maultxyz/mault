@@ -1,4 +1,4 @@
-import { businessKeys, setOrderPicked } from "@/features/business/api/business";
+import { businessKeys, setOrdersPicked } from "@/features/business/api/business";
 import type { OrderPickProgress } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
@@ -36,14 +36,15 @@ export function useOrderPickProgress(orders: FulfilmentOrderDetail[]): OrderPick
             (current) => (current ? withOrderPicks(current, new Set(changedScanIds), isPicked) : current),
           );
         }
-        const results = await Promise.allSettled(
-          changes.map(({ orderGuid, changedScanIds }) =>
-            setOrderPicked(orderGuid, { scanIds: changedScanIds, isPicked }),
-          ),
-        );
-        if (results.some((result) => result.status === "rejected" || !result.value.success)) {
-          toast.error(t("orders.pickSaveFailed"));
-        }
+        const saved = await setOrdersPicked({
+          changes: changes.map(({ orderGuid, changedScanIds }) => ({
+            orderGuid,
+            scanIds: changedScanIds,
+          })),
+          isPicked,
+        }).catch(() => null);
+        if (saved?.success) return;
+        toast.error(t("orders.pickSaveFailed"));
         await queryClient.invalidateQueries({ queryKey: businessKeys.ordersRoot() });
       })();
     },

@@ -321,6 +321,20 @@ export interface OrderPickedInput {
   isPicked: boolean;
 }
 
+export interface OrderPickedChange {
+  orderGuid: string;
+  scanIds: string[];
+}
+
+export interface OrderPickedBatchInput {
+  changes: OrderPickedChange[];
+  isPicked: boolean;
+}
+
+export interface OrdersChangedEvent {
+  onlyPickProgress?: boolean;
+}
+
 export interface OrderPickLinkTarget {
   orderGuids: string[];
   orgId: string | null;

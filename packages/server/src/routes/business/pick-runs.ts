@@ -56,6 +56,7 @@ import {
 import { removeCardsFromLocations } from "../storage-locations/shared";
 import { ORDERS_CHANGED_EVENT } from "@magic-vault/shared";
 import { emitToOrg } from "../../lib/session-stream";
+import { afterTransactionCommit } from "../../db/after-commit";
 import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
 import { binSetCreationLimitMessage } from "../../lib/bin-set-limits";
 import {
@@ -443,7 +444,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
           message: "None of the orders have cards in stock.",
         };
       }
-      emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+      afterTransactionCommit(tx, () => emitToOrg(orgId, ORDERS_CHANGED_EVENT, {}));
       const data: OrderSortPresetResult = { presets };
       return { success: true, data };
     });
@@ -627,7 +628,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
           message: `No cards from ${location.name} are part of this batch.`,
         };
       }
-      emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+      afterTransactionCommit(tx, () => emitToOrg(orgId, ORDERS_CHANGED_EVENT, {}));
       const data: OrderSortPresetResult = { presets };
       return { success: true, data };
     });
@@ -781,7 +782,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
           pickedCount,
         },
       });
-      emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+      afterTransactionCommit(tx, () => emitToOrg(orgId, ORDERS_CHANGED_EVENT, {}));
       const data: SorterPickApplyResult = { pickedByOrder };
       return { success: true, data };
     });
@@ -919,7 +920,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
             unfiledFromLocation: unfiled > 0,
           },
         });
-        emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+        afterTransactionCommit(tx, () => emitToOrg(orgId, ORDERS_CHANGED_EVENT, {}));
         const data: SorterPickReleaseResult = {
           released: true,
           unfiled: unfiled > 0,

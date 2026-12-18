@@ -99,17 +99,20 @@ function cardFilterCacheKey(
 async function loadUngroupedCardsPageEntries(
   tx: Transaction,
   collection: CardsCollection,
-  { guid, orgId, query, page, pageSize }: CardsPageRequest,
+  { guid, orgId, query, page, pageSize, countsAlternativeMatches }: CardsPageRequest,
 ): Promise<CollectionCardsPageEntries> {
   let pageWithTotals: CollectionCardsPageEntries | undefined;
   const count = await cardsCountCache.get(orgId, cardFilterCacheKey(guid, query), async () => {
-    pageWithTotals = await loadUnhydratedCardsPage(tx, collection, query, page, pageSize);
+    pageWithTotals = await loadUnhydratedCardsPage(tx, collection, query, page, pageSize, {
+      countsAlternativeMatches,
+    });
     return { totalCount: pageWithTotals.totalEntries };
   });
   const data =
     pageWithTotals ??
     (await loadUnhydratedCardsPage(tx, collection, query, page, pageSize, {
       ungroupedTotalsAreLoadedSeparately: true,
+      countsAlternativeMatches,
     }));
   const totalCount = count?.totalCount ?? data.totalEntries;
   return { ...data, totalEntries: totalCount, totalCards: totalCount };
@@ -118,7 +121,7 @@ async function loadUngroupedCardsPageEntries(
 async function loadGroupedCardsPageEntries(
   tx: Transaction,
   collection: CardsCollection,
-  { guid, orgId, query, page, pageSize }: CardsPageRequest,
+  { guid, orgId, query, page, pageSize, countsAlternativeMatches }: CardsPageRequest,
 ): Promise<CollectionCardsPageEntries> {
   let firstPage: CollectionCardsPageEntries | undefined;
   const cachedRanking = await groupedCardRankingCache.get(
@@ -126,7 +129,9 @@ async function loadGroupedCardsPageEntries(
     cardFilterCacheKey(guid, query, query.sort ?? ""),
     async () => {
       if (page !== 0) return loadGroupedCardRanking(tx, collection, query);
-      firstPage = await loadUnhydratedCardsPage(tx, collection, query, page, pageSize);
+      firstPage = await loadUnhydratedCardsPage(tx, collection, query, page, pageSize, {
+        countsAlternativeMatches,
+      });
       return null;
     },
   );
@@ -136,8 +141,9 @@ async function loadGroupedCardsPageEntries(
         tx,
         collection,
         groupedCardRankingPage(cachedRanking.ranking, page, pageSize),
+        countsAlternativeMatches,
       )
-    : loadUnhydratedCardsPage(tx, collection, query, page, pageSize);
+    : loadUnhydratedCardsPage(tx, collection, query, page, pageSize, { countsAlternativeMatches });
 }
 
 export async function readCardsPage(
@@ -149,7 +155,9 @@ export async function readCardsPage(
   const query = parseCardsQuery(params);
   const page = parsePage(params.page);
   const pageSize = pageSizeFromQuery(params.limit, COLLECTION_CARDS_PAGE_SIZE);
-  const request: CardsPageRequest = { guid, orgId, query, page, pageSize };
+  const countsAlternativeMatches =
+    params[COLLECTION_CARDS_ALTERNATIVES_PARAM] === COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY;
+  const request: CardsPageRequest = { guid, orgId, query, page, pageSize, countsAlternativeMatches };
   const includesUnmatched =
     params[COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM] === "1" &&
     showsInlineUnmatchedCards(query);
@@ -159,17 +167,13 @@ export async function readCardsPage(
     const loadedData = query.grouped
       ? await loadGroupedCardsPageEntries(tx, collection, request)
       : await loadUngroupedCardsPageEntries(tx, collection, request);
-    const data =
-      params[COLLECTION_CARDS_ALTERNATIVES_PARAM] ===
-      COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY
-        ? { ...loadedData, items: withAlternativeMatchCounts(loadedData.items) }
-        : loadedData;
-    const storedPrices = await loadStoredScanPrices(
-      tx,
-      collection.gameKey,
-      collection.lang,
-      data.items,
-    );
+    const { storedPrices: pageStoredPrices, ...pageData } = loadedData;
+    const data = countsAlternativeMatches
+      ? { ...pageData, items: withAlternativeMatchCounts(pageData.items) }
+      : pageData;
+    const storedPrices =
+      pageStoredPrices ??
+      (await loadStoredScanPrices(tx, collection.gameKey, collection.lang, data.items));
     const unmatched = includesUnmatched
       ? await loadInlineUnmatchedCards(tx, collection, query, {
           firstScanId: data.items[0]?.scanId,
@@ -193,7 +197,7 @@ export async function readCardsPage(
     },
   );
   const pricedItems = await applyStoredPricesToScans(
-    collection.gameKey,
+    { gameKey: collection.gameKey, lang: collection.lang },
     hydratedItems,
     storedPrices,
   );

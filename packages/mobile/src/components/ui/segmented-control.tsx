@@ -1,5 +1,6 @@
 import { Host, SegmentedButton, SingleChoiceSegmentedButtonRow, Text } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import type { SegmentedControlProps } from "@/lib/interfaces/ui";
 
@@ -9,8 +10,9 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   return (
-    <Host matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
+    <Host colorScheme={colorScheme} matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
       <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
         {options.map((option) => {
           const selected = option.value === value;

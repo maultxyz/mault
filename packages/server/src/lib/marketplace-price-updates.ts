@@ -72,7 +72,9 @@ export async function loadMarketplacePriceUpdates(
   const cards: ScannedCard[] = [];
   for (const [collectionId, { row, scanIds }] of scanIdsByCollection) {
     cards.push(
-      ...(await loadAllCards(tx, { id: collectionId, gameKey: row.game_key, lang: row.collection_lang }, scanIds)),
+      ...(await loadAllCards(tx, { id: collectionId, gameKey: row.game_key, lang: row.collection_lang }, scanIds, {
+        includesAlternativeMatches: false,
+      })),
     );
   }
   const sellPrices = await loadCardSellPrices(

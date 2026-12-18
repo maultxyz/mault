@@ -6,7 +6,11 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { unmatchedCards } from "../../db/schema";
 import { MILO_EMBEDDING_DIM } from "../../lib/constants/card-search";
-import { deleteScanImages, storeScanImage } from "../../lib/scan-images";
+import {
+  deleteScanImages,
+  resolveScanImageUrl,
+  storeScanImage,
+} from "../../lib/scan-images";
 import { recordDeviceSorted } from "../../lib/device-alerts";
 import { recordUnmatchedScan } from "../../lib/scan-stats";
 import { lateSaveBinEmptiedAtSql } from "../../lib/bin-emptying";
@@ -18,9 +22,9 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
-import { findFullBin } from "./bin-limit";
+import { fullBinFromFill } from "./bin-limit";
+import { loadUnmatchedSaveContext } from "../../lib/scan-save-context";
 import { isScanSaved } from "./scan-saved";
-import { resolveScanDeviceId } from "../../lib/scan-origin";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { startScanSaveTimer } from "../../lib/scan-save-timing";
 import { SCAN_SAVE_TRANSACTION_SETTINGS } from "../../lib/constants/timing";
@@ -82,27 +86,24 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
     ]);
     saveTimer.markStage("imagesStored");
     const savedDiagnostics = boundedScanDiagnostics(diagnostics);
-    const savedImageUrl = storedImage.key || storedImage.dataUrl ? capturedImageUrl : undefined;
+    const savedImageUrl = await resolveScanImageUrl({
+      capturedImageKey: storedImage.key,
+      capturedImageDataUrl: storedImage.dataUrl,
+    });
     try {
       const result = await authQuery(c.get("jwtClaims"), async (tx) => {
         saveTimer.markStage("databaseConnectionAcquired");
-        const collection = await tx.query.collections.findFirst({
-          where: (t, { eq, and }) =>
-            and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-          columns: { id: true, gameId: true },
+        const context = await loadUnmatchedSaveContext(tx, {
+          orgId,
+          collectionGuid: guid,
+          deviceGuid,
+          binNumberToCheck: binNumber != null && !isRetry ? binNumber : null,
         });
-        if (!collection)
+        if (!context)
           return { success: false, message: "Collection not found." };
 
         if (binNumber != null && !isRetry) {
-          const fullBin = await findFullBin(
-            tx,
-            orgId,
-            collection.gameId,
-            collection.id,
-            binNumber,
-            deviceGuid,
-          );
+          const fullBin = fullBinFromFill(binNumber, context.binFill);
           if (fullBin) {
             return {
               success: false,
@@ -113,11 +114,8 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
           }
         }
 
-        const scannedByDeviceId = await resolveScanDeviceId(
-          tx,
-          orgId,
-          deviceGuid,
-        );
+        const { scannedByDeviceId } = context;
+        const collection = { id: context.collectionId };
         await tx
           .insert(unmatchedCards)
           .values({

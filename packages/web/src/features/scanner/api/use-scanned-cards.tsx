@@ -104,6 +104,7 @@ import {
   invalidateCollectionCards,
   invalidateUnmatchedCards,
   refreshCollectionCardsAfterScanSave,
+  refreshUnmatchedCardsAfterScanSave,
   removeFromCardPages,
   updateInCardPages,
 } from "@/features/collections/lib/card-page-cache";
@@ -1043,6 +1044,7 @@ export function ScannedCardsProvider({
           return;
         }
 
+        let isSaved = false;
         await saveCard(
           {
             orgId: orgId ?? null,
@@ -1057,6 +1059,7 @@ export function ScannedCardsProvider({
           },
         )
           .then((result) => {
+            isSaved = result.success;
             sessionScans.update(record.scanId, {
               saveState: result.success ? "saved" : "failed",
             });
@@ -1131,7 +1134,7 @@ export function ScannedCardsProvider({
           .finally(() => {
             settlePendingBinCard(record.scanId);
             refreshCollectionCardsAfterScanSave(queryClient, collection.guid);
-            if (decision.pickListUpdate)
+            if (decision.pickListUpdate && !isSaved)
               void queryClient.invalidateQueries({
                 queryKey: binsQueryOptions.queryKey,
               });
@@ -1601,8 +1604,7 @@ export function ScannedCardsProvider({
           })
           .finally(() => {
             settlePendingBinCard(record.scanId);
-            void invalidateBinCounts(queryClient, collection.guid);
-            void invalidateUnmatchedCards(queryClient, collection.guid);
+            refreshUnmatchedCardsAfterScanSave(queryClient, collection.guid);
           });
       });
       void runScanDisposition({

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet, unwrapOr } from "@/lib/api/client";
-import { QUERY_STALE_MS } from "@/lib/constants/query";
+import { BILLING_STALE_MS } from "@/lib/constants/query";
 import type { BillingStatus } from "@magic-vault/shared";
 
 async function loadBillingStatus(): Promise<BillingStatus | null> {
@@ -12,6 +12,6 @@ export const billingQueryOptions = (orgId: string | null) =>
     queryKey: ["billing", orgId] as const,
     queryFn: loadBillingStatus,
     enabled: !!orgId,
-    staleTime: QUERY_STALE_MS,
+    staleTime: BILLING_STALE_MS,
     retry: false,
   });

@@ -16,7 +16,7 @@ import type {
   UnmatchedPromotionRequest,
   PromotedUnmatchedScan,
 } from "./interfaces/unmatched-promotion";
-import { toSavedCardSnapshots } from "./saved-cards";
+import { toSavedCardSnapshots, withoutRawCardData } from "./saved-cards";
 import { resolveScanImageUrl } from "./scan-images";
 import { markScanCorrected } from "./scan-stats";
 import {
@@ -160,7 +160,7 @@ export async function announcePromotedUnmatchedScan(
 ): Promise<void> {
   const { orgId, collectionGuid, scanId, card } = promoted;
   emitToSession(orgId, collectionGuid, "unmatched_removed", { scanId });
-  emitToSession(orgId, collectionGuid, "card_added", card);
+  emitToSession(orgId, collectionGuid, "card_added", withoutRawCardData([card])[0]);
   emitCollectionCardsChanged(orgId, collectionGuid);
   emitCardScannedWebhook(orgId, scanId);
   if (promoted.origin !== "identifiedByHand") return;

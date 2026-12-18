@@ -9,6 +9,7 @@ import {
   frame,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
 import { IOS_HEADER_BAR_ICON_BUTTON_SIZE, IOS_ICON_BUTTON_STYLES, PAGE_HEADER_ICON_BUTTON_SIZE } from "@/lib/constants/ui";
@@ -25,6 +26,7 @@ export function IconButton({
   selected,
 }: IconButtonProps) {
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   const isInHeaderBar = useIsInHeaderBar();
   const size = isInHeaderBar ? IOS_HEADER_BAR_ICON_BUTTON_SIZE : requestedSize;
   const style = isInHeaderBar && variant === "neutral" ? "borderless" : IOS_ICON_BUTTON_STYLES[variant];
@@ -36,7 +38,7 @@ export function IconButton({
   }[variant];
 
   return (
-    <Host alignment="center" style={{ width: size, height: size }}>
+    <Host colorScheme={colorScheme} alignment="center" style={{ width: size, height: size }}>
       <SwiftUIButton
         onPress={disabled ? undefined : onPress}
         modifiers={[

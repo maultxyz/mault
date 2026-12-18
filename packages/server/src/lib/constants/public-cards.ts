@@ -8,3 +8,4 @@ export const PUBLIC_CARD_LANGUAGE = sql`COALESCE(cc.language, cc.card_lang, col.
 
 export const PUBLIC_CARD_NOT_FOUND_MESSAGE = "This card is no longer available on this link.";
 export const PUBLIC_CARD_LINK_QUERY_PARAMS = ["token", "catalog"];
+export const PUBLIC_VIEW_LINK_FACETS_CACHE_TTL_MS = 30_000;

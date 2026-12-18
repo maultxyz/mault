@@ -10,8 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { AppState } from "react-native";
-import { addScannedCardToCardCaches, invalidateAfterScanSave } from "@/features/collections/api/collection-cards";
-import { unmatchedCardsQueryOptions } from "@/features/collections/api/unmatched-cards";
+import {
+  addScannedCardToCardCaches,
+  invalidateAfterScanSave,
+  invalidateUnmatchedAfterScanSave,
+} from "@/features/collections/api/collection-cards";
 import { sendScanSave } from "@/features/scanner/api/scan-saves";
 import {
   deletePendingSave,
@@ -67,9 +70,7 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
   const invalidateAfterSave = useCallback(
     (save: PendingScanSave) => {
       invalidateAfterScanSave(queryClient, save.collectionGuid);
-      if (save.kind === "unmatched") {
-        void queryClient.invalidateQueries({ queryKey: unmatchedCardsQueryOptions(save.collectionGuid).queryKey });
-      }
+      if (save.kind === "unmatched") invalidateUnmatchedAfterScanSave(queryClient, save.collectionGuid);
     },
     [queryClient],
   );

@@ -25,6 +25,9 @@ PORT = 8765
 SIZES = ((1920, 1080), (1280, 720), (640, 480))
 FRAME_INTERVAL_S = 0.1
 FOCUS_STARTUP_SETTLE_S = 2
+IDLE_STOP_AFTER_S = 120
+IDLE_CHECK_INTERVAL_S = 5
+IDLE_RESTART_WARMUP_S = 1
 FOCUS_STATE_PATH = Path.home() / ".local/state/mault/camera-focus.json"
 ZOOM_STATE_PATH = Path.home() / ".local/state/mault/camera-zoom.json"
 
@@ -131,6 +134,33 @@ class Camera:
         self.zoom: dict[str, int] | None = None
         self.proc: subprocess.Popen[bytes] | None = None
         self.focus_lock = threading.RLock()
+        self.last_used_at = time.monotonic()
+        self.open_streams = 0
+        self.idle_stopped = False
+
+    def mark_used(self) -> None:
+        self.last_used_at = time.monotonic()
+
+    def is_idle(self, now: float) -> bool:
+        return (
+            self.proc is not None
+            and self.open_streams == 0
+            and now - self.last_used_at >= IDLE_STOP_AFTER_S
+        )
+
+    def stop_while_idle(self) -> None:
+        self._stop_proc()
+        self.buffer.frame = None
+        self.idle_stopped = True
+        print(f"[camera-ctl] {self.label} stopped after {IDLE_STOP_AFTER_S}s without viewers")
+
+    def restart_after_idle(self) -> None:
+        try:
+            self.start(self.device)
+        except (RuntimeError, OSError):
+            self.idle_stopped = True
+            raise
+        time.sleep(IDLE_RESTART_WARMUP_S)
 
     def healthy(self) -> bool:
         return (
@@ -140,6 +170,8 @@ class Camera:
         )
 
     def start(self, device: str | None = None) -> None:
+        self.idle_stopped = False
+        self.mark_used()
         self.device = device or find_webcam()
         self.label = device_label(self.device)
         self.focus = read_focus_range(self.device)
@@ -386,7 +418,16 @@ CAMERAS_LOCK = threading.RLock()
 
 
 def selected_camera(camera_id: str | None) -> Camera:
+    camera = chosen_camera(camera_id)
+    camera.mark_used()
+    return camera
+
+
+def chosen_camera(camera_id: str | None) -> Camera:
     if camera_id is None:
+        with CAMERAS_LOCK:
+            if CAMERA.idle_stopped:
+                CAMERA.restart_after_idle()
         return CAMERA
     devices = find_webcams()
     if camera_id not in devices:
@@ -394,7 +435,9 @@ def selected_camera(camera_id: str | None) -> Camera:
     key = os.path.realpath(camera_id)
     with CAMERAS_LOCK:
         if CAMERA.device and os.path.realpath(CAMERA.device) == key:
-            if not CAMERA.healthy():
+            if CAMERA.idle_stopped:
+                CAMERA.restart_after_idle()
+            elif not CAMERA.healthy():
                 CAMERA.start(camera_id)
             return CAMERA
         camera = CAMERAS.get(key)
@@ -404,9 +447,24 @@ def selected_camera(camera_id: str | None) -> Camera:
             camera.focus_state_path = FOCUS_STATE_PATH.with_name(f"camera-focus-{suffix}.json")
             camera.zoom_state_path = ZOOM_STATE_PATH.with_name(f"camera-zoom-{suffix}.json")
             CAMERAS[key] = camera
-        if not camera.healthy():
+        if camera.idle_stopped:
+            camera.restart_after_idle()
+        elif not camera.healthy():
             camera.start(camera_id)
         return camera
+
+
+def stop_idle_cameras(now: float) -> None:
+    with CAMERAS_LOCK:
+        for camera in (CAMERA, *CAMERAS.values()):
+            if camera.is_idle(now):
+                camera.stop_while_idle()
+
+
+def watch_for_idle_cameras() -> None:
+    while True:
+        time.sleep(IDLE_CHECK_INTERVAL_S)
+        stop_idle_cameras(time.monotonic())
 
 
 
@@ -514,6 +572,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Accel-Buffering", "no")
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
+        with CAMERAS_LOCK:
+            camera.open_streams += 1
         try:
             next_at = 0.0
             while camera.healthy():
@@ -541,6 +601,10 @@ class Handler(BaseHTTPRequestHandler):
                 next_at = time.monotonic() + FRAME_INTERVAL_S
         except (BrokenPipeError, ConnectionResetError):
             return
+        finally:
+            with CAMERAS_LOCK:
+                camera.open_streams -= 1
+                camera.mark_used()
 
     def do_POST(self) -> None:  # noqa: N802
         if not self._host_is_loopback():
@@ -591,6 +655,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     CAMERA.start()
+    threading.Thread(target=watch_for_idle_cameras, daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(
         f"[camera-ctl] {CAMERA.label} {CAMERA.width}x{CAMERA.height} "

@@ -38,7 +38,7 @@ import type {
 } from "@/lib/interfaces/nav";
 import { STORAGE_PATH } from "@/lib/constants/storage";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
-import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
+import { recentStorageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -401,11 +401,11 @@ export function AppNav() {
   const { activeOrg } = useOrg();
   const storageLock = planLockFor(STORAGE_PATH);
   const showsStorageLocations = !storageLock?.isDisabled;
-  const storageListOptions = storageLocationsQueryOptions(activeOrg?.id);
-  const { data: storageLocations = [] } = useQuery({
-    ...storageListOptions,
+  const recentStorageOptions = recentStorageLocationsQueryOptions(activeOrg?.id);
+  const { data: recentStorageLocations = [] } = useQuery({
+    ...recentStorageOptions,
     enabled:
-      storageListOptions.enabled !== false &&
+      recentStorageOptions.enabled !== false &&
       areSecondaryRequestsEnabled &&
       showsStorageLocations,
   });
@@ -440,14 +440,6 @@ export function AppNav() {
     if (aLive !== bLive) return aLive ? -1 : 1;
     return 0;
   });
-
-  const recentStorageLocations = [...storageLocations]
-    .sort(
-      (a, b) =>
-        new Date(b.lastUsedAt ?? b.createdAt).getTime() -
-        new Date(a.lastUsedAt ?? a.createdAt).getTime(),
-    )
-    .slice(0, LIBRARY_NAV_ITEMS_PER_GROUP);
 
   const navItems: NavItemDef[] = [
     {

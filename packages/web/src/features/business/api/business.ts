@@ -58,7 +58,7 @@ import type {
   InventoryMargin,
   OrderBinsInput,
   OrderFulfilInput,
-  OrderPickedInput,
+  OrderPickedBatchInput,
   OrderSortPresetResult,
   OrderBulkActionInput,
   OrderBulkActionResult,
@@ -518,8 +518,8 @@ export function assignOrders(input: OrderBulkAssigneeInput) {
   return apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk-assignee", input);
 }
 
-export function setOrderPicked(guid: string, input: OrderPickedInput) {
-  return apiPut<Result<null>>(`/api/business/orders/${guid}/picked`, input);
+export function setOrdersPicked(input: OrderPickedBatchInput) {
+  return apiPost<Result<null>>("/api/business/orders/picked-cards", input);
 }
 
 export function updateOrderBins(guid: string, input: OrderBinsInput) {

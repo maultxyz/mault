@@ -6,6 +6,7 @@ import {
   MACHINE_STATUS_EVENT,
   ORG_CARD_STATS_REFRESHED_EVENT,
   PI_HOST_STATUS_EVENT,
+  PICK_LIST_CHANGED_EVENT,
   SCAN_GIFT_REVEAL_EVENT,
 } from "@magic-vault/shared";
 import { PI_SCAN_PENDING_SAVE_EVENT } from "./pi-scan";
@@ -29,4 +30,5 @@ export const ORG_EVENTS_WITHOUT_DATA_CHANGES: ReadonlySet<string> = new Set([
 
 export const ORG_EVENTS_WITH_ONLY_CARD_DATA_CHANGES: ReadonlySet<string> = new Set([
   "collections_changed",
+  PICK_LIST_CHANGED_EVENT,
 ]);

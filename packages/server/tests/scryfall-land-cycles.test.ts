@@ -34,6 +34,9 @@ function mockScryfall(
     if (path === "https://bulk.test/default.jsonl.gz") {
       return new Response(gzipSync(bulkLines.map((line) => JSON.stringify(line)).join("\n")));
     }
+    if (path.endsWith("/sets")) {
+      return Response.json({ data: [{ code: "zen", icon_svg_uri: "https://svgs.test/sets/zen.svg" }] });
+    }
     const cycle = new URL(path).searchParams.get("q")?.replace(/^is:/, "");
     if (cycle) {
       if (cycle === failingCycle) return new Response("unavailable", { status: 503 });

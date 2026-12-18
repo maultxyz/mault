@@ -170,6 +170,18 @@ export function addScannedCardToCollectionCardCaches(
   addScannedCardsToCardCaches(queryClient, collectionCardsKeys.all(guid), [card]);
 }
 
+export function refreshUnmatchedCardsAfterScanSave(
+  queryClient: QueryClient,
+  guid: string,
+) {
+  throttleCardListRefresh(`${guid}:bin-counts`, () => {
+    void invalidateBinCounts(queryClient, guid);
+  });
+  throttleScanSaveReconcile(`${guid}:unmatched`, () => {
+    void invalidateUnmatchedCards(queryClient, guid);
+  });
+}
+
 export function refreshCollectionCardsAfterScanSave(
   queryClient: QueryClient,
   guid: string,
