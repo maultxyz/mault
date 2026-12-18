@@ -5058,7 +5058,9 @@
     "reviewRemoval_other": "Review {{count}} cards to remove",
     "removalLookupFailedTitle_one": "Couldn't look up {{count}} card",
     "removalLookupFailedTitle_other": "Couldn't look up {{count}} cards",
-    "removalLookupFailedDescription": "Check your connection and try again."
+    "removalLookupFailedDescription": "Check your connection and try again.",
+    "nonFoil": "Non-Foil",
+    "traditionalFoil": "Traditional"
   },
   "admin": {
     "title": "Admin",
