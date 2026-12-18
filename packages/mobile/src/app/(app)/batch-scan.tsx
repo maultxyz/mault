@@ -215,6 +215,7 @@ export default function BatchScanScreen() {
                     card={card}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
+                    onChangeFoilType={(foilType) => batch.setFoilType(card.key.foilType)}
                     onCorrect={correctionScope ? () => setCorrectingKey(card.key) : undefined}
                   />
                 </View>
