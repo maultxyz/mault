@@ -5,17 +5,18 @@ import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
-import { BATCH_SCAN_THUMBNAIL_WIDTH } from "@/lib/constants/scanner";
+import { BATCH_SCAN_THUMBNAIL_WIDTH, BATCH_SCAN_TRADITIONAL_FOIL_TYPE, NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { CARD_THUMBNAIL_RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { CHECKBOX_INDICATOR_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { BatchScanRowProps } from "@/lib/interfaces/scanner";
 import { absoluteUrl } from "@/lib/url";
 
-export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCorrect }: BatchScanRowProps) {
+export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCorrect, onChangeFoilType }: BatchScanRowProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const matchedCard = card.correctedCard ?? card.outcome?.card ?? null;
@@ -38,7 +39,8 @@ export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCo
   const canInclude = canIncludeBatchScanCard(card, isRemoveMode);
 
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm }}>
+      <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm, gap: SPACING.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={t(isRemoveMode ? "batchScan.removeCard" : "batchScan.includeCard", { number: index + 1 })}
@@ -94,6 +96,17 @@ export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCo
         </View>
         {isWorking ? null : <Icon name="edit" size={16} color={colors.foregroundSecondary} />}
       </Pressable>
+              </View>
+      {!isRemoveMode && !isWorking && matchedCard ? (
+        <SegmentedControl
+          options={[
+            { value: NOT_FOIL_OPTION_VALUE, label: t("batchScan.nonFoil") },
+            { value: BATCH_SCAN_TRADITIONAL_FOIL_TYPE, label: t("batchScan.traditionalFoil") },
+          ]}
+          value={card.foilType ? BATCH_SCAN_TRADITIONAL_FOIL_TYPE : NOT_FOIL_OPTION_VALUE}
+          onChange={(value) => onChangeFoilType(value === NOT_FOIL_OPTION_VALUE ? null : value)}
+        />
+      ) : null}
     </View>
   );
 }
