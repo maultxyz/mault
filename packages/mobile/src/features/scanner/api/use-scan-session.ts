@@ -1451,10 +1451,15 @@ export function useScanSession({
       ctx.sorter.isReady && !ctx.handScanActive && !ctx.scansIntoPile
         ? scanSecondAttemptSettings(ctx.orgSettings)
         : null;
+    const capturedForScan: { frame: CapturedFrame | null }[] = [];
     try {
       await runScanWorkflow<{ frame: CapturedFrame | null }, IdentifyOutcome>({
         controlStage: "after-miss",
-        capture: async () => ({ frame: null }),
+        capture: async () => {
+          const captured: { frame: CapturedFrame | null } = { frame: null };
+          capturedForScan.push(captured);
+          return captured;
+        },
         readControl: (captured) =>
           captured.frame ? readScannerQrText(captured.frame) : null,
         applyOtherCode: (text) => {
@@ -1565,6 +1570,8 @@ export function useScanSession({
         setPhase("ready");
     } catch (err) {
       pause("route-failed", err instanceof Error ? err.message : String(err));
+    } finally {
+      for (const captured of capturedForScan) captured.frame?.image.dispose();
     }
   }, [
     applyControlCode,

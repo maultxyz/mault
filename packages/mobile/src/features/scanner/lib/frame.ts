@@ -70,16 +70,18 @@ export async function capturePhotoImage(
   coverPreviewAspectRatio?: number,
 ): Promise<Omit<CapturedFrame, "pixels">> {
   const photo = await output.capturePhoto({ flashMode: "off", enableShutterSound: false }, {});
-  let full: Image;
-  try {
-    full = await photo.toImageAsync();
-  } finally {
-    photo.dispose();
-  }
+  const full = await photo.toImageAsync().finally(() => photo.dispose());
   const longSide = Math.max(full.width, full.height);
   const scale = longSide > workingLongSide ? workingLongSide / longSide : 1;
-  const resized = await full.resizeAsync(Math.round(full.width * scale), Math.round(full.height * scale));
-  const image = coverPreviewAspectRatio ? await cropToCoveredAspectRatio(resized, coverPreviewAspectRatio) : resized;
+  const resized = await full
+    .resizeAsync(Math.round(full.width * scale), Math.round(full.height * scale))
+    .finally(() => full.dispose());
+  if (!coverPreviewAspectRatio) return { image: resized, scale };
+  const image = await cropToCoveredAspectRatio(resized, coverPreviewAspectRatio).catch((error: unknown) => {
+    resized.dispose();
+    throw error;
+  });
+  if (image !== resized) resized.dispose();
   return { image, scale };
 }
 
@@ -93,7 +95,12 @@ export async function captureFrame(
 }
 
 export async function resizedPixels(image: Image, width: number, height: number): Promise<RgbaImage> {
-  return imageToRgba(await image.resizeAsync(width, height));
+  const resized = await image.resizeAsync(width, height);
+  try {
+    return await imageToRgba(resized);
+  } finally {
+    resized.dispose();
+  }
 }
 
 function toRgbaBuffer(pixels: RgbaImage): ArrayBuffer {
@@ -123,12 +130,21 @@ export async function rgbaToImage(pixels: RgbaImage): Promise<Image> {
 
 export async function encodeJpegDataUrl(pixels: RgbaImage, quality: number): Promise<string> {
   const image = await rgbaToImage(pixels);
-  const encoded = await image.toEncodedImageDataAsync("jpg", quality);
-  return `data:image/jpeg;base64,${bytesToBase64(new Uint8Array(encoded.buffer))}`;
+  try {
+    const encoded = await image.toEncodedImageDataAsync("jpg", quality);
+    return `data:image/jpeg;base64,${bytesToBase64(new Uint8Array(encoded.buffer))}`;
+  } finally {
+    image.dispose();
+  }
 }
 
 export async function writeJpegTempFile(pixels: RgbaImage, quality: number): Promise<string> {
-  return imageToJpegTempFile(await rgbaToImage(pixels), quality);
+  const image = await rgbaToImage(pixels);
+  try {
+    return await imageToJpegTempFile(image, quality);
+  } finally {
+    image.dispose();
+  }
 }
 
 export async function imageToJpegTempFile(image: Image, quality: number): Promise<string> {

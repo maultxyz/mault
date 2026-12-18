@@ -245,15 +245,32 @@ export async function identifyCard(
   options: IdentifyOptions,
   scanRegion: ScanRegion,
 ): Promise<IdentifyOutcome> {
-  const result = await identifyScanWithConsensus(
-    () => attemptOnce(capture, options, scanRegion),
-    (attempt) => attempt.card,
-    options.matchesNeeded,
-    (attempt) => attempt.noMatchReason,
-  );
-  return toOutcome(
-    { ...result.attempt, card: result.card },
-    result.attempts,
-    options.matchesNeeded,
-  );
+  const capturedImages: CapturedFrame["image"][] = [];
+  const captureAndTrackImage = async () => {
+    const frame = await capture();
+    capturedImages.push(frame.image);
+    return frame;
+  };
+  try {
+    const result = await identifyScanWithConsensus(
+      () => attemptOnce(captureAndTrackImage, options, scanRegion),
+      (attempt) => attempt.card,
+      options.matchesNeeded,
+      (attempt) => attempt.noMatchReason,
+    );
+    return await toOutcome(
+      { ...result.attempt, card: result.card },
+      result.attempts,
+      options.matchesNeeded,
+    );
+  } finally {
+    releaseImagesBeforeLatest(capturedImages);
+  }
+}
+
+function releaseImagesBeforeLatest(images: CapturedFrame["image"][]): void {
+  const latestImage = images.at(-1);
+  for (const image of new Set(images)) {
+    if (image !== latestImage) image.dispose();
+  }
 }

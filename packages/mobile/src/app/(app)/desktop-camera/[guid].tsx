@@ -65,13 +65,17 @@ export default function DesktopCameraScreen() {
         await waitUntilCardSettles({
           observeCard: async () => {
             const image = await grabLiveFrame();
-            const detection = await detectCornersInImage(image, image.width, image.height);
-            return {
-              cardPresent: detection.cardPresent,
-              contour: detection.contour,
-              frameLongSidePx: Math.max(image.width, image.height),
-              sharpness: detection.sharpness,
-            };
+            try {
+              const detection = await detectCornersInImage(image, image.width, image.height);
+              return {
+                cardPresent: detection.cardPresent,
+                contour: detection.contour,
+                frameLongSidePx: Math.max(image.width, image.height),
+                sharpness: detection.sharpness,
+              };
+            } finally {
+              image.dispose();
+            }
           },
           maxWaitMs: maxCardSettleWaitMs,
           isCancelled: isSuperseded,
@@ -85,7 +89,11 @@ export default function DesktopCameraScreen() {
       setFlash(true);
       if (flashTimer.current) clearTimeout(flashTimer.current);
       flashTimer.current = setTimeout(() => setFlash(false), CAPTURE_FLASH_MS);
-      return imageToJpegTempFile(image, PHONE_CAMERA_JPEG_QUALITY);
+      try {
+        return await imageToJpegTempFile(image, PHONE_CAMERA_JPEG_QUALITY);
+      } finally {
+        image.dispose();
+      }
     },
     [photoOutput, grabLiveFrame, sharpnessBaseline],
   );

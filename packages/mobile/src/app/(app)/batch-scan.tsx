@@ -115,7 +115,7 @@ export default function BatchScanScreen() {
         previewSize.width > 0 && previewSize.height > 0 ? previewSize.width / previewSize.height : undefined,
       );
       setIsCapturing(false);
-      await batch.processPhoto(frame);
+      await batch.processPhoto(frame).finally(() => frame.image.dispose());
     } catch {
       setIsCapturing(false);
       showToast({ message: t("batchScan.captureFailed"), tone: "destructive" });

@@ -75,18 +75,22 @@ export function useLiveCorners(
       const startedAt = Date.now();
       void grabLiveFrame()
         .then(async (image) => {
-          if (pausedRef.current) return;
-          const detection = await detectCornersInImage(image, image.width, image.height);
-          if (cancelled || pausedRef.current) return;
-          const next =
-            detection.cardPresent && detection.contour
-              ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
-              : null;
-          show(next);
-          onDetectionRef.current?.(next);
           try {
-            await onLiveFrameRef.current?.(image, next !== null);
-          } catch {}
+            if (pausedRef.current) return;
+            const detection = await detectCornersInImage(image, image.width, image.height);
+            if (cancelled || pausedRef.current) return;
+            const next =
+              detection.cardPresent && detection.contour
+                ? { contour: detection.contour, frameWidth: image.width, frameHeight: image.height }
+                : null;
+            show(next);
+            onDetectionRef.current?.(next);
+            try {
+              await onLiveFrameRef.current?.(image, next !== null);
+            } catch {}
+          } finally {
+            image.dispose();
+          }
         })
         .catch(() => {
           if (cancelled) return;
