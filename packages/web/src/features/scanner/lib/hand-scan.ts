@@ -1,9 +1,16 @@
-import { HAND_SCAN_FINGERPRINT_SIZE } from "@/lib/constants/scanner";
+import {
+  HAND_SCAN_FINGERPRINT_SIZE,
+  HAND_SCAN_TRACKING_IMAGE_SIZE,
+} from "@/lib/constants/scanner";
 import {
   HAND_SCAN_BINS_STORAGE_KEY,
   HAND_SCAN_STORAGE_KEY,
 } from "@/lib/constants/storage-keys";
-import { contourToPoints, type CardContour } from "@magic-vault/shared";
+import {
+  contourToPoints,
+  type CardContour,
+  type RgbaImage,
+} from "@magic-vault/shared";
 import { createStoredFlag } from "@/lib/stored-flag";
 
 export const useHandScan = createStoredFlag(HAND_SCAN_STORAGE_KEY, {
@@ -13,6 +20,19 @@ export const useHandScan = createStoredFlag(HAND_SCAN_STORAGE_KEY, {
 export const useHandScanBins = createStoredFlag(HAND_SCAN_BINS_STORAGE_KEY);
 
 let fingerprintCanvas: HTMLCanvasElement | null = null;
+let trackingCanvas: HTMLCanvasElement | null = null;
+
+export function handScanTrackingPixels(frame: HTMLCanvasElement): RgbaImage | null {
+  trackingCanvas ??= document.createElement("canvas");
+  if (trackingCanvas.width !== HAND_SCAN_TRACKING_IMAGE_SIZE) {
+    trackingCanvas.width = HAND_SCAN_TRACKING_IMAGE_SIZE;
+    trackingCanvas.height = HAND_SCAN_TRACKING_IMAGE_SIZE;
+  }
+  const ctx = trackingCanvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(frame, 0, 0, HAND_SCAN_TRACKING_IMAGE_SIZE, HAND_SCAN_TRACKING_IMAGE_SIZE);
+  return ctx.getImageData(0, 0, HAND_SCAN_TRACKING_IMAGE_SIZE, HAND_SCAN_TRACKING_IMAGE_SIZE);
+}
 
 export function contourFingerprint(
   canvas: HTMLCanvasElement,

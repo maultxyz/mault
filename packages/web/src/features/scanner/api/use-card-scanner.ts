@@ -23,6 +23,7 @@ import { startVideoPreviewLoop } from "@/features/scanner/lib/video-preview-loop
 import {
   contourFingerprint,
   fingerprintDistance,
+  handScanTrackingPixels,
 } from "@/features/scanner/lib/hand-scan";
 import { readScannerControlCode } from "@/features/scanner/lib/scanner-control-code";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
@@ -35,6 +36,7 @@ import {
   scanPageImageDataUrl,
 } from "@/features/scanner/lib/scan-page-card-image";
 import {
+  HAND_SCAN_CARD_TRACKING_STATUSES,
   HAND_SCAN_REARM_FINGERPRINT_DIFF,
   HAND_SCAN_TRACKING_STATUSES,
   SCANNABLE_STATUSES,
@@ -55,6 +57,7 @@ import type {
   DocumentScannerFeedTiming,
   DocumentScanSavedImages,
   EarlyRoutedScan,
+  QueuedHandScanCard,
   ScanSecondAttemptHoldView,
   SettledCardCapture,
   VideoPreviewLoop,
@@ -71,6 +74,10 @@ import {
   type CardContour,
   type CornerDetection,
   type ScanTiming,
+  cardFingerprint,
+  createHandScanCardTracker,
+  HAND_SCAN_MAX_QUEUED_CARDS,
+  HAND_SCAN_OBSERVATION_INTERVAL_MS,
   HAND_SCAN_MAX_CORNER_SHIFT_RATIO,
   HAND_SCAN_REARM_SHIFT_RATIO,
   HAND_SCAN_REMOVAL_TICKS,
@@ -142,6 +149,7 @@ export function useCardScanner({
   autoCapture = false,
   skipDuplicateCheck = false,
   holdsHandScanRepeats = false,
+  tracksHandScannedCards = false,
   pileScope = null,
   pausesForSecondAttempt = false,
 }: CardScannerOptions = {}) {
@@ -233,7 +241,12 @@ export function useCardScanner({
   skipDuplicateCheckRef.current = skipDuplicateCheck;
   const holdsHandScanRepeatsRef = useRef(holdsHandScanRepeats);
   holdsHandScanRepeatsRef.current = holdsHandScanRepeats;
-  const holdsRepeatCards = () => autoCaptureRef.current && holdsHandScanRepeatsRef.current;
+  const tracksHandScannedCardsRef = useRef(tracksHandScannedCards);
+  tracksHandScannedCardsRef.current = tracksHandScannedCards;
+  const holdsRepeatCards = () => 
+    autoCaptureRef.current &&
+    holdsHandScanRepeatsRef.current &&
+    !tracksHandScannedCardsRef.current;
   const handScanArmedRef = useRef(true);
   const handScanStableTicksRef = useRef(0);
   const handScanAbsentTicksRef = useRef(0);
@@ -241,6 +254,16 @@ export function useCardScanner({
   const handScanCapturedContourRef = useRef<CardContour | null>(null);
   const handScanCapturedFingerprintRef = useRef<Float32Array | null>(null);
   const captureCardRef = useRef<() => void>(() => {});
+  const isTrackingHandScannedCards = tracksHandScannedCards && autoCapture;
+  const [handScanSharpnessBaseline] = useState(() => createSharpnessBaseline());
+  const [handScanCardTracker] = useState(() =>
+    createHandScanCardTracker({ sharpnessBaseline: handScanSharpnessBaseline }),
+  );
+  const queuedHandScanCardsRef = useRef<QueuedHandScanCard[]>([]);
+  const handScanFrameRef = useRef<HTMLCanvasElement | null>(null);
+  const handScanFullResolutionFrameRef = useRef<HTMLCanvasElement | null>(null);
+  const lastHandScanCardIdRef = useRef<string | null>(null);
+  const captureQueuedHandScanCardRef = useRef<() => void>(() => {});
 
   const scanRegion =
     scanRegionProp ?? device?.scanRegion ?? DEFAULT_SCAN_REGION;
@@ -476,6 +499,7 @@ export function useCardScanner({
       fromLiveVideo: boolean,
       documentScanImages?: DocumentScanSavedImages,
       settledCapture: SettledCardCapture | null = null,
+      queuedHandScanCard: QueuedHandScanCard | null = null,
     ) => {
       const isDocumentScan = !!documentScanImages;
       const searchesLikeLiveVideo = fromLiveVideo || isDocumentScan;
@@ -504,6 +528,10 @@ export function useCardScanner({
       let timingTransferred = false;
       let earlyRoute: EarlyRoutedScan | null = null;
       let isControlHandled = false;
+      const isLastHandScanCardAgain = (card: PlayingCardWithDistance | null) =>
+        queuedHandScanCard?.expectsDifferentCard === true &&
+        card !== null &&
+        lastHandScanCardIdRef.current === card.id;
       try {
         const workflowOutcome = await runScanWorkflow<HTMLCanvasElement, BrowserScanOutcome>({
           timing,
@@ -516,6 +544,7 @@ export function useCardScanner({
           applyControl: (command) => {
             isControlHandled = true;
             lastScannedCardIdRef.current = null;
+            lastHandScanCardIdRef.current = null;
             onControlCodeRef.current?.(command);
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
@@ -545,7 +574,7 @@ export function useCardScanner({
                 matchGameKeys: matchGameKeysRef.current,
               },
               ocrModeRef.current,
-              matchesNeededRef.current,
+              queuedHandScanCard ? DEFAULT_MATCHES_NEEDED : matchesNeededRef.current,
               isDocumentScan || checkBothOrientationsRef.current,
               gameKeyRef.current,
               searchesLikeLiveVideo ? orientationRef.current : null,
@@ -663,17 +692,27 @@ export function useCardScanner({
           },
           isRemoval: () => isRemovalRef.current?.() ?? false,
           remove: (outcome) => {
+            if (isLastHandScanCardAgain(outcome.card)) {
+              if (statusRef.current !== "paused") updateStatus("scanning");
+              return;
+            }
+            lastHandScanCardIdRef.current = outcome.card?.id ?? null;
             onRemovalRef.current?.(
               outcome.card ? [outcome.card, ...outcome.alternativeMatches] : [],
             );
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
           isDuplicate: (card) =>
-            checkDuplicate &&
-            (!allowDuplicates || holdsRepeatCards()) &&
-            !skipDuplicateCheckRef.current &&
-            lastScannedCardIdRef.current === card.id,
+            isLastHandScanCardAgain(card) ||
+            (checkDuplicate &&
+              (!allowDuplicates || holdsRepeatCards()) &&
+              !skipDuplicateCheckRef.current &&
+              lastScannedCardIdRef.current === card.id),
           duplicate: (outcome) => {
+            if (isLastHandScanCardAgain(outcome.card)) {
+              if (statusRef.current !== "paused") updateStatus("scanning");
+              return;
+            }
             setDuplicateCard(outcome.card);
             playLedRuleEvent("duplicate");
             if (statusRef.current !== "paused") updateStatus("duplicate");
@@ -739,6 +778,7 @@ export function useCardScanner({
           matched: (outcome) => {
             if (!outcome.card) return;
             lastScannedCardIdRef.current = outcome.card.id;
+            lastHandScanCardIdRef.current = outcome.card.id;
             timingTransferred = !!onSearchResultsRef.current;
             onSearchResultsRef.current?.(
               [outcome.card, ...outcome.alternativeMatches],
@@ -752,6 +792,7 @@ export function useCardScanner({
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
           unmatched: (outcome) => {
+            lastHandScanCardIdRef.current = null;
             playDingSound();
             timingTransferred = !!onNoMatchRef.current;
             onNoMatchRef.current?.(
@@ -776,6 +817,7 @@ export function useCardScanner({
           cardArrivedWhileCapturingRef.current = false;
           captureCardRef.current();
         }
+        captureQueuedHandScanCardRef.current();
       }
     },
     [
@@ -789,9 +831,41 @@ export function useCardScanner({
     ],
   );
 
+  const discardQueuedHandScanCards = useCallback(() => {
+    for (const { settled } of queuedHandScanCardsRef.current)
+      releaseCanvases([settled.frame, settled.fullResolutionFrame]);
+    queuedHandScanCardsRef.current = [];
+    handScanCardTracker.reset();
+  }, [handScanCardTracker]);
+
+  captureQueuedHandScanCardRef.current = () => {
+    if (isCapturingRef.current || queuedHandScanCardsRef.current.length === 0)
+      return;
+    if (statusRef.current === "error" || isAtScanLimitRef.current) {
+      discardQueuedHandScanCards();
+      return;
+    }
+    const queued = queuedHandScanCardsRef.current.shift()!;
+    isCapturingRef.current = true;
+    setDuplicateCard(null);
+    if (statusRef.current !== "paused") updateStatus("searching");
+    void performCapture(true, null, true, undefined, queued.settled, queued).finally(
+      () =>
+        releaseCanvases([
+          queued.settled.frame,
+          queued.settled.fullResolutionFrame,
+        ]),
+    );
+  };
+
+  useEffect(() => {
+    if (!isTrackingHandScannedCards) return;
+    return discardQueuedHandScanCards;
+  }, [isTrackingHandScannedCards, stream, discardQueuedHandScanCards]);
+
   useEffect(
     () => () => {
-      for (const ref of [settleFrameRef, sharpestSettleFrameRef, settleFullResolutionFrameRef, captureFullResolutionFrameRef]) {
+      for (const ref of [settleFrameRef, sharpestSettleFrameRef, settleFullResolutionFrameRef, captureFullResolutionFrameRef, handScanFrameRef, handScanFullResolutionFrameRef]) {
         if (ref.current) releaseCanvases([ref.current]);
         ref.current = null;
       }
@@ -812,6 +886,7 @@ export function useCardScanner({
 
     cameraGenerationRef.current += 1;
     sharpnessBaseline.reset();
+    handScanSharpnessBaseline.reset();
     let cancelled = false;
     let stopObservingResize: () => void = () => {};
     const video = videoRef.current;
@@ -893,13 +968,20 @@ export function useCardScanner({
       }
       video.srcObject = null;
     };
-  }, [stream, updateStatus, outlineAnimator, sharpnessBaseline]);
+  }, [stream, updateStatus, outlineAnimator, sharpnessBaseline, handScanSharpnessBaseline]);
 
   const liveDetectingRef = useRef(false);
   useEffect(() => {
     if (!stream) return;
+    let lastDetectionStartedAt = 0;
 
     const intervalId = setInterval(() => {
+      if (
+        isTrackingHandScannedCards &&
+        !handScanCardTracker.needsFastObservation() &&
+        Date.now() - lastDetectionStartedAt < SCANNER_LIVE_DETECTION_INTERVAL_MS
+      )
+        return;
       if (liveDetectingRef.current || getOnnxRuntimeFailure()) return;
       if (settleTimeoutRef.current !== null) return;
       const outlineVisible = stationIsVisible();
@@ -915,12 +997,19 @@ export function useCardScanner({
       if (!outlineVisible) drawLatestVideoFrame();
 
       liveDetectingRef.current = true;
-      detectCardCorners(canvas)
+      lastDetectionStartedAt = Date.now();
+      (isTrackingHandScannedCards
+        ? detectHandScannedCard(canvas)
+        : detectCardCorners(canvas)
+      )
         .then((detection) => {
           if (!isTrackedStatus()) return;
-          if (autoCaptureRef.current) trackHandScan(detection, canvas);
+          if (autoCaptureRef.current && !isTrackingHandScannedCards)
+            trackHandScan(detection, canvas);
           if (
-            !LIVE_DETECTION_STATUSES.includes(statusRef.current) ||
+            (!isTrackingHandScannedCards &&
+              !LIVE_DETECTION_STATUSES.includes(statusRef.current)) ||
+            statusRef.current === "paused" ||
             !stationIsVisible()
           ) {
             return;
@@ -938,7 +1027,50 @@ export function useCardScanner({
         .finally(() => {
           liveDetectingRef.current = false;
         });
-    }, SCANNER_LIVE_DETECTION_INTERVAL_MS);
+    }, isTrackingHandScannedCards
+      ? HAND_SCAN_OBSERVATION_INTERVAL_MS
+      : SCANNER_LIVE_DETECTION_INTERVAL_MS);
+
+    async function detectHandScannedCard(canvas: HTMLCanvasElement) {
+      const cameraGeneration = cameraGenerationRef.current;
+      drawLatestVideoFrame();
+      const frame = copyFrameInto(
+        (handScanFrameRef.current ??= document.createElement("canvas")),
+        canvas,
+      );
+      const fullResolutionFrame = handScanCardTracker.isWaitingForStillCard()
+        ? captureFullResolutionFrameInto(handScanFullResolutionFrameRef)
+        : null;
+      const detection = await detectCardCorners(frame);
+      if (
+        cameraGenerationRef.current !== cameraGeneration ||
+        !isTrackedStatus()
+      )
+        return detection;
+      const pixels = handScanTrackingPixels(frame);
+      if (!pixels) return detection;
+      const capture = handScanCardTracker.update({
+        contour: detection.cardPresent ? detection.contour : null,
+        frameWidth: frame.width,
+        frameHeight: frame.height,
+        sharpness: detection.sharpness,
+        fingerprintAt: (contour) =>
+          cardFingerprint(pixels, contour, frame.width, frame.height),
+        canCapture:
+          !isAtScanLimitRef.current &&
+          statusRef.current !== "paused" &&
+          queuedHandScanCardsRef.current.length < HAND_SCAN_MAX_QUEUED_CARDS,
+      });
+      if (!capture) return detection;
+      handScanFrameRef.current = null;
+      if (fullResolutionFrame) handScanFullResolutionFrameRef.current = null;
+      queuedHandScanCardsRef.current.push({
+        settled: { frame, detection, fullResolutionFrame },
+        expectsDifferentCard: capture.expectsDifferentCard,
+      });
+      captureQueuedHandScanCardRef.current();
+      return detection;
+    }
 
     function stationIsVisible() {
       return (
@@ -953,6 +1085,8 @@ export function useCardScanner({
     }
 
     function isTrackedStatus() {
+      if (isTrackingHandScannedCards)
+        return HAND_SCAN_CARD_TRACKING_STATUSES.includes(statusRef.current);
       return autoCaptureRef.current
         ? HAND_SCAN_TRACKING_STATUSES.includes(statusRef.current)
         : LIVE_DETECTION_STATUSES.includes(statusRef.current);
@@ -1027,7 +1161,14 @@ export function useCardScanner({
     }
 
     return () => clearInterval(intervalId);
-  }, [stream, outlineAnimator, drawLatestVideoFrame]);
+  }, [
+    stream,
+    outlineAnimator,
+    drawLatestVideoFrame,
+    captureFullResolutionFrameInto,
+    handScanCardTracker,
+    isTrackingHandScannedCards,
+  ]);
 
   const handleForceAddDuplicate = useCallback(() => {
     if (duplicateCard) {
@@ -1203,6 +1344,7 @@ export function useCardScanner({
       return;
 
     isCapturingRef.current = true;
+    handScanCardTracker.acceptCurrentCard();
     updateStatus("searching");
     setDuplicateCard(null);
 
@@ -1229,6 +1371,7 @@ export function useCardScanner({
     cameraSource,
     capturePhonePhotoThenSearch,
     captureDocumentScannerPageThenSearch,
+    handScanCardTracker,
   ]);
 
   const snapshotSettleFrame = useCallback((canvas: HTMLCanvasElement) => {

@@ -266,7 +266,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       case "settling":
         return t("scannerOverlay.settling");
       case "searching":
-        return t("scannerOverlay.identifyingCard");
+        return chrome.tracksHandScannedCards
+          ? t("scannerOverlay.handScanNextCard")
+          : t("scannerOverlay.identifyingCard");
       case "paused":
         return t("scannerOverlay.paused");
       case "duplicate":

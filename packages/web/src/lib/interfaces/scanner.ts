@@ -709,6 +709,12 @@ export interface ScannerControlsProps {
   flatbedScan?: FlatbedScanFlow;
   onCalibrateFlatbed?: () => void;
   onSetUpFeederCard?: () => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
+}
+
+export interface ScanDuplicatesSetting {
+  isAllowed: boolean;
+  onChange: (isAllowed: boolean) => void;
 }
 
 export interface ScannerControlButtonProps {
@@ -780,6 +786,7 @@ export interface ScannerOverlayProps {
   onConnectScannerCloud: (deviceGuid: string) => void;
   bluetoothSupported: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards?: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onEnableHandScan: () => void;
   sessionLive?: boolean;
@@ -1100,6 +1107,7 @@ export interface ScannerChromeContext {
   scansIntoPile: boolean;
   handScan: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onHandScanChange: (value: boolean) => void;
   handScanBins: boolean;
@@ -1304,6 +1312,7 @@ export interface ScanOptionsMenuProps {
   onOpenChange: (open: boolean) => void;
   setSubmenuOpen: boolean;
   onSetSubmenuOpenChange: (open: boolean) => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
 }
 
 export interface ScanOptionsSubmenuTriggerProps {
@@ -1390,6 +1399,11 @@ export interface SettledCardCapture {
   fullResolutionFrame?: HTMLCanvasElement | null;
 }
 
+export interface QueuedHandScanCard {
+  settled: SettledCardCapture;
+  expectsDifferentCard: boolean;
+}
+
 export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
@@ -1441,6 +1455,7 @@ export interface CardScannerOptions
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
   holdsHandScanRepeats?: boolean;
+  tracksHandScannedCards?: boolean;
   pileScope?: ScanPileScope | null;
   pausesForSecondAttempt?: boolean;
 }

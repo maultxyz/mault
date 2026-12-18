@@ -1358,6 +1358,10 @@
         "name": "Wiederholte Karten per Tippen hinzufügen",
         "description": "Beim Scannen von Hand: Ist eine Karte dieselbe Druckversion wie die zuletzt gespeicherte, wird sie nicht automatisch gespeichert. Auf Handys nennt ein Hinweis die Karte, und Tippen auf die Kamera (oder Exemplar hinzufügen) fügt ein weiteres Exemplar hinzu; am Desktop die Schaltfläche Erneut hinzufügen. Eine liegen gelassene Karte wird nie wiederholt hinzugefügt."
       },
+      "handScanCardTracking": {
+        "name": "Karten beim Ablegen scannen",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Karten können nacheinander abgelegt werden und werden je einmal gescannt. Eine liegen gelassene, verschobene oder von einer Hand verdeckte Karte wird nicht erneut gescannt, und ein weiteres Exemplar derselben Druckversion wird ohne Tippen hinzugefügt. Das ersetzt damit Wiederholte Karten per Tippen hinzufügen. Im Web warten Karten, die während der Erkennung einer früheren Karte abgelegt werden, in einer kurzen Warteschlange; in der App gilt das, wenn auch Videobild-Aufnahme am Handy aktiv ist."
+      },
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
         "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."

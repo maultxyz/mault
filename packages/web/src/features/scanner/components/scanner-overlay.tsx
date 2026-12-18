@@ -98,6 +98,7 @@ export function ScannerOverlay({
   onConnectScannerCloud,
   bluetoothSupported,
   handScanActive,
+  tracksHandScannedCards = false,
   flatbedScan,
   lastRoutedBin,
   onEnableHandScan,
@@ -442,6 +443,14 @@ export function ScannerOverlay({
           </StatusPill>
         );
       case "searching":
+        if (tracksHandScannedCards) {
+          return (
+            <StatusPill placement={pillPlacement}>
+              <IconCards className="size-3.5 shrink-0" />
+              <span>{t("scannerOverlay.handScanNextCard")}</span>
+            </StatusPill>
+          );
+        }
         return (
           <StatusPill placement={pillPlacement} variant="loading">
             <IconLoader2 className="size-3.5 animate-spin shrink-0" />
@@ -486,7 +495,13 @@ export function ScannerOverlay({
           return (
             <StatusPill placement={pillPlacement}>
               <IconCards className="size-3.5 shrink-0" />
-              <span>{t("scannerOverlay.handScanPrompt")}</span>
+              <span>
+                {t(
+                  tracksHandScannedCards
+                    ? "scannerOverlay.handScanDropPrompt"
+                    : "scannerOverlay.handScanPrompt",
+                )}
+              </span>
             </StatusPill>
           );
         }

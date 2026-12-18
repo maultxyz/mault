@@ -1156,6 +1156,7 @@
       "paused": "Pausiert",
       "error": "Fehler"
     },
+    "handScanNextCard": "Erfasst. Lege die nächste Karte ab.",
     "handScanBinLabel": "Ablegen in",
     "handScanBin": "Fach {{number}}",
     "pauseAction": "Pause",
@@ -3192,8 +3193,8 @@
         "description": "Schlüssel für die öffentliche API"
       },
       "notifications": {
-        "title": "Discord",
-        "description": "Discord-Kanäle, Warnungen und Benachrichtigungsregeln"
+        "title": "Benachrichtigungen",
+        "description": "Push-Benachrichtigungen, Discord-Kanäle, Warnungen und Regeln"
       },
       "sounds": {
         "title": "Scan-Sounds",

@@ -233,6 +233,13 @@ export const HAND_SCAN_TRACKING_STATUSES: ScannerStatus[] = [
   "duplicate",
 ];
 
+export const HAND_SCAN_CARD_TRACKING_STATUSES: ScannerStatus[] = [
+  ...HAND_SCAN_TRACKING_STATUSES,
+  "searching",
+];
+
+export const HAND_SCAN_TRACKING_IMAGE_SIZE = 256;
+
 export const LIVE_DETECTION_STATUSES: ScannerStatus[] = [
   "scanning",
   "settling",

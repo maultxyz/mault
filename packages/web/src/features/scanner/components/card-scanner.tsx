@@ -254,7 +254,9 @@ export function CardScanner({
     !piScan.state.autoFeed &&
     piScan.state.activity == null;
   const { recordScanOutcome } = useUnmatchedRateToast();
-  const isHandScanRepeatTapEnabled = useFeatureFlag("handScanRepeatTap");
+  const isHandScanCardTrackingEnabled = useFeatureFlag("handScanCardTracking");
+  const isHandScanRepeatTapEnabled =
+    useFeatureFlag("handScanRepeatTap") && !isHandScanCardTrackingEnabled;
   const usesPhoneUnmatchedScanRules =
     useFeatureFlag("phoneUnmatchedScans") && isMobile;
   const consecutiveUnmatchedScansRef = useRef(0);
@@ -398,6 +400,7 @@ export function CardScanner({
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
     holdsHandScanRepeats: isHandScanRepeatTapEnabled,
+    tracksHandScannedCards: isHandScanCardTrackingEnabled,
     pausesForSecondAttempt: isReady && !handScanActive && !scansIntoPile,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
@@ -1005,6 +1008,11 @@ export function CardScanner({
         isFeederMode ? () => setFeederCardSetupOpen(true) : undefined
       }
       orientation={isSideControls ? "vertical" : "horizontal"}
+      duplicatesSetting={
+        isConnected
+          ? undefined
+          : { isAllowed: allowDuplicates, onChange: setAllowDuplicates }
+      }
       status={displayStatus}
       isConnected={isConnected}
       isReady={isReady}
@@ -1234,6 +1242,7 @@ export function CardScanner({
           scansIntoPile,
           handScan,
           handScanActive,
+          tracksHandScannedCards: isHandScanCardTrackingEnabled && handScanActive,
           lastRoutedBin: visibleLastRoutedBin,
           onHandScanChange: setHandScan,
           handScanBins,
@@ -1298,6 +1307,10 @@ export function CardScanner({
       handScanActive ||
       (isFlatbedMode && !isConnected) ||
       isStandaloneFeederMode,
+    tracksHandScannedCards:
+      isHandScanCardTrackingEnabled &&
+      handScanActive &&
+      cameraSource === "local",
     flatbedScan: isFlatbedMode ? flatbedScan : undefined,
     lastRoutedBin: visibleLastRoutedBin,
     onEnableHandScan: () => setHandScan(true),

@@ -490,6 +490,8 @@
     "autoFeedOff": "Automatische Zufuhr ist deaktiviert - Karten manuell zuführen.",
     "scanByHand": "Per Hand scannen",
     "handScanPrompt": "Halte eine Karte ruhig unter die Kamera und nimm sie dann weg, um die nächste zu scannen.",
+    "handScanDropPrompt": "Lege Karten nacheinander ab. Jede neue Karte wird einmal gescannt, auch ein weiteres Exemplar.",
+    "handScanNextCard": "Erfasst. Lege die nächste Karte ab.",
     "handScanBinLabel": "Ablegen in",
     "handScanBin": "Fach {{number}}",
     "firmwareVersionMissing": "Die Firmware des Kartensortierers meldet keine Version. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",

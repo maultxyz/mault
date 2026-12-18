@@ -490,6 +490,8 @@
     "autoFeedOff": "L'alimentation auto est désactivée - alimente les cartes manuellement.",
     "scanByHand": "Scanner à la main",
     "handScanPrompt": "Tiens une carte immobile sous la caméra, puis retire-la pour scanner la suivante.",
+    "handScanDropPrompt": "Posez les cartes l’une après l’autre. Chaque nouvelle carte est scannée une fois, même un autre exemplaire.",
+    "handScanNextCard": "C’est bon. Posez la carte suivante.",
     "handScanBinLabel": "À ranger dans",
     "handScanBin": "Bac {{number}}",
     "firmwareVersionMissing": "Le firmware de la trieuse ne signale aucune version. Réimporte la dernière version de firmware/main/main.ino pour activer le scan.",
