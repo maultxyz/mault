@@ -962,6 +962,10 @@
         "title": "Impossible de trier la carte",
         "description": "Vérifie le trieur, puis touche Reprendre. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Impossible d’identifier la carte",
+        "description": "La recherche de carte n’a pas répondu à temps. Vérifiez votre connexion, puis touchez Reprendre."
+      },
       "emergency-stop": {
         "title": "Trieuse arrêtée",
         "stopped": "Retirez toute carte restée dans la trieuse, puis réinitialisez-la pour continuer.",

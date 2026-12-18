@@ -45,6 +45,26 @@ export async function loadStoredCollectionCardCounts(
   );
 }
 
+export async function loadStoredCollectionCardCount(
+  orgId: string,
+  collectionGuid: string,
+): Promise<number | null> {
+  const result = await singleStatementDb.execute(sql`
+    SELECT (s.stats ->> 'totalCount')::int AS card_count
+    FROM ${collections} c
+    JOIN ${collectionCardStats} s ON s.collection_id = c.id
+    WHERE c.org_id = ${orgId}
+      AND c.guid = ${collectionGuid}::uuid
+      AND c.is_deleted = false
+      AND s.stats ->> 'totalCount' IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM ${collectionCardStatsDirty} d WHERE d.collection_id = c.id
+      )
+  `);
+  const [row] = result.rows as { card_count: number }[];
+  return row ? row.card_count : null;
+}
+
 export function readStoredCardStats(
   collection: CatalogJoinScope & { id: number },
   pricing: OrgPricing,
