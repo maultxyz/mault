@@ -116,6 +116,7 @@ export const SCANNER_TIPS: ScannerTip[] = [
   { key: "sorter", icon: "sorter" },
 ];
 export const NOT_FOIL_OPTION_VALUE = "";
+export const BATCH_SCAN_TRADITIONAL_FOIL_TYPE = "Traditional";
 
 export const CAMERA_CONTROL_SIZE = Platform.OS === "android" ? 48 : 44;
 export const CAMERA_SESSION_CHIP_HEIGHT = 36;
