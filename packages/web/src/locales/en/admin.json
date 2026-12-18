@@ -1357,6 +1357,10 @@
       "handScanRepeatTap": {
         "name": "Tap to add repeat cards",
         "description": "While hand-scanning: when a card is the same printing as the last saved card, it is not saved automatically. On phones a notice names it and tapping the camera (or Add copy) adds another copy; on desktop the Add again button does. A card left in view is never added over and over."
+      },
+      "scanPileSwipeActions": {
+        "name": "Swipe actions in the pile",
+        "description": "On phones (app and mobile web): swipe a card in the pile to the left to remove it or open its actions, without opening each card first. Tapping a card still opens its actions."
       }
     },
     "rolloutAge": {

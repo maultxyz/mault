@@ -95,6 +95,12 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
   },
 };
 
+export const PUSH_DEVICE_REGISTRATION_RATE_LIMIT_REQUESTS = 10;
+export const PUSH_DEVICE_REGISTRATION_RATE_LIMIT_WINDOW_MS = 60_000;
+export const PUSH_DEVICE_REGISTRATION_RATE_LIMIT_MAX_ENTRIES = 10_000;
+export const PUSH_DEVICE_REGISTRATION_RATE_LIMITED_MESSAGE =
+  "Too many push notification updates. Wait a minute and try again.";
+
 export const PUSH_DEVICE_INVALID_MESSAGE = "Invalid push notification device.";
 export const PUSH_DEVICE_IMPERSONATING_MESSAGE = "Push notifications can't be set up while impersonating.";
 export const PUSH_NOTIFICATIONS_UNAVAILABLE_MESSAGE = "Push notifications aren't available.";

@@ -1357,6 +1357,10 @@
       "handScanRepeatTap": {
         "name": "Toucher pour ajouter les cartes répétées",
         "description": "En scan à la main : quand une carte est la même impression que la dernière carte enregistrée, elle n’est pas enregistrée automatiquement. Sur téléphone, un message l’indique et toucher la caméra (ou Ajouter un exemplaire) ajoute un autre exemplaire ; sur ordinateur, c’est le bouton Ajouter à nouveau. Une carte laissée en vue n’est jamais ajoutée encore et encore."
+      },
+      "scanPileSwipeActions": {
+        "name": "Actions par balayage dans la pile",
+        "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."
       }
     },
     "rolloutAge": {

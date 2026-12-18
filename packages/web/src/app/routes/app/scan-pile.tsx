@@ -3,12 +3,14 @@ import { CardImage } from "@/components/card-image";
 import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { MobileListRow } from "@/components/mobile-list-row";
+import { MobileSwipeRowActions } from "@/components/mobile-swipe-row-actions";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
@@ -32,7 +34,7 @@ import {
   type PlayingCard,
   type ScanPileCard,
 } from "@magic-vault/shared";
-import { IconAlbum, IconBox, IconCards, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconAlbum, IconBox, IconCards, IconDots, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,6 +42,8 @@ import { Link, Navigate } from "react-router-dom";
 
 export default function ScanPilePage() {
   const { t } = useTranslation("scanner");
+  const { t: tCommon } = useTranslation("common");
+  const hasSwipeActions = useFeatureFlag("scanPileSwipeActions");
   const isMobile = useIsMobile();
   const scanPile = useScanPile();
   const filing = useScanPileFiling(scanPile);
@@ -172,28 +176,45 @@ export default function ScanPilePage() {
               </h2>
               <div className={MOBILE_LIST_CLASS}>
                 {cards.map((card) => (
-                  <MobileListRow
+                  <MobileSwipeRowActions
                     key={card.scanId}
-                    label={card.card.name}
-                    description={[card.card.setName, usesSeveralGroups ? languageName(card.lang) : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    leading={
-                      <span className="relative block aspect-[5/7] w-9 shrink-0 overflow-hidden rounded-sm">
-                        {card.card.image?.small || card.card.image?.normal ? (
-                          <CardImage
-                            src={card.card.image?.small || card.card.image?.normal}
-                            alt={card.card.name}
-                            className="absolute inset-0"
-                          />
-                        ) : (
-                          <ScanPhoto src={card.capturedImageUrl} alt={card.card.name} className="absolute inset-0" />
-                        )}
-                      </span>
-                    }
-                    disabled={filing.progress != null}
-                    onClick={() => setOpenCardScanId(card.scanId)}
-                  />
+                    disabled={!hasSwipeActions || filing.progress != null}
+                    actions={[
+                      {
+                        label: tCommon("a11y.moreActions"),
+                        icon: <IconDots aria-hidden className="size-5" />,
+                        onClick: () => setOpenCardScanId(card.scanId),
+                      },
+                      {
+                        label: t("scanPile.remove"),
+                        icon: <IconTrash aria-hidden className="size-5" />,
+                        destructive: true,
+                        onClick: () => removeCard(card),
+                      },
+                    ]}
+                  >
+                    <MobileListRow
+                      label={card.card.name}
+                      description={[card.card.setName, usesSeveralGroups ? languageName(card.lang) : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      leading={
+                        <span className="relative block aspect-[5/7] w-9 shrink-0 overflow-hidden rounded-sm">
+                          {card.card.image?.small || card.card.image?.normal ? (
+                            <CardImage
+                              src={card.card.image?.small || card.card.image?.normal}
+                              alt={card.card.name}
+                              className="absolute inset-0"
+                            />
+                          ) : (
+                            <ScanPhoto src={card.capturedImageUrl} alt={card.card.name} className="absolute inset-0" />
+                          )}
+                        </span>
+                      }
+                      disabled={filing.progress != null}
+                      onClick={() => setOpenCardScanId(card.scanId)}
+                    />
+                  </MobileSwipeRowActions>
                 ))}
               </div>
             </section>
