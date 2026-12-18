@@ -14,7 +14,6 @@ import {
   scanPileCardOf,
   CARD_SEARCH_ALL_LANGUAGES,
   correctedScanFoilType,
-  resolveScanFoilType,
 } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
@@ -112,16 +111,16 @@ export function useBatchScan(initialMode: BatchScanMode) {
           const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
           const hasMatch = Boolean(outcome.card);
           const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
-          const detectedFoilType = outcome.card ? resolvedScanFoilType({
+          const detectedFoilType = outcome.card ? resolveScanFoilType({
             card: outcome.card,
             sessionFoilType: null,
             foilDetection: null,
             fallbackFoilTypes:
-              scanGame?.foiltypes ?? [],
+              scanGame?.foilTypes ?? [],
             gameKey: scanGame?.key,
-            printedFoilMarker: outcome.matched?.diagnosrtics.printedFoilMarker,
+            printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
             isNudgeFoilDetectionEnabled: false,
-            isFoilStarDetectionEnabled ?? false,
+            isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
                                                                        })
             : null;
           
@@ -157,7 +156,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     );
 
   const setFoilType = (key: string, foilType: string | null) =>
-    updatedCard(key, { foilType });
+    updateCard(key, { foilType });
   
   const correctCard = (key: string, correctedCard: PlayingCard) =>
     setCards((current) =>
@@ -279,6 +278,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     processPhoto,
     reset,
     toggleIncluded,
+    setFoilType,
     correctCard,
     save,
   };
