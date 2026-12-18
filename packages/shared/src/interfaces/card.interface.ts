@@ -69,6 +69,11 @@ export interface CardFinish {
   stamp?: string | null;
 }
 
+export interface ScanFinishChoices {
+  allowsNonFoil: boolean;
+  foilTypes: string[];
+}
+
 export interface PlayingCard {
   id: string;
   name: string;

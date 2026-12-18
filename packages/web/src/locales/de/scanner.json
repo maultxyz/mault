@@ -1587,6 +1587,9 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "finish": "Veredelung",
+    "finishButton": "Veredelung: {{finish}}",
+    "nonFoil": "Nicht-Foil",
     "cardDetails": "Kartendetails",
     "searchForCard": "Richtige Karte suchen",
     "chip": "{{game}}-Stapel",

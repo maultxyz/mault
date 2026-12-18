@@ -1,17 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { comesInFoilAndPlain, detectedFoilFamily } from "@magic-vault/shared";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SelectField } from "@/components/ui/select-field";
 import { Skeleton } from "@/components/ui/skeleton";
-import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
+import { batchScanFinishChoices, canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
-import { BATCH_SCAN_THUMBNAIL_WIDTH, NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
+import { BATCH_SCAN_THUMBNAIL_WIDTH } from "@/lib/constants/scanner";
 import { CARD_THUMBNAIL_RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { CHECKBOX_INDICATOR_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { BatchScanRowProps } from "@/lib/interfaces/scanner";
@@ -21,11 +20,10 @@ export function BatchScanRow({
   index,
   card,
   isRemoveMode,
-  gameKey,
   gameFoilTypes,
   onToggleIncluded,
-  onCorrect,
-  onChangeFoilType,
+  onOpen,
+  onChooseFinish,
 }: BatchScanRowProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -47,11 +45,7 @@ export function BatchScanRow({
       : null;
   const rowAccessibilityLabel = [`${index + 1}. ${title}`, subtitle, statusPillLabel].filter(Boolean).join(", ");
   const canInclude = canIncludeBatchScanCard(card, isRemoveMode);
-  const hasFoilSupport =
-    gameFoilTypes.length > 0 || !!matchedCard?.foilTypes?.length || !!matchedCard?.foilOnlyFoilType;
-  const primaryFoilType = matchedCard
-    ? (matchedCard.foilOnlyFoilType ?? detectedFoilFamily(matchedCard, gameFoilTypes, gameKey))
-    : null;
+  const finishChoices = isRemoveMode || isWorking ? null : batchScanFinishChoices(card, gameFoilTypes);
 
   return (
     <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm, gap: SPACING.sm }}>
@@ -69,9 +63,9 @@ export function BatchScanRow({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={rowAccessibilityLabel}
-          accessibilityHint={onCorrect ? t("batchScan.correctHint") : undefined}
-          disabled={isWorking || !onCorrect}
-          onPress={onCorrect}
+          accessibilityHint={t("batchScan.openCardHint")}
+          disabled={isWorking}
+          onPress={onOpen}
           style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? 0.7 : 1 })}
         >
           <AppText size="sm" weight="semibold" tone="secondary" style={{ width: 20, textAlign: "center" }}>
@@ -109,17 +103,15 @@ export function BatchScanRow({
               />
             ) : null}
           </View>
-          {isWorking ? null : <Icon name="edit" size={16} color={colors.foregroundSecondary} />}
+          {isWorking ? null : <Icon name="chevron" size={16} color={colors.foregroundSecondary} />}
         </Pressable>
       </View>
-      {!isRemoveMode && !isWorking && matchedCard && hasFoilSupport && primaryFoilType && comesInFoilAndPlain(matchedCard) ? (
-        <SegmentedControl
-          options={[
-            { value: NOT_FOIL_OPTION_VALUE, label: t("batchScan.nonFoil") },
-            { value: primaryFoilType, label: primaryFoilType },
-          ]}
-          value={card.foilType ? primaryFoilType : NOT_FOIL_OPTION_VALUE}
-          onChange={(value) => onChangeFoilType(value === NOT_FOIL_OPTION_VALUE ? null : value)}
+      {finishChoices ? (
+        <SelectField
+          accessibilityLabel={`${t("batchScan.finish")}, ${index + 1}`}
+          value={card.foilType ?? t("batchScan.nonFoil")}
+          placeholder={t("batchScan.finish")}
+          onPress={onChooseFinish}
         />
       ) : null}
     </View>

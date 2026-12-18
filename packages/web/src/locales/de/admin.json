@@ -1361,6 +1361,14 @@
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
         "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."
+      },
+      "batchScanRedetect": {
+        "name": "Karte im Fotoscan erneut erkennen",
+        "description": "In der Prüfung des Fotoscans der mobilen App: Das Korrekturblatt einer Karte bietet Karte erneut erkennen an. Es sucht die Ecken der Karte im Foto erneut und gleicht sie neu ab. Hilfreich, wenn Umriss oder Treffer falsch waren."
+      },
+      "scanPileFinish": {
+        "name": "Veredelung im Stapel",
+        "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
       }
     },
     "rolloutAge": {

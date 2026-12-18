@@ -18,7 +18,7 @@ import { MobileScanOptionSheet } from "@/features/scanner/components/mobile-scan
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_SCAN_PATH } from "@/lib/constants/nav";
-import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scanner";
+import { NO_STORAGE_LOCATION_OPTION_VALUE, NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { catalogCardPath } from "@/lib/constants/search";
 import type { CreateCollectionPrefill } from "@/lib/interfaces/collections";
 import type { ScanPileFilingGroup } from "@/lib/interfaces/scanner";
@@ -30,11 +30,22 @@ import {
   LANGUAGE_LABELS,
   scanPileAlternativeKey,
   scanPileGroupKey,
+  scanFinishChoices,
+  scanPileCardWithFinish,
   swappedScanPileCard,
   type PlayingCard,
   type ScanPileCard,
 } from "@magic-vault/shared";
-import { IconAlbum, IconBox, IconCards, IconDots, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import {
+  IconAlbum,
+  IconBox,
+  IconCards,
+  IconDots,
+  IconPlus,
+  IconSearch,
+  IconSparkles,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +55,7 @@ export default function ScanPilePage() {
   const { t } = useTranslation("scanner");
   const { t: tCommon } = useTranslation("common");
   const hasSwipeActions = useFeatureFlag("scanPileSwipeActions");
+  const hasFinishChoice = useFeatureFlag("scanPileFinish");
   const isMobile = useIsMobile();
   const scanPile = useScanPile();
   const filing = useScanPileFiling(scanPile);
@@ -52,6 +64,7 @@ export default function ScanPilePage() {
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [choosingLocation, setChoosingLocation] = useState(false);
   const [openCardScanId, setOpenCardScanId] = useState<string | null>(null);
+  const [choosingFinishScanId, setChoosingFinishScanId] = useState<string | null>(null);
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
   const [collectionPrefill, setCollectionPrefill] = useState<CreateCollectionPrefill | null>(null);
 
@@ -60,6 +73,11 @@ export default function ScanPilePage() {
   const languageName = (lang: string) =>
     lang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[lang] ?? lang);
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
+  const finishChoicesOf = (card: ScanPileCard | null) =>
+    hasFinishChoice && card
+      ? scanFinishChoices(card.card, games.find((game) => game.key === card.gameKey)?.foilTypes ?? [], card.foilType)
+      : null;
+  const finishLabel = (card: ScanPileCard) => card.foilType ?? t("scanPile.nonFoil");
   const cards = scanPile.cards;
   const pileValue = cards.reduce<number | null>((sum, card) => {
     const price = priceOf(card.card, { isFoil: card.isFoil, foilType: card.foilType }, card.condition);
@@ -74,6 +92,8 @@ export default function ScanPilePage() {
     filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const openCard = cards.find((card) => card.scanId === openCardScanId) ?? null;
   const correctingCard = cards.find((card) => card.scanId === correctingScanId) ?? null;
+  const choosingFinishCard = cards.find((card) => card.scanId === choosingFinishScanId) ?? null;
+  const choosingFinishChoices = finishChoicesOf(choosingFinishCard);
   const storageLocationName =
     filing.storageLocations.find((location) => location.guid === filing.storageLocationGuid)?.name ??
     t("scanPile.noStorageLocation");
@@ -195,7 +215,11 @@ export default function ScanPilePage() {
                   >
                     <MobileListRow
                       label={card.card.name}
-                      description={[card.card.setName, usesSeveralGroups ? languageName(card.lang) : null]
+                      description={[
+                        card.card.setName,
+                        usesSeveralGroups ? languageName(card.lang) : null,
+                        hasFinishChoice ? card.foilType : null,
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                       leading={
@@ -296,6 +320,18 @@ export default function ScanPilePage() {
         footer={
           openCard && (
             <>
+              {finishChoicesOf(openCard) && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setOpenCardScanId(null);
+                    setChoosingFinishScanId(openCard.scanId);
+                  }}
+                >
+                  <IconSparkles />
+                  {t("scanPile.finishButton", { finish: finishLabel(openCard) })}
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -318,6 +354,25 @@ export default function ScanPilePage() {
             </>
           )
         }
+      />
+      <MobileScanOptionSheet
+        open={choosingFinishChoices != null}
+        onOpenChange={(open) => {
+          if (!open) setChoosingFinishScanId(null);
+        }}
+        title={t("scanPile.finish")}
+        description={choosingFinishCard?.card.name}
+        options={[
+          ...(choosingFinishChoices?.allowsNonFoil ? [{ value: NOT_FOIL_OPTION_VALUE, label: t("scanPile.nonFoil") }] : []),
+          ...(choosingFinishChoices?.foilTypes ?? []).map((foilType) => ({ value: foilType, label: foilType })),
+        ]}
+        selectedValue={choosingFinishCard?.foilType ?? NOT_FOIL_OPTION_VALUE}
+        onSelect={(value) => {
+          if (choosingFinishCard) {
+            scanPile.replace(choosingFinishCard.scanId, scanPileCardWithFinish(value === NOT_FOIL_OPTION_VALUE ? null : value));
+          }
+          setChoosingFinishScanId(null);
+        }}
       />
       <Dialog
         drawerOnMobile={false}
