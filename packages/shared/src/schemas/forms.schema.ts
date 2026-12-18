@@ -381,6 +381,7 @@ export const orgSettingsDraftFormSchema = z.object({
   highAccuracyScans: z.boolean(),
   foilDetectionEnabled: z.boolean(),
   foilLightingCheckEnabled: z.boolean(),
+  foilGlintCheckEnabled: z.boolean(),
   foilStarDetectionEnabled: z.boolean(),
   scanLedsEnabled: z.boolean(),
   saveFullResolutionScanPhotos: z.boolean(),

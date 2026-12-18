@@ -93,14 +93,18 @@ export function resolveScanFoilType({
   printedFoilMarker,
   isNudgeFoilDetectionEnabled,
   isLightingFoilDetectionEnabled = false,
+  isGlintFoilDetectionEnabled = false,
   isFoilStarDetectionEnabled,
 }: ScanFoilTypeInput): string | null {
+  const isDetectionMethodEnabled =
+    foilDetection?.method === "lighting"
+      ? isLightingFoilDetectionEnabled
+      : foilDetection?.method === "glint"
+        ? isGlintFoilDetectionEnabled
+        : isNudgeFoilDetectionEnabled;
   const isFoilDetected =
     !card.hasNoFoilPrinting &&
-    (((foilDetection?.method === "lighting"
-      ? isLightingFoilDetectionEnabled
-      : isNudgeFoilDetectionEnabled) &&
-      foilDetection?.isFoilDetected === true) ||
+    ((isDetectionMethodEnabled && foilDetection?.isFoilDetected === true) ||
       (isFoilStarDetectionEnabled && printedFoilMarker?.marker === "star"));
   if (sessionFoilType || card.foilOnlyFoilType || !isFoilDetected) {
     return scanFoilType(card, sessionFoilType);

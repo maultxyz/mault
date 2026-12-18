@@ -1,11 +1,15 @@
-import type { OrgSettings } from "@magic-vault/shared";
+import { FOIL_CHECK_SETTING_KEYS } from "./constants/foil-check-settings";
+import type { FoilCheckSettings } from "./interfaces/foil-check-settings";
 
 export function exclusiveFoilCheckSettings(
-  requested: Required<Pick<OrgSettings, "foilDetectionEnabled" | "foilLightingCheckEnabled">>,
-  wasFoilLightingCheckEnabled: boolean,
-): Required<Pick<OrgSettings, "foilDetectionEnabled" | "foilLightingCheckEnabled">> {
-  if (!requested.foilDetectionEnabled || !requested.foilLightingCheckEnabled) return requested;
-  return wasFoilLightingCheckEnabled
-    ? { foilDetectionEnabled: true, foilLightingCheckEnabled: false }
-    : { foilDetectionEnabled: false, foilLightingCheckEnabled: true };
+  requested: FoilCheckSettings,
+  saved: FoilCheckSettings,
+): FoilCheckSettings {
+  const requestedKeys = FOIL_CHECK_SETTING_KEYS.filter((key) => requested[key]);
+  const keptKey = requestedKeys.find((key) => !saved[key]) ?? requestedKeys[0];
+  return {
+    foilDetectionEnabled: keptKey === "foilDetectionEnabled",
+    foilLightingCheckEnabled: keptKey === "foilLightingCheckEnabled",
+    foilGlintCheckEnabled: keptKey === "foilGlintCheckEnabled",
+  };
 }

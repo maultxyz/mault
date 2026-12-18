@@ -1,5 +1,5 @@
 import { fitFrameToContainer } from "@/features/calibration/lib/scan-region-geometry";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   FrameSize,
   UseCameraFrameCanvasOptions,
@@ -18,6 +18,26 @@ export function useCameraFrameCanvas({
   flipCameraRef.current = flipCamera;
   const [videoSize, setVideoSize] = useState<FrameSize | null>(null);
   const [phonePhotoSize, setPhonePhotoSize] = useState<FrameSize | null>(null);
+
+  const drawCurrentFrame = useCallback(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!video || !canvas || !context) return;
+    if (!video.srcObject || video.readyState < video.HAVE_ENOUGH_DATA) return;
+    const { videoWidth, videoHeight } = video;
+    context.save();
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate(flipCameraRef.current ? (3 * Math.PI) / 2 : Math.PI / 2);
+    context.drawImage(
+      video,
+      -videoWidth / 2,
+      -videoHeight / 2,
+      videoWidth,
+      videoHeight,
+    );
+    context.restore();
+  }, []);
 
   useEffect(() => {
     if (!stream) return;
@@ -47,21 +67,7 @@ export function useCameraFrameCanvas({
         }
 
         const loop = () => {
-          const c = canvasRef.current;
-          const ctx = c?.getContext("2d");
-          if (c && ctx && video.readyState >= video.HAVE_ENOUGH_DATA) {
-            ctx.save();
-            ctx.translate(c.width / 2, c.height / 2);
-            ctx.rotate(flipCameraRef.current ? (3 * Math.PI) / 2 : Math.PI / 2);
-            ctx.drawImage(
-              video,
-              -videoWidth / 2,
-              -videoHeight / 2,
-              videoWidth,
-              videoHeight,
-            );
-            ctx.restore();
-          }
+          drawCurrentFrame();
           rafRef.current = requestAnimationFrame(loop);
         };
         rafRef.current = requestAnimationFrame(loop);
@@ -74,7 +80,7 @@ export function useCameraFrameCanvas({
       rafRef.current = 0;
       video.srcObject = null;
     };
-  }, [stream]);
+  }, [stream, drawCurrentFrame]);
 
   useEffect(() => {
     if (!phonePhotoUrl) return;
@@ -104,5 +110,12 @@ export function useCameraFrameCanvas({
     };
   }, [phonePhotoUrl]);
 
-  return { videoRef, frameRef, canvasRef, videoSize, phonePhotoSize };
+  return {
+    videoRef,
+    frameRef,
+    canvasRef,
+    videoSize,
+    phonePhotoSize,
+    drawCurrentFrame,
+  };
 }

@@ -752,6 +752,20 @@
     "label": "Zoom",
     "description": "Zoom in until the card fills most of the scan box. More pixels on the card means a better match; leave a small margin so the edges stay in view."
   },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Exposure",
+      "value": "{{value}} ms",
+      "autoOnHelp": "Auto changes the exposure whenever the light changes, so the same card can look brighter or darker from one scan to the next. Turn Auto off to lock it at the current exposure.",
+      "autoOffHelp": "Exposure is locked at {{value}}. Slide until the card is bright without washing out its light areas. Turn Auto on if the light around the scanner changes."
+    },
+    "whiteBalance": {
+      "label": "White balance",
+      "value": "{{value}} K",
+      "autoOnHelp": "Auto shifts the colors to suit whatever is in view, so a card's colors can change between scans. Turn Auto off to lock it at the current white balance.",
+      "autoOffHelp": "White balance is locked at {{value}}. Slide until a white card border looks white. Turn Auto on if the light around the scanner changes."
+    }
+  },
   "stations": {
     "label": "Sorter {{number}}",
     "tabsLabel": "Sorters",

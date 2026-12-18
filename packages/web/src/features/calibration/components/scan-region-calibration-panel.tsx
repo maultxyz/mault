@@ -13,6 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useCameraFrameCanvas } from "@/features/calibration/api/use-camera-frame-canvas";
 import { CameraPrintingScore } from "@/features/calibration/components/camera-printing-score";
+import { FoilGlintCalibration } from "@/features/calibration/components/foil-glint-calibration";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { isSystemBenchmarkRunning } from "@/features/calibration/lib/system-benchmark-activity";
 import { useRegionDrag } from "@/features/calibration/api/use-region-drag";
 import {
@@ -21,8 +23,9 @@ import {
 } from "@/features/calibration/lib/scan-region-geometry";
 import { useCameraContext, useCameraPreviewStream } from "@/features/scanner/api/use-camera";
 import { usePiScanMode } from "@/features/scanner/api/use-pi-scan-mode";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { CameraFocusControl } from "@/features/scanner/components/camera-focus-control";
+import { CameraImageControl } from "@/features/scanner/components/camera-image-control";
+import { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import { CameraZoomControl } from "@/features/scanner/components/camera-zoom-control";
 import { PhoneCameraPairingDialog } from "@/features/scanner/components/phone-camera-pairing-dialog";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
@@ -57,6 +60,7 @@ import type {
 
 export function ScanRegionCalibrationPanel({
   cameraSettings,
+  foilLightingSettings,
   scanRegion: region,
   captureSettleDelayMs: captureSettleDelayMsValue,
   captureStillCardTimeoutMs,
@@ -73,6 +77,7 @@ export function ScanRegionCalibrationPanel({
   onFlipCameraChange,
 }: ScanRegionCalibrationPanelProps) {
   const { t } = useTranslation("calibration");
+  const isCameraExposureLockEnabled = useFeatureFlag("cameraExposureLock");
   const stream = useCameraPreviewStream();
   const regionRef = useRef(region);
   regionRef.current = region;
@@ -172,7 +177,14 @@ export function ScanRegionCalibrationPanel({
     }
   };
 
-  const { videoRef, frameRef, canvasRef, videoSize, phonePhotoSize } =
+  const {
+    videoRef,
+    frameRef,
+    canvasRef,
+    videoSize,
+    phonePhotoSize,
+    drawCurrentFrame,
+  } =
     useCameraFrameCanvas({ stream, phonePhotoUrl, flipCamera });
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -362,6 +374,15 @@ export function ScanRegionCalibrationPanel({
               checkBothOrientations={checkBothOrientations}
               canCapture={isCameraActive || !!phonePhotoUrl}
               showCameraControls={isCameraActive}
+            />
+          )}
+          {foilLightingSettings.isEnabled && !linkedPiShown && !isLinkedPiLocalSession && (
+            <FoilGlintCalibration
+              canvasRef={canvasRef}
+              drawCurrentFrame={drawCurrentFrame}
+              canCapture={isCameraActive}
+              draft={foilLightingSettings}
+              className="max-md:hidden"
             />
           )}
 
@@ -578,6 +599,16 @@ export function ScanRegionCalibrationPanel({
           {isCameraActive && <CameraZoomControl className="pt-2 border-t" />}
 
           {isCameraActive && <CameraFocusControl className="pt-2 border-t" previewOnly onFocusChange={cameraSettings.previewFocus} disabled={isLoading || cameraSettings.isCameraChanged || cameraSettings.isSaving} />}
+
+          {isCameraActive &&
+            isCameraExposureLockEnabled &&
+            CAMERA_IMAGE_CONTROL_KEYS.map((controlKey) => (
+              <CameraImageControl
+                key={controlKey}
+                controlKey={controlKey}
+                className="pt-2 border-t max-md:hidden"
+              />
+            ))}
 
           <SliderField
             className="pt-2 border-t"
