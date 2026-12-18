@@ -17,6 +17,7 @@ import type {
 import { chunkPushMessages, sendExpoPushMessages } from "../src/lib/push-notifications/expo-push";
 import {
   buildPushNotificationText,
+  isUnchangedPushDeviceRegistration,
   toPushNotificationKinds,
   toPushNotificationLocale,
 } from "../src/lib/push-notifications/messages";
@@ -188,4 +189,32 @@ test("a failed batch is counted and never stops the next one", async () => {
     { fetchImpl },
   );
   assert.deepEqual(result, { sentCount: 1, unregisteredTokens: [], failedRequestCount: 1 });
+});
+
+test("a repeated push device registration is recognised as unchanged", () => {
+  const stored = { userId: "user-1", platform: "ios", locale: "en", kinds: ["sorterAlerts", "tradeOffers"] };
+  const registration = {
+    token: "token",
+    platform: "ios",
+    locale: "en",
+    kinds: ["tradeOffers", "sorterAlerts"],
+  } as const;
+  assert.equal(isUnchangedPushDeviceRegistration(stored, "user-1", { ...registration, kinds: [...registration.kinds] }), true);
+  assert.equal(isUnchangedPushDeviceRegistration(undefined, "user-1", { ...registration, kinds: [...registration.kinds] }), false);
+  assert.equal(isUnchangedPushDeviceRegistration(stored, "user-2", { ...registration, kinds: [...registration.kinds] }), false);
+  assert.equal(
+    isUnchangedPushDeviceRegistration(stored, "user-1", { ...registration, locale: "de", kinds: [...registration.kinds] }),
+    false,
+  );
+  assert.equal(
+    isUnchangedPushDeviceRegistration(stored, "user-1", { ...registration, kinds: ["sorterAlerts"] }),
+    false,
+  );
+  assert.equal(
+    isUnchangedPushDeviceRegistration({ ...stored, kinds: ["sorterAlerts", "retiredKind"] }, "user-1", {
+      ...registration,
+      kinds: ["sorterAlerts"],
+    }),
+    false,
+  );
 });
