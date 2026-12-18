@@ -195,7 +195,7 @@ export default function BatchScanScreen() {
                 />
               </View>
             ) : null}
-            <BatchScanPhoto photo={batch.photo} cards={batch.cards} onToggleIncluded={batch.toggleIncluded} />
+            <BatchScanPhoto photo={batch.photo} cards={batch.cards} onToggleIncluded={batch.toggleIncluded} onCorrect={correctionScope ? setCorrectingKey : undefined} />
             {progressText ? (
               <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
                 {progressText}
