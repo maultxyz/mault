@@ -213,9 +213,11 @@ export default function BatchScanScreen() {
                   <BatchScanRow
                     index={index}
                     card={card}
+                    gameKey={batch.scanGame?.key ?? null}
+                    gameFoilType={batch.scanGame?.foilTpes ?? []}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
-                    onChangeFoilType={(foilType) => batch.setFoilType(card.key.foilType)}
+                    onChangeFoilType={(foilType) => batch.setFoilType(card.key, foilType)}
                     onCorrect={correctionScope ? () => setCorrectingKey(card.key) : undefined}
                   />
                 </View>
