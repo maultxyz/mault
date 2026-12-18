@@ -27,14 +27,17 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Sheet } from "@/components/ui/sheet";
 import { Surface } from "@/components/ui/surface";
+import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { useToast } from "@/components/ui/toast-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { gamesQueryOptions } from "@/features/games/api/games";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
+import { useSession } from "@/lib/auth/session";
 import { useTheme } from "@/hooks/use-theme";
 import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
@@ -52,6 +55,9 @@ export default function ScanPileScreen() {
   const queryClient = useQueryClient();
   const filing = useScanPileFiling(pile);
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const { activeOrgId } = useSession();
+  const { data: billing } = useQuery(billingQueryOptions(activeOrgId));
+  const hasSwipeActions = billing?.featureFlags?.scanPileSwipeActions === true;
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
@@ -195,20 +201,34 @@ export default function ScanPileScreen() {
           contentContainerStyle={{ paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xl }}
           renderItem={({ item, index }) => {
             const price = priceOfCard(item);
+            const cardRow = (
+              <View style={{ backgroundColor: colors.card }}>
+                <CardRow
+                  name={item.card.name}
+                  subtitle={[item.card.setName, usesSeveralGroups ? languageName(item.lang) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
+                  isScanPhoto={!item.card.image?.small}
+                  price={price != null ? pricing.format(price) : null}
+                  lowConfidence={item.lowConfidenceMatch}
+                  onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
+                />
+              </View>
+            );
             return (
               <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
                 <ListGroupItem index={index} count={pile.cards.length}>
-                  <CardRow
-                    name={item.card.name}
-                    subtitle={[item.card.setName, usesSeveralGroups ? languageName(item.lang) : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
-                    isScanPhoto={!item.card.image?.small}
-                    price={price != null ? pricing.format(price) : null}
-                    lowConfidence={item.lowConfidenceMatch}
-                    onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
-                  />
+                  {hasSwipeActions && !filing.progress ? (
+                    <SwipeRowActions
+                      moreAction={{ label: t("listRow.moreActions"), onPress: () => setSelectedScanId(item.scanId) }}
+                      destructiveAction={{ label: t("scanPile.remove"), onPress: () => removeCard(item) }}
+                    >
+                      {cardRow}
+                    </SwipeRowActions>
+                  ) : (
+                    cardRow
+                  )}
                 </ListGroupItem>
               </View>
             );

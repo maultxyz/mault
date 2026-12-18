@@ -490,6 +490,7 @@
     "removeMember": "Remove {{name}}",
     "cancelInvite": "Cancel invite for {{email}}",
     "removeItem": "Remove {{name}}",
+    "moreActions": "More actions",
     "resizePanel": "Resize panel",
     "notifications": "Notifications",
     "closeNotification": "Close notification",
