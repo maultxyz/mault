@@ -4,6 +4,7 @@ import {
   featureFlagsToFormValues,
 } from "@/features/admin/lib/feature-flags-form";
 import { billingKeys } from "@/features/billing/api/billing";
+import { RESOLVED_FEATURE_FLAGS_QUERY_KEY } from "@/lib/constants/feature-flags";
 import { EMPTY_FEATURE_FLAGS_FORM } from "@/lib/constants/admin";
 import { requestWithToasts } from "@/lib/request-with-toasts";
 import { featureFlagsFormSchema, type FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
@@ -32,6 +33,9 @@ export function useFeatureFlagsDraft() {
         queryClient.setQueryData(featureFlagsQueryOptions.queryKey, saved);
         form.reset(featureFlagsToFormValues(saved.flags));
         void queryClient.invalidateQueries({ queryKey: billingKeys.root() });
+        void queryClient.invalidateQueries({
+          queryKey: RESOLVED_FEATURE_FLAGS_QUERY_KEY,
+        });
       },
     });
 

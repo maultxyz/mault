@@ -462,7 +462,8 @@
     "foilMethod": {
       "rainbow": "Regenbogenwert",
       "nudge": "Änderung beim Anstoßen",
-      "lighting": "Farbverschiebung bei Beleuchtung"
+      "lighting": "Farbverschiebung bei Beleuchtung",
+      "glint": "LED-Glanzwert"
     }
   },
   "cardContextMenu": {

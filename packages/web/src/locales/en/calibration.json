@@ -219,6 +219,126 @@
     "linkedPiOffline": "{{name}} is offline. Turn it on and connect it to calibrate its camera.",
     "reconnectPiCamera": "Reconnect {{name}}'s camera"
   },
+  "foilLightingCalibration": {
+    "heading": "Foil detection calibration",
+    "description": "Runs a stack of foil cards and then a stack of non-foil cards through the sorter, photographs each one under every LED of the strip at the camera exposures you choose, and finds the exposure, LEDs and glint threshold that tell the two stacks apart best. Measured cards are kept for this sorter, so you can add misread cards later. Applied settings are saved when you press Save.",
+    "exposureNotLocked": "Lock the camera exposure first. The foil check only runs with a locked exposure, so the calibration needs it too.",
+    "measuredCount_one": "{{count}} card measured",
+    "measuredCount_other": "{{count}} cards measured",
+    "stacks": {
+      "foil": {
+        "heading": "1. Foil cards",
+        "help": "Load only foil cards into the hopper. Every card is measured, then dropped into the bottom bin, until the hopper is empty.",
+        "run": "Run foil stack",
+        "runMore": "Run more foil cards"
+      },
+      "nonFoil": {
+        "heading": "2. Non-foil cards",
+        "help": "Load only non-foil cards. Glossy and pale cards help the most, since they are the ones that can look like foil.",
+        "run": "Run non-foil stack",
+        "runMore": "Run more non-foil cards"
+      }
+    },
+    "stop": "Stop after this card",
+    "stopping": "Stopping",
+    "startOver": "Start over",
+    "skippedCount_one": "{{count}} card was skipped because no card outline was found.",
+    "skippedCount_other": "{{count}} cards were skipped because no card outline was found.",
+    "status": {
+      "measuring": "Measuring card {{count}} at exposure {{exposure}}: {{lighting}}",
+      "feedingNextCard": "Feeding the next card",
+      "stackDone": "Stack finished: the hopper is empty.",
+      "stackStopped": "Stopped. Take out the card waiting in the sorter before you load the other stack.",
+      "hopperEmpty": "The hopper is empty. Load cards, then start again.",
+      "ledFailed": "The sorter did not answer an LED command. Check the connection and try again.",
+      "cameraFailed": "The camera picture could not be read. Check the camera and try again.",
+      "dropFailed": "The card could not be dropped into the bottom bin.",
+      "cardStuck": "A card is stuck in the first module. Clear it, then start again.",
+      "feedFailed": "The next card did not arrive. Check the feeder and try again.",
+      "saveFailed": "The measured card couldn't be saved. Check your connection, then start again."
+    },
+    "needMoreCards": "Measure at least {{count}} cards of each kind to get a recommendation.",
+    "resultsHeading": "Results",
+    "settingColumn": "Setting",
+    "inUseColumn": "Current",
+    "defaultColumn": "Default",
+    "recommendedColumn": "Recommended",
+    "rows": {
+      "missedFoil": "Foil cards missed",
+      "falseFoil": "Non-foil cards marked foil",
+      "leds": "LEDs used",
+      "threshold": "Glint threshold",
+      "unlitLevel": "Darkest unlit level",
+      "clippedLevel": "Glint brightness level",
+      "cameraExposure": "Camera exposure"
+    },
+    "errorCount": "{{count}} of {{total}}",
+    "notMeasurable": "Not measured",
+    "glintRange": "With the recommended settings, the weakest foil card glinted on {{lowestFoil}} of its face and the strongest non-foil card on {{highestNonFoil}}.",
+    "notSeparable": "No settings tell these two stacks apart completely. Check that each stack held only its own kind of card, or add more cards.",
+    "useRecommendation": "Use recommended settings",
+    "recommendationInUse": "Recommended settings in use",
+    "useDefaults": "Use default settings",
+    "unsavedNotice": "Foil detection settings changed. Press Save on the Camera page to use them for scanning.",
+    "log": {
+      "heading": "Measured cards",
+      "help": "Newest first. Remove a card that was in the wrong stack, and the results are worked out again without it. Keep real foils the check missed, or the results will look better than they are.",
+      "removedCount_one": "{{count}} card removed",
+      "removedCount_other": "{{count}} cards removed",
+      "photo": "Photo of card {{number}}",
+      "card": "Card {{number}}",
+      "stack": {
+        "foil": "Foil stack",
+        "nonFoil": "Non-foil stack"
+      },
+      "readAs": {
+        "foil": "Reads as foil",
+        "nonFoil": "Reads as non-foil"
+      },
+      "removed": "Removed",
+      "remove": "Remove",
+      "putBack": "Put back",
+      "removeCard": "Remove card {{number}} from the results",
+      "putBackCard": "Put back card {{number}} into the results"
+    },
+    "livePreviewLabel": "Live camera preview",
+    "noCamera": "Connect a camera to capture frames.",
+    "notConnected": "Connect a sorter to switch the LED strip.",
+    "needsFirmware": "The LED strip needs firmware {{version}} or newer.",
+    "sorterNotReady": "The sorter hasn't passed its self-test, so it can't drop or feed cards yet. Clear any card from its sensors and run the test again.",
+    "lighting": {
+      "led1": "LED 1 only",
+      "led2": "LED 2 only",
+      "led3": "LED 3 only",
+      "led4": "LED 4 only",
+      "led5": "LED 5 only",
+      "led6": "LED 6 only",
+      "led7": "LED 7 only",
+      "led8": "LED 8 only",
+      "noLeds": "LEDs off"
+    },
+    "exposuresHeading": "Camera exposures to measure",
+    "exposuresHelp": "Fewer exposures make every card faster. Only exposures that every kept card was measured at can be recommended.",
+    "noExposureChosen": "Choose at least one camera exposure.",
+    "noSharedExposure": "The kept cards have no camera exposure in common, so they can't be compared. Remove the ones measured at other exposures, or start over.",
+    "keptNotice": "Kept from earlier runs too. Start over if the light around the camera changed, for example after adding or removing a shroud.",
+    "startOverTitle": "Start over?",
+    "startOverDescription": "This deletes every measured card kept for this sorter. The foil detection settings in use stay as they are.",
+    "startOverConfirm": "Delete measured cards",
+    "cancel": "Cancel",
+    "loading": "Loading the kept cards",
+    "loadFailed": "The kept cards couldn't be loaded.",
+    "retry": "Try again",
+    "cardChangeFailed": "The change to the kept cards couldn't be saved. Try again.",
+    "download": "Download measurements",
+    "strictness": {
+      "label": "Strictness",
+      "help": "Stricter needs more glint before a card counts as foil: fewer non-foil cards are marked foil, but more foil cards are missed.",
+      "value": "{{threshold}} of the card",
+      "counts": "On the kept cards: {{missed}} of {{foilTotal}} foil cards missed, {{falseFoils}} of {{nonFoilTotal}} non-foil cards marked foil.",
+      "notMeasured": "Measure cards at the camera exposure in use to see how many this strictness gets wrong."
+    }
+  },
   "cameraPrintingScore": {
     "heading": "Camera calibration aid",
     "cardSectionHeading": "Card on the scanner",

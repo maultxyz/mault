@@ -5,6 +5,10 @@ import type {
   StationStatus,
 } from "@/lib/interfaces/stations";
 import { PI_SCAN_SESSION_PATH } from "@magic-vault/shared";
+import {
+  CAMERA_EXPOSURE_STORAGE_KEY,
+  CAMERA_WHITE_BALANCE_STORAGE_KEY,
+} from "@/lib/constants/storage-keys";
 import type { CameraResolution, ContourCornerName } from "@/lib/interfaces/scanner";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { CARD_REVIEW_SEARCH_PARAM } from "@/lib/constants/cards";
@@ -107,6 +111,20 @@ export const PI_CAMERA_DEVICE_ID = "pi-webcam";
 export const PI_CAMERA_WIDTH = CAMERA_IDEAL_WIDTH;
 export const PI_CAMERA_HEIGHT = CAMERA_IDEAL_HEIGHT;
 export const PI_CAMERA_LABEL = "USB Live camera";
+export const CAMERA_IMAGE_CONTROL_KEYS = ["exposure", "whiteBalance"] as const;
+export const CAMERA_IMAGE_CONTROL_TRACK_FIELDS = {
+  exposure: { mode: "exposureMode", value: "exposureTime" },
+  whiteBalance: { mode: "whiteBalanceMode", value: "colorTemperature" },
+} as const;
+export const CAMERA_IMAGE_CONTROL_STORAGE_KEYS = {
+  exposure: CAMERA_EXPOSURE_STORAGE_KEY,
+  whiteBalance: CAMERA_WHITE_BALANCE_STORAGE_KEY,
+} as const;
+export const CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES = {
+  exposure: null,
+  whiteBalance: null,
+} as const;
+export const CAMERA_EXPOSURE_UNITS_PER_MILLISECOND = 10;
 export const PI_SERIAL_OPEN_TIMEOUT_MS = 8000;
 
 export const IDLE_PI_SCAN_SESSION: PiScanSessionState = {
@@ -525,3 +543,5 @@ export const SCAN_SAVE_STATE_ICONS = {
   removed: IconTrash,
   inPile: IconCards,
 } as const satisfies Record<ScanSaveState, Icon>;
+
+export const FOIL_GLINT_LOG_PIXEL_STRIDE = 7;

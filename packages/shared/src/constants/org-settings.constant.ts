@@ -13,6 +13,7 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   highAccuracyScans: false,
   foilDetectionEnabled: false,
   foilLightingCheckEnabled: false,
+  foilGlintCheckEnabled: false,
   foilStarDetectionEnabled: false,
   scanLedsEnabled: true,
   saveFullResolutionScanPhotos: false,

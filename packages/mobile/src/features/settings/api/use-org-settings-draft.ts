@@ -23,6 +23,7 @@ function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     highAccuracyScans: settings.highAccuracyScans,
     foilDetectionEnabled: settings.foilDetectionEnabled,
     foilLightingCheckEnabled: settings.foilLightingCheckEnabled ?? false,
+    foilGlintCheckEnabled: settings.foilGlintCheckEnabled ?? false,
     foilStarDetectionEnabled: settings.foilStarDetectionEnabled,
     scanLedsEnabled: settings.scanLedsEnabled ?? true,
     saveFullResolutionScanPhotos: settings.saveFullResolutionScanPhotos ?? false,

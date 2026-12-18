@@ -462,7 +462,8 @@
     "foilMethod": {
       "rainbow": "rainbow score",
       "nudge": "nudge change",
-      "lighting": "lighting colour shift"
+      "lighting": "lighting colour shift",
+      "glint": "LED glint score"
     }
   },
   "cardContextMenu": {

@@ -11,6 +11,7 @@ export interface OrgSettings {
   highAccuracyScans: boolean;
   foilDetectionEnabled: boolean;
   foilLightingCheckEnabled?: boolean;
+  foilGlintCheckEnabled?: boolean;
   foilStarDetectionEnabled: boolean;
   scanLedsEnabled?: boolean;
   saveFullResolutionScanPhotos?: boolean;

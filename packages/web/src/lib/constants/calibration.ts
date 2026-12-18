@@ -6,6 +6,8 @@ import type {
   SetupIrSeen,
   SetupServoPosition,
   CalibrationSection,
+  FoilGlintCalibrationFinish,
+  FoilGlintCalibrationStatus,
 } from "@/lib/interfaces/calibration";
 import {
   IconAdjustmentsHorizontal,
@@ -24,6 +26,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import {
+  type FoilGlintCalibrationCard,
   type FirmwareFeature,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
@@ -212,3 +215,26 @@ export const SYSTEM_BENCHMARK_RATING_BADGE_VARIANTS: Record<
 };
 
 export const SORTER_LED_PREVIEW_DEBOUNCE_MS = 150;
+
+export const FOIL_GLINT_FAILED_STATUSES: readonly FoilGlintCalibrationStatus[] = [
+  "ledFailed",
+  "cameraFailed",
+  "saveFailed",
+  "dropFailed",
+  "cardStuck",
+  "feedFailed",
+];
+
+export const FOIL_GLINT_COMMAND_TIMEOUT_MS = 3_000;
+export const FOIL_GLINT_COMMAND_ATTEMPTS = 4;
+export const FOIL_GLINT_IDLE_WAIT_MAX_MS = 8_000;
+export const FOIL_GLINT_IDLE_RETRY_MS = 50;
+
+export const FOIL_GLINT_CALIBRATION_FINISHES: readonly FoilGlintCalibrationFinish[] =
+  ["foil", "nonFoil"];
+export const FOIL_GLINT_CALIBRATION_EXPOSURE_SETTLE_MS = 1000;
+export const FOIL_GLINT_CALIBRATION_THUMBNAIL_WIDTH = 160;
+export const FOIL_GLINT_CALIBRATION_THUMBNAIL_QUALITY = 0.8;
+export const FOIL_GLINT_STRICTNESS_STEP_SIZE = 0.05;
+export const FOIL_GLINT_STRICTNESS_STEP_COUNT = 70;
+export const NO_FOIL_GLINT_CALIBRATION_CARDS: FoilGlintCalibrationCard[] = [];

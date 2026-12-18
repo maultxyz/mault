@@ -6,4 +6,5 @@ export const PI_CAMERA_ACTIONS = {
   stream: "GET",
   focus: "POST",
   zoom: "POST",
+  "image-control": "POST",
 } as const;

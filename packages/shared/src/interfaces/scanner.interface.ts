@@ -71,6 +71,17 @@ export type ScannerStatus =
   | "searching"
   | "error";
 
+export interface FoilGlintCheck {
+  isNeededFor: (
+    card: PlayingCardWithDistance,
+    printedFoilMarker?: Pick<PrintedFoilMarkerDetection, "marker"> | null,
+  ) => boolean;
+  run: (
+    captureCard: () => Promise<RgbaImage | null>,
+    isActive?: () => boolean,
+  ) => Promise<FoilDetection | null>;
+}
+
 export type CheckFoilByNudge = (
   card: PlayingCardWithDistance,
   captureAfterNudge: () => Promise<RgbaImage | null>,
@@ -104,6 +115,7 @@ export interface CardScannerProps {
   onRemoval?: (matches: PlayingCardWithDistance[]) => void;
   checkFoilByNudge?: CheckFoilByNudge;
   checkFoilByLighting?: CheckFoilByLighting;
+  foilGlintCheck?: FoilGlintCheck;
   onManualAdd?: () => void;
   onError?: (error: string) => void;
   className?: string;

@@ -752,6 +752,20 @@
     "label": "Zoom",
     "description": "Zoome hinein, bis die Karte den Großteil des Scanbereichs füllt. Mehr Pixel auf der Karte ergeben eine bessere Übereinstimmung; lass einen kleinen Rand, damit die Kanten sichtbar bleiben."
   },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Belichtung",
+      "value": "{{value}} ms",
+      "autoOnHelp": "Auto ändert die Belichtung, sobald sich das Licht ändert, daher kann dieselbe Karte von Scan zu Scan heller oder dunkler aussehen. Schalte Auto aus, um die aktuelle Belichtung festzuhalten.",
+      "autoOffHelp": "Die Belichtung ist auf {{value}} festgelegt. Schiebe den Regler, bis die Karte hell ist, ohne dass helle Bereiche ausbrennen. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+    },
+    "whiteBalance": {
+      "label": "Weißabgleich",
+      "value": "{{value}} K",
+      "autoOnHelp": "Auto passt die Farben an das an, was gerade im Bild ist, daher können sich die Farben einer Karte zwischen Scans ändern. Schalte Auto aus, um den aktuellen Weißabgleich festzuhalten.",
+      "autoOffHelp": "Der Weißabgleich ist auf {{value}} festgelegt. Schiebe den Regler, bis ein weißer Kartenrand weiß aussieht. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+    }
+  },
   "stations": {
     "label": "Sortierer {{number}}",
     "tabsLabel": "Sortierer",

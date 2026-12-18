@@ -462,7 +462,8 @@
     "foilMethod": {
       "rainbow": "score arc-en-ciel",
       "nudge": "variation au déplacement",
-      "lighting": "décalage de couleur à l'éclairage"
+      "lighting": "décalage de couleur à l'éclairage",
+      "glint": "score de reflets LED"
     }
   },
   "cardContextMenu": {
