@@ -42,7 +42,7 @@ import {
   verifyRequestToken,
   type AppEnv,
 } from "../middleware/auth";
-import { loadSessionInit } from "./session-init";
+import { loadSessionInitWithStoredCardCount } from "./session-init";
 import type { SseWriter } from "../lib/interfaces/sse";
 import {
   pricesForShareLink,
@@ -110,7 +110,7 @@ async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
     );
 
     try {
-      const initial = await loadSessionInit(
+      const initial = await loadSessionInitWithStoredCardCount(
         (fn) => db.transaction(fn),
         guid,
         orgId,
@@ -234,7 +234,7 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
       await Promise.all(
         watchedOrgGuids.map(async (guid) => {
           try {
-            const initial = await loadSessionInit(
+            const initial = await loadSessionInitWithStoredCardCount(
               (fn) => authQuery(jwtClaims!, fn),
               guid,
               orgId,

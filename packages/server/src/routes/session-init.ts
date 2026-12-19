@@ -9,6 +9,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { collectionCards, unmatchedCards } from "../db/schema";
 import { cardWithStoredPricesSql } from "../lib/card-price-sql";
+import { loadStoredCollectionCardCount } from "../lib/collection-card-stats";
 import type { ViewerInfo } from "../lib/interfaces/session-stream";
 import { resolveScanImageUrl } from "../lib/scan-images";
 import { isPiHost } from "../lib/pi-host";
@@ -20,6 +21,7 @@ async function querySessionInit(
   guid: string,
   orgId: string,
   viewers: ViewerInfo[],
+  storedCardCount: number | null,
 ) {
   const collection = await tx.query.collections.findFirst({
     where: (t, { eq, and }) =>
@@ -83,10 +85,18 @@ async function querySessionInit(
   );
   const [{ cardCount, unmatchedCount }] = await tx
     .select({
-      cardCount: sql<number>`(${tx
-        .select({ value: count(collectionCards.id) })
-        .from(collectionCards)
-        .where(eq(collectionCards.collectionId, collection.id))})`.mapWith(Number),
+      cardCount:
+        storedCardCount === null
+          ? sql<number>`(${tx
+              .select({ value: count(collectionCards.id) })
+              .from(collectionCards)
+              .where(
+                and(
+                  eq(collectionCards.collectionId, collection.id),
+                  eq(collectionCards.orgId, orgId),
+                ),
+              )})`.mapWith(Number)
+          : sql<number>`${storedCardCount}::int`.mapWith(Number),
       unmatchedCount: sql<number>`(${tx
         .select({ value: count(unmatchedCards.id) })
         .from(unmatchedCards)
@@ -157,6 +167,17 @@ export async function loadSessionInit(
   guid: string,
   orgId: string,
   viewers: ViewerInfo[],
+  storedCardCount: number | null = null,
 ) {
-  return run((tx) => querySessionInit(tx, guid, orgId, viewers));
+  return run((tx) => querySessionInit(tx, guid, orgId, viewers, storedCardCount));
+}
+
+export async function loadSessionInitWithStoredCardCount(
+  run: <T>(fn: (tx: Transaction) => Promise<T>) => Promise<T>,
+  guid: string,
+  orgId: string,
+  viewers: ViewerInfo[],
+) {
+  const storedCardCount = await loadStoredCollectionCardCount(orgId, guid);
+  return loadSessionInit(run, guid, orgId, viewers, storedCardCount);
 }

@@ -14,16 +14,19 @@ import {
   scanPileCardOf,
   CARD_SEARCH_ALL_LANGUAGES,
   correctedScanFoilType,
+  type CardContour,
 } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
+import { useKeptFrame } from "@/features/scanner/api/use-kept-frame";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { imageToJpegTempFile } from "@/features/scanner/lib/frame";
-import { findCardsInFrame, identifyCardInFrame } from "@/features/scanner/lib/multi-card";
+import { findCardsInFrame, identifyCardInFrame, refineCardContour } from "@/features/scanner/lib/multi-card";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BATCH_PHOTO_JPEG_QUALITY } from "@/lib/constants/scanner";
 import type {
@@ -43,6 +46,9 @@ export function useBatchScan(initialMode: BatchScanMode) {
       ? (scanDestination.destination.storageLocationGuid ?? undefined)
       : undefined;
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const canDetectAgain = billing?.featureFlags?.batchScanRedetect === true;
+  const keptFrame = useKeptFrame();
   const { saveCard, saveUnmatched } = usePendingSaves();
   const [photo, setPhoto] = useState<BatchScanPhotoInfo | null>(null);
   const [cards, setCards] = useState<BatchScanCard[]>([]);
@@ -59,11 +65,54 @@ export function useBatchScan(initialMode: BatchScanMode) {
   const updateCard = (key: string, change: Partial<BatchScanCard>) =>
     setCards((current) => current.map((card) => (card.key === key ? { ...card, ...change } : card)));
 
-  const processPhoto = useCallback(
-    async (frame: CapturedFrame) => {
-      if (!collection && !pileScope) return;
-      const runId = ++runIdRef.current;
-      const isCurrentRun = () => runIdRef.current === runId;
+  const identifyOptions = () => {
+    const gameKey = scanGame?.key ?? "";
+    return {
+      scope: pileScope
+        ? { collectionGuid: null, pileScope }
+        : { collectionGuid: collection?.guid ?? null },
+      matchesNeeded: 1,
+      checkBothOrientations: DEFAULT_CHECK_BOTH_ORIENTATIONS,
+      preferredOrientation: "upright" as const,
+      ocrMode: scanOcrMode(
+        orgSettings,
+        (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
+        readsPrintedLanguageEveryScan(
+          pileScope ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES } : collection,
+          gameKey,
+        ),
+      ),
+      gameKey: gameKey || null,
+    };
+  };
+
+  const identifyBatchCard = async (frame: CapturedFrame, contour: CardContour): Promise<Partial<BatchScanCard>> => {
+    const outcome = await identifyCardInFrame(frame, contour, identifyOptions(), DEFAULT_SCAN_REGION);
+    const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
+    const foilType = outcome.card
+      ? resolveScanFoilType({
+          card: outcome.card,
+          sessionFoilType: null,
+          foilDetection: null,
+          fallbackFoilTypes: scanGame?.foilTypes ?? [],
+          gameKey: scanGame?.key,
+          printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
+          isNudgeFoilDetectionEnabled: false,
+          isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
+        })
+      : null;
+    return { status: "done", outcome, correctedCard: null, foilType, included: Boolean(outcome.card) && !isLowConfidence };
+  };
+
+  const processPhoto = async (frame: CapturedFrame) => {
+    if (!collection && !pileScope) {
+      frame.image.dispose();
+      return;
+    }
+    keptFrame.keep(frame);
+    const runId = ++runIdRef.current;
+    const isCurrentRun = () => runIdRef.current === runId;
+    await keptFrame.whileUsing(frame, async () => {
       setCards([]);
       setPhoto({
         uri: await imageToJpegTempFile(frame.image, BATCH_PHOTO_JPEG_QUALITY),
@@ -85,68 +134,48 @@ export function useBatchScan(initialMode: BatchScanMode) {
         included: true,
       }));
       setCards(found);
-      const gameKey = scanGame?.key ?? "";
-      const options = {
-        scope: pileScope
-          ? { collectionGuid: null, pileScope }
-          : { collectionGuid: collection?.guid ?? null },
-        matchesNeeded: 1,
-        checkBothOrientations: DEFAULT_CHECK_BOTH_ORIENTATIONS,
-        preferredOrientation: "upright" as const,
-        ocrMode: scanOcrMode(
-          orgSettings,
-          (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
-          readsPrintedLanguageEveryScan(
-            pileScope ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES } : collection,
-            gameKey,
-          ),
-        ),
-        gameKey: gameKey || null,
-      };
       for (const [index, card] of found.entries()) {
         if (!isCurrentRun()) return;
         setProgress({ stage: "identifying", done: index, total: found.length });
         updateCard(card.key, { status: "identifying" });
         try {
-          const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
-          const hasMatch = Boolean(outcome.card);
-          const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
-          const detectedFoilType = outcome.card ? resolveScanFoilType({
-            card: outcome.card,
-            sessionFoilType: null,
-            foilDetection: null,
-            fallbackFoilTypes:
-              scanGame?.foilTypes ?? [],
-            gameKey: scanGame?.key,
-            printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
-            isNudgeFoilDetectionEnabled: false,
-            isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
-                                                                       })
-            : null;
-          
-          if (isCurrentRun()) {
-            updateCard(card.key, {
-              status: "done",
-              outcome,
-              foilType: detectedFoilType,
-              included: hasMatch && !isLowConfidence,
-            });
-          }
+          const change = await identifyBatchCard(frame, card.contour);
+          if (isCurrentRun()) updateCard(card.key, change);
         } catch {
           if (isCurrentRun()) updateCard(card.key, { status: "failed" });
         }
       }
       if (isCurrentRun()) setProgress(null);
-    },
-    [collection, orgSettings, pileScope, scanGame],
-  );
+    });
+  };
+
+  const detectCardAgain = async (key: string) => {
+    const frame = keptFrame.current();
+    const card = cards.find((candidate) => candidate.key === key);
+    if (!frame || !card || progress) return;
+    const runId = runIdRef.current;
+    const isCurrentRun = () => runIdRef.current === runId;
+    updateCard(key, { status: "identifying" });
+    await keptFrame.whileUsing(frame, async () => {
+      try {
+        const contour = (await refineCardContour(frame, card.contour)) ?? card.contour;
+        if (!isCurrentRun()) return;
+        updateCard(key, { contour });
+        const change = await identifyBatchCard(frame, contour);
+        if (isCurrentRun()) updateCard(key, change);
+      } catch {
+        if (isCurrentRun()) updateCard(key, { status: "failed" });
+      }
+    });
+  };
 
   const reset = useCallback(() => {
     runIdRef.current += 1;
+    keptFrame.keep(null);
     setPhoto(null);
     setCards([]);
     setProgress(null);
-  }, []);
+  }, [keptFrame]);
 
   const toggleIncluded = (key: string) =>
     setCards((current) =>
@@ -277,6 +306,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
     isQueueingRemoval,
     queueCardsForRemoval,
     processPhoto,
+    detectCardAgain: canDetectAgain ? detectCardAgain : null,
     reset,
     toggleIncluded,
     setFoilType,

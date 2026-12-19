@@ -22,7 +22,8 @@ import {
 } from "@magic-vault/shared";
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
-import type { CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
+import type { HotkeyId } from "@/lib/interfaces/hotkeys";
+import type { CardCondition, CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
 import type { FeatureFlagKey } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
@@ -32,7 +33,16 @@ import type {
   OnnxExecutionProviderPreference,
   SessionStorageBatchStart,
 } from "@/lib/interfaces/scanner";
-import { MAX_CONNECTED_SORTERS } from "@magic-vault/shared";
+import {
+  CORNER_DETECTOR_MODEL,
+  MAX_CONNECTED_SORTERS,
+  MILO_MODEL,
+  PADDLE_OCR_DETECTION_MODEL,
+  PADDLE_OCR_DICTIONARY,
+  PADDLE_OCR_RECOGNITION_MODEL,
+  type PinnedModel,
+} from "@magic-vault/shared";
+import type { VisionModelDownloadGroup } from "@/lib/interfaces/scanner";
 import {
   IconCircleCheck,
   IconCircleX,
@@ -226,6 +236,16 @@ export const CPU_INFERENCE_MAX_CONNECTED_SORTERS = 1;
 export const INFERENCE_WASM_MAX_THREADS = 4;
 export const BROWSER_OCR_LANCZOS_LOBES = 3;
 export const BROWSER_OCR_READ_TIMEOUT_MS = 5_000;
+export const VISION_MODEL_DOWNLOAD_GROUPS: {
+  group: VisionModelDownloadGroup;
+  models: PinnedModel[];
+}[] = [
+  { group: "recognition", models: [CORNER_DETECTOR_MODEL, MILO_MODEL] },
+  {
+    group: "textReading",
+    models: [PADDLE_OCR_DETECTION_MODEL, PADDLE_OCR_RECOGNITION_MODEL, PADDLE_OCR_DICTIONARY],
+  },
+];
 export const LOCAL_VISION_RETRY_AFTER_FAILURE_MS = 30_000;
 export const LOCAL_VISION_MAX_CONSECUTIVE_FAILURES = 3;
 export const INFERENCE_WORKERS_PER_MODEL: Record<
@@ -251,6 +271,13 @@ export const HAND_SCAN_TRACKING_STATUSES: ScannerStatus[] = [
   "duplicate",
 ];
 
+export const HAND_SCAN_CARD_TRACKING_STATUSES: ScannerStatus[] = [
+  ...HAND_SCAN_TRACKING_STATUSES,
+  "searching",
+];
+
+export const HAND_SCAN_TRACKING_IMAGE_SIZE = 256;
+
 export const LIVE_DETECTION_STATUSES: ScannerStatus[] = [
   "scanning",
   "settling",
@@ -273,6 +300,7 @@ export const SCAN_PILE_STORE_NAME = "piles";
 export const SCAN_PILE_DB_VERSION = 1;
 export const SCAN_PILE_FILING_CHOICES_STORAGE_KEY = "mault.scan-pile-filing-choices";
 export const NO_STORAGE_LOCATION_OPTION_VALUE = "none";
+export const NOT_FOIL_OPTION_VALUE = "not-foil";
 export const PENDING_SCAN_SAVES_TOAST_ID = "pending-scan-saves";
 
 export const SCAN_REGION_MASK_FILL = "rgb(0 0 0 / 0.4)";
@@ -534,6 +562,18 @@ export const MOBILE_SCAN_CHROME_RUNNING_STATUSES: ScannerStatus[] = [
   "searching",
   "captured",
 ];
+export const MARKABLE_SCAN_SAVE_STATES: ScanSaveState[] = ["saving", "queued", "saved"];
+
+export const SCAN_MARK_FINISH_BUTTONS_MAX = 3;
+
+export const SCAN_MARK_CONDITION_HOTKEYS = {
+  NM: "scanMarkNM",
+  LP: "scanMarkLP",
+  MP: "scanMarkMP",
+  HP: "scanMarkHP",
+  DMG: "scanMarkDMG",
+} as const satisfies Record<CardCondition, HotkeyId>;
+
 export const SCAN_SAVE_STATE_ICONS = {
   saving: IconUpload,
   saved: IconCircleCheck,

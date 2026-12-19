@@ -97,9 +97,20 @@ async function startWorker(): Promise<void> {
   worker.postMessage(request, [detectionModel, recognitionModel, dictionary]);
 }
 
+let isWorkerStarting = false;
+
 function ensureWorkerIsStarting(): void {
-  if (worker || hasFailed) return;
-  void startWorker().catch(stopAfterFailure);
+  if (worker || hasFailed || isWorkerStarting) return;
+  isWorkerStarting = true;
+  void startWorker()
+    .catch(stopAfterFailure)
+    .finally(() => {
+      isWorkerStarting = false;
+    });
+}
+
+export function prepareBrowserCardTextReading(): void {
+  if (browserReadsCardText()) ensureWorkerIsStarting();
 }
 
 function readWithWorker(

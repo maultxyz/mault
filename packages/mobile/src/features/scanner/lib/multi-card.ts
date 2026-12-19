@@ -41,6 +41,11 @@ async function verifyCandidate(frame: CapturedFrame, candidate: MultiCardCandida
   return null;
 }
 
+export async function refineCardContour(frame: CapturedFrame, contour: CardContour): Promise<CardContour | null> {
+  const refined = await verifyCandidate(frame, { contour, confidence: 0 });
+  return refined?.contour ?? null;
+}
+
 export async function findCardsInFrame(
   frame: CapturedFrame,
   onProgress: (done: number, total: number) => void,

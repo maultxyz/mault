@@ -1369,6 +1369,34 @@
       "handScanRepeatTap": {
         "name": "Tap to add repeat cards",
         "description": "While hand-scanning: when a card is the same printing as the last saved card, it is not saved automatically. On phones a notice names it and tapping the camera (or Add copy) adds another copy; on desktop the Add again button does. A card left in view is never added over and over."
+      },
+      "handScanCardTracking": {
+        "name": "Scan cards as they are put down",
+        "description": "While hand-scanning (desktop web, mobile web and the app): cards can be dropped one after another and each is scanned once. A card left in view, nudged or covered by a hand isn't scanned again, and another copy of the same printing is added without a tap, so this replaces Tap to add repeat cards. On the web, cards put down while an earlier one is being identified wait in a short queue; the app does the same when Phone video frame capture is also on."
+      },
+      "scanCardMarking": {
+        "name": "Mark cards while scanning",
+        "description": "On the desktop scanner without a sorter: a bar shows the card just scanned, with buttons and shortcut keys for its condition (1 to 5) and finish (F). Only that card changes, and an open intake's offer updates to match."
+      },
+      "scanPileSwipeActions": {
+        "name": "Swipe actions in the pile",
+        "description": "On phones (app and mobile web): swipe a card in the pile to the left to remove it or open its actions, without opening each card first. Tapping a card still opens its actions."
+      },
+      "batchScanRedetect": {
+        "name": "Find a photo scan card again",
+        "description": "In the mobile app's photo scan review: a card's fix sheet offers Find this card again, which looks for the card's corners in the photo again and matches it again. Useful when the outline or match came out wrong."
+      },
+      "scanPileFinish": {
+        "name": "Finish in the pile",
+        "description": "On phones (app and mobile web): a pile card's actions include its finish, so a card can be set to non-foil or any finish its printing comes in before the pile is filed. The finish shows under the card's name."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Model download progress while scanning",
+        "description": "On the web scanner (desktop and mobile web): once the camera is on, the card recognition models, and the text reading models when text is read in the browser, start downloading at once, and the scan status shows how far each download has got. Models already saved in the browser, or run by the desktop app, show nothing."
+      },
+      "handScanDing": {
+        "name": "Ding after every hand scan",
+        "description": "While hand-scanning (desktop web, mobile web and the app): a short ding plays as soon as each card is identified, so you can put down the next card without looking at the screen. Cards that aren't identified keep their own lower sound."
       }
     },
     "rolloutAge": {
