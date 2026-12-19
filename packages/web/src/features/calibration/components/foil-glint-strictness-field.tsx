@@ -18,6 +18,7 @@ export function FoilGlintStrictnessField({
   return (
     <SliderField
       label={t("foilLightingCalibration.strictness.label")}
+      description={t("foilLightingCalibration.strictness.help")}
       valueLabel={t("foilLightingCalibration.strictness.value", {
         threshold: formatGlintShare(settings.glintShareThreshold),
       })}
@@ -40,9 +41,6 @@ export function FoilGlintStrictnessField({
               nonFoilTotal: evaluation.nonFoilCardCount,
             })
           : t("foilLightingCalibration.strictness.notMeasured")}
-      </p>
-      <p className="text-xs text-foreground/70">
-        {t("foilLightingCalibration.strictness.help")}
       </p>
     </SliderField>
   );

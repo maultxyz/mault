@@ -161,34 +161,6 @@ function readCanvasPixels(canvas: HTMLCanvasElement): ImageData | null {
   );
 }
 
-export async function captureDewarpedCardImage(
-  canvas: HTMLCanvasElement,
-  refreshFrame: () => void,
-): Promise<ImageData | null> {
-  refreshFrame();
-  const { dewarpedCanvas } = await detectAndDewarpCard(canvas, refreshFrame);
-  if (!dewarpedCanvas) return null;
-  try {
-    return readCanvasPixels(dewarpedCanvas);
-  } finally {
-    releaseCanvases([dewarpedCanvas]);
-  }
-}
-
-export function captureDewarpedCardImageAt(
-  canvas: HTMLCanvasElement,
-  refreshFrame: () => void,
-  cardContour: CardContour,
-): ImageData | null {
-  refreshFrame();
-  const dewarpedCanvas = dewarpCard(canvas, cardContour);
-  try {
-    return readCanvasPixels(dewarpedCanvas);
-  } finally {
-    releaseCanvases([dewarpedCanvas]);
-  }
-}
-
 export function captureCardImageAtContour(
   canvas: HTMLCanvasElement,
   refreshFrame: () => void,
@@ -235,7 +207,6 @@ async function toAttemptOutcome(
     | "ocr"
     | "lowConfidenceMatch"
     | "matchedBy"
-    | "dewarpedCardImage"
     | "printedFoilMarker"
   >,
 ): Promise<ScanAttemptOutcome> {
@@ -484,7 +455,6 @@ async function runCardImageSearch(
                   gameKey,
                 ),
                 detectedContour: corners.contour,
-                dewarpedCardImage: null,
                 vectorizedOn: "web",
                 detection,
                 ocr: null,
@@ -513,7 +483,6 @@ async function runCardImageSearch(
       const outcome = await toAttemptOutcome(pick, scope, true, {
         printedFoilMarker,
         detectedContour: corners.contour,
-        dewarpedCardImage: readCanvasPixels(dewarpedCanvas),
         vectorizedOn: "web",
         detection,
         ocr: identified.ocr,
@@ -565,7 +534,6 @@ async function runCardImageSearch(
   return toAttemptOutcome(best, scope, false, {
     printedFoilMarker: null,
     detectedContour: null,
-    dewarpedCardImage: null,
     vectorizedOn: "server",
     detection: { ...detection, fallbackReason },
     ocr: null,
@@ -585,7 +553,6 @@ function toScanOutcome(
     fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
-    dewarpedCardImage,
   } = outcome;
   return {
     card,
@@ -594,7 +561,6 @@ function toScanOutcome(
     fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
-    dewarpedCardImage,
     matchedOrientation: card && detectedContour ? outcome.orientation : null,
     ...toScanMatchDetails(outcome, attempts, matchesNeeded, vectorizedOn),
   };

@@ -136,7 +136,7 @@ export function StationOverviewGrid({
       <SkeletonStatus className={SORTERS_GRID_CLASS}>
         {Array.from({ length: COLLECTIONS_SKELETON_COUNT }).map((_, i) => (
           <div key={i} className="flex flex-col overflow-hidden rounded-card border border-border bg-card">
-            <Skeleton className="aspect-[3/4] rounded-none" />
+            <Skeleton className="aspect-[2.5/3.5] rounded-none" />
             <div className="flex items-center gap-3 border-t p-3">
               <Skeleton className="aspect-[2.5/3.5] w-8 shrink-0 rounded-sm" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">

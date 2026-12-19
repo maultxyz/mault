@@ -214,10 +214,39 @@
     "cameraLabel": "Camera",
     "cameraPlaceholder": "Select a camera",
     "cameraFallbackLabel": "Camera {{index}}",
-    "heading": "Scan region",
     "linkedPiUpdateRequired": "Update {{name}} to calibrate its camera here. Use Update on the Raspberry Pis settings page.",
     "linkedPiOffline": "{{name}} is offline. Turn it on and connect it to calibrate its camera.",
     "reconnectPiCamera": "Reconnect {{name}}'s camera"
+  },
+  "cameraSections": {
+    "backToCameraSettings": "Back to camera settings",
+    "setup": {
+      "heading": "Camera and scan area",
+      "description": "Choose the camera and adjust its picture, then line up the scan area with a card sitting at module 1.",
+      "sourceHeading": "Camera source",
+      "scanAreaHeading": "Scan area",
+      "pictureHeading": "Picture"
+    },
+    "timing": {
+      "heading": "Capture timing",
+      "description": "When the photo is taken after a card arrives, and how many frames must agree on it."
+    },
+    "recognition": {
+      "heading": "Recognition",
+      "description": "How each photo is matched to a card."
+    },
+    "aids": {
+      "heading": "Calibration aids",
+      "description": "Tools that open full screen to check scans or tune detection for this sorter.",
+      "printingCheck": {
+        "title": "Scan check",
+        "description": "Put a known card at module 1 and see how a scan would identify it."
+      },
+      "foilCalibration": {
+        "title": "Foil detection calibration",
+        "description": "Run a foil stack and a non-foil stack to tune the LED glint check for this sorter."
+      }
+    }
   },
   "foilLightingCalibration": {
     "heading": "Foil detection calibration",
@@ -299,7 +328,10 @@
       "remove": "Remove",
       "putBack": "Put back",
       "removeCard": "Remove card {{number}} from the results",
-      "putBackCard": "Put back card {{number}} into the results"
+      "putBackCard": "Put back card {{number}} into the results",
+      "showAll_one": "Show all {{count}} cards",
+      "showAll_other": "Show all {{count}} cards",
+      "showFewer": "Show fewer"
     },
     "livePreviewLabel": "Live camera preview",
     "noCamera": "Connect a camera to capture frames.",
@@ -340,7 +372,6 @@
     }
   },
   "cameraPrintingScore": {
-    "heading": "Camera calibration aid",
     "cardSectionHeading": "Card on the scanner",
     "cameraSectionHeading": "Camera",
     "scanSettingsSectionHeading": "Scan settings",

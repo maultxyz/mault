@@ -17,7 +17,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-export function useFoilGlintCalibrationCards(isOpen: boolean) {
+export function useFoilGlintCalibrationCards() {
   const { t } = useTranslation("calibration");
   const { activeOrg } = useOrg();
   const deviceGuid = useDevice()?.guid;
@@ -26,7 +26,7 @@ export function useFoilGlintCalibrationCards(isOpen: boolean) {
     activeOrg?.id,
     deviceGuid,
   );
-  const query = useQuery({ ...options, enabled: options.enabled && isOpen });
+  const query = useQuery(options);
   const { queryKey } = options;
 
   const saveCard = useCallback(

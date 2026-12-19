@@ -14,6 +14,7 @@ export function CameraZoomControl({ className }: CameraZoomControlProps) {
     <div className={className}>
       <SliderField
         label={t("cameraZoom.label")}
+        description={t("cameraZoom.description")}
         valueLabel={zoomMultiplierLabel(value, zoomRange)}
         min={zoomRange.min}
         max={zoomRange.max}
@@ -21,9 +22,6 @@ export function CameraZoomControl({ className }: CameraZoomControlProps) {
         value={value}
         onValueChange={setZoomLevel}
       />
-      <p className="mt-1 text-2xs text-foreground/70">
-        {t("cameraZoom.description")}
-      </p>
     </div>
   );
 }

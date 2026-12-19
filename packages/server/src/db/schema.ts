@@ -2050,18 +2050,12 @@ export const orgSettings = pgTable(
       .default(true),
     ocrEnabled: boolean("ocr_enabled").notNull().default(false),
     highAccuracyScans: boolean("high_accuracy_scans").notNull().default(false),
-    foilDetectionEnabled: boolean("foil_detection_enabled")
-      .notNull()
-      .default(false),
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
       .notNull()
       .default(false),
     scanLedsEnabled: boolean("scan_leds_enabled").notNull().default(true),
     saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
     watermarkScanImageDownloads: boolean("watermark_scan_image_downloads").notNull().default(true),
-    foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
-      .notNull()
-      .default(false),
     foilGlintCheckEnabled: boolean("foil_glint_check_enabled")
       .notNull()
       .default(false),

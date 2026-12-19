@@ -37,7 +37,7 @@ import {
   IconSpray,
   IconUpload,
 } from "@tabler/icons-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Outlet,
@@ -86,6 +86,7 @@ export default function CalibrateLayout() {
   );
 
   const calibrationPage = useCalibrationPage();
+  const [isCalibrationAidOpen, setIsCalibrationAidOpen] = useState(false);
   const {
     isConnected,
     isReady,
@@ -367,18 +368,26 @@ export default function CalibrateLayout() {
               {t("common:impersonation.calibrationReadOnly")}
             </Callout>
           )}
-          <PageIntro
-            isPageHeading
-            title={t(`sections.${section}`)}
-            description={t(`sectionIntros.${section}`)}
-          />
+          {!isCalibrationAidOpen && (
+            <PageIntro
+              isPageHeading
+              title={t(`sections.${section}`)}
+              description={t(`sectionIntros.${section}`)}
+            />
+          )}
           <SettingsSectionLayoutContext value="card">
             <div
               inert={isSessionActive || isImpersonating}
               aria-disabled={isSessionActive || isImpersonating}
               className="flex flex-1 flex-col gap-6 md:gap-2 pb-4"
             >
-              <Outlet key={device?.guid} context={calibrationPage} />
+              <Outlet
+                key={device?.guid}
+                context={{
+                  ...calibrationPage,
+                  onCalibrationAidOpenChange: setIsCalibrationAidOpen,
+                }}
+              />
             </div>
           </SettingsSectionLayoutContext>
         </div>

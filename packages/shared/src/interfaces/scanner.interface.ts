@@ -9,8 +9,6 @@ import type {
 import type { PlayingCardWithDistance } from "./card.interface";
 import type { CardCondition } from "./card-condition.interface";
 import type { FoilDetection } from "./foil-detection.interface";
-import type { FoilLightingCheck, FoilLightingOutcome } from "./foil-lighting.interface";
-import type { PrintedFoilMarker } from "./printed-foil-marker.interface";
 import type { RgbaImage } from "./vision-model.interface";
 import type { OcrDiagnostics } from "./ocr-region.interface";
 import type { ScannerControlCommand } from "./scanner-control-code.interface";
@@ -82,20 +80,6 @@ export interface FoilGlintCheck {
   ) => Promise<FoilDetection | null>;
 }
 
-export type CheckFoilByNudge = (
-  card: PlayingCardWithDistance,
-  captureAfterNudge: () => Promise<RgbaImage | null>,
-  before: RgbaImage,
-  isActive?: () => boolean,
-) => Promise<FoilDetection | null>;
-
-export type CheckFoilByLighting = (
-  captureUnderLighting: () => Promise<RgbaImage | null>,
-  allLit: RgbaImage,
-  printedFoilMarker: PrintedFoilMarker | null,
-  isActive?: () => boolean,
-) => Promise<FoilLightingOutcome | null>;
-
 export interface CardScannerProps {
   onSearchResults?: (
     matches: PlayingCardWithDistance[],
@@ -113,8 +97,6 @@ export interface CardScannerProps {
   onControlCode?: (command: ScannerControlCommand | null) => void;
   isRemoval?: () => boolean;
   onRemoval?: (matches: PlayingCardWithDistance[]) => void;
-  checkFoilByNudge?: CheckFoilByNudge;
-  checkFoilByLighting?: CheckFoilByLighting;
   foilGlintCheck?: FoilGlintCheck;
   onManualAdd?: () => void;
   onError?: (error: string) => void;
@@ -202,7 +184,6 @@ export interface MatchedScanDiagnostics {
   candidates: MatchCandidateDiagnostic[];
   ocr: OcrDiagnostics | null;
   foilDetection?: FoilDetection | null;
-  foilLighting?: FoilLightingCheck | null;
   stampDetection?: StampDetection | null;
   printedFoilMarker?: PrintedFoilMarkerDetection | null;
   printingMarks?: PrintingMarkMatch | null;

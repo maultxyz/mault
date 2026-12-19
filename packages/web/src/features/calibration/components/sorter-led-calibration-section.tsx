@@ -23,6 +23,7 @@ export function SorterLedCalibrationSection({ draft }: SorterLedCalibrationSecti
       <div className="flex flex-col gap-3">
         <SliderField
           label={t("sorterLeds.brightnessLabel")}
+          description={draft.canPreview ? t("sorterLeds.previewHint") : t("sorterLeds.offlineHint")}
           valueLabel={t("sorterLeds.percent", {
             value: sorterLedBrightnessPercent(draft.ledBrightness),
           })}
@@ -39,11 +40,7 @@ export function SorterLedCalibrationSection({ draft }: SorterLedCalibrationSecti
               version: FIRMWARE_FEATURE_MIN_VERSIONS.ledStrips,
             })}
           </Callout>
-        ) : (
-          <p className="text-xs text-foreground/70">
-            {draft.canPreview ? t("sorterLeds.previewHint") : t("sorterLeds.offlineHint")}
-          </p>
-        )}
+        ) : null}
       </div>
     </SettingsSection>
   );

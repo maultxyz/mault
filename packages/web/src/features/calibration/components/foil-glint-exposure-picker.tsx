@@ -1,8 +1,8 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { formatCameraExposure } from "@/features/calibration/lib/foil-glint-calibration";
 import type { FoilGlintExposurePickerProps } from "@/lib/interfaces/calibration";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 export function FoilGlintExposurePicker({
@@ -12,12 +12,12 @@ export function FoilGlintExposurePicker({
   onChange,
 }: FoilGlintExposurePickerProps) {
   const { t } = useTranslation("calibration");
-  const helpId = useId();
 
   return (
-    <fieldset aria-describedby={helpId} className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-xs font-medium">
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-medium">
         {t("foilLightingCalibration.exposuresHeading")}
+        <InfoTooltip description={t("foilLightingCalibration.exposuresHelp")} />
       </legend>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         {cameraExposures.map((cameraExposure) => (
@@ -39,9 +39,6 @@ export function FoilGlintExposurePicker({
           </Label>
         ))}
       </div>
-      <p id={helpId} className="text-xs text-foreground/70">
-        {t("foilLightingCalibration.exposuresHelp")}
-      </p>
       {chosenCameraExposures.length === 0 && (
         <p role="status" className="text-xs text-warning-foreground">
           {t("foilLightingCalibration.noExposureChosen")}

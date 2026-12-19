@@ -1,4 +1,5 @@
 import type {
+  CameraCalibrationAid,
   DeviceToggleKey,
   ModuleDelayField,
   ServoConfig,
@@ -23,6 +24,7 @@ import {
   IconPlugConnected,
   IconRotateClockwise,
   IconStack2,
+  IconTargetArrow,
   type Icon,
 } from "@tabler/icons-react";
 import {
@@ -179,6 +181,21 @@ export const calibrateModulePath = (module: number) =>
 export const calibrateModuleElementId = (module: number) =>
   `calibrate-module-${module}`;
 
+export const FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT = 12;
+
+export const CAMERA_CALIBRATION_AID_PARAM = "aid";
+export const CAMERA_CALIBRATION_AID_PARAM_VALUES: Record<CameraCalibrationAid, string> = {
+  printingCheck: "scan-check",
+  foilCalibration: "foil-calibration",
+};
+export const calibrationAidOpenerElementId = (aid: CameraCalibrationAid) =>
+  `camera-calibration-aid-${aid}`;
+export const CALIBRATION_AID_HEADING_ID = "camera-calibration-aid-heading";
+export const CALIBRATION_AID_ICONS: Record<CameraCalibrationAid, Icon> = {
+  printingCheck: IconFocus2,
+  foilCalibration: IconTargetArrow,
+};
+
 export const PRINTING_SCORE_FORM_ID = "camera-printing-score-form";
 export const PRINTING_SCORE_RESULTS_HEADING_ID = "camera-printing-score-results-heading";
 
@@ -192,8 +209,6 @@ export const PRINTING_MATCH_SCORE_ANCHORS: readonly {
   { distanceShareOfThreshold: 0.75, score: 50 },
   { distanceShareOfThreshold: 1, score: 0 },
 ];
-
-export const PRINTING_SCORE_DEFAULT_PREVIEW_ASPECT_RATIO = 3 / 4;
 
 export const SYSTEM_BENCHMARK_DETECTOR_FRAME_WIDTH = 1280;
 export const SYSTEM_BENCHMARK_DETECTOR_FRAME_HEIGHT = 720;

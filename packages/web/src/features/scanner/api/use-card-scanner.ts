@@ -13,8 +13,6 @@ import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
 import { scanLog } from "@/lib/scan-log";
 import {
   captureCardImageAtContour,
-  captureDewarpedCardImage,
-  captureDewarpedCardImageAt,
   searchCardImageWithConsensus,
 } from "@/features/scanner/lib/card-image-search";
 import { copyFrameInto } from "@/features/scanner/lib/client-vectorize";
@@ -79,7 +77,6 @@ import {
   HAND_SCAN_REMOVAL_TICKS,
   HAND_SCAN_STABLE_TICKS,
   maxCornerShift,
-  comesInFoilAndPlain,
   runScanWorkflow,
   scanSecondAttemptSettings,
   type ScanSecondAttemptChoice,
@@ -139,8 +136,6 @@ export function useCardScanner({
   isRemoval,
   onRemoval,
   onRouteEarly,
-  checkFoilByNudge,
-  checkFoilByLighting,
   foilGlintCheck,
   onError,
   rotated = true,
@@ -328,10 +323,6 @@ export function useCardScanner({
   onRemovalRef.current = onRemoval;
   const onRouteEarlyRef = useRef(onRouteEarly);
   onRouteEarlyRef.current = onRouteEarly;
-  const checkFoilByNudgeRef = useRef(checkFoilByNudge);
-  checkFoilByNudgeRef.current = checkFoilByNudge;
-  const checkFoilByLightingRef = useRef(checkFoilByLighting);
-  checkFoilByLightingRef.current = checkFoilByLighting;
   const foilGlintCheckRef = useRef(foilGlintCheck);
   foilGlintCheckRef.current = foilGlintCheck;
   const foilGlintFrameRef = useRef<HTMLCanvasElement | null>(null);
@@ -595,7 +586,6 @@ export function useCardScanner({
               fullResolutionImageUrl,
               detectedContour,
               vectorizedOn,
-              dewarpedCardImage,
               matched,
               noMatch,
               matchedOrientation,
@@ -643,7 +633,6 @@ export function useCardScanner({
                         capturedImageUrl: provisional.debugImageUrl,
                         capturedBackImageUrl: undefined,
                         vectorizedOn: provisional.vectorizedOn,
-                        dewarpedCardImage: null,
                         detectedContour: null,
                         matched: provisional.matched,
                         noMatch: provisional.noMatch,
@@ -689,7 +678,6 @@ export function useCardScanner({
               capturedImageUrl: images.capturedImageUrl ?? undefined,
               capturedBackImageUrl: images.capturedBackImageUrl,
               vectorizedOn,
-              dewarpedCardImage,
               detectedContour,
               matched,
               noMatch,
@@ -782,63 +770,14 @@ export function useCardScanner({
                   : null));
             if (needsFoilGlint && !glintDetection)
               scanLog("[foil-glint] no glint result, saving the card without a foil check");
-            if (glintDetection && outcome.matched)
-              return {
-                ...outcome,
-                matched: {
-                  ...outcome.matched,
-                  diagnostics: {
-                    ...outcome.matched.diagnostics,
-                    foilDetection: glintDetection,
-                  },
-                },
-              };
-            const canCheckFoil =
-              fromLiveVideo &&
-              outcome.card &&
-              outcome.matched &&
-              outcome.dewarpedCardImage;
-            const captureFoilCheckImage = () =>
-              captureDewarpedCardImage(canvas, drawLatestVideoFrame);
-            const lighting =
-              canCheckFoil &&
-              outcome.dewarpedCardImage &&
-              outcome.card &&
-              comesInFoilAndPlain(outcome.card)
-                ? await checkFoilByLightingRef.current?.(
-                    cardContour
-                      ? async () =>
-                          captureDewarpedCardImageAt(
-                            canvas,
-                            drawLatestVideoFrame,
-                            cardContour,
-                          )
-                      : captureFoilCheckImage,
-                    outcome.dewarpedCardImage,
-                    outcome.matched?.diagnostics.printedFoilMarker?.marker ??
-                      null,
-                    isScanStillActive,
-                  )
-                : null;
-            const foilLighting = lighting?.check ?? null;
-            const foilDetection =
-              (canCheckFoil && outcome.card && outcome.dewarpedCardImage
-                ? await checkFoilByNudgeRef.current?.(
-                    outcome.card,
-                    captureFoilCheckImage,
-                    outcome.dewarpedCardImage,
-                    isScanStillActive,
-                  )
-                : null) ?? lighting?.detection ?? null;
-            return (foilDetection || foilLighting) && outcome.matched
+            return glintDetection && outcome.matched
               ? {
                   ...outcome,
                   matched: {
                     ...outcome.matched,
                     diagnostics: {
                       ...outcome.matched.diagnostics,
-                      ...(foilDetection ? { foilDetection } : {}),
-                      ...(foilLighting ? { foilLighting } : {}),
+                      foilDetection: glintDetection,
                     },
                   },
                 }

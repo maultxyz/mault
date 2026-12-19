@@ -1,12 +1,7 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Slider } from "@/components/ui/slider";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import type { SliderFieldProps } from "@/lib/interfaces/slider-field";
 import { cn } from "@/lib/utils";
-import { IconInfoCircle } from "@tabler/icons-react";
 import { useId } from "react";
 
 export function SliderField({
@@ -33,17 +28,7 @@ export function SliderField({
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium">
           <span id={labelId}>{label}</span>
-          {description && (
-            <Tooltip>
-              <TooltipTrigger className="text-foreground/70 transition-colors hover:text-foreground">
-                <IconInfoCircle className="size-3.5" />
-                <span className="sr-only">{description}</span>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-xs">
-                {description}
-              </TooltipContent>
-            </Tooltip>
-          )}
+          {description && <InfoTooltip description={description} />}
         </span>
         <span className="text-sm font-semibold tabular-nums">{valueLabel}</span>
       </div>

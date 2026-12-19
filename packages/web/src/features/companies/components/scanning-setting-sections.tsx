@@ -66,11 +66,6 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
   const { t } = useTranslation("settings");
   const visibility = useScanningSettingsVisibility();
   const disabled = draft.isLoading || draft.isSaving;
-  const { field: nudgeField } = useController({ control: draft.control, name: "foilDetectionEnabled" });
-  const { field: lightingField } = useController({
-    control: draft.control,
-    name: "foilLightingCheckEnabled",
-  });
   const { field: glintField } = useController({
     control: draft.control,
     name: "foilGlintCheckEnabled",
@@ -108,46 +103,6 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
             )}
           />
         </label>
-        {visibility.showsFoilMachineChecks && (
-          <label className="flex items-center justify-between gap-3">
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm">{t("foilDetection.toggleLabel")}</span>
-              <span className="text-xs text-foreground/70">{t("foilDetection.nudgeToggleDescription")}</span>
-            </span>
-            <Switch
-              aria-label={t("foilDetection.toggleLabel")}
-              checked={nudgeField.value}
-              disabled={disabled}
-              onCheckedChange={(checked) => {
-                nudgeField.onChange(checked);
-                if (checked) {
-                  lightingField.onChange(false);
-                  glintField.onChange(false);
-                }
-              }}
-            />
-          </label>
-        )}
-        {visibility.showsFoilLightingCheck && (
-          <label className="flex items-center justify-between gap-3">
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm">{t("foilDetection.lightingToggleLabel")}</span>
-              <span className="text-xs text-foreground/70">{t("foilDetection.lightingToggleDescription")}</span>
-            </span>
-            <Switch
-              aria-label={t("foilDetection.lightingToggleLabel")}
-              checked={lightingField.value}
-              disabled={disabled}
-              onCheckedChange={(checked) => {
-                lightingField.onChange(checked);
-                if (checked) {
-                  nudgeField.onChange(false);
-                  glintField.onChange(false);
-                }
-              }}
-            />
-          </label>
-        )}
         {visibility.showsFoilGlintCheck && (
           <label className="flex items-center justify-between gap-3">
             <span className="flex flex-col gap-0.5">
@@ -158,13 +113,7 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
               aria-label={t("foilDetection.glintToggleLabel")}
               checked={glintField.value}
               disabled={disabled}
-              onCheckedChange={(checked) => {
-                glintField.onChange(checked);
-                if (checked) {
-                  nudgeField.onChange(false);
-                  lightingField.onChange(false);
-                }
-              }}
+              onCheckedChange={glintField.onChange}
             />
           </label>
         )}

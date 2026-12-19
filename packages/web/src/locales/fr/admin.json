@@ -1038,10 +1038,6 @@
         "name": "Calendrier des scans",
         "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
       },
-      "foilLightingCheck": {
-        "name": "Contrôle foil par éclairage",
-        "description": "Un interrupteur Vérifier les foils avec l'éclairage du trieur dans les réglages de scan (web sur ordinateur et hôte Raspberry Pi, jamais avec le mouvement de la carte). Quand il est activé, le scanner lit l'étoile ou le point foil imprimé quand il le peut, et sinon éclaire la carte avec chaque moitié de la bande LED tour à tour. Les cartes dont les couleurs changent comme un foil sont enregistrées en foil, les cartes incertaines sont marquées à vérifier. Les cartes avec une étoile ou un point lisible sont tout de même mesurées de temps en temps pour collecter des données d'étalonnage. Ajoute environ une seconde par carte. Nécessite le firmware 2.15.0 et le flag des LED du trieur."
-      },
       "captureStillCardTimeout": {
         "name": "Délai max. carte immobile",
         "description": "Un curseur Délai max. carte immobile sur la page Calibrage de la caméra : après le délai avant capture, combien de temps le scanner web et bureau attend encore que la carte soit immobile avant de capturer quand même (non utilisé par l'application mobile ni par l'hôte Raspberry Pi)."

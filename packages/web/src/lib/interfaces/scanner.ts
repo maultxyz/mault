@@ -26,7 +26,6 @@ import type {
   CardCondition,
   DesktopDocumentScanArchiveRequest,
   PersistedScanSettings,
-  FoilNudgeFirmwareLimits,
   CardTag,
   CardFilters,
   CommLogEntry,
@@ -137,6 +136,11 @@ export type CameraImageControlValues = Record<
   number | null
 >;
 export type CameraImageControlChange = "auto" | "lock" | number;
+
+export interface CameraImageControlRequestQueue {
+  isApplying: boolean;
+  pendingChange: CameraImageControlChange | null;
+}
 
 export interface CameraImageControlProps {
   controlKey: CameraImageControlKey;
@@ -668,7 +672,6 @@ export interface SerialContextValue {
   sensorBlockedModule: number | null;
   reopenSensorBlockedToast: () => void;
   firmwareVersion: string | null;
-  foilNudgeFirmwareLimits: FoilNudgeFirmwareLimits | null;
   board: SerialBoardType | null;
   hasWifi: boolean;
   deviceId: string | null;
@@ -1181,7 +1184,6 @@ export interface ScanAttemptOutcome extends ScanAttemptResult {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
 }
 
 export interface ScanOutcome {
@@ -1191,7 +1193,6 @@ export interface ScanOutcome {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
   matchedOrientation: ScanOrientation | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
@@ -1398,7 +1399,6 @@ export interface BrowserScanOutcome {
   capturedImageUrl: string | undefined;
   capturedBackImageUrl: string | undefined;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
   detectedContour: CardContour | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;

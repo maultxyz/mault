@@ -125,6 +125,8 @@ export const CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES = {
   whiteBalance: null,
 } as const;
 export const CAMERA_EXPOSURE_UNITS_PER_MILLISECOND = 10;
+export const CAMERA_EXPOSURE_SLIDER_STEPS = 200;
+export const CAMERA_EXPOSURE_SLIDER_MIN_VALUE = 1;
 export const PI_SERIAL_OPEN_TIMEOUT_MS = 8000;
 
 export const IDLE_PI_SCAN_SESSION: PiScanSessionState = {
@@ -502,8 +504,6 @@ export const SCAN_STATS_SUMMARY_SEPARATOR = " · ";
 
 export const PI_SORTER_RECONNECT_INTERVAL_MS = 5000;
 
-export const FOIL_NUDGE_DIAGNOSTIC_IMAGE_WIDTH = 224;
-export const FOIL_NUDGE_DIAGNOSTIC_JPEG_QUALITY = 0.8;
 export const FOIL_NONE_VALUE = "none";
 
 export const SET_SEARCH_MENU_NAVIGATION_KEYS: ReadonlySet<string> = new Set([

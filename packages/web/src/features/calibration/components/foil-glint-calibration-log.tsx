@@ -1,11 +1,18 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { ScanPhoto } from "@/components/scan-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { isReadAsOtherFinish } from "@/features/calibration/lib/foil-glint-calibration";
+import { FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT } from "@/lib/constants/calibration";
 import type { FoilGlintCalibrationLogProps } from "@/lib/interfaces/calibration";
 import { cn } from "@/lib/utils";
-import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
-import { useId, useMemo } from "react";
+import {
+  IconArrowBackUp,
+  IconChevronDown,
+  IconChevronUp,
+  IconTrash,
+} from "@tabler/icons-react";
+import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function FoilGlintCalibrationLog({
@@ -15,6 +22,8 @@ export function FoilGlintCalibrationLog({
 }: FoilGlintCalibrationLogProps) {
   const { t } = useTranslation("calibration");
   const headingId = useId();
+  const listId = useId();
+  const [isShowingAllCards, setIsShowingAllCards] = useState(false);
   const misreadCardNumbers = useMemo(
     () =>
       new Set(
@@ -27,13 +36,28 @@ export function FoilGlintCalibrationLog({
     [cards, recommendedSettings],
   );
   const removedCount = cards.filter((card) => card.isRemoved).length;
+  const newestCardsFirst = cards.toReversed();
+  const isCollapsible =
+    newestCardsFirst.length > FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT;
+  const shownCards =
+    isCollapsible && !isShowingAllCards
+      ? newestCardsFirst.slice(0, FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT)
+      : newestCardsFirst;
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 id={headingId} className="text-xs font-medium">
-          {t("foilLightingCalibration.log.heading")}
-        </h3>
+        <div className="flex items-center gap-1.5">
+          <h3 id={headingId} className="text-xs font-medium">
+            {t("foilLightingCalibration.log.heading")}
+          </h3>
+          <InfoTooltip
+            description={[
+              t("foilLightingCalibration.log.help"),
+              t("foilLightingCalibration.keptNotice"),
+            ].join(" ")}
+          />
+        </div>
         <span role="status" className="text-xs text-foreground/70 tabular-nums">
           {removedCount > 0 &&
             t("foilLightingCalibration.log.removedCount", {
@@ -41,14 +65,14 @@ export function FoilGlintCalibrationLog({
             })}
         </span>
       </div>
-      <p className="text-xs text-foreground/70">
-        {t("foilLightingCalibration.log.help")}
-      </p>
-      <ul className="flex max-h-72 flex-col gap-1.5 overflow-y-auto rounded-lg bg-foreground/6 p-1.5">
-        {cards.toReversed().map(({ guid, cardNumber, isRemoved, isFoil, thumbnailUrl }) => (
+      <ul
+        id={listId}
+        className="grid border-t sm:grid-cols-2 sm:gap-x-6 2xl:grid-cols-3"
+      >
+        {shownCards.map(({ guid, cardNumber, isRemoved, isFoil, thumbnailUrl }) => (
           <li
             key={guid}
-            className="flex items-center gap-2 rounded-lg bg-card p-1.5 [contain-intrinsic-size:auto_5rem] [content-visibility:auto]"
+            className="flex items-center gap-2 border-b py-1.5"
           >
             <div className={cn("w-12 shrink-0", isRemoved && "opacity-40")}>
               <ScanPhoto
@@ -106,6 +130,21 @@ export function FoilGlintCalibrationLog({
           </li>
         ))}
       </ul>
+      {isCollapsible && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="self-start"
+          aria-expanded={isShowingAllCards}
+          aria-controls={listId}
+          onClick={() => setIsShowingAllCards((isShowing) => !isShowing)}
+        >
+          {isShowingAllCards ? <IconChevronUp /> : <IconChevronDown />}
+          {isShowingAllCards
+            ? t("foilLightingCalibration.log.showFewer")
+            : t("foilLightingCalibration.log.showAll", { count: cards.length })}
+        </Button>
+      )}
     </section>
   );
 }

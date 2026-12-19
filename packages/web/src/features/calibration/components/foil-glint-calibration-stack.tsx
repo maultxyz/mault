@@ -1,3 +1,4 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Button } from "@/components/ui/button";
 import type { FoilGlintCalibrationStackProps } from "@/lib/interfaces/calibration";
 import { IconLoader2, IconPlayerPlay, IconPlayerStop } from "@tabler/icons-react";
@@ -20,19 +21,21 @@ export function FoilGlintCalibrationStack({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-1.5 rounded-lg bg-foreground/6 p-2.5"
+      className="flex flex-col gap-1.5 border-t pt-3"
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 id={headingId} className="text-xs font-medium">
-          {t(`foilLightingCalibration.stacks.${finish}.heading`)}
-        </h3>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <h3 id={headingId} className="text-xs font-medium">
+            {t(`foilLightingCalibration.stacks.${finish}.heading`)}
+          </h3>
+          <InfoTooltip
+            description={t(`foilLightingCalibration.stacks.${finish}.help`)}
+          />
+        </div>
         <span className="text-xs text-foreground/70 tabular-nums">
           {t("foilLightingCalibration.measuredCount", { count: measuredCount })}
         </span>
       </div>
-      <p className="text-xs text-foreground/70">
-        {t(`foilLightingCalibration.stacks.${finish}.help`)}
-      </p>
       {isRunning ? (
         <Button
           type="button"

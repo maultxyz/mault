@@ -2066,6 +2066,13 @@
       "when": 1797608738407,
       "tag": "0294_foil_glint_detection",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797711610367,
+      "tag": "0295_remove_old_foil_checks",
+      "breakpoints": true
     }
   ]
 }
