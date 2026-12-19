@@ -161,7 +161,7 @@
         "items": {
           "psu": {
             "part": "6V regulated power supply, 3A",
-            "notes": "Dedicated servo power into the PCA9685 V+ terminal. Never power the servos from the {{board}}'s onboard 5V. 5.5mm x 2.5mm barrel plug, center positive."
+            "notes": "Dedicated servo power into the PCA9685 V+ terminal. Never power the servos from the {{board}}'s onboard 5V. 5.5mm x 2.1mm barrel plug, center positive."
           },
           "usbCable": {
             "part": "USB-A–to–USB-C cable",

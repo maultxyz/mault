@@ -2032,7 +2032,7 @@
       "resetDescription": "Löscht den gelernten Wert jedes Fachs in dieser Vorlage. Neue Scans füllen sie von vorn.",
       "resetFailed": "Die gelernten Fächer konnten nicht zurückgesetzt werden",
       "chaosBinSize": "Karten pro Fach",
-      "chaosBinSizeDescription": "Wechselt nach so vielen Karten zum nächsten Fach. Leer lassen, um jedes Fach bis zu seiner Größe zu füllen.",
+      "chaosBinSizeDescription": "Wechselt nach so vielen Karten zum nächsten Fach. Leer lassen, um jedes Fach bis zu seiner Größe zu füllen. Ein Fach, das einen Lagerort mit Stapeln füllt, ist am Ende des Stapels voll.",
       "chaosBinSizePlaceholder": "Fachgröße",
       "repackSaveFirst": "Speichere, um zu Repacks zu wechseln, und richte dann die Pack-Plätze ein.",
       "alphabetHint": "Nach dem Speichern zeigt der Regeln-Tab, welche Buchstaben jedes Fach bekommt, und du kannst zum nächsten Durchgang wechseln.",
