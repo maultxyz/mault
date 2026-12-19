@@ -15,6 +15,8 @@ export const HOTKEY_APPLE_MOD_LABEL = "⌘";
 
 export const HOTKEY_PRIORITY_OVERRIDE = 1;
 
+export const HOTKEY_PRIORITY_FALLBACK = -1;
+
 export const HOTKEY_SEARCH_ATTRIBUTE = "data-hotkey-search";
 
 export const HOTKEY_IGNORED_TARGET_SELECTOR =
@@ -86,6 +88,12 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   scanStopSession: { group: "scanner", keys: [{ key: "e", shift: true }] },
   scanCycleFoil: { group: "scanner", keys: [{ key: "f", shift: true }] },
   scanPickSet: { group: "scanner", keys: [{ key: "s", shift: true }] },
+  scanMarkNM: { group: "scanner", keys: [{ key: "1" }] },
+  scanMarkLP: { group: "scanner", keys: [{ key: "2" }] },
+  scanMarkMP: { group: "scanner", keys: [{ key: "3" }] },
+  scanMarkHP: { group: "scanner", keys: [{ key: "4" }] },
+  scanMarkDMG: { group: "scanner", keys: [{ key: "5" }] },
+  scanMarkFinish: { group: "scanner", keys: [{ key: "f" }] },
   cardPrevious: { group: "cardDetail", keys: [{ key: "arrowleft" }] },
   cardNext: { group: "cardDetail", keys: [{ key: "arrowright" }] },
   cardCorrect: { group: "cardDetail", keys: [{ key: "c" }] },

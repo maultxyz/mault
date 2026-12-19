@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Sitzung beendet",
     "sessionEndedDescription": "Der Scanner hat diese Kamera getrennt. Du kannst die Kamera ausschalten oder einen neuen QR-Code scannen, um dich wieder zu verbinden."
   },
+  "scanMark": {
+    "label": "Zuletzt gescannte Karte",
+    "finish": "Ausführung",
+    "marked": "{{name}} als {{value}} markiert"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Tägliches Scan-Limit erreicht. Upgrade deinen Tarif für mehr Scans pro Tag.",
     "upgradeButton": "Plan upgraden",
@@ -490,6 +495,8 @@
     "autoFeedOff": "Automatische Zufuhr ist deaktiviert - Karten manuell zuführen.",
     "scanByHand": "Per Hand scannen",
     "handScanPrompt": "Halte eine Karte ruhig unter die Kamera und nimm sie dann weg, um die nächste zu scannen.",
+    "handScanDropPrompt": "Lege Karten nacheinander ab. Jede neue Karte wird einmal gescannt, auch ein weiteres Exemplar.",
+    "handScanNextCard": "Erfasst. Lege die nächste Karte ab.",
     "handScanBinLabel": "Ablegen in",
     "handScanBin": "Fach {{number}}",
     "firmwareVersionMissing": "Die Firmware des Kartensortierers meldet keine Version. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",
@@ -514,7 +521,15 @@
     "openSorterSetup": "Sortierer einrichten",
     "pausedBecause": "Pausiert: {{reason}}",
     "showJamOptions": "Stau beheben",
-    "setCatchAll": "Auffangfach festlegen"
+    "setCatchAll": "Auffangfach festlegen",
+    "modelDownloads": {
+      "recognition": "Kartenerkennungsmodelle werden geladen {{percent}} %",
+      "textReading": "Texterkennungsmodelle werden geladen {{percent}} %",
+      "recognitionNoPercent": "Kartenerkennungsmodelle werden geladen…",
+      "textReadingNoPercent": "Texterkennungsmodelle werden geladen…",
+      "combined": "Modelle werden geladen {{percent}} %",
+      "combinedNoPercent": "Modelle werden geladen…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Fehler"

@@ -1,5 +1,6 @@
 import { hash } from "fast-sha256";
 import type { PinnedModel } from "@magic-vault/shared";
+import type { VisionModelDownloadProgress } from "@/lib/interfaces/scanner";
 
 const DB_NAME = "magic-vault-vision-models";
 const STORE_NAME = "models";
@@ -57,16 +58,71 @@ async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
     .join("");
 }
 
+let downloads: ReadonlyMap<string, VisionModelDownloadProgress> = new Map();
+const downloadListeners = new Set<() => void>();
+
+function setDownloadProgress(sha256: string, progress: VisionModelDownloadProgress | null): void {
+  const next = new Map(downloads);
+  if (progress) next.set(sha256, progress);
+  else next.delete(sha256);
+  downloads = next;
+  downloadListeners.forEach((listener) => listener());
+}
+
+function downloadPercent(progress: VisionModelDownloadProgress): number | null {
+  return progress.totalBytes ? Math.floor((progress.receivedBytes / progress.totalBytes) * 100) : null;
+}
+
+export function getModelDownloads(): ReadonlyMap<string, VisionModelDownloadProgress> {
+  return downloads;
+}
+
+export function subscribeModelDownloads(listener: () => void): () => void {
+  downloadListeners.add(listener);
+  return () => {
+    downloadListeners.delete(listener);
+  };
+}
+
+async function readWithProgress(res: Response, sha256: string): Promise<ArrayBuffer> {
+  const totalBytes = Number(res.headers.get("content-length")) || null;
+  let progress: VisionModelDownloadProgress = { receivedBytes: 0, totalBytes };
+  setDownloadProgress(sha256, progress);
+  if (!res.body) return res.arrayBuffer();
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    const next = { receivedBytes: progress.receivedBytes + value.byteLength, totalBytes };
+    if (downloadPercent(next) !== downloadPercent(progress)) setDownloadProgress(sha256, next);
+    progress = next;
+  }
+  const buffer = new Uint8Array(progress.receivedBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return buffer.buffer;
+}
+
 export async function fetchPinnedModel(model: PinnedModel): Promise<ArrayBuffer> {
   const cached = await readCached(model.sha256);
   if (cached) return cached;
 
   const url = `https://huggingface.co/${model.repo}/resolve/${model.revision}/${model.filename}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Failed to download ${url}: ${res.status} ${res.statusText}`);
+  let buffer: ArrayBuffer;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`Failed to download ${url}: ${res.status} ${res.statusText}`);
+    }
+    buffer = await readWithProgress(res, model.sha256);
+  } finally {
+    setDownloadProgress(model.sha256, null);
   }
-  const buffer = await res.arrayBuffer();
 
   const digest = await sha256Hex(buffer);
   if (digest !== model.sha256) {

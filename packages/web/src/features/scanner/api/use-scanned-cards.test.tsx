@@ -1,3 +1,4 @@
+import { businessKeys } from "@/features/business/api/business";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ScannedCardsProvider, useScannedCards } from "./use-scanned-cards";
@@ -33,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   saveUnmatched: vi.fn(),
   sortOnly: vi.fn(),
+  setCondition: vi.fn(),
+  setFoil: vi.fn(),
   recordPick: vi.fn(),
   pause: vi.fn(),
   pauseForAttention: vi.fn(),
@@ -108,9 +111,13 @@ vi.mock("@/features/collections/api/collections", async (importOriginal) => ({
   loadUnmatchedCards: async () => ({ data: { cards: [], total: 0 } }),
   releaseScanLock: async () => {},
   recordSortOnlyScan: mocks.sortOnly,
+  setCollectionCardsCondition: mocks.setCondition,
+  setCollectionCardsFoilType: mocks.setFoil,
 }));
 vi.mock("@/features/collections/lib/card-page-cache", () => ({
   invalidateCollectionCards: vi.fn(),
+  updateInCardPages: vi.fn(),
+  findInCardPages: vi.fn(),
   addScannedCardToCollectionCardCaches: vi.fn(),
   refreshCollectionCardsAfterScanSave: vi.fn(),
   invalidateBinCounts: vi.fn(),
@@ -543,4 +550,57 @@ it("hand-scanning still saves while a connected sorter is not ready", async () =
   act(() => result.current.addCard(card));
   await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   expect(mocks.route).not.toHaveBeenCalled();
+});
+
+it("holds a mark made while the card is saving and sends it once the save succeeds", async () => {
+  mocks.sorterIsReady = false;
+  mocks.handScanBins = true;
+  mocks.setCondition.mockResolvedValue({ success: true });
+  mocks.setFoil.mockResolvedValue({ success: true });
+  let finishSave: (result: { success: boolean }) => void = () => {};
+  mocks.save.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finishSave = resolve;
+      }),
+  );
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+  const latest = () => result.current.sessionScans.getSnapshot()[0];
+  const { scanId } = latest();
+
+  act(() => {
+    result.current.markScannedCard(scanId, { condition: "LP" });
+    result.current.markScannedCard(scanId, { condition: "MP" });
+    result.current.markScannedCard(scanId, { foilType: "Foil" });
+  });
+  expect(latest()).toMatchObject({
+    condition: "MP",
+    isFoil: true,
+    foilType: "Foil",
+  });
+  expect(mocks.setCondition).not.toHaveBeenCalled();
+
+  await act(async () => finishSave({ success: true }));
+  expect(mocks.setCondition.mock.calls).toEqual([
+    [expect.any(String), [scanId], "MP"],
+  ]);
+  expect(mocks.setFoil.mock.calls).toEqual([
+    [expect.any(String), [scanId], "Foil"],
+  ]);
+  expect(latest()).toMatchObject({
+    saveState: "saved",
+    condition: "MP",
+    isFoil: true,
+  });
+  expect(mocks.queryClient.invalidateQueries).toHaveBeenCalledWith({
+    queryKey: businessKeys.intakeRoot(),
+  });
+
+  mocks.setCondition.mockRejectedValue(new Error("offline"));
+  await act(async () =>
+    result.current.markScannedCard(scanId, { condition: "DMG" }),
+  );
+  expect(latest().condition).toBe("MP");
 });

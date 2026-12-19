@@ -2,7 +2,7 @@ import { INFERENCE_WORKERS_PER_MODEL } from "@/lib/constants/scanner";
 import { ONNX_EXECUTION_PROVIDER_STORAGE_KEY } from "@/lib/constants/storage-keys";
 import { useSyncExternalStore } from "react";
 import type { PinnedModel } from "@magic-vault/shared";
-import { runDesktopVisionModel } from "./desktop-vision";
+import { desktopRunsVisionModels, runDesktopVisionModel } from "./desktop-vision";
 import { fetchPinnedModel } from "./model-fetch";
 import type {
   InferenceWorkerMessage,
@@ -258,6 +258,11 @@ function loadModelBuffer(model: PinnedModel): Promise<ArrayBuffer> {
     });
   }
   return buffer;
+}
+
+export function prefetchBrowserVisionModels(models: PinnedModel[]): void {
+  if (runtimeFailure || desktopRunsVisionModels()) return;
+  for (const model of models) loadModelBuffer(model).catch(() => undefined);
 }
 
 class InferenceWorkerPool {
