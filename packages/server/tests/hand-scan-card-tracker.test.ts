@@ -96,6 +96,14 @@ test("a detector that loses a card that is still there doesn't scan it again", (
   assert.equal(captures.length, 1);
 });
 
+test("one frame with a wrong outline doesn't make the card's usual jitter scan it again", () => {
+  const { captures, show } = scanner();
+  show({ cards: [resting] }, 10);
+  show({ cards: [resting], detected: { ...resting, x: 230, y: 150 } }, 1);
+  show({ cards: [{ ...resting, x: 207, y: 125 }] }, 20);
+  assert.equal(captures.length, 1);
+});
+
 test("sliding the card or changing the light doesn't scan it again", () => {
   const { captures, show } = scanner();
   show({ cards: [resting] }, 10);

@@ -77,6 +77,7 @@ import {
   storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { usePrefetchScanModels } from "@/features/scanner/api/use-scan-model-downloads";
 import { useFeederConfig } from "@/features/calibration/api/use-feeder-config";
 import { IconEye } from "@tabler/icons-react";
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
@@ -255,6 +256,7 @@ export function CardScanner({
     piScan.state.activity == null;
   const { recordScanOutcome } = useUnmatchedRateToast();
   const isHandScanCardTrackingEnabled = useFeatureFlag("handScanCardTracking");
+  const isHandScanDingEnabled = useFeatureFlag("handScanDing");
   const isHandScanRepeatTapEnabled =
     useFeatureFlag("handScanRepeatTap") && !isHandScanCardTrackingEnabled;
   const usesPhoneUnmatchedScanRules =
@@ -401,11 +403,15 @@ export function CardScanner({
     skipDuplicateCheck: isRemoveModeActive,
     holdsHandScanRepeats: isHandScanRepeatTapEnabled,
     tracksHandScannedCards: isHandScanCardTrackingEnabled,
+    dingsAfterEveryScan: isHandScanDingEnabled && handScanActive,
     pausesForSecondAttempt: isReady && !handScanActive && !scansIntoPile,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
   const ledControl = useSorterLedControl();
   const isCameraActive = piRemote ? piScan.cameraReady : isBrowserCameraActive;
+  usePrefetchScanModels(
+    !piRemote && (isBrowserCameraActive || phonePairingStatus === "connected"),
+  );
   const piScanLive =
     piScan.state.phase === "running" || piScan.state.phase === "paused";
   const displayStatus: ScannerStatus = piScanLive

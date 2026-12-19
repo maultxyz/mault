@@ -134,6 +134,26 @@ function playDingSound() {
   oscillator.stop(ctx.currentTime + 0.3);
 }
 
+function playScanDoneDingSound() {
+  const ctx = getAudioContext();
+  if (ctx.state === "suspended") ctx.resume();
+
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(1320, ctx.currentTime);
+
+  gain.gain.setValueAtTime(0.25, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+
+  oscillator.start(ctx.currentTime);
+  oscillator.stop(ctx.currentTime + 0.25);
+}
+
 export function useCardScanner({
   onSearchResults,
   onNoMatch,
@@ -150,6 +170,7 @@ export function useCardScanner({
   skipDuplicateCheck = false,
   holdsHandScanRepeats = false,
   tracksHandScannedCards = false,
+  dingsAfterEveryScan = false,
   pileScope = null,
   pausesForSecondAttempt = false,
 }: CardScannerOptions = {}) {
@@ -243,6 +264,8 @@ export function useCardScanner({
   holdsHandScanRepeatsRef.current = holdsHandScanRepeats;
   const tracksHandScannedCardsRef = useRef(tracksHandScannedCards);
   tracksHandScannedCardsRef.current = tracksHandScannedCards;
+  const dingsAfterEveryScanRef = useRef(dingsAfterEveryScan);
+  dingsAfterEveryScanRef.current = dingsAfterEveryScan;
   const holdsRepeatCards = () => 
     autoCaptureRef.current &&
     holdsHandScanRepeatsRef.current &&
@@ -697,6 +720,7 @@ export function useCardScanner({
               return;
             }
             lastHandScanCardIdRef.current = outcome.card?.id ?? null;
+            if (outcome.card && dingsAfterEveryScanRef.current) playScanDoneDingSound();
             onRemovalRef.current?.(
               outcome.card ? [outcome.card, ...outcome.alternativeMatches] : [],
             );
@@ -779,6 +803,7 @@ export function useCardScanner({
             if (!outcome.card) return;
             lastScannedCardIdRef.current = outcome.card.id;
             lastHandScanCardIdRef.current = outcome.card.id;
+            if (dingsAfterEveryScanRef.current) playScanDoneDingSound();
             timingTransferred = !!onSearchResultsRef.current;
             onSearchResultsRef.current?.(
               [outcome.card, ...outcome.alternativeMatches],

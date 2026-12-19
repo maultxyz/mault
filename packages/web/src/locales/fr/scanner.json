@@ -521,7 +521,15 @@
     "openSorterSetup": "Configuration de la trieuse",
     "pausedBecause": "En pause : {{reason}}",
     "showJamOptions": "Résoudre le bourrage",
-    "setCatchAll": "Définir le bac Fourre-tout"
+    "setCatchAll": "Définir le bac Fourre-tout",
+    "modelDownloads": {
+      "recognition": "Téléchargement des modèles de reconnaissance {{percent}} %",
+      "textReading": "Téléchargement des modèles de lecture du texte {{percent}} %",
+      "recognitionNoPercent": "Téléchargement des modèles de reconnaissance…",
+      "textReadingNoPercent": "Téléchargement des modèles de lecture du texte…",
+      "combined": "Téléchargement des modèles {{percent}} %",
+      "combinedNoPercent": "Téléchargement des modèles…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Erreurs"

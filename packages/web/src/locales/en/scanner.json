@@ -521,7 +521,15 @@
     "openSorterSetup": "Sorter setup",
     "pausedBecause": "Paused: {{reason}}",
     "showJamOptions": "Fix jam",
-    "setCatchAll": "Set catch-all"
+    "setCatchAll": "Set catch-all",
+    "modelDownloads": {
+      "recognition": "Downloading card recognition models {{percent}}%",
+      "textReading": "Downloading text reading models {{percent}}%",
+      "recognitionNoPercent": "Downloading card recognition models…",
+      "textReadingNoPercent": "Downloading text reading models…",
+      "combined": "Downloading models {{percent}}%",
+      "combinedNoPercent": "Downloading models…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Errors"

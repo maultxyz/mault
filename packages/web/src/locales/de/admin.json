@@ -1377,6 +1377,14 @@
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Modell-Download beim Scannen anzeigen",
+        "description": "Im Web-Scanner (Desktop und mobiles Web): Sobald die Kamera läuft, werden die Kartenerkennungsmodelle und, wenn Text im Browser gelesen wird, die Texterkennungsmodelle sofort geladen, und der Scanstatus zeigt den Fortschritt jedes Downloads. Bereits im Browser gespeicherte oder von der Desktop-App ausgeführte Modelle zeigen nichts an."
+      },
+      "handScanDing": {
+        "name": "Signalton nach jedem Scan von Hand",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
       }
     },
     "rolloutAge": {

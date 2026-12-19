@@ -6,6 +6,7 @@ import {
   HAND_SCAN_EMPTY_SPOT_MAX_CHANGE,
   HAND_SCAN_EMPTY_SPOT_MS,
   HAND_SCAN_FAST_OBSERVATION_MS,
+  HAND_SCAN_INTERRUPTION_MIN_FRAMES,
   HAND_SCAN_SAME_CARD_MIN_SIMILARITY,
   HAND_SCAN_SAME_POSE_RATIO,
   HAND_SCAN_STILL_CARD_MIN_SIMILARITY,
@@ -41,6 +42,7 @@ export function createHandScanCardTracker({
   let stillCard: (SeenCard & { since: number }) | null = null;
   let stillMs = 0;
   let wasInterrupted = false;
+  let framesWithoutCapturedCard = 0;
   let sawSameCardElsewhere = false;
   let absentSince: number | null = null;
   let emptySpot: { fingerprint: CardFingerprint; since: number } | null = null;
@@ -53,6 +55,7 @@ export function createHandScanCardTracker({
   const restOnCapturedCard = (card: SeenCard) => {
     capturedCard = card;
     wasInterrupted = false;
+    framesWithoutCapturedCard = 0;
     sawSameCardElsewhere = false;
     stopWaiting();
   };
@@ -60,11 +63,17 @@ export function createHandScanCardTracker({
     capturedCard = null;
     currentCard = null;
     wasInterrupted = false;
+    framesWithoutCapturedCard = 0;
     sawSameCardElsewhere = false;
     absentSince = null;
     emptySpot = null;
     lastActivityAt = -Infinity;
     stopWaiting();
+  };
+
+  const noteFrameWithoutCapturedCard = () => {
+    framesWithoutCapturedCard++;
+    if (framesWithoutCapturedCard >= HAND_SCAN_INTERRUPTION_MIN_FRAMES) wasInterrupted = true;
   };
 
   const observeNoCard = (fingerprintAt: HandScanObservation["fingerprintAt"], now: number) => {
@@ -78,9 +87,10 @@ export function createHandScanCardTracker({
     ) {
       absentSince = null;
       emptySpot = null;
+      if (!wasInterrupted) framesWithoutCapturedCard = 0;
       return;
     }
-    wasInterrupted = true;
+    noteFrameWithoutCapturedCard();
     lastActivityAt = now;
     absentSince ??= now;
     const isSpotUnchanged =
@@ -142,11 +152,19 @@ export function createHandScanCardTracker({
           HAND_SCAN_SAME_CARD_MIN_SIMILARITY;
       if (capturedCard) {
         const isElsewhere = shift > HAND_SCAN_CARD_JUMP_RATIO;
-        if (looksLikeCapturedCard && !wasInterrupted && !isElsewhere) {
+        const movedAfterBriefInterruption =
+          framesWithoutCapturedCard > 0 && shift > HAND_SCAN_STILL_POSE_RATIO;
+        if (
+          looksLikeCapturedCard &&
+          !wasInterrupted &&
+          !isElsewhere &&
+          !movedAfterBriefInterruption
+        ) {
           restOnCapturedCard({ ...capturedCard, contour });
           return null;
         }
-        wasInterrupted = true;
+        if (looksLikeCapturedCard && movedAfterBriefInterruption) wasInterrupted = true;
+        else noteFrameWithoutCapturedCard();
         if (looksLikeCapturedCard && isElsewhere) sawSameCardElsewhere = true;
       }
 

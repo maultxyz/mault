@@ -131,6 +131,7 @@ import { reportSerialEvent } from "@/features/sorter/api/serial-events";
 import { useSorter, useSorterMessage } from "@/features/sorter/api/use-sorter";
 import { useDeployNotice } from "@/features/stream/api/use-app-stream";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
+import { playScanDoneDing } from "@/features/sounds/lib/sound-playback";
 import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
 import type { LedRulePlayer } from "@/lib/interfaces/led-rules";
 import { ledRuleEventForPause } from "@/features/led-rules/lib/led-rules-draft";
@@ -378,6 +379,7 @@ export function useScanSession({
     autoFeed,
     allowDuplicates,
     handScanActive,
+    dingsAfterEveryScan: handScanActive && billing?.featureFlags?.handScanDing === true,
     usesPhoneUnmatchedScanRules:
       billing?.featureFlags?.phoneUnmatchedScans === true,
     capturesVideoFrames: billing?.featureFlags?.phoneVideoFrameCapture === true,
@@ -971,6 +973,7 @@ export function useScanSession({
           ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
           : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
         ).catch(() => {});
+        if (ctx.dingsAfterEveryScan) playScanDoneDing();
         setTimeout(() => ctx.playSoundForCard(ruleCard), 0);
         ctx.ledRulePlayer.flashForCard(ruleCard);
         continueAfterCard();
@@ -1159,6 +1162,7 @@ export function useScanSession({
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
               () => {},
             );
+          if (ctx.dingsAfterEveryScan) playScanDoneDing();
           setTimeout(() => ctx.playSoundForCard(ruleCard), 0);
           ctx.ledRulePlayer.flashForCard(ruleCard);
           queryClient.setQueryData(
@@ -1595,6 +1599,7 @@ export function useScanSession({
             getCatchAllBin(ctx.configs)?.binNumber ?? null;
           let removalTargetBin = catchAllBinNumber;
           if (outcome.card) {
+            if (ctx.dingsAfterEveryScan) playScanDoneDing();
             const wasQueued =
               await latestRef.current.removal.queueMatchedCardForRemoval(
                 outcome.card,

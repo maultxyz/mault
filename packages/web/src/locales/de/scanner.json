@@ -521,7 +521,15 @@
     "openSorterSetup": "Sortierer einrichten",
     "pausedBecause": "Pausiert: {{reason}}",
     "showJamOptions": "Stau beheben",
-    "setCatchAll": "Auffangfach festlegen"
+    "setCatchAll": "Auffangfach festlegen",
+    "modelDownloads": {
+      "recognition": "Kartenerkennungsmodelle werden geladen {{percent}} %",
+      "textReading": "Texterkennungsmodelle werden geladen {{percent}} %",
+      "recognitionNoPercent": "Kartenerkennungsmodelle werden geladen…",
+      "textReadingNoPercent": "Texterkennungsmodelle werden geladen…",
+      "combined": "Modelle werden geladen {{percent}} %",
+      "combinedNoPercent": "Modelle werden geladen…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Fehler"

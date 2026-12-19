@@ -15,6 +15,7 @@ import {
   IconCards,
   IconDeviceMobile,
   IconDeviceUsb,
+  IconDownload,
   IconHandStop,
   IconLoader2,
   IconQrcode,
@@ -31,6 +32,8 @@ import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
 import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
 import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
+import { useScanModelDownloads } from "@/features/scanner/api/use-scan-model-downloads";
+import { modelDownloadText } from "@/features/scanner/lib/scan-model-downloads";
 import {
   CATCH_ALL_WARNING_HIDDEN_STATUSES,
   FLATBED_OVERRIDDEN_STATUSES,
@@ -110,6 +113,7 @@ export function ScannerOverlay({
   const { t } = useTranslation("scanner");
   const { isTestRunning, runTest } = useSerial();
   const hasWifiSorters = useWifiSorters(false).sorters.length > 0;
+  const modelDownloads = useScanModelDownloads();
   const isPhoneMode = cameraSource === "phone";
   const pillPlacement = region === "status-strip" ? "strip" : "overlay";
   const fullOverlay = renderFullOverlay();
@@ -399,6 +403,18 @@ export function ScannerOverlay({
             <IconScan className="size-3.5 shrink-0" />
           )}
           <span>{flatbedInstruction(t, flatbedScan)}</span>
+        </StatusPill>
+      );
+    }
+    if (modelDownloads.length && status !== "error" && status !== "paused") {
+      return (
+        <StatusPill placement={pillPlacement} variant="loading">
+          <IconDownload className="size-3.5 shrink-0" />
+          <span className="flex flex-1 flex-col">
+            {modelDownloads.map((download) => (
+              <span key={download.group}>{modelDownloadText(t, download)}</span>
+            ))}
+          </span>
         </StatusPill>
       );
     }

@@ -29,7 +29,16 @@ import type {
   OnnxExecutionProviderPreference,
   SessionStorageBatchStart,
 } from "@/lib/interfaces/scanner";
-import { MAX_CONNECTED_SORTERS } from "@magic-vault/shared";
+import {
+  CORNER_DETECTOR_MODEL,
+  MAX_CONNECTED_SORTERS,
+  MILO_MODEL,
+  PADDLE_OCR_DETECTION_MODEL,
+  PADDLE_OCR_DICTIONARY,
+  PADDLE_OCR_RECOGNITION_MODEL,
+  type PinnedModel,
+} from "@magic-vault/shared";
+import type { VisionModelDownloadGroup } from "@/lib/interfaces/scanner";
 import {
   IconCircleCheck,
   IconCircleX,
@@ -209,6 +218,16 @@ export const CPU_INFERENCE_MAX_CONNECTED_SORTERS = 1;
 export const INFERENCE_WASM_MAX_THREADS = 4;
 export const BROWSER_OCR_LANCZOS_LOBES = 3;
 export const BROWSER_OCR_READ_TIMEOUT_MS = 5_000;
+export const VISION_MODEL_DOWNLOAD_GROUPS: {
+  group: VisionModelDownloadGroup;
+  models: PinnedModel[];
+}[] = [
+  { group: "recognition", models: [CORNER_DETECTOR_MODEL, MILO_MODEL] },
+  {
+    group: "textReading",
+    models: [PADDLE_OCR_DETECTION_MODEL, PADDLE_OCR_RECOGNITION_MODEL, PADDLE_OCR_DICTIONARY],
+  },
+];
 export const LOCAL_VISION_RETRY_AFTER_FAILURE_MS = 30_000;
 export const LOCAL_VISION_MAX_CONSECUTIVE_FAILURES = 3;
 export const INFERENCE_WORKERS_PER_MODEL: Record<

@@ -1462,6 +1462,7 @@ export interface CardScannerOptions
   skipDuplicateCheck?: boolean;
   holdsHandScanRepeats?: boolean;
   tracksHandScannedCards?: boolean;
+  dingsAfterEveryScan?: boolean;
   pileScope?: ScanPileScope | null;
   pausesForSecondAttempt?: boolean;
 }
@@ -1544,6 +1545,18 @@ export interface PendingBrowserOcrRead {
 export interface DesktopVisionFeatures {
   nativeInference: boolean;
   localOcr: boolean;
+}
+
+export interface VisionModelDownloadProgress {
+  receivedBytes: number;
+  totalBytes: number | null;
+}
+
+export type VisionModelDownloadGroup = "recognition" | "textReading";
+
+export interface VisionModelDownloadStatus {
+  group: VisionModelDownloadGroup;
+  percent: number | null;
 }
 
 export interface VisionModelOutputs {

@@ -1377,6 +1377,14 @@
       "scanPileFinish": {
         "name": "Finition dans la pile",
         "description": "Sur téléphone (app et web mobile) : les actions d'une carte de la pile incluent sa finition, pour la passer en non foil ou en toute finition de son impression avant de classer la pile. La finition s'affiche sous le nom de la carte."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Progression du téléchargement des modèles pendant le scan",
+        "description": "Sur le scanner web (ordinateur et web mobile) : dès que la caméra est allumée, les modèles de reconnaissance des cartes, et les modèles de lecture du texte quand le texte est lu dans le navigateur, commencent à se télécharger, et l'état du scan indique l'avancement de chaque téléchargement. Les modèles déjà enregistrés dans le navigateur, ou exécutés par l'application de bureau, n'affichent rien."
+      },
+      "handScanDing": {
+        "name": "Bip après chaque scan à la main",
+        "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
       }
     },
     "rolloutAge": {
