@@ -2059,6 +2059,13 @@
       "when": 1797539637504,
       "tag": "0293_steep_tarot",
       "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1797608738407,
+      "tag": "0294_foil_glint_detection",
+      "breakpoints": true
     }
   ]
 }

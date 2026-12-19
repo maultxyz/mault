@@ -10,7 +10,9 @@ import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
+import { scanLog } from "@/lib/scan-log";
 import {
+  captureCardImageAtContour,
   captureDewarpedCardImage,
   captureDewarpedCardImageAt,
   searchCardImageWithConsensus,
@@ -53,6 +55,7 @@ import {
 } from "@/features/scanner/lib/canvas-fit";
 import type {
   BrowserScanOutcome,
+  RunningFoilGlintCheck,
   CardScannerOptions,
   DocumentScannerFeedTiming,
   DocumentScanSavedImages,
@@ -89,6 +92,8 @@ import {
   type ScanSecondAttemptChoice,
   CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
   CARD_SETTLE_POLL_INTERVAL_MS,
+  FOIL_GLINT_CARD_HEIGHT,
+  FOIL_GLINT_CARD_WIDTH,
   CARD_SETTLE_STABLE_TICKS,
   createCardSettleTracker,
   createSharpnessBaseline,
@@ -163,6 +168,7 @@ export function useCardScanner({
   onRouteEarly,
   checkFoilByNudge,
   checkFoilByLighting,
+  foilGlintCheck,
   onError,
   rotated = true,
   scanRegion: scanRegionProp,
@@ -372,6 +378,9 @@ export function useCardScanner({
   checkFoilByNudgeRef.current = checkFoilByNudge;
   const checkFoilByLightingRef = useRef(checkFoilByLighting);
   checkFoilByLightingRef.current = checkFoilByLighting;
+  const foilGlintCheckRef = useRef(foilGlintCheck);
+  foilGlintCheckRef.current = foilGlintCheck;
+  const foilGlintFrameRef = useRef<HTMLCanvasElement | null>(null);
   const handleErrorRef = useRef<(msg: string) => void>(() => {});
 
   const [status, setStatus] = useState<ScannerStatus>("initializing");
@@ -551,10 +560,69 @@ export function useCardScanner({
       let timingTransferred = false;
       let earlyRoute: EarlyRoutedScan | null = null;
       let isControlHandled = false;
+      let isFoilGlintCancelled = false;
+      let runningFoilGlint: RunningFoilGlintCheck | null = null;
+      const isScanStillActive = () =>
+        cameraGenerationRef.current === cameraGeneration &&
+        statusRef.current !== "paused" &&
+        statusRef.current !== "initializing" &&
+        statusRef.current !== "error";
+      const startFoilGlint = (
+        cardContour: CardContour,
+      ): RunningFoilGlintCheck | null => {
+        const check = foilGlintCheckRef.current;
+        const video = videoRef.current;
+        if (!check || !video || !fromLiveVideo) return null;
+        const lightingFrame =
+          foilGlintFrameRef.current ?? document.createElement("canvas");
+        foilGlintFrameRef.current = lightingFrame;
+        lightingFrame.width = canvas.width;
+        lightingFrame.height = canvas.height;
+        const lightingContext = lightingFrame.getContext("2d", {
+          willReadFrequently: true,
+        });
+        if (!lightingContext) return null;
+        let isCancelled = false;
+        return {
+          detection: check
+            .run(
+              async () =>
+                captureCardImageAtContour(
+                  lightingFrame,
+                  () =>
+                    drawVideoFrame(
+                      lightingContext,
+                      video,
+                      flipCameraRef.current,
+                    ),
+                  cardContour,
+                  FOIL_GLINT_CARD_WIDTH,
+                  FOIL_GLINT_CARD_HEIGHT,
+                ),
+              () =>
+                !isCancelled && !isFoilGlintCancelled && isScanStillActive(),
+            )
+            .catch(() => null),
+          cancel: () => {
+            isCancelled = true;
+          },
+        };
+      };
+      const discardRunningFoilGlint = async () => {
+        const running = runningFoilGlint;
+        runningFoilGlint = null;
+        running?.cancel();
+        await running?.detection;
+      };
+      const stopFoilGlint = async () => {
+        isFoilGlintCancelled = true;
+        await discardRunningFoilGlint();
+      };
       const isLastHandScanCardAgain = (card: PlayingCardWithDistance | null) =>
         queuedHandScanCard?.expectsDifferentCard === true &&
         card !== null &&
         lastHandScanCardIdRef.current === card.id;
+
       try {
         const workflowOutcome = await runScanWorkflow<HTMLCanvasElement, BrowserScanOutcome>({
           timing,
@@ -564,7 +632,8 @@ export function useCardScanner({
             return canvas;
           },
           readControl: readScannerControlCode,
-          applyControl: (command) => {
+          applyControl: async (command) => {
+            await stopFoilGlint();
             isControlHandled = true;
             lastScannedCardIdRef.current = null;
             lastHandScanCardIdRef.current = null;
@@ -604,6 +673,14 @@ export function useCardScanner({
               documentScanImages?.cardContour ?? null,
               {
                 settledCapture,
+                onCardLocated:
+                  fromLiveVideo && matchesNeededRef.current <= 1
+                    ? (cardContour) => {
+                        if (isFoilGlintCancelled || runningFoilGlint)
+                          return;
+                        runningFoilGlint = startFoilGlint(cardContour);
+                      }
+                    : undefined,
                 timing,
                 routesEarlyBeforeEveryScanText: !readsPrintedLanguageEveryScanRef.current,
                 savesFullResolutionPhoto: !isDocumentScan && savesFullResolutionPhotoRef.current,
@@ -620,6 +697,7 @@ export function useCardScanner({
                         capturedBackImageUrl: undefined,
                         vectorizedOn: provisional.vectorizedOn,
                         dewarpedCardImage: null,
+                        detectedContour: null,
                         matched: provisional.matched,
                         noMatch: provisional.noMatch,
                       })
@@ -678,6 +756,7 @@ export function useCardScanner({
                   outcome.matched?.lowConfidenceMatch === true,
                 hold: async (outcome, reason) => {
                   resolveSecondAttemptRef.current?.("stopped");
+                  await discardRunningFoilGlint();
                   playDingSound();
                   playLedRuleEvent(reason === "unidentified" ? "noMatch" : "attention");
                   const choice = await new Promise<ScanSecondAttemptChoice>(
@@ -714,13 +793,16 @@ export function useCardScanner({
             return earlyRoute !== null;
           },
           isRemoval: () => isRemovalRef.current?.() ?? false,
-          remove: (outcome) => {
+          remove: async (outcome) => {
+            await stopFoilGlint();
+
             if (isLastHandScanCardAgain(outcome.card)) {
               if (statusRef.current !== "paused") updateStatus("scanning");
               return;
             }
             lastHandScanCardIdRef.current = outcome.card?.id ?? null;
             if (outcome.card && dingsAfterEveryScanRef.current) playScanDoneDingSound();
+
             onRemovalRef.current?.(
               outcome.card ? [outcome.card, ...outcome.alternativeMatches] : [],
             );
@@ -732,7 +814,9 @@ export function useCardScanner({
               (!allowDuplicates || holdsRepeatCards()) &&
               !skipDuplicateCheckRef.current &&
               lastScannedCardIdRef.current === card.id),
-          duplicate: (outcome) => {
+          duplicate: async (outcome) => {
+            await stopFoilGlint();
+
             if (isLastHandScanCardAgain(outcome.card)) {
               if (statusRef.current !== "paused") updateStatus("scanning");
               return;
@@ -742,6 +826,40 @@ export function useCardScanner({
             if (statusRef.current !== "paused") updateStatus("duplicate");
           },
           refineFoil: async (outcome) => {
+            const cardContour = outcome.detectedContour;
+            const startedDuringIdentify = runningFoilGlint;
+            runningFoilGlint = null;
+            const needsFoilGlint =
+              !!outcome.card &&
+              !!outcome.matched &&
+              !!cardContour &&
+              (foilGlintCheckRef.current?.isNeededFor(
+                outcome.card,
+                outcome.matched.diagnostics.printedFoilMarker,
+              ) ??
+                false);
+            if (!needsFoilGlint) startedDuringIdentify?.cancel();
+            const detectionFromIdentify =
+              (await startedDuringIdentify?.detection) ?? null;
+            const glintDetection = !needsFoilGlint
+              ? null
+              : (detectionFromIdentify ??
+                (cardContour
+                  ? ((await startFoilGlint(cardContour)?.detection) ?? null)
+                  : null));
+            if (needsFoilGlint && !glintDetection)
+              scanLog("[foil-glint] no glint result, saving the card without a foil check");
+            if (glintDetection && outcome.matched)
+              return {
+                ...outcome,
+                matched: {
+                  ...outcome.matched,
+                  diagnostics: {
+                    ...outcome.matched.diagnostics,
+                    foilDetection: glintDetection,
+                  },
+                },
+              };
             const canCheckFoil =
               fromLiveVideo &&
               outcome.card &&
@@ -749,30 +867,24 @@ export function useCardScanner({
               outcome.dewarpedCardImage;
             const captureFoilCheckImage = () =>
               captureDewarpedCardImage(canvas, drawLatestVideoFrame);
-            const isFoilCheckActive = () =>
-              cameraGenerationRef.current === cameraGeneration &&
-              statusRef.current !== "paused" &&
-              statusRef.current !== "initializing" &&
-              statusRef.current !== "error";
-            const lightingContour = outcome.detectedContour;
             const lighting =
               canCheckFoil &&
               outcome.dewarpedCardImage &&
               outcome.card &&
               comesInFoilAndPlain(outcome.card)
                 ? await checkFoilByLightingRef.current?.(
-                    lightingContour
+                    cardContour
                       ? async () =>
                           captureDewarpedCardImageAt(
                             canvas,
                             drawLatestVideoFrame,
-                            lightingContour,
+                            cardContour,
                           )
                       : captureFoilCheckImage,
                     outcome.dewarpedCardImage,
                     outcome.matched?.diagnostics.printedFoilMarker?.marker ??
                       null,
-                    isFoilCheckActive,
+                    isScanStillActive,
                   )
                 : null;
             const foilLighting = lighting?.check ?? null;
@@ -782,7 +894,7 @@ export function useCardScanner({
                     outcome.card,
                     captureFoilCheckImage,
                     outcome.dewarpedCardImage,
-                    isFoilCheckActive,
+                    isScanStillActive,
                   )
                 : null) ?? lighting?.detection ?? null;
             return (foilDetection || foilLighting) && outcome.matched
@@ -816,7 +928,8 @@ export function useCardScanner({
             );
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
-          unmatched: (outcome) => {
+          unmatched: async (outcome) => {
+            await stopFoilGlint();
             lastHandScanCardIdRef.current = null;
             playDingSound();
             timingTransferred = !!onNoMatchRef.current;
@@ -837,6 +950,7 @@ export function useCardScanner({
           err instanceof Error ? err.message : t("scanEngine.searchFailed"),
         );
       } finally {
+        await stopFoilGlint();
         isCapturingRef.current = false;
         if (cardArrivedWhileCapturingRef.current) {
           cardArrivedWhileCapturingRef.current = false;

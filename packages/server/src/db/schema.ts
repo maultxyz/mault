@@ -10,6 +10,7 @@ import {
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
+  type FoilGlintExposureProfile,
   type OrderSortList,
   type OrgProfileLink,
   type OrgCustomDomainDnsRecord,
@@ -495,6 +496,7 @@ export const devices = pgTable(
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),
+    foilLightingSettings: jsonb("foil_lighting_settings"),
     sorterLinkTokenHash: text("sorter_link_token_hash"),
     cardsSorted: integer("cards_sorted").notNull().default(0),
     cardsAtLastService: integer("cards_at_last_service").notNull().default(0),
@@ -514,6 +516,35 @@ export const devices = pgTable(
     uniqueIndex("devices_sorter_link_token_idx")
       .on(table.sorterLinkTokenHash)
       .where(sql`${table.sorterLinkTokenHash} IS NOT NULL`),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const foilGlintCalibrationCards = pgTable(
+  "foil_glint_calibration_cards",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    deviceId: integer("device_id")
+      .notNull()
+      .references(() => devices.id),
+    cardNumber: integer("card_number").notNull(),
+    isFoil: boolean("is_foil").notNull(),
+    isRemoved: boolean("is_removed").notNull().default(false),
+    thumbnailUrl: text("thumbnail_url"),
+    profilesByCameraExposure: jsonb("profiles_by_camera_exposure")
+      .$type<FoilGlintExposureProfile[]>()
+      .notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("foil_glint_calibration_cards_guid_idx").on(table.guid),
+    index("foil_glint_calibration_cards_device_idx").on(table.deviceId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2029,6 +2060,9 @@ export const orgSettings = pgTable(
     saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
     watermarkScanImageDownloads: boolean("watermark_scan_image_downloads").notNull().default(true),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
+      .notNull()
+      .default(false),
+    foilGlintCheckEnabled: boolean("foil_glint_check_enabled")
       .notNull()
       .default(false),
     sessionWrappedEnabled: boolean("session_wrapped_enabled")

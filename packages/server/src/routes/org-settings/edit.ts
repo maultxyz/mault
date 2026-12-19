@@ -44,6 +44,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       highAccuracyScans?: boolean;
       foilDetectionEnabled?: boolean;
       foilLightingCheckEnabled?: boolean;
+      foilGlintCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
       scanLedsEnabled?: boolean;
       saveFullResolutionScanPhotos?: boolean;
@@ -92,6 +93,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       "cardCorrectionConfirmation",
       { orgId, isStaff },
     );
+    const isFoilGlintCheckEnabled = isFeatureEnabled("foilLightingDetection", {
+      orgId,
+      isStaff,
+    });
     const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingCheck", {
       orgId,
       isStaff,
@@ -130,8 +135,16 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             isFoilLightingCheckEnabled && "foilLightingCheckEnabled" in body
               ? (body.foilLightingCheckEnabled ?? false)
               : (existing?.foilLightingCheckEnabled ?? false),
+          foilGlintCheckEnabled:
+            isFoilGlintCheckEnabled && "foilGlintCheckEnabled" in body
+              ? (body.foilGlintCheckEnabled ?? false)
+              : (existing?.foilGlintCheckEnabled ?? false),
         },
-        existing?.foilLightingCheckEnabled ?? false,
+        {
+          foilDetectionEnabled: existing?.foilDetectionEnabled ?? false,
+          foilLightingCheckEnabled: existing?.foilLightingCheckEnabled ?? false,
+          foilGlintCheckEnabled: existing?.foilGlintCheckEnabled ?? false,
+        },
       );
       const merged = {
         primaryColor:
@@ -279,6 +292,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           foilDetectionEnabled: merged.foilDetectionEnabled,
           ...(isFoilLightingCheckEnabled && {
             foilLightingCheckEnabled: merged.foilLightingCheckEnabled,
+          }),
+          ...(isFoilGlintCheckEnabled && {
+            foilGlintCheckEnabled: merged.foilGlintCheckEnabled,
           }),
           foilStarDetectionEnabled: merged.foilStarDetectionEnabled,
           ...(isSorterLedControlsEnabled && {

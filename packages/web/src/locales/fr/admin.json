@@ -1054,6 +1054,18 @@
         "name": "Règles LED",
         "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
       },
+      "foilLightingCalibration": {
+        "name": "Calibrage de la détection foil",
+        "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de reflet que la vérification foil par éclairage doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."
+      },
+      "foilLightingDetection": {
+        "name": "Détection des foils par reflets LED",
+        "description": "Ajoute aux réglages de scan un interrupteur Vérifier les foils par reflets LED, à côté du mouvement de la carte et du contrôle foil par éclairage ; une seule des trois vérifications peut être activée. Pendant les scans au trieur, allume une à une des LED de la bande, photographie la carte sous chacune et la marque foil d'après les reflets (web de bureau uniquement). Ne fonctionne que sur les trieurs dont le calibrage de la détection foil est enregistré, et nécessite donc aussi son flag. Ajoute quelques secondes par carte. Nécessite le firmware 2.14.0 et une exposition de la caméra réglée à la main."
+      },
+      "cameraExposureLock": {
+        "name": "Verrouillage de l'exposition et de la balance des blancs",
+        "description": "Réglages d'exposition et de balance des blancs sur la page de calibration de la caméra, chacun avec un interrupteur Auto et un curseur, pour les webcams et la caméra du Raspberry Pi (web de bureau uniquement). Les valeurs verrouillées sont conservées par caméra et réappliquées à son démarrage."
+      },
       "mobileSetupGuide": {
         "name": "Guide de configuration mobile",
         "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis le menu > Guide de configuration."

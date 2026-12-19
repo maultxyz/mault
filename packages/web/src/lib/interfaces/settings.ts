@@ -67,6 +67,7 @@ export interface ScanningSettingsVisibility {
   showsTiming: boolean;
   showsFoilMachineChecks: boolean;
   showsFoilLightingCheck: boolean;
+  showsFoilGlintCheck: boolean;
   showsSorterLeds: boolean;
   showsFullResolutionPhotos: boolean;
   showsCorrectionConfirmation: boolean;

@@ -277,6 +277,9 @@ export function ScannedCardsProvider({
   const isFoilLightingCheckEnabledRef = useRef(false);
   isFoilLightingCheckEnabledRef.current =
     orgSettings?.foilLightingCheckEnabled ?? false;
+  const isFoilGlintCheckEnabledRef = useRef(false);
+  isFoilGlintCheckEnabledRef.current =
+    orgSettings?.foilGlintCheckEnabled ?? false;
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
@@ -868,6 +871,7 @@ export function ScannedCardsProvider({
       gameKey: collection.game?.key,
       isNudgeFoilDetectionEnabled: isNudgeFoilDetectionEnabledRef.current,
       isLightingFoilDetectionEnabled: isFoilLightingCheckEnabledRef.current,
+      isGlintFoilDetectionEnabled: isFoilGlintCheckEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
@@ -890,7 +894,8 @@ export function ScannedCardsProvider({
       if (
         !collection ||
         isNudgeFoilDetectionEnabledRef.current ||
-        isFoilLightingCheckEnabledRef.current
+        isFoilLightingCheckEnabledRef.current ||
+        isFoilGlintCheckEnabledRef.current
       )
         return null;
       const lock = locksRef.current?.[collection.guid];

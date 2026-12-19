@@ -1054,6 +1054,18 @@
         "name": "LED rules",
         "description": "Settings page for rules that flash the sorter's LED strip in a color and effect when a scanned card matches or a scanner event happens (web, mobile app and Raspberry Pi host). Needs firmware 2.15.0 and the Sorter LED lights flag."
       },
+      "foilLightingCalibration": {
+        "name": "Foil detection calibration",
+        "description": "Calibration tool on the Camera page that runs a stack of foil cards and a stack of non-foil cards through the sorter and recommends which LEDs and glint threshold the LED glint check should use; the chosen settings are saved per sorter and used by scans (desktop web only)."
+      },
+      "foilLightingDetection": {
+        "name": "Foil detection by LED glints",
+        "description": "Adds a Check foils by LED glints switch to Scanning settings, next to nudging and the Foil lighting check; only one of the three can be on. During sorter scans it lights single LEDs of the strip one after another, photographs the card under each and marks it foil from the glints (desktop web only). Only runs on sorters with saved foil detection calibration, so it also needs the Foil detection calibration flag. Adds a few seconds per card. Needs firmware 2.14.0 and the camera's exposure set by hand."
+      },
+      "cameraExposureLock": {
+        "name": "Camera exposure and white balance lock",
+        "description": "Exposure and white balance controls on the Camera calibration page, each with an Auto switch and a slider, for webcams and the Raspberry Pi camera (desktop web only). Locked values are kept per camera and reapplied when it starts."
+      },
       "mobileSetupGuide": {
         "name": "Mobile setup guide",
         "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from the menu > Setup guide."

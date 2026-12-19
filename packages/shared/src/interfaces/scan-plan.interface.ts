@@ -34,6 +34,7 @@ export interface MatchedScanPlanInput extends ScanPlanInput {
   gameKey?: string | null;
   isNudgeFoilDetectionEnabled?: boolean;
   isLightingFoilDetectionEnabled?: boolean;
+  isGlintFoilDetectionEnabled?: boolean;
   isFoilStarDetectionEnabled?: boolean;
   condition?: CardCondition;
   lowConfidenceMatch?: boolean;

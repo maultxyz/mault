@@ -767,6 +767,20 @@
     "label": "Zoom",
     "description": "Zoomez jusqu'à ce que la carte remplisse la majeure partie de la zone de scan. Plus de pixels sur la carte donnent une meilleure correspondance ; gardez une petite marge pour que les bords restent visibles."
   },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Exposition",
+      "value": "{{value}} ms",
+      "autoOnHelp": "L'automatique modifie l'exposition dès que la lumière change, donc la même carte peut paraître plus claire ou plus sombre d'un scan à l'autre. Désactivez Auto pour la verrouiller à l'exposition actuelle.",
+      "autoOffHelp": "L'exposition est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce que la carte soit lumineuse sans que ses zones claires soient brûlées. Activez Auto si la lumière autour du scanner change."
+    },
+    "whiteBalance": {
+      "label": "Balance des blancs",
+      "value": "{{value}} K",
+      "autoOnHelp": "L'automatique adapte les couleurs à ce qui se trouve dans l'image, donc les couleurs d'une carte peuvent changer d'un scan à l'autre. Désactivez Auto pour la verrouiller à la balance des blancs actuelle.",
+      "autoOffHelp": "La balance des blancs est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce qu'une bordure de carte blanche paraisse blanche. Activez Auto si la lumière autour du scanner change."
+    }
+  },
   "stations": {
     "label": "Trieuse {{number}}",
     "tabsLabel": "Trieuses",

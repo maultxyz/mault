@@ -307,6 +307,119 @@ class CameraZoomTests(unittest.TestCase):
         self.assertEqual(json.loads(replies[0][1]), {"zoomLevel": 240})
 
 
+
+class CameraImageControlTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        state = patch.object(
+            CAMERA_HELPER, "IMAGE_CONTROL_STATE_PATH", Path(temp.name) / "image-controls.json"
+        )
+        state.start()
+        self.addCleanup(state.stop)
+
+    def camera_with_image_controls(self):
+        camera = CAMERA_HELPER.Camera()
+        camera.device = "/dev/video0"
+        camera.image_controls = {
+            "exposure": {"min": 3, "max": 2047, "step": 1},
+            "whiteBalance": {"min": 2000, "max": 6500, "step": 1},
+        }
+        return camera
+
+    def test_ranges_list_only_controls_the_webcam_has(self):
+        from types import SimpleNamespace
+        controls = (
+            "  auto_exposure 0x009a0901 (menu) : min=0 max=3 default=3 value=3\n"
+            "  exposure_time_absolute 0x009a0902 (int) : min=3 max=2047 step=1 default=250 value=250 flags=inactive\n"
+        )
+        with patch.object(CAMERA_HELPER.subprocess, "run", return_value=SimpleNamespace(stdout=controls)):
+            self.assertEqual(CAMERA_HELPER.read_image_control_ranges("/dev/video0"), {
+                "exposure": {"min": 3, "max": 2047, "step": 1},
+            })
+
+    def test_manual_exposure_turns_automatic_off_before_writing_the_value(self):
+        camera = self.camera_with_image_controls()
+        with patch.object(camera, "healthy", return_value=True), patch.object(camera, "_set_control") as control:
+            self.assertEqual(camera.set_image_control("exposure", "manual", 156.4), 156)
+        self.assertEqual(
+            [call.args[0] for call in control.call_args_list],
+            ["auto_exposure=1", "exposure_time_absolute=156"],
+        )
+
+    def test_lock_keeps_the_value_automatic_mode_last_chose(self):
+        camera = self.camera_with_image_controls()
+        with patch.object(camera, "healthy", return_value=True), patch.object(
+            camera, "_set_control"
+        ) as control, patch.object(camera, "_read_control", return_value=4600):
+            self.assertEqual(camera.set_image_control("whiteBalance", "lock", None), 4600)
+        self.assertEqual(
+            [call.args[0] for call in control.call_args_list],
+            ["white_balance_automatic=0", "white_balance_temperature=4600"],
+        )
+
+    def test_saved_controls_are_restored_after_restart(self):
+        first = self.camera_with_image_controls()
+        with patch.object(first, "healthy", return_value=True), patch.object(first, "_set_control"):
+            first.set_image_control("exposure", "manual", 156)
+            first.set_image_control("whiteBalance", "auto", None)
+        second = self.camera_with_image_controls()
+        with patch.object(second, "healthy", return_value=True), patch.object(second, "_set_control") as control:
+            second.restore_image_controls()
+        self.assertEqual(
+            [call.args[0] for call in control.call_args_list],
+            ["auto_exposure=1", "exposure_time_absolute=156", "white_balance_automatic=1"],
+        )
+
+    def test_value_outside_range_is_rejected_without_writing(self):
+        camera = self.camera_with_image_controls()
+        with patch.object(camera, "healthy", return_value=True), patch.object(camera, "_set_control") as control:
+            with self.assertRaises(ValueError):
+                camera.set_image_control("exposure", "manual", 9000)
+        control.assert_not_called()
+        self.assertFalse(CAMERA_HELPER.IMAGE_CONTROL_STATE_PATH.exists())
+
+    def test_control_the_webcam_lacks_is_rejected(self):
+        camera = self.camera_with_image_controls()
+        camera.image_controls = {}
+        with patch.object(camera, "healthy", return_value=True), patch.object(camera, "_set_control") as control:
+            with self.assertRaises(ValueError):
+                camera.set_image_control("exposure", "auto", None)
+        control.assert_not_called()
+
+    def test_settings_report_mode_and_value(self):
+        camera = self.camera_with_image_controls()
+        values = {
+            "auto_exposure": 1,
+            "exposure_time_absolute": 156,
+            "white_balance_automatic": 1,
+            "white_balance_temperature": 4600,
+        }
+        with patch.object(camera, "_read_control", side_effect=values.__getitem__):
+            self.assertEqual(camera.image_control_settings(), {
+                "exposureMode": "manual",
+                "exposureValue": 156,
+                "whiteBalanceMode": "auto",
+                "whiteBalanceValue": 4600,
+            })
+
+    def test_image_control_endpoint_returns_applied_value(self):
+        import io
+        import json
+        handler = CAMERA_HELPER.Handler.__new__(CAMERA_HELPER.Handler)
+        body = b'{"control":"exposure","mode":"manual","value":156}'
+        handler.path = "/image-control"
+        handler.headers = {"Content-Length": str(len(body)), "Host": "127.0.0.1:8765"}
+        handler.rfile = io.BytesIO(body)
+        replies = []
+        handler._send = lambda *reply: replies.append(reply)
+        with patch.object(CAMERA_HELPER.CAMERA, "set_image_control", return_value=156) as image_control:
+            handler.do_POST()
+        image_control.assert_called_once_with("exposure", "manual", 156.0)
+        self.assertEqual(replies[0][0], 200)
+        self.assertEqual(json.loads(replies[0][1]), {"value": 156})
+
+
 if __name__ == "__main__":
     unittest.main()
 

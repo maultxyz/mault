@@ -87,7 +87,10 @@
     "toggleLabel": "Detect foils by nudging the card",
     "nudgeToggleDescription": "Works for every game while a sorter with up-to-date firmware is connected. The sorter gently rocks the card a little to each side while it stays in place, and photos show whether its shine changes. Adds about a second per card.",
     "lightingToggleLabel": "Check foils with the sorter lights",
-    "lightingToggleDescription": "Needs a sorter with an LED strip and firmware 2.15.0 or later. Each half of the strip lights the card in turn while it stays still. A printed foil star or dot decides the finish when the scanner can read it; otherwise a card whose colours shift like foil is saved as foil, and a card it can't be sure about gets a second look and is then marked for review. Only printings that come in both finishes are checked. It can't be used together with nudging. Adds about a second per card.",
+    "lightingToggleDescription": "Needs a sorter with an LED strip and firmware 2.15.0 or later. Each half of the strip lights the card in turn while it stays still. A printed foil star or dot decides the finish when the scanner can read it; otherwise a card whose colours shift like foil is saved as foil, and a card it can't be sure about gets a second look and is then marked for review. Only printings that come in both finishes are checked. Only one sorter foil check can be on at a time. Adds about a second per card.",
+    "glintToggleLabel": "Check foils by LED glints",
+    "glintToggleDescription": "Needs a sorter with an LED strip, firmware 2.14.0 or later, a locked camera exposure and foil detection calibrated on the Camera page. Single LEDs light the card one after another while it stays still, and a card that glints like foil is saved as foil. Only printings that come in both finishes are checked. Only one sorter foil check can be on at a time, and this one doesn't run on a Raspberry Pi host. Adds a few seconds per card.",
+    "glintNotCalibrated": "Foils aren't checked yet on {{sorters}}. Run Foil detection calibration on the Camera page for each sorter first.",
     "badge": "Preview"
   },
   "sorterLeds": {

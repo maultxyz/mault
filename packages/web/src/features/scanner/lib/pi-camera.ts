@@ -7,7 +7,12 @@ import {
   PI_CAMERA_LABEL,
   PI_CAMERA_WIDTH,
 } from "@/lib/constants/scanner";
-import type { CameraRange, PiCameraHealth } from "@/lib/interfaces/scanner";
+import type {
+  CameraImageControlRanges,
+  CameraImageControlValues,
+  CameraRange,
+  PiCameraHealth,
+} from "@/lib/interfaces/scanner";
 import { isPiHost, loadPiHost } from "@/lib/pi-host";
 import { applyFocus, currentFocusDistance, manualFocusRange } from "./camera-focus";
 import { trackZoomRange } from "./camera-zoom";
@@ -98,8 +103,17 @@ export function browserMustUsePiCamera(): boolean {
   return isPiHost();
 }
 
+type PiCameraRangeBody = { min?: number; max?: number; step?: number };
+
+function manualPiImageControlValue(
+  mode: "auto" | "manual" | undefined,
+  value: number | undefined,
+): number | null {
+  return mode === "manual" && typeof value === "number" ? value : null;
+}
+
 function parseCameraRange(
-  range: { min?: number; max?: number; step?: number } | null | undefined,
+  range: PiCameraRangeBody | null | undefined,
 ): CameraRange | null {
   return range &&
     typeof range.min === "number" &&
@@ -134,6 +148,22 @@ export async function readPiCameraHealth(
       focus?: { min?: number; max?: number; step?: number } | null;
       zoom?: { min?: number; max?: number; step?: number } | null;
       zoomLevel?: number;
+      imageControls?: Record<string, PiCameraRangeBody>;
+      exposureMode?: "auto" | "manual";
+      exposureValue?: number;
+      whiteBalanceMode?: "auto" | "manual";
+      whiteBalanceValue?: number;
+    };
+    const imageControlRanges: CameraImageControlRanges = {
+      exposure: parseCameraRange(body.imageControls?.exposure),
+      whiteBalance: parseCameraRange(body.imageControls?.whiteBalance),
+    };
+    const imageControlValues: CameraImageControlValues = {
+      exposure: manualPiImageControlValue(body.exposureMode, body.exposureValue),
+      whiteBalance: manualPiImageControlValue(
+        body.whiteBalanceMode,
+        body.whiteBalanceValue,
+      ),
     };
     return {
       status: "ready",
@@ -145,6 +175,8 @@ export async function readPiCameraHealth(
       focus: parseCameraRange(body.focus),
       zoom: parseCameraRange(body.zoom),
       zoomLevel: typeof body.zoomLevel === "number" ? body.zoomLevel : undefined,
+      imageControlRanges,
+      imageControlValues,
     };
   } catch {
     return { status: "absent" };

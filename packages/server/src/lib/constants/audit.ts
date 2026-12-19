@@ -10,6 +10,7 @@ export const AUDIT_ENTITY_TYPES = [
   "binSet",
   "ledRule",
   "csvExportTemplate",
+  "foilGlintCalibration",
   "orgProfile",
 ] as const;
 
@@ -61,6 +62,12 @@ export const CONFIG_AUDIT_ACTIONS = {
     created: "csvExportTemplate.created",
     updated: "csvExportTemplate.updated",
     deleted: "csvExportTemplate.deleted",
+  },
+  foilGlintCalibration: {
+    cardAdded: "foilGlintCalibration.cardAdded",
+    cardRemoved: "foilGlintCalibration.cardRemoved",
+    cardRestored: "foilGlintCalibration.cardRestored",
+    cleared: "foilGlintCalibration.cleared",
   },
 } as const;
 

@@ -12,6 +12,17 @@ import type {
   ChannelLayout,
   ScanRegion,
   FeederTestFormValues,
+  FirmwareLedState,
+  FirmwareLedUpdate,
+  FoilGlintCalibrationCard,
+  FoilGlintCalibrationResult,
+  FoilGlintCalibrationSample,
+  FoilGlintExposureProfile,
+  FoilGlintDetectionSettings,
+  FoilGlintKey,
+  FoilGlintSettingsEvaluation,
+  RgbaImage,
+  SerialReply,
   CardContour,
   MatchedScanDiagnostics,
   PlayingCard,
@@ -451,6 +462,7 @@ export interface ModuleCalibrationGridProps {
 
 export interface ScanRegionCalibrationPanelProps {
   cameraSettings: CameraSettingsDraft;
+  foilLightingSettings: FoilGlintSettingsDraft;
   scanRegion: ScanRegion;
   captureSettleDelayMs: number;
   captureStillCardTimeoutMs: number;
@@ -556,6 +568,158 @@ export interface SorterLedDraft {
 export interface SorterLedCalibrationSectionProps {
   draft: SorterLedDraft;
 }
+
+export interface FoilGlintSorter {
+  isConnected: boolean;
+  isReady: boolean;
+  isFirmwareSupported: boolean;
+  readLedStates: () => Promise<FirmwareLedState[][]>;
+  sendLedUpdate: (update: FirmwareLedUpdate) => Promise<void>;
+  runWhileLinkIsReserved: <T>(task: () => Promise<T>) => Promise<T>;
+  feedFirstCard: () => Promise<FoilGlintNextCardOutcome>;
+  dropCardAndFeedNext: () => Promise<FoilGlintNextCardOutcome>;
+}
+
+export interface FoilGlintSettingsFormValues {
+  foilLightingSettings: FoilGlintDetectionSettings | null;
+}
+
+export interface FoilGlintSettingsDraft {
+  isEnabled: boolean;
+  savedSettings: FoilGlintDetectionSettings | null;
+  settings: FoilGlintDetectionSettings | null;
+  isDirty: boolean;
+  isSaving: boolean;
+  setSettings: (settings: FoilGlintDetectionSettings | null) => void;
+  commit: () => Promise<void>;
+  discard: () => void;
+}
+
+export type FoilGlintCalibrationFinish = "foil" | "nonFoil";
+
+export interface MeasureFoilGlintCardInput {
+  sorter: Pick<FoilGlintSorter, "readLedStates" | "sendLedUpdate">;
+  canvas: HTMLCanvasElement;
+  drawCurrentFrame: () => void;
+  ledBrightness: number;
+  cameraExposures: readonly number[];
+  scanCameraExposure: number | null;
+  applyCameraExposure: ((cameraExposure: number) => Promise<void>) | null;
+  waitMs: (durationMs: number) => Promise<void>;
+  onCameraExposureChange: (cameraExposure: number) => void;
+  onLightingChange: (lighting: FoilGlintKey | null) => void;
+}
+
+export interface FoilGlintCardMeasurement {
+  profilesByCameraExposure: FoilGlintExposureProfile[];
+  cardImage: RgbaImage;
+}
+
+export interface FoilGlintCardRemovedChange {
+  cardGuid: string;
+  isRemoved: boolean;
+}
+
+export interface FoilGlintCalibrationLogProps {
+  cards: FoilGlintCalibrationCard[];
+  recommendedSettings: FoilGlintDetectionSettings | null;
+  onRemovedChange: (change: FoilGlintCardRemovedChange) => void;
+}
+
+export interface FoilGlintCalibrationCounts {
+  foil: number;
+  nonFoil: number;
+  skipped: number;
+}
+
+export interface FoilGlintCalibrationProps {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  drawCurrentFrame: () => void;
+  canCapture: boolean;
+  draft: FoilGlintSettingsDraft;
+  className?: string;
+}
+
+export interface FoilGlintCalibrationResultsProps {
+  draft: FoilGlintSettingsDraft;
+  cards: FoilGlintCalibrationCard[];
+  samples: FoilGlintCalibrationSample[];
+  recommendation: FoilGlintCalibrationResult | null;
+  detectionCameraExposureFor: (
+    settings: FoilGlintDetectionSettings | null,
+  ) => number | null;
+}
+
+export interface FoilGlintExposurePickerProps {
+  cameraExposures: readonly number[];
+  chosenCameraExposures: readonly number[];
+  disabled: boolean;
+  onChange: (cameraExposures: number[]) => void;
+}
+
+export interface FoilGlintStrictnessFieldProps {
+  settings: FoilGlintDetectionSettings;
+  evaluation: FoilGlintSettingsEvaluation | null;
+  onChange: (settings: FoilGlintDetectionSettings) => void;
+}
+
+export interface FoilGlintCalibrationResultColumn {
+  settings: FoilGlintDetectionSettings;
+  cameraExposure: number | null;
+  evaluation: FoilGlintSettingsEvaluation | null;
+}
+
+export interface FoilGlintCalibrationResultRow {
+  key: string;
+  label: string;
+  valueOf: (column: FoilGlintCalibrationResultColumn) => string;
+}
+
+export interface FoilGlintCalibrationStackProps {
+  finish: FoilGlintCalibrationFinish;
+  measuredCount: number;
+  runningFinish: FoilGlintCalibrationFinish | null;
+  isStopRequested: boolean;
+  canRun: boolean;
+  onRun: (finish: FoilGlintCalibrationFinish) => void;
+  onStop: () => void;
+}
+
+export type FoilGlintNextCardOutcome =
+  | "cardReady"
+  | "hopperEmpty"
+  | "dropFailed"
+  | "cardStuck"
+  | "feedFailed";
+
+export interface FeedFirstCardInput {
+  feedOnce: () => Promise<SerialReply | null>;
+  feedRetryCount: number;
+}
+
+export interface DropCardAndFeedNextInput extends FeedFirstCardInput {
+  routeCardToBottomBin: () => Promise<unknown>;
+  readSensors: () => Promise<SerialReply | null>;
+}
+
+export interface RunFoilGlintStackInput {
+  feedFirstCard: () => Promise<FoilGlintNextCardOutcome>;
+  measureCard: () => Promise<FoilGlintCalibrationStatus>;
+  dropCardAndFeedNext: () => Promise<FoilGlintNextCardOutcome>;
+  isStopRequested: () => boolean;
+}
+
+export type FoilGlintCalibrationStatus =
+  | "idle"
+  | "measuring"
+  | "measured"
+  | "ledFailed"
+  | "cameraFailed"
+  | "saveFailed"
+  | "feedingNextCard"
+  | "stackDone"
+  | "stackStopped"
+  | FoilGlintNextCardOutcome;
 
 export interface RollerCleaningServiceDialogProps {
   open: boolean;

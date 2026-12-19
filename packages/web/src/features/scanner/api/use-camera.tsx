@@ -9,6 +9,13 @@ import {
   saveFocus,
 } from "@/features/scanner/lib/camera-focus";
 import {
+  applyPiImageControl,
+  applyTrackImageControl,
+  loadSavedImageControls,
+  saveImageControl,
+  trackImageControlRanges,
+} from "@/features/scanner/lib/camera-image-controls";
+import {
   applyZoom,
   currentZoomLevel,
   loadSavedZoom,
@@ -29,6 +36,8 @@ import {
   zoomRangeForTrack,
 } from "@/features/scanner/lib/pi-camera";
 import {
+  CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES,
+  CAMERA_IMAGE_CONTROL_KEYS,
   DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG,
   DOCUMENT_SCANNER_FAST_DPI,
   DOCUMENT_SCANNER_SPEEDUPS_FLAG,
@@ -90,6 +99,10 @@ import { usePiScanMode } from "@/features/scanner/api/use-pi-scan-mode";
 import { loadPiHost } from "@/lib/pi-host";
 import type {
   CameraContextValue,
+  CameraImageControlChange,
+  CameraImageControlKey,
+  CameraImageControlRanges,
+  CameraImageControlValues,
   CameraRange,
   CameraSource,
   CameraStatus,
@@ -173,6 +186,10 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   );
   const [zoomRange, setZoomRange] = useState<CameraRange | null>(null);
   const [zoomLevel, setZoomLevelState] = useState<number | null>(null);
+  const [imageControlRanges, setImageControlRanges] =
+    useState<CameraImageControlRanges>(CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES);
+  const [imageControlValues, setImageControlValues] =
+    useState<CameraImageControlValues>(CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState<string | null>(null);
   const selectedCameraIdRef = useRef(selectedCameraId);
@@ -682,6 +699,8 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
           );
           setZoomRange(health.zoom);
           setZoomLevelState(health.zoom ? health.zoomLevel ?? health.zoom.min : null);
+          setImageControlRanges(health.imageControlRanges);
+          setImageControlValues(health.imageControlValues);
           return true;
         }
 
@@ -727,6 +746,28 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
           if (trackZoom && savedZoom !== null) {
             void waitForTrackSetup(track)
               .then(() => applyZoom(track, savedZoom))
+              .catch(() => {});
+          }
+
+          const trackImageControls = trackImageControlRanges(track);
+          const savedImageControls = loadSavedImageControls(
+            activeDeviceId,
+            trackImageControls,
+          );
+          setImageControlRanges(trackImageControls);
+          setImageControlValues(savedImageControls);
+          for (const key of CAMERA_IMAGE_CONTROL_KEYS) {
+            const savedValue = savedImageControls[key];
+            if (savedValue === null) continue;
+            void waitForTrackSetup(track)
+              .then(() => applyTrackImageControl(track, key, savedValue))
+              .then((appliedValue) => {
+                if (streamRef.current !== mediaStream) return;
+                setImageControlValues((previous) => ({
+                  ...previous,
+                  [key]: appliedValue,
+                }));
+              })
               .catch(() => {});
           }
         }
@@ -786,6 +827,30 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => toast.error(t("cameraAccessError")));
   }, [t, selectedCameraId]);
+
+  const changeImageControl = useCallback(
+    (key: CameraImageControlKey, change: CameraImageControlChange) => {
+      const track = streamRef.current?.getVideoTracks()[0];
+      const usesPiCamera =
+        browserMustUsePiCamera() || (!!track && isPiRelayTrack(track));
+      if (!usesPiCamera && !track) return;
+      if (typeof change === "number")
+        setImageControlValues((previous) => ({ ...previous, [key]: change }));
+      const applied =
+        usesPiCamera || !track
+          ? applyPiImageControl(key, change, selectedCameraId)
+          : applyTrackImageControl(track, key, change);
+      void applied
+        .then((value) => {
+          if (selectedCameraIdRef.current !== selectedCameraId) return;
+          setImageControlValues((previous) => ({ ...previous, [key]: value }));
+          if (!usesPiCamera && track)
+            saveImageControl(track.getSettings().deviceId ?? null, key, value);
+        })
+        .catch(() => toast.error(t("cameraAccessError")));
+    },
+    [t, selectedCameraId],
+  );
 
   const {
     status: phonePairingStatus,
@@ -873,6 +938,8 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       setFocusDistanceState(health.focusMode === "manual" ? health.lensPosition ?? null : null);
       setZoomRange(health.zoom);
       setZoomLevelState(health.zoom ? health.zoomLevel ?? health.zoom.min : null);
+      setImageControlRanges(CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES);
+      setImageControlValues(CAMERA_IMAGE_CONTROLS_WITHOUT_RANGES);
       setStatus("ready");
     })().catch((error: unknown) => {
       if (!isCurrent()) return;
@@ -1016,6 +1083,8 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         focusDistance,
         zoomRange,
         zoomLevel,
+        imageControlRanges,
+        imageControlValues,
         cameras: availableCameras,
         camerasInUseElsewhere,
         refreshCameraList,
@@ -1023,6 +1092,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         selectedCameraId,
         setFocusDistance,
         setZoomLevel,
+        changeImageControl,
         applyFocusDistance,
         selectCamera,
         retryCamera,

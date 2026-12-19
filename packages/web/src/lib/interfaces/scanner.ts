@@ -11,6 +11,7 @@ import type {
   ScanSessionSummary,
   OcrRegionReadouts,
 } from "@magic-vault/shared";
+import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -52,6 +53,7 @@ import type {
   PlayingCard,
   PlayingCardWithDistance,
   ScanRegion,
+  FoilDetection,
   MatchedScanDetails,
   ScannedCard,
   ScannerStatus,
@@ -108,6 +110,8 @@ export interface PiCameraReady {
   focus: CameraRange | null;
   zoom: CameraRange | null;
   zoomLevel?: number;
+  imageControlRanges: CameraImageControlRanges;
+  imageControlValues: CameraImageControlValues;
 }
 
 export type PiCameraHealth = PiCameraReady | { status: "down" | "absent" };
@@ -123,9 +127,27 @@ export interface CameraZoomControlProps {
   className?: string;
 }
 
+export type CameraImageControlKey = (typeof CAMERA_IMAGE_CONTROL_KEYS)[number];
+export type CameraImageControlRanges = Record<
+  CameraImageControlKey,
+  CameraRange | null
+>;
+export type CameraImageControlValues = Record<
+  CameraImageControlKey,
+  number | null
+>;
+export type CameraImageControlChange = "auto" | "lock" | number;
+
+export interface CameraImageControlProps {
+  controlKey: CameraImageControlKey;
+  className?: string;
+}
+
 export type CameraTrackSettings = MediaTrackSettings & {
   focusDistance?: number;
   zoom?: number;
+  exposureTime?: number;
+  colorTemperature?: number;
 };
 
 export interface CameraResolution {
@@ -137,6 +159,10 @@ export type CameraTrackCapabilities = MediaTrackCapabilities & {
   focusMode?: string[];
   focusDistance?: CameraRange;
   zoom?: CameraRange;
+  exposureMode?: string[];
+  exposureTime?: CameraRange;
+  whiteBalanceMode?: string[];
+  colorTemperature?: CameraRange;
 };
 
 export interface CameraContextValue {
@@ -150,6 +176,8 @@ export interface CameraContextValue {
   focusDistance: number | null;
   zoomRange: CameraRange | null;
   zoomLevel: number | null;
+  imageControlRanges: CameraImageControlRanges;
+  imageControlValues: CameraImageControlValues;
   cameras: MediaDeviceInfo[];
   camerasInUseElsewhere: MediaDeviceInfo[];
   refreshCameraList: () => Promise<void>;
@@ -157,6 +185,10 @@ export interface CameraContextValue {
   selectedCameraId: string | null;
   setFocusDistance: (value: number | null) => void;
   setZoomLevel: (value: number) => void;
+  changeImageControl: (
+    key: CameraImageControlKey,
+    change: CameraImageControlChange,
+  ) => void;
   selectCamera: (deviceId: string, persist?: boolean) => Promise<boolean>;
   applyFocusDistance: (value: number | null, persist?: boolean) => Promise<void>;
   retryCamera: () => Promise<void>;
@@ -1382,7 +1414,7 @@ export interface BrowserScanOutcome {
   capturedBackImageUrl: string | undefined;
   vectorizedOn: ScanVectorizeSource;
   dewarpedCardImage: ImageData | null;
-  detectedContour?: CardContour | null;
+  detectedContour: CardContour | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
 }
@@ -1415,8 +1447,14 @@ export interface CardImageSearchExtras {
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
   savesFullResolutionPhoto?: boolean;
+  onCardLocated?: (cardContour: CardContour) => void;
   captureFullResolutionFrame?: () => HTMLCanvasElement | null;
   routesEarlyBeforeEveryScanText?: boolean;
+}
+
+export interface RunningFoilGlintCheck {
+  detection: Promise<FoilDetection | null>;
+  cancel: () => void;
 }
 
 export interface EarlyRoutedScan {

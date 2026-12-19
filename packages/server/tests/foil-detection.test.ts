@@ -95,6 +95,19 @@ test("a lighting detection only counts while the lighting check is on, never thr
   );
 });
 
+test("a glint detection only counts while the glint check is on", () => {
+  const glintFoil: FoilDetection = { method: "glint", foilScore: 0.002, isFoilDetected: true };
+  assert.equal(resolve({ foilDetection: glintFoil }), null);
+  assert.equal(
+    resolve({
+      foilDetection: glintFoil,
+      isNudgeFoilDetectionEnabled: false,
+      isGlintFoilDetectionEnabled: true,
+    }),
+    "Traditional",
+  );
+});
+
 test("an unsure lighting result marks the card for review only when its finish depends on it", () => {
   const unsure: FoilDetection = { method: "lighting", isFoilDetected: false, isFoilUncertain: true, decidedBy: "lighting" };
   const base = { card, sessionFoilType: null, foilDetection: unsure, isLightingFoilDetectionEnabled: true };
