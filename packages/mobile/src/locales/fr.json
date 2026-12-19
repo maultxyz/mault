@@ -1156,6 +1156,7 @@
       "paused": "En pause",
       "error": "Erreur"
     },
+    "handScanNextCard": "C’est bon. Posez la carte suivante.",
     "handScanBinLabel": "À ranger dans",
     "handScanBin": "Bac {{number}}",
     "pauseAction": "Pause",
@@ -3192,8 +3193,8 @@
         "description": "Clés de l'API publique"
       },
       "notifications": {
-        "title": "Discord",
-        "description": "Salons Discord, alertes et règles de notification"
+        "title": "Notifications",
+        "description": "Notifications push, salons Discord, alertes et règles"
       },
       "sounds": {
         "title": "Sons de scan",

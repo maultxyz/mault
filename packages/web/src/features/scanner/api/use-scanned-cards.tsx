@@ -1,6 +1,9 @@
 import { measureScanTiming, type ScanTiming } from "@magic-vault/shared";
 import { refreshBillingAfterScan } from "@/features/billing/lib/billing-scan-refresh";
-import { SCAN_RATE_WINDOW_MS } from "@/lib/constants/scanner";
+import {
+  MARKABLE_SCAN_SAVE_STATES,
+  SCAN_RATE_WINDOW_MS,
+} from "@/lib/constants/scanner";
 import {
   type BinConfig,
   type BinContentCard,
@@ -59,6 +62,7 @@ import {
 } from "@magic-vault/shared";
 
 import { billingQueryOptions } from "@/features/billing/api/billing";
+import { businessKeys } from "@/features/business/api/business";
 import { getCardById } from "@/features/cards/api/card-search";
 import { recordSupportPromptScan } from "@/features/billing/lib/support-prompt";
 import { createDeferredScanPublication } from "@/features/scanner/lib/deferred-scan-publication";
@@ -144,6 +148,8 @@ import type {
   ScannedCardsContextValue,
   SessionStorageBatchStart,
   ScanPlacement,
+  ScanCardMark,
+  SessionScanEntryPatch,
 } from "@/lib/interfaces/scanner";
 import type { StationAttention } from "@/lib/interfaces/stations";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
@@ -401,6 +407,10 @@ export function ScannedCardsProvider({
   const [recentScanTimes, setRecentScanTimes] = useState<number[]>([]);
   const [sessionScanCount, setSessionScanCount] = useState(0);
   const [sessionScans] = useState(createSessionScansStore);
+  const scanCardMarksAwaitingSaveRef = useRef(new Map<string, ScanCardMark>());
+  const applyScanCardMarkRef = useRef<
+    (collectionGuid: string, scanId: string, mark: ScanCardMark) => void
+  >(() => {});
   const [lastRoutedBin, setLastRoutedBin] = useState<LastRoutedBin | null>(
     null,
   );
@@ -1075,6 +1085,15 @@ export function ScannedCardsProvider({
                 collection.guid,
                 record,
               );
+              const mark = scanCardMarksAwaitingSaveRef.current.get(record.scanId);
+              if (mark) {
+                sessionScans.update(record.scanId, {
+                  condition: record.condition,
+                  isFoil: record.isFoil,
+                  foilType: record.foilType,
+                });
+                applyScanCardMarkRef.current(collection.guid, record.scanId, mark);
+              }
               return;
             }
             binContentsRef.current = binContentsRef.current.filter(
@@ -1133,6 +1152,7 @@ export function ScannedCardsProvider({
           })
           .finally(() => {
             settlePendingBinCard(record.scanId);
+            scanCardMarksAwaitingSaveRef.current.delete(record.scanId);
             refreshCollectionCardsAfterScanSave(queryClient, collection.guid);
             if (decision.pickListUpdate && !isSaved)
               void queryClient.invalidateQueries({
@@ -1912,6 +1932,21 @@ export function ScannedCardsProvider({
     [removeCards],
   );
 
+  const patchSessionScans = useCallback(
+    (scanIds: string[], patch: SessionScanEntryPatch) => {
+      const scanIdSet = new Set(scanIds);
+      const previous = sessionScans
+        .getSnapshot()
+        .filter((entry) => scanIdSet.has(entry.scanId));
+      for (const entry of previous) sessionScans.update(entry.scanId, patch);
+      return () => {
+        for (const { scanId, condition, isFoil, foilType } of previous)
+          sessionScans.update(scanId, { condition, isFoil, foilType });
+      };
+    },
+    [sessionScans],
+  );
+
   const pendingRemovalsRef = useRef(new Map<string, () => void>());
 
   const removeCardsWithUndo = useCallback(
@@ -1939,6 +1974,7 @@ export function ScannedCardsProvider({
         );
       }
       removeFromCardPages(queryClient, collection.guid, idSet);
+      patchSessionScans(scanIds, { saveState: "removed" });
       options?.onHidden?.();
       const removalId = generateScanId();
       const send = () => {
@@ -1975,13 +2011,14 @@ export function ScannedCardsProvider({
             ];
             for (const [untrackedScanId, untrackedCard] of untrackedCopies)
               collectionCopiesRef.current?.track(untrackedScanId, untrackedCard);
+            patchSessionScans(scanIds, { saveState: "saved" });
             options?.onRestored?.();
             void invalidateCollectionCards(queryClient, collection.guid);
           },
         },
       });
     },
-    [queryClient, t, toast, notifyEditFailed],
+    [queryClient, t, toast, notifyEditFailed, patchSessionScans],
   );
 
   useEffect(() => {
@@ -2217,7 +2254,12 @@ export function ScannedCardsProvider({
       scanIds: string[],
       applyEdit: (entry: GroupedScannedCard) => GroupedScannedCard,
       sendEdit: (collectionGuid: string) => Promise<unknown>,
-      failure: { logMessage: string; notifiesUser: boolean },
+      failure: {
+        logMessage: string;
+        notifiesUser: boolean;
+        restoreSessionScans?: () => void;
+      },
+      changesIntakeOffer = false,
     ) => {
       const collection = activeCollectionRef.current;
       if (!collection) return;
@@ -2230,11 +2272,16 @@ export function ScannedCardsProvider({
       sendEdit(collection.guid)
         .catch((err) => {
           console.error(failure.logMessage, err);
+          failure.restoreSessionScans?.();
           if (failure.notifiesUser) notifyEditFailed();
         })
-        .finally(
-          () => void invalidateCollectionCards(queryClient, collection.guid),
-        );
+        .finally(() => {
+          void invalidateCollectionCards(queryClient, collection.guid);
+          if (changesIntakeOffer)
+            void queryClient.invalidateQueries({
+              queryKey: businessKeys.intakeRoot(),
+            });
+        });
     },
     [queryClient, notifyEditFailed],
   );
@@ -2286,10 +2333,18 @@ export function ScannedCardsProvider({
         (entry) => ({ ...entry, isFoil, foilType: foilType ?? undefined }),
         (collectionGuid) =>
           setCollectionCardsFoilType(collectionGuid, scanIds, foilType),
-        { logMessage: "Failed to update foil status:", notifiesUser: true },
+        {
+          logMessage: "Failed to update foil status:",
+          notifiesUser: true,
+          restoreSessionScans: patchSessionScans(scanIds, {
+            isFoil,
+            foilType: foilType ?? undefined,
+          }),
+        },
+        true,
       );
     },
-    [editCards],
+    [editCards, patchSessionScans],
   );
 
   const setCardFoilType = useCallback(
@@ -2308,16 +2363,68 @@ export function ScannedCardsProvider({
         (entry) => ({ ...entry, condition }),
         (collectionGuid) =>
           setCollectionCardsCondition(collectionGuid, scanIds, condition),
-        { logMessage: "Failed to update condition:", notifiesUser: true },
+        {
+          logMessage: "Failed to update condition:",
+          notifiesUser: true,
+          restoreSessionScans: patchSessionScans(scanIds, { condition }),
+        },
+        true,
       );
     },
-    [editCards],
+    [editCards, patchSessionScans],
   );
 
   const setCardCondition = useCallback(
     (scanId: string, condition: CardCondition) =>
       setCardsCondition([scanId], condition),
     [setCardsCondition],
+  );
+
+  applyScanCardMarkRef.current = (collectionGuid, scanId, mark) => {
+    if (activeCollectionRef.current?.guid === collectionGuid) {
+      if (mark.condition) setCardCondition(scanId, mark.condition);
+      if (mark.foilType !== undefined) setCardFoilType(scanId, mark.foilType);
+      return;
+    }
+    Promise.all([
+      mark.condition &&
+        setCollectionCardsCondition(collectionGuid, [scanId], mark.condition),
+      mark.foilType !== undefined &&
+        setCollectionCardsFoilType(collectionGuid, [scanId], mark.foilType),
+    ])
+      .catch((err) => {
+        console.error("Failed to mark scanned card:", err);
+        notifyEditFailed();
+      })
+      .finally(
+        () => void invalidateCollectionCards(queryClient, collectionGuid),
+      );
+  };
+
+  const markScannedCard = useCallback(
+    (scanId: string, mark: ScanCardMark) => {
+      const entry = sessionScans
+        .getSnapshot()
+        .find((scan) => scan.scanId === scanId);
+      if (!entry?.card || !entry.collectionGuid) return;
+      if (entry.saveState === "saved") {
+        applyScanCardMarkRef.current(entry.collectionGuid, scanId, mark);
+        return;
+      }
+      if (!MARKABLE_SCAN_SAVE_STATES.includes(entry.saveState)) return;
+      scanCardMarksAwaitingSaveRef.current.set(scanId, {
+        ...scanCardMarksAwaitingSaveRef.current.get(scanId),
+        ...mark,
+      });
+      patchSessionScans([scanId], {
+        ...(mark.condition && { condition: mark.condition }),
+        ...(mark.foilType !== undefined && {
+          isFoil: mark.foilType !== null,
+          foilType: mark.foilType ?? undefined,
+        }),
+      });
+    },
+    [sessionScans, patchSessionScans],
   );
 
   const setCardStamp = useCallback(
@@ -2469,6 +2576,7 @@ export function ScannedCardsProvider({
         setCardsFoilType,
         setCardCondition,
         setCardsCondition,
+        markScannedCard,
         setCardLanguage,
         setCardStamp,
         setCardsTags,
@@ -2545,6 +2653,7 @@ export function ScannedCardsProvider({
       setCardsFoilType,
       setCardCondition,
       setCardsCondition,
+      markScannedCard,
       setCardLanguage,
       setCardStamp,
       setCardsTags,

@@ -343,8 +343,13 @@ export interface SessionScanEntry {
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
 >;
+
+export interface ScanCardMark {
+  condition?: CardCondition;
+  foilType?: string | null;
+}
 
 export interface SessionScansStore {
   subscribe: (listener: () => void) => () => void;
@@ -546,6 +551,7 @@ export interface ScannedCardsContextValue {
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
   setCardCondition: (scanId: string, condition: CardCondition) => void;
   setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  markScannedCard: (scanId: string, mark: ScanCardMark) => void;
   setCardLanguage: (scanId: string, language: string) => void;
   setCardStamp: (scanId: string, stamp: string | null) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
@@ -709,6 +715,12 @@ export interface ScannerControlsProps {
   flatbedScan?: FlatbedScanFlow;
   onCalibrateFlatbed?: () => void;
   onSetUpFeederCard?: () => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
+}
+
+export interface ScanDuplicatesSetting {
+  isAllowed: boolean;
+  onChange: (isAllowed: boolean) => void;
 }
 
 export interface ScannerControlButtonProps {
@@ -780,6 +792,7 @@ export interface ScannerOverlayProps {
   onConnectScannerCloud: (deviceGuid: string) => void;
   bluetoothSupported: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards?: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onEnableHandScan: () => void;
   sessionLive?: boolean;
@@ -1100,6 +1113,7 @@ export interface ScannerChromeContext {
   scansIntoPile: boolean;
   handScan: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onHandScanChange: (value: boolean) => void;
   handScanBins: boolean;
@@ -1304,6 +1318,7 @@ export interface ScanOptionsMenuProps {
   onOpenChange: (open: boolean) => void;
   setSubmenuOpen: boolean;
   onSetSubmenuOpenChange: (open: boolean) => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
 }
 
 export interface ScanOptionsSubmenuTriggerProps {
@@ -1390,6 +1405,11 @@ export interface SettledCardCapture {
   fullResolutionFrame?: HTMLCanvasElement | null;
 }
 
+export interface QueuedHandScanCard {
+  settled: SettledCardCapture;
+  expectsDifferentCard: boolean;
+}
+
 export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
@@ -1441,6 +1461,8 @@ export interface CardScannerOptions
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
   holdsHandScanRepeats?: boolean;
+  tracksHandScannedCards?: boolean;
+  dingsAfterEveryScan?: boolean;
   pileScope?: ScanPileScope | null;
   pausesForSecondAttempt?: boolean;
 }
@@ -1523,6 +1545,18 @@ export interface PendingBrowserOcrRead {
 export interface DesktopVisionFeatures {
   nativeInference: boolean;
   localOcr: boolean;
+}
+
+export interface VisionModelDownloadProgress {
+  receivedBytes: number;
+  totalBytes: number | null;
+}
+
+export type VisionModelDownloadGroup = "recognition" | "textReading";
+
+export interface VisionModelDownloadStatus {
+  group: VisionModelDownloadGroup;
+  percent: number | null;
 }
 
 export interface VisionModelOutputs {

@@ -293,6 +293,7 @@ export interface ScanSessionValue extends ScanSessionState {
   handScanBins: boolean;
   setHandScanBins: (value: boolean) => void;
   handScanActive: boolean;
+  tracksHandScannedCards: boolean;
   hasBinPreset: boolean;
   binSet: BinSet | undefined;
   orderSortProgress: OrderSortProgress | null;
@@ -396,6 +397,12 @@ export interface CoverTransform {
 
 export interface SmoothedCorners extends LiveCorners {
   opacity: number;
+}
+
+export interface HandScanTarget {
+  scansIntoPile: boolean;
+  scanPile: { scope: ScanPileScope | null };
+  collection: { guid: string } | null | undefined;
 }
 
 export interface HandScanTracker {
@@ -635,10 +642,20 @@ export interface PendingLiveFrame {
   timeout: ReturnType<typeof setTimeout>;
 }
 
-export interface LiveDetectedFrame {
-  image: Image;
+export interface CornerDetectionWithPixels {
   detection: CornerDetection;
+  pixels: RgbaImage;
+}
+
+export interface LiveDetectedFrame extends CornerDetectionWithPixels {
+  image: Image;
   retain: () => void;
+}
+
+export interface QueuedHandScanCard {
+  liveFrame: LiveDetectedFrame;
+  expectsDifferentCard: boolean;
+  scanTargetKey: string;
 }
 
 export interface CameraPermissionEmptyStateProps {

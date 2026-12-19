@@ -1358,6 +1358,14 @@
         "name": "Wiederholte Karten per Tippen hinzufügen",
         "description": "Beim Scannen von Hand: Ist eine Karte dieselbe Druckversion wie die zuletzt gespeicherte, wird sie nicht automatisch gespeichert. Auf Handys nennt ein Hinweis die Karte, und Tippen auf die Kamera (oder Exemplar hinzufügen) fügt ein weiteres Exemplar hinzu; am Desktop die Schaltfläche Erneut hinzufügen. Eine liegen gelassene Karte wird nie wiederholt hinzugefügt."
       },
+      "handScanCardTracking": {
+        "name": "Karten beim Ablegen scannen",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Karten können nacheinander abgelegt werden und werden je einmal gescannt. Eine liegen gelassene, verschobene oder von einer Hand verdeckte Karte wird nicht erneut gescannt, und ein weiteres Exemplar derselben Druckversion wird ohne Tippen hinzugefügt. Das ersetzt damit Wiederholte Karten per Tippen hinzufügen. Im Web warten Karten, die während der Erkennung einer früheren Karte abgelegt werden, in einer kurzen Warteschlange; in der App gilt das, wenn auch Videobild-Aufnahme am Handy aktiv ist."
+      },
+      "scanCardMarking": {
+        "name": "Karten beim Scannen markieren",
+        "description": "Im Desktop-Scanner ohne Sortierer: Eine Leiste zeigt die gerade gescannte Karte mit Schaltflächen und Tastenkürzeln für Zustand (1 bis 5) und Ausführung (F). Nur diese Karte ändert sich, und das Angebot eines offenen Wareneingangs wird angepasst."
+      },
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
         "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."
@@ -1369,6 +1377,14 @@
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Modell-Download beim Scannen anzeigen",
+        "description": "Im Web-Scanner (Desktop und mobiles Web): Sobald die Kamera läuft, werden die Kartenerkennungsmodelle und, wenn Text im Browser gelesen wird, die Texterkennungsmodelle sofort geladen, und der Scanstatus zeigt den Fortschritt jedes Downloads. Bereits im Browser gespeicherte oder von der Desktop-App ausgeführte Modelle zeigen nichts an."
+      },
+      "handScanDing": {
+        "name": "Signalton nach jedem Scan von Hand",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
       }
     },
     "rolloutAge": {

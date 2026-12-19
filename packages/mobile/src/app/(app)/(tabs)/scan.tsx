@@ -437,7 +437,9 @@ export default function ScanScreen() {
     scanModeLabel,
     session.phase === "loading-models" && session.modelDownloadPercent != null
       ? t("scan.status.downloadingModels", { percent: session.modelDownloadPercent })
-      : t(`scan.phase.${session.phase}`),
+      : session.tracksHandScannedCards && IDENTIFYING_PHASES.includes(session.phase)
+        ? t("scan.handScanNextCard")
+        : t(`scan.phase.${session.phase}`),
     ...(isOnline ? [] : [t("scan.status.offline")]),
   ].join(" · ");
   useScanStatusAnnouncements(session.phase, statusText);
