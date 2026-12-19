@@ -2032,7 +2032,7 @@
       "resetDescription": "Efface la valeur apprise de chaque bac de ce préréglage. Les nouveaux scans les rempliront à partir de zéro.",
       "resetFailed": "Impossible de réinitialiser les bacs appris",
       "chaosBinSize": "Cartes par bac",
-      "chaosBinSizeDescription": "Passe au bac suivant après ce nombre de cartes. Laisse vide pour remplir chaque bac jusqu'à sa taille.",
+      "chaosBinSizeDescription": "Passe au bac suivant après ce nombre de cartes. Laisse vide pour remplir chaque bac jusqu'à sa taille. Un bac qui remplit un emplacement organisé en lots est plein à la fin du lot.",
       "chaosBinSizePlaceholder": "Taille du bac",
       "repackSaveFirst": "Enregistre pour passer aux repacks, puis configure les emplacements des paquets.",
       "alphabetHint": "Après l'enregistrement, l'onglet Règles indique les lettres de chaque bac et te permet de passer au tour suivant.",

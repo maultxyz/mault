@@ -2032,7 +2032,7 @@
       "resetDescription": "Clears every bin's learned value in this preset. New scans will refill them from scratch.",
       "resetFailed": "Couldn't reset the learned bins",
       "chaosBinSize": "Cards per bin",
-      "chaosBinSizeDescription": "Moves to the next bin after this many cards. Leave empty to fill each bin to its size.",
+      "chaosBinSizeDescription": "Moves to the next bin after this many cards. Leave empty to fill each bin to its size. A bin filling a storage location that uses batches is full at the end of the batch.",
       "chaosBinSizePlaceholder": "Bin size",
       "repackSaveFirst": "Save to switch to repacks, then set up the pack slots.",
       "alphabetHint": "After saving, the Rules tab shows which letters each bin gets and lets you move to the next pass.",
