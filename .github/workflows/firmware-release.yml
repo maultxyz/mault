@@ -18,9 +18,10 @@ permissions:
   actions: write
 
 # Dispatching from dev builds a dev firmware: nothing is committed, the binary
-# goes to the moving firmware-dev pre-release, and only dev deploys pick it up
-# (deploy.yml swaps it into the web image). A production release deletes
-# firmware-dev so dev falls back to the committed binary.
+# goes to the moving firmware-dev pre-release, and only development deploys
+# pick it up (deploy.yml swaps it into the web image; this run dispatches one
+# on master). A production release deletes firmware-dev so dev falls back to
+# the committed binary.
 concurrency:
   group: ${{ github.ref_name == 'dev' && 'dev-release-pipeline' || 'master-release-pipeline' }}
   cancel-in-progress: false
@@ -266,7 +267,12 @@ jobs:
         if: steps.commit.outputs.changed == 'true' || env.IS_DEV == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
+        run: |
+          if [ "$IS_DEV" = "true" ]; then
+            gh workflow run deploy.yml --repo "${{ github.repository }}" --ref master -f environment=development
+          else
+            gh workflow run deploy.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
+          fi
 
       - name: Create release
         if: env.IS_DEV != 'true'

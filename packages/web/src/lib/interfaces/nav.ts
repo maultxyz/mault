@@ -1,5 +1,5 @@
 import type { IconBadgeTone } from "@/lib/interfaces/icon-badge";
-import type { ReactNode } from "react";
+import type { DOMAttributes, ReactNode } from "react";
 import type { THEME_OPTIONS } from "@/lib/constants/nav";
 import type { PlanFeatureKey } from "@magic-vault/shared";
 
@@ -265,4 +265,36 @@ export interface MobileSortMenuProps<T extends string> {
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+}
+
+export interface MobileSwipeRowAction {
+  label: string;
+  icon: ReactNode;
+  destructive?: boolean;
+  onClick: () => void;
+}
+
+export interface MobileSwipeRowActionsProps {
+  actions: MobileSwipeRowAction[];
+  disabled?: boolean;
+  children: ReactNode;
+}
+
+export interface SwipeRowRevealPointerStart {
+  pointerId: number;
+  x: number;
+  y: number;
+  startOffset: number;
+  axis: "x" | "y" | null;
+}
+
+export interface SwipeRowRevealState {
+  offset: number;
+  isOpen: boolean;
+  isDragging: boolean;
+  close: () => void;
+  surfaceHandlers: Pick<
+    DOMAttributes<HTMLElement>,
+    "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onClickCapture"
+  >;
 }

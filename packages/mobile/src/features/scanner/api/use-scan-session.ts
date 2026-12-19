@@ -74,6 +74,7 @@ import {
   toConditionMultipliers,
   storesEmptiedBinCards,
   measureScanTiming,
+  ScanIdentifyRequestError,
   type ScanTiming,
 } from "@magic-vault/shared";
 import {
@@ -1618,7 +1619,10 @@ export function useScanSession({
       if (!runningRef.current && phaseRef.current !== "paused")
         setPhase("ready");
     } catch (err) {
-      pause("route-failed", err instanceof Error ? err.message : String(err));
+      pause(
+        err instanceof ScanIdentifyRequestError ? "identify-failed" : "route-failed",
+        err instanceof Error ? err.message : String(err),
+      );
     } finally {
       for (const captured of capturedForScan) captured.frame?.image.dispose();
       if (scanTimingRef.current === timing) scanTimingRef.current = null;

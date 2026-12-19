@@ -1,6 +1,7 @@
 import {
   PUSH_NOTIFICATION_KINDS,
   PUSH_NOTIFICATION_LOCALES,
+  type PushDeviceRegistration,
   type PushNotificationKind,
   type PushNotificationLocale,
 } from "@magic-vault/shared";
@@ -8,6 +9,7 @@ import { PUSH_NOTIFICATION_MESSAGES } from "../constants/push-notifications";
 import type {
   PushNotificationEvent,
   PushNotificationText,
+  StoredPushDeviceRegistration,
 } from "../interfaces/push-notifications";
 
 export function toPushNotificationLocale(value: string): PushNotificationLocale {
@@ -16,6 +18,23 @@ export function toPushNotificationLocale(value: string): PushNotificationLocale 
 
 export function toPushNotificationKinds(values: readonly string[]): PushNotificationKind[] {
   return PUSH_NOTIFICATION_KINDS.filter((kind) => values.includes(kind));
+}
+
+export function isUnchangedPushDeviceRegistration(
+  stored: StoredPushDeviceRegistration | undefined,
+  userId: string,
+  registration: PushDeviceRegistration,
+): boolean {
+  if (!stored || stored.userId !== userId) return false;
+  const requestedKinds = toPushNotificationKinds(registration.kinds);
+  const storedKinds = toPushNotificationKinds(stored.kinds);
+  return (
+    stored.platform === registration.platform &&
+    stored.locale === registration.locale &&
+    storedKinds.length === stored.kinds.length &&
+    storedKinds.length === requestedKinds.length &&
+    storedKinds.every((kind, index) => kind === requestedKinds[index])
+  );
 }
 
 function eventPlaceholders(event: PushNotificationEvent): Record<string, string> {

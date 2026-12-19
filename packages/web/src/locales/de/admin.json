@@ -1357,6 +1357,18 @@
       "handScanRepeatTap": {
         "name": "Wiederholte Karten per Tippen hinzufügen",
         "description": "Beim Scannen von Hand: Ist eine Karte dieselbe Druckversion wie die zuletzt gespeicherte, wird sie nicht automatisch gespeichert. Auf Handys nennt ein Hinweis die Karte, und Tippen auf die Kamera (oder Exemplar hinzufügen) fügt ein weiteres Exemplar hinzu; am Desktop die Schaltfläche Erneut hinzufügen. Eine liegen gelassene Karte wird nie wiederholt hinzugefügt."
+      },
+      "scanPileSwipeActions": {
+        "name": "Wischaktionen im Stapel",
+        "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."
+      },
+      "batchScanRedetect": {
+        "name": "Karte im Fotoscan erneut erkennen",
+        "description": "In der Prüfung des Fotoscans der mobilen App: Das Korrekturblatt einer Karte bietet Karte erneut erkennen an. Es sucht die Ecken der Karte im Foto erneut und gleicht sie neu ab. Hilfreich, wenn Umriss oder Treffer falsch waren."
+      },
+      "scanPileFinish": {
+        "name": "Veredelung im Stapel",
+        "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
       }
     },
     "rolloutAge": {

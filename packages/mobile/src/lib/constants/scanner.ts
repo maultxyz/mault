@@ -39,6 +39,7 @@ export const PAUSE_TONES = {
   "storage-unavailable": "warning",
   "feed-failed": "destructive",
   "route-failed": "destructive",
+  "identify-failed": "destructive",
   "emergency-stop": "destructive",
   jam: "destructive",
   "save-failed": "destructive",
@@ -96,6 +97,8 @@ export const BATCH_WORKING_LONG_SIDE = 2560;
 export const BATCH_PHOTO_JPEG_QUALITY = 70;
 export const BATCH_SCAN_LABEL_RADIUS = 10;
 export const BATCH_SCAN_THUMBNAIL_WIDTH = 44;
+export const BATCH_SCAN_PHOTO_MAX_HEIGHT_RATIO = 0.42;
+export const BATCH_SCAN_CARD_SHEET_IMAGE_WIDTH = 120;
 export const TORCH_DEFAULT_STRENGTH_PERCENT = 100;
 export const TORCH_MIN_STRENGTH_PERCENT = 10;
 export const TORCH_STRENGTH_STEP_PERCENT = 10;

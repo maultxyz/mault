@@ -26,7 +26,7 @@ export function usePiScanMode(): PiScanMode {
     if (!looksForLinkedPi || !data || linkedPi) return;
     if (refetchedForDeviceRef.current === deviceGuid) return;
     refetchedForDeviceRef.current = deviceGuid;
-    void refetch();
+    void refetch({ cancelRefetch: false });
   }, [looksForLinkedPi, data, linkedPi, deviceGuid, refetch]);
 
   return { hostMode: piHost || !!linkedPi, linkedPi };

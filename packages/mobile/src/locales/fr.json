@@ -962,6 +962,10 @@
         "title": "Impossible de trier la carte",
         "description": "Vérifie le trieur, puis touche Reprendre. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Impossible d’identifier la carte",
+        "description": "La recherche de carte n’a pas répondu à temps. Vérifiez votre connexion, puis touchez Reprendre."
+      },
       "emergency-stop": {
         "title": "Trieuse arrêtée",
         "stopped": "Retirez toute carte restée dans la trieuse, puis réinitialisez-la pour continuer.",
@@ -5036,15 +5040,12 @@
     "photoAlt_other": "Photo avec {{count}} cartes trouvées",
     "finding": "Recherche des cartes ({{done}} zones sur {{total}} vérifiées)",
     "identifyingProgress": "Identification de la carte {{done}} sur {{total}}",
-    "found_one": "{{count}} carte trouvée. Décochez celles que vous ne voulez pas et touchez une carte pour la corriger.",
-    "found_other": "{{count}} cartes trouvées. Décochez celles que vous ne voulez pas et touchez une carte pour la corriger.",
     "noneFoundTitle": "Aucune carte trouvée",
     "noneFoundDescription": "Écartez les cartes pour qu'elles ne se touchent pas, utilisez un fond uni et vérifiez que chaque carte est entièrement dans la photo.",
     "identifying": "Identification",
     "failed": "Impossible d'identifier cette carte",
     "noMatch": "Aucune correspondance",
     "includeCard": "Ajouter la carte {{number}}",
-    "correctHint": "Choisir la bonne carte",
     "corrected": "Choisie",
     "lowConfidence": "À vérifier",
     "pickCard": "Choisir la carte",
@@ -5065,7 +5066,26 @@
     "removalLookupFailedTitle_one": "Impossible de rechercher {{count}} carte",
     "removalLookupFailedTitle_other": "Impossible de rechercher {{count}} cartes",
     "removalLookupFailedDescription": "Vérifiez votre connexion et réessayez.",
-    "nonFoil": "Non Foil"
+    "nonFoil": "Non Foil",
+    "finish": "Finition",
+    "detectAgain": "Détecter à nouveau cette carte",
+    "detectAgainDescription": "Recherche à nouveau les coins de cette carte dans la photo et la reconnaît de nouveau.",
+    "mode": "Mode",
+    "selectedToAdd": "Sélectionnées pour l'ajout : {{included}} sur {{count}}",
+    "selectedToRemove": "Sélectionnées pour le retrait : {{included}} sur {{count}}",
+    "needsChecking_one": "{{count}} à vérifier.",
+    "needsChecking_other": "{{count}} à vérifier.",
+    "tapCardHint": "Touchez une carte dans la photo ou la liste pour la vérifier, la modifier ou l'exclure.",
+    "openCardHint": "Vérifier ou corriger cette carte",
+    "cardSheet": {
+      "includeCard": "Ajouter cette carte",
+      "removeThisCard": "Retirer cette carte",
+      "needsMatchFirst": "Choisissez d'abord la bonne carte.",
+      "yourPhoto": "Votre photo",
+      "match": "Correspondance",
+      "otherMatches": "Autres correspondances",
+      "searchForCard": "Rechercher la bonne carte"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -8005,6 +8025,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finition",
+    "finishButton": "Finition : {{finish}}",
+    "nonFoil": "Non foil",
     "cardDetails": "Détails de la carte",
     "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",

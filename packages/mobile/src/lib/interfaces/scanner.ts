@@ -122,6 +122,7 @@ export type ScannerPauseReason =
   | "card-stuck-in-module-one"
   | "feed-failed"
   | "route-failed"
+  | "identify-failed"
   | "jam"
   | "bin-full"
   | "scan-limit"
@@ -556,19 +557,38 @@ export interface BatchScanPhotoInfo {
 export interface BatchScanPhotoProps {
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
-  onToggleIncluded?: (key: string) => void;
-  onCorrect?: (key: string) => void;
+  maxHeight: number;
+  selectedKey: string | null;
+  onSelectCard: (key: string) => void;
+}
+
+export interface BatchScanCardSheetProps {
+  card: BatchScanCard | null;
+  index: number;
+  isRemoveMode: boolean;
+  canSearch: boolean;
+  canDetectAgain: boolean;
+  onToggleIncluded: () => void;
+  onChooseAlternative: (card: PlayingCard) => void;
+  onSearch: () => void;
+  onDetectAgain: () => void;
+  onClose: () => void;
+}
+
+export interface KeptFrame {
+  current: () => CapturedFrame | null;
+  keep: (frame: CapturedFrame | null) => void;
+  whileUsing: <T>(frame: CapturedFrame, work: () => Promise<T>) => Promise<T>;
 }
 
 export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
-  gameKey: string | null;
   gameFoilTypes: string[];
   onToggleIncluded: () => void;
-  onChangeFoilType: (foilType: string | null) => void;
-  onCorrect?: () => void;
+  onChooseFinish: () => void;
+  onOpen: () => void;
 }
 
 export interface BatchScanCorrectionSheetProps {
