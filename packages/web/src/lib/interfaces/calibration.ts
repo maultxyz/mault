@@ -325,7 +325,9 @@ export interface CalibrationDebugParams {
   board: string | null;
 }
 
-export type CalibrationPageState = ReturnType<typeof useCalibrationPage>;
+export type CalibrationPageState = ReturnType<typeof useCalibrationPage> & {
+  onCalibrationAidOpenChange: (isOpen: boolean) => void;
+};
 
 export interface StaleDeviceDialogProps {
   open: boolean;
@@ -460,8 +462,51 @@ export interface ModuleCalibrationGridProps {
   onPushTest: (module: number, direction: "left" | "right") => void;
 }
 
+export type CameraCalibrationAid = "printingCheck" | "foilCalibration";
+
+export interface CameraCalibrationAidNavigation {
+  openedAid: CameraCalibrationAid | null;
+  openAid: (aid: CameraCalibrationAid) => void;
+  closeAid: () => void;
+}
+
+export interface CameraCalibrationAidLocationState {
+  isOpenedFromCameraPage: boolean;
+}
+
+export interface CalibrationAidViewProps {
+  title: string;
+  description: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export interface CalibrationAidsSectionProps {
+  aids: readonly CameraCalibrationAid[];
+  onOpenAid: (aid: CameraCalibrationAid) => void;
+}
+
+export interface CaptureTimingSectionProps {
+  captureSettleDelayMs: number;
+  captureStillCardTimeoutMs: number;
+  matchesNeeded: number;
+  showsStillCardTimeout: boolean;
+  isLoading: boolean;
+  onCaptureSettleChange: (value: number) => void;
+  onCaptureStillCardTimeoutChange: (value: number) => void;
+  onMatchesNeededChange: (value: number) => void;
+}
+
+export interface ScanRecognitionSectionProps {
+  checkBothOrientations: boolean;
+  isLoading: boolean;
+  onCheckBothOrientationsChange: (value: boolean) => void;
+}
+
 export interface ScanRegionCalibrationPanelProps {
+  onCalibrationAidOpenChange: (isOpen: boolean) => void;
   cameraSettings: CameraSettingsDraft;
+  sorterLeds: SorterLedDraft;
   foilLightingSettings: FoilGlintSettingsDraft;
   scanRegion: ScanRegion;
   captureSettleDelayMs: number;
@@ -485,7 +530,6 @@ export interface CameraPrintingScoreProps {
   checkBothOrientations: boolean;
   canCapture: boolean;
   showCameraControls: boolean;
-  className?: string;
 }
 
 export interface ScorePrintingFrameInput {
@@ -637,7 +681,6 @@ export interface FoilGlintCalibrationProps {
   drawCurrentFrame: () => void;
   canCapture: boolean;
   draft: FoilGlintSettingsDraft;
-  className?: string;
 }
 
 export interface FoilGlintCalibrationResultsProps {

@@ -4544,7 +4544,7 @@
         "ocrAndTextSearch": "OCR et recherche de texte",
         "identify": "Identification / résultat en cache",
         "readControl": "Vérifier le QR de commande",
-        "foilNudge": "Vérification foil / mouvement",
+        "foilNudge": "Vérification foil",
         "plan": "Choisir le bac",
         "route": "Confirmation du tri",
         "persist": "Enregistrer le scan",

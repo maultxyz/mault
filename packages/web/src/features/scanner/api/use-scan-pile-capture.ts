@@ -28,7 +28,6 @@ export function useScanPileCapture(scanPile: ScanPileState): AddScanToPile {
           sessionFoilType: forceFoilType,
           foilDetection: details?.diagnostics.foilDetection,
           fallbackFoilTypes: game?.foilTypes ?? [],
-          isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled,
           condition: scanCondition,
           lowConfidenceMatch: details?.lowConfidenceMatch,

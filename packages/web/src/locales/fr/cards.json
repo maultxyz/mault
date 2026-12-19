@@ -422,15 +422,6 @@
     "copied": "JSON de la carte copié.",
     "copyFailed": "Impossible de copier le JSON de la carte.",
     "foilDetection": "Détection des foils",
-    "foilLighting": "Contrôle d'éclairage",
-    "foilLightingValue": "{{score}} de décalage de couleur entre les moitiés de LED, {{changedShare}} % de la carte a changé",
-    "foilLightingDecision": "Finition décidée par",
-    "foilLightingDecisionValue": {
-      "printedStar": "Foil, d'après l'étoile imprimée",
-      "printedDot": "Pas foil, d'après le point imprimé",
-      "lighting": "Le décalage de couleur à l'éclairage",
-      "uncertain": "Incertain, marqué à vérifier"
-    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Pas foil ({{method}} {{score}})",
     "printingMarks": "Marques d'impression",

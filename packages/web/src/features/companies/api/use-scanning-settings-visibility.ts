@@ -9,7 +9,6 @@ export function useScanningSettingsVisibility(): ScanningSettingsVisibility {
   const piHost = usePiHost();
   const { billing } = useBilling();
   const isCorrectionConfirmationEnabled = useFeatureFlag("cardCorrectionConfirmation");
-  const isFoilLightingCheckEnabled = useFeatureFlag("foilLightingCheck");
   const isFoilGlintDetectionEnabled = useFeatureFlag("foilLightingDetection");
   const isFoilGlintCalibrationEnabled = useFeatureFlag("foilLightingCalibration");
   const isSorterLedsEnabled = useFeatureFlag("sorterLeds");
@@ -20,8 +19,6 @@ export function useScanningSettingsVisibility(): ScanningSettingsVisibility {
 
   return {
     showsTiming: runsMachineChecks,
-    showsFoilMachineChecks: runsMachineChecks,
-    showsFoilLightingCheck: isFoilLightingCheckEnabled && runsMachineChecks,
     showsFoilGlintCheck:
       isFoilGlintDetectionEnabled && isFoilGlintCalibrationEnabled && !isMobile && !piHost,
     showsSorterLeds: isSorterLedsEnabled && isSorterLedControlsEnabled,

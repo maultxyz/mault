@@ -422,15 +422,6 @@
     "copied": "Card JSON copied.",
     "copyFailed": "Couldn't copy the card JSON.",
     "foilDetection": "Foil detection",
-    "foilLighting": "Lighting check",
-    "foilLightingValue": "{{score}} colour shift between the LED halves, {{changedShare}}% of the card changed",
-    "foilLightingDecision": "Finish decided by",
-    "foilLightingDecisionValue": {
-      "printedStar": "Foil, from the printed star",
-      "printedDot": "Not foil, from the printed dot",
-      "lighting": "The lighting colour shift",
-      "uncertain": "Unsure, marked for review"
-    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Not foil ({{method}} {{score}})",
     "printingMarks": "Printing marks",

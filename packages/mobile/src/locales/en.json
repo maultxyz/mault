@@ -4544,7 +4544,7 @@
         "ocrAndTextSearch": "OCR and text search",
         "identify": "Identification / cached-result pickup",
         "readControl": "Check for control QR code",
-        "foilNudge": "Foil check / nudge",
+        "foilNudge": "Foil check",
         "plan": "Choose destination bin",
         "route": "Sorter route confirmation",
         "persist": "Save scan",

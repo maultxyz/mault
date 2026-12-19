@@ -226,9 +226,7 @@ async function loadRunContext(
     columns: {
       ocrEnabled: true,
       highAccuracyScans: true,
-      foilDetectionEnabled: true,
       foilStarDetectionEnabled: true,
-      foilLightingCheckEnabled: true,
       scanLedsEnabled: true,
       saveFullResolutionScanPhotos: true,
       pauseOnUnidentifiedScans: true,
@@ -259,9 +257,6 @@ async function loadRunContext(
     )
     .sort((a, b) => a.moduleNumber - b.moduleNumber)
     .map((row) => ({ moduleNumber: row.moduleNumber, calibration: row }));
-  const nudgeCalibration =
-    moduleCalibrations.find((module) => module.moduleNumber === 1)
-      ?.calibration ?? null;
   const soundRules =
     collection.gameId == null ? [] : await loadSoundRules(tx, orgId, collection.gameId);
   const sourceBins = active.bins.map((bin) => ({ ...bin }));
@@ -273,7 +268,6 @@ async function loadRunContext(
       ],
     moduleCalibrations,
     feederCalibration: feeder ?? null,
-    nudgeCalibration,
     soundRules,
     ledRules: features.isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId, {
           includeSounds: features.isSoundAndLightRulesEnabled,
@@ -319,12 +313,6 @@ async function loadRunContext(
     matchesNeeded: device.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
     matchAllLanguages: collection.matchAllLanguages,
     ocrEnabled: !collection.sortsByGame && settings?.ocrEnabled === true,
-    foilDetectionEnabled: !collection.sortsByGame && settings?.foilDetectionEnabled === true,
-    foilLightingCheckEnabled:
-      features.isFoilLightingCheckEnabled &&
-      features.isSorterLedsEnabled &&
-      !collection.sortsByGame &&
-      settings?.foilLightingCheckEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
     isFoilStarDetectionEnabled:
       !collection.sortsByGame && settings?.foilStarDetectionEnabled === true,

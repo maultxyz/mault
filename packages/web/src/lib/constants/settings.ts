@@ -252,4 +252,7 @@ export const SECOND_ATTEMPT_SETTING_FIELDS = [
   { name: "pauseOnAmbiguousScans", labelKey: "secondAttempt.ambiguousLabel" },
 ] as const;
 
+export const SETTINGS_FLAT_ITEM_CLASS_NAME =
+  "border-t pt-6 first:border-t-0 first:pt-0 md:pt-5";
+export const SETTINGS_FLAT_STACK_CLASS_NAME = "flex flex-col gap-6 md:gap-5";
 export const SETTINGS_GROUPED_ITEM_CLASS_NAME = "not-first:border-t not-first:pt-4 md:not-first:pt-2.5";

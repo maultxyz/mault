@@ -42,14 +42,13 @@ export function useFoilGlintCalibration(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   drawCurrentFrame: () => void,
   detectionSettings: FoilGlintDetectionSettings | null,
-  isOpen: boolean,
 ) {
   const sorter = useFoilGlintSorter();
   const device = useDevice();
   const ledBrightness = device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;
   const { stream, imageControlValues } = useCameraContext();
   const scanCameraExposure = imageControlValues.exposure;
-  const keptCards = useFoilGlintCalibrationCards(isOpen);
+  const keptCards = useFoilGlintCalibrationCards();
   const { cards, saveCard } = keptCards;
   const samples = useMemo(() => cards.filter((card) => !card.isRemoved), [cards]);
   const [pickedCameraExposures, setPickedCameraExposures] = useState<

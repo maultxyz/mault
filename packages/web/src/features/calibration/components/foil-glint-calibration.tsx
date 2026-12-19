@@ -1,13 +1,6 @@
 import { Callout } from "@/components/callout";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFoilGlintCalibration } from "@/features/calibration/api/use-foil-glint-calibration";
 import { useMirroredCanvas } from "@/features/calibration/api/use-mirrored-canvas";
@@ -22,13 +15,12 @@ import {
   FOIL_GLINT_FAILED_STATUSES,
 } from "@/lib/constants/calibration";
 import type { FoilGlintCalibrationProps } from "@/lib/interfaces/calibration";
-import { cn } from "@/lib/utils";
 import {
   FIRMWARE_FEATURE_MIN_VERSIONS,
   evaluateFoilGlintSettings,
   optimizeFoilGlintSettings,
 } from "@magic-vault/shared";
-import { IconRefresh, IconTargetArrow } from "@tabler/icons-react";
+import { IconRefresh } from "@tabler/icons-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -37,12 +29,10 @@ export function FoilGlintCalibration({
   drawCurrentFrame,
   canCapture,
   draft,
-  className,
 }: FoilGlintCalibrationProps) {
   const { t } = useTranslation("calibration");
-  const [open, setOpen] = useState(false);
   const [isConfirmingStartOver, setIsConfirmingStartOver] = useState(false);
-  const livePreviewRef = useMirroredCanvas(canvasRef, open);
+  const livePreviewRef = useMirroredCanvas(canvasRef);
   const {
     sorter,
     isCameraExposureLocked,
@@ -71,7 +61,6 @@ export function FoilGlintCalibration({
     canvasRef,
     drawCurrentFrame,
     draft.settings,
-    open,
   );
 
   const isRunning = runningFinish !== null;
@@ -99,10 +88,6 @@ export function FoilGlintCalibration({
     sorter.isFirmwareSupported &&
     isCameraExposureLocked;
   const hasFailed = FOIL_GLINT_FAILED_STATUSES.includes(status);
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) requestStop();
-    setOpen(isOpen);
-  };
   const statusText =
     status === "measuring"
       ? t("foilLightingCalibration.status.measuring", {
@@ -124,118 +109,100 @@ export function FoilGlintCalibration({
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        className={cn("w-full", className)}
-        onClick={() => setOpen(true)}
-      >
-        <IconTargetArrow />
-        {t("foilLightingCalibration.heading")}
-      </Button>
-      <Dialog drawerOnMobile={false} open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{t("foilLightingCalibration.heading")}</DialogTitle>
-            <DialogDescription>
-              {t("foilLightingCalibration.description")}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex flex-col gap-4 md:flex-row md:gap-3">
-            <div className="relative flex min-h-64 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted md:w-64">
-              <div
-                role="img"
-                aria-label={t("foilLightingCalibration.livePreviewLabel")}
-                className="w-full"
-              >
-                <canvas
-                  ref={livePreviewRef}
-                  className="max-h-[40dvh] w-full object-contain md:max-h-96"
-                />
-              </div>
-              {!canCapture && (
-                <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-foreground/70">
-                  {t("foilLightingCalibration.noCamera")}
-                </p>
-              )}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-x-6">
+        <div className="flex flex-col gap-4 md:gap-3 lg:sticky lg:top-14">
+          <div className="relative mx-auto aspect-[2.5/3.5] w-[min(100%,calc(50dvh*5/7))] overflow-hidden rounded-lg bg-muted lg:w-[min(100%,calc(40dvh*5/7))]">
+            <div
+              role="img"
+              aria-label={t("foilLightingCalibration.livePreviewLabel")}
+              className="absolute inset-0"
+            >
+              <canvas
+                ref={livePreviewRef}
+                className="size-full object-cover"
+              />
             </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-4 md:gap-3">
-              {!sorter.isConnected && (
-                <Callout variant="warning">
-                  {t("foilLightingCalibration.notConnected")}
-                </Callout>
-              )}
-              {sorter.isConnected && !sorter.isFirmwareSupported && (
-                <Callout variant="warning">
-                  {t("foilLightingCalibration.needsFirmware", {
-                    version: FIRMWARE_FEATURE_MIN_VERSIONS.ledStrips,
-                  })}
-                </Callout>
-              )}
-              {sorter.isConnected && !sorter.isReady && (
-                <Callout variant="warning">
-                  {t("foilLightingCalibration.sorterNotReady")}
-                </Callout>
-              )}
-              {isCameraExposureLocked && cameraExposures.length > 1 && (
-                <FoilGlintExposurePicker
-                  cameraExposures={cameraExposures}
-                  chosenCameraExposures={chosenCameraExposures}
-                  disabled={isRunning}
-                  onChange={setChosenCameraExposures}
-                />
-              )}
-              {canCapture && !isCameraExposureLocked && (
-                <Callout variant="warning">
-                  {t("foilLightingCalibration.exposureNotLocked")}
-                </Callout>
-              )}
-
-              {FOIL_GLINT_CALIBRATION_FINISHES.map((finish) => (
-                <FoilGlintCalibrationStack
-                  key={finish}
-                  finish={finish}
-                  measuredCount={finish === "foil" ? counts.foil : counts.nonFoil}
-                  runningFinish={runningFinish}
-                  isStopRequested={isStopRequested}
-                  canRun={canRun}
-                  onRun={(runFinish) => void runStack(runFinish)}
-                  onStop={requestStop}
-                />
-              ))}
-
-              <p role="status" className="text-xs text-foreground/70">
-                {statusText}
+            {!canCapture && (
+              <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-foreground/70">
+                {t("foilLightingCalibration.noCamera")}
               </p>
-              {hasFailed && (
-                <Callout variant="error">
-                  {t(`foilLightingCalibration.status.${status}`)}
-                </Callout>
-              )}
-              {counts.skipped > 0 && (
-                <p className="text-xs text-foreground/70">
-                  {t("foilLightingCalibration.skippedCount", {
-                    count: counts.skipped,
-                  })}
-                </p>
-              )}
-              {(cards.length > 0 || counts.skipped > 0) && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="self-start"
-                  disabled={isRunning || isDeletingCards}
-                  onClick={() => setIsConfirmingStartOver(true)}
-                >
-                  <IconRefresh />
-                  {t("foilLightingCalibration.startOver")}
-                </Button>
-              )}
-            </div>
+            )}
           </div>
 
+          {!sorter.isConnected && (
+            <Callout variant="warning">
+              {t("foilLightingCalibration.notConnected")}
+            </Callout>
+          )}
+          {sorter.isConnected && !sorter.isFirmwareSupported && (
+            <Callout variant="warning">
+              {t("foilLightingCalibration.needsFirmware", {
+                version: FIRMWARE_FEATURE_MIN_VERSIONS.ledStrips,
+              })}
+            </Callout>
+          )}
+          {sorter.isConnected && !sorter.isReady && (
+            <Callout variant="warning">
+              {t("foilLightingCalibration.sorterNotReady")}
+            </Callout>
+          )}
+          {isCameraExposureLocked && cameraExposures.length > 1 && (
+            <FoilGlintExposurePicker
+              cameraExposures={cameraExposures}
+              chosenCameraExposures={chosenCameraExposures}
+              disabled={isRunning}
+              onChange={setChosenCameraExposures}
+            />
+          )}
+          {canCapture && !isCameraExposureLocked && (
+            <Callout variant="warning">
+              {t("foilLightingCalibration.exposureNotLocked")}
+            </Callout>
+          )}
+
+          {FOIL_GLINT_CALIBRATION_FINISHES.map((finish) => (
+            <FoilGlintCalibrationStack
+              key={finish}
+              finish={finish}
+              measuredCount={finish === "foil" ? counts.foil : counts.nonFoil}
+              runningFinish={runningFinish}
+              isStopRequested={isStopRequested}
+              canRun={canRun}
+              onRun={(runFinish) => void runStack(runFinish)}
+              onStop={requestStop}
+            />
+          ))}
+
+          <p role="status" className="text-xs text-foreground/70">
+            {statusText}
+          </p>
+          {hasFailed && (
+            <Callout variant="error">
+              {t(`foilLightingCalibration.status.${status}`)}
+            </Callout>
+          )}
+          {counts.skipped > 0 && (
+            <p className="text-xs text-foreground/70">
+              {t("foilLightingCalibration.skippedCount", {
+                count: counts.skipped,
+              })}
+            </p>
+          )}
+          {(cards.length > 0 || counts.skipped > 0) && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="self-start"
+              disabled={isRunning || isDeletingCards}
+              onClick={() => setIsConfirmingStartOver(true)}
+            >
+              <IconRefresh />
+              {t("foilLightingCalibration.startOver")}
+            </Button>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4 md:gap-3">
           {isCardsLoadFailed && (
             <Callout
               variant="error"
@@ -260,23 +227,16 @@ export function FoilGlintCalibration({
               <Skeleton className="h-40 w-full" />
             </div>
           )}
+          {draft.isDirty && (
+            <Callout variant="info">
+              {t("foilLightingCalibration.unsavedNotice")}
+            </Callout>
+          )}
           {draft.settings && (
             <FoilGlintStrictnessField
               settings={draft.settings}
               evaluation={evaluationInUse}
               onChange={draft.setSettings}
-            />
-          )}
-          {cards.length > 0 && (
-            <p className="text-xs text-foreground/70">
-              {t("foilLightingCalibration.keptNotice")}
-            </p>
-          )}
-          {cards.length > 0 && (
-            <FoilGlintCalibrationLog
-              cards={cards}
-              recommendedSettings={recommendation?.settings ?? null}
-              onRemovedChange={setCardRemoved}
             />
           )}
           {isCardsLoaded && !isRunning && (
@@ -288,13 +248,15 @@ export function FoilGlintCalibration({
               detectionCameraExposureFor={detectionCameraExposureFor}
             />
           )}
-          {draft.isDirty && (
-            <Callout variant="info">
-              {t("foilLightingCalibration.unsavedNotice")}
-            </Callout>
+          {cards.length > 0 && (
+            <FoilGlintCalibrationLog
+              cards={cards}
+              recommendedSettings={recommendation?.settings ?? null}
+              onRemovedChange={setCardRemoved}
+            />
           )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </div>
       <ConfirmDialog
         open={isConfirmingStartOver}
         onOpenChange={setIsConfirmingStartOver}

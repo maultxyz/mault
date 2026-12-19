@@ -29,7 +29,6 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   wifiRemote: "2.10.0",
   retractCard: "2.11.0",
   moduleDetection: "2.12.0",
-  pusherNudge: "2.13.0",
   emergencyStop: "2.13.2",
   ledStrips: "2.14.0",
   ledEffects: "2.15.0",

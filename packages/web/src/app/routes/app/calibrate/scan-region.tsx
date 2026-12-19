@@ -2,16 +2,12 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import { useCameraSettingsDraft } from "@/features/calibration/api/use-camera-settings-draft";
 import { useSorterLedDraft } from "@/features/calibration/api/use-sorter-led-draft";
 import { useFoilGlintSettingsDraft } from "@/features/calibration/api/use-foil-glint-settings-draft";
-import { SorterLedCalibrationSection } from "@/features/calibration/components/sorter-led-calibration-section";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useTranslation } from "react-i18next";
 import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useCalibrationOutletContext } from "@/app/routes/app/calibrate/layout";
 import { ScanRegionCalibrationPanel } from "@/features/calibration/components/scan-region-calibration-panel";
-import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 
 export default function CalibrateScanRegionPage() {
   const device = useDevice();
@@ -24,8 +20,6 @@ function CameraSettingsPage() {
   const foilLightingSettings = useFoilGlintSettingsDraft();
   const toast = useStationToast();
   const { t } = useTranslation("calibration");
-  const isSystemBenchmarkEnabled = useFeatureFlag("systemBenchmark");
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const {
     scanRegion,
     captureSettleDelayMs,
@@ -45,6 +39,7 @@ function CameraSettingsPage() {
     isSavingScanRegion,
     handleSaveScanRegion,
     handleDiscardScanRegion,
+    onCalibrationAidOpenChange,
   } = useCalibrationOutletContext();
 
   const save = async () => {
@@ -78,7 +73,9 @@ function CameraSettingsPage() {
   return (
     <>
       <ScanRegionCalibrationPanel
+        onCalibrationAidOpenChange={onCalibrationAidOpenChange}
         cameraSettings={cameraSettings}
+        sorterLeds={sorterLeds}
         foilLightingSettings={foilLightingSettings}
         scanRegion={scanRegion}
         captureSettleDelayMs={captureSettleDelayMs}
@@ -95,11 +92,6 @@ function CameraSettingsPage() {
         onCheckBothOrientationsChange={handleCheckBothOrientationsChange}
         onFlipCameraChange={handleFlipCameraChange}
       />
-      <SorterLedCalibrationSection draft={sorterLeds} />
-      {isSystemBenchmarkEnabled && !isLinkedPiLocalSession && (
-        <SystemBenchmarkSection />
-      )}
-
       <SaveBar
         show={isDirty}
         onSave={() => void save()}
@@ -114,6 +106,7 @@ function CameraSettingsPage() {
       <UnsavedChangesGuard
         isDirty={isDirty}
         onDiscard={discard}
+        allowsSearchParamChanges
       />
     </>
   );

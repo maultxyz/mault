@@ -1,9 +1,4 @@
-import {
-  DEFAULT_CALIBRATION,
-  FOIL_NUDGE_MODULE_NUMBER,
-  FOIL_NUDGE_SERVO_TIMEOUT_MS,
-  type ServoCalibration,
-} from "@magic-vault/shared";
+import type { ServoCalibration } from "@magic-vault/shared";
 import { PI_SCAN_NEUTRAL_TIMEOUT_MS } from "../constants/pi-scan";
 import type { PiScanSorterConfiguration } from "../interfaces/pi-scan";
 
@@ -85,37 +80,4 @@ export async function configurePiScanSorter(
       },
     });
   }
-}
-
-export async function applyPiScanNudgeCalibration(
-  command: (
-    payload: object,
-    timeoutMs: number,
-  ) => Promise<Record<string, unknown>>,
-  calibration: ServoCalibration,
-) {
-  const reply = await command(
-    {
-      setConfig: moduleCalibrationPayload(
-        FOIL_NUDGE_MODULE_NUMBER,
-        calibration,
-      ),
-    },
-    FOIL_NUDGE_SERVO_TIMEOUT_MS,
-  );
-  if (reply.status !== "ok" || reply.error)
-    throw new Error("The sorter did not confirm the foil nudge calibration.");
-}
-
-export function hasConfirmedPiScanNudgeCalibration(
-  calibration: ServoCalibration | null,
-  confirmedCalibration: ServoCalibration | null | undefined,
-): boolean {
-  return (
-    !!calibration &&
-    !!confirmedCalibration &&
-    (Object.keys(DEFAULT_CALIBRATION) as (keyof ServoCalibration)[]).every(
-      (key) => calibration[key] === confirmedCalibration[key],
-    )
-  );
 }

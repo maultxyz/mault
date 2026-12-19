@@ -23,8 +23,6 @@ vi.mock("@/features/calibration/api/devices", () => ({ devicesQueryOptions: () =
 vi.mock("@/features/companies/api/use-organization", () => ({ useOrg: () => ({ activeOrg: { id: "org" } }) }));
 vi.mock("@/features/companies/api/use-scanning-settings-visibility", () => ({
   useScanningSettingsVisibility: () => ({
-    showsFoilMachineChecks: true,
-    showsFoilLightingCheck: true,
     showsFoilGlintCheck: true,
   }),
 }));
@@ -40,18 +38,6 @@ function Section() {
     />
   );
 }
-
-it("keeps only the foil check turned on last", () => {
-  render(<Section />);
-  const labels = ["foilDetection.toggleLabel", "foilDetection.lightingToggleLabel", "foilDetection.glintToggleLabel"];
-  for (const label of [...labels, ...labels.toReversed()]) {
-    const target = screen.getByRole("switch", { name: label });
-    if (target.getAttribute("aria-checked") !== "true") fireEvent.click(target);
-    for (const other of labels) {
-      expect(screen.getByRole("switch", { name: other })).toHaveAttribute("aria-checked", String(other === label));
-    }
-  }
-});
 
 it("names the sorters that still need calibration once glint is on", () => {
   render(<Section />);

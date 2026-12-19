@@ -1,22 +1,23 @@
 # Foil detection by LED glints
 
-How the glint check tells foil cards from plain ones, how to set it up, and how it compares with the color shift check that shipped before it.
+How the glint check tells foil cards from plain ones, how to set it up, and why it replaced the nudge and color shift checks.
 
 **In short:** on one sorter, over 252 cards measured with both checks, calibrated glint got about 3% of held-back cards wrong and color shift about 33%. Sorting 80 new cards with glint then gave 1 mistake in 78 checks. Glint needs calibrating on each sorter, and it hasn't been tested on a second one.
 
-## The three sorter foil checks
+## Setup at a glance
 
-An organization can turn on one at a time, under **Settings > Scanning > Foil detection**.
+The glint check is the only sorter foil check. The nudge and color shift checks were removed on December 19, 2026; the comparison below is why. The Magic printed foil star still works alongside it, on every device.
 
-| | Nudge | Color shift | Glint |
-|---|---|---|---|
-| Idea | Moves the card slightly and compares photos | Darkens each half of the LED strip and compares colors | Lights one LED at a time and counts bright sparkles |
-| Setup | Calibrated pusher travel | None, thresholds are fixed in code | Calibration on each sorter, locked camera exposure |
-| Runs on | Desktop web, Electron, Pi host | Desktop web, Electron, Pi host | Desktop web, Electron |
-| Firmware | Must report its nudge limits | 2.15.0+ | 2.14.0+ |
-| Feature flag | None | `foilLightingCheck` | `foilLightingDetection` and `foilLightingCalibration` |
+| | Glint |
+|---|---|
+| Idea | Lights one LED at a time and counts bright sparkles |
+| Setup | Calibration on each sorter, locked camera exposure |
+| Runs on | Desktop web and Electron |
+| Firmware | 2.14.0+ |
+| Feature flags | `foilLightingDetection` and `foilLightingCalibration` |
+| Setting | **Settings > Scanning > Foil detection** |
 
-All three only run when the finish is in doubt. A card that only exists as foil is saved as foil without a check. Phones don't run any of them.
+It only runs when the finish is in doubt. A card that only exists as foil is saved as foil without a check. Phones and Raspberry Pi hosts don't run it.
 
 ## How glint works
 
@@ -26,7 +27,7 @@ Plain cards scatter light, so they look much the same whichever LED is on. Foil 
 2. **Count.** In each lit photo it counts glint pixels: pixels at or near full brightness that were not already bright in the unlit photo. The unlit photo is what stops white card areas from counting.
 3. **Decide.** It takes the photo with the most glints and divides that count by the number of pixels on the card face. At or above the sorter's threshold, the card is foil.
 
-The check starts as soon as the card's outline is found, so it runs while the card is being identified. Without a result, for example because the camera exposure is on auto, the card is saved without a foil check. It never falls back to another check.
+The check starts as soon as the card's outline is found, so it runs while the card is being identified. Without a result, for example because the camera exposure is on auto, the card is saved without a foil check. There is no other check to fall back to.
 
 The code is in `packages/shared/src/`: `scan-foil-glint.ts` takes the photos, `foil-glint-detection.ts` counts and decides, and `foil-glint-calibration.ts` picks the settings.
 
@@ -45,7 +46,7 @@ Measured cards are kept for each sorter, so misread cards can be added later wit
 
 **Recalibrate after any lighting change**, such as adding or removing a shroud. Settings tuned before a shroud was added got 43 of 90 cards wrong afterwards.
 
-## Compared with color shift
+## Compared with color shift (removed)
 
 ### Same cards, both checks
 
@@ -101,9 +102,9 @@ Color shift wasn't timed in a real sort. Its fixed waits alone add at least 0.8 
 - **One sorter.** Every number here comes from one machine: an Uno R4 WiFi with a shroud, one webcam and a WS2812B RGB strip on a custom firmware build. Release firmware is built for RGBW strips. Color shift may do better on other hardware.
 - **Weak foils.** Four foils in the newer calibration still read below the threshold: two Magic cards (a Plains and a Sacred Foundry), a Cyndaquil and a Froslass ex. Trick or Trade cards pass only narrowly. Dark or lightly foiled cards look like the weak spot.
 - **No result means plain.** A card whose check gives no result is saved as plain and isn't flagged for review.
-- **No Pi host support.** The setting is for the whole organization, so a Pi sorter gets no look-based foil check while glint is on.
+- **No Pi host support.** A Raspberry Pi sorter has no look-based foil check at all now, only the printed star on Magic cards.
 - **Single-game collections only.** Collections that sort by game skip the check.
 
-## Which one to use
+## Before turning it on for everyone
 
-Use glint on a desktop-driven sorter with an LED strip, where someone can calibrate it. Use color shift or the nudge on a Pi host, or where calibrating isn't practical. Before turning glint on for everyone, calibrate and test it on a second sorter, and with games other than Pokémon.
+Calibrate and test it on a second sorter, and with games other than Pokémon.

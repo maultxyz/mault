@@ -1,4 +1,5 @@
 import { FoilGlintCalibrationLog } from "@/features/calibration/components/foil-glint-calibration-log";
+import { FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT } from "@/lib/constants/calibration";
 import {
   FOIL_GLINT_CALIBRATION_CLIPPED_LEVELS,
   FOIL_GLINT_CALIBRATION_UNLIT_LEVELS,
@@ -77,4 +78,25 @@ it("removes a card and puts a removed one back", () => {
     [{ cardGuid: "card-1", isRemoved: true }],
     [{ cardGuid: "card-2", isRemoved: false }],
   ]);
+});
+
+it("shows only the newest cards until every card is asked for", () => {
+  const cardCount = FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT + 2;
+  render(
+    <FoilGlintCalibrationLog
+      cards={Array.from({ length: cardCount }, (_, index) => card(index + 1, true, 50))}
+      recommendedSettings={null}
+      onRemovedChange={vi.fn()}
+    />,
+  );
+  expect(screen.getAllByRole("listitem")).toHaveLength(
+    FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT,
+  );
+  expect(screen.getAllByRole("listitem")[0]).toHaveTextContent(`card ${cardCount}`);
+  fireEvent.click(screen.getByRole("button", { name: "showAll" }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(cardCount);
+  expect(screen.getByRole("button", { name: "showFewer" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 });

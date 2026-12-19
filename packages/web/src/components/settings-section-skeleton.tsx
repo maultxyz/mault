@@ -4,7 +4,11 @@ import type {
   SettingsSectionSkeletonProps,
   SettingsSectionsSkeletonProps,
 } from "@/lib/interfaces/skeletons";
-import { SETTINGS_GROUPED_ITEM_CLASS_NAME } from "@/lib/constants/settings";
+import {
+  SETTINGS_FLAT_ITEM_CLASS_NAME,
+  SETTINGS_FLAT_STACK_CLASS_NAME,
+  SETTINGS_GROUPED_ITEM_CLASS_NAME,
+} from "@/lib/constants/settings";
 import { SettingsSectionLayoutContext } from "@/lib/settings-section-context";
 import { cn } from "@/lib/utils";
 import { useContext } from "react";
@@ -18,12 +22,14 @@ export function SettingsSectionSkeleton({
   fieldGridClassName,
   children,
 }: SettingsSectionSkeletonProps) {
-  const isGrouped = useContext(SettingsSectionLayoutContext) === "grouped";
+  const layout = useContext(SettingsSectionLayoutContext);
   return (
     <div
       className={cn(
         "flex flex-col gap-4 md:gap-2",
-        isGrouped ? SETTINGS_GROUPED_ITEM_CLASS_NAME : "rounded-card bg-card p-5 md:p-2.5",
+        layout === "grouped" && SETTINGS_GROUPED_ITEM_CLASS_NAME,
+        layout === "flat" && cn("md:gap-3", SETTINGS_FLAT_ITEM_CLASS_NAME),
+        layout === "card" && "rounded-card bg-card p-5 md:p-2.5",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -55,12 +61,13 @@ export function SettingsSectionSkeleton({
 }
 
 export function SettingsSectionsSkeleton({ sections, className }: SettingsSectionsSkeletonProps) {
-  const isGrouped = useContext(SettingsSectionLayoutContext) === "grouped";
+  const layout = useContext(SettingsSectionLayoutContext);
   return (
     <SkeletonStatus
       className={cn(
         "flex flex-col gap-4 md:gap-2",
-        isGrouped && cn("md:gap-2.5", SETTINGS_GROUPED_ITEM_CLASS_NAME),
+        layout === "grouped" && cn("md:gap-2.5", SETTINGS_GROUPED_ITEM_CLASS_NAME),
+        layout === "flat" && cn(SETTINGS_FLAT_STACK_CLASS_NAME, SETTINGS_FLAT_ITEM_CLASS_NAME),
         className,
       )}
     >

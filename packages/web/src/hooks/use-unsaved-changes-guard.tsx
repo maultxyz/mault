@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { useBlocker, type Blocker } from "react-router-dom";
 
-export function useUnsavedChangesGuard(isDirty: boolean): Blocker {
+export function useUnsavedChangesGuard(
+  isDirty: boolean,
+  allowsSearchParamChanges = false,
+): Blocker {
   useEffect(() => {
     if (!isDirty) return;
     const handler = (e: BeforeUnloadEvent) => {
@@ -11,5 +14,12 @@ export function useUnsavedChangesGuard(isDirty: boolean): Blocker {
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty]);
 
-  return useBlocker(isDirty);
+  return useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isDirty &&
+      !(
+        allowsSearchParamChanges &&
+        currentLocation.pathname === nextLocation.pathname
+      ),
+  );
 }

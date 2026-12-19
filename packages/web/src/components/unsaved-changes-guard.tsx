@@ -41,9 +41,10 @@ function UnsavedChangesGuardGroupMember({
 export function UnsavedChangesGuardView({
   isDirty,
   onDiscard,
+  allowsSearchParamChanges,
 }: UnsavedChangesGuardProps) {
   const { t } = useTranslation("common");
-  const blocker = useUnsavedChangesGuard(isDirty);
+  const blocker = useUnsavedChangesGuard(isDirty, allowsSearchParamChanges);
   const open = blocker.state === "blocked";
 
   return (

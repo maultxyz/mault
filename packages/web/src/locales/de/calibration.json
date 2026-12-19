@@ -214,10 +214,39 @@
     "cameraLabel": "Kamera",
     "cameraPlaceholder": "Kamera auswählen",
     "cameraFallbackLabel": "Kamera {{index}}",
-    "heading": "Scanbereich",
     "linkedPiUpdateRequired": "Aktualisiere {{name}}, um seine Kamera hier zu kalibrieren. Nutze Aktualisieren auf der Einstellungsseite Raspberry Pis.",
     "linkedPiOffline": "{{name}} ist offline. Schalte ihn ein und verbinde ihn, um seine Kamera zu kalibrieren.",
     "reconnectPiCamera": "Kamera von {{name}} neu verbinden"
+  },
+  "cameraSections": {
+    "backToCameraSettings": "Zurück zu den Kameraeinstellungen",
+    "setup": {
+      "heading": "Kamera und Scanbereich",
+      "description": "Wähle die Kamera und stelle ihr Bild ein. Richte dann den Scanbereich an einer Karte in Modul 1 aus.",
+      "sourceHeading": "Kameraquelle",
+      "scanAreaHeading": "Scanbereich",
+      "pictureHeading": "Bild"
+    },
+    "timing": {
+      "heading": "Aufnahmezeitpunkt",
+      "description": "Wann das Foto nach dem Eintreffen einer Karte aufgenommen wird und wie viele Bilder übereinstimmen müssen."
+    },
+    "recognition": {
+      "heading": "Erkennung",
+      "description": "Wie jedes Foto einer Karte zugeordnet wird."
+    },
+    "aids": {
+      "heading": "Kalibrierhilfen",
+      "description": "Werkzeuge im Vollbild, um Scans zu prüfen oder die Erkennung für diesen Sortierer einzustellen.",
+      "printingCheck": {
+        "title": "Scanprüfung",
+        "description": "Lege eine bekannte Karte in Modul 1 und sieh, wie ein Scan sie erkennen würde."
+      },
+      "foilCalibration": {
+        "title": "Foil-Erkennung kalibrieren",
+        "description": "Lass einen Stapel Foil-Karten und einen Stapel normaler Karten durchlaufen, um die LED-Glanzprüfung für diesen Sortierer einzustellen."
+      }
+    }
   },
   "foilLightingCalibration": {
     "heading": "Foil-Erkennung kalibrieren",
@@ -299,7 +328,10 @@
       "remove": "Entfernen",
       "putBack": "Zurücklegen",
       "removeCard": "Entfernen: Karte {{number}} aus den Ergebnissen",
-      "putBackCard": "Zurücklegen: Karte {{number}} in die Ergebnisse"
+      "putBackCard": "Zurücklegen: Karte {{number}} in die Ergebnisse",
+      "showAll_one": "Alle {{count}} Karten anzeigen",
+      "showAll_other": "Alle {{count}} Karten anzeigen",
+      "showFewer": "Weniger anzeigen"
     },
     "livePreviewLabel": "Live-Kameravorschau",
     "noCamera": "Verbinde eine Kamera, um Bilder aufzunehmen.",
@@ -340,7 +372,6 @@
     }
   },
   "cameraPrintingScore": {
-    "heading": "Hilfe zur Kamerakalibrierung",
     "cardSectionHeading": "Karte im Scanner",
     "cameraSectionHeading": "Kamera",
     "scanSettingsSectionHeading": "Scan-Einstellungen",

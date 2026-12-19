@@ -1038,10 +1038,6 @@
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       },
-      "foilLightingCheck": {
-        "name": "Foil-Lichtprüfung",
-        "description": "Ein Schalter Foils mit der Sortierer-Beleuchtung prüfen in den Scan-Einstellungen (Desktop-Web und Raspberry-Pi-Host, nie zusammen mit dem Anstoßen). Ist er an, liest der Scanner den gedruckten Foil-Stern oder -Punkt, wenn er kann, und beleuchtet die Karte sonst nacheinander mit jeder Hälfte des LED-Streifens. Karten, deren Farben sich wie bei einer Foil verschieben, werden als Foil gespeichert, unsichere zur Überprüfung markiert. Karten mit lesbarem Stern oder Punkt werden ab und zu trotzdem gemessen, um Kalibrierdaten zu sammeln. Dauert etwa eine Sekunde pro Karte. Benötigt Firmware 2.15.0 und das Flag für die Sortierer-LEDs."
-      },
       "captureStillCardTimeout": {
         "name": "Zeitlimit für ruhige Karte",
         "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
