@@ -3,14 +3,17 @@ import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Camera, type CameraRef, useCameraPermission, usePhotoOutput } from "react-native-vision-camera";
 import { CARD_SEARCH_ALL_LANGUAGES } from "@magic-vault/shared";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { AppText } from "@/components/ui/app-text";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -23,9 +26,11 @@ import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
+import { BatchScanCardSheet } from "@/features/scanner/components/batch-scan-card-sheet";
 import { BatchScanCorrectionSheet } from "@/features/scanner/components/batch-scan-correction-sheet";
 import { BatchScanPhoto } from "@/features/scanner/components/batch-scan-photo";
 import { BatchScanRow } from "@/features/scanner/components/batch-scan-row";
+import { batchScanCardNeedsChecking, batchScanFinishChoices } from "@/features/scanner/lib/batch-scan";
 import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CameraChip } from "@/features/scanner/components/camera-chip";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
@@ -37,7 +42,12 @@ import { captureFrame } from "@/features/scanner/lib/frame";
 import { warmScanModels } from "@/features/scanner/lib/inference";
 import { useAppState } from "@/hooks/use-app-state";
 import { useTheme } from "@/hooks/use-theme";
-import { BATCH_CAPTURE_TARGET_RESOLUTION, BATCH_WORKING_LONG_SIDE } from "@/lib/constants/scanner";
+import {
+  BATCH_CAPTURE_TARGET_RESOLUTION,
+  BATCH_SCAN_PHOTO_MAX_HEIGHT_RATIO,
+  BATCH_WORKING_LONG_SIDE,
+  NOT_FOIL_OPTION_VALUE,
+} from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { BatchScanMode } from "@/lib/interfaces/scanner";
 import { useCameraMountReady } from "@/hooks/use-camera-mount-ready";
@@ -48,6 +58,7 @@ export default function BatchScanScreen() {
   const colors = useTheme();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const focused = useIsFocused();
   const cameraMounted = useCameraMountReady(focused);
   const appState = useAppState();
@@ -62,7 +73,10 @@ export default function BatchScanScreen() {
   const [modelsReady, setModelsReady] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [openCardKey, setOpenCardKey] = useState<string | null>(null);
   const [correctingKey, setCorrectingKey] = useState<string | null>(null);
+  const [choosingMode, setChoosingMode] = useState(false);
+  const [choosingFinishKey, setChoosingFinishKey] = useState<string | null>(null);
   const [removalReviewOpen, setRemovalReviewOpen] = useState(false);
   const [destinationPickerOpen, setDestinationPickerOpen] = useState(false);
   const [previewSize, setPreviewSize] = useState({ width: 0, height: 0 });
@@ -87,7 +101,11 @@ export default function BatchScanScreen() {
       onClose={() => setDestinationPickerOpen(false)}
     />
   );
+  const openCardIndex = batch.cards.findIndex((card) => card.key === openCardKey);
+  const openCard = openCardIndex >= 0 ? batch.cards[openCardIndex] : null;
   const correcting = batch.cards.find((card) => card.key === correctingKey) ?? null;
+  const choosingFinish = batch.cards.find((card) => card.key === choosingFinishKey) ?? null;
+  const finishChoices = choosingFinish ? batchScanFinishChoices(choosingFinish, batch.scanGame?.foilTypes ?? []) : null;
   const correctionScope = batch.pileScope
     ? { gameKey: batch.pileScope.gameKey }
     : batch.collection
@@ -99,6 +117,8 @@ export default function BatchScanScreen() {
   const includedCount = batch.cards.filter(
     (card) => card.included && (card.status === "done" || !!card.correctedCard),
   ).length;
+  const needsCheckingCount = batch.cards.filter(batchScanCardNeedsChecking).length;
+  const isBusy = batch.isSaving || batch.isQueueingRemoval;
 
   useEffect(() => {
     warmScanModels()
@@ -115,7 +135,7 @@ export default function BatchScanScreen() {
         previewSize.width > 0 && previewSize.height > 0 ? previewSize.width / previewSize.height : undefined,
       );
       setIsCapturing(false);
-      await batch.processPhoto(frame).finally(() => frame.image.dispose());
+      await batch.processPhoto(frame);
     } catch {
       setIsCapturing(false);
       showToast({ message: t("batchScan.captureFailed"), tone: "destructive" });
@@ -128,7 +148,7 @@ export default function BatchScanScreen() {
       Alert.alert(t("batchScan.savePartialTitle", { count: saved }), t("batchScan.savePartialDescription", { count: failed }));
       return;
     }
-    router.back();
+    batch.reset();
     showToast({
       message: batch.pileScope ? t("scanPile.addedFromBatch", { count: saved }) : t("batchScan.savedTitle", { count: saved }),
       tone: "success",
@@ -171,7 +191,10 @@ export default function BatchScanScreen() {
       : t("batchScan.identifyingProgress", { done: batch.progress.done + 1, total: batch.progress.total })
     : batch.cards.length === 0
       ? null
-      : t("batchScan.found", { count: batch.cards.length });
+      : t(isRemoveMode ? "batchScan.selectedToRemove" : "batchScan.selectedToAdd", {
+          included: isRemoveMode ? batch.removableCount : includedCount,
+          count: batch.cards.length,
+        });
 
   if (isReviewing && batch.photo) {
     return (
@@ -183,25 +206,46 @@ export default function BatchScanScreen() {
           onBack={() => router.back()}
         />
         <ScrollView contentContainerStyle={{ paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xl, gap: SPACING.lg + SPACING.xs }}>
-          <View style={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.sm }}>
-            {modeControl}
-            {canChooseDestination && batch.collection ? (
-              <View style={{ flexDirection: "row" }}>
-                <Button
-                  variant="secondary"
-                  icon="storage"
-                  label={batch.storageLocation?.name ?? t("scan.destination.noLocation")}
-                  accessibilityLabel={`${t("scan.destination.title")}: ${batch.storageLocation?.name ?? t("scan.destination.noLocation")}`}
-                  onPress={() => setDestinationPickerOpen(true)}
-                />
+          <View style={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.md }}>
+            <BatchScanPhoto
+              photo={batch.photo}
+              cards={batch.cards}
+              maxHeight={windowHeight * BATCH_SCAN_PHOTO_MAX_HEIGHT_RATIO}
+              selectedKey={openCardKey}
+              onSelectCard={setOpenCardKey}
+            />
+            {progressText ? (
+              <View style={{ gap: SPACING.xs }} accessibilityLiveRegion="polite">
+                <AppText weight="semibold">{progressText}</AppText>
+                {!isProcessing && needsCheckingCount > 0 ? (
+                  <AppText size="sm" style={{ color: colors.warningForeground }}>
+                    {t("batchScan.needsChecking", { count: needsCheckingCount })}
+                  </AppText>
+                ) : null}
+                {!isProcessing ? (
+                  <AppText size="sm" tone="secondary">
+                    {t("batchScan.tapCardHint")}
+                  </AppText>
+                ) : null}
               </View>
             ) : null}
-            <BatchScanPhoto photo={batch.photo} cards={batch.cards} onToggleIncluded={batch.toggleIncluded} onCorrect={correctionScope ? setCorrectingKey : undefined} />
-            {progressText ? (
-              <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
-                {progressText}
-              </AppText>
-            ) : null}
+            <ListGroup>
+              <ListRow
+                icon="multiCard"
+                title={t("batchScan.mode")}
+                value={t(isRemoveMode ? "batchScan.modeRemove" : "batchScan.modeAdd")}
+                disabled={isBusy}
+                onPress={() => setChoosingMode(true)}
+              />
+              {canChooseDestination && batch.collection ? (
+                <ListRow
+                  icon="storage"
+                  title={t("scan.destination.title")}
+                  value={batch.storageLocation?.name ?? t("scan.destination.noLocation")}
+                  onPress={() => setDestinationPickerOpen(true)}
+                />
+              ) : null}
+            </ListGroup>
           </View>
           {!isProcessing && batch.cards.length === 0 ? (
             <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
@@ -214,12 +258,11 @@ export default function BatchScanScreen() {
                   <BatchScanRow
                     index={index}
                     card={card}
-                    gameKey={batch.scanGame?.key ?? null}
                     gameFoilTypes={batch.scanGame?.foilTypes ?? []}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
-                    onChangeFoilType={(foilType) => batch.setFoilType(card.key, foilType)}
-                    onCorrect={correctionScope ? () => setCorrectingKey(card.key) : undefined}
+                    onChooseFinish={() => setChoosingFinishKey(card.key)}
+                    onOpen={() => setOpenCardKey(card.key)}
                   />
                 </View>
               ))}
@@ -232,7 +275,7 @@ export default function BatchScanScreen() {
             variant="secondary"
             icon="camera"
             label={t("batchScan.retake")}
-            disabled={batch.isSaving || batch.isQueueingRemoval}
+            disabled={isBusy}
             onPress={batch.reset}
           />
           {isRemoveMode ? (
@@ -276,6 +319,59 @@ export default function BatchScanScreen() {
             onClose={() => setCorrectingKey(null)}
           />
         ) : null}
+        <BatchScanCardSheet
+          card={openCard}
+          index={openCardIndex}
+          isRemoveMode={isRemoveMode}
+          canSearch={!!correctionScope}
+          canDetectAgain={!!batch.detectCardAgain && !isProcessing}
+          onToggleIncluded={() => {
+            if (openCardKey) batch.toggleIncluded(openCardKey);
+          }}
+          onChooseAlternative={(alternative) => {
+            if (openCardKey) batch.correctCard(openCardKey, alternative);
+            setOpenCardKey(null);
+          }}
+          onSearch={() => {
+            setCorrectingKey(openCardKey);
+            setOpenCardKey(null);
+          }}
+          onDetectAgain={() => {
+            const key = openCardKey;
+            setOpenCardKey(null);
+            if (key) void batch.detectCardAgain?.(key);
+          }}
+          onClose={() => setOpenCardKey(null)}
+        />
+        <OptionSheet
+          visible={choosingMode}
+          title={t("batchScan.mode")}
+          options={[
+            { value: "add", label: t("batchScan.modeAdd") },
+            { value: "remove", label: t("batchScan.modeRemove") },
+          ]}
+          selected={[batch.mode]}
+          onSelect={(value) => {
+            batch.setMode(value === "remove" ? "remove" : "add");
+            setChoosingMode(false);
+          }}
+          onClose={() => setChoosingMode(false)}
+        />
+        <OptionSheet
+          visible={!!finishChoices}
+          title={t("batchScan.finish")}
+          description={choosingFinish?.correctedCard?.name ?? choosingFinish?.outcome?.card?.name}
+          options={[
+            ...(finishChoices?.allowsNonFoil ? [{ value: NOT_FOIL_OPTION_VALUE, label: t("batchScan.nonFoil") }] : []),
+            ...(finishChoices?.foilTypes ?? []).map((foilType) => ({ value: foilType, label: foilType })),
+          ]}
+          selected={[choosingFinish?.foilType ?? NOT_FOIL_OPTION_VALUE]}
+          onSelect={(value) => {
+            if (choosingFinishKey) batch.setFoilType(choosingFinishKey, value === NOT_FOIL_OPTION_VALUE ? null : value);
+            setChoosingFinishKey(null);
+          }}
+          onClose={() => setChoosingFinishKey(null)}
+        />
         {batch.collection ? (
           <ScanRemovalQueueSheet
             visible={removalReviewOpen}

@@ -1,6 +1,6 @@
 import {
   IconAdjustments,
-  IconBrandDiscord,
+  IconBell,
   IconBuilding,
   IconBuildingStore,
   IconShoppingBag,
@@ -96,7 +96,7 @@ export const SETTINGS_SECTIONS = [
   },
   {
     path: "notifications",
-    icon: IconBrandDiscord,
+    icon: IconBell,
     labelKey: "sections.notifications",
     group: "connections",
   },
@@ -195,7 +195,7 @@ export const REGROUPED_SETTINGS_SECTIONS = [
   },
   {
     path: "notifications",
-    icon: IconBrandDiscord,
+    icon: IconBell,
     labelKey: "sections.notifications",
     introKey: "sectionIntros.notifications",
     group: "connections",

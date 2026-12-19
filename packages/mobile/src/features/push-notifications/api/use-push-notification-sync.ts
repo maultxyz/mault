@@ -20,8 +20,8 @@ Notifications.setNotificationHandler({
   }),
 });
 
-function refreshInBackground(userId: string): void {
-  void refreshPushDeviceRegistration(userId).catch((error: unknown) =>
+function refreshInBackground(userId: string, rolledDevicePushToken?: Notifications.DevicePushToken): void {
+  void refreshPushDeviceRegistration(userId, rolledDevicePushToken).catch((error: unknown) =>
     console.warn("Refreshing the push notification device failed", error),
   );
 }
@@ -38,7 +38,9 @@ export function usePushNotificationSync(): void {
   useEffect(() => {
     if (!isEnabled || !userId) return;
     refreshInBackground(userId);
-    const subscription = Notifications.addPushTokenListener(() => refreshInBackground(userId));
+    const subscription = Notifications.addPushTokenListener((rolledDevicePushToken) =>
+      refreshInBackground(userId, rolledDevicePushToken),
+    );
     return () => subscription.remove();
   }, [isEnabled, userId, i18n.language]);
 

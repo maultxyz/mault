@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   control: vi.fn(),
   animator: { cancel: vi.fn(), setTarget: vi.fn() },
   device: null as { captureSettleDelayMs: number } | null,
+  stream: null as MediaStream | null,
+  cardInView: { art: 1, x: 10 },
 }));
 import {
   DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
@@ -71,7 +73,7 @@ vi.mock("./use-scanned-cards", () => ({
 }));
 vi.mock("./use-camera", () => ({
   useCameraContext: () => ({
-    stream: null,
+    stream: mocks.stream,
     status: "ready",
     cameraSource: "webcam",
   }),
@@ -88,6 +90,23 @@ vi.mock("../lib/outline-animator", () => ({
 vi.mock("../lib/cornelius", () => ({ detectCardCorners: vi.fn() }));
 vi.mock("../lib/client-vectorize", () => ({
   copyFrameInto: (target: HTMLCanvasElement) => target,
+}));
+vi.mock("../lib/hand-scan", () => ({
+  contourFingerprint: () => null,
+  fingerprintDistance: () => 0,
+  handScanTrackingPixels: (frame: HTMLCanvasElement) => {
+    const data = new Uint8ClampedArray(frame.width * frame.height * 4);
+    for (let index = 0; index < data.length; index++) {
+      const pixel = Math.floor(index / 4);
+      const x = (pixel % frame.width) - mocks.cardInView.x;
+      const y = Math.floor(pixel / frame.width);
+      data[index] =
+        128 +
+        60 * Math.sin((x * mocks.cardInView.art) / 12) +
+        60 * Math.cos((y * mocks.cardInView.art) / 15);
+    }
+    return { width: frame.width, height: frame.height, data };
+  },
 }));
 vi.mock("../lib/onnx-runtime", () => ({ getOnnxRuntimeFailure: () => null }));
 vi.mock("../lib/card-detection", () => ({ drawDetectionOverlay: vi.fn() }));
@@ -388,4 +407,71 @@ it("remembers the matched orientation and prefers it on the next live scan", asy
   act(() => result.current.handleForceScan());
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   expect(mocks.search.mock.calls[1][8]).toBe("rotated");
+});
+
+it("queues hand-scanned cards put down while an earlier one is identified and scans each once", async () => {
+  vi.useFakeTimers();
+  mocks.stream = {} as MediaStream;
+  const putDown = (art: number, x: number) => {
+    mocks.cardInView = { art, x };
+    vi.mocked(detectCardCorners).mockImplementation(async () => ({
+      ...stillCard,
+      contour: {
+        topLeft: { x, y: 5 },
+        topRight: { x: x + 100, y: 5 },
+        bottomRight: { x: x + 100, y: 145 },
+        bottomLeft: { x, y: 145 },
+      },
+    }));
+  };
+  const finishSearches: ((cardId: string) => void)[] = [];
+  mocks.search.mockImplementation(
+    () =>
+      new Promise((resolve) =>
+        finishSearches.push((id) =>
+          resolve({ ...finalOutcome, card: { id, name: id } }),
+        ),
+      ),
+  );
+  const save = vi.fn();
+  try {
+    putDown(1, 10);
+    const { result } = renderHook(() =>
+      useCardScanner({
+        autoCapture: true,
+        tracksHandScannedCards: true,
+        holdsHandScanRepeats: true,
+        onSearchResults: save,
+      }),
+    );
+    Object.defineProperty(result.current.overlayCanvasRef, "current", {
+      value: document.createElement("canvas"),
+      writable: true,
+    });
+    attachCanvas(result);
+    const watch = () => act(() => vi.advanceTimersByTimeAsync(1500));
+
+    await watch();
+    expect(mocks.search).toHaveBeenCalledTimes(1);
+
+    mocks.cardInView = { art: 3, x: 60 };
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    putDown(1, 60);
+    await watch();
+    putDown(3, 60);
+    await watch();
+    expect(mocks.search).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishSearches[0]("bolt"));
+    await act(async () => finishSearches[1]("bolt"));
+    await act(async () => finishSearches[2]("bolt"));
+    await watch();
+
+    expect(mocks.search).toHaveBeenCalledTimes(3);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe("scanning");
+  } finally {
+    mocks.stream = null;
+    vi.useRealTimers();
+  }
 });

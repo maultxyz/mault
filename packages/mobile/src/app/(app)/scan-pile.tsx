@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   correctedScanPileCard,
   LANGUAGE_LABELS,
+  scanFinishChoices,
   scanPileAlternativeKey,
+  scanPileCardWithFinish,
   scanPileGroupKey,
   summarizeScanSession,
   swappedScanPileCard,
@@ -27,16 +29,20 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Sheet } from "@/components/ui/sheet";
 import { Surface } from "@/components/ui/surface";
+import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { useToast } from "@/components/ui/toast-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { gamesQueryOptions } from "@/features/games/api/games";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
+import { useSession } from "@/lib/auth/session";
 import { useTheme } from "@/hooks/use-theme";
 import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
+import { NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
@@ -52,6 +58,11 @@ export default function ScanPileScreen() {
   const queryClient = useQueryClient();
   const filing = useScanPileFiling(pile);
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const { activeOrgId } = useSession();
+  const { data: billing } = useQuery(billingQueryOptions(activeOrgId));
+  const hasSwipeActions = billing?.featureFlags?.scanPileSwipeActions === true;
+  const hasFinishChoice = billing?.featureFlags?.scanPileFinish === true;
+  const [choosingFinishScanId, setChoosingFinishScanId] = useState<string | null>(null);
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
@@ -61,6 +72,14 @@ export default function ScanPileScreen() {
   const selectedCard = pile.cards.find((card) => card.scanId === selectedScanId) ?? null;
   const correctingCard = pile.cards.find((card) => card.scanId === correctingScanId) ?? null;
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
+  const finishChoicesOf = (card: ScanPileCard | null) =>
+    hasFinishChoice && card
+      ? scanFinishChoices(card.card, games.find((game) => game.key === card.gameKey)?.foilTypes ?? [], card.foilType)
+      : null;
+  const finishLabel = (card: ScanPileCard) => card.foilType ?? t("scanPile.nonFoil");
+  const choosingFinishCard = pile.cards.find((card) => card.scanId === choosingFinishScanId) ?? null;
+  const choosingFinishChoices = finishChoicesOf(choosingFinishCard);
+  const selectedCardFinishChoices = finishChoicesOf(selectedCard);
   const languageName = (lang: string) => LANGUAGE_LABELS[lang] ?? lang;
   const priceOfCard = (card: ScanPileCard) =>
     pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition);
@@ -195,20 +214,38 @@ export default function ScanPileScreen() {
           contentContainerStyle={{ paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xl }}
           renderItem={({ item, index }) => {
             const price = priceOfCard(item);
+            const cardRow = (
+              <View style={{ backgroundColor: colors.card }}>
+                <CardRow
+                  name={item.card.name}
+                  subtitle={[
+                    item.card.setName,
+                    usesSeveralGroups ? languageName(item.lang) : null,
+                    hasFinishChoice ? item.foilType : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
+                  isScanPhoto={!item.card.image?.small}
+                  price={price != null ? pricing.format(price) : null}
+                  lowConfidence={item.lowConfidenceMatch}
+                  onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
+                />
+              </View>
+            );
             return (
               <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
                 <ListGroupItem index={index} count={pile.cards.length}>
-                  <CardRow
-                    name={item.card.name}
-                    subtitle={[item.card.setName, usesSeveralGroups ? languageName(item.lang) : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
-                    isScanPhoto={!item.card.image?.small}
-                    price={price != null ? pricing.format(price) : null}
-                    lowConfidence={item.lowConfidenceMatch}
-                    onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
-                  />
+                  {hasSwipeActions && !filing.progress ? (
+                    <SwipeRowActions
+                      moreAction={{ label: t("listRow.moreActions"), onPress: () => setSelectedScanId(item.scanId) }}
+                      destructiveAction={{ label: t("scanPile.remove"), onPress: () => removeCard(item) }}
+                    >
+                      {cardRow}
+                    </SwipeRowActions>
+                  ) : (
+                    cardRow
+                  )}
                 </ListGroupItem>
               </View>
             );
@@ -300,6 +337,17 @@ export default function ScanPileScreen() {
         footer={
           selectedCard ? (
             <View style={{ gap: SPACING.sm }}>
+              {selectedCardFinishChoices ? (
+                <Button
+                  variant="secondary"
+                  icon="sparkles"
+                  label={t("scanPile.finishButton", { finish: finishLabel(selectedCard) })}
+                  onPress={() => {
+                    setSelectedScanId(null);
+                    setChoosingFinishScanId(selectedCard.scanId);
+                  }}
+                />
+              ) : null}
               <Button
                 variant="secondary"
                 icon="search"
@@ -327,6 +375,23 @@ export default function ScanPileScreen() {
             </View>
           ) : undefined
         }
+      />
+      <OptionSheet
+        visible={!!choosingFinishChoices}
+        title={t("scanPile.finish")}
+        description={choosingFinishCard?.card.name}
+        options={[
+          ...(choosingFinishChoices?.allowsNonFoil ? [{ value: NOT_FOIL_OPTION_VALUE, label: t("scanPile.nonFoil") }] : []),
+          ...(choosingFinishChoices?.foilTypes ?? []).map((foilType) => ({ value: foilType, label: foilType })),
+        ]}
+        selected={[choosingFinishCard?.foilType ?? NOT_FOIL_OPTION_VALUE]}
+        onSelect={(value) => {
+          if (choosingFinishCard) {
+            pile.replace(choosingFinishCard.scanId, scanPileCardWithFinish(value === NOT_FOIL_OPTION_VALUE ? null : value));
+          }
+          setChoosingFinishScanId(null);
+        }}
+        onClose={() => setChoosingFinishScanId(null)}
       />
       <Sheet
         visible={!!correctingCard}

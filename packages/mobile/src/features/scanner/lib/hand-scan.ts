@@ -6,7 +6,13 @@ import {
   type CardContour,
 } from "@magic-vault/shared";
 import { MOBILE_HAND_SCAN_STILL_MS } from "@/lib/constants/scanner";
-import type { HandScanTracker, LiveCorners } from "@/lib/interfaces/scanner";
+import type { HandScanTarget, HandScanTracker, LiveCorners } from "@/lib/interfaces/scanner";
+
+export function handScanTargetKey({ scansIntoPile, scanPile, collection }: HandScanTarget): string {
+  return scansIntoPile
+    ? `pile:${scanPile.scope?.gameKey}:${scanPile.scope?.lang}`
+    : `collection:${collection?.guid}`;
+}
 
 export function createHandScanTracker(): HandScanTracker {
   let armed = true;

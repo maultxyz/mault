@@ -1365,6 +1365,34 @@
       "handScanRepeatTap": {
         "name": "Toucher pour ajouter les cartes répétées",
         "description": "En scan à la main : quand une carte est la même impression que la dernière carte enregistrée, elle n’est pas enregistrée automatiquement. Sur téléphone, un message l’indique et toucher la caméra (ou Ajouter un exemplaire) ajoute un autre exemplaire ; sur ordinateur, c’est le bouton Ajouter à nouveau. Une carte laissée en vue n’est jamais ajoutée encore et encore."
+      },
+      "handScanCardTracking": {
+        "name": "Scanner les cartes dès qu’elles sont posées",
+        "description": "En scan à la main (web sur ordinateur, web mobile et application) : les cartes peuvent être posées l’une après l’autre et chacune est scannée une fois. Une carte laissée en vue, déplacée ou cachée par une main n’est pas scannée à nouveau, et un autre exemplaire de la même impression est ajouté sans toucher l’écran, ce qui remplace Toucher pour ajouter les cartes répétées. Sur le web, les cartes posées pendant l’identification d’une carte précédente attendent dans une courte file ; l’application fait de même si la capture d’image vidéo sur téléphone est aussi activée."
+      },
+      "scanCardMarking": {
+        "name": "Marquer les cartes pendant le scan",
+        "description": "Sur le scanner de bureau sans trieuse : une barre affiche la carte qui vient d’être scannée, avec des boutons et des raccourcis pour son état (1 à 5) et sa finition (F). Seule cette carte change, et l’offre d’une entrée de stock en cours est mise à jour."
+      },
+      "scanPileSwipeActions": {
+        "name": "Actions par balayage dans la pile",
+        "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."
+      },
+      "batchScanRedetect": {
+        "name": "Détecter à nouveau une carte du scan photo",
+        "description": "Dans la vérification du scan photo de l'app mobile : la fiche de correction d'une carte propose Détecter à nouveau cette carte, qui recherche à nouveau les coins de la carte dans la photo et la reconnaît de nouveau. Utile quand le contour ou la correspondance est faux."
+      },
+      "scanPileFinish": {
+        "name": "Finition dans la pile",
+        "description": "Sur téléphone (app et web mobile) : les actions d'une carte de la pile incluent sa finition, pour la passer en non foil ou en toute finition de son impression avant de classer la pile. La finition s'affiche sous le nom de la carte."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Progression du téléchargement des modèles pendant le scan",
+        "description": "Sur le scanner web (ordinateur et web mobile) : dès que la caméra est allumée, les modèles de reconnaissance des cartes, et les modèles de lecture du texte quand le texte est lu dans le navigateur, commencent à se télécharger, et l'état du scan indique l'avancement de chaque téléchargement. Les modèles déjà enregistrés dans le navigateur, ou exécutés par l'application de bureau, n'affichent rien."
+      },
+      "handScanDing": {
+        "name": "Bip après chaque scan à la main",
+        "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
       }
     },
     "rolloutAge": {

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { IconButton } from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CARD_IMAGE_VIEWER_DOUBLE_TAP_SCALE, CARD_IMAGE_VIEWER_MAX_SCALE } from "@/lib/constants/cards";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
@@ -141,38 +142,40 @@ export function CardImageViewer({ visible, images, initialIndex = 0, onClose }: 
             </View>
           </Animated.View>
         </GestureDetector>
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: "absolute",
-            top: insets.top + SPACING.sm,
-            left: SPACING.lg,
-            right: SPACING.lg,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: SPACING.md,
-          }}
-        >
-          {images.length > 1 ? (
-            <View style={{ flex: 1 }}>
-              <SegmentedControl
-                options={images.map((image, imageIndex) => ({ value: String(imageIndex), label: image.title }))}
-                value={String(index)}
-                onChange={(value) => showImage(Number(value))}
+        <CameraColorScope>
+          <View
+            pointerEvents="box-none"
+            style={{
+              position: "absolute",
+              top: insets.top + SPACING.sm,
+              left: SPACING.lg,
+              right: SPACING.lg,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              gap: SPACING.md,
+            }}
+          >
+            {images.length > 1 ? (
+              <View style={{ flex: 1 }}>
+                <SegmentedControl
+                  options={images.map((image, imageIndex) => ({ value: String(imageIndex), label: image.title }))}
+                  value={String(index)}
+                  onChange={(value) => showImage(Number(value))}
+                />
+              </View>
+            ) : null}
+            {shown?.onDownload ? (
+              <IconButton
+                icon="download"
+                variant="camera"
+                accessibilityLabel={t("cardDetail.downloadPhoto")}
+                onPress={shown.onDownload}
               />
-            </View>
-          ) : null}
-          {shown?.onDownload ? (
-            <IconButton
-              icon="download"
-              variant="camera"
-              accessibilityLabel={t("cardDetail.downloadPhoto")}
-              onPress={shown.onDownload}
-            />
-          ) : null}
-          <IconButton icon="close" variant="camera" accessibilityLabel={t("cardImageViewer.close")} onPress={close} />
-        </View>
+            ) : null}
+            <IconButton icon="close" variant="camera" accessibilityLabel={t("cardImageViewer.close")} onPress={close} />
+          </View>
+        </CameraColorScope>
       </GestureHandlerRootView>
     </Modal>
   );

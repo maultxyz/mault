@@ -30,6 +30,13 @@ export interface PushNotificationText {
   body: string;
 }
 
+export interface StoredPushDeviceRegistration {
+  userId: string;
+  platform: string;
+  locale: string;
+  kinds: string[];
+}
+
 export interface PushDeviceRecipient {
   token: string;
   userId: string;

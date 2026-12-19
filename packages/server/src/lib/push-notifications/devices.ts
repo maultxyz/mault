@@ -3,17 +3,30 @@ import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { authQuery, db } from "../../db";
 import { pushDevices } from "../../db/schema";
 import type { PushDeviceRecipient } from "../interfaces/push-notifications";
-import { toPushNotificationKinds } from "./messages";
+import { isUnchangedPushDeviceRegistration, toPushNotificationKinds } from "./messages";
 
 export async function registerPushDevice(
   jwtClaims: string,
   userId: string,
   registration: PushDeviceRegistration,
 ): Promise<PushDeviceSettings> {
-  await db
-    .delete(pushDevices)
-    .where(and(eq(pushDevices.token, registration.token), ne(pushDevices.userId, userId)));
+  const [stored] = await db
+    .select({
+      userId: pushDevices.userId,
+      platform: pushDevices.platform,
+      locale: pushDevices.locale,
+      kinds: pushDevices.kinds,
+    })
+    .from(pushDevices)
+    .where(eq(pushDevices.token, registration.token))
+    .limit(1);
   const kinds = toPushNotificationKinds(registration.kinds);
+  if (isUnchangedPushDeviceRegistration(stored, userId, registration)) return { kinds };
+  if (stored && stored.userId !== userId) {
+    await db
+      .delete(pushDevices)
+      .where(and(eq(pushDevices.token, registration.token), ne(pushDevices.userId, userId)));
+  }
   const [saved] = await authQuery(jwtClaims, (tx) =>
     tx
       .insert(pushDevices)
