@@ -4,6 +4,7 @@ import path from "node:path";
 import { ENV_FILE_NAME, INSTALL_CONFIG_FILE_NAME } from "../lib/constants/install";
 import { compose, dumpLocalDatabase, startStack } from "../lib/docker";
 import { serializeEnvFile } from "../lib/env-file";
+import { applyFeatureFlags } from "../lib/feature-flags";
 import type { CommandOptions } from "../lib/interfaces/install";
 import {
   readEnvValues,
@@ -51,6 +52,17 @@ export async function updateCommand(options: CommandOptions): Promise<void> {
   log.step(`Getting Mault ${config.imageTag}`);
   await writeComposeFiles(directory, config);
   await startStack(directory, config);
+  if (config.disabledFeatureFlags) {
+    try {
+      if (await applyFeatureFlags(directory, config.disabledFeatureFlags, true)) {
+        log.success("New features in this version are switched on.");
+      }
+    } catch (error) {
+      log.warn(
+        `Couldn't switch on new features: ${error instanceof Error ? error.message : String(error)} Switch them on in Admin > Feature flags.`,
+      );
+    }
+  }
   outro("Mault is up to date. Database changes ran as it started.");
 }
 

@@ -14,7 +14,14 @@ import {
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { fetchCatalogManifest } from "../lib/catalog-choices";
+import { FEATURE_FLAG_KEYS } from "../../../shared/src/constants/feature-flags.constant";
 import { DATA_SECTION_CHOICES } from "../lib/constants/data-sections";
+import {
+  applyFeatureFlags,
+  featureFlagChoices,
+  featureFlagsSummary,
+  readRunningFeatureFlags,
+} from "../lib/feature-flags";
 import {
   applyDataSections,
   dataSectionsSummary,
@@ -43,6 +50,7 @@ import type {
   DatabaseChoice,
   DiscordSettings,
   EmailSettings,
+  FeatureFlagMode,
   InstallConfig,
   NeonSettings,
 } from "../lib/interfaces/install";
@@ -311,6 +319,7 @@ function summary(
     `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
     `Daily sync:   ${config.dailyJobs ? `card data and prices at ${formatHour(config.dailyJobsHour)} (${config.timeZone})` : "off"}`,
     `Data kept:    ${dataSectionsSummary(config.disabledDataSections ?? [])}`,
+    `Features:     ${featureFlagsSummary(config.disabledFeatureFlags ?? [], featureFlagChoices(FEATURE_FLAG_KEYS).length)}`,
     `Discord bot:  ${discord ? "on" : "off"}`,
     `Images:       ${config.imageTag}`,
   ].join("\n");
@@ -343,6 +352,53 @@ async function askDataSections(
     );
   }
   return disabled;
+}
+
+async function askFeatureFlags(
+  directory: string,
+  existing: InstallConfig | null,
+): Promise<string[]> {
+  const choices = featureFlagChoices(FEATURE_FLAG_KEYS);
+  const allKeys = choices.map(({ key }) => key);
+  const answeredBefore = existing?.disabledFeatureFlags !== undefined;
+  const current = answeredBefore
+    ? ((await readRunningFeatureFlags(directory, allKeys)) ?? existing?.disabledFeatureFlags ?? [])
+    : [];
+  const mode = answered(
+    await select<FeatureFlagMode>({
+      message: "Which features should be on? New features start behind a switch (feature flag).",
+      initialValue: current.length === 0 ? "all" : "choose",
+      options: [
+        { value: "all", label: "All of them", hint: "recommended; new ones turn on as you update" },
+        { value: "choose", label: "Let me choose", hint: "switch each feature on or off" },
+      ],
+    }),
+  );
+  if (mode === "all") return [];
+  const on = answered(
+    await multiselect<string>({
+      message: "Switch features on or off (space to toggle, a for all, enter to confirm)",
+      options: choices.map(({ key, label, hint }) => ({ value: key, label, hint })),
+      initialValues: allKeys.filter((key) => !current.includes(key)),
+      required: false,
+    }),
+  );
+  log.info("You can change these later in Admin > Feature flags, or by running setup again.");
+  return allKeys.filter((key) => !on.includes(key));
+}
+
+async function saveFeatureFlagChoices(directory: string, disabledKeys: readonly string[]): Promise<void> {
+  try {
+    if (await applyFeatureFlags(directory, disabledKeys, false)) {
+      log.success(
+        `Features: ${featureFlagsSummary(disabledKeys, featureFlagChoices(FEATURE_FLAG_KEYS).length)}.`,
+      );
+    }
+  } catch (error) {
+    log.warn(
+      `Couldn't switch features: ${error instanceof Error ? error.message : String(error)} Change them in Admin > Feature flags.`,
+    );
+  }
 }
 
 async function saveDataSections(directory: string, disabledKeys: readonly string[]): Promise<void> {
@@ -464,6 +520,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const { dailyJobs, dailyJobsHour } = await askDailyJobs(existingConfig, timeZone);
   const disabledDataSections = await askDataSections(directory, existingConfig, database);
+  const disabledFeatureFlags = await askFeatureFlags(directory, existingConfig);
   const discord = await askDiscord(existingEnv);
 
   const config: InstallConfig = {
@@ -475,6 +532,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     dailyJobsHour,
     timeZone,
     disabledDataSections,
+    disabledFeatureFlags,
     marketingPages,
     discordBot: discord !== null,
   };
@@ -492,6 +550,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   log.step("Downloading and starting Mault (the first start takes a few minutes)");
   await startStack(directory, config);
   log.success("Mault is running.");
+  await saveFeatureFlagChoices(directory, disabledFeatureFlags);
   await saveDataSections(directory, disabledDataSections);
   const catalogsInstalled = catalogs ? await installCatalogsAndPrices(directory, catalogs) : true;
 

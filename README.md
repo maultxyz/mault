@@ -107,7 +107,7 @@ It checks Docker, then asks:
 - **Where to keep data:** Postgres on this machine, or [Neon](https://neon.com) (it shows the three Neon steps and runs the migrations for you).
 - **How people open Mault:** your home network, your own domain (HTTPS from Caddy), or behind a reverse proxy you already run.
 - **Which card games and languages to install**, from the [published catalogs](#published-catalogs-for-self-hosted-installs). They arrive ready to scan.
-- **Extras:** daily card and price updates and at what hour, email through Resend (built-in database only), a Discord bot, Mault's public website (off by default, so `/` opens the app), and which data to keep (Admin's Data and storage switches).
+- **Extras:** daily card and price updates and at what hour, email through Resend (built-in database only), a Discord bot, Mault's public website (off by default, so `/` opens the app), which data to keep (Admin's Data and storage switches), and which features are on (all by default, or chosen one by one; Admin's Feature flags).
 
 It writes `.env` (with generated secrets), `mault.json`, `docker-compose.yml` (the published images) and `docker-compose.override.yml` into the folder you pick (`mault` by default), starts everything, installs your card games and prints the address to open. The first account becomes platform admin. Rerun `setup` to change an answer: secrets, accounts and cards are kept.
 

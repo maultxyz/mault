@@ -63,6 +63,7 @@ jobs:
                   for area in server web shortener cli chrome_extension tutorials desktop api_docs; do RUN[$area]=true; done ;;
                 scripts/pi/*) RUN[pi]=true ;;
                 packages/server/*|drizzle/*) RUN[server]=true; RUN[desktop]=true ;;
+                packages/web/src/locales/en/admin.json) RUN[web]=true; RUN[cli]=true ;;
                 packages/web/*) RUN[web]=true ;;
                 packages/shortener/*) RUN[shortener]=true ;;
                 packages/cli/*) RUN[cli]=true ;;
