@@ -46,6 +46,13 @@ export interface OcrDiagnostics {
   nameLanguage?: string | null;
 }
 
+export interface OcrRegionGame {
+  key: string;
+  name: string;
+  lang: string;
+  regions: OcrRegion[];
+}
+
 export interface OcrOverlayRegion extends OcrRegion {
   anchored?: boolean;
 }

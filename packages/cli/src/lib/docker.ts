@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import { switchedOffServices } from "./compose-files";
+import { readInstallConfig } from "./install-state";
 import {
   COMPOSE_WAIT_TIMEOUT_SECONDS,
   SERVER_SCRIPTS_DIRECTORY,
@@ -47,11 +48,26 @@ function serverScriptArgs(script: string, args: readonly string[]): string[] {
   return ["exec", "-T", "server", "node", `${SERVER_SCRIPTS_DIRECTORY}/${script}.js`, ...args];
 }
 
+async function requireServerScript(directory: string, script: string): Promise<void> {
+  const { exitCode } = await runCommand(
+    "docker",
+    ["compose", "exec", "-T", "server", "test", "-f", `${SERVER_SCRIPTS_DIRECTORY}/${script}.js`],
+    directory,
+    true,
+  );
+  if (exitCode === 0) return;
+  const config = await readInstallConfig(directory);
+  throw new Error(
+    `The Mault ${config.imageTag} images don't have the ${script} step yet. Run \`mault update --tag dev\` to use the newest build, or wait for the next release and run \`mault update\`.`,
+  );
+}
+
 export async function serverScriptOutput(
   directory: string,
   script: string,
   args: readonly string[],
 ): Promise<string> {
+  await requireServerScript(directory, script);
   const { exitCode, output } = await runCommand(
     "docker",
     ["compose", ...serverScriptArgs(script, args)],
@@ -77,12 +93,13 @@ export async function restartServer(directory: string): Promise<void> {
   await compose(directory, ["up", "-d", "--wait", "--wait-timeout", String(COMPOSE_WAIT_TIMEOUT_SECONDS)]);
 }
 
-export function runServerScript(
+export async function runServerScript(
   directory: string,
   script: string,
   args: readonly string[],
 ): Promise<void> {
-  return compose(directory, serverScriptArgs(script, args));
+  await requireServerScript(directory, script);
+  await compose(directory, serverScriptArgs(script, args));
 }
 
 export async function startStack(directory: string, config: InstallConfig): Promise<void> {

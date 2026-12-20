@@ -88,6 +88,7 @@ export * from "./constants/monitor-links.constant";
 export * from "./constants/share-link-lengths.constant";
 export * from "./constants/app-settings.constant";
 export * from "./constants/ocr-regions.constant";
+export * from "./ocr-region-games";
 export * from "./constants/ocr-pipeline.constant";
 export * from "./constants/match-validations.constant";
 export * from "./constants/price-source.constant";

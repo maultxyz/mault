@@ -334,17 +334,25 @@ async function saveDataSections(directory: string, disabledKeys: readonly string
   }
 }
 
-async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<void> {
+async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<boolean> {
   try {
     log.step("Installing card catalogs (this can take a few minutes for big games)");
     await importCatalogs(directory, catalogs);
+  } catch (error) {
+    log.error(
+      `No card games were installed. ${error instanceof Error ? error.message : String(error)} Mault is running; install them with \`mault catalogs\`.`,
+    );
+    return false;
+  }
+  try {
     log.step("Pulling prices for the first time");
     await runServerScript(directory, "sync-prices", [`--games=${catalogs.gameKeys.join(",")}`]);
   } catch (error) {
     log.warn(
-      `${error instanceof Error ? error.message : String(error)} Mault is running; try again with \`mault catalogs\`.`,
+      `Couldn't pull prices yet. ${error instanceof Error ? error.message : String(error)} The daily sync tries again.`,
     );
   }
+  return true;
 }
 
 function finalNote(directory: string, config: InstallConfig): string {
@@ -455,8 +463,8 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   await startStack(directory, config);
   log.success("Mault is running.");
   await saveDataSections(directory, disabledDataSections);
-  if (catalogs) await installCatalogsAndPrices(directory, catalogs);
+  const catalogsInstalled = catalogs ? await installCatalogsAndPrices(directory, catalogs) : true;
 
   note(finalNote(directory, config), "Next steps");
-  outro("Done.");
+  outro(catalogsInstalled ? "Done." : "Mault is running, but without card games: see the error above.");
 }

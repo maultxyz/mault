@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { CATALOG_SEARCH_MIN_QUERY_LENGTH, OCR_REGIONS_BY_GAME_KEY, type PlayingCard } from "@magic-vault/shared";
+import { CATALOG_SEARCH_MIN_QUERY_LENGTH, syncedOcrRegionGames, type PlayingCard } from "@magic-vault/shared";
 import { CardTile } from "@/components/cards/card-tile";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -68,17 +68,7 @@ export default function HealthScreen() {
   const contentWidth = width - SCREEN_GUTTER * 2;
   const tileWidth = (contentWidth - CARD_GRID_GAP_X * (CARD_GRID_COLUMNS - 1)) / CARD_GRID_COLUMNS;
   const ocrWidth = (contentWidth - SPACING.lg * (OCR_TILE_COLUMNS - 1)) / OCR_TILE_COLUMNS;
-  const ocrGames = Object.entries(OCR_REGIONS_BY_GAME_KEY)
-    .map(([key, regions]) => {
-      const match = coverage.data?.find((g) => g.key === key);
-      return {
-        key,
-        regions,
-        name: match?.name ?? key,
-        lang: match && match.cardCount > 0 ? (match.languages[0] ?? "en") : null,
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const ocrGames = syncedOcrRegionGames(coverage.data ?? []);
 
   const data = health.data;
   const cardLookupCaption = (card: PlayingCard) => {
@@ -237,20 +227,22 @@ export default function HealthScreen() {
         ) : null}
       </SettingsSection>
 
-      <SettingsSection title={t("health.ocrRegions.heading")} description={t("health.ocrRegions.description")}>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SPACING.lg, rowGap: SPACING.xl }}>
-          {ocrGames.map((entry) => (
-            <OcrRegionTile
-              key={entry.key}
-              gameKey={entry.key}
-              name={entry.name}
-              lang={entry.lang}
-              regions={entry.regions}
-              width={ocrWidth}
-            />
-          ))}
-        </View>
-      </SettingsSection>
+      {ocrGames.length > 0 ? (
+        <SettingsSection title={t("health.ocrRegions.heading")} description={t("health.ocrRegions.description")}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SPACING.lg, rowGap: SPACING.xl }}>
+            {ocrGames.map((entry) => (
+              <OcrRegionTile
+                key={entry.key}
+                gameKey={entry.key}
+                name={entry.name}
+                lang={entry.lang}
+                regions={entry.regions}
+                width={ocrWidth}
+              />
+            ))}
+          </View>
+        </SettingsSection>
+      ) : null}
 
       <OptionSheet
         visible={picker === "game"}

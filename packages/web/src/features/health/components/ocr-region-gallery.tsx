@@ -4,9 +4,10 @@ import { getSampleCard } from "@/features/cards/api/card-search";
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import { gameCoverageQueryOptions } from "@/features/games/api/games";
 import type { OcrRegionTileProps } from "@/lib/interfaces/health";
+import { SettingsSection } from "@/components/settings-section";
 import {
-  OCR_REGIONS_BY_GAME_KEY,
   printingMarkRegionsFor,
+  syncedOcrRegionGames,
 } from "@magic-vault/shared";
 import { IconArrowsShuffle } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -24,8 +25,7 @@ function OcrRegionTile({ gameKey, name, lang, regions }: OcrRegionTileProps) {
   const sample = useQuery({
     queryKey: ["ocr-sample-card", gameKey, lang, sampleIndex],
     queryFn: () =>
-      getSampleCard(gameKey, lang!, sampleIndex).then((r) => r.data ?? null),
-    enabled: !!lang,
+      getSampleCard(gameKey, lang, sampleIndex).then((r) => r.data ?? null),
     staleTime: Infinity,
   });
   const card = sample.data;
@@ -36,18 +36,16 @@ function OcrRegionTile({ gameKey, name, lang, regions }: OcrRegionTileProps) {
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-sm font-medium">{name}</p>
-        {lang && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("ocrRegions.anotherCard")}
-            title={t("ocrRegions.anotherCard")}
-            disabled={sample.isFetching}
-            onClick={() => setSampleIndex((i) => i + 1)}
-          >
-            <IconArrowsShuffle />
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("ocrRegions.anotherCard")}
+          title={t("ocrRegions.anotherCard")}
+          disabled={sample.isFetching}
+          onClick={() => setSampleIndex((i) => i + 1)}
+        >
+          <IconArrowsShuffle />
+        </Button>
       </div>
       <div className="relative mb-3 aspect-[2.5/3.5] w-full rounded-lg bg-muted">
         {sample.isLoading && (
@@ -116,31 +114,27 @@ function OcrRegionTile({ gameKey, name, lang, regions }: OcrRegionTileProps) {
 }
 
 export function OcrRegionGallery() {
+  const { t } = useTranslation("health");
   const { data: coverage = [] } = useQuery(gameCoverageQueryOptions);
-
-  const games = Object.entries(OCR_REGIONS_BY_GAME_KEY)
-    .map(([key, regions]) => {
-      const game = coverage.find((g) => g.key === key);
-      return {
-        key,
-        regions,
-        name: game?.name ?? key,
-        lang: game && game.cardCount > 0 ? (game.languages[0] ?? "en") : null,
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const games = syncedOcrRegionGames(coverage);
+  if (games.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
-      {games.map((game) => (
-        <OcrRegionTile
-          key={game.key}
-          gameKey={game.key}
-          name={game.name}
-          lang={game.lang}
-          regions={game.regions}
-        />
-      ))}
-    </div>
+    <SettingsSection
+      heading={t("ocrRegions.heading")}
+      description={t("ocrRegions.description")}
+    >
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+        {games.map((game) => (
+          <OcrRegionTile
+            key={game.key}
+            gameKey={game.key}
+            name={game.name}
+            lang={game.lang}
+            regions={game.regions}
+          />
+        ))}
+      </div>
+    </SettingsSection>
   );
 }
