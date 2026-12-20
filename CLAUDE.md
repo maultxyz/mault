@@ -16,6 +16,8 @@ pnpm --filter @magic-vault/web test            # Vitest + jsdom + Testing Librar
 pnpm --filter @magic-vault/shortener test      # node:test via tsx
 pnpm --filter @magic-vault/chrome-extension build # MV3 extension -> packages/chrome-extension/dist (load unpacked)
 pnpm --filter @magic-vault/chrome-extension test  # node:test via tsx
+pnpm --filter @maultxyz/mault test             # self-hosting CLI (packages/cli), node:test via tsx
+pnpm --filter @magic-vault/server catalogs:import -- --games=mtg # install published card catalogs into DATABASE_URL
 python3 -m unittest scripts.pi.controller.test_controller scripts.pi.controller.test_detection_hardware # GPIO controller, mocked hardware
 python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py' # Pi camera, installer, updater, mocked system commands
 pnpm --filter @magic-vault/server db:generate  # migration from schema.ts changes (db:migrate, db:push for local iteration)
@@ -78,7 +80,7 @@ pnpm + Turborepo, one root `.env`:
 - `shared`: types, constants, zod schemas, rule engine, vision, serial protocol; no build.
 - `server`: Hono 4, Drizzle, Postgres.
 - `web`: React 19 SPA. The Vite proxy strips `/api`, so server routes have no `/api` prefix.
-- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool).
+- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool), `cli` (`@maultxyz/mault` on npm: the `npx` self-hosting wizard over the published images; English only, imports `shared` by relative path).
 - `tutorials`: Playwright + Remotion, English only, never deployed.
 
 ## Server
@@ -202,6 +204,7 @@ pnpm + Turborepo, one root `.env`:
 - Pruning runs only after a complete fetch: a source that skips cards on errors calls `markSyncFetchIncomplete`; prunes over `SYNC_PRUNE_MAX_SHARE_OF_STORED_CARDS` are refused.
 - Catalog images are embedded portrait (`toPortraitCardImage` turns landscape 90° clockwise); a no-detection fallback crop is portrait too (`getDefaultCardDewarpContour`).
 - Every embedding write stamps `CARD_EMBEDDING_VERSION`; bump it when normalization or embedding input changes. Swapping the embedding model is a breaking migration.
+- Self-hosted installs import catalogs from the `card-catalogs` release (`card-catalog-sync.yml` publish job, `lib/card-catalogs/`, shared `card-catalogs.ts`) instead of syncing. Imports refuse a manifest with another `CARD_EMBEDDING_VERSION` or `PRINTING_MARK_VERSION`; a new `cards` column the import must copy, or any change to the file format, bumps `CARD_CATALOG_FORMAT_VERSION`. Match flags are never exported (the import sets `updated_at`, so they refill).
 
 ### Collection cards
 
@@ -631,6 +634,7 @@ Sign-in:
 - The web image rebuilds only when its change filter matches: add any new file the image copies to that filter. A new file the Pi bundle copies goes in `BUNDLE_SOURCES` in `pi-release.yml`.
 - A release with `deploy_to_coolify` off tags the work as released, so the next release won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).
 - Every release workflow takes a `rollback_tag`. Desktop, firmware and mobile rebuild the tag under the next version (updaters and stores never take a lower one).
+- `cli-release.yml` is dispatched by hand from master, publishes `packages/cli` to npm (`NPM_TOKEN`) and owns its version; its rollback moves npm's `latest` dist-tag. CLI installs run `docker-compose-coolify.yml` from master (or the pinned tag) plus a generated override: it has no `env_file`, so a server variable self-hosters set must be listed in its `environment`.
 - `chrome-extension-release.yml` is dispatched by hand from master, only builds the store zip (uploaded by hand) and owns the extension's version in both `package.json` and `static/manifest.json`.
 - `mobile-release.yml` builds; on master it also submits iOS to App Store Connect (store ids from environment variables). Android is turned off there for now. The mobile version is bumped by hand.
 - Publishing identity is never committed (`MAULT_DESKTOP_APP_ID`, mobile bundle ids, `EAS_PROJECT_ID`, gitignored `packages/mobile/eas.json`).

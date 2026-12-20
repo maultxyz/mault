@@ -67,6 +67,9 @@ jobs:
       - name: Test (shortener)
         run: pnpm --filter @magic-vault/shortener test
 
+      - name: Test (self-hosting CLI)
+        run: pnpm --filter @maultxyz/mault test
+
       - name: Test (chrome extension)
         run: pnpm --filter @magic-vault/chrome-extension test
 

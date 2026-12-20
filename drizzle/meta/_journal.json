@@ -2066,6 +2066,13 @@
       "when": 1797608738407,
       "tag": "0294_foil_glint_detection",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797784917626,
+      "tag": "0295_nervous_maverick",
+      "breakpoints": true
     }
   ]
 }

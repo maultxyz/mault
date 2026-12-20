@@ -1,0 +1,96 @@
+import { spawn } from "node:child_process";
+import { createWriteStream } from "node:fs";
+import {
+  COMPOSE_WAIT_TIMEOUT_SECONDS,
+  SERVER_SCRIPTS_DIRECTORY,
+} from "./constants/install";
+import type { InstallConfig } from "./interfaces/install";
+
+export function runCommand(
+  command: string,
+  args: readonly string[],
+  cwd: string | undefined,
+  capturesOutput = false,
+): Promise<{ exitCode: number; output: string }> {
+  return new Promise((resolve) => {
+    const child = spawn(command, args, {
+      cwd,
+      stdio: capturesOutput ? ["ignore", "pipe", "pipe"] : "inherit",
+    });
+    let output = "";
+    child.stdout?.on("data", (chunk: Buffer) => (output += chunk.toString()));
+    child.stderr?.on("data", (chunk: Buffer) => (output += chunk.toString()));
+    child.on("error", (error) => resolve({ exitCode: 127, output: error.message }));
+    child.on("close", (code) => resolve({ exitCode: code ?? 1, output }));
+  });
+}
+
+export async function dockerComposeVersion(): Promise<string | null> {
+  const result = await runCommand("docker", ["compose", "version", "--short"], undefined, true);
+  return result.exitCode === 0 ? result.output.trim() : null;
+}
+
+export async function dockerIsRunning(): Promise<boolean> {
+  const result = await runCommand("docker", ["info", "--format", "{{.ServerVersion}}"], undefined, true);
+  return result.exitCode === 0;
+}
+
+export async function compose(directory: string, args: readonly string[]): Promise<void> {
+  const { exitCode } = await runCommand("docker", ["compose", ...args], directory);
+  if (exitCode !== 0) {
+    throw new Error(`docker compose ${args.join(" ")} failed (exit code ${exitCode}).`);
+  }
+}
+
+export function runServerScript(
+  directory: string,
+  script: string,
+  args: readonly string[],
+): Promise<void> {
+  return compose(directory, [
+    "exec",
+    "-T",
+    "server",
+    "node",
+    `${SERVER_SCRIPTS_DIRECTORY}/${script}.js`,
+    ...args,
+  ]);
+}
+
+export async function startStack(directory: string, config: InstallConfig): Promise<void> {
+  await compose(directory, ["pull"]);
+  if (config.database === "neon") {
+    await compose(directory, [
+      "run",
+      "--rm",
+      "--no-deps",
+      "server",
+      "pnpm",
+      "--filter",
+      "@magic-vault/server",
+      "db:migrate",
+    ]);
+  }
+  await compose(directory, [
+    "up",
+    "-d",
+    "--remove-orphans",
+    "--wait",
+    "--wait-timeout",
+    String(COMPOSE_WAIT_TIMEOUT_SECONDS),
+  ]);
+}
+
+export function dumpLocalDatabase(directory: string, outputPath: string): Promise<number> {
+  return new Promise((resolve) => {
+    const output = createWriteStream(outputPath);
+    const child = spawn(
+      "docker",
+      ["compose", "exec", "-T", "postgres", "pg_dump", "-U", "mault", "mault"],
+      { cwd: directory, stdio: ["ignore", "pipe", "inherit"] },
+    );
+    child.stdout.pipe(output);
+    child.on("error", () => resolve(127));
+    child.on("close", (code) => output.end(() => resolve(code ?? 1)));
+  });
+}

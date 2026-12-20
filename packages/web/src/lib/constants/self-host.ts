@@ -68,7 +68,9 @@ export const SELF_HOST_AUTH_OPTIONS: SelfHostOption<SelfHostAuth>[] = [
   { value: "local", icon: IconDatabase },
 ];
 
-export const SELF_HOST_PRICE_CRON = `0 4 * * * cd /opt/mault && docker compose exec -T server sh -c 'if [ "$AUTH_PROVIDER" = local ]; then export DATABASE_URL="\${DATABASE_URL:-postgresql://mault:$POSTGRES_PASSWORD@postgres:5432/mault}" DATABASE_SSL="\${DATABASE_SSL:-false}"; fi; exec node packages/server/dist/scripts/sync-prices.js' >> /var/log/mault-prices.log 2>&1`;
+const SELF_HOST_CLI = "npx @maultxyz/mault";
+
+const IMPORT_CARD_CATALOGS = "node packages/server/dist/scripts/import-card-catalogs.js";
 
 export const SELF_HOST_PI_RELEASE_URL = `${REPO_URL}/releases/tag/pi-latest`;
 
@@ -93,10 +95,14 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: "docker compose version",
         when: { host: "compose" },
       },
-      { key: "git", when: { host: "compose" } },
+      { key: "nodeNpx", when: { host: "compose" } },
       { key: "coolify", when: { host: "coolify" } },
       { key: "neonAccount", when: { auth: "neon" } },
-      { key: "node", code: "corepack enable", when: { auth: "neon" } },
+      {
+        key: "node",
+        code: "corepack enable",
+        when: { auth: "neon", host: "coolify" },
+      },
       { key: "piBoard", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "piCard", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "piWebcam", when: { host: SELF_HOST_BOARD_HOSTS } },
@@ -116,37 +122,6 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     ],
   },
   {
-    key: "configure",
-    when: { host: "compose" },
-    steps: [
-      { key: "clone", code: `git clone ${REPO_URL}.git\ncd mault` },
-      {
-        key: "env",
-        code: "cp .env.docker.example .env",
-        when: { auth: "local" },
-      },
-      {
-        key: "envNeon",
-        code: "cp .env.neon.example .env",
-        when: { auth: "neon" },
-      },
-      {
-        key: "secrets",
-        code: "openssl rand -hex 32",
-        hasNote: true,
-        when: { auth: "local" },
-      },
-      {
-        key: "secretsNeon",
-        code: "openssl rand -hex 32",
-        when: { auth: "neon" },
-      },
-      { key: "webUrl", when: { auth: "local" } },
-      { key: "webUrlNeon", when: { auth: "neon" } },
-      { key: "userAgent" },
-    ],
-  },
-  {
     key: "neon",
     when: { auth: "neon" },
     steps: [
@@ -160,7 +135,21 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: `git clone ${REPO_URL}.git\ncd mault\ncp .env.neon.example .env`,
         when: { host: "coolify" },
       },
-      { key: "migrate", code: `pnpm install\n${NEON_MIGRATE}`, hasNote: true },
+      {
+        key: "migrate",
+        code: `pnpm install\n${NEON_MIGRATE}`,
+        hasNote: true,
+        when: { host: "coolify" },
+      },
+    ],
+  },
+  {
+    key: "configure",
+    when: { host: "compose" },
+    steps: [
+      { key: "wizard", code: `${SELF_HOST_CLI} setup`, hasNote: true },
+      { key: "answers" },
+      { key: "files" },
     ],
   },
   {
@@ -192,19 +181,8 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "start",
     when: { host: "compose" },
     steps: [
-      { key: "up", code: "docker compose up --build -d" },
-      {
-        key: "logs",
-        code: "docker compose logs -f server",
-        when: { auth: "local" },
-      },
-      {
-        key: "logsNeon",
-        code: "docker compose logs -f server",
-        when: { auth: "neon" },
-      },
-      { key: "ports", when: { auth: "local" } },
-      { key: "portsNeon", when: { auth: "neon" } },
+      { key: "status", code: `${SELF_HOST_CLI} status` },
+      { key: "logs", code: `${SELF_HOST_CLI} logs server` },
     ],
   },
   {
@@ -356,6 +334,16 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: "UPDATE neon_auth.user SET role = 'admin'\nWHERE email = 'you@example.com';",
         when: { auth: "neon" },
       },
+      {
+        key: "catalogs",
+        code: `${SELF_HOST_CLI} catalogs`,
+        when: { host: "compose" },
+      },
+      {
+        key: "catalogsCoolify",
+        code: `${IMPORT_CARD_CATALOGS} --games=mtg --languages=en`,
+        when: { host: "coolify" },
+      },
       { key: "game" },
       {
         key: "admins",
@@ -369,16 +357,20 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     when: { host: ["compose", "coolify"] },
     steps: [
       {
-        key: "cron",
-        code: SELF_HOST_PRICE_CRON,
+        key: "nightly",
+        code: `${SELF_HOST_CLI} logs jobs`,
         hasNote: true,
         when: { host: "compose" },
       },
-      { key: "firstPull", when: { host: "compose" } },
       {
         key: "coolify",
         code: "node packages/server/dist/scripts/sync-prices.js",
         hasNote: true,
+        when: { host: "coolify" },
+      },
+      {
+        key: "coolifyCatalogs",
+        code: `${IMPORT_CARD_CATALOGS} --update`,
         when: { host: "coolify" },
       },
     ],
@@ -389,7 +381,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     steps: [
       {
         key: "discord",
-        code: "docker compose --profile bot up --build -d",
+        code: `${SELF_HOST_CLI} setup`,
         when: { host: "compose" },
       },
       { key: "discordCoolify", when: { host: "coolify" } },
@@ -405,17 +397,17 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       {
         key: "migrateNeon",
         code: `git pull\npnpm install\n${NEON_MIGRATE}`,
-        when: { auth: "neon" },
+        when: { host: "coolify", auth: "neon" },
       },
       {
         key: "update",
-        code: "git pull\ndocker compose up --build -d",
+        code: `${SELF_HOST_CLI} update`,
         when: { host: "compose" },
       },
       { key: "updateCoolify", when: { host: "coolify" } },
       {
         key: "backup",
-        code: "docker compose exec -T postgres pg_dump -U mault mault > mault-backup.sql",
+        code: `${SELF_HOST_CLI} backup`,
         when: { host: "compose", auth: "local" },
       },
       {

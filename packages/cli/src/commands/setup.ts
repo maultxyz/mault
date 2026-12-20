@@ -1,0 +1,340 @@
+import {
+  cancel,
+  confirm,
+  intro,
+  log,
+  note,
+  outro,
+  password,
+  select,
+  spinner,
+  text,
+} from "@clack/prompts";
+import { networkInterfaces } from "node:os";
+import path from "node:path";
+import { fetchCatalogManifest } from "../lib/catalog-choices";
+import {
+  DEFAULT_DAILY_JOBS_HOUR,
+  DEFAULT_HTTP_PORT,
+  DEFAULT_IMAGE_TAG,
+  DEFAULT_INSTALL_DIRECTORY,
+  NEON_SETUP_STEPS,
+} from "../lib/constants/install";
+import {
+  dockerComposeVersion,
+  dockerIsRunning,
+  runServerScript,
+  startStack,
+} from "../lib/docker";
+import type {
+  AccessChoice,
+  CatalogChoice,
+  CommandOptions,
+  DatabaseChoice,
+  DiscordSettings,
+  InstallConfig,
+  NeonSettings,
+} from "../lib/interfaces/install";
+import {
+  isInstallDirectory,
+  readEnvValues,
+  readInstallConfig,
+  writeInstall,
+} from "../lib/install-state";
+import {
+  answered,
+  domainName,
+  httpUrl,
+  portNumber,
+  postgresUrl,
+  requiredText,
+  trimmedUrl,
+} from "../lib/prompt";
+import { chooseCatalogs, importCatalogs } from "./catalogs";
+
+function lanAddress(): string {
+  for (const addresses of Object.values(networkInterfaces())) {
+    const address = addresses?.find((entry) => entry.family === "IPv4" && !entry.internal);
+    if (address) return address.address;
+  }
+  return "localhost";
+}
+
+async function checkDocker(): Promise<void> {
+  const version = await dockerComposeVersion();
+  if (!version) {
+    cancel(
+      "Mault runs in Docker. Install Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux), then run this again.",
+    );
+    process.exit(1);
+  }
+  if (!(await dockerIsRunning())) {
+    cancel("Docker is installed but not running. Start it, then run this again.");
+    process.exit(1);
+  }
+  log.success(`Docker Compose ${version} found.`);
+}
+
+async function askNeon(existing: ReadonlyMap<string, string>): Promise<NeonSettings> {
+  note(NEON_SETUP_STEPS.map((step, index) => `${index + 1}. ${step}`).join("\n"), "Set up Neon first");
+  const databaseUrl = answered(
+    await text({
+      message: "Pooled connection string (postgresql://...)",
+      initialValue: existing.get("DATABASE_URL"),
+      validate: postgresUrl,
+    }),
+  );
+  const authUrl = answered(
+    await text({
+      message: "Neon Auth URL",
+      initialValue: existing.get("NEON_AUTH_URL"),
+      validate: httpUrl,
+    }),
+  );
+  const dataApiUrl = answered(
+    await text({
+      message: "Neon Data API URL",
+      initialValue: existing.get("VITE_NEON_DATA_API_URL"),
+      validate: httpUrl,
+    }),
+  );
+  return {
+    databaseUrl: databaseUrl.trim(),
+    authUrl: trimmedUrl(authUrl),
+    dataApiUrl: trimmedUrl(dataApiUrl),
+  };
+}
+
+async function askPort(initial: number): Promise<number> {
+  return Number(
+    answered(
+      await text({
+        message: "Port for the web app",
+        initialValue: String(initial),
+        validate: portNumber,
+      }),
+    ),
+  );
+}
+
+async function askAccess(
+  existing: InstallConfig | null,
+): Promise<Pick<InstallConfig, "access" | "publicUrl" | "httpPort" | "domain">> {
+  const access = answered(
+    await select<AccessChoice>({
+      message: "How will people open Mault?",
+      initialValue: existing?.access ?? "network",
+      options: [
+        { value: "network", label: "On this computer or my home network", hint: "plain http, no domain needed" },
+        { value: "domain", label: "On my own domain, with HTTPS set up for me", hint: "ports 80 and 443 must reach this machine" },
+        { value: "proxy", label: "Behind a reverse proxy I already run", hint: "Mault listens on 127.0.0.1 only" },
+      ],
+    }),
+  );
+  const httpPort = existing?.httpPort ?? DEFAULT_HTTP_PORT;
+  if (access === "domain") {
+    const domain = answered(
+      await text({
+        message: "Domain name (its DNS A or AAAA record must point at this machine)",
+        initialValue: existing?.domain ?? undefined,
+        placeholder: "mault.example.com",
+        validate: domainName,
+      }),
+    ).trim().toLowerCase();
+    return { access, domain, httpPort, publicUrl: `https://${domain}` };
+  }
+  const port = await askPort(httpPort);
+  const suggestedUrl =
+    access === "network" ? `http://${lanAddress()}:${port}` : existing?.publicUrl;
+  const publicUrl = answered(
+    await text({
+      message:
+        access === "network"
+          ? "Address people will type to open Mault"
+          : "Public address your proxy serves Mault at",
+      initialValue: existing?.access === access ? existing.publicUrl : suggestedUrl,
+      placeholder: "https://mault.example.com",
+      validate: httpUrl,
+    }),
+  );
+  return { access, domain: null, httpPort: port, publicUrl: trimmedUrl(publicUrl) };
+}
+
+async function askDiscord(existing: ReadonlyMap<string, string>): Promise<DiscordSettings | null> {
+  const wantsDiscord = answered(
+    await confirm({
+      message: "Connect a Discord bot for scan notifications? (you can add it later)",
+      initialValue: existing.has("DISCORD_BOT_TOKEN"),
+    }),
+  );
+  if (!wantsDiscord) return null;
+  const existingToken = existing.get("DISCORD_BOT_TOKEN");
+  const enteredToken = answered(
+    await password({
+      message: existingToken ? "Discord bot token (leave empty to keep the saved one)" : "Discord bot token",
+      validate: existingToken ? undefined : requiredText,
+    }),
+  );
+  const botToken = enteredToken?.trim() || existingToken || "";
+  const clientId = answered(
+    await text({
+      message: "Discord application (client) ID",
+      initialValue: existing.get("DISCORD_CLIENT_ID"),
+      validate: requiredText,
+    }),
+  );
+  return { botToken: botToken.trim(), clientId: clientId.trim() };
+}
+
+async function askCatalogs(): Promise<CatalogChoice | null> {
+  const loading = spinner();
+  loading.start("Loading the list of card catalogs");
+  try {
+    const manifest = await fetchCatalogManifest();
+    loading.stop("Card catalogs loaded.");
+    return await chooseCatalogs(manifest);
+  } catch (error) {
+    loading.stop("Couldn't load the card catalogs.");
+    log.warn(
+      `${error instanceof Error ? error.message : String(error)} Run \`mault catalogs\` once Mault is running.`,
+    );
+    return null;
+  }
+}
+
+function summary(
+  directory: string,
+  config: InstallConfig,
+  catalogs: CatalogChoice | null,
+  discord: DiscordSettings | null,
+): string {
+  return [
+    `Folder:       ${directory}`,
+    `Database:     ${config.database === "local" ? "Postgres on this machine" : "Neon"}`,
+    `Address:      ${config.publicUrl}${config.access === "domain" ? " (HTTPS by Caddy)" : ""}`,
+    `Sign-up:      ${config.database === "neon" ? "Neon Auth" : config.inviteOnlySignUp ? "first account, then invitations only" : "open"}`,
+    `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
+    `Nightly sync: ${config.dailyJobs ? `card data and prices at ${config.dailyJobsHour}:00 (${config.timeZone})` : "off"}`,
+    `Discord bot:  ${discord ? "on" : "off"}`,
+    `Images:       ${config.imageTag}`,
+  ].join("\n");
+}
+
+async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<void> {
+  try {
+    log.step("Installing card catalogs (this can take a few minutes for big games)");
+    await importCatalogs(directory, catalogs);
+    log.step("Pulling prices for the first time");
+    await runServerScript(directory, "sync-prices", [`--games=${catalogs.gameKeys.join(",")}`]);
+  } catch (error) {
+    log.warn(
+      `${error instanceof Error ? error.message : String(error)} Mault is running; try again with \`mault catalogs\`.`,
+    );
+  }
+}
+
+function finalNote(directory: string, config: InstallConfig): string {
+  const lines = [
+    `Open ${config.publicUrl} and create your account.`,
+    config.database === "local"
+      ? "The first account becomes the platform admin."
+      : "Make your account platform admin in Neon's SQL editor:\n  UPDATE neon_auth.user SET role = 'admin' WHERE email = 'you@example.com';",
+  ];
+  if (config.access === "domain") {
+    lines.push("HTTPS certificates are requested on the first visit; give it a minute.");
+  }
+  lines.push(
+    "",
+    `Commands (run them in ${directory}):`,
+    "  npx @maultxyz/mault status      what is running",
+    "  npx @maultxyz/mault logs        follow the logs",
+    "  npx @maultxyz/mault catalogs    add card games or languages",
+    "  npx @maultxyz/mault update      install the newest Mault",
+  );
+  if (config.database === "local") {
+    lines.push("  npx @maultxyz/mault backup      save a database backup");
+  }
+  return lines.join("\n");
+}
+
+export async function setupCommand(options: CommandOptions): Promise<void> {
+  intro("Mault self-hosting setup");
+  await checkDocker();
+
+  const directory = path.resolve(
+    options.directory ??
+      answered(
+        await text({
+          message: "Folder for Mault's settings",
+          initialValue: DEFAULT_INSTALL_DIRECTORY,
+          validate: requiredText,
+        }),
+      ),
+  );
+  const existingConfig = isInstallDirectory(directory) ? await readInstallConfig(directory) : null;
+  const existingEnv = await readEnvValues(directory);
+  if (existingConfig) {
+    log.info("Mault is already set up in this folder. Your answers replace its settings; secrets, accounts and cards stay.");
+  }
+
+  const database = answered(
+    await select<DatabaseChoice>({
+      message: "Where should accounts and cards be kept?",
+      initialValue: existingConfig?.database ?? "local",
+      options: [
+        { value: "local", label: "On this machine", hint: "Postgres in Docker; backups are up to you" },
+        { value: "neon", label: "Neon", hint: "hosted Postgres with point-in-time restore and email sign-in; the free tier is enough" },
+      ],
+    }),
+  );
+  if (existingConfig && existingConfig.database !== database) {
+    log.warn("Switching where data is kept doesn't move what is already stored.");
+  }
+  const neon = database === "neon" ? await askNeon(existingEnv) : null;
+  const accessSettings = await askAccess(existingConfig);
+  const inviteOnlySignUp =
+    database === "local" &&
+    answered(
+      await confirm({
+        message: "After your account, only let invited people sign up?",
+        initialValue: existingConfig?.inviteOnlySignUp ?? accessSettings.access !== "network",
+      }),
+    );
+  const catalogs = await askCatalogs();
+  const dailyJobsHour = existingConfig?.dailyJobsHour ?? DEFAULT_DAILY_JOBS_HOUR;
+  const dailyJobs = answered(
+    await confirm({
+      message: `Update card data and prices every night at ${dailyJobsHour}:00?`,
+      initialValue: existingConfig?.dailyJobs ?? true,
+    }),
+  );
+  const discord = await askDiscord(existingEnv);
+
+  const config: InstallConfig = {
+    imageTag: options.imageTag ?? existingConfig?.imageTag ?? DEFAULT_IMAGE_TAG,
+    database,
+    ...accessSettings,
+    inviteOnlySignUp,
+    dailyJobs,
+    dailyJobsHour,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+  };
+  note(summary(directory, config, catalogs, discord), "Ready to start");
+  const confirmed = answered(
+    await confirm({ message: "Write these settings and start Mault?", initialValue: true }),
+  );
+  if (!confirmed) {
+    cancel("Nothing was changed.");
+    return;
+  }
+
+  await writeInstall(directory, { config, neon, discord });
+  log.success(`Settings written to ${directory}.`);
+  log.step("Downloading and starting Mault (the first start takes a few minutes)");
+  await startStack(directory, config);
+  log.success("Mault is running.");
+  if (catalogs) await installCatalogsAndPrices(directory, catalogs);
+
+  note(finalNote(directory, config), "Next steps");
+  outro("Done.");
+}

@@ -1,4 +1,6 @@
 # Coolify: assign your domain to web on port 80.
+# Also the base file `npx @maultxyz/mault setup` downloads; it adds ports,
+# HTTPS and the daily jobs in its own docker-compose.override.yml.
 # Pulls the prebuilt images from GHCR; MAULT_IMAGE_TAG pins a release (vX.Y.Z).
 # Keep existing credentials and the mault-postgres volume when updating.
 services:
@@ -65,6 +67,10 @@ services:
       RESYNC_CONCURRENCY: ${RESYNC_CONCURRENCY:-${VECTORIZE_CONCURRENCY:-1}}
       SCAN_VECTORIZE_CONCURRENCY: ${SCAN_VECTORIZE_CONCURRENCY:-4}
       CARD_API_USER_AGENT: ${CARD_API_USER_AGENT:-}
+      CARD_CATALOG_SOURCE: ${CARD_CATALOG_SOURCE:-}
+      LOCAL_AUTH_INVITE_ONLY_SIGN_UP: ${LOCAL_AUTH_INVITE_ONLY_SIGN_UP:-}
+      SORTER_LINK_URL: ${SORTER_LINK_URL:-}
+      API_URL: ${API_URL:-}
     command:
     - sh
     - -ec
