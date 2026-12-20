@@ -2465,7 +2465,8 @@
       "stopPulseLabel": "Stop Point",
       "stopPulseDescription": "The pulse where this feeder motor stands still. It differs a little from servo to servo. Adjust it until the feeder stops moving during the short preview; the speed percentages are then measured from here.",
       "stopPulseDefault": "Default ({{pulse}})",
-      "resetStopPulse": "Reset stop point"
+      "resetStopPulse": "Reset stop point",
+      "stopPulseDefaultNote": "Default"
     },
     "feederTest": {
       "heading": "Feeder test",
@@ -8086,5 +8087,10 @@
     "addBatchCards_other": "Add {{count}} cards to pile",
     "addedFromBatch_one": "Added {{count}} card to the pile",
     "addedFromBatch_other": "Added {{count}} cards to the pile"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

@@ -18,6 +18,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   pulseToDirectionalSpeed,
+  FIRMWARE_CONFIG_DELAY_MAX_MS,
+  FIRMWARE_FEED_DURATION_MAX_MS,
   pulseToSignedPercent,
   SERVO_PULSE_CENTER,
   SERVO_PULSE_MAX,
@@ -47,6 +49,9 @@ export function FeederCalibrationPanel({
   fullWidth = false,
 }: FeederCalibrationPanelProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
+  const msUnit = tCommon("units.milliseconds");
+  const delayInput = { unit: msUnit, max: FIRMWARE_CONFIG_DELAY_MAX_MS };
   const [showAdvanced, setShowAdvanced] = useState(false);
   const center = stopPulse ?? SERVO_PULSE_CENTER;
   const speed = pulseToDirectionalSpeed(speedValue, center);
@@ -92,6 +97,10 @@ export function FeederCalibrationPanel({
           label={t("feederCalibrationPanel.speedLabel")}
           description={t("feederCalibrationPanel.speedTooltip")}
           valueLabel={speedLabel(speed)}
+          numberInput={{
+            unit: tCommon("units.percent"),
+            note: t(`feederCalibrationPanel.${speed.direction}`),
+          }}
           min={-100}
           max={100}
           disabled={!canCalibrate}
@@ -124,6 +133,15 @@ export function FeederCalibrationPanel({
                 })
               : stopPulse
           }
+          numberInput={{
+            unit: tCommon("units.microseconds"),
+            min: SERVO_PULSE_MIN,
+            max: SERVO_PULSE_MAX,
+            note:
+              stopPulse === null
+                ? t("feederCalibrationPanel.stopPulseDefaultNote")
+                : undefined,
+          }}
           min={SERVO_PULSE_CENTER - FEEDER_STOP_PULSE_SLIDER_RANGE}
           max={SERVO_PULSE_CENTER + FEEDER_STOP_PULSE_SLIDER_RANGE}
           disabled={!canCalibrate}
@@ -156,6 +174,7 @@ export function FeederCalibrationPanel({
         <SliderField
           label={t("feederCalibrationPanel.timeoutLabel")}
           valueLabel={ms(durationValue)}
+          numberInput={{ unit: msUnit, max: FIRMWARE_FEED_DURATION_MAX_MS }}
           min={10}
           max={sliderMax(durationValue, FEEDER_DURATION_SLIDER_MAX)}
           step={10}
@@ -184,6 +203,12 @@ export function FeederCalibrationPanel({
               ? t("feederCalibrationPanel.off")
               : String(feedRetryCountValue)
           }
+          numberInput={{
+            note:
+              feedRetryCountValue === 0
+                ? t("feederCalibrationPanel.off")
+                : undefined,
+          }}
           min={FEED_RETRY_COUNT_MIN}
           max={FEED_RETRY_COUNT_MAX}
           step={1}
@@ -194,6 +219,10 @@ export function FeederCalibrationPanel({
         <SliderField
           label={t("feederCalibrationPanel.pulseDurationLabel")}
           valueLabel={pulseLabel}
+          numberInput={{
+            ...delayInput,
+            note: pulseDurationValue <= 0 ? t("continuous") : undefined,
+          }}
           min={0}
           max={sliderMax(pulseDurationValue, FEEDER_PULSE_DURATION_SLIDER_MAX)}
           disabled={!canEditTimings}
@@ -224,6 +253,7 @@ export function FeederCalibrationPanel({
         <SliderField
           label={t("feederCalibrationPanel.pauseDurationLabel")}
           valueLabel={ms(pauseDurationValue)}
+          numberInput={delayInput}
           min={0}
           max={sliderMax(pauseDurationValue, FEEDER_PAUSE_DURATION_SLIDER_MAX)}
           disabled={!canEditTimings}
@@ -247,6 +277,7 @@ export function FeederCalibrationPanel({
           label={t("feederCalibrationPanel.settleDurationLabel")}
           description={t("feederCalibrationPanel.settleDurationDescription")}
           valueLabel={ms(settleDurationValue)}
+          numberInput={delayInput}
           min={0}
           max={sliderMax(
             settleDurationValue,
@@ -277,6 +308,13 @@ export function FeederCalibrationPanel({
             label={t("feederCalibrationPanel.reverseDurationLabel")}
             description={t("feederCalibrationPanel.reverseDurationDescription")}
             valueLabel={reverseLabel}
+            numberInput={{
+              ...delayInput,
+              note:
+                reverseDurationValue <= 0
+                  ? t("feederCalibrationPanel.off")
+                  : undefined,
+            }}
             min={0}
             max={sliderMax(
               reverseDurationValue,
@@ -302,6 +340,10 @@ export function FeederCalibrationPanel({
             <SliderField
               label={t("feederCalibrationPanel.reverseSpeedLabel")}
               valueLabel={speedLabel(reverseSpeed)}
+              numberInput={{
+                unit: tCommon("units.percent"),
+                note: t(`feederCalibrationPanel.${reverseSpeed.direction}`),
+              }}
               min={-100}
               max={100}
               disabled={!canCalibrate}

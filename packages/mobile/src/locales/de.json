@@ -2465,7 +2465,8 @@
       "stopPulseLabel": "Haltepunkt",
       "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
       "stopPulseDefault": "Standard ({{pulse}})",
-      "resetStopPulse": "Haltepunkt zurücksetzen"
+      "resetStopPulse": "Haltepunkt zurücksetzen",
+      "stopPulseDefaultNote": "Standard"
     },
     "feederTest": {
       "heading": "Zuführungstest",
@@ -8086,5 +8087,10 @@
     "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",
     "addedFromBatch_one": "{{count}} Karte zum Stapel hinzugefügt",
     "addedFromBatch_other": "{{count}} Karten zum Stapel hinzugefügt"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

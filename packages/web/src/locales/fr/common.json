@@ -1276,5 +1276,12 @@
       "paused": "La lecture du texte des cartes dans le navigateur a pris trop de temps, le serveur le lit donc pour l'instant. Nouvel essai dans 30 secondes.",
       "stopped": "La lecture du texte des cartes dans le navigateur ne fonctionne plus, le serveur le lit donc jusqu'au rechargement de la page."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

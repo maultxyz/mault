@@ -511,3 +511,6 @@ export * from "./alternative-matches";
 export * from "./rule-builder";
 export * from "./interfaces/rule-builder.interface";
 export * from "./constants/rule-builder.constant";
+export * from "./typed-slider-value";
+export * from "./interfaces/typed-slider-value.interface";
+export * from "./constants/typed-slider-limits.constant";

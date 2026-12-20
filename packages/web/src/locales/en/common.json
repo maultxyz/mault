@@ -1276,5 +1276,12 @@
       "paused": "Reading card text in the browser took too long, so the server reads it for now. It tries again in 30 seconds.",
       "stopped": "Reading card text in the browser stopped working, so the server reads it until you reload the page."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

@@ -5,6 +5,10 @@ import {
   strictnessStepOf,
 } from "@/features/calibration/lib/foil-lighting-calibration";
 import { FOIL_LIGHTING_STRICTNESS_STEP_COUNT } from "@/lib/constants/calibration";
+import {
+  FOIL_COLOR_SHIFT_CALIBRATION_MIN_THRESHOLD,
+  FOIL_COLOR_SHIFT_SETTINGS_MAX_THRESHOLD,
+} from "@magic-vault/shared";
 import type { FoilLightingStrictnessFieldProps } from "@/lib/interfaces/calibration";
 import { useTranslation } from "react-i18next";
 
@@ -22,6 +26,13 @@ export function FoilLightingStrictnessField({
       valueLabel={t("foilLightingCalibration.strictness.value", {
         threshold: formatColorShift(settings.colorShiftThreshold),
       })}
+      numberInput={{
+        value: settings.colorShiftThreshold,
+        min: FOIL_COLOR_SHIFT_CALIBRATION_MIN_THRESHOLD,
+        max: FOIL_COLOR_SHIFT_SETTINGS_MAX_THRESHOLD,
+        decimals: 3,
+        onCommit: (colorShiftThreshold) => onChange({ ...settings, colorShiftThreshold }),
+      }}
       min={0}
       max={FOIL_LIGHTING_STRICTNESS_STEP_COUNT}
       value={strictnessStepOf(settings.colorShiftThreshold)}

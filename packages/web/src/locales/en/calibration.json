@@ -118,7 +118,8 @@
     "reverseDurationLabel": "Roll Back After Feed (ms)",
     "reverseDurationDescription": "Once a card reaches module 1, spin the roller backward this long so the next card in the hopper is pulled back instead of creeping forward into a double feed. 0 turns it off.",
     "reverseSpeedLabel": "Roll Back Speed",
-    "off": "Off"
+    "off": "Off",
+    "stopPulseDefaultNote": "Default"
   },
   "feederTest": {
     "heading": "Feeder test",

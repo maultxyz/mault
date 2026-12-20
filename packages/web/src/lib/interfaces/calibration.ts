@@ -192,6 +192,7 @@ export interface SetupStepHeadingProps {
 export interface SetupControlPanelProps {
   label?: string;
   value?: string;
+  valueInput?: ReactNode;
   hint?: string;
   children: ReactNode;
 }

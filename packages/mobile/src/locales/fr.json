@@ -2465,7 +2465,8 @@
       "stopPulseLabel": "Point d'arrêt",
       "stopPulseDescription": "L'impulsion à laquelle ce moteur du chargeur reste immobile. Elle varie un peu d'un servo à l'autre. Ajustez-la jusqu'à ce que le chargeur ne bouge plus pendant le court aperçu ; les pourcentages de vitesse sont alors mesurés à partir de ce point.",
       "stopPulseDefault": "Par défaut ({{pulse}})",
-      "resetStopPulse": "Réinitialiser le point d'arrêt"
+      "resetStopPulse": "Réinitialiser le point d'arrêt",
+      "stopPulseDefaultNote": "Par défaut"
     },
     "feederTest": {
       "heading": "Test du chargeur",
@@ -8086,5 +8087,10 @@
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

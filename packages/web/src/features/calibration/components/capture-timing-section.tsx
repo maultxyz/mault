@@ -7,6 +7,7 @@ import {
   MATCHES_NEEDED_SLIDER_MAX,
   sliderMax,
 } from "@/lib/constants/calibration";
+import { CAPTURE_TIMING_TYPED_MAX_MS, MATCHES_NEEDED_TYPED_MAX } from "@magic-vault/shared";
 import type { CaptureTimingSectionProps } from "@/lib/interfaces/calibration";
 import { useTranslation } from "react-i18next";
 
@@ -21,6 +22,10 @@ export function CaptureTimingSection({
   onMatchesNeededChange,
 }: CaptureTimingSectionProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
+  const msInput = isLoading
+    ? undefined
+    : { unit: tCommon("units.milliseconds"), max: CAPTURE_TIMING_TYPED_MAX_MS };
   const msValueLabel = (value: number) =>
     isLoading ? (
       <Skeleton className="h-5 w-12 rounded-sm" />
@@ -38,6 +43,7 @@ export function CaptureTimingSection({
           label={t("scanRegionCalibrationPanel.captureSettleLabel")}
           description={t("scanRegionCalibrationPanel.captureSettleDescription")}
           valueLabel={msValueLabel(captureSettleDelayMs)}
+          numberInput={msInput}
           min={0}
           max={sliderMax(captureSettleDelayMs, CAPTURE_SETTLE_DELAY_SLIDER_MAX)}
           step={10}
@@ -51,6 +57,7 @@ export function CaptureTimingSection({
               "scanRegionCalibrationPanel.stillCardTimeoutDescription",
             )}
             valueLabel={msValueLabel(captureStillCardTimeoutMs)}
+            numberInput={msInput}
             min={0}
             max={sliderMax(
               captureStillCardTimeoutMs,
@@ -67,6 +74,7 @@ export function CaptureTimingSection({
           valueLabel={
             isLoading ? <Skeleton className="h-5 w-6 rounded-sm" /> : matchesNeeded
           }
+          numberInput={isLoading ? undefined : { max: MATCHES_NEEDED_TYPED_MAX }}
           min={MATCHES_NEEDED_MIN}
           max={sliderMax(matchesNeeded, MATCHES_NEEDED_SLIDER_MAX)}
           value={matchesNeeded}

@@ -1276,5 +1276,12 @@
       "paused": "Das Lesen des Kartentexts im Browser hat zu lange gedauert, daher liest vorerst der Server. In 30 Sekunden wird es erneut versucht.",
       "stopped": "Das Lesen des Kartentexts im Browser funktioniert nicht mehr, daher liest der Server, bis du die Seite neu lädst."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }
