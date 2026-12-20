@@ -33,7 +33,8 @@ export default function BuildGuidePage() {
     () => ({
       title: t("print.documentTitle"),
       footer: {
-        text: `${t("print.documentTitle")} · ${window.location.host}${MARKETING_PAGE_PATHS.build}`,
+        text: t("print.documentTitle"),
+        path: MARKETING_PAGE_PATHS.build,
         pageNumberLabel: t("print.pageNumber", {
           page: GUIDE_PRINT_PAGE_NUMBER_TOKEN,
           pages: GUIDE_PRINT_PAGE_TOTAL_TOKEN,

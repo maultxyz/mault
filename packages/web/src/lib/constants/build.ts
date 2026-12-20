@@ -281,6 +281,8 @@ export const AUTO_FEEDER_SKIPPED_STEP_KEYS = [
   "calibrate-feeder",
 ];
 
+export const POWER_SUPPLY_BUY_URL = "https://amzn.to/4zB87XR";
+
 export const AUTO_FEEDER_SKIPPED_PRINT_PARTS: SorterPrintPart[] = [
   "feederModule",
   "shroud",

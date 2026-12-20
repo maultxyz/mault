@@ -98,7 +98,6 @@
     "description": "Die Mengen richten sich nach deiner Modulanzahl: {{modules}} Module × 3 Servos plus 1 Zuführservo und {{irSensors}} IR-Sensoren. Das belegt {{channelsUsed}} der 16 Kanäle des PCA9685, und ein PCA9685 reicht für bis zu 5 Module. Hake jedes Teil ab, sobald du es besorgt hast. Die Häkchen werden in diesem Browser gespeichert.",
     "affiliateDisclaimer": "Einige „Kaufen“-Links sind Amazon-Affiliate-Links – wir erhalten möglicherweise eine kleine Provision auf qualifizierte Käufe, ohne Mehrkosten für dich.",
     "partsListLabel": "Vollständige Teileliste",
-    "kitPowerSupplyNote": "Kits enthalten kein Netzteil. Du brauchst ein eigenes geregeltes 6V-Netzteil mit mindestens 3A für die Servos.",
     "kitCollapsedNote": "Du baust mit einem Bausatz, deshalb ist die Teileliste eingeklappt. Öffne sie, wenn du ein Teil nachsehen möchtest.",
     "progress": {
       "partsCount": "{{done}} von {{total}} Teilen"
@@ -138,7 +137,8 @@
             "part": "SG90 Mikroservo, positionierend (180°)",
             "partSpec": "(0,09 s/60° bei 4,8 V, 8 µs Totzone)",
             "notes": "3 pro Modul × {{count}} Module – Bodenklappe, Paddel, Schieber",
-            "alert": "Meide SG90 von Tower Pro. Sie halten ihre kalibrierten Positionen in diesem Sortierer nicht zuverlässig."
+            "alert": "Meide SG90 von Tower Pro. Sie halten ihre kalibrierten Positionen in diesem Sortierer nicht zuverlässig.",
+            "buyConfirmation": "Achte darauf, die positionierende 180°-Version zu wählen. Wenn sie ausverkauft ist, wechselt Amazon oft zur Version mit 360° Dauerdrehung, die sich frei dreht und Paddel und Schieber nicht in Position halten kann. Prüfe die gewählte Option und den Produkttitel, bevor du sie in den Warenkorb legst, und meide SG90 von Tower Pro."
           },
           "mg90sContinuous": {
             "part": "MG90S-Servo, 360° Dauerdrehung",
@@ -296,6 +296,10 @@
           }
         }
       }
+    },
+    "kitPowerSupply": {
+      "text": "Kits enthalten kein 6V-3A-Netzteil für die Servos.",
+      "link": "Netzteil holen"
     }
   },
   "wiring": {

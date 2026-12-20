@@ -98,7 +98,6 @@
     "description": "Quantities follow your module count: {{modules}} modules × 3 servos plus 1 feeder servo, and {{irSensors}} IR sensors. That uses {{channelsUsed}} of the PCA9685's 16 channels, and one PCA9685 runs up to 5 modules. Check off each part as you gather it. Checkmarks are saved in this browser.",
     "affiliateDisclaimer": "Some \"Buy\" links are Amazon affiliate links. We may earn a small commission on qualifying purchases at no extra cost to you.",
     "partsListLabel": "Full parts list",
-    "kitPowerSupplyNote": "Kits don't include a power supply. You'll need your own regulated 6V supply rated for at least 3A to power the servos.",
     "kitCollapsedNote": "You're building from a kit, so the parts list is collapsed. Open it if you want to check any part.",
     "progress": {
       "partsCount": "{{done}} of {{total}} parts"
@@ -138,7 +137,8 @@
             "part": "SG90 micro servo, positional (180°)",
             "partSpec": "(0.09 s/60° at 4.8 V, 8 µs dead zone)",
             "notes": "3 per module × {{count}} modules: bottom paddle, side paddle gate, pusher",
-            "alert": "Avoid Tower Pro SG90s. They don't hold their calibrated positions reliably in this sorter."
+            "alert": "Avoid Tower Pro SG90s. They don't hold their calibrated positions reliably in this sorter.",
+            "buyConfirmation": "Make sure you pick the 180° positional version. When it is out of stock, Amazon often switches the listing to the 360° continuous rotation version, which spins freely and can't hold the paddles or pusher in place. Check the selected option and the product title before you add it to your cart, and avoid Tower Pro SG90s."
           },
           "mg90sContinuous": {
             "part": "MG90S servo, 360° continuous rotation",
@@ -296,6 +296,10 @@
           }
         }
       }
+    },
+    "kitPowerSupply": {
+      "text": "Kits don't include the 6V 3A power supply for the servos.",
+      "link": "Get the power supply"
     }
   },
   "wiring": {

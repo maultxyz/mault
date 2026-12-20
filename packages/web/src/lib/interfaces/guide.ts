@@ -46,6 +46,7 @@ export interface GuideSidebarTocProps {
 
 export interface PrintPageFooter {
   text: string;
+  path: string;
   pageNumberLabel: string;
 }
 

@@ -98,7 +98,6 @@
     "description": "Les quantités suivent ton nombre de modules : {{modules}} modules × 3 servos plus 1 servo de chargeur, et {{irSensors}} capteurs IR. Cela occupe {{channelsUsed}} des 16 canaux du PCA9685, et un seul PCA9685 gère jusqu'à 5 modules. Coche chaque pièce au fur et à mesure que tu la récupères. Les coches sont enregistrées dans ce navigateur.",
     "affiliateDisclaimer": "Certains liens « Acheter » sont des liens d'affiliation Amazon - nous pouvons toucher une petite commission sur les achats éligibles, sans coût supplémentaire pour toi.",
     "partsListLabel": "Liste complète des pièces",
-    "kitPowerSupplyNote": "Les kits n'incluent pas d'alimentation. Il te faut ta propre alimentation régulée 6V d'au moins 3A pour les servos.",
     "kitCollapsedNote": "Tu construis à partir d'un kit, la liste des pièces est donc repliée. Ouvre-la si tu veux vérifier une pièce.",
     "progress": {
       "partsCount": "{{done}} sur {{total}} pièces"
@@ -138,7 +137,8 @@
             "part": "Micro servo SG90, positionnel (180°)",
             "partSpec": "(0,09 s/60° à 4,8 V, zone morte de 8 µs)",
             "notes": "3 par module × {{count}} modules - trappe inférieure, porte à palette, poussoir",
-            "alert": "Évite les SG90 Tower Pro. Ils ne tiennent pas leurs positions calibrées de façon fiable dans ce trieur."
+            "alert": "Évite les SG90 Tower Pro. Ils ne tiennent pas leurs positions calibrées de façon fiable dans ce trieur.",
+            "buyConfirmation": "Vérifie que tu choisis la version positionnelle 180°. Quand elle est en rupture de stock, Amazon passe souvent à la version à rotation continue 360°, qui tourne librement et ne peut pas tenir les palettes ni le poussoir en place. Vérifie l'option sélectionnée et le titre du produit avant de l'ajouter à ton panier, et évite les SG90 Tower Pro."
           },
           "mg90sContinuous": {
             "part": "Servo MG90S, rotation continue 360°",
@@ -296,6 +296,10 @@
           }
         }
       }
+    },
+    "kitPowerSupply": {
+      "text": "Les kits n'incluent pas l'alimentation 6V 3A des servos.",
+      "link": "Obtenir l'alimentation"
     }
   },
   "wiring": {
