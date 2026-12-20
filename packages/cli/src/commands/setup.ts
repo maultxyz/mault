@@ -401,6 +401,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     timeZone,
     disabledDataSections,
     marketingPages,
+    discordBot: discord !== null,
   };
   note(summary(directory, config, catalogs, discord), "Ready to start");
   const confirmed = answered(

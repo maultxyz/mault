@@ -26,6 +26,7 @@ export interface InstallConfig {
   timeZone: string;
   disabledDataSections?: string[];
   marketingPages?: boolean;
+  discordBot?: boolean;
 }
 
 export interface EnvSettings {

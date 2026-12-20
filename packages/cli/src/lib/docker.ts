@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
+import { switchedOffServices } from "./compose-files";
 import {
   COMPOSE_WAIT_TIMEOUT_SECONDS,
   SERVER_SCRIPTS_DIRECTORY,
@@ -106,6 +107,7 @@ export async function startStack(directory: string, config: InstallConfig): Prom
     "--wait-timeout",
     String(COMPOSE_WAIT_TIMEOUT_SECONDS),
   ]);
+  await compose(directory, ["rm", "--stop", "--force", ...switchedOffServices(config)]);
 }
 
 export function dumpLocalDatabase(directory: string, outputPath: string): Promise<number> {

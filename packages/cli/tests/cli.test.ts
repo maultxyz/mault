@@ -99,6 +99,16 @@ test("the override publishes the right port for each way in", () => {
   assert.match(domain, /caddy-data:/);
 });
 
+test("the override keeps the Discord bot and shortener from starting unless the bot is on", () => {
+  const withoutBot = buildComposeOverride(config);
+  assert.match(withoutBot, /^ {2}bot:\n {4}profiles: \["switched-off"\]$/m);
+  assert.match(withoutBot, /^ {2}shortener:\n {4}profiles: \["switched-off"\]$/m);
+
+  const withBot = buildComposeOverride({ ...config, discordBot: true });
+  assert.doesNotMatch(withBot, /^ {2}bot:$/m);
+  assert.match(withBot, /^ {2}shortener:$/m);
+});
+
 test("compose files come from master for moving tags and from the tag otherwise", () => {
   assert.equal(
     composeSourceUrl("latest"),

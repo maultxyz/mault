@@ -4,10 +4,13 @@ import {
   COMPOSE_SOURCE_BASE_URL,
   COMPOSE_SOURCE_BRANCH_FOR_MOVING_TAGS,
   COMPOSE_SOURCE_FILE,
+  DISCORD_BOT_SERVICE,
   DOWNLOAD_TIMEOUT_MS,
   MOVING_IMAGE_TAGS,
   OVERRIDE_FILE_HEADER,
   SERVER_SCRIPTS_DIRECTORY,
+  SERVICES_NEVER_STARTED,
+  SWITCHED_OFF_SERVICE_PROFILE,
 } from "./constants/install";
 import type { InstallConfig } from "./interfaces/install";
 
@@ -75,11 +78,25 @@ function dailyJobsYaml(config: InstallConfig): string[] {
   ];
 }
 
+export function switchedOffServices(config: InstallConfig): string[] {
+  return config.discordBot
+    ? [...SERVICES_NEVER_STARTED]
+    : [DISCORD_BOT_SERVICE, ...SERVICES_NEVER_STARTED];
+}
+
+function switchedOffServicesYaml(config: InstallConfig): string[] {
+  return switchedOffServices(config).flatMap((service) => [
+    `  ${service}:`,
+    `    profiles: ["${SWITCHED_OFF_SERVICE_PROFILE}"]`,
+  ]);
+}
+
 export function buildComposeOverride(config: InstallConfig): string {
   const services = [
     ...webPortsYaml(config),
     ...caddyYaml(config),
     ...dailyJobsYaml(config),
+    ...switchedOffServicesYaml(config),
   ];
   const volumes =
     config.access === "domain" && config.domain

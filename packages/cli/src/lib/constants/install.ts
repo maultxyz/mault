@@ -41,6 +41,12 @@ export const CADDY_IMAGE = "caddy:2";
 
 export const SERVER_SCRIPTS_DIRECTORY = "packages/server/dist/scripts";
 
+export const DISCORD_BOT_SERVICE = "bot";
+
+export const SERVICES_NEVER_STARTED = ["shortener"];
+
+export const SWITCHED_OFF_SERVICE_PROFILE = "switched-off";
+
 export const SECRET_ENV_KEYS = [
   "POSTGRES_PASSWORD",
   "IMPERSONATION_SECRET",
