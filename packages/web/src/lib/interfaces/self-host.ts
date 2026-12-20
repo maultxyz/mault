@@ -63,7 +63,10 @@ export interface SelfHostCommandGroup {
   when?: SelfHostCondition;
 }
 
+export type SelfHostCommandReferenceCopy = "board" | "cli";
+
 export interface SelfHostCommandReferenceProps {
   groups: SelfHostCommandGroup[];
+  copyKey: SelfHostCommandReferenceCopy;
   step: string;
 }

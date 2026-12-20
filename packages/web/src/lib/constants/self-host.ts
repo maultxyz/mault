@@ -128,7 +128,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "project", code: "CREATE EXTENSION IF NOT EXISTS vector;" },
       { key: "auth" },
       { key: "urls" },
-      { key: "storage" },
+      { key: "storage", when: { host: "coolify" } },
       { key: "envCompose", when: { host: "compose" } },
       {
         key: "clone",
@@ -385,7 +385,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         when: { host: "compose" },
       },
       { key: "discordCoolify", when: { host: "coolify" } },
-      { key: "storage", when: { auth: "local" } },
+      { key: "storage" },
       {
         key: "email",
         code: `${SELF_HOST_CLI} setup`,
@@ -421,13 +421,54 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       },
       { key: "backupNeon", when: { auth: "neon" } },
       { key: "secrets", when: { auth: "local" } },
+      {
+        key: "uninstall",
+        code: `${SELF_HOST_CLI} uninstall`,
+        when: { host: "compose" },
+      },
     ],
   },
 ];
 
 export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   {
+    key: "cliRun",
+    when: { host: "compose" },
+    commands: [
+      { key: "status", command: `${SELF_HOST_CLI} status` },
+      { key: "logs", command: `${SELF_HOST_CLI} logs server` },
+      { key: "start", command: `${SELF_HOST_CLI} start` },
+      { key: "stop", command: `${SELF_HOST_CLI} stop` },
+    ],
+  },
+  {
+    key: "cliChange",
+    when: { host: "compose" },
+    commands: [
+      { key: "setup", command: `${SELF_HOST_CLI} setup` },
+      { key: "catalogs", command: `${SELF_HOST_CLI} catalogs` },
+      { key: "catalogsList", command: `${SELF_HOST_CLI} catalogs list` },
+      { key: "catalogsUpdate", command: `${SELF_HOST_CLI} catalogs update` },
+      { key: "update", command: `${SELF_HOST_CLI} update` },
+      { key: "updateTag", command: `${SELF_HOST_CLI} update --tag v1.2.3` },
+    ],
+  },
+  {
+    key: "cliData",
+    when: { host: "compose" },
+    commands: [
+      {
+        key: "backup",
+        command: `${SELF_HOST_CLI} backup`,
+        when: { auth: "local" },
+      },
+      { key: "uninstall", command: `${SELF_HOST_CLI} uninstall` },
+      { key: "help", command: `${SELF_HOST_CLI} --help` },
+    ],
+  },
+  {
     key: "check",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "status", command: "sudo mault status" },
       { key: "urls", command: "sudo mault urls" },
@@ -438,6 +479,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "logs",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "api", command: "sudo mault logs" },
       { key: "camera", command: "sudo mault logs camera" },
@@ -452,6 +494,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "services",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "start", command: "sudo mault start" },
       { key: "stop", command: "sudo mault stop" },
@@ -461,6 +504,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "updates",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "update", command: "sudo mault update" },
       {
@@ -472,6 +516,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "change",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "sorterUsb", command: "sudo mault sorter usb" },
       {

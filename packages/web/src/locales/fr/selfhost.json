@@ -21,8 +21,8 @@
         "description": "Flashez l'image Raspberry Pi et associez-la à votre compte Mault. Le Pi gère la caméra, le scan et la trieuse ; vos cartes, les données des cartes et les prix restent sur mault.xyz. Aucun serveur ni base de données à entretenir."
       },
       "compose": {
-        "title": "Docker Compose",
-        "description": "N'importe quel ordinateur ou serveur avec Docker. Une commande d'installation pose quelques questions et démarre tout."
+        "title": "Docker",
+        "description": "N'importe quel ordinateur ou serveur avec Docker. Une commande pose quelques questions, puis démarre Mault avec tes jeux de cartes installés."
       },
       "coolify": {
         "title": "Coolify",
@@ -75,10 +75,10 @@
       "description": "Ce qu'il faut avoir sous la main.",
       "steps": {
         "docker": {
-          "text": "Docker avec Compose v2. Cette commande doit afficher une version."
+          "text": "Docker Desktop (Windows, macOS) ou Docker Engine avec le plugin Compose (Linux), lancé. Cette commande doit afficher une version."
         },
         "nodeNpx": {
-          "text": "Node.js 20 ou plus récent, pour lancer la commande d'installation avec <code>npx</code>."
+          "text": "Node.js 20 ou plus récent. Il lance la commande d'installation via <code>npx</code>, il n'y a rien d'autre à installer."
         },
         "coolify": {
           "text": "Une instance Coolify avec un serveur connecté."
@@ -124,44 +124,44 @@
     "configure": {
       "title": "Lancer l'installation",
       "label": "Installation",
-      "description": "Une commande pose quelques questions, écrit les réglages et démarre Mault.",
+      "description": "Une seule commande fait toute l'installation. Elle pose quelques questions, puis télécharge et démarre Mault.",
       "steps": {
         "wizard": {
-          "text": "Lance-la là où Mault doit vivre. Elle vérifie Docker, puis pose ses questions.",
-          "note": "Relance-la quand tu veux pour changer tes réponses. Les secrets, les comptes et les cartes sont conservés."
+          "text": "Ouvre un terminal et lance ceci. Elle vérifie que Docker tourne, puis pose ses questions. Chaque question a une valeur par défaut : dans le doute, appuie sur Entrée.",
+          "note": "Relance-la quand tu veux pour changer une réponse. Les comptes, les cartes et les secrets sont conservés."
         },
         "answers": {
-          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), s'il faut envoyer les e-mails de réinitialisation de mot de passe et d'invitation via Resend, s'il faut aussi afficher le site public de Mault (désactivé par défaut : les visiteurs arrivent directement sur la connexion), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
+          "text": "Les questions principales : où garder tes données (cet ordinateur ou Neon), l'adresse pour ouvrir Mault, et quels jeux de cartes et langues installer. Le reste est optionnel : mises à jour quotidiennes des prix, e-mails via Resend, un bot Discord, le site public de Mault et les données à conserver."
         },
         "files": {
-          "text": "Elle écrit <code>.env</code> avec de nouveaux secrets, <code>docker-compose.yml</code> et <code>docker-compose.override.yml</code> dans le dossier choisi, démarre les images publiées et installe tes catalogues de cartes."
+          "text": "Quand tu confirmes, elle crée un dossier (<code>mault</code> sauf si tu en choisis un autre), y enregistre ses réglages, démarre Mault et installe tes jeux de cartes. Le premier démarrage prend quelques minutes. Elle affiche ensuite l'adresse à ouvrir."
         }
       }
     },
     "start": {
       "title": "Vérifier que tout tourne",
       "label": "En marche",
-      "description": "Lance ces commandes dans le dossier créé par l'installation.",
+      "description": "Lance ces commandes dans le dossier de Mault, ou ajoute --dir avec son chemin.",
       "steps": {
         "status": {
-          "text": "Affiche les services en marche."
+          "text": "Affiche les parties de Mault qui tournent."
         },
         "logs": {
-          "text": "Suis le journal du serveur."
+          "text": "Suit le journal du serveur, par exemple quand une page ne se charge pas. Ctrl+C arrête le suivi."
         }
       }
     },
     "firstRun": {
       "label": "Première connexion",
       "title": "Créer ton compte",
-      "description": "Inscris-toi, puis vérifie que tes jeux de cartes sont installés.",
+      "description": "Inscris-toi, puis vérifie tes jeux de cartes.",
       "steps": {
         "signUp": {
-          "text": "Ouvre ta <code>WEB_URL</code> et inscris-toi. Le premier compte devient administrateur de la plateforme avec une organisation Home.",
+          "text": "Ouvre l'adresse de Mault (l'installation l'affiche ; sur Coolify, c'est ta <code>WEB_URL</code>) et inscris-toi. Le premier compte devient administrateur de la plateforme avec une organisation Home.",
           "note": "La vérification de l'e-mail, la modification du mot de passe, la gestion de plusieurs sessions et la connexion via les réseaux sociaux nécessitent Neon."
         },
         "signUpNeon": {
-          "text": "Ouvre ta <code>WEB_URL</code>, inscris-toi et crée ton organisation."
+          "text": "Ouvre l'adresse de Mault (l'installation l'affiche ; sur Coolify, c'est ta <code>WEB_URL</code>), inscris-toi et crée ton organisation."
         },
         "adminNeon": {
           "text": "Deviens administrateur de la plateforme depuis l'éditeur SQL de Neon."
@@ -173,7 +173,7 @@
           "text": "Facultatif : fais d'un autre utilisateur un administrateur de la plateforme. Il n'y a pas encore d'écran pour ça."
         },
         "catalogs": {
-          "text": "Ajoute des jeux de cartes ou des langues quand tu veux. Les catalogues sont prêts à scanner : rien n'est synchronisé ni vectorisé sur ton serveur."
+          "text": "L'installation a déjà installé les jeux choisis. Lance ceci quand tu veux pour ajouter d'autres jeux ou langues. Les catalogues arrivent prêts à scanner : rien n'est synchronisé ni vectorisé sur ta machine."
         },
         "catalogsCoolify": {
           "text": "Installe les catalogues de cartes : ouvre le terminal du conteneur <code>server</code> et lance ceci avec les jeux et les langues voulus. <code>--list</code> montre ce qui est publié."
@@ -186,8 +186,8 @@
       "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom, et les catalogues de cartes sont republiés chaque nuit. Mets à jour une fois par jour, jamais plus : les sources bloquent les installations qui interrogent trop souvent.",
       "steps": {
         "nightly": {
-          "text": "Si tu as choisi les mises à jour quotidiennes, le conteneur <code>jobs</code> met à jour tes catalogues de cartes puis les prix chaque jour à l’heure choisie (4 h sauf si tu en as choisi une autre). Relance l’installation pour la changer. L’installation récupère aussi les prix une fois, juste après les catalogues.",
-          "note": "Les exécutions échouées ne sont pas relancées. La nuit suivante rattrape le retard."
+          "text": "Si tu as activé les mises à jour quotidiennes, Mault met à jour tes catalogues de cartes puis les prix une fois par jour à l'heure choisie. L'installation récupère aussi les prix une fois juste après avoir installé tes jeux. Cette commande affiche le journal de ces mises à jour.",
+          "note": "Une exécution qui échoue n'est pas relancée : celle du lendemain rattrape. Relance l'installation pour changer l'heure."
         },
         "coolify": {
           "text": "Dans <code>Scheduled Tasks</code>, ajoute cette commande avec le conteneur <code>server</code> et la fréquence <code>0 4 * * *</code>.",
@@ -201,7 +201,7 @@
     "optional": {
       "label": "Extras",
       "title": "Fonctionnalités facultatives",
-      "description": "Chaque fonction reste désactivée tant que ses variables ne sont pas définies : dans .env, dans le dossier de Mault, ou dans l'environnement de Coolify. Redémarre ensuite Mault ou redéploie.",
+      "description": "Active-les quand tu en as besoin. Les réglages vont dans le fichier .env du dossier de Mault ou dans l'environnement de Coolify. Redémarre ensuite Mault ou redéploie.",
       "steps": {
         "discord": {
           "text": "Bot Discord : relance l'installation et réponds oui à la question sur Discord."
@@ -210,7 +210,7 @@
           "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis redéploie."
         },
         "storage": {
-          "text": "Stockage des fichiers : fais pointer <code>SCAN_IMAGE_BUCKET</code> et les variables <code>AWS_*</code> vers n'importe quel bucket compatible S3. Sinon, les fichiers restent dans Postgres."
+          "text": "Stockage des fichiers : fais pointer <code>SCAN_IMAGE_BUCKET</code> et les variables <code>AWS_*</code> vers n'importe quel bucket compatible S3, comme le stockage objet de Neon. Sinon, les photos de scan restent dans la base."
         },
         "email": {
           "text": "E-mail : relance l'installation et réponds oui à la question sur Resend pour envoyer les réinitialisations de mot de passe et les invitations. Sinon, les invitations se font par lien."
@@ -232,7 +232,7 @@
           "text": "Avant chaque mise à jour, récupère le dernier code et lance les migrations Neon."
         },
         "update": {
-          "text": "Installe le dernier Mault. Il télécharge les images, lance les migrations et redémarre."
+          "text": "Installe la dernière version de Mault. Elle télécharge les nouvelles images, met à jour la base et redémarre."
         },
         "updateCoolify": {
           "text": "Redéploie. Coolify récupère le dernier fichier compose et l'image actuelle de ton tag."
@@ -248,6 +248,9 @@
         },
         "secrets": {
           "text": "Ne change pas les secrets à la légère. Un nouveau <code>OWN_AUTH_TOKEN_PEPPER</code> déconnecte tout le monde, et changer <code>POSTGRES_PASSWORD</code> ne modifie pas la base existante."
+        },
+        "uninstall": {
+          "text": "Pour supprimer complètement Mault, lance ceci. Après avoir tapé delete, elle supprime les conteneurs, les images, la base intégrée et les fichiers de l'installation. Une base Neon n'est pas touchée."
         }
       }
     },
@@ -287,7 +290,7 @@
           "text": "Crée un projet sur <code>console.neon.tech</code> et exécute ceci dans son éditeur SQL."
         },
         "auth": {
-          "text": "Active Neon Auth (Dashboard > Auth) avant de migrer."
+          "text": "Active Neon Auth (Dashboard > Auth) avant le premier démarrage de Mault : les règles de la base en dépendent."
         },
         "urls": {
           "text": "Copie la chaîne de connexion poolée (<code>DATABASE_URL</code>), l'URL d'authentification (<code>NEON_AUTH_URL</code> et <code>VITE_NEON_AUTH_URL</code>) et l'URL de la Data API (<code>VITE_NEON_DATA_API_URL</code>)."
@@ -296,7 +299,7 @@
           "text": "Crée un bucket dans le stockage objet de Neon et copie son nom, son endpoint S3, sa région et ses clés dans <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code>."
         },
         "envCompose": {
-          "text": "Garde ces valeurs sous la main : l'installation te les demande et lance les migrations pour toi."
+          "text": "Garde ces valeurs sous la main. L'installation te les demande et prépare la base pour toi."
         },
         "clone": {
           "text": "Sur une machine avec Node.js, clone le dépôt, copie la configuration d'exemple Neon et règle <code>DATABASE_URL</code>."
@@ -513,9 +516,43 @@
   },
   "commands": {
     "label": "Commandes",
-    "title": "Commandes sur la carte",
-    "description": "Connecte-toi en SSH avec le nom d'utilisateur de <code>mault-config.txt</code>, par exemple <code>ssh username@mault.local</code>, puis lance ces commandes. Seules les commandes adaptées à ta configuration sont listées.",
+    "board": {
+      "title": "Commandes sur la carte",
+      "description": "Connecte-toi en SSH avec le nom d'utilisateur de <code>mault-config.txt</code>, par exemple <code>ssh username@mault.local</code>, puis lance ces commandes. Seules les commandes adaptées à ta configuration sont listées."
+    },
+    "cli": {
+      "title": "Commandes de l'installation",
+      "description": "Lance-les dans le dossier de Mault, ou ajoute <code>--dir</code> avec son chemin."
+    },
     "groups": {
+      "cliRun": {
+        "title": "Vérifier et piloter",
+        "commands": {
+          "status": "Affiche les parties de Mault qui tournent.",
+          "logs": "Suit le journal d'un service. Remplace <code>server</code> par <code>web</code>, <code>postgres</code> ou <code>jobs</code> pour les autres.",
+          "start": "Redémarre Mault après un arrêt ou une modification du fichier <code>.env</code>.",
+          "stop": "Arrête Mault. Tes données sont conservées."
+        }
+      },
+      "cliChange": {
+        "title": "Modifier et mettre à jour",
+        "commands": {
+          "setup": "Repose les questions de l'installation, avec tes réponses actuelles déjà remplies.",
+          "catalogs": "Ajoute des jeux de cartes ou des langues.",
+          "catalogsList": "Affiche les catalogues publiés et ceux qui sont installés.",
+          "catalogsUpdate": "Télécharge maintenant les nouvelles versions de tes catalogues. Les mises à jour quotidiennes le font pour toi.",
+          "update": "Installe la dernière version de Mault et la redémarre.",
+          "updateTag": "Utilise plutôt une version précise, comme <code>v1.2.3</code>. <code>latest</code> revient à la dernière version."
+        }
+      },
+      "cliData": {
+        "title": "Données",
+        "commands": {
+          "backup": "Enregistre la base dans un fichier. Garde le fichier <code>.env</code> avec.",
+          "uninstall": "Supprime Mault : conteneurs, images, base intégrée et fichiers de l'installation. Il faut d'abord taper delete.",
+          "help": "Liste toutes les commandes."
+        }
+      },
       "check": {
         "title": "Vérifier Mault",
         "commands": {

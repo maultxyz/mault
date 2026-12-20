@@ -94,13 +94,38 @@ scripts/       Release and version helpers, plus scripts/pi for a Raspberry Pi h
 
 ## Getting started
 
-For a production install on any machine with Docker and Node.js 20+, run:
+### Self-hosting with the setup command
+
+On any machine with Docker (Compose v2) and Node.js 20+, run:
 
 ```bash
 npx @maultxyz/mault setup
 ```
 
-It asks where to keep data (Postgres on this machine or Neon), how people reach Mault (home network, your own domain with HTTPS from Caddy, or behind your reverse proxy), whether to send password reset and invite emails through Resend (local Postgres only: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`), whether to show the public website (off by default: `VITE_MARKETING_PAGES=false` sends `/` to the app and the guides to mault.xyz), which card games and languages to install, whether to update card data and prices daily and at what hour, which data to keep (Admin's Data and storage switches, applied by `dist/scripts/data-sections.js`), and about an optional Discord bot. It then writes `.env` (with generated secrets), the published-images `docker-compose.yml` and a `docker-compose.override.yml` into the folder you pick, starts everything and installs the chosen [card catalogs](#card-catalogs). Rerun it to change answers; secrets, accounts and cards are kept. In that folder, `npx @maultxyz/mault catalogs|update|status|logs|backup` handle the rest (`--help` lists them). The CLI lives in `packages/cli` and is published by `cli-release.yml`. The step-by-step guide at [mault.xyz/self-host](https://mault.xyz/self-host) also covers Coolify and the Raspberry Pi. The rest of this section covers development.
+It checks Docker, then asks:
+
+- **Where to keep data:** Postgres on this machine, or [Neon](https://neon.com) (it shows the three Neon steps and runs the migrations for you).
+- **How people open Mault:** your home network, your own domain (HTTPS from Caddy), or behind a reverse proxy you already run.
+- **Which card games and languages to install**, from the [published catalogs](#published-catalogs-for-self-hosted-installs). They arrive ready to scan.
+- **Extras:** daily card and price updates and at what hour, email through Resend (built-in database only), a Discord bot, Mault's public website (off by default, so `/` opens the app), and which data to keep (Admin's Data and storage switches).
+
+It writes `.env` (with generated secrets), `mault.json`, `docker-compose.yml` (the published images) and `docker-compose.override.yml` into the folder you pick (`mault` by default), starts everything, installs your card games and prints the address to open. The first account becomes platform admin. Rerun `setup` to change an answer: secrets, accounts and cards are kept.
+
+Run the other commands inside that folder, or add `--dir <folder>`:
+
+| Command | What it does |
+| --- | --- |
+| `npx @maultxyz/mault status` | Shows what is running |
+| `npx @maultxyz/mault logs [service]` | Follows the logs (`server`, `web`, `postgres`, `jobs`) |
+| `npx @maultxyz/mault start` / `stop` | Starts or stops every service |
+| `npx @maultxyz/mault catalogs` | Adds card games or languages (`catalogs update`, `catalogs list`) |
+| `npx @maultxyz/mault update` | Installs the newest Mault and restarts (`--tag v1.2.3` pins a version) |
+| `npx @maultxyz/mault backup [file]` | Saves the built-in database to a file |
+| `npx @maultxyz/mault uninstall` | Deletes Mault: containers, images, the built-in database and setup's files |
+
+The guide at [mault.xyz/self-host](https://mault.xyz/self-host) walks through the same steps and also covers Coolify and the Raspberry Pi. The CLI lives in `packages/cli` and is published to npm by `cli-release.yml`.
+
+### Development setup
 
 Mault needs Postgres with pgvector and an identity provider, picked with `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER`:
 
@@ -311,7 +336,7 @@ Deleting a collection, preset, sorter, storage location or similar item only hid
 - **Only some games:** `--games=mtg` (comma-separated game keys) limits every source and the price refresh to those games; Card Kingdom only runs when a listed game uses it.
 - Set `CARD_API_USER_AGENT` to a name unique to your install: a source that blocks a name blocks every install using it.
 
-Docker Compose, with `crontab -e` (replace `/opt/mault` with your `docker-compose.yml` folder):
+Installs made with the setup command already run it daily in their `jobs` container. Docker Compose from a checkout, with `crontab -e` (replace `/opt/mault` with your `docker-compose.yml` folder):
 
 ```cron
 0 4 * * * cd /opt/mault && docker compose exec -T server sh -c 'if [ "$AUTH_PROVIDER" = local ]; then export DATABASE_URL="${DATABASE_URL:-postgresql://mault:$POSTGRES_PASSWORD@postgres:5432/mault}" DATABASE_SSL="${DATABASE_SSL:-false}"; fi; exec node packages/server/dist/scripts/sync-prices.js' >> /var/log/mault-prices.log 2>&1
@@ -354,6 +379,8 @@ The scanner downloads its ONNX weights from `huggingface.co` at runtime (pinned 
 
 ### Docker Compose
 
+This builds the images from a checkout. To run the published images, use the [setup command](#self-hosting-with-the-setup-command) instead.
+
 ```bash
 docker compose up --build -d                 # postgres, server, web (:8080), api-docs (:8081)
 docker compose --profile shortener up --build -d   # + link shortener (:8082)
@@ -362,7 +389,7 @@ docker compose --profile bot up --build -d   # + Discord bot (internal :3002)
 
 - For production, set `WEB_URL` to your public origin and use real secrets.
 - Neon is the recommended database (see [Neon](#neon)). With `AUTH_PROVIDER=neon`, `.env` must point at a migrated Neon project; the bundled `postgres` then sits unused.
-- Prices need the cron job from [Prices](#prices).
+- Prices need the cron job from [Prices](#prices) (setup command installs run it for you).
 - Leaderboards: an owner or admin can link an organization to the hosted Mault leaderboards under Settings > Integrations with a stats sync key from mault.xyz. Only daily scan totals are sent, first every past day, then once a day. `STATS_SYNC_TARGET_URL` (default `https://mault.xyz/api`) changes where they go.
 - Mana Pool uploads (flag `manapoolSync`): register an integrator app on Mana Pool with the redirect URI `<API URL>/public/manapool/callback` (for example `https://mault.example/api/public/manapool/callback`) and the scopes `inventory:read`, `inventory:write`, `orders:read` and `offline_access`, add your API host to the app's webhook domains so new sales arrive as picks, then set `MANAPOOL_CLIENT_ID` and `MANAPOOL_CLIENT_SECRET`. A link Mault doesn't use for 90 days lapses and the seller links Mana Pool again; the link section shows the date.
 - Push notifications (flag `pushNotifications`): the API sends them to the mobile app through Expo's push service (`https://exp.host`), so the API needs outbound access to it. Set `EXPO_ACCESS_TOKEN` when the Expo project has enhanced push security turned on; without it pushes are sent unauthenticated. Mobile builds need `EAS_PROJECT_ID` (the project whose push credentials the app uses).
