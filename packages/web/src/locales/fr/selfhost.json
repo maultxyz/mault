@@ -22,7 +22,7 @@
       },
       "compose": {
         "title": "Docker Compose",
-        "description": "N'importe quel serveur que tu gères. Construit la pile depuis le dépôt."
+        "description": "N'importe quel ordinateur ou serveur avec Docker. Une commande d'installation pose quelques questions et démarre tout."
       },
       "coolify": {
         "title": "Coolify",
@@ -77,8 +77,8 @@
         "docker": {
           "text": "Docker avec Compose v2. Cette commande doit afficher une version."
         },
-        "git": {
-          "text": "Git."
+        "nodeNpx": {
+          "text": "Node.js 20 ou plus récent, pour lancer la commande d'installation avec <code>npx</code>."
         },
         "coolify": {
           "text": "Une instance Coolify avec un serveur connecté."
@@ -117,68 +117,44 @@
           "text": "Un accès sortant à <code>huggingface.co</code> pour le modèle du scanner. Autorise-le dans les bloqueurs DNS comme Pi-hole."
         },
         "domain": {
-          "text": "Facultatif : un domaine et un proxy inverse HTTPS pour un accès depuis l'extérieur de ton réseau."
+          "text": "Facultatif : un domaine qui pointe vers cette machine. L'installation peut obtenir ses certificats HTTPS, ou fonctionner derrière ton propre reverse proxy."
         }
       }
     },
     "configure": {
-      "label": "Configuration",
-      "title": "Configurer",
-      "description": "Tous les réglages sont dans un seul fichier .env à la racine du dépôt.",
+      "title": "Lancer l'installation",
+      "label": "Installation",
+      "description": "Une commande pose quelques questions, écrit les réglages et démarre Mault.",
       "steps": {
-        "clone": {
-          "text": "Clone le dépôt."
+        "wizard": {
+          "text": "Lance-la là où Mault doit vivre. Elle vérifie Docker, puis pose ses questions.",
+          "note": "Relance-la quand tu veux pour changer tes réponses. Les secrets, les comptes et les cartes sont conservés."
         },
-        "env": {
-          "text": "Copie la configuration d'exemple pour l'auto-hébergement."
+        "answers": {
+          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), s'il faut aussi afficher le site public de Mault (désactivé par défaut : les visiteurs arrivent directement sur la connexion), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
         },
-        "envNeon": {
-          "text": "Copie la configuration d'exemple Neon."
-        },
-        "secrets": {
-          "text": "Donne à <code>POSTGRES_PASSWORD</code>, <code>OWN_AUTH_TOKEN_PEPPER</code>, <code>IMPERSONATION_SECRET</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire.",
-          "note": "Lance la commande une fois par secret."
-        },
-        "secretsNeon": {
-          "text": "Donne à <code>IMPERSONATION_SECRET</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire."
-        },
-        "webUrl": {
-          "text": "Règle <code>WEB_URL</code> sur l'adresse que les gens ouvriront, sans barre oblique finale. Garde <code>http://localhost:8080</code> pour une seule machine."
-        },
-        "webUrlNeon": {
-          "text": "Règle <code>WEB_URL</code> sur l'adresse que les gens ouvriront, sans barre oblique finale. L'exemple Neon pointe vers le serveur de développement, alors change-la, par exemple en <code>http://localhost:8080</code>."
-        },
-        "userAgent": {
-          "text": "Règle <code>CARD_API_USER_AGENT</code> sur un nom propre à ton installation, comme <code>MyMault/1.0</code>. Les sources bloquent les noms qui en abusent."
+        "files": {
+          "text": "Elle écrit <code>.env</code> avec de nouveaux secrets, <code>docker-compose.yml</code> et <code>docker-compose.override.yml</code> dans le dossier choisi, démarre les images publiées et installe tes catalogues de cartes."
         }
       }
     },
     "start": {
-      "label": "Démarrage",
-      "title": "Démarrer la pile",
-      "description": "Compose construit les images et démarre tous les services.",
+      "title": "Vérifier que tout tourne",
+      "label": "En marche",
+      "description": "Lance ces commandes dans le dossier créé par l'installation.",
       "steps": {
-        "up": {
-          "text": "Construis et démarre en arrière-plan."
+        "status": {
+          "text": "Affiche les services en marche."
         },
         "logs": {
-          "text": "Regarde le serveur démarrer. Il lance lui-même les migrations de la base."
-        },
-        "logsNeon": {
-          "text": "Regarde le serveur démarrer. Il se connecte à ta base Neon migrée."
-        },
-        "ports": {
-          "text": "Application web <code>:8080</code>, documentation de l'API <code>:8081</code>, API <code>:3001</code>. Postgres n'écoute que sur <code>127.0.0.1:5433</code>."
-        },
-        "portsNeon": {
-          "text": "Application web <code>:8080</code>, documentation de l'API <code>:8081</code>, API <code>:3001</code>. Le Postgres fourni démarre mais n'est pas utilisé."
+          "text": "Suis le journal du serveur."
         }
       }
     },
     "firstRun": {
       "label": "Première connexion",
       "title": "Créer ton compte",
-      "description": "Inscris-toi, puis ajoute un jeu auquel comparer les scans.",
+      "description": "Inscris-toi, puis vérifie que tes jeux de cartes sont installés.",
       "steps": {
         "signUp": {
           "text": "Ouvre ta <code>WEB_URL</code> et inscris-toi. Le premier compte devient administrateur de la plateforme avec une organisation Home.",
@@ -191,38 +167,44 @@
           "text": "Deviens administrateur de la plateforme depuis l'éditeur SQL de Neon."
         },
         "game": {
-          "text": "Ouvre <code>/app/admin</code> et synchronise d’abord le catalogue de cartes de ton jeu. Attends la fin de la vectorisation, puis ajoute le jeu dans Games Manager et choisis ses champs à partir d’une carte synchronisée. Termine ces étapes avant de scanner."
+          "text": "Pour un jeu absent des catalogues publiés : ouvre <code>/app/admin</code>, synchronise son catalogue de cartes et attends la fin de la vectorisation, puis ajoute le jeu dans Games Manager et choisis ses champs à partir d’une carte synchronisée."
         },
         "admins": {
           "text": "Facultatif : fais d'un autre utilisateur un administrateur de la plateforme. Il n'y a pas encore d'écran pour ça."
+        },
+        "catalogs": {
+          "text": "Ajoute des jeux de cartes ou des langues quand tu veux. Les catalogues sont prêts à scanner : rien n'est synchronisé ni vectorisé sur ton serveur."
+        },
+        "catalogsCoolify": {
+          "text": "Installe les catalogues de cartes : ouvre le terminal du conteneur <code>server</code> et lance ceci avec les jeux et les langues voulus. <code>--list</code> montre ce qui est publié."
         }
       }
     },
     "prices": {
-      "label": "Prix",
-      "title": "Planifier la synchronisation des prix",
-      "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom. Synchronise une fois par jour, jamais plus : les sources bloquent les installations trop insistantes.",
+      "label": "Mises à jour",
+      "title": "Prix et mises à jour des cartes",
+      "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom, et les catalogues de cartes sont republiés chaque nuit. Mets à jour une fois par jour, jamais plus : les sources bloquent les installations qui interrogent trop souvent.",
       "steps": {
-        "cron": {
-          "text": "Ajoute ceci avec <code>crontab -e</code>, en remplaçant <code>/opt/mault</code> par le dossier de ton <code>docker-compose.yml</code>.",
-          "note": "Les exécutions échouées ne sont pas relancées. La prochaine exécution quotidienne rattrape."
-        },
-        "firstPull": {
-          "text": "Après ta première synchronisation de jeu, lance la commande une fois à la main. Les cartes n'ont pas de prix avant. Les journaux vont dans <code>/var/log/mault-prices.log</code>."
+        "nightly": {
+          "text": "Si tu as choisi les mises à jour quotidiennes, le conteneur <code>jobs</code> met à jour tes catalogues de cartes puis les prix chaque jour à l’heure choisie (4 h sauf si tu en as choisi une autre). Relance l’installation pour la changer. L’installation récupère aussi les prix une fois, juste après les catalogues.",
+          "note": "Les exécutions échouées ne sont pas relancées. La nuit suivante rattrape le retard."
         },
         "coolify": {
           "text": "Dans <code>Scheduled Tasks</code>, ajoute cette commande avec le conteneur <code>server</code> et la fréquence <code>0 4 * * *</code>.",
           "note": "Après ta première synchronisation de jeu, lance-la une fois depuis le terminal de <code>server</code>. Les exécutions échouées ne sont pas relancées."
+        },
+        "coolifyCatalogs": {
+          "text": "Ajoute une deuxième tâche avec cette commande et la fréquence <code>30 3 * * *</code>, pour que les catalogues de cartes se mettent à jour avant les prix."
         }
       }
     },
     "optional": {
       "label": "Extras",
       "title": "Fonctionnalités facultatives",
-      "description": "Chacune reste désactivée tant que ses variables ne sont pas définies. Redémarre ou redéploie après un changement.",
+      "description": "Chaque fonction reste désactivée tant que ses variables ne sont pas définies : dans .env, dans le dossier de Mault, ou dans l'environnement de Coolify. Redémarre ensuite Mault ou redéploie.",
       "steps": {
         "discord": {
-          "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis démarre avec le profil du bot."
+          "text": "Bot Discord : relance l'installation et réponds oui à la question sur Discord."
         },
         "discordCoolify": {
           "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis redéploie."
@@ -247,13 +229,13 @@
           "text": "Avant chaque mise à jour, récupère le dernier code et lance les migrations Neon."
         },
         "update": {
-          "text": "Récupère et reconstruis. Les migrations s'exécutent au démarrage."
+          "text": "Installe le dernier Mault. Il télécharge les images, lance les migrations et redémarre."
         },
         "updateCoolify": {
           "text": "Redéploie. Coolify récupère le dernier fichier compose et l'image actuelle de ton tag."
         },
         "backup": {
-          "text": "Sauvegarde régulièrement le volume <code>mault-postgres</code>."
+          "text": "Enregistre une sauvegarde de la base de données dans un fichier. Garde <code>.env</code> avec elle."
         },
         "backupCoolify": {
           "text": "Conserve le volume <code>mault-postgres</code> d'un redéploiement à l'autre et sauvegarde-le régulièrement."
@@ -296,7 +278,7 @@
     "neon": {
       "label": "Neon",
       "title": "Configurer Neon",
-      "description": "Neon héberge la base, la connexion et le stockage des fichiers. Les conteneurs ne migrent jamais Neon, c'est donc toi qui lances les migrations.",
+      "description": "Neon héberge la base de données, la connexion et le stockage des fichiers.",
       "steps": {
         "project": {
           "text": "Crée un projet sur <code>console.neon.tech</code> et exécute ceci dans son éditeur SQL."
@@ -311,13 +293,13 @@
           "text": "Crée un bucket dans le stockage objet de Neon et copie son nom, son endpoint S3, sa région et ses clés dans <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code>."
         },
         "envCompose": {
-          "text": "Colle ces valeurs dans <code>.env</code>."
+          "text": "Garde ces valeurs sous la main : l'installation te les demande et lance les migrations pour toi."
         },
         "clone": {
           "text": "Sur une machine avec Node.js, clone le dépôt, copie la configuration d'exemple Neon et règle <code>DATABASE_URL</code>."
         },
         "migrate": {
-          "text": "Lance les migrations.",
+          "text": "Lance les migrations. Les conteneurs ne migrent jamais Neon eux-mêmes.",
           "note": "Recommence avant chaque mise à jour."
         }
       }

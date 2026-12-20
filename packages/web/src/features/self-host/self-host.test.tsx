@@ -327,9 +327,8 @@ describe("existing hosting paths", () => {
           }).map((s) => s.key),
         ).toEqual([
           "requirements",
-          ...(host === "compose" ? ["configure"] : []),
           ...(auth === "neon" ? ["neon"] : []),
-          host === "compose" ? "start" : "coolify",
+          ...(host === "compose" ? ["configure", "start"] : ["coolify"]),
           "firstRun",
           "prices",
           "optional",
@@ -337,6 +336,26 @@ describe("existing hosting paths", () => {
         ]);
       });
     }
+  it("runs Docker Compose through the setup command", () => {
+    const { container } = renderGuide("/self-host?host=compose&auth=local");
+    expect(container.textContent).toContain("npx @maultxyz/mault setup");
+    expect(container.textContent).toContain("npx @maultxyz/mault catalogs");
+    expect(container.textContent).toContain("npx @maultxyz/mault update");
+    expect(container.textContent).toContain("npx @maultxyz/mault backup");
+    expect(container.textContent).not.toContain("git clone");
+    expect(container.textContent).not.toContain("crontab");
+    expect(container.textContent).not.toContain("import-card-catalogs.js");
+  });
+  it("installs card catalogs from the server container on Coolify", () => {
+    const { container } = renderGuide("/self-host?host=coolify&auth=local");
+    expect(container.textContent).toContain(
+      "node packages/server/dist/scripts/import-card-catalogs.js --games=mtg --languages=en",
+    );
+    expect(container.textContent).toContain(
+      "node packages/server/dist/scripts/import-card-catalogs.js --update",
+    );
+    expect(container.textContent).not.toContain("npx @maultxyz/mault");
+  });
 });
 describe("guide translations", () => {
   for (const [language, resource] of Object.entries({ en, de, fr }))

@@ -1,0 +1,111 @@
+name: CLI Release
+
+# Dispatched by hand from master only. Publishes the self-hosting CLI
+# (packages/cli) to npm as @maultxyz/mault, so `npx @maultxyz/mault` runs it.
+# Needs the NPM_TOKEN secret (an npm automation token that can publish to the
+# @maultxyz scope). A rollback moves npm's `latest` tag back to that version
+# instead of publishing, since npx always resolves `latest`.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      rollback_tag:
+        description: "Rollback: point npm's latest at this CLI tag (cli-vX.Y.Z) instead of publishing"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+    steps:
+      - name: Require master
+        if: github.ref_name != 'master'
+        run: |
+          echo "::error::CLI releases run from master, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: Check secrets
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::Set the NPM_TOKEN secret."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Roll back
+        if: inputs.rollback_tag != ''
+        run: |
+          if ! [[ "$ROLLBACK_TAG" =~ ^cli-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::$ROLLBACK_TAG is not a CLI release tag (cli-vX.Y.Z)."
+            exit 1
+          fi
+          npm dist-tag add "@maultxyz/mault@${BASH_REMATCH[1]}" latest
+          echo "npx @maultxyz/mault now runs ${BASH_REMATCH[1]}." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install dependencies
+        if: inputs.rollback_tag == ''
+        run: pnpm install --frozen-lockfile --filter @magic-vault/shared --filter @maultxyz/mault
+
+      - name: Test
+        if: inputs.rollback_tag == ''
+        run: pnpm --filter @maultxyz/mault test
+
+      - name: Set version
+        if: inputs.rollback_tag == ''
+        id: version
+        working-directory: packages/cli
+        run: |
+          VERSION=$(npm version "${{ inputs.bump }}" --no-git-tag-version | sed 's/^v//')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        if: inputs.rollback_tag == ''
+        run: pnpm --filter @maultxyz/mault build
+
+      - name: Publish
+        if: inputs.rollback_tag == ''
+        working-directory: packages/cli
+        run: npm publish --access public --provenance
+
+      - name: Commit and tag CLI version
+        if: inputs.rollback_tag == ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add packages/cli/package.json
+          git commit -m "chore(release): cli v$VERSION [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git tag "cli-v$VERSION"
+          git push --atomic origin "HEAD:${{ github.ref_name }}" "refs/tags/cli-v$VERSION"
+          echo "Published @maultxyz/mault $VERSION: https://www.npmjs.com/package/@maultxyz/mault" >> "$GITHUB_STEP_SUMMARY"

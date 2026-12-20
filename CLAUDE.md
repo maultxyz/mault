@@ -16,6 +16,8 @@ pnpm --filter @magic-vault/web test            # Vitest + jsdom + Testing Librar
 pnpm --filter @magic-vault/shortener test      # node:test via tsx
 pnpm --filter @magic-vault/chrome-extension build # MV3 extension -> packages/chrome-extension/dist (load unpacked)
 pnpm --filter @magic-vault/chrome-extension test  # node:test via tsx
+pnpm --filter @maultxyz/mault test             # self-hosting CLI (packages/cli), node:test via tsx
+pnpm --filter @magic-vault/server catalogs:import -- --games=mtg # install published card catalogs into DATABASE_URL
 python3 -m unittest scripts.pi.controller.test_controller scripts.pi.controller.test_detection_hardware # GPIO controller, mocked hardware
 python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py' # Pi camera, installer, updater, mocked system commands
 pnpm --filter @magic-vault/server db:generate  # migration from schema.ts changes (db:migrate, db:push for local iteration)
@@ -78,7 +80,7 @@ pnpm + Turborepo, one root `.env`:
 - `shared`: types, constants, zod schemas, rule engine, vision, serial protocol; no build.
 - `server`: Hono 4, Drizzle, Postgres.
 - `web`: React 19 SPA. The Vite proxy strips `/api`, so server routes have no `/api` prefix.
-- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool).
+- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool), `cli` (`@maultxyz/mault` on npm: the `npx` self-hosting wizard over the published images; English only, imports `shared` by relative path).
 - `tutorials`: Playwright + Remotion, English only, never deployed.
 
 ## Server
@@ -128,7 +130,7 @@ pnpm + Turborepo, one root `.env`:
 - Mutating routes open their transaction with `auditedQuery(c, (tx, audit) => ...)` (`businessQuery` and `/v1` `auditedApiKeyQuery` build on it) and record in that transaction with `audit.record`/`logActivity(audit, ...)`; background jobs use `automaticAuditRecorder`.
 - Every write to a tracked `collection_cards` field goes through `withCardAudit` (`lib/audit/card-changes.ts`); scan saves skip the snapshots (placement on add passes `null`, re-sort records directly).
 - `audit_log` has no foreign keys and outlives what it describes; only whole-org purges delete it. Configuration history endpoints read it and keep their response shapes.
-- Instance data sections (`lib/data-sections.ts`, admin App settings, flag `dataSectionSwitches`) can switch off change history: the recorder then keeps only `AUDIT_ACTIONS_READ_BY_OTHER_FEATURES`, so an action a feature reads back (limits, reverts, pick runs) joins that list.
+- Instance data sections (`lib/data-sections.ts`, admin App settings, flag `dataSectionSwitches`) can switch off change history: the recorder then keeps only `AUDIT_ACTIONS_READ_BY_OTHER_FEATURES`, so an action a feature reads back (limits, reverts, pick runs) joins that list. The CLI asks for the same switches (`DATA_SECTION_CHOICES` in `packages/cli`, kept in step with `DATA_SECTION_KEYS`; `matchValidation` is hosted-only) and saves them through `scripts/data-sections.ts`, which also turns `dataSectionSwitches` on for everyone when a section is off; the server reads them only at startup, so the CLI restarts it.
 
 ### Caches and in-process state
 
@@ -201,6 +203,7 @@ pnpm + Turborepo, one root `.env`:
 - Pruning runs only after a complete fetch: a source that skips cards on errors calls `markSyncFetchIncomplete`; prunes over `SYNC_PRUNE_MAX_SHARE_OF_STORED_CARDS` are refused.
 - Catalog images are embedded portrait (`toPortraitCardImage` turns landscape 90° clockwise); a no-detection fallback crop is portrait too (`getDefaultCardDewarpContour`).
 - Every embedding write stamps `CARD_EMBEDDING_VERSION`; bump it when normalization or embedding input changes. Swapping the embedding model is a breaking migration.
+- Self-hosted installs import catalogs from the `card-catalogs` release (`card-catalog-sync.yml` publish job, `lib/card-catalogs/`, shared `card-catalogs.ts`) instead of syncing. Imports refuse a manifest with another `CARD_EMBEDDING_VERSION` or `PRINTING_MARK_VERSION`; a new `cards` column the import must copy, or any change to the file format, bumps `CARD_CATALOG_FORMAT_VERSION`. Match flags are never exported (the import sets `updated_at`, so they refill).
 
 ### Collection cards
 
@@ -521,7 +524,7 @@ Structure and loading:
 - Only `common` i18n loads at startup; a route using a namespace in `ROUTE_LOADED_NAMESPACES` wraps its loader in `withNamespaces()`.
 - First paint on `/app/home`: queries Home doesn't show wait for `useSecondaryRequestsEnabled()`.
 - `/overview` and `/overview/widgets` never poll.
-- Public marketing pages render outside the app's `QueryClientProvider`.
+- Public marketing pages render outside the app's `QueryClientProvider`. Runtime `VITE_MARKETING_PAGES=false` (CLI installs, off by default there; unset keeps them) hides them: `/` opens the app, the other marketing paths redirect to the same path on mault.xyz (`HostedMarketingPageRedirect`), legal pages stay, and the prerender guard script clears their static HTML before it shows.
 - `VITE_*` config is runtime: read it through `runtimeEnv()`, never `import.meta.env.VITE_*`.
 - Code loaded by `vite.config.ts` imports `shared` by relative path, never `@magic-vault/shared` (`ERR_MODULE_NOT_FOUND`). Type-only imports are fine.
 - `shared`'s `sideEffects` lists only `schemas/public-api.schema.ts`; a new shared module with import-time effects must be added.
@@ -629,6 +632,7 @@ Sign-in:
 - The web image rebuilds only when its change filter matches: add any new file the image copies to that filter. A new file the Pi bundle copies goes in `BUNDLE_SOURCES` in `pi-release.yml`.
 - A release with `deploy_to_coolify` off tags the work as released, so the next release won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).
 - Every release workflow takes a `rollback_tag`. Desktop, firmware and mobile rebuild the tag under the next version (updaters and stores never take a lower one).
+- `cli-release.yml` is dispatched by hand from master, publishes `packages/cli` to npm (`NPM_TOKEN`) and owns its version; its rollback moves npm's `latest` dist-tag. CLI installs run `docker-compose-coolify.yml` from master (or the pinned tag) plus a generated override: it has no `env_file`, so a server variable self-hosters set must be listed in its `environment`.
 - `chrome-extension-release.yml` is dispatched by hand from master, only builds the store zip (uploaded by hand) and owns the extension's version in both `package.json` and `static/manifest.json`.
 - `mobile-release.yml` builds; on master it also submits iOS to App Store Connect (store ids from environment variables). Android is turned off there for now. The mobile version is bumped by hand.
 - Publishing identity is never committed (`MAULT_DESKTOP_APP_ID`, mobile bundle ids, `EAS_PROJECT_ID`, gitignored `packages/mobile/eas.json`).
