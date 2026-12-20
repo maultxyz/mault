@@ -635,11 +635,8 @@
     "missingPrices": "Some cards have no price, so the totals may be low.",
     "library": {
       "nothing": "Nothing",
-      "cardCount_one": "{{count}} card",
-      "cardCount_other": "{{count}} cards",
       "receivedOn": "Received on {{date}}",
       "answeredOn": "Answered on {{date}}",
-      "note": "“{{note}}”",
       "subtitle": "Trade offers sent through your trade links",
       "open": "Open",
       "answered": "Answered",
@@ -741,15 +738,10 @@
       "reservations": "My reservations"
     },
     "sent": {
-      "stats": {
-        "heading": "Sent offers"
-      },
       "title": "Sent trade offer",
       "unknownRecipient": "A shared link",
       "rowDetails": "{{wanted}} asked for · {{offered}} offered",
       "loadFailed": "Couldn't load your sent offers.",
-      "emptyTitle": "No sent offers yet",
-      "emptyDescription": "Offers you send from someone's trade link while logged in show up here.",
       "detailTitle": "Your offer to {{name}}",
       "detailDescription": "Sent on {{date}}",
       "answeredOn": "Answered on {{date}}",

@@ -635,11 +635,8 @@
     "missingPrices": "Certaines cartes n'ont pas de prix, les totaux peuvent donc être bas.",
     "library": {
       "nothing": "Rien",
-      "cardCount_one": "{{count}} carte",
-      "cardCount_other": "{{count}} cartes",
       "receivedOn": "Reçue le {{date}}",
       "answeredOn": "Répondue le {{date}}",
-      "note": "« {{note}} »",
       "subtitle": "Offres d'échange reçues via vos liens d'échange",
       "open": "En cours",
       "answered": "Répondues",
@@ -741,15 +738,10 @@
       "reservations": "Mes réservations"
     },
     "sent": {
-      "stats": {
-        "heading": "Offres envoyées"
-      },
       "title": "Offre d'échange envoyée",
       "unknownRecipient": "Un lien partagé",
       "rowDetails": "{{wanted}} demandées · {{offered}} proposées",
       "loadFailed": "Impossible de charger vos offres envoyées.",
-      "emptyTitle": "Aucune offre envoyée",
-      "emptyDescription": "Les offres que vous envoyez depuis un lien d'échange en étant connecté apparaissent ici.",
       "detailTitle": "Votre offre à {{name}}",
       "detailDescription": "Envoyée le {{date}}",
       "answeredOn": "Répondue le {{date}}",

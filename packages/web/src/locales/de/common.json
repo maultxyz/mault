@@ -635,11 +635,8 @@
     "missingPrices": "Einige Karten haben keinen Preis, die Summen können daher zu niedrig sein.",
     "library": {
       "nothing": "Nichts",
-      "cardCount_one": "{{count}} Karte",
-      "cardCount_other": "{{count}} Karten",
       "receivedOn": "Eingegangen am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
-      "note": "„{{note}}“",
       "subtitle": "Tauschangebote über deine Tauschlinks",
       "open": "Offen",
       "answered": "Beantwortet",
@@ -741,15 +738,10 @@
       "reservations": "Meine Reservierungen"
     },
     "sent": {
-      "stats": {
-        "heading": "Gesendete Angebote"
-      },
       "title": "Gesendetes Tauschangebot",
       "unknownRecipient": "Ein geteilter Link",
       "rowDetails": "{{wanted}} angefragt · {{offered}} angeboten",
       "loadFailed": "Deine gesendeten Angebote konnten nicht geladen werden.",
-      "emptyTitle": "Noch keine gesendeten Angebote",
-      "emptyDescription": "Angebote, die du angemeldet über einen Tauschlink sendest, erscheinen hier.",
       "detailTitle": "Dein Angebot an {{name}}",
       "detailDescription": "Gesendet am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
