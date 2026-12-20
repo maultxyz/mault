@@ -9,6 +9,7 @@ import {
 } from "../src/lib/data-sections";
 import { buildEnvValues, parseEnvFile, serializeEnvFile } from "../src/lib/env-file";
 import type { InstallConfig } from "../src/lib/interfaces/install";
+import { senderAddress } from "../src/lib/prompt";
 
 const config: InstallConfig = {
   imageTag: "latest",
@@ -46,13 +47,13 @@ test("env files round trip, including values that need quotes", () => {
 });
 
 test("secrets are generated once and kept on reruns", () => {
-  const first = buildEnvValues({ config, neon: null, discord: null }, new Map(), fakeRandomHex);
+  const first = buildEnvValues({ config, neon: null, discord: null, email: null }, new Map(), fakeRandomHex);
   assert.equal(first.get("POSTGRES_PASSWORD")?.length, 64);
   assert.match(first.get("CARD_API_USER_AGENT") ?? "", /^MaultSelfHosted-\d{8}\/1\.0$/);
   assert.equal(first.get("AUTH_PROVIDER"), "local");
   assert.equal(first.get("MAULT_HOSTING"), "self");
   const second = buildEnvValues(
-    { config: { ...config, inviteOnlySignUp: true }, neon: null, discord: null },
+    { config: { ...config, inviteOnlySignUp: true }, neon: null, discord: null, email: null },
     new Map([...first, ["CUSTOM", "kept"]]),
     fakeRandomHex,
   );
@@ -68,7 +69,7 @@ test("neon settings are written and removed when switching back", () => {
     dataApiUrl: "https://data.neon",
   };
   const withNeon = buildEnvValues(
-    { config: { ...config, database: "neon", inviteOnlySignUp: true }, neon, discord: null },
+    { config: { ...config, database: "neon", inviteOnlySignUp: true }, neon, discord: null, email: null },
     new Map(),
     fakeRandomHex,
   );
@@ -76,7 +77,7 @@ test("neon settings are written and removed when switching back", () => {
   assert.equal(withNeon.get("VITE_NEON_AUTH_URL"), neon.authUrl);
   assert.equal(withNeon.get("DATABASE_SSL"), "true");
   assert.equal(withNeon.get("LOCAL_AUTH_INVITE_ONLY_SIGN_UP"), "false");
-  const local = buildEnvValues({ config, neon: null, discord: null }, withNeon, fakeRandomHex);
+  const local = buildEnvValues({ config, neon: null, discord: null, email: null }, withNeon, fakeRandomHex);
   assert.equal(local.has("DATABASE_URL"), false);
   assert.equal(local.has("NEON_AUTH_URL"), false);
   assert.equal(local.get("DATABASE_SSL"), "false");
@@ -97,6 +98,16 @@ test("the override publishes the right port for each way in", () => {
   assert.doesNotMatch(domain, /^ {2}web:$/m);
   assert.match(domain, /"--from", "mault\.example\.com", "--to", "web:80"/);
   assert.match(domain, /caddy-data:/);
+});
+
+test("the override keeps the Discord bot and shortener from starting unless the bot is on", () => {
+  const withoutBot = buildComposeOverride(config);
+  assert.match(withoutBot, /^ {2}bot:\n {4}profiles: \["switched-off"\]$/m);
+  assert.match(withoutBot, /^ {2}shortener:\n {4}profiles: \["switched-off"\]$/m);
+
+  const withBot = buildComposeOverride({ ...config, discordBot: true });
+  assert.doesNotMatch(withBot, /^ {2}bot:$/m);
+  assert.match(withBot, /^ {2}shortener:$/m);
 });
 
 test("compose files come from master for moving tags and from the tag otherwise", () => {
@@ -120,8 +131,24 @@ test("data section choices are read from the script output and summarized", () =
 });
 
 test("the public website is off unless chosen", () => {
-  const off = buildEnvValues({ config, neon: null, discord: null }, new Map(), fakeRandomHex);
+  const off = buildEnvValues({ config, neon: null, discord: null, email: null }, new Map(), fakeRandomHex);
   assert.equal(off.get("VITE_MARKETING_PAGES"), "false");
-  const on = buildEnvValues({ config: { ...config, marketingPages: true }, neon: null, discord: null }, off, fakeRandomHex);
+  const on = buildEnvValues({ config: { ...config, marketingPages: true }, neon: null, discord: null, email: null }, off, fakeRandomHex);
   assert.equal(on.get("VITE_MARKETING_PAGES"), "true");
+});
+
+test("Resend settings are written and removed when email is turned off", () => {
+  const email = { resendApiKey: "re_123", fromAddress: "Mault <mault@example.com>" };
+  const on = buildEnvValues({ config, neon: null, discord: null, email }, new Map(), fakeRandomHex);
+  assert.equal(on.get("RESEND_API_KEY"), "re_123");
+  assert.equal(on.get("RESEND_FROM_EMAIL"), "Mault <mault@example.com>");
+  const off = buildEnvValues({ config, neon: null, discord: null, email: null }, on, fakeRandomHex);
+  assert.equal(off.has("RESEND_API_KEY"), false);
+  assert.equal(off.has("RESEND_FROM_EMAIL"), false);
+  assert.equal(parseEnvFile(serializeEnvFile(on)).get("RESEND_FROM_EMAIL"), "Mault <mault@example.com>");
+
+  assert.equal(senderAddress("mault@example.com"), undefined);
+  assert.equal(senderAddress("Mault <mault@example.com>"), undefined);
+  assert.notEqual(senderAddress("mault"), undefined);
+  assert.notEqual(senderAddress("Mault <mault>"), undefined);
 });

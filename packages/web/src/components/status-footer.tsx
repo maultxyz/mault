@@ -12,7 +12,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { gameCoverageQueryOptions } from "@/features/games/api/games";
 import { useHealthQuery } from "@/features/health/api/health";
+import { GAMES_ADMIN_PATH } from "@/lib/constants/games";
+import { useQuery } from "@tanstack/react-query";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
 import { useCommLog, useSerial } from "@/features/scanner/api/use-serial";
@@ -94,7 +97,7 @@ function SyncStatusItem() {
   const visible =
     status !== "idle" &&
     status !== "cancelled" &&
-    pathname !== "/app/admin/cards";
+    pathname !== GAMES_ADMIN_PATH;
   if (!visible) return null;
 
   const dot =
@@ -126,7 +129,7 @@ function SyncStatusItem() {
   return (
     <Tooltip>
       <TooltipTrigger
-        onClick={isStaff ? () => navigate("/app/admin/cards") : undefined}
+        onClick={isStaff ? () => navigate(GAMES_ADMIN_PATH) : undefined}
         className={`flex items-center gap-1.5 transition-colors min-w-0 ${
           isStaff ? "cursor-pointer hover:text-foreground" : "cursor-default"
         }`}
@@ -303,6 +306,39 @@ function HealthStatusItem() {
   );
 }
 
+function NoCardGamesStatusItem() {
+  const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { isStaff } = useRole();
+  const { data: coverage } = useQuery(gameCoverageQueryOptions);
+
+  const hasCardGames = coverage?.some((game) => game.cardCount > 0) ?? true;
+  if (hasCardGames || pathname === GAMES_ADMIN_PATH) return null;
+
+  const tooltip = isStaff
+    ? t("statusFooter.noCardGamesTooltip")
+    : t("statusFooter.noCardGamesMemberTooltip");
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        onClick={isStaff ? () => navigate(GAMES_ADMIN_PATH) : undefined}
+        className={`flex items-center gap-1.5 transition-colors ${
+          isStaff ? "cursor-pointer hover:text-foreground" : "cursor-default"
+        }`}
+      >
+        <StatusDot variant="error" />
+        <span className="text-xs text-foreground/70">
+          {t("statusFooter.noCardGames")}
+        </span>
+        <span className="sr-only">{tooltip}</span>
+      </TooltipTrigger>
+      <TooltipContent side="top">{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function StatusFooter() {
   const { t } = useTranslation("common");
   const { status: cameraStatus } = useCameraContext();
@@ -337,6 +373,7 @@ export function StatusFooter() {
         <SorterStatusItem />
         <SyncStatusItem />
         <HealthStatusItem />
+        <NoCardGamesStatusItem />
       </div>
       {totalCount > 0 && (
         <>

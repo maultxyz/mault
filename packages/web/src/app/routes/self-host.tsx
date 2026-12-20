@@ -32,11 +32,8 @@ export default function SelfHostPage() {
   );
   const isBoardHost = SELF_HOST_BOARD_HOSTS.includes(host);
   const commandGroups = useMemo(
-    () =>
-      isBoardHost
-        ? visibleSelfHostCommandGroups({ host, auth, sorter, board })
-        : [],
-    [isBoardHost, host, auth, sorter, board],
+    () => visibleSelfHostCommandGroups({ host, auth, sorter, board }),
+    [host, auth, sorter, board],
   );
   const toc = useSelfHostToc(sections, checked, commandGroups.length > 0);
   const selectionItems = [
@@ -79,6 +76,7 @@ export default function SelfHostPage() {
       {commandGroups.length > 0 && (
         <SelfHostCommandReference
           groups={commandGroups}
+          copyKey={isBoardHost ? "board" : "cli"}
           step={String(sections.length + 2).padStart(2, "0")}
         />
       )}

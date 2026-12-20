@@ -132,7 +132,7 @@ describe("Pi/Linux self-host guide", () => {
     ).getAllByRole("checkbox")[0];
     fireEvent.click(check);
     expect(check).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     fireEvent.click(radio("Pi/Linux"));
     expect(
       within(
@@ -172,7 +172,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(container.querySelector("#piInstall")?.textContent).toContain(
       "mault-pi.img.xz",
     );
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     expect(
       screen.queryByRole("radiogroup", { name: en.setup.sorter.label }),
     ).not.toBeInTheDocument();
@@ -311,7 +311,7 @@ describe("linked Pi guide", () => {
     const params = new URLSearchParams(window.location.search);
     expect(params.get("host")).toBe("pi");
     expect(params.get("board")).toBe("orange-pi-zero4");
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     expect(new URLSearchParams(window.location.search).has("board")).toBe(false);
   });
 });
@@ -342,6 +342,11 @@ describe("existing hosting paths", () => {
     expect(container.textContent).toContain("npx @maultxyz/mault catalogs");
     expect(container.textContent).toContain("npx @maultxyz/mault update");
     expect(container.textContent).toContain("npx @maultxyz/mault backup");
+    const commands = within(container.querySelector("#commands") as HTMLElement);
+    expect(commands.getByText(en.commands.cli.title)).toBeInTheDocument();
+    expect(commands.getByText("npx @maultxyz/mault uninstall")).toBeInTheDocument();
+    expect(commands.getByText("npx @maultxyz/mault catalogs list")).toBeInTheDocument();
+    expect(commands.queryByText(/sudo mault/)).not.toBeInTheDocument();
     expect(container.textContent).not.toContain("git clone");
     expect(container.textContent).not.toContain("crontab");
     expect(container.textContent).not.toContain("import-card-catalogs.js");
@@ -355,6 +360,7 @@ describe("existing hosting paths", () => {
       "node packages/server/dist/scripts/import-card-catalogs.js --update",
     );
     expect(container.textContent).not.toContain("npx @maultxyz/mault");
+    expect(container.querySelector("#commands")).toBeNull();
   });
 });
 describe("guide translations", () => {
@@ -377,7 +383,11 @@ describe("guide translations", () => {
               translations.exists(`selfhost:setup.${group}.${value}.${field}`),
             ).toBe(true);
       }
-      expect(translations.exists("selfhost:commands.title")).toBe(true);
+      for (const copyKey of ["board", "cli"])
+        for (const field of ["title", "description"])
+          expect(
+            translations.exists(`selfhost:commands.${copyKey}.${field}`),
+          ).toBe(true);
       for (const group of SELF_HOST_COMMAND_GROUPS) {
         expect(
           translations.exists(`selfhost:commands.groups.${group.key}.title`),

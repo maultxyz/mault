@@ -35,6 +35,12 @@ export function domainName(value: string | undefined): string | undefined {
     : "Enter a domain name only, like mault.example.com.";
 }
 
+export function senderAddress(value: string | undefined): string | undefined {
+  return /^([^<>@]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/.test(value?.trim() ?? "")
+    ? undefined
+    : "Enter an address like mault@example.com or Mault <mault@example.com>.";
+}
+
 export function portNumber(value: string | undefined): string | undefined {
   const port = Number(value);
   return Number.isInteger(port) && port > 0 && port < 65536 ? undefined : "Enter a port from 1 to 65535.";

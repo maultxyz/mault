@@ -31,9 +31,11 @@ export function resolveInstallDirectory(requested: string | undefined): string {
 }
 
 export async function readInstallConfig(directory: string): Promise<InstallConfig> {
-  return JSON.parse(
+  const config = JSON.parse(
     await readFile(path.join(directory, INSTALL_CONFIG_FILE_NAME), "utf8"),
   ) as InstallConfig;
+  config.discordBot ??= Boolean((await readEnvValues(directory)).get("DISCORD_BOT_TOKEN"));
+  return config;
 }
 
 export async function readEnvValues(directory: string): Promise<Map<string, string>> {

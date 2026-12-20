@@ -7,6 +7,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 export function SelfHostCommandReference({
   groups,
+  copyKey,
   step,
 }: SelfHostCommandReferenceProps) {
   const { t } = useTranslation("selfhost");
@@ -20,12 +21,12 @@ export function SelfHostCommandReference({
         id={SELF_HOST_COMMANDS_ANCHOR}
         step={step}
         eyebrow={t("commands.label")}
-        heading={t("commands.title")}
+        heading={t(`commands.${copyKey}.title`)}
       >
         <p className="text-sm/relaxed text-foreground/70">
           <Trans
             t={t}
-            i18nKey="commands.description"
+            i18nKey={`commands.${copyKey}.description`}
             components={{
               code: <code className={MARKETING_INLINE_CODE_CLASS} />,
             }}

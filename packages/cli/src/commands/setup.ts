@@ -26,6 +26,7 @@ import {
   DEFAULT_IMAGE_TAG,
   DEFAULT_INSTALL_DIRECTORY,
   NEON_SETUP_STEPS,
+  RESEND_SETUP_STEPS,
 } from "../lib/constants/install";
 import {
   dockerComposeVersion,
@@ -39,6 +40,7 @@ import type {
   CommandOptions,
   DatabaseChoice,
   DiscordSettings,
+  EmailSettings,
   InstallConfig,
   NeonSettings,
 } from "../lib/interfaces/install";
@@ -56,6 +58,7 @@ import {
   portNumber,
   postgresUrl,
   requiredText,
+  senderAddress,
   trimmedUrl,
 } from "../lib/prompt";
 import { chooseCatalogs, importCatalogs } from "./catalogs";
@@ -194,6 +197,37 @@ async function askDiscord(existing: ReadonlyMap<string, string>): Promise<Discor
   return { botToken: botToken.trim(), clientId: clientId.trim() };
 }
 
+async function askEmail(existing: ReadonlyMap<string, string>): Promise<EmailSettings | null> {
+  const wantsEmail = answered(
+    await confirm({
+      message:
+        "Send password reset and invite emails through Resend? (otherwise invites are shared as links and passwords can't be reset by email)",
+      initialValue: existing.has("RESEND_API_KEY"),
+    }),
+  );
+  if (!wantsEmail) return null;
+  note(RESEND_SETUP_STEPS.map((step, index) => `${index + 1}. ${step}`).join("\n"), "Set up Resend");
+  const existingKey = existing.get("RESEND_API_KEY");
+  const enteredKey = answered(
+    await password({
+      message: existingKey ? "Resend API key (leave empty to keep the saved one)" : "Resend API key (re_...)",
+      validate: existingKey ? undefined : requiredText,
+    }),
+  );
+  const fromAddress = answered(
+    await text({
+      message: "Send emails from (an address on your verified domain)",
+      initialValue: existing.get("RESEND_FROM_EMAIL"),
+      placeholder: "Mault <mault@example.com>",
+      validate: senderAddress,
+    }),
+  );
+  return {
+    resendApiKey: enteredKey?.trim() || existingKey || "",
+    fromAddress: fromAddress.trim(),
+  };
+}
+
 async function askDailyJobs(
   existing: InstallConfig | null,
   timeZone: string,
@@ -242,6 +276,7 @@ function summary(
   config: InstallConfig,
   catalogs: CatalogChoice | null,
   discord: DiscordSettings | null,
+  email: EmailSettings | null,
 ): string {
   return [
     `Folder:       ${directory}`,
@@ -249,6 +284,7 @@ function summary(
     `Address:      ${config.publicUrl}${config.access === "domain" ? " (HTTPS by Caddy)" : ""}`,
     `Website:      ${config.marketingPages ? "public pages and the app" : "the app only (opens on sign-in)"}`,
     `Sign-up:      ${config.database === "neon" ? "Neon Auth" : config.inviteOnlySignUp ? "first account, then invitations only" : "open"}`,
+    `Email:        ${config.database === "neon" ? "sent by Neon Auth" : email ? `Resend, from ${email.fromAddress}` : "off (invites as links)"}`,
     `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
     `Daily sync:   ${config.dailyJobs ? `card data and prices at ${formatHour(config.dailyJobsHour)} (${config.timeZone})` : "off"}`,
     `Data kept:    ${dataSectionsSummary(config.disabledDataSections ?? [])}`,
@@ -298,17 +334,25 @@ async function saveDataSections(directory: string, disabledKeys: readonly string
   }
 }
 
-async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<void> {
+async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<boolean> {
   try {
     log.step("Installing card catalogs (this can take a few minutes for big games)");
     await importCatalogs(directory, catalogs);
+  } catch (error) {
+    log.error(
+      `No card games were installed. ${error instanceof Error ? error.message : String(error)} Mault is running; install them with \`mault catalogs\`.`,
+    );
+    return false;
+  }
+  try {
     log.step("Pulling prices for the first time");
     await runServerScript(directory, "sync-prices", [`--games=${catalogs.gameKeys.join(",")}`]);
   } catch (error) {
     log.warn(
-      `${error instanceof Error ? error.message : String(error)} Mault is running; try again with \`mault catalogs\`.`,
+      `Couldn't pull prices yet. ${error instanceof Error ? error.message : String(error)} The daily sync tries again.`,
     );
   }
+  return true;
 }
 
 function finalNote(directory: string, config: InstallConfig): string {
@@ -378,6 +422,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
         initialValue: existingConfig?.inviteOnlySignUp ?? accessSettings.access !== "network",
       }),
     );
+  const email = database === "local" ? await askEmail(existingEnv) : null;
   const marketingPages = answered(
     await confirm({
       message:
@@ -401,8 +446,9 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     timeZone,
     disabledDataSections,
     marketingPages,
+    discordBot: discord !== null,
   };
-  note(summary(directory, config, catalogs, discord), "Ready to start");
+  note(summary(directory, config, catalogs, discord, email), "Ready to start");
   const confirmed = answered(
     await confirm({ message: "Write these settings and start Mault?", initialValue: true }),
   );
@@ -411,14 +457,14 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     return;
   }
 
-  await writeInstall(directory, { config, neon, discord });
+  await writeInstall(directory, { config, neon, discord, email });
   log.success(`Settings written to ${directory}.`);
   log.step("Downloading and starting Mault (the first start takes a few minutes)");
   await startStack(directory, config);
   log.success("Mault is running.");
   await saveDataSections(directory, disabledDataSections);
-  if (catalogs) await installCatalogsAndPrices(directory, catalogs);
+  const catalogsInstalled = catalogs ? await installCatalogsAndPrices(directory, catalogs) : true;
 
   note(finalNote(directory, config), "Next steps");
-  outro("Done.");
+  outro(catalogsInstalled ? "Done." : "Mault is running, but without card games: see the error above.");
 }

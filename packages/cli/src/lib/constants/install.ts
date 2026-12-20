@@ -41,6 +41,12 @@ export const CADDY_IMAGE = "caddy:2";
 
 export const SERVER_SCRIPTS_DIRECTORY = "packages/server/dist/scripts";
 
+export const DISCORD_BOT_SERVICE = "bot";
+
+export const SERVICES_NEVER_STARTED = ["shortener"];
+
+export const SWITCHED_OFF_SERVICE_PROFILE = "switched-off";
+
 export const SECRET_ENV_KEYS = [
   "POSTGRES_PASSWORD",
   "IMPERSONATION_SECRET",
@@ -58,6 +64,12 @@ export const NEON_SETUP_STEPS = [
   "Create a project at https://console.neon.tech and run: CREATE EXTENSION IF NOT EXISTS vector;",
   "Turn on Neon Auth (Dashboard > Auth) before the first start: the database rules use it.",
   "Copy the pooled connection string, the Neon Auth URL and the Data API URL.",
+];
+
+export const RESEND_SETUP_STEPS = [
+  "Sign up at https://resend.com (the free plan sends 3,000 emails a month).",
+  "Add and verify your domain under Domains, so emails can come from it.",
+  "Create an API key under API Keys with Sending access.",
 ];
 
 export const ENV_FILE_HEADER = [

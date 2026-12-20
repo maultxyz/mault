@@ -47,7 +47,7 @@ function generatedSecret(
 }
 
 export function buildEnvValues(
-  { config, neon, discord }: EnvSettings,
+  { config, neon, discord, email }: EnvSettings,
   existing: ReadonlyMap<string, string>,
   randomHex: (bytes: number) => string,
 ): Map<string, string> {
@@ -83,6 +83,13 @@ export function buildEnvValues(
   } else {
     values.delete("DISCORD_BOT_TOKEN");
     values.delete("DISCORD_CLIENT_ID");
+  }
+  if (email) {
+    values.set("RESEND_API_KEY", email.resendApiKey);
+    values.set("RESEND_FROM_EMAIL", email.fromAddress);
+  } else {
+    values.delete("RESEND_API_KEY");
+    values.delete("RESEND_FROM_EMAIL");
   }
   return values;
 }
