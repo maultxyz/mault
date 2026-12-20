@@ -16,6 +16,7 @@ export function SeasonalDecorSection() {
     <SettingsSection
       title={t("account.profile.seasonalDecor.heading")}
       description={t("account.profile.seasonalDecor.description")}
+      badge={t("settings.groups.device")}
     >
       <SelectField
         accessibilityLabel={label}

@@ -98,8 +98,11 @@ describe("HOTKEYS", () => {
   it("never gives an always-on shortcut the same keys as another shortcut", () => {
     const comboText = (id: HotkeyId) => JSON.stringify(HOTKEYS[id].keys);
     const ids = Object.keys(HOTKEYS) as HotkeyId[];
+    const selectionHotkeysOffWhileCardIsOpen: HotkeyId[] = ["clearSelection", "deleteSelection"];
     const clashes = ids
-      .filter((id) => HOTKEYS[id].group === "general" && id !== "clearSelection")
+      .filter(
+        (id) => HOTKEYS[id].group === "general" && !selectionHotkeysOffWhileCardIsOpen.includes(id),
+      )
       .flatMap((generalId) =>
         ids
           .filter((otherId) => otherId !== generalId && comboText(otherId) === comboText(generalId))

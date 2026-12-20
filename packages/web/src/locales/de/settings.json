@@ -78,9 +78,9 @@
     "description": "Markiert einen Scan automatisch als Foil. Nur für Drucke, die es als Foil und Nicht-Foil gibt, und nur solange die Foil-Einstellung des Scanners aus ist.",
     "starToggleLabel": "Magic-Foil-Stern lesen",
     "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit.",
-    "glintToggleLabel": "Foils an LED-Glanzpunkten erkennen",
-    "glintToggleDescription": "Benötigt einen Sortierer mit LED-Streifen, Firmware 2.14.0 oder neuer, eine gesperrte Kamerabelichtung und eine auf der Kameraseite kalibrierte Foil-Erkennung. Einzelne LEDs beleuchten die Karte nacheinander, während sie still liegt, und eine Karte, die wie eine Foil glänzt, wird als Foil gespeichert. Geprüft werden nur Drucke, die es in beiden Ausführungen gibt. Sie läuft nicht auf einem Raspberry-Pi-Host. Dauert ein paar Sekunden pro Karte.",
-    "glintNotCalibrated": "Auf {{sorters}} werden Foils noch nicht geprüft. Führe zuerst für jeden Sortierer auf der Kameraseite „Foil-Erkennung kalibrieren“ aus.",
+    "lightingToggleLabel": "Foils an LED-Farbverschiebung erkennen",
+    "lightingToggleDescription": "Benötigt einen Sortierer mit LED-Streifen, Firmware 2.14.0 oder neuer, eine gesperrte Kamerabelichtung und eine auf der Kameraseite kalibrierte Foil-Erkennung. Einzelne LEDs beleuchten die Karte nacheinander, während sie still liegt, und eine Karte, deren Farben sich wie bei einer Foil von LED zu LED ändern, wird als Foil gespeichert. Geprüft werden nur Drucke, die es in beiden Ausführungen gibt. Sie läuft nicht auf einem Raspberry-Pi-Host. Dauert ein paar Sekunden pro Karte.",
+    "lightingNotCalibrated": "Auf {{sorters}} werden Foils noch nicht geprüft. Führe zuerst für jeden Sortierer auf der Kameraseite „Foil-Erkennung kalibrieren“ aus.",
     "badge": "Vorschau"
   },
   "sorterLeds": {

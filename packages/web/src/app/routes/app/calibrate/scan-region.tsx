@@ -1,7 +1,7 @@
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useCameraSettingsDraft } from "@/features/calibration/api/use-camera-settings-draft";
 import { useSorterLedDraft } from "@/features/calibration/api/use-sorter-led-draft";
-import { useFoilGlintSettingsDraft } from "@/features/calibration/api/use-foil-glint-settings-draft";
+import { useFoilLightingSettingsDraft } from "@/features/calibration/api/use-foil-lighting-settings-draft";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useTranslation } from "react-i18next";
 import { SaveBar } from "@/components/save-bar";
@@ -17,7 +17,7 @@ export default function CalibrateScanRegionPage() {
 function CameraSettingsPage() {
   const cameraSettings = useCameraSettingsDraft();
   const sorterLeds = useSorterLedDraft();
-  const foilLightingSettings = useFoilGlintSettingsDraft();
+  const foilLightingSettings = useFoilLightingSettingsDraft();
   const toast = useStationToast();
   const { t } = useTranslation("calibration");
   const {

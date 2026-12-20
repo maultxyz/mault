@@ -1052,11 +1052,15 @@
       },
       "foilLightingCalibration": {
         "name": "Calibrage de la détection foil",
-        "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de reflet que la vérification foil par éclairage doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."
+        "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de variation de couleur que la vérification foil par LED doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."
+      },
+      "foilCalibrationWizard": {
+        "name": "Assistant de calibrage foil",
+        "description": "Guide pas à pas dans le calibrage de la détection foil sur la page Caméra : vérifie que la caméra et la trieuse sont prêtes, accompagne la pile foil puis la pile non foil et explique le résultat avant d'appliquer les réglages (web sur ordinateur uniquement)."
       },
       "foilLightingDetection": {
-        "name": "Détection des foils par reflets LED",
-        "description": "Ajoute aux réglages de scan un interrupteur Vérifier les foils par reflets LED, à côté du mouvement de la carte et du contrôle foil par éclairage ; une seule des trois vérifications peut être activée. Pendant les scans au trieur, allume une à une des LED de la bande, photographie la carte sous chacune et la marque foil d'après les reflets (web de bureau uniquement). Ne fonctionne que sur les trieurs dont le calibrage de la détection foil est enregistré, et nécessite donc aussi son flag. Ajoute quelques secondes par carte. Nécessite le firmware 2.14.0 et une exposition de la caméra réglée à la main."
+        "name": "Détection des foils par variation de couleur LED",
+        "description": "Ajoute aux réglages de scan un interrupteur Vérifier les foils par variation de couleur LED. Pendant les scans au trieur, allume une à une des LED de la bande, photographie la carte sous chacune et la marque foil quand ses couleurs changent d'une LED à l'autre (web de bureau uniquement). Ne fonctionne que sur les trieurs dont le calibrage de la détection foil est enregistré, et nécessite donc aussi son flag. Ajoute quelques secondes par carte. Nécessite le firmware 2.14.0 et une exposition de la caméra réglée à la main."
       },
       "cameraExposureLock": {
         "name": "Verrouillage de l'exposition et de la balance des blancs",

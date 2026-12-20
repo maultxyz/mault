@@ -32,7 +32,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
       "cardCorrectionConfirmation",
       { orgId, isStaff },
     );
-    const isFoilGlintCheckEnabled = isFeatureEnabled("foilLightingDetection", {
+    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingDetection", {
       orgId,
       isStaff,
     });
@@ -72,8 +72,8 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           sessionWrappedEnabled: row?.sessionWrappedEnabled ?? true,
           ocrEnabled: row?.ocrEnabled ?? false,
           highAccuracyScans: row?.highAccuracyScans ?? false,
-          ...(isFoilGlintCheckEnabled && {
-            foilGlintCheckEnabled: row?.foilGlintCheckEnabled ?? false,
+          ...(isFoilLightingCheckEnabled && {
+            foilLightingCheckEnabled: row?.foilLightingCheckEnabled ?? false,
           }),
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
           ...(isSorterLedControlsEnabled && {

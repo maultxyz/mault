@@ -1,3 +1,4 @@
+import { BrowserCameraSettingBadge } from "@/features/scanner/components/browser-camera-setting-badge";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -59,6 +60,7 @@ export function CameraFocusControl({ className, onFocusChange, previewOnly = fal
           <InfoTooltip
             description={isAuto ? t("cameraFocus.autoOnHelp") : t("cameraFocus.autoOffHelp")}
           />
+          <BrowserCameraSettingBadge />
         </span>
         <label className="flex items-center gap-1.5 text-xs text-foreground/70">
           <span id={autoLabelId}>{t("cameraFocus.auto")}</span>

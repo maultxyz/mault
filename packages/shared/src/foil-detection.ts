@@ -72,13 +72,13 @@ export function resolveScanFoilType({
   fallbackFoilTypes,
   gameKey,
   printedFoilMarker,
-  isGlintFoilDetectionEnabled = false,
+  isLightingFoilDetectionEnabled = false,
   isFoilStarDetectionEnabled,
 }: ScanFoilTypeInput): string | null {
   const isFoilDetected =
     !card.hasNoFoilPrinting &&
-    ((isGlintFoilDetectionEnabled &&
-      foilDetection?.method === "glint" &&
+    ((isLightingFoilDetectionEnabled &&
+      foilDetection?.method === "colorShift" &&
       foilDetection.isFoilDetected === true) ||
       (isFoilStarDetectionEnabled && printedFoilMarker?.marker === "star"));
   if (sessionFoilType || card.foilOnlyFoilType || !isFoilDetected) {

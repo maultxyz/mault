@@ -27,7 +27,7 @@ import {
 } from "@/features/scanner/api/use-pi-scan-mode";
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { useDesktopScannerControls } from "@/features/scanner/api/use-desktop-scanner-controls";
-import { useFoilGlintCheck } from "@/features/scanner/api/use-foil-glint-check";
+import { useFoilLightingCheck } from "@/features/scanner/api/use-foil-lighting-check";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useDocumentScanArchive } from "@/features/scanner/api/use-document-scan-archive";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
@@ -290,7 +290,7 @@ export function CardScanner({
       [],
     ),
   );
-  const foilGlintCheck = useFoilGlintCheck();
+  const foilLightingCheck = useFoilLightingCheck();
   const archiveDocumentScan = useDocumentScanArchive();
   const {
     status,
@@ -395,7 +395,7 @@ export function CardScanner({
     },
     rotated: previewRotated,
     onControlCode: (command) => void applyControlCode(command),
-    foilGlintCheck: isRemoveModeActive ? undefined : foilGlintCheck,
+    foilLightingCheck: isRemoveModeActive ? undefined : foilLightingCheck,
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
     holdsHandScanRepeats: isHandScanRepeatTapEnabled,

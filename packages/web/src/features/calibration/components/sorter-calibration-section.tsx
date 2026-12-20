@@ -1,3 +1,4 @@
+import { DeviceSettingBadge } from "@/components/device-setting-badge";
 import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,7 +38,12 @@ export function SorterCalibrationSection({
           ? t("sorterModel.description")
           : t("sorterModel.betaDescription")
       }
-      badge={<Badge variant="outline">{t("experimentalFeatures.badge")}</Badge>}
+      badge={
+        <>
+          <Badge variant="outline">{t("experimentalFeatures.badge")}</Badge>
+          <DeviceSettingBadge />
+        </>
+      }
       action={
         <>
           {enabled && actions}

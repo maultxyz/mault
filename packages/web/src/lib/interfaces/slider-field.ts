@@ -4,6 +4,7 @@ export interface SliderFieldProps {
   label: ReactNode;
   valueLabel: ReactNode;
   description?: ReactNode;
+  badge?: ReactNode;
   min: number;
   max: number;
   step?: number;

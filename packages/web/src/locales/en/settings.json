@@ -84,9 +84,9 @@
     "description": "Mark a scan as foil automatically. Only used for printings that come in both foil and non-foil, and only while the scanner's foil setting is off.",
     "starToggleLabel": "Read the Magic foil star",
     "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time.",
-    "glintToggleLabel": "Check foils by LED glints",
-    "glintToggleDescription": "Needs a sorter with an LED strip, firmware 2.14.0 or later, a locked camera exposure and foil detection calibrated on the Camera page. Single LEDs light the card one after another while it stays still, and a card that glints like foil is saved as foil. Only printings that come in both finishes are checked. It doesn't run on a Raspberry Pi host. Adds a few seconds per card.",
-    "glintNotCalibrated": "Foils aren't checked yet on {{sorters}}. Run Foil detection calibration on the Camera page for each sorter first.",
+    "lightingToggleLabel": "Check foils by LED color shift",
+    "lightingToggleDescription": "Needs a sorter with an LED strip, firmware 2.14.0 or later, a locked camera exposure and foil detection calibrated on the Camera page. Single LEDs light the card one after another while it stays still, and a card whose colors change from one LED to the next like foil is saved as foil. Only printings that come in both finishes are checked. It doesn't run on a Raspberry Pi host. Adds a few seconds per card.",
+    "lightingNotCalibrated": "Foils aren't checked yet on {{sorters}}. Run Foil detection calibration on the Camera page for each sorter first.",
     "badge": "Preview"
   },
   "sorterLeds": {

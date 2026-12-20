@@ -17,7 +17,7 @@ import { CalibrationAidView } from "@/features/calibration/components/calibratio
 import { CalibrationAidsSection } from "@/features/calibration/components/calibration-aids-section";
 import { CameraPrintingScore } from "@/features/calibration/components/camera-printing-score";
 import { CaptureTimingSection } from "@/features/calibration/components/capture-timing-section";
-import { FoilGlintCalibration } from "@/features/calibration/components/foil-glint-calibration";
+import { FoilLightingCalibration } from "@/features/calibration/components/foil-lighting-calibration";
 import { ScanRecognitionSection } from "@/features/calibration/components/scan-recognition-section";
 import { SorterLedCalibrationSection } from "@/features/calibration/components/sorter-led-calibration-section";
 import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
@@ -662,7 +662,7 @@ export function ScanRegionCalibrationPanel({
           description={t("foilLightingCalibration.description")}
           onClose={closeAid}
         >
-          <FoilGlintCalibration
+          <FoilLightingCalibration
             canvasRef={canvasRef}
             drawCurrentFrame={drawCurrentFrame}
             canCapture={isCameraActive}

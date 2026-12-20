@@ -7,7 +7,7 @@ import { moduleConfigsRouter } from "../module-configs";
 import { createDeviceRoute } from "./create";
 import { deleteDeviceRoute } from "./delete";
 import { editDeviceRoute } from "./edit";
-import { foilGlintCalibrationCardsRouter } from "./foil-glint-calibration-cards";
+import { foilLightingCalibrationCardsRouter } from "./foil-lighting-calibration-cards";
 import { getDeviceRoute } from "./get";
 import { acquireDeviceLeaseRoute, releaseDeviceLeaseRoute } from "./lease";
 import { listDevicesRoute } from "./list";
@@ -35,8 +35,8 @@ const router = new Hono<AppEnv>()
   .route("/:guid/bin-heights", binHeightsRouter)
   .route("/:guid/feeder", feederRouter)
   .route(
-    "/:guid/foil-glint-calibration-cards",
-    foilGlintCalibrationCardsRouter,
+    "/:guid/foil-lighting-calibration-cards",
+    foilLightingCalibrationCardsRouter,
   );
 
 export { router as devicesRouter };

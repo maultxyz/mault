@@ -1282,7 +1282,25 @@ export interface UnmatchedCardSelectionState {
   isSelected: (scanId: string) => boolean;
   toggle: (scanId: string) => void;
   selectMany: (scanIds: string[]) => void;
+  deselectMany: (scanIds: string[]) => void;
   clear: () => void;
+}
+
+export interface UnmatchedBulkActionsInput {
+  collectionGuid: string;
+  selection: UnmatchedCardSelectionState;
+  startRetry: (scanIds: string[]) => Promise<void>;
+  removeScan: (scanId: string) => Promise<boolean>;
+}
+
+export interface UnmatchedBulkActionsState {
+  isRemoving: boolean;
+  isRetryDialogOpen: boolean;
+  setIsRetryDialogOpen: (open: boolean) => void;
+  isRemoveDialogOpen: boolean;
+  setIsRemoveDialogOpen: (open: boolean) => void;
+  retrySelected: () => void;
+  removeSelected: () => Promise<void>;
 }
 
 export interface UnmatchedViewState {
@@ -1318,7 +1336,7 @@ export interface UnmatchedCardTileProps {
   entry: UnmatchedCard;
   onOpen: () => void;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
   className?: string;
 }
 
@@ -1452,7 +1470,7 @@ export interface CardImageSearchExtras {
   routesEarlyBeforeEveryScanText?: boolean;
 }
 
-export interface RunningFoilGlintCheck {
+export interface RunningFoilLightingCheck {
   detection: Promise<FoilDetection | null>;
   cancel: () => void;
 }

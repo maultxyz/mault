@@ -1,3 +1,4 @@
+import { BrowserCameraSettingBadge } from "@/features/scanner/components/browser-camera-setting-badge";
 import { SliderField } from "@/components/slider-field";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { zoomMultiplierLabel } from "@/features/scanner/lib/camera-zoom";
@@ -15,6 +16,7 @@ export function CameraZoomControl({ className }: CameraZoomControlProps) {
       <SliderField
         label={t("cameraZoom.label")}
         description={t("cameraZoom.description")}
+        badge={<BrowserCameraSettingBadge />}
         valueLabel={zoomMultiplierLabel(value, zoomRange)}
         min={zoomRange.min}
         max={zoomRange.max}

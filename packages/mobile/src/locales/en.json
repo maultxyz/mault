@@ -3163,6 +3163,7 @@
       "selling": "Prices and selling",
       "connections": "Connections"
     },
+    "deviceOnlyDescription": "Saved on this phone only. Your other phones and computers, and everyone else in your organization, keep their own setting.",
     "title": "Settings",
     "subtitle": "Organization-wide settings for every scanner",
     "loadFailed": "Couldn't load these settings",
@@ -4756,6 +4757,10 @@
     "deleteTitle_one": "Delete {{count}} card?",
     "deleteTitle_other": "Delete {{count}} cards?",
     "deleteDescription": "This removes the cards from their collections. It can't be undone.",
+    "retryUnmatched_one": "Retry {{count}} unmatched scan with higher accuracy",
+    "retryUnmatched_other": "Retry {{count}} unmatched scans with higher accuracy",
+    "removeUnmatched_one": "Remove {{count}} unmatched scan",
+    "removeUnmatched_other": "Remove {{count}} unmatched scans",
     "updated_one": "{{count}} card updated",
     "updated_other": "{{count}} cards updated",
     "movedTo_one": "{{count}} card moved to {{name}}",

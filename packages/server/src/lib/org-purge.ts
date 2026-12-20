@@ -25,7 +25,7 @@ import {
   deviceAlerts,
   devices,
   feederConfigs,
-  foilGlintCalibrationCards,
+  foilLightingCalibrationCards,
   fulfilmentOrders,
   shopCatalogs,
   orgCustomDomains,
@@ -218,8 +218,8 @@ export async function purgeOrgData(
   await tx.delete(moduleConfigs).where(eq(moduleConfigs.orgId, orgId));
   await tx.delete(feederConfigs).where(eq(feederConfigs.orgId, orgId));
   await tx
-    .delete(foilGlintCalibrationCards)
-    .where(eq(foilGlintCalibrationCards.orgId, orgId));
+    .delete(foilLightingCalibrationCards)
+    .where(eq(foilLightingCalibrationCards.orgId, orgId));
   await tx.delete(devices).where(eq(devices.orgId, orgId));
 
   await tx.delete(orgSettings).where(eq(orgSettings.orgId, orgId));

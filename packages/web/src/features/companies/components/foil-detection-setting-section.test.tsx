@@ -23,7 +23,7 @@ vi.mock("@/features/calibration/api/devices", () => ({ devicesQueryOptions: () =
 vi.mock("@/features/companies/api/use-organization", () => ({ useOrg: () => ({ activeOrg: { id: "org" } }) }));
 vi.mock("@/features/companies/api/use-scanning-settings-visibility", () => ({
   useScanningSettingsVisibility: () => ({
-    showsFoilGlintCheck: true,
+    showsFoilLightingCheck: true,
   }),
 }));
 afterEach(cleanup);
@@ -39,9 +39,9 @@ function Section() {
   );
 }
 
-it("names the sorters that still need calibration once glint is on", () => {
+it("names the sorters that still need calibration once the LED check is on", () => {
   render(<Section />);
-  expect(screen.queryByText(/glintNotCalibrated/)).toBeNull();
-  fireEvent.click(screen.getByRole("switch", { name: "foilDetection.glintToggleLabel" }));
-  expect(screen.getByText("foilDetection.glintNotCalibrated: Uncalibrated sorter")).toBeInTheDocument();
+  expect(screen.queryByText(/lightingNotCalibrated/)).toBeNull();
+  fireEvent.click(screen.getByRole("switch", { name: "foilDetection.lightingToggleLabel" }));
+  expect(screen.getByText("foilDetection.lightingNotCalibrated: Uncalibrated sorter")).toBeInTheDocument();
 });

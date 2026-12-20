@@ -171,6 +171,10 @@
     "cardsSelected_other": "{{count}} cards selected",
     "clear": "Clear",
     "delete": "Delete",
+    "retryUnmatched_one": "Retry {{count}} unmatched",
+    "retryUnmatched_other": "Retry {{count}} unmatched",
+    "removeUnmatched_one": "Remove {{count}} unmatched",
+    "removeUnmatched_other": "Remove {{count}} unmatched",
     "export": "Export",
     "exportSelectedFailed": "Couldn't export the selected cards",
     "exportedDeleteTitle_one": "Delete the exported card?",
@@ -454,7 +458,7 @@
       "rainbow": "rainbow score",
       "nudge": "nudge change",
       "lighting": "lighting colour shift",
-      "glint": "LED glint score"
+      "colorShift": "LED color shift score"
     }
   },
   "cardContextMenu": {

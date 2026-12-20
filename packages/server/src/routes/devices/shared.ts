@@ -4,8 +4,8 @@ import {
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   SORTER_LED_DEFAULT_BRIGHTNESS,
-  foilGlintDetectionSettingsSchema,
-  type FoilGlintDetectionSettings,
+  foilLightingDetectionSettingsSchema,
+  type FoilLightingDetectionSettings,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { isFeatureEnabled } from "../../lib/feature-flags";
@@ -33,7 +33,7 @@ export async function loadDeviceFieldFlags(
       "captureStillCardTimeout",
       audience,
     ),
-    isFoilGlintCalibrationEnabled: isFeatureEnabled(
+    isFoilLightingCalibrationEnabled: isFeatureEnabled(
       "foilLightingCalibration",
       audience,
     ),
@@ -44,7 +44,7 @@ export function withFlaggedDeviceFields<
   T extends {
     ledBrightness: number;
     captureStillCardTimeoutMs: number;
-    foilLightingSettings: FoilGlintDetectionSettings | null;
+    foilLightingSettings: FoilLightingDetectionSettings | null;
   },
 >(device: T, flags: DeviceFieldFlags) {
   const {
@@ -59,14 +59,14 @@ export function withFlaggedDeviceFields<
     ...(flags.isCaptureStillCardTimeoutEnabled
       ? { captureStillCardTimeoutMs }
       : {}),
-    ...(flags.isFoilGlintCalibrationEnabled ? { foilLightingSettings } : {}),
+    ...(flags.isFoilLightingCalibrationEnabled ? { foilLightingSettings } : {}),
   };
 }
 
-export function parseFoilGlintSettings(
+export function parseFoilLightingSettings(
   value: unknown,
-): FoilGlintDetectionSettings | null {
-  const parsed = foilGlintDetectionSettingsSchema.safeParse(value);
+): FoilLightingDetectionSettings | null {
+  const parsed = foilLightingDetectionSettingsSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
@@ -115,7 +115,7 @@ export function toDevice(row: {
     autoConnect: row.autoConnect,
     testOnConnect: row.testOnConnect,
     ledBrightness: row.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS,
-    foilLightingSettings: parseFoilGlintSettings(row.foilLightingSettings),
+    foilLightingSettings: parseFoilLightingSettings(row.foilLightingSettings),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

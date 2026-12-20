@@ -171,6 +171,10 @@
     "cardsSelected_other": "{{count}} cartes sélectionnées",
     "clear": "Effacer",
     "delete": "Supprimer",
+    "retryUnmatched_one": "Réessayer {{count}} non reconnue",
+    "retryUnmatched_other": "Réessayer {{count}} non reconnues",
+    "removeUnmatched_one": "Supprimer {{count}} non reconnue",
+    "removeUnmatched_other": "Supprimer {{count}} non reconnues",
     "export": "Exporter",
     "exportSelectedFailed": "Impossible d'exporter les cartes sélectionnées",
     "exportedDeleteTitle_one": "Supprimer la carte exportée ?",
@@ -454,7 +458,7 @@
       "rainbow": "score arc-en-ciel",
       "nudge": "variation au déplacement",
       "lighting": "décalage de couleur à l'éclairage",
-      "glint": "score de reflets LED"
+      "colorShift": "score de variation de couleur LED"
     }
   },
   "cardContextMenu": {

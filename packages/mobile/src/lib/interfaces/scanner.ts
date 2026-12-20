@@ -825,6 +825,19 @@ export interface UnmatchedScanSelectionState {
   clear: () => void;
 }
 
+export interface UnmatchedBulkActionsInput {
+  collectionGuid: string;
+  scanIds: string[];
+  startRetry: (scanIds: string[]) => Promise<void>;
+  onFinished: () => void;
+}
+
+export interface UnmatchedBulkActionsState {
+  isRemoving: boolean;
+  confirmRetry: () => void;
+  confirmRemove: () => void;
+}
+
 export interface ScanGiftWrapProps {
   scanId: string | null;
   isVisible: boolean;

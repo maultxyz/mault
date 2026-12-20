@@ -8,6 +8,7 @@ export function SliderField({
   label,
   valueLabel,
   description,
+  badge,
   min,
   max,
   step = 1,
@@ -29,6 +30,7 @@ export function SliderField({
         <span className="flex items-center gap-1.5 text-xs font-medium">
           <span id={labelId}>{label}</span>
           {description && <InfoTooltip description={description} />}
+          {badge}
         </span>
         <span className="text-sm font-semibold tabular-nums">{valueLabel}</span>
       </div>

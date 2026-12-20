@@ -12,7 +12,7 @@ import {
   csvExportTemplates,
   devices,
   feederConfigs,
-  foilGlintCalibrationCards,
+  foilLightingCalibrationCards,
   fulfilmentOrders,
   importTemplates,
   intakeLots,
@@ -139,7 +139,7 @@ async function purgeDeviceChildRows(tx: Transaction, deviceId: number): Promise<
   );
   await tx.execute(sql`DELETE FROM ${feederConfigs} WHERE ${feederConfigs.deviceId} = ${deviceId}`);
   await tx.execute(
-    sql`DELETE FROM ${foilGlintCalibrationCards} WHERE ${foilGlintCalibrationCards.deviceId} = ${deviceId}`,
+    sql`DELETE FROM ${foilLightingCalibrationCards} WHERE ${foilLightingCalibrationCards.deviceId} = ${deviceId}`,
   );
   return {
     wasPurged: true,

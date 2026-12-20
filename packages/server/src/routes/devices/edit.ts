@@ -20,7 +20,7 @@ import {
 } from "../../middleware/auth";
 import {
   loadDeviceFieldFlags,
-  parseFoilGlintSettings,
+  parseFoilLightingSettings,
   toDevice,
   withFlaggedDeviceFields,
 } from "./shared";
@@ -61,14 +61,14 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       deviceFieldFlags.isSorterLedsEnabled && Number.isFinite(body.ledBrightness)
         ? clampSorterLedBrightness(body.ledBrightness!)
         : null;
-    const isChangingFoilGlintSettings =
-      deviceFieldFlags.isFoilGlintCalibrationEnabled &&
+    const isChangingFoilLightingSettings =
+      deviceFieldFlags.isFoilLightingCalibrationEnabled &&
       "foilLightingSettings" in body;
-    const foilLightingSettings = isChangingFoilGlintSettings
-      ? parseFoilGlintSettings(body.foilLightingSettings)
+    const foilLightingSettings = isChangingFoilLightingSettings
+      ? parseFoilLightingSettings(body.foilLightingSettings)
       : null;
     if (
-      isChangingFoilGlintSettings &&
+      isChangingFoilLightingSettings &&
       body.foilLightingSettings !== null &&
       !foilLightingSettings
     ) {
@@ -183,7 +183,7 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
             ? body.testOnConnect
             : device.testOnConnect,
         ledBrightness: ledBrightness ?? device.ledBrightness,
-        foilLightingSettings: isChangingFoilGlintSettings
+        foilLightingSettings: isChangingFoilLightingSettings
           ? foilLightingSettings
           : device.foilLightingSettings,
         moduleCount:
