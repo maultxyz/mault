@@ -495,6 +495,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Download release overlay
         uses: actions/download-artifact@v4
@@ -502,7 +504,13 @@ jobs:
           name: release-overlay
           path: ${{ runner.temp }}
 
+      # The tag always marks the commit that was built, so the next release
+      # compares against exactly what shipped. When master moved on while the
+      # images built, the release commit is merged into it instead of
+      # rejecting the push.
       - name: Commit and tag app version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           tar -xzf "$RUNNER_TEMP/release-overlay.tgz"
           git config user.name "github-actions[bot]"
@@ -510,11 +518,35 @@ jobs:
           git add package.json packages/web/package.json packages/server/package.json packages/shared/package.json packages/api-docs/package.json packages/bot/package.json packages/shortener/package.json packages/api-docs/public/openapi.json
           if git diff --cached --quiet; then
             echo "Nothing to commit"
-          else
-            git commit -m "chore(release): v${{ needs.plan.outputs.version }} [skip ci]"
-            git tag "v${{ needs.plan.outputs.version }}"
-            git push --atomic origin HEAD "refs/tags/v${{ needs.plan.outputs.version }}"
+            exit 0
           fi
+          TAG="v$VERSION"
+          git commit -m "chore(release): $TAG [skip ci]"
+          RELEASE_COMMIT=$(git rev-parse HEAD)
+          git tag "$TAG" "$RELEASE_COMMIT"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            if git merge-base --is-ancestor origin/master "$RELEASE_COMMIT"; then
+              TARGET="$RELEASE_COMMIT"
+            else
+              echo "master moved on while this release built; merging $TAG into it."
+              git checkout -q --detach "$RELEASE_COMMIT"
+              if ! git merge --no-ff --no-edit -m "chore(release): merge $TAG into master [skip ci]" origin/master; then
+                git merge --abort || true
+                echo "::error::$TAG conflicts with newer commits on master. Merge the release commit $RELEASE_COMMIT into master by hand and push tag $TAG to it."
+                exit 1
+              fi
+              TARGET=$(git rev-parse HEAD)
+            fi
+            if git push --atomic origin "$TARGET:refs/heads/master" "refs/tags/$TAG"; then
+              echo "Released $TAG."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), trying again."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Couldn't push $TAG to master after 5 attempts."
+          exit 1
 
   deploy-apps:
     needs: [plan, build, release]
