@@ -1,4 +1,4 @@
-import { intro, log, multiselect, outro } from "@clack/prompts";
+import { confirm, intro, log, multiselect, outro } from "@clack/prompts";
 import type { CardCatalogManifest } from "@magic-vault/shared";
 import {
   catalogDownloadSize,
@@ -21,6 +21,31 @@ function languageName(code: string): string {
   }
 }
 
+async function chooseGameKeys(manifest: CardCatalogManifest): Promise<string[]> {
+  for (;;) {
+    const gameKeys = answered(
+      await multiselect({
+        message: "Which card games do you want? (space picks, enter continues)",
+        options: manifest.games.map((game) => ({
+          value: game.gameKey,
+          label: game.name,
+          hint: catalogGameHint(manifest, game.gameKey),
+        })),
+        required: false,
+      }),
+    );
+    if (gameKeys.length > 0) return gameKeys;
+    const continueWithoutGames = answered(
+      await confirm({
+        message:
+          "You didn't pick a card game. Continue without one? Scans can't identify cards until you add a game with `mault catalogs`.",
+        initialValue: false,
+      }),
+    );
+    if (continueWithoutGames) return [];
+  }
+}
+
 export async function chooseCatalogs(
   manifest: CardCatalogManifest,
 ): Promise<CatalogChoice | null> {
@@ -28,17 +53,7 @@ export async function chooseCatalogs(
     log.warn("No card catalogs are published yet. Add a game in Admin later and sync it there.");
     return null;
   }
-  const gameKeys = answered(
-    await multiselect({
-      message: "Which card games do you want? (space picks, enter continues)",
-      options: manifest.games.map((game) => ({
-        value: game.gameKey,
-        label: game.name,
-        hint: catalogGameHint(manifest, game.gameKey),
-      })),
-      required: false,
-    }),
-  );
+  const gameKeys = await chooseGameKeys(manifest);
   if (gameKeys.length === 0) return null;
   const available = catalogLanguages(manifest, gameKeys);
   const defaults = DEFAULT_CATALOG_LANGUAGES.filter((lang) => available.includes(lang));
