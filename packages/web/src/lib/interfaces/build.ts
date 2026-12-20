@@ -270,12 +270,19 @@ export interface ScannerPlatformCalculatorProps {
   boardPanels: ScannerPlatformBoardPanel[];
 }
 
+export interface BuildGuideVersion {
+  key: string;
+  label: string;
+  printFilesUrl: string;
+}
+
 export interface BuildSetupState {
   boardType: BoardType;
   mountType: Esp32MountType;
   moduleCount: number;
   usingKit: boolean;
   feederType: FeederType;
+  guideVersion: string;
 }
 
 export interface BuildSetupValue extends BuildSetupState {

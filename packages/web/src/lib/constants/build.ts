@@ -10,17 +10,18 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import type {
+  AutoFeederPreset,
   BoardInfo,
   BoardType,
+  BuildGuideVersion,
   BuildSetupState,
   BuildVideo,
   BuildVideoChapter,
   BuildVideoChapterKey,
-  PrintPartImageSize,
-  AutoFeederPreset,
   CalibrationStartingValueGroup,
   Esp32MountType,
   FeederType,
+  PrintPartImageSize,
   ScannerPlatformBoardKey,
   ScannerPlatformBoardPanel,
   ScannerPlatformDeckPanelKey,
@@ -32,6 +33,7 @@ import type {
   WireKey,
   WiringViewMode,
 } from "@/lib/interfaces/build";
+import { PRINT_FILES_URL } from "@/lib/constants/links";
 import type { SorterPrintPart } from "@/lib/interfaces/sorter-model";
 
 export const MIN_MODULES = 1;
@@ -551,12 +553,17 @@ export const WIRE_AND_CALIBRATE_VIDEO: BuildVideo = {
   ],
 };
 
+export const BUILD_GUIDE_VERSIONS: BuildGuideVersion[] = [
+  { key: "5.13.0", label: "5.13.0", printFilesUrl: PRINT_FILES_URL },
+];
+
 export const BUILD_SETUP_PARAMS = {
   boardType: "board",
   mountType: "mount",
   moduleCount: "modules",
   usingKit: "kit",
   feederType: "feeder",
+  guideVersion: "version",
 } as const;
 
 export const BUILD_SETUP_KIT_VALUES = {
@@ -573,6 +580,7 @@ export const DEFAULT_BUILD_SETUP: BuildSetupState = {
   moduleCount: KIT_MODULE_COUNT,
   usingKit: true,
   feederType: DEFAULT_FEEDER_TYPE,
+  guideVersion: BUILD_GUIDE_VERSIONS[0].key,
 };
 
 export const BUILD_STEP_IMAGE_ALT_KEYS: Record<string, string> = {

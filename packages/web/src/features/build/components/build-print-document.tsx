@@ -8,6 +8,7 @@ import { visibleBomGroups } from "@/features/build/lib/bom-parts";
 import { formatVideoTimestamp } from "@/features/build/lib/build-phases";
 import { buildStepNumbers } from "@/features/build/lib/build-step-numbers";
 import { buildStepPhotos } from "@/features/build/lib/build-step-photos";
+import { buildGuideVersion } from "@/features/build/lib/build-guide-versions";
 import { DISCORD_URL } from "@/lib/constants/links";
 import type { BuildPrintStepProps } from "@/lib/interfaces/build";
 import { useMemo } from "react";
@@ -83,7 +84,7 @@ export function BuildPrintDocument() {
   const phases = useBuildPhases();
   const { checked } = useBuildChecklist();
   const { checked: checkedParts } = usePartsChecklist();
-  const { moduleCount, boardType, mountType } = useBuildSetup();
+  const { moduleCount, boardType, mountType, guideVersion } = useBuildSetup();
   const selectionItems = useBuildSelectionItems();
   const stepNumbers = useMemo(() => buildStepNumbers(phases), [phases]);
   const bomGroups = useMemo(
@@ -103,6 +104,11 @@ export function BuildPrintDocument() {
           {t("print.eyebrow")}
         </p>
         <h1 className="font-heading text-2xl font-semibold">{t("hero.title")}</h1>
+        <p>
+          {t("hero.filesVersion", {
+            version: buildGuideVersion(guideVersion).label,
+          })}
+        </p>
         <p>
           <span className="font-medium">{t("print.setup")}</span>{" "}
           {selectionItems.join(", ")}

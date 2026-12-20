@@ -16,7 +16,13 @@
       "parts": "Parts",
       "assembly": "Assembly"
     },
-    "printFiles": "Print files on MakerWorld"
+    "printFiles": "Print files on MakerWorld",
+    "filesVersion": "These instructions match version {{version}} of the MakerWorld print files.",
+    "version": {
+      "label": "Print files version",
+      "option": "v{{version}}",
+      "latestOption": "v{{version}} (latest)"
+    }
   },
   "setup": {
     "heading": "Set up your build",

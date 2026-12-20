@@ -16,7 +16,13 @@
       "parts": "Teile",
       "assembly": "Zusammenbau"
     },
-    "printFiles": "Druckdateien auf MakerWorld"
+    "printFiles": "Druckdateien auf MakerWorld",
+    "filesVersion": "Diese Anleitung passt zu Version {{version}} der MakerWorld-Druckdateien.",
+    "version": {
+      "label": "Version der Druckdateien",
+      "option": "v{{version}}",
+      "latestOption": "v{{version}} (aktuell)"
+    }
   },
   "setup": {
     "heading": "Richte deinen Bau ein",

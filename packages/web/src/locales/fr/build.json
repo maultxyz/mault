@@ -16,7 +16,13 @@
       "parts": "Pièces",
       "assembly": "Assemblage"
     },
-    "printFiles": "Fichiers d'impression sur MakerWorld"
+    "printFiles": "Fichiers d'impression sur MakerWorld",
+    "filesVersion": "Ces instructions correspondent à la version {{version}} des fichiers d'impression MakerWorld.",
+    "version": {
+      "label": "Version des fichiers d'impression",
+      "option": "v{{version}}",
+      "latestOption": "v{{version}} (la plus récente)"
+    }
   },
   "setup": {
     "heading": "Configure ton montage",

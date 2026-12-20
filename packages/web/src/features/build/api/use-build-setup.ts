@@ -18,6 +18,7 @@ import type {
   Esp32MountType,
   FeederType,
 } from "@/lib/interfaces/build";
+import { buildGuideVersion } from "@/features/build/lib/build-guide-versions";
 import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -35,6 +36,9 @@ function parseBuildSetup(search: string): BuildSetupState {
   const feederType = FEEDER_TYPES.includes(feeder as FeederType)
     ? (feeder as FeederType)
     : DEFAULT_BUILD_SETUP.feederType;
+  const guideVersion = buildGuideVersion(
+    params.get(BUILD_SETUP_PARAMS.guideVersion),
+  ).key;
   const hasSourcingOwnChoice =
     board !== null ||
     mount !== null ||
@@ -52,6 +56,7 @@ function parseBuildSetup(search: string): BuildSetupState {
       moduleCount: KIT_MODULE_COUNT,
       usingKit: true,
       feederType,
+      guideVersion,
     };
   return {
     boardType: BOARD_TYPES.includes(board as BoardType)
@@ -68,6 +73,7 @@ function parseBuildSetup(search: string): BuildSetupState {
         : DEFAULT_BUILD_SETUP.moduleCount,
     usingKit: false,
     feederType,
+    guideVersion,
   };
 }
 
@@ -96,6 +102,10 @@ function writeBuildSetup(search: string, setup: BuildSetupState): string {
       setup.feederType === DEFAULT_BUILD_SETUP.feederType
         ? null
         : setup.feederType,
+    guideVersion:
+      setup.guideVersion === DEFAULT_BUILD_SETUP.guideVersion
+        ? null
+        : setup.guideVersion,
   };
   for (const key of Object.keys(values) as (keyof BuildSetupState)[]) {
     const value = values[key];
