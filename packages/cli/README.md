@@ -15,6 +15,7 @@ You need Docker with Compose v2 (Docker Desktop on Windows and macOS) and Node.j
 - which card games and languages to install (ready to scan, nothing is synced or vectorized on your machine)
 - whether to update card data and prices every day, and at what hour
 - which data to keep: scan photos, scan diagnostics, change history, price history, scan statistics and restorable deletes (the same switches as Admin > App settings > Data and storage; turning some off saves database space, for example on Neon's free tier)
+- which features to switch on: all of them by default, or pick each one from a list (the same switches as Admin > Feature flags); `update` switches on features that are new in the version it installs
 - whether to connect a Discord bot
 
 It writes `.env` (with new secrets), `docker-compose.yml`, `docker-compose.override.yml` and `mault.json` into the folder you pick, starts Mault and installs your card catalogs. Open the address it prints and create your account; the first one becomes the admin. Rerun `setup` to change your answers: secrets, accounts and cards are kept.

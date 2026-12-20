@@ -11,6 +11,7 @@ export default defineConfig({
     "scripts/export-card-catalogs": "scripts/export-card-catalogs.ts",
     "scripts/run-daily-jobs": "scripts/run-daily-jobs.ts",
     "scripts/data-sections": "scripts/data-sections.ts",
+    "scripts/feature-flags": "scripts/feature-flags.ts",
     "scripts/post-platform-stats": "scripts/post-platform-stats.ts",
     "scripts/purge-deleted-items": "scripts/purge-deleted-items.ts",
     "scripts/migrate-scan-images": "scripts/migrate-scan-images.ts",

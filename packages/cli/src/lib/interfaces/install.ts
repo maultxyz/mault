@@ -30,6 +30,7 @@ export interface InstallConfig {
   dailyJobsHour: number;
   timeZone: string;
   disabledDataSections?: string[];
+  disabledFeatureFlags?: string[];
   marketingPages?: boolean;
   discordBot?: boolean;
 }
@@ -51,6 +52,23 @@ export interface DataSectionChoice {
   label: string;
   hint: string;
 }
+
+export interface FeatureFlagChoice {
+  key: string;
+  label: string;
+  hint: string;
+}
+
+export interface FeatureFlagSwitchesResult {
+  changed: boolean;
+  off: string[];
+}
+
+export interface FeatureFlagLocale {
+  featureFlags: { flags: Record<string, { name: string; description: string }> };
+}
+
+export type FeatureFlagMode = "all" | "choose";
 
 export interface DataSectionsApplyResult {
   changed: boolean;
