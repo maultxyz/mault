@@ -122,6 +122,7 @@ export type ScannerPauseReason =
   | "card-stuck-in-module-one"
   | "feed-failed"
   | "route-failed"
+  | "identify-failed"
   | "jam"
   | "bin-full"
   | "scan-limit"
@@ -292,6 +293,7 @@ export interface ScanSessionValue extends ScanSessionState {
   handScanBins: boolean;
   setHandScanBins: (value: boolean) => void;
   handScanActive: boolean;
+  tracksHandScannedCards: boolean;
   hasBinPreset: boolean;
   binSet: BinSet | undefined;
   orderSortProgress: OrderSortProgress | null;
@@ -395,6 +397,12 @@ export interface CoverTransform {
 
 export interface SmoothedCorners extends LiveCorners {
   opacity: number;
+}
+
+export interface HandScanTarget {
+  scansIntoPile: boolean;
+  scanPile: { scope: ScanPileScope | null };
+  collection: { guid: string } | null | undefined;
 }
 
 export interface HandScanTracker {
@@ -556,19 +564,38 @@ export interface BatchScanPhotoInfo {
 export interface BatchScanPhotoProps {
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
-  onToggleIncluded?: (key: string) => void;
-  onCorrect?: (key: string) => void;
+  maxHeight: number;
+  selectedKey: string | null;
+  onSelectCard: (key: string) => void;
+}
+
+export interface BatchScanCardSheetProps {
+  card: BatchScanCard | null;
+  index: number;
+  isRemoveMode: boolean;
+  canSearch: boolean;
+  canDetectAgain: boolean;
+  onToggleIncluded: () => void;
+  onChooseAlternative: (card: PlayingCard) => void;
+  onSearch: () => void;
+  onDetectAgain: () => void;
+  onClose: () => void;
+}
+
+export interface KeptFrame {
+  current: () => CapturedFrame | null;
+  keep: (frame: CapturedFrame | null) => void;
+  whileUsing: <T>(frame: CapturedFrame, work: () => Promise<T>) => Promise<T>;
 }
 
 export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
-  gameKey: string | null;
   gameFoilTypes: string[];
   onToggleIncluded: () => void;
-  onChangeFoilType: (foilType: string | null) => void;
-  onCorrect?: () => void;
+  onChooseFinish: () => void;
+  onOpen: () => void;
 }
 
 export interface BatchScanCorrectionSheetProps {
@@ -615,10 +642,20 @@ export interface PendingLiveFrame {
   timeout: ReturnType<typeof setTimeout>;
 }
 
-export interface LiveDetectedFrame {
-  image: Image;
+export interface CornerDetectionWithPixels {
   detection: CornerDetection;
+  pixels: RgbaImage;
+}
+
+export interface LiveDetectedFrame extends CornerDetectionWithPixels {
+  image: Image;
   retain: () => void;
+}
+
+export interface QueuedHandScanCard {
+  liveFrame: LiveDetectedFrame;
+  expectsDifferentCard: boolean;
+  scanTargetKey: string;
 }
 
 export interface CameraPermissionEmptyStateProps {
@@ -786,6 +823,19 @@ export interface UnmatchedScanSelectionState {
   toggle: (scanId: string) => void;
   selectMany: (scanIds: string[]) => void;
   clear: () => void;
+}
+
+export interface UnmatchedBulkActionsInput {
+  collectionGuid: string;
+  scanIds: string[];
+  startRetry: (scanIds: string[]) => Promise<void>;
+  onFinished: () => void;
+}
+
+export interface UnmatchedBulkActionsState {
+  isRemoving: boolean;
+  confirmRetry: () => void;
+  confirmRemove: () => void;
 }
 
 export interface ScanGiftWrapProps {

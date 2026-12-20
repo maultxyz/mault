@@ -1,4 +1,5 @@
 import type { SerialReply } from "./serial-session.interface";
+import type { FoilLightingDetectionSettings } from "./foil-lighting.interface";
 import type { ChannelLayout } from "./module-configs.interface";
 import type { ScanRegion } from "./scanner.interface";
 
@@ -19,6 +20,7 @@ export interface DevicePatch {
   autoConnect?: boolean;
   testOnConnect?: boolean;
   ledBrightness?: number;
+  foilLightingSettings?: FoilLightingDetectionSettings | null;
 }
 
 export interface Device {
@@ -39,6 +41,7 @@ export interface Device {
   autoConnect: boolean;
   testOnConnect: boolean;
   ledBrightness?: number;
+  foilLightingSettings?: FoilLightingDetectionSettings | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -3,12 +3,14 @@ import { CardImage } from "@/components/card-image";
 import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { MobileListRow } from "@/components/mobile-list-row";
+import { MobileSwipeRowActions } from "@/components/mobile-swipe-row-actions";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
@@ -16,7 +18,7 @@ import { MobileScanOptionSheet } from "@/features/scanner/components/mobile-scan
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_SCAN_PATH } from "@/lib/constants/nav";
-import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scanner";
+import { NO_STORAGE_LOCATION_OPTION_VALUE, NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { catalogCardPath } from "@/lib/constants/search";
 import type { CreateCollectionPrefill } from "@/lib/interfaces/collections";
 import type { ScanPileFilingGroup } from "@/lib/interfaces/scanner";
@@ -28,11 +30,22 @@ import {
   LANGUAGE_LABELS,
   scanPileAlternativeKey,
   scanPileGroupKey,
+  scanFinishChoices,
+  scanPileCardWithFinish,
   swappedScanPileCard,
   type PlayingCard,
   type ScanPileCard,
 } from "@magic-vault/shared";
-import { IconAlbum, IconBox, IconCards, IconPlus, IconSearch } from "@tabler/icons-react";
+import {
+  IconAlbum,
+  IconBox,
+  IconCards,
+  IconDots,
+  IconPlus,
+  IconSearch,
+  IconSparkles,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,6 +53,9 @@ import { Link, Navigate } from "react-router-dom";
 
 export default function ScanPilePage() {
   const { t } = useTranslation("scanner");
+  const { t: tCommon } = useTranslation("common");
+  const hasSwipeActions = useFeatureFlag("scanPileSwipeActions");
+  const hasFinishChoice = useFeatureFlag("scanPileFinish");
   const isMobile = useIsMobile();
   const scanPile = useScanPile();
   const filing = useScanPileFiling(scanPile);
@@ -48,6 +64,7 @@ export default function ScanPilePage() {
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [choosingLocation, setChoosingLocation] = useState(false);
   const [openCardScanId, setOpenCardScanId] = useState<string | null>(null);
+  const [choosingFinishScanId, setChoosingFinishScanId] = useState<string | null>(null);
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
   const [collectionPrefill, setCollectionPrefill] = useState<CreateCollectionPrefill | null>(null);
 
@@ -56,6 +73,11 @@ export default function ScanPilePage() {
   const languageName = (lang: string) =>
     lang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[lang] ?? lang);
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
+  const finishChoicesOf = (card: ScanPileCard | null) =>
+    hasFinishChoice && card
+      ? scanFinishChoices(card.card, games.find((game) => game.key === card.gameKey)?.foilTypes ?? [], card.foilType)
+      : null;
+  const finishLabel = (card: ScanPileCard) => card.foilType ?? t("scanPile.nonFoil");
   const cards = scanPile.cards;
   const pileValue = cards.reduce<number | null>((sum, card) => {
     const price = priceOf(card.card, { isFoil: card.isFoil, foilType: card.foilType }, card.condition);
@@ -70,6 +92,8 @@ export default function ScanPilePage() {
     filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const openCard = cards.find((card) => card.scanId === openCardScanId) ?? null;
   const correctingCard = cards.find((card) => card.scanId === correctingScanId) ?? null;
+  const choosingFinishCard = cards.find((card) => card.scanId === choosingFinishScanId) ?? null;
+  const choosingFinishChoices = finishChoicesOf(choosingFinishCard);
   const storageLocationName =
     filing.storageLocations.find((location) => location.guid === filing.storageLocationGuid)?.name ??
     t("scanPile.noStorageLocation");
@@ -172,28 +196,49 @@ export default function ScanPilePage() {
               </h2>
               <div className={MOBILE_LIST_CLASS}>
                 {cards.map((card) => (
-                  <MobileListRow
+                  <MobileSwipeRowActions
                     key={card.scanId}
-                    label={card.card.name}
-                    description={[card.card.setName, usesSeveralGroups ? languageName(card.lang) : null]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    leading={
-                      <span className="relative block aspect-[5/7] w-9 shrink-0 overflow-hidden rounded-sm">
-                        {card.card.image?.small || card.card.image?.normal ? (
-                          <CardImage
-                            src={card.card.image?.small || card.card.image?.normal}
-                            alt={card.card.name}
-                            className="absolute inset-0"
-                          />
-                        ) : (
-                          <ScanPhoto src={card.capturedImageUrl} alt={card.card.name} className="absolute inset-0" />
-                        )}
-                      </span>
-                    }
-                    disabled={filing.progress != null}
-                    onClick={() => setOpenCardScanId(card.scanId)}
-                  />
+                    disabled={!hasSwipeActions || filing.progress != null}
+                    actions={[
+                      {
+                        label: tCommon("a11y.moreActions"),
+                        icon: <IconDots aria-hidden className="size-5" />,
+                        onClick: () => setOpenCardScanId(card.scanId),
+                      },
+                      {
+                        label: t("scanPile.remove"),
+                        icon: <IconTrash aria-hidden className="size-5" />,
+                        destructive: true,
+                        onClick: () => removeCard(card),
+                      },
+                    ]}
+                  >
+                    <MobileListRow
+                      label={card.card.name}
+                      description={[
+                        card.card.setName,
+                        usesSeveralGroups ? languageName(card.lang) : null,
+                        hasFinishChoice ? card.foilType : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      leading={
+                        <span className="relative block aspect-[5/7] w-9 shrink-0 overflow-hidden rounded-sm">
+                          {card.card.image?.small || card.card.image?.normal ? (
+                            <CardImage
+                              src={card.card.image?.small || card.card.image?.normal}
+                              alt={card.card.name}
+                              className="absolute inset-0"
+                            />
+                          ) : (
+                            <ScanPhoto src={card.capturedImageUrl} alt={card.card.name} className="absolute inset-0" />
+                          )}
+                        </span>
+                      }
+                      disabled={filing.progress != null}
+                      onClick={() => setOpenCardScanId(card.scanId)}
+                    />
+                  </MobileSwipeRowActions>
                 ))}
               </div>
             </section>
@@ -275,6 +320,18 @@ export default function ScanPilePage() {
         footer={
           openCard && (
             <>
+              {finishChoicesOf(openCard) && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setOpenCardScanId(null);
+                    setChoosingFinishScanId(openCard.scanId);
+                  }}
+                >
+                  <IconSparkles />
+                  {t("scanPile.finishButton", { finish: finishLabel(openCard) })}
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -297,6 +354,25 @@ export default function ScanPilePage() {
             </>
           )
         }
+      />
+      <MobileScanOptionSheet
+        open={choosingFinishChoices != null}
+        onOpenChange={(open) => {
+          if (!open) setChoosingFinishScanId(null);
+        }}
+        title={t("scanPile.finish")}
+        description={choosingFinishCard?.card.name}
+        options={[
+          ...(choosingFinishChoices?.allowsNonFoil ? [{ value: NOT_FOIL_OPTION_VALUE, label: t("scanPile.nonFoil") }] : []),
+          ...(choosingFinishChoices?.foilTypes ?? []).map((foilType) => ({ value: foilType, label: foilType })),
+        ]}
+        selectedValue={choosingFinishCard?.foilType ?? NOT_FOIL_OPTION_VALUE}
+        onSelect={(value) => {
+          if (choosingFinishCard) {
+            scanPile.replace(choosingFinishCard.scanId, scanPileCardWithFinish(value === NOT_FOIL_OPTION_VALUE ? null : value));
+          }
+          setChoosingFinishScanId(null);
+        }}
       />
       <Dialog
         drawerOnMobile={false}

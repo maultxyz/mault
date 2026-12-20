@@ -68,7 +68,7 @@
     "chaos": {
       "title": "Chaos-Sortierung",
       "summary": "Überhaupt keine Regeln. Die Fächer füllen sich nacheinander, und wenn du eines leerst, merkt sich Mault genau, wo jede Karte gelandet ist.",
-      "body": "Die Chaos-Sortierung ist der schnellste Weg, einen großen Stapel wegzuräumen. Karten kommen ins erste Fach, bis es voll ist, dann ins nächste. Wenn du ein Fach leerst, wählst du den Lagerort, in den es kommt, und jede Karte wird dort in Reihenfolge erfasst.",
+      "body": "Die Chaos-Sortierung ist der schnellste Weg, einen großen Stapel wegzuräumen. Karten kommen ins erste Fach, bis es voll ist, dann ins nächste. Wenn du ein Fach leerst, wählst du den Lagerort, in den es kommt, und jede Karte wird dort in Reihenfolge erfasst. Nutzt der Lagerort Stapel, hört jedes Fach am Ende eines Stapels auf, sodass jedes geleerte Fach genau ein ganzer Stapel ist.",
       "steps": [
         "Öffne Sortierregeln und stelle den Sortiermodus auf Chaos-Sortierung.",
         "Lege optional Karten pro Fach fest oder lass das Feld leer, um jedes Fach bis zu seiner kalibrierten Größe zu füllen.",

@@ -171,6 +171,10 @@
     "cardsSelected_other": "{{count}} Karten ausgewählt",
     "clear": "Leeren",
     "delete": "Löschen",
+    "retryUnmatched_one": "{{count}} nicht erkannte erneut prüfen",
+    "retryUnmatched_other": "{{count}} nicht erkannte erneut prüfen",
+    "removeUnmatched_one": "{{count}} nicht erkannte entfernen",
+    "removeUnmatched_other": "{{count}} nicht erkannte entfernen",
     "export": "Exportieren",
     "exportSelectedFailed": "Die ausgewählten Karten konnten nicht exportiert werden",
     "exportedDeleteTitle_one": "Exportierte Karte löschen?",
@@ -422,15 +426,6 @@
     "copied": "Karten-JSON kopiert.",
     "copyFailed": "Karten-JSON konnte nicht kopiert werden.",
     "foilDetection": "Foil-Erkennung",
-    "foilLighting": "Lichtprüfung",
-    "foilLightingValue": "{{score}} Farbverschiebung zwischen den LED-Hälften, {{changedShare}} % der Karte verändert",
-    "foilLightingDecision": "Ausführung entschieden durch",
-    "foilLightingDecisionValue": {
-      "printedStar": "Foil, durch den gedruckten Stern",
-      "printedDot": "Keine Foil, durch den gedruckten Punkt",
-      "lighting": "Die Farbverschiebung bei Beleuchtung",
-      "uncertain": "Unsicher, zur Überprüfung markiert"
-    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Kein Foil ({{method}} {{score}})",
     "printingMarks": "Druckmerkmale",
@@ -462,7 +457,8 @@
     "foilMethod": {
       "rainbow": "Regenbogenwert",
       "nudge": "Änderung beim Anstoßen",
-      "lighting": "Farbverschiebung bei Beleuchtung"
+      "lighting": "Farbverschiebung bei Beleuchtung",
+      "colorShift": "LED-Farbverschiebungswert"
     }
   },
   "cardContextMenu": {

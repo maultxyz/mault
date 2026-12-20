@@ -962,6 +962,10 @@
         "title": "Karte konnte nicht einsortiert werden",
         "description": "Prüfe den Sortierer und tippe dann auf Fortsetzen. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Karte konnte nicht erkannt werden",
+        "description": "Die Kartensuche hat nicht rechtzeitig geantwortet. Prüfe deine Verbindung und tippe dann auf Fortsetzen."
+      },
       "emergency-stop": {
         "title": "Sortierer gestoppt",
         "stopped": "Entferne alle Karten, die noch im Sortierer liegen, und setze ihn dann zurück, um fortzufahren.",
@@ -1152,6 +1156,7 @@
       "paused": "Pausiert",
       "error": "Fehler"
     },
+    "handScanNextCard": "Erfasst. Lege die nächste Karte ab.",
     "handScanBinLabel": "Ablegen in",
     "handScanBin": "Fach {{number}}",
     "pauseAction": "Pause",
@@ -2027,7 +2032,7 @@
       "resetDescription": "Löscht den gelernten Wert jedes Fachs in dieser Vorlage. Neue Scans füllen sie von vorn.",
       "resetFailed": "Die gelernten Fächer konnten nicht zurückgesetzt werden",
       "chaosBinSize": "Karten pro Fach",
-      "chaosBinSizeDescription": "Wechselt nach so vielen Karten zum nächsten Fach. Leer lassen, um jedes Fach bis zu seiner Größe zu füllen.",
+      "chaosBinSizeDescription": "Wechselt nach so vielen Karten zum nächsten Fach. Leer lassen, um jedes Fach bis zu seiner Größe zu füllen. Ein Fach, das einen Lagerort mit Stapeln füllt, ist am Ende des Stapels voll.",
       "chaosBinSizePlaceholder": "Fachgröße",
       "repackSaveFirst": "Speichere, um zu Repacks zu wechseln, und richte dann die Pack-Plätze ein.",
       "alphabetHint": "Nach dem Speichern zeigt der Regeln-Tab, welche Buchstaben jedes Fach bekommt, und du kannst zum nächsten Durchgang wechseln.",
@@ -2460,7 +2465,8 @@
       "stopPulseLabel": "Haltepunkt",
       "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
       "stopPulseDefault": "Standard ({{pulse}})",
-      "resetStopPulse": "Haltepunkt zurücksetzen"
+      "resetStopPulse": "Haltepunkt zurücksetzen",
+      "stopPulseDefaultNote": "Standard"
     },
     "feederTest": {
       "heading": "Zuführungstest",
@@ -3158,6 +3164,7 @@
       "selling": "Preise und Verkauf",
       "connections": "Verbindungen"
     },
+    "deviceOnlyDescription": "Nur auf diesem Telefon gespeichert. Deine anderen Telefone und Computer und alle anderen in deiner Organisation behalten ihre eigene Einstellung.",
     "title": "Einstellungen",
     "subtitle": "Organisationsweite Einstellungen für jeden Scanner",
     "loadFailed": "Diese Einstellungen konnten nicht geladen werden",
@@ -3188,8 +3195,8 @@
         "description": "Schlüssel für die öffentliche API"
       },
       "notifications": {
-        "title": "Discord",
-        "description": "Discord-Kanäle, Warnungen und Benachrichtigungsregeln"
+        "title": "Benachrichtigungen",
+        "description": "Push-Benachrichtigungen, Discord-Kanäle, Warnungen und Regeln"
       },
       "sounds": {
         "title": "Scan-Sounds",
@@ -4539,7 +4546,7 @@
         "ocrAndTextSearch": "OCR und Textsuche",
         "identify": "Erkennung / gepuffertes Ergebnis",
         "readControl": "Steuer-QR-Code prüfen",
-        "foilNudge": "Foil-Prüfung / Bewegung",
+        "foilNudge": "Foil-Prüfung",
         "plan": "Zielfach auswählen",
         "route": "Sortierbestätigung",
         "persist": "Scan speichern",
@@ -4751,6 +4758,10 @@
     "deleteTitle_one": "{{count}} Karte löschen?",
     "deleteTitle_other": "{{count}} Karten löschen?",
     "deleteDescription": "Die Karten werden aus ihren Sammlungen entfernt. Das lässt sich nicht rückgängig machen.",
+    "retryUnmatched_one": "{{count}} nicht erkannten Scan mit höherer Genauigkeit erneut prüfen",
+    "retryUnmatched_other": "{{count}} nicht erkannte Scans mit höherer Genauigkeit erneut prüfen",
+    "removeUnmatched_one": "{{count}} nicht erkannten Scan entfernen",
+    "removeUnmatched_other": "{{count}} nicht erkannte Scans entfernen",
     "updated_one": "{{count}} Karte aktualisiert",
     "updated_other": "{{count}} Karten aktualisiert",
     "movedTo_one": "{{count}} Karte nach {{name}} verschoben",
@@ -5036,15 +5047,12 @@
     "photoAlt_other": "Foto mit {{count}} gefundenen Karten",
     "finding": "Karten werden gesucht ({{done}} von {{total}} Bereichen geprüft)",
     "identifyingProgress": "Karte {{done}} von {{total}} wird erkannt",
-    "found_one": "{{count}} Karte gefunden. Entferne das Häkchen bei unerwünschten Karten und tippe auf eine Karte, um sie zu korrigieren.",
-    "found_other": "{{count}} Karten gefunden. Entferne das Häkchen bei unerwünschten Karten und tippe auf eine Karte, um sie zu korrigieren.",
     "noneFoundTitle": "Keine Karten gefunden",
     "noneFoundDescription": "Lege die Karten so, dass sie sich nicht berühren, nutze einen einfarbigen Hintergrund und achte darauf, dass jede Karte ganz im Bild ist.",
     "identifying": "Wird erkannt",
     "failed": "Diese Karte konnte nicht erkannt werden",
     "noMatch": "Kein Treffer",
     "includeCard": "Karte {{number}} hinzufügen",
-    "correctHint": "Richtige Karte auswählen",
     "corrected": "Ausgewählt",
     "lowConfidence": "Bitte prüfen",
     "pickCard": "Karte auswählen",
@@ -5065,7 +5073,26 @@
     "removalLookupFailedTitle_one": "{{count}} Karte konnte nicht nachgeschlagen werden",
     "removalLookupFailedTitle_other": "{{count}} Karten konnten nicht nachgeschlagen werden",
     "removalLookupFailedDescription": "Prüfe deine Verbindung und versuch es noch einmal.",
-    "nonFoil": "Nicht-Foil"
+    "nonFoil": "Nicht-Foil",
+    "finish": "Veredelung",
+    "detectAgain": "Karte erneut erkennen",
+    "detectAgainDescription": "Sucht die Ecken dieser Karte im Foto erneut und gleicht sie neu ab.",
+    "mode": "Modus",
+    "selectedToAdd": "Zum Hinzufügen ausgewählt: {{included}} von {{count}}",
+    "selectedToRemove": "Zum Entfernen ausgewählt: {{included}} von {{count}}",
+    "needsChecking_one": "{{count}} muss geprüft werden.",
+    "needsChecking_other": "{{count}} müssen geprüft werden.",
+    "tapCardHint": "Tippe auf eine Karte im Foto oder in der Liste, um sie zu prüfen, zu ändern oder wegzulassen.",
+    "openCardHint": "Diese Karte prüfen oder korrigieren",
+    "cardSheet": {
+      "includeCard": "Diese Karte hinzufügen",
+      "removeThisCard": "Diese Karte entfernen",
+      "needsMatchFirst": "Wähle zuerst die richtige Karte.",
+      "yourPhoto": "Dein Foto",
+      "match": "Treffer",
+      "otherMatches": "Weitere Treffer",
+      "searchForCard": "Nach der richtigen Karte suchen"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -8005,6 +8032,9 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "finish": "Veredelung",
+    "finishButton": "Veredelung: {{finish}}",
+    "nonFoil": "Nicht-Foil",
     "cardDetails": "Kartendetails",
     "searchForCard": "Richtige Karte suchen",
     "chip": "{{game}}-Stapel",
@@ -8057,5 +8087,10 @@
     "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",
     "addedFromBatch_one": "{{count}} Karte zum Stapel hinzugefügt",
     "addedFromBatch_other": "{{count}} Karten zum Stapel hinzugefügt"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

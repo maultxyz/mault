@@ -962,6 +962,10 @@
         "title": "Impossible de trier la carte",
         "description": "Vérifie le trieur, puis touche Reprendre. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Impossible d’identifier la carte",
+        "description": "La recherche de carte n’a pas répondu à temps. Vérifiez votre connexion, puis touchez Reprendre."
+      },
       "emergency-stop": {
         "title": "Trieuse arrêtée",
         "stopped": "Retirez toute carte restée dans la trieuse, puis réinitialisez-la pour continuer.",
@@ -1152,6 +1156,7 @@
       "paused": "En pause",
       "error": "Erreur"
     },
+    "handScanNextCard": "C’est bon. Posez la carte suivante.",
     "handScanBinLabel": "À ranger dans",
     "handScanBin": "Bac {{number}}",
     "pauseAction": "Pause",
@@ -2027,7 +2032,7 @@
       "resetDescription": "Efface la valeur apprise de chaque bac de ce préréglage. Les nouveaux scans les rempliront à partir de zéro.",
       "resetFailed": "Impossible de réinitialiser les bacs appris",
       "chaosBinSize": "Cartes par bac",
-      "chaosBinSizeDescription": "Passe au bac suivant après ce nombre de cartes. Laisse vide pour remplir chaque bac jusqu'à sa taille.",
+      "chaosBinSizeDescription": "Passe au bac suivant après ce nombre de cartes. Laisse vide pour remplir chaque bac jusqu'à sa taille. Un bac qui remplit un emplacement organisé en lots est plein à la fin du lot.",
       "chaosBinSizePlaceholder": "Taille du bac",
       "repackSaveFirst": "Enregistre pour passer aux repacks, puis configure les emplacements des paquets.",
       "alphabetHint": "Après l'enregistrement, l'onglet Règles indique les lettres de chaque bac et te permet de passer au tour suivant.",
@@ -2460,7 +2465,8 @@
       "stopPulseLabel": "Point d'arrêt",
       "stopPulseDescription": "L'impulsion à laquelle ce moteur du chargeur reste immobile. Elle varie un peu d'un servo à l'autre. Ajustez-la jusqu'à ce que le chargeur ne bouge plus pendant le court aperçu ; les pourcentages de vitesse sont alors mesurés à partir de ce point.",
       "stopPulseDefault": "Par défaut ({{pulse}})",
-      "resetStopPulse": "Réinitialiser le point d'arrêt"
+      "resetStopPulse": "Réinitialiser le point d'arrêt",
+      "stopPulseDefaultNote": "Par défaut"
     },
     "feederTest": {
       "heading": "Test du chargeur",
@@ -3158,6 +3164,7 @@
       "selling": "Prix et vente",
       "connections": "Connexions"
     },
+    "deviceOnlyDescription": "Enregistré uniquement sur ce téléphone. Vos autres téléphones et ordinateurs, ainsi que les autres membres de votre organisation, gardent leur propre réglage.",
     "title": "Paramètres",
     "subtitle": "Paramètres de l'organisation pour chaque scanner",
     "loadFailed": "Impossible de charger ces paramètres",
@@ -3188,8 +3195,8 @@
         "description": "Clés de l'API publique"
       },
       "notifications": {
-        "title": "Discord",
-        "description": "Salons Discord, alertes et règles de notification"
+        "title": "Notifications",
+        "description": "Notifications push, salons Discord, alertes et règles"
       },
       "sounds": {
         "title": "Sons de scan",
@@ -4539,7 +4546,7 @@
         "ocrAndTextSearch": "OCR et recherche de texte",
         "identify": "Identification / résultat en cache",
         "readControl": "Vérifier le QR de commande",
-        "foilNudge": "Vérification foil / mouvement",
+        "foilNudge": "Vérification foil",
         "plan": "Choisir le bac",
         "route": "Confirmation du tri",
         "persist": "Enregistrer le scan",
@@ -4751,6 +4758,10 @@
     "deleteTitle_one": "Supprimer {{count}} carte ?",
     "deleteTitle_other": "Supprimer {{count}} cartes ?",
     "deleteDescription": "Les cartes sont retirées de leurs collections. Cette action est irréversible.",
+    "retryUnmatched_one": "Réessayer {{count}} scan non reconnu avec une précision accrue",
+    "retryUnmatched_other": "Réessayer {{count}} scans non reconnus avec une précision accrue",
+    "removeUnmatched_one": "Supprimer {{count}} scan non reconnu",
+    "removeUnmatched_other": "Supprimer {{count}} scans non reconnus",
     "updated_one": "{{count}} carte mise à jour",
     "updated_other": "{{count}} cartes mises à jour",
     "movedTo_one": "{{count}} carte déplacée vers {{name}}",
@@ -5036,15 +5047,12 @@
     "photoAlt_other": "Photo avec {{count}} cartes trouvées",
     "finding": "Recherche des cartes ({{done}} zones sur {{total}} vérifiées)",
     "identifyingProgress": "Identification de la carte {{done}} sur {{total}}",
-    "found_one": "{{count}} carte trouvée. Décochez celles que vous ne voulez pas et touchez une carte pour la corriger.",
-    "found_other": "{{count}} cartes trouvées. Décochez celles que vous ne voulez pas et touchez une carte pour la corriger.",
     "noneFoundTitle": "Aucune carte trouvée",
     "noneFoundDescription": "Écartez les cartes pour qu'elles ne se touchent pas, utilisez un fond uni et vérifiez que chaque carte est entièrement dans la photo.",
     "identifying": "Identification",
     "failed": "Impossible d'identifier cette carte",
     "noMatch": "Aucune correspondance",
     "includeCard": "Ajouter la carte {{number}}",
-    "correctHint": "Choisir la bonne carte",
     "corrected": "Choisie",
     "lowConfidence": "À vérifier",
     "pickCard": "Choisir la carte",
@@ -5065,7 +5073,26 @@
     "removalLookupFailedTitle_one": "Impossible de rechercher {{count}} carte",
     "removalLookupFailedTitle_other": "Impossible de rechercher {{count}} cartes",
     "removalLookupFailedDescription": "Vérifiez votre connexion et réessayez.",
-    "nonFoil": "Non Foil"
+    "nonFoil": "Non Foil",
+    "finish": "Finition",
+    "detectAgain": "Détecter à nouveau cette carte",
+    "detectAgainDescription": "Recherche à nouveau les coins de cette carte dans la photo et la reconnaît de nouveau.",
+    "mode": "Mode",
+    "selectedToAdd": "Sélectionnées pour l'ajout : {{included}} sur {{count}}",
+    "selectedToRemove": "Sélectionnées pour le retrait : {{included}} sur {{count}}",
+    "needsChecking_one": "{{count}} à vérifier.",
+    "needsChecking_other": "{{count}} à vérifier.",
+    "tapCardHint": "Touchez une carte dans la photo ou la liste pour la vérifier, la modifier ou l'exclure.",
+    "openCardHint": "Vérifier ou corriger cette carte",
+    "cardSheet": {
+      "includeCard": "Ajouter cette carte",
+      "removeThisCard": "Retirer cette carte",
+      "needsMatchFirst": "Choisissez d'abord la bonne carte.",
+      "yourPhoto": "Votre photo",
+      "match": "Correspondance",
+      "otherMatches": "Autres correspondances",
+      "searchForCard": "Rechercher la bonne carte"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -8005,6 +8032,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finition",
+    "finishButton": "Finition : {{finish}}",
+    "nonFoil": "Non foil",
     "cardDetails": "Détails de la carte",
     "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",
@@ -8057,5 +8087,10 @@
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

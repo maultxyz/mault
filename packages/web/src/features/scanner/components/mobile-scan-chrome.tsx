@@ -27,6 +27,8 @@ import { MobileScanOptionsSheet } from "@/features/scanner/components/mobile-sca
 import { MobileScanTargetSheet } from "@/features/scanner/components/mobile-scan-target-sheet";
 import { MobileSessionScansSheet } from "@/features/scanner/components/mobile-session-scans-sheet";
 import { scannedCardDetailsPath } from "@/features/scanner/lib/scanned-card-details-path";
+import { useScanModelDownloads } from "@/features/scanner/api/use-scan-model-downloads";
+import { combinedModelDownloadText } from "@/features/scanner/lib/scan-model-downloads";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import {
@@ -76,6 +78,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const { t } = useTranslation("scanner");
+  const modelDownloads = useScanModelDownloads();
   const navigate = useNavigate();
   const { activeCollection } = useCollections();
   const {
@@ -259,6 +262,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   };
 
   const phaseLabel = (() => {
+    if (modelDownloads.length && chrome.status !== "error" && chrome.status !== "paused") {
+      return combinedModelDownloadText(t, modelDownloads);
+    }
     switch (chrome.status) {
       case "initializing":
       case "requesting-camera":
@@ -266,7 +272,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       case "settling":
         return t("scannerOverlay.settling");
       case "searching":
-        return t("scannerOverlay.identifyingCard");
+        return chrome.tracksHandScannedCards
+          ? t("scannerOverlay.handScanNextCard")
+          : t("scannerOverlay.identifyingCard");
       case "paused":
         return t("scannerOverlay.paused");
       case "duplicate":

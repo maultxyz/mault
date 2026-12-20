@@ -39,6 +39,7 @@ export const PAUSE_TONES = {
   "storage-unavailable": "warning",
   "feed-failed": "destructive",
   "route-failed": "destructive",
+  "identify-failed": "destructive",
   "emergency-stop": "destructive",
   jam: "destructive",
   "save-failed": "destructive",
@@ -68,6 +69,8 @@ export const SVG_MASK_HIDE = "#000000";
 export const LIVE_DETECTION_INTERVAL_MS = 300;
 export const LIVE_OUTLINE_SMOOTHING_MS = 160;
 export const MOBILE_HAND_SCAN_STILL_MS = 450;
+export const MOBILE_HAND_SCAN_MAX_QUEUED_CARDS = 2;
+export const HAND_SCAN_QUEUEING_PHASES: ScannerPhase[] = ["capturing", "identifying", "routing"];
 export const LIVE_OUTLINE_DEADBAND_RATIO = 0.012;
 export const LIVE_OUTLINE_MISSES_BEFORE_HIDE = 2;
 export const LIVE_DETECTION_PAUSED_PHASES: ScannerPhase[] = ["loading-models", "capturing", "identifying", "error"];
@@ -96,6 +99,8 @@ export const BATCH_WORKING_LONG_SIDE = 2560;
 export const BATCH_PHOTO_JPEG_QUALITY = 70;
 export const BATCH_SCAN_LABEL_RADIUS = 10;
 export const BATCH_SCAN_THUMBNAIL_WIDTH = 44;
+export const BATCH_SCAN_PHOTO_MAX_HEIGHT_RATIO = 0.42;
+export const BATCH_SCAN_CARD_SHEET_IMAGE_WIDTH = 120;
 export const TORCH_DEFAULT_STRENGTH_PERCENT = 100;
 export const TORCH_MIN_STRENGTH_PERCENT = 10;
 export const TORCH_STRENGTH_STEP_PERCENT = 10;

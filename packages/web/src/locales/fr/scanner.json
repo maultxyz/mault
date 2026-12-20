@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Session terminée",
     "sessionEndedDescription": "Le scanner a déconnecté cette caméra. Tu peux éteindre la caméra ou scanner un nouveau code QR pour te reconnecter."
   },
+  "scanMark": {
+    "label": "Dernière carte scannée",
+    "finish": "Finition",
+    "marked": "{{name}} marquée {{value}}"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Limite de scans quotidienne atteinte. Passe à une offre supérieure pour plus de scans par jour.",
     "upgradeButton": "Mettre à niveau",
@@ -490,6 +495,8 @@
     "autoFeedOff": "L'alimentation auto est désactivée - alimente les cartes manuellement.",
     "scanByHand": "Scanner à la main",
     "handScanPrompt": "Tiens une carte immobile sous la caméra, puis retire-la pour scanner la suivante.",
+    "handScanDropPrompt": "Posez les cartes l’une après l’autre. Chaque nouvelle carte est scannée une fois, même un autre exemplaire.",
+    "handScanNextCard": "C’est bon. Posez la carte suivante.",
     "handScanBinLabel": "À ranger dans",
     "handScanBin": "Bac {{number}}",
     "firmwareVersionMissing": "Le firmware de la trieuse ne signale aucune version. Réimporte la dernière version de firmware/main/main.ino pour activer le scan.",
@@ -514,7 +521,15 @@
     "openSorterSetup": "Configuration de la trieuse",
     "pausedBecause": "En pause : {{reason}}",
     "showJamOptions": "Résoudre le bourrage",
-    "setCatchAll": "Définir le bac Fourre-tout"
+    "setCatchAll": "Définir le bac Fourre-tout",
+    "modelDownloads": {
+      "recognition": "Téléchargement des modèles de reconnaissance {{percent}} %",
+      "textReading": "Téléchargement des modèles de lecture du texte {{percent}} %",
+      "recognitionNoPercent": "Téléchargement des modèles de reconnaissance…",
+      "textReadingNoPercent": "Téléchargement des modèles de lecture du texte…",
+      "combined": "Téléchargement des modèles {{percent}} %",
+      "combinedNoPercent": "Téléchargement des modèles…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Erreurs"
@@ -751,6 +766,20 @@
   "cameraZoom": {
     "label": "Zoom",
     "description": "Zoomez jusqu'à ce que la carte remplisse la majeure partie de la zone de scan. Plus de pixels sur la carte donnent une meilleure correspondance ; gardez une petite marge pour que les bords restent visibles."
+  },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Exposition",
+      "value": "{{value}} ms",
+      "autoOnHelp": "L'automatique modifie l'exposition dès que la lumière change, donc la même carte peut paraître plus claire ou plus sombre d'un scan à l'autre. Désactivez Auto pour la verrouiller à l'exposition actuelle.",
+      "autoOffHelp": "L'exposition est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce que la carte soit lumineuse sans que ses zones claires soient brûlées. Activez Auto si la lumière autour du scanner change."
+    },
+    "whiteBalance": {
+      "label": "Balance des blancs",
+      "value": "{{value}} K",
+      "autoOnHelp": "L'automatique adapte les couleurs à ce qui se trouve dans l'image, donc les couleurs d'une carte peuvent changer d'un scan à l'autre. Désactivez Auto pour la verrouiller à la balance des blancs actuelle.",
+      "autoOffHelp": "La balance des blancs est verrouillée à {{value}}. Déplacez le curseur jusqu'à ce qu'une bordure de carte blanche paraisse blanche. Activez Auto si la lumière autour du scanner change."
+    }
   },
   "stations": {
     "label": "Trieuse {{number}}",
@@ -1587,6 +1616,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finition",
+    "finishButton": "Finition : {{finish}}",
+    "nonFoil": "Non foil",
     "cardDetails": "Détails de la carte",
     "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",

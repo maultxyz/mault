@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/server",
-  "version": "1.0.238",
+  "version": "1.0.239",
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file ../../.env src/index.ts",
@@ -21,7 +21,6 @@
     "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
     "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts",
     "assign-org-subdomains": "tsx --env-file ../../.env scripts/assign-org-subdomains.ts",
-    "foil-lighting-calibration": "tsx --env-file ../../.env scripts/foil-lighting-calibration.ts",
     "clean:dev-db": "tsx --env-file ../../.env scripts/clean-dev-database.ts"
   },
   "dependencies": {

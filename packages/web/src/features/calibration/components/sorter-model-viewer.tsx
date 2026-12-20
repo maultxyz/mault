@@ -1,3 +1,4 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -239,7 +240,7 @@ export default function SorterModelViewer({
       </div>
       <SorterModelLegend focus={focus} />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-foreground/70">{t("sorterModel.hint")}</p>
+        <InfoTooltip description={t("sorterModel.hint")} />
         <div className="flex items-center gap-2">
           <Switch
             id="sorter-model-cover"

@@ -962,6 +962,10 @@
         "title": "Couldn't sort the card",
         "description": "Check the sorter, then tap Resume. {{detail}}"
       },
+      "identify-failed": {
+        "title": "Couldn’t identify the card",
+        "description": "The card search didn’t answer in time. Check your connection, then tap Resume."
+      },
       "emergency-stop": {
         "title": "Sorter stopped",
         "stopped": "Remove any card left in the sorter, then reset it to continue.",
@@ -1152,6 +1156,7 @@
       "paused": "Paused",
       "error": "Error"
     },
+    "handScanNextCard": "Got it. Put down the next card.",
     "handScanBinLabel": "Put in",
     "handScanBin": "Bin {{number}}",
     "pauseAction": "Pause",
@@ -2027,7 +2032,7 @@
       "resetDescription": "Clears every bin's learned value in this preset. New scans will refill them from scratch.",
       "resetFailed": "Couldn't reset the learned bins",
       "chaosBinSize": "Cards per bin",
-      "chaosBinSizeDescription": "Moves to the next bin after this many cards. Leave empty to fill each bin to its size.",
+      "chaosBinSizeDescription": "Moves to the next bin after this many cards. Leave empty to fill each bin to its size. A bin filling a storage location that uses batches is full at the end of the batch.",
       "chaosBinSizePlaceholder": "Bin size",
       "repackSaveFirst": "Save to switch to repacks, then set up the pack slots.",
       "alphabetHint": "After saving, the Rules tab shows which letters each bin gets and lets you move to the next pass.",
@@ -2460,7 +2465,8 @@
       "stopPulseLabel": "Stop Point",
       "stopPulseDescription": "The pulse where this feeder motor stands still. It differs a little from servo to servo. Adjust it until the feeder stops moving during the short preview; the speed percentages are then measured from here.",
       "stopPulseDefault": "Default ({{pulse}})",
-      "resetStopPulse": "Reset stop point"
+      "resetStopPulse": "Reset stop point",
+      "stopPulseDefaultNote": "Default"
     },
     "feederTest": {
       "heading": "Feeder test",
@@ -3158,6 +3164,7 @@
       "selling": "Prices and selling",
       "connections": "Connections"
     },
+    "deviceOnlyDescription": "Saved on this phone only. Your other phones and computers, and everyone else in your organization, keep their own setting.",
     "title": "Settings",
     "subtitle": "Organization-wide settings for every scanner",
     "loadFailed": "Couldn't load these settings",
@@ -3188,8 +3195,8 @@
         "description": "Keys for the public API"
       },
       "notifications": {
-        "title": "Discord",
-        "description": "Discord channels, alerts and notification rules"
+        "title": "Notifications",
+        "description": "Push notifications, Discord channels, alerts and rules"
       },
       "sounds": {
         "title": "Scan sounds",
@@ -4539,7 +4546,7 @@
         "ocrAndTextSearch": "OCR and text search",
         "identify": "Identification / cached-result pickup",
         "readControl": "Check for control QR code",
-        "foilNudge": "Foil check / nudge",
+        "foilNudge": "Foil check",
         "plan": "Choose destination bin",
         "route": "Sorter route confirmation",
         "persist": "Save scan",
@@ -4751,6 +4758,10 @@
     "deleteTitle_one": "Delete {{count}} card?",
     "deleteTitle_other": "Delete {{count}} cards?",
     "deleteDescription": "This removes the cards from their collections. It can't be undone.",
+    "retryUnmatched_one": "Retry {{count}} unmatched scan with higher accuracy",
+    "retryUnmatched_other": "Retry {{count}} unmatched scans with higher accuracy",
+    "removeUnmatched_one": "Remove {{count}} unmatched scan",
+    "removeUnmatched_other": "Remove {{count}} unmatched scans",
     "updated_one": "{{count}} card updated",
     "updated_other": "{{count}} cards updated",
     "movedTo_one": "{{count}} card moved to {{name}}",
@@ -5036,15 +5047,12 @@
     "photoAlt_other": "Photo with {{count}} cards found",
     "finding": "Finding cards ({{done}} of {{total}} areas checked)",
     "identifyingProgress": "Identifying card {{done}} of {{total}}",
-    "found_one": "{{count}} card found. Untick any you don't want and tap a card to fix it.",
-    "found_other": "{{count}} cards found. Untick any you don't want and tap a card to fix it.",
     "noneFoundTitle": "No cards found",
     "noneFoundDescription": "Spread the cards out so they don't touch, use a plain background, and make sure the whole of each card is in the photo.",
     "identifying": "Identifying",
     "failed": "Couldn't identify this card",
     "noMatch": "No match",
     "includeCard": "Add card {{number}}",
-    "correctHint": "Pick the right card",
     "corrected": "Picked",
     "lowConfidence": "Check this",
     "pickCard": "Pick the card",
@@ -5065,7 +5073,26 @@
     "removalLookupFailedTitle_one": "Couldn't look up {{count}} card",
     "removalLookupFailedTitle_other": "Couldn't look up {{count}} cards",
     "removalLookupFailedDescription": "Check your connection and try again.",
-    "nonFoil": "Non-Foil"
+    "nonFoil": "Non-Foil",
+    "finish": "Finish",
+    "detectAgain": "Find this card again",
+    "detectAgainDescription": "Looks for this card's corners in the photo again and matches it again.",
+    "mode": "Mode",
+    "selectedToAdd": "Selected to add: {{included}} of {{count}}",
+    "selectedToRemove": "Selected to remove: {{included}} of {{count}}",
+    "needsChecking_one": "{{count}} needs checking.",
+    "needsChecking_other": "{{count}} need checking.",
+    "tapCardHint": "Tap a card in the photo or the list to check it, change it or leave it out.",
+    "openCardHint": "Check or fix this card",
+    "cardSheet": {
+      "includeCard": "Add this card",
+      "removeThisCard": "Remove this card",
+      "needsMatchFirst": "Pick the right card first.",
+      "yourPhoto": "Your photo",
+      "match": "Match",
+      "otherMatches": "Other matches",
+      "searchForCard": "Search for the right card"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -8005,6 +8032,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "finish": "Finish",
+    "finishButton": "Finish: {{finish}}",
+    "nonFoil": "Non-foil",
     "cardDetails": "Card details",
     "searchForCard": "Search for the right card",
     "chip": "{{game}} pile",
@@ -8057,5 +8087,10 @@
     "addBatchCards_other": "Add {{count}} cards to pile",
     "addedFromBatch_one": "Added {{count}} card to the pile",
     "addedFromBatch_other": "Added {{count}} cards to the pile"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

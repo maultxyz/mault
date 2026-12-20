@@ -143,6 +143,10 @@
     "dark": "Dark",
     "system": "System"
   },
+  "settingScope": {
+    "device": "This device",
+    "deviceDescription": "Saved in this browser only. Your other computers and phones, and everyone else in your organization, keep their own setting."
+  },
   "deleteDialog": {
     "typeDeleteToConfirm": "Type \"delete\" to confirm",
     "typeNameToConfirm": "Type \"{{name}}\" to confirm",
@@ -271,6 +275,7 @@
       "dismissToasts": "Clear all notifications",
       "save": "Save changes",
       "clearSelection": "Clear the selection",
+      "deleteSelection": "Delete the selected cards",
       "selectAll": "Select every card that matches the current filters",
       "goScanner": "Go to sorting",
       "goCollections": "Go to collections",
@@ -290,6 +295,12 @@
       "scanCycleFoil": "Cycle foil type",
       "scanClearDevice": "Clear device",
       "scanStopSession": "Stop the sorter's scan session",
+      "scanMarkNM": "Mark last scan NM",
+      "scanMarkLP": "Mark last scan LP",
+      "scanMarkMP": "Mark last scan MP",
+      "scanMarkHP": "Mark last scan HP",
+      "scanMarkDMG": "Mark last scan DMG",
+      "scanMarkFinish": "Change last scan's finish",
       "scanPickSet": "Choose a set preference",
       "cardPrevious": "Previous card",
       "cardNext": "Next card",
@@ -490,6 +501,7 @@
     "removeMember": "Remove {{name}}",
     "cancelInvite": "Cancel invite for {{email}}",
     "removeItem": "Remove {{name}}",
+    "moreActions": "More actions",
     "resizePanel": "Resize panel",
     "notifications": "Notifications",
     "closeNotification": "Close notification",
@@ -1264,5 +1276,12 @@
       "paused": "Reading card text in the browser took too long, so the server reads it for now. It tries again in 30 seconds.",
       "stopped": "Reading card text in the browser stopped working, so the server reads it until you reload the page."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

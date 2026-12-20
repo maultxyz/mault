@@ -66,6 +66,9 @@ export const SCAN_SETTINGS_STORAGE_KEY_PREFIX = "magic-vault:scan-settings:";
 
 export const CAMERA_FOCUS_STORAGE_KEY = "magic-vault:camera-focus";
 export const CAMERA_ZOOM_STORAGE_KEY = "magic-vault:camera-zoom";
+export const CAMERA_EXPOSURE_STORAGE_KEY = "magic-vault:camera-exposure";
+export const CAMERA_WHITE_BALANCE_STORAGE_KEY =
+  "magic-vault:camera-white-balance";
 
 export const SUPPORT_PROMPT_STORAGE_KEY = "magic-vault:support-prompt";
 

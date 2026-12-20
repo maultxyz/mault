@@ -1,14 +1,23 @@
 name: Release
 
 on:
-  # Manual only: dispatch it on master to release, and it only deploys when
-  # something changed since the last release tag (or with force).
-  # Dev deploys are manual too (dispatch on dev, or a dev Firmware Release):
-  # no release commit or tag, and images move the :dev tag rather than :latest.
+  # Every push to master (a merged pull request) deploys to the development
+  # instance: no release commit or tag, and images move the :dev tag rather
+  # than :latest. Production releases are manual: dispatch it on master, and
+  # it only deploys when something changed since the last release tag (or with
+  # force). A dispatch with environment "development" redeploys the dev
+  # instance by hand (a dev Firmware Release does this).
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
+      environment:
+        description: Where to deploy. Production makes a release (version bump, commit, tag); development only moves the :dev images.
+        type: choice
+        options: [production, development]
+        default: production
       bump:
-        description: Version bump (master only; dev deploys bump the patch)
+        description: Version bump (production only; development deploys keep the version with a -dev suffix)
         type: choice
         options: [patch, minor, major]
         default: patch
@@ -35,12 +44,12 @@ permissions:
   packages: write
 
 concurrency:
-  group: ${{ github.ref_name == 'dev' && 'dev-release-pipeline' || 'master-release-pipeline' }}
+  group: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'dev-release-pipeline' || 'master-release-pipeline' }}
   cancel-in-progress: false
 
 env:
-  IS_DEV: ${{ github.ref_name == 'dev' }}
-  CHANNEL: ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+  IS_DEV: ${{ (github.event_name == 'push' || inputs.environment == 'development') }}
+  CHANNEL: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'dev' || 'latest' }}
 
 # Stages: plan -> build (one job per image) -> release (commit and tag) ->
 # deploy apps -> migrate -> deploy server -> notify. A failed stage can be
@@ -81,12 +90,12 @@ jobs:
       bot_image: ${{ steps.images.outputs.bot }}
       shortener_image: ${{ steps.images.outputs.shortener }}
     steps:
-      # Dispatching from any other branch would deploy unreleased code to
-      # production, so only master and dev are allowed.
+      # Dispatching from any other branch would deploy unmerged code, so only
+      # master is allowed, for both environments.
       - name: Check branch
         run: |
-          if [ "${{ github.ref_name }}" != "master" ] && [ "${{ github.ref_name }}" != "dev" ]; then
-            echo "::error::Deploys run from master (production) or dev (development) only, not ${{ github.ref_name }}."
+          if [ "${{ github.ref_name }}" != "master" ]; then
+            echo "::error::Deploys run from master only, not ${{ github.ref_name }}."
             exit 1
           fi
 
@@ -417,7 +426,7 @@ jobs:
     if: needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.build_matrix != '{"include":[]}'
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'dev' && 'development' || 'production' }}
+      name: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'development' || 'production' }}
     strategy:
       fail-fast: true
       matrix: ${{ fromJSON(needs.plan.outputs.build_matrix) }}
@@ -466,7 +475,7 @@ jobs:
 
   release:
     needs: [plan, build]
-    if: ${{ !cancelled() && !failure() && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.partial != 'true' && needs.plan.outputs.rollback != 'true' && github.ref_name != 'dev' }}
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.partial != 'true' && needs.plan.outputs.rollback != 'true' && !(github.event_name == 'push' || inputs.environment == 'development') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -497,7 +506,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.should_deploy == 'true' }}
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'dev' && 'development' || 'production' }}
+      name: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'development' || 'production' }}
       url: ${{ vars.APP_URL }}
     env:
       VERSION: ${{ needs.plan.outputs.version }}
@@ -588,7 +597,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' && needs.plan.outputs.rollback != 'true' && needs.plan.outputs.coolify == 'true' }}
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'dev' && 'development' || 'production' }}
+      name: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'development' || 'production' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -617,7 +626,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' }}
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'dev' && 'development' || 'production' }}
+      name: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'development' || 'production' }}
       url: ${{ vars.APP_URL }}
     steps:
       - name: Set up Docker Buildx
@@ -664,7 +673,7 @@ jobs:
     if: ${{ always() && (needs.plan.outputs.should_deploy == 'true' || contains(needs.*.result, 'failure')) }}
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'dev' && 'development' || 'production' }}
+      name: ${{ (github.event_name == 'push' || inputs.environment == 'development') && 'development' || 'production' }}
     env:
       FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
     steps:
@@ -685,7 +694,7 @@ jobs:
           exit 1
 
       - name: Notify Discord (success)
-        if: env.FAILED != 'true' && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true' && github.ref_name != 'dev'
+        if: env.FAILED != 'true' && needs.plan.outputs.should_deploy == 'true' && needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true' && !(github.event_name == 'push' || inputs.environment == 'development')
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URL }}
           DISCORD_ROLE_ID: ${{ secrets.DISCORD_DEPLOYMENTS_ROLE_ID }}

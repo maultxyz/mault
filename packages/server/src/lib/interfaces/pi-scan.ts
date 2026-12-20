@@ -3,8 +3,6 @@ import type {
   PickList,
   ModuleConfig,
   FeederCalibration,
-  ServoCalibration,
-  FoilNudgeFirmwareLimits,
   ScanRemovalEntry,
   SoundRule,
   LedRule,
@@ -54,7 +52,6 @@ export interface PiScanSorterConfiguration {
 }
 
 export interface PiScanRunContext extends PiScanSorterConfiguration {
-  nudgeCalibration: ServoCalibration | null;
   soundRules: SoundRule[];
   ledRules: LedRule[];
   hardwareId: string;
@@ -81,8 +78,6 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   matchesNeeded: number;
   matchAllLanguages: boolean;
   ocrEnabled: boolean;
-  foilDetectionEnabled: boolean;
-  foilLightingCheckEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
   highAccuracyScans: boolean;
   cardThickness: number | null;
@@ -118,11 +113,9 @@ export interface PiScanLive {
   removalEntries: ScanRemovalEntry[];
   removalBusy: boolean;
   soundEvents: { id: string; clipGuid: string; at: number }[];
-  nudgeLimits: FoilNudgeFirmwareLimits | null;
   ledsOn: boolean;
   ledManualOverride: boolean | null;
   pendingLedEvent: LedRuleEvent | null;
-  nudgeCalibration: ServoCalibration | null;
   secondAttemptHold: import("@magic-vault/shared").PiScanSecondAttemptHold | null;
   secondAttemptChoice: import("@magic-vault/shared").PiScanResumeBody["secondAttempt"] | null;
   phase: PiScanSessionPhase;
@@ -171,8 +164,6 @@ export interface PiScanFrameMatch {
   stampDetection: StampDetection | null;
   printedFoilMarker: PrintedFoilMarkerDetection | null;
   cardContour?: import("@magic-vault/shared").CardContour;
-  foilDetection: import("@magic-vault/shared").FoilDetection | null;
-  foilLighting?: import("@magic-vault/shared").FoilLightingCheck | null;
 }
 
 export interface PiScanPrefetchedCard {
@@ -270,12 +261,6 @@ export interface PiScanWorkflowPorts {
   ): Promise<PiScanIdentification>;
   routeEarly(provisional: PiScanIdentification): boolean;
   removal(outcome: PiScanIdentification): Promise<void>;
-  nudge(
-    outcome: PiScanIdentification,
-  ): Promise<import("@magic-vault/shared").FoilDetection | null>;
-  checkLighting(
-    outcome: PiScanIdentification,
-  ): Promise<import("@magic-vault/shared").FoilLightingOutcome | null>;
   matched(outcome: PiScanIdentification): Promise<void>;
   unmatched(outcome: PiScanIdentification): Promise<void>;
   holdDuplicate(): void;

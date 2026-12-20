@@ -1038,10 +1038,6 @@
         "name": "Calendrier des scans",
         "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
       },
-      "foilLightingCheck": {
-        "name": "Contrôle foil par éclairage",
-        "description": "Un interrupteur Vérifier les foils avec l'éclairage du trieur dans les réglages de scan (web sur ordinateur et hôte Raspberry Pi, jamais avec le mouvement de la carte). Quand il est activé, le scanner lit l'étoile ou le point foil imprimé quand il le peut, et sinon éclaire la carte avec chaque moitié de la bande LED tour à tour. Les cartes dont les couleurs changent comme un foil sont enregistrées en foil, les cartes incertaines sont marquées à vérifier. Les cartes avec une étoile ou un point lisible sont tout de même mesurées de temps en temps pour collecter des données d'étalonnage. Ajoute environ une seconde par carte. Nécessite le firmware 2.15.0 et le flag des LED du trieur."
-      },
       "captureStillCardTimeout": {
         "name": "Délai max. carte immobile",
         "description": "Un curseur Délai max. carte immobile sur la page Calibrage de la caméra : après le délai avant capture, combien de temps le scanner web et bureau attend encore que la carte soit immobile avant de capturer quand même (non utilisé par l'application mobile ni par l'hôte Raspberry Pi)."
@@ -1053,6 +1049,22 @@
       "ledRules": {
         "name": "Règles LED",
         "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
+      },
+      "foilLightingCalibration": {
+        "name": "Calibrage de la détection foil",
+        "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de variation de couleur que la vérification foil par LED doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."
+      },
+      "foilCalibrationWizard": {
+        "name": "Assistant de calibrage foil",
+        "description": "Guide pas à pas dans le calibrage de la détection foil sur la page Caméra : vérifie que la caméra et la trieuse sont prêtes, accompagne la pile foil puis la pile non foil et explique le résultat avant d'appliquer les réglages (web sur ordinateur uniquement)."
+      },
+      "foilLightingDetection": {
+        "name": "Détection des foils par variation de couleur LED",
+        "description": "Ajoute aux réglages de scan un interrupteur Vérifier les foils par variation de couleur LED. Pendant les scans au trieur, allume une à une des LED de la bande, photographie la carte sous chacune et la marque foil quand ses couleurs changent d'une LED à l'autre (web de bureau uniquement). Ne fonctionne que sur les trieurs dont le calibrage de la détection foil est enregistré, et nécessite donc aussi son flag. Ajoute quelques secondes par carte. Nécessite le firmware 2.14.0 et une exposition de la caméra réglée à la main."
+      },
+      "cameraExposureLock": {
+        "name": "Verrouillage de l'exposition et de la balance des blancs",
+        "description": "Réglages d'exposition et de balance des blancs sur la page de calibration de la caméra, chacun avec un interrupteur Auto et un curseur, pour les webcams et la caméra du Raspberry Pi (web de bureau uniquement). Les valeurs verrouillées sont conservées par caméra et réappliquées à son démarrage."
       },
       "mobileSetupGuide": {
         "name": "Guide de configuration mobile",
@@ -1357,6 +1369,34 @@
       "handScanRepeatTap": {
         "name": "Toucher pour ajouter les cartes répétées",
         "description": "En scan à la main : quand une carte est la même impression que la dernière carte enregistrée, elle n’est pas enregistrée automatiquement. Sur téléphone, un message l’indique et toucher la caméra (ou Ajouter un exemplaire) ajoute un autre exemplaire ; sur ordinateur, c’est le bouton Ajouter à nouveau. Une carte laissée en vue n’est jamais ajoutée encore et encore."
+      },
+      "handScanCardTracking": {
+        "name": "Scanner les cartes dès qu’elles sont posées",
+        "description": "En scan à la main (web sur ordinateur, web mobile et application) : les cartes peuvent être posées l’une après l’autre et chacune est scannée une fois. Une carte laissée en vue, déplacée ou cachée par une main n’est pas scannée à nouveau, et un autre exemplaire de la même impression est ajouté sans toucher l’écran, ce qui remplace Toucher pour ajouter les cartes répétées. Sur le web, les cartes posées pendant l’identification d’une carte précédente attendent dans une courte file ; l’application fait de même si la capture d’image vidéo sur téléphone est aussi activée."
+      },
+      "scanCardMarking": {
+        "name": "Marquer les cartes pendant le scan",
+        "description": "Sur le scanner de bureau sans trieuse : une barre affiche la carte qui vient d’être scannée, avec des boutons et des raccourcis pour son état (1 à 5) et sa finition (F). Seule cette carte change, et l’offre d’une entrée de stock en cours est mise à jour."
+      },
+      "scanPileSwipeActions": {
+        "name": "Actions par balayage dans la pile",
+        "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."
+      },
+      "batchScanRedetect": {
+        "name": "Détecter à nouveau une carte du scan photo",
+        "description": "Dans la vérification du scan photo de l'app mobile : la fiche de correction d'une carte propose Détecter à nouveau cette carte, qui recherche à nouveau les coins de la carte dans la photo et la reconnaît de nouveau. Utile quand le contour ou la correspondance est faux."
+      },
+      "scanPileFinish": {
+        "name": "Finition dans la pile",
+        "description": "Sur téléphone (app et web mobile) : les actions d'une carte de la pile incluent sa finition, pour la passer en non foil ou en toute finition de son impression avant de classer la pile. La finition s'affiche sous le nom de la carte."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Progression du téléchargement des modèles pendant le scan",
+        "description": "Sur le scanner web (ordinateur et web mobile) : dès que la caméra est allumée, les modèles de reconnaissance des cartes, et les modèles de lecture du texte quand le texte est lu dans le navigateur, commencent à se télécharger, et l'état du scan indique l'avancement de chaque téléchargement. Les modèles déjà enregistrés dans le navigateur, ou exécutés par l'application de bureau, n'affichent rien."
+      },
+      "handScanDing": {
+        "name": "Bip après chaque scan à la main",
+        "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
       }
     },
     "rolloutAge": {

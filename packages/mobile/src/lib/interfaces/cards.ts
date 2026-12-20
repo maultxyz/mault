@@ -414,6 +414,14 @@ export interface CardBulkActionsSheetProps {
   exportName: string;
   onClose: () => void;
   onFinished: () => void;
+  unmatchedActions?: CardBulkUnmatchedActions;
+}
+
+export interface CardBulkUnmatchedActions {
+  count: number;
+  isBusy: boolean;
+  onRetry: () => void;
+  onRemove: () => void;
 }
 
 export type CardBulkActionsPicker = "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";

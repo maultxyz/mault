@@ -69,7 +69,7 @@ export function StationOverviewCard({
     : null;
 
   const cameraArea = (
-    <div className="relative aspect-[3/4] overflow-hidden bg-black">
+    <div className="relative aspect-[2.5/3.5] overflow-hidden bg-black">
       {camera}
       {attentionLabel && (
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-destructive px-3 py-2 text-xs font-medium text-white">

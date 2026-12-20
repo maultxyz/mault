@@ -75,7 +75,7 @@ packages/
 firmware/      Sorter sketch (firmware/main/*.ino) and wire protocol (firmware/PROTOCOL.md)
 3d model/      Fusion 360 / STEP source and printable .3mf
 drizzle/       Generated SQL migrations
-docs/          Public API guide
+docs/          Public API guide, foil detection
 docker/        Web container start-up script (runtime env.js)
 scripts/       Release and version helpers, plus scripts/pi for a Raspberry Pi host
 .github/       Build check, deploy, firmware PR check and firmware release workflows

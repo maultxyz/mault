@@ -114,6 +114,24 @@ export function storageLocationBinRoom(
   return fits;
 }
 
+export function storageLocationCurrentBatchRoom(
+  location: Pick<ClaimedStorageLocation, "capacity" | "remainingSlots" | "batchSize" | "usedSlots">,
+  storageBatchStarts: readonly number[],
+): number | null {
+  const { batchSize } = location;
+  if (!batchSize || batchSize < 1) return null;
+  const usedSlots =
+    location.usedSlots ??
+    (location.capacity != null && location.remainingSlots != null
+      ? location.capacity - location.remainingSlots
+      : 0);
+  const roomToBatchEnd = batchSize - (usedSlots % batchSize);
+  const firstBatchBreak = Math.min(
+    ...storageBatchStarts.filter((index) => index > 0),
+  );
+  return Math.max(0, Math.min(roomToBatchEnd, firstBatchBreak));
+}
+
 export function storageLocationRemainingSlots(
   location: Pick<FillLocationCandidate, "capacity" | "usedSlots">,
 ): number | null {

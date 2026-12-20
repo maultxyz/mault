@@ -30,7 +30,7 @@ export function setDesktopVisionFeatures(next: DesktopVisionFeatures): void {
   notify();
 }
 
-function desktopRunsVisionModels(): boolean {
+export function desktopRunsVisionModels(): boolean {
   return (
     features.nativeInference &&
     nativeInferenceRecovery.isAvailable() &&

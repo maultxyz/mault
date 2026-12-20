@@ -4,6 +4,8 @@ import {
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   SORTER_LED_DEFAULT_BRIGHTNESS,
+  foilLightingDetectionSettingsSchema,
+  type FoilLightingDetectionSettings,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { isFeatureEnabled } from "../../lib/feature-flags";
@@ -31,21 +33,41 @@ export async function loadDeviceFieldFlags(
       "captureStillCardTimeout",
       audience,
     ),
+    isFoilLightingCalibrationEnabled: isFeatureEnabled(
+      "foilLightingCalibration",
+      audience,
+    ),
   };
 }
 
 export function withFlaggedDeviceFields<
-  T extends { ledBrightness: number; captureStillCardTimeoutMs: number },
+  T extends {
+    ledBrightness: number;
+    captureStillCardTimeoutMs: number;
+    foilLightingSettings: FoilLightingDetectionSettings | null;
+  },
 >(device: T, flags: DeviceFieldFlags) {
-  const { ledBrightness, captureStillCardTimeoutMs, ...withoutFlaggedFields } =
-    device;
+  const {
+    ledBrightness,
+    captureStillCardTimeoutMs,
+    foilLightingSettings,
+    ...withoutFlaggedFields
+  } = device;
   return {
     ...withoutFlaggedFields,
     ...(flags.isSorterLedsEnabled ? { ledBrightness } : {}),
     ...(flags.isCaptureStillCardTimeoutEnabled
       ? { captureStillCardTimeoutMs }
       : {}),
+    ...(flags.isFoilLightingCalibrationEnabled ? { foilLightingSettings } : {}),
   };
+}
+
+export function parseFoilLightingSettings(
+  value: unknown,
+): FoilLightingDetectionSettings | null {
+  const parsed = foilLightingDetectionSettingsSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 export function toDevice(row: {
@@ -68,6 +90,7 @@ export function toDevice(row: {
   autoConnect: boolean;
   testOnConnect: boolean;
   ledBrightness: number | null;
+  foilLightingSettings: unknown;
   createdAt: Date;
   updatedAt: Date;
 }) {
@@ -92,6 +115,7 @@ export function toDevice(row: {
     autoConnect: row.autoConnect,
     testOnConnect: row.testOnConnect,
     ledBrightness: row.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS,
+    foilLightingSettings: parseFoilLightingSettings(row.foilLightingSettings),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
