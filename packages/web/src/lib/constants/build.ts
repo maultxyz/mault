@@ -358,36 +358,36 @@ export const SCANNER_PLATFORM_PANELS: Record<
 > = {
   sorterJoinCornerSideOne: {
     partName: "scanner base panel - sorter join corner, side 1",
-    plate: 21,
+    plate: 2,
   },
   sorterJoinCornerSideTwo: {
     partName: "scanner base panel - sorter join corner, side 2",
-    plate: 21,
+    plate: 2,
   },
   cornerA: {
     partName:
       "scanner base panel - corner A (sorter end side 1, far end side 2)",
-    plate: 21,
+    plate: 2,
   },
   cornerB: {
     partName:
       "scanner base panel - corner B (far end side 1, sorter end side 2)",
-    plate: 21,
+    plate: 2,
   },
-  endEdge: { partName: "scanner base panel - far end edge", plate: 22 },
-  sideEdge: { partName: "scanner base panel - side edge", plate: 22 },
-  interior: { partName: "scanner base panel - interior", plate: 22 },
+  endEdge: { partName: "scanner base panel - far end edge", plate: 3 },
+  sideEdge: { partName: "scanner base panel - side edge", plate: 3 },
+  interior: { partName: "scanner base panel - interior", plate: 3 },
 };
 
 export const SCANNER_PLATFORM_SHELF_PANELS: Record<
   ScannerPlatformDeckPanelKey,
   ScannerPlatformPrintedPart
 > = {
-  cornerA: { partName: "scanner deck - corner A", plate: 27 },
-  cornerB: { partName: "scanner deck - corner B", plate: 27 },
-  endEdge: { partName: "scanner deck - end edge", plate: 27 },
-  sideEdge: { partName: "scanner deck - side edge", plate: 28 },
-  interior: { partName: "scanner deck - interior", plate: 28 },
+  cornerA: { partName: "scanner deck - corner A", plate: 8 },
+  cornerB: { partName: "scanner deck - corner B", plate: 8 },
+  endEdge: { partName: "scanner deck - end edge", plate: 8 },
+  sideEdge: { partName: "scanner deck - side edge", plate: 9 },
+  interior: { partName: "scanner deck - interior", plate: 9 },
 };
 
 export const SCANNER_PLATFORM_TOWER_COUNT = 4;
@@ -412,33 +412,33 @@ export const SCANNER_PLATFORM_FRAME_PARTS: Record<
   ScannerPlatformFramePartKey,
   ScannerPlatformPrintedPart
 > = {
-  tower: { partName: "base frame module (tall, open)", plate: 6 },
-  girderEndTab: { partName: "scanner frame girder - end (tab)", plate: 29 },
-  girderEndSlot: { partName: "scanner frame girder - end (slot)", plate: 29 },
+  tower: { partName: "base frame module (tall, open)", plate: 1 },
+  girderEndTab: { partName: "scanner frame girder - end (tab)", plate: 10 },
+  girderEndSlot: { partName: "scanner frame girder - end (slot)", plate: 10 },
   girderMiddleTwoRows: {
     partName: "scanner frame girder - middle (2 row)",
-    plate: 29,
+    plate: 10,
   },
   girderMiddleOneRow: {
     partName: "scanner frame girder - middle (1 row)",
-    plate: 29,
+    plate: 10,
   },
   shortJoistTwoPanels: {
     partName: "scanner frame joist - short (2 panel)",
-    plate: 30,
+    plate: 11,
   },
-  joistEndTab: { partName: "scanner frame joist - end (tab)", plate: 30 },
+  joistEndTab: { partName: "scanner frame joist - end (tab)", plate: 11 },
   joistEndSlot: {
     partName: "scanner frame joist - end (slot)",
-    plate: 30,
+    plate: 11,
   },
   joistMiddleTwoPanels: {
     partName: "scanner frame joist - middle (2 panel)",
-    plate: 30,
+    plate: 11,
   },
   joistMiddleOnePanel: {
     partName: "scanner frame joist - middle (1 panel)",
-    plate: 30,
+    plate: 11,
   },
 };
 
@@ -450,13 +450,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - Arduino (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "sorterEndEdge",
       partName: "scanner base panel - Arduino (sorter end edge)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],
@@ -464,13 +464,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - ESP32 (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "interior",
       partName: "scanner base panel - ESP32 (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],
@@ -478,31 +478,31 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndCornerSideOne",
       partName: "scanner base panel - ESP32 breakout (far end corner, side 1)",
-      plate: 25,
+      plate: 6,
       replaces: "cornerB",
     },
     {
       position: "farEndCornerSideTwo",
       partName: "scanner base panel - ESP32 breakout (far end corner, side 2)",
-      plate: 25,
+      plate: 6,
       replaces: "cornerA",
     },
     {
       position: "interior",
       partName: "scanner base panel - ESP32 breakout (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
     {
       position: "sideOneEdge",
       partName: "scanner base panel - ESP32 breakout (side 1 edge)",
-      plate: 25,
+      plate: 6,
       replaces: "sideEdge",
     },
     {
       position: "sideTwoEdge",
       partName: "scanner base panel - ESP32 breakout (side 2 edge)",
-      plate: 25,
+      plate: 6,
       replaces: "sideEdge",
     },
   ],
@@ -510,13 +510,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - Pi (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "interior",
       partName: "scanner base panel - Pi (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],

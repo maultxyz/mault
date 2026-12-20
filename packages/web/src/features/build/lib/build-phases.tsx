@@ -21,7 +21,11 @@ import {
   MODULE_CALIBRATION_STARTING_VALUES,
   WIRE_AND_CALIBRATE_VIDEO,
 } from "@/lib/constants/build";
-import { PRINT_FILES_URL, REPO_URL } from "@/lib/constants/links";
+import {
+  PRINT_FILES_URL,
+  REPO_URL,
+  SCANNER_PLATFORM_PRINT_FILES_URL,
+} from "@/lib/constants/links";
 import type {
   BoardType,
   BuildPhase,
@@ -81,7 +85,22 @@ export function buildPhases(
         {
           key: "print-scanner-platform",
           title: t("assembly.phases.print.steps.printScannerPlatform.title"),
-          text: t("assembly.phases.print.steps.printScannerPlatform.text"),
+          text: (
+            <Trans
+              t={t}
+              i18nKey="assembly.phases.print.steps.printScannerPlatform.text"
+              components={{
+                files: (
+                  <a
+                    href={SCANNER_PLATFORM_PRINT_FILES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  />
+                ),
+              }}
+            />
+          ),
           note: t("assembly.phases.print.steps.printScannerPlatform.note"),
           reference: (
             <ScannerPlatformCalculator
@@ -95,6 +114,11 @@ export function buildPhases(
           title: t("assembly.phases.print.steps.scannerPlatformParts.title"),
           text: t("assembly.phases.print.steps.scannerPlatformParts.text"),
           reference: <ScannerPlatformPartGuide />,
+        },
+        {
+          key: "print-adf-funnel",
+          title: t("assembly.phases.print.steps.printAdfFunnel.title"),
+          text: t("assembly.phases.print.steps.printAdfFunnel.text"),
         },
       ]
     : [];

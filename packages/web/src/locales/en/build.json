@@ -518,7 +518,7 @@
             "title": "Plate 5: Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
-            "text": "Print a scanner platform for your auto feeder to sit on. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
+            "text": "Print a scanner platform for your auto feeder to sit on, from its own <files>MakerWorld listing</files>. Plate numbers in this step and the next are the ones in that file, not the sorter file. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
             "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. The feeder can hang up to 6 mm past each edge, and counts round up from there. The width is always an odd number of panels, so it rounds up to the next odd count.",
             "title": "Scanner platform, sized to your feeder"
           },
@@ -572,6 +572,10 @@
           "printOptionalPlates": {
             "text": "Optional: Plate 12 \"Optional Facades\" has the frame front plate and three frame back plates (frame back plate, frame back plate (feeder) and frame back plate (Arduino)). Plate 17 \"Hopper Weights\" has card weight v2 and card weight (small) to press the stack down, and Plate 19 \"Hopper Accessories\" has the hopper extension for a taller stack.",
             "title": "Plates 12, 17 and 19: optional extras"
+          },
+          "printAdfFunnel": {
+            "title": "Plate 12: ADF funnel ×1",
+            "text": "Print Plate 12 \"Scanner Funnel\" from the scanner platform file once: the ADF funnel (module 1), which guides each card from the scanner into the first sorting module."
           }
         }
       },
@@ -716,7 +720,7 @@
             "title": "Build the deck and set it on the frame"
           },
           "placeAutoFeeder": {
-            "text": "Mount your controller board on its board panel before the frame goes on. Set the auto feeder on the deck with its card exit facing the sorter, then line the exit up with the sorter's card entry.",
+            "text": "Mount your controller board on its board panel before the frame goes on. Set the auto feeder on the deck with its card exit facing the sorter, then line the exit up with the sorter's card entry. Fit the ADF funnel on the first sorting module so cards leaving the scanner drop into it.",
             "note": "Run a few cards through before scanning to check each one lands cleanly in the sorter.",
             "title": "Place the auto feeder"
           }
@@ -876,14 +880,14 @@
       "count": "Print"
     },
     "partGuide": {
-      "corners": "<name>Corners</name> (Plate 21): every platform has 4, one of each. The two corners against the sorter are the sorter join corners: \"sorter join corner, side 1\" on side 1 and \"sorter join corner, side 2\" on side 2. At the far end, corner B goes on side 1 and corner A, turned 180°, on side 2.",
-      "endEdges": "<name>Far end edges</name> (Plate 22, \"far end edge\"): fill the far end between the corners.",
-      "sideEdges": "<name>Side edges</name> (Plate 22, \"side edge\"): fill both sides between the corners. Turn the ones on the second side 180°.",
-      "interior": "<name>Interior</name> (Plate 22, \"interior\"): fill everything inside the edges, including the sorter end row between the corners, which sits flush against the sorter.",
-      "board": "<name>Board panel</name> (Plates 23 to 26): holds your controller board in place of the Plate 16 board plate. It takes the spot of one corner, end edge, side edge or interior panel, depending on the position you pick. Print only the one for your board and position.",
-      "towers": "<name>Towers</name> (Plate 6, \"base frame module (tall, open)\"): every platform has 4, one standing on each base corner. Print only the tall frame from Plate 6. These are extra to the ones the sorter's own base needs.",
-      "frame": "<name>Frame</name> (Plates 29 and 30): two girders (Plate 29) run across the width, one at the far end and one at the sorter end, resting on the towers. Joists (Plate 30) run along the length between the two girders: one just inside each outer edge and one under each seam between deck panels, so a platform 3 panels wide has 4. Each girder is an end (tab) and an end (slot), with middle pieces between them on wider platforms. Joists are built the same way, except that on a platform 2 panels long each joist is one piece, the joist - short (2 panel).",
-      "shelf": "<name>Deck</name> (Plates 27 and 28, \"scanner deck\"): the top layer your feeder sits on, the same size as the base. Its corners and edges have a rim that sits over the frame: end edges along both ends, turned 180° at the sorter end, side edges along both sides and interior panels in the middle. The deck has no board panel."
+      "corners": "<name>Corners</name> (Plate 2): every platform has 4, one of each. The two corners against the sorter are the sorter join corners: \"sorter join corner, side 1\" on side 1 and \"sorter join corner, side 2\" on side 2. At the far end, corner B goes on side 1 and corner A, turned 180°, on side 2.",
+      "endEdges": "<name>Far end edges</name> (Plate 3, \"far end edge\"): fill the far end between the corners.",
+      "sideEdges": "<name>Side edges</name> (Plate 3, \"side edge\"): fill both sides between the corners. Turn the ones on the second side 180°.",
+      "interior": "<name>Interior</name> (Plate 3, \"interior\"): fill everything inside the edges, including the sorter end row between the corners, which sits flush against the sorter.",
+      "board": "<name>Board panel</name> (Plates 4, 6 and 7): holds your controller board in place of the sorter file's Plate 16 board plate. It takes the spot of one corner, end edge, side edge or interior panel, depending on the position you pick. Print only the one for your board and position.",
+      "towers": "<name>Towers</name> (Plate 1, \"base frame module (tall, open)\"): every platform has 4, one standing on each base corner. Print only the tall frame from Plate 1. These are extra to the ones the sorter's own base needs.",
+      "frame": "<name>Frame</name> (Plates 10 and 11): two girders (Plate 10) run across the width, one at the far end and one at the sorter end, resting on the towers. Joists (Plate 11) run along the length between the two girders: one just inside each outer edge and one under each seam between deck panels, so a platform 3 panels wide has 4. Each girder is an end (tab) and an end (slot), with middle pieces between them on wider platforms. Joists are built the same way, except that on a platform 2 panels long each joist is one piece, the joist - short (2 panel).",
+      "shelf": "<name>Deck</name> (Plates 8 and 9, \"scanner deck\"): the top layer your feeder sits on, the same size as the base. Its corners and edges have a rim that sits over the frame: end edges along both ends, turned 180° at the sorter end, side edges along both sides and interior panels in the middle. The deck has no board panel."
     },
     "codes": {
       "sorterJoinCornerSideOne": "J1",
