@@ -386,7 +386,12 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       },
       { key: "discordCoolify", when: { host: "coolify" } },
       { key: "storage", when: { auth: "local" } },
-      { key: "email", when: { auth: "local" } },
+      {
+        key: "email",
+        code: `${SELF_HOST_CLI} setup`,
+        when: { host: "compose", auth: "local" },
+      },
+      { key: "emailCoolify", when: { host: "coolify", auth: "local" } },
       { key: "wifi" },
     ],
   },

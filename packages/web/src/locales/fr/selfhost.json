@@ -131,7 +131,7 @@
           "note": "Relance-la quand tu veux pour changer tes réponses. Les secrets, les comptes et les cartes sont conservés."
         },
         "answers": {
-          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), s'il faut aussi afficher le site public de Mault (désactivé par défaut : les visiteurs arrivent directement sur la connexion), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
+          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), s'il faut envoyer les e-mails de réinitialisation de mot de passe et d'invitation via Resend, s'il faut aussi afficher le site public de Mault (désactivé par défaut : les visiteurs arrivent directement sur la connexion), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
         },
         "files": {
           "text": "Elle écrit <code>.env</code> avec de nouveaux secrets, <code>docker-compose.yml</code> et <code>docker-compose.override.yml</code> dans le dossier choisi, démarre les images publiées et installe tes catalogues de cartes."
@@ -213,6 +213,9 @@
           "text": "Stockage des fichiers : fais pointer <code>SCAN_IMAGE_BUCKET</code> et les variables <code>AWS_*</code> vers n'importe quel bucket compatible S3. Sinon, les fichiers restent dans Postgres."
         },
         "email": {
+          "text": "E-mail : relance l'installation et réponds oui à la question sur Resend pour envoyer les réinitialisations de mot de passe et les invitations. Sinon, les invitations se font par lien."
+        },
+        "emailCoolify": {
           "text": "E-mail : définis <code>RESEND_API_KEY</code> et <code>RESEND_FROM_EMAIL</code> pour la réinitialisation du mot de passe et les invitations. Sinon, les invitations se font par lien."
         },
         "wifi": {

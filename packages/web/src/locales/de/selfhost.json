@@ -131,7 +131,7 @@
           "note": "Du kannst es jederzeit erneut ausführen, um deine Antworten zu ändern. Geheimnisse, Konten und Karten bleiben erhalten."
         },
         "answers": {
-          "text": "Es fragt, wo Daten liegen sollen (auf diesem Rechner oder bei Neon), wie Leute Mault öffnen (im Heimnetz, über deine eigene Domain mit HTTPS oder hinter deinem Proxy), ob auch die öffentliche Website von Mault angezeigt wird (standardmäßig aus, Besucher landen direkt bei der Anmeldung), welche Kartenspiele und Sprachen installiert werden, ob und zu welcher Uhrzeit Kartendaten und Preise täglich aktualisiert werden, welche Daten gespeichert werden (Scanfotos, Preisverlauf und die anderen Bereiche aus Daten und Speicher im Admin-Bereich), und nach einem optionalen Discord-Bot."
+          "text": "Es fragt, wo Daten liegen sollen (auf diesem Rechner oder bei Neon), wie Leute Mault öffnen (im Heimnetz, über deine eigene Domain mit HTTPS oder hinter deinem Proxy), ob E-Mails zur Passwort-Zurücksetzung und Einladungen über Resend gesendet werden, ob auch die öffentliche Website von Mault angezeigt wird (standardmäßig aus, Besucher landen direkt bei der Anmeldung), welche Kartenspiele und Sprachen installiert werden, ob und zu welcher Uhrzeit Kartendaten und Preise täglich aktualisiert werden, welche Daten gespeichert werden (Scanfotos, Preisverlauf und die anderen Bereiche aus Daten und Speicher im Admin-Bereich), und nach einem optionalen Discord-Bot."
         },
         "files": {
           "text": "Es schreibt <code>.env</code> mit neuen Geheimnissen, <code>docker-compose.yml</code> und <code>docker-compose.override.yml</code> in den gewählten Ordner, startet die veröffentlichten Images und installiert deine Kartenkataloge."
@@ -213,6 +213,9 @@
           "text": "Dateispeicher: Richte <code>SCAN_IMAGE_BUCKET</code> und die <code>AWS_*</code>-Variablen auf einen beliebigen S3-kompatiblen Bucket. Sonst landen Dateien in Postgres."
         },
         "email": {
+          "text": "E-Mail: Führe das Setup erneut aus und beantworte die Resend-Frage mit Ja, um Passwort-Zurücksetzungen und Einladungen zu senden. Sonst gibt es Einladungen nur als Link."
+        },
+        "emailCoolify": {
           "text": "E-Mail: Setze <code>RESEND_API_KEY</code> und <code>RESEND_FROM_EMAIL</code> für Passwort-Zurücksetzung und Einladungen. Sonst gibt es Einladungen nur als Link."
         },
         "wifi": {

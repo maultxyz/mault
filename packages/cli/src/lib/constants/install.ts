@@ -66,6 +66,12 @@ export const NEON_SETUP_STEPS = [
   "Copy the pooled connection string, the Neon Auth URL and the Data API URL.",
 ];
 
+export const RESEND_SETUP_STEPS = [
+  "Sign up at https://resend.com (the free plan sends 3,000 emails a month).",
+  "Add and verify your domain under Domains, so emails can come from it.",
+  "Create an API key under API Keys with Sending access.",
+];
+
 export const ENV_FILE_HEADER = [
   "# Written by `mault setup`. Secrets are kept when you rerun it.",
   "# Other settings you add here are kept too; see .env.docker.example in the Mault repo.",

@@ -13,6 +13,11 @@ export interface DiscordSettings {
   clientId: string;
 }
 
+export interface EmailSettings {
+  resendApiKey: string;
+  fromAddress: string;
+}
+
 export interface InstallConfig {
   imageTag: string;
   database: DatabaseChoice;
@@ -33,6 +38,7 @@ export interface EnvSettings {
   config: InstallConfig;
   neon: NeonSettings | null;
   discord: DiscordSettings | null;
+  email: EmailSettings | null;
 }
 
 export interface CatalogChoice {

@@ -10,6 +10,7 @@ You need Docker with Compose v2 (Docker Desktop on Windows and macOS) and Node.j
 
 - where to keep accounts and cards: Postgres on this machine, or [Neon](https://neon.com)
 - how people open Mault: your home network, your own domain with HTTPS set up for you, or behind a reverse proxy you already run
+- with Postgres on this machine, whether to send password reset and invite emails through [Resend](https://resend.com) (your API key and a sender address on a domain you verified there); otherwise invites are shared as links
 - whether to also show Mault's public website (home page, features, build and setup guides); off by default, so visitors go straight to sign-in
 - which card games and languages to install (ready to scan, nothing is synced or vectorized on your machine)
 - whether to update card data and prices every day, and at what hour
