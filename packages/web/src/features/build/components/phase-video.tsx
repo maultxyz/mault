@@ -4,6 +4,7 @@ import {
   getYouTubeVideoId,
 } from "@/features/build/lib/build-phases";
 import type { PhaseVideoProps } from "@/lib/interfaces/build";
+import { cn } from "@/lib/utils";
 import { IconPlayerPlay } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +14,8 @@ export function PhaseVideo({
   activeChapterKey,
   isAutoplaying,
   onSelectChapter,
+  className,
+  actions,
 }: PhaseVideoProps) {
   const { t } = useTranslation("build");
   const videoId = getYouTubeVideoId(video.url);
@@ -27,7 +30,7 @@ export function PhaseVideo({
   if (isAutoplaying) params.set("autoplay", "1");
 
   return (
-    <div id={id} className="flex scroll-mt-28 flex-col gap-2">
+    <div id={id} className={cn("flex scroll-mt-28 flex-col gap-2", className)}>
       <div className="aspect-video w-full overflow-hidden rounded-lg border bg-black">
         <iframe
           key={`${activeChapter?.key}-${isAutoplaying}`}
@@ -41,9 +44,10 @@ export function PhaseVideo({
           className="size-full"
         />
       </div>
-      {video.chapters.length > 1 && (
+      {(video.chapters.length > 1 || actions) && (
         <div className="flex flex-wrap gap-1.5">
-          {video.chapters.map((chapter) => (
+          {video.chapters.length > 1 &&
+            video.chapters.map((chapter) => (
             <Button
               key={chapter.key}
               type="button"
@@ -63,6 +67,7 @@ export function PhaseVideo({
               </span>
             </Button>
           ))}
+          {actions}
         </div>
       )}
     </div>

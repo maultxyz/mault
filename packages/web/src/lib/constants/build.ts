@@ -113,6 +113,8 @@ export const BUILD_TABLE_HEADER_ROW_CLASS = "bg-foreground/10";
 export const BUILD_PARTS_ANCHOR = "parts";
 export const BUILD_ASSEMBLY_ANCHOR = "assembly";
 
+export const BUILD_WATCH_WITH_STEPS_HEADER_OFFSET_PX = 56;
+
 export const BUILD_COMPLETION_ANCHOR = "build-complete";
 
 export const PRINT_PART_IMAGE_SIZE_CLASS: Record<PrintPartImageSize, string> = {

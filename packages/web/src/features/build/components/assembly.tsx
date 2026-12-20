@@ -1,20 +1,12 @@
-import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
 import { GuideCompletionPanel } from "@/components/guide/guide-completion-panel";
 import { GuideProgress } from "@/components/guide/guide-progress";
 import { GuideSectionHeader } from "@/components/guide/guide-section-header";
 import { Button } from "@/components/ui/button";
 import { useBuildChecklist } from "@/features/build/api/use-build-checklist";
 import { useBuildPhases } from "@/features/build/api/use-build-phases";
-import { BuildPrintQueueRow } from "@/features/build/components/build-print-queue-row";
-import { BuildStepRow } from "@/features/build/components/build-step-row";
-import { PhaseVideo } from "@/features/build/components/phase-video";
-import {
-  phaseAnchorId,
-  phaseVideoAnchorId,
-  stepAnchorId,
-} from "@/features/build/lib/anchors";
+import { BuildPhaseSection } from "@/features/build/components/build-phase-section";
+import { phaseVideoAnchorId, stepAnchorId } from "@/features/build/lib/anchors";
 import { buildStepNumbers } from "@/features/build/lib/build-step-numbers";
-import { phaseVideoChapterForStep } from "@/features/build/lib/phase-video-chapters";
 import { useGuideStepFlow } from "@/hooks/use-guide-step-flow";
 import {
   BUILD_ASSEMBLY_ANCHOR,
@@ -26,13 +18,7 @@ import type {
   BuildVideoChapter,
   PhaseVideoSelection,
 } from "@/lib/interfaces/build";
-import { cn } from "@/lib/utils";
-import {
-  IconBrandDiscord,
-  IconCircleCheckFilled,
-  IconExternalLink,
-  IconVideo,
-} from "@tabler/icons-react";
+import { IconBrandDiscord, IconExternalLink } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -121,109 +107,22 @@ export function BuildAssembly() {
       </div>
 
       <div className="mt-4 flex flex-col gap-4">
-        {phases.map((phase, i) => {
-          const phaseDone = phase.steps.filter((s) => checked[s.key]).length;
-          const phaseComplete = phaseDone === phase.steps.length;
-          const isPrintQueue = phase.layout === "printQueue";
-          const videoSelection = videoSelections[phase.key];
-          return (
-            <div
-              key={phase.key}
-              className={cn(
-                "flex flex-col gap-4",
-                phase.video && "lg:flex-row lg:items-start",
-              )}
-            >
-              {phase.video && (
-                <div className="lg:sticky lg:top-28 lg:w-2/5 lg:shrink-0">
-                  <PhaseVideo
-                    id={phaseVideoAnchorId(phase.key)}
-                    video={phase.video}
-                    activeChapterKey={
-                      videoSelection?.chapterKey ?? phase.video.chapters[0].key
-                    }
-                    isAutoplaying={videoSelection?.isAutoplaying ?? false}
-                    onSelectChapter={(chapter) =>
-                      selectChapter(phase.key, chapter, false)
-                    }
-                  />
-                </div>
-              )}
-              <div
-                id={phaseAnchorId(phase.key)}
-                className="@container min-w-0 flex-1 scroll-mt-28 rounded-card bg-card"
-              >
-                <div className="group/anchor sticky top-24 z-10 flex items-center gap-2.5 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary/10 font-heading text-sm font-semibold text-primary tabular-nums dark:bg-primary/20 dark:text-primary-foreground">
-                    <span className="sr-only">
-                      {t("assembly.phaseLabel", {
-                        n: String(i + 1).padStart(2, "0"),
-                      })}
-                    </span>
-                    <span aria-hidden>{i + 1}</span>
-                  </span>
-                  <h3 className="min-w-0 truncate font-heading text-sm font-semibold md:text-base">
-                    {phase.title}
-                  </h3>
-                  <AnchorLinkButton id={phaseAnchorId(phase.key)} />
-                  <div className="ml-auto flex shrink-0 items-center gap-2.5 text-foreground/70">
-                    {phase.video && (
-                      <IconVideo
-                        className="size-4"
-                        role="img"
-                        aria-label={t("assembly.hasVideoAria")}
-                      />
-                    )}
-                    <span className="flex items-center gap-1.5 font-heading text-sm tabular-nums">
-                      {phaseComplete && (
-                        <IconCircleCheckFilled
-                          aria-hidden
-                          className="size-4 text-success-foreground"
-                        />
-                      )}
-                      {phaseDone}/{phase.steps.length}
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    "flex flex-col divide-y divide-dashed divide-border px-3 md:px-4",
-                    isPrintQueue ? "py-1.5" : "py-1",
-                  )}
-                >
-                  {phase.intro && <div className="py-3">{phase.intro}</div>}
-                  {phase.steps.map((step) =>
-                    isPrintQueue ? (
-                      <BuildPrintQueueRow
-                        key={step.key}
-                        step={step}
-                        number={stepNumbers[step.key]}
-                        isChecked={!!checked[step.key]}
-                        isCurrent={step.key === currentStepKey}
-                        onToggle={() => toggle(step.key)}
-                        onCompleteAndAdvance={() => completeAndAdvance(step.key)}
-                      />
-                    ) : (
-                      <BuildStepRow
-                        key={step.key}
-                        step={step}
-                        number={stepNumbers[step.key]}
-                        isChecked={!!checked[step.key]}
-                        isCurrent={step.key === currentStepKey}
-                        onToggle={() => toggle(step.key)}
-                        onCompleteAndAdvance={() => completeAndAdvance(step.key)}
-                        videoChapter={phaseVideoChapterForStep(phase, step.key)}
-                        onWatchChapter={(chapter) =>
-                          selectChapter(phase.key, chapter, true)
-                        }
-                      />
-                    ),
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {phases.map((phase, index) => (
+          <BuildPhaseSection
+            key={phase.key}
+            phase={phase}
+            index={index}
+            checked={checked}
+            toggle={toggle}
+            currentStepKey={currentStepKey}
+            stepNumbers={stepNumbers}
+            onCompleteAndAdvance={completeAndAdvance}
+            videoSelection={videoSelections[phase.key]}
+            onSelectChapter={(chapter, shouldRevealVideo) =>
+              selectChapter(phase.key, chapter, shouldRevealVideo)
+            }
+          />
+        ))}
       </div>
 
       <GuideCompletionPanel
