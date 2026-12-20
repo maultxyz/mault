@@ -30,5 +30,6 @@ Run the other commands in that folder, or pass `--dir <folder>`:
 | `npx @maultxyz/mault logs [service]` | Follow the logs |
 | `npx @maultxyz/mault start` / `stop` | Start or stop Mault |
 | `npx @maultxyz/mault backup [file]` | Save a database backup (built-in Postgres) |
+| `npx @maultxyz/mault uninstall` | Delete Mault: its containers, downloaded images, the built-in database, Caddy certificates and the files setup wrote (asks you to type "delete" first) |
 
 The full guide, including Coolify and Raspberry Pi setups, is at [mault.xyz/self-host](https://mault.xyz/self-host). Source: [github.com/maultxyz/mault](https://github.com/maultxyz/mault/tree/master/packages/cli). GPL-3.0.

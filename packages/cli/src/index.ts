@@ -9,6 +9,7 @@ import {
   updateCommand,
 } from "./commands/manage";
 import { setupCommand } from "./commands/setup";
+import { uninstallCommand } from "./commands/uninstall";
 import { parseArguments } from "./lib/arguments";
 import { HELP_TEXT } from "./lib/constants/help";
 import type { CommandOptions } from "./lib/interfaces/install";
@@ -23,6 +24,7 @@ const COMMANDS: Record<string, (options: CommandOptions) => Promise<void>> = {
   start: startCommand,
   stop: stopCommand,
   backup: backupCommand,
+  uninstall: uninstallCommand,
 };
 
 async function main(): Promise<void> {

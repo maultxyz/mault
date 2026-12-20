@@ -6,6 +6,15 @@ export const COMPOSE_FILE_NAME = "docker-compose.yml";
 
 export const COMPOSE_OVERRIDE_FILE_NAME = "docker-compose.override.yml";
 
+export const INSTALL_FILE_NAMES = [
+  ENV_FILE_NAME,
+  INSTALL_CONFIG_FILE_NAME,
+  COMPOSE_FILE_NAME,
+  COMPOSE_OVERRIDE_FILE_NAME,
+];
+
+export const UNINSTALL_CONFIRMATION_WORD = "delete";
+
 export const DEFAULT_INSTALL_DIRECTORY = "mault";
 
 export const DEFAULT_IMAGE_TAG = "latest";

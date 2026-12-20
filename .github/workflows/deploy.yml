@@ -1,8 +1,10 @@
 name: Release
 
 on:
-  # Every push to master (a merged pull request) deploys to the development
-  # instance: no release commit or tag, and images move the :dev tag rather
+  # A push to master (a merged pull request) deploys to the development
+  # instance the containers whose files that push changed (nothing for a
+  # push touching only docs, the CLI, mobile or other packages): no release
+  # commit or tag, and images move the :dev tag rather
   # than :latest. Production releases are manual: dispatch it on master, and
   # it only deploys when something changed since the last release tag (or with
   # force). A dispatch with environment "development" redeploys the dev
@@ -129,16 +131,28 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Rolling back to $ROLLBACK_TAG ($(git rev-parse --short HEAD))"
 
-      # Every deploy tags its release commit (vX.Y.Z), so everything after the
-      # latest tag is what's pending. A manually picked single target or the
-      # force input deploys regardless of what this reports.
+      # Every production deploy tags its release commit (vX.Y.Z), so everything
+      # after the latest tag is what's pending. A push to master (a dev
+      # deploy) only looks at the commits it pushed: comparing against the
+      # release tag would redeploy dev on every push once anything had changed
+      # since the last production release. A push whose previous commit is
+      # unknown (a new or force-pushed branch) falls back to the release tag.
+      # A manually picked single target or the force input deploys regardless
+      # of what this reports.
       - name: Detect pending changes since the last release
         id: changes
+        env:
+          PUSH_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
         run: |
           LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
-          if [ -n "$LAST_TAG" ]; then
-            RANGE="$LAST_TAG..HEAD"
-            FILES=$(git diff --name-only "$LAST_TAG" HEAD)
+          if [ -n "$PUSH_BEFORE" ] && ! [[ "$PUSH_BEFORE" =~ ^0+$ ]] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            BASE="$PUSH_BEFORE"
+          else
+            BASE="$LAST_TAG"
+          fi
+          if [ -n "$BASE" ]; then
+            RANGE="$BASE..HEAD"
+            FILES=$(git diff --name-only "$BASE" HEAD)
           else
             RANGE="HEAD"
             FILES=$(git ls-files)
@@ -166,13 +180,14 @@ jobs:
             echo "bot=$BOT"
             echo "shortener=$SHORTENER"
             echo "last_tag=$LAST_TAG"
+            echo "base=$BASE"
             echo "count=$COUNT"
             echo "authors=$AUTHORS"
             echo "commits<<COMMITS_EOF"
             head -n 15 <<< "$COMMITS"
             echo "COMMITS_EOF"
           } >> "$GITHUB_OUTPUT"
-          echo "Pending since ${LAST_TAG:-the first commit}: web=$WEB server=$SERVER docs=$DOCS bot=$BOT shortener=$SHORTENER, $COUNT commit(s)"
+          echo "Pending since ${BASE:-the first commit}: web=$WEB server=$SERVER docs=$DOCS bot=$BOT shortener=$SHORTENER, $COUNT commit(s)"
 
       # Web and server are always deployed together: if only one of them
       # changed, deploying just that one would leave the other running an
@@ -261,8 +276,8 @@ jobs:
           if [ "${{ steps.deploy.outputs.coolify }}" != "true" ]; then
             TITLE="$TITLE (images only, not deployed)"
           fi
-          if [ -n "${{ steps.changes.outputs.last_tag }}" ]; then
-            URL="https://github.com/${{ github.repository }}/compare/${{ steps.changes.outputs.last_tag }}...${{ github.sha }}"
+          if [ -n "${{ steps.changes.outputs.base }}" ]; then
+            URL="https://github.com/${{ github.repository }}/compare/${{ steps.changes.outputs.base }}...${{ github.sha }}"
           else
             URL="https://github.com/${{ github.repository }}/commit/${{ github.sha }}"
           fi
