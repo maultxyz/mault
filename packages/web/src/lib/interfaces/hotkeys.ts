@@ -19,6 +19,7 @@ export type HotkeyId =
   | "dismissToasts"
   | "selectAll"
   | "clearSelection"
+  | "deleteSelection"
   | "save"
   | "goScanner"
   | "goCollections"

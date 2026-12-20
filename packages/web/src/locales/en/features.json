@@ -68,7 +68,7 @@
     "chaos": {
       "title": "Chaos sort",
       "summary": "No rules at all. Bins fill one after another, and when you empty one, Mault records exactly where every card went.",
-      "body": "Chaos sort is the quickest way to put away a big pile. Cards go into the first bin until it is full, then the next. When you empty a bin you choose the storage location it goes into, and every card is recorded there in order.",
+      "body": "Chaos sort is the quickest way to put away a big pile. Cards go into the first bin until it is full, then the next. When you empty a bin you choose the storage location it goes into, and every card is recorded there in order. If that location uses batches, each bin stops at the end of a batch, so every bin you empty is one whole batch.",
       "steps": [
         "Open Sorting rules and set Sorting mode to Chaos sort.",
         "Optionally set Cards per bin, or leave it empty to fill each bin to its calibrated size.",

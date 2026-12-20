@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { SliderNumberInput } from "@/components/slider-number-input";
 import {
   Field,
   FieldContent,
@@ -80,6 +81,7 @@ import {
   DEFAULT_CALIBRATION,
   DEFAULT_CHANNEL_LAYOUT,
   pulseToPercent,
+  percentToPulse,
   pulseToSignedPercent,
   recenterSpeedPulse,
   SERVO_PULSE_CENTER,
@@ -137,6 +139,7 @@ function buildSteps(
 
 export function DeviceSetupWizard() {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
   const feederStopSliderLabelId = useId();
   const feederSpeedSliderLabelId = useId();
   const sorterNameId = useId();
@@ -790,6 +793,16 @@ export function DeviceSetupWizard() {
             <ControlPanel
               label={t("setupWizard.feederStop.pulseLabel")}
               value={String(feederStopPulse)}
+              valueInput={
+                <SliderNumberInput
+                  ariaLabelledBy={feederStopSliderLabelId}
+                  value={feederStopPulse}
+                  min={SERVO_PULSE_MIN}
+                  max={SERVO_PULSE_MAX}
+                  unit={tCommon("units.microseconds")}
+                  onCommit={handleFeederStopChange}
+                />
+              }
               hint={t("setupWizard.feederStop.hint")}
             >
               <div className="flex items-center gap-3">
@@ -836,6 +849,16 @@ export function DeviceSetupWizard() {
               value={t("setupWizard.percent", {
                 value: pulseToSignedPercent(feederSpeed, feederStopPulse),
               })}
+              valueInput={
+                <SliderNumberInput
+                  ariaLabelledBy={feederSpeedSliderLabelId}
+                  value={pulseToSignedPercent(feederSpeed, feederStopPulse)}
+                  min={-100}
+                  max={100}
+                  unit={tCommon("units.percent")}
+                  onCommit={handleFeederChange}
+                />
+              }
               hint={t("setupWizard.feeder.hint")}
             >
               <span id={feederSpeedSliderLabelId} className="sr-only">
@@ -944,6 +967,7 @@ function IrSensorRow({ label, hint, present, seen }: SetupIrSensorRowProps) {
 function ControlPanel({
   label,
   value,
+  valueInput,
   hint,
   children,
 }: SetupControlPanelProps) {
@@ -954,9 +978,11 @@ function ControlPanel({
           <span className="text-xs font-medium text-foreground/70">
             {label}
           </span>
-          <span className="text-2xl font-bold tabular-nums">
-            {value}
-          </span>
+          {valueInput ?? (
+            <span className="text-2xl font-bold tabular-nums">
+              {value}
+            </span>
+          )}
         </div>
       )}
       {children}
@@ -972,6 +998,7 @@ function ServoStep({
   onChange,
 }: SetupServoStepProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
   const positionSliderLabelId = useId();
   const positions = SETUP_SERVO_POSITIONS.filter((p) => p.servo === servo);
   const currentIndex = positions.findIndex((p) => p.calKey === currentKey);
@@ -1025,6 +1052,16 @@ function ServoStep({
       <ControlPanel
         label={t("setupWizard.positionLabel")}
         value={t("setupWizard.percent", { value: pulseToPercent(value) })}
+        valueInput={
+          <SliderNumberInput
+            ariaLabelledBy={positionSliderLabelId}
+            value={pulseToPercent(value)}
+            min={0}
+            max={100}
+            unit={tCommon("units.percent")}
+            onCommit={(percent) => onChange(percentToPulse(percent))}
+          />
+        }
       >
         <div className="flex items-center gap-3">
           <Button

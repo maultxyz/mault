@@ -1,3 +1,6 @@
+import { BrowserCameraSettingBadge } from "@/features/scanner/components/browser-camera-setting-badge";
+import { InfoTooltip } from "@/components/info-tooltip";
+import { SliderNumberInput } from "@/components/slider-number-input";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
@@ -11,6 +14,7 @@ import { useTranslation } from "react-i18next";
 export function CameraFocusControl({ className, onFocusChange, previewOnly = false, disabled = false }: CameraFocusControlProps) {
   const { t } = useTranslation("scanner");
   const focusLabelId = useId();
+  const autoLabelId = useId();
   const { stream, selectedCameraId, focusRange, focusDistance, setFocusDistance, applyFocusDistance } =
     useCameraContext();
   const mounted = useRef(true);
@@ -51,15 +55,35 @@ export function CameraFocusControl({ className, onFocusChange, previewOnly = fal
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label className="flex items-center justify-between gap-2">
-        <span id={focusLabelId} className="text-xs font-medium">
-          {t("cameraFocus.label")}
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-medium">
+          <span id={focusLabelId}>{t("cameraFocus.label")}</span>
+          <InfoTooltip
+            description={isAuto ? t("cameraFocus.autoOnHelp") : t("cameraFocus.autoOffHelp")}
+          />
+          <BrowserCameraSettingBadge />
         </span>
-        <span className="flex items-center gap-1.5 text-xs text-foreground/70">
-          {t("cameraFocus.auto")}
-          <Switch disabled={disabled} checked={isAuto} onCheckedChange={handleAutoChange} />
+        <span className="flex items-center gap-3">
+          <SliderNumberInput
+            ariaLabelledBy={focusLabelId}
+            value={focusDistance ?? midpoint}
+            min={focusRange.min}
+            max={focusRange.max}
+            decimals={(focusRange.step || (focusRange.max - focusRange.min) / 100) < 1 ? 2 : 0}
+            disabled={isAuto || disabled}
+            onCommit={changeFocus}
+          />
+          <label className="flex items-center gap-1.5 text-xs text-foreground/70">
+            <span id={autoLabelId}>{t("cameraFocus.auto")}</span>
+            <Switch
+              aria-labelledby={`${focusLabelId} ${autoLabelId}`}
+              disabled={disabled}
+              checked={isAuto}
+              onCheckedChange={handleAutoChange}
+            />
+          </label>
         </span>
-      </label>
+      </div>
       <Slider
         aria-labelledby={focusLabelId}
         min={focusRange.min}
@@ -69,9 +93,6 @@ export function CameraFocusControl({ className, onFocusChange, previewOnly = fal
         disabled={isAuto || disabled}
         onValueChange={changeFocus}
       />
-      <p className="text-2xs text-foreground/70">
-        {isAuto ? t("cameraFocus.autoOnHelp") : t("cameraFocus.autoOffHelp")}
-      </p>
     </div>
   );
 }

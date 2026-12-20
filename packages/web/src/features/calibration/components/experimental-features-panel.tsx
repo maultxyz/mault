@@ -1,3 +1,4 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { SettingsSection } from "@/components/settings-section";
 import { FirmwareFeatureGate } from "@/components/firmware-feature-gate";
 import { Badge } from "@/components/ui/badge";
@@ -22,9 +23,10 @@ export function ExperimentalFeaturesPanel({
         feature="pipelinedFeed"
         className="flex flex-col gap-1"
       >
-        <label className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-medium">
             {t("experimentalFeatures.pipelinedFeedLabel")}
+            <InfoTooltip description={t("experimentalFeatures.pipelinedFeedDescription")} />
           </span>
           {isLoaded ? (
             <Switch
@@ -35,10 +37,7 @@ export function ExperimentalFeaturesPanel({
           ) : (
             <Skeleton className="h-4 w-7 shrink-0 rounded-full max-md:h-6 max-md:w-10" />
           )}
-        </label>
-        <p className="text-xs text-foreground/70">
-          {t("experimentalFeatures.pipelinedFeedDescription")}
-        </p>
+        </div>
       </FirmwareFeatureGate>
     </SettingsSection>
   );

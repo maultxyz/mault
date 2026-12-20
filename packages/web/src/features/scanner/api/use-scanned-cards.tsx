@@ -271,15 +271,9 @@ export function ScannedCardsProvider({
   );
   const correctionBinPromptRef = useRef(true);
   correctionBinPromptRef.current = orgSettings?.correctionBinPrompt ?? true;
-  const isNudgeFoilDetectionEnabledRef = useRef(false);
-  isNudgeFoilDetectionEnabledRef.current =
-    orgSettings?.foilDetectionEnabled ?? false;
   const isFoilLightingCheckEnabledRef = useRef(false);
   isFoilLightingCheckEnabledRef.current =
     orgSettings?.foilLightingCheckEnabled ?? false;
-  const isFoilGlintCheckEnabledRef = useRef(false);
-  isFoilGlintCheckEnabledRef.current =
-    orgSettings?.foilGlintCheckEnabled ?? false;
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
@@ -869,9 +863,7 @@ export function ScannedCardsProvider({
     }: MatchedScanPlanSource): MatchedScanPlanInput => ({
       ...scan,
       gameKey: collection.game?.key,
-      isNudgeFoilDetectionEnabled: isNudgeFoilDetectionEnabledRef.current,
       isLightingFoilDetectionEnabled: isFoilLightingCheckEnabledRef.current,
-      isGlintFoilDetectionEnabled: isFoilGlintCheckEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
@@ -893,9 +885,7 @@ export function ScannedCardsProvider({
       const collection = activeCollectionRef.current;
       if (
         !collection ||
-        isNudgeFoilDetectionEnabledRef.current ||
-        isFoilLightingCheckEnabledRef.current ||
-        isFoilGlintCheckEnabledRef.current
+        isFoilLightingCheckEnabledRef.current
       )
         return null;
       const lock = locksRef.current?.[collection.guid];

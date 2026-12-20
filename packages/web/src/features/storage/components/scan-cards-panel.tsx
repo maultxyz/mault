@@ -111,7 +111,7 @@ export function ScanCardsPanel({ source, mode }: ScanCardsPanelProps) {
       {cameraFailed ? (
         <Callout variant="error">{t("pickList.scan.cameraFailed")}</Callout>
       ) : (
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black md:aspect-[3/4]">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black md:aspect-[2.5/3.5]">
           <video
             ref={attachVideo}
             autoPlay

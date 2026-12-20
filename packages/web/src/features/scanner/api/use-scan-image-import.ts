@@ -173,7 +173,6 @@ export function useScanImageImport(
             fallbackFoilTypes: gameFoilTypes,
             gameKey: targetGameKey,
             printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
-            isNudgeFoilDetectionEnabled: false,
             isFoilStarDetectionEnabled,
           });
           const result = await saveCard({

@@ -1,5 +1,5 @@
 {
-  "id": "4ad9bce3-5422-4fb5-8baa-2c11ca0c5036",
+  "id": "686e1e2f-2b7d-4505-9a5a-3db55968e62b",
   "prevId": "7e952eea-1558-4591-8ac8-64016ef01047",
   "version": "7",
   "dialect": "postgresql",
@@ -1912,65 +1912,6 @@
           "using": "(\"bulk_jobs\".\"org_id\" = (SELECT current_setting('request.jwt.claims', true)::json ->> 'org_id')) AND (SELECT auth_is_org_member(current_setting('request.jwt.claims', true)::json ->> 'org_id'))"
         }
       },
-      "checkConstraints": {},
-      "isRLSEnabled": true
-    },
-    "public.card_catalog_imports": {
-      "name": "card_catalog_imports",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "game_key": {
-          "name": "game_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "lang": {
-          "name": "lang",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "file_sha256": {
-          "name": "file_sha256",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "card_count": {
-          "name": "card_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "imported_at": {
-          "name": "imported_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "card_catalog_imports_game_lang_idx": {
-          "name": "card_catalog_imports_game_lang_idx",
-          "nullsNotDistinct": false,
-          "columns": [
-            "game_key",
-            "lang"
-          ]
-        }
-      },
-      "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": true
     },
@@ -9752,13 +9693,6 @@
           "notNull": true,
           "default": false
         },
-        "foil_detection_enabled": {
-          "name": "foil_detection_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "foil_star_detection_enabled": {
           "name": "foil_star_detection_enabled",
           "type": "boolean",
@@ -9786,13 +9720,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "foil_lighting_check_enabled": {
-          "name": "foil_lighting_check_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "foil_glint_check_enabled": {
           "name": "foil_glint_check_enabled",

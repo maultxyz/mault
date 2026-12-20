@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
+import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
@@ -31,11 +32,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
       "cardCorrectionConfirmation",
       { orgId, isStaff },
     );
-    const isFoilGlintCheckEnabled = isFeatureEnabled("foilLightingDetection", {
-      orgId,
-      isStaff,
-    });
-    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingCheck", {
+    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingDetection", {
       orgId,
       isStaff,
     });
@@ -66,6 +63,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
         success: true,
         message: "Loaded.",
         data: {
+          ...ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS,
           primaryColor: row?.primaryColor ?? null,
           scannerLayout:
             (row?.scannerLayout as OrgSettings["scannerLayout"]) ?? "horizontal",
@@ -74,12 +72,8 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           sessionWrappedEnabled: row?.sessionWrappedEnabled ?? true,
           ocrEnabled: row?.ocrEnabled ?? false,
           highAccuracyScans: row?.highAccuracyScans ?? false,
-          foilDetectionEnabled: row?.foilDetectionEnabled ?? false,
           ...(isFoilLightingCheckEnabled && {
             foilLightingCheckEnabled: row?.foilLightingCheckEnabled ?? false,
-          }),
-          ...(isFoilGlintCheckEnabled && {
-            foilGlintCheckEnabled: row?.foilGlintCheckEnabled ?? false,
           }),
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
           ...(isSorterLedControlsEnabled && {

@@ -83,6 +83,19 @@ export function useCameraFrameCanvas({
   }, [stream, drawCurrentFrame]);
 
   useEffect(() => {
+    const frame = frameRef.current;
+    const container = frame?.parentElement;
+    const canvas = canvasRef.current;
+    if (!frame || !container || !canvas) return;
+    const observer = new ResizeObserver(() => {
+      if (canvas.width === 0 || container.clientWidth === 0) return;
+      fitFrameToContainer(frame, container, canvas.width, canvas.height);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!phonePhotoUrl) return;
     const canvas = canvasRef.current;
     if (!canvas) return;

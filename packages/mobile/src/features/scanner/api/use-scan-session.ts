@@ -939,7 +939,6 @@ export function useScanSession({
           card,
           capturedImageUrl: outcome.capturedImageUrl ?? undefined,
           gameKey: ctx.scanGame?.key,
-          isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled:
             ctx.orgSettings?.foilStarDetectionEnabled ?? false,
           alternativeMatches: outcome.alternativeMatches,

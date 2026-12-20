@@ -143,6 +143,10 @@
     "dark": "Dunkel",
     "system": "System"
   },
+  "settingScope": {
+    "device": "Nur dieses Gerät",
+    "deviceDescription": "Nur in diesem Browser gespeichert. Deine anderen Computer und Telefone und alle anderen in deiner Organisation behalten ihre eigene Einstellung."
+  },
   "deleteDialog": {
     "typeDeleteToConfirm": "Gib \"delete\" ein, um zu bestätigen",
     "typeNameToConfirm": "Gib \"{{name}}\" ein, um zu bestätigen",
@@ -271,6 +275,7 @@
       "dismissToasts": "Alle Benachrichtigungen schließen",
       "save": "Änderungen speichern",
       "clearSelection": "Auswahl aufheben",
+      "deleteSelection": "Ausgewählte Karten löschen",
       "selectAll": "Alle Karten auswählen, die zu den aktuellen Filtern passen",
       "goScanner": "Zum Sortieren",
       "goCollections": "Zu den Sammlungen",
@@ -1271,5 +1276,12 @@
       "paused": "Das Lesen des Kartentexts im Browser hat zu lange gedauert, daher liest vorerst der Server. In 30 Sekunden wird es erneut versucht.",
       "stopped": "Das Lesen des Kartentexts im Browser funktioniert nicht mehr, daher liest der Server, bis du die Seite neu lädst."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

@@ -34,6 +34,9 @@ export interface CollectionUnmatchedTileProps {
   width: number;
   onOpen: (scanId: string) => void;
   onLongPress?: (entry: InlineUnmatchedCard) => void;
+  isSelecting?: boolean;
+  isSelected?: boolean;
+  onToggleSelected?: (scanId: string) => void;
 }
 
 export interface UnmatchedScanActionsSheetProps {

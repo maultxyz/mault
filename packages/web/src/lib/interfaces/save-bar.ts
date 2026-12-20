@@ -59,4 +59,5 @@ export interface UnsavedChangesGuardGroupMemberProps
 export interface UnsavedChangesGuardProps {
   isDirty: boolean;
   onDiscard?: () => void | Promise<void>;
+  allowsSearchParamChanges?: boolean;
 }

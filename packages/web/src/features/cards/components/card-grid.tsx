@@ -1,6 +1,7 @@
-import type { CardGridProps } from "@/lib/interfaces/cards";
+import type { CardGridProps, SelectToggleOptions } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { useHiddenDownloadedCount } from "@/features/cards/api/use-hidden-downloaded-count";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { EmptyState } from "@/components/empty-state";
@@ -87,6 +88,8 @@ import { MoreUnmatchedCardsTile } from "@/features/scanner/components/more-unmat
 import { UnmatchedCardContextMenu } from "@/features/scanner/components/unmatched-card-context-menu";
 import { UnmatchedCardTile } from "@/features/scanner/components/unmatched-card-tile";
 import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatched-cards";
+import { useUnmatchedBulkActions } from "@/features/scanner/api/use-unmatched-bulk-actions";
+import { useUnmatchedCardSelection } from "@/features/scanner/api/use-unmatched-card-selection";
 import { UnmatchedCardsGridDialog } from "@/features/scanner/components/unmatched-cards-grid-dialog";
 import { CardScanTimeline } from "@/features/cards/components/card-scan-timeline";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
@@ -129,6 +132,7 @@ import {
   IconFileImport,
   IconLoader2,
   IconPhotoUp,
+  IconTextScan2,
 } from "@tabler/icons-react";
 import {
   buildCardGridTiles,
@@ -150,7 +154,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { setPageSize, usePageSize } from "@/lib/page-size-store";
 import { useTranslation } from "react-i18next";
 import {
@@ -164,6 +168,7 @@ import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useScanSelection } from "@/hooks/use-scan-selection";
 import {
   groupedCardKey,
+  gridTileSelectionKey,
   groupedCardScanIds,
 } from "@/features/cards/lib/grouped-card-selection";
 import { useReviewSession } from "@/hooks/use-review-session";
@@ -574,6 +579,86 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     keyOf: groupedCardKey,
     scanIdsOf: groupedCardScanIds,
   });
+  const canSelectUnmatchedCards =
+    useFeatureFlag("unmatchedCardActions") && collectionGuid != null;
+  const unmatchedSelection = useUnmatchedCardSelection();
+  const unmatchedBulkActions = useUnmatchedBulkActions({
+    collectionGuid: collectionGuid ?? "",
+    selection: unmatchedSelection,
+    startRetry: retryUnmatched.start,
+    removeScan: removeInlineUnmatchedCard,
+  });
+  const selectedUnmatchedCount = canSelectUnmatchedCards
+    ? unmatchedSelection.selectedScanIds.length
+    : 0;
+  const totalSelectedCount = selectedIds.size + selectedUnmatchedCount;
+  const isUnmatchedBulkActionRunning =
+    retryUnmatched.isRetrying || unmatchedBulkActions.isRemoving;
+  const clearAllSelections = () => {
+    clearSelection();
+    unmatchedSelection.clear();
+  };
+  const gridSelectAnchorKeyRef = useRef<string | null>(null);
+  const selectableGridTiles = gridTiles.filter(
+    (tile) =>
+      tile.kind === "card" ||
+      (tile.kind === "unmatched" && canSelectUnmatchedCards),
+  );
+  const selectGridTile = (key: string, { shiftKey }: SelectToggleOptions) => {
+    const index = selectableGridTiles.findIndex(
+      (tile) => gridTileSelectionKey(tile) === key,
+    );
+    const target = selectableGridTiles[index];
+    if (!target) return;
+    const anchorKey = gridSelectAnchorKeyRef.current;
+    const anchorIndex = anchorKey
+      ? selectableGridTiles.findIndex(
+          (tile) => gridTileSelectionKey(tile) === anchorKey,
+        )
+      : -1;
+    gridSelectAnchorKeyRef.current = key;
+    const rangeTiles =
+      !shiftKey || anchorIndex === -1 || anchorIndex === index
+        ? [target]
+        : selectableGridTiles.slice(
+            Math.min(anchorIndex, index),
+            Math.max(anchorIndex, index) + 1,
+          );
+    const select =
+      target.kind === "card"
+        ? !isItemSelected(target.entry)
+        : target.kind === "unmatched" &&
+          !unmatchedSelection.isSelected(target.entry.scanId);
+    const cardScanIds = rangeTiles.flatMap((tile) =>
+      tile.kind === "card" ? groupedCardScanIds(tile.entry) : [],
+    );
+    const unmatchedScanIds = rangeTiles.flatMap((tile) =>
+      tile.kind === "unmatched" ? [tile.entry.scanId] : [],
+    );
+    if (cardScanIds.length > 0) {
+      setSelectedIds((previous) => {
+        const next = new Set(previous);
+        for (const scanId of cardScanIds) {
+          if (select) next.add(scanId);
+          else next.delete(scanId);
+        }
+        return next;
+      });
+    }
+    if (unmatchedScanIds.length > 0) {
+      if (select) unmatchedSelection.selectMany(unmatchedScanIds);
+      else unmatchedSelection.deselectMany(unmatchedScanIds);
+    }
+  };
+  const latestSelectGridTileRef = useRef(selectGridTile);
+  useLayoutEffect(() => {
+    latestSelectGridTileRef.current = selectGridTile;
+  });
+  const selectCardGridTile = useCallback(
+    (key: string, options: SelectToggleOptions) =>
+      latestSelectGridTileRef.current(key, options),
+    [],
+  );
   const scanTimelineBlocks = useMemo(
     () =>
       scanTimelineGrouping
@@ -735,7 +820,15 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         ? startReview
         : undefined,
     clearSelection:
-      selectedIds.size > 0 ? clearSelection : undefined,
+      totalSelectedCount > 0 ? clearAllSelections : undefined,
+    deleteSelection:
+      openScanId || isMobile
+        ? undefined
+        : selectedIds.size > 0
+          ? () => setConfirmOpen(true)
+          : selectedUnmatchedCount > 0
+            ? () => unmatchedBulkActions.setIsRemoveDialogOpen(true)
+            : undefined,
     selectAll:
       collectionGuid && totalCards > 0 && !allSelected && !isMobile
         ? () => void selectAllMatching()
@@ -1175,7 +1268,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       canListOnMarketplaces={canListOnMarketplaces}
       showsRouteReasons={showsRouteReasons}
       onOpenScan={setOpenScanId}
-      onSelectScan={handleSelect}
+      onSelectScan={selectCardGridTile}
     />
   );
 
@@ -1184,12 +1277,20 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     if (tile.kind === "unmatched") {
       const key = `unmatched-${tile.entry.scanId}`;
       const open = () => inlineUnmatched.open(tile.entry.position);
+      const toggleUnmatched = (shiftKey: boolean) =>
+        selectGridTile(gridTileSelectionKey(tile), { shiftKey });
       const unmatchedTile = (
         <UnmatchedCardTile
           key={key}
           entry={tile.entry}
           onOpen={open}
           className="ring-2 ring-destructive"
+          isSelected={
+            canSelectUnmatchedCards
+              ? unmatchedSelection.isSelected(tile.entry.scanId)
+              : undefined
+          }
+          onToggleSelect={canSelectUnmatchedCards ? toggleUnmatched : undefined}
         />
       );
       if (!collectionGuid) return unmatchedTile;
@@ -1203,6 +1304,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             retryUnmatched.isRetrying
               ? undefined
               : (scanId) => void retryUnmatched.start([scanId])
+          }
+          isSelected={unmatchedSelection.isSelected(tile.entry.scanId)}
+          onToggleSelect={
+            canSelectUnmatchedCards ? () => toggleUnmatched(false) : undefined
           }
           onRemove={removeInlineUnmatchedCard}
         >
@@ -1410,73 +1515,96 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         )}
       </div>
 
-      {selectedIds.size > 0 && (
+      {totalSelectedCount > 0 && (
         <SelectionActionBar
-          selectedCount={selectedIds.size}
-          onClear={clearSelection}
+          selectedCount={totalSelectedCount}
+          onClear={clearAllSelections}
           onSelectAll={allSelected ? undefined : () => void selectAllMatching()}
           selectAllLabel={t("cardGrid.selectAllMatching", { count: totalCards })}
           isSelectingAll={isSelectingAll}
         >
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  disabled={exportingSelected || exportAdapters.length === 0}
-                  className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                />
-              }
-            >
-              {exportingSelected ? (
-                <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                <IconDownload />
-              )}
-              {exportingSelected ? t("cardGrid.exporting") : t("cardGrid.export")}
-              <IconChevronDown />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" side="top">
-              <ExportFormatMenuItems adapters={exportAdapters} onSelect={handleExportSelected} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <>
-              <CardBulkEditMenu
-                foilOptions={foilOptions}
-                tags={availableCardTags}
-                buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                onSetFoilType={(foilType) => setCardsFoilType(Array.from(selectedIds), foilType)}
-                onSetCondition={(condition) => setCardsCondition(Array.from(selectedIds), condition)}
-                onSetTag={(tag, enabled) => setCardsTags(Array.from(selectedIds), [tag], enabled)}
-              />
-              <CardBulkSellMenu
-                scanIds={Array.from(selectedIds)}
-                buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                onMarkReadyToList={
-                  canListOnMarketplaces
-                    ? () => setCardsTags(Array.from(selectedIds), [READY_TO_LIST_CARD_TAG], true)
-                    : undefined
-                }
-              />
-              {(!storageLocked || moveTargetCollections.length > 0) && (
-                <Button
-                  variant="ghost"
-                  disabled={isMoving || isMovingToCollection}
-                  className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                  onClick={() => setMoveSelectedOpen(true)}
-                >
-                  <IconBox />
-                  {t("cardGrid.moveToLocation")}
-                </Button>
-              )}
+          {selectedUnmatchedCount > 0 && (
+            <>
+              <Button
+                variant="ghost"
+                className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                disabled={isUnmatchedBulkActionRunning}
+                onClick={() => unmatchedBulkActions.setIsRetryDialogOpen(true)}
+              >
+                <IconTextScan2 />
+                {t("cardGrid.retryUnmatched", { count: selectedUnmatchedCount })}
+              </Button>
               <Button
                 variant="destructive"
                 className={SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS}
-                onClick={() => setConfirmOpen(true)}
+                disabled={isUnmatchedBulkActionRunning}
+                onClick={() => unmatchedBulkActions.setIsRemoveDialogOpen(true)}
               >
-                {t("cardGrid.delete")}
+                {t("cardGrid.removeUnmatched", { count: selectedUnmatchedCount })}
               </Button>
-          </>
+            </>
+          )}
+          {selectedIds.size > 0 && (
+            <>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    disabled={exportingSelected || exportAdapters.length === 0}
+                    className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                  />
+                }
+              >
+                {exportingSelected ? (
+                  <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <IconDownload />
+                )}
+                {exportingSelected ? t("cardGrid.exporting") : t("cardGrid.export")}
+                <IconChevronDown />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" side="top">
+                <ExportFormatMenuItems adapters={exportAdapters} onSelect={handleExportSelected} />
+              </DropdownMenuContent>
+            </DropdownMenu>
+                <CardBulkEditMenu
+                  foilOptions={foilOptions}
+                  tags={availableCardTags}
+                  buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                  onSetFoilType={(foilType) => setCardsFoilType(Array.from(selectedIds), foilType)}
+                  onSetCondition={(condition) => setCardsCondition(Array.from(selectedIds), condition)}
+                  onSetTag={(tag, enabled) => setCardsTags(Array.from(selectedIds), [tag], enabled)}
+                />
+                <CardBulkSellMenu
+                  scanIds={Array.from(selectedIds)}
+                  buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                  onMarkReadyToList={
+                    canListOnMarketplaces
+                      ? () => setCardsTags(Array.from(selectedIds), [READY_TO_LIST_CARD_TAG], true)
+                      : undefined
+                  }
+                />
+                {(!storageLocked || moveTargetCollections.length > 0) && (
+                  <Button
+                    variant="ghost"
+                    disabled={isMoving || isMovingToCollection}
+                    className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                    onClick={() => setMoveSelectedOpen(true)}
+                  >
+                    <IconBox />
+                    {t("cardGrid.moveToLocation")}
+                  </Button>
+                )}
+                <Button
+                  variant="destructive"
+                  className={SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS}
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  {t("cardGrid.delete")}
+                </Button>
+            </>
+          )}
         </SelectionActionBar>
       )}
 
@@ -1527,6 +1655,29 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           className="mt-4"
         />
       </DeleteDialog>
+
+      <ConfirmDialog
+        open={unmatchedBulkActions.isRetryDialogOpen}
+        onOpenChange={unmatchedBulkActions.setIsRetryDialogOpen}
+        title={t("scanner:unmatchedCardsPanel.retry.confirmTitle", {
+          count: selectedUnmatchedCount,
+        })}
+        description={t("scanner:unmatchedCardsPanel.retry.confirmDescription")}
+        confirmLabel={t("scanner:unmatchedCardsPanel.retry.confirm")}
+        cancelLabel={t("common:actions.cancel")}
+        onConfirm={unmatchedBulkActions.retrySelected}
+      />
+
+      <DeleteDialog
+        open={unmatchedBulkActions.isRemoveDialogOpen}
+        onOpenChange={unmatchedBulkActions.setIsRemoveDialogOpen}
+        title={t("scanner:unmatchedCardsPanel.selection.removeTitle", {
+          count: selectedUnmatchedCount,
+        })}
+        description={t("scanner:unmatchedCardsPanel.removeAllDescription")}
+        confirmLabel={t("scanner:unmatchedCardsPanel.selection.remove")}
+        onConfirm={() => void unmatchedBulkActions.removeSelected()}
+      />
 
       <MoveToLocationDialog
         open={moveSelectedOpen}

@@ -4,7 +4,6 @@ import {
   availableCardFinishes,
   cardFinishPricesFor,
   correctedScanFoilType,
-  isScanFoilFinishUncertain,
   resolveScanFoilType,
   savedCardFinish,
   type FoilDetection,
@@ -12,8 +11,8 @@ import {
   type ScanFoilTypeInput,
 } from "@magic-vault/shared";
 
-const detectedFoil: FoilDetection = { method: "nudge", foilScore: 0.08, isFoilDetected: true };
-const notFoil: FoilDetection = { method: "nudge", foilScore: 0.001, isFoilDetected: false };
+const detectedFoil: FoilDetection = { method: "colorShift", foilScore: 1.8, isFoilDetected: true };
+const notFoil: FoilDetection = { method: "colorShift", foilScore: 0.2, isFoilDetected: false };
 const card = { id: "a", name: "Card" } as PlayingCard;
 
 function resolve(overrides: Partial<ScanFoilTypeInput>): string | null {
@@ -23,7 +22,7 @@ function resolve(overrides: Partial<ScanFoilTypeInput>): string | null {
     foilDetection: null,
     fallbackFoilTypes: ["Traditional"],
     gameKey: null,
-    isNudgeFoilDetectionEnabled: true,
+    isLightingFoilDetectionEnabled: true,
     isFoilStarDetectionEnabled: true,
     ...overrides,
   });
@@ -45,7 +44,7 @@ test("foil-only printings keep their finish whatever detection says", () => {
     resolve({
       card: foilOnly,
       fallbackFoilTypes: ["Holo"],
-      isNudgeFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: false,
     }),
     "Holo",
@@ -78,50 +77,15 @@ test("a printed foil star counts as a detected foil", () => {
   );
 });
 
-test("a lighting detection only counts while the lighting check is on, never through the nudge setting", () => {
-  const lightingFoil: FoilDetection = { method: "lighting", foilScore: 0.06, isFoilDetected: true };
-  assert.equal(resolve({ foilDetection: lightingFoil }), null);
-  assert.equal(
-    resolve({
-      foilDetection: lightingFoil,
-      isNudgeFoilDetectionEnabled: false,
-      isLightingFoilDetectionEnabled: true,
-    }),
-    "Traditional",
-  );
-  assert.equal(
-    resolve({ foilDetection: detectedFoil, isNudgeFoilDetectionEnabled: false, isLightingFoilDetectionEnabled: true }),
-    null,
-  );
+test("only a color shift detection counts, never an older nudge or lighting result", () => {
+  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "nudge" } }), null);
+  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "lighting" } }), null);
+  assert.equal(resolve({ foilDetection: detectedFoil }), "Traditional");
 });
 
-test("a glint detection only counts while the glint check is on", () => {
-  const glintFoil: FoilDetection = { method: "glint", foilScore: 0.002, isFoilDetected: true };
-  assert.equal(resolve({ foilDetection: glintFoil }), null);
+test("the LED check and the printed star each only count while their own setting is on", () => {
   assert.equal(
-    resolve({
-      foilDetection: glintFoil,
-      isNudgeFoilDetectionEnabled: false,
-      isGlintFoilDetectionEnabled: true,
-    }),
-    "Traditional",
-  );
-});
-
-test("an unsure lighting result marks the card for review only when its finish depends on it", () => {
-  const unsure: FoilDetection = { method: "lighting", isFoilDetected: false, isFoilUncertain: true, decidedBy: "lighting" };
-  const base = { card, sessionFoilType: null, foilDetection: unsure, isLightingFoilDetectionEnabled: true };
-  assert.equal(isScanFoilFinishUncertain(base), true);
-  assert.equal(isScanFoilFinishUncertain({ ...base, isLightingFoilDetectionEnabled: false }), false);
-  assert.equal(isScanFoilFinishUncertain({ ...base, sessionFoilType: "Etched" }), false);
-  assert.equal(isScanFoilFinishUncertain({ ...base, card: { ...card, foilOnlyFoilType: "Holo" } as PlayingCard }), false);
-  assert.equal(isScanFoilFinishUncertain({ ...base, card: { ...card, hasNoFoilPrinting: true } as PlayingCard }), false);
-  assert.equal(isScanFoilFinishUncertain({ ...base, foilDetection: { ...unsure, method: "nudge" } }), false);
-});
-
-test("the nudge and the printed star each only count while their own setting is on", () => {
-  assert.equal(
-    resolve({ foilDetection: detectedFoil, isNudgeFoilDetectionEnabled: false }),
+    resolve({ foilDetection: detectedFoil, isLightingFoilDetectionEnabled: false }),
     null,
   );
   assert.equal(
@@ -132,7 +96,7 @@ test("the nudge and the printed star each only count while their own setting is 
     resolve({
       foilDetection: detectedFoil,
       printedFoilMarker: { marker: "star" },
-      isNudgeFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
     }),
     "Traditional",
   );
@@ -147,7 +111,7 @@ test("the nudge and the printed star each only count while their own setting is 
   assert.equal(
     resolve({
       sessionFoilType: "Etched",
-      isNudgeFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: false,
     }),
     "Etched",

@@ -10,7 +10,7 @@ import {
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
-  type FoilGlintExposureProfile,
+  type FoilLightingExposureProfile,
   type OrderSortList,
   type OrgProfileLink,
   type OrgCustomDomainDnsRecord,
@@ -539,8 +539,8 @@ export const devices = pgTable(
   ],
 ).enableRLS();
 
-export const foilGlintCalibrationCards = pgTable(
-  "foil_glint_calibration_cards",
+export const foilLightingCalibrationCards = pgTable(
+  "foil_lighting_calibration_cards",
   {
     id: serial().primaryKey(),
     guid: uuid("guid").defaultRandom().notNull(),
@@ -553,13 +553,13 @@ export const foilGlintCalibrationCards = pgTable(
     isRemoved: boolean("is_removed").notNull().default(false),
     thumbnailUrl: text("thumbnail_url"),
     profilesByCameraExposure: jsonb("profiles_by_camera_exposure")
-      .$type<FoilGlintExposureProfile[]>()
+      .$type<FoilLightingExposureProfile[]>()
       .notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
-    uniqueIndex("foil_glint_calibration_cards_guid_idx").on(table.guid),
-    index("foil_glint_calibration_cards_device_idx").on(table.deviceId),
+    uniqueIndex("foil_lighting_calibration_cards_guid_idx").on(table.guid),
+    index("foil_lighting_calibration_cards_device_idx").on(table.deviceId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2065,9 +2065,6 @@ export const orgSettings = pgTable(
       .default(true),
     ocrEnabled: boolean("ocr_enabled").notNull().default(false),
     highAccuracyScans: boolean("high_accuracy_scans").notNull().default(false),
-    foilDetectionEnabled: boolean("foil_detection_enabled")
-      .notNull()
-      .default(false),
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
       .notNull()
       .default(false),
@@ -2075,9 +2072,6 @@ export const orgSettings = pgTable(
     saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
     watermarkScanImageDownloads: boolean("watermark_scan_image_downloads").notNull().default(true),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
-      .notNull()
-      .default(false),
-    foilGlintCheckEnabled: boolean("foil_glint_check_enabled")
       .notNull()
       .default(false),
     sessionWrappedEnabled: boolean("session_wrapped_enabled")

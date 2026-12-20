@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
-import { removeUnmatchedScans, UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/shared";
+import { UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, View } from "react-native";
@@ -24,10 +24,10 @@ import { longPressProps } from "@/lib/long-press";
 import {
   clearUnmatchedCards,
   invalidateUnmatchedCards,
-  removeUnmatchedCard,
   unmatchedCardsQueryOptions,
 } from "@/features/collections/api/unmatched-cards";
 import { useRetryUnmatchedCards } from "@/features/collections/api/use-retry-unmatched-cards";
+import { useUnmatchedBulkActions } from "@/features/collections/api/use-unmatched-bulk-actions";
 import { useUnmatchedScanSelection } from "@/features/collections/api/use-unmatched-scan-selection";
 import { useUnmatchedCardsInGrid } from "@/features/org/api/use-unmatched-cards-in-grid";
 import { usePanelWidth } from "@/hooks/use-panel-width";
@@ -60,8 +60,13 @@ export default function UnmatchedCardsScreen() {
   const selection = useUnmatchedScanSelection();
   const inGrid = useUnmatchedCardsInGrid();
   const selectedCount = selection.selectedScanIds.length;
-  const [isRemovingSelected, setIsRemovingSelected] = useState(false);
-  const isBulkActionRunning = retry.isRetrying || isRemovingSelected;
+  const bulkActions = useUnmatchedBulkActions({
+    collectionGuid: guid,
+    scanIds: selection.selectedScanIds,
+    startRetry: retry.start,
+    onFinished: selection.stopSelecting,
+  });
+  const isBulkActionRunning = retry.isRetrying || bulkActions.isRemoving;
   const allLoadedSelected = cards.length > 0 && cards.every((card) => selection.isSelected(card.scanId));
   const isScreenFocused = useIsFocused();
   const orgId = useActiveOrgId();
@@ -93,54 +98,6 @@ export default function UnmatchedCardsScreen() {
       { text: t("common.cancel"), style: "cancel" },
       { text: t("unmatchedCards.removeAll"), style: "destructive", onPress: () => clear.mutate() },
     ]);
-
-  const confirmRetry = () =>
-    Alert.alert(
-      t("unmatchedCards.retry.confirmTitle", { count: selectedCount }),
-      t("unmatchedCards.retry.confirmDescription"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("unmatchedCards.retry.confirm"),
-          onPress: () => {
-            const scanIds = selection.selectedScanIds;
-            selection.stopSelecting();
-            void retry.start(scanIds);
-          },
-        },
-      ],
-    );
-
-  const removeSelected = async () => {
-    const scanIds = selection.selectedScanIds;
-    setIsRemovingSelected(true);
-    const { removedCount, failedCount } = await removeUnmatchedScans({
-      scanIds,
-      removeScan: (scanId) => removeUnmatchedCard(guid, scanId).then(() => true),
-    });
-    selection.stopSelecting();
-    setIsRemovingSelected(false);
-    invalidateUnmatchedCards(queryClient, guid);
-    if (failedCount > 0) {
-      showToast({ message: t("unmatchedCards.selection.removeFailed", { count: failedCount }), tone: "destructive" });
-    } else if (removedCount > 0) {
-      showToast({ message: t("unmatchedCards.selection.removed", { count: removedCount }), tone: "success" });
-    }
-  };
-
-  const confirmRemoveSelected = () =>
-    Alert.alert(
-      t("unmatchedCards.selection.removeTitle", { count: selectedCount }),
-      t("unmatchedCards.removeAllDescription"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("unmatchedCards.selection.remove"),
-          style: "destructive",
-          onPress: () => void removeSelected(),
-        },
-      ],
-    );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -241,15 +198,15 @@ export default function UnmatchedCardsScreen() {
                     icon="refresh"
                     label={t("unmatchedCards.retry.action")}
                     disabled={selectedCount === 0 || isBulkActionRunning}
-                    onPress={confirmRetry}
+                    onPress={bulkActions.confirmRetry}
                   />
                   <Button
                     size="sm"
                     variant="destructive"
                     label={t("unmatchedCards.selection.remove")}
                     disabled={selectedCount === 0 || isBulkActionRunning}
-                    loading={isRemovingSelected}
-                    onPress={confirmRemoveSelected}
+                    loading={bulkActions.isRemoving}
+                    onPress={bulkActions.confirmRemove}
                   />
                 </View>
               </View>

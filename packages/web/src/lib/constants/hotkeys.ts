@@ -55,6 +55,7 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   quickAddCards: { group: "general", keys: [{ key: "q" }] },
   dismissToasts: { group: "general", keys: [{ key: "d", shift: true }] },
   clearSelection: { group: "general", keys: [{ key: "escape" }] },
+  deleteSelection: { group: "general", keys: [{ key: "delete" }] },
   selectAll: {
     group: "general",
     keys: [{ key: "a", mod: true }],

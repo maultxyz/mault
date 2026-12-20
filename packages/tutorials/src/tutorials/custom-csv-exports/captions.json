@@ -1,0 +1,19 @@
+{
+  "title": "Custom CSV exports",
+  "subtitle": "Export exactly the columns your spreadsheet or store needs",
+  "steps": {
+    "openExports": "Open CSV exports in Settings to manage your export templates.",
+    "newTemplate": "Create a new export template.",
+    "nameTemplate": "Give it a name you will recognize in export menus.",
+    "pickGame": "Pick the game the template is for.",
+    "addColumn": "Add any column you need, like the card's rarity.",
+    "reorderColumns": "Use the arrows to put the columns in the order your file needs.",
+    "renameHeader": "Type a header to rename a column in the file.",
+    "saveTemplate": "Save the template.",
+    "openCollection": "Open a collection of the same game.",
+    "selectCards": "Select the cards you want to export.",
+    "openExportMenu": "Open the export menu.",
+    "customFormat": "Your template sits next to the built-in formats.",
+    "deleteTemplate": "Delete a template here when you no longer need it."
+  }
+}

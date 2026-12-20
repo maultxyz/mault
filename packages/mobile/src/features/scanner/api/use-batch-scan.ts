@@ -97,7 +97,6 @@ export function useBatchScan(initialMode: BatchScanMode) {
           fallbackFoilTypes: scanGame?.foilTypes ?? [],
           gameKey: scanGame?.key,
           printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
-          isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
         })
       : null;
@@ -236,7 +235,6 @@ export function useBatchScan(initialMode: BatchScanMode) {
             fallbackFoilTypes: scanGame?.foilTypes ?? [],
             gameKey: scanGame?.key,
             printedFoilMarker: outcome?.matched?.diagnostics.printedFoilMarker,
-            isNudgeFoilDetectionEnabled: false,
             isFoilStarDetectionEnabled: false,
           });
           const record: ScannedCard = {
