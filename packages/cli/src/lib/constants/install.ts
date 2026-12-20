@@ -47,6 +47,8 @@ export const SERVICES_NEVER_STARTED = ["shortener"];
 
 export const SWITCHED_OFF_SERVICE_PROFILE = "switched-off";
 
+export const DATABASE_VOLUME = "mault-postgres";
+
 export const SECRET_ENV_KEYS = [
   "POSTGRES_PASSWORD",
   "IMPERSONATION_SECRET",

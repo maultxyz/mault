@@ -7,6 +7,7 @@ import {
   disabledDataSectionKeys,
   lastJsonLine,
 } from "../src/lib/data-sections";
+import { composeProjectName } from "../src/lib/docker";
 import { buildEnvValues, parseEnvFile, serializeEnvFile } from "../src/lib/env-file";
 import type { InstallConfig } from "../src/lib/interfaces/install";
 import { senderAddress } from "../src/lib/prompt";
@@ -151,4 +152,10 @@ test("Resend settings are written and removed when email is turned off", () => {
   assert.equal(senderAddress("Mault <mault@example.com>"), undefined);
   assert.notEqual(senderAddress("mault"), undefined);
   assert.notEqual(senderAddress("Mault <mault>"), undefined);
+});
+
+test("names the Compose project the way docker compose does, so leftover volumes are found", () => {
+  assert.equal(composeProjectName("/home/me/Mault Test"), "maulttest");
+  assert.equal(composeProjectName("/srv/mault-test/"), "mault-test");
+  assert.equal(composeProjectName("./.mault_1"), "mault_1");
 });
