@@ -3,6 +3,7 @@ import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
 import { GuideChecklistItem } from "@/components/guide/guide-checklist-item";
 import { GuidePhotoGallery } from "@/components/guide/guide-photo-gallery";
 import { Button } from "@/components/ui/button";
+import { BuildStepDownloadButton } from "@/features/build/components/build-step-download-button";
 import { PrintPartImages } from "@/features/build/components/print-part-images";
 import { stepAnchorId } from "@/features/build/lib/anchors";
 import { buildStepPhotos } from "@/features/build/lib/build-step-photos";
@@ -53,6 +54,9 @@ export function BuildPrintQueueRow({
           isExpanded && (
             <div id={detailsId} className="mt-1.5 flex flex-col gap-2">
               <div className="max-w-2xl text-sm/relaxed">{step.text}</div>
+              {step.download && (
+                <BuildStepDownloadButton download={step.download} />
+              )}
               {step.note && (
                 <p className="max-w-2xl text-sm/relaxed text-foreground/70">
                   {step.note}

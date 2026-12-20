@@ -388,7 +388,6 @@
       "completeAndAdvance": "Done, next step"
     },
     "resume": "Continue at step {{number}}",
-    "keepScreenOn": "Keep screen on",
     "photos": {
       "open": "Open photo: {{photo}}",
       "previous": "Previous photo",

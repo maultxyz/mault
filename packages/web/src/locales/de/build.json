@@ -518,7 +518,7 @@
             "title": "Platte 5: Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
-            "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht, aus ihrem eigenen <files>MakerWorld-Eintrag</files>. Die Plattennummern in diesem und im nächsten Schritt beziehen sich auf diese Datei, nicht auf die Sortierer-Datei. Sie besteht aus drei Teilen: einer unteren Ebene aus Basisteilen auf dem Tisch, die deine Steuerplatine trägt, einem Rahmen aus 4 Türmen mit Trägern und Querbalken darauf und einem Deck oben auf dem Rahmen für den Einzug. Basis und Deck sind gleich groß. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du drucken musst.",
+            "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht, aus ihrem eigenen MakerWorld-Eintrag. Die Plattennummern in diesem und im nächsten Schritt beziehen sich auf diese Datei, nicht auf die Sortierer-Datei. Sie besteht aus drei Teilen: einer unteren Ebene aus Basisteilen auf dem Tisch, die deine Steuerplatine trägt, einem Rahmen aus 4 Türmen mit Trägern und Querbalken darauf und einem Deck oben auf dem Rahmen für den Einzug. Basis und Deck sind gleich groß. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du drucken musst.",
             "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Der Einzug darf an jeder Kante bis zu 6 mm überstehen, ab da wird aufgerundet. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet.",
             "title": "Scannerplattform passend zu deinem Einzug"
           },
@@ -823,6 +823,13 @@
       "description": "Alle Schritte sind abgehakt. Öffne Mault, wähle eine Sammlung und fang an zu sortieren.",
       "openApp": "Mault öffnen",
       "discord": "Auf Discord zeigen"
+    },
+    "downloadScannerPlatformFiles": "ADF-Plattformdateien holen",
+    "watchWithSteps": {
+      "open": "Vollbild mit Schritten",
+      "close": "Vollbild beenden",
+      "label": "{{phase}}: Video und geschriebene Schritte",
+      "hint": "Die geschriebenen Schritte enthalten Details, die das Video auslässt. Im Vollbild stehen sie direkt neben dem Video."
     }
   },
   "optionalBadge": "Optional",

@@ -518,7 +518,7 @@
             "title": "Plate 5: Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
-            "text": "Print a scanner platform for your auto feeder to sit on, from its own <files>MakerWorld listing</files>. Plate numbers in this step and the next are the ones in that file, not the sorter file. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
+            "text": "Print a scanner platform for your auto feeder to sit on, from its own MakerWorld listing. Plate numbers in this step and the next are the ones in that file, not the sorter file. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
             "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. The feeder can hang up to 6 mm past each edge, and counts round up from there. The width is always an odd number of panels, so it rounds up to the next odd count.",
             "title": "Scanner platform, sized to your feeder"
           },
@@ -823,6 +823,13 @@
       "description": "Every step is ticked. Open Mault, choose a collection and start sorting.",
       "openApp": "Open Mault",
       "discord": "Share it on Discord"
+    },
+    "downloadScannerPlatformFiles": "Get the ADF platform files",
+    "watchWithSteps": {
+      "open": "Full screen with steps",
+      "close": "Exit full screen",
+      "label": "{{phase}}: video and written steps",
+      "hint": "The written steps have details the video skips. Watch in full screen to keep them next to the video."
     }
   },
   "optionalBadge": "Optional",

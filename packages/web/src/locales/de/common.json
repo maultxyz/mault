@@ -388,7 +388,6 @@
       "completeAndAdvance": "Erledigt, nächster Schritt"
     },
     "resume": "Weiter bei Schritt {{number}}",
-    "keepScreenOn": "Bildschirm anlassen",
     "photos": {
       "open": "Foto öffnen: {{photo}}",
       "previous": "Vorheriges Foto",

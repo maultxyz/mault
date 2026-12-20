@@ -80,27 +80,17 @@ export function buildPhases(
   const modulePins = countModulePins(moduleCount, !usesAutoFeeder);
   const breakoutSupportHeight =
     isEsp32Breakout && !usesAutoFeeder ? breakoutHeightFor(moduleCount) : null;
+  const scannerPlatformDownload = {
+    href: SCANNER_PLATFORM_PRINT_FILES_URL,
+    label: t("assembly.downloadScannerPlatformFiles"),
+  };
   const scannerPlatformPrintSteps: BuildStep[] = usesAutoFeeder
     ? [
         {
           key: "print-scanner-platform",
           title: t("assembly.phases.print.steps.printScannerPlatform.title"),
-          text: (
-            <Trans
-              t={t}
-              i18nKey="assembly.phases.print.steps.printScannerPlatform.text"
-              components={{
-                files: (
-                  <a
-                    href={SCANNER_PLATFORM_PRINT_FILES_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  />
-                ),
-              }}
-            />
-          ),
+          text: t("assembly.phases.print.steps.printScannerPlatform.text"),
+          download: scannerPlatformDownload,
           note: t("assembly.phases.print.steps.printScannerPlatform.note"),
           reference: (
             <ScannerPlatformCalculator
@@ -119,6 +109,7 @@ export function buildPhases(
           key: "print-adf-funnel",
           title: t("assembly.phases.print.steps.printAdfFunnel.title"),
           text: t("assembly.phases.print.steps.printAdfFunnel.text"),
+          download: scannerPlatformDownload,
         },
       ]
     : [];

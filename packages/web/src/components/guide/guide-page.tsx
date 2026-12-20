@@ -2,11 +2,8 @@ import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { PublicBackdrop } from "@/components/public-backdrop";
 import { PublicAnnouncementBanner } from "@/components/public-announcement-banner";
 import { PublicNav } from "@/components/public-nav";
-import { useScreenWakeLock } from "@/hooks/use-screen-wake-lock";
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
-import { guideKeepScreenOnStore } from "@/lib/guide-keep-screen-on-store";
 import type { GuidePageProps } from "@/lib/interfaces/guide";
-import { useSyncExternalStore } from "react";
 
 export function GuidePage({
   footer,
@@ -15,12 +12,6 @@ export function GuidePage({
   children,
 }: GuidePageProps) {
   useScrollToHash();
-  const isKeepingScreenOn = useSyncExternalStore(
-    guideKeepScreenOnStore.subscribe,
-    guideKeepScreenOnStore.getSnapshot,
-    () => false,
-  );
-  useScreenWakeLock(isKeepingScreenOn);
 
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground">

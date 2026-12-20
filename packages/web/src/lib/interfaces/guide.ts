@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 export interface ChecklistStore {
   subscribe: (listener: () => void) => () => void;
@@ -79,16 +79,6 @@ export interface GuideCompletionPanelProps {
   actions?: ReactNode;
 }
 
-export interface GuideKeepScreenOnSwitchProps {
-  className?: string;
-}
-
-export interface GuideKeepScreenOnStore {
-  subscribe: (listener: () => void) => () => void;
-  getSnapshot: () => boolean;
-  set: (isKeepingScreenOn: boolean) => void;
-}
-
 export interface GuidePageProps {
   footer: ReactNode;
   sidebar: ReactNode;
@@ -157,4 +147,10 @@ export interface GuidePinnedSelectionsProps {
   items: string[];
   changeLabel: string;
   setupAnchorId: string;
+}
+
+export interface FullScreenOverlayOptions {
+  containerRef: RefObject<HTMLElement | null>;
+  isOpen: boolean;
+  onClose: () => void;
 }

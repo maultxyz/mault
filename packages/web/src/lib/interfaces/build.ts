@@ -49,10 +49,21 @@ export interface BomGroup {
   rows: BomRow[];
 }
 
+export interface BuildStepDownload {
+  href: string;
+  label: string;
+}
+
+export interface BuildStepDownloadButtonProps {
+  download: BuildStepDownload;
+  className?: string;
+}
+
 export interface BuildStep {
   key: string;
   title: string;
   text: ReactNode;
+  download?: BuildStepDownload;
   needs?: string;
   note?: ReactNode;
   alert?: ReactNode;
@@ -116,6 +127,20 @@ export interface PhaseVideoProps {
   activeChapterKey: BuildVideoChapterKey;
   isAutoplaying: boolean;
   onSelectChapter: (chapter: BuildVideoChapter) => void;
+  className?: string;
+  actions?: ReactNode;
+}
+
+export interface BuildPhaseSectionProps {
+  phase: BuildPhase;
+  index: number;
+  checked: Record<string, boolean>;
+  toggle: (key: string) => void;
+  currentStepKey: string | null;
+  stepNumbers: Record<string, string>;
+  onCompleteAndAdvance: (key: string) => void;
+  videoSelection?: PhaseVideoSelection;
+  onSelectChapter: (chapter: BuildVideoChapter, shouldRevealVideo: boolean) => void;
 }
 
 export interface PhaseVideoSelection {

@@ -4,6 +4,7 @@ import { GuideChecklistItem } from "@/components/guide/guide-checklist-item";
 import { GuidePhotoGallery } from "@/components/guide/guide-photo-gallery";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BuildStepDownloadButton } from "@/features/build/components/build-step-download-button";
 import { PrintPartImages } from "@/features/build/components/print-part-images";
 import { stepAnchorId } from "@/features/build/lib/anchors";
 import { formatVideoTimestamp } from "@/features/build/lib/build-phases";
@@ -64,6 +65,12 @@ export function BuildStepRow({
           details={
             !isChecked && (
               <>
+                {step.download && (
+                  <BuildStepDownloadButton
+                    download={step.download}
+                    className="mt-2"
+                  />
+                )}
                 {step.needs && (
                   <p className="mt-1.5 flex max-w-2xl items-start gap-1.5 text-sm/relaxed">
                     <IconPackage

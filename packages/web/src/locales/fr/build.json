@@ -518,7 +518,7 @@
             "title": "Plaque 5 : Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
-            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique, depuis sa propre <files>fiche MakerWorld</files>. Les numéros de plaque de cette étape et de la suivante sont ceux de ce fichier, pas du fichier du trieur. Elle a trois parties : un niveau de base en panneaux posé sur la table, qui porte ta carte de contrôle, un cadre de 4 tours avec poutres et solives posé dessus, et un plateau au-dessus du cadre pour le chargeur. La base et le plateau ont la même taille. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque pièce à imprimer.",
+            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique, depuis sa propre fiche MakerWorld. Les numéros de plaque de cette étape et de la suivante sont ceux de ce fichier, pas du fichier du trieur. Elle a trois parties : un niveau de base en panneaux posé sur la table, qui porte ta carte de contrôle, un cadre de 4 tours avec poutres et solives posé dessus, et un plateau au-dessus du cadre pour le chargeur. La base et le plateau ont la même taille. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque pièce à imprimer.",
             "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Le chargeur peut dépasser de 6 mm au plus de chaque bord, et les nombres sont arrondis au supérieur à partir de là. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur.",
             "title": "Plateforme de scanner, à la taille de ton chargeur"
           },
@@ -823,6 +823,13 @@
       "description": "Toutes les étapes sont cochées. Ouvre Mault, choisis une collection et lance le tri.",
       "openApp": "Ouvrir Mault",
       "discord": "Partage-le sur Discord"
+    },
+    "downloadScannerPlatformFiles": "Obtenir les fichiers de la plateforme ADF",
+    "watchWithSteps": {
+      "open": "Plein écran avec les étapes",
+      "close": "Quitter le plein écran",
+      "label": "{{phase}} : vidéo et étapes écrites",
+      "hint": "Les étapes écrites donnent des détails que la vidéo ne montre pas. En plein écran, elles restent à côté de la vidéo."
     }
   },
   "optionalBadge": "Optionnel",

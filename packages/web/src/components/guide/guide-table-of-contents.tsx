@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/popover";
 import { useActiveSectionId } from "@/hooks/use-active-section-id";
 import { GUIDE_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/guide";
-import { GuideKeepScreenOnSwitch } from "@/components/guide/guide-keep-screen-on-switch";
 import type {
   GuideResumeLinkProps,
   GuideSidebarTocProps,
@@ -112,7 +111,6 @@ export function GuideSidebarToc({ entries, resume }: GuideSidebarTocProps) {
       </p>
       {resume && <GuideResumeLink resume={resume} />}
       <GuideTocList entries={entries} activeEntryId={activeEntryId} />
-      <GuideKeepScreenOnSwitch className="mt-4 border-t pt-4" />
     </>
   );
 }
@@ -153,7 +151,6 @@ export function GuideTableOfContents({
           </div>
         )}
         <GuideTocList entries={entries} />
-        <GuideKeepScreenOnSwitch className="mt-1.5 border-t pt-2.5 pb-1" />
       </nav>
       {!inlineVisible && (
         <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 lg:hidden">
@@ -182,7 +179,6 @@ export function GuideTableOfContents({
                 entries={entries}
                 onNavigate={() => setOpen(false)}
               />
-              <GuideKeepScreenOnSwitch className="mt-1.5 border-t pt-2.5 pb-1" />
             </PopoverContent>
           </Popover>
         </div>
