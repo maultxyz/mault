@@ -571,7 +571,9 @@
           },
           "printOptionalPlates": {
             "text": "Optional: Plate 12 \"Optional Facades\" has the frame front plate and three frame back plates (frame back plate, frame back plate (feeder) and frame back plate (Arduino)). Plate 17 \"Hopper Weights\" has card weight v2 and card weight (small) to press the stack down, and Plate 19 \"Hopper Accessories\" has the hopper extension for a taller stack.",
-            "title": "Plates 12, 17 and 19: optional extras"
+            "title": "Plates 12, 17 and 19: optional extras",
+            "autoFeederTitle": "Plate 12: optional facades",
+            "autoFeederText": "Optional: Plate 12 \"Optional Facades\" has the frame front plate and the frame back plate. Skip frame back plate (feeder) and frame back plate (Arduino): with the ADF there is no feeder, and the controller sits on the platform's board panel. You don't need the hopper weights or hopper accessories either."
           },
           "printAdfFunnel": {
             "title": "Plate 12: ADF funnel ×1",
@@ -991,6 +993,29 @@
       "finalCardDetectionDelay": "Final card detection delay",
       "rollbackAfterFeed": "Roll back after feed",
       "rollbackSpeed": "Roll back speed"
+    }
+  },
+  "print": {
+    "button": "Print the instructions",
+    "documentTitle": "Mault sorter build guide",
+    "eyebrow": "Mault card sorter",
+    "setup": "Building for:",
+    "onlineGuide": "Online guide, with videos, the 3D parts model and the platform calculator:",
+    "howToUse": "Tick each box as you go. Steps and parts you already ticked in the online guide are marked.",
+    "video": "Video:",
+    "files": "Files:",
+    "important": "Important:",
+    "done": "(done)",
+    "doneColumn": "Done",
+    "plateColumn": "Plate",
+    "partColumn": "Part",
+    "countColumn": "Print",
+    "platformCalculator": "Enter your feeder's width and length in the calculator in the online guide to get the panels to print for your platform.",
+    "pageNumber": "Page {{page}} of {{pages}}",
+    "footer": {
+      "website": "Website:",
+      "help": "Questions? Ask in the Discord:",
+      "printed": "Printed {{date}}"
     }
   }
 }

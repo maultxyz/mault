@@ -70,6 +70,7 @@ export interface BuildStep {
   images?: string[];
   modelParts?: readonly SorterPrintPart[];
   reference?: ReactNode;
+  printReference?: ReactNode | null;
   optional?: true;
 }
 
@@ -79,6 +80,7 @@ export interface BuildPhase {
   icon: Icon;
   steps: BuildStep[];
   intro?: ReactNode;
+  printIntro?: ReactNode | null;
   video?: BuildVideo;
   layout?: BuildPhaseLayout;
 }
@@ -129,6 +131,16 @@ export interface PhaseVideoProps {
   onSelectChapter: (chapter: BuildVideoChapter) => void;
   className?: string;
   actions?: ReactNode;
+}
+
+export interface BuildHeroProps {
+  onPrintInstructions: () => void;
+}
+
+export interface BuildPrintStepProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
 }
 
 export interface BuildPhaseSectionProps {

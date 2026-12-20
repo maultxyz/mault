@@ -571,7 +571,9 @@
           },
           "printOptionalPlates": {
             "text": "Optional: Platte 12 \"Optional Facades\" hat die frame front plate und drei Rückplatten (frame back plate, frame back plate (feeder) und frame back plate (Arduino)). Platte 17 \"Hopper Weights\" hat card weight v2 und card weight (small), die den Kartenstapel nach unten drücken, und Platte 19 \"Hopper Accessories\" hat die hopper extension für einen höheren Stapel.",
-            "title": "Platten 12, 17 und 19: optionale Extras"
+            "title": "Platten 12, 17 und 19: optionale Extras",
+            "autoFeederTitle": "Platte 12: optionale Verkleidungen",
+            "autoFeederText": "Optional: Platte 12 \"Optional Facades\" hat die frame front plate und die frame back plate. Lass frame back plate (feeder) und frame back plate (Arduino) weg: Mit dem ADF gibt es keinen Einzug, und der Controller sitzt auf dem Platinenteil der Plattform. Die Hopper-Gewichte und das Hopper-Zubehör brauchst du ebenfalls nicht."
           },
           "printAdfFunnel": {
             "title": "Platte 12: ADF funnel ×1",
@@ -991,6 +993,29 @@
       "finalCardDetectionDelay": "Verzögerung für letzte Kartenerkennung",
       "rollbackAfterFeed": "Nach dem Einzug zurückrollen",
       "rollbackSpeed": "Rückrollgeschwindigkeit"
+    }
+  },
+  "print": {
+    "button": "Anleitung drucken",
+    "documentTitle": "Mault Sortierer Bauanleitung",
+    "eyebrow": "Mault Kartensortierer",
+    "setup": "Aufbau:",
+    "onlineGuide": "Online-Anleitung mit Videos, 3D-Teilemodell und Plattformrechner:",
+    "howToUse": "Hake jedes Kästchen ab, sobald du fertig bist. Schritte und Teile, die du online schon abgehakt hast, sind markiert.",
+    "video": "Video:",
+    "files": "Dateien:",
+    "important": "Wichtig:",
+    "done": "(erledigt)",
+    "doneColumn": "Erledigt",
+    "plateColumn": "Platte",
+    "partColumn": "Teil",
+    "countColumn": "Drucken",
+    "platformCalculator": "Gib Breite und Länge deines Einzugs im Rechner der Online-Anleitung ein, um die Teile für deine Plattform zu erhalten.",
+    "pageNumber": "Seite {{page}} von {{pages}}",
+    "footer": {
+      "website": "Website:",
+      "help": "Fragen? Frag im Discord:",
+      "printed": "Gedruckt am {{date}}"
     }
   }
 }

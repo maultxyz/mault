@@ -571,7 +571,9 @@
           },
           "printOptionalPlates": {
             "text": "Optionnel : la plaque 12 \"Optional Facades\" contient la frame front plate et trois plaques arrière (frame back plate, frame back plate (feeder) et frame back plate (Arduino)). La plaque 17 \"Hopper Weights\" contient card weight v2 et card weight (small) pour presser la pile vers le bas, et la plaque 19 \"Hopper Accessories\" contient la hopper extension pour une pile plus haute.",
-            "title": "Plaques 12, 17 et 19 : extras optionnels"
+            "title": "Plaques 12, 17 et 19 : extras optionnels",
+            "autoFeederTitle": "Plaque 12 : façades optionnelles",
+            "autoFeederText": "Optionnel : la plaque 12 \"Optional Facades\" contient la frame front plate et la frame back plate. Ignore la frame back plate (feeder) et la frame back plate (Arduino) : avec l'ADF il n'y a pas de chargeur, et le contrôleur se trouve sur le panneau de carte de la plateforme. Tu n'as pas non plus besoin des poids ni des accessoires de la trémie."
           },
           "printAdfFunnel": {
             "title": "Plaque 12 : ADF funnel ×1",
@@ -991,6 +993,29 @@
       "finalCardDetectionDelay": "Délai de détection de la dernière carte",
       "rollbackAfterFeed": "Recul après l’alimentation",
       "rollbackSpeed": "Vitesse de recul"
+    }
+  },
+  "print": {
+    "button": "Imprimer les instructions",
+    "documentTitle": "Guide de montage du trieur Mault",
+    "eyebrow": "Trieur de cartes Mault",
+    "setup": "Montage :",
+    "onlineGuide": "Guide en ligne, avec les vidéos, le modèle 3D des pièces et le calculateur de plateforme :",
+    "howToUse": "Coche chaque case au fur et à mesure. Les étapes et pièces déjà cochées dans le guide en ligne sont marquées.",
+    "video": "Vidéo :",
+    "files": "Fichiers :",
+    "important": "Important :",
+    "done": "(fait)",
+    "doneColumn": "Fait",
+    "plateColumn": "Plaque",
+    "partColumn": "Pièce",
+    "countColumn": "À imprimer",
+    "platformCalculator": "Saisis la largeur et la longueur de ton chargeur dans le calculateur du guide en ligne pour obtenir les panneaux à imprimer pour ta plateforme.",
+    "pageNumber": "Page {{page}} sur {{pages}}",
+    "footer": {
+      "website": "Site web :",
+      "help": "Des questions ? Demande sur le Discord :",
+      "printed": "Imprimé le {{date}}"
     }
   }
 }

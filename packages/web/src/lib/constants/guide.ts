@@ -26,4 +26,15 @@ export const GUIDE_SELECTION_BADGE_CLASS =
 export const GUIDE_CURRENT_STEP_CLASS =
   "-mx-2.5 rounded-lg bg-primary/5 px-2.5 ring-1 ring-primary/20 dark:bg-primary/10";
 
+export const GUIDE_PRINT_PAGE_MARGIN = "14mm 12mm 16mm";
+
+export const GUIDE_PRINT_FOOTER_STYLE =
+  "font-family: \"Figtree Variable\", sans-serif; font-size: 8.5pt; color: #4b5563;";
+
+export const GUIDE_PRINT_PAGE_NUMBER_TOKEN = "__PRINT_PAGE__";
+
+export const GUIDE_PRINT_PAGE_TOTAL_TOKEN = "__PRINT_PAGES__";
+
+export const GUIDE_PRINT_IMAGE_WAIT_MS = 4000;
+
 export const GUIDE_CURRENT_LIST_STEP_CLASS = "bg-primary/5 dark:bg-primary/10";

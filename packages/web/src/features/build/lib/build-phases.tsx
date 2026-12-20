@@ -1,6 +1,7 @@
 import { CalibrationStartingValues } from "@/features/build/components/calibration-starting-values";
 import { FeederCalibrationTip } from "@/features/build/components/feeder-calibration-tip";
 import { FlashInBrowserStep } from "@/features/build/components/flash-in-browser-step";
+import { PrintPartsList } from "@/features/build/components/print-parts-list";
 import { PrintPartsModel } from "@/features/build/components/print-parts-model";
 import { ScannerPlatformCalculator } from "@/features/build/components/scanner-platform-calculator";
 import { ScannerPlatformPartGuide } from "@/features/build/components/scanner-platform-part-guide";
@@ -92,6 +93,7 @@ export function buildPhases(
           text: t("assembly.phases.print.steps.printScannerPlatform.text"),
           download: scannerPlatformDownload,
           note: t("assembly.phases.print.steps.printScannerPlatform.note"),
+          printReference: <p>{t("print.platformCalculator")}</p>,
           reference: (
             <ScannerPlatformCalculator
               key={`${boardType}-${mountType}`}
@@ -162,6 +164,7 @@ export function buildPhases(
       layout: "printQueue",
       icon: IconCube,
       intro: isPi ? <p>{t("pi.mount")}</p> : <PrintPartsModel />,
+      printIntro: isPi ? undefined : <PrintPartsList />,
       steps: [
         {
           key: "print-sorting-module",
@@ -313,9 +316,17 @@ export function buildPhases(
         },
         {
           key: "print-optional-plates",
-          title: t("assembly.phases.print.steps.printOptionalPlates.title"),
+          title: t(
+            usesAutoFeeder
+              ? "assembly.phases.print.steps.printOptionalPlates.autoFeederTitle"
+              : "assembly.phases.print.steps.printOptionalPlates.title",
+          ),
           modelParts: ["optionalPlate"],
-          text: t("assembly.phases.print.steps.printOptionalPlates.text"),
+          text: t(
+            usesAutoFeeder
+              ? "assembly.phases.print.steps.printOptionalPlates.autoFeederText"
+              : "assembly.phases.print.steps.printOptionalPlates.text",
+          ),
         },
         ...scannerPlatformPrintSteps,
         {
@@ -574,6 +585,7 @@ export function buildPhases(
       icon: IconPlugConnected,
       video: isPi ? undefined : WIRE_AND_CALIBRATE_VIDEO,
       intro: <WiringOverview />,
+      printIntro: null,
       steps: [
         {
           key: "wire-i2c",

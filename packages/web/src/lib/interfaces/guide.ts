@@ -41,6 +41,32 @@ export interface GuideTableOfContentsProps {
 export interface GuideSidebarTocProps {
   entries: GuideTocEntry[];
   resume?: GuideResumeTarget | null;
+  actions?: ReactNode;
+}
+
+export interface PrintPageFooter {
+  text: string;
+  pageNumberLabel: string;
+}
+
+export interface PrintDocumentOptions {
+  title: string;
+  footer: PrintPageFooter;
+}
+
+export interface PrintDocument {
+  isPrinting: boolean;
+  print: () => void;
+}
+
+export interface GuidePrintCheckboxProps {
+  isChecked: boolean;
+}
+
+export interface GuidePrintButtonProps {
+  label: string;
+  onPrint: () => void;
+  className?: string;
 }
 
 export interface GuideStepFlowOptions {

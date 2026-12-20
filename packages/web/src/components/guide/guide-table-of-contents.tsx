@@ -96,7 +96,11 @@ function GuideResumeLink({ resume, onNavigate }: GuideResumeLinkProps) {
   );
 }
 
-export function GuideSidebarToc({ entries, resume }: GuideSidebarTocProps) {
+export function GuideSidebarToc({
+  entries,
+  resume,
+  actions,
+}: GuideSidebarTocProps) {
   const { t } = useTranslation("common");
   const entryIds = useMemo(() => entries.map((entry) => entry.id), [entries]);
   const activeEntryId = useActiveSectionId(
@@ -111,6 +115,7 @@ export function GuideSidebarToc({ entries, resume }: GuideSidebarTocProps) {
       </p>
       {resume && <GuideResumeLink resume={resume} />}
       <GuideTocList entries={entries} activeEntryId={activeEntryId} />
+      {actions && <div className="mt-4 border-t px-2 pt-4">{actions}</div>}
     </>
   );
 }
