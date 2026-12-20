@@ -31,6 +31,8 @@ import {
 import {
   dockerComposeVersion,
   dockerIsRunning,
+  leftoverDatabaseVolume,
+  removeVolumeWithContainers,
   runServerScript,
   startStack,
 } from "../lib/docker";
@@ -195,6 +197,27 @@ async function askDiscord(existing: ReadonlyMap<string, string>): Promise<Discor
     }),
   );
   return { botToken: botToken.trim(), clientId: clientId.trim() };
+}
+
+async function clearLeftoverDatabase(directory: string): Promise<boolean> {
+  const volume = await leftoverDatabaseVolume(directory);
+  if (!volume) return true;
+  log.warn(
+    `An earlier Mault database from a folder named "${path.basename(path.resolve(directory))}" is still in Docker (${volume}), but its password is gone with that folder's settings, so Mault can't open it.`,
+  );
+  const deletesDatabase = answered(
+    await confirm({
+      message: "Delete that old database, with its accounts and cards, and start fresh?",
+      initialValue: false,
+    }),
+  );
+  if (!deletesDatabase) {
+    log.info("To keep it, put the old folder's .env back and run setup again, or choose a folder with another name.");
+    return false;
+  }
+  await removeVolumeWithContainers(volume);
+  log.success("Old database deleted.");
+  return true;
 }
 
 async function askEmail(existing: ReadonlyMap<string, string>): Promise<EmailSettings | null> {
@@ -411,6 +434,13 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   );
   if (existingConfig && existingConfig.database !== database) {
     log.warn("Switching where data is kept doesn't move what is already stored.");
+  }
+  if (database === "local" && !existingEnv.get("POSTGRES_PASSWORD")) {
+    const keepsGoing = await clearLeftoverDatabase(directory);
+    if (!keepsGoing) {
+      cancel("Nothing was changed.");
+      return;
+    }
   }
   const neon = database === "neon" ? await askNeon(existingEnv) : null;
   const accessSettings = await askAccess(existingConfig);

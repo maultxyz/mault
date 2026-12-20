@@ -593,6 +593,24 @@ jobs:
           if [ "${{ needs.plan.outputs.bot }}" = "true" ]; then promote "${{ needs.plan.outputs.bot_image }}"; fi
           if [ "${{ needs.plan.outputs.shortener }}" = "true" ]; then promote "${{ needs.plan.outputs.shortener_image }}"; fi
 
+      # Releases rebuild only the images that changed, but self-hosters pin
+      # every image to one version (mault update --tag vX), so images left
+      # out get the version tag on the image they already run.
+      - name: Tag unchanged images with the release version
+        if: env.CHANNEL == 'latest' && needs.plan.outputs.partial != 'true'
+        run: |
+          for image in "${{ needs.plan.outputs.web_image }}" "${{ needs.plan.outputs.server_image }}" "${{ needs.plan.outputs.docs_image }}" "${{ needs.plan.outputs.bot_image }}" "${{ needs.plan.outputs.shortener_image }}"; do
+            if docker buildx imagetools inspect "$image:v$VERSION" >/dev/null 2>&1; then
+              continue
+            fi
+            if docker buildx imagetools inspect "$image:latest" >/dev/null 2>&1; then
+              docker buildx imagetools create -t "$image:v$VERSION" "$image:latest"
+              echo "Tagged $image:latest as v$VERSION"
+            else
+              echo "::warning::$image has no :latest image to tag as v$VERSION."
+            fi
+          done
+
       - name: Trigger Coolify deployment (web)
         if: needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'
         run: |
