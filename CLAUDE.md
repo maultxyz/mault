@@ -526,7 +526,7 @@ Structure and loading:
 - Only `common` i18n loads at startup; a route using a namespace in `ROUTE_LOADED_NAMESPACES` wraps its loader in `withNamespaces()`.
 - First paint on `/app/home`: queries Home doesn't show wait for `useSecondaryRequestsEnabled()`.
 - `/overview` and `/overview/widgets` never poll.
-- Public marketing pages render outside the app's `QueryClientProvider`.
+- Public marketing pages render outside the app's `QueryClientProvider`. Runtime `VITE_MARKETING_PAGES=false` (CLI installs, off by default there; unset keeps them) hides them: `/` opens the app, the other marketing paths redirect to the same path on mault.xyz (`HostedMarketingPageRedirect`), legal pages stay, and the prerender guard script clears their static HTML before it shows.
 - `VITE_*` config is runtime: read it through `runtimeEnv()`, never `import.meta.env.VITE_*`.
 - Code loaded by `vite.config.ts` imports `shared` by relative path, never `@magic-vault/shared` (`ERR_MODULE_NOT_FOUND`). Type-only imports are fine.
 - `shared`'s `sideEffects` lists only `schemas/public-api.schema.ts`; a new shared module with import-time effects must be added.

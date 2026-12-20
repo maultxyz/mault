@@ -247,6 +247,7 @@ function summary(
     `Folder:       ${directory}`,
     `Database:     ${config.database === "local" ? "Postgres on this machine" : "Neon"}`,
     `Address:      ${config.publicUrl}${config.access === "domain" ? " (HTTPS by Caddy)" : ""}`,
+    `Website:      ${config.marketingPages ? "public pages and the app" : "the app only (opens on sign-in)"}`,
     `Sign-up:      ${config.database === "neon" ? "Neon Auth" : config.inviteOnlySignUp ? "first account, then invitations only" : "open"}`,
     `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
     `Daily sync:   ${config.dailyJobs ? `card data and prices at ${formatHour(config.dailyJobsHour)} (${config.timeZone})` : "off"}`,
@@ -377,6 +378,13 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
         initialValue: existingConfig?.inviteOnlySignUp ?? accessSettings.access !== "network",
       }),
     );
+  const marketingPages = answered(
+    await confirm({
+      message:
+        "Also show Mault's public website (home page, features, build and setup guides)? If not, visitors go straight to sign-in.",
+      initialValue: existingConfig?.marketingPages ?? false,
+    }),
+  );
   const catalogs = await askCatalogs();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const { dailyJobs, dailyJobsHour } = await askDailyJobs(existingConfig, timeZone);
@@ -392,6 +400,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     dailyJobsHour,
     timeZone,
     disabledDataSections,
+    marketingPages,
   };
   note(summary(directory, config, catalogs, discord), "Ready to start");
   const confirmed = answered(

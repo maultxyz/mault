@@ -57,6 +57,7 @@ export function buildEnvValues(
   }
   values.set("MAULT_IMAGE_TAG", config.imageTag);
   values.set("MAULT_HOSTING", "self");
+  values.set("VITE_MARKETING_PAGES", config.marketingPages ? "true" : "false");
   values.set("WEB_URL", config.publicUrl);
   values.set("AUTH_PROVIDER", config.database);
   values.set("VITE_AUTH_PROVIDER", config.database);

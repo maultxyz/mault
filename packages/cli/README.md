@@ -10,6 +10,7 @@ You need Docker with Compose v2 (Docker Desktop on Windows and macOS) and Node.j
 
 - where to keep accounts and cards: Postgres on this machine, or [Neon](https://neon.com)
 - how people open Mault: your home network, your own domain with HTTPS set up for you, or behind a reverse proxy you already run
+- whether to also show Mault's public website (home page, features, build and setup guides); off by default, so visitors go straight to sign-in
 - which card games and languages to install (ready to scan, nothing is synced or vectorized on your machine)
 - whether to update card data and prices every day, and at what hour
 - which data to keep: scan photos, scan diagnostics, change history, price history, scan statistics and restorable deletes (the same switches as Admin > App settings > Data and storage; turning some off saves database space, for example on Neon's free tier)

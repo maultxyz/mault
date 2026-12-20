@@ -82,6 +82,8 @@ import { RegroupedSettingsRoute } from "@/components/regrouped-settings-route";
 import { ORG_PROFILE_ROUTE_PATH } from "@/lib/constants/org-profile";
 import { AUTH_PROVIDER } from "@/lib/constants/auth";
 import { SERVED_FROM_PI_BUNDLE } from "@/lib/constants/pi-bundle";
+import { MARKETING_PAGES_HIDDEN } from "@/lib/constants/marketing-site";
+import { HostedMarketingPageRedirect } from "@/app/hosted-marketing-page-redirect";
 import {
   INTAKE_PATH,
   intakeReceiptPath,
@@ -579,6 +581,26 @@ const legalPageRoutes: RouteObject[] = [
   },
 ];
 
+const hiddenMarketingPageRoutes: RouteObject[] = [
+  {
+    path: MARKETING_PAGE_PATHS.home,
+    element: <Navigate to={HOME_PATH} replace />,
+  },
+  ...[
+    MARKETING_PAGE_PATHS.features,
+    MARKETING_PAGE_PATHS.build,
+    MARKETING_PAGE_PATHS.selfHost,
+    MARKETING_PAGE_PATHS.discordBot,
+    MARKETING_PAGE_PATHS.chromeExtension,
+    MARKETING_PAGE_PATHS.download,
+  ].map((path) => ({ path, element: <HostedMarketingPageRedirect /> })),
+];
+
+function homeRoutes(): RouteObject[] {
+  if (SERVED_FROM_PI_BUNDLE) return piHostHomeRoutes;
+  return MARKETING_PAGES_HIDDEN ? hiddenMarketingPageRoutes : marketingPageRoutes;
+}
+
 const piHostHomeRoutes: RouteObject[] = [
   {
     path: MARKETING_PAGE_PATHS.home,
@@ -591,7 +613,7 @@ export const routes: RouteObject[] = [
     element: SERVED_FROM_PI_BUNDLE ? <PiLinkSetupGate /> : <Outlet />,
     errorElement: <ErrorPage />,
     children: [
-      ...(SERVED_FROM_PI_BUNDLE ? piHostHomeRoutes : marketingPageRoutes),
+      ...homeRoutes(),
       {
         element: <PublicPageLayout />,
         children: publicLinkPageRoutes,

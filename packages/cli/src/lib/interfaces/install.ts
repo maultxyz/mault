@@ -25,6 +25,7 @@ export interface InstallConfig {
   dailyJobsHour: number;
   timeZone: string;
   disabledDataSections?: string[];
+  marketingPages?: boolean;
 }
 
 export interface EnvSettings {

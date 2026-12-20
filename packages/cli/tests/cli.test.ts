@@ -118,3 +118,10 @@ test("data section choices are read from the script output and summarized", () =
   );
   assert.throws(() => lastJsonLine("no json here"));
 });
+
+test("the public website is off unless chosen", () => {
+  const off = buildEnvValues({ config, neon: null, discord: null }, new Map(), fakeRandomHex);
+  assert.equal(off.get("VITE_MARKETING_PAGES"), "false");
+  const on = buildEnvValues({ config: { ...config, marketingPages: true }, neon: null, discord: null }, off, fakeRandomHex);
+  assert.equal(on.get("VITE_MARKETING_PAGES"), "true");
+});

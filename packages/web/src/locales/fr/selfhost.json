@@ -131,7 +131,7 @@
           "note": "Relance-la quand tu veux pour changer tes réponses. Les secrets, les comptes et les cartes sont conservés."
         },
         "answers": {
-          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
+          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), s'il faut aussi afficher le site public de Mault (désactivé par défaut : les visiteurs arrivent directement sur la connexion), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, quelles données conserver (photos de scan, historique des prix et les autres sections de Données et stockage dans l'administration), et si tu veux un bot Discord."
         },
         "files": {
           "text": "Elle écrit <code>.env</code> avec de nouveaux secrets, <code>docker-compose.yml</code> et <code>docker-compose.override.yml</code> dans le dossier choisi, démarre les images publiées et installe tes catalogues de cartes."
