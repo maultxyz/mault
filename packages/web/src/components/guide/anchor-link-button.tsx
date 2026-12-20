@@ -31,7 +31,7 @@ export function AnchorLinkButton({ id, className }: AnchorLinkButtonProps) {
       aria-label={t("guide.anchorLink.copy")}
       title={t("guide.anchorLink.copy")}
       className={cn(
-        "shrink-0 text-foreground/70 hover:text-foreground md:opacity-0 md:group-hover/anchor:opacity-100 focus-visible:opacity-100",
+        "shrink-0 text-foreground/70 hover:text-foreground print:hidden md:opacity-0 md:group-hover/anchor:opacity-100 focus-visible:opacity-100",
         className,
       )}
     >

@@ -10,15 +10,18 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import type {
+  AutoFeederPreset,
   BoardInfo,
   BoardType,
+  BuildGuideVersion,
   BuildSetupState,
   BuildVideo,
   BuildVideoChapter,
-  AutoFeederPreset,
+  BuildVideoChapterKey,
   CalibrationStartingValueGroup,
   Esp32MountType,
   FeederType,
+  PrintPartImageSize,
   ScannerPlatformBoardKey,
   ScannerPlatformBoardPanel,
   ScannerPlatformDeckPanelKey,
@@ -30,6 +33,7 @@ import type {
   WireKey,
   WiringViewMode,
 } from "@/lib/interfaces/build";
+import { PRINT_FILES_URL } from "@/lib/constants/links";
 import type { SorterPrintPart } from "@/lib/interfaces/sorter-model";
 
 export const MIN_MODULES = 1;
@@ -110,6 +114,42 @@ export const BUILD_TABLE_HEADER_ROW_CLASS = "bg-foreground/10";
 
 export const BUILD_PARTS_ANCHOR = "parts";
 export const BUILD_ASSEMBLY_ANCHOR = "assembly";
+
+export const BUILD_WATCH_WITH_STEPS_HEADER_OFFSET_PX = 56;
+
+export const BUILD_COMPLETION_ANCHOR = "build-complete";
+
+export const PRINT_PART_IMAGE_SIZE_CLASS: Record<PrintPartImageSize, string> = {
+  default: "size-20 sm:size-28",
+  thumbnail: "size-12",
+};
+
+export const BUILD_STEP_VIDEO_CHAPTERS: Partial<Record<string, BuildVideoChapterKey>> = {
+  "mount-module-servos": "sortingModule",
+  "mount-bottom-flapper": "sortingModule",
+  "mount-side-flappers": "sortingModule",
+  "mount-pusher-arm": "sortingModule",
+  "mount-module-ir": "sortingModule",
+  "fit-feeder-orings": "feederModule",
+  "mount-roller-horn": "feederModule",
+  "mount-feeder-servo": "feederModule",
+  "fit-hopper-roller-orings": "feederModule",
+  "mount-hopper-roller": "feederModule",
+  "calibrate-hopper-roller": "feederModule",
+  "mount-hopper-riser": "feederModule",
+  "mount-hopper-ir": "feederModule",
+  "wire-i2c": "completeAssembly",
+  "wire-servos": "completeAssembly",
+  "wire-sensors": "completeAssembly",
+  "wire-power": "completeAssembly",
+  "connect-serial": "calibration",
+  "install-horns": "calibration",
+  "calibrate-modules": "calibration",
+  "adjust-ir": "calibration",
+  "check-ir": "calibration",
+  "calibrate-feeder": "calibration",
+  "test-bins": "calibration",
+};
 export const BUILD_WIRING_ANCHOR = "wiring";
 
 export const PRINT_PART_IMAGE_SIZE = 320;
@@ -243,6 +283,8 @@ export const AUTO_FEEDER_SKIPPED_STEP_KEYS = [
   "calibrate-feeder",
 ];
 
+export const POWER_SUPPLY_BUY_URL = "https://amzn.to/4zB87XR";
+
 export const AUTO_FEEDER_SKIPPED_PRINT_PARTS: SorterPrintPart[] = [
   "feederModule",
   "shroud",
@@ -322,36 +364,36 @@ export const SCANNER_PLATFORM_PANELS: Record<
 > = {
   sorterJoinCornerSideOne: {
     partName: "scanner base panel - sorter join corner, side 1",
-    plate: 21,
+    plate: 2,
   },
   sorterJoinCornerSideTwo: {
     partName: "scanner base panel - sorter join corner, side 2",
-    plate: 21,
+    plate: 2,
   },
   cornerA: {
     partName:
       "scanner base panel - corner A (sorter end side 1, far end side 2)",
-    plate: 21,
+    plate: 2,
   },
   cornerB: {
     partName:
       "scanner base panel - corner B (far end side 1, sorter end side 2)",
-    plate: 21,
+    plate: 2,
   },
-  endEdge: { partName: "scanner base panel - far end edge", plate: 22 },
-  sideEdge: { partName: "scanner base panel - side edge", plate: 22 },
-  interior: { partName: "scanner base panel - interior", plate: 22 },
+  endEdge: { partName: "scanner base panel - far end edge", plate: 3 },
+  sideEdge: { partName: "scanner base panel - side edge", plate: 3 },
+  interior: { partName: "scanner base panel - interior", plate: 3 },
 };
 
 export const SCANNER_PLATFORM_SHELF_PANELS: Record<
   ScannerPlatformDeckPanelKey,
   ScannerPlatformPrintedPart
 > = {
-  cornerA: { partName: "scanner deck - corner A", plate: 27 },
-  cornerB: { partName: "scanner deck - corner B", plate: 27 },
-  endEdge: { partName: "scanner deck - end edge", plate: 27 },
-  sideEdge: { partName: "scanner deck - side edge", plate: 28 },
-  interior: { partName: "scanner deck - interior", plate: 28 },
+  cornerA: { partName: "scanner deck - corner A", plate: 8 },
+  cornerB: { partName: "scanner deck - corner B", plate: 8 },
+  endEdge: { partName: "scanner deck - end edge", plate: 8 },
+  sideEdge: { partName: "scanner deck - side edge", plate: 9 },
+  interior: { partName: "scanner deck - interior", plate: 9 },
 };
 
 export const SCANNER_PLATFORM_TOWER_COUNT = 4;
@@ -376,33 +418,33 @@ export const SCANNER_PLATFORM_FRAME_PARTS: Record<
   ScannerPlatformFramePartKey,
   ScannerPlatformPrintedPart
 > = {
-  tower: { partName: "base frame module (tall, open)", plate: 6 },
-  girderEndTab: { partName: "scanner frame girder - end (tab)", plate: 29 },
-  girderEndSlot: { partName: "scanner frame girder - end (slot)", plate: 29 },
+  tower: { partName: "base frame module (tall, open)", plate: 1 },
+  girderEndTab: { partName: "scanner frame girder - end (tab)", plate: 10 },
+  girderEndSlot: { partName: "scanner frame girder - end (slot)", plate: 10 },
   girderMiddleTwoRows: {
     partName: "scanner frame girder - middle (2 row)",
-    plate: 29,
+    plate: 10,
   },
   girderMiddleOneRow: {
     partName: "scanner frame girder - middle (1 row)",
-    plate: 29,
+    plate: 10,
   },
   shortJoistTwoPanels: {
     partName: "scanner frame joist - short (2 panel)",
-    plate: 30,
+    plate: 11,
   },
-  joistEndTab: { partName: "scanner frame joist - end (tab)", plate: 30 },
+  joistEndTab: { partName: "scanner frame joist - end (tab)", plate: 11 },
   joistEndSlot: {
     partName: "scanner frame joist - end (slot)",
-    plate: 30,
+    plate: 11,
   },
   joistMiddleTwoPanels: {
     partName: "scanner frame joist - middle (2 panel)",
-    plate: 30,
+    plate: 11,
   },
   joistMiddleOnePanel: {
     partName: "scanner frame joist - middle (1 panel)",
-    plate: 30,
+    plate: 11,
   },
 };
 
@@ -414,13 +456,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - Arduino (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "sorterEndEdge",
       partName: "scanner base panel - Arduino (sorter end edge)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],
@@ -428,13 +470,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - ESP32 (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "interior",
       partName: "scanner base panel - ESP32 (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],
@@ -442,31 +484,31 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndCornerSideOne",
       partName: "scanner base panel - ESP32 breakout (far end corner, side 1)",
-      plate: 25,
+      plate: 6,
       replaces: "cornerB",
     },
     {
       position: "farEndCornerSideTwo",
       partName: "scanner base panel - ESP32 breakout (far end corner, side 2)",
-      plate: 25,
+      plate: 6,
       replaces: "cornerA",
     },
     {
       position: "interior",
       partName: "scanner base panel - ESP32 breakout (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
     {
       position: "sideOneEdge",
       partName: "scanner base panel - ESP32 breakout (side 1 edge)",
-      plate: 25,
+      plate: 6,
       replaces: "sideEdge",
     },
     {
       position: "sideTwoEdge",
       partName: "scanner base panel - ESP32 breakout (side 2 edge)",
-      plate: 25,
+      plate: 6,
       replaces: "sideEdge",
     },
   ],
@@ -474,13 +516,13 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - Pi (far end edge)",
-      plate: 26,
+      plate: 7,
       replaces: "endEdge",
     },
     {
       position: "interior",
       partName: "scanner base panel - Pi (interior)",
-      plate: 23,
+      plate: 4,
       replaces: "interior",
     },
   ],
@@ -511,12 +553,17 @@ export const WIRE_AND_CALIBRATE_VIDEO: BuildVideo = {
   ],
 };
 
+export const BUILD_GUIDE_VERSIONS: BuildGuideVersion[] = [
+  { key: "5.13.0", label: "5.13.0", printFilesUrl: PRINT_FILES_URL },
+];
+
 export const BUILD_SETUP_PARAMS = {
   boardType: "board",
   mountType: "mount",
   moduleCount: "modules",
   usingKit: "kit",
   feederType: "feeder",
+  guideVersion: "version",
 } as const;
 
 export const BUILD_SETUP_KIT_VALUES = {
@@ -533,6 +580,7 @@ export const DEFAULT_BUILD_SETUP: BuildSetupState = {
   moduleCount: KIT_MODULE_COUNT,
   usingKit: true,
   feederType: DEFAULT_FEEDER_TYPE,
+  guideVersion: BUILD_GUIDE_VERSIONS[0].key,
 };
 
 export const BUILD_STEP_IMAGE_ALT_KEYS: Record<string, string> = {

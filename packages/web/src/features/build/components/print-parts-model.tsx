@@ -1,11 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { useBuildSetup } from "@/features/build/api/use-build-setup";
-import {
-  isBreakoutBoardBuild,
-  printBreakoutHeight,
-  printPartEntries,
-} from "@/features/build/lib/print-parts";
-import { lazy, Suspense, useMemo } from "react";
+import { usePrintPartEntries } from "@/features/build/api/use-print-part-entries";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
 const PrintPartsViewer = lazy(
@@ -14,23 +9,8 @@ const PrintPartsViewer = lazy(
 
 export function PrintPartsModel() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, feederType } = useBuildSetup();
-  const usesAutoFeeder = feederType === "autoFeeder";
-  const breakoutHeight = usesAutoFeeder
-    ? null
-    : printBreakoutHeight(moduleCount, boardType, mountType);
-  const isBreakoutBoard =
-    !usesAutoFeeder && isBreakoutBoardBuild(boardType, mountType);
-  const entries = useMemo(
-    () =>
-      printPartEntries(
-        moduleCount,
-        breakoutHeight,
-        isBreakoutBoard,
-        usesAutoFeeder,
-      ),
-    [moduleCount, breakoutHeight, isBreakoutBoard, usesAutoFeeder],
-  );
+  const { moduleCount, breakoutHeight, isBreakoutBoard, usesAutoFeeder, entries } =
+    usePrintPartEntries();
 
   return (
     <div className="flex flex-col gap-3 pb-3">

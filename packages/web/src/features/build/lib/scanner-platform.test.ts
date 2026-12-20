@@ -305,11 +305,11 @@ describe("layoutScannerPlatform", () => {
         part.plate,
       ]),
     ).toEqual([
-      ["scanner deck - corner A", 27],
-      ["scanner deck - corner B", 27],
-      ["scanner deck - end edge", 27],
-      ["scanner deck - side edge", 28],
-      ["scanner deck - interior", 28],
+      ["scanner deck - corner A", 8],
+      ["scanner deck - corner B", 8],
+      ["scanner deck - end edge", 8],
+      ["scanner deck - side edge", 9],
+      ["scanner deck - interior", 9],
     ]);
   });
 

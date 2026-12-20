@@ -13,6 +13,7 @@ import {
   SELF_HOST_SETUP_ANCHOR,
 } from "@/lib/constants/self-host";
 import { useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function SelfHostSetup() {
   const { t } = useTranslation("selfhost");
@@ -22,7 +23,7 @@ export function SelfHostSetup() {
   return (
     <section
       id={SELF_HOST_SETUP_ANCHOR}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
+      className={GUIDE_SECTION_CLASS}
     >
       <GuideSectionHeader
         id={SELF_HOST_SETUP_ANCHOR}

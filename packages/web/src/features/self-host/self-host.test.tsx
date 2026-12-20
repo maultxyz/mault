@@ -1,4 +1,5 @@
 import SelfHostPage from "@/app/routes/self-host";
+import { selfHostChecklistStore } from "@/features/self-host/lib/checklist-store";
 import { visibleSelfHostSections } from "@/features/self-host/lib/sections";
 import {
   DEFAULT_SELF_HOST_SETUP,
@@ -42,7 +43,18 @@ beforeAll(async () => {
     interpolation: { escapeValue: false },
   });
 });
-beforeEach(() => window.history.replaceState(null, "", "/self-host"));
+beforeEach(() => {
+  window.history.replaceState(null, "", "/self-host");
+  for (const [key, isChecked] of Object.entries(
+    selfHostChecklistStore.getSnapshot(),
+  ))
+    if (isChecked) selfHostChecklistStore.toggle(key);
+});
+function expectEveryLinkHref(name: RegExp, href: string) {
+  const links = screen.getAllByRole("link", { name });
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) expect(link).toHaveAttribute("href", href);
+}
 function renderGuide(url: string) {
   window.history.replaceState(null, "", url);
   return render(
@@ -82,10 +94,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(commands.getByText("sudo mault sorter usb")).toBeInTheDocument();
     expect(commands.queryByText("sudo mault link --wait")).not.toBeInTheDocument();
     expect(commands.queryByText("sudo mault logs controller")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Commands/ })).toHaveAttribute(
-      "href",
-      "#commands",
-    );
+    expectEveryLinkHref(/Commands/, "#commands");
     expect(container.textContent).toContain("mault-pi.img.xz");
     expect(container.textContent).toContain("install.sh | sudo MAULT_HOSTING=self bash");
     expect(container.textContent).toContain("sudo mault update");
@@ -100,10 +109,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(container.textContent).toContain("Open Connect Bluetooth");
     expect(container.textContent).not.toContain("docker compose up");
     expect(container.textContent).not.toContain("db:migrate");
-    expect(screen.getByRole("link", { name: /Hardware/ })).toHaveAttribute(
-      "href",
-      "#piHardware",
-    );
+    expectEveryLinkHref(/Hardware/, "#piHardware");
   });
   it("switches from Neon to Pi, updates the bookmark and preserves unrelated URL state", () => {
     renderGuide("/self-host?host=coolify&auth=neon&source=docs#setup");
@@ -210,7 +216,7 @@ describe("Pi/Linux self-host guide", () => {
       expect(install.textContent).toContain("install.sh | sudo MAULT_HOSTING=self bash");
       expect(
         within(install as HTMLElement).getAllByRole("checkbox"),
-      ).toHaveLength(board === "raspberry-pi" ? 7 : 4);
+      ).toHaveLength(board === "raspberry-pi" ? 4 : 1);
     },
   );
   it("uses the external controller default for invalid hardware URL choices", () => {

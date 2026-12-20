@@ -15,6 +15,8 @@ import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/feature-guides";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type { FeatureGuidePlanAvailability } from "@/lib/interfaces/feature-guides";
+import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 export default function FeatureGuidesPage() {
@@ -40,21 +42,19 @@ export default function FeatureGuidesPage() {
       : null;
 
   return (
-    <GuidePage footer={<GuideFooter showOpenSourceLink showSignInLink />}>
+    <GuidePage
+      footer={<GuideFooter showOpenSourceLink showSignInLink />}
+      sidebar={
+        <FeatureGuideNav activeGuideKey={activeGuideKey} availability={availability} />
+      }
+      sidebarLabel={t("sidebar.label")}
+    >
       <GuideHero
         eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
         description={t("hero.description")}
       />
-      <div className="mx-auto mt-10 max-w-6xl px-4 pb-16 md:pb-24 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
-        <aside className="max-lg:hidden">
-          <nav
-            aria-label={t("sidebar.label")}
-            className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-6"
-          >
-            <FeatureGuideNav activeGuideKey={activeGuideKey} availability={availability} />
-          </nav>
-        </aside>
+      <div className={cn(GUIDE_PAGE_GUTTER_CLASS, "mt-6 pb-16 md:pb-24")}>
         <div className="min-w-0">
           <FeatureGuideMobileNav activeGuideKey={activeGuideKey} availability={availability} />
           {FEATURE_GUIDE_GROUPS.map((group) => (
@@ -67,7 +67,7 @@ export default function FeatureGuidesPage() {
                 <group.icon aria-hidden className="size-5 text-primary" />
                 <h2
                   id={`group-${group.key}`}
-                  className="font-heading text-sm font-medium tracking-widest text-primary uppercase"
+                  className="font-heading text-sm font-medium text-primary"
                 >
                   {t(`groups.${group.key}`)}
                 </h2>
