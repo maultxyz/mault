@@ -5,7 +5,6 @@ import { updatePiScanRemovalQueue } from "./removal";
 import { runPiScanCardWorkflow } from "./workflow";
 import { readPiScannerControlCode } from "./control-code";
 import { configurePiScanSorter } from "./configure";
-import { checkPiScanFoil, checkPiScanFoilLighting } from "./foil";
 import { PiScanPrefetch, usablePrefetchedMatch } from "./prefetch";
 import { routeLoadedPiCard } from "./route-card";
 import { feedNextPiScanCard } from "./feed-next-card";
@@ -28,7 +27,6 @@ import {
   resolveControlCardBinNumber,
   resolveRemovalBinNumber,
   findScannerControlCommandProblem,
-  parseFoilNudgeFirmwareLimits,
   type ScannerControlCommand,
   type PiScanRemovalAction,
   type ScanRoutingDecision,
@@ -574,7 +572,6 @@ async function matchFrame(
       stampDetection,
       printedFoilMarker,
       cardContour: contour,
-      foilDetection: null,
     };
   };
   const identified = await identifyScanImage<
@@ -1012,8 +1009,6 @@ function matchedScanPlanInput(
     stampDetection: matched.stampDetection,
     printedFoilMarker: matched.printedFoilMarker,
     printingMarks: matched.result.printingMarks ?? null,
-    foilDetection: matched.foilDetection,
-    foilLighting: matched.foilLighting ?? null,
   };
   return {
     ...scan,
@@ -1021,11 +1016,8 @@ function matchedScanPlanInput(
     alternativeMatches: matched.resolved.alternativeMatches,
     condition: session.condition,
     sessionFoilType: session.foilType,
-    foilDetection: matched.foilDetection,
     fallbackFoilTypes: context.foilTypes,
     gameKey: context.gameKey,
-    isNudgeFoilDetectionEnabled: context.foilDetectionEnabled,
-    isLightingFoilDetectionEnabled: context.foilLightingCheckEnabled,
     isFoilStarDetectionEnabled: context.isFoilStarDetectionEnabled,
     lowConfidenceMatch: matched.lowConfidenceFromOcr,
     diagnostics,
@@ -1045,8 +1037,6 @@ function routePiCardEarly(
   if (
     !card ||
     !session.allowDuplicates ||
-    context.foilDetectionEnabled ||
-    context.foilLightingCheckEnabled ||
     session.stopRequested ||
     session.pauseRequested
   )
@@ -1756,18 +1746,6 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
               ),
             holdForSecondAttempt: (outcome, reason) =>
               holdForSecondAttempt(session, outcome.card?.name ?? null, reason),
-            checkLighting: (outcome) =>
-              checkPiScanFoilLighting(session, context, outcome.matched),
-            nudge: (outcome) =>
-              checkPiScanFoil(
-                session,
-                context,
-                outcome.matched,
-                outcome.card!,
-                context.nudgeCalibration,
-                session.nudgeLimits,
-                session.nudgeCalibration,
-              ),
             matched: (outcome) =>
               processMatched(
                 session,
@@ -1898,7 +1876,6 @@ async function arm(session: PiScanLive) {
       { getStatus: true },
       PI_SCAN_STATUS_TIMEOUT_MS,
     );
-    session.nudgeLimits = parseFoilNudgeFirmwareLimits(status);
     const statusError = lineError(status);
     if (statusError) throw new PiScanStartError(statusError, "invalid");
     const hardwareId =
@@ -1922,9 +1899,6 @@ async function arm(session: PiScanLive) {
         "The sorter did not confirm neutral positioning.",
         "invalid",
       );
-    session.nudgeCalibration = session.context.nudgeCalibration
-      ? { ...session.context.nudgeCalibration }
-      : null;
   } catch (err) {
     link.close();
     releaseSorterPort("session", session.port);
@@ -1966,11 +1940,9 @@ function createSession(
     removalEntries: [],
     removalBusy: false,
     soundEvents: [],
-    nudgeLimits: null,
     ledsOn: false,
     ledManualOverride: null,
     pendingLedEvent: null,
-    nudgeCalibration: null,
     secondAttemptHold: null,
     secondAttemptChoice: null,
     phase: "running",

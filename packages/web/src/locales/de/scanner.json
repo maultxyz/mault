@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Sitzung beendet",
     "sessionEndedDescription": "Der Scanner hat diese Kamera getrennt. Du kannst die Kamera ausschalten oder einen neuen QR-Code scannen, um dich wieder zu verbinden."
   },
+  "scanMark": {
+    "label": "Zuletzt gescannte Karte",
+    "finish": "Ausführung",
+    "marked": "{{name}} als {{value}} markiert"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Tägliches Scan-Limit erreicht. Upgrade deinen Tarif für mehr Scans pro Tag.",
     "upgradeButton": "Plan upgraden",
@@ -490,6 +495,8 @@
     "autoFeedOff": "Automatische Zufuhr ist deaktiviert - Karten manuell zuführen.",
     "scanByHand": "Per Hand scannen",
     "handScanPrompt": "Halte eine Karte ruhig unter die Kamera und nimm sie dann weg, um die nächste zu scannen.",
+    "handScanDropPrompt": "Lege Karten nacheinander ab. Jede neue Karte wird einmal gescannt, auch ein weiteres Exemplar.",
+    "handScanNextCard": "Erfasst. Lege die nächste Karte ab.",
     "handScanBinLabel": "Ablegen in",
     "handScanBin": "Fach {{number}}",
     "firmwareVersionMissing": "Die Firmware des Kartensortierers meldet keine Version. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",
@@ -514,7 +521,15 @@
     "openSorterSetup": "Sortierer einrichten",
     "pausedBecause": "Pausiert: {{reason}}",
     "showJamOptions": "Stau beheben",
-    "setCatchAll": "Auffangfach festlegen"
+    "setCatchAll": "Auffangfach festlegen",
+    "modelDownloads": {
+      "recognition": "Kartenerkennungsmodelle werden geladen {{percent}} %",
+      "textReading": "Texterkennungsmodelle werden geladen {{percent}} %",
+      "recognitionNoPercent": "Kartenerkennungsmodelle werden geladen…",
+      "textReadingNoPercent": "Texterkennungsmodelle werden geladen…",
+      "combined": "Modelle werden geladen {{percent}} %",
+      "combinedNoPercent": "Modelle werden geladen…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Fehler"
@@ -751,6 +766,20 @@
   "cameraZoom": {
     "label": "Zoom",
     "description": "Zoome hinein, bis die Karte den Großteil des Scanbereichs füllt. Mehr Pixel auf der Karte ergeben eine bessere Übereinstimmung; lass einen kleinen Rand, damit die Kanten sichtbar bleiben."
+  },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Belichtung",
+      "value": "{{value}} ms",
+      "autoOnHelp": "Auto ändert die Belichtung, sobald sich das Licht ändert, daher kann dieselbe Karte von Scan zu Scan heller oder dunkler aussehen. Schalte Auto aus, um die aktuelle Belichtung festzuhalten.",
+      "autoOffHelp": "Die Belichtung ist auf {{value}} festgelegt. Schiebe den Regler, bis die Karte hell ist, ohne dass helle Bereiche ausbrennen. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+    },
+    "whiteBalance": {
+      "label": "Weißabgleich",
+      "value": "{{value}} K",
+      "autoOnHelp": "Auto passt die Farben an das an, was gerade im Bild ist, daher können sich die Farben einer Karte zwischen Scans ändern. Schalte Auto aus, um den aktuellen Weißabgleich festzuhalten.",
+      "autoOffHelp": "Der Weißabgleich ist auf {{value}} festgelegt. Schiebe den Regler, bis ein weißer Kartenrand weiß aussieht. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+    }
   },
   "stations": {
     "label": "Sortierer {{number}}",

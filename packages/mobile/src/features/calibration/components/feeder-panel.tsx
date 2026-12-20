@@ -4,7 +4,9 @@ import { View } from "react-native";
 import {
   FEED_RETRY_COUNT_MAX,
   FEED_RETRY_COUNT_MIN,
+  FIRMWARE_CONFIG_DELAY_MAX_MS,
   FIRMWARE_FEATURE_MIN_VERSIONS,
+  FIRMWARE_FEED_DURATION_MAX_MS,
   isFirmwareFeatureSupported,
   pulseToDirectionalSpeed,
   pulseToSignedPercent,
@@ -57,6 +59,11 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
       label={t(labelKey)}
       description={description}
       valueLabel={valueLabel}
+      numberInput={{
+        unit: t("units.milliseconds"),
+        max: field === "duration" ? FIRMWARE_FEED_DURATION_MAX_MS : FIRMWARE_CONFIG_DELAY_MAX_MS,
+        note: valueLabel === ms(values[field]) ? undefined : valueLabel,
+      }}
       accessibilityLabel={t(labelKey)}
       min={min}
       max={sliderMax(values[field], max)}
@@ -84,6 +91,10 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
       label={t(labelKey)}
       description={description}
       valueLabel={speedLabel(values[field])}
+      numberInput={{
+        unit: t("units.percent"),
+        note: t(`calibration.feeder.${pulseToDirectionalSpeed(values[field], center).direction}`),
+      }}
       accessibilityLabel={t(labelKey)}
       min={-100}
       max={100}
@@ -127,6 +138,12 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
           valueLabel={
             stopPulse === null ? t("calibration.feeder.stopPulseDefault", { pulse: SERVO_PULSE_CENTER }) : String(stopPulse)
           }
+          numberInput={{
+            unit: t("units.microseconds"),
+            min: SERVO_PULSE_MIN,
+            max: SERVO_PULSE_MAX,
+            note: stopPulse === null ? t("calibration.feeder.stopPulseDefaultNote") : undefined,
+          }}
           accessibilityLabel={t("calibration.feeder.stopPulseLabel")}
           min={SERVO_PULSE_CENTER - FEEDER_STOP_PULSE_SLIDER_RANGE}
           max={SERVO_PULSE_CENTER + FEEDER_STOP_PULSE_SLIDER_RANGE}
@@ -159,6 +176,7 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
           label={t("calibration.feeder.feedRetryCountLabel")}
           description={t("calibration.feeder.feedRetryCountDescription")}
           valueLabel={values.feedRetryCount === 0 ? t("calibration.feeder.off") : String(values.feedRetryCount)}
+          numberInput={{ note: values.feedRetryCount === 0 ? t("calibration.feeder.off") : undefined }}
           accessibilityLabel={t("calibration.feeder.feedRetryCountLabel")}
           min={FEED_RETRY_COUNT_MIN}
           max={FEED_RETRY_COUNT_MAX}

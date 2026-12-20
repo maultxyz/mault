@@ -30,6 +30,24 @@ IDLE_CHECK_INTERVAL_S = 5
 IDLE_RESTART_WARMUP_S = 1
 FOCUS_STATE_PATH = Path.home() / ".local/state/mault/camera-focus.json"
 ZOOM_STATE_PATH = Path.home() / ".local/state/mault/camera-zoom.json"
+IMAGE_CONTROL_STATE_PATH = Path.home() / ".local/state/mault/camera-image-controls.json"
+# auto_exposure is a UVC menu: 1 is manual and 3 is aperture priority, the only
+# automatic mode webcams offer. Both value controls are refused while their
+# automatic control is on, so the automatic control is always written first.
+IMAGE_CONTROLS = {
+    "exposure": {
+        "value": "exposure_time_absolute",
+        "automatic": "auto_exposure",
+        "automatic_on": 3,
+        "automatic_off": 1,
+    },
+    "whiteBalance": {
+        "value": "white_balance_temperature",
+        "automatic": "white_balance_automatic",
+        "automatic_on": 1,
+        "automatic_off": 0,
+    },
+}
 
 
 class JpegBuffer:
@@ -120,10 +138,20 @@ def read_zoom_range(device: str) -> dict[str, int] | None:
     return read_control_range(device, "zoom_absolute")
 
 
+def read_image_control_ranges(device: str) -> dict[str, dict[str, int]]:
+    ranges = {}
+    for key, names in IMAGE_CONTROLS.items():
+        limits = read_control_range(device, names["value"])
+        if limits is not None:
+            ranges[key] = limits
+    return ranges
+
+
 class Camera:
     def __init__(self) -> None:
         self.focus_state_path: Path | None = None
         self.zoom_state_path: Path | None = None
+        self.image_control_state_path: Path | None = None
         self.buffer = JpegBuffer()
         self.error: str | None = None
         self.device: str | None = None
@@ -132,6 +160,7 @@ class Camera:
         self.height = SIZES[0][1]
         self.focus: dict[str, int] | None = None
         self.zoom: dict[str, int] | None = None
+        self.image_controls: dict[str, dict[str, int]] = {}
         self.proc: subprocess.Popen[bytes] | None = None
         self.focus_lock = threading.RLock()
         self.last_used_at = time.monotonic()
@@ -176,6 +205,7 @@ class Camera:
         self.label = device_label(self.device)
         self.focus = read_focus_range(self.device)
         self.zoom = read_zoom_range(self.device)
+        self.image_controls = read_image_control_ranges(self.device)
         last_error = "webcam produced no frames"
         for width, height in SIZES:
             self._stop_proc()
@@ -223,6 +253,7 @@ class Camera:
                     self.buffer.condition.wait(timeout=8)
             if self.buffer.frame is not None and self.proc.poll() is None:
                 self.restore_zoom()
+                self.restore_image_controls()
                 self.restore_focus()
                 return
             last_error = self.error or f"no frames at {width}x{height}"
@@ -328,6 +359,73 @@ class Camera:
             temporary.write_text(json.dumps({"zoomLevel": value}))
             temporary.replace(state_path)
             return value
+
+    def _read_control(self, control: str) -> int:
+        proc = subprocess.run(
+            ["v4l2-ctl", "-d", self.device, f"--get-ctrl={control}"],
+            capture_output=True, text=True, check=False,
+        )
+        match = re.search(rf"{control}:\s*(-?\d+)", proc.stdout)
+        if proc.returncode != 0 or match is None:
+            raise RuntimeError(f"could not read webcam control {control}")
+        return int(match.group(1))
+
+    def image_control_settings(self) -> dict:
+        with self.focus_lock:
+            settings = {}
+            for key in self.image_controls:
+                names = IMAGE_CONTROLS[key]
+                automatic = self._read_control(names["automatic"]) != names["automatic_off"]
+                settings[f"{key}Mode"] = "auto" if automatic else "manual"
+                settings[f"{key}Value"] = self._read_control(names["value"])
+            return settings
+
+    def restore_image_controls(self) -> None:
+        state_path = self.image_control_state_path or IMAGE_CONTROL_STATE_PATH
+        if not state_path.exists():
+            return
+        saved = json.loads(state_path.read_text())
+        for key, setting in saved.items():
+            if key not in self.image_controls:
+                continue
+            try:
+                self.set_image_control(key, setting["mode"], setting.get("value"))
+            except (ValueError, RuntimeError, KeyError) as exc:
+                print(f"[camera-ctl] could not restore {key}:", exc)
+
+    def set_image_control(self, key: str, mode: str, value: float | None) -> int | None:
+        with self.focus_lock:
+            if self.device is None or not self.healthy():
+                raise RuntimeError(self.error or "camera is not running")
+            limits = self.image_controls.get(key)
+            if limits is None:
+                raise ValueError("this webcam has no such control")
+            names = IMAGE_CONTROLS[key]
+            if mode == "auto":
+                self._set_control(f"{names['automatic']}={names['automatic_on']}")
+                applied = None
+            elif mode == "lock":
+                self._set_control(f"{names['automatic']}={names['automatic_off']}")
+                applied = self._read_control(names["value"])
+                self._set_control(f"{names['value']}={applied}")
+            elif mode == "manual":
+                if value is None:
+                    raise ValueError("value is required for manual mode")
+                if not limits["min"] <= value <= limits["max"]:
+                    raise ValueError("value is outside the webcam control range")
+                applied = int(round(value))
+                self._set_control(f"{names['automatic']}={names['automatic_off']}")
+                self._set_control(f"{names['value']}={applied}")
+            else:
+                raise ValueError("mode must be auto, manual, or lock")
+            state_path = self.image_control_state_path or IMAGE_CONTROL_STATE_PATH
+            saved = json.loads(state_path.read_text()) if state_path.exists() else {}
+            saved[key] = {"mode": "auto" if mode == "auto" else "manual", "value": applied}
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = state_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(saved))
+            temporary.replace(state_path)
+            return applied
 
     def restore_focus(self) -> None:
         state_path = self.focus_state_path or FOCUS_STATE_PATH
@@ -446,6 +544,7 @@ def chosen_camera(camera_id: str | None) -> Camera:
             suffix = hashlib.sha256(camera_id.encode()).hexdigest()[:16]
             camera.focus_state_path = FOCUS_STATE_PATH.with_name(f"camera-focus-{suffix}.json")
             camera.zoom_state_path = ZOOM_STATE_PATH.with_name(f"camera-zoom-{suffix}.json")
+            camera.image_control_state_path = IMAGE_CONTROL_STATE_PATH.with_name(f"camera-image-controls-{suffix}.json")
             CAMERAS[key] = camera
         if camera.idle_stopped:
             camera.restart_after_idle()
@@ -516,6 +615,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 focus_settings = camera.focus_settings() if camera.focus else {}
                 zoom_settings = camera.zoom_settings() if camera.zoom else {}
+                image_control_settings = camera.image_control_settings()
             except RuntimeError as exc:
                 self._send(503, str(exc).encode(), "text/plain")
                 return
@@ -529,8 +629,10 @@ class Handler(BaseHTTPRequestHandler):
                     "focus": camera.focus,
                     "focusPreview": True,
                     "zoom": camera.zoom,
+                    "imageControls": camera.image_controls,
                     **focus_settings,
                     **zoom_settings,
+                    **image_control_settings,
                 }
             ).encode()
             self._send(200, payload, "application/json")
@@ -613,6 +715,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/zoom":
             self._post_zoom()
             return
+        if path == "/image-control":
+            self._post_image_control()
+            return
         if path != "/focus":
             self._send(404, b"not found", "text/plain")
             return
@@ -648,6 +753,22 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, str(exc).encode(), "text/plain")
             return
         self._send(200, json.dumps({"zoomLevel": value}).encode(), "application/json")
+
+    def _post_image_control(self) -> None:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            value = body.get("value")
+            camera = selected_camera(parse_qs(urlsplit(self.path).query).get("cameraId", [None])[0])
+            applied = camera.set_image_control(
+                str(body.get("control", "")),
+                str(body.get("mode", "")),
+                None if value is None else float(value),
+            )
+        except (ValueError, RuntimeError, OSError, json.JSONDecodeError) as exc:
+            self._send(400, str(exc).encode(), "text/plain")
+            return
+        self._send(200, json.dumps({"value": applied}).encode(), "application/json")
 
     def log_message(self, fmt: str, *args) -> None:
         print("[camera-ctl]", fmt % args)

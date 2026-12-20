@@ -108,7 +108,6 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
         foilDetection: null,
         fallbackFoilTypes: [],
         gameKey: collection.gameKey,
-        isNudgeFoilDetectionEnabled: false,
         isFoilStarDetectionEnabled: false,
       });
       const firstScannedAtMs = Date.now();

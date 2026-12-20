@@ -452,6 +452,9 @@ export interface InputProps {
   maxLength?: number;
   editable?: boolean;
   compact?: boolean;
+  returnKeyType?: "done";
+  onSubmitEditing?: () => void;
+  onBlur?: () => void;
 }
 
 export interface ScanRegionOverlayProps {
@@ -476,10 +479,26 @@ export interface SliderProps {
   onValueChange: (value: number) => void;
 }
 
+export interface SliderNumberInputProps {
+  value: number;
+  min: number;
+  max: number;
+  decimals?: number;
+  unit?: string;
+  accessibilityLabel: string;
+  disabled?: boolean;
+  onCommit: (value: number) => void;
+}
+
+export type SliderFieldNumberInput = Partial<
+  Pick<SliderNumberInputProps, "value" | "min" | "max" | "decimals" | "unit" | "onCommit">
+> & { note?: string };
+
 export interface SliderFieldProps extends SliderProps {
   label: string;
   description?: string;
   valueLabel: string;
+  numberInput?: SliderFieldNumberInput;
   children?: ReactNode;
 }
 

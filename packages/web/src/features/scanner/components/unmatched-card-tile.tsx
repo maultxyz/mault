@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { UnmatchedCardImage } from "@/features/scanner/components/unmatched-card-image";
 import type { UnmatchedCardTileProps } from "@/lib/interfaces/scanner";
+import { useShiftClick } from "@/hooks/use-shift-click";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -14,11 +15,12 @@ export function UnmatchedCardTile({
   className,
 }: UnmatchedCardTileProps) {
   const { t } = useTranslation("scanner");
+  const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const nearest = entry.diagnostics?.search?.candidates[0];
   const scannedAt = new Date(entry.scannedAt).toLocaleString(appLocale());
   return (
     <div
-      {...modifierClickSelectHandlers(onToggleSelect && (() => onToggleSelect()))}
+      {...modifierClickSelectHandlers(onToggleSelect)}
       className={cn(
         "relative rounded-card bg-card p-1.5",
         isSelected && "ring-2 ring-primary ring-offset-1",
@@ -50,11 +52,21 @@ export function UnmatchedCardTile({
         </p>
       </button>
       {onToggleSelect && (
-        <span className="absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm">
+        <span
+          role="presentation"
+          className="absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm"
+          onMouseDown={onSelectMouseDown}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onToggleSelect(consumeShift() || e.shiftKey);
+          }}
+        >
           <Checkbox
             checked={isSelected}
             aria-label={t("unmatchedCardsPanel.selection.selectScan", { scannedAt })}
-            onCheckedChange={onToggleSelect}
+            onClick={(e) => e.stopPropagation()}
+            onCheckedChange={() => onToggleSelect(consumeShift())}
           />
         </span>
       )}

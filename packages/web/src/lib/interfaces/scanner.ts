@@ -11,6 +11,7 @@ import type {
   ScanSessionSummary,
   OcrRegionReadouts,
 } from "@magic-vault/shared";
+import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -25,7 +26,6 @@ import type {
   CardCondition,
   DesktopDocumentScanArchiveRequest,
   PersistedScanSettings,
-  FoilNudgeFirmwareLimits,
   CardTag,
   CardFilters,
   CommLogEntry,
@@ -52,6 +52,7 @@ import type {
   PlayingCard,
   PlayingCardWithDistance,
   ScanRegion,
+  FoilDetection,
   MatchedScanDetails,
   ScannedCard,
   ScannerStatus,
@@ -108,6 +109,8 @@ export interface PiCameraReady {
   focus: CameraRange | null;
   zoom: CameraRange | null;
   zoomLevel?: number;
+  imageControlRanges: CameraImageControlRanges;
+  imageControlValues: CameraImageControlValues;
 }
 
 export type PiCameraHealth = PiCameraReady | { status: "down" | "absent" };
@@ -123,9 +126,32 @@ export interface CameraZoomControlProps {
   className?: string;
 }
 
+export type CameraImageControlKey = (typeof CAMERA_IMAGE_CONTROL_KEYS)[number];
+export type CameraImageControlRanges = Record<
+  CameraImageControlKey,
+  CameraRange | null
+>;
+export type CameraImageControlValues = Record<
+  CameraImageControlKey,
+  number | null
+>;
+export type CameraImageControlChange = "auto" | "lock" | number;
+
+export interface CameraImageControlRequestQueue {
+  isApplying: boolean;
+  pendingChange: CameraImageControlChange | null;
+}
+
+export interface CameraImageControlProps {
+  controlKey: CameraImageControlKey;
+  className?: string;
+}
+
 export type CameraTrackSettings = MediaTrackSettings & {
   focusDistance?: number;
   zoom?: number;
+  exposureTime?: number;
+  colorTemperature?: number;
 };
 
 export interface CameraResolution {
@@ -137,6 +163,10 @@ export type CameraTrackCapabilities = MediaTrackCapabilities & {
   focusMode?: string[];
   focusDistance?: CameraRange;
   zoom?: CameraRange;
+  exposureMode?: string[];
+  exposureTime?: CameraRange;
+  whiteBalanceMode?: string[];
+  colorTemperature?: CameraRange;
 };
 
 export interface CameraContextValue {
@@ -150,6 +180,8 @@ export interface CameraContextValue {
   focusDistance: number | null;
   zoomRange: CameraRange | null;
   zoomLevel: number | null;
+  imageControlRanges: CameraImageControlRanges;
+  imageControlValues: CameraImageControlValues;
   cameras: MediaDeviceInfo[];
   camerasInUseElsewhere: MediaDeviceInfo[];
   refreshCameraList: () => Promise<void>;
@@ -157,6 +189,10 @@ export interface CameraContextValue {
   selectedCameraId: string | null;
   setFocusDistance: (value: number | null) => void;
   setZoomLevel: (value: number) => void;
+  changeImageControl: (
+    key: CameraImageControlKey,
+    change: CameraImageControlChange,
+  ) => void;
   selectCamera: (deviceId: string, persist?: boolean) => Promise<boolean>;
   applyFocusDistance: (value: number | null, persist?: boolean) => Promise<void>;
   retryCamera: () => Promise<void>;
@@ -343,8 +379,13 @@ export interface SessionScanEntry {
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
 >;
+
+export interface ScanCardMark {
+  condition?: CardCondition;
+  foilType?: string | null;
+}
 
 export interface SessionScansStore {
   subscribe: (listener: () => void) => () => void;
@@ -546,6 +587,7 @@ export interface ScannedCardsContextValue {
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
   setCardCondition: (scanId: string, condition: CardCondition) => void;
   setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  markScannedCard: (scanId: string, mark: ScanCardMark) => void;
   setCardLanguage: (scanId: string, language: string) => void;
   setCardStamp: (scanId: string, stamp: string | null) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
@@ -636,7 +678,6 @@ export interface SerialContextValue {
   sensorBlockedModule: number | null;
   reopenSensorBlockedToast: () => void;
   firmwareVersion: string | null;
-  foilNudgeFirmwareLimits: FoilNudgeFirmwareLimits | null;
   board: SerialBoardType | null;
   hasWifi: boolean;
   deviceId: string | null;
@@ -709,6 +750,12 @@ export interface ScannerControlsProps {
   flatbedScan?: FlatbedScanFlow;
   onCalibrateFlatbed?: () => void;
   onSetUpFeederCard?: () => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
+}
+
+export interface ScanDuplicatesSetting {
+  isAllowed: boolean;
+  onChange: (isAllowed: boolean) => void;
 }
 
 export interface ScannerControlButtonProps {
@@ -780,6 +827,7 @@ export interface ScannerOverlayProps {
   onConnectScannerCloud: (deviceGuid: string) => void;
   bluetoothSupported: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards?: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onEnableHandScan: () => void;
   sessionLive?: boolean;
@@ -1100,6 +1148,7 @@ export interface ScannerChromeContext {
   scansIntoPile: boolean;
   handScan: boolean;
   handScanActive: boolean;
+  tracksHandScannedCards: boolean;
   lastRoutedBin: LastRoutedBin | null;
   onHandScanChange: (value: boolean) => void;
   handScanBins: boolean;
@@ -1149,7 +1198,6 @@ export interface ScanAttemptOutcome extends ScanAttemptResult {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
 }
 
 export interface ScanOutcome {
@@ -1159,7 +1207,6 @@ export interface ScanOutcome {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
   matchedOrientation: ScanOrientation | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
@@ -1235,7 +1282,25 @@ export interface UnmatchedCardSelectionState {
   isSelected: (scanId: string) => boolean;
   toggle: (scanId: string) => void;
   selectMany: (scanIds: string[]) => void;
+  deselectMany: (scanIds: string[]) => void;
   clear: () => void;
+}
+
+export interface UnmatchedBulkActionsInput {
+  collectionGuid: string;
+  selection: UnmatchedCardSelectionState;
+  startRetry: (scanIds: string[]) => Promise<void>;
+  removeScan: (scanId: string) => Promise<boolean>;
+}
+
+export interface UnmatchedBulkActionsState {
+  isRemoving: boolean;
+  isRetryDialogOpen: boolean;
+  setIsRetryDialogOpen: (open: boolean) => void;
+  isRemoveDialogOpen: boolean;
+  setIsRemoveDialogOpen: (open: boolean) => void;
+  retrySelected: () => void;
+  removeSelected: () => Promise<void>;
 }
 
 export interface UnmatchedViewState {
@@ -1271,7 +1336,7 @@ export interface UnmatchedCardTileProps {
   entry: UnmatchedCard;
   onOpen: () => void;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
   className?: string;
 }
 
@@ -1304,6 +1369,7 @@ export interface ScanOptionsMenuProps {
   onOpenChange: (open: boolean) => void;
   setSubmenuOpen: boolean;
   onSetSubmenuOpenChange: (open: boolean) => void;
+  duplicatesSetting?: ScanDuplicatesSetting;
 }
 
 export interface ScanOptionsSubmenuTriggerProps {
@@ -1366,8 +1432,7 @@ export interface BrowserScanOutcome {
   capturedImageUrl: string | undefined;
   capturedBackImageUrl: string | undefined;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
-  detectedContour?: CardContour | null;
+  detectedContour: CardContour | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
 }
@@ -1390,13 +1455,24 @@ export interface SettledCardCapture {
   fullResolutionFrame?: HTMLCanvasElement | null;
 }
 
+export interface QueuedHandScanCard {
+  settled: SettledCardCapture;
+  expectsDifferentCard: boolean;
+}
+
 export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
   savesFullResolutionPhoto?: boolean;
+  onCardLocated?: (cardContour: CardContour) => void;
   captureFullResolutionFrame?: () => HTMLCanvasElement | null;
   routesEarlyBeforeEveryScanText?: boolean;
+}
+
+export interface RunningFoilLightingCheck {
+  detection: Promise<FoilDetection | null>;
+  cancel: () => void;
 }
 
 export interface EarlyRoutedScan {
@@ -1441,6 +1517,8 @@ export interface CardScannerOptions
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
   holdsHandScanRepeats?: boolean;
+  tracksHandScannedCards?: boolean;
+  dingsAfterEveryScan?: boolean;
   pileScope?: ScanPileScope | null;
   pausesForSecondAttempt?: boolean;
 }
@@ -1523,6 +1601,18 @@ export interface PendingBrowserOcrRead {
 export interface DesktopVisionFeatures {
   nativeInference: boolean;
   localOcr: boolean;
+}
+
+export interface VisionModelDownloadProgress {
+  receivedBytes: number;
+  totalBytes: number | null;
+}
+
+export type VisionModelDownloadGroup = "recognition" | "textReading";
+
+export interface VisionModelDownloadStatus {
+  group: VisionModelDownloadGroup;
+  percent: number | null;
 }
 
 export interface VisionModelOutputs {

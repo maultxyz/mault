@@ -65,7 +65,6 @@ export interface OrgSettingSwitchSectionProps extends OrgSettingsDraftSectionPro
 
 export interface ScanningSettingsVisibility {
   showsTiming: boolean;
-  showsFoilMachineChecks: boolean;
   showsFoilLightingCheck: boolean;
   showsSorterLeds: boolean;
   showsFullResolutionPhotos: boolean;

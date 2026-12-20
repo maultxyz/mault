@@ -21,7 +21,6 @@ function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     sessionWrappedEnabled: settings.sessionWrappedEnabled,
     ocrEnabled: settings.ocrEnabled,
     highAccuracyScans: settings.highAccuracyScans,
-    foilDetectionEnabled: settings.foilDetectionEnabled,
     foilLightingCheckEnabled: settings.foilLightingCheckEnabled ?? false,
     foilStarDetectionEnabled: settings.foilStarDetectionEnabled,
     scanLedsEnabled: settings.scanLedsEnabled ?? true,

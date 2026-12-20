@@ -68,7 +68,7 @@
     "chaos": {
       "title": "Tri chaos",
       "summary": "Aucune règle. Les bacs se remplissent l'un après l'autre, et quand vous en videz un, Mault note exactement où chaque carte est partie.",
-      "body": "Le tri chaos est le moyen le plus rapide de ranger une grosse pile. Les cartes vont dans le premier bac jusqu'à ce qu'il soit plein, puis dans le suivant. Quand vous videz un bac, vous choisissez l'emplacement de rangement où il va, et chaque carte y est enregistrée dans l'ordre.",
+      "body": "Le tri chaos est le moyen le plus rapide de ranger une grosse pile. Les cartes vont dans le premier bac jusqu'à ce qu'il soit plein, puis dans le suivant. Quand vous videz un bac, vous choisissez l'emplacement de rangement où il va, et chaque carte y est enregistrée dans l'ordre. Si cet emplacement est organisé en lots, chaque bac s'arrête à la fin d'un lot, donc chaque bac que vous videz forme un lot complet.",
       "steps": [
         "Ouvrez Règles de tri et réglez Mode de tri sur Tri chaos.",
         "Si vous le souhaitez, définissez Cartes par bac, ou laissez vide pour remplir chaque bac jusqu'à sa taille calibrée.",

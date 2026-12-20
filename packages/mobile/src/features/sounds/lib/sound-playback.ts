@@ -1,4 +1,5 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
+import { SCAN_DONE_DING_ASSET } from "@/lib/constants/scan-sounds";
 
 let current: AudioPlayer | null = null;
 let modeSet = false;
@@ -33,4 +34,15 @@ export function playSoundExclusively(player: AudioPlayer): void {
 
 export function createClipPlayer(url: string): AudioPlayer {
   return createAudioPlayer({ uri: url });
+}
+
+let scanDoneDingPlayer: AudioPlayer | null = null;
+
+export function playScanDoneDing(): void {
+  ensureAudioMode();
+  const player = (scanDoneDingPlayer ??= createAudioPlayer(SCAN_DONE_DING_ASSET));
+  void player
+    .seekTo(0)
+    .then(() => player.play())
+    .catch(() => {});
 }

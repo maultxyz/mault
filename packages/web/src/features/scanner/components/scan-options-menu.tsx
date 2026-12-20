@@ -2,9 +2,11 @@ import { HotkeyHint } from "@/components/hotkey-hint";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuTrigger,
@@ -28,6 +30,7 @@ import {
 } from "@magic-vault/shared";
 import {
   IconAdjustmentsHorizontal,
+  IconCopy,
   IconRosette,
   IconSparkles,
 } from "@tabler/icons-react";
@@ -38,6 +41,7 @@ export function ScanOptionsMenu({
   onOpenChange,
   setSubmenuOpen,
   onSetSubmenuOpenChange,
+  duplicatesSetting,
 }: ScanOptionsMenuProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
@@ -147,6 +151,23 @@ export function ScanOptionsMenu({
           open={setSubmenuOpen}
           onOpenChange={onSetSubmenuOpenChange}
         />
+        {duplicatesSetting && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem
+              checked={duplicatesSetting.isAllowed}
+              onCheckedChange={duplicatesSetting.onChange}
+            >
+              <IconCopy />
+              <span className="flex flex-col">
+                {t("mobileScan.allowDuplicates")}
+                <span className="text-xs text-foreground/70">
+                  {t("mobileScan.allowDuplicatesDescription")}
+                </span>
+              </span>
+            </DropdownMenuCheckboxItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

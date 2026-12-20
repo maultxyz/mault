@@ -8,7 +8,6 @@ export type FirmwareFeature =
   | "wifiRemote"
   | "retractCard"
   | "moduleDetection"
-  | "pusherNudge"
   | "emergencyStop"
   | "ledStrips"
   | "ledEffects"

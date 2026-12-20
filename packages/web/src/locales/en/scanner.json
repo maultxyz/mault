@@ -479,6 +479,11 @@
     "sessionEndedTitle": "Session ended",
     "sessionEndedDescription": "The scanner disconnected this camera. You can turn off the camera or scan a new QR code to reconnect."
   },
+  "scanMark": {
+    "label": "Last scanned card",
+    "finish": "Finish",
+    "marked": "{{name}} marked {{value}}"
+  },
   "scannerOverlay": {
     "dailyLimitReached": "Daily scan limit reached. Upgrade your plan for more daily scans.",
     "upgradeButton": "Upgrade plan",
@@ -491,6 +496,8 @@
     "autoFeedOff": "Auto-feed is off, feed cards manually.",
     "scanByHand": "Scan by hand",
     "handScanPrompt": "Hold a card still under the camera, then remove it to scan the next one.",
+    "handScanDropPrompt": "Put cards down one after another. Each new card is scanned once, even another copy.",
+    "handScanNextCard": "Got it. Put down the next card.",
     "handScanBinLabel": "Put in",
     "handScanBin": "Bin {{number}}",
     "firmwareVersionMissing": "Card sorter firmware doesn't report a version. Re-upload the latest firmware/main/main.ino to enable scanning.",
@@ -514,7 +521,15 @@
     "openSorterSetup": "Sorter setup",
     "pausedBecause": "Paused: {{reason}}",
     "showJamOptions": "Fix jam",
-    "setCatchAll": "Set catch-all"
+    "setCatchAll": "Set catch-all",
+    "modelDownloads": {
+      "recognition": "Downloading card recognition models {{percent}}%",
+      "textReading": "Downloading text reading models {{percent}}%",
+      "recognitionNoPercent": "Downloading card recognition models…",
+      "textReadingNoPercent": "Downloading text reading models…",
+      "combined": "Downloading models {{percent}}%",
+      "combinedNoPercent": "Downloading models…"
+    }
   },
   "sessionErrorsPanel": {
     "heading": "Errors"
@@ -751,6 +766,20 @@
   "cameraZoom": {
     "label": "Zoom",
     "description": "Zoom in until the card fills most of the scan box. More pixels on the card means a better match; leave a small margin so the edges stay in view."
+  },
+  "cameraImageControls": {
+    "exposure": {
+      "label": "Exposure",
+      "value": "{{value}} ms",
+      "autoOnHelp": "Auto changes the exposure whenever the light changes, so the same card can look brighter or darker from one scan to the next. Turn Auto off to lock it at the current exposure.",
+      "autoOffHelp": "Exposure is locked at {{value}}. Slide until the card is bright without washing out its light areas. Turn Auto on if the light around the scanner changes."
+    },
+    "whiteBalance": {
+      "label": "White balance",
+      "value": "{{value}} K",
+      "autoOnHelp": "Auto shifts the colors to suit whatever is in view, so a card's colors can change between scans. Turn Auto off to lock it at the current white balance.",
+      "autoOffHelp": "White balance is locked at {{value}}. Slide until a white card border looks white. Turn Auto on if the light around the scanner changes."
+    }
   },
   "stations": {
     "label": "Sorter {{number}}",

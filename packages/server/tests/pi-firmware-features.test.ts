@@ -20,7 +20,6 @@ test("Pi only advertises implemented firmware commands", () => {
     "storedCalibration",
     "paddleOpenDelay",
     "emergencyStop",
-    "pusherNudge",
   ] as const) {
     assert.equal(isFirmwareFeatureSupported("pi-0.1.0", feature), true);
     assert.equal(isFirmwareFeatureSupported("pi-0.2.0", feature), true);
@@ -50,7 +49,6 @@ test("the pi-0.3.0 controller keeps every earlier controller feature", () => {
     "storedCalibration",
     "paddleOpenDelay",
     "emergencyStop",
-    "pusherNudge",
     "moduleDetection",
   ] as const) {
     assert.equal(isFirmwareFeatureSupported("pi-0.3.0", feature), true);

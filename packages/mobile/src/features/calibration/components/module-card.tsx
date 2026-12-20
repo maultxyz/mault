@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Switch, View } from "react-native";
-import { DEFAULT_CALIBRATION, FIRMWARE_FEATURE_MIN_VERSIONS, isFirmwareFeatureSupported } from "@magic-vault/shared";
+import {
+  DEFAULT_CALIBRATION,
+  FIRMWARE_CONFIG_DELAY_MAX_MS,
+  FIRMWARE_FEATURE_MIN_VERSIONS,
+  isFirmwareFeatureSupported,
+} from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { SliderField } from "@/components/ui/slider-field";
@@ -82,6 +87,7 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
                   : t("calibration.firmwareRequired", { version: feature ? FIRMWARE_FEATURE_MIN_VERSIONS[feature] : "" })
               }
               valueLabel={t("calibration.msValue", { value })}
+              numberInput={{ unit: t("units.milliseconds"), max: FIRMWARE_CONFIG_DELAY_MAX_MS }}
               accessibilityLabel={t(`calibration.delays.${field}.label`)}
               min={0}
               max={sliderMax(value, MODULE_DELAY_SLIDER_MAX[field])}

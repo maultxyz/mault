@@ -12,6 +12,17 @@ import type {
   ChannelLayout,
   ScanRegion,
   FeederTestFormValues,
+  FirmwareLedState,
+  FirmwareLedUpdate,
+  FoilLightingCalibrationCard,
+  FoilLightingCalibrationResult,
+  FoilLightingCalibrationSample,
+  FoilLightingExposureProfile,
+  FoilLightingDetectionSettings,
+  FoilLightingKey,
+  FoilLightingSettingsEvaluation,
+  RgbaImage,
+  SerialReply,
   CardContour,
   MatchedScanDiagnostics,
   PlayingCard,
@@ -181,6 +192,7 @@ export interface SetupStepHeadingProps {
 export interface SetupControlPanelProps {
   label?: string;
   value?: string;
+  valueInput?: ReactNode;
   hint?: string;
   children: ReactNode;
 }
@@ -314,7 +326,9 @@ export interface CalibrationDebugParams {
   board: string | null;
 }
 
-export type CalibrationPageState = ReturnType<typeof useCalibrationPage>;
+export type CalibrationPageState = ReturnType<typeof useCalibrationPage> & {
+  onCalibrationAidOpenChange: (isOpen: boolean) => void;
+};
 
 export interface StaleDeviceDialogProps {
   open: boolean;
@@ -449,8 +463,52 @@ export interface ModuleCalibrationGridProps {
   onPushTest: (module: number, direction: "left" | "right") => void;
 }
 
+export type CameraCalibrationAid = "printingCheck" | "foilCalibration";
+
+export interface CameraCalibrationAidNavigation {
+  openedAid: CameraCalibrationAid | null;
+  openAid: (aid: CameraCalibrationAid) => void;
+  closeAid: () => void;
+}
+
+export interface CameraCalibrationAidLocationState {
+  isOpenedFromCameraPage: boolean;
+}
+
+export interface CalibrationAidViewProps {
+  title: string;
+  description: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export interface CalibrationAidsSectionProps {
+  aids: readonly CameraCalibrationAid[];
+  onOpenAid: (aid: CameraCalibrationAid) => void;
+}
+
+export interface CaptureTimingSectionProps {
+  captureSettleDelayMs: number;
+  captureStillCardTimeoutMs: number;
+  matchesNeeded: number;
+  showsStillCardTimeout: boolean;
+  isLoading: boolean;
+  onCaptureSettleChange: (value: number) => void;
+  onCaptureStillCardTimeoutChange: (value: number) => void;
+  onMatchesNeededChange: (value: number) => void;
+}
+
+export interface ScanRecognitionSectionProps {
+  checkBothOrientations: boolean;
+  isLoading: boolean;
+  onCheckBothOrientationsChange: (value: boolean) => void;
+}
+
 export interface ScanRegionCalibrationPanelProps {
+  onCalibrationAidOpenChange: (isOpen: boolean) => void;
   cameraSettings: CameraSettingsDraft;
+  sorterLeds: SorterLedDraft;
+  foilLightingSettings: FoilLightingSettingsDraft;
   scanRegion: ScanRegion;
   captureSettleDelayMs: number;
   captureStillCardTimeoutMs: number;
@@ -473,7 +531,6 @@ export interface CameraPrintingScoreProps {
   checkBothOrientations: boolean;
   canCapture: boolean;
   showCameraControls: boolean;
-  className?: string;
 }
 
 export interface ScorePrintingFrameInput {
@@ -556,6 +613,222 @@ export interface SorterLedDraft {
 export interface SorterLedCalibrationSectionProps {
   draft: SorterLedDraft;
 }
+
+export interface FoilLightingSorter {
+  isConnected: boolean;
+  isReady: boolean;
+  isFirmwareSupported: boolean;
+  readLedStates: () => Promise<FirmwareLedState[][]>;
+  sendLedUpdate: (update: FirmwareLedUpdate) => Promise<void>;
+  runWhileLinkIsReserved: <T>(task: () => Promise<T>) => Promise<T>;
+  feedFirstCard: () => Promise<FoilLightingNextCardOutcome>;
+  dropCardAndFeedNext: () => Promise<FoilLightingNextCardOutcome>;
+}
+
+export interface FoilLightingSettingsFormValues {
+  foilLightingSettings: FoilLightingDetectionSettings | null;
+}
+
+export interface FoilLightingSettingsDraft {
+  isEnabled: boolean;
+  savedSettings: FoilLightingDetectionSettings | null;
+  settings: FoilLightingDetectionSettings | null;
+  isDirty: boolean;
+  isSaving: boolean;
+  setSettings: (settings: FoilLightingDetectionSettings | null) => void;
+  commit: () => Promise<void>;
+  discard: () => void;
+}
+
+export type FoilLightingCalibrationFinish = "foil" | "nonFoil";
+
+export interface MeasureFoilLightingCardInput {
+  sorter: Pick<FoilLightingSorter, "readLedStates" | "sendLedUpdate">;
+  canvas: HTMLCanvasElement;
+  drawCurrentFrame: () => void;
+  ledBrightness: number;
+  cameraExposures: readonly number[];
+  scanCameraExposure: number | null;
+  applyCameraExposure: ((cameraExposure: number) => Promise<void>) | null;
+  waitMs: (durationMs: number) => Promise<void>;
+  onCameraExposureChange: (cameraExposure: number) => void;
+  onLightingChange: (lighting: FoilLightingKey | null) => void;
+}
+
+export interface FoilLightingCardMeasurement {
+  profilesByCameraExposure: FoilLightingExposureProfile[];
+  cardImage: RgbaImage;
+}
+
+export interface FoilLightingCardRemovedChange {
+  cardGuid: string;
+  isRemoved: boolean;
+}
+
+export interface FoilLightingCalibrationLogProps {
+  cards: FoilLightingCalibrationCard[];
+  recommendedSettings: FoilLightingDetectionSettings | null;
+  onRemovedChange: (change: FoilLightingCardRemovedChange) => void;
+}
+
+export interface FoilLightingCalibrationCounts {
+  foil: number;
+  nonFoil: number;
+  skipped: number;
+}
+
+export interface FoilLightingCalibrationProps {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  drawCurrentFrame: () => void;
+  canCapture: boolean;
+  draft: FoilLightingSettingsDraft;
+}
+
+export type FoilCalibrationWizardStep = "prepare" | "foil" | "nonFoil" | "review";
+
+export type FoilCalibrationView = "wizard" | "details";
+
+export type FoilCalibrationReadinessKey =
+  | "camera"
+  | "exposureLocked"
+  | "sorterConnected"
+  | "firmware"
+  | "sorterReady";
+
+export interface FoilCalibrationReadinessInput {
+  canCapture: boolean;
+  isCameraExposureLocked: boolean;
+  isSorterConnected: boolean;
+  isFirmwareSupported: boolean;
+  isSorterReady: boolean;
+}
+
+export interface FoilCalibrationReadinessCheck {
+  key: FoilCalibrationReadinessKey;
+  isMet: boolean;
+}
+
+export interface FoilCalibrationWizardProps {
+  readiness: FoilCalibrationReadinessCheck[];
+  counts: FoilLightingCalibrationCounts;
+  runningFinish: FoilLightingCalibrationFinish | null;
+  isStopRequested: boolean;
+  canRun: boolean;
+  statusText: string | null;
+  failedStatus: FoilLightingCalibrationStatus | null;
+  recommendation: FoilLightingCalibrationResult | null;
+  hasSharedCameraExposure: boolean;
+  draft: FoilLightingSettingsDraft;
+  onRun: (finish: FoilLightingCalibrationFinish) => void;
+  onStop: () => void;
+  onShowDetails: () => void;
+}
+
+export interface FoilCalibrationWizardPrepareStepProps {
+  readiness: FoilCalibrationReadinessCheck[];
+}
+
+export interface FoilCalibrationWizardStackStepProps {
+  finish: FoilLightingCalibrationFinish;
+  measuredCount: number;
+  runningFinish: FoilLightingCalibrationFinish | null;
+  isStopRequested: boolean;
+  canRun: boolean;
+  statusText: string | null;
+  failedStatus: FoilLightingCalibrationStatus | null;
+  skippedCount: number;
+  onRun: (finish: FoilLightingCalibrationFinish) => void;
+  onStop: () => void;
+}
+
+export interface FoilCalibrationWizardReviewStepProps {
+  recommendation: FoilLightingCalibrationResult | null;
+  hasSharedCameraExposure: boolean;
+  draft: FoilLightingSettingsDraft;
+  onAddCards: (finish: FoilLightingCalibrationFinish) => void;
+  onShowDetails: () => void;
+}
+
+export interface FoilLightingCalibrationResultsProps {
+  draft: FoilLightingSettingsDraft;
+  cards: FoilLightingCalibrationCard[];
+  samples: FoilLightingCalibrationSample[];
+  recommendation: FoilLightingCalibrationResult | null;
+  detectionCameraExposureFor: (
+    settings: FoilLightingDetectionSettings | null,
+  ) => number | null;
+}
+
+export interface FoilLightingExposurePickerProps {
+  cameraExposures: readonly number[];
+  chosenCameraExposures: readonly number[];
+  disabled: boolean;
+  onChange: (cameraExposures: number[]) => void;
+}
+
+export interface FoilLightingStrictnessFieldProps {
+  settings: FoilLightingDetectionSettings;
+  evaluation: FoilLightingSettingsEvaluation | null;
+  onChange: (settings: FoilLightingDetectionSettings) => void;
+}
+
+export interface FoilLightingCalibrationResultColumn {
+  settings: FoilLightingDetectionSettings;
+  cameraExposure: number | null;
+  evaluation: FoilLightingSettingsEvaluation | null;
+}
+
+export interface FoilLightingCalibrationResultRow {
+  key: string;
+  label: string;
+  valueOf: (column: FoilLightingCalibrationResultColumn) => string;
+}
+
+export interface FoilLightingCalibrationStackProps {
+  finish: FoilLightingCalibrationFinish;
+  measuredCount: number;
+  runningFinish: FoilLightingCalibrationFinish | null;
+  isStopRequested: boolean;
+  canRun: boolean;
+  onRun: (finish: FoilLightingCalibrationFinish) => void;
+  onStop: () => void;
+}
+
+export type FoilLightingNextCardOutcome =
+  | "cardReady"
+  | "hopperEmpty"
+  | "dropFailed"
+  | "cardStuck"
+  | "feedFailed";
+
+export interface FeedFirstCardInput {
+  feedOnce: () => Promise<SerialReply | null>;
+  feedRetryCount: number;
+}
+
+export interface DropCardAndFeedNextInput extends FeedFirstCardInput {
+  routeCardToBottomBin: () => Promise<unknown>;
+  readSensors: () => Promise<SerialReply | null>;
+}
+
+export interface RunFoilLightingStackInput {
+  feedFirstCard: () => Promise<FoilLightingNextCardOutcome>;
+  measureCard: () => Promise<FoilLightingCalibrationStatus>;
+  dropCardAndFeedNext: () => Promise<FoilLightingNextCardOutcome>;
+  isStopRequested: () => boolean;
+}
+
+export type FoilLightingCalibrationStatus =
+  | "idle"
+  | "measuring"
+  | "measured"
+  | "ledFailed"
+  | "cameraFailed"
+  | "saveFailed"
+  | "feedingNextCard"
+  | "stackDone"
+  | "stackStopped"
+  | FoilLightingNextCardOutcome;
 
 export interface RollerCleaningServiceDialogProps {
   open: boolean;

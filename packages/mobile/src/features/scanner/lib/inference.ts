@@ -14,7 +14,7 @@ import {
 } from "@magic-vault/shared";
 import { DETECTOR_SESSION_KEY, MILO_SESSION_KEY } from "@/lib/constants/scanner";
 import type { Image } from "react-native-nitro-image";
-import type { CapturedFrame, ScanModelsDownloadListener } from "@/lib/interfaces/scanner";
+import type { CapturedFrame, CornerDetectionWithPixels, ScanModelsDownloadListener } from "@/lib/interfaces/scanner";
 import { resizedPixels } from "./frame";
 import { isPinnedModelDownloaded } from "./model-store";
 import { firstOutput, runModel, warmModel } from "./onnx";
@@ -59,9 +59,18 @@ export async function detectCornersInImage(
   height: number,
   minSharpness = DEFAULT_MIN_SHARPNESS,
 ): Promise<CornerDetection> {
+  return (await detectCornersWithPixels(image, width, height, minSharpness)).detection;
+}
+
+export async function detectCornersWithPixels(
+  image: Image,
+  width: number,
+  height: number,
+  minSharpness = DEFAULT_MIN_SHARPNESS,
+): Promise<CornerDetectionWithPixels> {
   const input = await resizedPixels(image, CORNER_DETECTOR_INPUT_SIZE, CORNER_DETECTOR_INPUT_SIZE);
   const outputs = await runCornerDetector(input);
-  return parseCornerDetection(
+  const detection = parseCornerDetection(
     {
       corners: outputs.corners.data as Float32Array,
       sharpness: outputs.sharpness?.data as Float32Array | undefined,
@@ -71,6 +80,7 @@ export async function detectCornersInImage(
     height,
     minSharpness,
   );
+  return { detection, pixels: input };
 }
 
 export function runCornerDetector(input: RgbaImage) {

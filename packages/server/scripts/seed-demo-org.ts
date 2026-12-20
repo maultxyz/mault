@@ -472,7 +472,6 @@ function demoFoilType(card: PlayingCard, gameKey: DemoGameKey): string | null {
     foilDetection: null,
     fallbackFoilTypes: [],
     gameKey,
-    isNudgeFoilDetectionEnabled: false,
     isFoilStarDetectionEnabled: false,
   });
 }

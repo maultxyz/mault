@@ -161,31 +161,19 @@ function readCanvasPixels(canvas: HTMLCanvasElement): ImageData | null {
   );
 }
 
-export async function captureDewarpedCardImage(
-  canvas: HTMLCanvasElement,
-  refreshFrame: () => void,
-): Promise<ImageData | null> {
-  refreshFrame();
-  const { dewarpedCanvas } = await detectAndDewarpCard(canvas, refreshFrame);
-  if (!dewarpedCanvas) return null;
-  try {
-    return readCanvasPixels(dewarpedCanvas);
-  } finally {
-    releaseCanvases([dewarpedCanvas]);
-  }
-}
-
-export function captureDewarpedCardImageAt(
+export function captureCardImageAtContour(
   canvas: HTMLCanvasElement,
   refreshFrame: () => void,
   cardContour: CardContour,
+  outputWidth: number,
+  outputHeight: number,
 ): ImageData | null {
   refreshFrame();
-  const dewarpedCanvas = dewarpCard(canvas, cardContour);
+  const cardCanvas = dewarpCard(canvas, cardContour, outputWidth, outputHeight);
   try {
-    return readCanvasPixels(dewarpedCanvas);
+    return readCanvasPixels(cardCanvas);
   } finally {
-    releaseCanvases([dewarpedCanvas]);
+    releaseCanvases([cardCanvas]);
   }
 }
 
@@ -219,7 +207,6 @@ async function toAttemptOutcome(
     | "ocr"
     | "lowConfidenceMatch"
     | "matchedBy"
-    | "dewarpedCardImage"
     | "printedFoilMarker"
   >,
 ): Promise<ScanAttemptOutcome> {
@@ -301,6 +288,7 @@ async function runCardImageSearch(
   {
     settledCapture,
     onImageMatchBeforeText,
+    onCardLocated,
     timing,
     savesFullResolutionPhoto,
     captureFullResolutionFrame,
@@ -339,6 +327,7 @@ async function runCardImageSearch(
     if (dewarpedCanvas) {
       created.push(dewarpedCanvas);
       const cardContour = corners.contour;
+      if (cardContour) onCardLocated?.(cardContour);
       let uprightOcrCrop: HTMLCanvasElement | null = null;
       const ocrCrop = () => {
         if (!uprightOcrCrop && cardContour) {
@@ -466,7 +455,6 @@ async function runCardImageSearch(
                   gameKey,
                 ),
                 detectedContour: corners.contour,
-                dewarpedCardImage: null,
                 vectorizedOn: "web",
                 detection,
                 ocr: null,
@@ -495,7 +483,6 @@ async function runCardImageSearch(
       const outcome = await toAttemptOutcome(pick, scope, true, {
         printedFoilMarker,
         detectedContour: corners.contour,
-        dewarpedCardImage: readCanvasPixels(dewarpedCanvas),
         vectorizedOn: "web",
         detection,
         ocr: identified.ocr,
@@ -547,7 +534,6 @@ async function runCardImageSearch(
   return toAttemptOutcome(best, scope, false, {
     printedFoilMarker: null,
     detectedContour: null,
-    dewarpedCardImage: null,
     vectorizedOn: "server",
     detection: { ...detection, fallbackReason },
     ocr: null,
@@ -567,7 +553,6 @@ function toScanOutcome(
     fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
-    dewarpedCardImage,
   } = outcome;
   return {
     card,
@@ -576,7 +561,6 @@ function toScanOutcome(
     fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
-    dewarpedCardImage,
     matchedOrientation: card && detectedContour ? outcome.orientation : null,
     ...toScanMatchDetails(outcome, attempts, matchesNeeded, vectorizedOn),
   };

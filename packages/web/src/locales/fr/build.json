@@ -161,7 +161,7 @@
         "items": {
           "psu": {
             "part": "Alimentation régulée 6V, 3A",
-            "notes": "Alimentation dédiée aux servos vers la borne V+ du PCA9685. N'alimente jamais les servos depuis le 5V embarqué de la carte {{board}}. Prise jack 5,5 mm x 2,5 mm, positif au centre."
+            "notes": "Alimentation dédiée aux servos vers la borne V+ du PCA9685. N'alimente jamais les servos depuis le 5V embarqué de la carte {{board}}. Prise jack 5,5 mm x 2,1 mm, positif au centre."
           },
           "usbCable": {
             "part": "Câble USB-A vers USB-C",

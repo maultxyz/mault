@@ -171,6 +171,10 @@
     "cardsSelected_other": "{{count}} cards selected",
     "clear": "Clear",
     "delete": "Delete",
+    "retryUnmatched_one": "Retry {{count}} unmatched",
+    "retryUnmatched_other": "Retry {{count}} unmatched",
+    "removeUnmatched_one": "Remove {{count}} unmatched",
+    "removeUnmatched_other": "Remove {{count}} unmatched",
     "export": "Export",
     "exportSelectedFailed": "Couldn't export the selected cards",
     "exportedDeleteTitle_one": "Delete the exported card?",
@@ -422,15 +426,6 @@
     "copied": "Card JSON copied.",
     "copyFailed": "Couldn't copy the card JSON.",
     "foilDetection": "Foil detection",
-    "foilLighting": "Lighting check",
-    "foilLightingValue": "{{score}} colour shift between the LED halves, {{changedShare}}% of the card changed",
-    "foilLightingDecision": "Finish decided by",
-    "foilLightingDecisionValue": {
-      "printedStar": "Foil, from the printed star",
-      "printedDot": "Not foil, from the printed dot",
-      "lighting": "The lighting colour shift",
-      "uncertain": "Unsure, marked for review"
-    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Not foil ({{method}} {{score}})",
     "printingMarks": "Printing marks",
@@ -462,7 +457,8 @@
     "foilMethod": {
       "rainbow": "rainbow score",
       "nudge": "nudge change",
-      "lighting": "lighting colour shift"
+      "lighting": "lighting colour shift",
+      "colorShift": "LED color shift score"
     }
   },
   "cardContextMenu": {
