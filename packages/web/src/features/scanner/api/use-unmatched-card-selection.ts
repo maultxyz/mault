@@ -39,6 +39,8 @@ export function useUnmatchedCardSelection(): UnmatchedCardSelectionState {
     isSelected: (scanId) => selectedScanIds.includes(scanId),
     toggle,
     selectMany,
+    deselectMany: (scanIds) =>
+      setSelectedScanIds(selectedScanIds.filter((scanId) => !scanIds.includes(scanId))),
     clear: () => setSelectedScanIds([]),
   };
 }

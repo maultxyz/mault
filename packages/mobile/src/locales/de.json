@@ -2465,7 +2465,8 @@
       "stopPulseLabel": "Haltepunkt",
       "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
       "stopPulseDefault": "Standard ({{pulse}})",
-      "resetStopPulse": "Haltepunkt zurücksetzen"
+      "resetStopPulse": "Haltepunkt zurücksetzen",
+      "stopPulseDefaultNote": "Standard"
     },
     "feederTest": {
       "heading": "Zuführungstest",
@@ -3163,6 +3164,7 @@
       "selling": "Preise und Verkauf",
       "connections": "Verbindungen"
     },
+    "deviceOnlyDescription": "Nur auf diesem Telefon gespeichert. Deine anderen Telefone und Computer und alle anderen in deiner Organisation behalten ihre eigene Einstellung.",
     "title": "Einstellungen",
     "subtitle": "Organisationsweite Einstellungen für jeden Scanner",
     "loadFailed": "Diese Einstellungen konnten nicht geladen werden",
@@ -4756,6 +4758,10 @@
     "deleteTitle_one": "{{count}} Karte löschen?",
     "deleteTitle_other": "{{count}} Karten löschen?",
     "deleteDescription": "Die Karten werden aus ihren Sammlungen entfernt. Das lässt sich nicht rückgängig machen.",
+    "retryUnmatched_one": "{{count}} nicht erkannten Scan mit höherer Genauigkeit erneut prüfen",
+    "retryUnmatched_other": "{{count}} nicht erkannte Scans mit höherer Genauigkeit erneut prüfen",
+    "removeUnmatched_one": "{{count}} nicht erkannten Scan entfernen",
+    "removeUnmatched_other": "{{count}} nicht erkannte Scans entfernen",
     "updated_one": "{{count}} Karte aktualisiert",
     "updated_other": "{{count}} Karten aktualisiert",
     "movedTo_one": "{{count}} Karte nach {{name}} verschoben",
@@ -8081,5 +8087,10 @@
     "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",
     "addedFromBatch_one": "{{count}} Karte zum Stapel hinzugefügt",
     "addedFromBatch_other": "{{count}} Karten zum Stapel hinzugefügt"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

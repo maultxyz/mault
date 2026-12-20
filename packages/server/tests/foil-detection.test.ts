@@ -11,8 +11,8 @@ import {
   type ScanFoilTypeInput,
 } from "@magic-vault/shared";
 
-const detectedFoil: FoilDetection = { method: "glint", foilScore: 0.08, isFoilDetected: true };
-const notFoil: FoilDetection = { method: "glint", foilScore: 0.001, isFoilDetected: false };
+const detectedFoil: FoilDetection = { method: "colorShift", foilScore: 1.8, isFoilDetected: true };
+const notFoil: FoilDetection = { method: "colorShift", foilScore: 0.2, isFoilDetected: false };
 const card = { id: "a", name: "Card" } as PlayingCard;
 
 function resolve(overrides: Partial<ScanFoilTypeInput>): string | null {
@@ -22,7 +22,7 @@ function resolve(overrides: Partial<ScanFoilTypeInput>): string | null {
     foilDetection: null,
     fallbackFoilTypes: ["Traditional"],
     gameKey: null,
-    isGlintFoilDetectionEnabled: true,
+    isLightingFoilDetectionEnabled: true,
     isFoilStarDetectionEnabled: true,
     ...overrides,
   });
@@ -44,7 +44,7 @@ test("foil-only printings keep their finish whatever detection says", () => {
     resolve({
       card: foilOnly,
       fallbackFoilTypes: ["Holo"],
-      isGlintFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: false,
     }),
     "Holo",
@@ -77,15 +77,15 @@ test("a printed foil star counts as a detected foil", () => {
   );
 });
 
-test("only a glint detection counts, never an older nudge or lighting result", () => {
+test("only a color shift detection counts, never an older nudge or lighting result", () => {
   assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "nudge" } }), null);
-  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "lighting" } }), null);
+  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "lighting" } }), null);
   assert.equal(resolve({ foilDetection: detectedFoil }), "Traditional");
 });
 
-test("the glint check and the printed star each only count while their own setting is on", () => {
+test("the LED check and the printed star each only count while their own setting is on", () => {
   assert.equal(
-    resolve({ foilDetection: detectedFoil, isGlintFoilDetectionEnabled: false }),
+    resolve({ foilDetection: detectedFoil, isLightingFoilDetectionEnabled: false }),
     null,
   );
   assert.equal(
@@ -96,7 +96,7 @@ test("the glint check and the printed star each only count while their own setti
     resolve({
       foilDetection: detectedFoil,
       printedFoilMarker: { marker: "star" },
-      isGlintFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
     }),
     "Traditional",
   );
@@ -111,7 +111,7 @@ test("the glint check and the printed star each only count while their own setti
   assert.equal(
     resolve({
       sessionFoilType: "Etched",
-      isGlintFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: false,
     }),
     "Etched",

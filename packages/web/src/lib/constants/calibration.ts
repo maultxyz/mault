@@ -7,8 +7,9 @@ import type {
   SetupIrSeen,
   SetupServoPosition,
   CalibrationSection,
-  FoilGlintCalibrationFinish,
-  FoilGlintCalibrationStatus,
+  FoilCalibrationWizardStep,
+  FoilLightingCalibrationFinish,
+  FoilLightingCalibrationStatus,
 } from "@/lib/interfaces/calibration";
 import {
   IconAdjustmentsHorizontal,
@@ -28,7 +29,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import {
-  type FoilGlintCalibrationCard,
+  type FoilLightingCalibrationCard,
   type FirmwareFeature,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
@@ -181,7 +182,7 @@ export const calibrateModulePath = (module: number) =>
 export const calibrateModuleElementId = (module: number) =>
   `calibrate-module-${module}`;
 
-export const FOIL_GLINT_CALIBRATION_LOG_COLLAPSED_COUNT = 12;
+export const FOIL_LIGHTING_CALIBRATION_LOG_COLLAPSED_COUNT = 12;
 
 export const CAMERA_CALIBRATION_AID_PARAM = "aid";
 export const CAMERA_CALIBRATION_AID_PARAM_VALUES: Record<CameraCalibrationAid, string> = {
@@ -231,7 +232,7 @@ export const SYSTEM_BENCHMARK_RATING_BADGE_VARIANTS: Record<
 
 export const SORTER_LED_PREVIEW_DEBOUNCE_MS = 150;
 
-export const FOIL_GLINT_FAILED_STATUSES: readonly FoilGlintCalibrationStatus[] = [
+export const FOIL_LIGHTING_FAILED_STATUSES: readonly FoilLightingCalibrationStatus[] = [
   "ledFailed",
   "cameraFailed",
   "saveFailed",
@@ -240,16 +241,23 @@ export const FOIL_GLINT_FAILED_STATUSES: readonly FoilGlintCalibrationStatus[] =
   "feedFailed",
 ];
 
-export const FOIL_GLINT_COMMAND_TIMEOUT_MS = 3_000;
-export const FOIL_GLINT_COMMAND_ATTEMPTS = 4;
-export const FOIL_GLINT_IDLE_WAIT_MAX_MS = 8_000;
-export const FOIL_GLINT_IDLE_RETRY_MS = 50;
+export const FOIL_LIGHTING_COMMAND_TIMEOUT_MS = 3_000;
+export const FOIL_LIGHTING_COMMAND_ATTEMPTS = 4;
+export const FOIL_LIGHTING_IDLE_WAIT_MAX_MS = 8_000;
+export const FOIL_LIGHTING_IDLE_RETRY_MS = 50;
 
-export const FOIL_GLINT_CALIBRATION_FINISHES: readonly FoilGlintCalibrationFinish[] =
+export const FOIL_LIGHTING_CALIBRATION_FINISHES: readonly FoilLightingCalibrationFinish[] =
   ["foil", "nonFoil"];
-export const FOIL_GLINT_CALIBRATION_EXPOSURE_SETTLE_MS = 1000;
-export const FOIL_GLINT_CALIBRATION_THUMBNAIL_WIDTH = 160;
-export const FOIL_GLINT_CALIBRATION_THUMBNAIL_QUALITY = 0.8;
-export const FOIL_GLINT_STRICTNESS_STEP_SIZE = 0.05;
-export const FOIL_GLINT_STRICTNESS_STEP_COUNT = 70;
-export const NO_FOIL_GLINT_CALIBRATION_CARDS: FoilGlintCalibrationCard[] = [];
+export const FOIL_CALIBRATION_WIZARD_STEPS: readonly FoilCalibrationWizardStep[] = [
+  "prepare",
+  "foil",
+  "nonFoil",
+  "review",
+];
+export const FOIL_CALIBRATION_WIZARD_SUGGESTED_CARDS_PER_FINISH = 15;
+export const FOIL_LIGHTING_CALIBRATION_EXPOSURE_SETTLE_MS = 1000;
+export const FOIL_LIGHTING_CALIBRATION_THUMBNAIL_WIDTH = 160;
+export const FOIL_LIGHTING_CALIBRATION_THUMBNAIL_QUALITY = 0.8;
+export const FOIL_LIGHTING_STRICTNESS_STEP_SIZE = 0.05;
+export const FOIL_LIGHTING_STRICTNESS_STEP_COUNT = 125;
+export const NO_FOIL_LIGHTING_CALIBRATION_CARDS: FoilLightingCalibrationCard[] = [];

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
+import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
@@ -17,18 +18,27 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
   width,
   onOpen,
   onLongPress,
+  isSelecting = false,
+  isSelected = false,
+  onToggleSelected,
 }: CollectionUnmatchedTileProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const scannedAt = formatDateTime(entry.scannedAt, i18n.language);
   const imageUrl = absoluteUrl(entry.capturedImageUrl);
+  const selects = isSelecting && !!onToggleSelected;
   return (
     <View style={{ width }}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("collection.unmatchedTileLabel", { scannedAt })}
-        onPress={() => onOpen(entry.scanId)}
-        {...longPressProps(onLongPress && (() => onLongPress(entry)), t("cards.cardActions"))}
+        accessibilityRole={selects ? "checkbox" : "button"}
+        accessibilityLabel={
+          selects
+            ? t("unmatchedCards.selection.selectScan", { scannedAt })
+            : t("collection.unmatchedTileLabel", { scannedAt })
+        }
+        accessibilityState={selects ? { checked: isSelected } : undefined}
+        onPress={() => (selects ? onToggleSelected(entry.scanId) : onOpen(entry.scanId))}
+        {...longPressProps(!selects && onLongPress ? () => onLongPress(entry) : undefined, t("cards.cardActions"))}
         style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
       >
         <View
@@ -57,6 +67,11 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
           >
             <Icon name="help" size={12} color={colors.onStatusStrong} />
           </View>
+          {selects ? (
+            <View style={{ position: "absolute", top: SPACING.xs, right: SPACING.xs }}>
+              <CheckboxIndicator checked={isSelected} />
+            </View>
+          ) : null}
         </View>
         <View style={{ minWidth: 0, paddingHorizontal: 2 }}>
           <AppText size="xs" weight="medium" numberOfLines={1} style={{ color: colors.destructiveForeground }}>

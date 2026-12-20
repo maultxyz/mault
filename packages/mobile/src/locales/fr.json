@@ -2465,7 +2465,8 @@
       "stopPulseLabel": "Point d'arrêt",
       "stopPulseDescription": "L'impulsion à laquelle ce moteur du chargeur reste immobile. Elle varie un peu d'un servo à l'autre. Ajustez-la jusqu'à ce que le chargeur ne bouge plus pendant le court aperçu ; les pourcentages de vitesse sont alors mesurés à partir de ce point.",
       "stopPulseDefault": "Par défaut ({{pulse}})",
-      "resetStopPulse": "Réinitialiser le point d'arrêt"
+      "resetStopPulse": "Réinitialiser le point d'arrêt",
+      "stopPulseDefaultNote": "Par défaut"
     },
     "feederTest": {
       "heading": "Test du chargeur",
@@ -3163,6 +3164,7 @@
       "selling": "Prix et vente",
       "connections": "Connexions"
     },
+    "deviceOnlyDescription": "Enregistré uniquement sur ce téléphone. Vos autres téléphones et ordinateurs, ainsi que les autres membres de votre organisation, gardent leur propre réglage.",
     "title": "Paramètres",
     "subtitle": "Paramètres de l'organisation pour chaque scanner",
     "loadFailed": "Impossible de charger ces paramètres",
@@ -4756,6 +4758,10 @@
     "deleteTitle_one": "Supprimer {{count}} carte ?",
     "deleteTitle_other": "Supprimer {{count}} cartes ?",
     "deleteDescription": "Les cartes sont retirées de leurs collections. Cette action est irréversible.",
+    "retryUnmatched_one": "Réessayer {{count}} scan non reconnu avec une précision accrue",
+    "retryUnmatched_other": "Réessayer {{count}} scans non reconnus avec une précision accrue",
+    "removeUnmatched_one": "Supprimer {{count}} scan non reconnu",
+    "removeUnmatched_other": "Supprimer {{count}} scans non reconnus",
     "updated_one": "{{count}} carte mise à jour",
     "updated_other": "{{count}} cartes mises à jour",
     "movedTo_one": "{{count}} carte déplacée vers {{name}}",
@@ -8081,5 +8087,10 @@
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%"
   }
 }

@@ -118,7 +118,8 @@
     "reverseDurationLabel": "Recul après l'alimentation (ms)",
     "reverseDurationDescription": "Quand une carte atteint le module 1, le rouleau tourne en arrière pendant cette durée pour retirer la carte suivante du chargeur au lieu de la laisser avancer et provoquer une double alimentation. 0 le désactive.",
     "reverseSpeedLabel": "Vitesse de recul",
-    "off": "Désactivé"
+    "off": "Désactivé",
+    "stopPulseDefaultNote": "Par défaut"
   },
   "feederTest": {
     "heading": "Test du chargeur",
@@ -244,13 +245,13 @@
       },
       "foilCalibration": {
         "title": "Calibrage de la détection foil",
-        "description": "Faites passer une pile de cartes foil et une pile de cartes non foil pour régler la vérification des reflets LED de ce trieur."
+        "description": "Faites passer une pile de cartes foil et une pile de cartes non foil pour régler la vérification de variation de couleur LED de ce trieur."
       }
     }
   },
   "foilLightingCalibration": {
     "heading": "Calibrage de la détection foil",
-    "description": "Fait passer une pile de cartes foil puis une pile de cartes non foil dans le trieur, photographie chaque carte sous chaque LED de la bande aux expositions de caméra choisies et cherche l'exposition, les LED et le seuil de reflet qui séparent le mieux les deux piles. Les cartes mesurées sont conservées pour ce trieur, vous pouvez donc ajouter plus tard les cartes mal lues. Les réglages appliqués sont enregistrés quand vous appuyez sur Enregistrer.",
+    "description": "Fait passer une pile de cartes foil puis une pile de cartes non foil dans le trieur, photographie chaque carte sous chaque LED de la bande aux expositions de caméra choisies et cherche l'exposition, les LED et le seuil de variation de couleur qui séparent le mieux les deux piles. Les cartes mesurées sont conservées pour ce trieur, vous pouvez donc ajouter plus tard les cartes mal lues. Les réglages appliqués sont enregistrés quand vous appuyez sur Enregistrer.",
     "exposureNotLocked": "Verrouillez d'abord l'exposition de la caméra. La vérification foil ne fonctionne qu'avec une exposition verrouillée, le calibrage en a donc aussi besoin.",
     "measuredCount_one": "{{count}} carte mesurée",
     "measuredCount_other": "{{count}} cartes mesurées",
@@ -290,24 +291,21 @@
     "resultsHeading": "Résultats",
     "settingColumn": "Réglage",
     "inUseColumn": "Actuel",
-    "defaultColumn": "Par défaut",
     "recommendedColumn": "Recommandé",
     "rows": {
       "missedFoil": "Cartes foil manquées",
       "falseFoil": "Cartes non foil marquées foil",
       "leds": "LED utilisées",
-      "threshold": "Seuil de reflet",
-      "unlitLevel": "Niveau non éclairé le plus sombre",
-      "clippedLevel": "Niveau de luminosité du reflet",
+      "colorShiftThreshold": "Seuil de variation de couleur",
       "cameraExposure": "Exposition de la caméra"
     },
     "errorCount": "{{count}} sur {{total}}",
     "notMeasurable": "Non mesuré",
-    "glintRange": "Avec les réglages recommandés, la carte foil la plus faible brillait sur {{lowestFoil}} de sa surface et la carte non foil la plus forte sur {{highestNonFoil}}.",
+    "colorShiftRange": "Avec les réglages recommandés, la carte foil la plus faible avait une variation de couleur de {{lowestFoil}} et la carte non foil la plus forte de {{highestNonFoil}}.",
     "notSeparable": "Aucun réglage ne sépare complètement ces deux piles. Vérifiez que chaque pile ne contenait que son type de carte, ou mesurez plus de cartes.",
     "useRecommendation": "Utiliser les réglages recommandés",
     "recommendationInUse": "Réglages recommandés utilisés",
-    "useDefaults": "Utiliser les réglages par défaut",
+    "clearSettings": "Effacer les réglages",
     "unsavedNotice": "Les réglages de détection foil ont changé. Appuyez sur Enregistrer sur la page Caméra pour les utiliser pendant le scan.",
     "log": {
       "heading": "Cartes mesurées",
@@ -365,10 +363,97 @@
     "download": "Télécharger les mesures",
     "strictness": {
       "label": "Sévérité",
-      "help": "Plus de sévérité exige plus de reflets pour qu'une carte compte comme foil : moins de cartes non foil sont marquées foil, mais plus de cartes foil sont manquées.",
-      "value": "{{threshold}} de la carte",
+      "help": "Plus de sévérité exige une plus grande variation de couleur entre les LED pour qu'une carte compte comme foil : moins de cartes non foil sont marquées foil, mais plus de cartes foil sont manquées.",
+      "value": "Variation de couleur {{threshold}}",
       "counts": "Sur les cartes conservées : {{missed}} cartes foil manquées sur {{foilTotal}}, {{falseFoils}} cartes non foil marquées foil sur {{nonFoilTotal}}.",
       "notMeasured": "Mesurez des cartes à l'exposition de caméra utilisée pour voir combien d'erreurs fait cette sévérité."
+    },
+    "wizard": {
+      "stepsLabel": "Étapes du calibrage",
+      "stepDone": "(terminé)",
+      "steps": {
+        "prepare": "Préparer",
+        "foil": "Cartes foil",
+        "nonFoil": "Cartes non foil",
+        "review": "Résultat"
+      },
+      "headings": {
+        "prepare": "Vérifier la caméra et la trieuse",
+        "foil": "Passer une pile de cartes foil",
+        "nonFoil": "Passer une pile de cartes non foil",
+        "review": "Vérifier le résultat et l'appliquer"
+      },
+      "back": "Retour",
+      "next": "Suivant",
+      "showDetails": "Afficher tous les réglages",
+      "showWizard": "Guide pas à pas",
+      "prepare": {
+        "intro": "La trieuse éclaire chaque carte avec ses LED une à une et mesure à quel point les couleurs changent. Le foil change de couleur d'une LED à l'autre, les cartes normales à peine. Ces étapes trouvent les réglages qui les distinguent sur cette trieuse.",
+        "met": "prêt",
+        "notMet": "pas prêt",
+        "checks": {
+          "camera": {
+            "label": "La caméra est allumée",
+            "fix": "Allumez d'abord la caméra sur cette page."
+          },
+          "exposureLocked": {
+            "label": "L'exposition de la caméra est verrouillée",
+            "fix": "Verrouillez l'exposition dans les commandes de la caméra. La vérification foil ne fonctionne qu'avec une exposition verrouillée."
+          },
+          "sorterConnected": {
+            "label": "La trieuse est connectée",
+            "fix": "Connectez la trieuse pour que le calibrage puisse commander ses LED et faire avancer les cartes."
+          },
+          "firmware": {
+            "label": "Le firmware prend en charge le ruban LED",
+            "fix": "Mettez la trieuse à jour vers le firmware {{version}} ou plus récent."
+          },
+          "sorterReady": {
+            "label": "La trieuse a réussi son autotest",
+            "fix": "Retirez toute carte de ses capteurs et relancez l'autotest."
+          }
+        },
+        "tipsHeading": "Avant de commencer",
+        "tips": {
+          "cards_one": "Préparez environ {{count}} cartes foil et {{count}} cartes non foil. Il en faut au moins {{min}} de chaque.",
+          "cards_other": "Préparez environ {{count}} cartes foil et {{count}} cartes non foil. Il en faut au moins {{min}} de chaque.",
+          "bin": "Chaque carte mesurée tombe dans le bac du bas, videz-le avant.",
+          "light": "Calibrez sous la lumière habituelle de tri. Si l'éclairage autour de la trieuse change plus tard, recommencez le calibrage."
+        }
+      },
+      "stack": {
+        "foil": {
+          "load": "Chargez uniquement des cartes foil dans le chargeur. Mélangez différents types de foil si vous en avez.",
+          "afterwards": "Retirez les cartes foil du bac du bas une fois la pile terminée."
+        },
+        "nonFoil": {
+          "load": "Chargez uniquement des cartes non foil. Les cartes brillantes et claires aident le plus, car elles peuvent ressembler à du foil.",
+          "afterwards": "Une fois la pile terminée, passez au résultat."
+        },
+        "howItWorks": "Appuyez sur Lancer. Chaque carte est mesurée sous chaque LED puis lâchée, jusqu'à ce que le chargeur soit vide ou que vous arrêtiez.",
+        "progressLabel": "Cartes mesurées dans cette pile",
+        "progress_one": "{{count}} carte mesurée sur environ {{suggested}}",
+        "progress_other": "{{count}} cartes mesurées sur environ {{suggested}}",
+        "run": "Lancer la pile",
+        "runMore": "Mesurer plus de cartes",
+        "enough": "Assez de cartes pour un résultat. Plus de cartes le rendent plus fiable.",
+        "needMore_one": "Mesurez au moins {{count}} carte pour continuer.",
+        "needMore_other": "Mesurez au moins {{count}} cartes pour continuer."
+      },
+      "review": {
+        "caught_one": "Cartes foil détectées : {{caught}} sur {{count}}",
+        "caught_other": "Cartes foil détectées : {{caught}} sur {{count}}",
+        "falseFoils_one": "Cartes non foil marquées foil : {{falseFoils}} sur {{count}}",
+        "falseFoils_other": "Cartes non foil marquées foil : {{falseFoils}} sur {{count}}",
+        "perfect": "Ces réglages ont distingué correctement chaque carte mesurée.",
+        "imperfect": "Certaines cartes ont été mal lues. Mesurez plus de cartes du type mal reconnu, ou vérifiez dans tous les réglages que chaque pile ne contenait que son propre type de carte.",
+        "addFoil": "Ajouter des cartes foil",
+        "addNonFoil": "Ajouter des cartes non foil",
+        "apply": "Appliquer ces réglages",
+        "applied": "Appliqués. Appuyez sur Enregistrer sur la page Caméra pour les utiliser pendant les scans.",
+        "inUse": "Ces réglages sont enregistrés et utilisés pendant les scans.",
+        "tune": "Pour ajuster la sévérité ou voir chaque carte mesurée, ouvrez tous les réglages."
+      }
     }
   },
   "cameraPrintingScore": {

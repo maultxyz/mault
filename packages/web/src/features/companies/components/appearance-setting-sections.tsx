@@ -1,3 +1,4 @@
+import { DeviceSettingBadge } from "@/components/device-setting-badge";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { PrimaryColorPicker } from "@/components/primary-color-picker";
 import { ScannerLayoutToggle } from "@/components/scanner-layout-toggle";
@@ -59,7 +60,7 @@ export function AppearanceSettingSections({ draft }: OrgSettingsDraftSectionProp
           </div>
         )}
       </SettingsSection>
-      <SettingsSection heading={t("appearance.language")}>
+      <SettingsSection heading={t("appearance.language")} badge={<DeviceSettingBadge />}>
         <LanguageSwitcher />
       </SettingsSection>
     </>

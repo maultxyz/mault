@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 export function SorterLedCalibrationSection({ draft }: SorterLedCalibrationSectionProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
   const { isConnected } = useSerial();
   if (!draft.isEnabled) return null;
   return (
@@ -27,6 +28,19 @@ export function SorterLedCalibrationSection({ draft }: SorterLedCalibrationSecti
           valueLabel={t("sorterLeds.percent", {
             value: sorterLedBrightnessPercent(draft.ledBrightness),
           })}
+          numberInput={{
+            value: sorterLedBrightnessPercent(draft.ledBrightness),
+            min: sorterLedBrightnessPercent(SORTER_LED_BRIGHTNESS_MIN),
+            max: 100,
+            unit: tCommon("units.percent"),
+            onCommit: (percent) =>
+              draft.setLedBrightness(
+                Math.max(
+                  SORTER_LED_BRIGHTNESS_MIN,
+                  Math.round((percent / 100) * SORTER_LED_BRIGHTNESS_MAX),
+                ),
+              ),
+          }}
           min={SORTER_LED_BRIGHTNESS_MIN}
           max={SORTER_LED_BRIGHTNESS_MAX}
           value={draft.ledBrightness}

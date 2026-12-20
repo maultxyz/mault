@@ -30,7 +30,7 @@ const input = {
   sessionFoilType: null,
   fallbackFoilTypes: ["foil"],
   deviceGuid: "device",
-  isGlintFoilDetectionEnabled: true,
+  isLightingFoilDetectionEnabled: true,
 };
 function context(
   set: Partial<BinSet> = {},
@@ -94,7 +94,7 @@ test("forced and detected finishes use the same rule and save decisions", () => 
     { sessionFoilType: "foil" },
     {
       foilDetection: {
-        method: "glint" as const,
+        method: "colorShift" as const,
         isFoilDetected: true,
         foilScore: 0.8,
       },
@@ -255,7 +255,7 @@ test("shared plans preserve detected stamps, printed foil and both document imag
       diagnostics,
       capturedImageUrl: "front",
       capturedBackImageUrl: "back",
-      isGlintFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: true,
     },
     context(),
@@ -269,7 +269,7 @@ test("shared plans preserve detected stamps, printed foil and both document imag
     {
       ...input,
       diagnostics,
-      isGlintFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: false,
       isFoilStarDetectionEnabled: false,
     },
     context(),

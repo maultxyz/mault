@@ -584,4 +584,4 @@ export const SCAN_SAVE_STATE_ICONS = {
   inPile: IconCards,
 } as const satisfies Record<ScanSaveState, Icon>;
 
-export const FOIL_GLINT_LOG_PIXEL_STRIDE = 7;
+export const FOIL_LIGHTING_LOG_PIXEL_STRIDE = 7;

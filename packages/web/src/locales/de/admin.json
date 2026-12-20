@@ -1052,11 +1052,15 @@
       },
       "foilLightingCalibration": {
         "name": "Foil-Erkennung kalibrieren",
-        "description": "Kalibrierwerkzeug auf der Kameraseite, das einen Stapel Foil-Karten und einen Stapel normaler Karten durch den Sortierer laufen lässt und empfiehlt, welche LEDs und welche Glanzschwelle die Foil-Prüfung mit Beleuchtung verwenden soll; die gewählten Einstellungen werden pro Sortierer gespeichert und beim Scannen verwendet (nur Desktop-Web)."
+        "description": "Kalibrierwerkzeug auf der Kameraseite, das einen Stapel Foil-Karten und einen Stapel normaler Karten durch den Sortierer laufen lässt und empfiehlt, welche LEDs und welche Schwelle für Farbverschiebung die LED-Foil-Prüfung verwenden soll; die gewählten Einstellungen werden pro Sortierer gespeichert und beim Scannen verwendet (nur Desktop-Web)."
+      },
+      "foilCalibrationWizard": {
+        "name": "Assistent für die Foil-Kalibrierung",
+        "description": "Schritt-für-Schritt-Anleitung in der Foil-Erkennungskalibrierung auf der Kamera-Seite: prüft, ob Kamera und Sortierer bereit sind, führt durch den Foil- und den Nicht-Foil-Stapel und erklärt das Ergebnis, bevor die Einstellungen übernommen werden (nur Desktop-Web)."
       },
       "foilLightingDetection": {
-        "name": "Foil-Erkennung per LED-Glanzpunkten",
-        "description": "Fügt den Scan-Einstellungen neben dem Anstoßen und der Foil-Lichtprüfung den Schalter Foils an LED-Glanzpunkten erkennen hinzu; nur eine der drei Prüfungen kann aktiv sein. Schaltet bei Sortierer-Scans einzelne LEDs des Streifens nacheinander ein, fotografiert die Karte unter jeder und erkennt Foil an den Glanzpunkten (nur Desktop-Web). Läuft nur auf Sortierern mit gespeicherter Kalibrierung der Foil-Erkennung und braucht daher auch deren Flag. Kostet ein paar Sekunden pro Karte. Braucht Firmware 2.14.0 und eine von Hand eingestellte Belichtung der Kamera."
+        "name": "Foil-Erkennung per LED-Farbverschiebung",
+        "description": "Fügt den Scan-Einstellungen den Schalter Foils an LED-Farbverschiebung erkennen hinzu. Schaltet bei Sortierer-Scans einzelne LEDs des Streifens nacheinander ein, fotografiert die Karte unter jeder und erkennt Foil daran, dass sich ihre Farben von LED zu LED ändern (nur Desktop-Web). Läuft nur auf Sortierern mit gespeicherter Kalibrierung der Foil-Erkennung und braucht daher auch deren Flag. Kostet ein paar Sekunden pro Karte. Braucht Firmware 2.14.0 und eine von Hand eingestellte Belichtung der Kamera."
       },
       "cameraExposureLock": {
         "name": "Belichtung und Weißabgleich der Kamera festlegen",

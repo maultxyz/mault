@@ -69,7 +69,7 @@ export type ScannerStatus =
   | "searching"
   | "error";
 
-export interface FoilGlintCheck {
+export interface FoilLightingCheck {
   isNeededFor: (
     card: PlayingCardWithDistance,
     printedFoilMarker?: Pick<PrintedFoilMarkerDetection, "marker"> | null,
@@ -97,7 +97,7 @@ export interface CardScannerProps {
   onControlCode?: (command: ScannerControlCommand | null) => void;
   isRemoval?: () => boolean;
   onRemoval?: (matches: PlayingCardWithDistance[]) => void;
-  foilGlintCheck?: FoilGlintCheck;
+  foilLightingCheck?: FoilLightingCheck;
   onManualAdd?: () => void;
   onError?: (error: string) => void;
   className?: string;

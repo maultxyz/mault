@@ -1,4 +1,6 @@
+import { BrowserCameraSettingBadge } from "@/features/scanner/components/browser-camera-setting-badge";
 import { InfoTooltip } from "@/components/info-tooltip";
+import { SliderNumberInput } from "@/components/slider-number-input";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
@@ -20,6 +22,7 @@ export function CameraImageControl({
   className,
 }: CameraImageControlProps) {
   const { t, i18n } = useTranslation("scanner");
+  const { t: tCommon } = useTranslation("common");
   const labelId = useId();
   const autoLabelId = useId();
   const [draggedValue, setDraggedValue] = useState<number | null>(null);
@@ -39,6 +42,8 @@ export function CameraImageControl({
       ? sliderValue / CAMERA_EXPOSURE_UNITS_PER_MILLISECOND
       : sliderValue,
   );
+  const unitsPerTypedValue =
+    controlKey === "exposure" ? CAMERA_EXPOSURE_UNITS_PER_MILLISECOND : 1;
   const valueText = t(`cameraImageControls.${controlKey}.value`, {
     value: formattedValue,
   });
@@ -57,17 +62,34 @@ export function CameraImageControl({
                   })
             }
           />
+          <BrowserCameraSettingBadge />
         </span>
-        <label className="flex items-center gap-1.5 text-xs text-foreground/70">
-          <span id={autoLabelId}>{t("cameraFocus.auto")}</span>
-          <Switch
-            aria-labelledby={`${labelId} ${autoLabelId}`}
-            checked={isAuto}
-            onCheckedChange={(auto) =>
-              changeImageControl(controlKey, auto ? "auto" : "lock")
+        <span className="flex items-center gap-3">
+          <SliderNumberInput
+            ariaLabelledBy={labelId}
+            value={sliderValue / unitsPerTypedValue}
+            min={range.min / unitsPerTypedValue}
+            max={range.max / unitsPerTypedValue}
+            decimals={controlKey === "exposure" ? 1 : 0}
+            unit={
+              controlKey === "exposure"
+                ? tCommon("units.milliseconds")
+                : tCommon("units.kelvin")
             }
+            disabled={isAuto}
+            onCommit={(typed) => changeImageControl(controlKey, typed * unitsPerTypedValue)}
           />
-        </label>
+          <label className="flex items-center gap-1.5 text-xs text-foreground/70">
+            <span id={autoLabelId}>{t("cameraFocus.auto")}</span>
+            <Switch
+              aria-labelledby={`${labelId} ${autoLabelId}`}
+              checked={isAuto}
+              onCheckedChange={(auto) =>
+                changeImageControl(controlKey, auto ? "auto" : "lock")
+              }
+            />
+          </label>
+        </span>
       </div>
       <Slider
         aria-labelledby={labelId}

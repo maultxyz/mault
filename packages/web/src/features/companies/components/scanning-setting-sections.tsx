@@ -66,14 +66,14 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
   const { t } = useTranslation("settings");
   const visibility = useScanningSettingsVisibility();
   const disabled = draft.isLoading || draft.isSaving;
-  const { field: glintField } = useController({
+  const { field: foilLightingCheckField } = useController({
     control: draft.control,
-    name: "foilGlintCheckEnabled",
+    name: "foilLightingCheckEnabled",
   });
   const { activeOrg } = useOrg();
   const { data: devices } = useQuery({
     ...devicesQueryOptions(activeOrg?.id),
-    enabled: !!activeOrg && visibility.showsFoilGlintCheck && glintField.value,
+    enabled: !!activeOrg && visibility.showsFoilLightingCheck && foilLightingCheckField.value,
   });
   const uncalibratedSorterNames = (devices ?? [])
     .filter((device) => !device.foilLightingSettings)
@@ -103,23 +103,23 @@ export function FoilDetectionSettingSection({ draft }: OrgSettingsDraftSectionPr
             )}
           />
         </label>
-        {visibility.showsFoilGlintCheck && (
+        {visibility.showsFoilLightingCheck && (
           <label className="flex items-center justify-between gap-3">
             <span className="flex flex-col gap-0.5">
-              <span className="text-sm">{t("foilDetection.glintToggleLabel")}</span>
-              <span className="text-xs text-foreground/70">{t("foilDetection.glintToggleDescription")}</span>
+              <span className="text-sm">{t("foilDetection.lightingToggleLabel")}</span>
+              <span className="text-xs text-foreground/70">{t("foilDetection.lightingToggleDescription")}</span>
             </span>
             <Switch
-              aria-label={t("foilDetection.glintToggleLabel")}
-              checked={glintField.value}
+              aria-label={t("foilDetection.lightingToggleLabel")}
+              checked={foilLightingCheckField.value}
               disabled={disabled}
-              onCheckedChange={glintField.onChange}
+              onCheckedChange={foilLightingCheckField.onChange}
             />
           </label>
         )}
-        {visibility.showsFoilGlintCheck && glintField.value && uncalibratedSorterNames.length > 0 && (
+        {visibility.showsFoilLightingCheck && foilLightingCheckField.value && uncalibratedSorterNames.length > 0 && (
           <Callout variant="warning">
-            {t("foilDetection.glintNotCalibrated", {
+            {t("foilDetection.lightingNotCalibrated", {
               sorters: new Intl.ListFormat(i18n.language).format(uncalibratedSorterNames),
             })}
           </Callout>
