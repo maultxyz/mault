@@ -12,6 +12,7 @@ Commands:
   logs [service]      Follow the logs (server, web, postgres, jobs, ...)
   start | stop        Start or stop every service
   backup [file]       Save a database backup (built-in Postgres only)
+  uninstall           Delete Mault: containers, images, data and its files
 
 Options:
   --dir <folder>      Mault's folder (default: the current folder; setup asks)
