@@ -9,6 +9,7 @@ import {
 } from "../src/lib/data-sections";
 import { composeProjectName } from "../src/lib/docker";
 import { buildEnvValues, parseEnvFile, serializeEnvFile } from "../src/lib/env-file";
+import { featureFlagChoices, featureFlagsSummary } from "../src/lib/feature-flags";
 import type { InstallConfig } from "../src/lib/interfaces/install";
 import { senderAddress } from "../src/lib/prompt";
 
@@ -158,4 +159,20 @@ test("names the Compose project the way docker compose does, so leftover volumes
   assert.equal(composeProjectName("/home/me/Mault Test"), "maulttest");
   assert.equal(composeProjectName("/srv/mault-test/"), "mault-test");
   assert.equal(composeProjectName("./.mault_1"), "mault_1");
+});
+
+test("offers every feature flag by its admin name, except ones other questions set", () => {
+  const choices = featureFlagChoices(["sorterLeds", "dataSectionSwitches", "scanPile", "notInTheLocale"]);
+  assert.deepEqual(
+    choices.map(({ key }) => key).sort(),
+    ["notInTheLocale", "scanPile", "sorterLeds"],
+  );
+  assert.equal(choices.find(({ key }) => key === "notInTheLocale")?.label, "notInTheLocale");
+  assert.ok(
+    choices
+      .filter(({ key }) => key !== "notInTheLocale")
+      .every(({ key, label, hint }) => label !== key && hint.length > 0 && hint.length <= 110),
+  );
+  assert.equal(featureFlagsSummary([], 104), "all on");
+  assert.equal(featureFlagsSummary(["scanPile", "sorterLeds"], 104), "102 of 104 on");
 });

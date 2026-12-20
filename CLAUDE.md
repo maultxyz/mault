@@ -410,6 +410,7 @@ Install, updates and privileges:
 - Clients read resolved flags from the billing response (`featureFlags`): web `useFeatureFlag`, Expo `billing.data.featureFlags`. A flag is combined with its plan feature, never a replacement for it (`useMarketplaceListingsEnabled`).
 - Gate entry points, writes and extra response data; flag-off responses omit the feature's fields so old and new clients behave the same. Migrations still deploy with the code, so they must be safe with the flag off.
 - Once a flag has been on for everyone for a release, delete the key and its checks.
+- CLI installs switch every flag on for everyone unless the person picks some off (`scripts/feature-flags.ts`, checklist names from web `locales/en/admin.json`); `mault update` switches on flags with no stored row, so a new flag reaches CLI installs on their next update.
 
 ### Presets
 
