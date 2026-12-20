@@ -30,7 +30,7 @@ pnpm --filter @magic-vault/tutorials tutorial <name> # captioned tutorial video 
 pnpm --filter @magic-vault/tutorials store-images # App Store, Google Play and Chrome Web Store images (see the `tutorial` skill)
 ```
 
-Build Check (`build-check.yml`, Node 26, Python 3.13) runs all the test suites above; it doesn't validate physical USB/GPIO motion or cameras. Type-check via the `web` build (`tsc -b`) and editor diagnostics. See `CONTRIBUTING.md` (migrations, shared scanning checklist) and `README.md` (env, Neon, self-hosting).
+Build Check (`build-check.yml`, Node 26, Python 3.13) runs the suites above only for packages a pull request changes, plus packages importing them (everything imports `shared`, desktop imports `server`); workspace config changes and manual runs run everything, so a new cross-package import or a test reading files outside its package needs its path in the `changes` job. It doesn't validate physical USB/GPIO motion or cameras. Type-check via the `web` build (`tsc -b`) and editor diagnostics. See `CONTRIBUTING.md` (migrations, shared scanning checklist) and `README.md` (env, Neon, self-hosting).
 
 ## Every change: keep all surfaces in sync
 

@@ -1,5 +1,10 @@
 name: Build Check
 
+# Pull requests only build, lint and test the packages they change. A package
+# also runs when something it imports changes: every package imports shared,
+# and desktop imports server code. Changes to the workspace setup (lockfile,
+# root package.json, turbo, tsconfig, patches or this workflow) run everything,
+# and so does a manual run. Skipped jobs and steps count as passing.
 on:
   pull_request: {}
   workflow_dispatch: {}
@@ -12,7 +17,81 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      pi: ${{ steps.filter.outputs.pi }}
+      node: ${{ steps.filter.outputs.node }}
+      server: ${{ steps.filter.outputs.server }}
+      web: ${{ steps.filter.outputs.web }}
+      shortener: ${{ steps.filter.outputs.shortener }}
+      cli: ${{ steps.filter.outputs.cli }}
+      chrome_extension: ${{ steps.filter.outputs.chrome_extension }}
+      tutorials: ${{ steps.filter.outputs.tutorials }}
+      desktop: ${{ steps.filter.outputs.desktop }}
+      api_docs: ${{ steps.filter.outputs.api_docs }}
+      bot: ${{ steps.filter.outputs.bot }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find what changed
+        id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          AREAS="pi server web shortener cli chrome_extension tutorials desktop api_docs bot"
+          declare -A RUN
+          for area in $AREAS; do RUN[$area]=false; done
+
+          if [ -z "$BASE_SHA" ]; then
+            echo "Manual run: everything runs."
+            for area in $AREAS; do RUN[$area]=true; done
+          else
+            CHANGED=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+            echo "Changed files:"
+            echo "$CHANGED"
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                package.json|pnpm-lock.yaml|pnpm-workspace.yaml|turbo.json|tsconfig*.json|.npmrc|.nvmrc|patches/*|.github/workflows/build-check.yml)
+                  for area in $AREAS; do RUN[$area]=true; done ;;
+                packages/shared/*)
+                  for area in server web shortener cli chrome_extension tutorials desktop api_docs; do RUN[$area]=true; done ;;
+                scripts/pi/*) RUN[pi]=true ;;
+                packages/server/*|drizzle/*) RUN[server]=true; RUN[desktop]=true ;;
+                packages/web/*) RUN[web]=true ;;
+                packages/shortener/*) RUN[shortener]=true ;;
+                packages/cli/*) RUN[cli]=true ;;
+                packages/chrome-extension/*) RUN[chrome_extension]=true ;;
+                packages/tutorials/*) RUN[tutorials]=true ;;
+                packages/desktop/*) RUN[desktop]=true ;;
+                packages/api-docs/*) RUN[api_docs]=true ;;
+                packages/bot/*) RUN[bot]=true ;;
+              esac
+            done <<< "$CHANGED"
+          fi
+
+          NODE=false
+          {
+            for area in $AREAS; do
+              echo "$area=${RUN[$area]}"
+              if [ "$area" != pi ] && [ "${RUN[$area]}" = true ]; then NODE=true; fi
+            done
+            echo "node=$NODE"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### What this check runs"
+            for area in $AREAS; do echo "- $area: ${RUN[$area]}"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+
   pi-tests:
+    needs: changes
+    if: needs.changes.outputs.pi == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,6 +114,8 @@ jobs:
         run: python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py'
 
   build:
+    needs: changes
+    if: needs.changes.outputs.node == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -52,29 +133,62 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
-
-      - name: Lint (web, includes accessibility)
-        run: pnpm --filter @magic-vault/web lint
+      - name: Build (server)
+        if: needs.changes.outputs.server == 'true'
+        run: pnpm --filter @magic-vault/server build
 
       - name: Test (server)
+        if: needs.changes.outputs.server == 'true'
         run: pnpm --filter @magic-vault/server test
 
+      - name: Build (web)
+        if: needs.changes.outputs.web == 'true'
+        run: pnpm --filter @magic-vault/web build
+
+      - name: Lint (web, includes accessibility)
+        if: needs.changes.outputs.web == 'true'
+        run: pnpm --filter @magic-vault/web lint
+
       - name: Test (web)
+        if: needs.changes.outputs.web == 'true'
         run: pnpm --filter @magic-vault/web test
 
+      - name: Build (shortener)
+        if: needs.changes.outputs.shortener == 'true'
+        run: pnpm --filter @magic-vault/shortener build
+
       - name: Test (shortener)
+        if: needs.changes.outputs.shortener == 'true'
         run: pnpm --filter @magic-vault/shortener test
 
+      - name: Build (self-hosting CLI)
+        if: needs.changes.outputs.cli == 'true'
+        run: pnpm --filter @maultxyz/mault build
+
       - name: Test (self-hosting CLI)
+        if: needs.changes.outputs.cli == 'true'
         run: pnpm --filter @maultxyz/mault test
 
       - name: Test (chrome extension)
+        if: needs.changes.outputs.chrome_extension == 'true'
         run: pnpm --filter @magic-vault/chrome-extension test
 
       - name: Build (chrome extension)
+        if: needs.changes.outputs.chrome_extension == 'true'
         run: pnpm --filter @magic-vault/chrome-extension build
 
       - name: Test (tutorials)
+        if: needs.changes.outputs.tutorials == 'true'
         run: pnpm --filter @magic-vault/tutorials test
+
+      - name: Build (desktop)
+        if: needs.changes.outputs.desktop == 'true'
+        run: pnpm --filter @magic-vault/desktop build
+
+      - name: Build (API docs)
+        if: needs.changes.outputs.api_docs == 'true'
+        run: pnpm --filter @magic-vault/api-docs build
+
+      - name: Build (Discord bot)
+        if: needs.changes.outputs.bot == 'true'
+        run: pnpm --filter @magic-vault/bot build
