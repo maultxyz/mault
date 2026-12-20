@@ -2,10 +2,10 @@ name: CLI Release
 
 # Dispatched by hand from master only. Publishes the self-hosting CLI
 # (packages/cli) to npm as @maultxyz/mault, so `npx @maultxyz/mault` runs it.
-# Needs the NPM_TOKEN secret in the production environment (an npm automation
-# token that can publish to the @maultxyz scope). A rollback moves npm's
-# `latest` tag back to that version instead of publishing, since npx always
-# resolves `latest`.
+# Publishing uses npm Trusted Publishing (this workflow file and the production
+# environment are registered on npmjs.com), so it needs no token. A rollback
+# moves npm's `latest` tag back to that version instead of publishing, since npx
+# always resolves `latest`; only that needs the NPM_TOKEN secret.
 on:
   workflow_dispatch:
     inputs:
@@ -32,7 +32,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       ROLLBACK_TAG: ${{ inputs.rollback_tag }}
     steps:
       - name: Require master
@@ -41,10 +40,13 @@ jobs:
           echo "::error::CLI releases run from master, not ${{ github.ref_name }}."
           exit 1
 
-      - name: Check secrets
+      - name: Check rollback token
+        if: inputs.rollback_tag != ''
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::Set the NPM_TOKEN secret."
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "::error::Rollbacks need the NPM_TOKEN secret. Or run npm dist-tag add by hand."
             exit 1
           fi
 
@@ -65,6 +67,8 @@ jobs:
 
       - name: Roll back
         if: inputs.rollback_tag != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if ! [[ "$ROLLBACK_TAG" =~ ^cli-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
             echo "::error::$ROLLBACK_TAG is not a CLI release tag (cli-vX.Y.Z)."
