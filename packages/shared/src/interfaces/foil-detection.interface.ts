@@ -1,26 +1,18 @@
 import type { PlayingCard } from "./card.interface";
-import type {
-  FoilNudgeDirection,
-  FoilNudgeImages,
-  FoilNudgeMeasurement,
-} from "./foil-nudge.interface";
-import type { FoilGlintMeasurement } from "./foil-glint.interface";
+import type { FoilColorShiftMeasurement } from "./foil-lighting.interface";
 import type { PrintedFoilMarkerDetection } from "./printed-foil-marker.interface";
 
-export type FoilDetectionMethod = "rainbow" | "nudge" | "lighting" | "glint";
-
-export type FoilLightingDecisionSource = "printedStar" | "printedDot" | "lighting";
+export type FoilDetectionMethod =
+  | "rainbow"
+  | "nudge"
+  | "lighting"
+  | "colorShift";
 
 export interface FoilDetection {
   method: FoilDetectionMethod;
   foilScore?: number;
   isFoilDetected: boolean;
-  isFoilUncertain?: boolean;
-  decidedBy?: FoilLightingDecisionSource;
-  nudgeChange?: FoilNudgeMeasurement;
-  nudgeChangesByDirection?: Partial<Record<FoilNudgeDirection, FoilNudgeMeasurement>>;
-  nudgeImages?: FoilNudgeImages;
-  glintMeasurement?: FoilGlintMeasurement;
+  colorShiftMeasurement?: FoilColorShiftMeasurement;
 }
 
 export interface ScanFoilTypeInput {
@@ -30,8 +22,6 @@ export interface ScanFoilTypeInput {
   fallbackFoilTypes: string[];
   gameKey: string | null | undefined;
   printedFoilMarker?: Pick<PrintedFoilMarkerDetection, "marker"> | null;
-  isNudgeFoilDetectionEnabled: boolean;
   isLightingFoilDetectionEnabled?: boolean;
-  isGlintFoilDetectionEnabled?: boolean;
   isFoilStarDetectionEnabled: boolean;
 }

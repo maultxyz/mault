@@ -81,14 +81,14 @@ export function ScannerPipPreview({
         <div
           className={cn(
             "relative overflow-hidden bg-black",
-            isWindow ? "min-h-0 flex-1" : "aspect-[3/4]",
+            isWindow ? "min-h-0 flex-1" : "aspect-[2.5/3.5]",
           )}
         >
           <div
             className={cn(
               "absolute",
               isWindow
-                ? "inset-y-0 left-1/2 aspect-[3/4] -translate-x-1/2"
+                ? "inset-y-0 left-1/2 aspect-[2.5/3.5] -translate-x-1/2"
                 : "inset-0",
             )}
           >
@@ -99,7 +99,7 @@ export function ScannerPipPreview({
                 muted
                 playsInline
                 className={cn(
-                  "absolute top-1/2 left-1/2 w-[133.333%] h-3/4 max-w-none -translate-x-1/2 -translate-y-1/2 object-cover",
+                  "absolute top-1/2 left-1/2 w-[140%] h-[71.4286%] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover",
                   device?.flipCamera ? "-rotate-90" : "rotate-90",
                 )}
               />

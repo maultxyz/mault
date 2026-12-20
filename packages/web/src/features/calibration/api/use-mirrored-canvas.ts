@@ -2,12 +2,10 @@ import { useEffect, useRef, type RefObject } from "react";
 
 export function useMirroredCanvas(
   sourceRef: RefObject<HTMLCanvasElement | null>,
-  isMirroring: boolean,
 ): RefObject<HTMLCanvasElement | null> {
   const mirrorRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!isMirroring) return;
     let animationFrame = 0;
     const draw = () => {
       const source = sourceRef.current;
@@ -26,7 +24,7 @@ export function useMirroredCanvas(
     };
     animationFrame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animationFrame);
-  }, [isMirroring, sourceRef]);
+  }, [sourceRef]);
 
   return mirrorRef;
 }

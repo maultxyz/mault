@@ -9,6 +9,8 @@ import {
   SERVO_PULSE_CENTER,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
+  FIRMWARE_CONFIG_DELAY_MAX_MS,
+  percentToPulse,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -176,6 +178,13 @@ export function SetupServoStep({ wizard, module, position }: SetupServoStepProps
         <SliderField
           label={t("calibration.setupWizard.positionLabel")}
           valueLabel={t("calibration.setupWizard.percent", { value: pulseToPercent(value) })}
+          numberInput={{
+            value: pulseToPercent(value),
+            min: 0,
+            max: 100,
+            unit: t("units.percent"),
+            onCommit: (percent) => wizard.setServoValue(percentToPulse(percent)),
+          }}
           accessibilityLabel={t("calibration.setupWizard.positionLabel")}
           min={SERVO_PULSE_MIN}
           max={SERVO_PULSE_MAX}
@@ -223,6 +232,7 @@ export function SetupModuleDelaysStep({ wizard, module }: SetupModuleStepProps) 
                   : t("calibration.firmwareRequired", { version: feature ? FIRMWARE_FEATURE_MIN_VERSIONS[feature] : "" })
               }
               valueLabel={t("calibration.msValue", { value })}
+              numberInput={{ unit: t("units.milliseconds"), max: FIRMWARE_CONFIG_DELAY_MAX_MS }}
               accessibilityLabel={t(`calibration.delays.${field}.label`)}
               min={0}
               max={sliderMax(value, MODULE_DELAY_SLIDER_MAX[field])}
@@ -336,6 +346,7 @@ export function SetupFeederStopStep({ wizard }: SetupWizardStepProps) {
           label={t("calibration.setupWizard.feederStop.pulseLabel")}
           description={t("calibration.setupWizard.feederStop.hint")}
           valueLabel={String(wizard.feederStopPulse)}
+          numberInput={{ unit: t("units.microseconds"), min: SERVO_PULSE_MIN, max: SERVO_PULSE_MAX }}
           accessibilityLabel={t("calibration.setupWizard.feederStop.pulseLabel")}
           min={SERVO_PULSE_CENTER - FEEDER_STOP_PULSE_SLIDER_RANGE}
           max={SERVO_PULSE_CENTER + FEEDER_STOP_PULSE_SLIDER_RANGE}
@@ -369,6 +380,7 @@ export function SetupFeederStep({ wizard }: SetupWizardStepProps) {
           label={t("calibration.setupWizard.feeder.speedLabel")}
           description={t("calibration.setupWizard.feeder.hint")}
           valueLabel={t("calibration.setupWizard.percent", { value: percent })}
+          numberInput={{ unit: t("units.percent") }}
           accessibilityLabel={t("calibration.setupWizard.feeder.speedLabel")}
           min={-100}
           max={100}

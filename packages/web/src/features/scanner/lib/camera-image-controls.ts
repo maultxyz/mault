@@ -5,6 +5,8 @@ import {
 import { piCameraUrl } from "@/features/scanner/lib/pi-camera";
 import { getAuthHeaders } from "@/lib/api/client";
 import {
+  CAMERA_EXPOSURE_SLIDER_MIN_VALUE,
+  CAMERA_EXPOSURE_SLIDER_STEPS,
   CAMERA_IMAGE_CONTROL_STORAGE_KEYS,
   CAMERA_IMAGE_CONTROL_TRACK_FIELDS,
 } from "@/lib/constants/scanner";
@@ -17,6 +19,26 @@ import type {
   CameraTrackCapabilities,
   CameraTrackSettings,
 } from "@/lib/interfaces/scanner";
+
+function exposureSliderBounds(range: CameraRange) {
+  const min = Math.max(range.min, CAMERA_EXPOSURE_SLIDER_MIN_VALUE);
+  return { min, max: Math.max(range.max, min) };
+}
+
+export function exposureSliderPosition(value: number, range: CameraRange): number {
+  const { min, max } = exposureSliderBounds(range);
+  if (max === min) return 0;
+  const clampedValue = Math.min(max, Math.max(min, value));
+  return (
+    (Math.log(clampedValue / min) / Math.log(max / min)) *
+    CAMERA_EXPOSURE_SLIDER_STEPS
+  );
+}
+
+export function exposureAtSliderPosition(position: number, range: CameraRange): number {
+  const { min, max } = exposureSliderBounds(range);
+  return min * Math.pow(max / min, position / CAMERA_EXPOSURE_SLIDER_STEPS);
+}
 
 export function trackImageControlRange(
   track: MediaStreamTrack,

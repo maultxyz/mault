@@ -9,9 +9,8 @@ export function useScanningSettingsVisibility(): ScanningSettingsVisibility {
   const piHost = usePiHost();
   const { billing } = useBilling();
   const isCorrectionConfirmationEnabled = useFeatureFlag("cardCorrectionConfirmation");
-  const isFoilLightingCheckEnabled = useFeatureFlag("foilLightingCheck");
-  const isFoilGlintDetectionEnabled = useFeatureFlag("foilLightingDetection");
-  const isFoilGlintCalibrationEnabled = useFeatureFlag("foilLightingCalibration");
+  const isFoilLightingDetectionEnabled = useFeatureFlag("foilLightingDetection");
+  const isFoilLightingCalibrationEnabled = useFeatureFlag("foilLightingCalibration");
   const isSorterLedsEnabled = useFeatureFlag("sorterLeds");
   const isSorterLedControlsEnabled = useFeatureFlag("sorterLedControls");
   const isFullResolutionScanPhotosEnabled = useFeatureFlag("fullResolutionScanPhotos");
@@ -20,10 +19,8 @@ export function useScanningSettingsVisibility(): ScanningSettingsVisibility {
 
   return {
     showsTiming: runsMachineChecks,
-    showsFoilMachineChecks: runsMachineChecks,
-    showsFoilLightingCheck: isFoilLightingCheckEnabled && runsMachineChecks,
-    showsFoilGlintCheck:
-      isFoilGlintDetectionEnabled && isFoilGlintCalibrationEnabled && !isMobile && !piHost,
+    showsFoilLightingCheck:
+      isFoilLightingDetectionEnabled && isFoilLightingCalibrationEnabled && !isMobile && !piHost,
     showsSorterLeds: isSorterLedsEnabled && isSorterLedControlsEnabled,
     showsFullResolutionPhotos:
       isFullResolutionScanPhotosEnabled && billing?.fullResolutionScanPhotos === true,

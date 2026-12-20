@@ -5,7 +5,7 @@ import {
   SORTER_LED_BRIGHTNESS_MIN,
   sorterLedBrightnessPercent,
 } from "@magic-vault/shared";
-import { SCAN_REGION_COVERAGE_MIN } from "@magic-vault/shared";
+import { CAPTURE_TIMING_TYPED_MAX_MS, MATCHES_NEEDED_TYPED_MAX, SCAN_REGION_COVERAGE_MIN } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -97,6 +97,7 @@ export default function CalibrationScanRegionScreen() {
             <SliderField
               label={t("calibration.scanRegion.size")}
               valueLabel={percentLabel(draft.region.coverage)}
+              numberInput={{ unit: t("units.percent") }}
               accessibilityLabel={t("calibration.scanRegion.size")}
               min={pct(SCAN_REGION_COVERAGE_MIN)}
               max={100}
@@ -106,6 +107,7 @@ export default function CalibrationScanRegionScreen() {
             <SliderField
               label={t("calibration.scanRegion.offsetX")}
               valueLabel={percentLabel(draft.region.offsetX)}
+              numberInput={{ unit: t("units.percent") }}
               accessibilityLabel={t("calibration.scanRegion.offsetX")}
               min={-pct(SCAN_REGION_OFFSET_LIMIT)}
               max={pct(SCAN_REGION_OFFSET_LIMIT)}
@@ -115,6 +117,7 @@ export default function CalibrationScanRegionScreen() {
             <SliderField
               label={t("calibration.scanRegion.offsetY")}
               valueLabel={percentLabel(draft.region.offsetY)}
+              numberInput={{ unit: t("units.percent") }}
               accessibilityLabel={t("calibration.scanRegion.offsetY")}
               min={-pct(SCAN_REGION_OFFSET_LIMIT)}
               max={pct(SCAN_REGION_OFFSET_LIMIT)}
@@ -130,6 +133,7 @@ export default function CalibrationScanRegionScreen() {
             label={t("calibration.scanRegion.captureSettleLabel")}
             description={t("calibration.scanRegion.captureSettleDescription")}
             valueLabel={t("calibration.msValue", { value: draft.captureSettleDelayMs })}
+            numberInput={{ unit: t("units.milliseconds"), max: CAPTURE_TIMING_TYPED_MAX_MS }}
             accessibilityLabel={t("calibration.scanRegion.captureSettleLabel")}
             min={0}
             max={sliderMax(draft.captureSettleDelayMs, CAPTURE_SETTLE_DELAY_SLIDER_MAX)}
@@ -141,6 +145,7 @@ export default function CalibrationScanRegionScreen() {
             label={t("calibration.scanRegion.matchesNeededLabel")}
             description={t("calibration.scanRegion.matchesNeededDescription")}
             valueLabel={String(draft.matchesNeeded)}
+            numberInput={{ max: MATCHES_NEEDED_TYPED_MAX }}
             accessibilityLabel={t("calibration.scanRegion.matchesNeededLabel")}
             min={MATCHES_NEEDED_MIN}
             max={sliderMax(draft.matchesNeeded, MATCHES_NEEDED_SLIDER_MAX)}
@@ -161,6 +166,16 @@ export default function CalibrationScanRegionScreen() {
               <SliderField
                 label={t("calibration.sorterLeds.brightnessLabel")}
                 valueLabel={t("calibration.sorterLeds.percent", { value: sorterLedBrightnessPercent(draft.ledBrightness) })}
+                numberInput={{
+                  value: sorterLedBrightnessPercent(draft.ledBrightness),
+                  min: sorterLedBrightnessPercent(SORTER_LED_BRIGHTNESS_MIN),
+                  max: 100,
+                  unit: t("units.percent"),
+                  onCommit: (percent) =>
+                    draft.setLedBrightness(
+                      Math.max(SORTER_LED_BRIGHTNESS_MIN, Math.round((percent / 100) * SORTER_LED_BRIGHTNESS_MAX)),
+                    ),
+                }}
                 accessibilityLabel={t("calibration.sorterLeds.brightnessLabel")}
                 min={SORTER_LED_BRIGHTNESS_MIN}
                 max={SORTER_LED_BRIGHTNESS_MAX}

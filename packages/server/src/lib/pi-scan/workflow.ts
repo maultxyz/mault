@@ -6,17 +6,6 @@ import type {
   PiScanWorkflowPorts,
 } from "../interfaces/pi-scan";
 
-async function refinePiScanFoil(
-  ports: PiScanWorkflowPorts,
-  outcome: PiScanIdentification,
-) {
-  const lighting = await ports.checkLighting(outcome);
-  if (lighting?.check) outcome.matched.foilLighting = lighting.check;
-  if (lighting?.detection) outcome.matched.foilDetection = lighting.detection;
-  const detection = await ports.nudge(outcome);
-  if (detection) outcome.matched.foilDetection = detection;
-}
-
 export function runPiScanCardWorkflow(
   session: PiScanLive,
   ports: PiScanWorkflowPorts,
@@ -35,14 +24,7 @@ export function runPiScanCardWorkflow(
       !session.allowDuplicates && session.lastCardId === card.id,
     duplicate: async (outcome) => {
       ports.holdDuplicate();
-      if (await ports.checkpoint()) {
-        await refinePiScanFoil(ports, outcome);
-        if (await ports.checkpoint()) await ports.matched(outcome);
-      }
-    },
-    refineFoil: async (outcome) => {
-      if (outcome.card) await refinePiScanFoil(ports, outcome);
-      return outcome;
+      if (await ports.checkpoint()) await ports.matched(outcome);
     },
     ...(session.context?.secondAttempt && {
       secondAttempt: {

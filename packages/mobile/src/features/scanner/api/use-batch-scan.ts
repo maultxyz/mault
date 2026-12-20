@@ -97,7 +97,6 @@ export function useBatchScan(initialMode: BatchScanMode) {
           fallbackFoilTypes: scanGame?.foilTypes ?? [],
           gameKey: scanGame?.key,
           printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
-          isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
         })
       : null;
@@ -139,8 +138,34 @@ export function useBatchScan(initialMode: BatchScanMode) {
         setProgress({ stage: "identifying", done: index, total: found.length });
         updateCard(card.key, { status: "identifying" });
         try {
+<<<<<<< HEAD
+          const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
+          const hasMatch = Boolean(outcome.card);
+          const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
+          const detectedFoilType = outcome.card ? resolveScanFoilType({
+            card: outcome.card,
+            sessionFoilType: null,
+            foilDetection: null,
+            fallbackFoilTypes:
+              scanGame?.foilTypes ?? [],
+            gameKey: scanGame?.key,
+            printedFoilMarker: outcome.matched?.diagnostics.printedFoilMarker,
+            isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
+                                                                       })
+            : null;
+          
+          if (isCurrentRun()) {
+            updateCard(card.key, {
+              status: "done",
+              outcome,
+              foilType: detectedFoilType,
+              included: hasMatch && !isLowConfidence,
+            });
+          }
+=======
           const change = await identifyBatchCard(frame, card.contour);
           if (isCurrentRun()) updateCard(card.key, change);
+>>>>>>> c848d8061d32489c4e9f046c9fdb538aff9d89a9
         } catch {
           if (isCurrentRun()) updateCard(card.key, { status: "failed" });
         }
@@ -236,7 +261,6 @@ export function useBatchScan(initialMode: BatchScanMode) {
             fallbackFoilTypes: scanGame?.foilTypes ?? [],
             gameKey: scanGame?.key,
             printedFoilMarker: outcome?.matched?.diagnostics.printedFoilMarker,
-            isNudgeFoilDetectionEnabled: false,
             isFoilStarDetectionEnabled: false,
           });
           const record: ScannedCard = {

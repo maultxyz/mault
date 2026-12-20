@@ -1,43 +1,63 @@
-import type { FoilDetection } from "./foil-detection.interface";
-import type { FoilNudgeMeasurement } from "./foil-nudge.interface";
-import type { PrintedFoilMarker } from "./printed-foil-marker.interface";
-import type { RgbaImage } from "./vision-model.interface";
+import type {
+  FOIL_LIGHTING_KEYS,
+  FOIL_LIGHTING_SINGLE_LED_KEYS,
+} from "../constants/foil-lighting.constant";
 
-export type FoilLightingPatternKey = "firstHalf" | "secondHalf";
+export type FoilLightingKey = (typeof FOIL_LIGHTING_KEYS)[number];
+export type FoilLightingSingleLedKey =
+  (typeof FOIL_LIGHTING_SINGLE_LED_KEYS)[number];
 
-export interface FoilLightingPattern {
-  key: FoilLightingPatternKey;
-  darkLeds: readonly number[];
+export interface FoilLightingDetectionSettings {
+  litLedKeys: FoilLightingSingleLedKey[];
+  colorShiftThreshold: number;
+  cameraExposure?: number;
 }
 
-export type FoilLightingImages = Partial<Record<FoilLightingPatternKey, RgbaImage>>;
-
-export interface FoilLightingCheck {
-  version: number;
-  foilScore?: number;
-  passes?: number;
-  change: FoilNudgeMeasurement;
-  cellChanges: number[];
-  changeFromAllLitByPattern: Partial<Record<FoilLightingPatternKey, FoilNudgeMeasurement>>;
-  allLitBrightness: number;
-  brightnessByPattern: Partial<Record<FoilLightingPatternKey, number>>;
-  imageDataUrlByPattern?: Partial<Record<FoilLightingPatternKey, string>>;
+export interface FoilLightingCardProfile {
+  colorShiftByLedPair: number[];
 }
 
-export interface FoilLightingOutcome {
-  check: FoilLightingCheck | null;
-  detection: FoilDetection | null;
+export interface FoilLightingExposureProfile {
+  cameraExposure: number;
+  profile: FoilLightingCardProfile;
 }
 
-export interface ScanFoilLightingInput {
-  isEnabled: boolean;
-  firmwareVersion: string | null | undefined;
-  allLit: RgbaImage;
-  printedFoilMarker?: PrintedFoilMarker | null;
-  sendCommand: (command: object, timeoutMs: number) => Promise<{ sent: boolean; line: string }>;
-  capture: () => Promise<RgbaImage | null>;
-  delay: (ms: number) => Promise<void>;
-  isActive?: () => boolean;
-  random?: () => number;
-  encodeDiagnostics?: (image: RgbaImage) => string | null | Promise<string | null>;
+export interface FoilLightingCalibrationSample {
+  isFoil: boolean;
+  profilesByCameraExposure: FoilLightingExposureProfile[];
+}
+
+export interface FoilLightingCalibrationCard extends FoilLightingCalibrationSample {
+  guid: string;
+  cardNumber: number;
+  isRemoved: boolean;
+  thumbnailUrl: string | null;
+}
+
+export type NewFoilLightingCalibrationCard = Omit<
+  FoilLightingCalibrationCard,
+  "guid" | "isRemoved"
+>;
+
+export interface FoilLightingSettingsEvaluation {
+  foilCardCount: number;
+  nonFoilCardCount: number;
+  missedFoilCount: number;
+  falseFoilCount: number;
+  lowestFoilColorShift: number;
+  highestNonFoilColorShift: number;
+}
+
+export interface FoilLightingCalibrationResult {
+  settings: FoilLightingDetectionSettings;
+  evaluation: FoilLightingSettingsEvaluation;
+}
+
+export interface FoilColorShiftMeasurement {
+  meanColorShift: number;
+}
+
+export interface FoilLightingState {
+  key: FoilLightingKey;
+  isLedLit: readonly boolean[];
 }

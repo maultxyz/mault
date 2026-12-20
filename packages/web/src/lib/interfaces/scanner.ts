@@ -26,7 +26,6 @@ import type {
   CardCondition,
   DesktopDocumentScanArchiveRequest,
   PersistedScanSettings,
-  FoilNudgeFirmwareLimits,
   CardTag,
   CardFilters,
   CommLogEntry,
@@ -137,6 +136,11 @@ export type CameraImageControlValues = Record<
   number | null
 >;
 export type CameraImageControlChange = "auto" | "lock" | number;
+
+export interface CameraImageControlRequestQueue {
+  isApplying: boolean;
+  pendingChange: CameraImageControlChange | null;
+}
 
 export interface CameraImageControlProps {
   controlKey: CameraImageControlKey;
@@ -674,7 +678,6 @@ export interface SerialContextValue {
   sensorBlockedModule: number | null;
   reopenSensorBlockedToast: () => void;
   firmwareVersion: string | null;
-  foilNudgeFirmwareLimits: FoilNudgeFirmwareLimits | null;
   board: SerialBoardType | null;
   hasWifi: boolean;
   deviceId: string | null;
@@ -1195,7 +1198,6 @@ export interface ScanAttemptOutcome extends ScanAttemptResult {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
 }
 
 export interface ScanOutcome {
@@ -1205,7 +1207,6 @@ export interface ScanOutcome {
   fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
   matchedOrientation: ScanOrientation | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
@@ -1281,7 +1282,25 @@ export interface UnmatchedCardSelectionState {
   isSelected: (scanId: string) => boolean;
   toggle: (scanId: string) => void;
   selectMany: (scanIds: string[]) => void;
+  deselectMany: (scanIds: string[]) => void;
   clear: () => void;
+}
+
+export interface UnmatchedBulkActionsInput {
+  collectionGuid: string;
+  selection: UnmatchedCardSelectionState;
+  startRetry: (scanIds: string[]) => Promise<void>;
+  removeScan: (scanId: string) => Promise<boolean>;
+}
+
+export interface UnmatchedBulkActionsState {
+  isRemoving: boolean;
+  isRetryDialogOpen: boolean;
+  setIsRetryDialogOpen: (open: boolean) => void;
+  isRemoveDialogOpen: boolean;
+  setIsRemoveDialogOpen: (open: boolean) => void;
+  retrySelected: () => void;
+  removeSelected: () => Promise<void>;
 }
 
 export interface UnmatchedViewState {
@@ -1317,7 +1336,7 @@ export interface UnmatchedCardTileProps {
   entry: UnmatchedCard;
   onOpen: () => void;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
   className?: string;
 }
 
@@ -1413,7 +1432,6 @@ export interface BrowserScanOutcome {
   capturedImageUrl: string | undefined;
   capturedBackImageUrl: string | undefined;
   vectorizedOn: ScanVectorizeSource;
-  dewarpedCardImage: ImageData | null;
   detectedContour: CardContour | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
@@ -1452,7 +1470,7 @@ export interface CardImageSearchExtras {
   routesEarlyBeforeEveryScanText?: boolean;
 }
 
-export interface RunningFoilGlintCheck {
+export interface RunningFoilLightingCheck {
   detection: Promise<FoilDetection | null>;
   cancel: () => void;
 }

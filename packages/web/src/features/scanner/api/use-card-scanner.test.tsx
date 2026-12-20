@@ -15,6 +15,7 @@ import {
   CARD_SETTLE_POLL_INTERVAL_MS,
   CARD_SETTLE_STABLE_TICKS,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  type FoilLightingCheck,
 } from "@magic-vault/shared";
 import { detectCardCorners } from "../lib/cornelius";
 import type {
@@ -77,12 +78,8 @@ vi.mock("./use-camera", () => ({
     cameraSource: "webcam",
   }),
 }));
-vi.mock("./use-foil-detection-game-key", () => ({
-  useFoilDetectionGameKey: () => "mtg",
-}));
 vi.mock("../lib/card-image-search", () => ({
   searchCardImageWithConsensus: mocks.search,
-  captureDewarpedCardImage: vi.fn(),
 }));
 vi.mock("../lib/scanner-control-code", () => ({
   readScannerControlCode: mocks.control,
@@ -122,7 +119,7 @@ beforeEach(() => {
     alternativeMatches: [],
     debugImageUrl: "image",
     vectorizedOn: "web",
-    dewarpedCardImage: {},
+    detectedContour: stillCard.contour,
     matched: { lowConfidenceMatch: false, diagnostics: {} },
   });
 });
@@ -154,9 +151,19 @@ const finalOutcome = {
   alternativeMatches: [],
   debugImageUrl: "image",
   vectorizedOn: "web",
-  dewarpedCardImage: {},
+  detectedContour: stillCard.contour,
   matched: matchedDetails,
 };
+
+function foilLightingCheckMock(onCheck: () => void = () => {}): FoilLightingCheck {
+  return {
+    isNeededFor: vi.fn(() => {
+      onCheck();
+      return false;
+    }),
+    run: vi.fn(async () => null),
+  };
+}
 
 function attachCanvas(
   result: ReturnType<
@@ -206,7 +213,7 @@ it("routes before the text match and delivers the final card with that route", a
   const earlyRoute = { scanId: "scan" } as EarlyRoutedScan;
   const routeEarly = vi.fn(() => earlyRoute);
   const save = vi.fn();
-  const foil = vi.fn();
+  const foil = foilLightingCheckMock();
   mocks.search.mockImplementation(async (...args: unknown[]) => {
     (args[10] as CardImageSearchExtras).onImageMatchBeforeText?.(
       provisionalOutcome,
@@ -218,7 +225,7 @@ it("routes before the text match and delivers the final card with that route", a
     useCardScanner({
       onSearchResults: save,
       onRouteEarly: routeEarly,
-      checkFoilByNudge: foil,
+      foilLightingCheck: foil,
     }),
   );
   attachCanvas(result);
@@ -231,13 +238,13 @@ it("routes before the text match and delivers the final card with that route", a
   );
   expect(save.mock.calls[0][0]).toEqual([finalOutcome.card]);
   expect(save.mock.calls[0][5]).toBe(earlyRoute);
-  expect(foil).not.toHaveBeenCalled();
+  expect(foil.isNeededFor).not.toHaveBeenCalled();
 });
 
 it("delivers an ordinary scan when the early route is declined", async () => {
   const routeEarly = vi.fn(() => null);
   const save = vi.fn();
-  const foil = vi.fn(async () => null);
+  const foil = foilLightingCheckMock();
   mocks.search.mockImplementation(async (...args: unknown[]) => {
     (args[10] as CardImageSearchExtras).onImageMatchBeforeText?.(
       provisionalOutcome,
@@ -249,7 +256,7 @@ it("delivers an ordinary scan when the early route is declined", async () => {
     useCardScanner({
       onSearchResults: save,
       onRouteEarly: routeEarly,
-      checkFoilByNudge: foil,
+      foilLightingCheck: foil,
     }),
   );
   attachCanvas(result);
@@ -257,7 +264,7 @@ it("delivers an ordinary scan when the early route is declined", async () => {
   await waitFor(() => expect(save).toHaveBeenCalledOnce());
   expect(routeEarly).toHaveBeenCalledOnce();
   expect(save.mock.calls[0][5]).toBeUndefined();
-  expect(foil).toHaveBeenCalledOnce();
+  expect(foil.isNeededFor).toHaveBeenCalledOnce();
 });
 
 it("captures a card that arrived while the previous scan was still being identified", async () => {
@@ -286,13 +293,13 @@ it("captures a card that arrived while the previous scan was still being identif
 it("browser removal skips foil refinement and addition callbacks", async () => {
   const save = vi.fn();
   const remove = vi.fn();
-  const foil = vi.fn();
+  const foil = foilLightingCheckMock();
   const { result } = renderHook(() =>
     useCardScanner({
       isRemoval: () => true,
       onRemoval: remove,
       onSearchResults: save,
-      checkFoilByNudge: foil,
+      foilLightingCheck: foil,
     }),
   );
   attachCanvas(result);
@@ -301,7 +308,7 @@ it("browser removal skips foil refinement and addition callbacks", async () => {
     expect(remove).toHaveBeenCalledWith([{ id: "card", name: "Card" }]),
   );
   expect(save).not.toHaveBeenCalled();
-  expect(foil).not.toHaveBeenCalled();
+  expect(foil.isNeededFor).not.toHaveBeenCalled();
   expect(mocks.search.mock.calls[0][7]).toBe("mtg");
 });
 
@@ -310,12 +317,9 @@ it("browser matched capture refines foil before delivering the scan", async () =
   const save = vi.fn(() => {
     events.push("save");
   });
-  const foil = vi.fn(async () => {
-    events.push("foil");
-    return null;
-  });
+  const foil = foilLightingCheckMock(() => events.push("foil"));
   const { result } = renderHook(() =>
-    useCardScanner({ onSearchResults: save, checkFoilByNudge: foil }),
+    useCardScanner({ onSearchResults: save, foilLightingCheck: foil }),
   );
   attachCanvas(result);
   act(() => result.current.handleForceScan());
@@ -389,7 +393,6 @@ it("remembers the matched orientation and prefers it on the next live scan", asy
     alternativeMatches: [],
     debugImageUrl: "image",
     vectorizedOn: "web",
-    dewarpedCardImage: {},
     matchedOrientation: "rotated",
     matched: { lowConfidenceMatch: false, diagnostics: {} },
   });

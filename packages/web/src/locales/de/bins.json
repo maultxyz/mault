@@ -273,7 +273,7 @@
   },
   "chaosPanel": {
     "heading": "Chaos-Sortierung",
-    "description": "Ignoriert die Regeln und füllt die Fächer nacheinander, das nächste, sobald eines voll ist. Wenn du ein Fach leerst, wählst du den Lagerort, und jede Karte wird dort der Reihe nach gespeichert.",
+    "description": "Ignoriert die Regeln und füllt die Fächer nacheinander, das nächste, sobald eines voll ist. Wenn du ein Fach leerst, wählst du den Lagerort, und jede Karte wird dort der Reihe nach gespeichert. Ein Fach, das einen Lagerort mit Stapeln füllt, ist am Ende des Stapels voll.",
     "binSizeLabel": "Karten pro Fach",
     "binSizePlaceholder": "Bis zur Fachgröße füllen",
     "binSizeDescription": "Wechselt nach so vielen Karten zum nächsten Fach. Leer lassen, um jedes Fach bis zu seiner kalibrierten Größe zu füllen.",

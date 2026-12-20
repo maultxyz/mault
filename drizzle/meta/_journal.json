@@ -2066,6 +2066,27 @@
       "when": 1797608738407,
       "tag": "0294_foil_glint_detection",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1797711610367,
+      "tag": "0295_remove_old_foil_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1797728240423,
+      "tag": "0296_remove_glint_foil_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1797737185667,
+      "tag": "0297_rename_and_reset_foil_lighting",
+      "breakpoints": true
     }
   ]
 }

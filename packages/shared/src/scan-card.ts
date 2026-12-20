@@ -17,9 +17,7 @@ export function resolveScanCard(
     fallbackFoilTypes: input.fallbackFoilTypes,
     gameKey: card.gameKey ?? input.gameKey,
     printedFoilMarker: input.diagnostics?.printedFoilMarker,
-    isNudgeFoilDetectionEnabled: input.isNudgeFoilDetectionEnabled ?? false,
     isLightingFoilDetectionEnabled: input.isLightingFoilDetectionEnabled ?? false,
-    isGlintFoilDetectionEnabled: input.isGlintFoilDetectionEnabled ?? false,
     isFoilStarDetectionEnabled: input.isFoilStarDetectionEnabled ?? false,
   });
   const stamp = detectedStampOf(input.diagnostics?.stampDetection);

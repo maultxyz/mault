@@ -101,6 +101,7 @@ import type {
   CameraContextValue,
   CameraImageControlChange,
   CameraImageControlKey,
+  CameraImageControlRequestQueue,
   CameraImageControlRanges,
   CameraImageControlValues,
   CameraRange,
@@ -828,6 +829,13 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       .catch(() => toast.error(t("cameraAccessError")));
   }, [t, selectedCameraId]);
 
+  const imageControlRequestQueuesRef = useRef<
+    Record<CameraImageControlKey, CameraImageControlRequestQueue>
+  >({
+    exposure: { isApplying: false, pendingChange: null },
+    whiteBalance: { isApplying: false, pendingChange: null },
+  });
+
   const changeImageControl = useCallback(
     (key: CameraImageControlKey, change: CameraImageControlChange) => {
       const track = streamRef.current?.getVideoTracks()[0];
@@ -836,18 +844,34 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       if (!usesPiCamera && !track) return;
       if (typeof change === "number")
         setImageControlValues((previous) => ({ ...previous, [key]: change }));
-      const applied =
-        usesPiCamera || !track
-          ? applyPiImageControl(key, change, selectedCameraId)
-          : applyTrackImageControl(track, key, change);
-      void applied
-        .then((value) => {
-          if (selectedCameraIdRef.current !== selectedCameraId) return;
-          setImageControlValues((previous) => ({ ...previous, [key]: value }));
-          if (!usesPiCamera && track)
-            saveImageControl(track.getSettings().deviceId ?? null, key, value);
-        })
-        .catch(() => toast.error(t("cameraAccessError")));
+      const queue = imageControlRequestQueuesRef.current[key];
+      if (queue.isApplying) {
+        queue.pendingChange = change;
+        return;
+      }
+      const applyChange = (nextChange: CameraImageControlChange) => {
+        queue.isApplying = true;
+        const applied =
+          usesPiCamera || !track
+            ? applyPiImageControl(key, nextChange, selectedCameraId)
+            : applyTrackImageControl(track, key, nextChange);
+        void applied
+          .then((value) => {
+            if (selectedCameraIdRef.current !== selectedCameraId) return;
+            if (queue.pendingChange === null)
+              setImageControlValues((previous) => ({ ...previous, [key]: value }));
+            if (!usesPiCamera && track)
+              saveImageControl(track.getSettings().deviceId ?? null, key, value);
+          })
+          .catch(() => toast.error(t("cameraAccessError")))
+          .finally(() => {
+            queue.isApplying = false;
+            const pendingChange = queue.pendingChange;
+            queue.pendingChange = null;
+            if (pendingChange !== null) applyChange(pendingChange);
+          });
+      };
+      applyChange(change);
     },
     [t, selectedCameraId],
   );

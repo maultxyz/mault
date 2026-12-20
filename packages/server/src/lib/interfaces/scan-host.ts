@@ -24,7 +24,6 @@ export interface ScanHostContextFeatures {
   isSorterLedControlsEnabled: boolean;
   isLedRulesEnabled: boolean;
   isSoundAndLightRulesEnabled: boolean;
-  isFoilLightingCheckEnabled: boolean;
   isCollectionCopyRulesEnabled: boolean;
   isCardLanguageRulesEnabled: boolean;
   isFullResolutionScanPhotosEnabled: boolean;

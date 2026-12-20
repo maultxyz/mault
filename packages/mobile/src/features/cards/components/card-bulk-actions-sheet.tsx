@@ -22,6 +22,7 @@ export function CardBulkActionsSheet({
   exportName,
   onClose,
   onFinished,
+  unmatchedActions,
 }: CardBulkActionsSheetProps) {
   const { t } = useTranslation();
   const [picker, setPicker] = useState<CardBulkActionsPicker | null>(null);
@@ -32,6 +33,7 @@ export function CardBulkActionsSheet({
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
   const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
   const count = references.length;
+  const unmatchedCount = unmatchedActions?.count ?? 0;
   const manapool = useManapoolActions();
   const tagOptions = cardTagsFor(
     billing.data?.businessTools === true && billing.data.featureFlags?.marketplaceListings === true,
@@ -52,82 +54,101 @@ export function CardBulkActionsSheet({
       <Sheet
         visible={visible && picker == null}
         onClose={onClose}
-        title={t("cardBulk.selectedCount", { count })}
+        title={t("cardBulk.selectedCount", { count: count + unmatchedCount })}
       >
-        <ListGroup>
-          {bulk.exportAdapters.length > 0 ? (
-            <ListRow icon="upload" title={t("export.button")} disabled={bulk.isPending} onPress={() => setPicker("export")} />
-          ) : null}
-          {bulk.foilOptions ? (
-            <ListRow icon="sparkles" title={t("cardDetail.foil")} disabled={bulk.isPending} onPress={() => setPicker("foil")} />
-          ) : null}
-          <ListRow
-            icon="condition"
-            title={t("cardDetail.condition")}
-            disabled={bulk.isPending}
-            onPress={() => setPicker("condition")}
-          />
-          {manapool.canUpload ? (
+        {unmatchedActions && unmatchedCount > 0 ? (
+          <ListGroup>
             <ListRow
-              icon="upload"
-              title={t("settings.manapool.upload")}
-              disabled={manapool.upload.isPending}
-              onPress={() => choose(() => manapool.upload.mutate(references.map((reference) => reference.scanId)))}
+              icon="refresh"
+              title={t("cardBulk.retryUnmatched", { count: unmatchedCount })}
+              disabled={unmatchedActions.isBusy}
+              onPress={() => choose(unmatchedActions.onRetry)}
             />
-          ) : null}
-          {manapool.canUpload ? (
             <ListRow
-              icon="close"
-              title={t("settings.manapool.remove")}
-              disabled={manapool.remove.isPending}
-              onPress={() => choose(() => manapool.remove.mutate(references.map((reference) => reference.scanId)))}
+              icon="trash"
+              tone="destructive"
+              title={t("cardBulk.removeUnmatched", { count: unmatchedCount })}
+              disabled={unmatchedActions.isBusy}
+              onPress={() => choose(unmatchedActions.onRemove)}
             />
-          ) : null}
-          <ListRow icon="bookmark" title={t("cardBulk.addTag")} disabled={bulk.isPending} onPress={() => setPicker("addTag")} />
-          <ListRow
-            icon="bookmark"
-            title={t("cardBulk.removeTag")}
-            disabled={bulk.isPending}
-            onPress={() => setPicker("removeTag")}
-          />
-          {canUseStorage && moveTargets.length > 0 ? (
+          </ListGroup>
+        ) : null}
+        {count > 0 ? (
+          <ListGroup>
+            {bulk.exportAdapters.length > 0 ? (
+              <ListRow icon="upload" title={t("export.button")} disabled={bulk.isPending} onPress={() => setPicker("export")} />
+            ) : null}
+            {bulk.foilOptions ? (
+              <ListRow icon="sparkles" title={t("cardDetail.foil")} disabled={bulk.isPending} onPress={() => setPicker("foil")} />
+            ) : null}
             <ListRow
-              icon="transfer"
-              title={t("storage.moveToLocation")}
+              icon="condition"
+              title={t("cardDetail.condition")}
               disabled={bulk.isPending}
-              onPress={() => setPicker("location")}
+              onPress={() => setPicker("condition")}
             />
-          ) : null}
-          {bulk.targetCollections.length > 0 ? (
+            {manapool.canUpload ? (
+              <ListRow
+                icon="upload"
+                title={t("settings.manapool.upload")}
+                disabled={manapool.upload.isPending}
+                onPress={() => choose(() => manapool.upload.mutate(references.map((reference) => reference.scanId)))}
+              />
+            ) : null}
+            {manapool.canUpload ? (
+              <ListRow
+                icon="close"
+                title={t("settings.manapool.remove")}
+                disabled={manapool.remove.isPending}
+                onPress={() => choose(() => manapool.remove.mutate(references.map((reference) => reference.scanId)))}
+              />
+            ) : null}
+            <ListRow icon="bookmark" title={t("cardBulk.addTag")} disabled={bulk.isPending} onPress={() => setPicker("addTag")} />
             <ListRow
-              icon="collections"
-              title={t("storage.moveToCollection")}
+              icon="bookmark"
+              title={t("cardBulk.removeTag")}
               disabled={bulk.isPending}
-              onPress={() => setPicker("collection")}
+              onPress={() => setPicker("removeTag")}
             />
-          ) : null}
-          {storageLocationGuid ? (
+            {canUseStorage && moveTargets.length > 0 ? (
+              <ListRow
+                icon="transfer"
+                title={t("storage.moveToLocation")}
+                disabled={bulk.isPending}
+                onPress={() => setPicker("location")}
+              />
+            ) : null}
+            {bulk.targetCollections.length > 0 ? (
+              <ListRow
+                icon="collections"
+                title={t("storage.moveToCollection")}
+                disabled={bulk.isPending}
+                onPress={() => setPicker("collection")}
+              />
+            ) : null}
+            {storageLocationGuid ? (
+              <ListRow
+                icon="storage"
+                title={t("cardBulk.removeFromLocation")}
+                disabled={bulk.isPending}
+                onPress={() => {
+                  onClose();
+                  bulk.confirmRemoveFromLocation();
+                }}
+              />
+            ) : null}
             <ListRow
-              icon="storage"
-              title={t("cardBulk.removeFromLocation")}
+              icon="trash"
+              tone="destructive"
+              title={t("cardBulk.delete")}
               disabled={bulk.isPending}
               onPress={() => {
                 onClose();
-                bulk.confirmRemoveFromLocation();
+                bulk.confirmDelete();
               }}
             />
-          ) : null}
-          <ListRow
-            icon="trash"
-            tone="destructive"
-            title={t("cardBulk.delete")}
-            disabled={bulk.isPending}
-            onPress={() => {
-              onClose();
-              bulk.confirmDelete();
-            }}
-          />
-        </ListGroup>
+          </ListGroup>
+        ) : null}
       </Sheet>
       <Sheet
         visible={picker === "export"}

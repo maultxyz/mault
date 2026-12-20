@@ -1,226 +1,235 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  averageFoilLightingImages,
-  decideFoilFinish,
+  FOIL_LIGHTING_ANALYSIS_HEIGHT,
+  FOIL_LIGHTING_ANALYSIS_WIDTH,
+  FOIL_LIGHTING_DETECTION_BRIGHTNESS,
+  FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS,
+  FOIL_LIGHTING_DETECTION_POLL_MS,
+  LEDS_PER_STRIP,
   executeScanFoilLighting,
-  FOIL_LIGHTING_FOIL_THRESHOLD,
-  FOIL_LIGHTING_PATTERNS,
-  FOIL_LIGHTING_PLAIN_THRESHOLD,
-  FOIL_LIGHTING_PRINTED_DOT_DOUBT_THRESHOLD,
-  FOIL_LIGHTING_RESTORE_COMMAND,
-  FOIL_NUDGE_GRID_COLUMNS,
-  FOIL_NUDGE_GRID_ROWS,
-  foilDetectionFromLighting,
-  foilLightingCommand,
-  measureFoilLighting,
-  runScanFoilLighting,
-  shouldMeasureFoilLighting,
+  lightingFrameDifference,
+  type FirmwareLedState,
+  type FirmwareLedUpdate,
+  type FoilLightingDetectionSettings,
   type RgbaImage,
   type ScanFoilLightingInput,
 } from "@magic-vault/shared";
 
-const WIDTH = 80;
-const HEIGHT = 112;
-const OK_REPLY = '{"status":"ok"}';
-const BETWEEN_THRESHOLDS = (FOIL_LIGHTING_PLAIN_THRESHOLD + FOIL_LIGHTING_FOIL_THRESHOLD) / 2;
+const DETECTION_SETTINGS: FoilLightingDetectionSettings = {
+  litLedKeys: ["led1", "led5", "led6"],
+  colorShiftThreshold: 0.02,
+};
+const STATE_COUNT = DETECTION_SETTINGS.litLedKeys.length + 1;
+const SCAN_BRIGHTNESS = 120;
 
-function image(pixel: (x: number, y: number) => [number, number, number]): RgbaImage {
-  const data = new Uint8ClampedArray(WIDTH * HEIGHT * 4);
-  for (let y = 0; y < HEIGHT; y++) {
-    for (let x = 0; x < WIDTH; x++) {
-      const [red, green, blue] = pixel(x, y);
-      data.set([red, green, blue, 255], (y * WIDTH + x) * 4);
-    }
-  }
-  return { width: WIDTH, height: HEIGHT, data };
+function cardImage(level: number, noise: number): RgbaImage {
+  const data = new Uint8ClampedArray(
+    FOIL_LIGHTING_ANALYSIS_WIDTH * FOIL_LIGHTING_ANALYSIS_HEIGHT * 4,
+  ).fill(level);
+  data.fill(level + noise, 0, 64);
+  return {
+    width: FOIL_LIGHTING_ANALYSIS_WIDTH,
+    height: FOIL_LIGHTING_ANALYSIS_HEIGHT,
+    data,
+  };
 }
 
-const printedCard = (scale: number) =>
-  image((x, y) => [
-    Math.round((60 + ((x * 5) % 120)) * scale),
-    Math.round((80 + ((y * 3) % 100)) * scale),
-    Math.round(110 * scale),
-  ]);
-
-const foilCard = (foilColour: [number, number, number]) =>
-  image((x, y) =>
-    y < (HEIGHT * 3) / 4 ? foilColour : [60 + ((x * 5) % 120), 80 + ((y * 3) % 100), 110],
-  );
-
-const tintedCard = (redGain: number) =>
-  image((x, y) => [
-    Math.round((60 + ((x * 5) % 120)) * redGain),
-    80 + ((y * 3) % 100),
-    110,
-  ]);
-
-function fixture(captures: RgbaImage[], overrides: Partial<ScanFoilLightingInput> = {}) {
-  const commands: object[] = [];
-  const queue = [...captures];
+function fixture({ cameraFollowsLeds }: { cameraFollowsLeds: boolean }) {
+  const updates: FirmwareLedUpdate[] = [];
+  const isLedOn = Array.from({ length: LEDS_PER_STRIP }, () => true);
+  let captureCount = 0;
+  const ledStatesBeforeDetection: FirmwareLedState[][] = [
+    Array.from({ length: LEDS_PER_STRIP }, () => ({
+      on: true,
+      red: 0,
+      green: 0,
+      blue: 0,
+      white: 255,
+      brightness: SCAN_BRIGHTNESS,
+    })),
+  ];
   const input: ScanFoilLightingInput = {
-    isEnabled: true,
+    gameKey: "mtg",
+    isReady: true,
     firmwareVersion: "2.15.0",
-    allLit: printedCard(1),
-    sendCommand: async (command) => {
-      commands.push(command);
-      return { sent: true, line: OK_REPLY };
+    isCameraExposureLocked: true,
+    detectionSettings: DETECTION_SETTINGS,
+    readLedStates: async () => ledStatesBeforeDetection,
+    sendLedUpdate: async (update) => {
+      updates.push(update);
+      if (update.led !== undefined && update.on !== undefined) {
+        isLedOn[update.led - 1] = update.on;
+      }
     },
-    capture: async () => queue.shift() ?? null,
+    captureCard: async () => {
+      captureCount++;
+      if (!cameraFollowsLeds) return cardImage(90, 0);
+      const litLedNumbers = isLedOn.flatMap((isOn, index) =>
+        isOn ? [index + 1] : [],
+      );
+      const level =
+        litLedNumbers.length === 0
+          ? 20
+          : litLedNumbers.length === 1
+            ? 40 + litLedNumbers[0] * 15
+            : 200;
+      return cardImage(level, captureCount % 2);
+    },
     delay: async () => {},
-    random: () => 0.99,
-    ...overrides,
   };
-  return { input, commands, queue };
+  return { input, updates, captureCount: () => captureCount };
 }
 
-const patternCommands = () =>
-  FOIL_LIGHTING_PATTERNS.map((pattern) => foilLightingCommand(pattern.darkLeds));
+test("takes the unlit picture first, then lights each detection LED alone, sending only the LEDs that change", async () => {
+  const { input, updates, captureCount } = fixture({ cameraFollowsLeds: true });
+  const detection = await executeScanFoilLighting(input);
+  assert.equal(detection?.method, "colorShift");
+  assert.equal(captureCount(), 1 + STATE_COUNT * 2);
 
-test("each lighting pattern darkens the other half of the strip with one solid all-zero step", () => {
-  assert.deepEqual(foilLightingCommand([4, 5, 6, 7]), {
-    ledEffect: { steps: "00f00000000000bb8" },
-  });
-  assert.deepEqual(foilLightingCommand([0, 1, 2, 3]), {
-    ledEffect: { steps: "000f0000000000bb8" },
-  });
+  const firstState = updates.slice(0, LEDS_PER_STRIP);
+  assert.ok(firstState.every((update) => update.on === false));
+  assert.equal(
+    updates.find((update) => update.on)?.brightness,
+    FOIL_LIGHTING_DETECTION_BRIGHTNESS,
+  );
+  const changesBetweenSingleLeds =
+    (DETECTION_SETTINGS.litLedKeys.length - 1) * 2;
+  const restored = updates.slice(-LEDS_PER_STRIP);
+  assert.equal(
+    updates.length,
+    LEDS_PER_STRIP + changesBetweenSingleLeds + 1 + LEDS_PER_STRIP,
+  );
+  assert.ok(
+    restored.every(
+      (update) => update.on && update.brightness === SCAN_BRIGHTNESS,
+    ),
+  );
 });
 
-test("a uniformly dimmer frame is not foil, a colour shift in one area is", () => {
-  const printed = measureFoilLighting(printedCard(1), {
-    firstHalf: printedCard(0.8),
-    secondHalf: printedCard(0.7),
-  });
-  const foil = measureFoilLighting(printedCard(1), {
-    firstHalf: foilCard([200, 90, 220]),
-    secondHalf: foilCard([90, 210, 120]),
-  });
-  assert.ok(printed && foil);
-  assert.ok(printed.foilScore! < FOIL_LIGHTING_PLAIN_THRESHOLD);
-  assert.ok(foil.foilScore! >= FOIL_LIGHTING_FOIL_THRESHOLD);
-  assert.equal(printed.cellChanges.length, FOIL_NUDGE_GRID_COLUMNS * FOIL_NUDGE_GRID_ROWS);
+test("waits the full settle time when the picture never changes", async () => {
+  const { input, captureCount } = fixture({ cameraFollowsLeds: false });
+  const detection = await executeScanFoilLighting(input);
+  assert.equal(detection?.isFoilDetected, false);
+  assert.equal(
+    captureCount(),
+    1 +
+      STATE_COUNT *
+        (FOIL_LIGHTING_DETECTION_MAX_SETTLE_MS /
+          FOIL_LIGHTING_DETECTION_POLL_MS),
+  );
 });
 
-test("a white balance change between the frames is balanced out instead of reading as foil", () => {
-  const drifted = measureFoilLighting(printedCard(1), {
-    firstHalf: printedCard(1),
-    secondHalf: tintedCard(1.25),
-  });
-  assert.ok(drifted!.foilScore! < FOIL_LIGHTING_PLAIN_THRESHOLD);
-});
-
-test("a readable printed star or dot decides the finish, the lights decide the rest", () => {
-  assert.deepEqual(decideFoilFinish(null, "star"), { isFoilDetected: true, isFoilUncertain: false, decidedBy: "printedStar" });
-  assert.deepEqual(decideFoilFinish(0.01, "dot"), { isFoilDetected: false, isFoilUncertain: false, decidedBy: "printedDot" });
-  assert.equal(decideFoilFinish(FOIL_LIGHTING_PRINTED_DOT_DOUBT_THRESHOLD, "dot")!.isFoilUncertain, true);
-  assert.equal(decideFoilFinish(FOIL_LIGHTING_FOIL_THRESHOLD, null)!.isFoilDetected, true);
-  assert.deepEqual(decideFoilFinish(BETWEEN_THRESHOLDS, null), { isFoilDetected: false, isFoilUncertain: true, decidedBy: "lighting" });
-  assert.deepEqual(decideFoilFinish(FOIL_LIGHTING_PLAIN_THRESHOLD / 2, null), { isFoilDetected: false, isFoilUncertain: false, decidedBy: "lighting" });
-  assert.equal(decideFoilFinish(null, null), null);
-});
-
-test("a lighting detection carries the score only when the card was measured", () => {
-  assert.deepEqual(foilDetectionFromLighting(null, "star"), {
-    method: "lighting",
-    isFoilDetected: true,
-    isFoilUncertain: false,
-    decidedBy: "printedStar",
-  });
-  const check = measureFoilLighting(printedCard(1), {
-    firstHalf: foilCard([200, 90, 220]),
-    secondHalf: foilCard([90, 210, 120]),
-  });
-  assert.equal(foilDetectionFromLighting(check, null)!.foilScore, check!.foilScore);
-  assert.equal(foilDetectionFromLighting(null, null), null);
-});
-
-test("cards with a readable star or dot are only measured now and then, to collect labels", () => {
-  assert.equal(shouldMeasureFoilLighting(null, () => 0.99), true);
-  assert.equal(shouldMeasureFoilLighting("dot", () => 0.99), false);
-  assert.equal(shouldMeasureFoilLighting("star", () => 0.01), true);
-});
-
-test("a clear result takes one pass, then the effect ends", async () => {
-  const { input, commands } = fixture([printedCard(0.8), printedCard(0.75)]);
-  const check = await executeScanFoilLighting(input);
-  assert.equal(check!.passes, 1);
-  assert.deepEqual(commands, [...patternCommands(), FOIL_LIGHTING_RESTORE_COMMAND]);
-});
-
-test("an unsure result takes a second look and averages both passes", async () => {
-  const { input, commands } = fixture([
-    foilCard([200, 90, 220]),
-    foilCard([90, 210, 120]),
-    foilCard([200, 90, 220]),
-    foilCard([90, 210, 120]),
-  ]);
-  const check = await executeScanFoilLighting({ ...input, printedFoilMarker: "dot" });
-  assert.equal(check!.passes, 2);
-  assert.deepEqual(commands, [...patternCommands(), ...patternCommands(), FOIL_LIGHTING_RESTORE_COMMAND]);
-  assert.equal(foilDetectionFromLighting(check, "dot")!.isFoilUncertain, true);
-});
-
-test("averaging two passes keeps matching frames and falls back to the later frame when sizes differ", () => {
-  const dark = printedCard(0.5);
-  const bright = printedCard(1);
-  const averaged = averageFoilLightingImages({ firstHalf: dark }, { firstHalf: bright });
-  assert.equal(averaged.firstHalf!.data[0], (dark.data[0] + bright.data[0] + 1) >> 1);
-  const small = { width: 1, height: 1, data: new Uint8ClampedArray([1, 2, 3, 255]) };
-  assert.equal(averageFoilLightingImages({ firstHalf: dark }, { firstHalf: small }).firstHalf, small);
-});
-
-test("averaging keeps the size of browser ImageData, whose dimensions are prototype getters", () => {
-  class GetterImage implements RgbaImage {
-    constructor(private readonly source: RgbaImage) {}
-    get width() {
-      return this.source.width;
-    }
-    get height() {
-      return this.source.height;
-    }
-    get data() {
-      return this.source.data;
-    }
+test("does nothing when the check cannot run or the finish is already known", async () => {
+  const skips: ((input: ScanFoilLightingInput) => void)[] = [
+    (input) => (input.isCameraExposureLocked = false),
+    (input) => (input.firmwareVersion = "2.13.0"),
+    (input) => (input.firmwareVersion = null),
+    (input) => (input.forceFoilType = "foil"),
+    (input) => (input.foilOnlyFoilType = "foil"),
+    (input) => (input.hasNoFoilPrinting = true),
+    (input) => (input.isFoilAlreadyDetected = true),
+    (input) => (input.gameKey = null),
+    (input) => (input.isReady = false),
+    (input) => (input.detectionSettings = undefined),
+  ];
+  for (const skip of skips) {
+    const { input, updates, captureCount } = fixture({
+      cameraFollowsLeds: true,
+    });
+    skip(input);
+    assert.equal(await executeScanFoilLighting(input), null);
+    assert.equal(updates.length, 0);
+    assert.equal(captureCount(), 0);
   }
-  const dark = new GetterImage(image(() => [40, 40, 40]));
-  const bright = new GetterImage(image(() => [200, 200, 200]));
-  const averaged = averageFoilLightingImages({ firstHalf: dark }, { firstHalf: bright }).firstHalf!;
-  assert.equal(averaged.width, WIDTH);
-  assert.equal(averaged.height, HEIGHT);
 });
 
-test("the lighting check gives up and still ends the effect when a pattern is not confirmed", async () => {
-  const { input, commands } = fixture([printedCard(0.8), printedCard(0.8)]);
-  input.sendCommand = async (command) => {
-    commands.push(command);
-    return { sent: true, line: '{"error":"busy"}' };
-  };
+test("stopping partway still puts the strip back", async () => {
+  const { input, updates, captureCount } = fixture({ cameraFollowsLeds: true });
+  input.isActive = () => captureCount() < 4;
   assert.equal(await executeScanFoilLighting(input), null);
-  assert.deepEqual(commands.at(-1), FOIL_LIGHTING_RESTORE_COMMAND);
+  const restored = updates.slice(-LEDS_PER_STRIP);
+  assert.ok(
+    restored.every(
+      (update) => update.on && update.brightness === SCAN_BRIGHTNESS,
+    ),
+  );
 });
 
-test("a failed restore never fails the scan, since the effect ends by itself", async () => {
-  const { input } = fixture([printedCard(0.8), printedCard(0.8)]);
-  input.sendCommand = async (command) => {
-    if (command === FOIL_LIGHTING_RESTORE_COMMAND) throw new Error("timeout");
-    return { sent: true, line: OK_REPLY };
+test("a missing camera frame gives no result and leaves the strip alone", async () => {
+  const { input, updates } = fixture({ cameraFollowsLeds: true });
+  input.captureCard = async () => null;
+  assert.equal(await executeScanFoilLighting(input), null);
+  assert.equal(updates.length, 0);
+});
+
+test("frame difference is zero for the same picture and grows with brightness", () => {
+  assert.equal(lightingFrameDifference(cardImage(90, 0), cardImage(90, 0)), 0);
+  assert.equal(lightingFrameDifference(cardImage(90, 0), cardImage(110, 0)), 20);
+});
+
+test("the strip is set to the scan lighting afterwards when the adapter gives one", async () => {
+  const { input, updates } = fixture({ cameraFollowsLeds: true });
+  const scanLighting: FirmwareLedUpdate = {
+    strip: 1,
+    on: true,
+    red: 0,
+    green: 0,
+    blue: 0,
+    white: 255,
+    brightness: SCAN_BRIGHTNESS,
   };
-  assert.ok(await executeScanFoilLighting(input));
+  await executeScanFoilLighting({
+    ...input,
+    scanLightingAfterDetection: () => [scanLighting],
+  });
+  assert.deepEqual(updates.at(-1), scanLighting);
+  assert.equal(
+    updates.filter((update) => update.led === undefined).length,
+    1,
+  );
 });
 
-test("running the check skips the lights for a readable star and still decides from it", async () => {
-  const { input, commands } = fixture([printedCard(0.8), printedCard(0.8)], { printedFoilMarker: "star" });
-  const outcome = await runScanFoilLighting(input);
-  assert.equal(commands.length, 0);
-  assert.equal(outcome!.check, null);
-  assert.equal(outcome!.detection!.isFoilDetected, true);
+test("the camera exposure is lowered before the first LED and put back before the strip", async () => {
+  const { input, updates } = fixture({ cameraFollowsLeds: true });
+  const steps: string[] = [];
+  await executeScanFoilLighting({
+    ...input,
+    sendLedUpdate: async (update) => {
+      steps.push("led");
+      await input.sendLedUpdate(update);
+    },
+    applyDetectionCameraExposure: async () => {
+      steps.push("detection exposure");
+    },
+    restoreScanCameraExposure: async () => {
+      steps.push("scan exposure");
+    },
+  });
+  assert.equal(steps[0], "detection exposure");
+  const restoredAt = steps.indexOf("scan exposure");
+  assert.ok(restoredAt > 0);
+  assert.equal(steps.filter((step) => step === "scan exposure").length, 1);
+  assert.ok(steps.slice(restoredAt + 1).every((step) => step === "led"));
+  assert.ok(updates.length > 0);
 });
 
-test("the lighting check needs LED effect firmware and never runs while disabled", async () => {
-  for (const change of [{ firmwareVersion: "2.14.0" }, { firmwareVersion: "pi-0.4.0" }, { isEnabled: false }]) {
-    const { input, commands } = fixture([printedCard(0.8), printedCard(0.8)]);
-    assert.equal(await executeScanFoilLighting({ ...input, ...change }), null);
-    assert.equal(await runScanFoilLighting({ ...input, ...change }), null);
-    assert.equal(commands.length, 0);
-  }
+test("the scan exposure is put back when the check is cancelled part way", async () => {
+  const { input } = fixture({ cameraFollowsLeds: true });
+  let isExposureRestored = false;
+  let captureCount = 0;
+  const detection = await executeScanFoilLighting({
+    ...input,
+    captureCard: async () => {
+      captureCount++;
+      return input.captureCard();
+    },
+    isActive: () => captureCount < 4,
+    applyDetectionCameraExposure: async () => {},
+    restoreScanCameraExposure: async () => {
+      isExposureRestored = true;
+    },
+  });
+  assert.equal(detection, null);
+  assert.equal(isExposureRestored, true);
 });

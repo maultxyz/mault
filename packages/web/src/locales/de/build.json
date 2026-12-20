@@ -161,7 +161,7 @@
         "items": {
           "psu": {
             "part": "6-V-geregeltes Netzteil, 3 A",
-            "notes": "Eigene Servoversorgung an die V+-Klemme des PCA9685. Versorge die Servos nie über die 5V-Onboard-Versorgung des {{board}}-Boards. Hohlstecker 5,5 mm x 2,5 mm, Innenleiter Plus."
+            "notes": "Eigene Servoversorgung an die V+-Klemme des PCA9685. Versorge die Servos nie über die 5V-Onboard-Versorgung des {{board}}-Boards. Hohlstecker 5,5 mm x 2,1 mm, Innenleiter Plus."
           },
           "usbCable": {
             "part": "USB-A-auf-USB-C-Kabel",

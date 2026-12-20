@@ -1,4 +1,5 @@
-import { getCalibrationKey } from "@magic-vault/shared";
+import {
+  FIRMWARE_CONFIG_DELAY_MAX_MS,  getCalibrationKey } from "@magic-vault/shared";
 import { FirmwareFeatureGate } from "@/components/firmware-feature-gate";
 import { SliderField } from "@/components/slider-field";
 import { Callout } from "@/components/callout";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
+import { SliderNumberInput } from "@/components/slider-number-input";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -64,6 +66,7 @@ export function ServoControl({
   onTest,
 }: ServoControlProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
   const positionLabel = (position: string) =>
     t(`moduleCalibrationGrid.positions.${position}`).toUpperCase();
 
@@ -171,7 +174,17 @@ export function ServoControl({
               : t("moduleCalibrationGrid.noPositionSelected")}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="text-sm font-bold">{percent}%</span>
+            <SliderNumberInput
+              ariaLabelledBy={`${servoLabelId} ${editingPositionId}`}
+              value={percent}
+              min={0}
+              max={100}
+              unit={tCommon("units.percent")}
+              disabled={sliderDisabled}
+              onCommit={(typed) =>
+                onSliderChange(module, servo.name, percentToPulse(typed))
+              }
+            />
             <Tooltip>
               <TooltipTrigger
                 aria-label={t("moduleCalibrationGrid.percentSliderTooltip")}
@@ -278,12 +291,17 @@ export function ModuleDelayControl({
   onChange,
 }: ModuleDelayControlProps) {
   const { t } = useTranslation("calibration");
+  const { t: tCommon } = useTranslation("common");
   const feature = MODULE_DELAY_FIRMWARE_FEATURES[field];
   const slider = (
     <SliderField
       label={t(`moduleCalibrationGrid.${field}Label`)}
       description={t(`moduleCalibrationGrid.${field}Description`)}
       valueLabel={t("msValue", { value })}
+      numberInput={{
+        unit: tCommon("units.milliseconds"),
+        max: FIRMWARE_CONFIG_DELAY_MAX_MS,
+      }}
       min={0}
       max={sliderMax(value, MODULE_DELAY_SLIDER_MAX[field])}
       step={10}

@@ -31,7 +31,7 @@ import {
 } from "./constants/sort-bins.constant";
 import { SCAN_RULE_MATCH_PERCENT_FIELD } from "./constants/scan-rule-fields.constant";
 import { cardMatchPercent } from "./scan-rule-fields";
-import { storageLocationBinRoom } from "./storage-slot";
+import { storageLocationBinRoom, storageLocationCurrentBatchRoom } from "./storage-slot";
 import {
   binCopyRuleFieldMeta,
   ruleGroupBinCopiesBy,
@@ -534,11 +534,22 @@ export function scanBinCapacity(
   storageBatchStarts: readonly number[] = [],
 ): number | null {
   const physicalCapacity = computeBinCapacity(height, cardThickness);
-  const chaosBinSize = set?.isChaosMode && !bin.isCatchAll ? set.chaosBinSize : null;
+  const fillsInChaosOrder = !!set?.isChaosMode && !bin.isCatchAll;
+  const chaosBinSize = fillsInChaosOrder ? (set?.chaosBinSize ?? null) : null;
   const storageRoom = bin.claimedStorageLocation
     ? storageLocationBinRoom(bin.claimedStorageLocation, storageBatchStarts)
     : null;
-  const limits = [physicalCapacity, chaosBinSize, bin.maxCards ?? null, storageRoom].filter(
+  const chaosBatchRoom =
+    fillsInChaosOrder && bin.claimedStorageLocation
+      ? storageLocationCurrentBatchRoom(bin.claimedStorageLocation, storageBatchStarts)
+      : null;
+  const limits = [
+    physicalCapacity,
+    chaosBinSize,
+    bin.maxCards ?? null,
+    storageRoom,
+    chaosBatchRoom,
+  ].filter(
     (limit): limit is number => limit != null,
   );
   return limits.length > 0 ? Math.min(...limits) : null;

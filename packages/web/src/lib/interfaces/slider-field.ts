@@ -1,9 +1,27 @@
 import type { ReactNode } from "react";
 
+export interface SliderNumberInputProps {
+  value: number;
+  min: number;
+  max: number;
+  decimals?: number;
+  unit?: ReactNode;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  disabled?: boolean;
+  onCommit: (value: number) => void;
+}
+
+export type SliderFieldNumberInput = Partial<
+  Pick<SliderNumberInputProps, "value" | "min" | "max" | "decimals" | "unit" | "onCommit">
+> & { note?: ReactNode };
+
 export interface SliderFieldProps {
   label: ReactNode;
   valueLabel: ReactNode;
+  numberInput?: SliderFieldNumberInput;
   description?: ReactNode;
+  badge?: ReactNode;
   min: number;
   max: number;
   step?: number;

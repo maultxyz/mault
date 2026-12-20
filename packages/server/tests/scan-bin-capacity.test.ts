@@ -56,3 +56,22 @@ test("storage batch breaks shrink the room a claimed location leaves the bin", (
   assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, null, { isCatchAll: false, claimedStorageLocation }, [3]), 93);
   assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, null, { isCatchAll: false, claimedStorageLocation }), 100);
 });
+
+test("chaos sort fills a bin only to the end of its location's current batch", () => {
+  const chaos = { isChaosMode: true, chaosBinSize: null };
+  const location = (usedSlots: number, batchSize: number | null = 10) => ({
+    guid: "box",
+    name: "Box",
+    capacity: 100,
+    remainingSlots: 100 - usedSlots,
+    batchSize,
+    usedSlots,
+  });
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: false, claimedStorageLocation: location(0) }), 10);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: false, claimedStorageLocation: location(23) }), 7);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: false, claimedStorageLocation: location(30) }), 10);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: false, claimedStorageLocation: location(0) }, [4]), 4);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: false, claimedStorageLocation: location(0, null) }), 100);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, chaos, { isCatchAll: true, claimedStorageLocation: location(0) }), 100);
+  assert.equal(scanBinCapacity(UNLIMITED_BIN_HEIGHT, 1, null, { isCatchAll: false, claimedStorageLocation: location(0) }), 100);
+});
