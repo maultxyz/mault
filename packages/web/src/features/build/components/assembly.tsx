@@ -14,12 +14,17 @@ import {
 } from "@/lib/constants/build";
 import { DISCORD_URL } from "@/lib/constants/links";
 import { cn } from "@/lib/utils";
-import { IconAlertTriangle, IconVideo } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCircleCheckFilled,
+  IconVideo,
+} from "@tabler/icons-react";
 import { Callout } from "@/components/callout";
 import { useMemo } from "react";
 import { BUILD_STEP_IMAGE_ALT_KEYS } from "@/lib/constants/build";
 import { BUILD_STEP_SMALL_IMAGES } from "@/lib/constants/build-step-images";
 import { Trans, useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function BuildAssembly() {
   const { t } = useTranslation("build");
@@ -32,7 +37,7 @@ export function BuildAssembly() {
   return (
     <section
       id={BUILD_ASSEMBLY_ANCHOR}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
+      className={GUIDE_SECTION_CLASS}
     >
       <GuideSectionHeader
         id={BUILD_ASSEMBLY_ANCHOR}
@@ -73,9 +78,11 @@ export function BuildAssembly() {
         />
       </div>
 
-      <div className="mt-5 flex flex-col gap-4">
+      <div className="mt-4 flex flex-col gap-4">
         {PHASES.map((phase, i) => {
           const hasVideos = !!phase.video;
+          const phaseDone = phase.steps.filter((s) => checked[s.key]).length;
+          const phaseComplete = phaseDone === phase.steps.length;
           return (
             <div
               key={phase.key}
@@ -85,7 +92,7 @@ export function BuildAssembly() {
               )}
             >
               {phase.video && (
-                <div className="lg:sticky lg:top-28 lg:w-1/2 lg:shrink-0">
+                <div className="lg:sticky lg:top-28 lg:w-2/5 lg:shrink-0">
                   <PhaseVideo video={phase.video} />
                 </div>
               )}
@@ -93,19 +100,20 @@ export function BuildAssembly() {
                 id={phaseAnchorId(phase.key)}
                 className="min-w-0 flex-1 scroll-mt-28 rounded-card bg-card"
               >
-                <div className="group/anchor sticky top-24 z-10 flex items-center gap-3 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
-                  <div className="flex min-w-0 flex-col">
-                    <span className="font-heading text-sm font-medium tracking-widest text-primary uppercase">
+                <div className="group/anchor sticky top-24 z-10 flex items-center gap-2.5 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary/10 font-heading text-sm font-semibold text-primary tabular-nums dark:bg-primary/20 dark:text-primary-foreground">
+                    <span className="sr-only">
                       {t("assembly.phaseLabel", {
                         n: String(i + 1).padStart(2, "0"),
                       })}
                     </span>
-                    <h3 className="font-heading text-sm font-semibold">
-                      {phase.title}
-                    </h3>
-                  </div>
+                    <span aria-hidden>{i + 1}</span>
+                  </span>
+                  <h3 className="min-w-0 truncate font-heading text-sm font-semibold md:text-base">
+                    {phase.title}
+                  </h3>
                   <AnchorLinkButton id={phaseAnchorId(phase.key)} />
-                  <div className="ml-auto flex shrink-0 items-center gap-2 text-foreground/70">
+                  <div className="ml-auto flex shrink-0 items-center gap-2.5 text-foreground/70">
                     {hasVideos && (
                       <IconVideo
                         className="size-4"
@@ -113,67 +121,78 @@ export function BuildAssembly() {
                         aria-label={t("assembly.hasVideoAria")}
                       />
                     )}
-                    <phase.icon className="size-4" />
+                    <span className="flex items-center gap-1.5 font-heading text-sm tabular-nums">
+                      {phaseComplete && (
+                        <IconCircleCheckFilled
+                          aria-hidden
+                          className="size-4 text-success-foreground"
+                        />
+                      )}
+                      {phaseDone}/{phase.steps.length}
+                    </span>
                   </div>
                 </div>
-                <div className="flex flex-col divide-y divide-dashed divide-border px-3 py-3 md:px-4">
+                <div className="flex flex-col divide-y divide-dashed divide-border px-3 py-2.5 md:px-4">
                   {phase.intro}
-                  {phase.steps.map((step) => (
-                    <div
-                      key={step.key}
-                      id={stepAnchorId(step.key)}
-                      className="flex scroll-mt-40 flex-col gap-2 py-2 first:pt-0 last:pb-0"
-                    >
-                      <GuideChecklistItem
-                        id={step.key}
-                        checked={!!checked[step.key]}
-                        onToggle={() => toggle(step.key)}
-                        details={
-                          <>
-                            {step.note && (
-                              <p className="mt-0.5 max-w-md text-sm/relaxed text-foreground/70">
-                                {step.note}
-                              </p>
-                            )}
-                            {step.alert && (
-                              <Callout
-                                variant="warning"
-                                icon={IconAlertTriangle}
-                                className="mt-1.5 max-w-2xl px-3 py-2 text-sm/relaxed"
-                              >
-                                {step.alert}
-                              </Callout>
-                            )}
-                            {step.modelParts && (
-                              <PrintPartImages parts={step.modelParts} />
-                            )}
-                            {step.images && step.images.length > 0 && (
-                              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                {step.images.map((src) => {
-                                  const smallImage =
-                                    BUILD_STEP_SMALL_IMAGES[src];
-                                  return (
-                                    <a
-                                      key={src}
-                                      href={src}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="block w-full max-w-32 rounded-md sm:max-w-56"
-                                    >
-                                      <img
-                                        src={smallImage?.src ?? src}
-                                        width={smallImage?.width}
-                                        height={smallImage?.height}
-                                        loading="lazy"
-                                        decoding="async"
-                                        alt={
-                                          BUILD_STEP_IMAGE_ALT_KEYS[src]
-                                            ? t(BUILD_STEP_IMAGE_ALT_KEYS[src])
-                                            : t("imageAlt.stepPhoto")
-                                        }
-                                        className="h-auto w-full rounded-md border"
-                                      />
-                                    </a>
+                  {phase.steps.map((step, stepIndex) => {
+                    const isStepDone = !!checked[step.key];
+                    return (
+                      <div
+                        key={step.key}
+                        id={stepAnchorId(step.key)}
+                        className="flex scroll-mt-40 flex-col gap-2 py-2.5 first:pt-0 last:pb-0"
+                      >
+                        <GuideChecklistItem
+                          id={step.key}
+                          checked={isStepDone}
+                          onToggle={() => toggle(step.key)}
+                          number={`${i + 1}.${stepIndex + 1}`}
+                          details={
+                            <>
+                              {step.note && (
+                                <p className="mt-0.5 max-w-2xl text-sm/relaxed text-foreground/70">
+                                  {step.note}
+                                </p>
+                              )}
+                              {step.alert && (
+                                <Callout
+                                  variant="warning"
+                                  icon={IconAlertTriangle}
+                                  className="mt-1.5 max-w-2xl px-3 py-2 text-sm/relaxed"
+                                >
+                                  {step.alert}
+                                </Callout>
+                              )}
+                              {step.modelParts && !isStepDone && (
+                                <PrintPartImages parts={step.modelParts} />
+                              )}
+                              {step.images && step.images.length > 0 && !isStepDone && (
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                  {step.images.map((src) => {
+                                    const smallImage =
+                                      BUILD_STEP_SMALL_IMAGES[src];
+                                    return (
+                                      <a
+                                        key={src}
+                                        href={src}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="block shrink-0 rounded-md"
+                                      >
+                                        <img
+                                          src={smallImage?.src ?? src}
+                                          width={smallImage?.width}
+                                          height={smallImage?.height}
+                                          loading="lazy"
+                                          decoding="async"
+                                          alt={
+                                            BUILD_STEP_IMAGE_ALT_KEYS[src]
+                                              ? t(BUILD_STEP_IMAGE_ALT_KEYS[src])
+                                              : t("imageAlt.stepPhoto")
+                                          }
+                                          className="h-20 w-auto rounded-md border object-cover transition-opacity hover:opacity-90 motion-reduce:transition-none sm:h-32 md:h-36"
+                                        />
+                                      </a>
                                   );
                                 })}
                               </div>
@@ -198,7 +217,8 @@ export function BuildAssembly() {
                         <div className="sm:pl-7">{step.reference}</div>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { GuideSectionHeader } from "@/components/guide/guide-section-header";
 import { selfHostStepKey } from "@/features/self-host/lib/sections";
 import type { SelfHostSectionProps } from "@/lib/interfaces/self-host";
 import { Trans, useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function SelfHostGuideSection({
   section,
@@ -20,7 +21,7 @@ export function SelfHostGuideSection({
   return (
     <section
       id={section.key}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
+      className={GUIDE_SECTION_CLASS}
     >
       <GuideSectionHeader
         id={section.key}

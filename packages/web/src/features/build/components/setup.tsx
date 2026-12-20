@@ -30,6 +30,7 @@ import {
   IconTool,
 } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function BuildSetup() {
   const { t } = useTranslation("build");
@@ -62,7 +63,7 @@ export function BuildSetup() {
   return (
     <section
       id={BUILD_SETUP_ANCHOR}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
+      className={GUIDE_SECTION_CLASS}
     >
       <GuideSectionHeader
         id={BUILD_SETUP_ANCHOR}
@@ -212,7 +213,7 @@ export function BuildSetup() {
               </Button>
             </div>
 
-            <div className="overflow-hidden rounded-lg border">
+            <div className="max-w-xl overflow-hidden rounded-lg border">
               <div className="divide-y divide-border">
                 {moduleBins.map((bins, i) => (
                   <div

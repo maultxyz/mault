@@ -20,7 +20,7 @@ export function PrintPartImages({ parts }: PrintPartImagesProps) {
         {parts.map((part) => (
           <Skeleton
             key={part}
-            className="aspect-square w-full max-w-32 rounded-md sm:max-w-40"
+            className="size-20 rounded-md sm:size-28"
           />
         ))}
       </div>
@@ -45,7 +45,7 @@ export function PrintPartImages({ parts }: PrintPartImagesProps) {
                 ? t("imageAlt.breakoutBaseSupport")
                 : t(`printModel.parts.${part}`),
           })}
-          className="aspect-square w-full max-w-32 rounded-md border bg-muted/40 object-contain sm:max-w-40"
+          className="size-20 rounded-md border bg-muted/40 object-contain sm:size-28"
         />
       ))}
     </div>

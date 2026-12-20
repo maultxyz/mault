@@ -1,7 +1,10 @@
 import { GuideHero } from "@/components/guide/guide-hero";
 import { GuidePage } from "@/components/guide/guide-page";
 import { GuidePinnedSelections } from "@/components/guide/guide-pinned-selections";
-import { GuideTableOfContents } from "@/components/guide/guide-table-of-contents";
+import {
+  GuideSidebarToc,
+  GuideTableOfContents,
+} from "@/components/guide/guide-table-of-contents";
 import { useSelfHostChecklist } from "@/features/self-host/api/use-self-host-checklist";
 import { useSelfHostSetup } from "@/features/self-host/api/use-self-host-setup";
 import { useSelfHostToc } from "@/features/self-host/api/use-self-host-toc";
@@ -24,6 +27,7 @@ import { useTranslation } from "react-i18next";
 
 export default function SelfHostPage() {
   const { t } = useTranslation("selfhost");
+  const { t: tCommon } = useTranslation("common");
   const { checked, toggle } = useSelfHostChecklist();
   const { host, auth, sorter, board } = useSelfHostSetup();
   const sections = useMemo(
@@ -49,7 +53,11 @@ export default function SelfHostPage() {
   });
 
   return (
-    <GuidePage footer={<GuideFooter showOpenSourceLink />}>
+    <GuidePage
+      footer={<GuideFooter showOpenSourceLink />}
+      sidebar={<GuideSidebarToc entries={toc} />}
+      sidebarLabel={tCommon("guide.contents")}
+    >
       <GuidePinnedSelections
         label={t("setup.label")}
         items={selectionItems}

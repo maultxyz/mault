@@ -5,16 +5,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useActiveSectionId } from "@/hooks/use-active-section-id";
+import { GUIDE_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/guide";
 import type {
+  GuideSidebarTocProps,
   GuideTableOfContentsProps,
   GuideTocListProps,
 } from "@/lib/interfaces/guide";
 import { cn } from "@/lib/utils";
 import { IconCircleCheckFilled, IconListDetails } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-function GuideTocList({ entries, onNavigate }: GuideTocListProps) {
+function GuideTocList({ entries, activeEntryId, onNavigate }: GuideTocListProps) {
   return (
     <ol className="flex flex-col">
       {entries.map((entry) => {
@@ -29,8 +32,9 @@ function GuideTocList({ entries, onNavigate }: GuideTocListProps) {
             <a
               href={`#${entry.id}`}
               onClick={onNavigate}
+              aria-current={entry.id === activeEntryId ? "location" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-md px-2 py-1 text-sm transition-colors hover:bg-foreground/6 motion-reduce:transition-none",
+                "flex items-center gap-2.5 rounded-md px-2 py-1 text-sm transition-colors hover:bg-foreground/6 motion-reduce:transition-none aria-[current=location]:bg-foreground/6 aria-[current=location]:text-foreground",
                 entry.depth === 0
                   ? "font-medium"
                   : "pl-10 text-foreground/70 hover:text-foreground",
@@ -50,7 +54,7 @@ function GuideTocList({ entries, onNavigate }: GuideTocListProps) {
                   {complete ? (
                     <IconCircleCheckFilled className="size-4 text-success-foreground" />
                   ) : (
-                    <span className={cn(PROGRESS_TRACK_CLASS, "h-1.5 w-12 sm:w-16")}>
+                    <span className={cn(PROGRESS_TRACK_CLASS, "h-1.5 w-12 sm:w-16 lg:hidden")}>
                       <span
                         className="block h-full rounded-full bg-primary"
                         style={{ width: `${pct}%` }}
@@ -64,6 +68,24 @@ function GuideTocList({ entries, onNavigate }: GuideTocListProps) {
         );
       })}
     </ol>
+  );
+}
+
+export function GuideSidebarToc({ entries }: GuideSidebarTocProps) {
+  const { t } = useTranslation("common");
+  const entryIds = useMemo(() => entries.map((entry) => entry.id), [entries]);
+  const activeEntryId = useActiveSectionId(
+    entryIds,
+    GUIDE_ACTIVE_SECTION_OFFSET_PX,
+  );
+
+  return (
+    <>
+      <p className="mb-1.5 px-2 font-heading text-sm font-medium text-foreground/70">
+        {t("guide.contents")}
+      </p>
+      <GuideTocList entries={entries} activeEntryId={activeEntryId} />
+    </>
   );
 }
 
@@ -89,15 +111,15 @@ export function GuideTableOfContents({ entries }: GuideTableOfContentsProps) {
       <nav
         ref={inlineRef}
         aria-label={t("guide.contents")}
-        className="mt-8 max-w-2xl rounded-card bg-card p-1.5"
+        className="mt-8 max-w-2xl rounded-card bg-card p-1.5 lg:hidden"
       >
-        <p className="mb-1 border-b px-2 pt-1 pb-2 font-heading text-sm font-medium tracking-widest text-foreground/70 uppercase">
+        <p className="mb-1 border-b px-2 pt-1 pb-2 font-heading text-sm font-medium text-foreground/70">
           {t("guide.contents")}
         </p>
         <GuideTocList entries={entries} />
       </nav>
       {!inlineVisible && (
-        <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30">
+        <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 lg:hidden">
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
               render={

@@ -1,5 +1,7 @@
 import { GuidePage } from "@/components/guide/guide-page";
 import { GuidePinnedSelections } from "@/components/guide/guide-pinned-selections";
+import { GuideSidebarToc } from "@/components/guide/guide-table-of-contents";
+import { useBuildToc } from "@/features/build/api/use-build-toc";
 import { useBuildSelectionItems } from "@/features/build/api/use-build-selection-items";
 import { BuildAssembly } from "@/features/build/components/assembly";
 import { BuildBom } from "@/features/build/components/bom";
@@ -12,6 +14,8 @@ import { useTranslation } from "react-i18next";
 
 export default function BuildGuidePage() {
   const { t } = useTranslation("build");
+  const { t: tCommon } = useTranslation("common");
+  const tocEntries = useBuildToc();
   const selectionItems = useBuildSelectionItems();
   usePageMeta({
     title: t("meta.title"),
@@ -20,7 +24,11 @@ export default function BuildGuidePage() {
   });
 
   return (
-    <GuidePage footer={<GuideFooter showOpenSourceLink showSignInLink />}>
+    <GuidePage
+      footer={<GuideFooter showOpenSourceLink showSignInLink />}
+      sidebar={<GuideSidebarToc entries={tocEntries} />}
+      sidebarLabel={tCommon("guide.contents")}
+    >
       <GuidePinnedSelections
         label={t("setup.summary.label")}
         items={selectionItems}

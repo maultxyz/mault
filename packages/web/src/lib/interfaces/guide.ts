@@ -18,6 +18,7 @@ export interface GuideTocEntry {
 
 export interface GuideTocListProps {
   entries: GuideTocEntry[];
+  activeEntryId?: string | null;
   onNavigate?: () => void;
 }
 
@@ -25,9 +26,19 @@ export interface GuideTableOfContentsProps {
   entries: GuideTocEntry[];
 }
 
+export interface GuideSidebarTocProps {
+  entries: GuideTocEntry[];
+}
+
 export interface GuidePageProps {
   footer: ReactNode;
+  sidebar: ReactNode;
+  sidebarLabel: string;
   children: ReactNode;
+}
+
+export interface PublicNavProps {
+  isFullWidth?: boolean;
 }
 
 export interface GuideHeroProps {

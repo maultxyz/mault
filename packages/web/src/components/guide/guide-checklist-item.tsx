@@ -26,13 +26,18 @@ export function GuideChecklistItem({
           className="flex cursor-pointer items-baseline gap-2.5"
         >
           {number && (
-            <span className="font-heading text-sm font-semibold text-primary tabular-nums">
+            <span
+              className={cn(
+                "min-w-7 shrink-0 font-heading text-sm font-semibold text-primary tabular-nums",
+                checked && "text-foreground/70",
+              )}
+            >
               {number}
             </span>
           )}
           <span
             className={cn(
-              "max-w-md text-sm/relaxed",
+              "max-w-2xl text-sm/relaxed",
               checked &&
                 "text-foreground/70 line-through decoration-foreground/70",
             )}
