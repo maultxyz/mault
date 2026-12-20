@@ -42,19 +42,46 @@ export async function compose(directory: string, args: readonly string[]): Promi
   }
 }
 
+function serverScriptArgs(script: string, args: readonly string[]): string[] {
+  return ["exec", "-T", "server", "node", `${SERVER_SCRIPTS_DIRECTORY}/${script}.js`, ...args];
+}
+
+export async function serverScriptOutput(
+  directory: string,
+  script: string,
+  args: readonly string[],
+): Promise<string> {
+  const { exitCode, output } = await runCommand(
+    "docker",
+    ["compose", ...serverScriptArgs(script, args)],
+    directory,
+    true,
+  );
+  if (exitCode !== 0) throw new Error(output.trim() || `${script} failed (exit code ${exitCode}).`);
+  return output;
+}
+
+export async function serverIsRunning(directory: string): Promise<boolean> {
+  const { exitCode, output } = await runCommand(
+    "docker",
+    ["compose", "ps", "--status", "running", "--services"],
+    directory,
+    true,
+  );
+  return exitCode === 0 && output.split(/\r?\n/).includes("server");
+}
+
+export async function restartServer(directory: string): Promise<void> {
+  await compose(directory, ["restart", "server"]);
+  await compose(directory, ["up", "-d", "--wait", "--wait-timeout", String(COMPOSE_WAIT_TIMEOUT_SECONDS)]);
+}
+
 export function runServerScript(
   directory: string,
   script: string,
   args: readonly string[],
 ): Promise<void> {
-  return compose(directory, [
-    "exec",
-    "-T",
-    "server",
-    "node",
-    `${SERVER_SCRIPTS_DIRECTORY}/${script}.js`,
-    ...args,
-  ]);
+  return compose(directory, serverScriptArgs(script, args));
 }
 
 export async function startStack(directory: string, config: InstallConfig): Promise<void> {

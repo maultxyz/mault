@@ -3,6 +3,7 @@ import {
   confirm,
   intro,
   log,
+  multiselect,
   note,
   outro,
   password,
@@ -13,6 +14,12 @@ import {
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { fetchCatalogManifest } from "../lib/catalog-choices";
+import { DATA_SECTION_CHOICES } from "../lib/constants/data-sections";
+import {
+  applyDataSections,
+  dataSectionsSummary,
+  readRunningDataSections,
+} from "../lib/data-sections";
 import {
   DEFAULT_DAILY_JOBS_HOUR,
   DEFAULT_HTTP_PORT,
@@ -243,9 +250,51 @@ function summary(
     `Sign-up:      ${config.database === "neon" ? "Neon Auth" : config.inviteOnlySignUp ? "first account, then invitations only" : "open"}`,
     `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
     `Daily sync:   ${config.dailyJobs ? `card data and prices at ${formatHour(config.dailyJobsHour)} (${config.timeZone})` : "off"}`,
+    `Data kept:    ${dataSectionsSummary(config.disabledDataSections ?? [])}`,
     `Discord bot:  ${discord ? "on" : "off"}`,
     `Images:       ${config.imageTag}`,
   ].join("\n");
+}
+
+async function askDataSections(
+  directory: string,
+  existing: InstallConfig | null,
+  database: DatabaseChoice,
+): Promise<string[]> {
+  const current = existing
+    ? ((await readRunningDataSections(directory)) ?? existing.disabledDataSections ?? [])
+    : [];
+  if (database === "neon") {
+    log.info("Neon's free tier has 0.5 GB of storage. Turning off scan photos saves the most space.");
+  }
+  const allKeys = DATA_SECTION_CHOICES.map(({ key }) => key);
+  const kept = answered(
+    await multiselect<string>({
+      message: "Which data should Mault keep? (space to toggle, enter to confirm)",
+      options: DATA_SECTION_CHOICES.map(({ key, label, hint }) => ({ value: key, label, hint })),
+      initialValues: allKeys.filter((key) => !current.includes(key)),
+      required: false,
+    }),
+  );
+  const disabled = allKeys.filter((key) => !kept.includes(key));
+  if (existing && disabled.some((key) => !current.includes(key))) {
+    log.info(
+      "Data already saved stays. Delete it in Admin > App settings > Data and storage if you need the space.",
+    );
+  }
+  return disabled;
+}
+
+async function saveDataSections(directory: string, disabledKeys: readonly string[]): Promise<void> {
+  try {
+    if (await applyDataSections(directory, disabledKeys)) {
+      log.success(`Mault now keeps ${dataSectionsSummary(disabledKeys)}.`);
+    }
+  } catch (error) {
+    log.warn(
+      `Couldn't save which data to keep: ${error instanceof Error ? error.message : String(error)} Change it in Admin > App settings > Data and storage.`,
+    );
+  }
 }
 
 async function installCatalogsAndPrices(directory: string, catalogs: CatalogChoice): Promise<void> {
@@ -331,6 +380,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   const catalogs = await askCatalogs();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const { dailyJobs, dailyJobsHour } = await askDailyJobs(existingConfig, timeZone);
+  const disabledDataSections = await askDataSections(directory, existingConfig, database);
   const discord = await askDiscord(existingEnv);
 
   const config: InstallConfig = {
@@ -341,6 +391,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     dailyJobs,
     dailyJobsHour,
     timeZone,
+    disabledDataSections,
   };
   note(summary(directory, config, catalogs, discord), "Ready to start");
   const confirmed = answered(
@@ -356,6 +407,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
   log.step("Downloading and starting Mault (the first start takes a few minutes)");
   await startStack(directory, config);
   log.success("Mault is running.");
+  await saveDataSections(directory, disabledDataSections);
   if (catalogs) await installCatalogsAndPrices(directory, catalogs);
 
   note(finalNote(directory, config), "Next steps");

@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseArguments } from "../src/lib/arguments";
 import { buildComposeOverride, composeSourceUrl } from "../src/lib/compose-files";
+import {
+  dataSectionsSummary,
+  disabledDataSectionKeys,
+  lastJsonLine,
+} from "../src/lib/data-sections";
 import { buildEnvValues, parseEnvFile, serializeEnvFile } from "../src/lib/env-file";
 import type { InstallConfig } from "../src/lib/interfaces/install";
 
@@ -100,4 +105,16 @@ test("compose files come from master for moving tags and from the tag otherwise"
     "https://raw.githubusercontent.com/maultxyz/mault/master/docker-compose-coolify.yml",
   );
   assert.match(composeSourceUrl("v1.2.3"), /\/mault\/v1\.2\.3\/docker-compose-coolify\.yml$/);
+});
+
+test("data section choices are read from the script output and summarized", () => {
+  const output = "[server] starting\n{\"changed\":true,\"dataSections\":{\"scanPhotos\":false,\"priceHistory\":true}}\n";
+  const result = lastJsonLine(output) as { dataSections: Record<string, boolean> };
+  assert.deepEqual(disabledDataSectionKeys(result.dataSections), ["scanPhotos"]);
+  assert.equal(dataSectionsSummary([]), "everything");
+  assert.equal(
+    dataSectionsSummary(["priceHistory", "scanPhotos"]),
+    "everything except scan photos, price history",
+  );
+  assert.throws(() => lastJsonLine("no json here"));
 });

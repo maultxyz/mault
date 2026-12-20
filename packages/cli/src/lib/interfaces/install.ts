@@ -24,6 +24,7 @@ export interface InstallConfig {
   dailyJobs: boolean;
   dailyJobsHour: number;
   timeZone: string;
+  disabledDataSections?: string[];
 }
 
 export interface EnvSettings {
@@ -35,6 +36,17 @@ export interface EnvSettings {
 export interface CatalogChoice {
   gameKeys: string[];
   languages: string[];
+}
+
+export interface DataSectionChoice {
+  key: string;
+  label: string;
+  hint: string;
+}
+
+export interface DataSectionsApplyResult {
+  changed: boolean;
+  dataSections: Record<string, boolean>;
 }
 
 export interface CommandOptions {

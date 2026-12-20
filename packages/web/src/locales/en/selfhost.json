@@ -131,7 +131,7 @@
           "note": "Rerun it any time to change your answers. Secrets, accounts and cards are kept."
         },
         "answers": {
-          "text": "It asks where to keep data (this machine or Neon), how people open Mault (your home network, your own domain with HTTPS, or behind your proxy), which card games and languages to install, whether to update card data and prices every day and at what hour, and about an optional Discord bot."
+          "text": "It asks where to keep data (this machine or Neon), how people open Mault (your home network, your own domain with HTTPS, or behind your proxy), which card games and languages to install, whether to update card data and prices every day and at what hour, which data to keep (scan photos, price history and other sections from Admin's Data and storage), and about an optional Discord bot."
         },
         "files": {
           "text": "It writes <code>.env</code> with new secrets, <code>docker-compose.yml</code> and <code>docker-compose.override.yml</code> into the folder you pick, starts the published images and installs your card catalogs."
