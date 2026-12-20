@@ -131,7 +131,7 @@
           "note": "Rerun it any time to change your answers. Secrets, accounts and cards are kept."
         },
         "answers": {
-          "text": "It asks where to keep data (this machine or Neon), how people open Mault (your home network, your own domain with HTTPS, or behind your proxy), which card games and languages to install, whether to update card data and prices every night, and about an optional Discord bot."
+          "text": "It asks where to keep data (this machine or Neon), how people open Mault (your home network, your own domain with HTTPS, or behind your proxy), which card games and languages to install, whether to update card data and prices every day and at what hour, and about an optional Discord bot."
         },
         "files": {
           "text": "It writes <code>.env</code> with new secrets, <code>docker-compose.yml</code> and <code>docker-compose.override.yml</code> into the folder you pick, starts the published images and installs your card catalogs."
@@ -186,7 +186,7 @@
       "description": "Prices come from TCGplayer, Cardmarket and Card Kingdom, and the card catalogs are republished every night. Update once a day, never more often: sources block installs that poll harder.",
       "steps": {
         "nightly": {
-          "text": "If you said yes to nightly updates, the <code>jobs</code> container updates your card catalogs and then prices at 4:00 every day. Setup also pulls prices once right after installing catalogs.",
+          "text": "If you said yes to daily updates, the <code>jobs</code> container updates your card catalogs and then prices every day at the hour you picked (4:00 unless you chose another). Rerun setup to change it. Setup also pulls prices once right after installing catalogs.",
           "note": "Failed runs aren't retried. The next night catches up."
         },
         "coolify": {

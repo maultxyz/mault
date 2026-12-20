@@ -40,6 +40,10 @@ export function portNumber(value: string | undefined): string | undefined {
   return Number.isInteger(port) && port > 0 && port < 65536 ? undefined : "Enter a port from 1 to 65535.";
 }
 
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
 export function trimmedUrl(value: string): string {
   return value.trim().replace(/\/+$/, "");
 }

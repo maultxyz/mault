@@ -21,7 +21,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "dev": "tsx src/index.ts",
+    "dev": "tsup --silent && node dist/index.js",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {

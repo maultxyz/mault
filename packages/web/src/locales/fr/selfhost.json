@@ -131,7 +131,7 @@
           "note": "Relance-la quand tu veux pour changer tes réponses. Les secrets, les comptes et les cartes sont conservés."
         },
         "answers": {
-          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque nuit, et si tu veux un bot Discord."
+          "text": "Elle demande où garder les données (sur cette machine ou chez Neon), comment ouvrir Mault (sur ton réseau local, sur ton propre domaine en HTTPS ou derrière ton proxy), quels jeux de cartes et quelles langues installer, s'il faut mettre à jour les données de cartes et les prix chaque jour, et à quelle heure, et si tu veux un bot Discord."
         },
         "files": {
           "text": "Elle écrit <code>.env</code> avec de nouveaux secrets, <code>docker-compose.yml</code> et <code>docker-compose.override.yml</code> dans le dossier choisi, démarre les images publiées et installe tes catalogues de cartes."
@@ -186,7 +186,7 @@
       "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom, et les catalogues de cartes sont republiés chaque nuit. Mets à jour une fois par jour, jamais plus : les sources bloquent les installations qui interrogent trop souvent.",
       "steps": {
         "nightly": {
-          "text": "Si tu as choisi les mises à jour nocturnes, le conteneur <code>jobs</code> met à jour tes catalogues de cartes puis les prix chaque jour à 4 h. L'installation récupère aussi les prix une fois, juste après les catalogues.",
+          "text": "Si tu as choisi les mises à jour quotidiennes, le conteneur <code>jobs</code> met à jour tes catalogues de cartes puis les prix chaque jour à l’heure choisie (4 h sauf si tu en as choisi une autre). Relance l’installation pour la changer. L’installation récupère aussi les prix une fois, juste après les catalogues.",
           "note": "Les exécutions échouées ne sont pas relancées. La nuit suivante rattrape le retard."
         },
         "coolify": {

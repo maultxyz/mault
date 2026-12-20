@@ -131,7 +131,7 @@
           "note": "Du kannst es jederzeit erneut ausführen, um deine Antworten zu ändern. Geheimnisse, Konten und Karten bleiben erhalten."
         },
         "answers": {
-          "text": "Es fragt, wo Daten liegen sollen (auf diesem Rechner oder bei Neon), wie Leute Mault öffnen (im Heimnetz, über deine eigene Domain mit HTTPS oder hinter deinem Proxy), welche Kartenspiele und Sprachen installiert werden, ob Kartendaten und Preise jede Nacht aktualisiert werden, und nach einem optionalen Discord-Bot."
+          "text": "Es fragt, wo Daten liegen sollen (auf diesem Rechner oder bei Neon), wie Leute Mault öffnen (im Heimnetz, über deine eigene Domain mit HTTPS oder hinter deinem Proxy), welche Kartenspiele und Sprachen installiert werden, ob und zu welcher Uhrzeit Kartendaten und Preise täglich aktualisiert werden, und nach einem optionalen Discord-Bot."
         },
         "files": {
           "text": "Es schreibt <code>.env</code> mit neuen Geheimnissen, <code>docker-compose.yml</code> und <code>docker-compose.override.yml</code> in den gewählten Ordner, startet die veröffentlichten Images und installiert deine Kartenkataloge."
@@ -186,7 +186,7 @@
       "description": "Preise kommen von TCGplayer, Cardmarket und Card Kingdom, und die Kartenkataloge werden jede Nacht neu veröffentlicht. Aktualisiere einmal am Tag, nie öfter: Quellen sperren Installationen, die zu oft abfragen.",
       "steps": {
         "nightly": {
-          "text": "Wenn du nächtliche Updates gewählt hast, aktualisiert der Container <code>jobs</code> jeden Tag um 4:00 erst deine Kartenkataloge und dann die Preise. Das Setup holt die Preise außerdem einmal direkt nach der Installation der Kataloge.",
+          "text": "Wenn du tägliche Updates gewählt hast, aktualisiert der Container <code>jobs</code> jeden Tag zur gewählten Stunde (4:00, wenn du nichts anderes gewählt hast) erst deine Kartenkataloge und dann die Preise. Führe das Setup erneut aus, um die Zeit zu ändern. Das Setup holt die Preise außerdem einmal direkt nach der Installation der Kataloge.",
           "note": "Fehlgeschlagene Läufe werden nicht wiederholt. Die nächste Nacht holt es nach."
         },
         "coolify": {

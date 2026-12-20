@@ -44,6 +44,7 @@ import {
 import {
   answered,
   domainName,
+  formatHour,
   httpUrl,
   portNumber,
   postgresUrl,
@@ -186,6 +187,33 @@ async function askDiscord(existing: ReadonlyMap<string, string>): Promise<Discor
   return { botToken: botToken.trim(), clientId: clientId.trim() };
 }
 
+async function askDailyJobs(
+  existing: InstallConfig | null,
+  timeZone: string,
+): Promise<Pick<InstallConfig, "dailyJobs" | "dailyJobsHour">> {
+  const initialHour = existing?.dailyJobsHour ?? DEFAULT_DAILY_JOBS_HOUR;
+  const dailyJobs = answered(
+    await confirm({
+      message: "Update card data and prices once a day?",
+      initialValue: existing?.dailyJobs ?? true,
+    }),
+  );
+  if (!dailyJobs) return { dailyJobs, dailyJobsHour: initialHour };
+  const dailyJobsHour = answered(
+    await select<number>({
+      message: `What time should it run? (${timeZone})`,
+      initialValue: initialHour,
+      maxItems: 8,
+      options: Array.from({ length: 24 }, (_, hour) => ({
+        value: hour,
+        label: formatHour(hour),
+        hint: hour === DEFAULT_DAILY_JOBS_HOUR ? "default, a quiet time for most people" : undefined,
+      })),
+    }),
+  );
+  return { dailyJobs, dailyJobsHour };
+}
+
 async function askCatalogs(): Promise<CatalogChoice | null> {
   const loading = spinner();
   loading.start("Loading the list of card catalogs");
@@ -214,7 +242,7 @@ function summary(
     `Address:      ${config.publicUrl}${config.access === "domain" ? " (HTTPS by Caddy)" : ""}`,
     `Sign-up:      ${config.database === "neon" ? "Neon Auth" : config.inviteOnlySignUp ? "first account, then invitations only" : "open"}`,
     `Card games:   ${catalogs ? `${catalogs.gameKeys.join(", ")} (${catalogs.languages.join(", ")})` : "none yet"}`,
-    `Nightly sync: ${config.dailyJobs ? `card data and prices at ${config.dailyJobsHour}:00 (${config.timeZone})` : "off"}`,
+    `Daily sync:   ${config.dailyJobs ? `card data and prices at ${formatHour(config.dailyJobsHour)} (${config.timeZone})` : "off"}`,
     `Discord bot:  ${discord ? "on" : "off"}`,
     `Images:       ${config.imageTag}`,
   ].join("\n");
@@ -301,13 +329,8 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
       }),
     );
   const catalogs = await askCatalogs();
-  const dailyJobsHour = existingConfig?.dailyJobsHour ?? DEFAULT_DAILY_JOBS_HOUR;
-  const dailyJobs = answered(
-    await confirm({
-      message: `Update card data and prices every night at ${dailyJobsHour}:00?`,
-      initialValue: existingConfig?.dailyJobs ?? true,
-    }),
-  );
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const { dailyJobs, dailyJobsHour } = await askDailyJobs(existingConfig, timeZone);
   const discord = await askDiscord(existingEnv);
 
   const config: InstallConfig = {
@@ -317,7 +340,7 @@ export async function setupCommand(options: CommandOptions): Promise<void> {
     inviteOnlySignUp,
     dailyJobs,
     dailyJobsHour,
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    timeZone,
   };
   note(summary(directory, config, catalogs, discord), "Ready to start");
   const confirmed = answered(
