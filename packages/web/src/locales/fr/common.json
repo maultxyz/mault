@@ -382,6 +382,19 @@
       "copy": "Copier",
       "copied": "Copié dans le presse-papiers",
       "copyFailed": "Impossible de copier dans le presse-papiers"
+    },
+    "step": {
+      "current": "Tu es ici",
+      "completeAndAdvance": "Fait, étape suivante"
+    },
+    "resume": "Reprendre à l'étape {{number}}",
+    "keepScreenOn": "Garder l'écran allumé",
+    "photos": {
+      "open": "Ouvrir la photo : {{photo}}",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "position": "{{current}} sur {{total}}",
+      "openFullSize": "Ouvrir en taille réelle"
     }
   },
   "validation": {

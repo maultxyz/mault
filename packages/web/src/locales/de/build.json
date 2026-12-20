@@ -47,7 +47,8 @@
       },
       "orange-pi-zero4": {
         "description": "GPIO-Header · Linux-Host und Steuerung"
-      }
+      },
+      "kitSummary": "{{board}} auf seiner Breakout-Platine."
     },
     "mount": {
       "label": "ESP32-Montage",
@@ -504,57 +505,73 @@
           "printSortingModule": {
             "text": "Drucke Platte 1 \"Sorting Module - Print to Need\" {{count}}-mal, einmal pro Sortiermodul, aus dem <mesh>MakerWorld-Modell</mesh> (oder exportiere neu aus <source>Card Sorter.f3d</source>). Jeder Druck ist ein komplettes Modul: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) und pusher servo horn.",
             "alternativesNote": "Optional: Platte 2 \"Alternative Horns\" hat lockere (loose fit) und straffe (snug fit) Versionen aller Servohörner, für Servos, auf deren Welle die Standardhörner zu fest oder zu locker sitzen.",
-            "autoFeederAlert": "Du hast einen automatischen Einzug gewählt, daher fehlen hier der gedruckte Einzug, seine Abdeckung und die höchste Säule der Basisstützen. Die Scannerplattform, auf der dein Einzug steht, hat eigene Druckschritte weiter unten, direkt vor der Trockenanpassung."
+            "autoFeederAlert": "Du hast einen automatischen Einzug gewählt, daher fehlen hier der gedruckte Einzug, seine Abdeckung und die höchste Säule der Basisstützen. Die Scannerplattform, auf der dein Einzug steht, hat eigene Druckschritte weiter unten, direkt vor der Trockenanpassung.",
+            "title": "Platte 1: Sorting Module ×{{count}}"
           },
           "printFeederModule": {
             "text": "Drucke Platte 3 \"Feeder Module\" einmal, egal wie viele Module: feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) und feeder ramp (steep). Die feeder ramp ist für eine zuverlässige Zuführung nötig, drucke sie also auf jeden Fall mit, auch wenn sie ein eigenes Teil ist.",
-            "alternativesNote": "Sitzt roller servo horn (MG90S) auf deinem Zuführservo zu fest oder zu locker, drucke stattdessen roller servo horn, roller servo horn (loose fit) oder roller servo horn (snug fit) von Platte 2 \"Alternative Horns\". Nutzt du die optionalen Kugellager? Drucke Platte 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) und feed roller (bearing version)) anstelle von Zuführbasis und Rolle."
+            "alternativesNote": "Sitzt roller servo horn (MG90S) auf deinem Zuführservo zu fest oder zu locker, drucke stattdessen roller servo horn, roller servo horn (loose fit) oder roller servo horn (snug fit) von Platte 2 \"Alternative Horns\". Nutzt du die optionalen Kugellager? Drucke Platte 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) und feed roller (bearing version)) anstelle von Zuführbasis und Rolle.",
+            "title": "Platte 3: Feeder Module ×1"
           },
           "printSortingModuleShroud": {
-            "text": "Drucke Platte 5 \"Sorting Module Shroud\" einmal: die Abdeckung (camera shroud) über den gestapelten Modulen sowie phone mount und zwei camera mount. Du brauchst nur die Halterung für die Kamera, die du verwendest."
+            "text": "Drucke Platte 5 \"Sorting Module Shroud\" einmal: die Abdeckung (camera shroud) über den gestapelten Modulen sowie phone mount und zwei camera mount. Du brauchst nur die Halterung für die Kamera, die du verwendest.",
+            "title": "Platte 5: Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
             "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht. Sie besteht aus drei Teilen: einer unteren Ebene aus Basisteilen auf dem Tisch, die deine Steuerplatine trägt, einem Rahmen aus 4 Türmen mit Trägern und Querbalken darauf und einem Deck oben auf dem Rahmen für den Einzug. Basis und Deck sind gleich groß. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du drucken musst.",
-            "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Der Einzug darf an jeder Kante bis zu 6 mm überstehen, ab da wird aufgerundet. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet."
+            "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Der Einzug darf an jeder Kante bis zu 6 mm überstehen, ab da wird aufgerundet. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet.",
+            "title": "Scannerplattform passend zu deinem Einzug"
           },
           "scannerPlatformParts": {
-            "text": "Die Plattform ist ein Raster aus Teilen mit Schwalbenschwanzverbindungen, und jede Art hat ihren Platz:"
+            "text": "Die Plattform ist ein Raster aus Teilen mit Schwalbenschwanzverbindungen, und jede Art hat ihren Platz:",
+            "title": "Prüfen, wohin jedes Plattformteil gehört"
           },
           "printPlateBase": {
             "text": "Für {{modules}} Sortiermodule drucke {{threeTall}} hohe base-Teile (3 Einheiten hoch) und {{oneTall}} niedrige base-Teile (1 Einheit hoch) von Platte 6 \"Base Support - Print to Need\". Das hohe Teil ist base frame module (tall, open) mit seinen 2 base panel, das niedrige ist base frame module. Jeder Druck enthält eins von beiden, drucke also nur die Teile, die dir noch fehlen. Die Module werden treppenförmig gestapelt, daher braucht jede zusätzliche Stufe eine Höheneinheit mehr als die darüber. Kombiniere die beiden Höhen, um jede Stufe aufzubauen.",
             "breakoutText": "Für {{modules}} Sortiermodule drucke {{threeTall}} hohe base-Teile (3 Einheiten hoch) und {{oneTall}} niedrige base-Teile (1 Einheit hoch) von Platte 6 \"Base Support - Print to Need\". Das hohe Teil ist base frame module (tall, open) mit seinen 2 base panel, das niedrige ist base frame module. Jeder Druck enthält eins von beiden, drucke also nur die Teile, die dir noch fehlen. Platte 14 \"ESP 32 Breakout\" zählt als ein weiteres hohes base-Teil: Ihr base frame module (tall, open) bekommt ein base panel und das base panel esp, das Platz für die Breakout-Platine lässt. Die Module werden treppenförmig gestapelt, daher braucht jede zusätzliche Stufe eine Höheneinheit mehr als die darüber. Kombiniere die beiden Höhen, um jede Stufe aufzubauen.",
-            "alternativeNote": "Optional: Platte 18 \"Alternative Panel\" hat ein base panel finger hole, das du gegen eines der beiden base panel tauschen kannst."
+            "alternativeNote": "Optional: Platte 18 \"Alternative Panel\" hat ein base panel finger hole, das du gegen eines der beiden base panel tauschen kannst.",
+            "title": "Platte 6: {{threeTall}} hohe und {{oneTall}} niedrige base-Teile"
           },
           "printPlateBaseBottom": {
             "esp32OrArduino": "Drucke deine Platinenplatte von Platte 16 \"Circuit Boards\": Arduino mount plate (mit Abstandshaltern) für einen Arduino Uno R4 oder ESP32 mount plate (mit Schlitzen) für ein ESP32-Board ohne Breakout. Drucke nur die für dein Board.",
-            "esp32Breakout": "Drucke Platte 14 \"ESP 32 Breakout\" einmal anstelle einer Platinenplatte von Platte 16. Ihre ESP32 breakout mount plate hält den ESP32 auf seiner Breakout-Platine, und derselbe Druck enthält das hohe base-Teil mit Seitenplatten und 10 module alignment pin."
+            "esp32Breakout": "Drucke Platte 14 \"ESP 32 Breakout\" einmal anstelle einer Platinenplatte von Platte 16. Ihre ESP32 breakout mount plate hält den ESP32 auf seiner Breakout-Platine, und derselbe Druck enthält das hohe base-Teil mit Seitenplatten und 10 module alignment pin.",
+            "esp32OrArduinoTitle": "Platte 16: Platinenplatte ×1",
+            "esp32BreakoutTitle": "Platte 14: ESP 32 Breakout ×1"
           },
           "printServoControllerPlate": {
-            "text": "Drucke Platte 7 \"Servo Controller Plates\" einmal: servo controller mount plate sowie folding wing left und folding wing right."
+            "text": "Drucke Platte 7 \"Servo Controller Plates\" einmal: servo controller mount plate sowie folding wing left und folding wing right.",
+            "title": "Platte 7: Servo Controller Plates ×1"
           },
           "printEndBottom": {
-            "text": "Drucke Platte 8 \"End Plate\" einmal: end mount plate sowie folding wing left, folding wing right und folding wing end."
+            "text": "Drucke Platte 8 \"End Plate\" einmal: end mount plate sowie folding wing left, folding wing right und folding wing end.",
+            "title": "Platte 8: End Plate ×1"
           },
           "printGenericBase": {
             "text": "Für {{modules}} Sortiermodule drucke Platte 9 \"Generic Plate - Print to Need\" {{count}}-mal. Jeder Druck ist eine blank mount plate mit folding wing left und folding wing right.",
-            "alternativeNote": "Optional: Platte 13 \"Optional - Regular Bin Holders\" hat feste Flügel (bin wing left, bin wing right und bin wing end) als Ersatz für die klappbaren Flügel auf den Platten 7, 8 und 9."
+            "alternativeNote": "Optional: Platte 13 \"Optional - Regular Bin Holders\" hat feste Flügel (bin wing left, bin wing right und bin wing end) als Ersatz für die klappbaren Flügel auf den Platten 7, 8 und 9.",
+            "title": "Platte 9: Generic Plate ×{{count}}"
           },
           "printBinsPlate": {
             "text": "Drucke Platte 10 \"Bins\" zweimal. Jeder Druck hat 3 Fächer: card bin large, card bin medium und card bin small. Platte 20 \"Additional Bins\" hat ein card bin XL, falls du ein größeres Fach brauchst.",
-            "risersNote": "Wenn du mehr als 3 Module verwendest, brauchst du eventuell den module riser von Platte 15 \"Bin Riser\", damit die hinteren beiden Fächer hoch genug stehen."
+            "risersNote": "Wenn du mehr als 3 Module verwendest, brauchst du eventuell den module riser von Platte 15 \"Bin Riser\", damit die hinteren beiden Fächer hoch genug stehen.",
+            "title": "Platte 10: Bins ×2"
           },
           "printEndBinPlate": {
-            "text": "Drucke Platte 11 \"End Bin\" einmal: end card tray."
+            "text": "Drucke Platte 11 \"End Bin\" einmal: end card tray.",
+            "title": "Platte 11: End Bin ×1"
           },
           "printModulePins": {
             "text": "Drucke {{count}} module alignment pin für {{modules}} Sortiermodule: {{top}} für die Oberseiten und {{front}} für die Vorderseiten der base-Teile. Platte 6 \"Base Support - Print to Need\" hat 16 pro Druck (Platte 14 hat 10 weitere), drucke also nur die Pins davon, bis du genug hast. Jedes base-Teil braucht oben 4 Pins, und jede Höheneinheit vorne 2, außer der obersten Einheit jeder Säule. Die Pins verbinden die base-Teile miteinander und halten die Sortiermodule auf dem Sockel.",
-            "glueAlert": "Klebe die Pins in die Stützen. Stecke die base-Teile und Sortiermodule zuerst probeweise mit den Pins zusammen, und wenn alles passt, klebe jeden module alignment pin mit Sekundenkleber fest."
+            "glueAlert": "Klebe die Pins in die Stützen. Stecke die base-Teile und Sortiermodule zuerst probeweise mit den Pins zusammen, und wenn alles passt, klebe jeden module alignment pin mit Sekundenkleber fest.",
+            "title": "Platte 6: {{count}} module alignment pin"
           },
           "dryFit": {
-            "text": "Passe jedes Modulgehäuse trocken an, bevor du Elektronik einsetzt – schleife oder korrigiere jetzt enge Servoaussparungen."
+            "text": "Passe jedes Modulgehäuse trocken an, bevor du Elektronik einsetzt – schleife oder korrigiere jetzt enge Servoaussparungen.",
+            "title": "Jedes Modulgehäuse trocken anpassen"
           },
           "printOptionalPlates": {
-            "text": "Optional: Platte 12 \"Optional Facades\" hat die frame front plate und drei Rückplatten (frame back plate, frame back plate (feeder) und frame back plate (Arduino)). Platte 17 \"Hopper Weights\" hat card weight v2 und card weight (small), die den Kartenstapel nach unten drücken, und Platte 19 \"Hopper Accessories\" hat die hopper extension für einen höheren Stapel."
+            "text": "Optional: Platte 12 \"Optional Facades\" hat die frame front plate und drei Rückplatten (frame back plate, frame back plate (feeder) und frame back plate (Arduino)). Platte 17 \"Hopper Weights\" hat card weight v2 und card weight (small), die den Kartenstapel nach unten drücken, und Platte 19 \"Hopper Accessories\" hat die hopper extension für einen höheren Stapel.",
+            "title": "Platten 12, 17 und 19: optionale Extras"
           }
         }
       },
@@ -565,18 +582,22 @@
             "text": "Einfachste Option: Installiere die Firmware direkt aus diesem Browser.",
             "button": "Im Browser flashen",
             "unsupported": "(Erfordert einen Chromium-basierten Browser wie Chrome oder Edge.)",
-            "note": "Schließe den ESP32-S3 zuerst über seinen linken USB-C-Anschluss (mit USB beschriftet) an deinen Computer an. Funktioniert mit einem brandneuen ESP32-S3. Klappt das Flashen, überspringe den Rest dieser Phase: Die Schritte unten sind der manuelle Weg über die Arduino IDE."
+            "note": "Schließe den ESP32-S3 zuerst über seinen linken USB-C-Anschluss (mit USB beschriftet) an deinen Computer an. Funktioniert mit einem brandneuen ESP32-S3. Klappt das Flashen, überspringe den Rest dieser Phase: Die Schritte unten sind der manuelle Weg über die Arduino IDE.",
+            "title": "Aus diesem Browser flashen"
           },
           "downloadCode": {
             "text": "Lade den Code aus dem <repo>GitHub-Repository</repo> herunter (Code → Download ZIP) und entpacke ihn. Öffne dann den firmware-Ordner mit der Arduino-IDE (Datei → Öffnen → firmware/main/main.ino).",
-            "note": "Die Arduino-IDE erwartet, dass ein Sketch in einem gleichnamigen Ordner liegt. Öffne main.ino daher direkt aus firmware/main, statt die Datei zu verschieben."
+            "note": "Die Arduino-IDE erwartet, dass ein Sketch in einem gleichnamigen Ordner liegt. Öffne main.ino daher direkt aus firmware/main, statt die Datei zu verschieben.",
+            "title": "Den Code herunterladen"
           },
           "installEsp32Core": {
             "text": "Füge in der Arduino-IDE die ESP32-Board-Index-URL hinzu (Datei → Voreinstellungen → Zusätzliche Boardverwalter-URLs): https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json, und installiere dann „esp32 by Espressif Systems“ über den Boardverwalter.",
-            "note": "Das lädt einige hundert MB herunter (die komplette Xtensa-Toolchain) und dauert ein paar Minuten."
+            "note": "Das lädt einige hundert MB herunter (die komplette Xtensa-Toolchain) und dauert ein paar Minuten.",
+            "title": "Das ESP32-Boardpaket installieren"
           },
           "installLibraries": {
-            "text": "Installiere in der Arduino-IDE die Bibliotheken ArduinoJson, Adafruit PWM Servo Driver und Adafruit NeoPixel."
+            "text": "Installiere in der Arduino-IDE die Bibliotheken ArduinoJson, Adafruit PWM Servo Driver und Adafruit NeoPixel.",
+            "title": "Die Bibliotheken installieren"
           },
           "installLibrariesEsp32": {
             "note": "Bibliotheksverwaltung → jeweils nach Namen suchen. Die Bluetooth-Unterstützung ist bereits im gerade installierten ESP32-Core enthalten, eine zusätzliche Bluetooth-Bibliothek ist also nicht nötig."
@@ -587,14 +608,16 @@
           },
           "uploadSketch": {
             "text": "Wähle das Board „Arduino UNO R4 WiFi“ (oder „Arduino UNO R4 Minima“, falls du dieses hast), wähle den richtigen Port und lade dann firmware/main/main.ino hoch.",
-            "note": "Die genaue Board-Auswahl ist wichtig: Bluetooth wird nur einkompiliert, wenn das WiFi-Board ausgewählt ist."
+            "note": "Die genaue Board-Auswahl ist wichtig: Bluetooth wird nur einkompiliert, wenn das WiFi-Board ausgewählt ist.",
+            "title": "Die Firmware hochladen"
           },
           "uploadSketchEsp32": {
             "text": "Schließe die Platine über ihren linken USB-C-Anschluss (mit USB beschriftet, nicht UART) an deinen Computer an. Wähle das Board „ESP32S3 Dev Module“, stelle unter Tools → USB Mode „Hardware CDC and JTAG“ und USB CDC On Boot „Enabled“ ein, wähle den richtigen Port und lade dann firmware/main/main.ino hoch.",
             "note": "Beide USB-Einstellungen sind nötig: Ohne sie ist das Board nicht über seinen nativen USB-Port erreichbar, und das browserbasierte Flash-Tool der App kann es nicht zuverlässig ohne Drücken der BOOT-Taste in den Bootloader-Modus versetzen. Im Gegenzug meldet sich das Board unter einem generischen Espressif-Namen statt „Mault Card Sorter“. Der Sketch enthält bereits das ESP32-S3-Pinlayout (siehe den IR_PINS-Kommentar in main.ino)."
           },
           "confirmReady": {
-            "text": "Öffne den seriellen Monitor mit 9600 Baud und bestätige, dass nach dem Neustart des Boards {\"status\":\"ready\"} angezeigt wird."
+            "text": "Öffne den seriellen Monitor mit 9600 Baud und bestätige, dass nach dem Neustart des Boards {\"status\":\"ready\"} angezeigt wird.",
+            "title": "Prüfen, dass das Board bereit meldet"
           }
         }
       },
@@ -606,66 +629,96 @@
         },
         "steps": {
           "mountModuleServos": {
-            "text": "Setze den Boden-, Klappen- und Schieberservo, alles 180°-Positionsservos vom Typ SG90, in jedes der {{modules}} Modulgehäuse (sorting module base von Platte 1) ein, insgesamt {{count}} Servos."
+            "text": "Setze den Boden-, Klappen- und Schieberservo, alles 180°-Positionsservos vom Typ SG90, in jedes der {{modules}} Modulgehäuse (sorting module base von Platte 1) ein, insgesamt {{count}} Servos.",
+            "title": "Die Servos in jedes Modul einsetzen",
+            "needs": "{{count}}× SG90 180°-Positionsservo"
           },
           "mountBottomFlapper": {
             "text": "Baue die Bodenklappe aus den Teilen von Platte 1 zusammen: Schraube bottom paddle an bottom paddle linkage (das Gestänge), dann das Gestänge an bottom paddle servo horn (das Horn). Schraube die fertige Bodenklappe mit 2 M2×6-Schrauben ins Modulgehäuse.",
-            "note": "Diese Klappe ist der Boden des Moduls. Sie öffnet sich, damit eine Karte ins nächste Modul fällt."
+            "note": "Diese Klappe ist der Boden des Moduls. Sie öffnet sich, damit eine Karte ins nächste Modul fällt.",
+            "title": "Bodenklappe zusammenbauen und montieren",
+            "needs": "bottom paddle, bottom paddle linkage, bottom paddle servo horn, 2× M2×6-Schraube"
           },
           "mountSideFlappers": {
             "text": "Baue die Seitenklappen aus den Teilen von Platte 1 zusammen: Schraube left paddle an left paddle linkage und right paddle an right paddle linkage, dann beide Gestänge an side paddles servo horn (ein Satz pro Modul). Schraube die fertigen Seitenklappen mit 4 M2×6-Schrauben ins Modulgehäuse.",
-            "note": "Ein Servo treibt beide Seitenklappen an, sie öffnen und schließen also als Paar."
+            "note": "Ein Servo treibt beide Seitenklappen an, sie öffnen und schließen also als Paar.",
+            "title": "Seitenklappen zusammenbauen und montieren",
+            "needs": "left paddle und right paddle, left paddle linkage und right paddle linkage, side paddles servo horn, 4× M2×6-Schraube"
           },
           "mountPusherArm": {
-            "text": "Baue den Schieber aus den Teilen von Platte 1 zusammen: Schraube card pusher left und card pusher right an die beiden pusher linkage, dann beide Gestänge an pusher servo horn. Schraube den fertigen Schieber mit zwei M2×8-Schrauben ins Modulgehäuse."
+            "text": "Baue den Schieber aus den Teilen von Platte 1 zusammen: Schraube card pusher left und card pusher right an die beiden pusher linkage, dann beide Gestänge an pusher servo horn. Schraube den fertigen Schieber mit zwei M2×8-Schrauben ins Modulgehäuse.",
+            "title": "Schieber zusammenbauen und montieren",
+            "needs": "card pusher left und right, 2× pusher linkage, pusher servo horn, 2× M2×8-Schraube"
           },
           "fitFeederOrings": {
             "text": "Ziehe die 6 Zuführ-O-Ringe (20 mm Innendurchmesser) auf die roller von Platte 3.",
-            "note": "Diese geben der Rolle Griffigkeit auf der Kartenoberfläche – verteile sie gleichmäßig über die Länge der Rolle."
+            "note": "Diese geben der Rolle Griffigkeit auf der Kartenoberfläche – verteile sie gleichmäßig über die Länge der Rolle.",
+            "title": "Die O-Ringe auf die Zuführrolle ziehen",
+            "needs": "6× O-Ring (20 mm Innendurchmesser), roller"
           },
           "mountRollerHorn": {
             "text": "Setze roller servo horn (MG90S) (Platte 3) in das Loch in feeder base (flat). Drücke von der anderen Seite die Welle des Dauerdreh-Zuführservos in das Horn und verschraube beide mit der Hornschraube.",
-            "note": "Das Horn ist das kleine Teil, das auf die Servowelle passt. Auf keinem der beiden Rollenteile steht \"servo\"."
+            "note": "Das Horn ist das kleine Teil, das auf die Servowelle passt. Auf keinem der beiden Rollenteile steht \"servo\".",
+            "title": "Den Zuführservo mit dem Rollenhorn verbinden",
+            "needs": "roller servo horn (MG90S), feeder base (flat), Dauerdrehservo und seine Hornschraube"
           },
           "mountFeederServo": {
-            "text": "Schiebe die roller, das größere Teil, auf das Horn und drücke sie an, bis sie fest sitzt, sodass der Servo sie dreht. Schraube dann den Servo an feeder base (flat)."
+            "text": "Schiebe die roller, das größere Teil, auf das Horn und drücke sie an, bis sie fest sitzt, sodass der Servo sie dreht. Schraube dann den Servo an feeder base (flat).",
+            "title": "Rolle und Zuführservo montieren",
+            "needs": "roller, feeder base (flat)"
           },
           "fitHopperRollerOrings": {
             "text": "Ziehe die 4 Trichter-O-Ringe (9,2 mm Innendurchmesser) auf die hopper idler roller (small) (Platte 3).",
-            "note": "Wie bei der Zuführrolle geben diese ihr Griffigkeit auf der Kartenoberfläche."
+            "note": "Wie bei der Zuführrolle geben diese ihr Griffigkeit auf der Kartenoberfläche.",
+            "title": "Die O-Ringe auf die Trichterrolle ziehen",
+            "needs": "4× O-Ring (9,2 mm Innendurchmesser), hopper idler roller (small)"
           },
           "mountHopperRoller": {
             "text": "Montiere die hopper idler roller (small) mit 2 M3×8-Schrauben und 2 M3-Unterlegscheiben am hopper (beide Platte 3).",
-            "note": "Die Rolle sollte nach der Montage stramm sitzen, sie darf nicht frei durchdrehen."
+            "note": "Die Rolle sollte nach der Montage stramm sitzen, sie darf nicht frei durchdrehen.",
+            "title": "Die Trichter-Andruckrolle montieren",
+            "needs": "hopper, hopper idler roller (small), 2× M3×8-Schraube, 2× M3-Unterlegscheibe"
           },
           "calibrateHopperRoller": {
-            "text": "Setze die Feder und die M3×25-Schraube ein und ziehe die Schraube an, bis sie unten am Montagepunkt herausragt. Löse sie dann langsam, bis der Trichter jeweils nur 1 Karte zuführt."
+            "text": "Setze die Feder und die M3×25-Schraube ein und ziehe die Schraube an, bis sie unten am Montagepunkt herausragt. Löse sie dann langsam, bis der Trichter jeweils nur 1 Karte zuführt.",
+            "title": "Den Trichter auf eine Karte pro Zuführung einstellen",
+            "needs": "Feder, M3×25-Schraube"
           },
           "mountHopperRiser": {
             "text": "Montiere die feeder ramp (steep) (Platte 3) hinten am hopper.",
-            "requiredAlert": "Pflicht: Lass die feeder ramp nicht weg. Ohne sie zieht der Zuführer die Karten nicht zuverlässig ein."
+            "requiredAlert": "Pflicht: Lass die feeder ramp nicht weg. Ohne sie zieht der Zuführer die Karten nicht zuverlässig ein.",
+            "title": "Die feeder ramp montieren",
+            "needs": "feeder ramp (steep)"
           },
           "mountModuleIr": {
-            "text": "Befestige an jedem Modul (1-{{modules}}) einen IR-Sensor am Tor mit je 1 M2×6-Schraube, ausgerichtet quer zum Kartenweg."
+            "text": "Befestige an jedem Modul (1-{{modules}}) einen IR-Sensor am Tor mit je 1 M2×6-Schraube, ausgerichtet quer zum Kartenweg.",
+            "title": "Einen IR-Sensor am Tor jedes Moduls befestigen",
+            "needs": "{{count}}× IR-Sensor, {{count}}× M2×6-Schraube"
           },
           "mountHopperIr": {
             "text": "Befestige den verbleibenden IR-Sensor im Trichterhals, direkt über der Zuführung, mit 1 M2×6-Schraube.",
-            "note": "Dieser teilt der Zuführung mit, wann der Trichter leer ist – die Platzierung ist hier wichtiger als bei den Modulsensoren."
+            "note": "Dieser teilt der Zuführung mit, wann der Trichter leer ist – die Platzierung ist hier wichtiger als bei den Modulsensoren.",
+            "title": "Den Trichter-IR-Sensor befestigen",
+            "needs": "IR-Sensor, M2×6-Schraube"
           },
           "assembleScannerPlatform": {
             "text": "Lege die Teile der Scannerplattform vor dem Zusammenstecken aus: Ecken an die vier Ecken, Kanten für das hintere Ende an das hintere Ende, Seitenkanten an beide Seiten, Innenteile in die Mitte und entlang des Sortiererendes und dein Platinenteil an die gewählte Stelle. Schiebe dann die Schwalbenschwänze Reihe für Reihe zusammen.",
-            "note": "Zwei Ecken und die Seitenkanten auf der zweiten Seite sind dieselben Teile, um 180° gedreht. Prüfe also bei jedem Schwalbenschwanz, ob er passt, bevor du ihn hineindrückst."
+            "note": "Zwei Ecken und die Seitenkanten auf der zweiten Seite sind dieselben Teile, um 180° gedreht. Prüfe also bei jedem Schwalbenschwanz, ob er passt, bevor du ihn hineindrückst.",
+            "title": "Die Plattformbasis zusammenstecken"
           },
           "assembleScannerFrame": {
             "text": "Stelle auf jede Ecke der unteren Ebene einen Turm. Stecke die Teile jedes Trägers der Länge nach zusammen, Zapfen in Schlitz, und lege einen Träger am hinteren Ende und einen am Sortiererende quer über die Türme. Setze dann die Querbalken in die Schlitze der Träger: je einen 9,5 mm innerhalb jeder Außenkante und je einen auf jede Fuge zwischen den Deckteilen.",
-            "note": "Die Rahmentabelle im Rechner zeigt, wie viele Träger- und Querbalkenteile deine Plattformgröße braucht. Die Oberseite des Decks liegt immer 189 mm über dem Tisch, daher passt der Scannerausgang bei jeder Plattformgröße zum Sortierer."
+            "note": "Die Rahmentabelle im Rechner zeigt, wie viele Träger- und Querbalkenteile deine Plattformgröße braucht. Die Oberseite des Decks liegt immer 189 mm über dem Tisch, daher passt der Scannerausgang bei jeder Plattformgröße zum Sortierer.",
+            "title": "Den Plattformrahmen bauen"
           },
           "assembleScannerShelf": {
-            "text": "Baue das Deck aus den Deckteilen auf dieselbe Weise wie die Basis, nach dem Deck-Diagramm, und setze es dann auf den Rahmen, mit den Ecken über den Türmen."
+            "text": "Baue das Deck aus den Deckteilen auf dieselbe Weise wie die Basis, nach dem Deck-Diagramm, und setze es dann auf den Rahmen, mit den Ecken über den Türmen.",
+            "title": "Das Deck bauen und auf den Rahmen setzen"
           },
           "placeAutoFeeder": {
             "text": "Montiere deine Steuerplatine auf ihrem Platinenteil, bevor der Rahmen aufgesetzt wird. Stelle den automatischen Einzug so auf das Deck, dass sein Kartenausgang zum Sortierer zeigt, und richte den Ausgang am Karteneingang des Sortierers aus.",
-            "note": "Lass vor dem Scannen ein paar Karten durchlaufen, um zu prüfen, ob jede sauber im Sortierer landet."
+            "note": "Lass vor dem Scannen ein paar Karten durchlaufen, um zu prüfen, ob jede sauber im Sortierer landet.",
+            "title": "Den automatischen Einzug aufstellen"
           }
         }
       },
@@ -675,33 +728,42 @@
           "wireI2c": {
             "text": "Verbinde den PCA9685 mit dem I²C-Bus des {{board}} (SDA/SCL) sowie mit der Logikversorgung/GND.",
             "note": "Nutze die Tabelle unten.",
-            "bendPinsNote": "Die Header-Pins des PCA9685 zeigen seitlich nach außen - eventuell müssen sie um 90° nach oben gebogen werden, damit sie das Panel nicht berühren und beim Verkabeln mit dem {{board}} gut erreichbar bleiben."
+            "bendPinsNote": "Die Header-Pins des PCA9685 zeigen seitlich nach außen - eventuell müssen sie um 90° nach oben gebogen werden, damit sie das Panel nicht berühren und beim Verkabeln mit dem {{board}} gut erreichbar bleiben.",
+            "title": "Den Servotreiber mit dem {{board}} verbinden"
           },
           "wireServos": {
             "text": "Verkabele alle {{count}} Servos gemäß der Kanalbelegung mit den PCA9685-Kanälen 0–{{lastChannel}} und 15 - die Zuführung belegt immer den letzten Kanal.",
-            "note": "Kabelkanäle mit Kabelbinderpunkten an der Seite der Basis halten die Kabel ordentlich."
+            "note": "Kabelkanäle mit Kabelbinderpunkten an der Seite der Basis halten die Kabel ordentlich.",
+            "title": "Die Servos anstecken"
           },
           "wireSensors": {
             "text": "Verkabele die {{count}} IR-Sensoren mit den digitalen Pins aus der Tabelle unten. Modultore und der Trichterhals-Sensor liegen nicht durchgehend auf aufeinanderfolgenden Pins.",
-            "note": "Die Sensoren teilen sich Versorgung und Masse: Führe die {{count}} Versorgungsleitungen zu einer und die {{count}} Masseleitungen zu einer zusammen, mit Wago-Klemmen, einem Breadboard oder durch Löten. Die Reichweite jedes Sensors stellst du in einem späteren Schritt ein."
+            "note": "Die Sensoren teilen sich Versorgung und Masse: Führe die {{count}} Versorgungsleitungen zu einer und die {{count}} Masseleitungen zu einer zusammen, mit Wago-Klemmen, einem Breadboard oder durch Löten. Die Reichweite jedes Sensors stellst du in einem späteren Schritt ein.",
+            "title": "Die IR-Sensoren verkabeln",
+            "needs": "Wago-Klemmen, ein Breadboard oder Lötzinn"
           },
           "wirePower": {
             "text": "Führe die externe 6V-Versorgung an die V+/GND-Klemme des PCA9685 und verbinde deren Masse mit der Masse des {{board}}.",
-            "note": "Eine fehlende gemeinsame Masse ist die häufigste Ursache dafür, dass Servos zucken, sich aber nie korrekt bewegen."
+            "note": "Eine fehlende gemeinsame Masse ist die häufigste Ursache dafür, dass Servos zucken, sich aber nie korrekt bewegen.",
+            "title": "Die Servoversorgung anschließen",
+            "needs": "geregeltes 6V-Netzteil mit mindestens 3A"
           },
           "connectSerial": {
-            "text": "Verbinde den {{board}} über Web Serial mit der App und öffne dann /app/calibrate."
+            "text": "Verbinde den {{board}} über Web Serial mit der App und öffne dann /app/calibrate.",
+            "title": "Den {{board}} mit der App verbinden"
           },
           "connectSerialEsp32": {
             "text": "Schließe den {{board}} über seinen linken USB-C-Anschluss (mit USB beschriftet, nicht UART) an deinen Computer an, verbinde ihn per Web Serial mit der App und öffne dann /app/calibrate."
           },
           "calibrateModules": {
             "text": "Lege Modul für Modul die offene und geschlossene Position der Bodenklappe und der Seitenklappen sowie die linke, neutrale und rechte Position des Schiebers fest.",
-            "note": "Lass den Arm für die linke und rechte Schieberposition zur Innenwand schwingen, aber stoppe, bevor er sie berührt, etwa 15-16% von neutral entfernt. Der Schieber muss die Wand nicht treffen, um die Karte hinauszuschleudern, und Druck dagegen belastet den Servo. Über 16% zeigt die App eine Warnung."
+            "note": "Lass den Arm für die linke und rechte Schieberposition zur Innenwand schwingen, aber stoppe, bevor er sie berührt, etwa 15-16% von neutral entfernt. Der Schieber muss die Wand nicht treffen, um die Karte hinauszuschleudern, und Druck dagegen belastet den Servo. Über 16% zeigt die App eine Warnung.",
+            "title": "Jedes Modul kalibrieren"
           },
           "installHorns": {
             "text": "Montiere im Einrichtungsassistenten (Sortierer einrichten) die Hörner Servo für Servo, jeweils mit bereits montierter Klappe bzw. montiertem Schieberarm. Bodenklappe und Seitenklappen: Stelle den Schieberegler auf 90 % und drücke das Horn dann mit geschlossener Klappe auf die Servowelle. Schieber: Stelle den Schieberegler auf 50 % und drücke das Horn dann auf die Welle. Sichere jedes Horn mit seiner Hornschraube, für alle {{count}} Modul-Servos.",
-            "note": "Der Assistent öffnet sich beim ersten Verbinden des Sortierers und jederzeit über das Hilfemenü (?) unter /app/calibrate. Ein außermittig montiertes Horn verzerrt das gesamte Gestänge. Die genauen Positionen werden im nächsten Schritt feinjustiert."
+            "note": "Der Assistent öffnet sich beim ersten Verbinden des Sortierers und jederzeit über das Hilfemenü (?) unter /app/calibrate. Ein außermittig montiertes Horn verzerrt das gesamte Gestänge. Die genauen Positionen werden im nächsten Schritt feinjustiert.",
+            "title": "Die Servohörner montieren"
           },
           "calibrateFeeder": {
             "text": "Stimme im Bereich Zuführung die Zuführgeschwindigkeit, Impuls-/Pausenzeiten und Setzzeit auf deinen tatsächlichen Trichter ab.",
@@ -712,18 +774,23 @@
                 "setSpringScrew": "Drehe die Federschraube, bis eine einzelne Karte ohne Widerstand hindurchgleitet, zwei aufeinanderliegende Karten aber nicht durchpassen.",
                 "setFastSpeed": "Stelle eine hohe Zuführgeschwindigkeit ein. Jede Karte soll in einer schnellen Bewegung herausschnellen, wie eine Tischdecke, die unter einem gedeckten Tisch weggezogen wird."
               }
-            }
+            },
+            "title": "Die Zuführung abstimmen"
           },
           "adjustIr": {
             "text": "Stelle alle {{count}} IR-Sensoren so ein, dass jeder eine Karte 2,5 cm (1 Zoll) vor sich erkennt. Drehe bei eingeschaltetem Board mit einem kleinen Schraubendreher an der Schraube im blauen Gehäuse (dem Potentiometer) jedes Sensors. Drehe sie zuerst so weit, bis die Anzeige-LED des Sensors ausgeht, solange nichts vor ihm ist. Halte dann eine Karte 2,5 cm vor den Sensor und drehe die Schraube langsam in die andere Richtung, bis die LED gerade angeht.",
-            "note": "Zur Kontrolle ziehst du die Karte auf etwa 5 cm zurück: Die LED sollte wieder ausgehen. Bleibt sie an, drehe die Schraube ein kleines Stück zurück. Ein zu weit eingestellter Sensor reicht über den Kartenweg hinaus und meldet Karten, die nicht da sind."
+            "note": "Zur Kontrolle ziehst du die Karte auf etwa 5 cm zurück: Die LED sollte wieder ausgehen. Bleibt sie an, drehe die Schraube ein kleines Stück zurück. Ein zu weit eingestellter Sensor reicht über den Kartenweg hinaus und meldet Karten, die nicht da sind.",
+            "title": "Die Reichweite der IR-Sensoren einstellen",
+            "needs": "kleiner Schraubendreher, eine Karte"
           },
           "checkIr": {
             "text": "Halte im Bereich IR-Sensoren eine Karte vor jeden der {{count}} Sensoren und prüfe, dass er die Karte meldet und wieder frei meldet, sobald du sie wegnimmst.",
-            "note": "Wenn ein Sensor nicht auslöst oder auslöst, obwohl nichts vor ihm ist, wiederhole den vorherigen Schritt für diesen Sensor."
+            "note": "Wenn ein Sensor nicht auslöst oder auslöst, obwohl nichts vor ihm ist, wiederhole den vorherigen Schritt für diesen Sensor.",
+            "title": "Jeden IR-Sensor prüfen"
           },
           "testBins": {
-            "text": "Sende mit Fach-Routing der Reihe nach eine Testkarte an jedes der {{count}} Fächer und bestätige, dass sie korrekt landet."
+            "text": "Sende mit Fach-Routing der Reihe nach eine Testkarte an jedes der {{count}} Fächer und bestätige, dass sie korrekt landet.",
+            "title": "Jedes Fach testen"
           }
         }
       },
@@ -731,13 +798,27 @@
         "title": "Befüllen und starten",
         "steps": {
           "loadHopper": {
-            "text": "Befülle den Trichter und bestätige, dass die Zuführung stoppt, sobald der Trichter-IR-Sensor „leer“ meldet."
+            "text": "Befülle den Trichter und bestätige, dass die Zuführung stoppt, sobald der Trichter-IR-Sensor „leer“ meldet.",
+            "title": "Den Trichter befüllen"
           },
           "fullPass": {
-            "text": "Führe einen vollständigen Durchlauf vom Scan bis zum Fach durch, bevor du das Gerät unbeaufsichtigt lässt."
+            "text": "Führe einen vollständigen Durchlauf vom Scan bis zum Fach durch, bevor du das Gerät unbeaufsichtigt lässt.",
+            "title": "Einen vollständigen Durchlauf starten"
           }
         }
       }
+    },
+    "needsLabel": "Du brauchst:",
+    "watchChapter": "Ansehen: {{chapter}}",
+    "printQueue": {
+      "showDetails": "Details zu {{step}} anzeigen",
+      "hideDetails": "Details zu {{step}} ausblenden"
+    },
+    "complete": {
+      "title": "Dein Sortierer ist fertig",
+      "description": "Alle Schritte sind abgehakt. Öffne Mault, wähle eine Sammlung und fang an zu sortieren.",
+      "openApp": "Mault öffnen",
+      "discord": "Auf Discord zeigen"
     }
   },
   "optionalBadge": "Optional",
@@ -865,7 +946,9 @@
     "requirements": "Verwende eine unterstützte Linux-Installation, zum Pi-Modell passende Speichermedien und Stromversorgung, GPIO-Verbindungskabel und eine unterstützte USB-Kamera. Raspberry-Pi-Modelle benötigen den 40-poligen GPIO-Header. Der Pi hostet Mault und steuert den Sortierer direkt.",
     "boardNotes": "Der Pi hostet Mault und steuert den Sortierer direkt. Raspberry-Pi-Modelle benötigen den 40-poligen GPIO-Header.",
     "overview": "Ein I²C-Bus verbindet den PCA9685; {{count}} digitale Eingänge dienen den IR-Sensoren. Der {{board}} versorgt die PCA9685-Logik und ist mit deren Logik-GND verbunden. Das separate Servonetzteil wird in den Hohlsteckeradapter gesteckt; dessen Plus- und Minusleitungen führen zu PCA9685 <pin>V+</pin> und <pin>GND</pin>. Die Servoversorgung kommt nicht vom Pi.",
-    "wirePower": "Verbinde das separate 6-V-Servonetzteil über den Hohlsteckeradapter mit PCA9685 V+ und GND."
+    "wirePower": "Verbinde das separate 6-V-Servonetzteil über den Hohlsteckeradapter mit PCA9685 V+ und GND.",
+    "installTitle": "Mault auf dem Pi installieren",
+    "connectTitle": "Mault öffnen und den integrierten Sortierer wählen"
   },
   "calibrationStartingValues": {
     "title": "Startwerte",

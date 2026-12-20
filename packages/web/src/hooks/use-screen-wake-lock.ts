@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 
-export function useScreenWakeLock() {
+export function useScreenWakeLock(isEnabled = true) {
   useEffect(() => {
+    if (!isEnabled) return;
     if (!("wakeLock" in navigator)) return;
     let wakeLock: WakeLockSentinel | null = null;
     let isUnmounted = false;
@@ -23,5 +24,5 @@ export function useScreenWakeLock() {
       document.removeEventListener("visibilitychange", requestWakeLock);
       void wakeLock?.release();
     };
-  }, []);
+  }, [isEnabled]);
 }

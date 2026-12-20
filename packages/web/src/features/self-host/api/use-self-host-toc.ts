@@ -1,4 +1,7 @@
-import { selfHostStepKey } from "@/features/self-host/lib/sections";
+import {
+  selfHostChecklistSteps,
+  selfHostStepKey,
+} from "@/features/self-host/lib/sections";
 import {
   SELF_HOST_COMMANDS_ANCHOR,
   SELF_HOST_SETUP_ANCHOR,
@@ -26,10 +29,10 @@ export function useSelfHostToc(
       ...sections.map((section, i): GuideTocEntry => ({
         id: section.key,
         label: t(`sections.${section.key}.label`),
-        done: section.steps.filter(
+        done: selfHostChecklistSteps(section).filter(
           (s) => checked[selfHostStepKey(section.key, s.key)],
         ).length,
-        total: section.steps.length,
+        total: selfHostChecklistSteps(section).length,
         depth: 0,
         number: i + 2,
       })),

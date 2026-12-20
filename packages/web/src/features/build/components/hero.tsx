@@ -1,6 +1,7 @@
 import { GuideHero } from "@/components/guide/guide-hero";
 import { GuideTableOfContents } from "@/components/guide/guide-table-of-contents";
 import { Button } from "@/components/ui/button";
+import { useBuildResumeTarget } from "@/features/build/api/use-build-resume-target";
 import { useBuildToc } from "@/features/build/api/use-build-toc";
 import { PRINT_FILES_URL } from "@/lib/constants/links";
 import { IconCube, IconExternalLink } from "@tabler/icons-react";
@@ -10,6 +11,7 @@ export function BuildHero() {
   const { t } = useTranslation("build");
   const { t: tCommon } = useTranslation("common");
   const entries = useBuildToc();
+  const resume = useBuildResumeTarget();
 
   return (
     <GuideHero eyebrow={t("hero.eyebrow")} title={t("hero.title")}>
@@ -25,7 +27,7 @@ export function BuildHero() {
           <span className="sr-only">{tCommon("publicNav.opensInNewTab")}</span>
         </Button>
       </div>
-      <GuideTableOfContents entries={entries} />
+      <GuideTableOfContents entries={entries} resume={resume} />
     </GuideHero>
   );
 }

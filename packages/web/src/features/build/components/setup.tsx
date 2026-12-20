@@ -58,7 +58,7 @@ export function BuildSetup() {
     i * 2 + 2,
     i * 2 + 1,
   ]);
-  const moduleStep = isEsp32 ? 4 : 3;
+  const moduleStep = isEsp32 && !usingKit ? 4 : 3;
 
   return (
     <section
@@ -120,43 +120,52 @@ export function BuildSetup() {
           </div>
         </GuideSetupStep>
 
-        <GuideSetupStep
-          step={2}
-          label={t("setup.board.label")}
-          hint={
-            usingKit && (
-              <span className="inline-flex items-center gap-1.5">
-                <IconLock className="size-4 shrink-0" />
-                {t("setup.board.kitLocked")}
-              </span>
-            )
-          }
-        >
-          <div
-            role="radiogroup"
-            aria-label={t("setup.board.label")}
-            className="grid gap-2 sm:grid-cols-2"
-          >
-            {BOARD_TYPES.map((type) => (
-              <OptionCard
-                key={type}
-                icon={BOARD_ICONS[type]}
-                title={BOARD_INFO[type].displayName}
-                description={t(`setup.board.${type}.description`)}
-                badge={
-                  type === RECOMMENDED_BOARD_TYPE
-                    ? t("setup.recommended")
-                    : undefined
-                }
-                selected={boardType === type}
-                disabled={usingKit}
-                onSelect={() => updateSetup({ boardType: type })}
+        {usingKit ? (
+          <GuideSetupStep step={2} label={t("setup.board.label")}>
+            <p className="flex max-w-2xl items-start gap-2 rounded-lg bg-card px-3 py-2 text-sm/relaxed">
+              <IconLock
+                aria-hidden
+                className="mt-0.5 size-4 shrink-0 text-foreground/70"
               />
-            ))}
-          </div>
-        </GuideSetupStep>
+              <span>
+                <span className="font-medium">
+                  {t("setup.board.kitSummary", {
+                    board: BOARD_INFO[KIT_BOARD_TYPE].displayName,
+                  })}
+                </span>{" "}
+                <span className="text-foreground/70">
+                  {t("setup.board.kitLocked")}
+                </span>
+              </span>
+            </p>
+          </GuideSetupStep>
+        ) : (
+          <GuideSetupStep step={2} label={t("setup.board.label")}>
+            <div
+              role="radiogroup"
+              aria-label={t("setup.board.label")}
+              className="grid gap-2 sm:grid-cols-2"
+            >
+              {BOARD_TYPES.map((type) => (
+                <OptionCard
+                  key={type}
+                  icon={BOARD_ICONS[type]}
+                  title={BOARD_INFO[type].displayName}
+                  description={t(`setup.board.${type}.description`)}
+                  badge={
+                    type === RECOMMENDED_BOARD_TYPE
+                      ? t("setup.recommended")
+                      : undefined
+                  }
+                  selected={boardType === type}
+                  onSelect={() => updateSetup({ boardType: type })}
+                />
+              ))}
+            </div>
+          </GuideSetupStep>
+        )}
 
-        {isEsp32 && (
+        {isEsp32 && !usingKit && (
           <GuideSetupStep step={3} label={t("setup.mount.label")}>
             <div
               role="radiogroup"
@@ -175,7 +184,6 @@ export function BuildSetup() {
                       : undefined
                   }
                   selected={mountType === type}
-                  disabled={usingKit}
                   onSelect={() => updateSetup({ mountType: type })}
                 />
               ))}

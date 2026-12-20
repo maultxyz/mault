@@ -7,13 +7,19 @@ import {
 } from "@/components/ui/popover";
 import { useActiveSectionId } from "@/hooks/use-active-section-id";
 import { GUIDE_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/guide";
+import { GuideKeepScreenOnSwitch } from "@/components/guide/guide-keep-screen-on-switch";
 import type {
+  GuideResumeLinkProps,
   GuideSidebarTocProps,
   GuideTableOfContentsProps,
   GuideTocListProps,
 } from "@/lib/interfaces/guide";
 import { cn } from "@/lib/utils";
-import { IconCircleCheckFilled, IconListDetails } from "@tabler/icons-react";
+import {
+  IconCircleCheckFilled,
+  IconListDetails,
+  IconPlayerPlay,
+} from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -71,7 +77,27 @@ function GuideTocList({ entries, activeEntryId, onNavigate }: GuideTocListProps)
   );
 }
 
-export function GuideSidebarToc({ entries }: GuideSidebarTocProps) {
+function GuideResumeLink({ resume, onNavigate }: GuideResumeLinkProps) {
+  const { t } = useTranslation("common");
+
+  return (
+    <a
+      href={`#${resume.anchorId}`}
+      onClick={onNavigate}
+      className="mb-2 flex items-start gap-2 rounded-lg bg-primary/10 px-2.5 py-2 text-sm text-primary transition-colors hover:bg-primary/15 motion-reduce:transition-none dark:bg-primary/20 dark:text-primary-foreground"
+    >
+      <IconPlayerPlay aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0">
+        <span className="block font-medium">
+          {t("guide.resume", { number: resume.number })}
+        </span>
+        <span className="block truncate text-foreground/70">{resume.title}</span>
+      </span>
+    </a>
+  );
+}
+
+export function GuideSidebarToc({ entries, resume }: GuideSidebarTocProps) {
   const { t } = useTranslation("common");
   const entryIds = useMemo(() => entries.map((entry) => entry.id), [entries]);
   const activeEntryId = useActiveSectionId(
@@ -84,12 +110,17 @@ export function GuideSidebarToc({ entries }: GuideSidebarTocProps) {
       <p className="mb-1.5 px-2 font-heading text-sm font-medium text-foreground/70">
         {t("guide.contents")}
       </p>
+      {resume && <GuideResumeLink resume={resume} />}
       <GuideTocList entries={entries} activeEntryId={activeEntryId} />
+      <GuideKeepScreenOnSwitch className="mt-4 border-t pt-4" />
     </>
   );
 }
 
-export function GuideTableOfContents({ entries }: GuideTableOfContentsProps) {
+export function GuideTableOfContents({
+  entries,
+  resume,
+}: GuideTableOfContentsProps) {
   const { t } = useTranslation("common");
   const inlineRef = useRef<HTMLElement>(null);
   const [inlineVisible, setInlineVisible] = useState(true);
@@ -116,7 +147,13 @@ export function GuideTableOfContents({ entries }: GuideTableOfContentsProps) {
         <p className="mb-1 border-b px-2 pt-1 pb-2 font-heading text-sm font-medium text-foreground/70">
           {t("guide.contents")}
         </p>
+        {resume && (
+          <div className="px-0.5 pt-1.5">
+            <GuideResumeLink resume={resume} />
+          </div>
+        )}
         <GuideTocList entries={entries} />
+        <GuideKeepScreenOnSwitch className="mt-1.5 border-t pt-2.5 pb-1" />
       </nav>
       {!inlineVisible && (
         <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 lg:hidden">
@@ -135,10 +172,17 @@ export function GuideTableOfContents({ entries }: GuideTableOfContentsProps) {
               sideOffset={8}
               className="max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto p-1.5 text-sm"
             >
+              {resume && (
+                <GuideResumeLink
+                  resume={resume}
+                  onNavigate={() => setOpen(false)}
+                />
+              )}
               <GuideTocList
                 entries={entries}
                 onNavigate={() => setOpen(false)}
               />
+              <GuideKeepScreenOnSwitch className="mt-1.5 border-t pt-2.5 pb-1" />
             </PopoverContent>
           </Popover>
         </div>

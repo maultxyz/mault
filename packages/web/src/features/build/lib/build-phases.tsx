@@ -80,6 +80,7 @@ export function buildPhases(
     ? [
         {
           key: "print-scanner-platform",
+          title: t("assembly.phases.print.steps.printScannerPlatform.title"),
           text: t("assembly.phases.print.steps.printScannerPlatform.text"),
           note: t("assembly.phases.print.steps.printScannerPlatform.note"),
           reference: (
@@ -91,6 +92,7 @@ export function buildPhases(
         },
         {
           key: "scanner-platform-parts",
+          title: t("assembly.phases.print.steps.scannerPlatformParts.title"),
           text: t("assembly.phases.print.steps.scannerPlatformParts.text"),
           reference: <ScannerPlatformPartGuide />,
         },
@@ -100,6 +102,7 @@ export function buildPhases(
     ? [
         {
           key: "assemble-scanner-platform",
+          title: t("assembly.phases.assembleModules.steps.assembleScannerPlatform.title"),
           text: t(
             "assembly.phases.assembleModules.steps.assembleScannerPlatform.text",
           ),
@@ -109,6 +112,7 @@ export function buildPhases(
         },
         {
           key: "assemble-scanner-frame",
+          title: t("assembly.phases.assembleModules.steps.assembleScannerFrame.title"),
           text: t(
             "assembly.phases.assembleModules.steps.assembleScannerFrame.text",
           ),
@@ -118,12 +122,14 @@ export function buildPhases(
         },
         {
           key: "assemble-scanner-shelf",
+          title: t("assembly.phases.assembleModules.steps.assembleScannerShelf.title"),
           text: t(
             "assembly.phases.assembleModules.steps.assembleScannerShelf.text",
           ),
         },
         {
           key: "place-auto-feeder",
+          title: t("assembly.phases.assembleModules.steps.placeAutoFeeder.title"),
           text: t(
             "assembly.phases.assembleModules.steps.placeAutoFeeder.text",
           ),
@@ -138,11 +144,13 @@ export function buildPhases(
     {
       key: "print",
       title: t("assembly.phases.print.title"),
+      layout: "printQueue",
       icon: IconCube,
       intro: isPi ? <p>{t("pi.mount")}</p> : <PrintPartsModel />,
       steps: [
         {
           key: "print-sorting-module",
+          title: t("assembly.phases.print.steps.printSortingModule.title", { count: sortingModules }),
           modelParts: ["sortingModule"],
           text: (
             <Trans
@@ -176,17 +184,25 @@ export function buildPhases(
         },
         {
           key: "print-feeder-module",
+          title: t("assembly.phases.print.steps.printFeederModule.title"),
           modelParts: ["feederModule"],
           text: t("assembly.phases.print.steps.printFeederModule.text"),
           note: t("assembly.phases.print.steps.printFeederModule.alternativesNote"),
         },
         {
           key: "print-sorting-module-shroud",
+          title: t("assembly.phases.print.steps.printSortingModuleShroud.title"),
           modelParts: ["shroud"],
           text: t("assembly.phases.print.steps.printSortingModuleShroud.text"),
         },
         {
           key: "print-plate-base",
+          title: t("assembly.phases.print.steps.printPlateBase.title", {
+            threeTall: breakoutSupportHeight
+              ? baseSupportPieces.threeTall - 1
+              : baseSupportPieces.threeTall,
+            oneTall: baseSupportPieces.oneTall,
+          }),
           modelParts: [
             "baseSupportTall",
             "baseSupportShort",
@@ -215,6 +231,9 @@ export function buildPhases(
         },
         {
           key: "print-module-pins",
+          title: t("assembly.phases.print.steps.printModulePins.title", {
+            count: modulePins.total,
+          }),
           text: t("assembly.phases.print.steps.printModulePins.text", {
             modules: moduleCount,
             count: modulePins.total,
@@ -225,6 +244,11 @@ export function buildPhases(
         },
         {
           key: "print-plate-base-bottom",
+          title: t(
+            isEsp32Breakout
+              ? "assembly.phases.print.steps.printPlateBaseBottom.esp32BreakoutTitle"
+              : "assembly.phases.print.steps.printPlateBaseBottom.esp32OrArduinoTitle",
+          ),
           modelParts: ["circuitBoardPlate"],
           text: t(
             isEsp32Breakout
@@ -234,16 +258,21 @@ export function buildPhases(
         },
         {
           key: "print-servo-controller-plate",
+          title: t("assembly.phases.print.steps.printServoControllerPlate.title"),
           modelParts: ["servoControllerPlate"],
           text: t("assembly.phases.print.steps.printServoControllerPlate.text"),
         },
         {
           key: "print-end-plate",
+          title: t("assembly.phases.print.steps.printEndBottom.title"),
           modelParts: ["endPlate"],
           text: t("assembly.phases.print.steps.printEndBottom.text"),
         },
         {
           key: "print-generic-base",
+          title: t("assembly.phases.print.steps.printGenericBase.title", {
+            count: genericBase,
+          }),
           modelParts: ["genericPlate"],
           text: t("assembly.phases.print.steps.printGenericBase.text", {
             modules: moduleCount,
@@ -253,6 +282,7 @@ export function buildPhases(
         },
         {
           key: "print-bins-plate",
+          title: t("assembly.phases.print.steps.printBinsPlate.title"),
           modelParts: ["binsPlate"],
           text: t("assembly.phases.print.steps.printBinsPlate.text"),
           note:
@@ -262,17 +292,20 @@ export function buildPhases(
         },
         {
           key: "print-end-bin-plate",
+          title: t("assembly.phases.print.steps.printEndBinPlate.title"),
           modelParts: ["endBinPlate"],
           text: t("assembly.phases.print.steps.printEndBinPlate.text"),
         },
         {
           key: "print-optional-plates",
+          title: t("assembly.phases.print.steps.printOptionalPlates.title"),
           modelParts: ["optionalPlate"],
           text: t("assembly.phases.print.steps.printOptionalPlates.text"),
         },
         ...scannerPlatformPrintSteps,
         {
           key: "dry-fit",
+          title: t("assembly.phases.print.steps.dryFit.title"),
           text: t("assembly.phases.print.steps.dryFit.text"),
           images: ["/instructions/v5.jpg"],
         },
@@ -294,6 +327,10 @@ export function buildPhases(
       steps: [
         {
           key: "mount-module-servos",
+          title: t("assembly.phases.assembleModules.steps.mountModuleServos.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountModuleServos.needs", {
+            count: moduleCount * 3,
+          }),
           text: t(
             "assembly.phases.assembleModules.steps.mountModuleServos.text",
             { modules: moduleCount, count: moduleCount * 3 },
@@ -301,6 +338,8 @@ export function buildPhases(
         },
         {
           key: "mount-bottom-flapper",
+          title: t("assembly.phases.assembleModules.steps.mountBottomFlapper.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountBottomFlapper.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.mountBottomFlapper.text",
           ),
@@ -315,6 +354,8 @@ export function buildPhases(
         },
         {
           key: "mount-side-flappers",
+          title: t("assembly.phases.assembleModules.steps.mountSideFlappers.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountSideFlappers.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.mountSideFlappers.text",
           ),
@@ -329,6 +370,8 @@ export function buildPhases(
         },
         {
           key: "mount-pusher-arm",
+          title: t("assembly.phases.assembleModules.steps.mountPusherArm.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountPusherArm.needs"),
           text: t("assembly.phases.assembleModules.steps.mountPusherArm.text"),
           images: [
             "/instructions/pusher_disassembled.jpg",
@@ -338,6 +381,10 @@ export function buildPhases(
         },
         {
           key: "mount-module-ir",
+          title: t("assembly.phases.assembleModules.steps.mountModuleIr.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountModuleIr.needs", {
+            count: moduleCount,
+          }),
           text: t("assembly.phases.assembleModules.steps.mountModuleIr.text", {
             modules: moduleCount,
           }),
@@ -345,17 +392,23 @@ export function buildPhases(
         },
         {
           key: "fit-feeder-orings",
+          title: t("assembly.phases.assembleModules.steps.fitFeederOrings.title"),
+          needs: t("assembly.phases.assembleModules.steps.fitFeederOrings.needs"),
           text: t("assembly.phases.assembleModules.steps.fitFeederOrings.text"),
           note: t("assembly.phases.assembleModules.steps.fitFeederOrings.note"),
           images: ["/instructions/roller_o_rings_mounted.jpg"],
         },
         {
           key: "mount-roller-horn",
+          title: t("assembly.phases.assembleModules.steps.mountRollerHorn.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountRollerHorn.needs"),
           text: t("assembly.phases.assembleModules.steps.mountRollerHorn.text"),
           note: t("assembly.phases.assembleModules.steps.mountRollerHorn.note"),
         },
         {
           key: "mount-feeder-servo",
+          title: t("assembly.phases.assembleModules.steps.mountFeederServo.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountFeederServo.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.mountFeederServo.text",
           ),
@@ -363,6 +416,8 @@ export function buildPhases(
         },
         {
           key: "fit-hopper-roller-orings",
+          title: t("assembly.phases.assembleModules.steps.fitHopperRollerOrings.title"),
+          needs: t("assembly.phases.assembleModules.steps.fitHopperRollerOrings.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.fitHopperRollerOrings.text",
           ),
@@ -372,6 +427,8 @@ export function buildPhases(
         },
         {
           key: "mount-hopper-roller",
+          title: t("assembly.phases.assembleModules.steps.mountHopperRoller.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountHopperRoller.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.mountHopperRoller.text",
           ),
@@ -382,12 +439,16 @@ export function buildPhases(
         },
         {
           key: "calibrate-hopper-roller",
+          title: t("assembly.phases.assembleModules.steps.calibrateHopperRoller.title"),
+          needs: t("assembly.phases.assembleModules.steps.calibrateHopperRoller.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.calibrateHopperRoller.text",
           ),
         },
         {
           key: "mount-hopper-riser",
+          title: t("assembly.phases.assembleModules.steps.mountHopperRiser.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountHopperRiser.needs"),
           text: t(
             "assembly.phases.assembleModules.steps.mountHopperRiser.text",
           ),
@@ -398,6 +459,8 @@ export function buildPhases(
         },
         {
           key: "mount-hopper-ir",
+          title: t("assembly.phases.assembleModules.steps.mountHopperIr.title"),
+          needs: t("assembly.phases.assembleModules.steps.mountHopperIr.needs"),
           text: t("assembly.phases.assembleModules.steps.mountHopperIr.text"),
           note: t("assembly.phases.assembleModules.steps.mountHopperIr.note"),
           images: ["/instructions/feeder_ir_sensor_mounted.jpg"],
@@ -414,6 +477,7 @@ export function buildPhases(
           ? [
               {
                 key: "flash-in-browser",
+                title: t("assembly.phases.firmware.steps.flashInBrowser.title"),
                 text: <FlashInBrowserStep />,
                 note: t("assembly.phases.firmware.steps.flashInBrowser.note"),
               },
@@ -421,6 +485,7 @@ export function buildPhases(
           : []),
         {
           key: "download-code",
+          title: t("assembly.phases.firmware.steps.downloadCode.title"),
           text: (
             <Trans
               t={t}
@@ -443,6 +508,7 @@ export function buildPhases(
           ? [
               {
                 key: "install-esp32-core",
+                title: t("assembly.phases.firmware.steps.installEsp32Core.title"),
                 text: t("assembly.phases.firmware.steps.installEsp32Core.text"),
                 note: t("assembly.phases.firmware.steps.installEsp32Core.note"),
               },
@@ -451,6 +517,7 @@ export function buildPhases(
         isEsp32Family
           ? {
               key: "install-libraries",
+              title: t("assembly.phases.firmware.steps.installLibraries.title"),
               text: t("assembly.phases.firmware.steps.installLibraries.text"),
               note: t(
                 "assembly.phases.firmware.steps.installLibrariesEsp32.note",
@@ -458,6 +525,7 @@ export function buildPhases(
             }
           : {
               key: "install-libraries",
+              title: t("assembly.phases.firmware.steps.installLibraries.title"),
               text: t(
                 "assembly.phases.firmware.steps.installLibrariesUnoR4.text",
               ),
@@ -468,16 +536,19 @@ export function buildPhases(
         isEsp32Family
           ? {
               key: "upload-sketch",
+              title: t("assembly.phases.firmware.steps.uploadSketch.title"),
               text: t("assembly.phases.firmware.steps.uploadSketchEsp32.text"),
               note: t("assembly.phases.firmware.steps.uploadSketchEsp32.note"),
             }
           : {
               key: "upload-sketch",
+              title: t("assembly.phases.firmware.steps.uploadSketch.title"),
               text: t("assembly.phases.firmware.steps.uploadSketch.text"),
               note: t("assembly.phases.firmware.steps.uploadSketch.note"),
             },
         {
           key: "confirm-ready",
+          title: t("assembly.phases.firmware.steps.confirmReady.title"),
           text: t("assembly.phases.firmware.steps.confirmReady.text"),
         },
       ],
@@ -491,6 +562,9 @@ export function buildPhases(
       steps: [
         {
           key: "wire-i2c",
+          title: t("assembly.phases.wireAndCalibrate.steps.wireI2c.title", {
+            board: board.shortName,
+          }),
           text: t("assembly.phases.wireAndCalibrate.steps.wireI2c.text", {
             board: board.shortName,
           }),
@@ -504,6 +578,7 @@ export function buildPhases(
         },
         {
           key: "wire-servos",
+          title: t("assembly.phases.wireAndCalibrate.steps.wireServos.title"),
           text: t("assembly.phases.wireAndCalibrate.steps.wireServos.text", {
             count: moduleCount * 3 + 1,
             lastChannel: moduleCount * 3 - 1,
@@ -513,6 +588,8 @@ export function buildPhases(
         },
         {
           key: "wire-sensors",
+          title: t("assembly.phases.wireAndCalibrate.steps.wireSensors.title"),
+          needs: t("assembly.phases.wireAndCalibrate.steps.wireSensors.needs"),
           text: t("assembly.phases.wireAndCalibrate.steps.wireSensors.text", {
             count: moduleCount + 1,
           }),
@@ -523,6 +600,8 @@ export function buildPhases(
         },
         {
           key: "wire-power",
+          title: t("assembly.phases.wireAndCalibrate.steps.wirePower.title"),
+          needs: t("assembly.phases.wireAndCalibrate.steps.wirePower.needs"),
           text: t("assembly.phases.wireAndCalibrate.steps.wirePower.text", {
             board: board.shortName,
           }),
@@ -531,6 +610,11 @@ export function buildPhases(
         },
         {
           key: isPi ? "connect-pi" : "connect-serial",
+          title: isPi
+            ? t("pi.connectTitle")
+            : t("assembly.phases.wireAndCalibrate.steps.connectSerial.title", {
+                board: board.shortName,
+              }),
           text: isPi
             ? t("pi.connect")
             : t(
@@ -542,6 +626,7 @@ export function buildPhases(
         },
         {
           key: "install-horns",
+          title: t("assembly.phases.wireAndCalibrate.steps.installHorns.title"),
           text: t("assembly.phases.wireAndCalibrate.steps.installHorns.text", {
             count: moduleCount * 3,
           }),
@@ -549,6 +634,7 @@ export function buildPhases(
         },
         {
           key: "calibrate-modules",
+          title: t("assembly.phases.wireAndCalibrate.steps.calibrateModules.title"),
           text: t(
             "assembly.phases.wireAndCalibrate.steps.calibrateModules.text",
           ),
@@ -561,6 +647,8 @@ export function buildPhases(
         },
         {
           key: "adjust-ir",
+          title: t("assembly.phases.wireAndCalibrate.steps.adjustIr.title"),
+          needs: t("assembly.phases.wireAndCalibrate.steps.adjustIr.needs"),
           text: t("assembly.phases.wireAndCalibrate.steps.adjustIr.text", {
             count: moduleCount + 1,
           }),
@@ -568,6 +656,7 @@ export function buildPhases(
         },
         {
           key: "check-ir",
+          title: t("assembly.phases.wireAndCalibrate.steps.checkIr.title"),
           text: t("assembly.phases.wireAndCalibrate.steps.checkIr.text", {
             count: moduleCount + 1,
           }),
@@ -575,6 +664,7 @@ export function buildPhases(
         },
         {
           key: "calibrate-feeder",
+          title: t("assembly.phases.wireAndCalibrate.steps.calibrateFeeder.title"),
           text: t(
             "assembly.phases.wireAndCalibrate.steps.calibrateFeeder.text",
           ),
@@ -587,6 +677,7 @@ export function buildPhases(
         },
         {
           key: "test-bins",
+          title: t("assembly.phases.wireAndCalibrate.steps.testBins.title"),
           text: t("assembly.phases.wireAndCalibrate.steps.testBins.text", {
             count: moduleCount * 2 + 1,
           }),
@@ -600,10 +691,12 @@ export function buildPhases(
       steps: [
         {
           key: "load-hopper",
+          title: t("assembly.phases.loadRun.steps.loadHopper.title"),
           text: t("assembly.phases.loadRun.steps.loadHopper.text"),
         },
         {
           key: "full-pass",
+          title: t("assembly.phases.loadRun.steps.fullPass.title"),
           text: t("assembly.phases.loadRun.steps.fullPass.text"),
         },
       ],
@@ -620,6 +713,7 @@ export function buildPhases(
     if (wiring) {
       wiring.steps.unshift({
         key: "install-pi",
+        title: t("pi.installTitle"),
         text: (
           <a
             className="text-primary underline"

@@ -382,6 +382,19 @@
       "copy": "Kopieren",
       "copied": "In die Zwischenablage kopiert",
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+    },
+    "step": {
+      "current": "Du bist hier",
+      "completeAndAdvance": "Erledigt, nächster Schritt"
+    },
+    "resume": "Weiter bei Schritt {{number}}",
+    "keepScreenOn": "Bildschirm anlassen",
+    "photos": {
+      "open": "Foto öffnen: {{photo}}",
+      "previous": "Vorheriges Foto",
+      "next": "Nächstes Foto",
+      "position": "{{current}} von {{total}}",
+      "openFullSize": "In voller Größe öffnen"
     }
   },
   "validation": {

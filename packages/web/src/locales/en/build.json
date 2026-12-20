@@ -47,7 +47,8 @@
       },
       "orange-pi-zero4": {
         "description": "GPIO header · Linux host and controller"
-      }
+      },
+      "kitSummary": "{{board}} on its breakout board."
     },
     "mount": {
       "label": "ESP32 mounting",
@@ -504,57 +505,73 @@
           "printSortingModule": {
             "text": "Print Plate 1 \"Sorting Module - Print to Need\" {{count}} times, once per sorting module, from the <mesh>MakerWorld model</mesh> (or re-export from <source>Card Sorter.f3d</source>). Each print is one complete module: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) and pusher servo horn.",
             "alternativesNote": "Optional: Plate 2 \"Alternative Horns\" has loose fit and snug fit versions of every servo horn, for servos whose shafts fit the standard horns too tightly or too loosely.",
-            "autoFeederAlert": "You chose an auto feeder, so the parts here leave out the printed feeder, its shroud and the tallest column of base supports. The scanner platform your feeder sits on has its own print steps further down, just before the dry fit."
+            "autoFeederAlert": "You chose an auto feeder, so the parts here leave out the printed feeder, its shroud and the tallest column of base supports. The scanner platform your feeder sits on has its own print steps further down, just before the dry fit.",
+            "title": "Plate 1: Sorting Module ×{{count}}"
           },
           "printFeederModule": {
             "text": "Print Plate 3 \"Feeder Module\" once, regardless of module count: feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) and feeder ramp (steep). The feeder ramp is required for reliable feeding, so print it even though it's a separate piece.",
-            "alternativesNote": "If roller servo horn (MG90S) fits your feeder servo too tightly or too loosely, print roller servo horn, roller servo horn (loose fit) or roller servo horn (snug fit) from Plate 2 \"Alternative Horns\" instead. Using the optional ball bearings? Print Plate 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) and feed roller (bearing version)) in place of the feeder base and roller."
+            "alternativesNote": "If roller servo horn (MG90S) fits your feeder servo too tightly or too loosely, print roller servo horn, roller servo horn (loose fit) or roller servo horn (snug fit) from Plate 2 \"Alternative Horns\" instead. Using the optional ball bearings? Print Plate 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) and feed roller (bearing version)) in place of the feeder base and roller.",
+            "title": "Plate 3: Feeder Module ×1"
           },
           "printSortingModuleShroud": {
-            "text": "Print Plate 5 \"Sorting Module Shroud\" once: the camera shroud that sits over the stacked modules, plus the phone mount and two camera mounts. You only need the mount for the camera you use."
+            "text": "Print Plate 5 \"Sorting Module Shroud\" once: the camera shroud that sits over the stacked modules, plus the phone mount and two camera mounts. You only need the mount for the camera you use.",
+            "title": "Plate 5: Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
             "text": "Print a scanner platform for your auto feeder to sit on. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
-            "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. The feeder can hang up to 6 mm past each edge, and counts round up from there. The width is always an odd number of panels, so it rounds up to the next odd count."
+            "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. The feeder can hang up to 6 mm past each edge, and counts round up from there. The width is always an odd number of panels, so it rounds up to the next odd count.",
+            "title": "Scanner platform, sized to your feeder"
           },
           "scannerPlatformParts": {
-            "text": "The platform is a grid of dovetailed panels, and each kind has its own place:"
+            "text": "The platform is a grid of dovetailed panels, and each kind has its own place:",
+            "title": "Check where each platform panel goes"
           },
           "printPlateBase": {
             "text": "For {{modules}} sorting modules, print {{threeTall}} tall bases (3 units high) and {{oneTall}} short bases (1 unit high) from Plate 6 \"Base Support - Print to Need\". The tall base is base frame module (tall, open) with its 2 base panels, and the short base is base frame module. Each print has one of each, so print only the pieces you still need. The modules stack in a staircase, so each added tier needs one more unit of height than the tier above it. Mix the two heights to build up each tier.",
             "breakoutText": "For {{modules}} sorting modules, print {{threeTall}} tall bases (3 units high) and {{oneTall}} short bases (1 unit high) from Plate 6 \"Base Support - Print to Need\". The tall base is base frame module (tall, open) with its 2 base panels, and the short base is base frame module. Each print has one of each, so print only the pieces you still need. Plate 14 \"ESP 32 Breakout\" counts as one more tall base: its base frame module (tall, open) takes one base panel and the base panel esp, which leaves room for the breakout board. The modules stack in a staircase, so each added tier needs one more unit of height than the tier above it. Mix the two heights to build up each tier.",
-            "alternativeNote": "Optional: Plate 18 \"Alternative Panel\" has base panel finger hole to swap in for either base panel."
+            "alternativeNote": "Optional: Plate 18 \"Alternative Panel\" has base panel finger hole to swap in for either base panel.",
+            "title": "Plate 6: {{threeTall}} tall and {{oneTall}} short base supports"
           },
           "printPlateBaseBottom": {
             "esp32OrArduino": "Print your board plate from Plate 16 \"Circuit Boards\": Arduino mount plate (with standoffs) for an Arduino Uno R4, or ESP32 mount plate (with slots) for a bare ESP32 board. Print only the one for your board.",
-            "esp32Breakout": "Print Plate 14 \"ESP 32 Breakout\" once instead of a Plate 16 board plate. Its ESP32 breakout mount plate holds the ESP32 on its breakout board, and the same print has the panelled tall base and 10 module alignment pins."
+            "esp32Breakout": "Print Plate 14 \"ESP 32 Breakout\" once instead of a Plate 16 board plate. Its ESP32 breakout mount plate holds the ESP32 on its breakout board, and the same print has the panelled tall base and 10 module alignment pins.",
+            "esp32OrArduinoTitle": "Plate 16: Board plate ×1",
+            "esp32BreakoutTitle": "Plate 14: ESP 32 Breakout ×1"
           },
           "printServoControllerPlate": {
-            "text": "Print Plate 7 \"Servo Controller Plates\" once: servo controller mount plate, plus folding wing left and folding wing right."
+            "text": "Print Plate 7 \"Servo Controller Plates\" once: servo controller mount plate, plus folding wing left and folding wing right.",
+            "title": "Plate 7: Servo Controller Plates ×1"
           },
           "printEndBottom": {
-            "text": "Print Plate 8 \"End Plate\" once: end mount plate, plus folding wing left, folding wing right and folding wing end."
+            "text": "Print Plate 8 \"End Plate\" once: end mount plate, plus folding wing left, folding wing right and folding wing end.",
+            "title": "Plate 8: End Plate ×1"
           },
           "printGenericBase": {
             "text": "For {{modules}} sorting modules, print Plate 9 \"Generic Plate - Print to Need\" {{count}} times. Each print is one blank mount plate with a folding wing left and folding wing right.",
-            "alternativeNote": "Optional: Plate 13 \"Optional - Regular Bin Holders\" has fixed wings (bin wing left, bin wing right and bin wing end) to use instead of the folding wings on Plates 7, 8 and 9."
+            "alternativeNote": "Optional: Plate 13 \"Optional - Regular Bin Holders\" has fixed wings (bin wing left, bin wing right and bin wing end) to use instead of the folding wings on Plates 7, 8 and 9.",
+            "title": "Plate 9: Generic Plate ×{{count}}"
           },
           "printBinsPlate": {
             "text": "Print Plate 10 \"Bins\" twice. Each print has 3 bins: card bin large, card bin medium and card bin small. Plate 20 \"Additional Bins\" has a card bin XL if you need a bigger bin.",
-            "risersNote": "If you're using more than 3 modules, you may need the module riser from Plate 15 \"Bin Riser\" to raise the back two bins high enough."
+            "risersNote": "If you're using more than 3 modules, you may need the module riser from Plate 15 \"Bin Riser\" to raise the back two bins high enough.",
+            "title": "Plate 10: Bins ×2"
           },
           "printEndBinPlate": {
-            "text": "Print Plate 11 \"End Bin\" once: end card tray."
+            "text": "Print Plate 11 \"End Bin\" once: end card tray.",
+            "title": "Plate 11: End Bin ×1"
           },
           "printModulePins": {
             "text": "Print {{count}} module alignment pin pieces for {{modules}} sorting modules: {{top}} for the tops and {{front}} for the fronts of the base pieces. Plate 6 \"Base Support - Print to Need\" has 16 per print (Plate 14 has 10 more), so print just the pins from it until you have enough. Each base piece takes 4 pins on top, and each unit of height takes 2 on the front, except the top unit of each column. The pins join the base pieces together and hold the sorting modules on the base.",
-            "glueAlert": "Glue the pins into the supports. Dry-fit the base pieces and sorting modules with the pins first, then once everything lines up, super glue each module alignment pin into place."
+            "glueAlert": "Glue the pins into the supports. Dry-fit the base pieces and sorting modules with the pins first, then once everything lines up, super glue each module alignment pin into place.",
+            "title": "Plate 6: {{count}} module alignment pins"
           },
           "dryFit": {
-            "text": "Dry-fit each module housing before inserting any electronics. Sand or adjust any tight servo pockets now."
+            "text": "Dry-fit each module housing before inserting any electronics. Sand or adjust any tight servo pockets now.",
+            "title": "Dry-fit every module housing"
           },
           "printOptionalPlates": {
-            "text": "Optional: Plate 12 \"Optional Facades\" has the frame front plate and three frame back plates (frame back plate, frame back plate (feeder) and frame back plate (Arduino)). Plate 17 \"Hopper Weights\" has card weight v2 and card weight (small) to press the stack down, and Plate 19 \"Hopper Accessories\" has the hopper extension for a taller stack."
+            "text": "Optional: Plate 12 \"Optional Facades\" has the frame front plate and three frame back plates (frame back plate, frame back plate (feeder) and frame back plate (Arduino)). Plate 17 \"Hopper Weights\" has card weight v2 and card weight (small) to press the stack down, and Plate 19 \"Hopper Accessories\" has the hopper extension for a taller stack.",
+            "title": "Plates 12, 17 and 19: optional extras"
           }
         }
       },
@@ -565,18 +582,22 @@
             "text": "Easiest option: install the firmware straight from this browser.",
             "button": "Flash from browser",
             "unsupported": "(Needs a Chromium-based browser such as Chrome or Edge.)",
-            "note": "Plug the ESP32-S3 into your computer by its left USB-C port (labeled USB) first. Works on a brand new ESP32-S3. If the flash succeeds, skip the rest of this phase: the steps below are the manual Arduino IDE route."
+            "note": "Plug the ESP32-S3 into your computer by its left USB-C port (labeled USB) first. Works on a brand new ESP32-S3. If the flash succeeds, skip the rest of this phase: the steps below are the manual Arduino IDE route.",
+            "title": "Flash from this browser"
           },
           "downloadCode": {
             "text": "Download the code from the <repo>GitHub repository</repo> (Code → Download ZIP) and unzip it, then open the firmware folder with the Arduino IDE (File → Open → firmware/main/main.ino).",
-            "note": "The Arduino IDE needs a sketch to live in a folder with the same name, so open main.ino from inside firmware/main rather than moving it elsewhere."
+            "note": "The Arduino IDE needs a sketch to live in a folder with the same name, so open main.ino from inside firmware/main rather than moving it elsewhere.",
+            "title": "Download the code"
           },
           "installEsp32Core": {
             "text": "In the Arduino IDE, add the ESP32 board index URL (File → Preferences → Additional boards manager URLs): https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json, then install \"esp32 by Espressif Systems\" from the Boards Manager.",
-            "note": "This pulls down a few hundred MB (the whole Xtensa toolchain) and takes a few minutes."
+            "note": "This pulls down a few hundred MB (the whole Xtensa toolchain) and takes a few minutes.",
+            "title": "Install the ESP32 board package"
           },
           "installLibraries": {
-            "text": "In the Arduino IDE, install the ArduinoJson, Adafruit PWM Servo Driver, and Adafruit NeoPixel libraries."
+            "text": "In the Arduino IDE, install the ArduinoJson, Adafruit PWM Servo Driver, and Adafruit NeoPixel libraries.",
+            "title": "Install the libraries"
           },
           "installLibrariesEsp32": {
             "note": "Library Manager → search each by name. Bluetooth support ships with the ESP32 core you just installed, so no extra Bluetooth library is needed."
@@ -587,14 +608,16 @@
           },
           "uploadSketch": {
             "text": "Select board \"Arduino UNO R4 WiFi\" (or \"Arduino UNO R4 Minima\" if that's the one you have), select the correct port, then upload firmware/main/main.ino.",
-            "note": "Picking the exact board matters: Bluetooth is only compiled in when the WiFi board is selected."
+            "note": "Picking the exact board matters: Bluetooth is only compiled in when the WiFi board is selected.",
+            "title": "Upload the firmware"
           },
           "uploadSketchEsp32": {
             "text": "Plug the board into your computer using its left USB-C port (labeled USB, not UART). Select board \"ESP32S3 Dev Module\", set Tools → USB Mode to \"Hardware CDC and JTAG\" and USB CDC On Boot to \"Enabled\", select the correct port, then upload firmware/main/main.ino.",
             "note": "Both USB settings are required: without them the board doesn't show up on its native USB port, and the in-app browser flasher can't reliably reset it into bootloader mode without a BOOT-button press. The tradeoff is that the board enumerates under a generic Espressif name instead of \"Mault Card Sorter\". The sketch already has the ESP32-S3 pin layout (see the IR_PINS comment in main.ino)."
           },
           "confirmReady": {
-            "text": "Open the Serial Monitor at 9600 baud and confirm you see {\"status\":\"ready\"} after the board resets."
+            "text": "Open the Serial Monitor at 9600 baud and confirm you see {\"status\":\"ready\"} after the board resets.",
+            "title": "Check the board reports ready"
           }
         }
       },
@@ -606,66 +629,96 @@
         },
         "steps": {
           "mountModuleServos": {
-            "text": "Install the bottom, paddle and pusher servos, all 180° positional SG90s, into each of the {{modules}} module housings (sorting module base from Plate 1): {{count}} servos in total."
+            "text": "Install the bottom, paddle and pusher servos, all 180° positional SG90s, into each of the {{modules}} module housings (sorting module base from Plate 1): {{count}} servos in total.",
+            "title": "Fit the servos into each module",
+            "needs": "{{count}}× SG90 180° positional servo"
           },
           "mountBottomFlapper": {
             "text": "Assemble the bottom paddle from the Plate 1 pieces: screw bottom paddle to bottom paddle linkage, then the linkage to bottom paddle servo horn. Screw the assembled bottom paddle into the module housing with 2 M2×6 screws.",
-            "note": "This paddle is the module's floor. It opens to drop a card to the next module."
+            "note": "This paddle is the module's floor. It opens to drop a card to the next module.",
+            "title": "Assemble and mount the bottom paddle",
+            "needs": "bottom paddle, bottom paddle linkage, bottom paddle servo horn, 2× M2×6 screw"
           },
           "mountSideFlappers": {
             "text": "Assemble the side paddles from the Plate 1 pieces: screw left paddle to left paddle linkage and right paddle to right paddle linkage, then both linkages to side paddles servo horn (one set per module). Screw the assembled side paddles into the module housing with 4 M2×6 screws.",
-            "note": "One servo drives both side paddles, so they open and close as a pair."
+            "note": "One servo drives both side paddles, so they open and close as a pair.",
+            "title": "Assemble and mount the side paddles",
+            "needs": "left and right paddles, left and right paddle linkages, side paddles servo horn, 4× M2×6 screw"
           },
           "mountPusherArm": {
-            "text": "Assemble the pusher from the Plate 1 pieces: screw card pusher left and card pusher right to the two pusher linkage pieces, then both linkages to pusher servo horn. Screw the assembled pusher into the module housing with two M2×8 screws."
+            "text": "Assemble the pusher from the Plate 1 pieces: screw card pusher left and card pusher right to the two pusher linkage pieces, then both linkages to pusher servo horn. Screw the assembled pusher into the module housing with two M2×8 screws.",
+            "title": "Assemble and mount the pusher",
+            "needs": "card pusher left and right, 2× pusher linkage, pusher servo horn, 2× M2×8 screw"
           },
           "fitFeederOrings": {
             "text": "Fit the 6 feeder O-rings (20 mm ID) onto the roller from Plate 3.",
-            "note": "These give the roller grip on the card face. Space them evenly along the roller's length."
+            "note": "These give the roller grip on the card face. Space them evenly along the roller's length.",
+            "title": "Fit the O-rings on the feeder roller",
+            "needs": "6× O-ring (20 mm ID), roller"
           },
           "mountRollerHorn": {
             "text": "Put roller servo horn (MG90S) (Plate 3) into the hole in feeder base (flat). From the other side, press the shaft of the continuous-rotation feeder servo into the horn and screw them together with the horn screw.",
-            "note": "The horn is the small piece that fits the servo shaft. Neither roller part has \"servo\" printed on it."
+            "note": "The horn is the small piece that fits the servo shaft. Neither roller part has \"servo\" printed on it.",
+            "title": "Fit the feeder servo to the roller horn",
+            "needs": "roller servo horn (MG90S), feeder base (flat), continuous-rotation servo and its horn screw"
           },
           "mountFeederServo": {
-            "text": "Slide the roller, the larger part, onto the horn and push it until it seats in place, so the servo turns it. Then screw the servo to feeder base (flat)."
+            "text": "Slide the roller, the larger part, onto the horn and push it until it seats in place, so the servo turns it. Then screw the servo to feeder base (flat).",
+            "title": "Mount the roller and the feeder servo",
+            "needs": "roller, feeder base (flat)"
           },
           "fitHopperRollerOrings": {
             "text": "Fit the 4 hopper O-rings (9.2 mm ID) onto the hopper idler roller (small) (Plate 3).",
-            "note": "Same as the feeder roller, these give it grip on the card face."
+            "note": "Same as the feeder roller, these give it grip on the card face.",
+            "title": "Fit the O-rings on the hopper roller",
+            "needs": "4× O-ring (9.2 mm ID), hopper idler roller (small)"
           },
           "mountHopperRoller": {
             "text": "Install the hopper idler roller (small) into place on the hopper (both Plate 3) with 2 M3×8 screws and 2 M3 washers.",
-            "note": "The roller should be stiff once mounted. It should not free-roll."
+            "note": "The roller should be stiff once mounted. It should not free-roll.",
+            "title": "Mount the hopper idler roller",
+            "needs": "hopper, hopper idler roller (small), 2× M3×8 screw, 2× M3 washer"
           },
           "calibrateHopperRoller": {
-            "text": "Fit the spring and M3×25 screw, then tighten the screw until it pokes out from the bottom of the mounting point. Slowly back it off until the hopper feeds only 1 card at a time."
+            "text": "Fit the spring and M3×25 screw, then tighten the screw until it pokes out from the bottom of the mounting point. Slowly back it off until the hopper feeds only 1 card at a time.",
+            "title": "Set the hopper to feed one card at a time",
+            "needs": "spring, M3×25 screw"
           },
           "mountHopperRiser": {
             "text": "Install the feeder ramp (steep) (Plate 3) on the back of the hopper.",
-            "requiredAlert": "Required: don't skip the feeder ramp. The feeder doesn't feed cards reliably without it."
+            "requiredAlert": "Required: don't skip the feeder ramp. The feeder doesn't feed cards reliably without it.",
+            "title": "Fit the feeder ramp",
+            "needs": "feeder ramp (steep)"
           },
           "mountModuleIr": {
-            "text": "Fix one IR sensor at the gate of each module (1-{{modules}}) with 1 M2×6 screw each, aimed across the card path."
+            "text": "Fix one IR sensor at the gate of each module (1-{{modules}}) with 1 M2×6 screw each, aimed across the card path.",
+            "title": "Fix an IR sensor at each module gate",
+            "needs": "{{count}}× IR sensor, {{count}}× M2×6 screw"
           },
           "mountHopperIr": {
             "text": "Fix the remaining IR sensor in the hopper throat, just above the feeder, with 1 M2×6 screw.",
-            "note": "This one tells the feeder when the hopper is empty. Placement matters more than the module sensors."
+            "note": "This one tells the feeder when the hopper is empty. Placement matters more than the module sensors.",
+            "title": "Fix the hopper IR sensor",
+            "needs": "IR sensor, M2×6 screw"
           },
           "assembleScannerPlatform": {
             "text": "Lay out the scanner platform panels before joining them: corners at the four corners, far end edges along the far end, side edges along both sides, interior panels in the middle and along the sorter end, and your board panel in the spot you chose. Then slide the dovetails together one row at a time.",
-            "note": "Two corners and the side edges on the second side are the same parts turned 180°, so check each dovetail lines up before pressing it in."
+            "note": "Two corners and the side edges on the second side are the same parts turned 180°, so check each dovetail lines up before pressing it in.",
+            "title": "Join the platform base"
           },
           "assembleScannerFrame": {
             "text": "Stand a tower on each corner of the base layer. Join each girder's pieces end to end, tab into slot, and lay one girder across the tops of the towers at the far end and one at the sorter end. Then fit the joists into the slots in the girders: one 9.5 mm in from each outer edge and one on every seam between deck panels.",
-            "note": "The calculator's frame table lists how many of each girder and joist piece your platform size needs. The top of the deck always ends up 189 mm above the table, so the scanner's exit lines up with the sorter at any platform size."
+            "note": "The calculator's frame table lists how many of each girder and joist piece your platform size needs. The top of the deck always ends up 189 mm above the table, so the scanner's exit lines up with the sorter at any platform size.",
+            "title": "Build the platform frame"
           },
           "assembleScannerShelf": {
-            "text": "Build the deck from the deck panels the same way as the base, following the deck diagram, then set it on the frame with its corners over the towers."
+            "text": "Build the deck from the deck panels the same way as the base, following the deck diagram, then set it on the frame with its corners over the towers.",
+            "title": "Build the deck and set it on the frame"
           },
           "placeAutoFeeder": {
             "text": "Mount your controller board on its board panel before the frame goes on. Set the auto feeder on the deck with its card exit facing the sorter, then line the exit up with the sorter's card entry.",
-            "note": "Run a few cards through before scanning to check each one lands cleanly in the sorter."
+            "note": "Run a few cards through before scanning to check each one lands cleanly in the sorter.",
+            "title": "Place the auto feeder"
           }
         }
       },
@@ -675,33 +728,42 @@
           "wireI2c": {
             "text": "Wire the PCA9685 to the {{board}}'s I²C bus (SDA/SCL) and logic power/GND.",
             "note": "Use the table below.",
-            "bendPinsNote": "The PCA9685's header pins point straight out to the side. You may need to bend them 90° upward so they clear the panel and stay easy to reach when wiring to the {{board}}."
+            "bendPinsNote": "The PCA9685's header pins point straight out to the side. You may need to bend them 90° upward so they clear the panel and stay easy to reach when wiring to the {{board}}.",
+            "title": "Wire the servo driver to the {{board}}"
           },
           "wireServos": {
             "text": "Wire all {{count}} servos into PCA9685 channels 0–{{lastChannel}} and 15 per the channel map. The feeder always takes the last channel.",
-            "note": "Wire channels in the side of the base, with zip-tie points, keep the cables tidy."
+            "note": "Wire channels in the side of the base, with zip-tie points, keep the cables tidy.",
+            "title": "Plug in the servos"
           },
           "wireSensors": {
             "text": "Wire the {{count}} IR sensors to the digital pins in the table below. Module gates and the hopper throat sensor don't all fall on consecutive pins.",
-            "note": "The sensors share power and ground: join the {{count}} power wires into one and the {{count}} ground wires into one, using Wago connectors, a breadboard or solder. You'll set each sensor's range in a later step."
+            "note": "The sensors share power and ground: join the {{count}} power wires into one and the {{count}} ground wires into one, using Wago connectors, a breadboard or solder. You'll set each sensor's range in a later step.",
+            "title": "Wire the IR sensors",
+            "needs": "Wago connectors, a breadboard or solder"
           },
           "wirePower": {
             "text": "Bring the external 6V supply into the PCA9685 V+/GND terminal, and tie its ground to the {{board}}'s ground.",
-            "note": "Skipping the common ground is the #1 cause of servos that twitch but never move correctly."
+            "note": "Skipping the common ground is the #1 cause of servos that twitch but never move correctly.",
+            "title": "Connect servo power",
+            "needs": "regulated 6V supply rated for at least 3A"
           },
           "connectSerial": {
-            "text": "Connect the {{board}} to the app via Web Serial, then open /app/calibrate."
+            "text": "Connect the {{board}} to the app via Web Serial, then open /app/calibrate.",
+            "title": "Connect the {{board}} to the app"
           },
           "connectSerialEsp32": {
             "text": "Plug the {{board}} into your computer using its left USB-C port (labeled USB, not UART), connect it to the app via Web Serial, then open /app/calibrate."
           },
           "calibrateModules": {
             "text": "Module by module, set the open and closed positions of the bottom paddle and the side paddles, and the left, neutral and right positions of the pusher.",
-            "note": "For the pusher's left and right positions, swing the arm toward the inner wall but stop before it touches, about 15-16% away from neutral. The pusher doesn't need to hit the wall to fling the card, and pressing against it strains the servo. The app warns you past 16%."
+            "note": "For the pusher's left and right positions, swing the arm toward the inner wall but stop before it touches, about 15-16% away from neutral. The pusher doesn't need to hit the wall to fling the card, and pressing against it strains the servo. The app warns you past 16%.",
+            "title": "Calibrate each module"
           },
           "installHorns": {
             "text": "In the setup wizard (Set up your sorter), install the horns one servo at a time, each with its paddle or pusher arm already fitted. Bottom paddle and side paddles: move the slider to 90%, then press the horn onto the servo shaft with the paddle in its closed position. Pusher: move the slider to 50%, then press the horn onto the shaft. Secure each horn with its horn screw, for all {{count}} module servos.",
-            "note": "The wizard opens the first time the sorter connects, and any time from the help (?) menu on /app/calibrate. A horn fitted off-center biases the whole linkage. The exact positions get fine-tuned in the next step."
+            "note": "The wizard opens the first time the sorter connects, and any time from the help (?) menu on /app/calibrate. A horn fitted off-center biases the whole linkage. The exact positions get fine-tuned in the next step.",
+            "title": "Fit the servo horns"
           },
           "calibrateFeeder": {
             "text": "In the Feeder panel, tune feed speed, pulse/pause timing and settle duration against your actual hopper.",
@@ -712,18 +774,23 @@
                 "setSpringScrew": "Turn the spring screw until a single card slides through with no drag, but two stacked cards won't fit.",
                 "setFastSpeed": "Set the feed speed high. Each card should snap out in one quick motion, like a tablecloth whipped out from under a set table."
               }
-            }
+            },
+            "title": "Tune the feeder"
           },
           "adjustIr": {
             "text": "Set all {{count}} IR sensors to see a card 1 inch (2.5 cm) in front of them. With the board powered, use a small screwdriver on the screw of each sensor's blue box (the potentiometer). First turn it until the sensor's indicator LED goes off with nothing in front of it. Then hold a card 1 inch in front of the sensor and turn the screw slowly back the other way until the LED just comes on.",
-            "note": "Check it by pulling the card back to about 2 inches (5 cm): the LED should go off again. If it stays on, back the screw off a little. A sensor set too far reaches past the card path and reports cards that aren't there."
+            "note": "Check it by pulling the card back to about 2 inches (5 cm): the LED should go off again. If it stays on, back the screw off a little. A sensor set too far reaches past the card path and reports cards that aren't there.",
+            "title": "Set the IR sensor range",
+            "needs": "small screwdriver, a card"
           },
           "checkIr": {
             "text": "In the IR Sensors panel, hold a card in front of each of the {{count}} sensors and confirm it reports the card, then clears when you take the card away.",
-            "note": "If a sensor doesn't trigger, or triggers with nothing in front of it, repeat the previous step for that sensor."
+            "note": "If a sensor doesn't trigger, or triggers with nothing in front of it, repeat the previous step for that sensor.",
+            "title": "Check every IR sensor"
           },
           "testBins": {
-            "text": "With Bin Routing, send a test card to each of the {{count}} bins in turn and confirm it lands correctly."
+            "text": "With Bin Routing, send a test card to each of the {{count}} bins in turn and confirm it lands correctly.",
+            "title": "Test every bin"
           }
         }
       },
@@ -731,13 +798,27 @@
         "title": "Load and run",
         "steps": {
           "loadHopper": {
-            "text": "Load the hopper and confirm the feeder stops pulsing once the hopper IR reads empty."
+            "text": "Load the hopper and confirm the feeder stops pulsing once the hopper IR reads empty.",
+            "title": "Load the hopper"
           },
           "fullPass": {
-            "text": "Run a full scan-to-bin pass end to end before leaving the unit unattended."
+            "text": "Run a full scan-to-bin pass end to end before leaving the unit unattended.",
+            "title": "Run a full pass"
           }
         }
       }
+    },
+    "needsLabel": "You need:",
+    "watchChapter": "Watch: {{chapter}}",
+    "printQueue": {
+      "showDetails": "Show details for {{step}}",
+      "hideDetails": "Hide details for {{step}}"
+    },
+    "complete": {
+      "title": "Your sorter is built",
+      "description": "Every step is ticked. Open Mault, choose a collection and start sorting.",
+      "openApp": "Open Mault",
+      "discord": "Share it on Discord"
     }
   },
   "optionalBadge": "Optional",
@@ -865,7 +946,9 @@
     "requirements": "Use a supported Linux installation, storage and power supply appropriate for your Pi model, GPIO jumper wires, and a supported USB camera. Raspberry Pi models need the 40-pin GPIO header. The Pi hosts Mault and controls the sorter directly.",
     "boardNotes": "The Pi hosts Mault and controls the sorter directly. Raspberry Pi models require the 40-pin GPIO header.",
     "overview": "Use one I²C bus for the PCA9685 and {{count}} digital inputs for the IR sensors. The {{board}} supplies the PCA9685 logic power and connects to its logic GND. The separate servo power supply plugs into the barrel adapter; the adapter’s positive and negative leads connect to PCA9685 <pin>V+</pin> and <pin>GND</pin>. The servo supply does not come from the Pi.",
-    "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND."
+    "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND.",
+    "installTitle": "Install Mault on the Pi",
+    "connectTitle": "Open Mault and pick the built-in sorter"
   },
   "calibrationStartingValues": {
     "title": "Starting values",

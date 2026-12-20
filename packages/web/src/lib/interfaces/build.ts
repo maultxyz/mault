@@ -51,7 +51,9 @@ export interface BomGroup {
 
 export interface BuildStep {
   key: string;
+  title: string;
   text: ReactNode;
+  needs?: string;
   note?: ReactNode;
   alert?: ReactNode;
   images?: string[];
@@ -67,6 +69,29 @@ export interface BuildPhase {
   steps: BuildStep[];
   intro?: ReactNode;
   video?: BuildVideo;
+  layout?: BuildPhaseLayout;
+}
+
+export type BuildPhaseLayout = "steps" | "printQueue";
+
+export interface BuildStepRowProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
+  isCurrent: boolean;
+  onToggle: () => void;
+  onCompleteAndAdvance: () => void;
+  videoChapter?: BuildVideoChapter;
+  onWatchChapter?: (chapter: BuildVideoChapter) => void;
+}
+
+export interface BuildPrintQueueRowProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
+  isCurrent: boolean;
+  onToggle: () => void;
+  onCompleteAndAdvance: () => void;
 }
 
 export interface BuildVideoChapter {
@@ -86,7 +111,16 @@ export interface BuildVideo {
 }
 
 export interface PhaseVideoProps {
+  id: string;
   video: BuildVideo;
+  activeChapterKey: BuildVideoChapterKey;
+  isAutoplaying: boolean;
+  onSelectChapter: (chapter: BuildVideoChapter) => void;
+}
+
+export interface PhaseVideoSelection {
+  chapterKey: BuildVideoChapterKey;
+  isAutoplaying: boolean;
 }
 
 export type Esp32MountType = "breakout" | "bare";
@@ -261,7 +295,10 @@ export interface BuildStepSmallImage {
 
 export interface PrintPartImagesProps {
   parts: readonly SorterPrintPart[];
+  size?: PrintPartImageSize;
 }
+
+export type PrintPartImageSize = "default" | "thumbnail";
 
 export interface PrintPartEntry {
   part: SorterPrintPart;

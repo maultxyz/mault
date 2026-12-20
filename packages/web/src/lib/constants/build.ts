@@ -15,6 +15,8 @@ import type {
   BuildSetupState,
   BuildVideo,
   BuildVideoChapter,
+  BuildVideoChapterKey,
+  PrintPartImageSize,
   AutoFeederPreset,
   CalibrationStartingValueGroup,
   Esp32MountType,
@@ -110,6 +112,40 @@ export const BUILD_TABLE_HEADER_ROW_CLASS = "bg-foreground/10";
 
 export const BUILD_PARTS_ANCHOR = "parts";
 export const BUILD_ASSEMBLY_ANCHOR = "assembly";
+
+export const BUILD_COMPLETION_ANCHOR = "build-complete";
+
+export const PRINT_PART_IMAGE_SIZE_CLASS: Record<PrintPartImageSize, string> = {
+  default: "size-20 sm:size-28",
+  thumbnail: "size-12",
+};
+
+export const BUILD_STEP_VIDEO_CHAPTERS: Partial<Record<string, BuildVideoChapterKey>> = {
+  "mount-module-servos": "sortingModule",
+  "mount-bottom-flapper": "sortingModule",
+  "mount-side-flappers": "sortingModule",
+  "mount-pusher-arm": "sortingModule",
+  "mount-module-ir": "sortingModule",
+  "fit-feeder-orings": "feederModule",
+  "mount-roller-horn": "feederModule",
+  "mount-feeder-servo": "feederModule",
+  "fit-hopper-roller-orings": "feederModule",
+  "mount-hopper-roller": "feederModule",
+  "calibrate-hopper-roller": "feederModule",
+  "mount-hopper-riser": "feederModule",
+  "mount-hopper-ir": "feederModule",
+  "wire-i2c": "completeAssembly",
+  "wire-servos": "completeAssembly",
+  "wire-sensors": "completeAssembly",
+  "wire-power": "completeAssembly",
+  "connect-serial": "calibration",
+  "install-horns": "calibration",
+  "calibrate-modules": "calibration",
+  "adjust-ir": "calibration",
+  "check-ir": "calibration",
+  "calibrate-feeder": "calibration",
+  "test-bins": "calibration",
+};
 export const BUILD_WIRING_ANCHOR = "wiring";
 
 export const PRINT_PART_IMAGE_SIZE = 320;

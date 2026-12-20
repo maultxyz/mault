@@ -1,6 +1,7 @@
 import { GuidePage } from "@/components/guide/guide-page";
 import { GuidePinnedSelections } from "@/components/guide/guide-pinned-selections";
 import { GuideSidebarToc } from "@/components/guide/guide-table-of-contents";
+import { useBuildResumeTarget } from "@/features/build/api/use-build-resume-target";
 import { useBuildToc } from "@/features/build/api/use-build-toc";
 import { useBuildSelectionItems } from "@/features/build/api/use-build-selection-items";
 import { BuildAssembly } from "@/features/build/components/assembly";
@@ -16,6 +17,7 @@ export default function BuildGuidePage() {
   const { t } = useTranslation("build");
   const { t: tCommon } = useTranslation("common");
   const tocEntries = useBuildToc();
+  const resume = useBuildResumeTarget();
   const selectionItems = useBuildSelectionItems();
   usePageMeta({
     title: t("meta.title"),
@@ -26,7 +28,7 @@ export default function BuildGuidePage() {
   return (
     <GuidePage
       footer={<GuideFooter showOpenSourceLink showSignInLink />}
-      sidebar={<GuideSidebarToc entries={tocEntries} />}
+      sidebar={<GuideSidebarToc entries={tocEntries} resume={resume} />}
       sidebarLabel={tCommon("guide.contents")}
     >
       <GuidePinnedSelections
