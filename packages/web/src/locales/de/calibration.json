@@ -1044,5 +1044,16 @@
     "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Du kannst die Helligkeit trotzdem ändern und speichern.",
     "previewFailed": "Der Sortierer hat die Beleuchtung nicht bestätigt. Prüfe, ob der LED-Streifen an GPIO 14 angeschlossen ist, und aktualisiere die Firmware des Sortierers.",
     "unsupported": "Dieser Sortierer kann keinen LED-Streifen steuern. Die Beleuchtung braucht Firmware {{version}} oder neuer auf einem Arduino- oder ESP32-Board."
+  },
+  "tof": {
+    "title": "Time-of-Flight-Kalibrierung",
+    "referenceDistance": "Referenzentfernung",
+    "accuracyThreshold": "Genauigkeitsschwelle",
+    "sensors": "ToF-Sensoren",
+    "sensorPosition": "Position",
+    "irFallback": "IR-Fallback-Module",
+    "module": "Modul {{number}}",
+    "irCalibration": "IR-Kalibrierung",
+    "irPotentiometerNote": "Mit IR-Potentiometer kalibrieren (Firmware hartcodiert)"
   }
 }

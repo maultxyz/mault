@@ -19,9 +19,24 @@ const servoCalibrationSchema = z.object({
   paddleOpenDelay: z.number().default(DEFAULT_CALIBRATION.paddleOpenDelay),
 });
 
+export const toFSensorSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  position: z.number(),
+  enabled: z.boolean(),
+});
+
+export const toFCalibrationSchema = z.object({
+  sensors: z.array(toFSensorSchema),
+  referenceDistance: z.number(),
+  calibrationDate: z.string().datetime(),
+  accuracyThreshold: z.number(),
+});
+
 const moduleConfigSchema = z.object({
   moduleNumber: z.number().int().positive(),
   calibration: servoCalibrationSchema,
+  tofCalibration: toFCalibrationSchema.optional(),
 });
 
 const feederCalibrationSchema = z.object({

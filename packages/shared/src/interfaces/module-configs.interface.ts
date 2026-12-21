@@ -1,3 +1,5 @@
+import type { ToFCalibration } from "./tof-calibration.interface";
+
 export interface ServoCalibration {
   bottomClosed: number;
   bottomOpen: number;
@@ -14,6 +16,7 @@ export interface ServoCalibration {
 export interface ModuleConfig {
   moduleNumber: number;
   calibration: ServoCalibration;
+  tofCalibration?: ToFCalibration;
 }
 
 export type ChannelLayout = "legacy" | "standard";
