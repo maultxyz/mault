@@ -1,5 +1,10 @@
-import type { BusinessOverviewSalesChannel, SalesChannel, SoldSalesChannel } from "@magic-vault/shared";
-import type { SelectToggleOptions } from "@/lib/interfaces/cards";
+import type {
+  AutoRepriceRun,
+  BusinessOverviewSalesChannel,
+  SalesChannel,
+  SoldSalesChannel,
+} from "@magic-vault/shared";
+import type { CollectionCardReference, SelectToggleOptions } from "@/lib/interfaces/cards";
 import type { ICON_BADGE_TONE_CLASS } from "@/lib/constants/ui";
 import type {
   BUSINESS_MOBILE_PAGE_VIEWS,
@@ -476,6 +481,12 @@ export interface PriceChangeAmountCellProps {
   change: CardSellPriceChange;
 }
 
+export interface PriceChangeMobileListProps {
+  entries: CardSellPriceChange[];
+  reasonOf: (change: CardSellPriceChange) => string;
+  onOpenCard: (card: CollectionCardReference) => void;
+}
+
 export interface PriceChangeDelta {
   amount: number;
   ratio: number | null;
@@ -819,4 +830,15 @@ export type BusinessActionRefresh = "orders" | "intake" | "pricing" | "accuracy"
 
 export interface BusinessActionOptions {
   refreshes?: readonly BusinessActionRefresh[];
+}
+
+export interface AutoRepriceAlertState {
+  alert: AutoRepriceRun | null;
+  isMarkingSeen: boolean;
+  markSeen: (run: AutoRepriceRun) => void;
+}
+
+export interface AutoRepriceAlertTraySectionProps {
+  autoRepriceAlert: AutoRepriceAlertState;
+  onNavigate: () => void;
 }

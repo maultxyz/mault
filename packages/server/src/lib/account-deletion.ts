@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { authProvider } from "../auth";
 import { authQuery, db } from "../db";
 import {
+  autoRepriceAlertViews,
   cardReservations,
   customerStatusMessages,
   discordUserLinks,
@@ -74,6 +75,9 @@ export async function deleteUserAccount(userId: string): Promise<void> {
   await db
     .delete(featureHighlightViews)
     .where(eq(featureHighlightViews.userId, userId));
+  await db
+    .delete(autoRepriceAlertViews)
+    .where(eq(autoRepriceAlertViews.userId, userId));
   await deleteUserPushDevices(userId);
   await db
     .update(tradeOffers)

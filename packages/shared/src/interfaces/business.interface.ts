@@ -48,6 +48,14 @@ export interface SellPriceConfig {
   autoRepriceAfterPriceSync: boolean;
   rulesUpdatedAt: string | null;
   lastRepricedAt: string | null;
+  lastAutoReprice: AutoRepriceRun | null;
+}
+
+export type AutoRepriceAlertSeenInput = Pick<AutoRepriceRun, "repricedAt">;
+
+export interface AutoRepriceRun {
+  repricedAt: string;
+  changedCount: number;
 }
 
 export interface BusinessSettings {
@@ -56,7 +64,7 @@ export interface BusinessSettings {
   permissions: BusinessPermissions;
 }
 
-export type SellPriceConfigUpdate = Omit<SellPriceConfig, "rulesUpdatedAt" | "lastRepricedAt">;
+export type SellPriceConfigUpdate = Omit<SellPriceConfig, "rulesUpdatedAt" | "lastRepricedAt" | "lastAutoReprice">;
 
 export interface BusinessSettingsUpdate {
   buylist: BuylistConfig;

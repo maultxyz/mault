@@ -1397,6 +1397,10 @@
       "handScanDing": {
         "name": "Ding after every hand scan",
         "description": "While hand-scanning (desktop web, mobile web and the app): a short ding plays as soon as each card is identified, so you can put down the next card without looking at the screen. Cards that aren't identified keep their own lower sound."
+      },
+      "autoRepriceAlerts": {
+        "name": "Automatic repricing alerts",
+        "description": "When the nightly automatic repricing changes sell prices, people who can see the price change history get a notification in the bell (desktop web, mobile web and the app) and, if they turned it on, a push notification in the app. Opening it shows Buy and sell > Pricing > Price changes, which this also adds on phones. Needs Price change history on as well."
       }
     },
     "rolloutAge": {

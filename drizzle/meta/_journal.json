@@ -2094,6 +2094,13 @@
       "when": 1797788081893,
       "tag": "0298_aberrant_sentry",
       "breakpoints": true
+    },
+    {
+      "idx": 299,
+      "version": "7",
+      "when": 1797889028441,
+      "tag": "0299_auto_reprice_alert_views",
+      "breakpoints": true
     }
   ]
 }
