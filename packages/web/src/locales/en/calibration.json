@@ -1044,16 +1044,5 @@
     "offlineHint": "Connect the sorter to preview the lights. You can still change and save the brightness.",
     "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
     "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
-  },
-  "tof": {
-    "title": "Time-of-Flight Calibration",
-    "referenceDistance": "Reference Distance",
-    "accuracyThreshold": "Accuracy Threshold",
-    "sensors": "ToF Sensors",
-    "sensorPosition": "Position",
-    "irFallback": "IR Fallback Modules",
-    "module": "Module {{number}}",
-    "irCalibration": "IR Calibration",
-    "irPotentiometerNote": "Calibrate with IR Potentiometer (Firmware Hardcoded)"
   }
 }

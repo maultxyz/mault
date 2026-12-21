@@ -356,14 +356,6 @@ supporting Wi-Fi remote access.
 Firmware 2.14.0+ adds `"name"` to both the boot banner and the `getStatus`
 reply: the name it advertises over BLE (see `setName`).
 
-ToF-capable firmware adds `"tofMuxes"` and `"tofModules"` to both the boot
-banner and the `getStatus` reply:
-- `"tofMuxes"`: count of PCA9548A/TCA9548A I2C multiplexers detected on boot
-  (`0`, `1`, or `2`, probed across `0x70`-`0x77` after disabling PCA9685
-  All-Call at `0x70`).
-- `"tofModules"`: count of module slots with an active VL53L0X ToF sensor
-  detected behind those multiplexers.
-
 ### `setName` (firmware 2.14.0+)
 ```json
 {"setName": "Kitchen sorter"}
@@ -795,23 +787,13 @@ refused the token (set it up again with a fresh token).
 max module count for the active channel offset), `true` meaning a card
 is present. `hopper` is `true` while cards remain in the feeder stack.
 
-Any module or hopper slot with a detected VL53L0X ToF sensor is read via ToF
-automatically (using the hysteresis thresholds from
-`getToFConfig`/`setToFConfig`), while missing multiplexers or empty mux
-channels fall back per slot to the existing GPIO IR pins. Mixed ToF and IR
-setups therefore work transparently through `readIR` and the rest of the
-sorting commands.
-
 ### `detectModules` (ESP32 firmware 2.12.0+, Pi controller pi-0.2.0)
 ```json
 {"detectModules": true}
 ```
 → `{"status":"ok","modules":2,"sensors":[true,true,false,false,false]}`
 
-On ESP32, any addressable module slot backed by an active VL53L0X ToF sensor
-is reported as connected (`true`) directly before probing the GPIO IR pin.
-Slots without a ToF sensor still probe their IR pin to see whether a sensor
-is wired:
+Probes each addressable module's IR pin to see whether a sensor is wired:
 a pin reading LOW under the pull-up is a sensor seeing a card, otherwise
 the pin is switched to a pull-down for 2 ms and a sensor holds it HIGH
 while an empty pin drops LOW. `modules` counts wired sensors from module 1
@@ -828,70 +810,6 @@ physical validation on both boards.
 Boards without an internal pull-down (Uno R4) reply
 `{"error":"module detection unsupported"}`, and the app keeps the module
 count the user picked.
-
-### `readToF`
-```json
-{"readToF": true}
-```
-→ `{"status":"ok","muxes":[112],"mm":[42,8190,null,null,null],"hopperMm":38}`
-
-Returns raw distance readings from active VL53L0X ToF sensors behind any
-detected PCA9548A/TCA9548A I2C multiplexers.
-- `muxes`: array of detected multiplexer I2C addresses in decimal (`112`-`119`
-  for `0x70`-`0x77`, up to 2 multiplexers).
-- `mm`: one entry per addressable module (`maxModules` entries); the last
-  measured distance in mm (`8190` when no target is in range) for ToF-backed
-  slots, or `null` for slots using IR fallback.
-- `hopperMm`: distance in mm (`8190` when no target is in range) when a
-  VL53L0X is active on mux 0 channel 7, or `null` when the hopper uses its
-  GPIO IR pin.
-
-Channel mapping: mux 0 channels `0`-`4` map to modules `1`-`5`, mux 0 channel
-`7` maps to the hopper, and an optional second multiplexer (mux 1) channels
-`0`-`4` map to modules `6`-`10`. Not a motion command, so it still runs after
-an emergency stop. Older firmware answers `{"error":"unknown command"}`.
-
-### `getToFConfig`
-```json
-{"getToFConfig": true}
-```
-→ `{"status":"ok","presentThresholdMm":55,"clearThresholdMm":65,"timingBudgetUs":20000,"readTimeoutMs":25,"staleMs":250}`
-
-Returns the active ToF sensor thresholds and timing parameters. Not a motion
-command, so it still runs after an emergency stop. Older firmware answers
-`{"error":"unknown command"}`.
-
-### `setToFConfig`
-```json
-{
-  "setToFConfig": {
-    "presentThresholdMm": 55,
-    "clearThresholdMm": 65,
-    "timingBudgetUs": 20000,
-    "readTimeoutMs": 25,
-    "staleMs": 250
-  }
-}
-```
-Updates any subset of the ToF thresholds and timing parameters (omitted fields
-keep their current values). Passing `"reset": true` restores all defaults
-first, then applies any other fields present in the same object.
-
-| Field | Default | Clamp range | Meaning |
-| --- | --- | --- | --- |
-| `presentThresholdMm` | `55` | `10`-`500` | Distance (mm); a card reads present when `0 < mm < presentThresholdMm` |
-| `clearThresholdMm` | `65` | `presentThresholdMm`-`500` | Distance (mm); a card reads clear when `mm > clearThresholdMm` (hysteresis) |
-| `timingBudgetUs` | `20000` | `20000`-`200000` | VL53L0X measurement timing budget (microseconds) |
-| `readTimeoutMs` | `25` | `5`-`250` | VL53L0X I2C read timeout (ms) |
-| `staleMs` | `250` | `max(50, (timingBudgetUs / 1000) * 3)`-`5000` | Max age (ms) without a fresh reading before the firmware re-probes and restarts continuous ranging on that channel |
-| `reset` | `false` | boolean | When `true`, resets all fields to defaults before merging any other fields in the request |
-
-Unlike `setConfig`/`setFeederConfig`, `setToFConfig` persists immediately
-(ESP32 NVS namespace `"tof"`, Uno R4 EEPROM offset `1088`), and reapplies
-sensor timing to active VL53L0X channels when `timingBudgetUs` or
-`readTimeoutMs` changes. Not a motion command, so it still runs after an
-emergency stop. Replies with the sanitized config in the same shape as
-`getToFConfig`. Older firmware answers `{"error":"unknown command"}`.
 
 ### `route` (the normal per-card sorting command)
 ```json

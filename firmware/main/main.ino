@@ -6,7 +6,6 @@
 #include <ctype.h>
 #include <Adafruit_PWMServoDriver.h>
 #include <Adafruit_NeoPixel.h>
-#include <VL53L0X.h>
 #if defined(ARDUINO_ARCH_ESP32)
 #include "esp_mac.h"
 #include "esp_system.h"
@@ -370,11 +369,9 @@ int irPin(int module) {
 
 // Servo inrush can put a spike on a sensor line, so one read never decides:
 // two reads IR_CONFIRM_GAP_US apart must agree, and a third breaks a tie.
-// check for tof modules on each mux. 
 #define IR_CONFIRM_GAP_US 200
 
 bool cardPresent(int module) {
-  if (tofModuleActive(module)) return tofModulePresent(module);
   int pin = irPin(module);
   bool first = digitalRead(pin) == LOW;
   delayMicroseconds(IR_CONFIRM_GAP_US);
@@ -385,7 +382,6 @@ bool cardPresent(int module) {
 }
 
 bool hopperHasCards() {
-  if (tofHopperActive()) return tofHopperPresent();
   return digitalRead(IR_PIN_HOPPER) == LOW;
 }
 
@@ -403,7 +399,6 @@ bool hopperHasCards() {
 
 #if MODULE_DETECTION_SUPPORTED
 bool irSensorConnected(int module) {
-  if (tofModuleActive(module)) return true;
   int pin = irPin(module);
   if (digitalRead(pin) == LOW) return true;
   pinMode(pin, INPUT_PULLDOWN);
@@ -984,29 +979,14 @@ bool i2cAddressAnswers(uint8_t address) {
   return Wire.endTransmission() == 0;
 }
 
-void disablePca9685AllCall(uint8_t addr) {
-  Wire.beginTransmission(addr);
-  Wire.write((uint8_t)0x00);
-  if (Wire.endTransmission(false) != 0) return;
-  if (Wire.requestFrom(addr, (uint8_t)1) != 1) return;
-  uint8_t mode1 = Wire.read();
-  if ((mode1 & 0x01) == 0) return;
-  Wire.beginTransmission(addr);
-  Wire.write((uint8_t)0x00);
-  Wire.write((uint8_t)(mode1 & ~0x01));
-  Wire.endTransmission();
-}
-
 void initServoDriver() {
   pwm.begin();
   configureI2c();
   pwm.setPWMFreq(SERVO_PWM_FREQ);
-  disablePca9685AllCall(SERVO_DRIVER_I2C_ADDR);
   secondServoDriverPresent = i2cAddressAnswers(SECOND_SERVO_DRIVER_I2C_ADDR);
   if (secondServoDriverPresent) {
     pwm2.begin();
     pwm2.setPWMFreq(SERVO_PWM_FREQ);
-    disablePca9685AllCall(SECOND_SERVO_DRIVER_I2C_ADDR);
   }
   delay(10);
 }
@@ -1014,7 +994,6 @@ void initServoDriver() {
 void recoverServoDriver() {
   Wire.end();
   initServoDriver();
-  tofDeselectAllMuxes();
 }
 
 // A supply dip can also reset the PCA9685 itself, which silently drops it
@@ -1960,10 +1939,6 @@ void printStatus(Print& reply, bool live) {
   reply.print(secondServoDriverPresent ? 2 : 1);
   reply.print(F(",\"maxModules\":"));
   reply.print(maxModuleForOffset());
-  reply.print(F(",\"tofMuxes\":"));
-  reply.print(tofMuxCountValue());
-  reply.print(F(",\"tofModules\":"));
-  reply.print(tofActiveModuleCount());
   if (emergencyStopped) reply.print(F(",\"stopped\":true"));
   if (live) {
     reply.print(F(",\"uptimeMs\":"));
@@ -2006,7 +1981,6 @@ void pumpInput() {
 void runCommand(JsonDocument& doc, Print& reply) {
   // {"getStatus": true} — report readiness/version on demand; see
   // PROTOCOL.md for why the app sends this on every connection.
-  if (handleTofCommand(doc, reply)) return;
   if (isTrue(doc["getStatus"])) {
     printStatus(reply, true);
     return;
@@ -2412,7 +2386,6 @@ void setup() {
   for (int m = 0; m < MAX_MODULES; m++) pinMode(IR_PINS[m], INPUT_PULLUP);
   pinMode(IR_PIN_HOPPER, INPUT_PULLUP);
   ledsInit();
-  tofInit();
 
   // The PCA9685 can keep driving a stalled servo through an MCU reset, so a
   // brownout loop cuts every signal rather than just skipping the move. The
