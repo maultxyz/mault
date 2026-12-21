@@ -61,5 +61,33 @@ export const DEFAULT_FEEDER_CALIBRATION: FeederCalibration = {
   feedRetryCount: 1,
 };
 
+export const DEFAULT_TOF_CALIBRATION = {
+  sensors: [
+    {
+      id: "tof-0",
+      name: "Module 1",
+      position: 0,
+      enabled: true,
+    },
+    {
+      id: "tof-1",
+      name: "Module 2",
+      position: 50,
+      enabled: true,
+    },
+  ],
+  referenceDistance: 100,
+  calibrationDate: new Date().toISOString(),
+  accuracyThreshold: 5,
+};
+
+export const DEFAULT_TOF_SENSOR_SETTINGS = {
+  ledBrightness: 200,
+  sensorGain: 50,
+  integrationTime: 100,
+  targetDistance: 100,
+  calibrated: false,
+};
+
 export const FEED_RETRY_COUNT_MIN = 0;
 export const FEED_RETRY_COUNT_MAX = 5;

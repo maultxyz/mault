@@ -66,6 +66,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
+import {
+  tofCalibrationQueryOptions,
+  saveTofCalibration,
+} from "@/features/calibration/api/module-configs";
+import type { ToFCalibration } from "@magic-vault/shared";
 
 export function useCalibrationPage() {
   const { t } = useTranslation("calibration");
@@ -100,6 +105,9 @@ export function useCalibrationPage() {
   const { isLoading } = useQuery(modulesQueryOptions(device?.guid));
   const { isLoading: isDeviceLoading } = useQuery(
     devicesQueryOptions(activeOrg?.id),
+  );
+  const { data: tofCalibration } = useQuery(
+    tofCalibrationQueryOptions(device?.guid),
   );
   const moduleCount = useModuleCount();
   const modules = Array.from({ length: moduleCount }, (_, i) => i + 1);
@@ -960,9 +968,10 @@ export function useCalibrationPage() {
         configs,
         feederConfig,
         binRoutes,
+        tofCalibration,
       }),
     );
-  }, [channelLayout, moduleCount, configs, feederConfig, binRoutes]);
+  }, [channelLayout, moduleCount, configs, feederConfig, binRoutes, tofCalibration]);
 
   const [isImporting, setIsImporting] = useState(false);
 
