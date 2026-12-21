@@ -118,6 +118,10 @@ export function setScanPileScope(ownerKey: string, scope: ScanPileScope): void {
   writePile(ownerKey, { ...pile, scope });
 }
 
+export function clearScanPile(ownerKey: string): void {
+  writePile(ownerKey, { scope: null, cards: [] });
+}
+
 export async function scanPileImageDataUrl(imageUrl: string | undefined): Promise<string | undefined> {
   if (!imageUrl || imageUrl.startsWith(JPEG_DATA_URL_PREFIX)) return imageUrl;
   try {

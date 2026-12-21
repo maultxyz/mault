@@ -8082,11 +8082,18 @@
     "undo": "Annuler",
     "remove": "Retirer de la pile",
     "swapDescription": "Choisissez la bonne carte, ou retirez-la de la pile.",
+     "deletePile": "Supprimer la pile",
+    "deletePileConfirmTitle": "Supprimer toute la pile?",
+    "deletePileConfirmDescription": "Cela supprimera tous les {{count}} carte(s) de la pile. Cela ne peut pas être annulé.",
+    "deletePileCancel": "Annuler",
+    "deletePileDelete": "Supprimer ({{countdown}})",
+    "deletePileDeleteReady": "Supprimer",
     "noAlternatives": "Aucune autre correspondance pour cette carte.",
     "addBatchCards_one": "Ajouter {{count}} carte à la pile",
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
+
   },
   "units": {
     "milliseconds": "ms",
