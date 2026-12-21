@@ -16,7 +16,7 @@ export function FlashInBrowserStep() {
     <>
       {t("assembly.phases.firmware.steps.flashInBrowser.text")}{" "}
       {isSupported ? (
-        <Button onClick={() => setOpen(true)}>
+        <Button className="print:hidden" onClick={() => setOpen(true)}>
           {t("assembly.phases.firmware.steps.flashInBrowser.button")}
         </Button>
       ) : (

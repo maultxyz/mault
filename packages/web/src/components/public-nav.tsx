@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/drawer";
 import { useAuthSession } from "@/lib/auth";
 import { DISCORD_URL } from "@/lib/constants/links";
+import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
+import type { PublicNavProps } from "@/lib/interfaces/guide";
 import { cn } from "@/lib/utils";
 import { IconBrandDiscord, IconMenu2 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -21,7 +23,7 @@ import {
   DrawerPublicNavLinks,
 } from "@/components/public-nav-links";
 
-export function PublicNav() {
+export function PublicNav({ isFullWidth = false }: PublicNavProps) {
   const { t } = useTranslation("common");
   const { data, isPending } = useAuthSession();
   const isSignedIn = !isPending && !!data?.user;
@@ -31,7 +33,12 @@ export function PublicNav() {
   return (
     <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm">
       <SkipLink />
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+      <div
+        className={cn(
+          "flex h-14 items-center justify-between px-4",
+          isFullWidth ? GUIDE_PAGE_GUTTER_CLASS : "mx-auto max-w-6xl",
+        )}
+      >
         <div className="flex items-center gap-6">
           <BrandMark className="color-primary" />
           <DesktopPublicNavLinks />

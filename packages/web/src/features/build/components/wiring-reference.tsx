@@ -38,15 +38,20 @@ export function WireSwatch({ wire }: WireSwatchProps) {
   });
 
   return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "inline-block size-3 shrink-0 rounded-full ring-1 ring-foreground/40",
-        WIRE_COLOR_CLASSES[color],
-      )}
-    />
+    <>
+      <span
+        role="img"
+        aria-label={label}
+        title={label}
+        className={cn(
+          "inline-block size-3 shrink-0 rounded-full ring-1 ring-foreground/40",
+          WIRE_COLOR_CLASSES[color],
+        )}
+      />
+      <span aria-hidden className="ml-1.5 hidden print:inline">
+        {t(`wiring.colors.${color}`)}
+      </span>
+    </>
   );
 }
 
@@ -117,7 +122,7 @@ export function WiringReference({
         </div>
         <ButtonGroup
           aria-label={t("wiring.reference.viewMode")}
-          className="ml-auto"
+          className="ml-auto print:hidden"
         >
           {WIRING_VIEW_MODES.map((option) => {
             const Icon = WIRING_VIEW_MODE_ICONS[option];

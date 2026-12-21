@@ -6,7 +6,7 @@ export function GuideProgress({ label, done, total }: GuideProgressProps) {
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between font-heading text-sm font-medium tracking-widest text-foreground/70 uppercase tabular-nums">
+      <div className="mb-1.5 flex items-center justify-between font-heading text-sm font-medium text-foreground/70 tabular-nums">
         <span>{label}</span>
         <span>{pct}%</span>
       </div>

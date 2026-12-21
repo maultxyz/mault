@@ -4,6 +4,7 @@ import { MARKETING_INLINE_CODE_CLASS } from "@/lib/constants/marketing-pages";
 import { SELF_HOST_COMMANDS_ANCHOR } from "@/lib/constants/self-host";
 import type { SelfHostCommandReferenceProps } from "@/lib/interfaces/self-host";
 import { Trans, useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function SelfHostCommandReference({
   groups,
@@ -15,7 +16,7 @@ export function SelfHostCommandReference({
   return (
     <section
       id={SELF_HOST_COMMANDS_ANCHOR}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
+      className={GUIDE_SECTION_CLASS}
     >
       <GuideSectionHeader
         id={SELF_HOST_COMMANDS_ANCHOR}

@@ -36,7 +36,7 @@ export function BomGroupTable({
   return (
     <div id={bomGroupAnchorId(group.key)} className="scroll-mt-28">
       <div className="group/anchor mb-1.5 flex items-center gap-1">
-        <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground/70 uppercase">
+        <h3 className="font-heading text-sm font-semibold text-foreground/70">
           {t(`bom.groups.${group.key}.title`)}
         </h3>
         <AnchorLinkButton id={bomGroupAnchorId(group.key)} />
@@ -46,16 +46,16 @@ export function BomGroupTable({
           <thead>
             <tr className={BUILD_TABLE_HEADER_ROW_CLASS}>
               <th className="w-8 border-b px-2.5 py-1.5" />
-              <th className="w-16 border-b px-2.5 py-1.5 text-left text-sm font-semibold tracking-wide text-foreground/80 uppercase">
+              <th className="w-16 border-b px-2.5 py-1.5 text-left text-sm font-semibold text-foreground/80">
                 {t("bom.table.qty")}
               </th>
-              <th className="border-b px-2.5 py-1.5 text-left text-sm font-semibold tracking-wide text-foreground/80 uppercase">
+              <th className="border-b px-2.5 py-1.5 text-left text-sm font-semibold text-foreground/80">
                 {t("bom.table.part")}
               </th>
-              <th className="border-b px-2.5 py-1.5 text-left text-sm font-semibold tracking-wide text-foreground/80 uppercase">
+              <th className="border-b px-2.5 py-1.5 text-left text-sm font-semibold text-foreground/80">
                 {t("bom.table.notes")}
               </th>
-              <th className="w-12 border-b px-2.5 py-1.5 text-left text-sm font-semibold tracking-wide text-foreground/80 uppercase">
+              <th className="w-12 border-b px-2.5 py-1.5 text-left text-sm font-semibold text-foreground/80">
                 {t("bom.table.buy")}
               </th>
             </tr>

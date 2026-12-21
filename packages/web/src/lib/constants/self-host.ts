@@ -22,6 +22,8 @@ import {
 
 export const SELF_HOST_PATH = MARKETING_PAGE_PATHS.selfHost;
 
+export const SELF_HOST_COMPLETION_ANCHOR = "self-host-complete";
+
 export const SELF_HOST_SETUP_ANCHOR = "setup";
 
 export const SELF_HOST_COMMANDS_ANCHOR = "commands";
@@ -89,10 +91,13 @@ const NEON_MIGRATE = "pnpm --filter @magic-vault/server db:migrate";
 export const SELF_HOST_SECTIONS: SelfHostSection[] = [
   {
     key: "requirements",
+    kind: "prerequisites",
     steps: [
       {
         key: "docker",
         code: "docker compose version",
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
         when: { host: "compose" },
       },
       { key: "nodeNpx", when: { host: "compose" } },
@@ -129,7 +134,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "auth" },
       { key: "urls" },
       { key: "storage", when: { host: "coolify" } },
-      { key: "envCompose", when: { host: "compose" } },
+      { key: "envCompose", kind: "info", when: { host: "compose" } },
       {
         key: "clone",
         code: `git clone ${REPO_URL}.git\ncd mault\ncp .env.neon.example .env`,
@@ -147,9 +152,15 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "configure",
     when: { host: "compose" },
     steps: [
-      { key: "wizard", code: `${SELF_HOST_CLI} setup`, hasNote: true },
-      { key: "answers" },
-      { key: "files" },
+      {
+        key: "wizard",
+        code: `${SELF_HOST_CLI} setup`,
+        hasNote: true,
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
+      },
+      { key: "answers", kind: "info" },
+      { key: "files", kind: "info" },
     ],
   },
   {
@@ -159,6 +170,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "compose", code: REPO_URL },
       {
         key: "images",
+        kind: "info",
         code: "ghcr.io/maultxyz/mault-server\nghcr.io/maultxyz/mault-web\nghcr.io/maultxyz/mault-bot",
       },
       {
@@ -181,7 +193,12 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "start",
     when: { host: "compose" },
     steps: [
-      { key: "status", code: `${SELF_HOST_CLI} status` },
+      {
+        key: "status",
+        code: `${SELF_HOST_CLI} status`,
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
+      },
       { key: "logs", code: `${SELF_HOST_CLI} logs server` },
     ],
   },
@@ -189,17 +206,19 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "piHardware",
     when: { host: SELF_HOST_BOARD_HOSTS },
     steps: [
-      { key: "gpio", when: { sorter: "gpio" } },
+      { key: "gpio", kind: "info", when: { sorter: "gpio" } },
       {
         key: "raspberry",
+        kind: "info",
         when: { sorter: "gpio", board: "raspberry-pi" },
       },
       {
         key: "orange",
+        kind: "info",
         hasNote: true,
         when: { sorter: "gpio", board: "orange-pi-zero4" },
       },
-      { key: "usb", when: { sorter: "usb" } },
+      { key: "usb", kind: "info", when: { sorter: "usb" } },
       { key: "bluetooth", hasNote: true, when: { sorter: "usb" } },
     ],
   },
@@ -234,7 +253,12 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "open", hasNote: true },
       { key: "signIn" },
       { key: "enterCode", hasNote: true },
-      { key: "terminal", code: "sudo mault link" },
+      {
+        key: "terminal",
+        code: "sudo mault link",
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
+      },
     ],
   },
   {
@@ -278,16 +302,21 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: SELF_HOST_PI_INSTALL_COMMAND,
         hasNote: true,
       },
-      { key: "services", hasNote: true },
-      { key: "security" },
-      { key: "settings", hasNote: true },
+      { key: "services", kind: "info", hasNote: true },
+      { key: "security", kind: "info" },
+      { key: "settings", kind: "info", hasNote: true },
     ],
   },
   {
     key: "piOpen",
     when: { host: "pi" },
     steps: [
-      { key: "address", code: "sudo mault urls", hasNote: true },
+      {
+        key: "address",
+        code: "sudo mault urls",
+        hasNote: true,
+        hasExpectedResult: true,
+      },
       { key: "account" },
       { key: "game", hasNote: true },
       { key: "scan" },
@@ -297,10 +326,16 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "piPrices",
     when: { host: "pi" },
     steps: [
-      { key: "firstPull", code: "sudo mault prices", hasNote: true },
+      {
+        key: "firstPull",
+        code: "sudo mault prices",
+        hasNote: true,
+        hasExpectedResult: true,
+      },
       {
         key: "check",
         code: "sudo systemctl --user -M mault-service@ list-timers mault-prices.timer",
+        hasExpectedResult: true,
       },
     ],
   },
@@ -337,6 +372,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       {
         key: "catalogs",
         code: `${SELF_HOST_CLI} catalogs`,
+        hasExpectedResult: true,
         when: { host: "compose" },
       },
       {
@@ -419,8 +455,8 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         key: "backupCoolify",
         when: { host: "coolify", auth: "local" },
       },
-      { key: "backupNeon", when: { auth: "neon" } },
-      { key: "secrets", when: { auth: "local" } },
+      { key: "backupNeon", kind: "info", when: { auth: "neon" } },
+      { key: "secrets", kind: "info", when: { auth: "local" } },
       {
         key: "uninstall",
         code: `${SELF_HOST_CLI} uninstall`,
