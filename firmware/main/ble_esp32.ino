@@ -36,6 +36,9 @@
 #define BLE_CONN_SUPERVISION_TIMEOUT 400
 #define BLE_RX_RING_SIZE 512
 #define BLE_ADV_FLAGS_GENERAL_DISCOVERABLE 0x06
+// 0xFFFF is the Bluetooth SIG's company ID for tests and unregistered use;
+// must match shared SORTER_BLE_MANUFACTURER_COMPANY_ID.
+#define BLE_MANUFACTURER_COMPANY_ID 0xFFFF
 
 ByteRing<BLE_RX_RING_SIZE> bleRx;
 
@@ -47,10 +50,12 @@ volatile bool bleConnected = false;
 volatile bool bleNamePending = false;
 char bleAdvertisedName[SORTER_NAME_MAX_BYTES + 1] = "";
 
-// The advertisement carries the flags and the NUS service (21 of 31 bytes)
-// and the scan response only the complete name, so a 29-byte name always
-// fits. Built by hand because the library default moves the name between the
-// two packets by length and never rebuilds it after a rename.
+// The advertisement carries the flags, the NUS service and the device ID as
+// manufacturer data (3 + 18 + 10 = all 31 bytes), and the scan response only
+// the complete name, so a 29-byte name always fits. The ID lets the app find
+// the sorter whose QR code (display.ino) was scanned, whatever it's named.
+// Built by hand because the library default moves the name between the two
+// packets by length and never rebuilds it after a rename.
 void bleApplyAdvertisingName() {
 #if defined(CONFIG_NIMBLE_ENABLED)
   ble_svc_gap_device_name_set(bleAdvertisedName);
@@ -60,6 +65,11 @@ void bleApplyAdvertisingName() {
   BLEAdvertisementData advertisement;
   advertisement.setFlags(BLE_ADV_FLAGS_GENERAL_DISCOVERABLE);
   advertisement.setCompleteServices(BLEUUID(BLE_SERVICE_UUID));
+  String manufacturerData;
+  manufacturerData += (char)(BLE_MANUFACTURER_COMPANY_ID & 0xFF);
+  manufacturerData += (char)(BLE_MANUFACTURER_COMPANY_ID >> 8);
+  manufacturerData += deviceId;
+  advertisement.setManufacturerData(manufacturerData);
   BLEAdvertisementData scanResponse;
   scanResponse.setName(bleAdvertisedName);
   BLEAdvertising* advertising = bleServer->getAdvertising();
@@ -149,6 +159,8 @@ void bleUpdateName() {
 void blePoll() { bleRx.drainTo(bleInput, bleReply); }
 
 bool bleIsConnected() { return bleConnected; }
+
+bool bleIsAdvertising() { return bleServer != nullptr && !bleConnected; }
 
 const char* bleState() { return bleConnected ? "connected" : "advertising"; }
 

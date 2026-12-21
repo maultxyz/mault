@@ -3,6 +3,7 @@ import {
   parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
+  parseSorterConnectLink,
   parseStorageLabelUrl,
 } from "@magic-vault/shared";
 import { parsePairingLink } from "@/features/scanner/api/phone-camera";
@@ -10,6 +11,8 @@ import { shortLinkBaseUrl } from "@/lib/short-link-base-url";
 import type { ScannerQrLink } from "@/lib/interfaces/scanner";
 
 export function parseScannerQrLink(text: string): ScannerQrLink | null {
+  const sorterHardwareId = parseSorterConnectLink(text);
+  if (sorterHardwareId) return { kind: "sorter-connect", hardwareId: sorterHardwareId };
   const storageLabel = parseStorageLabelUrl(text);
   if (storageLabel) return { kind: "storage-label", storageLabel };
   const orderPick = parseOrderPickUrl(text);

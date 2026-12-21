@@ -96,6 +96,8 @@
 #define DISPLAY_SUPPORTED 1
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+// ESP-IDF's QR encoder (espressif__qrcode), part of the esp32 core.
+#include <qrcode.h>
 #else
 #define DISPLAY_SUPPORTED 0
 #endif

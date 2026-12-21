@@ -878,6 +878,10 @@
       "sorter-in-use": {
         "title": "Le trieur est utilisé",
         "description": "Un autre appareil est connecté à ce trieur. Déconnecte-le là-bas, puis réessaie."
+      },
+      "qr-sorter-not-found": {
+        "title": "Trieur introuvable",
+        "description": "Vérifie qu'il est allumé, à proximité et qu'il n'est connecté à aucun autre appareil, puis scanne de nouveau son code."
       }
     },
     "restarted": {

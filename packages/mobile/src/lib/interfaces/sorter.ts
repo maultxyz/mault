@@ -33,6 +33,7 @@ export interface DiscoveredSorter {
   id: string;
   name: string | null;
   rssi: number | null;
+  hardwareId: string | null;
 }
 
 export interface WifiSorter {
@@ -71,7 +72,8 @@ export type SorterErrorCode =
   | "heartbeat-lost"
   | "setup-incomplete"
   | "sorter-offline"
-  | "sorter-in-use";
+  | "sorter-in-use"
+  | "qr-sorter-not-found";
 
 export interface SorterError {
   code: SorterErrorCode;
@@ -126,6 +128,7 @@ export interface SorterContextValue {
   stopDiscovery: () => void;
   connect: (id: string) => Promise<void>;
   connectCloud: (deviceGuid: string) => Promise<void>;
+  connectByHardwareId: (hardwareId: string) => void;
   disconnect: () => Promise<void>;
   runSelfTest: () => Promise<boolean>;
   sendRequest: (command: object, timeoutMs?: number) => Promise<SerialRequestResult>;

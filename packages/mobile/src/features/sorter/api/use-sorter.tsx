@@ -56,6 +56,7 @@ import {
   supportsSorterLeds,
   sendSorterDisplayStats,
   supportsSorterDisplay,
+  sorterHardwareIdFromManufacturerData,
   type RecentSorter,
   type SorterDisplayStats,
   type SorterLedFlash,
@@ -79,6 +80,7 @@ import {
 import { State } from "react-native-ble-plx";
 import { ensureBlePermissions } from "@/features/sorter/lib/ble-permissions";
 import { BleTransport, getBleManager, settledBleState } from "@/features/sorter/lib/ble-transport";
+import { base64ToBytes } from "@/features/sorter/lib/bytes";
 import { CloudTransport } from "@/features/sorter/lib/cloud-transport";
 import { useSorterPhaseAnnouncements } from "@/features/sorter/api/use-sorter-phase-announcements";
 import { SorterLink } from "@/features/sorter/lib/sorter-link";
@@ -160,6 +162,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   const deviceRef = useRef<Device | null>(null);
   const uptimeRef = useRef<number | null>(null);
   const discoveryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wantedHardwareIdRef = useRef<string | null>(null);
   const attemptRef = useRef(0);
   const versionRef = useRef<string | null>(null);
   const resyncingRef = useRef(false);
@@ -175,6 +178,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   const stopDiscovery = useCallback(() => {
     if (discoveryTimerRef.current) clearTimeout(discoveryTimerRef.current);
     discoveryTimerRef.current = null;
+    wantedHardwareIdRef.current = null;
     void getBleManager().stopDeviceScan();
     setPhase((current) => (current === "scanning" ? "idle" : current));
   }, []);
@@ -184,6 +188,12 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     setError(next);
     setPhase("error");
   }, []);
+
+  const stopDiscoveryAtTimeout = useCallback(() => {
+    const missedHardwareId = wantedHardwareIdRef.current;
+    stopDiscovery();
+    if (missedHardwareId) fail({ code: "qr-sorter-not-found" });
+  }, [fail, stopDiscovery]);
 
   const teardown = useCallback(async () => {
     attemptRef.current += 1;
@@ -239,38 +249,68 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     }, AUTO_RECONNECT_INTERVAL_MS);
   }, []);
 
-  const startDiscovery = useCallback(() => {
-    const ble = getBleManager();
-    setError(null);
-    setDiscovered([]);
-    void ensureBlePermissions()
-      .then((granted) => (granted ? settledBleState() : State.Unauthorized))
-      .then((state) => {
-        if (state === State.Unauthorized) {
-          fail({ code: "bluetooth-unauthorized" });
-          return;
-        }
-        if (state !== State.PoweredOn && state !== State.Unknown) {
-          fail({ code: "bluetooth-off" });
-          return;
-        }
-        setPhase("scanning");
-        void ble.startDeviceScan([NUS_SERVICE_UUID], null, async (scanError, found) => {
-          if (scanError) {
-            stopDiscovery();
-            fail({ code: "connect-failed", detail: scanError.message });
+  const scanForSorters = useCallback(
+    (wantedHardwareId: string | null) => {
+      const ble = getBleManager();
+      void ble.stopDeviceScan();
+      if (discoveryTimerRef.current) clearTimeout(discoveryTimerRef.current);
+      wantedHardwareIdRef.current = wantedHardwareId;
+      setError(null);
+      setDiscovered([]);
+      void ensureBlePermissions()
+        .then((granted) => (granted ? settledBleState() : State.Unauthorized))
+        .then((state) => {
+          if (state === State.Unauthorized) {
+            fail({ code: "bluetooth-unauthorized" });
             return;
           }
-          if (!found) return;
-          setDiscovered((current) => {
-            const entry = { id: found.id, name: found.localName ?? found.name ?? null, rssi: found.rssi ?? null };
-            const without = current.filter((d) => d.id !== found.id);
-            return [...without, entry].sort((a, b) => (b.rssi ?? -999) - (a.rssi ?? -999));
+          if (state !== State.PoweredOn && state !== State.Unknown) {
+            fail({ code: "bluetooth-off" });
+            return;
+          }
+          setPhase("scanning");
+          void ble.startDeviceScan([NUS_SERVICE_UUID], null, async (scanError, found) => {
+            if (scanError) {
+              stopDiscovery();
+              fail({ code: "connect-failed", detail: scanError.message });
+              return;
+            }
+            if (!found) return;
+            const entry: DiscoveredSorter = {
+              id: found.id,
+              name: found.localName ?? found.name ?? null,
+              rssi: found.rssi ?? null,
+              hardwareId: found.manufacturerData
+                ? sorterHardwareIdFromManufacturerData(base64ToBytes(found.manufacturerData))
+                : null,
+            };
+            if (wantedHardwareIdRef.current && entry.hardwareId === wantedHardwareIdRef.current) {
+              wantedHardwareIdRef.current = null;
+              void connectRef.current(entry.id);
+              return;
+            }
+            setDiscovered((current) => {
+              const without = current.filter((d) => d.id !== found.id);
+              return [...without, entry].sort((a, b) => (b.rssi ?? -999) - (a.rssi ?? -999));
+            });
           });
+          discoveryTimerRef.current = setTimeout(stopDiscoveryAtTimeout, BLE_DISCOVERY_TIMEOUT_MS);
         });
-        discoveryTimerRef.current = setTimeout(stopDiscovery, BLE_DISCOVERY_TIMEOUT_MS);
-      });
-  }, [fail, stopDiscovery]);
+    },
+    [fail, stopDiscovery, stopDiscoveryAtTimeout],
+  );
+
+  const startDiscovery = useCallback(() => scanForSorters(null), [scanForSorters]);
+
+  const connectByHardwareId = useCallback(
+    (hardwareId: string) => {
+      if (deviceRef.current?.hardwareId === hardwareId) return;
+      manualDisconnectRef.current = false;
+      cancelPendingReconnects();
+      void teardown().then(() => scanForSorters(hardwareId));
+    },
+    [cancelPendingReconnects, scanForSorters, teardown],
+  );
 
   const identify = useCallback(async (): Promise<SorterStatusReply | null> => {
     const deadline = Date.now() + SERIAL_IDENTIFY_TIMEOUT_MS;
@@ -856,6 +896,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       stopDiscovery,
       connect,
       connectCloud,
+      connectByHardwareId,
       disconnect: disconnectByUser,
       runSelfTest,
       sendRequest,
@@ -906,6 +947,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       stopDiscovery,
       connect,
       connectCloud,
+      connectByHardwareId,
       disconnectByUser,
       runSelfTest,
       sendRequest,

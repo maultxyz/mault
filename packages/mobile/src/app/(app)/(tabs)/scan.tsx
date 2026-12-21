@@ -386,6 +386,8 @@ export default function ScanScreen() {
         router.push({ pathname: "/shared-link", params: { publicLinkGuid: qrLink.linkGuid } });
       } else if (qrLink.kind === "short-link") {
         router.push({ pathname: "/shared-link", params: { shortCode: qrLink.shortCode } });
+      } else if (qrLink.kind === "sorter-connect") {
+        router.push({ pathname: "/sorter", params: { connect: qrLink.hardwareId } });
       } else {
         router.push({ pathname: "/desktop-camera/[guid]", params: { guid: qrLink.collectionGuid } });
       }

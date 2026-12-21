@@ -878,6 +878,10 @@
       "sorter-in-use": {
         "title": "Sorter is in use",
         "description": "Another device is connected to this sorter. Disconnect it there, then try again."
+      },
+      "qr-sorter-not-found": {
+        "title": "Couldn't find that sorter",
+        "description": "Check that it's powered on, close by and not connected to another device, then scan its code again."
       }
     },
     "restarted": {

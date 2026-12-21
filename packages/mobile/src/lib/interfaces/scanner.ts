@@ -497,7 +497,8 @@ export type ScannerQrLink =
   | { kind: "share-link"; shareLink: ParsedShareLinkUrl }
   | { kind: "public-share-link"; linkGuid: string }
   | { kind: "short-link"; shortCode: string }
-  | { kind: "desktop-camera"; collectionGuid: string };
+  | { kind: "desktop-camera"; collectionGuid: string }
+  | { kind: "sorter-connect"; hardwareId: string };
 
 export type LiveFrameInspector = (image: Image, isCardDetected: boolean) => Promise<void>;
 

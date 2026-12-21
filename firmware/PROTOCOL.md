@@ -134,6 +134,11 @@ protocol standpoint.
     `6E400002-B5A3-F393-E0A9-E50E24DCCA9E`
   - TX characteristic (notify — responses and unsolicited messages out):
     `6E400003-B5A3-F393-E0A9-E50E24DCCA9E`
+- **Device ID in the advertisement (ESP32-S3, 2.17.0+):** manufacturer data
+  with company ID `0xFFFF` followed by the 6 ASCII characters of the device
+  ID (`getStatus` `id`), so a client can pick out one sorter whatever it's
+  named. The status screen's QR code encodes `mault://sorter?connect=<id>`,
+  which the Mault phone app matches against this.
 - **Framing:** identical to Serial — one JSON object per line, `\n`-
   terminated. A single command or response line is **not** guaranteed to
   arrive in one BLE write/notify packet: both directions get chunked to the

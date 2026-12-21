@@ -4,7 +4,10 @@
 // they always match what the app shows), which transport is driving the
 // sorter and whether the LED strip is lit. While there's no session rate
 // (no app connected, or a session that hasn't started timing yet) the stats
-// area shows the Mault logo instead.
+// area shows the Mault logo instead. While the sorter waits for the app over
+// Bluetooth, the whole screen shows a QR code the Mault phone app scans to
+// connect to this sorter (it finds it by the device ID in the advertisement,
+// see ble_esp32.ino).
 //
 // The screen is probed once at boot; without it nothing here touches the
 // bus. A full redraw is about 1 KB of I2C traffic, so it only runs from
@@ -56,6 +59,17 @@ bool handleDisplayCommand(JsonDocument& doc, Print& reply) {
 #define DISPLAY_LOGO_Y 4
 #define DISPLAY_LOGO_TEXT_X 63
 #define DISPLAY_LOGO_TEXT_Y 13
+// The connect QR code: "mault://sorter?connect=<deviceId>" is 29 bytes, a
+// version 2 code (25x25 modules) at low error correction. Drawn 2 px a
+// module, dark on a lit square with a 2-module quiet zone (58 px), which
+// phone cameras read at arm's length. Must match shared
+// SORTER_CONNECT_LINK_PREFIX.
+#define SORTER_CONNECT_LINK_PREFIX "mault://sorter?connect="
+#define DISPLAY_QR_MAX_VERSION 3
+#define DISPLAY_QR_MAX_SIZE 29
+#define DISPLAY_QR_SCALE 2
+#define DISPLAY_QR_QUIET_MODULES 2
+#define DISPLAY_QR_TEXT_GAP 6
 
 // The brand icon (shared BRAND_ICON_STROKE_PATHS, tight view box) rendered
 // at 52x32, one bit per pixel, rows padded to whole bytes, MSB first.
@@ -85,6 +99,12 @@ char statusDisplayShownCount[DISPLAY_LINE_LENGTH] = "";
 char statusDisplayShownRate[DISPLAY_LINE_LENGTH] = "";
 char statusDisplayShownConnection[DISPLAY_LINE_LENGTH] = "";
 char statusDisplayShownLeds[DISPLAY_LINE_LENGTH] = "";
+bool statusDisplayShownQr = false;
+#if BLE_SUPPORTED
+bool connectQrModules[DISPLAY_QR_MAX_SIZE * DISPLAY_QR_MAX_SIZE];
+int connectQrSize = 0;
+bool connectQrFailed = false;
+#endif
 
 void displayInit() {
   if (!i2cAddressAnswers(DISPLAY_I2C_ADDR)) return;
@@ -148,8 +168,81 @@ void drawStatusDisplaySessionStats() {
   statusDisplay.print(statusDisplayShownRate);
 }
 
+#if BLE_SUPPORTED
+void storeConnectQrCode(esp_qrcode_handle_t qrcode) {
+  int size = esp_qrcode_get_size(qrcode);
+  if (size > DISPLAY_QR_MAX_SIZE) return;
+  for (int y = 0; y < size; y++) {
+    for (int x = 0; x < size; x++) {
+      connectQrModules[y * size + x] = esp_qrcode_get_module(qrcode, x, y);
+    }
+  }
+  connectQrSize = size;
+}
+
+// Built on first use: deviceId is only known late in setup().
+bool connectQrCodeReady() {
+  if (connectQrSize > 0) return true;
+  if (connectQrFailed || deviceId[0] == '\0') return false;
+  char link[DISPLAY_LINE_LENGTH * 2];
+  snprintf(link, sizeof(link), SORTER_CONNECT_LINK_PREFIX "%s", deviceId);
+  esp_qrcode_config_t config = {};
+  config.display_func = storeConnectQrCode;
+  config.max_qrcode_version = DISPLAY_QR_MAX_VERSION;
+  config.qrcode_ecc_level = ESP_QRCODE_ECC_LOW;
+  connectQrFailed = esp_qrcode_generate(&config, link) != ESP_OK || connectQrSize == 0;
+  return connectQrSize > 0;
+}
+
+// Shown while the sorter waits for the app over Bluetooth. USB counts as in
+// use only once a command arrived over it, because (bool)Serial stays true on
+// boards that power from a USB port with nothing listening.
+bool showsConnectQrCode() {
+  if (!bleIsAdvertising()) return false;
+#if WIFI_SUPPORTED
+  if (cloudIsConnected()) return false;
+#endif
+  if (lastCommandTransport == TRANSPORT_USB && (bool)Serial) return false;
+  return connectQrCodeReady();
+}
+
+void drawConnectQrCode() {
+  int side = (connectQrSize + 2 * DISPLAY_QR_QUIET_MODULES) * DISPLAY_QR_SCALE;
+  int top = (DISPLAY_HEIGHT - side) / 2;
+  int origin = DISPLAY_QR_QUIET_MODULES * DISPLAY_QR_SCALE;
+  statusDisplay.fillRect(0, top, side, side, SSD1306_WHITE);
+  for (int y = 0; y < connectQrSize; y++) {
+    for (int x = 0; x < connectQrSize; x++) {
+      if (!connectQrModules[y * connectQrSize + x]) continue;
+      statusDisplay.fillRect(origin + x * DISPLAY_QR_SCALE, top + origin + y * DISPLAY_QR_SCALE,
+                             DISPLAY_QR_SCALE, DISPLAY_QR_SCALE, SSD1306_BLACK);
+    }
+  }
+  int textX = side + DISPLAY_QR_TEXT_GAP;
+  statusDisplay.setTextSize(1);
+  statusDisplay.setCursor(textX, 4);
+  statusDisplay.print(F("Scan with"));
+  statusDisplay.setCursor(textX, 14);
+  statusDisplay.print(F("the Mault"));
+  statusDisplay.setCursor(textX, 24);
+  statusDisplay.print(F("app"));
+  statusDisplay.setCursor(textX, 45);
+  statusDisplay.print(deviceId);
+  statusDisplay.setCursor(textX, 56);
+  statusDisplay.print(statusDisplayShownLeds);
+}
+#else
+bool showsConnectQrCode() { return false; }
+void drawConnectQrCode() {}
+#endif
+
 void drawStatusDisplay(bool showsLogo) {
   statusDisplay.clearDisplay();
+  if (statusDisplayShownQr) {
+    drawConnectQrCode();
+    statusDisplay.display();
+    return;
+  }
   if (showsLogo) {
     drawStatusDisplayLogo();
   } else {
@@ -168,6 +261,7 @@ void displayTick() {
   if (!statusDisplayPresent || millis() - statusDisplayLastRefreshAt < DISPLAY_REFRESH_MS) return;
   statusDisplayLastRefreshAt = millis();
 
+  bool showsQr = showsConnectQrCode();
   uint8_t transport = connectedTransport();
   if (transport == TRANSPORT_NONE) {
     appSessionCards = DISPLAY_NO_VALUE;
@@ -181,7 +275,8 @@ void displayTick() {
   formatDisplayValue(rate, sizeof(rate), appCardsPerHour, " cards/hour");
   snprintf(connection, sizeof(connection), "%s", transportLabel(transport));
   snprintf(leds, sizeof(leds), "LEDs %s", ledsLit() ? "on" : "off");
-  if (strcmp(count, statusDisplayShownCount) == 0 && strcmp(rate, statusDisplayShownRate) == 0 &&
+  if (showsQr == statusDisplayShownQr && strcmp(count, statusDisplayShownCount) == 0 &&
+      strcmp(rate, statusDisplayShownRate) == 0 &&
       strcmp(connection, statusDisplayShownConnection) == 0 &&
       strcmp(leds, statusDisplayShownLeds) == 0) {
     return;
@@ -190,6 +285,7 @@ void displayTick() {
   strcpy(statusDisplayShownRate, rate);
   strcpy(statusDisplayShownConnection, connection);
   strcpy(statusDisplayShownLeds, leds);
+  statusDisplayShownQr = showsQr;
   drawStatusDisplay(appCardsPerHour == DISPLAY_NO_VALUE);
 }
 

@@ -878,6 +878,10 @@
       "sorter-in-use": {
         "title": "Sortierer wird verwendet",
         "description": "Ein anderes Gerät ist mit diesem Sortierer verbunden. Trenne die Verbindung dort und versuche es erneut."
+      },
+      "qr-sorter-not-found": {
+        "title": "Sortierer nicht gefunden",
+        "description": "Prüfe, ob er eingeschaltet, in der Nähe und mit keinem anderen Gerät verbunden ist, und scanne seinen Code dann erneut."
       }
     },
     "restarted": {

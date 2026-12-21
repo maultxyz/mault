@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isFirmwareFeatureSupported } from "@magic-vault/shared";
-import { router, useIsFocused } from "expo-router";
+import { isFirmwareFeatureSupported, parseSorterHardwareId } from "@magic-vault/shared";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, Linking, View } from "react-native";
@@ -54,7 +54,15 @@ export default function SorterScreen() {
   const isFocused = useIsFocused();
   const hasStartedDiscoveryRef = useRef(false);
   const [hasSearchedForSorters, setHasSearchedForSorters] = useState(false);
-  const { phase: sorterPhase, error: sorterError, startDiscovery } = sorter;
+  const { phase: sorterPhase, error: sorterError, startDiscovery, connectByHardwareId } = sorter;
+  const { connect: connectParam } = useLocalSearchParams<{ connect?: string }>();
+  const qrHardwareId = connectParam ? parseSorterHardwareId(connectParam) : null;
+  useEffect(() => {
+    if (!qrHardwareId) return;
+    hasStartedDiscoveryRef.current = true;
+    router.setParams({ connect: undefined });
+    connectByHardwareId(qrHardwareId);
+  }, [qrHardwareId, connectByHardwareId]);
   useEffect(() => {
     if (sorterPhase === "scanning") setHasSearchedForSorters(true);
   }, [sorterPhase]);
