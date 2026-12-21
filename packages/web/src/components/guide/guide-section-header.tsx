@@ -10,9 +10,9 @@ export function GuideSectionHeader({
   children,
 }: GuideSectionHeaderProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <div className="group/anchor flex items-center justify-between gap-4">
-        <p className="min-w-0 truncate font-heading text-sm font-medium tracking-widest text-primary uppercase">
+        <p className="min-w-0 truncate font-heading text-sm font-medium text-primary">
           {step} / {eyebrow}
         </p>
         <div className="flex shrink-0 items-center gap-2 font-heading text-sm text-foreground/70">
@@ -21,7 +21,7 @@ export function GuideSectionHeader({
         </div>
       </div>
       <div className="flex max-w-2xl flex-col gap-2">
-        <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance md:text-3xl">
           {heading}
         </h2>
         {children}

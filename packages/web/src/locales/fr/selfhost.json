@@ -21,8 +21,8 @@
         "description": "Flashez l'image Raspberry Pi et associez-la à votre compte Mault. Le Pi gère la caméra, le scan et la trieuse ; vos cartes, les données des cartes et les prix restent sur mault.xyz. Aucun serveur ni base de données à entretenir."
       },
       "compose": {
-        "title": "Docker Compose",
-        "description": "N'importe quel serveur que tu gères. Construit la pile depuis le dépôt."
+        "title": "Docker",
+        "description": "N'importe quel ordinateur ou serveur avec Docker. Une commande pose quelques questions, puis démarre Mault avec tes jeux de cartes installés."
       },
       "coolify": {
         "title": "Coolify",
@@ -75,10 +75,12 @@
       "description": "Ce qu'il faut avoir sous la main.",
       "steps": {
         "docker": {
-          "text": "Docker avec Compose v2. Cette commande doit afficher une version."
+          "text": "Docker Desktop (Windows, macOS) ou Docker Engine avec le plugin Compose (Linux), lancé. Cette commande doit afficher une version.",
+          "expect": "une ligne comme <code>Docker Compose version v2.29.1</code>.",
+          "troubleshoot": "Si la commande est introuvable, installe Docker Desktop, ou le plugin Compose sous Linux. Si elle ne peut pas joindre le démon Docker, lance Docker et réessaie."
         },
-        "git": {
-          "text": "Git."
+        "nodeNpx": {
+          "text": "Node.js 20 ou plus récent. Il lance la commande d'installation via <code>npx</code>, il n'y a rien d'autre à installer."
         },
         "coolify": {
           "text": "Une instance Coolify avec un serveur connecté."
@@ -117,124 +119,133 @@
           "text": "Un accès sortant à <code>huggingface.co</code> pour le modèle du scanner. Autorise-le dans les bloqueurs DNS comme Pi-hole."
         },
         "domain": {
-          "text": "Facultatif : un domaine et un proxy inverse HTTPS pour un accès depuis l'extérieur de ton réseau."
+          "text": "Facultatif : un domaine qui pointe vers cette machine. L'installation peut obtenir ses certificats HTTPS, ou fonctionner derrière ton propre reverse proxy."
         }
       }
     },
     "configure": {
-      "label": "Configuration",
-      "title": "Configurer",
-      "description": "Tous les réglages sont dans un seul fichier .env à la racine du dépôt.",
+      "title": "Lancer l'installation",
+      "label": "Installation",
+      "description": "Une seule commande fait toute l'installation. Elle pose quelques questions, puis télécharge et démarre Mault.",
       "steps": {
-        "clone": {
-          "text": "Clone le dépôt."
+        "wizard": {
+          "text": "Ouvre un terminal et lance ceci. Elle vérifie que Docker tourne, puis pose ses questions. Chaque question a une valeur par défaut : dans le doute, appuie sur Entrée.",
+          "note": "Relance-la quand tu veux pour changer une réponse. Les comptes, les cartes et les secrets sont conservés.",
+          "title": "Lance la commande d'installation",
+          "expect": "une ligne indiquant que Docker Compose a été trouvé, puis la première question. Une fois tout installé, la dernière ligne affiche <code>Done.</code>",
+          "troubleshoot": "Si elle indique que Docker est installé mais pas lancé, lance Docker et relance la commande. Si elle ne trouve pas Docker, installe d'abord Docker Desktop ou Docker Engine avec le plugin Compose."
         },
-        "env": {
-          "text": "Copie la configuration d'exemple pour l'auto-hébergement."
+        "answers": {
+          "text": "Les questions principales : où garder tes données (cet ordinateur ou Neon), l'adresse pour ouvrir Mault, et quels jeux de cartes et langues installer. Le reste est optionnel : mises à jour quotidiennes des prix, e-mails via Resend, un bot Discord, le site public de Mault et les données à conserver."
         },
-        "envNeon": {
-          "text": "Copie la configuration d'exemple Neon."
-        },
-        "secrets": {
-          "text": "Donne à <code>POSTGRES_PASSWORD</code>, <code>OWN_AUTH_TOKEN_PEPPER</code>, <code>IMPERSONATION_SECRET</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire.",
-          "note": "Lance la commande une fois par secret."
-        },
-        "secretsNeon": {
-          "text": "Donne à <code>IMPERSONATION_SECRET</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire."
-        },
-        "webUrl": {
-          "text": "Règle <code>WEB_URL</code> sur l'adresse que les gens ouvriront, sans barre oblique finale. Garde <code>http://localhost:8080</code> pour une seule machine."
-        },
-        "webUrlNeon": {
-          "text": "Règle <code>WEB_URL</code> sur l'adresse que les gens ouvriront, sans barre oblique finale. L'exemple Neon pointe vers le serveur de développement, alors change-la, par exemple en <code>http://localhost:8080</code>."
-        },
-        "userAgent": {
-          "text": "Règle <code>CARD_API_USER_AGENT</code> sur un nom propre à ton installation, comme <code>MyMault/1.0</code>. Les sources bloquent les noms qui en abusent."
+        "files": {
+          "text": "Quand tu confirmes, elle crée un dossier (<code>mault</code> sauf si tu en choisis un autre), y enregistre ses réglages, démarre Mault et installe tes jeux de cartes. Le premier démarrage prend quelques minutes. Elle affiche ensuite l'adresse à ouvrir."
         }
       }
     },
     "start": {
-      "label": "Démarrage",
-      "title": "Démarrer la pile",
-      "description": "Compose construit les images et démarre tous les services.",
+      "title": "Vérifier que tout tourne",
+      "label": "En marche",
+      "description": "Lance ces commandes dans le dossier de Mault, ou ajoute --dir avec son chemin.",
       "steps": {
-        "up": {
-          "text": "Construis et démarre en arrière-plan."
+        "status": {
+          "text": "Affiche les parties de Mault qui tournent.",
+          "title": "Vérifie ce qui tourne",
+          "expect": "une ligne par partie de Mault, chacune avec un état qui commence par <code>Up</code>.",
+          "troubleshoot": "Si une partie manque, redémarre en boucle ou s'est arrêtée, suis son journal avec la commande suivante pour comprendre pourquoi, puis relance Mault avec la commande de démarrage de la référence des commandes."
         },
         "logs": {
-          "text": "Regarde le serveur démarrer. Il lance lui-même les migrations de la base."
-        },
-        "logsNeon": {
-          "text": "Regarde le serveur démarrer. Il se connecte à ta base Neon migrée."
-        },
-        "ports": {
-          "text": "Application web <code>:8080</code>, documentation de l'API <code>:8081</code>, API <code>:3001</code>. Postgres n'écoute que sur <code>127.0.0.1:5433</code>."
-        },
-        "portsNeon": {
-          "text": "Application web <code>:8080</code>, documentation de l'API <code>:8081</code>, API <code>:3001</code>. Le Postgres fourni démarre mais n'est pas utilisé."
+          "text": "Suit le journal du serveur, par exemple quand une page ne se charge pas. Ctrl+C arrête le suivi.",
+          "title": "Suis le journal du serveur"
         }
       }
     },
     "firstRun": {
       "label": "Première connexion",
       "title": "Créer ton compte",
-      "description": "Inscris-toi, puis ajoute un jeu auquel comparer les scans.",
+      "description": "Inscris-toi, puis vérifie tes jeux de cartes.",
       "steps": {
         "signUp": {
-          "text": "Ouvre ta <code>WEB_URL</code> et inscris-toi. Le premier compte devient administrateur de la plateforme avec une organisation Home.",
-          "note": "La vérification de l'e-mail, la modification du mot de passe, la gestion de plusieurs sessions et la connexion via les réseaux sociaux nécessitent Neon."
+          "text": "Ouvre l'adresse de Mault (l'installation l'affiche ; sur Coolify, c'est ta <code>WEB_URL</code>) et inscris-toi. Le premier compte devient administrateur de la plateforme avec une organisation Home.",
+          "note": "La vérification de l'e-mail, la modification du mot de passe, la gestion de plusieurs sessions et la connexion via les réseaux sociaux nécessitent Neon.",
+          "title": "Crée ton compte"
         },
         "signUpNeon": {
-          "text": "Ouvre ta <code>WEB_URL</code>, inscris-toi et crée ton organisation."
+          "text": "Ouvre l'adresse de Mault (l'installation l'affiche ; sur Coolify, c'est ta <code>WEB_URL</code>), inscris-toi et crée ton organisation.",
+          "title": "Crée ton compte"
         },
         "adminNeon": {
-          "text": "Deviens administrateur de la plateforme depuis l'éditeur SQL de Neon."
+          "text": "Deviens administrateur de la plateforme depuis l'éditeur SQL de Neon.",
+          "title": "Deviens administrateur de la plateforme"
         },
         "game": {
-          "text": "Ouvre <code>/app/admin</code> et synchronise d’abord le catalogue de cartes de ton jeu. Attends la fin de la vectorisation, puis ajoute le jeu dans Games Manager et choisis ses champs à partir d’une carte synchronisée. Termine ces étapes avant de scanner."
+          "text": "Pour un jeu absent des catalogues publiés : ouvre <code>/app/admin</code>, synchronise son catalogue de cartes et attends la fin de la vectorisation, puis ajoute le jeu dans Games Manager et choisis ses champs à partir d’une carte synchronisée.",
+          "title": "Ajoute un jeu non publié"
         },
         "admins": {
-          "text": "Facultatif : fais d'un autre utilisateur un administrateur de la plateforme. Il n'y a pas encore d'écran pour ça."
+          "text": "Facultatif : fais d'un autre utilisateur un administrateur de la plateforme. Il n'y a pas encore d'écran pour ça.",
+          "title": "Ajoute un autre administrateur de la plateforme"
+        },
+        "catalogs": {
+          "text": "L'installation a déjà installé les jeux choisis. Lance ceci quand tu veux pour ajouter d'autres jeux ou langues. Les catalogues arrivent prêts à scanner : rien n'est synchronisé ni vectorisé sur ta machine.",
+          "title": "Ajoute d'autres jeux de cartes",
+          "expect": "<code>Card catalogs are ready.</code> à la fin, ou <code>Nothing to add.</code> si tous les jeux choisis sont déjà installés."
+        },
+        "catalogsCoolify": {
+          "text": "Installe les catalogues de cartes : ouvre le terminal du conteneur <code>server</code> et lance ceci avec les jeux et les langues voulus. <code>--list</code> montre ce qui est publié.",
+          "title": "Installe les catalogues de cartes"
         }
       }
     },
     "prices": {
-      "label": "Prix",
-      "title": "Planifier la synchronisation des prix",
-      "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom. Synchronise une fois par jour, jamais plus : les sources bloquent les installations trop insistantes.",
+      "label": "Mises à jour",
+      "title": "Prix et mises à jour des cartes",
+      "description": "Les prix viennent de TCGplayer, Cardmarket et Card Kingdom, et les catalogues de cartes sont republiés chaque nuit. Mets à jour une fois par jour, jamais plus : les sources bloquent les installations qui interrogent trop souvent.",
       "steps": {
-        "cron": {
-          "text": "Ajoute ceci avec <code>crontab -e</code>, en remplaçant <code>/opt/mault</code> par le dossier de ton <code>docker-compose.yml</code>.",
-          "note": "Les exécutions échouées ne sont pas relancées. La prochaine exécution quotidienne rattrape."
-        },
-        "firstPull": {
-          "text": "Après ta première synchronisation de jeu, lance la commande une fois à la main. Les cartes n'ont pas de prix avant. Les journaux vont dans <code>/var/log/mault-prices.log</code>."
+        "nightly": {
+          "text": "Si tu as activé les mises à jour quotidiennes, Mault met à jour tes catalogues de cartes puis les prix une fois par jour à l'heure choisie. L'installation récupère aussi les prix une fois juste après avoir installé tes jeux. Cette commande affiche le journal de ces mises à jour.",
+          "note": "Une exécution qui échoue n'est pas relancée : celle du lendemain rattrape. Relance l'installation pour changer l'heure.",
+          "title": "Vérifie les mises à jour quotidiennes"
         },
         "coolify": {
           "text": "Dans <code>Scheduled Tasks</code>, ajoute cette commande avec le conteneur <code>server</code> et la fréquence <code>0 4 * * *</code>.",
-          "note": "Après ta première synchronisation de jeu, lance-la une fois depuis le terminal de <code>server</code>. Les exécutions échouées ne sont pas relancées."
+          "note": "Après ta première synchronisation de jeu, lance-la une fois depuis le terminal de <code>server</code>. Les exécutions échouées ne sont pas relancées.",
+          "title": "Planifie la synchronisation des prix"
+        },
+        "coolifyCatalogs": {
+          "text": "Ajoute une deuxième tâche avec cette commande et la fréquence <code>30 3 * * *</code>, pour que les catalogues de cartes se mettent à jour avant les prix.",
+          "title": "Planifie la mise à jour des catalogues"
         }
       }
     },
     "optional": {
       "label": "Extras",
       "title": "Fonctionnalités facultatives",
-      "description": "Chacune reste désactivée tant que ses variables ne sont pas définies. Redémarre ou redéploie après un changement.",
+      "description": "Active-les quand tu en as besoin. Les réglages vont dans le fichier .env du dossier de Mault ou dans l'environnement de Coolify. Redémarre ensuite Mault ou redéploie.",
       "steps": {
         "discord": {
-          "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis démarre avec le profil du bot."
+          "text": "Bot Discord : relance l'installation et réponds oui à la question sur Discord.",
+          "title": "Ajoute le bot Discord"
         },
         "discordCoolify": {
-          "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis redéploie."
+          "text": "Bot Discord : définis <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> et <code>BOT_API_SECRET</code>, puis redéploie.",
+          "title": "Ajoute le bot Discord"
         },
         "storage": {
-          "text": "Stockage des fichiers : fais pointer <code>SCAN_IMAGE_BUCKET</code> et les variables <code>AWS_*</code> vers n'importe quel bucket compatible S3. Sinon, les fichiers restent dans Postgres."
+          "text": "Stockage des fichiers : fais pointer <code>SCAN_IMAGE_BUCKET</code> et les variables <code>AWS_*</code> vers n'importe quel bucket compatible S3, comme le stockage objet de Neon. Sinon, les photos de scan restent dans la base.",
+          "title": "Garde les photos de scan dans un bucket"
         },
         "email": {
-          "text": "E-mail : définis <code>RESEND_API_KEY</code> et <code>RESEND_FROM_EMAIL</code> pour la réinitialisation du mot de passe et les invitations. Sinon, les invitations se font par lien."
+          "text": "E-mail : relance l'installation et réponds oui à la question sur Resend pour envoyer les réinitialisations de mot de passe et les invitations. Sinon, les invitations se font par lien.",
+          "title": "Envoie des e-mails"
+        },
+        "emailCoolify": {
+          "text": "E-mail : définis <code>RESEND_API_KEY</code> et <code>RESEND_FROM_EMAIL</code> pour la réinitialisation du mot de passe et les invitations. Sinon, les invitations se font par lien.",
+          "title": "Envoie des e-mails"
         },
         "wifi": {
-          "text": "Trieuses Wi-Fi : règle <code>SORTER_LINK_URL</code> (ou <code>API_URL</code>) sur une adresse que la carte de la trieuse peut joindre."
+          "text": "Trieuses Wi-Fi : règle <code>SORTER_LINK_URL</code> (ou <code>API_URL</code>) sur une adresse que la carte de la trieuse peut joindre.",
+          "title": "Permets aux trieuses Wi-Fi de joindre Mault"
         }
       }
     },
@@ -244,25 +255,34 @@
       "description": "Reste à jour et protège tes données.",
       "steps": {
         "migrateNeon": {
-          "text": "Avant chaque mise à jour, récupère le dernier code et lance les migrations Neon."
+          "text": "Avant chaque mise à jour, récupère le dernier code et lance les migrations Neon.",
+          "title": "Migre Neon avant la mise à jour"
         },
         "update": {
-          "text": "Récupère et reconstruis. Les migrations s'exécutent au démarrage."
+          "text": "Installe la dernière version de Mault. Elle télécharge les nouvelles images, met à jour la base et redémarre.",
+          "title": "Mets à jour Mault"
         },
         "updateCoolify": {
-          "text": "Redéploie. Coolify récupère le dernier fichier compose et l'image actuelle de ton tag."
+          "text": "Redéploie. Coolify récupère le dernier fichier compose et l'image actuelle de ton tag.",
+          "title": "Mets à jour Mault"
         },
         "backup": {
-          "text": "Sauvegarde régulièrement le volume <code>mault-postgres</code>."
+          "text": "Enregistre une sauvegarde de la base de données dans un fichier. Garde <code>.env</code> avec elle.",
+          "title": "Sauvegarde la base de données"
         },
         "backupCoolify": {
-          "text": "Conserve le volume <code>mault-postgres</code> d'un redéploiement à l'autre et sauvegarde-le régulièrement."
+          "text": "Conserve le volume <code>mault-postgres</code> d'un redéploiement à l'autre et sauvegarde-le régulièrement.",
+          "title": "Sauvegarde le volume de la base de données"
         },
         "backupNeon": {
           "text": "Neon garde tes données. Utilise sa fenêtre de restauration et ses branches comme sauvegardes."
         },
         "secrets": {
           "text": "Ne change pas les secrets à la légère. Un nouveau <code>OWN_AUTH_TOKEN_PEPPER</code> déconnecte tout le monde, et changer <code>POSTGRES_PASSWORD</code> ne modifie pas la base existante."
+        },
+        "uninstall": {
+          "text": "Pour supprimer complètement Mault, lance ceci. Après avoir tapé delete, elle supprime les conteneurs, les images, la base intégrée et les fichiers de l'installation. Une base Neon n'est pas touchée.",
+          "title": "Supprime Mault"
         }
       }
     },
@@ -272,53 +292,64 @@
       "description": "Coolify utilise les images publiées, rien n'est donc construit sur ton serveur.",
       "steps": {
         "compose": {
-          "text": "Crée <code>+ New</code> > <code>Public Repository</code> avec cette URL, la branche <code>master</code>, le build pack <code>Docker Compose</code> et le fichier compose <code>/docker-compose-coolify.yml</code>."
+          "text": "Crée <code>+ New</code> > <code>Public Repository</code> avec cette URL, la branche <code>master</code>, le build pack <code>Docker Compose</code> et le fichier compose <code>/docker-compose-coolify.yml</code>.",
+          "title": "Crée la ressource"
         },
         "images": {
           "text": "Ces images sont récupérées. Règle <code>MAULT_IMAGE_TAG</code> (par exemple <code>v1.2.3</code>) pour figer une version. Par défaut : <code>latest</code>."
         },
         "env": {
           "text": "Dans l'environnement, règle <code>WEB_URL</code> sur ton adresse publique sans barre oblique finale, et donne à <code>POSTGRES_PASSWORD</code>, <code>IMPERSONATION_SECRET</code>, <code>OWN_AUTH_TOKEN_PEPPER</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire.",
-          "note": "Laisse <code>VITE_API_URL</code> et les variables Neon vides."
+          "note": "Laisse <code>VITE_API_URL</code> et les variables Neon vides.",
+          "title": "Définis l'environnement"
         },
         "envNeon": {
           "text": "Dans l'environnement, définis ces valeurs, <code>WEB_URL</code> (sans barre oblique finale) et tes valeurs Neon. Donne aussi à <code>POSTGRES_PASSWORD</code>, <code>IMPERSONATION_SECRET</code>, <code>OWN_AUTH_TOKEN_PEPPER</code> et <code>MONITOR_LINK_SECRET</code> chacun sa propre valeur aléatoire, car le fichier compose les exige.",
-          "note": "Neon n'accepte que les connexions chiffrées, d'où <code>DATABASE_SSL=true</code>."
+          "note": "Neon n'accepte que les connexions chiffrées, d'où <code>DATABASE_SSL=true</code>.",
+          "title": "Définis l'environnement"
         },
         "domain": {
-          "text": "Attribue ton domaine au service <code>web</code> sur le port 80, par exemple <code>https://mault.example.com:80</code>."
+          "text": "Attribue ton domaine au service <code>web</code> sur le port 80, par exemple <code>https://mault.example.com:80</code>.",
+          "title": "Attribue ton domaine"
         },
         "deploy": {
-          "text": "Déploie. Le bot reste inactif tant que ses variables Discord ne sont pas définies."
+          "text": "Déploie. Le bot reste inactif tant que ses variables Discord ne sont pas définies.",
+          "title": "Déploie"
         }
       }
     },
     "neon": {
       "label": "Neon",
       "title": "Configurer Neon",
-      "description": "Neon héberge la base, la connexion et le stockage des fichiers. Les conteneurs ne migrent jamais Neon, c'est donc toi qui lances les migrations.",
+      "description": "Neon héberge la base de données, la connexion et le stockage des fichiers.",
       "steps": {
         "project": {
-          "text": "Crée un projet sur <code>console.neon.tech</code> et exécute ceci dans son éditeur SQL."
+          "text": "Crée un projet sur <code>console.neon.tech</code> et exécute ceci dans son éditeur SQL.",
+          "title": "Crée un projet Neon"
         },
         "auth": {
-          "text": "Active Neon Auth (Dashboard > Auth) avant de migrer."
+          "text": "Active Neon Auth (Dashboard > Auth) avant le premier démarrage de Mault : les règles de la base en dépendent.",
+          "title": "Active Neon Auth"
         },
         "urls": {
-          "text": "Copie la chaîne de connexion poolée (<code>DATABASE_URL</code>), l'URL d'authentification (<code>NEON_AUTH_URL</code> et <code>VITE_NEON_AUTH_URL</code>) et l'URL de la Data API (<code>VITE_NEON_DATA_API_URL</code>)."
+          "text": "Copie la chaîne de connexion poolée (<code>DATABASE_URL</code>), l'URL d'authentification (<code>NEON_AUTH_URL</code> et <code>VITE_NEON_AUTH_URL</code>) et l'URL de la Data API (<code>VITE_NEON_DATA_API_URL</code>).",
+          "title": "Copie tes adresses Neon"
         },
         "storage": {
-          "text": "Crée un bucket dans le stockage objet de Neon et copie son nom, son endpoint S3, sa région et ses clés dans <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code>."
+          "text": "Crée un bucket dans le stockage objet de Neon et copie son nom, son endpoint S3, sa région et ses clés dans <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code>.",
+          "title": "Crée un bucket de stockage"
         },
         "envCompose": {
-          "text": "Colle ces valeurs dans <code>.env</code>."
+          "text": "Garde ces valeurs sous la main. L'installation te les demande et prépare la base pour toi."
         },
         "clone": {
-          "text": "Sur une machine avec Node.js, clone le dépôt, copie la configuration d'exemple Neon et règle <code>DATABASE_URL</code>."
+          "text": "Sur une machine avec Node.js, clone le dépôt, copie la configuration d'exemple Neon et règle <code>DATABASE_URL</code>.",
+          "title": "Clone le dépôt"
         },
         "migrate": {
-          "text": "Lance les migrations.",
-          "note": "Recommence avant chaque mise à jour."
+          "text": "Lance les migrations. Les conteneurs ne migrent jamais Neon eux-mêmes.",
+          "note": "Recommence avant chaque mise à jour.",
+          "title": "Lance les migrations"
         }
       }
     },
@@ -342,7 +373,8 @@
         },
         "bluetooth": {
           "text": "Pour le Bluetooth de l'hôte, utilisez une trieuse compatible BLE et une carte avec un adaptateur BLE. Mault inclut BlueZ et le paquet Python Bleak. Ouvrez « Connecter en Bluetooth » dans le menu de la trieuse, recherchez votre trieuse et sélectionnez-la.",
-          "note": "L’API gère la connexion Bluetooth, qui fonctionne donc depuis les navigateurs distants et pendant les scans sans bureau. Garde le trieur à proximité et détectable, puis déconnecte les autres clients avant de te connecter. Web Bluetooth utilise, lui, l’adaptateur de l’ordinateur du navigateur."
+          "note": "L’API gère la connexion Bluetooth, qui fonctionne donc depuis les navigateurs distants et pendant les scans sans bureau. Garde le trieur à proximité et détectable, puis déconnecte les autres clients avant de te connecter. Web Bluetooth utilise, lui, l’adaptateur de l’ordinateur du navigateur.",
+          "title": "Connectez une trieuse Bluetooth"
         }
       }
     },
@@ -353,19 +385,23 @@
       "steps": {
         "flash": {
           "text": "Téléchargez <code>mault-pi.img.xz</code> depuis la dernière version Pi et flashez-le sur la carte microSD avec Raspberry Pi Imager. Imager ne propose pas de personnalisation de l'OS pour cette image, passez cet écran.",
-          "note": "Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. Une fois associée, la carte installe d'elle-même la dernière version de Mault."
+          "note": "Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. Une fois associée, la carte installe d'elle-même la dernière version de Mault.",
+          "title": "Flashez la carte microSD"
         },
         "config": {
           "text": "Avant le premier démarrage, ouvrez le lecteur <code>bootfs</code> de la carte sur n'importe quel ordinateur et remplissez <code>mault-config.txt</code>. Gardez <code>hosting=mault.xyz</code>, puis ajoutez vos informations Wi-Fi et, si vous le souhaitez, un nom d'utilisateur et un mot de passe avec <code>ssh=yes</code> pour l'accès au terminal.",
-          "note": "En Ethernet, vous pouvez passer cette étape : l'association ne demande qu'un navigateur. Impossible de modifier le fichier ? Passez aussi cette étape : une carte qui démarre sans réseau ouvre un réseau Wi-Fi nommé Mault-Setup-XXXX. Rejoignez-le avec votre téléphone et choisissez votre Wi-Fi. Choisissez n'importe quel nom d'utilisateur sauf mault-service. La carte applique le fichier à chaque démarrage et en efface les mots de passe."
+          "note": "En Ethernet, vous pouvez passer cette étape : l'association ne demande qu'un navigateur. Impossible de modifier le fichier ? Passez aussi cette étape : une carte qui démarre sans réseau ouvre un réseau Wi-Fi nommé Mault-Setup-XXXX. Rejoignez-le avec votre téléphone et choisissez votre Wi-Fi. Choisissez n'importe quel nom d'utilisateur sauf mault-service. La carte applique le fichier à chaque démarrage et en efface les mots de passe.",
+          "title": "Remplissez mault-config.txt"
         },
         "boot": {
           "text": "Insérez la carte dans le Pi et allumez-le. Le premier démarrage prend quelques minutes. Si un pilote de servos PCA9685 répond sur le connecteur I2C, Mault contrôle la trieuse directement (GPIO) ; sinon il attend une trieuse USB ou Bluetooth.",
-          "note": "Changez cela plus tard avec sudo mault sorter usb ou sudo mault sorter builtin."
+          "note": "Changez cela plus tard avec sudo mault sorter usb ou sudo mault sorter builtin.",
+          "title": "Démarrez la carte"
         },
         "installOther": {
           "text": "Sur une autre carte arm64, ou un Raspberry Pi qui tourne déjà sous Raspberry Pi OS, lancez cette commande en SSH. Elle installe la dernière version associée à mault.xyz, puis demande comment la trieuse est connectée.",
-          "note": "Une carte qui garde déjà ses cartes dans sa propre base de données reste ainsi après une réinstallation. Basculez-la avec sudo mault hosting mault.xyz."
+          "note": "Une carte qui garde déjà ses cartes dans sa propre base de données reste ainsi après une réinstallation. Basculez-la avec sudo mault hosting mault.xyz.",
+          "title": "Installez sur une autre carte"
         }
       }
     },
@@ -376,17 +412,23 @@
       "steps": {
         "open": {
           "text": "Ouvrez <code>http://mault.local</code> sur un téléphone ou un ordinateur du même réseau. La page affiche le code d'association de la carte et vous guide à travers les étapes ci-dessous.",
-          "note": "Si mault.local ne se charge pas, utilisez l'adresse IP de la carte indiquée par votre routeur. Le code n'est affiché que sur votre propre réseau, et seulement tant que la carte n'est pas associée."
+          "note": "Si mault.local ne se charge pas, utilisez l'adresse IP de la carte indiquée par votre routeur. Le code n'est affiché que sur votre propre réseau, et seulement tant que la carte n'est pas associée.",
+          "title": "Ouvrez mault.local"
         },
         "signIn": {
-          "text": "Choisissez Se connecter à Mault et connectez-vous en tant que propriétaire ou admin de votre organisation."
+          "text": "Choisissez Se connecter à Mault et connectez-vous en tant que propriétaire ou admin de votre organisation.",
+          "title": "Connectez-vous à Mault"
         },
         "enterCode": {
           "text": "De retour sur la page de la carte, choisissez Relier cette trieuse. Mault ouvre Paramètres, Raspberry Pi avec le code déjà saisi. Nommez la trieuse et choisissez Relier.",
-          "note": "Le code change toutes les quelques minutes. Vous pouvez aussi le saisir vous-même dans Paramètres, Raspberry Pi, Associer un Raspberry Pi."
+          "note": "Le code change toutes les quelques minutes. Vous pouvez aussi le saisir vous-même dans Paramètres, Raspberry Pi, Associer un Raspberry Pi.",
+          "title": "Reliez la trieuse"
         },
         "terminal": {
-          "text": "En SSH, cette commande affiche le code d'association ou, une fois associée, son état."
+          "text": "En SSH, cette commande affiche le code d'association ou, une fois associée, son état.",
+          "title": "Vérifiez l'association en SSH",
+          "expect": "le code d'association à saisir ou, une fois la carte associée, <code>Linked to Mault as</code> suivi du nom de la trieuse.",
+          "troubleshoot": "<code>Mault is not answering yet</code> : la carte démarre encore, attendez une minute et vérifiez avec <code>sudo mault status</code>. <code>Waiting for a link code</code> : vérifiez la connexion réseau de la carte, puis relancez <code>sudo mault link</code>."
         }
       }
     },
@@ -396,15 +438,18 @@
       "description": "Scannez depuis n'importe quel ordinateur ou téléphone connecté à Mault. Vos jeux, les données des cartes et les prix y sont déjà.",
       "steps": {
         "select": {
-          "text": "Ouvrez le scanner et choisissez le Pi associé dans le menu des trieuses. Le scanner affiche la webcam du Pi, et les cartes apparaissent dans la grille au fur et à mesure que le Pi les enregistre."
+          "text": "Ouvrez le scanner et choisissez le Pi associé dans le menu des trieuses. Le scanner affiche la webcam du Pi, et les cartes apparaissent dans la grille au fur et à mesure que le Pi les enregistre.",
+          "title": "Choisissez le Pi dans le scanner"
         },
         "calibrate": {
           "text": "Calibrez la trieuse depuis le scanner ou les pages de calibrage, comme n'importe quelle autre trieuse.",
-          "note": "Le Pi prête sa trieuse aux pages de calibrage seulement quand aucun scan n'est en cours."
+          "note": "Le Pi prête sa trieuse aux pages de calibrage seulement quand aucun scan n'est en cours.",
+          "title": "Calibrez la trieuse"
         },
         "scan": {
           "text": "Choisissez une collection et lancez le scan. Le Pi alimente, photographie, identifie et trie chaque carte lui-même.",
-          "note": "Le scan continue sur le Pi quand vous fermez le navigateur. Arrêtez-le depuis le scanner ou depuis Paramètres, Raspberry Pi."
+          "note": "Le scan continue sur le Pi quand vous fermez le navigateur. Arrêtez-le depuis le scanner ou depuis Paramètres, Raspberry Pi.",
+          "title": "Lancez un scan"
         }
       }
     },
@@ -415,18 +460,22 @@
       "steps": {
         "update": {
           "text": "Quand Paramètres, Raspberry Pi indique une mise à jour pour la carte, arrêtez son scan et choisissez Mettre à jour. En SSH, cette commande fait la même chose.",
-          "note": "La carte redémarre et revient en ligne en quelques minutes. Si la nouvelle version ne démarre pas, elle revient automatiquement à la précédente."
+          "note": "La carte redémarre et revient en ligne en quelques minutes. Si la nouvelle version ne démarre pas, elle revient automatiquement à la précédente.",
+          "title": "Mettez la carte à jour"
         },
         "osUpdates": {
-          "text": "Les mises à jour de sécurité du système s'installent automatiquement chaque jour sans redémarrer la carte, pour ne jamais interrompre un scan. Les cartes installées avant cet ajout les activent avec cette commande."
+          "text": "Les mises à jour de sécurité du système s'installent automatiquement chaque jour sans redémarrer la carte, pour ne jamais interrompre un scan. Les cartes installées avant cet ajout les activent avec cette commande.",
+          "title": "Activez les mises à jour de sécurité"
         },
         "relink": {
           "text": "Pour déplacer la carte vers une autre organisation, retirez-la dans Paramètres, Raspberry Pi. Elle affiche alors un nouveau code d'association sur mault.local, tout comme cette commande.",
-          "note": "Les cartes déjà scannées restent dans l'ancienne organisation."
+          "note": "Les cartes déjà scannées restent dans l'ancienne organisation.",
+          "title": "Déplacez la carte vers une autre organisation"
         },
         "selfHost": {
           "text": "Pour garder plutôt les cartes et les comptes sur la carte, passez-la en auto-hébergement.",
-          "note": "Les cartes déjà dans votre compte Mault y restent. sudo mault hosting mault.xyz revient en arrière."
+          "note": "Les cartes déjà dans votre compte Mault y restent. sudo mault hosting mault.xyz revient en arrière.",
+          "title": "Passez en auto-hébergement"
         }
       }
     },
@@ -437,19 +486,23 @@
       "steps": {
         "flash": {
           "text": "Téléchargez <code>mault-pi.img.xz</code> depuis la dernière version Pi et écrivez-la sur la carte microSD avec Raspberry Pi Imager. Imager ne propose pas de personnalisation de l'OS pour cette image : passez cet écran.",
-          "note": "L'Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. L'image est construite à chaque version. Si Mault propose une mise à jour plus tard, utilisez Mettre à jour Mault dans l'application ou sudo mault update."
+          "note": "L'Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. L'image est construite à chaque version. Si Mault propose une mise à jour plus tard, utilisez Mettre à jour Mault dans l'application ou sudo mault update.",
+          "title": "Flashez la carte microSD"
         },
         "config": {
           "text": "Avant le premier démarrage, ouvrez le lecteur <code>bootfs</code> de la carte sur n'importe quel ordinateur et remplissez <code>mault-config.txt</code> : <code>hosting=self</code> pour garder les cartes sur cette carte, un nom d'utilisateur et un mot de passe pour un compte administrateur, <code>ssh=yes</code> pour un accès au terminal et vos informations Wi-Fi.",
-          "note": "Choisissez n'importe quel nom d'utilisateur sauf mault-service, que Mault utilise pour ses propres services. La carte applique le fichier à chaque démarrage, en efface les mots de passe et écrit le résultat sur sa ligne Status : le même fichier sert donc aussi à réinitialiser un mot de passe oublié."
+          "note": "Choisissez n'importe quel nom d'utilisateur sauf mault-service, que Mault utilise pour ses propres services. La carte applique le fichier à chaque démarrage, en efface les mots de passe et écrit le résultat sur sa ligne Status : le même fichier sert donc aussi à réinitialiser un mot de passe oublié.",
+          "title": "Remplissez mault-config.txt"
         },
         "boot": {
           "text": "Insérez la carte dans le Pi et allumez-le. Le premier démarrage prend quelques minutes pendant que Mault crée sa base de données et ses secrets. Si un pilote de servos PCA9685 répond sur le connecteur I2C, Mault contrôle directement la trieuse (GPIO) ; sinon, il attend une trieuse USB ou Bluetooth.",
-          "note": "Modifiez ce choix plus tard avec sudo mault sorter usb ou sudo mault sorter builtin."
+          "note": "Modifiez ce choix plus tard avec sudo mault sorter usb ou sudo mault sorter builtin.",
+          "title": "Démarrez la carte"
         },
         "installOther": {
           "text": "Sur une autre carte arm64, ou un Raspberry Pi qui exécute déjà Raspberry Pi OS, lancez cette commande en SSH. Elle installe les paquets système et la dernière version avec une base de données sur cette carte, puis demande comment la trieuse est connectée.",
-          "note": "Si la carte contient un dossier ~/mault de l'ancien installateur, ses réglages, comptes, cartes et calibrage sont conservés et ses anciens services sont désactivés."
+          "note": "Si la carte contient un dossier ~/mault de l'ancien installateur, ses réglages, comptes, cartes et calibrage sont conservés et ses anciens services sont désactivés.",
+          "title": "Installez sur une autre carte"
         },
         "services": {
           "text": "Mault s'exécute avec le compte mault-service et démarre automatiquement au boot. L'application web est servie sur les ports 80 et 8080 ; l'API, l'assistant caméra et le contrôleur n'écoutent que sur la carte elle-même.",
@@ -471,17 +524,22 @@
       "steps": {
         "address": {
           "text": "Ouvrez <code>http://mault.local</code> dans un navigateur sur le même réseau. Si la page ne se charge pas, utilisez plutôt l'adresse IP de la carte, affichée par cette commande.",
-          "note": "Le port 8080 fonctionne aussi. Les navigateurs distants accèdent à l'API via l'application web et n'ont besoin d'aucun autre port."
+          "note": "Le port 8080 fonctionne aussi. Les navigateurs distants accèdent à l'API via l'application web et n'ont besoin d'aucun autre port.",
+          "title": "Ouvrez Mault",
+          "expect": "<code>Open Mault in a browser on this network:</code> suivi de l'adresse <code>.local</code> de la carte et de ses adresses IP."
         },
         "account": {
-          "text": "Inscris-toi sur ta propre installation. Le premier compte devient administrateur de plateforme avec une organisation Home."
+          "text": "Inscris-toi sur ta propre installation. Le premier compte devient administrateur de plateforme avec une organisation Home.",
+          "title": "Créez votre compte"
         },
         "game": {
           "text": "Ouvre <code>/app/admin</code> et synchronise d’abord le catalogue de cartes de ton jeu. Attends la fin de la vectorisation, puis ajoute le jeu dans Games Manager et choisis ses champs à partir d’une carte synchronisée. Termine ces étapes avant de scanner.",
-          "note": "Sur un hôte Pi, « Start on this computer » utilise l’ordinateur du navigateur pour vectoriser les images de cartes manquantes. Garde la page d’administration ouverte jusqu’à la fin. Les scans en direct identifient les cartes sur l’hôte."
+          "note": "Sur un hôte Pi, « Start on this computer » utilise l’ordinateur du navigateur pour vectoriser les images de cartes manquantes. Garde la page d’administration ouverte jusqu’à la fin. Les scans en direct identifient les cartes sur l’hôte.",
+          "title": "Synchronisez votre premier jeu"
         },
         "scan": {
-          "text": "Ouvre le scanner et calibre ton trieur. Le mode GPIO connecte automatiquement le trieur intégré ; le mode contrôleur externe permet de connecter le trieur en USB ou via le Bluetooth de l’hôte. Le service caméra gère la webcam USB : les navigateurs distants n’ont pas besoin d’autorisation caméra pour l’utiliser."
+          "text": "Ouvre le scanner et calibre ton trieur. Le mode GPIO connecte automatiquement le trieur intégré ; le mode contrôleur externe permet de connecter le trieur en USB ou via le Bluetooth de l’hôte. Le service caméra gère la webcam USB : les navigateurs distants n’ont pas besoin d’autorisation caméra pour l’utiliser.",
+          "title": "Calibrez et lancez le scan"
         }
       }
     },
@@ -492,10 +550,14 @@
       "steps": {
         "firstPull": {
           "text": "Récupérez les prix une fois après la synchronisation de votre premier jeu.",
-          "note": "Les cartes n'ont pas de prix avant la première récupération. Évitez les lancements manuels répétés ; les sources de prix peuvent bloquer les requêtes excessives."
+          "note": "Les cartes n'ont pas de prix avant la première récupération. Évitez les lancements manuels répétés ; les sources de prix peuvent bloquer les requêtes excessives.",
+          "title": "Récupérez les prix une fois",
+          "expect": "<code>Prices refreshed.</code> une fois l'exécution terminée."
         },
         "check": {
-          "text": "Vérifiez quand la prochaine exécution quotidienne est prévue."
+          "text": "Vérifiez quand la prochaine exécution quotidienne est prévue.",
+          "title": "Vérifiez la prochaine récupération des prix",
+          "expect": "une ligne pour <code>mault-prices.timer</code> avec la date et l'heure de sa prochaine exécution."
         }
       }
     },
@@ -506,31 +568,70 @@
       "steps": {
         "update": {
           "text": "Terminez les scans, déconnectez la trieuse et arrêtez les synchronisations de la base de données, puis choisissez « Mettre à jour Mault » dans l'application ou lancez cette commande. Elle télécharge la nouvelle version, redémarre Mault et migre la base de données. Actualisez vos navigateurs une fois terminé.",
-          "note": "Si la nouvelle version ne démarre pas, la mise à jour revient automatiquement à la version précédente."
+          "note": "Si la nouvelle version ne démarre pas, la mise à jour revient automatiquement à la version précédente.",
+          "title": "Mettez Mault à jour"
         },
         "reinstall": {
           "text": "Les cartes installées depuis la version Pi 1.0.209 ou antérieure doivent relancer l'installateur une fois par SSH avant de pouvoir se mettre à jour. D'ici là, sudo mault update et la bannière de mise à jour de l'application vous renvoient ici.",
-          "note": "Ces versions étaient modifiables par le compte mault-service : l'installateur les supprime et en installe de nouvelles. Les réglages, comptes, cartes et calibrages sont conservés."
+          "note": "Ces versions étaient modifiables par le compte mault-service : l'installateur les supprime et en installe de nouvelles. Les réglages, comptes, cartes et calibrages sont conservés.",
+          "title": "Réinstallez les cartes des anciennes versions"
         },
         "osUpdates": {
-          "text": "Les mises à jour de sécurité du système s'installent automatiquement chaque jour sans redémarrer la carte, pour ne jamais interrompre un scan. Quand l'une d'elles nécessite un redémarrage, les administrateurs voient une bannière dans l'application ; redémarrez avec sudo reboot quand aucun scan n'est en cours. Les cartes installées avant cet ajout activent les mises à jour avec cette commande."
+          "text": "Les mises à jour de sécurité du système s'installent automatiquement chaque jour sans redémarrer la carte, pour ne jamais interrompre un scan. Quand l'une d'elles nécessite un redémarrage, les administrateurs voient une bannière dans l'application ; redémarrez avec sudo reboot quand aucun scan n'est en cours. Les cartes installées avant cet ajout activent les mises à jour avec cette commande.",
+          "title": "Activez les mises à jour de sécurité"
         },
         "hosting": {
           "text": "Pour relier plus tard cette carte à votre compte Mault sur mault.xyz, lancez cette commande et saisissez le code affiché dans Paramètres, Raspberry Pis.",
-          "note": "Les cartes déjà scannées restent dans la base de données de cette carte et ne sont pas transférées vers votre compte. sudo mault hosting self permet de revenir en arrière."
+          "note": "Les cartes déjà scannées restent dans la base de données de cette carte et ne sont pas transférées vers votre compte. sudo mault hosting self permet de revenir en arrière.",
+          "title": "Reliez la carte à votre compte Mault"
         },
         "backup": {
           "text": "Sauvegardez Postgres régulièrement.",
-          "note": "Conservez aussi des copies sécurisées de /var/lib/mault/.env et, en mode direct, de /var/lib/mault/.pi-controller/calibration.json."
+          "note": "Conservez aussi des copies sécurisées de /var/lib/mault/.env et, en mode direct, de /var/lib/mault/.pi-controller/calibration.json.",
+          "title": "Sauvegardez la base de données"
         }
       }
     }
   },
   "commands": {
     "label": "Commandes",
-    "title": "Commandes sur la carte",
-    "description": "Connecte-toi en SSH avec le nom d'utilisateur de <code>mault-config.txt</code>, par exemple <code>ssh username@mault.local</code>, puis lance ces commandes. Seules les commandes adaptées à ta configuration sont listées.",
+    "board": {
+      "title": "Commandes sur la carte",
+      "description": "Connecte-toi en SSH avec le nom d'utilisateur de <code>mault-config.txt</code>, par exemple <code>ssh username@mault.local</code>, puis lance ces commandes. Seules les commandes adaptées à ta configuration sont listées."
+    },
+    "cli": {
+      "title": "Commandes de l'installation",
+      "description": "Lance-les dans le dossier de Mault, ou ajoute <code>--dir</code> avec son chemin."
+    },
     "groups": {
+      "cliRun": {
+        "title": "Vérifier et piloter",
+        "commands": {
+          "status": "Affiche les parties de Mault qui tournent.",
+          "logs": "Suit le journal d'un service. Remplace <code>server</code> par <code>web</code>, <code>postgres</code> ou <code>jobs</code> pour les autres.",
+          "start": "Redémarre Mault après un arrêt ou une modification du fichier <code>.env</code>.",
+          "stop": "Arrête Mault. Tes données sont conservées."
+        }
+      },
+      "cliChange": {
+        "title": "Modifier et mettre à jour",
+        "commands": {
+          "setup": "Repose les questions de l'installation, avec tes réponses actuelles déjà remplies.",
+          "catalogs": "Ajoute des jeux de cartes ou des langues.",
+          "catalogsList": "Affiche les catalogues publiés et ceux qui sont installés.",
+          "catalogsUpdate": "Télécharge maintenant les nouvelles versions de tes catalogues. Les mises à jour quotidiennes le font pour toi.",
+          "update": "Installe la dernière version de Mault et la redémarre.",
+          "updateTag": "Utilise plutôt une version précise, comme <code>v1.2.3</code>. <code>latest</code> revient à la dernière version."
+        }
+      },
+      "cliData": {
+        "title": "Données",
+        "commands": {
+          "backup": "Enregistre la base dans un fichier. Garde le fichier <code>.env</code> avec.",
+          "uninstall": "Supprime Mault : conteneurs, images, base intégrée et fichiers de l'installation. Il faut d'abord taper delete.",
+          "help": "Liste toutes les commandes."
+        }
+      },
       "check": {
         "title": "Vérifier Mault",
         "commands": {
@@ -587,5 +688,14 @@
         }
       }
     }
+  },
+  "guide": {
+    "expectedResult": "Tu devrais voir :",
+    "troubleshooting": "Ça n'a pas marché ?"
+  },
+  "complete": {
+    "title": "Tout est prêt",
+    "description": "Toutes les étapes sont cochées. Tes choix d'installation sont enregistrés dans l'adresse de cette page : ajoute-la à tes favoris pour revenir à ton guide.",
+    "commands": "Ouvrir la référence des commandes"
   }
 }

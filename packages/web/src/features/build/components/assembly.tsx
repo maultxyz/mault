@@ -1,39 +1,73 @@
-import { Badge } from "@/components/ui/badge";
-import { useBuildChecklist } from "@/features/build/api/use-build-checklist";
-import { useBuildPhases } from "@/features/build/api/use-build-phases";
-import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
-import { PhaseVideo } from "@/features/build/components/phase-video";
-import { GuideChecklistItem } from "@/components/guide/guide-checklist-item";
+import { GuideCompletionPanel } from "@/components/guide/guide-completion-panel";
 import { GuideProgress } from "@/components/guide/guide-progress";
 import { GuideSectionHeader } from "@/components/guide/guide-section-header";
-import { PrintPartImages } from "@/features/build/components/print-part-images";
-import { phaseAnchorId, stepAnchorId } from "@/features/build/lib/anchors";
+import { Button } from "@/components/ui/button";
+import { useBuildChecklist } from "@/features/build/api/use-build-checklist";
+import { useBuildPhases } from "@/features/build/api/use-build-phases";
+import { BuildPhaseSection } from "@/features/build/components/build-phase-section";
+import { phaseVideoAnchorId, stepAnchorId } from "@/features/build/lib/anchors";
+import { buildStepNumbers } from "@/features/build/lib/build-step-numbers";
+import { useGuideStepFlow } from "@/hooks/use-guide-step-flow";
 import {
   BUILD_ASSEMBLY_ANCHOR,
-  BUILD_OPTIONAL_BADGE_CLASS,
+  BUILD_COMPLETION_ANCHOR,
 } from "@/lib/constants/build";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 import { DISCORD_URL } from "@/lib/constants/links";
-import { cn } from "@/lib/utils";
-import { IconAlertTriangle, IconVideo } from "@tabler/icons-react";
-import { Callout } from "@/components/callout";
-import { useMemo } from "react";
-import { BUILD_STEP_IMAGE_ALT_KEYS } from "@/lib/constants/build";
-import { BUILD_STEP_SMALL_IMAGES } from "@/lib/constants/build-step-images";
+import type {
+  BuildVideoChapter,
+  PhaseVideoSelection,
+} from "@/lib/interfaces/build";
+import { IconBrandDiscord, IconExternalLink } from "@tabler/icons-react";
+import { useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function BuildAssembly() {
   const { t } = useTranslation("build");
+  const { t: tCommon } = useTranslation("common");
   const { checked, toggle } = useBuildChecklist();
-  const PHASES = useBuildPhases();
+  const phases = useBuildPhases();
+  const [videoSelections, setVideoSelections] = useState<
+    Record<string, PhaseVideoSelection>
+  >({});
 
-  const allSteps = useMemo(() => PHASES.flatMap((p) => p.steps), [PHASES]);
-  const doneCount = allSteps.filter((s) => checked[s.key]).length;
+  const allSteps = useMemo(() => phases.flatMap((p) => p.steps), [phases]);
+  const orderedStepKeys = useMemo(
+    () => allSteps.map((step) => step.key),
+    [allSteps],
+  );
+  const stepNumbers = useMemo(() => buildStepNumbers(phases), [phases]);
+  const { currentStepKey, doneCount, completeAndAdvance } = useGuideStepFlow({
+    orderedStepKeys,
+    checked,
+    toggle,
+    stepAnchorId,
+    completionAnchorId: BUILD_COMPLETION_ANCHOR,
+  });
+  const isComplete = allSteps.length > 0 && doneCount === allSteps.length;
+
+  const selectChapter = (
+    phaseKey: string,
+    chapter: BuildVideoChapter,
+    shouldRevealVideo: boolean,
+  ) => {
+    setVideoSelections((previous) => ({
+      ...previous,
+      [phaseKey]: { chapterKey: chapter.key, isAutoplaying: true },
+    }));
+    if (!shouldRevealVideo) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    document.getElementById(phaseVideoAnchorId(phaseKey))?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "nearest",
+    });
+  };
 
   return (
-    <section
-      id={BUILD_ASSEMBLY_ANCHOR}
-      className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16"
-    >
+    <section id={BUILD_ASSEMBLY_ANCHOR} className={GUIDE_SECTION_CLASS}>
       <GuideSectionHeader
         id={BUILD_ASSEMBLY_ANCHOR}
         step="03"
@@ -61,7 +95,6 @@ export function BuildAssembly() {
         />
       </p>
 
-
       <div className="mt-4">
         <GuideProgress
           label={t("assembly.progress.stepsCount", {
@@ -73,138 +106,52 @@ export function BuildAssembly() {
         />
       </div>
 
-      <div className="mt-5 flex flex-col gap-4">
-        {PHASES.map((phase, i) => {
-          const hasVideos = !!phase.video;
-          return (
-            <div
-              key={phase.key}
-              className={cn(
-                "flex flex-col gap-4",
-                hasVideos && "lg:flex-row lg:items-start",
-              )}
-            >
-              {phase.video && (
-                <div className="lg:sticky lg:top-28 lg:w-1/2 lg:shrink-0">
-                  <PhaseVideo video={phase.video} />
-                </div>
-              )}
-              <div
-                id={phaseAnchorId(phase.key)}
-                className="min-w-0 flex-1 scroll-mt-28 rounded-card bg-card"
-              >
-                <div className="group/anchor sticky top-24 z-10 flex items-center gap-3 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
-                  <div className="flex min-w-0 flex-col">
-                    <span className="font-heading text-sm font-medium tracking-widest text-primary uppercase">
-                      {t("assembly.phaseLabel", {
-                        n: String(i + 1).padStart(2, "0"),
-                      })}
-                    </span>
-                    <h3 className="font-heading text-sm font-semibold">
-                      {phase.title}
-                    </h3>
-                  </div>
-                  <AnchorLinkButton id={phaseAnchorId(phase.key)} />
-                  <div className="ml-auto flex shrink-0 items-center gap-2 text-foreground/70">
-                    {hasVideos && (
-                      <IconVideo
-                        className="size-4"
-                        role="img"
-                        aria-label={t("assembly.hasVideoAria")}
-                      />
-                    )}
-                    <phase.icon className="size-4" />
-                  </div>
-                </div>
-                <div className="flex flex-col divide-y divide-dashed divide-border px-3 py-3 md:px-4">
-                  {phase.intro}
-                  {phase.steps.map((step) => (
-                    <div
-                      key={step.key}
-                      id={stepAnchorId(step.key)}
-                      className="flex scroll-mt-40 flex-col gap-2 py-2 first:pt-0 last:pb-0"
-                    >
-                      <GuideChecklistItem
-                        id={step.key}
-                        checked={!!checked[step.key]}
-                        onToggle={() => toggle(step.key)}
-                        details={
-                          <>
-                            {step.note && (
-                              <p className="mt-0.5 max-w-md text-sm/relaxed text-foreground/70">
-                                {step.note}
-                              </p>
-                            )}
-                            {step.alert && (
-                              <Callout
-                                variant="warning"
-                                icon={IconAlertTriangle}
-                                className="mt-1.5 max-w-2xl px-3 py-2 text-sm/relaxed"
-                              >
-                                {step.alert}
-                              </Callout>
-                            )}
-                            {step.modelParts && (
-                              <PrintPartImages parts={step.modelParts} />
-                            )}
-                            {step.images && step.images.length > 0 && (
-                              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                {step.images.map((src) => {
-                                  const smallImage =
-                                    BUILD_STEP_SMALL_IMAGES[src];
-                                  return (
-                                    <a
-                                      key={src}
-                                      href={src}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="block w-full max-w-32 rounded-md sm:max-w-56"
-                                    >
-                                      <img
-                                        src={smallImage?.src ?? src}
-                                        width={smallImage?.width}
-                                        height={smallImage?.height}
-                                        loading="lazy"
-                                        decoding="async"
-                                        alt={
-                                          BUILD_STEP_IMAGE_ALT_KEYS[src]
-                                            ? t(BUILD_STEP_IMAGE_ALT_KEYS[src])
-                                            : t("imageAlt.stepPhoto")
-                                        }
-                                        className="h-auto w-full rounded-md border"
-                                      />
-                                    </a>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </>
-                        }
-                        aside={
-                          <AnchorLinkButton
-                            id={stepAnchorId(step.key)}
-                            className="-my-1"
-                          />
-                        }
-                      >
-                        {step.text}
-                        {step.optional && (
-                          <Badge className={BUILD_OPTIONAL_BADGE_CLASS}>
-                            {t("optionalBadge")}
-                          </Badge>
-                        )}
-                      </GuideChecklistItem>
-                      {step.reference && (
-                        <div className="sm:pl-7">{step.reference}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      <div className="mt-4 flex flex-col gap-4">
+        {phases.map((phase, index) => (
+          <BuildPhaseSection
+            key={phase.key}
+            phase={phase}
+            index={index}
+            checked={checked}
+            toggle={toggle}
+            currentStepKey={currentStepKey}
+            stepNumbers={stepNumbers}
+            onCompleteAndAdvance={completeAndAdvance}
+            videoSelection={videoSelections[phase.key]}
+            onSelectChapter={(chapter, shouldRevealVideo) =>
+              selectChapter(phase.key, chapter, shouldRevealVideo)
+            }
+          />
+        ))}
       </div>
+
+      <GuideCompletionPanel
+        id={BUILD_COMPLETION_ANCHOR}
+        isComplete={isComplete}
+        title={t("assembly.complete.title")}
+        description={t("assembly.complete.description")}
+        actions={
+          <>
+            <Button nativeButton={false} render={<Link to="/app/home" />}>
+              {t("assembly.complete.openApp")}
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <IconBrandDiscord />
+              {t("assembly.complete.discord")}
+              <IconExternalLink />
+              <span className="sr-only">
+                {tCommon("publicNav.opensInNewTab")}
+              </span>
+            </Button>
+          </>
+        }
+      />
     </section>
   );
 }

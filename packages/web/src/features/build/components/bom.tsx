@@ -10,12 +10,14 @@ import { usePartsChecklist } from "@/features/build/api/use-parts-checklist";
 import { BomGroupTable } from "@/features/build/components/bom-group-table";
 import { GuideProgress } from "@/components/guide/guide-progress";
 import { GuideSectionHeader } from "@/components/guide/guide-section-header";
-import { BOM_ANCHOR_PREFIX } from "@/lib/constants/build";
+import { BOM_ANCHOR_PREFIX, POWER_SUPPLY_BUY_URL } from "@/lib/constants/build";
 import { useLocation } from "react-router-dom";
 import { visibleBomGroups } from "@/features/build/lib/bom-parts";
-import { IconPackage, IconPlug } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { IconExternalLink, IconPackage, IconPlug } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
 
 export function BuildBom() {
   const { t } = useTranslation("build");
@@ -45,7 +47,7 @@ export function BuildBom() {
   const channelsUsed = moduleCount * 3 + 1;
 
   return (
-    <section id="parts" className="mx-auto max-w-6xl scroll-mt-14 px-4 py-12 md:py-16">
+    <section id="parts" className={GUIDE_SECTION_CLASS}>
       <GuideSectionHeader
         id="parts"
         step="02"
@@ -74,13 +76,30 @@ export function BuildBom() {
       </div>
 
       {usingKit && (
-        <Callout
-          variant="warning"
-          icon={IconPlug}
-          className="mt-4 max-w-2xl px-3 py-2 text-sm/relaxed"
-        >
-          {t("bom.kitPowerSupplyNote")}
-        </Callout>
+        <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-sm/relaxed text-foreground/70">
+            {t("bom.kitPowerSupply.text")}
+          </p>
+          <Button
+            variant="outline"
+            size="marketing"
+            nativeButton={false}
+            render={
+              <a
+                href={POWER_SUPPLY_BUY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <IconPlug />
+            {t("bom.kitPowerSupply.link")}
+            <IconExternalLink />
+            <span className="sr-only">
+              {t("publicNav.opensInNewTab", { ns: "common" })}
+            </span>
+          </Button>
+        </div>
       )}
 
       {usingKit && !openSections.includes("parts") && (
@@ -100,7 +119,7 @@ export function BuildBom() {
         className="mt-4"
       >
         <AccordionItem value="parts" className="border-b-0">
-          <AccordionTrigger className="font-heading text-base font-semibold tracking-wide text-foreground uppercase">
+          <AccordionTrigger className="font-heading text-base font-semibold text-foreground">
             {t("bom.partsListLabel")}
           </AccordionTrigger>
           <AccordionContent className="pb-0">
@@ -115,14 +134,13 @@ export function BuildBom() {
                   toggle={toggle}
                 />
               ))}
+              <p className="max-w-md text-sm/relaxed text-foreground/70">
+                {t("bom.affiliateDisclaimer")}
+              </p>
             </div>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
-
-      <p className="mt-4 max-w-md text-sm/relaxed text-foreground/70">
-        {t("bom.affiliateDisclaimer")}
-      </p>
     </section>
   );
 }

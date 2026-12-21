@@ -110,6 +110,9 @@
     "healthIssues_one": "{{count}} issue detected",
     "healthIssues_other": "{{count}} issues detected",
     "healthIssuesTooltip": "Having trouble: {{names}}. Click for details.",
+    "noCardGames": "No card games",
+    "noCardGamesTooltip": "No card game has cards yet, so scans can't match anything. Click to sync one.",
+    "noCardGamesMemberTooltip": "No card game has cards yet, so scans can't match anything. Ask an admin to sync one.",
     "health": "Health",
     "healthOk": "All systems normal",
     "healthOkTooltip": "The database is reachable. Click for details.",
@@ -379,6 +382,18 @@
       "copy": "Copy",
       "copied": "Copied to clipboard",
       "copyFailed": "Couldn't copy to the clipboard"
+    },
+    "step": {
+      "current": "You're here",
+      "completeAndAdvance": "Done, next step"
+    },
+    "resume": "Continue at step {{number}}",
+    "photos": {
+      "open": "Open photo: {{photo}}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "position": "{{current}} of {{total}}",
+      "openFullSize": "Open full size"
     }
   },
   "validation": {
@@ -632,11 +647,8 @@
     "missingPrices": "Some cards have no price, so the totals may be low.",
     "library": {
       "nothing": "Nothing",
-      "cardCount_one": "{{count}} card",
-      "cardCount_other": "{{count}} cards",
       "receivedOn": "Received on {{date}}",
       "answeredOn": "Answered on {{date}}",
-      "note": "“{{note}}”",
       "subtitle": "Trade offers sent through your trade links",
       "open": "Open",
       "answered": "Answered",
@@ -738,15 +750,10 @@
       "reservations": "My reservations"
     },
     "sent": {
-      "stats": {
-        "heading": "Sent offers"
-      },
       "title": "Sent trade offer",
       "unknownRecipient": "A shared link",
       "rowDetails": "{{wanted}} asked for · {{offered}} offered",
       "loadFailed": "Couldn't load your sent offers.",
-      "emptyTitle": "No sent offers yet",
-      "emptyDescription": "Offers you send from someone's trade link while logged in show up here.",
       "detailTitle": "Your offer to {{name}}",
       "detailDescription": "Sent on {{date}}",
       "answeredOn": "Answered on {{date}}",

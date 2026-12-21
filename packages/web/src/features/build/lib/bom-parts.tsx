@@ -1,5 +1,9 @@
-import { isPiBoard } from "@/lib/constants/build";
-import { BOARD_BUY_URLS, BOARD_INFO } from "@/lib/constants/build";
+import {
+  BOARD_BUY_URLS,
+  BOARD_INFO,
+  isPiBoard,
+  POWER_SUPPLY_BUY_URL,
+} from "@/lib/constants/build";
 import { Trans } from "react-i18next";
 import type {
   BoardType,
@@ -118,6 +122,8 @@ export const GROUPS: BomGroup[] = [
             count: n,
           }),
         alert: (t) => t("bom.groups.electronics.items.sg90Positional.alert"),
+        buyConfirmation: (t) =>
+          t("bom.groups.electronics.items.sg90Positional.buyConfirmation"),
         buyUrl: "https://amzn.to/3VKQne1",
       },
       {
@@ -167,7 +173,7 @@ export const GROUPS: BomGroup[] = [
           t("bom.groups.power.items.psu.notes", {
             board: BOARD_INFO[boardType].shortName,
           }),
-        buyUrl: "https://amzn.to/4zB87XR",
+        buyUrl: POWER_SUPPLY_BUY_URL,
       },
       {
         key: "usb-cable",

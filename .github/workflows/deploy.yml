@@ -1,8 +1,10 @@
 name: Release
 
 on:
-  # Every push to master (a merged pull request) deploys to the development
-  # instance: no release commit or tag, and images move the :dev tag rather
+  # A push to master (a merged pull request) deploys to the development
+  # instance the containers whose files that push changed (nothing for a
+  # push touching only docs, the CLI, mobile or other packages): no release
+  # commit or tag, and images move the :dev tag rather
   # than :latest. Production releases are manual: dispatch it on master, and
   # it only deploys when something changed since the last release tag (or with
   # force). A dispatch with environment "development" redeploys the dev
@@ -129,16 +131,28 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Rolling back to $ROLLBACK_TAG ($(git rev-parse --short HEAD))"
 
-      # Every deploy tags its release commit (vX.Y.Z), so everything after the
-      # latest tag is what's pending. A manually picked single target or the
-      # force input deploys regardless of what this reports.
+      # Every production deploy tags its release commit (vX.Y.Z), so everything
+      # after the latest tag is what's pending. A push to master (a dev
+      # deploy) only looks at the commits it pushed: comparing against the
+      # release tag would redeploy dev on every push once anything had changed
+      # since the last production release. A push whose previous commit is
+      # unknown (a new or force-pushed branch) falls back to the release tag.
+      # A manually picked single target or the force input deploys regardless
+      # of what this reports.
       - name: Detect pending changes since the last release
         id: changes
+        env:
+          PUSH_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
         run: |
           LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
-          if [ -n "$LAST_TAG" ]; then
-            RANGE="$LAST_TAG..HEAD"
-            FILES=$(git diff --name-only "$LAST_TAG" HEAD)
+          if [ -n "$PUSH_BEFORE" ] && ! [[ "$PUSH_BEFORE" =~ ^0+$ ]] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            BASE="$PUSH_BEFORE"
+          else
+            BASE="$LAST_TAG"
+          fi
+          if [ -n "$BASE" ]; then
+            RANGE="$BASE..HEAD"
+            FILES=$(git diff --name-only "$BASE" HEAD)
           else
             RANGE="HEAD"
             FILES=$(git ls-files)
@@ -166,13 +180,14 @@ jobs:
             echo "bot=$BOT"
             echo "shortener=$SHORTENER"
             echo "last_tag=$LAST_TAG"
+            echo "base=$BASE"
             echo "count=$COUNT"
             echo "authors=$AUTHORS"
             echo "commits<<COMMITS_EOF"
             head -n 15 <<< "$COMMITS"
             echo "COMMITS_EOF"
           } >> "$GITHUB_OUTPUT"
-          echo "Pending since ${LAST_TAG:-the first commit}: web=$WEB server=$SERVER docs=$DOCS bot=$BOT shortener=$SHORTENER, $COUNT commit(s)"
+          echo "Pending since ${BASE:-the first commit}: web=$WEB server=$SERVER docs=$DOCS bot=$BOT shortener=$SHORTENER, $COUNT commit(s)"
 
       # Web and server are always deployed together: if only one of them
       # changed, deploying just that one would leave the other running an
@@ -261,8 +276,8 @@ jobs:
           if [ "${{ steps.deploy.outputs.coolify }}" != "true" ]; then
             TITLE="$TITLE (images only, not deployed)"
           fi
-          if [ -n "${{ steps.changes.outputs.last_tag }}" ]; then
-            URL="https://github.com/${{ github.repository }}/compare/${{ steps.changes.outputs.last_tag }}...${{ github.sha }}"
+          if [ -n "${{ steps.changes.outputs.base }}" ]; then
+            URL="https://github.com/${{ github.repository }}/compare/${{ steps.changes.outputs.base }}...${{ github.sha }}"
           else
             URL="https://github.com/${{ github.repository }}/commit/${{ github.sha }}"
           fi
@@ -480,6 +495,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Download release overlay
         uses: actions/download-artifact@v4
@@ -487,7 +504,13 @@ jobs:
           name: release-overlay
           path: ${{ runner.temp }}
 
+      # The tag always marks the commit that was built, so the next release
+      # compares against exactly what shipped. When master moved on while the
+      # images built, the release commit is merged into it instead of
+      # rejecting the push.
       - name: Commit and tag app version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           tar -xzf "$RUNNER_TEMP/release-overlay.tgz"
           git config user.name "github-actions[bot]"
@@ -495,11 +518,35 @@ jobs:
           git add package.json packages/web/package.json packages/server/package.json packages/shared/package.json packages/api-docs/package.json packages/bot/package.json packages/shortener/package.json packages/api-docs/public/openapi.json
           if git diff --cached --quiet; then
             echo "Nothing to commit"
-          else
-            git commit -m "chore(release): v${{ needs.plan.outputs.version }} [skip ci]"
-            git tag "v${{ needs.plan.outputs.version }}"
-            git push --atomic origin HEAD "refs/tags/v${{ needs.plan.outputs.version }}"
+            exit 0
           fi
+          TAG="v$VERSION"
+          git commit -m "chore(release): $TAG [skip ci]"
+          RELEASE_COMMIT=$(git rev-parse HEAD)
+          git tag "$TAG" "$RELEASE_COMMIT"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            if git merge-base --is-ancestor origin/master "$RELEASE_COMMIT"; then
+              TARGET="$RELEASE_COMMIT"
+            else
+              echo "master moved on while this release built; merging $TAG into it."
+              git checkout -q --detach "$RELEASE_COMMIT"
+              if ! git merge --no-ff --no-edit -m "chore(release): merge $TAG into master [skip ci]" origin/master; then
+                git merge --abort || true
+                echo "::error::$TAG conflicts with newer commits on master. Merge the release commit $RELEASE_COMMIT into master by hand and push tag $TAG to it."
+                exit 1
+              fi
+              TARGET=$(git rev-parse HEAD)
+            fi
+            if git push --atomic origin "$TARGET:refs/heads/master" "refs/tags/$TAG"; then
+              echo "Released $TAG."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), trying again."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Couldn't push $TAG to master after 5 attempts."
+          exit 1
 
   deploy-apps:
     needs: [plan, build, release]
@@ -545,6 +592,24 @@ jobs:
           if [ "${{ needs.plan.outputs.docs }}" = "true" ]; then promote "${{ needs.plan.outputs.docs_image }}"; fi
           if [ "${{ needs.plan.outputs.bot }}" = "true" ]; then promote "${{ needs.plan.outputs.bot_image }}"; fi
           if [ "${{ needs.plan.outputs.shortener }}" = "true" ]; then promote "${{ needs.plan.outputs.shortener_image }}"; fi
+
+      # Releases rebuild only the images that changed, but self-hosters pin
+      # every image to one version (mault update --tag vX), so images left
+      # out get the version tag on the image they already run.
+      - name: Tag unchanged images with the release version
+        if: env.CHANNEL == 'latest' && needs.plan.outputs.partial != 'true'
+        run: |
+          for image in "${{ needs.plan.outputs.web_image }}" "${{ needs.plan.outputs.server_image }}" "${{ needs.plan.outputs.docs_image }}" "${{ needs.plan.outputs.bot_image }}" "${{ needs.plan.outputs.shortener_image }}"; do
+            if docker buildx imagetools inspect "$image:v$VERSION" >/dev/null 2>&1; then
+              continue
+            fi
+            if docker buildx imagetools inspect "$image:latest" >/dev/null 2>&1; then
+              docker buildx imagetools create -t "$image:v$VERSION" "$image:latest"
+              echo "Tagged $image:latest as v$VERSION"
+            else
+              echo "::warning::$image has no :latest image to tag as v$VERSION."
+            fi
+          done
 
       - name: Trigger Coolify deployment (web)
         if: needs.plan.outputs.web_server == 'true' && needs.plan.outputs.coolify == 'true'

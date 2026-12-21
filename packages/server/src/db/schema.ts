@@ -206,6 +206,21 @@ export const printingMarkReferences = pgTable(
   ],
 ).enableRLS();
 
+export const cardCatalogImports = pgTable(
+  "card_catalog_imports",
+  {
+    id: serial().primaryKey(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    fileSha256: text("file_sha256").notNull(),
+    cardCount: integer("card_count").notNull(),
+    importedAt: timestamp("imported_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("card_catalog_imports_game_lang_idx").on(table.gameKey, table.lang),
+  ],
+).enableRLS();
+
 export const games = pgTable(
   "games",
   {

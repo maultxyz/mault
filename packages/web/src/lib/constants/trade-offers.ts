@@ -44,7 +44,6 @@ export const TRADE_OFFER_PARAM = "offer";
 export const TRADE_OFFER_TILE_COLLAPSED_COUNT = 12;
 export const TRADE_OFFER_LIST_SEARCH_MAX_LENGTH = 100;
 export const TRADE_OFFERS_SKELETON_ROWS = 4;
-export const TRADE_OFFER_ROW_THUMBNAIL_LIMIT = 4;
 export const TRADE_OFFER_ROW_GRID_CLASS =
   "grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(8rem,auto)] items-center gap-4";
 export const TRADE_OFFER_PATH = `${TRADES_PATH}/:offerGuid`;

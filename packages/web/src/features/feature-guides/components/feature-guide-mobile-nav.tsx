@@ -17,7 +17,7 @@ export function FeatureGuideMobileNav({
     : t("sidebar.allFeatures");
 
   return (
-    <div className="sticky top-14 z-10 -mx-4 border-b bg-background/90 px-4 py-2 backdrop-blur-sm lg:hidden">
+    <div className="sticky top-14 z-10 -mx-4 border-b bg-background/90 px-4 py-2 md:-mx-8 md:px-8 backdrop-blur-sm lg:hidden">
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger
           render={

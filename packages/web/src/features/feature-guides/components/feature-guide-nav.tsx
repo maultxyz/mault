@@ -19,7 +19,7 @@ export function FeatureGuideNav({
     <div className="flex flex-col gap-5">
       {FEATURE_GUIDE_GROUPS.map((group) => (
         <div key={group.key} className="flex flex-col gap-1">
-          <p className="px-2 font-heading text-xs font-medium tracking-widest text-foreground/70 uppercase">
+          <p className="px-2 font-heading text-xs font-medium text-foreground/70">
             {t(`groups.${group.key}`)}
           </p>
           <ul className="flex flex-col">

@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { useHasScrolledPast } from "@/hooks/use-has-scrolled-past";
 import {
+  GUIDE_PAGE_GUTTER_CLASS,
   GUIDE_PINNED_SELECTIONS_TOP_OFFSET_PX,
   GUIDE_SELECTION_BADGE_CLASS,
 } from "@/lib/constants/guide";
@@ -24,9 +25,9 @@ export function GuidePinnedSelections({
     <div
       role="region"
       aria-label={label}
-      className="fixed inset-x-0 top-14 z-20 h-10 border-b bg-background/90 backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
+      className="fixed inset-x-0 top-14 z-20 lg:left-68 h-10 border-b bg-background/90 backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
     >
-      <div className="mx-auto flex h-full max-w-6xl items-center gap-3 px-4 text-sm">
+      <div className={cn("flex h-full items-center gap-3 text-sm", GUIDE_PAGE_GUTTER_CLASS)}>
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
           <span className="shrink-0 text-foreground/70 max-sm:sr-only">{label}</span>
           {items.map((item) => (

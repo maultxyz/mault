@@ -1,0 +1,16 @@
+{
+  "title": "Review trade offers",
+  "subtitle": "Weigh offers, turn accepted trades into picks and share trade links",
+  "steps": {
+    "inbox": "Trades in your Library collects every offer customers send you.",
+    "openOffer": "Open an offer to review it.",
+    "balance": "See what they want, what they offer and whether you come out ahead.",
+    "counter": "Offers from signed-in customers also get a Counter button, and a decline alerts them.",
+    "accept": "Press Accept when the trade works for you.",
+    "pickChoice": "Make a pick order so the wanted cards are pulled from storage before they leave your stock.",
+    "cancelAccept": "Cancel to keep the offer open for now.",
+    "tradeLinks": "Trade links let customers pick cards and send you an offer.",
+    "tradeLinkList": "Share a link or its QR code, and revoke it whenever you like.",
+    "catalogTrades": "Shop catalogs can take trade offers too: switch on Accept trade offers."
+  }
+}
