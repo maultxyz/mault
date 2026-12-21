@@ -6,14 +6,12 @@ and ship a database change safely.
 
 ## Getting set up
 
-Follow [Getting started](README.md#getting-started) in the README and
+Follow [Quick start](README.md#quick-start) in the README and
 fill in `.env`. Choose local auth with your own Postgres and pgvector,
-or follow [Setting up Neon](README.md#setting-up-neon) for hosted Postgres
-and Neon Auth. See [Raspberry Pi and Orange Pi Zero 4](README.md#raspberry-pi-and-orange-pi-zero-4) for the local-auth
-Pi installer and USB or built-in GPIO sorter modes. Native app setup is
-in [packages/mobile/README.md](packages/mobile/README.md); the Electron
-desktop shell is in `packages/desktop` and starts with the command in
-[CLAUDE.md](CLAUDE.md#commands).
+or follow the [self-hosting guide](https://mault.xyz/self-host) for hosted Postgres
+and Neon Auth. See [scripts/pi/README.md](scripts/pi/README.md) for the
+Pi installer and USB or built-in GPIO sorter modes. Every package has its
+own README, linked from the root README's package table.
 
 ```bash
 pnpm install
@@ -225,7 +223,7 @@ Schema changes need a migration — **don't hand-edit anything under
 6. If your change references anything Neon Auth provides (the `auth`
    schema, the `authenticated` role, `auth.user_id()`/`auth_is_org_member()`),
    remember that only exists on a database that's had Neon Auth enabled
-   — see the [Neon setup](README.md#setting-up-neon) note about this
+   — see the [self-hosting guide](https://mault.xyz/self-host) note about this
    ordering.
 
 `pnpm --filter @magic-vault/server db:studio` opens Drizzle Studio if
