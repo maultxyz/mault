@@ -1,3 +1,4 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import {
   Select,
   SelectContent,
@@ -37,10 +38,8 @@ export function ModuleCountStepper() {
           </SelectContent>
         </Select>
         <DetectModulesButton />
+        <InfoTooltip description={t("moduleCountStepper.description")} />
       </div>
-      <p className="text-xs leading-tight text-foreground/70">
-        {t("moduleCountStepper.description")}
-      </p>
     </div>
   );
 }

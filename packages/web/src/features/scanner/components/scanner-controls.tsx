@@ -111,6 +111,7 @@ export function ScannerControls({
   flatbedScan,
   onCalibrateFlatbed,
   onSetUpFeederCard,
+  duplicatesSetting,
 }: ScannerControlsProps) {
   const { t } = useTranslation("scanner");
   const {
@@ -430,6 +431,7 @@ export function ScannerControls({
           onOpenChange={setScanOptionsOpen}
           setSubmenuOpen={setSubmenuOpen}
           onSetSubmenuOpenChange={setSetSubmenuOpen}
+          duplicatesSetting={duplicatesSetting}
         />
       </div>
       {(sessionScanCount > 0 || elapsedMs > 0) && (

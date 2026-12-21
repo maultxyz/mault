@@ -90,8 +90,6 @@ import {
   statusResetReason,
   statusUptimeMs,
   type BinRoute,
-  parseFoilNudgeFirmwareLimits,
-  type FoilNudgeFirmwareLimits,
   syncSorterBluetoothName,
 } from "@magic-vault/shared";
 import { IconCopy } from "@tabler/icons-react";
@@ -130,8 +128,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
   const [firmwareVersion, setFirmwareVersion] = useState<string | null>(null);
   const [board, setBoard] = useState<SerialBoardType | null>(null);
   const [hasWifi, setHasWifi] = useState(false);
-  const [foilNudgeFirmwareLimits, setFoilNudgeFirmwareLimits] =
-    useState<FoilNudgeFirmwareLimits | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const requestedControllerRef = useRef<string | null>(null);
   const [controllerId, setControllerId] = useState<string | null>(null);
@@ -395,7 +391,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     advertisedNameRef.current = null;
     setBoard(null);
     setHasWifi(false);
-    setFoilNudgeFirmwareLimits(null);
     setDeviceId(null);
     setTransport(null);
 
@@ -910,7 +905,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           setBoard(status.board);
         }
         setHasWifi(typeof status?.wifi === "string");
-        setFoilNudgeFirmwareLimits(parseFoilNudgeFirmwareLimits(status));
         if (hardwareId) setDeviceId(hardwareId);
         lastUptimeMsRef.current = statusUptimeMs(status);
         if (hardwareId) noticeAbnormalBoot(hardwareId, status);
@@ -1528,9 +1522,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       ) {
         setBoard(fields.board);
       }
-      if (fields.status === "ready") {
-        setFoilNudgeFirmwareLimits(parseFoilNudgeFirmwareLimits(fields));
-      }
       if (typeof fields.id === "string" && fields.id) setDeviceId(fields.id);
     };
     return session.subscribe(listener);
@@ -1643,7 +1634,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           setBoard(status.board);
         }
         if (typeof status.wifi === "string") setHasWifi(true);
-        setFoilNudgeFirmwareLimits(parseFoilNudgeFirmwareLimits(status));
         if (typeof status.version !== "string") return { status: "noVersion" };
         setFirmwareVersion(status.version);
         return { status: "ok", version: status.version };
@@ -1733,7 +1723,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       sensorBlockedModule,
       reopenSensorBlockedToast,
       firmwareVersion,
-      foilNudgeFirmwareLimits,
       board,
       hasWifi,
       deviceId,
@@ -1774,7 +1763,6 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       sensorBlockedModule,
       reopenSensorBlockedToast,
       firmwareVersion,
-      foilNudgeFirmwareLimits,
       board,
       hasWifi,
       deviceId,

@@ -11,7 +11,6 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   sessionWrappedEnabled: true,
   ocrEnabled: false,
   highAccuracyScans: false,
-  foilDetectionEnabled: false,
   foilLightingCheckEnabled: false,
   foilStarDetectionEnabled: false,
   scanLedsEnabled: true,

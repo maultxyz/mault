@@ -1,16 +1,13 @@
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useCameraSettingsDraft } from "@/features/calibration/api/use-camera-settings-draft";
 import { useSorterLedDraft } from "@/features/calibration/api/use-sorter-led-draft";
-import { SorterLedCalibrationSection } from "@/features/calibration/components/sorter-led-calibration-section";
+import { useFoilLightingSettingsDraft } from "@/features/calibration/api/use-foil-lighting-settings-draft";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useTranslation } from "react-i18next";
 import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useCalibrationOutletContext } from "@/app/routes/app/calibrate/layout";
 import { ScanRegionCalibrationPanel } from "@/features/calibration/components/scan-region-calibration-panel";
-import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 
 export default function CalibrateScanRegionPage() {
   const device = useDevice();
@@ -20,10 +17,9 @@ export default function CalibrateScanRegionPage() {
 function CameraSettingsPage() {
   const cameraSettings = useCameraSettingsDraft();
   const sorterLeds = useSorterLedDraft();
+  const foilLightingSettings = useFoilLightingSettingsDraft();
   const toast = useStationToast();
   const { t } = useTranslation("calibration");
-  const isSystemBenchmarkEnabled = useFeatureFlag("systemBenchmark");
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const {
     scanRegion,
     captureSettleDelayMs,
@@ -43,12 +39,14 @@ function CameraSettingsPage() {
     isSavingScanRegion,
     handleSaveScanRegion,
     handleDiscardScanRegion,
+    onCalibrationAidOpenChange,
   } = useCalibrationOutletContext();
 
   const save = async () => {
     try {
       await cameraSettings.commit();
       await sorterLeds.commit();
+      await foilLightingSettings.commit();
       if (isScanRegionSectionDirty) await handleSaveScanRegion();
       else toast.success(t("useCalibrationPage.toasts.calibrationSaved"));
     } catch {
@@ -59,6 +57,7 @@ function CameraSettingsPage() {
     try {
       await cameraSettings.discard();
       sorterLeds.discard();
+      foilLightingSettings.discard();
       handleDiscardScanRegion();
     } catch (error) {
       toast.error(t("useCalibrationPage.toasts.saveCalibrationFailed"));
@@ -66,12 +65,18 @@ function CameraSettingsPage() {
     }
   };
   const isDirty =
-    isScanRegionSectionDirty || cameraSettings.isDirty || sorterLeds.isDirty;
+    isScanRegionSectionDirty ||
+    cameraSettings.isDirty ||
+    sorterLeds.isDirty ||
+    foilLightingSettings.isDirty;
 
   return (
     <>
       <ScanRegionCalibrationPanel
+        onCalibrationAidOpenChange={onCalibrationAidOpenChange}
         cameraSettings={cameraSettings}
+        sorterLeds={sorterLeds}
+        foilLightingSettings={foilLightingSettings}
         scanRegion={scanRegion}
         captureSettleDelayMs={captureSettleDelayMs}
         captureStillCardTimeoutMs={captureStillCardTimeoutMs}
@@ -87,22 +92,21 @@ function CameraSettingsPage() {
         onCheckBothOrientationsChange={handleCheckBothOrientationsChange}
         onFlipCameraChange={handleFlipCameraChange}
       />
-      <SorterLedCalibrationSection draft={sorterLeds} />
-      {isSystemBenchmarkEnabled && !isLinkedPiLocalSession && (
-        <SystemBenchmarkSection />
-      )}
-
       <SaveBar
         show={isDirty}
         onSave={() => void save()}
         isSaving={
-          isSavingScanRegion || cameraSettings.isSaving || sorterLeds.isSaving
+          isSavingScanRegion ||
+          cameraSettings.isSaving ||
+          sorterLeds.isSaving ||
+          foilLightingSettings.isSaving
         }
         onDiscard={() => void discard().catch(() => {})}
       />
       <UnsavedChangesGuard
         isDirty={isDirty}
         onDiscard={discard}
+        allowsSearchParamChanges
       />
     </>
   );

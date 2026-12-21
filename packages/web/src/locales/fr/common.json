@@ -109,6 +109,9 @@
     "cardTotal_other": "<cards></cards> cartes · <total></total>",
     "healthIssues_one": "{{count}} problème détecté",
     "healthIssues_other": "{{count}} problèmes détectés",
+    "noCardGames": "Aucun jeu de cartes",
+    "noCardGamesTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Cliquez pour en synchroniser un.",
+    "noCardGamesMemberTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Demandez à un admin d'en synchroniser un.",
     "healthIssuesTooltip": "Problème avec : {{names}}. Cliquez pour les détails.",
     "health": "État",
     "healthOk": "Tous les systèmes sont normaux",
@@ -142,6 +145,10 @@
     "light": "Clair",
     "dark": "Sombre",
     "system": "Système"
+  },
+  "settingScope": {
+    "device": "Cet appareil",
+    "deviceDescription": "Enregistré uniquement dans ce navigateur. Vos autres ordinateurs et téléphones, ainsi que les autres membres de votre organisation, gardent leur propre réglage."
   },
   "deleteDialog": {
     "typeDeleteToConfirm": "Tape « delete » pour confirmer",
@@ -271,6 +278,7 @@
       "dismissToasts": "Fermer toutes les notifications",
       "save": "Enregistrer les modifications",
       "clearSelection": "Effacer la sélection",
+      "deleteSelection": "Supprimer les cartes sélectionnées",
       "selectAll": "Sélectionner toutes les cartes qui correspondent aux filtres actuels",
       "goScanner": "Aller au tri",
       "goCollections": "Aller aux collections",
@@ -290,6 +298,12 @@
       "scanCycleFoil": "Changer le type de foil",
       "scanClearDevice": "Vider l'appareil",
       "scanStopSession": "Arrêter la session de scan de la trieuse",
+      "scanMarkNM": "Marquer le dernier scan NM",
+      "scanMarkLP": "Marquer le dernier scan LP",
+      "scanMarkMP": "Marquer le dernier scan MP",
+      "scanMarkHP": "Marquer le dernier scan HP",
+      "scanMarkDMG": "Marquer le dernier scan DMG",
+      "scanMarkFinish": "Changer la finition du dernier scan",
       "scanPickSet": "Choisir une préférence de set",
       "cardPrevious": "Carte précédente",
       "cardNext": "Carte suivante",
@@ -368,6 +382,18 @@
       "copy": "Copier",
       "copied": "Copié dans le presse-papiers",
       "copyFailed": "Impossible de copier dans le presse-papiers"
+    },
+    "step": {
+      "current": "Tu es ici",
+      "completeAndAdvance": "Fait, étape suivante"
+    },
+    "resume": "Reprendre à l'étape {{number}}",
+    "photos": {
+      "open": "Ouvrir la photo : {{photo}}",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "position": "{{current}} sur {{total}}",
+      "openFullSize": "Ouvrir en taille réelle"
     }
   },
   "validation": {
@@ -621,11 +647,8 @@
     "missingPrices": "Certaines cartes n'ont pas de prix, les totaux peuvent donc être bas.",
     "library": {
       "nothing": "Rien",
-      "cardCount_one": "{{count}} carte",
-      "cardCount_other": "{{count}} cartes",
       "receivedOn": "Reçue le {{date}}",
       "answeredOn": "Répondue le {{date}}",
-      "note": "« {{note}} »",
       "subtitle": "Offres d'échange reçues via vos liens d'échange",
       "open": "En cours",
       "answered": "Répondues",
@@ -727,15 +750,10 @@
       "reservations": "Mes réservations"
     },
     "sent": {
-      "stats": {
-        "heading": "Offres envoyées"
-      },
       "title": "Offre d'échange envoyée",
       "unknownRecipient": "Un lien partagé",
       "rowDetails": "{{wanted}} demandées · {{offered}} proposées",
       "loadFailed": "Impossible de charger vos offres envoyées.",
-      "emptyTitle": "Aucune offre envoyée",
-      "emptyDescription": "Les offres que vous envoyez depuis un lien d'échange en étant connecté apparaissent ici.",
       "detailTitle": "Votre offre à {{name}}",
       "detailDescription": "Envoyée le {{date}}",
       "answeredOn": "Répondue le {{date}}",
@@ -1265,5 +1283,12 @@
       "paused": "La lecture du texte des cartes dans le navigateur a pris trop de temps, le serveur le lit donc pour l'instant. Nouvel essai dans 30 secondes.",
       "stopped": "La lecture du texte des cartes dans le navigateur ne fonctionne plus, le serveur le lit donc jusqu'au rechargement de la page."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

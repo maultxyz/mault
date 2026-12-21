@@ -273,7 +273,7 @@
   },
   "chaosPanel": {
     "heading": "Chaos sort",
-    "description": "Ignores the rules and fills the bins one after another, moving on when a bin is full. When you empty a bin, pick the storage location you put it in, and every card is recorded there in order.",
+    "description": "Ignores the rules and fills the bins one after another, moving on when a bin is full. When you empty a bin, pick the storage location you put it in, and every card is recorded there in order. A bin filling a location that uses batches is full at the end of the batch.",
     "binSizeLabel": "Cards per bin",
     "binSizePlaceholder": "Fill to bin size",
     "binSizeDescription": "Moves to the next bin after this many cards. Leave empty to fill each bin to its calibrated size.",

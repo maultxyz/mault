@@ -28,7 +28,6 @@ import {
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { useDesktopScannerControls } from "@/features/scanner/api/use-desktop-scanner-controls";
 import { useFoilLightingCheck } from "@/features/scanner/api/use-foil-lighting-check";
-import { useFoilNudgeCheck } from "@/features/scanner/api/use-foil-nudge-check";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useDocumentScanArchive } from "@/features/scanner/api/use-document-scan-archive";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
@@ -77,6 +76,7 @@ import {
   storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { usePrefetchScanModels } from "@/features/scanner/api/use-scan-model-downloads";
 import { useFeederConfig } from "@/features/calibration/api/use-feeder-config";
 import { IconEye } from "@tabler/icons-react";
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
@@ -254,7 +254,10 @@ export function CardScanner({
     !piScan.state.autoFeed &&
     piScan.state.activity == null;
   const { recordScanOutcome } = useUnmatchedRateToast();
-  const isHandScanRepeatTapEnabled = useFeatureFlag("handScanRepeatTap");
+  const isHandScanCardTrackingEnabled = useFeatureFlag("handScanCardTracking");
+  const isHandScanDingEnabled = useFeatureFlag("handScanDing");
+  const isHandScanRepeatTapEnabled =
+    useFeatureFlag("handScanRepeatTap") && !isHandScanCardTrackingEnabled;
   const usesPhoneUnmatchedScanRules =
     useFeatureFlag("phoneUnmatchedScans") && isMobile;
   const consecutiveUnmatchedScansRef = useRef(0);
@@ -287,8 +290,7 @@ export function CardScanner({
       [],
     ),
   );
-  const checkFoilByNudge = useFoilNudgeCheck();
-  const checkFoilByLighting = useFoilLightingCheck();
+  const foilLightingCheck = useFoilLightingCheck();
   const archiveDocumentScan = useDocumentScanArchive();
   const {
     status,
@@ -393,16 +395,20 @@ export function CardScanner({
     },
     rotated: previewRotated,
     onControlCode: (command) => void applyControlCode(command),
-    checkFoilByNudge: isRemoveModeActive ? undefined : checkFoilByNudge,
-    checkFoilByLighting: isRemoveModeActive ? undefined : checkFoilByLighting,
+    foilLightingCheck: isRemoveModeActive ? undefined : foilLightingCheck,
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
     holdsHandScanRepeats: isHandScanRepeatTapEnabled,
+    tracksHandScannedCards: isHandScanCardTrackingEnabled,
+    dingsAfterEveryScan: isHandScanDingEnabled && handScanActive,
     pausesForSecondAttempt: isReady && !handScanActive && !scansIntoPile,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
   const ledControl = useSorterLedControl();
   const isCameraActive = piRemote ? piScan.cameraReady : isBrowserCameraActive;
+  usePrefetchScanModels(
+    !piRemote && (isBrowserCameraActive || phonePairingStatus === "connected"),
+  );
   const piScanLive =
     piScan.state.phase === "running" || piScan.state.phase === "paused";
   const displayStatus: ScannerStatus = piScanLive
@@ -1005,6 +1011,11 @@ export function CardScanner({
         isFeederMode ? () => setFeederCardSetupOpen(true) : undefined
       }
       orientation={isSideControls ? "vertical" : "horizontal"}
+      duplicatesSetting={
+        isConnected
+          ? undefined
+          : { isAllowed: allowDuplicates, onChange: setAllowDuplicates }
+      }
       status={displayStatus}
       isConnected={isConnected}
       isReady={isReady}
@@ -1234,6 +1245,7 @@ export function CardScanner({
           scansIntoPile,
           handScan,
           handScanActive,
+          tracksHandScannedCards: isHandScanCardTrackingEnabled && handScanActive,
           lastRoutedBin: visibleLastRoutedBin,
           onHandScanChange: setHandScan,
           handScanBins,
@@ -1298,6 +1310,10 @@ export function CardScanner({
       handScanActive ||
       (isFlatbedMode && !isConnected) ||
       isStandaloneFeederMode,
+    tracksHandScannedCards:
+      isHandScanCardTrackingEnabled &&
+      handScanActive &&
+      cameraSource === "local",
     flatbedScan: isFlatbedMode ? flatbedScan : undefined,
     lastRoutedBin: visibleLastRoutedBin,
     onEnableHandScan: () => setHandScan(true),

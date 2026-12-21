@@ -153,6 +153,7 @@ export class SorterScene {
   private focus: SorterFocus | null = null;
   private template: Object3D | null = null;
   private cover: Object3D | null = null;
+  private feeder: Object3D | null = null;
   private home: { position: Vector3; target: Vector3 } | null = null;
   private focusTarget: Vector3 | null = null;
   private focusPosition: Vector3 | null = null;
@@ -422,6 +423,7 @@ export class SorterScene {
       paint(template.getObjectByName("platform"), partMaterial("platform"));
     }
     this.cover = model.getObjectByName("top") ?? null;
+    this.feeder = model.getObjectByName("feeder") ?? null;
 
     for (const name of Object.keys(
       SORTER_BASE_TEMPLATE_COLUMNS,
@@ -532,7 +534,7 @@ export class SorterScene {
     };
 
     place("base", 0, ground);
-    place("groundFeeder", 0, ground);
+    if (this.hasFeederColumn) place("groundFeeder", 0, ground);
     if (count > 1) place("groundFirst", 1, ground);
     for (let column = 2; column < count; column++) {
       place("groundMiddle", column, ground);
@@ -768,9 +770,13 @@ export class SorterScene {
     const moduleGroup = this.shownModuleGroup();
     for (const child of this.root.children) {
       const isShownByScope = moduleGroup === null || child === moduleGroup;
-      child.visible = child === this.cover
-        ? this.coverVisible && moduleGroup === null
-        : isShownByScope;
+      if (child === this.cover) {
+        child.visible = this.coverVisible && this.hasFeederColumn && moduleGroup === null;
+      } else if (child === this.feeder) {
+        child.visible = this.hasFeederColumn && isShownByScope;
+      } else {
+        child.visible = isShownByScope;
+      }
     }
     const partMeshes =
       this.visibleScope.kind === "part" ? this.selectedPartMeshes() : null;

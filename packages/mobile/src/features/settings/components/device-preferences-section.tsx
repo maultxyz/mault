@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { AppText } from "@/components/ui/app-text";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -39,6 +40,9 @@ export function DevicePreferencesSection() {
           onPress={() => setLanguageOpen(true)}
         />
       </ListGroup>
+      <AppText size="xs" tone="secondary" style={{ paddingHorizontal: SPACING.xs }}>
+        {t("settings.deviceOnlyDescription")}
+      </AppText>
       <OptionSheet
         visible={languageOpen}
         title={t("account.language")}

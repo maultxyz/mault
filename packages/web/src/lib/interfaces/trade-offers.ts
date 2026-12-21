@@ -58,10 +58,6 @@ export interface TradeOfferDraftSnapshot {
   values?: Partial<TradeOfferFormValues>;
 }
 
-export interface OutgoingTradeOfferRowProps {
-  offer: OutgoingTradeOffer;
-}
-
 export interface OutgoingTradeOfferDetailProps {
   offer: OutgoingTradeOffer;
 }
@@ -222,10 +218,6 @@ export interface DeclinedTradeOfferTraySectionProps {
   onNavigate: () => void;
 }
 
-export interface OutgoingTradeOfferStatusBadgeProps {
-  offer: OutgoingTradeOffer;
-}
-
 export interface TradeOfferCounterCashProps {
   cash: TradeOfferCash | null;
 }
@@ -286,28 +278,6 @@ export interface TradesInboxReservationDrawerProps {
   item: Extract<TradesInboxItem, { kind: "reservations" }> | null;
   newReservationGuids: ReadonlySet<string>;
   onClose: () => void;
-}
-
-export interface TradeOfferCardStackCard {
-  key: string;
-  name: string;
-  imageUrl: string | null;
-}
-
-export interface TradeOfferCardStackProps {
-  cards: TradeOfferCardStackCard[];
-}
-
-export interface TradeOfferRowSideProps {
-  label: string;
-  cards: TradeOfferCardStackCard[];
-  cardCount: number;
-  value?: ReactNode;
-  cash?: string | null;
-}
-
-export interface OutgoingTradeOfferStatsProps {
-  offers: OutgoingTradeOffer[];
 }
 
 export interface TradeOfferDetailProps {

@@ -5,6 +5,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { Icon } from "@/components/ui/icon";
 import { Slider } from "@/components/ui/slider";
+import { SliderNumberInput } from "@/components/ui/slider-number-input";
 import { StepperRow } from "@/components/ui/stepper-row";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -137,9 +138,15 @@ export function ServoControl({
               ? t("calibration.editingPosition", { position: positionLabel(activePosition) })
               : t("calibration.noPositionSelected")}
           </AppText>
-          <AppText weight="bold">
-            {`${pulseToPercent(sliderValue)}%`}
-          </AppText>
+          <SliderNumberInput
+            accessibilityLabel={t(`calibration.servos.${servo.name}`)}
+            value={pulseToPercent(sliderValue)}
+            min={0}
+            max={100}
+            unit={t("units.percent")}
+            disabled={sliderDisabled}
+            onCommit={(percent) => onSliderChange(module, servo.name, percentToPulse(percent))}
+          />
         </View>
         <Slider
           accessibilityLabel={t(`calibration.servos.${servo.name}`)}

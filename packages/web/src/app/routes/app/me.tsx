@@ -1,3 +1,4 @@
+import { DeviceSettingBadge } from "@/components/device-setting-badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { getInitials } from "@magic-vault/shared";
 import { MobileListRow } from "@/components/mobile-list-row";
@@ -173,7 +174,7 @@ export default function MePage() {
             )}
           </div>
 
-          <MobileSection title={t("mobileMenu.theme")}>
+          <MobileSection title={t("mobileMenu.theme")} action={<DeviceSettingBadge />}>
             <MobileSegmentedControl
               label={t("mobileMenu.theme")}
               items={THEME_OPTIONS.map((option) => ({

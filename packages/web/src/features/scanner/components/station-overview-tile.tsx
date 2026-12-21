@@ -170,7 +170,7 @@ export function StationOverviewTile() {
             muted
             playsInline
             className={cn(
-              "absolute top-1/2 left-1/2 w-[133.333%] h-3/4 max-w-none -translate-x-1/2 -translate-y-1/2 object-cover",
+              "absolute top-1/2 left-1/2 w-[140%] h-[71.4286%] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover",
               device?.flipCamera ? "-rotate-90" : "rotate-90",
             )}
           />

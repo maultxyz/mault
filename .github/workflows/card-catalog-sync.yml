@@ -19,6 +19,10 @@ on:
         description: Force resync (rewrites every card)
         type: boolean
         default: false
+      publish_only:
+        description: Skip the sync and only publish the card catalogs for self-hosted installs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -79,6 +83,7 @@ jobs:
 
   sync:
     needs: plan
+    if: ${{ !inputs.publish_only }}
     name: sync ${{ matrix.catalog.gameKey }} (${{ matrix.catalog.lang }})
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -139,9 +144,87 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  # Self-hosted installs download these catalogs instead of syncing from the
+  # card APIs themselves (`mault catalogs`, packages/cli). Only catalogs whose
+  # cards changed since the published manifest are read from the database and
+  # uploaded; file names carry their content hash, the manifest goes up last,
+  # and files the current or previous manifest still name are kept so a
+  # download that started before this run still finds its file.
+  publish:
+    needs: [plan, sync]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: production
+    permissions:
+      contents: write
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: card-catalogs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install server dependencies
+        run: pnpm install --frozen-lockfile --filter @magic-vault/server...
+
+      - name: Make sure the release exists
+        run: |
+          if ! gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --latest=false --title "Card catalogs" \
+              --notes "Card catalogs for self-hosted Mault installs, updated nightly. Install them with \`npx @maultxyz/mault setup\` or \`mault catalogs\`."
+          fi
+
+      - name: Download the published manifest
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          gh release download "$RELEASE_TAG" -p manifest.json -D "$RUNNER_TEMP/previous" || echo "No manifest published yet."
+
+      - name: Export changed catalogs
+        env:
+          GAMES: ${{ inputs.games }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: |
+          ARGS=("--out=$RUNNER_TEMP/catalogs" "--previous-manifest=$RUNNER_TEMP/previous/manifest.json")
+          if [ -n "$GAMES" ]; then ARGS+=("--games=$GAMES"); fi
+          if [ -n "$LANGUAGES" ]; then ARGS+=("--languages=$LANGUAGES"); fi
+          pnpm --filter @magic-vault/server exec tsx scripts/export-card-catalogs.ts "${ARGS[@]}"
+
+      - name: Upload catalogs, then the manifest
+        run: |
+          shopt -s nullglob
+          FILES=("$RUNNER_TEMP"/catalogs/*.gz)
+          if [ ${#FILES[@]} -gt 0 ]; then
+            gh release upload "$RELEASE_TAG" "${FILES[@]}" --clobber
+          fi
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/catalogs/manifest.json" --clobber
+
+      - name: Delete files no manifest names
+        run: |
+          KEEP=$(jq -r '.games[] | .file.name, .catalogs[].file.name' "$RUNNER_TEMP/catalogs/manifest.json")
+          if [ -f "$RUNNER_TEMP/previous/manifest.json" ]; then
+            KEEP="$KEEP"$'\n'$(jq -r '.games[] | .file.name, .catalogs[].file.name' "$RUNNER_TEMP/previous/manifest.json")
+          fi
+          gh release view "$RELEASE_TAG" --json assets -q '.assets[].name' | while read -r NAME; do
+            if [ "$NAME" != "manifest.json" ] && ! grep -qxF "$NAME" <<< "$KEEP"; then
+              gh release delete-asset "$RELEASE_TAG" "$NAME" -y
+            fi
+          done
+
   report:
     needs: [plan, sync]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.sync.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

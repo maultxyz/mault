@@ -18,9 +18,9 @@ import { refreshOrgCardSnapshotsForPricing } from "../../lib/org-card-value-summ
 import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
 import { eq } from "drizzle-orm";
+import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
-import { exclusiveFoilCheckSettings } from "../../lib/foil-check-settings";
 import {
   isPlatformStaff,
   requireAuth,
@@ -42,7 +42,6 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       sessionWrappedEnabled?: boolean;
       ocrEnabled?: boolean;
       highAccuracyScans?: boolean;
-      foilDetectionEnabled?: boolean;
       foilLightingCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
       scanLedsEnabled?: boolean;
@@ -92,7 +91,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       "cardCorrectionConfirmation",
       { orgId, isStaff },
     );
-    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingCheck", {
+    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingDetection", {
       orgId,
       isStaff,
     });
@@ -120,19 +119,6 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       const canSaveFullResolutionScanPhotos =
         isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"));
 
-      const foilChecks = exclusiveFoilCheckSettings(
-        {
-          foilDetectionEnabled:
-            "foilDetectionEnabled" in body
-              ? (body.foilDetectionEnabled ?? false)
-              : (existing?.foilDetectionEnabled ?? false),
-          foilLightingCheckEnabled:
-            isFoilLightingCheckEnabled && "foilLightingCheckEnabled" in body
-              ? (body.foilLightingCheckEnabled ?? false)
-              : (existing?.foilLightingCheckEnabled ?? false),
-        },
-        existing?.foilLightingCheckEnabled ?? false,
-      );
       const merged = {
         primaryColor:
           "primaryColor" in body
@@ -162,7 +148,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "highAccuracyScans" in body
             ? (body.highAccuracyScans ?? false)
             : (existing?.highAccuracyScans ?? false),
-        ...foilChecks,
+        foilLightingCheckEnabled:
+          isFoilLightingCheckEnabled && "foilLightingCheckEnabled" in body
+            ? (body.foilLightingCheckEnabled ?? false)
+            : (existing?.foilLightingCheckEnabled ?? false),
         foilStarDetectionEnabled:
           "foilStarDetectionEnabled" in body
             ? (body.foilStarDetectionEnabled ?? false)
@@ -267,6 +256,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         success: true,
         message: "Saved.",
         data: {
+          ...ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS,
           primaryColor: merged.primaryColor,
           scannerLayout:
             (merged.scannerLayout as "horizontal" | "vertical") ??
@@ -276,7 +266,6 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           sessionWrappedEnabled: merged.sessionWrappedEnabled,
           ocrEnabled: merged.ocrEnabled,
           highAccuracyScans: merged.highAccuracyScans,
-          foilDetectionEnabled: merged.foilDetectionEnabled,
           ...(isFoilLightingCheckEnabled && {
             foilLightingCheckEnabled: merged.foilLightingCheckEnabled,
           }),

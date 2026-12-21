@@ -1,3 +1,4 @@
+import { DeviceSettingBadge } from "@/components/device-setting-badge";
 import {
   MOBILE_ACCOUNT_PATH,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
@@ -113,6 +114,7 @@ export default function AccountPage() {
             <SettingsSection
               heading={t("seasonalDecor.heading")}
               description={t("seasonalDecor.description")}
+              badge={<DeviceSettingBadge />}
               action={<SeasonalDecorSetting />}
             />
 
@@ -120,6 +122,7 @@ export default function AccountPage() {
               <SettingsSection
                 heading={t("tooltips.heading")}
                 description={t("tooltips.description")}
+                badge={<DeviceSettingBadge />}
                 action={<TooltipsSetting />}
               />
             )}

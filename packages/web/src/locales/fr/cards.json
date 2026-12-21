@@ -171,6 +171,10 @@
     "cardsSelected_other": "{{count}} cartes sélectionnées",
     "clear": "Effacer",
     "delete": "Supprimer",
+    "retryUnmatched_one": "Réessayer {{count}} non reconnue",
+    "retryUnmatched_other": "Réessayer {{count}} non reconnues",
+    "removeUnmatched_one": "Supprimer {{count}} non reconnue",
+    "removeUnmatched_other": "Supprimer {{count}} non reconnues",
     "export": "Exporter",
     "exportSelectedFailed": "Impossible d'exporter les cartes sélectionnées",
     "exportedDeleteTitle_one": "Supprimer la carte exportée ?",
@@ -422,15 +426,6 @@
     "copied": "JSON de la carte copié.",
     "copyFailed": "Impossible de copier le JSON de la carte.",
     "foilDetection": "Détection des foils",
-    "foilLighting": "Contrôle d'éclairage",
-    "foilLightingValue": "{{score}} de décalage de couleur entre les moitiés de LED, {{changedShare}} % de la carte a changé",
-    "foilLightingDecision": "Finition décidée par",
-    "foilLightingDecisionValue": {
-      "printedStar": "Foil, d'après l'étoile imprimée",
-      "printedDot": "Pas foil, d'après le point imprimé",
-      "lighting": "Le décalage de couleur à l'éclairage",
-      "uncertain": "Incertain, marqué à vérifier"
-    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Pas foil ({{method}} {{score}})",
     "printingMarks": "Marques d'impression",
@@ -462,7 +457,8 @@
     "foilMethod": {
       "rainbow": "score arc-en-ciel",
       "nudge": "variation au déplacement",
-      "lighting": "décalage de couleur à l'éclairage"
+      "lighting": "décalage de couleur à l'éclairage",
+      "colorShift": "score de variation de couleur LED"
     }
   },
   "cardContextMenu": {

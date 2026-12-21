@@ -75,7 +75,7 @@ packages/
 firmware/      Sorter sketch (firmware/main/*.ino) and wire protocol (firmware/PROTOCOL.md)
 3d model/      Fusion 360 / STEP source and printable .3mf
 drizzle/       Generated SQL migrations
-docs/          Public API guide
+docs/          Public API guide, foil detection
 docker/        Web container start-up script (runtime env.js)
 scripts/       Release and version helpers, plus scripts/pi for a Raspberry Pi host
 .github/       Build check, deploy, firmware PR check and firmware release workflows
@@ -94,7 +94,38 @@ scripts/       Release and version helpers, plus scripts/pi for a Raspberry Pi h
 
 ## Getting started
 
-For a production install, follow the step-by-step guide at [mault.xyz/self-host](https://mault.xyz/self-host). This section covers development.
+### Self-hosting with the setup command
+
+On any machine with Docker (Compose v2) and Node.js 20+, run:
+
+```bash
+npx @maultxyz/mault setup
+```
+
+It checks Docker, then asks:
+
+- **Where to keep data:** Postgres on this machine, or [Neon](https://neon.com) (it shows the three Neon steps and runs the migrations for you).
+- **How people open Mault:** your home network, your own domain (HTTPS from Caddy), or behind a reverse proxy you already run.
+- **Which card games and languages to install**, from the [published catalogs](#published-catalogs-for-self-hosted-installs). They arrive ready to scan.
+- **Extras:** daily card and price updates and at what hour, email through Resend (built-in database only), a Discord bot, Mault's public website (off by default, so `/` opens the app), which data to keep (Admin's Data and storage switches), and which features are on (all by default, or chosen one by one; Admin's Feature flags).
+
+It writes `.env` (with generated secrets), `mault.json`, `docker-compose.yml` (the published images) and `docker-compose.override.yml` into the folder you pick (`mault` by default), starts everything, installs your card games and prints the address to open. The first account becomes platform admin. Rerun `setup` to change an answer: secrets, accounts and cards are kept.
+
+Run the other commands inside that folder, or add `--dir <folder>`:
+
+| Command | What it does |
+| --- | --- |
+| `npx @maultxyz/mault status` | Shows what is running |
+| `npx @maultxyz/mault logs [service]` | Follows the logs (`server`, `web`, `postgres`, `jobs`) |
+| `npx @maultxyz/mault start` / `stop` | Starts or stops every service |
+| `npx @maultxyz/mault catalogs` | Adds card games or languages (`catalogs update`, `catalogs list`) |
+| `npx @maultxyz/mault update` | Installs the newest Mault and restarts (`--tag v1.2.3` pins a version) |
+| `npx @maultxyz/mault backup [file]` | Saves the built-in database to a file |
+| `npx @maultxyz/mault uninstall` | Deletes Mault: containers, images, the built-in database and setup's files |
+
+The guide at [mault.xyz/self-host](https://mault.xyz/self-host) walks through the same steps and also covers Coolify and the Raspberry Pi. The CLI lives in `packages/cli` and is published to npm by `cli-release.yml`.
+
+### Development setup
 
 Mault needs Postgres with pgvector and an identity provider, picked with `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER`:
 
@@ -126,7 +157,7 @@ cp .env.docker.example .env    # local
 
 1. In `.env`, set `POSTGRES_PASSWORD`, `OWN_AUTH_TOKEN_PEPPER`, `IMPERSONATION_SECRET`, and `MONITOR_LINK_SECRET` (`openssl rand -hex 32` each).
 2. `docker compose up -d`, then open `http://localhost:8080` and sign up. The first account becomes platform admin with a "Home" organization.
-3. In `/app/admin`, add a game in the Games Manager and sync it. Scans can't match until one has synced.
+3. Install a game: run `docker compose exec server sh -c 'DATABASE_URL=postgresql://mault:$POSTGRES_PASSWORD@postgres:5432/mault DATABASE_SSL=false node packages/server/dist/scripts/import-card-catalogs.js --games=mtg --languages=en'` for a [published catalog](#published-catalogs-for-self-hosted-installs), or add a game in `/app/admin` and sync it. Scans can't match until one is installed.
 
 The `server` container runs every migration and `packages/server/src/db/bootstrap-local.sql` on start (`pnpm db:migrate-local`, idempotent). Postgres listens only on `127.0.0.1:5433`. Email verification, profile/password editing, multi-session management and social sign-in are Neon-only.
 
@@ -305,7 +336,7 @@ Deleting a collection, preset, sorter, storage location or similar item only hid
 - **Only some games:** `--games=mtg` (comma-separated game keys) limits every source and the price refresh to those games; Card Kingdom only runs when a listed game uses it.
 - Set `CARD_API_USER_AGENT` to a name unique to your install: a source that blocks a name blocks every install using it.
 
-Docker Compose, with `crontab -e` (replace `/opt/mault` with your `docker-compose.yml` folder):
+Installs made with the setup command already run it daily in their `jobs` container. Docker Compose from a checkout, with `crontab -e` (replace `/opt/mault` with your `docker-compose.yml` folder):
 
 ```cron
 0 4 * * * cd /opt/mault && docker compose exec -T server sh -c 'if [ "$AUTH_PROVIDER" = local ]; then export DATABASE_URL="${DATABASE_URL:-postgresql://mault:$POSTGRES_PASSWORD@postgres:5432/mault}" DATABASE_SSL="${DATABASE_SSL:-false}"; fi; exec node packages/server/dist/scripts/sync-prices.js' >> /var/log/mault-prices.log 2>&1
@@ -317,7 +348,18 @@ Coolify: see step 5 under [Coolify](#coolify). Outside Docker: `pnpm --filter @m
 
 `pnpm --filter @magic-vault/server sync:catalogs` runs the card sync (the same worker the admin page starts) in its own process against `DATABASE_URL`, one game and language after another, so the server does none of the work. `--games=mtg,pokemon` and `--languages=en` limit it, `--force` force-resyncs. A running server picks the new cards up within a minute.
 
-`.github/workflows/card-catalog-sync.yml` runs it nightly on a GitHub runner. It needs the `DATABASE_URL` secret in the `production` environment and, optionally, a `CARD_API_USER_AGENT` variable. Run it by hand to limit it to some games or languages.
+`.github/workflows/card-catalog-sync.yml` runs it nightly on a GitHub runner. It needs the `DATABASE_URL` secret in the `production` environment and, optionally, a `CARD_API_USER_AGENT` variable. Run it by hand to limit it to some games or languages; `publish_only` skips the sync and only publishes.
+
+### Published catalogs for self-hosted installs
+
+After the sync, the same workflow publishes every catalog to the `card-catalogs` GitHub release, so self-hosted installs never call the card APIs or embed card images themselves:
+
+- `manifest.json` lists, per game, a `game-<key>-<hash>.json.gz` (the `games` row and its printing mark references) and per language a `cards-<key>-<lang>-<hash>.ndjson.gz` (one `cards` row per line, embeddings included), each with its size and SHA-256. It also names the card embedding and printing mark versions they were made with.
+- `scripts/export-card-catalogs.ts` exports only catalogs whose cards changed since the published manifest (a fingerprint of count, `updated_at`, embedding and printing mark versions), so unchanged catalogs cost no database reads. File names carry their content hash, the manifest is uploaded last, and files the current or previous manifest names are kept.
+- `scripts/import-card-catalogs.ts` (`dist/scripts/import-card-catalogs.js` in the server image) downloads, checks the SHA-256 and upserts. `--games=mtg,pokemon --languages=en` (or `all`) installs, `--update` refreshes what is installed (`card_catalog_imports` remembers each catalog's file), `--list` shows what is published, `--force` re-reads files already installed. Rows are only rewritten when they differ, cards a catalog dropped are removed (never more than 10% at once), and an existing game row is never changed. It refuses catalogs made with another `CARD_EMBEDDING_VERSION` or `PRINTING_MARK_VERSION`: update Mault, or wait for the next nightly publish. `CARD_CATALOG_SOURCE` (or `--source=`) points it at another base URL or a local folder.
+- CLI installs run `dist/scripts/run-daily-jobs.js` in a `jobs` container: the catalog update, then the price sync, daily at `MAULT_DAILY_JOBS_HOUR` in the host's time zone (setup asks for the hour, 4 by default).
+
+Games that aren't published can still be synced from Admin as before.
 
 ## Deployment
 
@@ -337,6 +379,8 @@ The scanner downloads its ONNX weights from `huggingface.co` at runtime (pinned 
 
 ### Docker Compose
 
+This builds the images from a checkout. To run the published images, use the [setup command](#self-hosting-with-the-setup-command) instead.
+
 ```bash
 docker compose up --build -d                 # postgres, server, web (:8080), api-docs (:8081)
 docker compose --profile shortener up --build -d   # + link shortener (:8082)
@@ -345,7 +389,7 @@ docker compose --profile bot up --build -d   # + Discord bot (internal :3002)
 
 - For production, set `WEB_URL` to your public origin and use real secrets.
 - Neon is the recommended database (see [Neon](#neon)). With `AUTH_PROVIDER=neon`, `.env` must point at a migrated Neon project; the bundled `postgres` then sits unused.
-- Prices need the cron job from [Prices](#prices).
+- Prices need the cron job from [Prices](#prices) (setup command installs run it for you).
 - Leaderboards: an owner or admin can link an organization to the hosted Mault leaderboards under Settings > Integrations with a stats sync key from mault.xyz. Only daily scan totals are sent, first every past day, then once a day. `STATS_SYNC_TARGET_URL` (default `https://mault.xyz/api`) changes where they go.
 - Mana Pool uploads (flag `manapoolSync`): register an integrator app on Mana Pool with the redirect URI `<API URL>/public/manapool/callback` (for example `https://mault.example/api/public/manapool/callback`) and the scopes `inventory:read`, `inventory:write`, `orders:read` and `offline_access`, add your API host to the app's webhook domains so new sales arrive as picks, then set `MANAPOOL_CLIENT_ID` and `MANAPOOL_CLIENT_SECRET`. A link Mault doesn't use for 90 days lapses and the seller links Mana Pool again; the link section shows the date.
 - Push notifications (flag `pushNotifications`): the API sends them to the mobile app through Expo's push service (`https://exp.host`), so the API needs outbound access to it. Set `EXPO_ACCESS_TOKEN` when the Expo project has enhanced push security turned on; without it pushes are sent unauthenticated. Mobile builds need `EAS_PROJECT_ID` (the project whose push credentials the app uses).
@@ -367,7 +411,7 @@ The API then registers each link's code with the shortener and re-registers ever
 2. Set `WEB_URL` (public origin, no trailing slash) and give `POSTGRES_PASSWORD`, `IMPERSONATION_SECRET`, `OWN_AUTH_TOKEN_PEPPER`, and `MONITOR_LINK_SECRET` each its own `openssl rand -hex 32` value. Everything else is optional (see `.env.docker.example`).
 3. Route your domain to the **web** service on port 80 (e.g. `https://mault.example.com:80`).
 4. Deploy. The API migrates before starting. To update, redeploy: Coolify fetches the latest compose file and pulls the current images.
-5. Under **Scheduled Tasks**, add the price sync: command `node packages/server/dist/scripts/sync-prices.js`, container `server`, frequency `0 4 * * *`.
+5. Under **Scheduled Tasks**, add the catalog update (`node packages/server/dist/scripts/import-card-catalogs.js --update`, frequency `30 3 * * *`) and the price sync (`node packages/server/dist/scripts/sync-prices.js`, frequency `0 4 * * *`), both in container `server`. Install games once from the `server` terminal with `node packages/server/dist/scripts/import-card-catalogs.js --games=mtg --languages=en` (`--list` shows what is published).
 
 - **Neon (recommended):** also set `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER` to `neon`, `MAULT_HOSTING=self`, `DATABASE_SSL=true` and the Neon values, and run the migrations from a checkout before each deploy. Neon handles backups, so the `mault-postgres` volume then holds nothing you need.
 - **Short links:** route a short domain to the **shortener** service on port 3003 and set `SHORT_LINK_BASE_URL`, `SHORT_LINK_TARGET_ORIGIN` and `SHORTENER_API_SECRET` (see [Link shortener](#link-shortener)); without them the shortener idles.

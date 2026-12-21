@@ -2,6 +2,7 @@ import { AppShell } from "@/app/app-shell";
 import { loadMarketingPage } from "@/app/marketing-pages";
 import { routes } from "@/app/router";
 import { storefrontRoutes } from "@/app/storefront-routes";
+import { MARKETING_PAGES_HIDDEN } from "@/lib/constants/marketing-site";
 import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import "@/index.css";
 import { i18nReady, initialLanguage } from "@/lib/i18n";
@@ -32,6 +33,7 @@ const app = (
 const prerenderedPath = rootElement.dataset.prerenderedPath;
 const canHydrate =
   !IS_ORG_STOREFRONT_HOST &&
+  !MARKETING_PAGES_HIDDEN &&
   !!prerenderedPath &&
   rootElement.hasChildNodes() &&
   prerenderedPath === trimTrailingSlashes(location.pathname) &&

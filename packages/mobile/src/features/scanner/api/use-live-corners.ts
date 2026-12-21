@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Image } from "react-native-nitro-image";
 import { maxCornerShift } from "@magic-vault/shared";
-import { detectCornersInImage } from "@/features/scanner/lib/inference";
+import { detectCornersWithPixels } from "@/features/scanner/lib/inference";
 import {
   LIVE_DETECTION_INTERVAL_MS,
   LIVE_DETECTION_MIN_GAP_MS,
@@ -79,7 +79,7 @@ export function useLiveCorners(
           let isRetained = false;
           try {
             if (pausedRef.current) return;
-            const detection = await detectCornersInImage(image, image.width, image.height);
+            const { detection, pixels } = await detectCornersWithPixels(image, image.width, image.height);
             if (cancelled || pausedRef.current) return;
             const next =
               detection.cardPresent && detection.contour
@@ -89,6 +89,7 @@ export function useLiveCorners(
             const liveFrame = {
               image,
               detection,
+              pixels,
               retain: () => {
                 isRetained = true;
               },

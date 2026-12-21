@@ -9,7 +9,6 @@ export interface OrgSettings {
   sessionWrappedEnabled: boolean;
   ocrEnabled: boolean;
   highAccuracyScans: boolean;
-  foilDetectionEnabled: boolean;
   foilLightingCheckEnabled?: boolean;
   foilStarDetectionEnabled: boolean;
   scanLedsEnabled?: boolean;

@@ -10,6 +10,7 @@ import {
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
+  type FoilLightingExposureProfile,
   type OrderSortList,
   type OrgProfileLink,
   type OrgCustomDomainDnsRecord,
@@ -202,6 +203,21 @@ export const printingMarkReferences = pgTable(
       read: true,
       modify: false,
     }),
+  ],
+).enableRLS();
+
+export const cardCatalogImports = pgTable(
+  "card_catalog_imports",
+  {
+    id: serial().primaryKey(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    fileSha256: text("file_sha256").notNull(),
+    cardCount: integer("card_count").notNull(),
+    importedAt: timestamp("imported_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("card_catalog_imports_game_lang_idx").on(table.gameKey, table.lang),
   ],
 ).enableRLS();
 
@@ -495,6 +511,7 @@ export const devices = pgTable(
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),
+    foilLightingSettings: jsonb("foil_lighting_settings"),
     sorterLinkTokenHash: text("sorter_link_token_hash"),
     cardsSorted: integer("cards_sorted").notNull().default(0),
     cardsAtLastService: integer("cards_at_last_service").notNull().default(0),
@@ -514,6 +531,35 @@ export const devices = pgTable(
     uniqueIndex("devices_sorter_link_token_idx")
       .on(table.sorterLinkTokenHash)
       .where(sql`${table.sorterLinkTokenHash} IS NOT NULL`),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const foilLightingCalibrationCards = pgTable(
+  "foil_lighting_calibration_cards",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    deviceId: integer("device_id")
+      .notNull()
+      .references(() => devices.id),
+    cardNumber: integer("card_number").notNull(),
+    isFoil: boolean("is_foil").notNull(),
+    isRemoved: boolean("is_removed").notNull().default(false),
+    thumbnailUrl: text("thumbnail_url"),
+    profilesByCameraExposure: jsonb("profiles_by_camera_exposure")
+      .$type<FoilLightingExposureProfile[]>()
+      .notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("foil_lighting_calibration_cards_guid_idx").on(table.guid),
+    index("foil_lighting_calibration_cards_device_idx").on(table.deviceId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2019,9 +2065,6 @@ export const orgSettings = pgTable(
       .default(true),
     ocrEnabled: boolean("ocr_enabled").notNull().default(false),
     highAccuracyScans: boolean("high_accuracy_scans").notNull().default(false),
-    foilDetectionEnabled: boolean("foil_detection_enabled")
-      .notNull()
-      .default(false),
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
       .notNull()
       .default(false),

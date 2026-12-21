@@ -51,6 +51,8 @@ import { CollectionMoreUnmatchedTile } from "@/features/collections/components/c
 import { CollectionUnmatchedTile } from "@/features/collections/components/collection-unmatched-tile";
 import { UnmatchedScanActionsSheet } from "@/features/collections/components/unmatched-scan-actions-sheet";
 import { useRetryUnmatchedCards } from "@/features/collections/api/use-retry-unmatched-cards";
+import { useUnmatchedBulkActions } from "@/features/collections/api/use-unmatched-bulk-actions";
+import { useUnmatchedScanSelection } from "@/features/collections/api/use-unmatched-scan-selection";
 import { useUnmatchedCardsInGrid } from "@/features/org/api/use-unmatched-cards-in-grid";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
@@ -188,6 +190,24 @@ export default function CollectionScreen() {
   const { empty, remove } = collectionActions;
   const { showToast } = useToast();
   const selection = useCardSelection();
+  const unmatchedSelection = useUnmatchedScanSelection();
+  const stopSelecting = () => {
+    selection.stopSelecting();
+    unmatchedSelection.stopSelecting();
+  };
+  const unmatchedBulkActions = useUnmatchedBulkActions({
+    collectionGuid: guid,
+    scanIds: unmatchedSelection.selectedScanIds,
+    startRetry: retryUnmatched.start,
+    onFinished: () => {
+      unmatchedSelection.clear();
+      if (selection.selectedCount === 0) selection.stopSelecting();
+    },
+  });
+  const startSelectingUnmatched = (scanId: string) => {
+    selection.startSelecting();
+    unmatchedSelection.toggle(scanId);
+  };
   const [bulkActionsOpen, setBulkActionsOpen] = useState(false);
   const selectAll = useMutation({
     mutationFn: () => loadCollectionCardIds(guid, cardsQuery),
@@ -354,6 +374,7 @@ export default function CollectionScreen() {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const showsRouteReasons = featureFlags?.routeReasons === true;
   const showsUnmatchedCardActions = featureFlags?.unmatchedCardActions === true;
+  const selectedUnmatchedCount = showsUnmatchedCardActions ? unmatchedSelection.selectedScanIds.length : 0;
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile
@@ -530,7 +551,7 @@ export default function CollectionScreen() {
               <IconButton
                 icon={selection.isSelecting ? "close" : "checkAll"}
                 accessibilityLabel={selection.isSelecting ? t("cardBulk.doneSelecting") : t("cardBulk.select")}
-                onPress={selection.isSelecting ? selection.stopSelecting : selection.startSelecting}
+                onPress={selection.isSelecting ? stopSelecting : selection.startSelecting}
               />
               <IconButton
                 icon="stats"
@@ -579,11 +600,18 @@ export default function CollectionScreen() {
         />
         {selection.isSelecting ? (
           <CardSelectionBar
-            selectedCount={selection.selectedCount}
+            selectedCount={selection.selectedCount + selectedUnmatchedCount}
             allSelected={allSelected}
             selectingAll={selectAll.isPending}
             actionsDisabled={selectAll.isPending}
-            onToggleSelectAll={() => (allSelected ? selection.clear() : selectAll.mutate())}
+            onToggleSelectAll={() => {
+              if (!allSelected) {
+                selectAll.mutate();
+                return;
+              }
+              selection.clear();
+              unmatchedSelection.clear();
+            }}
             onOpenActions={() => setBulkActionsOpen(true)}
           />
         ) : null}
@@ -691,6 +719,9 @@ export default function CollectionScreen() {
                 width={tileWidth}
                 onOpen={openUnmatchedCard}
                 onLongPress={showsUnmatchedCardActions ? setUnmatchedActionsEntry : undefined}
+                isSelecting={selection.isSelecting}
+                isSelected={unmatchedSelection.isSelected(tile.entry.scanId)}
+                onToggleSelected={showsUnmatchedCardActions ? unmatchedSelection.toggle : undefined}
               />
             ) : (
               <CollectionMoreUnmatchedTile hiddenCount={tile.hiddenCount} width={tileWidth} onOpen={openUnmatched} />
@@ -738,7 +769,17 @@ export default function CollectionScreen() {
         references={selection.references}
         exportName={collection?.name ?? "collection"}
         onClose={() => setBulkActionsOpen(false)}
-        onFinished={selection.stopSelecting}
+        onFinished={stopSelecting}
+        unmatchedActions={
+          selectedUnmatchedCount > 0
+            ? {
+                count: selectedUnmatchedCount,
+                isBusy: retryUnmatched.isRetrying || unmatchedBulkActions.isRemoving,
+                onRetry: unmatchedBulkActions.confirmRetry,
+                onRemove: unmatchedBulkActions.confirmRemove,
+              }
+            : undefined
+        }
       />
       <CardActionsSheet
         entry={actionsEntry}
@@ -751,6 +792,7 @@ export default function CollectionScreen() {
         collectionGuid={guid}
         onClose={() => setUnmatchedActionsEntry(null)}
         onRetry={retryUnmatched.isRetrying ? undefined : (scanId) => void retryUnmatched.start([scanId])}
+        onSelect={startSelectingUnmatched}
       />
     </View>
   );

@@ -1038,10 +1038,6 @@
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       },
-      "foilLightingCheck": {
-        "name": "Foil-Lichtprüfung",
-        "description": "Ein Schalter Foils mit der Sortierer-Beleuchtung prüfen in den Scan-Einstellungen (Desktop-Web und Raspberry-Pi-Host, nie zusammen mit dem Anstoßen). Ist er an, liest der Scanner den gedruckten Foil-Stern oder -Punkt, wenn er kann, und beleuchtet die Karte sonst nacheinander mit jeder Hälfte des LED-Streifens. Karten, deren Farben sich wie bei einer Foil verschieben, werden als Foil gespeichert, unsichere zur Überprüfung markiert. Karten mit lesbarem Stern oder Punkt werden ab und zu trotzdem gemessen, um Kalibrierdaten zu sammeln. Dauert etwa eine Sekunde pro Karte. Benötigt Firmware 2.15.0 und das Flag für die Sortierer-LEDs."
-      },
       "captureStillCardTimeout": {
         "name": "Zeitlimit für ruhige Karte",
         "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
@@ -1053,6 +1049,22 @@
       "ledRules": {
         "name": "LED-Regeln",
         "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
+      },
+      "foilLightingCalibration": {
+        "name": "Foil-Erkennung kalibrieren",
+        "description": "Kalibrierwerkzeug auf der Kameraseite, das einen Stapel Foil-Karten und einen Stapel normaler Karten durch den Sortierer laufen lässt und empfiehlt, welche LEDs und welche Schwelle für Farbverschiebung die LED-Foil-Prüfung verwenden soll; die gewählten Einstellungen werden pro Sortierer gespeichert und beim Scannen verwendet (nur Desktop-Web)."
+      },
+      "foilCalibrationWizard": {
+        "name": "Assistent für die Foil-Kalibrierung",
+        "description": "Schritt-für-Schritt-Anleitung in der Foil-Erkennungskalibrierung auf der Kamera-Seite: prüft, ob Kamera und Sortierer bereit sind, führt durch den Foil- und den Nicht-Foil-Stapel und erklärt das Ergebnis, bevor die Einstellungen übernommen werden (nur Desktop-Web)."
+      },
+      "foilLightingDetection": {
+        "name": "Foil-Erkennung per LED-Farbverschiebung",
+        "description": "Fügt den Scan-Einstellungen den Schalter Foils an LED-Farbverschiebung erkennen hinzu. Schaltet bei Sortierer-Scans einzelne LEDs des Streifens nacheinander ein, fotografiert die Karte unter jeder und erkennt Foil daran, dass sich ihre Farben von LED zu LED ändern (nur Desktop-Web). Läuft nur auf Sortierern mit gespeicherter Kalibrierung der Foil-Erkennung und braucht daher auch deren Flag. Kostet ein paar Sekunden pro Karte. Braucht Firmware 2.14.0 und eine von Hand eingestellte Belichtung der Kamera."
+      },
+      "cameraExposureLock": {
+        "name": "Belichtung und Weißabgleich der Kamera festlegen",
+        "description": "Regler für Belichtung und Weißabgleich auf der Seite Kamerakalibrierung, jeweils mit Auto-Schalter und Schieberegler, für Webcams und die Raspberry-Pi-Kamera (nur Desktop-Web). Festgelegte Werte werden pro Kamera gespeichert und beim Start wieder angewendet."
       },
       "mobileSetupGuide": {
         "name": "Einrichtungshilfe auf dem Handy",
@@ -1358,6 +1370,14 @@
         "name": "Wiederholte Karten per Tippen hinzufügen",
         "description": "Beim Scannen von Hand: Ist eine Karte dieselbe Druckversion wie die zuletzt gespeicherte, wird sie nicht automatisch gespeichert. Auf Handys nennt ein Hinweis die Karte, und Tippen auf die Kamera (oder Exemplar hinzufügen) fügt ein weiteres Exemplar hinzu; am Desktop die Schaltfläche Erneut hinzufügen. Eine liegen gelassene Karte wird nie wiederholt hinzugefügt."
       },
+      "handScanCardTracking": {
+        "name": "Karten beim Ablegen scannen",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Karten können nacheinander abgelegt werden und werden je einmal gescannt. Eine liegen gelassene, verschobene oder von einer Hand verdeckte Karte wird nicht erneut gescannt, und ein weiteres Exemplar derselben Druckversion wird ohne Tippen hinzugefügt. Das ersetzt damit Wiederholte Karten per Tippen hinzufügen. Im Web warten Karten, die während der Erkennung einer früheren Karte abgelegt werden, in einer kurzen Warteschlange; in der App gilt das, wenn auch Videobild-Aufnahme am Handy aktiv ist."
+      },
+      "scanCardMarking": {
+        "name": "Karten beim Scannen markieren",
+        "description": "Im Desktop-Scanner ohne Sortierer: Eine Leiste zeigt die gerade gescannte Karte mit Schaltflächen und Tastenkürzeln für Zustand (1 bis 5) und Ausführung (F). Nur diese Karte ändert sich, und das Angebot eines offenen Wareneingangs wird angepasst."
+      },
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
         "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."
@@ -1369,6 +1389,14 @@
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
+      },
+      "scanModelDownloadStatus": {
+        "name": "Modell-Download beim Scannen anzeigen",
+        "description": "Im Web-Scanner (Desktop und mobiles Web): Sobald die Kamera läuft, werden die Kartenerkennungsmodelle und, wenn Text im Browser gelesen wird, die Texterkennungsmodelle sofort geladen, und der Scanstatus zeigt den Fortschritt jedes Downloads. Bereits im Browser gespeicherte oder von der Desktop-App ausgeführte Modelle zeigen nichts an."
+      },
+      "handScanDing": {
+        "name": "Signalton nach jedem Scan von Hand",
+        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
       }
     },
     "rolloutAge": {

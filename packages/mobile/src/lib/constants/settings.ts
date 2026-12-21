@@ -19,7 +19,7 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/looking-for", key: LOOKING_FOR_SETTINGS_KEY, icon: "search", group: "organization" },
   ...(IS_HOSTED_INSTANCE ? [{ path: "/settings/billing", key: "billing", icon: "plans", group: "organization" } as const] : []),
   { path: "/settings/sounds", key: "sounds", keyWithLedRules: "soundsAndLights", icon: "music", group: "scanning" },
-  { path: "/settings/notifications", key: "notifications", icon: "discord", group: "connections" },
+  { path: "/settings/notifications", key: "notifications", icon: "bell", group: "connections" },
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },
   { path: "/settings/business", key: "business", icon: "store", group: "selling" },
@@ -38,7 +38,7 @@ export const REGROUPED_SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/pricing", key: "pricing", icon: "coins", group: "selling" },
   { path: "/settings/business", key: "business", icon: "store", group: "selling" },
   { path: "/settings/marketplaces", key: MARKETPLACES_SETTINGS_KEY, icon: "shoppingBag", group: "selling" },
-  { path: "/settings/notifications", key: "notifications", icon: "discord", group: "connections" },
+  { path: "/settings/notifications", key: "notifications", icon: "bell", group: "connections" },
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },
 ];

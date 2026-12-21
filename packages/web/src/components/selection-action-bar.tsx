@@ -28,7 +28,7 @@ export function SelectionActionBar({
       <span role="status" className="shrink-0 px-1.5 pt-0.5 font-medium md:p-0">
         {selectionLabel ?? t("cardGrid.cardsSelected", { count: selectedCount })}
       </span>
-      <div className="flex flex-wrap gap-1.5 max-md:*:flex-1">
+      <div className="-m-0.5 flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain p-0.5 *:shrink-0 max-md:*:grow">
         <Button
           variant="ghost"
           className={SELECTION_ACTION_BAR_BUTTON_CLASS}

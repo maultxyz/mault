@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/server",
-  "version": "1.0.239",
+  "version": "1.0.241",
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file ../../.env src/index.ts",
@@ -14,6 +14,8 @@
     "resync:all": "tsx --env-file ../../.env scripts/resync-all.ts",
     "sync:prices": "tsx --env-file ../../.env scripts/sync-prices.ts",
     "sync:catalogs": "tsx --env-file ../../.env scripts/sync-card-catalogs.ts",
+    "catalogs:import": "tsx --env-file ../../.env scripts/import-card-catalogs.ts",
+    "catalogs:export": "tsx --env-file ../../.env scripts/export-card-catalogs.ts",
     "post:platform-stats": "tsx --env-file ../../.env scripts/post-platform-stats.ts",
     "migrate:scan-images": "tsx --env-file ../../.env scripts/migrate-scan-images.ts",
     "backfill:collector-numbers": "tsx --env-file ../../.env scripts/backfill-collector-numbers.ts",
@@ -21,7 +23,6 @@
     "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
     "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts",
     "assign-org-subdomains": "tsx --env-file ../../.env scripts/assign-org-subdomains.ts",
-    "foil-lighting-calibration": "tsx --env-file ../../.env scripts/foil-lighting-calibration.ts",
     "clean:dev-db": "tsx --env-file ../../.env scripts/clean-dev-database.ts"
   },
   "dependencies": {

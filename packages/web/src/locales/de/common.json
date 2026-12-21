@@ -110,6 +110,9 @@
     "healthIssues_one": "{{count}} Problem erkannt",
     "healthIssues_other": "{{count}} Probleme erkannt",
     "healthIssuesTooltip": "Probleme bei: {{names}}. Für Details klicken.",
+    "noCardGames": "Keine Kartenspiele",
+    "noCardGamesTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Klicken, um eines zu synchronisieren.",
+    "noCardGamesMemberTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Bitte einen Admin, eines zu synchronisieren.",
     "health": "Status",
     "healthOk": "Alle Systeme normal",
     "healthOkTooltip": "Die Datenbank ist erreichbar. Für Details klicken.",
@@ -142,6 +145,10 @@
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System"
+  },
+  "settingScope": {
+    "device": "Nur dieses Gerät",
+    "deviceDescription": "Nur in diesem Browser gespeichert. Deine anderen Computer und Telefone und alle anderen in deiner Organisation behalten ihre eigene Einstellung."
   },
   "deleteDialog": {
     "typeDeleteToConfirm": "Gib \"delete\" ein, um zu bestätigen",
@@ -271,6 +278,7 @@
       "dismissToasts": "Alle Benachrichtigungen schließen",
       "save": "Änderungen speichern",
       "clearSelection": "Auswahl aufheben",
+      "deleteSelection": "Ausgewählte Karten löschen",
       "selectAll": "Alle Karten auswählen, die zu den aktuellen Filtern passen",
       "goScanner": "Zum Sortieren",
       "goCollections": "Zu den Sammlungen",
@@ -290,6 +298,12 @@
       "scanCycleFoil": "Foil-Typ wechseln",
       "scanClearDevice": "Gerät leeren",
       "scanStopSession": "Scan-Sitzung des Sortierers beenden",
+      "scanMarkNM": "Letzten Scan als NM markieren",
+      "scanMarkLP": "Letzten Scan als LP markieren",
+      "scanMarkMP": "Letzten Scan als MP markieren",
+      "scanMarkHP": "Letzten Scan als HP markieren",
+      "scanMarkDMG": "Letzten Scan als DMG markieren",
+      "scanMarkFinish": "Ausführung des letzten Scans ändern",
       "scanPickSet": "Set-Vorgabe wählen",
       "cardPrevious": "Vorherige Karte",
       "cardNext": "Nächste Karte",
@@ -368,6 +382,18 @@
       "copy": "Kopieren",
       "copied": "In die Zwischenablage kopiert",
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+    },
+    "step": {
+      "current": "Du bist hier",
+      "completeAndAdvance": "Erledigt, nächster Schritt"
+    },
+    "resume": "Weiter bei Schritt {{number}}",
+    "photos": {
+      "open": "Foto öffnen: {{photo}}",
+      "previous": "Vorheriges Foto",
+      "next": "Nächstes Foto",
+      "position": "{{current}} von {{total}}",
+      "openFullSize": "In voller Größe öffnen"
     }
   },
   "validation": {
@@ -621,11 +647,8 @@
     "missingPrices": "Einige Karten haben keinen Preis, die Summen können daher zu niedrig sein.",
     "library": {
       "nothing": "Nichts",
-      "cardCount_one": "{{count}} Karte",
-      "cardCount_other": "{{count}} Karten",
       "receivedOn": "Eingegangen am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
-      "note": "„{{note}}“",
       "subtitle": "Tauschangebote über deine Tauschlinks",
       "open": "Offen",
       "answered": "Beantwortet",
@@ -727,15 +750,10 @@
       "reservations": "Meine Reservierungen"
     },
     "sent": {
-      "stats": {
-        "heading": "Gesendete Angebote"
-      },
       "title": "Gesendetes Tauschangebot",
       "unknownRecipient": "Ein geteilter Link",
       "rowDetails": "{{wanted}} angefragt · {{offered}} angeboten",
       "loadFailed": "Deine gesendeten Angebote konnten nicht geladen werden.",
-      "emptyTitle": "Noch keine gesendeten Angebote",
-      "emptyDescription": "Angebote, die du angemeldet über einen Tauschlink sendest, erscheinen hier.",
       "detailTitle": "Dein Angebot an {{name}}",
       "detailDescription": "Gesendet am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
@@ -1265,5 +1283,12 @@
       "paused": "Das Lesen des Kartentexts im Browser hat zu lange gedauert, daher liest vorerst der Server. In 30 Sekunden wird es erneut versucht.",
       "stopped": "Das Lesen des Kartentexts im Browser funktioniert nicht mehr, daher liest der Server, bis du die Seite neu lädst."
     }
+  },
+  "units": {
+    "milliseconds": "ms",
+    "microseconds": "µs",
+    "percent": "%",
+    "times": "×",
+    "kelvin": "K"
   }
 }

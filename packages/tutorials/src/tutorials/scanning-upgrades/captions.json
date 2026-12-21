@@ -1,0 +1,25 @@
+{
+  "title": "What's new in scanning",
+  "subtitle": "Sharper photos, second chances and easier hand scanning",
+  "steps": {
+    "intro": "This week brings a few scanning upgrades. Start in Settings, under Scanning.",
+    "fullResolution": "High-quality scan photos save each card at your camera's full resolution.",
+    "turnOnFullResolution": "Turn it on and the camera opens at up to 4K, which is great for listing photos.",
+    "secondAttempt": "Unsure scans let an automatic sorter stop before it sorts a card it couldn't identify.",
+    "secondAttemptChoices": "It can also stop on unsure matches. You then choose Try again or Sort anyway.",
+    "saveOrDiscard": "Save to keep your choices. We'll discard them for this demo.",
+    "openScanner": "Now open the scanner. No sorter is needed for hand scanning.",
+    "scanOptions": "Scan options set the condition, foil and set for the next cards.",
+    "allowDuplicates": "Allow duplicates decides whether the same printing can be saved more than once.",
+    "startScanning": "Start scanning.",
+    "scanFirstCard": "Lay a card down under the camera. It's identified and saved on its own.",
+    "scanMoreCards": "Then lay down the next one. The scanner tracks which card is new, so each is scanned once.",
+    "markBar": "The bar above the grid shows the card you just scanned, with its set and price.",
+    "markCondition": "Set its condition with one click, or press the number keys without leaving the camera.",
+    "markFinish": "Set the finish here too, or press F to cycle through them.",
+    "pauseScanning": "Pause the scanner when you're done.",
+    "selectScannedCards": "Select the cards you just scanned.",
+    "removeCards": "Delete them to take them back out of the collection.",
+    "done": "You can undo a removal for a few seconds. Happy scanning!"
+  }
+}

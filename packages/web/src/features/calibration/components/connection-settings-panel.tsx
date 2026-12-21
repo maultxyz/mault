@@ -1,3 +1,4 @@
+import { InfoTooltip } from "@/components/info-tooltip";
 import { SettingsSection } from "@/components/settings-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -14,9 +15,10 @@ export function ConnectionSettingsPanel({
   return (
     <SettingsSection heading={t("connectionSettings.title")}>
       <div className="flex flex-col gap-1">
-        <label className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-medium">
             {t("connectionSettings.autoConnectLabel")}
+            <InfoTooltip description={t("connectionSettings.autoConnectDescription")} />
           </span>
           {isLoaded ? (
             <Switch
@@ -27,15 +29,13 @@ export function ConnectionSettingsPanel({
           ) : (
             <Skeleton className="h-4 w-7 shrink-0 rounded-full max-md:h-6 max-md:w-10" />
           )}
-        </label>
-        <p className="text-xs text-foreground/70">
-          {t("connectionSettings.autoConnectDescription")}
-        </p>
+        </div>
       </div>
       <div className="flex flex-col gap-1">
-        <label className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-medium">
             {t("connectionSettings.testOnConnectLabel")}
+            <InfoTooltip description={t("connectionSettings.testOnConnectDescription")} />
           </span>
           {isLoaded ? (
             <Switch
@@ -46,10 +46,7 @@ export function ConnectionSettingsPanel({
           ) : (
             <Skeleton className="h-4 w-7 shrink-0 rounded-full max-md:h-6 max-md:w-10" />
           )}
-        </label>
-        <p className="text-xs text-foreground/70">
-          {t("connectionSettings.testOnConnectDescription")}
-        </p>
+        </div>
       </div>
     </SettingsSection>
   );
