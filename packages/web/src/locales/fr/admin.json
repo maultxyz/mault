@@ -1050,6 +1050,10 @@
         "name": "Règles LED",
         "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
       },
+      "sorterStatusDisplay": {
+        "name": "Écran d'état du trieur",
+        "description": "Envoie le nombre de cartes de la session et les cartes par heure à un écran OLED branché sur le trieur, qui affiche aussi la connexion et l'état des LED (web, application mobile et hôte Raspberry Pi). Nécessite le firmware ESP32 2.17.0."
+      },
       "foilLightingCalibration": {
         "name": "Calibrage de la détection foil",
         "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de variation de couleur que la vérification foil par LED doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."

@@ -144,6 +144,7 @@ jobs:
           arduino-cli lib install "Adafruit PWM Servo Driver Library"
           arduino-cli lib install ArduinoBLE
           arduino-cli lib install "Adafruit NeoPixel"
+          arduino-cli lib install "Adafruit SSD1306"
 
       - name: Compile (ESP32)
         run: arduino-cli compile --fqbn "$FQBN" --export-binaries "$SKETCH_DIR"

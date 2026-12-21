@@ -35,6 +35,7 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   sensorCheckedCommands: "2.13.4",
   sorterName: "2.14.0",
   moduleOneClearEvent: "2.16.0",
+  statusDisplay: "2.17.0",
 };
 
 export const PI_CONTROLLER_VERSIONS: readonly string[] = [
@@ -80,6 +81,7 @@ export function isFirmwareFeatureSupported(
       feature !== "ledEffects" &&
       feature !== "sorterName" &&
       feature !== "moduleOneClearEvent" &&
+      feature !== "statusDisplay" &&
       !isFirmwareVersionOutdated(
         version,
         PI_CONTROLLER_FEATURE_MIN_VERSIONS[feature] ?? PI_CONTROLLER_VERSIONS[0],
@@ -121,6 +123,8 @@ export const SORTER_LED_BUSY_RETRY_ATTEMPTS = 40;
 export const SORTER_LED_RETRY_AFTER_FAILURE_MS = 2000;
 export const SORTER_LED_WARM_UP_MS = 500;
 export const GET_LEDS_COMMAND = { getLeds: true } as const;
+export const SORTER_DISPLAY_UPDATE_INTERVAL_MS = 5_000;
+export const SORTER_DISPLAY_NO_VALUE = -1;
 export const DETECT_MODULES_COMMAND = { detectModules: true } as const;
 export const DETECT_MODULES_TIMEOUT_MS = 5_000;
 export const RETRACT_CARD_TIMEOUT_MS = 10_000;

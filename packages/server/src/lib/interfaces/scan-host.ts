@@ -22,6 +22,7 @@ export type ScanHostContextPayload = Omit<
 export interface ScanHostContextFeatures {
   isSorterLedsEnabled: boolean;
   isSorterLedControlsEnabled: boolean;
+  isSorterStatusDisplayEnabled: boolean;
   isLedRulesEnabled: boolean;
   isSoundAndLightRulesEnabled: boolean;
   isCollectionCopyRulesEnabled: boolean;

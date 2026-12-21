@@ -5,6 +5,7 @@ import type { ScannerPauseReason, ScannerPhase, ScannerTip, ScanRemovalNoticeKin
 import type { CardScanNoticeKind } from "@/lib/interfaces/storage";
 
 export const BIN_DATA_RETRY_MS = 5000;
+export const SORTER_DISPLAY_CLOCK_TICK_MS = 1000;
 export const CAPTURE_TARGET_RESOLUTION = { width: 1080, height: 1920 } as const;
 export const WORKING_LONG_SIDE = 1280;
 export const SCANNER_CONTROL_QR_LONG_SIDE = 960;

@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { CollapsibleStatPanel } from "@/features/scanner/components/collapsible-stat-panel";
 import { ScanStatsUnmatchedRow } from "@/features/scanner/components/scan-stats-unmatched-row";
 import { IconRestore } from "@tabler/icons-react";
+import { sessionCardsPerHour } from "@magic-vault/shared";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -150,10 +151,7 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
   }
 
   const visibleSets = expandedSets ? stats.sets : stats.sets.slice(0, 5);
-  const cardsPerHour =
-    shownElapsed > 0
-      ? Math.round((shownCount / shownElapsed) * 3_600_000)
-      : null;
+  const cardsPerHour = sessionCardsPerHour(shownCount, shownElapsed);
   const overviewSummary = [
     t("scanStats.summaryCards", { count: stats.totalCount }),
     stats.hasPricing ? formatCompact(stats.totalValue) : null,

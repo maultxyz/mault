@@ -127,6 +127,11 @@ import {
   sorterLedCommands,
   supportsSorterLeds,
   supportsSorterLedEffects,
+  supportsSorterDisplay,
+  sorterDisplayStats,
+  sorterDisplayUpdateDelayMs,
+  sameDisplayStats,
+  piScanRunElapsedMs,
   ledEffectCommand,
   ledRuleFlash,
   selectCardLedRule,
@@ -833,6 +838,32 @@ async function syncPiScanLeds(
     await sleep(SORTER_LED_WARM_UP_MS);
 }
 
+async function showPiScanStatsOnSorter(
+  session: PiScanLive,
+  link: SorterLink,
+  { waitsForInterval }: { waitsForInterval: boolean },
+) {
+  if (session.context?.sorterStatusDisplay !== true || !supportsSorterDisplay(link.firmwareVersion))
+    return;
+  const now = Date.now();
+  const stats = sorterDisplayStats(
+    session.cardsScanned,
+    piScanRunElapsedMs(publicState(session), now),
+  );
+  if (sameDisplayStats(stats, session.displayShown)) return;
+  if (waitsForInterval && sorterDisplayUpdateDelayMs(session.displayAttemptAt, now) > 0) return;
+  session.displayAttemptAt = now;
+  try {
+    const reply = await link.command({ setDisplay: stats }, PI_SCAN_STATUS_TIMEOUT_MS);
+    if (reply.status !== "ok") throw new Error(lineError(reply) ?? "not confirmed");
+    session.displayShown = stats;
+  } catch (err) {
+    console.error(
+      `[pi-scan] status screen could not be updated: ${err instanceof Error ? err.message : err}`,
+    );
+  }
+}
+
 async function flashPiScanLeds(
   session: PiScanLive,
   link: SorterLink,
@@ -880,8 +911,10 @@ async function flashPendingPiScanEvent(session: PiScanLive, link: SorterLink) {
 async function waitForResume(session: PiScanLive): Promise<boolean> {
   const link = session.link;
   if (link) await flashPendingPiScanEvent(session, link);
-  if (link && session.pauseRequested && !session.stopRequested)
+  if (link && session.pauseRequested && !session.stopRequested) {
     await syncPiScanLeds(session, link, false);
+    await showPiScanStatsOnSorter(session, link, { waitsForInterval: false });
+  }
   const resume = () => waitForPiScanResume(
     session,
     async (context) => {
@@ -1595,6 +1628,7 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
       if (session.pauseRequested || session.refreshRequested)
         prefetch.invalidate();
       if (!(await waitForResume(session))) break;
+      await showPiScanStatsOnSorter(session, link, { waitsForInterval: true });
       while (
         !session.autoFeed &&
         !session.feedRequested &&
@@ -1942,6 +1976,8 @@ function createSession(
     soundEvents: [],
     ledsOn: false,
     ledManualOverride: null,
+    displayShown: null,
+    displayAttemptAt: Number.NEGATIVE_INFINITY,
     pendingLedEvent: null,
     secondAttemptHold: null,
     secondAttemptChoice: null,

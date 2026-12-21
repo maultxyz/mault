@@ -1,25 +1,18 @@
 import { useSerial } from "@/features/scanner/api/use-serial";
+import { useSorterIdleCommandLink } from "@/features/scanner/api/use-sorter-idle-command-link";
 import {
   applySorterLedState,
-  parseSerialReply,
   playSorterLedFlash,
   supportsSorterLedEffects,
   supportsSorterLeds,
-  type SorterIdleCommandLink,
   type SorterLedFlash,
   type SorterLedState,
 } from "@magic-vault/shared";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 export function useSorterLeds() {
-  const { isConnected, firmwareVersion, runWhenIdle, sendRequest } = useSerial();
-  const link = useMemo<SorterIdleCommandLink>(
-    () => ({
-      runWhenIdle,
-      sendParsed: async (command) => parseSerialReply((await sendRequest(command)).line),
-    }),
-    [runWhenIdle, sendRequest],
-  );
+  const { isConnected, firmwareVersion } = useSerial();
+  const link = useSorterIdleCommandLink();
   const canControlLeds = isConnected && supportsSorterLeds(firmwareVersion);
 
   const applyLeds = useCallback(

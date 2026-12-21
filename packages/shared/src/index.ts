@@ -251,6 +251,7 @@ export * from "./pi-link";
 export * from "./pi-host-scan";
 export * from "./sorter-name";
 export * from "./sorter-leds";
+export * from "./sorter-display";
 export * from "./scan-photo";
 export * from "./constants/scan-photo.constant";
 export * from "./foil-lighting";

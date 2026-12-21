@@ -13,7 +13,18 @@ export type FirmwareFeature =
   | "ledEffects"
   | "sensorCheckedCommands"
   | "sorterName"
-  | "moduleOneClearEvent";
+  | "moduleOneClearEvent"
+  | "statusDisplay";
+
+export interface SorterDisplayStats {
+  cards: number;
+  cardsPerHour: number;
+}
+
+export interface SorterDisplayUpdater {
+  update: (stats: SorterDisplayStats) => void;
+  forget: () => void;
+}
 
 export type RetractCardOutcome = "retracted" | "rollback_off" | "failed";
 

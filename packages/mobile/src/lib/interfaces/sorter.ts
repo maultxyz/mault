@@ -13,6 +13,7 @@ import type {
   CalibrationSource,
   Device,
   RecentSorter,
+  SorterDisplayStats,
   SorterLedFlash,
   SorterLedState,
 } from "@magic-vault/shared";
@@ -150,6 +151,8 @@ export interface SorterContextValue {
   applyLeds: (state: SorterLedState, isStillWanted?: () => boolean) => Promise<boolean>;
   canPlayLedEffects: boolean;
   playLedFlash: (flash: SorterLedFlash) => Promise<boolean>;
+  canShowDisplayStats: boolean;
+  sendDisplayStats: (stats: SorterDisplayStats) => Promise<boolean>;
 }
 
 export interface SorterWifiJoinAttempt {

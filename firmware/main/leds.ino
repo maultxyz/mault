@@ -150,6 +150,14 @@ void ledsTick() {
   ledsShowEffectFrame(now - ledEffectStepStartedAt);
 }
 
+bool ledsLit() {
+  if (ledEffectActive) return true;
+  for (int pixel = 0; pixel < LED_COUNT; pixel++) {
+    if (ledOn[pixel] && ledBrightness[pixel] > 0) return true;
+  }
+  return false;
+}
+
 int hexNibble(char c) {
   if (c >= '0' && c <= '9') return c - '0';
   if (c >= 'a' && c <= 'f') return c - 'a' + 10;

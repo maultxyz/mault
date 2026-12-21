@@ -267,6 +267,10 @@ command arrived on.
   19, 26 (the Orange Pi Zero 4 stays at 5 modules). It must be set once
   per connection, before any other command, because it determines how
   many modules exist and therefore which module numbers are valid.
+- ESP32 builds also drive an optional 128x64 SSD1306 OLED at I2C address
+  `0x3C` on the servo driver's bus, probed once at boot. It shows the
+  figures the app sends with `setDisplay`, the transport that sent the last
+  command (USB, Bluetooth or Wi-Fi) and whether the LED strip is lit.
 - The firmware has no concept of a "bin" — only modules and directions.
   A client that wants bin-style routing (mapping arbitrary logical bins
   to physical outputs) needs to keep that mapping on its own side and
@@ -584,6 +588,16 @@ so it still runs after an emergency stop.
 → `{"status":"ok"}`, or `{"error":"steps must be up to 8 steps of 17 hex digits"}`,
 `{"error":"invalid step"}`, `{"error":"steps must add up to 30000 ms or less"}`,
 `{"error":"brightness must be 0 to 255"}`
+
+### `setDisplay` (status screen, firmware 2.17.0+)
+```json
+{"setDisplay": {"cards": 120, "cardsPerHour": 432}}
+```
+The session card count and cards per hour the app shows, for the optional
+OLED (see Hardware model). Either field may be left out to keep its value;
+`-1` shows a dash. The values are dropped once no transport is connected. While `cardsPerHour` has no value (no app connected, or a session that hasn't started timing), the screen shows the Mault logo in place of the session stats.
+Answered on every board, with or without a screen. Not a motion command.
+→ `{"status":"ok"}`
 
 ### `setConfig` (calibration values — does not move anything)
 ```json

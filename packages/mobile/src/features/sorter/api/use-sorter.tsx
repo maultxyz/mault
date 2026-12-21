@@ -54,7 +54,10 @@ import {
   playSorterLedFlash,
   supportsSorterLedEffects,
   supportsSorterLeds,
+  sendSorterDisplayStats,
+  supportsSorterDisplay,
   type RecentSorter,
+  type SorterDisplayStats,
   type SorterLedFlash,
   type SorterLedState,
 } from "@magic-vault/shared";
@@ -821,6 +824,12 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       canPlayLedEffects ? playSorterLedFlash(link, firmwareVersion, flash) : Promise.resolve(false),
     [canPlayLedEffects, firmwareVersion],
   );
+  const canShowDisplayStats = !!device && supportsSorterDisplay(firmwareVersion);
+  const sendDisplayStats = useCallback(
+    (stats: SorterDisplayStats) =>
+      canShowDisplayStats ? sendSorterDisplayStats(link, firmwareVersion, stats) : Promise.resolve(false),
+    [canShowDisplayStats, firmwareVersion],
+  );
 
   const value = useMemo<SorterContextValue>(
     () => ({
@@ -872,6 +881,8 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       applyLeds,
       canPlayLedEffects,
       playLedFlash,
+      canShowDisplayStats,
+      sendDisplayStats,
     }),
     [
       phase,
@@ -921,6 +932,8 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       applyLeds,
       canPlayLedEffects,
       playLedFlash,
+      canShowDisplayStats,
+      sendDisplayStats,
     ],
   );
 

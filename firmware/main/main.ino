@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.16.2"
+#define FIRMWARE_VERSION "2.17.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -90,6 +90,14 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
+#endif
+// Optional SSD1306 status screen on the servo driver's I2C bus (display.ino).
+#if defined(ARDUINO_ARCH_ESP32)
+#define DISPLAY_SUPPORTED 1
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#else
+#define DISPLAY_SUPPORTED 0
 #endif
 #if WIFI_BACKEND_ESP32
 #include <NetworkClient.h>
@@ -884,6 +892,24 @@ InputState bleInput;
 #if WIFI_SUPPORTED
 InputState cloudInput;
 #endif
+
+// Which transport sent the last command, for the status screen.
+#define TRANSPORT_NONE 0
+#define TRANSPORT_USB 1
+#define TRANSPORT_BLE 2
+#define TRANSPORT_WIFI 3
+
+uint8_t commandTransportOf(const InputState& s);
+
+uint8_t commandTransportOf(const InputState& s) {
+#if BLE_SUPPORTED
+  if (&s == &bleInput) return TRANSPORT_BLE;
+#endif
+#if WIFI_SUPPORTED
+  if (&s == &cloudInput) return TRANSPORT_WIFI;
+#endif
+  return TRANSPORT_USB;
+}
 
 // Manual prototype: the Arduino builder's auto-generated forward
 // declarations are hoisted above this point in the file (before
@@ -1765,6 +1791,7 @@ void feedByte(InputState& s, char c, Print& reply) {
       reply.println(F("{\"error\":\"command too long\"}"));
     } else if (len > 0) {
       s.buf[len] = '\0';
+      recordCommandTransport(commandTransportOf(s));
       handleCommand(s.buf, reply);
     }
   } else if (!s.overflowed) {
@@ -1991,6 +2018,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
 #endif
 
   if (handleLedCommand(doc, reply)) return;
+  if (handleDisplayCommand(doc, reply)) return;
 
   // {"setName": "Kitchen sorter"} - see PROTOCOL.md. An empty name goes back
   // to the default "Mault Sorter <id>".
@@ -2386,6 +2414,7 @@ void setup() {
   for (int m = 0; m < MAX_MODULES; m++) pinMode(IR_PINS[m], INPUT_PULLUP);
   pinMode(IR_PIN_HOPPER, INPUT_PULLUP);
   ledsInit();
+  displayInit();
 
   // The PCA9685 can keep driving a stalled servo through an MCU reset, so a
   // brownout loop cuts every signal rather than just skipping the move. The
@@ -2441,6 +2470,7 @@ void loop() {
   checkModuleJams();
   releaseIdleServos();
   ledsTick();
+  displayTick();
 #if defined(RGB_BUILTIN)
   updateStatusLed();
 #endif

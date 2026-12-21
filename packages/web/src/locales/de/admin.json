@@ -1050,6 +1050,10 @@
         "name": "LED-Regeln",
         "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
       },
+      "sorterStatusDisplay": {
+        "name": "Statusanzeige des Sortierers",
+        "description": "Sendet die Kartenzahl der Sitzung und die Karten pro Stunde an ein OLED-Display am Sortierer, das außerdem die Verbindung und den Zustand der LEDs zeigt (Web, mobile App und Raspberry-Pi-Host). Braucht ESP32-Firmware 2.17.0."
+      },
       "foilLightingCalibration": {
         "name": "Foil-Erkennung kalibrieren",
         "description": "Kalibrierwerkzeug auf der Kameraseite, das einen Stapel Foil-Karten und einen Stapel normaler Karten durch den Sortierer laufen lässt und empfiehlt, welche LEDs und welche Schwelle für Farbverschiebung die LED-Foil-Prüfung verwenden soll; die gewählten Einstellungen werden pro Sortierer gespeichert und beim Scannen verwendet (nur Desktop-Web)."

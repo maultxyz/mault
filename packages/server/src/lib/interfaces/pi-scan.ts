@@ -70,6 +70,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   pipelinedFeed: boolean;
   ledBrightness: number | null;
   sorterLedControls?: boolean;
+  sorterStatusDisplay?: boolean;
   lightsLedsWhileScanning?: boolean;
   savesFullResolutionScanPhotos?: boolean;
   secondAttempt?: import("@magic-vault/shared").ScanSecondAttemptSettings | null;
@@ -115,6 +116,8 @@ export interface PiScanLive {
   soundEvents: { id: string; clipGuid: string; at: number }[];
   ledsOn: boolean;
   ledManualOverride: boolean | null;
+  displayShown: import("@magic-vault/shared").SorterDisplayStats | null;
+  displayAttemptAt: number;
   pendingLedEvent: LedRuleEvent | null;
   secondAttemptHold: import("@magic-vault/shared").PiScanSecondAttemptHold | null;
   secondAttemptChoice: import("@magic-vault/shared").PiScanResumeBody["secondAttempt"] | null;

@@ -173,6 +173,7 @@ import type {
 } from "@/lib/interfaces/scanner";
 import { delay } from "@/lib/delay";
 import { useSorterLedSync } from "@/features/sorter/api/use-sorter-led-sync";
+import { useSorterDisplaySync } from "@/features/sorter/api/use-sorter-display-sync";
 import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-label";
 
 export function useScanSession({
@@ -229,6 +230,7 @@ export function useScanSession({
   const [modelDownloadPercent, setModelDownloadPercent] = useState<number | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const leds = useSorterLedSync(isRunning);
+  useSorterDisplaySync(isRunning, sessionCount);
   const firstFeedRequestRef = useRef(0);
   const [autoFeed, setAutoFeedState] = useState(true);
   const [allowDuplicates, setAllowDuplicates] = useState(true);
