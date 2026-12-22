@@ -699,6 +699,7 @@
     }
   },
   "importCsv": {
+    "unrecognizedLanguages": "These languages weren't recognized, so those cards keep the collection's language: {{values}}",
     "deckLink": {
       "label": "Deck link",
       "placeholder": "https://moxfield.com/decks/...",
@@ -885,6 +886,7 @@
     "needGet": "Add a card you want to continue.",
     "quantityFor": "Quantity of {{name}}",
     "conditionFor": "Condition of {{name}}",
+    "languageFor": "Language of {{name}}",
     "yourOffers_one": "Your sent offers ({{count}})",
     "yourOffers_other": "Your sent offers ({{count}})",
     "account": {

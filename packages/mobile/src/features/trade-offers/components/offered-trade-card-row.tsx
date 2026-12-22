@@ -1,4 +1,4 @@
-import { TRADE_OFFER_CARD_QUANTITY_MAX } from "@magic-vault/shared";
+import { LANGUAGE_LABELS, TRADE_OFFER_CARD_QUANTITY_MAX } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,11 @@ export function OfferedTradeCardRow({
   onRemove,
 }: OfferedTradeCardRowProps) {
   const { t } = useTranslation();
-  const finishLabel = [t(`trade.conditions.${card.condition}`), card.isFoil ? t("trade.foil") : null]
+  const finishLabel = [
+    t(`trade.conditions.${card.condition}`),
+    card.language ? (LANGUAGE_LABELS[card.language] ?? card.language) : null,
+    card.isFoil ? t("trade.foil") : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (

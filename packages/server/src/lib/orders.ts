@@ -1,4 +1,5 @@
 import {
+  cardLanguageFromText,
   isCardCondition,
   IMPLICIT_ORDER_REF,
   orderLineIdentity,
@@ -96,7 +97,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
           : 1,
       unitPrice: price(line.unitPrice),
       orderRef: text(line.orderRef),
-      language: text(line.language),
+      language: cardLanguageFromText(text(line.language)),
     });
   }
   return lines;
@@ -443,6 +444,7 @@ export async function loadPullSheet(
       cc.is_foil, cc.condition, cc.bin_number, cc.location_position,
       col.guid::text AS collection_guid, col.name AS collection_name,
       col.lang AS collection_lang, g.key AS game_key,
+      ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} AS language,
       sl.name AS location_name, sl.guid::text AS location_guid,
       sl.batch_size AS location_batch_size
     FROM collection_cards cc
@@ -468,6 +470,7 @@ export async function loadPullSheet(
     card: cards[i],
     isFoil: row.is_foil,
     condition: toCardCondition(row.condition),
+    language: row.language,
     collectionGuid: row.collection_guid,
     collectionName: row.collection_name,
     binNumber: row.bin_number,

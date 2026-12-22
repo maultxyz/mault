@@ -1461,6 +1461,7 @@
         "foil": "Foil only"
       },
       "conditions": "Condition: {{value}}",
+      "languages": "Language: {{value}}",
       "value": "Worth {{value}}",
       "listings": "TCGplayer listings: {{value}}",
       "trend": {
@@ -1570,6 +1571,8 @@
         "maxValue": "Worth at most ({{currency}})",
         "conditions": "Condition",
         "conditionsHint": "Leave all unticked to include every condition.",
+        "languages": "Language",
+        "languagesHint": "Leave all unticked to include every language. Uses each copy's language.",
         "sets": "Set codes",
         "setsPlaceholder": "for example MKM, OTJ",
         "setsHint": "Separate with commas. Leave empty for every set.",

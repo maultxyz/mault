@@ -32,7 +32,11 @@ import { auditedQuery } from "../../lib/audit/audited-query";
 import { withoutGuestBlockedField } from "../../lib/guest-moderation";
 import type { GuestModerationAction } from "../../lib/interfaces/guest-moderation";
 import { isGuestModerationEnabled, moderateGuest } from "../guest-moderation";
-import { quoteInPersonTrade, recordInPersonTrade } from "../../lib/in-person-trades";
+import {
+  quoteInPersonTrade,
+  recordInPersonTrade,
+  withReceivedCardLanguagesAllowed,
+} from "../../lib/in-person-trades";
 import {
   IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE,
   IN_PERSON_TRADE_GIVEN_NOT_FOUND_MESSAGE,
@@ -208,6 +212,13 @@ function withoutCounterField(offers: TradeOffer[]): TradeOffer[] {
 
 async function isCounterOffersEnabled(c: Context<AppEnv>): Promise<boolean> {
   return isFeatureEnabled("tradeCounterOffers", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+async function isTradeCardLanguagesEnabled(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("tradeCardLanguages", {
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   });
@@ -400,7 +411,11 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       return c.json({ success: false, message: IN_PERSON_TRADE_INVALID_MESSAGE }, 400);
     }
     const orgId = c.get("orgId");
-    const data = await authQuery(c.get("jwtClaims"), (tx) => quoteInPersonTrade(tx, orgId, input.data));
+    const request = withReceivedCardLanguagesAllowed(
+      input.data,
+      await isTradeCardLanguagesEnabled(c),
+    );
+    const data = await authQuery(c.get("jwtClaims"), (tx) => quoteInPersonTrade(tx, orgId, request));
     return c.json({ success: true, data });
   })
   .post("/in-person", requireAuth, requireOrg, async (c) => {
@@ -409,8 +424,12 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       return c.json({ success: false, message: IN_PERSON_TRADE_INVALID_MESSAGE }, 400);
     }
     const orgId = c.get("orgId");
+    const request = withReceivedCardLanguagesAllowed(
+      input.data,
+      await isTradeCardLanguagesEnabled(c),
+    );
     const result = await auditedQuery(c, (tx, audit) =>
-      recordInPersonTrade(tx, audit, { orgId, userId: c.get("userId"), request: input.data }),
+      recordInPersonTrade(tx, audit, { orgId, userId: c.get("userId"), request }),
     );
     switch (result.status) {
       case "collection-not-found":

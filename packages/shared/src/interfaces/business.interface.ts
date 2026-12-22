@@ -312,6 +312,7 @@ export interface PullSheetEntry {
   card: PlayingCard;
   isFoil: boolean;
   condition: CardCondition;
+  language?: string | null;
   collectionGuid: string;
   collectionName: string;
   binNumber: number | null;
@@ -899,6 +900,7 @@ export interface SaleRow {
   collectorNumber: string | null;
   isFoil: boolean;
   condition: string;
+  language?: string | null;
   salePrice: number | null;
   cost: number | null;
   profit: number | null;

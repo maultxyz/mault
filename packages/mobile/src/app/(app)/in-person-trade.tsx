@@ -35,6 +35,7 @@ import { Surface } from "@/components/ui/surface";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { inPersonTradeQuoteQueryOptions, recordInPersonTrade } from "@/features/trade-offers/api/in-person-trades";
 import { OfferedTradeCardDetailsSheet } from "@/features/trade-offers/components/offered-trade-card-details-sheet";
 import { OfferedTradeCardRow } from "@/features/trade-offers/components/offered-trade-card-row";
@@ -62,6 +63,8 @@ export default function InPersonTradeScreen() {
   const collections = useQuery(collectionsQueryOptions(orgId));
   const [given, setGiven] = useState<InPersonGivenTradeCard[]>([]);
   const [received, setReceived] = useState<OfferedTradeCard[]>([]);
+  const billing = useQuery(billingQueryOptions(orgId));
+  const canChooseLanguage = billing.data?.featureFlags?.tradeCardLanguages === true;
   const [receiveCollectionGuid, setReceiveCollectionGuid] = useState<string | null>(null);
   const [isCollectionSheetOpen, setIsCollectionSheetOpen] = useState(false);
   const [editingCardKey, setEditingCardKey] = useState<string | null>(null);
@@ -83,9 +86,10 @@ export default function InPersonTradeScreen() {
         quantity: card.quantity,
         condition: card.condition,
         isFoil: card.isFoil,
+        ...(canChooseLanguage && card.language ? { language: card.language } : {}),
       })),
     }),
-    [given, received, receiveCollectionGuid],
+    [given, received, receiveCollectionGuid, canChooseLanguage],
   );
   const quote = useQuery(inPersonTradeQuoteQueryOptions(orgId, quoteRequest));
   const currentQuote = quote.isPlaceholderData ? undefined : quote.data;
@@ -437,6 +441,8 @@ export default function InPersonTradeScreen() {
         card={editingCard}
         onToggleFoil={(card) => updateReceived(card.key, { isFoil: !card.isFoil })}
         onConditionChange={(card, condition) => updateReceived(card.key, { condition })}
+        defaultLanguage={canChooseLanguage ? receiveCollection?.lang : undefined}
+        onLanguageChange={(card, language) => updateReceived(card.key, { language })}
         onClose={() => setEditingCardKey(null)}
       />
     </Screen>

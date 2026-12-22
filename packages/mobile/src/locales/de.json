@@ -165,6 +165,7 @@
     "notFoundTitle": "Sammlung nicht gefunden",
     "notFoundDescription": "Sie wurde vielleicht gelöscht, oder du hast keinen Zugriff mehr darauf.",
     "importCsv": {
+      "unrecognizedLanguages": "Diese Sprachen wurden nicht erkannt, daher behalten diese Karten die Sprache der Sammlung: {{values}}",
       "deckLink": {
         "label": "Deck-Link",
         "placeholder": "https://moxfield.com/decks/...",
@@ -6141,6 +6142,7 @@
     "markFoil": "Als Foil markieren",
     "markNotFoil": "Als Non-Foil markieren",
     "conditionOption": "Zustand: {{condition}}",
+    "languageOption": "Sprache: {{language}}",
     "conditions": {
       "NM": "Near Mint",
       "LP": "Lightly Played",
@@ -7268,6 +7270,7 @@
           "foil": "Nur Foil"
         },
         "conditions": "Zustand: {{value}}",
+        "languages": "Sprache: {{value}}",
         "value": "Wert {{value}}",
         "listings": "TCGplayer-Angebote: {{value}}",
         "trend": {

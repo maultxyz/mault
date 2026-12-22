@@ -47,7 +47,8 @@ export function mergeReceivedTradeCards(
         entry.lang === card.lang &&
         entry.cardId === card.cardId &&
         entry.condition === card.condition &&
-        entry.isFoil === card.isFoil,
+        entry.isFoil === card.isFoil &&
+        entry.language === undefined,
     );
     if (existing) {
       if (existing.quantity >= limits.maxQuantity) {

@@ -20,7 +20,6 @@ export const CSV_IMPORT_HEADER_ALIASES: Record<CsvImportField, readonly string[]
   name: ["lineitem name", "item name", ...ORDER_IMPORT_HEADER_ALIASES.name],
   quantity: ["lineitem quantity", "item quantity", ...ORDER_IMPORT_HEADER_ALIASES.quantity],
   unitPrice: ["lineitem price", "item price", ...ORDER_IMPORT_HEADER_ALIASES.unitPrice],
-  language: ["language", "lang", "card language", "sprache"],
   customerName: ["customer name", "customer", "buyer name", "buyer", "recipient"],
   customerContact: [
     "customer contact",

@@ -163,6 +163,14 @@ export default function CollectionCsvImportScreen() {
                     .filter(Boolean)
                     .join(" ")}
                 </AppText>
+                {(file.parsed.unrecognizedLanguages?.length ?? 0) > 0 ? (
+                  <Callout
+                    tone="warning"
+                    title={t("collections.importCsv.unrecognizedLanguages", {
+                      values: file.parsed.unrecognizedLanguages?.join(", "),
+                    })}
+                  />
+                ) : null}
                 {preview.isPending ? (
                   <View style={{ height: Math.round(FONT_SIZE.base * 1.45), justifyContent: "center" }}>
                     <Skeleton width="45%" height={FONT_SIZE.base} />

@@ -86,6 +86,7 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
   quantity: ["quantity", "qty", "count", "order quantity"],
   unitPrice: ["price", "unit price", "price each", "sold price", "sale price"],
   orderRef: ["order #", "order number", "order", "order id"],
+  language: ["language", "lang", "card language", "sprache", "langue"],
   tcgplayerId: [
     "tcgplayer id",
     "tcgplayer product id",

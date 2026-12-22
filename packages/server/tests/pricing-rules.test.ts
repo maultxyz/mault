@@ -38,6 +38,7 @@ function rule(overrides: {
       rarities: [],
       finish: "any",
       conditions: [],
+      languages: [],
       minBasePrice: null,
       maxBasePrice: null,
       minListingCount: null,
@@ -68,6 +69,7 @@ function card(overrides: Partial<RepriceCardInputs> = {}): RepriceCardInputs {
     rarity: "rare",
     isFoil: false,
     condition: "NM",
+    language: "en",
     prices: {
       orgMarket: 10,
       tcgMarket: 10,
@@ -93,6 +95,27 @@ test("the first enabled matching rule wins", () => {
     rule({ id: RULE_A, price: { inputs: ["ckRetail"] } }),
   ];
   assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 8, ruleId: RULE_B });
+});
+
+test("a language filter matches the copy's language", () => {
+  const germanOnly = [rule({ match: { languages: ["de"] } })];
+  assert.equal(evaluatePricingRules(card({ language: "de" }), germanOnly, "USD")?.price, 8);
+  assert.equal(evaluatePricingRules(card({ language: "en" }), germanOnly, "USD"), null);
+  assert.equal(evaluatePricingRules(card({ language: null }), germanOnly, "USD"), null);
+  assert.equal(evaluatePricingRules(card({ language: null }), [rule({})], "USD")?.price, 8);
+});
+
+test("stored rules without languages match every language and old app saves keep them", () => {
+  const { languages: _languages, ...oldMatch } = rule({}).match;
+  const parsed = toSellPriceConfig({ rules: [{ ...rule({}), match: oldMatch }] });
+  assert.deepEqual(parsed.rules[0]?.match.languages, []);
+  const stored = toSellPriceConfig({ rules: [rule({ match: { languages: ["ja"] } })] });
+  const fromOldApp = mergeSellPriceConfigUpdate(
+    stored,
+    { rules: [{ ...rule({}), match: oldMatch }] },
+    new Date(),
+  );
+  assert.deepEqual(fromOldApp.rules[0]?.match.languages, ["ja"]);
 });
 
 test("inputs fall back in order and a rule without any input falls through", () => {

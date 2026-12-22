@@ -73,6 +73,7 @@ export interface CsvOrderImportResult {
   skippedRows: number;
   emptyOrders: number;
   conflicts: CsvFieldConflict[];
+  unrecognizedLanguages: string[];
 }
 
 export interface ComposedCsvInventoryRow {

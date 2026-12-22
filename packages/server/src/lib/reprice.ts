@@ -106,6 +106,7 @@ async function loadRepricePage(
   const result = await runner.execute(sql`
     SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
       cc.card_collector_number, cc.is_foil, cc.condition,
+      lower(COALESCE(cc.language, cc.card_lang, c.lang)) AS copy_language,
       cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
       cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_priced_at,
       cc.acquisition_cost, cc.acquisition_currency,
@@ -162,6 +163,7 @@ export function repriceInputsFromRow(
     rarity: row.card_rarity,
     isFoil,
     condition,
+    language: row.copy_language ?? null,
     prices,
     listingCount: listingCounts?.[condition ?? "NM"] ?? null,
     trendPercent: {

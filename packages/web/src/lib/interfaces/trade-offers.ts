@@ -1,5 +1,6 @@
 import type {
   CardCondition,
+  CardLanguage,
   OutgoingTradeOffer,
   PublicTradeOffer,
   PriceSource,
@@ -39,6 +40,7 @@ export interface OfferedCardDraft {
   quantity: number;
   condition: CardCondition;
   isFoil: boolean;
+  language?: CardLanguage;
 }
 
 export interface TradeOfferContextValue {
@@ -117,6 +119,7 @@ export interface TradeOfferOfferedRowProps {
   draft: OfferedCardDraft;
   priceLabel: ReactNode;
   layout?: TradeOfferOfferedRowLayout;
+  defaultLanguage?: string;
   onChange: (draft: OfferedCardDraft) => void;
   onRemove: () => void;
 }

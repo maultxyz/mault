@@ -62,7 +62,7 @@ import {
   unlinkCardReservationPick,
 } from "../../lib/card-reservations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
-import { deleteSoldCards } from "../../lib/card-sales";
+import { deleteSoldCards, soldCardSaleValues } from "../../lib/card-sales";
 import { isTradeOfferPick } from "../../lib/trade-offer-picks";
 import {
   allocateOrderLines,
@@ -581,25 +581,15 @@ export const ordersRoute = new Hono<AppEnv>()
             orderId: row.id,
             salesChannel: row.salesChannel,
             soldThrough,
-            scanId: card.scan_id,
+            ...soldCardSaleValues(card),
             orderRef: lines[lineOf.get(card.scan_id) ?? 0]?.orderRef ?? null,
-            cardId: card.card_id,
-            gameKey: card.game_key,
-            lang: card.lang,
-            cardName: card.name,
-            setCode: card.set_code,
-            collectorNumber: card.collector_number,
-            isFoil: card.is_foil,
-            condition: card.condition,
             salePrice:
               lineUnitPriceOf(card.scan_id) ?? sellPriceByScanId.get(card.scan_id) ?? null,
             acquisitionCost:
               card.acquisition_currency === currency
                 ? card.acquisition_cost
                 : null,
-            intakeLotId: card.intake_lot_id,
             currency,
-            collectionName: card.collection_name,
             soldByUserId: c.get("userId"),
             soldAt: now,
           })),

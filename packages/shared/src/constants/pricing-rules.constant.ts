@@ -51,6 +51,7 @@ export const EMPTY_PRICING_RULE_MATCH: PricingRuleMatch = {
   rarities: [],
   finish: "any",
   conditions: [],
+  languages: [],
   minBasePrice: null,
   maxBasePrice: null,
   minListingCount: null,

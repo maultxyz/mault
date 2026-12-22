@@ -83,12 +83,12 @@ test("order line candidates: requests keep the filters the old per-line query us
 });
 
 test("order line candidates: a line with a language only matches copies in that language", () => {
-  assert.equal(toOrderLineCandidateRequest(line({ language: "EN" }), 0, 1).language, "en");
+  assert.equal(toOrderLineCandidateRequest(line({ language: "en" }), 0, 1).language, "en");
   assert.equal(
     toOrderLineCandidateRequest(line({ language: "de" }), 0, 1, { cardKeys: ["mtg:abc"], name: "Brainstorm" }).language,
     "de",
   );
-  assert.equal(toOrderLineCandidateRequest(line({ language: " " }), 0, 1).language, null);
+  assert.equal(toOrderLineCandidateRequest(line({ language: null }), 0, 1).language, null);
 });
 
 test("order line candidates: a line with a product ID matches only the owned printings with that ID", () => {

@@ -65,6 +65,7 @@ export interface PullSheetRow {
   collection_name: string;
   collection_lang: string;
   game_key: string | null;
+  language: string | null;
   location_name: string | null;
   location_guid: string | null;
 }
@@ -74,6 +75,7 @@ export interface SoldCardRow {
   card_id: string;
   game_key: string | null;
   lang: string | null;
+  language: string | null;
   name: string;
   set_code: string | null;
   collector_number: string | null;
@@ -154,6 +156,7 @@ export interface SaleQueryRow {
   collector_number: string | null;
   is_foil: boolean;
   condition: string;
+  language: string | null;
   sale_price: number | string | null;
   acquisition_cost: number | string | null;
   currency: string;

@@ -24,6 +24,7 @@ export function buildPullSheetCsv(
       entry.card.set.toUpperCase(),
       entry.card.collectorNumber,
       entry.condition,
+      entry.language?.toUpperCase() ?? "",
       entry.isFoil ? "Foil" : "",
       entry.orderRef ?? "",
       orderBin == null ? "" : String(orderBin),

@@ -1461,6 +1461,7 @@
         "foil": "Nur Foil"
       },
       "conditions": "Zustand: {{value}}",
+      "languages": "Sprache: {{value}}",
       "value": "Wert {{value}}",
       "listings": "TCGplayer-Angebote: {{value}}",
       "trend": {
@@ -1570,6 +1571,8 @@
         "maxValue": "Wert höchstens ({{currency}})",
         "conditions": "Zustand",
         "conditionsHint": "Nichts ankreuzen, um alle Zustände einzuschließen.",
+        "languages": "Sprache",
+        "languagesHint": "Nichts ankreuzen, um alle Sprachen einzuschließen. Zählt die Sprache jeder einzelnen Karte.",
         "sets": "Set-Codes",
         "setsPlaceholder": "zum Beispiel MKM, OTJ",
         "setsHint": "Mit Kommas trennen. Leer lassen für alle Sets.",

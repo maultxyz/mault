@@ -182,6 +182,7 @@ function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
     collectorNumber: row.collector_number,
     isFoil: row.is_foil,
     condition: row.condition,
+    language: row.language,
     salePrice,
     cost,
     profit: salePrice != null && cost != null ? roundMoney(salePrice - cost) : null,
@@ -196,7 +197,7 @@ function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
 const SALE_SELECT = sql`
   SELECT cs.guid::text AS guid, cs.sold_at, cs.card_id, cs.game_key, cs.lang, cat.image_small AS image_url,
     cs.card_name, cs.set_code, cs.collector_number,
-    cs.is_foil, cs.condition, cs.sale_price, cs.acquisition_cost, cs.currency,
+    cs.is_foil, cs.condition, COALESCE(cs.language, cs.lang) AS language, cs.sale_price, cs.acquisition_cost, cs.currency,
     cs.collection_name, cs.order_id, cs.sold_through, il.guid::text AS buy_guid, il.customer_name AS buy_name
   FROM card_sales cs
   LEFT JOIN intake_lots il ON il.id = cs.intake_lot_id
@@ -338,6 +339,7 @@ export const buysRoute = new Hono<AppEnv>()
         "Number",
         "Foil",
         "Condition",
+        "Language",
         "Sale price",
         "Cost",
         "Profit",
@@ -355,6 +357,7 @@ export const buysRoute = new Hono<AppEnv>()
           sale.collectorNumber ?? "",
           sale.isFoil ? "foil" : "",
           sale.condition,
+          sale.language?.toUpperCase() ?? "",
           sale.salePrice?.toFixed(2) ?? "",
           sale.cost?.toFixed(2) ?? "",
           sale.profit?.toFixed(2) ?? "",

@@ -46,7 +46,7 @@ export function toOrderLineCandidateRequest(
     collector_number: productMatch ? null : line.collectorNumber?.toLowerCase() || null,
     condition: line.condition || null,
     is_foil: line.isFoil ?? null,
-    language: line.language?.trim().toLowerCase() || null,
+    language: line.language || null,
     card_keys: productMatch?.cardKeys ?? null,
     candidate_limit: candidateLimit,
   };
