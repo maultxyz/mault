@@ -68,6 +68,17 @@ test("builds localized push text with placeholders filled in", () => {
   );
 });
 
+test("automatic repricing text counts the changed prices", () => {
+  assert.deepEqual(buildPushNotificationText({ type: "autoRepriced", cardCount: 42 }, "en"), {
+    title: "Prices updated",
+    body: "Automatic repricing changed 42 sell prices.",
+  });
+  assert.equal(
+    buildPushNotificationText({ type: "autoRepriced", cardCount: 1 }, "de").body,
+    "Die automatische Neubepreisung hat 1 Verkaufspreis geändert.",
+  );
+});
+
 test("sorter alert text names the sorter when there is one", () => {
   assert.equal(
     buildPushNotificationText({ type: "sorterAlert", alertTitle: "Sorter Offline", sorterName: "Bench" }, "en").body,

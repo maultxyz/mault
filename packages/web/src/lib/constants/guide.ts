@@ -14,5 +14,27 @@ export const GUIDE_ANCHOR_HIGHLIGHT_CLASSES = [
 
 export const GUIDE_PINNED_SELECTIONS_TOP_OFFSET_PX = 56;
 
+export const GUIDE_ACTIVE_SECTION_OFFSET_PX = 120;
+
+export const GUIDE_PAGE_GUTTER_CLASS = "px-4 md:px-8 xl:px-12";
+
+export const GUIDE_SECTION_CLASS = `scroll-mt-14 py-8 md:py-12 ${GUIDE_PAGE_GUTTER_CLASS}`;
+
 export const GUIDE_SELECTION_BADGE_CLASS =
   "h-6 rounded-md border-border bg-foreground/10 px-2 text-sm font-medium tracking-normal text-foreground normal-case";
+
+export const GUIDE_CURRENT_STEP_CLASS =
+  "-mx-2.5 rounded-lg bg-primary/5 px-2.5 ring-1 ring-primary/20 dark:bg-primary/10";
+
+export const GUIDE_PRINT_PAGE_MARGIN = "14mm 12mm 16mm";
+
+export const GUIDE_PRINT_FOOTER_STYLE =
+  "font-family: \"Figtree Variable\", sans-serif; font-size: 8.5pt; color: #4b5563;";
+
+export const GUIDE_PRINT_PAGE_NUMBER_TOKEN = "__PRINT_PAGE__";
+
+export const GUIDE_PRINT_PAGE_TOTAL_TOKEN = "__PRINT_PAGES__";
+
+export const GUIDE_PRINT_IMAGE_WAIT_MS = 4000;
+
+export const GUIDE_CURRENT_LIST_STEP_CLASS = "bg-primary/5 dark:bg-primary/10";

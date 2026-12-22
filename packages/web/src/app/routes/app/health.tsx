@@ -24,7 +24,7 @@ import {
   IconCircleCheck,
   IconRefresh,
 } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { appLocale } from "@/lib/format";
 
 export default function HealthPage() {
@@ -154,12 +154,7 @@ export default function HealthPage() {
             >
               <CardLookup />
             </SettingsSection>
-            <SettingsSection
-              heading={t("ocrRegions.heading")}
-              description={t("ocrRegions.description")}
-            >
-              <OcrRegionGallery />
-            </SettingsSection>
+            <OcrRegionGallery />
           </SettingsSections>
         </div>
       </div>

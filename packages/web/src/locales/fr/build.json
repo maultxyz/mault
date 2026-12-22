@@ -16,7 +16,13 @@
       "parts": "Pièces",
       "assembly": "Assemblage"
     },
-    "printFiles": "Fichiers d'impression sur MakerWorld"
+    "printFiles": "Fichiers d'impression sur MakerWorld",
+    "filesVersion": "Ces instructions correspondent à la version {{version}} des fichiers d'impression MakerWorld.",
+    "version": {
+      "label": "Version des fichiers d'impression",
+      "option": "v{{version}}",
+      "latestOption": "v{{version}} (la plus récente)"
+    }
   },
   "setup": {
     "heading": "Configure ton montage",
@@ -47,7 +53,8 @@
       },
       "orange-pi-zero4": {
         "description": "Connecteur GPIO · hôte Linux et contrôleur"
-      }
+      },
+      "kitSummary": "{{board}} sur sa carte de breakout."
     },
     "mount": {
       "label": "Montage de l'ESP32",
@@ -97,8 +104,8 @@
     "description": "Les quantités suivent ton nombre de modules : {{modules}} modules × 3 servos plus 1 servo de chargeur, et {{irSensors}} capteurs IR. Cela occupe {{channelsUsed}} des 16 canaux du PCA9685, et un seul PCA9685 gère jusqu'à 5 modules. Coche chaque pièce au fur et à mesure que tu la récupères. Les coches sont enregistrées dans ce navigateur.",
     "affiliateDisclaimer": "Certains liens « Acheter » sont des liens d'affiliation Amazon - nous pouvons toucher une petite commission sur les achats éligibles, sans coût supplémentaire pour toi.",
     "partsListLabel": "Liste complète des pièces",
-    "kitPowerSupplyNote": "Les kits n'incluent pas d'alimentation. Il te faut ta propre alimentation régulée 6V d'au moins 3A pour les servos.",
     "kitCollapsedNote": "Tu construis à partir d'un kit, la liste des pièces est donc repliée. Ouvre-la si tu veux vérifier une pièce.",
+    "servoWear": "Les servos sont des consommables. Ils s'usent à l'utilisation et devront être remplacés avec le temps, alors prévoyez-en quelques-uns de rechange. Si un servo se bloque, tourne faiblement ou bourdonne, remplacez-le par un neuf.",
     "progress": {
       "partsCount": "{{done}} sur {{total}} pièces"
     },
@@ -137,7 +144,8 @@
             "part": "Micro servo SG90, positionnel (180°)",
             "partSpec": "(0,09 s/60° à 4,8 V, zone morte de 8 µs)",
             "notes": "3 par module × {{count}} modules - trappe inférieure, porte à palette, poussoir",
-            "alert": "Évite les SG90 Tower Pro. Ils ne tiennent pas leurs positions calibrées de façon fiable dans ce trieur."
+            "alert": "Évite les SG90 Tower Pro. Ils ne tiennent pas leurs positions calibrées de façon fiable dans ce trieur.",
+            "buyConfirmation": "Vérifie que tu choisis la version positionnelle 180°. Quand elle est en rupture de stock, Amazon passe souvent à la version à rotation continue 360°, qui tourne librement et ne peut pas tenir les palettes ni le poussoir en place. Vérifie l'option sélectionnée et le titre du produit avant de l'ajouter à ton panier, et évite les SG90 Tower Pro."
           },
           "mg90sContinuous": {
             "part": "Servo MG90S, rotation continue 360°",
@@ -295,6 +303,10 @@
           }
         }
       }
+    },
+    "kitPowerSupply": {
+      "text": "Les kits n'incluent pas l'alimentation 6V 3A des servos.",
+      "link": "Obtenir l'alimentation"
     }
   },
   "wiring": {
@@ -504,57 +516,79 @@
           "printSortingModule": {
             "text": "Imprime la plaque 1 \"Sorting Module - Print to Need\" {{count}} fois, une par module de tri, depuis le <mesh>modèle MakerWorld</mesh> (ou réexporte depuis <source>Card Sorter.f3d</source>). Chaque impression donne un module complet : sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) et pusher servo horn.",
             "alternativesNote": "Optionnel : la plaque 2 \"Alternative Horns\" a des versions lâches (loose fit) et serrées (snug fit) de chaque palonnier, pour les servos sur l'axe desquels les palonniers standards sont trop serrés ou trop lâches.",
-            "autoFeederAlert": "Tu as choisi un chargeur automatique, donc les pièces ici n'incluent pas le chargeur imprimé, son carénage ni la colonne de supports de base la plus haute. La plateforme de scanner sur laquelle pose ton chargeur a ses propres étapes d'impression plus bas, juste avant l'essai à sec."
+            "autoFeederAlert": "Tu as choisi un chargeur automatique, donc les pièces ici n'incluent pas le chargeur imprimé, son carénage ni la colonne de supports de base la plus haute. La plateforme de scanner sur laquelle pose ton chargeur a ses propres étapes d'impression plus bas, juste avant l'essai à sec.",
+            "title": "Plaque 1 : Sorting Module ×{{count}}"
           },
           "printFeederModule": {
             "text": "Imprime la plaque 3 \"Feeder Module\" une fois, quel que soit le nombre de modules : feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) et feeder ramp (steep). La feeder ramp est indispensable pour une alimentation fiable, alors imprime-la même si c'est une pièce séparée.",
-            "alternativesNote": "Si roller servo horn (MG90S) est trop serré ou trop lâche sur ton servo de chargeur, imprime plutôt roller servo horn, roller servo horn (loose fit) ou roller servo horn (snug fit) depuis la plaque 2 \"Alternative Horns\". Tu utilises les roulements à billes optionnels ? Imprime la plaque 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) et feed roller (bearing version)) à la place de la base et du rouleau du chargeur."
+            "alternativesNote": "Si roller servo horn (MG90S) est trop serré ou trop lâche sur ton servo de chargeur, imprime plutôt roller servo horn, roller servo horn (loose fit) ou roller servo horn (snug fit) depuis la plaque 2 \"Alternative Horns\". Tu utilises les roulements à billes optionnels ? Imprime la plaque 4 \"Alternative Feeder Base\" (feeder base (flat, bearing version) et feed roller (bearing version)) à la place de la base et du rouleau du chargeur.",
+            "title": "Plaque 3 : Feeder Module ×1"
           },
           "printSortingModuleShroud": {
-            "text": "Imprime la plaque 5 \"Sorting Module Shroud\" une fois : le capot (camera shroud) qui recouvre les modules empilés, plus le phone mount et deux camera mount. Tu n'as besoin que du support de la caméra que tu utilises."
+            "text": "Imprime la plaque 5 \"Sorting Module Shroud\" une fois : le capot (camera shroud) qui recouvre les modules empilés, plus le phone mount et deux camera mount. Tu n'as besoin que du support de la caméra que tu utilises.",
+            "title": "Plaque 5 : Sorting Module Shroud ×1"
           },
           "printScannerPlatform": {
-            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique. Elle a trois parties : un niveau de base en panneaux posé sur la table, qui porte ta carte de contrôle, un cadre de 4 tours avec poutres et solives posé dessus, et un plateau au-dessus du cadre pour le chargeur. La base et le plateau ont la même taille. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque pièce à imprimer.",
-            "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Le chargeur peut dépasser de 6 mm au plus de chaque bord, et les nombres sont arrondis au supérieur à partir de là. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur."
+            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique, depuis sa propre fiche MakerWorld. Les numéros de plaque de cette étape et de la suivante sont ceux de ce fichier, pas du fichier du trieur. Elle a trois parties : un niveau de base en panneaux posé sur la table, qui porte ta carte de contrôle, un cadre de 4 tours avec poutres et solives posé dessus, et un plateau au-dessus du cadre pour le chargeur. La base et le plateau ont la même taille. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque pièce à imprimer.",
+            "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Le chargeur peut dépasser de 6 mm au plus de chaque bord, et les nombres sont arrondis au supérieur à partir de là. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur.",
+            "title": "Plateforme de scanner, à la taille de ton chargeur"
           },
           "scannerPlatformParts": {
-            "text": "La plateforme est une grille de panneaux à queue d'aronde, et chaque type a sa place :"
+            "text": "La plateforme est une grille de panneaux à queue d'aronde, et chaque type a sa place :",
+            "title": "Vérifie la place de chaque panneau de la plateforme"
           },
           "printPlateBase": {
             "text": "Pour {{modules}} modules de tri, imprime {{threeTall}} bases hautes (3 unités de haut) et {{oneTall}} bases basses (1 unité de haut) depuis la plaque 6 \"Base Support - Print to Need\". La base haute est base frame module (tall, open) avec ses 2 base panel, la base basse est base frame module. Chaque impression contient une de chaque, alors n'imprime que les pièces qu'il te manque. Les modules s'empilent en escalier, donc chaque niveau ajouté a besoin d'une unité de hauteur de plus que celui du dessus. Combine les deux hauteurs pour monter chaque niveau.",
             "breakoutText": "Pour {{modules}} modules de tri, imprime {{threeTall}} bases hautes (3 unités de haut) et {{oneTall}} bases basses (1 unité de haut) depuis la plaque 6 \"Base Support - Print to Need\". La base haute est base frame module (tall, open) avec ses 2 base panel, la base basse est base frame module. Chaque impression contient une de chaque, alors n'imprime que les pièces qu'il te manque. La plaque 14 \"ESP 32 Breakout\" compte comme une base haute de plus : son base frame module (tall, open) reçoit un base panel et le base panel esp, qui laisse de la place pour la carte de breakout. Les modules s'empilent en escalier, donc chaque niveau ajouté a besoin d'une unité de hauteur de plus que celui du dessus. Combine les deux hauteurs pour monter chaque niveau.",
-            "alternativeNote": "Optionnel : la plaque 18 \"Alternative Panel\" a un base panel finger hole à mettre à la place de l'un ou l'autre base panel."
+            "alternativeNote": "Optionnel : la plaque 18 \"Alternative Panel\" a un base panel finger hole à mettre à la place de l'un ou l'autre base panel.",
+            "title": "Plaque 6 : {{threeTall}} bases hautes et {{oneTall}} bases basses"
           },
           "printPlateBaseBottom": {
             "esp32OrArduino": "Imprime ta plaque de carte depuis la plaque 16 \"Circuit Boards\" : Arduino mount plate (avec entretoises) pour un Arduino Uno R4, ou ESP32 mount plate (avec fentes) pour une carte ESP32 sans breakout. N'imprime que celle de ta carte.",
-            "esp32Breakout": "Imprime la plaque 14 \"ESP 32 Breakout\" une fois à la place d'une plaque de carte de la plaque 16. Son ESP32 breakout mount plate maintient l'ESP32 sur sa carte de breakout, et la même impression contient la base haute à panneaux et 10 module alignment pin."
+            "esp32Breakout": "Imprime la plaque 14 \"ESP 32 Breakout\" une fois à la place d'une plaque de carte de la plaque 16. Son ESP32 breakout mount plate maintient l'ESP32 sur sa carte de breakout, et la même impression contient la base haute à panneaux et 10 module alignment pin.",
+            "esp32OrArduinoTitle": "Plaque 16 : plaque de carte ×1",
+            "esp32BreakoutTitle": "Plaque 14 : ESP 32 Breakout ×1"
           },
           "printServoControllerPlate": {
-            "text": "Imprime la plaque 7 \"Servo Controller Plates\" une fois : servo controller mount plate, plus folding wing left et folding wing right."
+            "text": "Imprime la plaque 7 \"Servo Controller Plates\" une fois : servo controller mount plate, plus folding wing left et folding wing right.",
+            "title": "Plaque 7 : Servo Controller Plates ×1"
           },
           "printEndBottom": {
-            "text": "Imprime la plaque 8 \"End Plate\" une fois : end mount plate, plus folding wing left, folding wing right et folding wing end."
+            "text": "Imprime la plaque 8 \"End Plate\" une fois : end mount plate, plus folding wing left, folding wing right et folding wing end.",
+            "title": "Plaque 8 : End Plate ×1"
           },
           "printGenericBase": {
             "text": "Pour {{modules}} modules de tri, imprime la plaque 9 \"Generic Plate - Print to Need\" {{count}} fois. Chaque impression donne une blank mount plate avec folding wing left et folding wing right.",
-            "alternativeNote": "Optionnel : la plaque 13 \"Optional - Regular Bin Holders\" a des ailes fixes (bin wing left, bin wing right et bin wing end) à utiliser à la place des ailes pliantes des plaques 7, 8 et 9."
+            "alternativeNote": "Optionnel : la plaque 13 \"Optional - Regular Bin Holders\" a des ailes fixes (bin wing left, bin wing right et bin wing end) à utiliser à la place des ailes pliantes des plaques 7, 8 et 9.",
+            "title": "Plaque 9 : Generic Plate ×{{count}}"
           },
           "printBinsPlate": {
             "text": "Imprime la plaque 10 \"Bins\" deux fois. Chaque impression contient 3 bacs : card bin large, card bin medium et card bin small. La plaque 20 \"Additional Bins\" a un card bin XL s'il te faut un bac plus grand.",
-            "risersNote": "Si tu utilises plus de 3 modules, il te faudra peut-être le module riser de la plaque 15 \"Bin Riser\" pour surélever assez les deux bacs du fond."
+            "risersNote": "Si tu utilises plus de 3 modules, il te faudra peut-être le module riser de la plaque 15 \"Bin Riser\" pour surélever assez les deux bacs du fond.",
+            "title": "Plaque 10 : Bins ×2"
           },
           "printEndBinPlate": {
-            "text": "Imprime la plaque 11 \"End Bin\" une fois : end card tray."
+            "text": "Imprime la plaque 11 \"End Bin\" une fois : end card tray.",
+            "title": "Plaque 11 : End Bin ×1"
           },
           "printModulePins": {
             "text": "Imprime {{count}} module alignment pin pour {{modules}} modules de tri : {{top}} pour le dessus et {{front}} pour l'avant des pièces base. La plaque 6 \"Base Support - Print to Need\" en contient 16 par impression (la plaque 14 en a 10 de plus), donc imprime seulement les goupilles jusqu'à en avoir assez. Chaque pièce base prend 4 goupilles sur le dessus, et chaque unité de hauteur en prend 2 à l'avant, sauf l'unité du haut de chaque colonne. Les goupilles relient les pièces base entre elles et maintiennent les modules de tri sur la base.",
-            "glueAlert": "Colle les goupilles dans les supports. Assemble d'abord à blanc les pièces base et les modules de tri avec les goupilles, puis quand tout est aligné, colle chaque module alignment pin à la colle cyanoacrylate."
+            "glueAlert": "Colle les goupilles dans les supports. Assemble d'abord à blanc les pièces base et les modules de tri avec les goupilles, puis quand tout est aligné, colle chaque module alignment pin à la colle cyanoacrylate.",
+            "title": "Plaque 6 : {{count}} module alignment pin"
           },
           "dryFit": {
-            "text": "Fais un essai à sec de chaque logement de module avant d'insérer l'électronique - ponce ou ajuste dès maintenant les logements de servo trop serrés."
+            "text": "Fais un essai à sec de chaque logement de module avant d'insérer l'électronique - ponce ou ajuste dès maintenant les logements de servo trop serrés.",
+            "title": "Fais un essai à sec de chaque logement de module"
           },
           "printOptionalPlates": {
-            "text": "Optionnel : la plaque 12 \"Optional Facades\" contient la frame front plate et trois plaques arrière (frame back plate, frame back plate (feeder) et frame back plate (Arduino)). La plaque 17 \"Hopper Weights\" contient card weight v2 et card weight (small) pour presser la pile vers le bas, et la plaque 19 \"Hopper Accessories\" contient la hopper extension pour une pile plus haute."
+            "text": "Optionnel : la plaque 12 \"Optional Facades\" contient la frame front plate et trois plaques arrière (frame back plate, frame back plate (feeder) et frame back plate (Arduino)). La plaque 17 \"Hopper Weights\" contient card weight v2 et card weight (small) pour presser la pile vers le bas, et la plaque 19 \"Hopper Accessories\" contient la hopper extension pour une pile plus haute.",
+            "title": "Plaques 12, 17 et 19 : extras optionnels",
+            "autoFeederTitle": "Plaque 12 : façades optionnelles",
+            "autoFeederText": "Optionnel : la plaque 12 \"Optional Facades\" contient la frame front plate et la frame back plate. Ignore la frame back plate (feeder) et la frame back plate (Arduino) : avec l'ADF il n'y a pas de chargeur, et le contrôleur se trouve sur le panneau de carte de la plateforme. Tu n'as pas non plus besoin des poids ni des accessoires de la trémie."
+          },
+          "printAdfFunnel": {
+            "title": "Plaque 12 : ADF funnel ×1",
+            "text": "Imprime une fois la plaque 12 \"Scanner Funnel\" du fichier de la plateforme : l'ADF funnel (module 1), qui guide chaque carte du scanner vers le premier module de tri."
           }
         }
       },
@@ -565,18 +599,22 @@
             "text": "Option la plus simple : installez le firmware directement depuis ce navigateur.",
             "button": "Flasher depuis le navigateur",
             "unsupported": "(Nécessite un navigateur basé sur Chromium comme Chrome ou Edge.)",
-            "note": "Branchez d'abord l'ESP32-S3 à votre ordinateur par son port USB-C gauche (marqué USB). Fonctionne sur un ESP32-S3 tout neuf. Si le flashage réussit, passez le reste de cette phase : les étapes ci-dessous sont la méthode manuelle avec l'IDE Arduino."
+            "note": "Branchez d'abord l'ESP32-S3 à votre ordinateur par son port USB-C gauche (marqué USB). Fonctionne sur un ESP32-S3 tout neuf. Si le flashage réussit, passez le reste de cette phase : les étapes ci-dessous sont la méthode manuelle avec l'IDE Arduino.",
+            "title": "Flashez depuis ce navigateur"
           },
           "downloadCode": {
             "text": "Télécharge le code depuis le <repo>dépôt GitHub</repo> (Code → Download ZIP) et décompresse-le, puis ouvre le dossier firmware avec l'IDE Arduino (Fichier → Ouvrir → firmware/main/main.ino).",
-            "note": "L'IDE Arduino exige qu'un sketch se trouve dans un dossier du même nom : ouvre donc main.ino directement depuis firmware/main plutôt que de le déplacer."
+            "note": "L'IDE Arduino exige qu'un sketch se trouve dans un dossier du même nom : ouvre donc main.ino directement depuis firmware/main plutôt que de le déplacer.",
+            "title": "Télécharge le code"
           },
           "installEsp32Core": {
             "text": "Dans l'IDE Arduino, ajoute l'URL de l'index de cartes ESP32 (Fichier → Préférences → URL de gestionnaire de cartes supplémentaires) : https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json, puis installe « esp32 by Espressif Systems » depuis le gestionnaire de cartes.",
-            "note": "Cela télécharge quelques centaines de Mo (toute la chaîne d'outils Xtensa) et prend quelques minutes."
+            "note": "Cela télécharge quelques centaines de Mo (toute la chaîne d'outils Xtensa) et prend quelques minutes.",
+            "title": "Installe le paquet de cartes ESP32"
           },
           "installLibraries": {
-            "text": "Dans l'IDE Arduino, installe les bibliothèques ArduinoJson, Adafruit PWM Servo Driver et Adafruit NeoPixel."
+            "text": "Dans l'IDE Arduino, installe les bibliothèques ArduinoJson, Adafruit PWM Servo Driver et Adafruit NeoPixel.",
+            "title": "Installe les bibliothèques"
           },
           "installLibrariesEsp32": {
             "note": "Gestionnaire de bibliothèques → recherche chacune par son nom. La prise en charge du Bluetooth est déjà incluse dans le core ESP32 que tu viens d'installer, aucune bibliothèque Bluetooth supplémentaire n'est donc nécessaire."
@@ -587,14 +625,16 @@
           },
           "uploadSketch": {
             "text": "Sélectionne la carte « Arduino UNO R4 WiFi » (ou « Arduino UNO R4 Minima » si c'est celle que tu as), sélectionne le bon port, puis téléverse firmware/main/main.ino.",
-            "note": "Le choix exact de la carte compte : le Bluetooth n'est compilé que si la carte WiFi est sélectionnée."
+            "note": "Le choix exact de la carte compte : le Bluetooth n'est compilé que si la carte WiFi est sélectionnée.",
+            "title": "Téléverse le firmware"
           },
           "uploadSketchEsp32": {
             "text": "Branchez la carte à votre ordinateur par son port USB-C gauche (marqué USB, pas UART). Sélectionne la carte « ESP32S3 Dev Module », règle Tools → USB Mode sur « Hardware CDC and JTAG » et USB CDC On Boot sur « Enabled », sélectionne le bon port, puis téléverse firmware/main/main.ino.",
             "note": "Les deux réglages USB sont nécessaires : sans eux, la carte n'est pas accessible via son port USB natif, et l'outil de flashage intégré à l'application ne peut pas la remettre en mode bootloader de façon fiable sans appuyer sur le bouton BOOT. En contrepartie, la carte s'annonce sous un nom Espressif générique plutôt que « Mault Card Sorter ». Le sketch contient déjà la disposition de broches ESP32-S3 (voir le commentaire IR_PINS dans main.ino)."
           },
           "confirmReady": {
-            "text": "Ouvre le moniteur série à 9600 bauds et confirme que tu vois {\"status\":\"ready\"} après la réinitialisation de la carte."
+            "text": "Ouvre le moniteur série à 9600 bauds et confirme que tu vois {\"status\":\"ready\"} après la réinitialisation de la carte.",
+            "title": "Vérifie que la carte se signale prête"
           }
         }
       },
@@ -606,66 +646,96 @@
         },
         "steps": {
           "mountModuleServos": {
-            "text": "Installe les servos du fond, des volets et du poussoir, tous des SG90 positionnels 180°, dans chacun des {{modules}} boîtiers de module (sorting module base de la plaque 1), soit {{count}} servos au total."
+            "text": "Installe les servos du fond, des volets et du poussoir, tous des SG90 positionnels 180°, dans chacun des {{modules}} boîtiers de module (sorting module base de la plaque 1), soit {{count}} servos au total.",
+            "title": "Installe les servos dans chaque module",
+            "needs": "{{count}}× servo positionnel SG90 180°"
           },
           "mountBottomFlapper": {
             "text": "Assemble le volet du fond avec les pièces de la plaque 1 : visse bottom paddle sur bottom paddle linkage (la tringlerie), puis la tringlerie sur bottom paddle servo horn (le palonnier). Visse le volet du fond assemblé dans le boîtier du module avec 2 vis M2×6.",
-            "note": "Ce volet est le fond du module. Il s'ouvre pour laisser tomber une carte vers le module suivant."
+            "note": "Ce volet est le fond du module. Il s'ouvre pour laisser tomber une carte vers le module suivant.",
+            "title": "Assemble et monte le volet du fond",
+            "needs": "bottom paddle, bottom paddle linkage, bottom paddle servo horn, 2× vis M2×6"
           },
           "mountSideFlappers": {
             "text": "Assemble les volets latéraux avec les pièces de la plaque 1 : visse left paddle sur left paddle linkage et right paddle sur right paddle linkage, puis les deux tringleries sur side paddles servo horn (un jeu par module). Visse les volets latéraux assemblés dans le boîtier du module avec 4 vis M2×6.",
-            "note": "Un seul servo entraîne les deux volets latéraux, ils s'ouvrent et se ferment donc ensemble."
+            "note": "Un seul servo entraîne les deux volets latéraux, ils s'ouvrent et se ferment donc ensemble.",
+            "title": "Assemble et monte les volets latéraux",
+            "needs": "left paddle et right paddle, left paddle linkage et right paddle linkage, side paddles servo horn, 4× vis M2×6"
           },
           "mountPusherArm": {
-            "text": "Assemble le poussoir avec les pièces de la plaque 1 : visse card pusher left et card pusher right sur les deux pusher linkage, puis les deux tringleries sur pusher servo horn. Visse le poussoir assemblé dans le boîtier du module avec deux vis M2×8."
+            "text": "Assemble le poussoir avec les pièces de la plaque 1 : visse card pusher left et card pusher right sur les deux pusher linkage, puis les deux tringleries sur pusher servo horn. Visse le poussoir assemblé dans le boîtier du module avec deux vis M2×8.",
+            "title": "Assemble et monte le poussoir",
+            "needs": "card pusher left et card pusher right, 2× pusher linkage, pusher servo horn, 2× vis M2×8"
           },
           "fitFeederOrings": {
             "text": "Monte les 6 joints toriques du chargeur (20 mm de diamètre intérieur) sur le roller de la plaque 3.",
-            "note": "Ils donnent au rouleau de l'adhérence sur la carte - espace-les uniformément sur la longueur du rouleau."
+            "note": "Ils donnent au rouleau de l'adhérence sur la carte - espace-les uniformément sur la longueur du rouleau.",
+            "title": "Monte les joints toriques sur le rouleau du chargeur",
+            "needs": "6× joint torique (20 mm de diamètre intérieur), roller"
           },
           "mountRollerHorn": {
             "text": "Place roller servo horn (MG90S) (plaque 3) dans le trou de feeder base (flat). De l'autre côté, enfonce l'axe du servo de chargeur à rotation continue dans le palonnier et visse-les ensemble avec la vis de palonnier.",
-            "note": "Le palonnier est la petite pièce qui s'emboîte sur l'axe du servo. Aucune des deux pièces du rouleau ne porte l'inscription \"servo\"."
+            "note": "Le palonnier est la petite pièce qui s'emboîte sur l'axe du servo. Aucune des deux pièces du rouleau ne porte l'inscription \"servo\".",
+            "title": "Fixe le servo du chargeur au palonnier du rouleau",
+            "needs": "roller servo horn (MG90S), feeder base (flat), servo à rotation continue et sa vis de palonnier"
           },
           "mountFeederServo": {
-            "text": "Glisse le roller, la plus grande pièce, sur le palonnier et pousse-le jusqu'à ce qu'il soit bien en place, pour que le servo le fasse tourner. Visse ensuite le servo sur feeder base (flat)."
+            "text": "Glisse le roller, la plus grande pièce, sur le palonnier et pousse-le jusqu'à ce qu'il soit bien en place, pour que le servo le fasse tourner. Visse ensuite le servo sur feeder base (flat).",
+            "title": "Monte le rouleau et le servo du chargeur",
+            "needs": "roller, feeder base (flat)"
           },
           "fitHopperRollerOrings": {
             "text": "Monte les 4 joints toriques de la trémie (9,2 mm de diamètre intérieur) sur le hopper idler roller (small) (plaque 3).",
-            "note": "Comme pour le rouleau du chargeur, ils lui donnent de l'adhérence sur la carte."
+            "note": "Comme pour le rouleau du chargeur, ils lui donnent de l'adhérence sur la carte.",
+            "title": "Monte les joints toriques sur le rouleau de la trémie",
+            "needs": "4× joint torique (9,2 mm de diamètre intérieur), hopper idler roller (small)"
           },
           "mountHopperRoller": {
             "text": "Installe le hopper idler roller (small) sur le hopper (tous deux de la plaque 3) avec 2 vis M3×8 et 2 rondelles M3.",
-            "note": "Le rouleau doit être rigide une fois monté, il ne doit pas tourner librement."
+            "note": "Le rouleau doit être rigide une fois monté, il ne doit pas tourner librement.",
+            "title": "Installe le hopper idler roller",
+            "needs": "hopper, hopper idler roller (small), 2× vis M3×8, 2× rondelle M3"
           },
           "calibrateHopperRoller": {
-            "text": "Monte le ressort et la vis M3×25, puis serre la vis jusqu'à ce qu'elle dépasse par le bas du point de montage. Desserre-la ensuite lentement jusqu'à ce que la trémie ne laisse passer qu'une seule carte à la fois."
+            "text": "Monte le ressort et la vis M3×25, puis serre la vis jusqu'à ce qu'elle dépasse par le bas du point de montage. Desserre-la ensuite lentement jusqu'à ce que la trémie ne laisse passer qu'une seule carte à la fois.",
+            "title": "Règle la trémie pour qu'elle laisse passer une carte à la fois",
+            "needs": "ressort, vis M3×25"
           },
           "mountHopperRiser": {
             "text": "Installe la feeder ramp (steep) (plaque 3) à l'arrière du hopper.",
-            "requiredAlert": "Obligatoire : ne saute pas la feeder ramp. Sans elle, le chargeur n'introduit pas les cartes de façon fiable."
+            "requiredAlert": "Obligatoire : ne saute pas la feeder ramp. Sans elle, le chargeur n'introduit pas les cartes de façon fiable.",
+            "title": "Installe la feeder ramp",
+            "needs": "feeder ramp (steep)"
           },
           "mountModuleIr": {
-            "text": "Fixe un capteur IR à la porte de chaque module (1 à {{modules}}) avec 1 vis M2×6 chacun, pointé à travers le trajet de la carte."
+            "text": "Fixe un capteur IR à la porte de chaque module (1 à {{modules}}) avec 1 vis M2×6 chacun, pointé à travers le trajet de la carte.",
+            "title": "Fixe un capteur IR à la porte de chaque module",
+            "needs": "{{count}}× capteur IR, {{count}}× vis M2×6"
           },
           "mountHopperIr": {
             "text": "Fixe le capteur IR restant dans la gorge de la trémie, juste au-dessus du chargeur, avec 1 vis M2×6.",
-            "note": "Celui-ci indique au chargeur quand la trémie est vide - son positionnement compte plus que celui des capteurs de module."
+            "note": "Celui-ci indique au chargeur quand la trémie est vide - son positionnement compte plus que celui des capteurs de module.",
+            "title": "Fixe le capteur IR de la trémie",
+            "needs": "capteur IR, vis M2×6"
           },
           "assembleScannerPlatform": {
             "text": "Dispose les panneaux de la plateforme avant de les assembler : les coins aux quatre coins, les bords d'extrémité le long de l'extrémité opposée, les bords latéraux des deux côtés, les panneaux intérieurs au milieu et le long du côté trieur, et ton panneau de carte électronique à l'emplacement choisi. Emboîte ensuite les queues d'aronde une rangée à la fois.",
-            "note": "Deux coins et les bords latéraux du deuxième côté sont les mêmes pièces tournées de 180°. Vérifie donc que chaque queue d'aronde est alignée avant de l'enfoncer."
+            "note": "Deux coins et les bords latéraux du deuxième côté sont les mêmes pièces tournées de 180°. Vérifie donc que chaque queue d'aronde est alignée avant de l'enfoncer.",
+            "title": "Assemble la base de la plateforme"
           },
           "assembleScannerFrame": {
             "text": "Place une tour sur chaque coin du niveau de base. Assemble bout à bout les pièces de chaque poutre, tenon dans la fente, et pose une poutre en travers sur le haut des tours à l'extrémité opposée et une côté trieur. Place ensuite les solives dans les fentes des poutres : une à 9,5 mm à l'intérieur de chaque bord extérieur et une sur chaque jointure entre les panneaux du plateau.",
-            "note": "Le tableau du cadre dans le calculateur indique combien de pièces de poutre et de solive il faut pour ta taille de plateforme. Le dessus du plateau est toujours à 189 mm au-dessus de la table, la sortie du scanner reste donc alignée sur le trieur quelle que soit la taille de la plateforme."
+            "note": "Le tableau du cadre dans le calculateur indique combien de pièces de poutre et de solive il faut pour ta taille de plateforme. Le dessus du plateau est toujours à 189 mm au-dessus de la table, la sortie du scanner reste donc alignée sur le trieur quelle que soit la taille de la plateforme.",
+            "title": "Monte le cadre de la plateforme"
           },
           "assembleScannerShelf": {
-            "text": "Assemble le plateau avec les panneaux de plateau de la même façon que la base, en suivant le schéma du plateau, puis pose-le sur le cadre, coins au-dessus des tours."
+            "text": "Assemble le plateau avec les panneaux de plateau de la même façon que la base, en suivant le schéma du plateau, puis pose-le sur le cadre, coins au-dessus des tours.",
+            "title": "Monte le plateau et pose-le sur le cadre"
           },
           "placeAutoFeeder": {
-            "text": "Fixe ta carte de contrôle sur son panneau avant de poser le cadre. Pose le chargeur automatique sur le plateau, sortie des cartes tournée vers le trieur, puis aligne cette sortie sur l'entrée des cartes du trieur.",
-            "note": "Fais passer quelques cartes avant de numériser pour vérifier que chacune arrive proprement dans le trieur."
+            "text": "Fixe ta carte de contrôle sur son panneau avant de poser le cadre. Pose le chargeur automatique sur le plateau, sortie des cartes tournée vers le trieur, puis aligne cette sortie sur l'entrée des cartes du trieur. Place l'ADF funnel sur le premier module de tri pour que les cartes qui sortent du scanner y tombent.",
+            "note": "Fais passer quelques cartes avant de numériser pour vérifier que chacune arrive proprement dans le trieur.",
+            "title": "Pose le chargeur automatique"
           }
         }
       },
@@ -675,33 +745,42 @@
           "wireI2c": {
             "text": "Câble le PCA9685 au bus I²C du {{board}} (SDA/SCL) et à l'alimentation logique/GND.",
             "note": "Utilise le tableau ci-dessous.",
-            "bendPinsNote": "Les broches d'en-tête du PCA9685 pointent horizontalement vers l'extérieur - il faudra peut-être les plier à 90° vers le haut pour qu'elles dégagent le panneau et restent faciles d'accès lors du câblage vers le {{board}}."
+            "bendPinsNote": "Les broches d'en-tête du PCA9685 pointent horizontalement vers l'extérieur - il faudra peut-être les plier à 90° vers le haut pour qu'elles dégagent le panneau et restent faciles d'accès lors du câblage vers le {{board}}.",
+            "title": "Câble le pilote de servos au {{board}}"
           },
           "wireServos": {
             "text": "Câble les {{count}} servos dans les canaux 0 à {{lastChannel}} et 15 du PCA9685 selon la carte des canaux - le chargeur prend toujours le dernier canal.",
-            "note": "Des passages de câbles avec points pour colliers de serrage, sur le côté de la base, gardent les câbles bien rangés."
+            "note": "Des passages de câbles avec points pour colliers de serrage, sur le côté de la base, gardent les câbles bien rangés.",
+            "title": "Branche les servos"
           },
           "wireSensors": {
             "text": "Câble les {{count}} capteurs IR aux broches numériques du tableau ci-dessous. Les portes des modules et le capteur de la gorge de la trémie ne se trouvent pas tous sur des broches consécutives.",
-            "note": "Les capteurs partagent l'alimentation et la masse : réunis les {{count}} fils d'alimentation en un seul et les {{count}} fils de masse en un seul, avec des connecteurs Wago, une plaque d'essai ou en les soudant. Tu régleras la portée de chaque capteur dans une étape ultérieure."
+            "note": "Les capteurs partagent l'alimentation et la masse : réunis les {{count}} fils d'alimentation en un seul et les {{count}} fils de masse en un seul, avec des connecteurs Wago, une plaque d'essai ou en les soudant. Tu régleras la portée de chaque capteur dans une étape ultérieure.",
+            "title": "Câble les capteurs IR",
+            "needs": "connecteurs Wago, une plaque d'essai ou de la soudure"
           },
           "wirePower": {
             "text": "Amène l'alimentation externe 6V au bornier V+/GND du PCA9685, et relie sa masse à celle du {{board}}.",
-            "note": "Oublier la masse commune est la cause n°1 des servos qui tremblent sans jamais bouger correctement."
+            "note": "Oublier la masse commune est la cause n°1 des servos qui tremblent sans jamais bouger correctement.",
+            "title": "Branche l'alimentation des servos",
+            "needs": "alimentation régulée 6V d'au moins 3A"
           },
           "connectSerial": {
-            "text": "Connecte le {{board}} à l'application via Web Serial, puis ouvre /app/calibrate."
+            "text": "Connecte le {{board}} à l'application via Web Serial, puis ouvre /app/calibrate.",
+            "title": "Connecte le {{board}} à l'application"
           },
           "connectSerialEsp32": {
             "text": "Branchez le {{board}} à votre ordinateur par son port USB-C gauche (marqué USB, pas UART), connectez-le à l'application via Web Serial, puis ouvrez /app/calibrate."
           },
           "calibrateModules": {
             "text": "Module par module, règle les positions ouverte et fermée de la trappe inférieure et des palettes latérales, et les positions gauche, neutre et droite du poussoir.",
-            "note": "Pour les positions gauche et droite du poussoir, fais pivoter le bras vers la paroi intérieure mais arrête-toi avant qu'il ne la touche, à environ 15-16 % du neutre. Le poussoir n'a pas besoin de toucher la paroi pour éjecter la carte, et appuyer dessus force le servo. L'app affiche un avertissement au-delà de 16 %."
+            "note": "Pour les positions gauche et droite du poussoir, fais pivoter le bras vers la paroi intérieure mais arrête-toi avant qu'il ne la touche, à environ 15-16 % du neutre. Le poussoir n'a pas besoin de toucher la paroi pour éjecter la carte, et appuyer dessus force le servo. L'app affiche un avertissement au-delà de 16 %.",
+            "title": "Calibre chaque module"
           },
           "installHorns": {
             "text": "Dans l'assistant de configuration (Configurer ton trieur), installe les palonniers un servo à la fois, chacun avec sa trappe ou son bras poussoir déjà fixé. Trappe inférieure et palettes latérales : mets le curseur à 90 %, puis appuie le palonnier sur l'axe du servo avec la palette en position fermée. Poussoir : mets le curseur à 50 %, puis appuie le palonnier sur l'axe. Fixe chaque palonnier avec sa vis de palonnier, pour les {{count}} servos des modules.",
-            "note": "L'assistant s'ouvre à la première connexion du trieur, et à tout moment depuis le menu d'aide (?) sur /app/calibrate. Un palonnier fixé de façon décentrée biaise toute la tringlerie. Les positions exactes seront affinées à l'étape suivante."
+            "note": "L'assistant s'ouvre à la première connexion du trieur, et à tout moment depuis le menu d'aide (?) sur /app/calibrate. Un palonnier fixé de façon décentrée biaise toute la tringlerie. Les positions exactes seront affinées à l'étape suivante.",
+            "title": "Installe les palonniers des servos"
           },
           "calibrateFeeder": {
             "text": "Dans le panneau Chargeur, ajuste la vitesse d'alimentation, le minutage impulsion/pause et la durée de stabilisation en fonction de ta trémie réelle.",
@@ -712,18 +791,23 @@
                 "setSpringScrew": "Tourne la vis du ressort jusqu'à ce qu'une seule carte glisse sans résistance, mais que deux cartes empilées ne passent pas.",
                 "setFastSpeed": "Règle une vitesse d'alimentation élevée. Chaque carte doit sortir d'un seul coup sec, comme une nappe tirée d'un geste vif sous une table dressée."
               }
-            }
+            },
+            "title": "Règle le chargeur"
           },
           "adjustIr": {
             "text": "Règle les {{count}} capteurs IR pour que chacun voie une carte à 2,5 cm (1 pouce) devant lui. Carte alimentée, utilise un petit tournevis sur la vis du boîtier bleu (le potentiomètre) de chaque capteur. Tourne-la d'abord jusqu'à ce que la LED témoin du capteur s'éteigne sans rien devant lui. Tiens ensuite une carte à 2,5 cm devant le capteur et tourne lentement la vis dans l'autre sens jusqu'à ce que la LED s'allume tout juste.",
-            "note": "Pour vérifier, recule la carte à environ 5 cm : la LED doit s'éteindre. Si elle reste allumée, tourne la vis un peu en arrière. Un capteur réglé trop loin dépasse le trajet des cartes et signale des cartes qui ne sont pas là."
+            "note": "Pour vérifier, recule la carte à environ 5 cm : la LED doit s'éteindre. Si elle reste allumée, tourne la vis un peu en arrière. Un capteur réglé trop loin dépasse le trajet des cartes et signale des cartes qui ne sont pas là.",
+            "title": "Règle la portée des capteurs IR",
+            "needs": "petit tournevis, une carte"
           },
           "checkIr": {
             "text": "Dans le panneau Capteurs IR, tiens une carte devant chacun des {{count}} capteurs et vérifie qu'il signale la carte, puis son absence quand tu la retires.",
-            "note": "Si un capteur ne se déclenche pas, ou se déclenche sans rien devant lui, refais l'étape précédente pour ce capteur."
+            "note": "Si un capteur ne se déclenche pas, ou se déclenche sans rien devant lui, refais l'étape précédente pour ce capteur.",
+            "title": "Vérifie chaque capteur IR"
           },
           "testBins": {
-            "text": "Avec Routage des bacs, envoie une carte de test vers chacun des {{count}} bacs à tour de rôle et confirme qu'elle atterrit correctement."
+            "text": "Avec Routage des bacs, envoie une carte de test vers chacun des {{count}} bacs à tour de rôle et confirme qu'elle atterrit correctement.",
+            "title": "Teste chaque bac"
           }
         }
       },
@@ -731,13 +815,34 @@
         "title": "Charger et lancer",
         "steps": {
           "loadHopper": {
-            "text": "Charge la trémie et confirme que le chargeur arrête de pulser une fois que le capteur IR de la trémie indique qu'elle est vide."
+            "text": "Charge la trémie et confirme que le chargeur arrête de pulser une fois que le capteur IR de la trémie indique qu'elle est vide.",
+            "title": "Charge la trémie"
           },
           "fullPass": {
-            "text": "Effectue un cycle complet de scan jusqu'au bac de bout en bout avant de laisser l'unité sans surveillance."
+            "text": "Effectue un cycle complet de scan jusqu'au bac de bout en bout avant de laisser l'unité sans surveillance.",
+            "title": "Effectue un cycle complet"
           }
         }
       }
+    },
+    "needsLabel": "Il te faut :",
+    "watchChapter": "Regarder : {{chapter}}",
+    "printQueue": {
+      "showDetails": "Afficher les détails de {{step}}",
+      "hideDetails": "Masquer les détails de {{step}}"
+    },
+    "complete": {
+      "title": "Ton trieur est monté",
+      "description": "Toutes les étapes sont cochées. Ouvre Mault, choisis une collection et lance le tri.",
+      "openApp": "Ouvrir Mault",
+      "discord": "Partage-le sur Discord"
+    },
+    "downloadScannerPlatformFiles": "Obtenir les fichiers de la plateforme ADF",
+    "watchWithSteps": {
+      "open": "Plein écran avec les étapes",
+      "close": "Quitter le plein écran",
+      "label": "{{phase}} : vidéo et étapes écrites",
+      "hint": "Les étapes écrites donnent des détails que la vidéo ne montre pas. En plein écran, elles restent à côté de la vidéo."
     }
   },
   "optionalBadge": "Optionnel",
@@ -795,14 +900,14 @@
       "count": "À imprimer"
     },
     "partGuide": {
-      "corners": "<name>Coins</name> (plaque 21) : chaque plateforme en a 4, un de chaque. Les deux coins contre le trieur sont les coins de jonction : \"sorter join corner, side 1\" côté 1 et \"sorter join corner, side 2\" côté 2. À l'extrémité opposée, le coin B va côté 1 et le coin A, tourné de 180°, côté 2.",
-      "endEdges": "<name>Bords de l'extrémité opposée</name> (plaque 22, \"far end edge\") : remplissent l'extrémité opposée entre les coins.",
-      "sideEdges": "<name>Bords latéraux</name> (plaque 22, \"side edge\") : remplissent les deux côtés entre les coins. Tourne ceux du deuxième côté de 180°.",
-      "interior": "<name>Intérieur</name> (plaque 22, \"interior\") : remplit tout l'espace à l'intérieur des bords, y compris la rangée côté trieur entre les coins, qui reste au ras du trieur.",
-      "board": "<name>Panneau de carte</name> (plaques 23 à 26) : porte ta carte de contrôle à la place de la plaque de carte électronique de la plaque 16. Il prend la place d'un coin, d'un bord d'extrémité, d'un bord latéral ou d'un panneau intérieur selon la position choisie. Imprime uniquement celui pour ta carte et ta position.",
-      "towers": "<name>Tours</name> (plaque 6, \"base frame module (tall, open)\") : chaque plateforme en a 4, une sur chaque coin de la base. N'imprime que le grand cadre de la plaque 6. Elles s'ajoutent à celles dont la base du trieur a besoin.",
-      "frame": "<name>Cadre</name> (plaques 29 et 30) : deux poutres (plaque 29) traversent la largeur, une à l'extrémité opposée et une côté trieur, posées sur les tours. Les solives (plaque 30) suivent la longueur entre les deux poutres : une juste à l'intérieur de chaque bord extérieur et une sous chaque jointure entre les panneaux du plateau, une plateforme de 3 panneaux de large en a donc 4. Chaque poutre se compose d'un end (tab) et d'un end (slot), avec des pièces du milieu entre les deux sur les plateformes plus larges. Les solives sont faites de la même façon, sauf que sur une plateforme de 2 panneaux de long chaque solive est un seul joist - short (2 panel).",
-      "shelf": "<name>Plateau</name> (plaques 27 et 28, \"scanner deck\") : le niveau supérieur sur lequel repose ton chargeur, de la même taille que la base. Les coins et les bords ont un rebord qui repose sur le cadre : bords d'extrémité aux deux extrémités, tournés de 180° côté trieur, bords latéraux des deux côtés et panneaux intérieurs au milieu. Le plateau n'a pas de panneau de carte."
+      "corners": "<name>Coins</name> (plaque 2) : chaque plateforme en a 4, un de chaque. Les deux coins contre le trieur sont les coins de jonction : \"sorter join corner, side 1\" côté 1 et \"sorter join corner, side 2\" côté 2. À l'extrémité opposée, le coin B va côté 1 et le coin A, tourné de 180°, côté 2.",
+      "endEdges": "<name>Bords de l'extrémité opposée</name> (plaque 3, \"far end edge\") : remplissent l'extrémité opposée entre les coins.",
+      "sideEdges": "<name>Bords latéraux</name> (plaque 3, \"side edge\") : remplissent les deux côtés entre les coins. Tourne ceux du deuxième côté de 180°.",
+      "interior": "<name>Intérieur</name> (plaque 3, \"interior\") : remplit tout l'espace à l'intérieur des bords, y compris la rangée côté trieur entre les coins, qui reste au ras du trieur.",
+      "board": "<name>Panneau de carte</name> (plaques 4, 6 et 7) : porte ta carte de contrôle à la place de la plaque de carte électronique de la plaque 16 du fichier du trieur. Il prend la place d'un coin, d'un bord d'extrémité, d'un bord latéral ou d'un panneau intérieur selon la position choisie. Imprime uniquement celui pour ta carte et ta position.",
+      "towers": "<name>Tours</name> (plaque 1, \"base frame module (tall, open)\") : chaque plateforme en a 4, une sur chaque coin de la base. N'imprime que le grand cadre de la plaque 1. Elles s'ajoutent à celles dont la base du trieur a besoin.",
+      "frame": "<name>Cadre</name> (plaques 10 et 11) : deux poutres (plaque 10) traversent la largeur, une à l'extrémité opposée et une côté trieur, posées sur les tours. Les solives (plaque 11) suivent la longueur entre les deux poutres : une juste à l'intérieur de chaque bord extérieur et une sous chaque jointure entre les panneaux du plateau, une plateforme de 3 panneaux de large en a donc 4. Chaque poutre se compose d'un end (tab) et d'un end (slot), avec des pièces du milieu entre les deux sur les plateformes plus larges. Les solives sont faites de la même façon, sauf que sur une plateforme de 2 panneaux de long chaque solive est un seul joist - short (2 panel).",
+      "shelf": "<name>Plateau</name> (plaques 8 et 9, \"scanner deck\") : le niveau supérieur sur lequel repose ton chargeur, de la même taille que la base. Les coins et les bords ont un rebord qui repose sur le cadre : bords d'extrémité aux deux extrémités, tournés de 180° côté trieur, bords latéraux des deux côtés et panneaux intérieurs au milieu. Le plateau n'a pas de panneau de carte."
     },
     "codes": {
       "sorterJoinCornerSideOne": "J1",
@@ -865,7 +970,9 @@
     "requirements": "Utilisez une installation Linux prise en charge, un stockage et une alimentation adaptés au modèle de Pi, des fils GPIO et une caméra USB compatible. Les modèles Raspberry Pi nécessitent le connecteur GPIO à 40 broches. Le Pi héberge Mault et commande directement le trieur.",
     "boardNotes": "Le Pi héberge Mault et commande directement le trieur. Les modèles Raspberry Pi nécessitent le connecteur GPIO à 40 broches.",
     "overview": "Un bus I²C relie le PCA9685 et {{count}} entrées numériques reçoivent les capteurs IR. Le {{board}} fournit l’alimentation logique du PCA9685 et se relie à sa masse logique GND. L’alimentation séparée des servos se branche sur l’adaptateur à prise cylindrique ; les fils positif et négatif de cet adaptateur se relient à <pin>V+</pin> et <pin>GND</pin> du PCA9685. L’alimentation des servos ne vient pas du Pi.",
-    "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique."
+    "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique.",
+    "installTitle": "Installez Mault sur le Pi",
+    "connectTitle": "Ouvrez Mault et sélectionnez le trieur intégré"
   },
   "calibrationStartingValues": {
     "title": "Valeurs de départ",
@@ -897,6 +1004,29 @@
       "finalCardDetectionDelay": "Délai de détection de la dernière carte",
       "rollbackAfterFeed": "Recul après l’alimentation",
       "rollbackSpeed": "Vitesse de recul"
+    }
+  },
+  "print": {
+    "button": "Imprimer les instructions",
+    "documentTitle": "Guide de montage du trieur Mault",
+    "eyebrow": "Trieur de cartes Mault",
+    "setup": "Montage :",
+    "onlineGuide": "Guide en ligne, avec les vidéos, le modèle 3D des pièces et le calculateur de plateforme :",
+    "howToUse": "Coche chaque case au fur et à mesure. Les étapes et pièces déjà cochées dans le guide en ligne sont marquées.",
+    "video": "Vidéo :",
+    "files": "Fichiers :",
+    "important": "Important :",
+    "done": "(fait)",
+    "doneColumn": "Fait",
+    "plateColumn": "Plaque",
+    "partColumn": "Pièce",
+    "countColumn": "À imprimer",
+    "platformCalculator": "Saisis la largeur et la longueur de ton chargeur dans le calculateur du guide en ligne pour obtenir les panneaux à imprimer pour ta plateforme.",
+    "pageNumber": "Page {{page}} sur {{pages}}",
+    "footer": {
+      "website": "Site web :",
+      "help": "Des questions ? Demande sur le Discord :",
+      "printed": "Imprimé le {{date}}"
     }
   }
 }

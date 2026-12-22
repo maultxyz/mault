@@ -370,7 +370,6 @@ int irPin(int module) {
 
 // Servo inrush can put a spike on a sensor line, so one read never decides:
 // two reads IR_CONFIRM_GAP_US apart must agree, and a third breaks a tie.
-// check for tof modules on each mux. 
 #define IR_CONFIRM_GAP_US 200
 
 bool cardPresent(int module) {
@@ -2004,9 +2003,9 @@ void pumpInput() {
 }
 
 void runCommand(JsonDocument& doc, Print& reply) {
+  if (handleTofCommand(doc, reply)) return;
   // {"getStatus": true} — report readiness/version on demand; see
   // PROTOCOL.md for why the app sends this on every connection.
-  if (handleTofCommand(doc, reply)) return;
   if (isTrue(doc["getStatus"])) {
     printStatus(reply, true);
     return;

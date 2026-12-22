@@ -206,6 +206,21 @@ export const printingMarkReferences = pgTable(
   ],
 ).enableRLS();
 
+export const cardCatalogImports = pgTable(
+  "card_catalog_imports",
+  {
+    id: serial().primaryKey(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    fileSha256: text("file_sha256").notNull(),
+    cardCount: integer("card_count").notNull(),
+    importedAt: timestamp("imported_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("card_catalog_imports_game_lang_idx").on(table.gameKey, table.lang),
+  ],
+).enableRLS();
+
 export const games = pgTable(
   "games",
   {
@@ -316,6 +331,26 @@ export const featureHighlightViews = pgTable(
     primaryKey({
       name: "feature_highlight_views_user_highlight_pk",
       columns: [table.userId, table.highlightId],
+    }),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
+    }),
+  ],
+).enableRLS();
+
+export const autoRepriceAlertViews = pgTable(
+  "auto_reprice_alert_views",
+  {
+    userId: text("user_id").notNull(),
+    orgId: text("org_id").notNull(),
+    seenRepricedAt: timestamp("seen_repriced_at").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: "auto_reprice_alert_views_user_org_pk",
+      columns: [table.userId, table.orgId],
     }),
     crudPolicy({
       role: authenticatedRole,

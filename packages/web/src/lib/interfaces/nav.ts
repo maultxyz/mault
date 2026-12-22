@@ -173,11 +173,6 @@ export interface DeferredSearchInputProps {
 
 export type ThemeOption = (typeof THEME_OPTIONS)[number];
 
-export interface PanelBackButtonProps {
-  to: string;
-  label: string;
-}
-
 export interface PageHeaderProps {
   title: string;
   description?: string;

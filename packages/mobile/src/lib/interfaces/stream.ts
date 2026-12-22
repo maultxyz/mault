@@ -1,7 +1,7 @@
 import type { CardReservationRequestGroup, MyCardReservation } from "@magic-vault/shared";
 import type { ScanLockInfo } from "@magic-vault/shared";
 import type { OutgoingTradeOffer, TradeOffer } from "@magic-vault/shared";
-import type { AnnouncementSeverity } from "@magic-vault/shared";
+import type { AnnouncementSeverity, AutoRepriceRun } from "@magic-vault/shared";
 
 export type { ScanLockInfo };
 
@@ -21,6 +21,8 @@ export interface AlertsSheetProps {
   reservationRequestsToPull: CardReservationRequestGroup[];
   priceUpdateCardCount: number;
   onOpenPriceUpdates: () => void;
+  autoRepriceAlert: AutoRepriceRun | null;
+  onOpenPriceChanges: () => void;
   onOpenTradeOffer: (guid: string) => void;
   onOpenSentTradeOffer: (guid: string) => void;
   onOpenReservations: () => void;

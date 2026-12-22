@@ -1401,6 +1401,10 @@
       "handScanDing": {
         "name": "Signalton nach jedem Scan von Hand",
         "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
+      },
+      "autoRepriceAlerts": {
+        "name": "Hinweise zur automatischen Neubepreisung",
+        "description": "Wenn die nächtliche automatische Neubepreisung Verkaufspreise ändert, bekommen alle, die den Verlauf der Preisänderungen sehen dürfen, einen Hinweis in der Glocke (Desktop-Web, mobiles Web und App) und, falls eingeschaltet, eine Push-Mitteilung in der App. Beim Öffnen erscheint An- & Verkauf > Preise > Preisänderungen, das damit auch auf Smartphones verfügbar wird. Verlauf der Preisänderungen muss ebenfalls eingeschaltet sein."
       }
     },
     "rolloutAge": {

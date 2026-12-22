@@ -49,7 +49,7 @@ DECLARE
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
     'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
   ];
-  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices'];
+  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views'];
   tbl text;
 BEGIN
   -- Global read-only tables (crudPolicy read: true, modify: false) - written
@@ -87,7 +87,8 @@ $$;
 -- platform_match_validations, api_key_usage_daily, public_route_usage_daily,
 -- platform_stats_settings, platform_billing_settings, platform_share_link_settings, platform_app_settings, platform_feature_flags,
 -- platform_discord_channels, platform_discord_roles,
--- webhook_deliveries, discord_user_links, customer_status_messages, pi_host_pairings, pi_host_setup_codes, organization_membership_grants
+-- webhook_deliveries, discord_user_links, customer_status_messages, pi_host_pairings, pi_host_setup_codes, organization_membership_grants,
+-- card_catalog_imports (scripts/import-card-catalogs.ts)
 -- and content_reports are intentionally not granted here - the app only ever
 -- touches them via `db` directly (see auth/local.ts, routes/impersonation.ts,
 -- lib/sync-api-keys.ts, routes/admin/foil-labels.ts, routes/match-validations,

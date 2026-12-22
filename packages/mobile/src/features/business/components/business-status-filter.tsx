@@ -12,11 +12,15 @@ export function BusinessStatusFilter<T extends string>({
   value,
   onChange,
   labelOf,
+  title,
+  allLabel,
 }: BusinessStatusFilterProps<T>) {
   const { t } = useTranslation();
+  const filterTitle = title ?? t("business.filters.status");
+  const allOptionLabel = allLabel ?? t("business.filters.allStatuses");
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const options = [
-    { value: BUSINESS_STATUS_FILTER_ALL, label: t("business.filters.allStatuses") },
+    { value: BUSINESS_STATUS_FILTER_ALL, label: allOptionLabel },
     ...statuses.map((status) => ({ value: status as string, label: labelOf(status) })),
   ];
   const selectedValue = value ?? BUSINESS_STATUS_FILTER_ALL;
@@ -30,14 +34,14 @@ export function BusinessStatusFilter<T extends string>({
       <ListGroup>
         <ListRow
           icon="adjust"
-          title={t("business.filters.status")}
-          value={value ? labelOf(value) : t("business.filters.allStatuses")}
+          title={filterTitle}
+          value={value ? labelOf(value) : allOptionLabel}
           onPress={() => setIsPickerOpen(true)}
         />
       </ListGroup>
       <OptionSheet
         visible={isPickerOpen}
-        title={t("business.filters.status")}
+        title={filterTitle}
         options={options}
         selected={[selectedValue]}
         onSelect={(next) => {

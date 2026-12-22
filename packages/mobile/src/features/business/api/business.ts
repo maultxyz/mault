@@ -10,6 +10,10 @@ import {
   type BusinessOverview,
   type MarketplacePriceUpdates,
   type MarketplacePriceUpdateResult,
+  type AutoRepriceAlertSeenInput,
+  type AutoRepriceRun,
+  type CardPriceChangePage,
+  type CardPriceChangeSource,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
   type CardReservationListView,
@@ -53,6 +57,8 @@ import {
   BUSINESS_SALES_QUERY_KEY,
   BUSINESS_OVERVIEW_QUERY_KEY,
   MARKETPLACE_PRICE_UPDATES_QUERY_KEY,
+  AUTO_REPRICE_ALERT_QUERY_KEY,
+  PRICE_CHANGES_QUERY_KEY,
   BUSINESS_LIST_PAGE_SIZE,
   BUSINESS_ORDERS_QUERY_KEY,
   INTAKE_LOT_CARDS_PAGE_SIZE,
@@ -94,6 +100,39 @@ export const marketplacePriceUpdatesQueryOptions = (orgId: string | null, isEnab
   queryOptions({
     queryKey: [...MARKETPLACE_PRICE_UPDATES_QUERY_KEY, orgId] as const,
     queryFn: () => unwrap(apiGet<Result<MarketplacePriceUpdates>>("/api/business/marketplace-price-updates")),
+    enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const autoRepriceAlertQueryOptions = (orgId: string | null, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: [...AUTO_REPRICE_ALERT_QUERY_KEY, orgId] as const,
+    queryFn: () => unwrap(apiGet<Result<AutoRepriceRun | null>>("/api/business/auto-reprice-alert")),
+    enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function markAutoRepriceAlertSeen(input: AutoRepriceAlertSeenInput): Promise<null> {
+  return unwrap(apiPost<Result<null>>("/api/business/auto-reprice-alert/seen", input));
+}
+
+export const priceChangesQueryOptions = (
+  orgId: string | null,
+  isEnabled: boolean,
+  search: string,
+  source: CardPriceChangeSource | null,
+) =>
+  infiniteQueryOptions({
+    queryKey: [...PRICE_CHANGES_QUERY_KEY, orgId, search, source] as const,
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ page: String(pageParam) });
+      if (search) params.set("search", search);
+      if (source) params.set("source", source);
+      return unwrap(apiGet<Result<CardPriceChangePage>>(`/api/business/price-changes?${params.toString()}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: CardPriceChangePage) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
     enabled: !!orgId && isEnabled,
     staleTime: QUERY_STALE_MS,
   });

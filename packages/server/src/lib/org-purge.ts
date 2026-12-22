@@ -10,6 +10,7 @@ import {
 } from "./cloudflare-custom-hostnames";
 import {
   accuracyChecks,
+  autoRepriceAlertViews,
   auditLog,
   binHeights,
   binRoutes,
@@ -245,6 +246,7 @@ export async function purgeOrgServerData(orgId: string): Promise<void> {
     .where(eq(manapoolConnections.orgId, orgId));
   await db.delete(marketplaceStockRemovals).where(eq(marketplaceStockRemovals.orgId, orgId));
   await db.delete(orgMarketplaces).where(eq(orgMarketplaces.orgId, orgId));
+  await db.delete(autoRepriceAlertViews).where(eq(autoRepriceAlertViews.orgId, orgId));
   await purgeOrgContentReports(orgId);
   forgetDiscordGuildOrgs();
   forgetLeaderboardOptIns();

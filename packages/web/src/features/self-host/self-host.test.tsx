@@ -1,4 +1,5 @@
 import SelfHostPage from "@/app/routes/self-host";
+import { selfHostChecklistStore } from "@/features/self-host/lib/checklist-store";
 import { visibleSelfHostSections } from "@/features/self-host/lib/sections";
 import {
   DEFAULT_SELF_HOST_SETUP,
@@ -42,7 +43,18 @@ beforeAll(async () => {
     interpolation: { escapeValue: false },
   });
 });
-beforeEach(() => window.history.replaceState(null, "", "/self-host"));
+beforeEach(() => {
+  window.history.replaceState(null, "", "/self-host");
+  for (const [key, isChecked] of Object.entries(
+    selfHostChecklistStore.getSnapshot(),
+  ))
+    if (isChecked) selfHostChecklistStore.toggle(key);
+});
+function expectEveryLinkHref(name: RegExp, href: string) {
+  const links = screen.getAllByRole("link", { name });
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) expect(link).toHaveAttribute("href", href);
+}
 function renderGuide(url: string) {
   window.history.replaceState(null, "", url);
   return render(
@@ -82,10 +94,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(commands.getByText("sudo mault sorter usb")).toBeInTheDocument();
     expect(commands.queryByText("sudo mault link --wait")).not.toBeInTheDocument();
     expect(commands.queryByText("sudo mault logs controller")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Commands/ })).toHaveAttribute(
-      "href",
-      "#commands",
-    );
+    expectEveryLinkHref(/Commands/, "#commands");
     expect(container.textContent).toContain("mault-pi.img.xz");
     expect(container.textContent).toContain("install.sh | sudo MAULT_HOSTING=self bash");
     expect(container.textContent).toContain("sudo mault update");
@@ -100,10 +109,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(container.textContent).toContain("Open Connect Bluetooth");
     expect(container.textContent).not.toContain("docker compose up");
     expect(container.textContent).not.toContain("db:migrate");
-    expect(screen.getByRole("link", { name: /Hardware/ })).toHaveAttribute(
-      "href",
-      "#piHardware",
-    );
+    expectEveryLinkHref(/Hardware/, "#piHardware");
   });
   it("switches from Neon to Pi, updates the bookmark and preserves unrelated URL state", () => {
     renderGuide("/self-host?host=coolify&auth=neon&source=docs#setup");
@@ -132,7 +138,7 @@ describe("Pi/Linux self-host guide", () => {
     ).getAllByRole("checkbox")[0];
     fireEvent.click(check);
     expect(check).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     fireEvent.click(radio("Pi/Linux"));
     expect(
       within(
@@ -172,7 +178,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(container.querySelector("#piInstall")?.textContent).toContain(
       "mault-pi.img.xz",
     );
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     expect(
       screen.queryByRole("radiogroup", { name: en.setup.sorter.label }),
     ).not.toBeInTheDocument();
@@ -210,7 +216,7 @@ describe("Pi/Linux self-host guide", () => {
       expect(install.textContent).toContain("install.sh | sudo MAULT_HOSTING=self bash");
       expect(
         within(install as HTMLElement).getAllByRole("checkbox"),
-      ).toHaveLength(board === "raspberry-pi" ? 7 : 4);
+      ).toHaveLength(board === "raspberry-pi" ? 4 : 1);
     },
   );
   it("uses the external controller default for invalid hardware URL choices", () => {
@@ -311,7 +317,7 @@ describe("linked Pi guide", () => {
     const params = new URLSearchParams(window.location.search);
     expect(params.get("host")).toBe("pi");
     expect(params.get("board")).toBe("orange-pi-zero4");
-    fireEvent.click(radio("Docker Compose"));
+    fireEvent.click(radio("Docker"));
     expect(new URLSearchParams(window.location.search).has("board")).toBe(false);
   });
 });
@@ -327,9 +333,8 @@ describe("existing hosting paths", () => {
           }).map((s) => s.key),
         ).toEqual([
           "requirements",
-          ...(host === "compose" ? ["configure"] : []),
           ...(auth === "neon" ? ["neon"] : []),
-          host === "compose" ? "start" : "coolify",
+          ...(host === "compose" ? ["configure", "start"] : ["coolify"]),
           "firstRun",
           "prices",
           "optional",
@@ -337,6 +342,32 @@ describe("existing hosting paths", () => {
         ]);
       });
     }
+  it("runs Docker Compose through the setup command", () => {
+    const { container } = renderGuide("/self-host?host=compose&auth=local");
+    expect(container.textContent).toContain("npx @maultxyz/mault setup");
+    expect(container.textContent).toContain("npx @maultxyz/mault catalogs");
+    expect(container.textContent).toContain("npx @maultxyz/mault update");
+    expect(container.textContent).toContain("npx @maultxyz/mault backup");
+    const commands = within(container.querySelector("#commands") as HTMLElement);
+    expect(commands.getByText(en.commands.cli.title)).toBeInTheDocument();
+    expect(commands.getByText("npx @maultxyz/mault uninstall")).toBeInTheDocument();
+    expect(commands.getByText("npx @maultxyz/mault catalogs list")).toBeInTheDocument();
+    expect(commands.queryByText(/sudo mault/)).not.toBeInTheDocument();
+    expect(container.textContent).not.toContain("git clone");
+    expect(container.textContent).not.toContain("crontab");
+    expect(container.textContent).not.toContain("import-card-catalogs.js");
+  });
+  it("installs card catalogs from the server container on Coolify", () => {
+    const { container } = renderGuide("/self-host?host=coolify&auth=local");
+    expect(container.textContent).toContain(
+      "node packages/server/dist/scripts/import-card-catalogs.js --games=mtg --languages=en",
+    );
+    expect(container.textContent).toContain(
+      "node packages/server/dist/scripts/import-card-catalogs.js --update",
+    );
+    expect(container.textContent).not.toContain("npx @maultxyz/mault");
+    expect(container.querySelector("#commands")).toBeNull();
+  });
 });
 describe("guide translations", () => {
   for (const [language, resource] of Object.entries({ en, de, fr }))
@@ -358,7 +389,11 @@ describe("guide translations", () => {
               translations.exists(`selfhost:setup.${group}.${value}.${field}`),
             ).toBe(true);
       }
-      expect(translations.exists("selfhost:commands.title")).toBe(true);
+      for (const copyKey of ["board", "cli"])
+        for (const field of ["title", "description"])
+          expect(
+            translations.exists(`selfhost:commands.${copyKey}.${field}`),
+          ).toBe(true);
       for (const group of SELF_HOST_COMMAND_GROUPS) {
         expect(
           translations.exists(`selfhost:commands.groups.${group.key}.title`),

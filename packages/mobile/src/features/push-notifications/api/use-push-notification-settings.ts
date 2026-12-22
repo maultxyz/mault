@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   PUSH_NOTIFICATION_KINDS,
   pushNotificationSettingsFormSchema,
+  releasedPushNotificationKinds,
   type PushNotificationKind,
   type PushNotificationSettingsFormValues,
 } from "@magic-vault/shared";
@@ -34,6 +35,8 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
   const userId = user?.id ?? "";
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const isAvailable = billing.data?.featureFlags?.pushNotifications === true && userId !== "";
+  const featureFlags = billing.data?.featureFlags;
+  const availableKinds = useMemo(() => releasedPushNotificationKinds(featureFlags), [featureFlags]);
   const queryKey = [PUSH_DEVICE_QUERY_KEY, userId] as const;
   const current = useQuery({
     queryKey,
@@ -109,6 +112,7 @@ export function usePushNotificationSettingsDraft(): PushNotificationSettingsDraf
 
   return {
     isAvailable,
+    availableKinds,
     form,
     permission,
     isRequestingPermission,

@@ -10,6 +10,7 @@ import {
   evaluatePricingRules,
   mergeSellPriceConfigUpdate,
   pricingInputsForCurrency,
+  toAutoRepriceRun,
   toSellPriceConfig,
   type PricingRule,
   type RepriceCardInputs,
@@ -165,6 +166,19 @@ test("saving settings without rules keeps the stored rules", () => {
   assert.equal(cleared.rules.length, 0);
   assert.equal(cleared.rulesUpdatedAt, now.toISOString());
   assert.equal(cleared.lastRepricedAt, "2026-11-01T00:00:00.000Z");
+});
+
+test("the last automatic repricing run survives settings saves and bad data", () => {
+  const run = { repricedAt: "2026-12-20T07:40:00.000Z", changedCount: 12 };
+  const stored = toSellPriceConfig({ autoRepriceAfterPriceSync: true, lastAutoReprice: run });
+  assert.deepEqual(stored.lastAutoReprice, run);
+  const now = new Date("2026-12-21T12:00:00.000Z");
+  assert.deepEqual(mergeSellPriceConfigUpdate(stored, { ...stored, lastAutoReprice: null }, now).lastAutoReprice, run);
+  assert.deepEqual(mergeSellPriceConfigUpdate(stored, { autoRepriceAfterPriceSync: false }, now).lastAutoReprice, run);
+  assert.equal(toSellPriceConfig({}).lastAutoReprice, null);
+  assert.equal(toAutoRepriceRun({ repricedAt: "yesterday", changedCount: 3 }), null);
+  assert.equal(toAutoRepriceRun({ repricedAt: run.repricedAt, changedCount: -1 }), null);
+  assert.equal(toAutoRepriceRun({ repricedAt: run.repricedAt, changedCount: 1.5 }), null);
 });
 
 test("the everything-else rule prices cards no other rule fits", () => {

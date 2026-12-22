@@ -10,14 +10,16 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
+import { useAutoRepriceAlertsEnabled } from "@/features/business/api/use-auto-reprice-alert";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { MarketplacePriceUpdatesSection } from "@/features/business/components/marketplace-price-updates-section";
+import { PriceChangesSection } from "@/features/business/components/price-changes-section";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
-import { PRICING_SETTINGS_TABS, PRICING_UPDATES_TAB } from "@/lib/constants/business";
+import { PRICING_CHANGES_TAB, PRICING_SETTINGS_TABS, PRICING_UPDATES_TAB } from "@/lib/constants/business";
 import { CONDITION_MULTIPLIER_INPUT_WIDTH } from "@/lib/constants/settings";
 import type { PricingSettingsPageProps, PricingSettingsTab } from "@/lib/interfaces/business";
 import { SPACING } from "@/lib/constants/theme";
@@ -29,9 +31,15 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
   const isSaving = draft.isSaving || businessDraft.isSaving;
   const disabled = draft.isLoading || isSaving || !draft.canManageOrgSettings;
   const businessDisabled = isSaving || !businessDraft.canManage;
-  const [tab, setTab] = useState<PricingSettingsTab>(initialTab ?? "selling");
+  const [selectedTab, setTab] = useState<PricingSettingsTab>(initialTab ?? "selling");
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled();
-  const tabs = PRICING_SETTINGS_TABS.filter((value) => value !== PRICING_UPDATES_TAB || isPriceUpdatesEnabled);
+  const isPriceChangesEnabled = useAutoRepriceAlertsEnabled();
+  const tabs = PRICING_SETTINGS_TABS.filter((value) => {
+    if (value === PRICING_UPDATES_TAB) return isPriceUpdatesEnabled;
+    if (value === PRICING_CHANGES_TAB) return isPriceChangesEnabled;
+    return true;
+  });
+  const tab = tabs.includes(selectedTab) ? selectedTab : "selling";
   const hasTabs = businessDraft.hasBusinessTools;
   const showsMarket = !hasTabs || tab === "market";
   return (
@@ -129,7 +137,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
           </SettingsSection>
         </>
       ) : null}
-      {hasTabs && tab !== "market" && !businessDraft.canManage ? (
+      {hasTabs && tab !== "market" && tab !== PRICING_CHANGES_TAB && !businessDraft.canManage ? (
         <Callout tone="info" title={t("settings.pricing.businessManagersOnly")} />
       ) : null}
       {hasTabs && tab === "selling" ? (
@@ -144,6 +152,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
         <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
       ) : null}
       {hasTabs && tab === PRICING_UPDATES_TAB && businessDraft.canManage ? <MarketplacePriceUpdatesSection /> : null}
+      {hasTabs && tab === PRICING_CHANGES_TAB ? <PriceChangesSection /> : null}
     </SettingsPage>
   );
 }

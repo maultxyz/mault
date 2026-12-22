@@ -198,3 +198,7 @@ export const accuracyCheckSchema = z.object({
 });
 
 export type AccuracyCheckFormValues = z.infer<typeof accuracyCheckSchema>;
+
+export const autoRepriceAlertSeenSchema = z.object({
+  repricedAt: z.iso.datetime(),
+});

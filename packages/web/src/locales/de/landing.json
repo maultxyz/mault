@@ -74,6 +74,11 @@
       "Die Kabel und Wago-Klemmen der IR-Sensoren"
     ]
   },
+  "customPcbGoalMet": {
+    "eyebrow": "Sammelbestellung: Ziel erreicht",
+    "title": "Die eigene Sortierer-Platine kommt",
+    "description": "Danke an alle, die vorbestellt haben. Wir haben das Ziel von {{goal}} erreicht und bestellen die Platinen in Kürze."
+  },
   "stats": {
     "platform": {
       "bins": "Sortierfächer, erweiterbar",

@@ -530,6 +530,7 @@
       "importFailed": "Échec de l'importation de la calibration",
       "calibrationSaved": "Calibration enregistrée",
       "saveCalibrationFailed": "Échec de l'enregistrement de la zone de scan ou du délai avant capture",
+      "cameraSettingsFailed": "Impossible de modifier les réglages de la caméra. Vérifiez que la caméra est connectée, puis réessayez.",
       "pushTestFailed": "Échec du test de poussée",
       "pushTestUnsupported": "Ce firmware ne prend pas en charge les tests de poussée. Mets à jour le firmware du trieur."
     }

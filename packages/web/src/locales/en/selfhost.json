@@ -21,8 +21,8 @@
         "description": "Flash the Raspberry Pi image and link it to your Mault account. The Pi runs the camera, scanning and sorter; your cards, card data and prices stay at mault.xyz. No server or database to look after."
       },
       "compose": {
-        "title": "Docker Compose",
-        "description": "Any server you manage. Builds the stack from the repo."
+        "title": "Docker",
+        "description": "Any computer or server with Docker. One command asks a few questions, then starts Mault with your card games installed."
       },
       "coolify": {
         "title": "Coolify",
@@ -75,10 +75,12 @@
       "description": "What to have ready.",
       "steps": {
         "docker": {
-          "text": "Docker with Compose v2. This should print a version."
+          "text": "Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux), running. This should print a version.",
+          "expect": "a line such as <code>Docker Compose version v2.29.1</code>.",
+          "troubleshoot": "If the command isn't found, install Docker Desktop, or the Compose plugin on Linux. If it can't reach the Docker daemon, start Docker and run it again."
         },
-        "git": {
-          "text": "Git."
+        "nodeNpx": {
+          "text": "Node.js 20 or newer. It runs the setup command through <code>npx</code>, so there's nothing else to install."
         },
         "coolify": {
           "text": "A Coolify instance with a server connected."
@@ -117,124 +119,133 @@
           "text": "Outbound access to <code>huggingface.co</code> for the scanner's model. Allowlist it in DNS blockers such as Pi-hole."
         },
         "domain": {
-          "text": "Optional: a domain and an HTTPS reverse proxy for access outside your network."
+          "text": "Optional: a domain pointing at this machine. Setup can get HTTPS certificates for it, or work behind a reverse proxy you already run."
         }
       }
     },
     "configure": {
-      "label": "Configure",
-      "title": "Configure",
-      "description": "All settings live in one .env file in the repository root.",
+      "title": "Run the setup",
+      "label": "Setup",
+      "description": "One command does the whole install. It asks a few questions, then downloads and starts Mault.",
       "steps": {
-        "clone": {
-          "text": "Clone the repository."
+        "wizard": {
+          "text": "Open a terminal and run this. It checks that Docker is running, then asks its questions. Every question has a default, so press Enter when you're unsure.",
+          "note": "Run it again any time to change an answer. Your accounts, cards and secrets are kept.",
+          "title": "Run the setup command",
+          "expect": "a line saying Docker Compose was found, then the first question. When everything is installed, the last line reads <code>Done.</code>",
+          "troubleshoot": "If it says Docker is installed but not running, start Docker and run the command again. If it can't find Docker, install Docker Desktop or Docker Engine with the Compose plugin first."
         },
-        "env": {
-          "text": "Copy the self-hosted example config."
+        "answers": {
+          "text": "The main questions are where to keep your data (this computer or Neon), the address people use to open Mault, and which card games and languages to install. The rest are extras: daily price updates, email through Resend, a Discord bot, Mault's public website, and which data to keep."
         },
-        "envNeon": {
-          "text": "Copy the Neon example config."
-        },
-        "secrets": {
-          "text": "Set <code>POSTGRES_PASSWORD</code>, <code>OWN_AUTH_TOKEN_PEPPER</code>, <code>IMPERSONATION_SECRET</code> and <code>MONITOR_LINK_SECRET</code>, each to its own random value.",
-          "note": "Run the command once per secret."
-        },
-        "secretsNeon": {
-          "text": "Set <code>IMPERSONATION_SECRET</code> and <code>MONITOR_LINK_SECRET</code>, each to its own random value."
-        },
-        "webUrl": {
-          "text": "Set <code>WEB_URL</code> to the address people will open, without a trailing slash. Keep <code>http://localhost:8080</code> for a single machine."
-        },
-        "webUrlNeon": {
-          "text": "Set <code>WEB_URL</code> to the address people will open, without a trailing slash. The Neon example points at the dev server, so change it, for example to <code>http://localhost:8080</code>."
-        },
-        "userAgent": {
-          "text": "Set <code>CARD_API_USER_AGENT</code> to a name unique to your install, such as <code>MyMault/1.0</code>. Sources block names that overuse them."
+        "files": {
+          "text": "When you confirm, it makes a folder (<code>mault</code> unless you pick another), saves its settings there, starts Mault and installs your card games. The first start takes a few minutes. It ends by printing the address to open."
         }
       }
     },
     "start": {
-      "label": "Start",
-      "title": "Start the stack",
-      "description": "Compose builds the images and starts every service.",
+      "title": "Check it's running",
+      "label": "Running",
+      "description": "Run these inside Mault's folder, or add --dir and its path.",
       "steps": {
-        "up": {
-          "text": "Build and start in the background."
+        "status": {
+          "text": "See which parts of Mault are running.",
+          "title": "Check what's running",
+          "expect": "one line for each part of Mault, each with a status that starts with <code>Up</code>.",
+          "troubleshoot": "If a part is missing, restarting or exited, follow its log with the next command to see why, then start Mault again with the start command in the command reference."
         },
         "logs": {
-          "text": "Watch the server start. It runs the database migrations itself."
-        },
-        "logsNeon": {
-          "text": "Watch the server start. It connects to your migrated Neon database."
-        },
-        "ports": {
-          "text": "Web app <code>:8080</code>, API docs <code>:8081</code>, API <code>:3001</code>. Postgres listens only on <code>127.0.0.1:5433</code>."
-        },
-        "portsNeon": {
-          "text": "Web app <code>:8080</code>, API docs <code>:8081</code>, API <code>:3001</code>. The bundled Postgres starts but isn't used."
+          "text": "Follow the server's log, for example when something doesn't load. Press Ctrl+C to stop following.",
+          "title": "Follow the server log"
         }
       }
     },
     "firstRun": {
       "label": "First sign-in",
       "title": "Create your account",
-      "description": "Sign up, then add a game to match scans against.",
+      "description": "Sign up, then check your card games.",
       "steps": {
         "signUp": {
-          "text": "Open your <code>WEB_URL</code> and sign up. The first account becomes platform admin with a Home organization.",
-          "note": "Email verification, password editing, multi-session management and social sign-in need Neon."
+          "text": "Open Mault's address (setup prints it; on Coolify it's your <code>WEB_URL</code>) and sign up. The first account becomes platform admin with a Home organization.",
+          "note": "Email verification, password editing, multi-session management and social sign-in need Neon.",
+          "title": "Create your account"
         },
         "signUpNeon": {
-          "text": "Open your <code>WEB_URL</code>, sign up and create your organization."
+          "text": "Open Mault's address (setup prints it; on Coolify it's your <code>WEB_URL</code>), sign up and create your organization.",
+          "title": "Create your account"
         },
         "adminNeon": {
-          "text": "Make yourself platform admin in Neon's SQL editor."
+          "text": "Make yourself platform admin in Neon's SQL editor.",
+          "title": "Make yourself platform admin"
         },
         "game": {
-          "text": "Open <code>/app/admin</code> and sync your game’s card catalog first. Wait for vectorization to finish, then add the game in Games Manager and choose its fields using a synced sample card. Complete these steps before scanning."
+          "text": "A game that isn't in the published catalogs: open <code>/app/admin</code>, sync its card catalog and wait for vectorization to finish, then add the game in Games Manager and choose its fields using a synced sample card.",
+          "title": "Add a game that isn't published"
         },
         "admins": {
-          "text": "Optional: make another user platform admin. There's no screen for it yet."
+          "text": "Optional: make another user platform admin. There's no screen for it yet.",
+          "title": "Add another platform admin"
+        },
+        "catalogs": {
+          "text": "Setup already installed the games you picked. Run this any time to add more games or languages. Catalogs arrive ready to scan, so nothing is synced or vectorized on your machine.",
+          "title": "Add more card games",
+          "expect": "<code>Card catalogs are ready.</code> at the end, or <code>Nothing to add.</code> when every game you picked is already installed."
+        },
+        "catalogsCoolify": {
+          "text": "Install card catalogs: open the <code>server</code> container's terminal and run this with the games and languages you want. <code>--list</code> shows what is published.",
+          "title": "Install card catalogs"
         }
       }
     },
     "prices": {
-      "label": "Prices",
-      "title": "Schedule price sync",
-      "description": "Prices come from TCGplayer, Cardmarket and Card Kingdom. Sync once a day, never more often: sources block installs that poll harder.",
+      "label": "Updates",
+      "title": "Prices and card updates",
+      "description": "Prices come from TCGplayer, Cardmarket and Card Kingdom, and the card catalogs are republished every night. Update once a day, never more often: sources block installs that poll harder.",
       "steps": {
-        "cron": {
-          "text": "Add this with <code>crontab -e</code>, replacing <code>/opt/mault</code> with your <code>docker-compose.yml</code> folder.",
-          "note": "Failed runs aren't retried. The next daily run catches up."
-        },
-        "firstPull": {
-          "text": "After your first game sync, run the command once by hand. Cards have no price until then. Logs go to <code>/var/log/mault-prices.log</code>."
+        "nightly": {
+          "text": "If you turned on daily updates, Mault refreshes your card catalogs and then prices once a day at the hour you picked. Setup also pulls prices once right after installing your games. This shows the log of those updates.",
+          "note": "A failed run isn't retried: the next day's run catches up. Rerun setup to change the hour.",
+          "title": "Check the daily updates"
         },
         "coolify": {
           "text": "In <code>Scheduled Tasks</code>, add this command with container <code>server</code> and frequency <code>0 4 * * *</code>.",
-          "note": "After your first game sync, run it once from the <code>server</code> terminal. Failed runs aren't retried."
+          "note": "After your first game sync, run it once from the <code>server</code> terminal. Failed runs aren't retried.",
+          "title": "Schedule the price sync"
+        },
+        "coolifyCatalogs": {
+          "text": "Add a second task with this command and frequency <code>30 3 * * *</code>, so card catalogs update before prices.",
+          "title": "Schedule the catalog update"
         }
       }
     },
     "optional": {
       "label": "Extras",
       "title": "Optional features",
-      "description": "Each stays off until its variables are set. Restart or redeploy after changes.",
+      "description": "Turn these on when you need them. Settings go in .env in Mault's folder or in Coolify's environment. Then start Mault again or redeploy.",
       "steps": {
         "discord": {
-          "text": "Discord bot: set <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> and <code>BOT_API_SECRET</code>, then start with the bot profile."
+          "text": "Discord bot: rerun setup and answer yes to the Discord question.",
+          "title": "Add the Discord bot"
         },
         "discordCoolify": {
-          "text": "Discord bot: set <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> and <code>BOT_API_SECRET</code>, then redeploy."
+          "text": "Discord bot: set <code>DISCORD_BOT_TOKEN</code>, <code>DISCORD_CLIENT_ID</code> and <code>BOT_API_SECRET</code>, then redeploy.",
+          "title": "Add the Discord bot"
         },
         "storage": {
-          "text": "File storage: point <code>SCAN_IMAGE_BUCKET</code> and the <code>AWS_*</code> variables at any S3-compatible bucket. Otherwise files are kept in Postgres."
+          "text": "File storage: point <code>SCAN_IMAGE_BUCKET</code> and the <code>AWS_*</code> variables at any S3-compatible bucket, such as Neon's object storage. Otherwise scan photos are kept in the database.",
+          "title": "Keep scan photos in a bucket"
         },
         "email": {
-          "text": "Email: set <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> for password resets and invites. Otherwise invites are link-only."
+          "text": "Email: rerun setup and answer yes to the Resend question to send password resets and invites. Otherwise invites are link-only.",
+          "title": "Send email"
+        },
+        "emailCoolify": {
+          "text": "Email: set <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> for password resets and invites. Otherwise invites are link-only.",
+          "title": "Send email"
         },
         "wifi": {
-          "text": "Wi-Fi sorters: set <code>SORTER_LINK_URL</code> (or <code>API_URL</code>) to an address the sorter board can reach."
+          "text": "Wi-Fi sorters: set <code>SORTER_LINK_URL</code> (or <code>API_URL</code>) to an address the sorter board can reach.",
+          "title": "Let Wi-Fi sorters reach Mault"
         }
       }
     },
@@ -244,25 +255,34 @@
       "description": "Stay current and protect your data.",
       "steps": {
         "migrateNeon": {
-          "text": "Before each update, pull the latest code and run the Neon migrations."
+          "text": "Before each update, pull the latest code and run the Neon migrations.",
+          "title": "Migrate Neon before updating"
         },
         "update": {
-          "text": "Pull and rebuild. Migrations run on start-up."
+          "text": "Install the newest Mault. It downloads the new images, updates the database and restarts.",
+          "title": "Update Mault"
         },
         "updateCoolify": {
-          "text": "Redeploy. Coolify fetches the latest compose file and pulls the current image for your tag."
+          "text": "Redeploy. Coolify fetches the latest compose file and pulls the current image for your tag.",
+          "title": "Update Mault"
         },
         "backup": {
-          "text": "Back up the <code>mault-postgres</code> volume regularly."
+          "text": "Save a database backup to a file. Keep <code>.env</code> with it.",
+          "title": "Back up the database"
         },
         "backupCoolify": {
-          "text": "Keep the <code>mault-postgres</code> volume across redeploys and back it up regularly."
+          "text": "Keep the <code>mault-postgres</code> volume across redeploys and back it up regularly.",
+          "title": "Back up the database volume"
         },
         "backupNeon": {
           "text": "Neon holds your data. Use its restore window and branches as backups."
         },
         "secrets": {
           "text": "Don't rotate secrets casually. A new <code>OWN_AUTH_TOKEN_PEPPER</code> signs everyone out, and changing <code>POSTGRES_PASSWORD</code> doesn't update the existing database."
+        },
+        "uninstall": {
+          "text": "To remove Mault completely, run this. After you type delete, it removes the containers, images, the built-in database and setup's files. A Neon database is left alone.",
+          "title": "Remove Mault"
         }
       }
     },
@@ -272,53 +292,64 @@
       "description": "Coolify runs the published images, so nothing builds on your server.",
       "steps": {
         "compose": {
-          "text": "Create <code>+ New</code> > <code>Public Repository</code> with this URL, branch <code>master</code>, build pack <code>Docker Compose</code> and compose file <code>/docker-compose-coolify.yml</code>."
+          "text": "Create <code>+ New</code> > <code>Public Repository</code> with this URL, branch <code>master</code>, build pack <code>Docker Compose</code> and compose file <code>/docker-compose-coolify.yml</code>.",
+          "title": "Create the resource"
         },
         "images": {
           "text": "These images are pulled. Set <code>MAULT_IMAGE_TAG</code> (for example <code>v1.2.3</code>) to pin a version. The default is <code>latest</code>."
         },
         "env": {
           "text": "In the environment, set <code>WEB_URL</code> to your public origin without a trailing slash, and give <code>POSTGRES_PASSWORD</code>, <code>IMPERSONATION_SECRET</code>, <code>OWN_AUTH_TOKEN_PEPPER</code> and <code>MONITOR_LINK_SECRET</code> each its own random value.",
-          "note": "Leave <code>VITE_API_URL</code> and the Neon variables empty."
+          "note": "Leave <code>VITE_API_URL</code> and the Neon variables empty.",
+          "title": "Set the environment"
         },
         "envNeon": {
           "text": "In the environment, set these values, <code>WEB_URL</code> (no trailing slash) and your Neon values. Also give <code>POSTGRES_PASSWORD</code>, <code>IMPERSONATION_SECRET</code>, <code>OWN_AUTH_TOKEN_PEPPER</code> and <code>MONITOR_LINK_SECRET</code> each its own random value, since the compose file requires them.",
-          "note": "Neon only accepts encrypted connections, hence <code>DATABASE_SSL=true</code>."
+          "note": "Neon only accepts encrypted connections, hence <code>DATABASE_SSL=true</code>.",
+          "title": "Set the environment"
         },
         "domain": {
-          "text": "Assign your domain to the <code>web</code> service on port 80, such as <code>https://mault.example.com:80</code>."
+          "text": "Assign your domain to the <code>web</code> service on port 80, such as <code>https://mault.example.com:80</code>.",
+          "title": "Assign your domain"
         },
         "deploy": {
-          "text": "Deploy. The bot stays idle until its Discord variables are set."
+          "text": "Deploy. The bot stays idle until its Discord variables are set.",
+          "title": "Deploy"
         }
       }
     },
     "neon": {
       "label": "Neon",
       "title": "Set up Neon",
-      "description": "Neon hosts the database, sign-in and file storage. The containers never migrate Neon, so you run the migrations yourself.",
+      "description": "Neon hosts the database, sign-in and file storage.",
       "steps": {
         "project": {
-          "text": "Create a project at <code>console.neon.tech</code> and run this in its SQL editor."
+          "text": "Create a project at <code>console.neon.tech</code> and run this in its SQL editor.",
+          "title": "Create a Neon project"
         },
         "auth": {
-          "text": "Enable Neon Auth (Dashboard > Auth) before migrating."
+          "text": "Turn on Neon Auth (Dashboard > Auth) before Mault starts for the first time: the database rules use it.",
+          "title": "Turn on Neon Auth"
         },
         "urls": {
-          "text": "Copy the pooled connection string (<code>DATABASE_URL</code>), the auth URL (<code>NEON_AUTH_URL</code> and <code>VITE_NEON_AUTH_URL</code>) and the Data API URL (<code>VITE_NEON_DATA_API_URL</code>)."
+          "text": "Copy the pooled connection string (<code>DATABASE_URL</code>), the auth URL (<code>NEON_AUTH_URL</code> and <code>VITE_NEON_AUTH_URL</code>) and the Data API URL (<code>VITE_NEON_DATA_API_URL</code>).",
+          "title": "Copy your Neon addresses"
         },
         "storage": {
-          "text": "Create a bucket in Neon's object storage and copy its name, S3 endpoint, region and keys into <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>."
+          "text": "Create a bucket in Neon's object storage and copy its name, S3 endpoint, region and keys into <code>SCAN_IMAGE_BUCKET</code>, <code>AWS_ENDPOINT_URL_S3</code>, <code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>.",
+          "title": "Create a storage bucket"
         },
         "envCompose": {
-          "text": "Paste these values into <code>.env</code>."
+          "text": "Keep these values ready. Setup asks for them and sets up the database for you."
         },
         "clone": {
-          "text": "On a machine with Node.js, clone the repository, copy the Neon example config and set <code>DATABASE_URL</code>."
+          "text": "On a machine with Node.js, clone the repository, copy the Neon example config and set <code>DATABASE_URL</code>.",
+          "title": "Clone the repository"
         },
         "migrate": {
-          "text": "Run the migrations.",
-          "note": "Repeat this before every update."
+          "text": "Run the migrations. The containers never migrate Neon.",
+          "note": "Repeat this before every update.",
+          "title": "Run the migrations"
         }
       }
     },
@@ -342,7 +373,8 @@
         },
         "bluetooth": {
           "text": "For host Bluetooth, use a BLE-capable sorter and a board with a BLE adapter. Mault includes BlueZ and the Python Bleak package. Open Connect Bluetooth in the sorter menu, search for your sorter and select it.",
-          "note": "The API owns the Bluetooth connection, so it works from remote browsers and during headless scans. Keep the sorter nearby and advertising, and disconnect other clients before connecting. Web Bluetooth instead uses the browser computer’s adapter."
+          "note": "The API owns the Bluetooth connection, so it works from remote browsers and during headless scans. Keep the sorter nearby and advertising, and disconnect other clients before connecting. Web Bluetooth instead uses the browser computer’s adapter.",
+          "title": "Connect a Bluetooth sorter"
         }
       }
     },
@@ -353,19 +385,23 @@
       "steps": {
         "flash": {
           "text": "Download <code>mault-pi.img.xz</code> from the latest Pi release and flash it to the microSD card with Raspberry Pi Imager. Imager offers no OS customisation for this image, so skip that screen.",
-          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. Once linked, the board installs the newest Mault on its own."
+          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. Once linked, the board installs the newest Mault on its own.",
+          "title": "Flash the microSD card"
         },
         "config": {
           "text": "Before the first boot, open the card's <code>bootfs</code> drive on any computer and fill in <code>mault-config.txt</code>. Keep <code>hosting=mault.xyz</code>, then add your Wi-Fi details, and optionally a username and password with <code>ssh=yes</code> for terminal access.",
-          "note": "On Ethernet you can skip this step: linking needs only a browser. No way to edit the file? Skip it too: a board that starts without a network opens a Wi-Fi network called Mault-Setup-XXXX. Join it from your phone and choose your Wi-Fi there. Choose any username except mault-service. The board applies the file on every boot and erases the passwords from it."
+          "note": "On Ethernet you can skip this step: linking needs only a browser. No way to edit the file? Skip it too: a board that starts without a network opens a Wi-Fi network called Mault-Setup-XXXX. Join it from your phone and choose your Wi-Fi there. Choose any username except mault-service. The board applies the file on every boot and erases the passwords from it.",
+          "title": "Fill in mault-config.txt"
         },
         "boot": {
           "text": "Put the card in the Pi and power it on. The first boot takes a few minutes. If a PCA9685 servo driver answers on the I2C header, Mault controls the sorter directly (GPIO); otherwise it waits for a USB or Bluetooth sorter.",
-          "note": "Change this later with sudo mault sorter usb or sudo mault sorter builtin."
+          "note": "Change this later with sudo mault sorter usb or sudo mault sorter builtin.",
+          "title": "Start the board"
         },
         "installOther": {
           "text": "On another arm64 board, or a Raspberry Pi that already runs Raspberry Pi OS, run this command over SSH. It installs the latest release linked to mault.xyz, then asks how the sorter is connected.",
-          "note": "A board that already keeps cards in its own database stays that way when you reinstall. Switch it with sudo mault hosting mault.xyz."
+          "note": "A board that already keeps cards in its own database stays that way when you reinstall. Switch it with sudo mault hosting mault.xyz.",
+          "title": "Install on another board"
         }
       }
     },
@@ -376,17 +412,23 @@
       "steps": {
         "open": {
           "text": "Open <code>http://mault.local</code> on a phone or computer on the same network. It shows the board's link code and walks you through the steps below.",
-          "note": "If mault.local doesn't load, use the board's IP address from your router. The code is only shown on your own network, and only until the board is linked."
+          "note": "If mault.local doesn't load, use the board's IP address from your router. The code is only shown on your own network, and only until the board is linked.",
+          "title": "Open mault.local"
         },
         "signIn": {
-          "text": "Select Sign in to Mault and sign in as an owner or admin of your organization."
+          "text": "Select Sign in to Mault and sign in as an owner or admin of your organization.",
+          "title": "Sign in to Mault"
         },
         "enterCode": {
           "text": "Back on the board's page, select Link this sorter. Mault opens Settings, Raspberry Pis with the code filled in. Name the sorter and select Link.",
-          "note": "The code changes every few minutes. You can also type it in yourself under Settings, Raspberry Pis, Link a Raspberry Pi."
+          "note": "The code changes every few minutes. You can also type it in yourself under Settings, Raspberry Pis, Link a Raspberry Pi.",
+          "title": "Link the sorter"
         },
         "terminal": {
-          "text": "Over SSH, this command shows the link code or, once linked, the link status."
+          "text": "Over SSH, this command shows the link code or, once linked, the link status.",
+          "title": "Check the link over SSH",
+          "expect": "the link code to enter, or once the board is linked, <code>Linked to Mault as</code> followed by the sorter's name.",
+          "troubleshoot": "<code>Mault is not answering yet</code>: the board is still starting, so wait a minute and check it with <code>sudo mault status</code>. <code>Waiting for a link code</code>: check the board's network connection, then run <code>sudo mault link</code> again."
         }
       }
     },
@@ -396,15 +438,18 @@
       "description": "Scan from any computer or phone signed in to Mault. Your games, card data and prices are already there.",
       "steps": {
         "select": {
-          "text": "Open the scanner and pick the linked Pi in the sorter menu. The scanner shows the Pi's webcam, and cards appear in the card grid as the Pi saves them."
+          "text": "Open the scanner and pick the linked Pi in the sorter menu. The scanner shows the Pi's webcam, and cards appear in the card grid as the Pi saves them.",
+          "title": "Pick the Pi in the scanner"
         },
         "calibrate": {
           "text": "Calibrate the sorter from the scanner or the calibration pages, as with any other sorter.",
-          "note": "The Pi lends its sorter to the calibration pages only while no scan is running."
+          "note": "The Pi lends its sorter to the calibration pages only while no scan is running.",
+          "title": "Calibrate the sorter"
         },
         "scan": {
           "text": "Choose a collection and start the scan. The Pi feeds, photographs, identifies and routes each card itself.",
-          "note": "The scan keeps running on the Pi when you close the browser. Stop it from the scanner or from Settings, Raspberry Pis."
+          "note": "The scan keeps running on the Pi when you close the browser. Stop it from the scanner or from Settings, Raspberry Pis.",
+          "title": "Start a scan"
         }
       }
     },
@@ -415,18 +460,22 @@
       "steps": {
         "update": {
           "text": "When Settings, Raspberry Pis shows an update for the board, stop its scan and select Update. Over SSH, this command does the same.",
-          "note": "The board restarts and is back online in a few minutes. If the new version doesn't start, it goes back to the previous one automatically."
+          "note": "The board restarts and is back online in a few minutes. If the new version doesn't start, it goes back to the previous one automatically.",
+          "title": "Update the board"
         },
         "osUpdates": {
-          "text": "Operating system security updates install automatically every day without restarting the board, so a scan is never cut off. Boards installed before this was added turn them on with this command."
+          "text": "Operating system security updates install automatically every day without restarting the board, so a scan is never cut off. Boards installed before this was added turn them on with this command.",
+          "title": "Turn on security updates"
         },
         "relink": {
           "text": "To move the board to another organization, remove it under Settings, Raspberry Pis. It shows a new link code on mault.local, and this command shows it too.",
-          "note": "Cards it already scanned stay in the old organization."
+          "note": "Cards it already scanned stay in the old organization.",
+          "title": "Move the board to another organization"
         },
         "selfHost": {
           "text": "To keep cards and accounts on the board instead, switch it to self-hosting.",
-          "note": "Cards already in your Mault account stay there. sudo mault hosting mault.xyz switches back."
+          "note": "Cards already in your Mault account stay there. sudo mault hosting mault.xyz switches back.",
+          "title": "Switch to self-hosting"
         }
       }
     },
@@ -437,19 +486,23 @@
       "steps": {
         "flash": {
           "text": "Download <code>mault-pi.img.xz</code> from the latest Pi release and flash it to the microSD card with Raspberry Pi Imager. Imager offers no OS customisation for this image, so skip that screen.",
-          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. The image is built with every release. If Mault shows an update later, use Update Mault in the app, or run sudo mault update."
+          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. The image is built with every release. If Mault shows an update later, use Update Mault in the app, or run sudo mault update.",
+          "title": "Flash the microSD card"
         },
         "config": {
           "text": "Before the first boot, open the card's <code>bootfs</code> drive on any computer and fill in <code>mault-config.txt</code>: <code>hosting=self</code> to keep cards on this board, a username and password for an administrator account, <code>ssh=yes</code> for terminal access, and your Wi-Fi details.",
-          "note": "Choose any username except mault-service, which Mault uses for its own services. The board applies the file on every boot, erases the passwords from it and writes the result on its Status line, so the same file also resets a forgotten password."
+          "note": "Choose any username except mault-service, which Mault uses for its own services. The board applies the file on every boot, erases the passwords from it and writes the result on its Status line, so the same file also resets a forgotten password.",
+          "title": "Fill in mault-config.txt"
         },
         "boot": {
           "text": "Put the card in the Pi and power it on. The first boot takes a few minutes while Mault creates its database and secrets. If a PCA9685 servo driver answers on the I2C header, Mault controls the sorter directly (GPIO); otherwise it waits for a USB or Bluetooth sorter.",
-          "note": "Change this later with sudo mault sorter usb or sudo mault sorter builtin."
+          "note": "Change this later with sudo mault sorter usb or sudo mault sorter builtin.",
+          "title": "Start the board"
         },
         "installOther": {
           "text": "On another arm64 board, or a Raspberry Pi that already runs Raspberry Pi OS, run this command over SSH. It installs the system packages and the latest release with a database on this board, then asks how the sorter is connected.",
-          "note": "If the board has a ~/mault checkout from the old installer, its settings, accounts, cards and calibration are kept and its old services are turned off."
+          "note": "If the board has a ~/mault checkout from the old installer, its settings, accounts, cards and calibration are kept and its old services are turned off.",
+          "title": "Install on another board"
         },
         "services": {
           "text": "Mault runs as the mault-service account and starts automatically at boot. The web app is served on port 80 and port 8080; the API, camera helper and controller only listen on the board itself.",
@@ -471,17 +524,22 @@
       "steps": {
         "address": {
           "text": "Open <code>http://mault.local</code> in a browser on the same network. If that does not load, use the board's IP address instead, which this command shows.",
-          "note": "Port 8080 also works. Remote browsers reach the API through the web app; they do not need access to any other port."
+          "note": "Port 8080 also works. Remote browsers reach the API through the web app; they do not need access to any other port.",
+          "title": "Open Mault",
+          "expect": "<code>Open Mault in a browser on this network:</code> followed by the board's <code>.local</code> address and its IP addresses."
         },
         "account": {
-          "text": "Sign up on your own installation. The first account becomes platform admin with a Home organization."
+          "text": "Sign up on your own installation. The first account becomes platform admin with a Home organization.",
+          "title": "Create your account"
         },
         "game": {
           "text": "Open <code>/app/admin</code> and sync your game’s card catalog first. Wait for vectorization to finish, then add the game in Games Manager and choose its fields using a synced sample card. Complete these steps before scanning.",
-          "note": "On a Pi host, “Start on this computer” uses your browser computer to vectorize missing card images. Keep the admin page open until it finishes. Live scans identify cards on the host."
+          "note": "On a Pi host, “Start on this computer” uses your browser computer to vectorize missing card images. Keep the admin page open until it finishes. Live scans identify cards on the host.",
+          "title": "Sync your first game"
         },
         "scan": {
-          "text": "Open the scanner and calibrate your sorter. GPIO mode attaches the built-in sorter automatically; external-controller mode lets you connect the sorter over USB or host Bluetooth. The camera helper owns the USB webcam, so remote browsers do not need camera permission for it."
+          "text": "Open the scanner and calibrate your sorter. GPIO mode attaches the built-in sorter automatically; external-controller mode lets you connect the sorter over USB or host Bluetooth. The camera helper owns the USB webcam, so remote browsers do not need camera permission for it.",
+          "title": "Calibrate and start scanning"
         }
       }
     },
@@ -492,10 +550,14 @@
       "steps": {
         "firstPull": {
           "text": "Pull prices once after your first game sync.",
-          "note": "Cards have no price until the first pull. Avoid repeated manual runs; price sources can block excessive requests."
+          "note": "Cards have no price until the first pull. Avoid repeated manual runs; price sources can block excessive requests.",
+          "title": "Pull prices once",
+          "expect": "<code>Prices refreshed.</code> once the run finishes."
         },
         "check": {
-          "text": "Check when the next daily run is scheduled."
+          "text": "Check when the next daily run is scheduled.",
+          "title": "Check the next price run",
+          "expect": "a row for <code>mault-prices.timer</code> with the date and time of its next run."
         }
       }
     },
@@ -506,31 +568,70 @@
       "steps": {
         "update": {
           "text": "Finish scanning, disconnect the sorter and stop database syncs, then select Update Mault in the app or run this command. It downloads the new release, restarts Mault and migrates the database. Refresh your browsers when it finishes.",
-          "note": "If the new version does not start, the updater goes back to the previous version automatically."
+          "note": "If the new version does not start, the updater goes back to the previous version automatically.",
+          "title": "Update Mault"
         },
         "reinstall": {
           "text": "Boards installed from Pi release 1.0.209 or older must run the installer once more over SSH before they can update. Until then, sudo mault update and the update banner in the app point you here.",
-          "note": "Those releases were writable by the mault-service account, so the installer deletes them and installs fresh ones. Settings, accounts, cards and calibration stay."
+          "note": "Those releases were writable by the mault-service account, so the installer deletes them and installs fresh ones. Settings, accounts, cards and calibration stay.",
+          "title": "Reinstall boards from older releases"
         },
         "osUpdates": {
-          "text": "Operating system security updates install automatically every day without restarting the board, so a scan is never cut off. When one needs a restart, admins see a banner in the app; restart with sudo reboot when no scan is running. Boards installed before this was added turn the updates on with this command."
+          "text": "Operating system security updates install automatically every day without restarting the board, so a scan is never cut off. When one needs a restart, admins see a banner in the app; restart with sudo reboot when no scan is running. Boards installed before this was added turn the updates on with this command.",
+          "title": "Turn on security updates"
         },
         "hosting": {
           "text": "To move this board to your Mault account at mault.xyz later, run this command and enter the code it shows under Settings, Raspberry Pis.",
-          "note": "Cards already scanned stay in this board's database and don't move to your account. sudo mault hosting self switches back."
+          "note": "Cards already scanned stay in this board's database and don't move to your account. sudo mault hosting self switches back.",
+          "title": "Move the board to your Mault account"
         },
         "backup": {
           "text": "Back up Postgres regularly.",
-          "note": "Also keep secure copies of /var/lib/mault/.env and, in direct mode, /var/lib/mault/.pi-controller/calibration.json."
+          "note": "Also keep secure copies of /var/lib/mault/.env and, in direct mode, /var/lib/mault/.pi-controller/calibration.json.",
+          "title": "Back up the database"
         }
       }
     }
   },
   "commands": {
     "label": "Commands",
-    "title": "Commands on the board",
-    "description": "Sign in over SSH with the username from <code>mault-config.txt</code>, for example <code>ssh username@mault.local</code>, and run these. Only the commands that fit your setup are listed.",
+    "board": {
+      "title": "Commands on the board",
+      "description": "Sign in over SSH with the username from <code>mault-config.txt</code>, for example <code>ssh username@mault.local</code>, and run these. Only the commands that fit your setup are listed."
+    },
+    "cli": {
+      "title": "Setup command reference",
+      "description": "Run these inside Mault's folder, or add <code>--dir</code> and its path."
+    },
     "groups": {
+      "cliRun": {
+        "title": "Check and control",
+        "commands": {
+          "status": "Shows which parts of Mault are running.",
+          "logs": "Follows a service's log. Use <code>web</code>, <code>postgres</code> or <code>jobs</code> instead of <code>server</code> for the others.",
+          "start": "Starts Mault again after a stop or a change to <code>.env</code>.",
+          "stop": "Stops Mault. Your data stays."
+        }
+      },
+      "cliChange": {
+        "title": "Change and update",
+        "commands": {
+          "setup": "Asks the setup questions again, with your current answers filled in.",
+          "catalogs": "Adds card games or languages.",
+          "catalogsList": "Shows the published card catalogs and which ones are installed.",
+          "catalogsUpdate": "Downloads newer versions of your installed catalogs now. Daily updates do this for you.",
+          "update": "Installs the newest Mault and restarts it.",
+          "updateTag": "Runs a specific version instead, such as <code>v1.2.3</code>. Use <code>latest</code> to go back to the newest release."
+        }
+      },
+      "cliData": {
+        "title": "Data",
+        "commands": {
+          "backup": "Saves the database to a file. Keep <code>.env</code> with it.",
+          "uninstall": "Deletes Mault: containers, images, the built-in database and setup's files. It asks you to type delete first.",
+          "help": "Lists every command."
+        }
+      },
       "check": {
         "title": "Check on Mault",
         "commands": {
@@ -587,5 +688,14 @@
         }
       }
     }
+  },
+  "guide": {
+    "expectedResult": "You should see:",
+    "troubleshooting": "Didn't work?"
+  },
+  "complete": {
+    "title": "You're all set",
+    "description": "Every step is ticked. Your setup choices are saved in this page's address, so bookmark it to come back to your guide.",
+    "commands": "Open the command reference"
   }
 }

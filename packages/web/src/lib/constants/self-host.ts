@@ -22,6 +22,8 @@ import {
 
 export const SELF_HOST_PATH = MARKETING_PAGE_PATHS.selfHost;
 
+export const SELF_HOST_COMPLETION_ANCHOR = "self-host-complete";
+
 export const SELF_HOST_SETUP_ANCHOR = "setup";
 
 export const SELF_HOST_COMMANDS_ANCHOR = "commands";
@@ -68,7 +70,9 @@ export const SELF_HOST_AUTH_OPTIONS: SelfHostOption<SelfHostAuth>[] = [
   { value: "local", icon: IconDatabase },
 ];
 
-export const SELF_HOST_PRICE_CRON = `0 4 * * * cd /opt/mault && docker compose exec -T server sh -c 'if [ "$AUTH_PROVIDER" = local ]; then export DATABASE_URL="\${DATABASE_URL:-postgresql://mault:$POSTGRES_PASSWORD@postgres:5432/mault}" DATABASE_SSL="\${DATABASE_SSL:-false}"; fi; exec node packages/server/dist/scripts/sync-prices.js' >> /var/log/mault-prices.log 2>&1`;
+const SELF_HOST_CLI = "npx @maultxyz/mault";
+
+const IMPORT_CARD_CATALOGS = "node packages/server/dist/scripts/import-card-catalogs.js";
 
 export const SELF_HOST_PI_RELEASE_URL = `${REPO_URL}/releases/tag/pi-latest`;
 
@@ -87,16 +91,23 @@ const NEON_MIGRATE = "pnpm --filter @magic-vault/server db:migrate";
 export const SELF_HOST_SECTIONS: SelfHostSection[] = [
   {
     key: "requirements",
+    kind: "prerequisites",
     steps: [
       {
         key: "docker",
         code: "docker compose version",
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
         when: { host: "compose" },
       },
-      { key: "git", when: { host: "compose" } },
+      { key: "nodeNpx", when: { host: "compose" } },
       { key: "coolify", when: { host: "coolify" } },
       { key: "neonAccount", when: { auth: "neon" } },
-      { key: "node", code: "corepack enable", when: { auth: "neon" } },
+      {
+        key: "node",
+        code: "corepack enable",
+        when: { auth: "neon", host: "coolify" },
+      },
       { key: "piBoard", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "piCard", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "piWebcam", when: { host: SELF_HOST_BOARD_HOSTS } },
@@ -116,51 +127,40 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     ],
   },
   {
-    key: "configure",
-    when: { host: "compose" },
-    steps: [
-      { key: "clone", code: `git clone ${REPO_URL}.git\ncd mault` },
-      {
-        key: "env",
-        code: "cp .env.docker.example .env",
-        when: { auth: "local" },
-      },
-      {
-        key: "envNeon",
-        code: "cp .env.neon.example .env",
-        when: { auth: "neon" },
-      },
-      {
-        key: "secrets",
-        code: "openssl rand -hex 32",
-        hasNote: true,
-        when: { auth: "local" },
-      },
-      {
-        key: "secretsNeon",
-        code: "openssl rand -hex 32",
-        when: { auth: "neon" },
-      },
-      { key: "webUrl", when: { auth: "local" } },
-      { key: "webUrlNeon", when: { auth: "neon" } },
-      { key: "userAgent" },
-    ],
-  },
-  {
     key: "neon",
     when: { auth: "neon" },
     steps: [
       { key: "project", code: "CREATE EXTENSION IF NOT EXISTS vector;" },
       { key: "auth" },
       { key: "urls" },
-      { key: "storage" },
-      { key: "envCompose", when: { host: "compose" } },
+      { key: "storage", when: { host: "coolify" } },
+      { key: "envCompose", kind: "info", when: { host: "compose" } },
       {
         key: "clone",
         code: `git clone ${REPO_URL}.git\ncd mault\ncp .env.neon.example .env`,
         when: { host: "coolify" },
       },
-      { key: "migrate", code: `pnpm install\n${NEON_MIGRATE}`, hasNote: true },
+      {
+        key: "migrate",
+        code: `pnpm install\n${NEON_MIGRATE}`,
+        hasNote: true,
+        when: { host: "coolify" },
+      },
+    ],
+  },
+  {
+    key: "configure",
+    when: { host: "compose" },
+    steps: [
+      {
+        key: "wizard",
+        code: `${SELF_HOST_CLI} setup`,
+        hasNote: true,
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
+      },
+      { key: "answers", kind: "info" },
+      { key: "files", kind: "info" },
     ],
   },
   {
@@ -170,6 +170,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "compose", code: REPO_URL },
       {
         key: "images",
+        kind: "info",
         code: "ghcr.io/maultxyz/mault-server\nghcr.io/maultxyz/mault-web\nghcr.io/maultxyz/mault-bot",
       },
       {
@@ -192,36 +193,32 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "start",
     when: { host: "compose" },
     steps: [
-      { key: "up", code: "docker compose up --build -d" },
       {
-        key: "logs",
-        code: "docker compose logs -f server",
-        when: { auth: "local" },
+        key: "status",
+        code: `${SELF_HOST_CLI} status`,
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
       },
-      {
-        key: "logsNeon",
-        code: "docker compose logs -f server",
-        when: { auth: "neon" },
-      },
-      { key: "ports", when: { auth: "local" } },
-      { key: "portsNeon", when: { auth: "neon" } },
+      { key: "logs", code: `${SELF_HOST_CLI} logs server` },
     ],
   },
   {
     key: "piHardware",
     when: { host: SELF_HOST_BOARD_HOSTS },
     steps: [
-      { key: "gpio", when: { sorter: "gpio" } },
+      { key: "gpio", kind: "info", when: { sorter: "gpio" } },
       {
         key: "raspberry",
+        kind: "info",
         when: { sorter: "gpio", board: "raspberry-pi" },
       },
       {
         key: "orange",
+        kind: "info",
         hasNote: true,
         when: { sorter: "gpio", board: "orange-pi-zero4" },
       },
-      { key: "usb", when: { sorter: "usb" } },
+      { key: "usb", kind: "info", when: { sorter: "usb" } },
       { key: "bluetooth", hasNote: true, when: { sorter: "usb" } },
     ],
   },
@@ -256,7 +253,12 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "open", hasNote: true },
       { key: "signIn" },
       { key: "enterCode", hasNote: true },
-      { key: "terminal", code: "sudo mault link" },
+      {
+        key: "terminal",
+        code: "sudo mault link",
+        hasExpectedResult: true,
+        hasTroubleshooting: true,
+      },
     ],
   },
   {
@@ -300,16 +302,21 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: SELF_HOST_PI_INSTALL_COMMAND,
         hasNote: true,
       },
-      { key: "services", hasNote: true },
-      { key: "security" },
-      { key: "settings", hasNote: true },
+      { key: "services", kind: "info", hasNote: true },
+      { key: "security", kind: "info" },
+      { key: "settings", kind: "info", hasNote: true },
     ],
   },
   {
     key: "piOpen",
     when: { host: "pi" },
     steps: [
-      { key: "address", code: "sudo mault urls", hasNote: true },
+      {
+        key: "address",
+        code: "sudo mault urls",
+        hasNote: true,
+        hasExpectedResult: true,
+      },
       { key: "account" },
       { key: "game", hasNote: true },
       { key: "scan" },
@@ -319,10 +326,16 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     key: "piPrices",
     when: { host: "pi" },
     steps: [
-      { key: "firstPull", code: "sudo mault prices", hasNote: true },
+      {
+        key: "firstPull",
+        code: "sudo mault prices",
+        hasNote: true,
+        hasExpectedResult: true,
+      },
       {
         key: "check",
         code: "sudo systemctl --user -M mault-service@ list-timers mault-prices.timer",
+        hasExpectedResult: true,
       },
     ],
   },
@@ -356,6 +369,17 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: "UPDATE neon_auth.user SET role = 'admin'\nWHERE email = 'you@example.com';",
         when: { auth: "neon" },
       },
+      {
+        key: "catalogs",
+        code: `${SELF_HOST_CLI} catalogs`,
+        hasExpectedResult: true,
+        when: { host: "compose" },
+      },
+      {
+        key: "catalogsCoolify",
+        code: `${IMPORT_CARD_CATALOGS} --games=mtg --languages=en`,
+        when: { host: "coolify" },
+      },
       { key: "game" },
       {
         key: "admins",
@@ -369,16 +393,20 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     when: { host: ["compose", "coolify"] },
     steps: [
       {
-        key: "cron",
-        code: SELF_HOST_PRICE_CRON,
+        key: "nightly",
+        code: `${SELF_HOST_CLI} logs jobs`,
         hasNote: true,
         when: { host: "compose" },
       },
-      { key: "firstPull", when: { host: "compose" } },
       {
         key: "coolify",
         code: "node packages/server/dist/scripts/sync-prices.js",
         hasNote: true,
+        when: { host: "coolify" },
+      },
+      {
+        key: "coolifyCatalogs",
+        code: `${IMPORT_CARD_CATALOGS} --update`,
         when: { host: "coolify" },
       },
     ],
@@ -389,12 +417,17 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
     steps: [
       {
         key: "discord",
-        code: "docker compose --profile bot up --build -d",
+        code: `${SELF_HOST_CLI} setup`,
         when: { host: "compose" },
       },
       { key: "discordCoolify", when: { host: "coolify" } },
-      { key: "storage", when: { auth: "local" } },
-      { key: "email", when: { auth: "local" } },
+      { key: "storage" },
+      {
+        key: "email",
+        code: `${SELF_HOST_CLI} setup`,
+        when: { host: "compose", auth: "local" },
+      },
+      { key: "emailCoolify", when: { host: "coolify", auth: "local" } },
       { key: "wifi" },
     ],
   },
@@ -405,32 +438,73 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       {
         key: "migrateNeon",
         code: `git pull\npnpm install\n${NEON_MIGRATE}`,
-        when: { auth: "neon" },
+        when: { host: "coolify", auth: "neon" },
       },
       {
         key: "update",
-        code: "git pull\ndocker compose up --build -d",
+        code: `${SELF_HOST_CLI} update`,
         when: { host: "compose" },
       },
       { key: "updateCoolify", when: { host: "coolify" } },
       {
         key: "backup",
-        code: "docker compose exec -T postgres pg_dump -U mault mault > mault-backup.sql",
+        code: `${SELF_HOST_CLI} backup`,
         when: { host: "compose", auth: "local" },
       },
       {
         key: "backupCoolify",
         when: { host: "coolify", auth: "local" },
       },
-      { key: "backupNeon", when: { auth: "neon" } },
-      { key: "secrets", when: { auth: "local" } },
+      { key: "backupNeon", kind: "info", when: { auth: "neon" } },
+      { key: "secrets", kind: "info", when: { auth: "local" } },
+      {
+        key: "uninstall",
+        code: `${SELF_HOST_CLI} uninstall`,
+        when: { host: "compose" },
+      },
     ],
   },
 ];
 
 export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   {
+    key: "cliRun",
+    when: { host: "compose" },
+    commands: [
+      { key: "status", command: `${SELF_HOST_CLI} status` },
+      { key: "logs", command: `${SELF_HOST_CLI} logs server` },
+      { key: "start", command: `${SELF_HOST_CLI} start` },
+      { key: "stop", command: `${SELF_HOST_CLI} stop` },
+    ],
+  },
+  {
+    key: "cliChange",
+    when: { host: "compose" },
+    commands: [
+      { key: "setup", command: `${SELF_HOST_CLI} setup` },
+      { key: "catalogs", command: `${SELF_HOST_CLI} catalogs` },
+      { key: "catalogsList", command: `${SELF_HOST_CLI} catalogs list` },
+      { key: "catalogsUpdate", command: `${SELF_HOST_CLI} catalogs update` },
+      { key: "update", command: `${SELF_HOST_CLI} update` },
+      { key: "updateTag", command: `${SELF_HOST_CLI} update --tag v1.2.3` },
+    ],
+  },
+  {
+    key: "cliData",
+    when: { host: "compose" },
+    commands: [
+      {
+        key: "backup",
+        command: `${SELF_HOST_CLI} backup`,
+        when: { auth: "local" },
+      },
+      { key: "uninstall", command: `${SELF_HOST_CLI} uninstall` },
+      { key: "help", command: `${SELF_HOST_CLI} --help` },
+    ],
+  },
+  {
     key: "check",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "status", command: "sudo mault status" },
       { key: "urls", command: "sudo mault urls" },
@@ -441,6 +515,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "logs",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "api", command: "sudo mault logs" },
       { key: "camera", command: "sudo mault logs camera" },
@@ -455,6 +530,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "services",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "start", command: "sudo mault start" },
       { key: "stop", command: "sudo mault stop" },
@@ -464,6 +540,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "updates",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "update", command: "sudo mault update" },
       {
@@ -475,6 +552,7 @@ export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
   },
   {
     key: "change",
+    when: { host: SELF_HOST_BOARD_HOSTS },
     commands: [
       { key: "sorterUsb", command: "sudo mault sorter usb" },
       {

@@ -49,6 +49,13 @@
     "sorters": "Trieuses"
   },
   "alerts": {
+    "autoReprice": {
+      "trayHeading": "Prix",
+      "message_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "message_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "view": "Voir les changements de prix",
+      "dismissLabel": "Ignorer l'alerte de recalcul automatique"
+    },
     "dismiss": "Ignorer",
     "tray": {
       "trigger": "Notifications",
@@ -109,6 +116,9 @@
     "cardTotal_other": "<cards></cards> cartes · <total></total>",
     "healthIssues_one": "{{count}} problème détecté",
     "healthIssues_other": "{{count}} problèmes détectés",
+    "noCardGames": "Aucun jeu de cartes",
+    "noCardGamesTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Cliquez pour en synchroniser un.",
+    "noCardGamesMemberTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Demandez à un admin d'en synchroniser un.",
     "healthIssuesTooltip": "Problème avec : {{names}}. Cliquez pour les détails.",
     "health": "État",
     "healthOk": "Tous les systèmes sont normaux",
@@ -379,6 +389,18 @@
       "copy": "Copier",
       "copied": "Copié dans le presse-papiers",
       "copyFailed": "Impossible de copier dans le presse-papiers"
+    },
+    "step": {
+      "current": "Tu es ici",
+      "completeAndAdvance": "Fait, étape suivante"
+    },
+    "resume": "Reprendre à l'étape {{number}}",
+    "photos": {
+      "open": "Ouvrir la photo : {{photo}}",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "position": "{{current}} sur {{total}}",
+      "openFullSize": "Ouvrir en taille réelle"
     }
   },
   "validation": {
@@ -632,11 +654,8 @@
     "missingPrices": "Certaines cartes n'ont pas de prix, les totaux peuvent donc être bas.",
     "library": {
       "nothing": "Rien",
-      "cardCount_one": "{{count}} carte",
-      "cardCount_other": "{{count}} cartes",
       "receivedOn": "Reçue le {{date}}",
       "answeredOn": "Répondue le {{date}}",
-      "note": "« {{note}} »",
       "subtitle": "Offres d'échange reçues via vos liens d'échange",
       "open": "En cours",
       "answered": "Répondues",
@@ -738,15 +757,10 @@
       "reservations": "Mes réservations"
     },
     "sent": {
-      "stats": {
-        "heading": "Offres envoyées"
-      },
       "title": "Offre d'échange envoyée",
       "unknownRecipient": "Un lien partagé",
       "rowDetails": "{{wanted}} demandées · {{offered}} proposées",
       "loadFailed": "Impossible de charger vos offres envoyées.",
-      "emptyTitle": "Aucune offre envoyée",
-      "emptyDescription": "Les offres que vous envoyez depuis un lien d'échange en étant connecté apparaissent ici.",
       "detailTitle": "Votre offre à {{name}}",
       "detailDescription": "Envoyée le {{date}}",
       "answeredOn": "Répondue le {{date}}",

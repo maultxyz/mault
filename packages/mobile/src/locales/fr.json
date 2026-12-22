@@ -3172,6 +3172,10 @@
         "sorterAlerts": {
           "title": "Alertes de la trieuse",
           "description": "Une trieuse se bloque, n'a plus de cartes, se déconnecte ou a besoin d'entretien."
+        },
+        "autoReprice": {
+          "title": "Recalcul automatique",
+          "description": "Le recalcul automatique modifie vos prix de vente après la mise à jour nocturne des prix."
         }
       }
     },
@@ -3386,7 +3390,8 @@
         "market": "Prix du marché",
         "selling": "Vente",
         "buying": "Achat",
-        "updates": "Mises à jour de prix"
+        "updates": "Mises à jour de prix",
+        "changes": "Changements de prix"
       }
     },
     "conditionPricing": {
@@ -7381,6 +7386,31 @@
         "shareOfSales": "{{percent}} % des ventes",
         "shareOfCards": "{{percent}} % des cartes vendues"
       }
+    },
+    "autoRepriceAlert": {
+      "trayHeading": "Prix",
+      "trayMessage_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "trayMessage_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "trayReview": "Voir les changements de prix"
+    },
+    "priceChanges": {
+      "heading": "Changements de prix",
+      "description": "Chaque fois que Mault fixe ou modifie le prix de vente d'une carte.",
+      "searchPlaceholder": "Rechercher par nom de carte",
+      "filterSource": "Filtrer par motif",
+      "allSources": "Tous les changements",
+      "sources": {
+        "reprice": "Prix recalculé",
+        "autoReprice": "Recalcul automatique",
+        "newCard": "Nouvelle carte tarifée",
+        "manual": "Fixé à la main"
+      },
+      "empty": "Aucun changement de prix",
+      "emptyDescription": "Les changements de prix dus aux recalculs, aux nouvelles cartes scannées et aux prix fixés à la main apparaissent ici.",
+      "automatic": "Automatique",
+      "loadFailed": "Impossible de charger les changements de prix",
+      "loadMore": "Charger plus",
+      "noAccess": "Seules les personnes autorisées à voir l'activité commerciale voient les changements de prix."
     }
   },
   "machines": {

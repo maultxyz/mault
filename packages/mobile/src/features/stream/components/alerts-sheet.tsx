@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
 import { MyCardReservationAlerts } from "@/features/card-reservations/components/my-card-reservation-alerts";
 import { DeclinedTradeOfferAlerts } from "@/features/trade-offers/components/declined-trade-offer-alerts";
+import { AutoRepriceAlert } from "@/features/business/components/auto-reprice-alert";
 import { PriceUpdatesAlert } from "@/features/business/components/price-updates-alert";
 import { ReservationRequestsAlerts } from "@/features/business/components/reservation-requests-alerts";
 import { useAlertsRefresh } from "@/features/stream/api/use-alerts-refresh";
@@ -30,6 +31,8 @@ export function AlertsSheet({
   reservationRequestsToPull,
   priceUpdateCardCount,
   onOpenPriceUpdates,
+  autoRepriceAlert,
+  onOpenPriceChanges,
   onOpenTradeOffer,
   onOpenSentTradeOffer,
   onOpenReservations,
@@ -38,6 +41,7 @@ export function AlertsSheet({
 }: AlertsSheetProps) {
   const itemCount =
     (priceUpdateCardCount > 0 ? 1 : 0) +
+    (autoRepriceAlert ? 1 : 0) +
     alerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -115,6 +119,7 @@ export function AlertsSheet({
         onOpenReservations={onOpenReservationRequests}
       />
       <PriceUpdatesAlert cardCount={priceUpdateCardCount} onOpenPriceUpdates={onOpenPriceUpdates} />
+      <AutoRepriceAlert alert={autoRepriceAlert} onOpenPriceChanges={onOpenPriceChanges} />
       <DeclinedTradeOfferAlerts offers={declinedTradeOffers} onOpenSentTradeOffer={onOpenSentTradeOffer} />
       <MyCardReservationAlerts alerts={reservationAlerts} onOpenReservations={onOpenReservations} />
       {itemCount === 0 ? (

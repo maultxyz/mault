@@ -11,9 +11,12 @@ import type { BusinessPricingTab } from "@/lib/interfaces/business";
 export function useBusinessPricingTabs(): BusinessPricingTab[] {
   const isMobile = useIsMobile();
   const isPriceChangeHistoryEnabled = useFeatureFlag("priceChangeHistory");
+  const isAutoRepriceAlertsEnabled = useFeatureFlag("autoRepriceAlerts");
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled();
   return BUSINESS_PRICING_TABS.filter((tab) => {
-    if (tab === BUSINESS_PRICING_CHANGES_TAB) return isPriceChangeHistoryEnabled && !isMobile;
+    if (tab === BUSINESS_PRICING_CHANGES_TAB) {
+      return isPriceChangeHistoryEnabled && (!isMobile || isAutoRepriceAlertsEnabled);
+    }
     if (tab === BUSINESS_PRICING_UPDATES_TAB) return isPriceUpdatesEnabled;
     return true;
   });

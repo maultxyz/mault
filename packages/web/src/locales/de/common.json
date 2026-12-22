@@ -49,6 +49,13 @@
     "sorters": "Sortierer"
   },
   "alerts": {
+    "autoReprice": {
+      "trayHeading": "Preise",
+      "message_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
+      "message_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
+      "view": "Preisänderungen ansehen",
+      "dismissLabel": "Hinweis zur automatischen Neubepreisung verwerfen"
+    },
     "dismiss": "Verwerfen",
     "tray": {
       "trigger": "Benachrichtigungen",
@@ -110,6 +117,9 @@
     "healthIssues_one": "{{count}} Problem erkannt",
     "healthIssues_other": "{{count}} Probleme erkannt",
     "healthIssuesTooltip": "Probleme bei: {{names}}. Für Details klicken.",
+    "noCardGames": "Keine Kartenspiele",
+    "noCardGamesTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Klicken, um eines zu synchronisieren.",
+    "noCardGamesMemberTooltip": "Noch kein Kartenspiel hat Karten, daher kann kein Scan zugeordnet werden. Bitte einen Admin, eines zu synchronisieren.",
     "health": "Status",
     "healthOk": "Alle Systeme normal",
     "healthOkTooltip": "Die Datenbank ist erreichbar. Für Details klicken.",
@@ -379,6 +389,18 @@
       "copy": "Kopieren",
       "copied": "In die Zwischenablage kopiert",
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+    },
+    "step": {
+      "current": "Du bist hier",
+      "completeAndAdvance": "Erledigt, nächster Schritt"
+    },
+    "resume": "Weiter bei Schritt {{number}}",
+    "photos": {
+      "open": "Foto öffnen: {{photo}}",
+      "previous": "Vorheriges Foto",
+      "next": "Nächstes Foto",
+      "position": "{{current}} von {{total}}",
+      "openFullSize": "In voller Größe öffnen"
     }
   },
   "validation": {
@@ -632,11 +654,8 @@
     "missingPrices": "Einige Karten haben keinen Preis, die Summen können daher zu niedrig sein.",
     "library": {
       "nothing": "Nichts",
-      "cardCount_one": "{{count}} Karte",
-      "cardCount_other": "{{count}} Karten",
       "receivedOn": "Eingegangen am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
-      "note": "„{{note}}“",
       "subtitle": "Tauschangebote über deine Tauschlinks",
       "open": "Offen",
       "answered": "Beantwortet",
@@ -738,15 +757,10 @@
       "reservations": "Meine Reservierungen"
     },
     "sent": {
-      "stats": {
-        "heading": "Gesendete Angebote"
-      },
       "title": "Gesendetes Tauschangebot",
       "unknownRecipient": "Ein geteilter Link",
       "rowDetails": "{{wanted}} angefragt · {{offered}} angeboten",
       "loadFailed": "Deine gesendeten Angebote konnten nicht geladen werden.",
-      "emptyTitle": "Noch keine gesendeten Angebote",
-      "emptyDescription": "Angebote, die du angemeldet über einen Tauschlink sendest, erscheinen hier.",
       "detailTitle": "Dein Angebot an {{name}}",
       "detailDescription": "Gesendet am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",

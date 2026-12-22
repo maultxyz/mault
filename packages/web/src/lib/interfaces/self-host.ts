@@ -26,17 +26,30 @@ export interface SelfHostCondition {
   board?: SelfHostBoard;
 }
 
+export type SelfHostStepKind = "action" | "info";
+
+export type SelfHostSectionKind = "checklist" | "prerequisites";
+
 export interface SelfHostStep {
   key: string;
   code?: string;
   hasNote?: boolean;
+  hasExpectedResult?: boolean;
+  hasTroubleshooting?: boolean;
+  kind?: SelfHostStepKind;
   when?: SelfHostCondition;
 }
 
 export interface SelfHostSection {
   key: string;
   steps: SelfHostStep[];
+  kind?: SelfHostSectionKind;
   when?: SelfHostCondition;
+}
+
+export interface SelfHostStepExtrasProps {
+  sectionKey: string;
+  step: SelfHostStep;
 }
 
 export interface SelfHostOption<T extends string> {
@@ -49,6 +62,9 @@ export interface SelfHostSectionProps {
   step: string;
   checked: Record<string, boolean>;
   toggle: (key: string) => void;
+  stepNumbers: Record<string, string>;
+  currentStepKey: string | null;
+  onCompleteAndAdvance: (key: string) => void;
 }
 
 export interface SelfHostCommand {
@@ -63,7 +79,10 @@ export interface SelfHostCommandGroup {
   when?: SelfHostCondition;
 }
 
+export type SelfHostCommandReferenceCopy = "board" | "cli";
+
 export interface SelfHostCommandReferenceProps {
   groups: SelfHostCommandGroup[];
+  copyKey: SelfHostCommandReferenceCopy;
   step: string;
 }

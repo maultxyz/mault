@@ -116,6 +116,7 @@ import type {
   FeederScanLaneState,
   FeederCardSetupTestScan,
   FlatbedPlacement,
+  PendingFocusDistance,
 } from "@/lib/interfaces/scanner";
 import {
   createContext,
@@ -165,6 +166,8 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   const linkedPreviewCameraIdRef = useRef<string | null>(null);
   const linkedPiCameraGuidRef = useRef(linkedPiCameraGuid);
   linkedPiCameraGuidRef.current = linkedPiCameraGuid;
+  const pendingFocusDistanceRef = useRef<PendingFocusDistance | null>(null);
+  const focusDistanceQueueRef = useRef(Promise.resolve());
   const [stream, setStream] = useState<MediaStream | null>(null);
   const relayClaimsRef = useRef(0);
   const [relayRequested, setRelayRequested] = useState(false);
@@ -807,7 +810,16 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   }, [selectedCameraId]);
 
   const setFocusDistance = useCallback((value: number | null) => {
-    void applyFocusDistance(value).catch(() => toast.error(t("cameraAccessError")));
+    const focusIsAlreadyQueued = pendingFocusDistanceRef.current !== null;
+    pendingFocusDistanceRef.current = { value };
+    if (focusIsAlreadyQueued) return;
+    focusDistanceQueueRef.current = focusDistanceQueueRef.current.then(async () => {
+      const latest = pendingFocusDistanceRef.current;
+      pendingFocusDistanceRef.current = null;
+      if (latest) await applyFocusDistance(latest.value);
+    }).catch(() => {
+      toast.error(t("cameraAccessError"));
+    });
   }, [applyFocusDistance, t]);
 
   const setZoomLevel = useCallback((value: number) => {

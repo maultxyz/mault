@@ -3172,6 +3172,10 @@
         "sorterAlerts": {
           "title": "Sortierer-Warnungen",
           "description": "Ein Sortierer klemmt, hat keine Karten mehr, geht offline oder braucht Wartung."
+        },
+        "autoReprice": {
+          "title": "Automatische Neubepreisung",
+          "description": "Die automatische Neubepreisung ändert deine Verkaufspreise nach dem nächtlichen Preisupdate."
         }
       }
     },
@@ -3386,7 +3390,8 @@
         "market": "Marktpreise",
         "selling": "Verkaufen",
         "buying": "Ankaufen",
-        "updates": "Preisaktualisierungen"
+        "updates": "Preisaktualisierungen",
+        "changes": "Preisänderungen"
       }
     },
     "conditionPricing": {
@@ -7381,6 +7386,31 @@
         "shareOfSales": "{{percent}} % des Umsatzes",
         "shareOfCards": "{{percent}} % der verkauften Karten"
       }
+    },
+    "autoRepriceAlert": {
+      "trayHeading": "Preise",
+      "trayMessage_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
+      "trayMessage_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
+      "trayReview": "Preisänderungen ansehen"
+    },
+    "priceChanges": {
+      "heading": "Preisänderungen",
+      "description": "Jedes Mal, wenn Mault den Verkaufspreis einer Karte setzt oder ändert.",
+      "searchPlaceholder": "Nach Kartenname suchen",
+      "filterSource": "Nach Grund filtern",
+      "allSources": "Alle Änderungen",
+      "sources": {
+        "reprice": "Neu bepreist",
+        "autoReprice": "Automatisch neu bepreist",
+        "newCard": "Neue Karte bepreist",
+        "manual": "Von Hand gesetzt"
+      },
+      "empty": "Noch keine Preisänderungen",
+      "emptyDescription": "Hier erscheinen Preisänderungen durch Neubepreisung, neu gescannte Karten und von Hand gesetzte Preise.",
+      "automatic": "Automatisch",
+      "loadFailed": "Preisänderungen konnten nicht geladen werden",
+      "loadMore": "Mehr laden",
+      "noAccess": "Nur Personen, die die Geschäftsaktivität sehen dürfen, sehen Preisänderungen."
     }
   },
   "machines": {

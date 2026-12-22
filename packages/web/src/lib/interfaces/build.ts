@@ -49,14 +49,28 @@ export interface BomGroup {
   rows: BomRow[];
 }
 
+export interface BuildStepDownload {
+  href: string;
+  label: string;
+}
+
+export interface BuildStepDownloadButtonProps {
+  download: BuildStepDownload;
+  className?: string;
+}
+
 export interface BuildStep {
   key: string;
+  title: string;
   text: ReactNode;
+  download?: BuildStepDownload;
+  needs?: string;
   note?: ReactNode;
   alert?: ReactNode;
   images?: string[];
   modelParts?: readonly SorterPrintPart[];
   reference?: ReactNode;
+  printReference?: ReactNode | null;
   optional?: true;
 }
 
@@ -66,7 +80,31 @@ export interface BuildPhase {
   icon: Icon;
   steps: BuildStep[];
   intro?: ReactNode;
+  printIntro?: ReactNode | null;
   video?: BuildVideo;
+  layout?: BuildPhaseLayout;
+}
+
+export type BuildPhaseLayout = "steps" | "printQueue";
+
+export interface BuildStepRowProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
+  isCurrent: boolean;
+  onToggle: () => void;
+  onCompleteAndAdvance: () => void;
+  videoChapter?: BuildVideoChapter;
+  onWatchChapter?: (chapter: BuildVideoChapter) => void;
+}
+
+export interface BuildPrintQueueRowProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
+  isCurrent: boolean;
+  onToggle: () => void;
+  onCompleteAndAdvance: () => void;
 }
 
 export interface BuildVideoChapter {
@@ -86,7 +124,40 @@ export interface BuildVideo {
 }
 
 export interface PhaseVideoProps {
+  id: string;
   video: BuildVideo;
+  activeChapterKey: BuildVideoChapterKey;
+  isAutoplaying: boolean;
+  onSelectChapter: (chapter: BuildVideoChapter) => void;
+  className?: string;
+  actions?: ReactNode;
+}
+
+export interface BuildHeroProps {
+  onPrintInstructions: () => void;
+}
+
+export interface BuildPrintStepProps {
+  step: BuildStep;
+  number: string;
+  isChecked: boolean;
+}
+
+export interface BuildPhaseSectionProps {
+  phase: BuildPhase;
+  index: number;
+  checked: Record<string, boolean>;
+  toggle: (key: string) => void;
+  currentStepKey: string | null;
+  stepNumbers: Record<string, string>;
+  onCompleteAndAdvance: (key: string) => void;
+  videoSelection?: PhaseVideoSelection;
+  onSelectChapter: (chapter: BuildVideoChapter, shouldRevealVideo: boolean) => void;
+}
+
+export interface PhaseVideoSelection {
+  chapterKey: BuildVideoChapterKey;
+  isAutoplaying: boolean;
 }
 
 export type Esp32MountType = "breakout" | "bare";
@@ -199,12 +270,19 @@ export interface ScannerPlatformCalculatorProps {
   boardPanels: ScannerPlatformBoardPanel[];
 }
 
+export interface BuildGuideVersion {
+  key: string;
+  label: string;
+  printFilesUrl: string;
+}
+
 export interface BuildSetupState {
   boardType: BoardType;
   mountType: Esp32MountType;
   moduleCount: number;
   usingKit: boolean;
   feederType: FeederType;
+  guideVersion: string;
 }
 
 export interface BuildSetupValue extends BuildSetupState {
@@ -261,7 +339,10 @@ export interface BuildStepSmallImage {
 
 export interface PrintPartImagesProps {
   parts: readonly SorterPrintPart[];
+  size?: PrintPartImageSize;
 }
+
+export type PrintPartImageSize = "default" | "thumbnail";
 
 export interface PrintPartEntry {
   part: SorterPrintPart;

@@ -10,6 +10,7 @@ import {
   type OrgPricing,
   type PricingRule,
   type PricingInputValues,
+  type AutoRepriceRun,
   type RepriceCardInputs,
   type RepriceChange,
   type RepriceScope,
@@ -53,6 +54,7 @@ import type {
 import { inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
+import { notifyAutoRepriced } from "./push-notifications/notify";
 import { uuidArraySql } from "./sql-arrays";
 
 type Runner = Transaction | typeof db;
@@ -232,6 +234,14 @@ export async function markOrgRepriced(runner: Runner, orgId: string, repricedAt:
   await runner.execute(sql`
     UPDATE ${orgSettings}
     SET sell_config = jsonb_set(COALESCE(sell_config, '{}'::jsonb), '{lastRepricedAt}', to_jsonb(${repricedAt.toISOString()}::text))
+    WHERE org_id = ${orgId}
+  `);
+}
+
+async function recordAutoRepriceRun(runner: Runner, orgId: string, run: AutoRepriceRun): Promise<void> {
+  await runner.execute(sql`
+    UPDATE ${orgSettings}
+    SET sell_config = jsonb_set(COALESCE(sell_config, '{}'::jsonb), '{lastAutoReprice}', ${JSON.stringify(run)}::jsonb)
     WHERE org_id = ${orgId}
   `);
 }
@@ -449,6 +459,10 @@ async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
   await db.transaction(async (tx) => {
     await markOrgRepriced(tx, orgId, pricedAt);
     if (result.changedCount > 0) {
+      await recordAutoRepriceRun(tx, orgId, {
+        repricedAt: pricedAt.toISOString(),
+        changedCount: result.changedCount,
+      });
       await logActivity(automaticAuditRecorder(tx, orgId), {
         action: "cards.repriced",
         summary: `${result.changedCount}`,
@@ -462,6 +476,13 @@ async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
       });
     }
   });
+  if (result.changedCount > 0) {
+    try {
+      await notifyAutoRepriced(orgId, result.changedCount);
+    } catch (err) {
+      console.error("[reprice] Auto-reprice push notification failed for org", orgId, err);
+    }
+  }
   return result;
 }
 

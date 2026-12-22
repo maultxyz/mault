@@ -74,6 +74,11 @@
       "Les fils et bornes Wago des capteurs IR"
     ]
   },
+  "customPcbGoalMet": {
+    "eyebrow": "Achat groupé : objectif atteint",
+    "title": "Le circuit imprimé dédié au trieur va voir le jour",
+    "description": "Merci à toutes les personnes qui l'ont précommandé. Nous avons atteint l'objectif de {{goal}} et allons commander les cartes très bientôt."
+  },
   "stats": {
     "platform": {
       "bins": "Bacs de tri, extensibles",

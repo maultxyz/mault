@@ -1401,6 +1401,10 @@
       "handScanDing": {
         "name": "Bip après chaque scan à la main",
         "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
+      },
+      "autoRepriceAlerts": {
+        "name": "Alertes de recalcul automatique",
+        "description": "Quand le recalcul automatique nocturne modifie des prix de vente, les personnes qui peuvent voir l'historique des changements de prix reçoivent une alerte dans la cloche (web sur ordinateur, web mobile et application) et, si elles l'ont activée, une notification push dans l'application. L'ouvrir affiche Achat & vente > Prix > Changements de prix, désormais aussi sur téléphone. Historique des changements de prix doit aussi être activé."
       }
     },
     "rolloutAge": {

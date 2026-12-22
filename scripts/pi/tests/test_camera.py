@@ -108,6 +108,19 @@ class CameraFrameTimingTests(unittest.TestCase):
             handler.do_GET()
         self.assertEqual(replies[0][0], 503)
 
+    def test_default_camera_restarts_after_its_stream_exited(self):
+        from types import SimpleNamespace
+        camera = CAMERA_HELPER.Camera()
+        camera.device = '/dev/video-test'
+        camera.proc = SimpleNamespace(poll=lambda: 1)
+        with patch.object(CAMERA_HELPER, 'CAMERA', camera), patch.object(camera, 'start') as start:
+            self.assertIs(CAMERA_HELPER.chosen_camera(None), camera)
+        start.assert_called_once_with('/dev/video-test')
+        camera.proc = SimpleNamespace(poll=lambda: None)
+        with patch.object(CAMERA_HELPER, 'CAMERA', camera), patch.object(camera, 'start') as start:
+            CAMERA_HELPER.chosen_camera(None)
+        start.assert_not_called()
+
 
     def test_rejects_requests_for_other_host_names(self):
         handler = CAMERA_HELPER.Handler.__new__(CAMERA_HELPER.Handler)
