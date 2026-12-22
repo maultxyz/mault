@@ -28,6 +28,7 @@ export interface ScanHostContextFeatures {
   isCardLanguageRulesEnabled: boolean;
   isFullResolutionScanPhotosEnabled: boolean;
   isScanSecondAttemptEnabled: boolean;
+  isToFSensorCalibrationEnabled?: boolean;
 }
 
 export interface ScanHostContextRequest {

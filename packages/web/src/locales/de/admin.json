@@ -990,6 +990,10 @@
         "name": "Früher Einzug am Dokumentenscanner",
         "description": "Zieht die nächste Karte aus dem Dokumentenscanner ein, sobald Modul 1 frei ist, statt zu warten, bis die sortierte Karte ihr Fach erreicht (Desktop-Web und App, Firmware 2.16.0 oder neuer)."
       },
+      "tofSensorCalibration": {
+        "name": "ToF-Sensorkalibrierung",
+        "description": "Konfiguriert individuelle Kartenerkennungsbereiche für verbundene ToF-Sensoren."
+      },
       "rollerCleaning": {
         "name": "Rollenreinigung",
         "description": "Eine Schaltfläche Rollen reinigen in der Leiste von Sortierer einrichten, die die Zuführung dreht, bis du sie stoppst, damit die Rollen abgewischt werden können (Web, mobile App und Raspberry-Pi-Host)."

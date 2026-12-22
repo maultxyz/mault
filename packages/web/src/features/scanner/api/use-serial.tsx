@@ -8,6 +8,8 @@ import {
   writeDeviceToCache,
 } from "@/features/calibration/api/devices";
 import { useDevice } from "@/features/calibration/api/use-device";
+import { billingQueryOptions } from "@/features/billing/api/billing";
+import { featureFlagsWithoutBillingQueryOptions } from "@/features/feature-flags/api/feature-flags";
 import { useOrg } from "@/features/companies/api/use-organization";
 import {
   reportSerialEvent,
@@ -67,6 +69,7 @@ import {
   JAM_CLEAR_DEVICE_TIMEOUT_MS,
   JAM_COMMAND_TIMEOUT_MS,
   NEUTRAL_RESPONSE_TIMEOUT_MS,
+  activateToFRangesWhenDetected,
   parseSerialReply,
   PUSH_TEST_RESPONSE_TIMEOUT_MS,
   type RouteOptions,
@@ -967,6 +970,28 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           disconnect();
           return null;
         }
+        if (
+          !connectsForHardwareBench &&
+          status?.board !== "raspberry_pi" &&
+          typeof status?.tofMuxes === "number" &&
+          status.tofMuxes > 0 &&
+          activeOrg?.id
+        ) {
+          try {
+            const billing = await queryClient.ensureQueryData(billingQueryOptions(activeOrg.id));
+            const flags = billing?.featureFlags ?? await queryClient.ensureQueryData(
+              featureFlagsWithoutBillingQueryOptions(activeOrg.id),
+            );
+            if (!flags) throw new Error("Could not load feature flags");
+            if (flags.tofSensorCalibration) await activateToFRangesWhenDetected(sendRequest);
+          } catch (error) {
+            console.error("[Sorter] ToF setup failed", error);
+            toast.error(t("serial.tofSetupFailed"));
+            disconnect();
+            return null;
+          }
+          if (session.transport !== newTransport) return null;
+        }
         return { device: boundDevice, hardwareId };
       };
 
@@ -1020,6 +1045,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       t,
       session,
       activeOrg?.id,
+      queryClient,
     ],
   );
 

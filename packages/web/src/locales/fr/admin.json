@@ -990,6 +990,10 @@
         "name": "Alimentation anticipée du scanner de documents",
         "description": "Fait passer la carte suivante du scanner de documents dès que le module 1 est libre, au lieu d'attendre que la carte triée atteigne son bac (web sur ordinateur et application, micrologiciel 2.16.0 ou plus récent)."
       },
+      "tofSensorCalibration": {
+        "name": "Étalonnage des capteurs ToF",
+        "description": "Configure une plage de détection des cartes pour chaque capteur ToF connecté."
+      },
       "rollerCleaning": {
         "name": "Nettoyage des rouleaux",
         "description": "Un bouton Nettoyer les rouleaux dans la barre de Réglage du trieur, qui fait tourner l'alimentation jusqu'à ce que vous l'arrêtiez pour pouvoir essuyer les rouleaux (web, application mobile et hôte Raspberry Pi)."

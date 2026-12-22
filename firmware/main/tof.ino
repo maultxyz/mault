@@ -31,6 +31,11 @@
 #define TOF_MIN_STALE_MS 50
 #define TOF_MAX_STALE_MS 5000
 
+#define TOF_RANGE_MIN_MM 4
+#define TOF_RANGE_MAX_MM 15
+#define TOF_RANGE_DEFAULT_LOWER_MM 5
+#define TOF_RANGE_DEFAULT_UPPER_MM 8
+
 struct TofConfig {
   uint16_t presentThresholdMm;
   uint16_t clearThresholdMm;
@@ -38,6 +43,32 @@ struct TofConfig {
   uint16_t readTimeoutMs;
   uint16_t staleMs;
 };
+
+struct TofRanges {
+  uint8_t enabled;
+  uint8_t lower[TOF_SLOT_COUNT];
+  uint8_t upper[TOF_SLOT_COUNT];
+};
+
+TofRanges tofRanges;
+
+void resetTofRanges() {
+  tofRanges.enabled = 0;
+  for (int slot = 0; slot < TOF_SLOT_COUNT; slot++) {
+    tofRanges.lower[slot] = TOF_RANGE_DEFAULT_LOWER_MM;
+    tofRanges.upper[slot] = TOF_RANGE_DEFAULT_UPPER_MM;
+  }
+}
+
+bool tofRangesValid() {
+  if (tofRanges.enabled > 1) return false;
+  for (int slot = 0; slot < TOF_SLOT_COUNT; slot++) {
+    if (tofRanges.lower[slot] < TOF_RANGE_MIN_MM ||
+        tofRanges.upper[slot] > TOF_RANGE_MAX_MM ||
+        tofRanges.lower[slot] > tofRanges.upper[slot]) return false;
+  }
+  return true;
+}
 
 TofConfig tofConfig = {
   TOF_DEFAULT_PRESENT_THRESHOLD_MM,
@@ -84,6 +115,26 @@ void sanitizeTofConfig() {
 #if defined(ARDUINO_ARCH_ESP32)
 #define TOF_PREFS_NAMESPACE "tof"
 #define TOF_PREFS_KEY "cfg"
+#define TOF_RANGES_PREFS_KEY "ranges"
+
+void loadTofRanges() {
+  resetTofRanges();
+  Preferences prefs;
+  if (!prefs.begin(TOF_PREFS_NAMESPACE, true)) return;
+  if (prefs.getBytesLength(TOF_RANGES_PREFS_KEY) == sizeof(TofRanges)) {
+    prefs.getBytes(TOF_RANGES_PREFS_KEY, &tofRanges, sizeof(TofRanges));
+    if (!tofRangesValid()) resetTofRanges();
+  }
+  prefs.end();
+}
+
+bool storeTofRanges() {
+  Preferences prefs;
+  if (!prefs.begin(TOF_PREFS_NAMESPACE, false)) return false;
+  bool written = prefs.putBytes(TOF_RANGES_PREFS_KEY, &tofRanges, sizeof(TofRanges)) == sizeof(TofRanges);
+  prefs.end();
+  return written;
+}
 
 void loadTofConfig() {
   Preferences prefs;
@@ -105,6 +156,32 @@ void storeTofConfig() {
 #define TOF_CONFIG_EEPROM_ADDR 1088
 #define TOF_CONFIG_EEPROM_MAGIC 0xE3
 #define TOF_CONFIG_EEPROM_LAYOUT 1
+#define TOF_RANGES_EEPROM_ADDR 1120
+#define TOF_RANGES_EEPROM_MAGIC 0xE4
+#define TOF_RANGES_EEPROM_LAYOUT 1
+
+void loadTofRanges() {
+  resetTofRanges();
+  if (EEPROM.read(TOF_RANGES_EEPROM_ADDR) != TOF_RANGES_EEPROM_MAGIC ||
+      EEPROM.read(TOF_RANGES_EEPROM_ADDR + 1) != TOF_RANGES_EEPROM_LAYOUT) return;
+  EEPROM.get(TOF_RANGES_EEPROM_ADDR + 2, tofRanges);
+  if (!tofRangesValid()) resetTofRanges();
+}
+
+bool storeTofRanges() {
+  writeEepromByte(TOF_RANGES_EEPROM_ADDR, 0);
+  const uint8_t* bytes = (const uint8_t*)&tofRanges;
+  for (size_t i = 0; i < sizeof(TofRanges); i++) {
+    writeEepromByte(TOF_RANGES_EEPROM_ADDR + 2 + i, bytes[i]);
+    feedWatchdog();
+  }
+  writeEepromByte(TOF_RANGES_EEPROM_ADDR + 1, TOF_RANGES_EEPROM_LAYOUT);
+  writeEepromByte(TOF_RANGES_EEPROM_ADDR, TOF_RANGES_EEPROM_MAGIC);
+  for (size_t i = 0; i < sizeof(TofRanges); i++) {
+    if (EEPROM.read(TOF_RANGES_EEPROM_ADDR + 2 + i) != bytes[i]) return false;
+  }
+  return EEPROM.read(TOF_RANGES_EEPROM_ADDR) == TOF_RANGES_EEPROM_MAGIC;
+}
 
 void loadTofConfig() {
   if (EEPROM.read(TOF_CONFIG_EEPROM_ADDR) != TOF_CONFIG_EEPROM_MAGIC ||
@@ -202,6 +279,7 @@ void tofInitSlot(int slot, uint8_t muxAddr, uint8_t channel) {
 
 void tofInit() {
   loadTofConfig();
+  loadTofRanges();
   tofMuxCount = 0;
   for (int s = 0; s < TOF_SLOT_COUNT; s++) {
     tofSlotActive[s] = false;
@@ -241,6 +319,9 @@ void tofInit() {
 uint16_t tofReadSlotMm(int slot) {
   if (!tofSlotActive[slot]) return TOF_NO_TARGET_MM;
   if (!tofSelectChannel(tofSlotMux[slot], tofSlotChannel[slot])) {
+    if (tofRanges.enabled && millis() - tofLastReadAt[slot] > tofConfig.staleMs) {
+      tofLastMm[slot] = TOF_NO_TARGET_MM;
+    }
     tofDeselectAllMuxes();
     return tofLastMm[slot];
   }
@@ -249,12 +330,13 @@ uint16_t tofReadSlotMm(int slot) {
   if ((status & 0x07) != 0) {
     uint16_t mm = tofSensor.readReg16Bit(0x1E);
     tofSensor.writeReg(0x0B, 0x01);
-    if (mm > 0) {
+    if (mm > 0 || tofRanges.enabled) {
       tofLastMm[slot] = mm;
       tofLastReadAt[slot] = millis();
     }
   } else if (millis() - tofLastReadAt[slot] > tofConfig.staleMs) {
     tofLastReadAt[slot] = millis();
+    if (tofRanges.enabled) tofLastMm[slot] = TOF_NO_TARGET_MM;
     if (probeVl53l0xOnCurrentChannel()) {
       tofStartContinuousOnCurrentChannel();
     }
@@ -266,6 +348,9 @@ uint16_t tofReadSlotMm(int slot) {
 
 bool tofSlotPresent(int slot) {
   uint16_t mm = tofReadSlotMm(slot);
+  if (tofRanges.enabled) {
+    return mm >= tofRanges.lower[slot] && mm <= tofRanges.upper[slot];
+  }
   if (tofLastPresent[slot]) {
     if (mm > tofConfig.clearThresholdMm) tofLastPresent[slot] = false;
   } else {
@@ -317,6 +402,78 @@ void printTofConfig(Print& reply) {
 }
 
 bool handleTofCommand(JsonDocument& doc, Print& reply) {
+  if (isTrue(doc["enableToFRanges"])) {
+    if (!tofRanges.enabled) {
+      tofRanges.enabled = 1;
+      if (!storeTofRanges()) {
+        tofRanges.enabled = 0;
+        reply.println(F("{\"error\":\"could not save ToF ranges\"}"));
+        return true;
+      }
+    }
+    reply.println(F("{\"status\":\"ok\"}"));
+    return true;
+  }
+
+  if (doc["setToFRange"].is<JsonObject>()) {
+    JsonObjectConst cfg = doc["setToFRange"];
+    if (!tofRanges.enabled || !cfg["module"].is<int>() ||
+        !cfg["lower"].is<int>() || !cfg["upper"].is<int>()) {
+      reply.println(F("{\"error\":\"invalid ToF range\"}"));
+      return true;
+    }
+    int module = cfg["module"].as<int>();
+    int lower = cfg["lower"].as<int>();
+    int upper = cfg["upper"].as<int>();
+    if (module < 0 || module > maxModuleForOffset() ||
+        lower < TOF_RANGE_MIN_MM || upper > TOF_RANGE_MAX_MM || lower > upper) {
+      reply.println(F("{\"error\":\"invalid ToF range\"}"));
+      return true;
+    }
+    int slot = module == 0 ? TOF_SLOT_HOPPER : module - 1;
+    if (!tofSlotActive[slot]) {
+      reply.println(F("{\"error\":\"ToF sensor not detected\"}"));
+      return true;
+    }
+    uint8_t oldLower = tofRanges.lower[slot];
+    uint8_t oldUpper = tofRanges.upper[slot];
+    tofRanges.lower[slot] = (uint8_t)lower;
+    tofRanges.upper[slot] = (uint8_t)upper;
+    if (!storeTofRanges()) {
+      tofRanges.lower[slot] = oldLower;
+      tofRanges.upper[slot] = oldUpper;
+      reply.println(F("{\"error\":\"could not save ToF range\"}"));
+      return true;
+    }
+    reply.println(F("{\"status\":\"ok\"}"));
+    return true;
+  }
+
+  if (isTrue(doc["getToFRanges"])) {
+    reply.print(F("{\"status\":\"ok\",\"enabled\":"));
+    printBool(tofRanges.enabled, reply);
+    reply.print(F(",\"modules\":["));
+    for (int module = 1; module <= maxModuleForOffset(); module++) {
+      if (module > 1) reply.write(',');
+      int slot = module - 1;
+      reply.write('[');
+      printBool(tofSlotActive[slot], reply);
+      reply.write(',');
+      reply.print(tofRanges.lower[slot]);
+      reply.write(',');
+      reply.print(tofRanges.upper[slot]);
+      reply.write(']');
+    }
+    reply.print(F("],\"hopper\":["));
+    printBool(tofHopperActive(), reply);
+    reply.write(',');
+    reply.print(tofRanges.lower[TOF_SLOT_HOPPER]);
+    reply.write(',');
+    reply.print(tofRanges.upper[TOF_SLOT_HOPPER]);
+    reply.println(F("]}"));
+    return true;
+  }
+
   if (isTrue(doc["getToFConfig"])) {
     printTofConfig(reply);
     return true;

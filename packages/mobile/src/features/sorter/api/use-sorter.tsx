@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  activateToFRangesWhenDetected,
   adoptedModuleNumbers,
   adoptStoredModules,
   type CalibrationConflict,
@@ -80,6 +81,7 @@ import { CloudTransport } from "@/features/sorter/lib/cloud-transport";
 import { useSorterPhaseAnnouncements } from "@/features/sorter/api/use-sorter-phase-announcements";
 import { SorterLink } from "@/features/sorter/lib/sorter-link";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { tofFeatureFlagQueryOptions } from "@/features/calibration/api/tof-feature-flag";
 import {
   BLE_DISCOVERY_TIMEOUT_MS,
   AUTO_CONNECT_LAUNCH_DELAY_MS,
@@ -508,6 +510,22 @@ export function SorterProvider({ children }: { children: ReactNode }) {
         setPhase("syncing");
         await syncCalibration(bound, status.version ?? null, { checkStoredCalibration: true });
         if (stale()) return;
+        if (status.board !== "raspberry_pi" && typeof status.tofMuxes === "number" && status.tofMuxes > 0) {
+          try {
+            if (!orgId) throw new Error("No organization selected");
+            const enabled = await queryClient.ensureQueryData(tofFeatureFlagQueryOptions(orgId));
+            if (enabled) {
+              await activateToFRangesWhenDetected((command, timeout) => link.sendRequest(command, timeout));
+            }
+          } catch (error) {
+            if (stale()) return;
+            console.warn("[Sorter] ToF setup failed", error);
+            await teardown();
+            fail({ code: "tof-setup-failed" });
+            return;
+          }
+          if (stale()) return;
+        }
         if (!bound.setupCompletedAt) {
           fail({ code: "setup-incomplete" });
           return;

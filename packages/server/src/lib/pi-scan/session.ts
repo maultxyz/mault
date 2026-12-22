@@ -11,6 +11,7 @@ import { feedNextPiScanCard } from "./feed-next-card";
 import { retainPiScanUnsavedCards, waitForPiScanResume } from "./recovery";
 import { randomUUID } from "node:crypto";
 import {
+  activateToFRangesWhenDetected,
   runScanDisposition,
   applyPickListFound,
   closeCardSearchMatches,
@@ -1888,6 +1889,17 @@ async function arm(session: PiScanLive) {
       (command, timeout) => link.command(command, timeout),
       session.context,
     );
+    if (
+      session.context.tofSensorCalibrationEnabled &&
+      status.board !== "raspberry_pi" &&
+      typeof status.tofMuxes === "number" &&
+      status.tofMuxes > 0
+    ) {
+      await activateToFRangesWhenDetected(async (command, timeout) => ({
+        sent: true,
+        line: JSON.stringify(await link.command(command, timeout ?? PI_SCAN_STATUS_TIMEOUT_MS)),
+      }));
+    }
     const neutral = await link.command(
       { neutral: true },
       PI_SCAN_NEUTRAL_TIMEOUT_MS,

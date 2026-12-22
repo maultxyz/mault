@@ -1,6 +1,8 @@
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { isFirmwareFeatureSupported } from "@magic-vault/shared";
+import { createToFCalibration, isFirmwareFeatureSupported, isToFCalibrationDirty } from "@magic-vault/shared";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Alert, ScrollView, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -14,9 +16,12 @@ import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleanin
 import { FeederPanel } from "@/features/calibration/components/feeder-panel";
 import { ModuleCard } from "@/features/calibration/components/module-card";
 import { ModuleCardSkeleton } from "@/features/calibration/components/module-card-skeleton";
+import { ToFCalibrationPanel } from "@/features/calibration/components/tof-calibration-panel";
+import { tofFeatureFlagQueryOptions } from "@/features/calibration/api/tof-feature-flag";
 import { useRetractCard } from "@/features/sorter/api/use-retract-card";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useTheme } from "@/hooks/use-theme";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { PHASE_TONES } from "@/lib/constants/sorter";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 
@@ -26,6 +31,26 @@ export default function CalibrateScreen() {
   const navigation = useNavigation();
   const sorter = useSorter();
   const state = useCalibration();
+  const { data: isToFEnabled = false } = useQuery(tofFeatureFlagQueryOptions(useActiveOrgId()));
+  const tof = useMemo(() => createToFCalibration(sorter.sendRequest), [sorter.sendRequest, sorter.device?.guid]);
+  const tofSnapshot = useSyncExternalStore(tof.subscribe, tof.getSnapshot);
+  const canReadToF = isToFEnabled && state.canCalibrate && !state.isTesting;
+  useEffect(() => {
+    if (!canReadToF) return;
+    void tof.load();
+    return () => tof.stop();
+  }, [canReadToF, sorter.device?.guid, tof]);
+  const isToFDirty = isToFEnabled && isToFCalibrationDirty(tofSnapshot);
+  const isDirty = state.isDirty || isToFDirty;
+  const isSaving = state.isSaving || tofSnapshot.saving;
+  const discard = () => {
+    tof.discard();
+    state.discard();
+  };
+  const save = async () => {
+    if (isToFDirty && !(await tof.save())) return;
+    if (state.isDirty) await state.save();
+  };
   const retract = useRetractCard();
   const rollers = useRollerCleaning(
     state.isReady && !state.isTesting && !retract.isRetracting,
@@ -37,14 +62,14 @@ export default function CalibrateScreen() {
     void sorter.sendEmergencyStop();
   };
 
-  usePreventRemove(state.isDirty && !state.isSaving, ({ data }) => {
+  usePreventRemove(isDirty && !isSaving, ({ data }) => {
     Alert.alert(t("common.discardTitle"), t("calibration.discardDescription"), [
       { text: t("common.keepEditing"), style: "cancel" },
       {
         text: t("common.discard"),
         style: "destructive",
         onPress: () => {
-          state.discard();
+          discard();
           navigation.dispatch(data.action);
         },
       },
@@ -192,13 +217,22 @@ export default function CalibrateScreen() {
         )}
 
         <FeederPanel state={state} firmwareVersion={sorter.firmwareVersion} />
+        {isToFEnabled && sorter.isConnected ? (
+          <ToFCalibrationPanel
+            snapshot={tofSnapshot}
+            moduleCount={state.modules.length}
+            disabled={!canReadToF || !tofSnapshot.draft?.enabled}
+            onChange={tof.change}
+            onRetry={() => void tof.load()}
+          />
+        ) : null}
       </ScrollView>
       <SaveBar
-        visible={state.isDirty}
-        saving={state.isSaving}
-        onSave={() => void state.save()}
-        onDiscard={state.discard}
-        errorMessage={state.saveError ? t("calibration.servosSaveFailed") : undefined}
+        visible={isDirty}
+        saving={isSaving}
+        onSave={() => void save()}
+        onDiscard={discard}
+        errorMessage={tofSnapshot.saveError ? t("calibration.tof.saveFailed") : state.saveError ? t("calibration.servosSaveFailed") : undefined}
       />
     </View>
   );

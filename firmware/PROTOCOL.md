@@ -797,7 +797,7 @@ is present. `hopper` is `true` while cards remain in the feeder stack.
 
 Any module or hopper slot with a detected VL53L0X ToF sensor is read via ToF
 automatically (using the hysteresis thresholds from
-`getToFConfig`/`setToFConfig`), while missing multiplexers or empty mux
+`getToFConfig`/`setToFConfig` until per-slot ranges are enabled), while missing multiplexers or empty mux
 channels fall back per slot to the existing GPIO IR pins. Mixed ToF and IR
 setups therefore work transparently through `readIR` and the rest of the
 sorting commands.
@@ -860,6 +860,35 @@ an emergency stop. Older firmware answers `{"error":"unknown command"}`.
 Returns the active ToF sensor thresholds and timing parameters. Not a motion
 command, so it still runs after an emergency stop. Older firmware answers
 `{"error":"unknown command"}`.
+
+### Per-slot ToF ranges
+
+Ranges are disabled by default so existing detection behavior remains in effect
+until the ToF calibration feature is enabled. On connection, supported apps
+enable ranges only when at least one ToF sensor is detected; a headless Pi
+does the same when starting a scan. Existing stored limits are not reset.
+
+`{"getToFRanges":true}` returns
+`{"status":"ok","enabled":false,"modules":[[true,5,8],[false,5,8]],"hopper":[true,5,8]}`.
+Each tuple is `[tof, lower, upper]`, in millimeters, with one module entry per
+addressable module. `tof: false` means no active ToF sensor was detected and
+the slot uses the IR fallback; it does not confirm that an IR sensor is wired.
+The limits default to 5 and 8 mm and are stored independently for each slot.
+
+`{"enableToFRanges":true}` enables the stored ranges without resetting them.
+Once enabled, a ToF sensor reports a card present only when its reading is
+within its inclusive lower and upper limits. The legacy presence and clear
+thresholds no longer control ToF presence, while the timing settings still
+apply. A zero or stale ToF reading does not count as a card. IR fallback
+behavior is unchanged.
+
+`{"setToFRange":{"module":1,"lower":5,"upper":8}}` stores one detected
+ToF sensor's limits immediately. Use module `0` for the hopper. Both limits
+must be whole millimeters from 4 through 15, with lower no greater than upper.
+The command requires ranges to be enabled and returns an error if the sensor
+is not active or persistence fails.
+Sensors and multiplexers are detected when the firmware starts; restart the
+sorter after changing their connections.
 
 ### `setToFConfig`
 ```json

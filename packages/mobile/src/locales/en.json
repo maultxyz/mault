@@ -831,6 +831,10 @@
         "title": "Couldn't connect",
         "description": "Move closer to the sorter and try again. {{detail}}"
       },
+      "tof-setup-failed": {
+        "title": "Couldn't prepare ToF sensors",
+        "description": "Check the sorter and connection, then reconnect."
+      },
       "identify-failed": {
         "title": "Sorter didn't respond",
         "description": "The sorter connected but didn't identify itself. Power cycle it and try again."
@@ -2382,6 +2386,24 @@
     }
   },
   "calibration": {
+    "tof": {
+      "title": "Time-of-flight calibration",
+      "description": "A card is detected when its distance is between the lower and upper limits, including both limits. Each sensor has its own limits.",
+      "lower": "Lower limit",
+      "lowerDescription": "How close the card can be to the sensor.",
+      "upper": "Upper limit",
+      "upperDescription": "How far the card can be from the sensor.",
+      "millimeters": "{{value}} mm",
+      "hopper": "Hopper / feeder",
+      "loading": "Reading sensor settings...",
+      "unsupported": "This sorter does not support ToF calibration. Update its firmware.",
+      "unavailable": "This module is not addressable by the sorter.",
+      "irFallback": "No ToF detected. The sorter uses the IR input; calibrate on the IR sensor. Check that an IR sensor is connected.",
+      "loadFailed": "Could not read the sensor settings. Check the sorter connection.",
+      "saveFailed": "Could not save all sensor settings. Check the sorter connection and try again.",
+      "notEnabled": "ToF ranges are not enabled. Reconnect the sorter before calibrating.",
+      "retry": "Try again"
+    },
     "rollerCleaning": {
       "start": "Clean rollers",
       "stop": "Stop rollers",

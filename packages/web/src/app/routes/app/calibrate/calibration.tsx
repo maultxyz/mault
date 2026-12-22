@@ -19,11 +19,16 @@ import { FeederCalibrationPanel } from "@/features/calibration/components/feeder
 import { ModuleCalibrationGrid } from "@/features/calibration/components/module-calibration-grid";
 import { OfflineCalibrationBanner } from "@/features/calibration/components/offline-calibration-banner";
 import { SorterCalibrationSection } from "@/features/calibration/components/sorter-calibration-section";
+import { ToFCalibrationPanel } from "@/features/calibration/components/tof-calibration-panel";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsSessionActive } from "@/features/scanner/api/use-is-session-active";
+import { useSerial } from "@/features/scanner/api/use-serial";
 import { useSorterModelBeta } from "@/features/calibration/lib/sorter-model-beta";
 import { IconClockHour3, IconRestore } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { createToFCalibration, isToFCalibrationDirty } from "@magic-vault/shared";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import type {
@@ -143,6 +148,11 @@ export default function CalibrateCalibrationPage() {
   const [feederHistoryOpen, setFeederHistoryOpen] = useState(false);
   const calibrationState = useCalibrationOutletContext();
   const [modelEnabled, setModelEnabled] = useSorterModelBeta();
+  const isToFEnabled = useFeatureFlag("tofSensorCalibration");
+  const isSessionActive = useIsSessionActive();
+  const { sendRequest, isTestRunning } = useSerial();
+  const tof = useMemo(() => createToFCalibration(sendRequest), [sendRequest]);
+  const tofSnapshot = useSyncExternalStore(tof.subscribe, tof.getSnapshot);
 
   const {
     configs,
@@ -185,6 +195,25 @@ export default function CalibrateCalibrationPage() {
     handleDiscardFeederModuleCalibration,
     handleResetServosToDefaults,
   } = calibrationState;
+  const canReadToF = isToFEnabled && isConnected && !isTestRunning && !isSessionActive;
+  useEffect(() => {
+    if (!canReadToF) return;
+    void tof.load();
+    return () => tof.stop();
+  }, [canReadToF, tof]);
+  const isToFDirty = isToFEnabled && isToFCalibrationDirty(tofSnapshot);
+  const discardCalibration = () => {
+    tof.discard();
+    handleDiscardFeederModuleCalibration();
+  };
+  const saveCalibration = async () => {
+    if (isToFDirty && !(await tof.save())) {
+      toast.error(t("tof.saveFailed"));
+      return;
+    }
+    if (isFeederModuleDirty) await handleSaveFeederModuleCalibration();
+    else toast.success(t("useCalibrationPage.toasts.calibrationSaved"));
+  };
 
   const { data: moduleHistoryResult, isLoading: moduleHistoryLoading } =
     useQuery({
@@ -392,6 +421,15 @@ export default function CalibrateCalibrationPage() {
           </SettingsSection>
         </>
       )}
+      {isToFEnabled && isConnected && (
+        <ToFCalibrationPanel
+          snapshot={tofSnapshot}
+          moduleCount={modules.length}
+          disabled={!canReadToF || !tofSnapshot.draft?.enabled}
+          onChange={tof.change}
+          onRetry={() => void tof.load()}
+        />
+      )}
 
       <AuditDrawer
         open={feederHistoryOpen}
@@ -414,14 +452,14 @@ export default function CalibrateCalibrationPage() {
       />
 
       <SaveBar
-        show={isFeederModuleDirty}
-        onSave={handleSaveFeederModuleCalibration}
-        isSaving={isSavingFeederModule}
-        onDiscard={handleDiscardFeederModuleCalibration}
+        show={isFeederModuleDirty || isToFDirty}
+        onSave={saveCalibration}
+        isSaving={isSavingFeederModule || tofSnapshot.saving}
+        onDiscard={discardCalibration}
       />
       <UnsavedChangesGuard
-        isDirty={isFeederModuleDirty}
-        onDiscard={handleDiscardFeederModuleCalibration}
+        isDirty={isFeederModuleDirty || isToFDirty}
+        onDiscard={discardCalibration}
       />
     </>
   );

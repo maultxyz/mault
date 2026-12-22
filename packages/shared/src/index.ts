@@ -21,6 +21,8 @@ export * from "./interfaces/impersonation.interface";
 export * from "./interfaces/metrics.interface";
 export * from "./interfaces/module-configs.interface";
 export * from "./interfaces/tof-calibration.interface";
+export * from "./interfaces/tof-ranges.interface";
+export * from "./tof-ranges";
 export * from "./interfaces/monitor-links.interface";
 export * from "./interfaces/share-link-lengths.interface";
 export * from "./interfaces/app-settings.interface";

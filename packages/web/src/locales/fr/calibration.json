@@ -1051,9 +1051,23 @@
     "accuracyThreshold": "Seuil de précision",
     "sensors": "Capteurs ToF",
     "sensorPosition": "Position",
-    "irFallback": "Modules de secours IR",
+    "irFallback": "Aucun ToF détecté. Le trieur utilise l'entrée IR ; étalonne le capteur IR. Vérifie qu'un capteur IR est branché.",
     "module": "Module {{number}}",
     "irCalibration": "Étalonnage IR",
-    "irPotentiometerNote": "Étalonnage avec potentiomètre IR (codé en dur dans le micrologiciel)"
+    "irPotentiometerNote": "Étalonnage avec potentiomètre IR (codé en dur dans le micrologiciel)",
+    "description": "Une carte est détectée lorsque sa distance se situe entre les deux limites, limites comprises. Chaque capteur a ses propres limites.",
+    "lower": "Limite inférieure",
+    "lowerDescription": "La distance minimale entre la carte et le capteur.",
+    "upper": "Limite supérieure",
+    "upperDescription": "La distance maximale entre la carte et le capteur.",
+    "millimeters": "{{value}} mm",
+    "hopper": "Magasin / alimentation",
+    "loading": "Lecture des réglages des capteurs...",
+    "unsupported": "Ce trieur ne prend pas en charge l'étalonnage ToF. Mets son firmware à jour.",
+    "unavailable": "Ce module n'est pas accessible par le trieur.",
+    "loadFailed": "Impossible de lire les réglages des capteurs. Vérifie la connexion du trieur.",
+    "saveFailed": "Impossible d'enregistrer tous les réglages des capteurs. Vérifie la connexion et réessaie.",
+    "notEnabled": "Les limites ToF ne sont pas activées. Reconnecte le trieur avant l'étalonnage.",
+    "retry": "Réessayer"
   }
 }

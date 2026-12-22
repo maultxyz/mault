@@ -831,6 +831,10 @@
         "title": "Connexion impossible",
         "description": "Rapproche-toi du trieur et réessaie. {{detail}}"
       },
+      "tof-setup-failed": {
+        "title": "Impossible de préparer les capteurs ToF",
+        "description": "Vérifie le trieur et la connexion, puis reconnecte-le."
+      },
       "identify-failed": {
         "title": "Le trieur ne répond pas",
         "description": "Le trieur s'est connecté mais ne s'est pas identifié. Redémarre-le et réessaie."
@@ -2382,6 +2386,24 @@
     }
   },
   "calibration": {
+    "tof": {
+      "title": "Étalonnage Time-of-Flight",
+      "description": "Une carte est détectée lorsque sa distance se situe entre les deux limites, limites comprises. Chaque capteur a ses propres limites.",
+      "lower": "Limite inférieure",
+      "lowerDescription": "La distance minimale entre la carte et le capteur.",
+      "upper": "Limite supérieure",
+      "upperDescription": "La distance maximale entre la carte et le capteur.",
+      "millimeters": "{{value}} mm",
+      "hopper": "Magasin / alimentation",
+      "loading": "Lecture des réglages des capteurs...",
+      "unsupported": "Ce trieur ne prend pas en charge l'étalonnage ToF. Mets son firmware à jour.",
+      "unavailable": "Ce module n'est pas accessible par le trieur.",
+      "irFallback": "Aucun ToF détecté. Le trieur utilise l'entrée IR ; étalonne le capteur IR. Vérifie qu'un capteur IR est branché.",
+      "loadFailed": "Impossible de lire les réglages des capteurs. Vérifie la connexion du trieur.",
+      "saveFailed": "Impossible d'enregistrer tous les réglages des capteurs. Vérifie la connexion et réessaie.",
+      "notEnabled": "Les limites ToF ne sont pas activées. Reconnecte le trieur avant l'étalonnage.",
+      "retry": "Réessayer"
+    },
     "rollerCleaning": {
       "start": "Nettoyer les rouleaux",
       "stop": "Arrêter les rouleaux",

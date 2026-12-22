@@ -1051,9 +1051,23 @@
     "accuracyThreshold": "Accuracy Threshold",
     "sensors": "ToF Sensors",
     "sensorPosition": "Position",
-    "irFallback": "IR Fallback Modules",
+    "irFallback": "No ToF detected. The sorter uses the IR input; calibrate on the IR sensor. Check that an IR sensor is connected.",
     "module": "Module {{number}}",
     "irCalibration": "IR Calibration",
-    "irPotentiometerNote": "Calibrate with IR Potentiometer (Firmware Hardcoded)"
+    "irPotentiometerNote": "Calibrate with IR Potentiometer (Firmware Hardcoded)",
+    "description": "A card is detected when its distance is between the lower and upper limits, including both limits. Each sensor has its own limits.",
+    "lower": "Lower limit",
+    "lowerDescription": "How close the card can be to the sensor.",
+    "upper": "Upper limit",
+    "upperDescription": "How far the card can be from the sensor.",
+    "millimeters": "{{value}} mm",
+    "hopper": "Hopper / feeder",
+    "loading": "Reading sensor settings...",
+    "unsupported": "This sorter does not support ToF calibration. Update its firmware.",
+    "unavailable": "This module is not addressable by the sorter.",
+    "loadFailed": "Could not read the sensor settings. Check the sorter connection.",
+    "saveFailed": "Could not save all sensor settings. Check the sorter connection and try again.",
+    "notEnabled": "ToF ranges are not enabled. Reconnect the sorter before calibrating.",
+    "retry": "Try again"
   }
 }

@@ -63,6 +63,7 @@
     "requestFailed": "Couldn't reach the Pi. Check its connection and try again."
   },
   "serial": {
+    "tofSetupFailed": "Couldn't prepare the ToF sensors. Check the sorter and connection, then reconnect.",
     "connectionFailed": {
       "title": "Connection failed",
       "description": "Failed to connect. Make sure no other application is using the device."

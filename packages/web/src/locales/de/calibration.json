@@ -1051,9 +1051,23 @@
     "accuracyThreshold": "Genauigkeitsschwelle",
     "sensors": "ToF-Sensoren",
     "sensorPosition": "Position",
-    "irFallback": "IR-Fallback-Module",
+    "irFallback": "Kein ToF erkannt. Der Sortierer verwendet den IR-Eingang; kalibriere am IR-Sensor. Prüfe, ob ein IR-Sensor angeschlossen ist.",
     "module": "Modul {{number}}",
     "irCalibration": "IR-Kalibrierung",
-    "irPotentiometerNote": "Mit IR-Potentiometer kalibrieren (Firmware hartcodiert)"
+    "irPotentiometerNote": "Mit IR-Potentiometer kalibrieren (Firmware hartcodiert)",
+    "description": "Eine Karte wird erkannt, wenn ihr Abstand zwischen den Grenzwerten liegt, einschließlich beider Grenzwerte. Jeder Sensor hat eigene Grenzwerte.",
+    "lower": "Unterer Grenzwert",
+    "lowerDescription": "Wie nah die Karte am Sensor sein darf.",
+    "upper": "Oberer Grenzwert",
+    "upperDescription": "Wie weit die Karte vom Sensor entfernt sein darf.",
+    "millimeters": "{{value}} mm",
+    "hopper": "Magazin / Zuführung",
+    "loading": "Sensoreinstellungen werden gelesen...",
+    "unsupported": "Dieser Sortierer unterstützt keine ToF-Kalibrierung. Aktualisiere seine Firmware.",
+    "unavailable": "Dieses Modul ist vom Sortierer nicht ansprechbar.",
+    "loadFailed": "Die Sensoreinstellungen konnten nicht gelesen werden. Prüfe die Verbindung zum Sortierer.",
+    "saveFailed": "Nicht alle Sensoreinstellungen konnten gespeichert werden. Prüfe die Verbindung und versuche es erneut.",
+    "notEnabled": "ToF-Grenzwerte sind nicht aktiviert. Verbinde den Sortierer vor der Kalibrierung erneut.",
+    "retry": "Erneut versuchen"
   }
 }

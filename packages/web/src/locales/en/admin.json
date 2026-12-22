@@ -990,6 +990,10 @@
         "name": "Early document scanner feed",
         "description": "Feeds the next card from the document scanner as soon as module 1 is clear, instead of waiting for the routed card to reach its bin (desktop web and app, firmware 2.16.0 or later)."
       },
+      "tofSensorCalibration": {
+        "name": "ToF sensor calibration",
+        "description": "Configures individual card detection ranges for connected ToF sensors."
+      },
       "rollerCleaning": {
         "name": "Roller cleaning",
         "description": "A Clean rollers button in the Sorter setup toolbar that spins the feeder until you stop it, so the rollers can be wiped (web, mobile app and Raspberry Pi host)."

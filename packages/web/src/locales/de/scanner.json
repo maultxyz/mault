@@ -63,6 +63,7 @@
     "requestFailed": "Der Pi ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
   },
   "serial": {
+    "tofSetupFailed": "Die ToF-Sensoren konnten nicht vorbereitet werden. Prüfe den Sortierer und die Verbindung und verbinde ihn erneut.",
     "connectionFailed": {
       "title": "Verbindung fehlgeschlagen",
       "description": "Verbindung fehlgeschlagen. Stelle sicher, dass kein anderes Programm das Gerät verwendet."

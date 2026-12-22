@@ -4,10 +4,9 @@ import type {
   ModuleConfig,
   Result,
   ServoCalibration,
-  ToFCalibration,
 } from "@magic-vault/shared";
 import { DEFAULT_CALIBRATION, DEFAULT_MODULE_COUNT } from "@magic-vault/shared";
-import { queryOptions, useMutation } from "@tanstack/react-query";  // ✅ ADD useMutation
+import { queryOptions } from "@tanstack/react-query";
 
 function defaultModuleConfigs(): ModuleConfig[] {
   return Array.from({ length: DEFAULT_MODULE_COUNT }, (_, i) => ({
@@ -23,33 +22,6 @@ export const modulesQueryOptions = (deviceGuid: string | undefined) =>
       getModuleConfigs(deviceGuid!).then((r) => r.data ?? defaultModuleConfigs()),
     staleTime: Infinity,
     enabled: !!deviceGuid,
-  });
-
-export const tofCalibrationQueryOptions = (deviceGuid: string | undefined) =>
-  queryOptions({
-    queryKey: ["devices", deviceGuid, "tofCalibration"],
-    queryFn: async (): Promise<ToFCalibration[] | undefined> => {
-      if (!deviceGuid) return undefined;
-      const response = await apiGet(
-        `/api/devices/${deviceGuid}/calibration/tof`
-      );
-      return response.ok ? response.json() : undefined;
-    },
-    enabled: !!deviceGuid,
-  });
-
-export const saveTofCalibration = (deviceGuid: string) =>
-  useMutation({
-    mutationFn: async (data: ToFCalibration[]) => {
-      const response = await apiPost(
-        `/api/devices/${deviceGuid}/calibration/tof`,
-        data
-      );
-      if (!response.ok) {
-        throw new Error("Failed to save ToF calibration");
-      }
-      return response.json();
-    },
   });
 
 export async function getModuleConfigs(
