@@ -12,6 +12,7 @@ import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-r
 import { cardUpdatePatch, patchCardsInCaches, restoreCardCaches } from "@/features/cards/lib/card-list-cache";
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   moveCardsToStorageLocation,
@@ -23,9 +24,11 @@ import { TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
 import type { CardActionsLocationMove, CardActionsSheetProps, CardActionsUpdate } from "@/lib/interfaces/collections";
 import type { CardCachePatchContext } from "@/lib/interfaces/undo";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }: CardActionsSheetProps) {
   const { t } = useTranslation();
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [picker, setPicker] = useState<"foil" | "condition" | "location" | "collection" | null>(null);
@@ -196,16 +199,23 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
       <OptionSheet
         visible={picker === "location"}
         title={t("storage.moveToLocation")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
-        onSelect={(locationGuid) => {
+        onSelect={async (locationGuid) => {
           setPicker(null);
           onClose();
+          const previousLocationGuid = entry?.storageLocation?.guid ?? null;
+          const confirmed = await confirmMoveToLocation({
+            locationGuid,
+            sourceLocationGuid: previousLocationGuid,
+            sourceCollectionGuids: [collectionGuid],
+          });
+          if (!confirmed) return;
           moveToLocation.mutate({
             scanIds,
             locationGuid,
-            previousLocationGuid: entry?.storageLocation?.guid ?? null,
+            previousLocationGuid,
             canUndo: scanIds.length === 1,
           });
         }}
@@ -214,13 +224,17 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
       <OptionSheet
         visible={picker === "collection"}
         title={t("storage.moveToCollection")}
-        options={targetCollections.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={targetCollections.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
-        onSelect={(targetCollectionGuid) => {
+        onSelect={async (targetCollectionGuid) => {
           setPicker(null);
           onClose();
-          moveToCollection.mutate({ scanIds, targetCollectionGuid });
+          const confirmed = await confirmMoveToCollection({
+            targetCollectionGuid,
+            sourceCollectionGuids: [collectionGuid],
+          });
+          if (confirmed) moveToCollection.mutate({ scanIds, targetCollectionGuid });
         }}
         onClose={() => setPicker(null)}
       />

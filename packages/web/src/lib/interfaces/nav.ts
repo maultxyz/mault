@@ -97,6 +97,7 @@ export interface MobileListRowProps {
   icon?: ReactNode;
   leading?: ReactNode;
   label: string;
+  labelAccessory?: ReactNode;
   description?: string;
   details?: ReactNode;
   value?: ReactNode;
@@ -175,6 +176,7 @@ export type ThemeOption = (typeof THEME_OPTIONS)[number];
 
 export interface PageHeaderProps {
   title: string;
+  titleAccessory?: ReactNode;
   description?: string;
   backTo?: string;
   backLabel?: string;

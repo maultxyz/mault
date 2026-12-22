@@ -42,6 +42,8 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export default function CatalogCardPage() {
   const { t } = useTranslation(["search", "common"]);
@@ -188,12 +190,15 @@ export default function CatalogCardPage() {
             {targets.length > 1 && (
               <Select value={target?.guid ?? null} onValueChange={(value) => setPickedCollectionGuid(value as string)}>
                 <SelectTrigger aria-label={t("catalogCard.chooseCollection")} className="w-48">
-                  <SelectValue>{target?.name ?? ""}</SelectValue>
+                  <SelectValue>
+                    <PrivateName name={target?.name ?? ""} isPrivate={target?.isPrivate} />
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {targets.map((collection) => (
                     <SelectItem key={collection.guid} value={collection.guid}>
                       {collection.name}
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </SelectItem>
                   ))}
                 </SelectContent>

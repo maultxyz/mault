@@ -43,6 +43,7 @@ export function RequireCollectionDialog() {
       gameGuid: "",
       lang: "",
       matchAllLanguages: false,
+      isPrivate: false,
     },
     mode: "onChange",
   });

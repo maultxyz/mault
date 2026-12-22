@@ -32,6 +32,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function GlobalSearchCommand() {
   const { t } = useTranslation(["search", "settings"]);
@@ -244,6 +245,7 @@ export function GlobalSearchCommand() {
                           value={`collection-${collection.guid}`}
                           onSelect={() => openPath(collectionPath(collection.guid))}
                           title={collection.name}
+                          titleAccessory={<PrivateLockIcon isPrivate={collection.isPrivate} />}
                           subtitle={t("cardsCount", { count: collection.cardCount })}
                           leading={<SearchResultIcon icon={IconAlbum} />}
                         />
@@ -274,6 +276,7 @@ export function GlobalSearchCommand() {
                             )
                           }
                           title={location.name}
+                          titleAccessory={<PrivateLockIcon isPrivate={location.isPrivate} />}
                           subtitle={t("cardsCount", { count: location.cardCount })}
                           leading={<SearchResultIcon icon={IconArchive} />}
                         />

@@ -14,6 +14,7 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function CardBulkActionsSheet({
   visible,
@@ -194,7 +195,7 @@ export function CardBulkActionsSheet({
       <OptionSheet
         visible={picker === "location"}
         title={t("storage.moveToLocation")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
         onSelect={(locationGuid) =>
@@ -207,7 +208,7 @@ export function CardBulkActionsSheet({
       <OptionSheet
         visible={picker === "collection"}
         title={t("storage.moveToCollection")}
-        options={bulk.targetCollections.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={bulk.targetCollections.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
         onSelect={(collectionGuid) =>

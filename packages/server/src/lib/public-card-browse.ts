@@ -52,6 +52,7 @@ import { loadCardSellPrices, loadSellPriceConfig, sellPriceSql } from "./card-pr
 import type { SellPriceSqlContext } from "./interfaces/card-pricing";
 import { notHeldForPickingSql } from "./order-reservations";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
+import { businessCardSql } from "./inventory-sql";
 import { loadRankedIdPage } from "./ranked-id-page";
 import { summarizePublicCardFacetRows } from "./public-card-facets";
 import { integerArraySql, pgTextArray, uuidArraySql } from "./sql-arrays";
@@ -74,6 +75,7 @@ function publicCardsWhere(scope: PublicCardBrowseScope, gameKey: string | null =
     ${scope.inventoryOnly ? sql`AND ${INVENTORY_CARD_FILTER}` : sql``}
     ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notHeldForPickingSql(scope.orgId, sql`cc.guid`)}` : sql``}
     ${scope.hidesCardsHeldByReservations ? sql`AND ${notHeldByCardReservationsSql(scope.orgId, sql`cc.id`)}` : sql``}
+    ${scope.hidesPrivateCards ? sql`AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}` : sql``}
     ${scope.hidesMarketplaceListedCards ? sql`AND cc.marketplace_listings = '{}'::jsonb` : sql``}
     ${gameKey ? sql`AND g.key = ${gameKey}` : sql``}`;
 }

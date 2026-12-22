@@ -44,7 +44,14 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
             <Pressable
               key={collection.guid}
               accessibilityRole="button"
-              accessibilityLabel={[collection.name, collection.game?.name, cardCount].filter(Boolean).join(", ")}
+              accessibilityLabel={[
+                collection.name,
+                collection.isPrivate ? t("collections.private") : null,
+                collection.game?.name,
+                cardCount,
+              ]
+                .filter(Boolean)
+                .join(", ")}
               onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
               onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
               style={({ pressed }) => ({
@@ -89,9 +96,12 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
                 )}
               </View>
               <View style={{ gap: 2 }}>
-                <AppText weight="semibold" numberOfLines={1}>
-                  {collection.name}
-                </AppText>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+                  <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {collection.name}
+                  </AppText>
+                  {collection.isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+                </View>
                 <AppText size="xs" tone="secondary" numberOfLines={1}>
                   {[collection.game?.name, cardCount].filter(Boolean).join(" · ")}
                 </AppText>

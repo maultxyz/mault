@@ -76,6 +76,7 @@ import type {
   TradeOfferScope,
 } from "./interfaces/trade-offers";
 import { notHeldForPickingSql } from "./order-reservations";
+import { businessCardSql } from "./inventory-sql";
 import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { uuidArraySql } from "./sql-arrays";
 import { ownedByGuestSql } from "./guest-keys";
@@ -126,6 +127,7 @@ async function loadScopedWantedStoredCards(
       eq(collections.orgId, scope.orgId),
       eq(collections.isDeleted, false),
       await scopedWantedCardSql(tx, scope, uniqueScanIds),
+      businessCardSql(),
       notHeldForPickingSql(scope.orgId, sql`${collectionCards.guid}`),
       notHeldByCardReservationsSql(scope.orgId, sql`${collectionCards.id}`),
     ),
@@ -623,6 +625,7 @@ export async function findHeldWantedScanIds(
       AND NOT (
         ${notHeldForPickingSql(orgId, sql`cc.guid`)}
         AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
+        AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       )
   `);
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);

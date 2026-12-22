@@ -56,7 +56,7 @@ export interface CollectionsContextValue {
 
 export type CreateCollectionRequest =
   | CreateCollectionFormValues
-  | { name: string; sortsByGame: true };
+  | { name: string; sortsByGame: true; isPrivate: boolean };
 
 export interface CreateCollectionDialogProps {
   trigger?: (ctx: { disabled: boolean; noGames: boolean }) => ReactElement;

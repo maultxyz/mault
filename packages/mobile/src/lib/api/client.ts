@@ -15,6 +15,7 @@ import {
 import { API_BASE } from "@/lib/constants/config";
 import type { ApiRequestOptions, RequestAuth } from "@/lib/interfaces/api";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
+import { privateInventoryError } from "@/lib/private-inventory-errors";
 
 export async function getRequestAuth(): Promise<RequestAuth> {
   return { token: await getAccessToken(), orgId: getActiveOrgId() };
@@ -126,23 +127,25 @@ export function apiPostForm<T>(path: string, form: FormData, timeoutMs?: number)
 }
 
 export async function unwrap<T>(
-  request: Promise<{ success: boolean; data?: T; message?: string; upgradeRequired?: boolean }>,
+  request: Promise<{ success: boolean; data?: T; message?: string; upgradeRequired?: boolean; errorCode?: string }>,
 ): Promise<T> {
   const result = await request;
   if (!result.success && result.upgradeRequired) {
     throw new UpgradeRequiredError(result.message ?? "Upgrade required.");
   }
   if (!result.success || result.data === undefined) {
-    throw new ApiResultError(result.message ?? "Request failed.");
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? "Request failed.");
   }
   return result.data;
 }
 
 export async function unwrapOr<T>(
-  request: Promise<{ success: boolean; data?: T | null; message?: string }>,
+  request: Promise<{ success: boolean; data?: T | null; message?: string; errorCode?: string }>,
   fallbackWhenEmpty: T,
 ): Promise<T> {
   const result = await request;
-  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  if (!result.success) {
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  }
   return result.data ?? fallbackWhenEmpty;
 }

@@ -160,5 +160,9 @@
     "delete": "Supprimer définitivement les cartes",
     "confirm": "Déplacer les cartes",
     "continue": "Continuer"
+  },
+  "privateCollection": {
+    "label": "Collection privée",
+    "description": "Ces cartes restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   }
 }

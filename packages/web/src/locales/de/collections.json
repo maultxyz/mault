@@ -160,5 +160,9 @@
     "delete": "Karten dauerhaft löschen",
     "confirm": "Karten verschieben",
     "continue": "Weiter"
+  },
+  "privateCollection": {
+    "label": "Private Sammlung",
+    "description": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
   }
 }

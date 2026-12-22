@@ -12,7 +12,7 @@ import type { Transaction } from "../db";
 import { loadAllCards } from "../routes/collections/cards-query";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
-import { inventoryCardSql } from "./inventory-sql";
+import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import type { ListedCopyRow } from "./interfaces/marketplace-price-updates";
 import { MARKETPLACE_LISTING_PRICES } from "./marketplace-price-updaters";
 import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "./marketplace-listings";
@@ -58,6 +58,7 @@ export async function loadMarketplacePriceUpdates(
         sql` OR `,
       )})
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
       AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}
   `);

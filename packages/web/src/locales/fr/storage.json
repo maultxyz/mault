@@ -8,7 +8,7 @@
     "emptyDescription": "Quand vous videz un bac depuis les niveaux du scanner, ou quand un bac plein met le scan en pause, choisissez ou créez un emplacement pour enregistrer où vont ses cartes.",
     "cardCount_one": "{{count, compact}} carte",
     "cardCount_other": "{{count, compact}} cartes",
-    "rename": "Renommer l'emplacement",
+    "edit": "Modifier l'emplacement",
     "delete": "Supprimer l'emplacement",
     "actions": "Actions pour {{name}}",
     "deleteTitle": "Supprimer {{name}} ?",
@@ -382,5 +382,9 @@
     "rowBadge_other": "Dans {{count}} plans",
     "deleteWarning_one": "{{locations}} fait partie du plan de stockage de {{presets}}. Le supprimer le retire de ce plan.",
     "deleteWarning_other": "{{locations}} font partie du plan de stockage de {{presets}}. Les supprimer les retire de ces plans."
+  },
+  "privateLocation": {
+    "label": "Emplacement privé",
+    "description": "Les cartes rangées ici restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   }
 }

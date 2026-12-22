@@ -210,7 +210,10 @@
     },
     "giveUpSession": "Give up session",
     "sessionReleased": "Session released",
-    "releaseFailed": "Couldn't release the session"
+    "releaseFailed": "Couldn't release the session",
+    "private": "Private",
+    "privateLabel": "Private collection",
+    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
   },
   "shareLink": {
     "collectionTitle": "Share view link",
@@ -3144,7 +3147,10 @@
     },
     "inPlans_one": "In {{count}} plan",
     "inPlans_other": "In {{count}} plans",
-    "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
+    "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans.",
+    "private": "Private",
+    "privateLabel": "Private location",
+    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
   },
   "settings": {
     "pushNotifications": {
@@ -8158,5 +8164,19 @@
     "milliseconds": "ms",
     "microseconds": "µs",
     "percent": "%"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Take these cards out of Buy and sell?",
+      "toCollection": "{{name}} is a private collection. Cards you move there stop showing in picks, trade links, shop catalogs and marketplace listings, and their prices are no longer updated. Cards sitting in public storage locations are also taken out of those locations.",
+      "toLocation": "{{name}} is a private location. Cards you move there stop showing in picks, trade links, shop catalogs and marketplace listings, and their prices are no longer updated.",
+      "confirm": "Move cards",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Cards from a private collection can only go in a private storage location.",
+      "collectionHasCardsInPublicLocations": "Move this collection's cards out of public storage locations before making it private.",
+      "locationHoldsPrivateCards": "This location holds cards from a private collection, so it has to stay private."
+    }
   }
 }

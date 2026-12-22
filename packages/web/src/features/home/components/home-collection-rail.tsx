@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 import { collectionViewPath } from "@/lib/constants/collections";
 import {
   HOME_COLLECTION_RAIL_COUNT,
@@ -65,8 +66,11 @@ export function HomeCollectionRail({ collections }: HomeCollectionRailProps) {
                   )}
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold text-foreground">
-                    {collection.name}
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {collection.name}
+                    </span>
+                    <PrivateLockIcon isPrivate={collection.isPrivate} />
                   </span>
                   <span className="truncate text-xs text-foreground/70">
                     {[

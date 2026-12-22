@@ -321,6 +321,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   key={collection.guid}
                   onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                   name={collection.name}
+                  isPrivate={collection.isPrivate}
                   previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
                   isScanTarget={isScanTarget}
                   isLive={!!lock}

@@ -37,6 +37,8 @@ import { useTranslation } from "react-i18next";
 import type { CreateCollectionDialogProps } from "@/lib/interfaces/collections";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { ALL_GAMES_COLLECTION_OPTION_VALUE } from "@/lib/constants/collections";
+import { PrivateInventorySwitch } from "@/components/private-inventory-switch";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 
 export function CreateCollectionDialog({
   trigger,
@@ -55,6 +57,7 @@ export function CreateCollectionDialog({
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const activeGames = games.filter((g) => g.isActive);
   const isGameSortEnabled = useFeatureFlag("gameSortCollections");
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
@@ -67,6 +70,7 @@ export function CreateCollectionDialog({
       gameGuid: "",
       lang: "",
       matchAllLanguages: false,
+      isPrivate: false,
       sortsByGame: false,
     },
     mode: "onChange",
@@ -127,6 +131,7 @@ export function CreateCollectionDialog({
             : prefill.lang
           : "",
       matchAllLanguages,
+      isPrivate: false,
       sortsByGame: false,
     });
     setNameEdited(!!prefilledGame);
@@ -149,12 +154,13 @@ export function CreateCollectionDialog({
     async (values: NewCollectionFormValues) => {
       const created = await createCollection(
         values.sortsByGame
-          ? { name: values.name, sortsByGame: true }
+          ? { name: values.name, sortsByGame: true, isPrivate: values.isPrivate }
           : {
               name: values.name,
               gameGuid: values.gameGuid,
               lang: values.lang,
               matchAllLanguages: values.matchAllLanguages,
+              isPrivate: values.isPrivate,
             },
       );
       if (!created) return;
@@ -341,6 +347,21 @@ export function CreateCollectionDialog({
               )}
             />
           </>
+        )}
+        {canMarkPrivate && (
+          <Controller
+            name="isPrivate"
+            control={form.control}
+            render={({ field }) => (
+              <PrivateInventorySwitch
+                id="collection-private"
+                label={t("privateCollection.label")}
+                description={t("privateCollection.description")}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
         )}
       </form>
     </DynamicDialog>

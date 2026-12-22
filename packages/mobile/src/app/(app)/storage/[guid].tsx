@@ -82,6 +82,7 @@ import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listing
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -233,6 +234,7 @@ export default function StorageLocationScreen() {
       header={
         <PageHeader
           title={location?.name ?? t("storage.title")}
+          titleAccessory={location?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("storage.private")} /> : undefined}
           subtitle={
             location
               ? [

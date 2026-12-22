@@ -1413,6 +1413,10 @@
       "autoRepriceAlerts": {
         "name": "Alertes de recalcul automatique",
         "description": "Quand le recalcul automatique nocturne modifie des prix de vente, les personnes qui peuvent voir l'historique des changements de prix reçoivent une alerte dans la cloche (web sur ordinateur, web mobile et application) et, si elles l'ont activée, une notification push dans l'application. L'ouvrir affiche Achat & vente > Prix > Changements de prix, désormais aussi sur téléphone. Historique des changements de prix doit aussi être activé."
+      },
+      "privateInventory": {
+        "name": "Collections et emplacements privés",
+        "description": "Les organisations avec Achat & vente peuvent marquer une collection ou un emplacement comme privé (interrupteur dans les fenêtres de création et de modification sur le web ordinateur, le web mobile et l'application). Les cartes privées sont exclues du prélèvement, du recalcul des prix, des mises en vente et mises à jour de prix sur les marketplaces, des échanges, des catalogues et de l'aperçu Achat & vente. Les collections et emplacements privés affichent un cadenas à côté de leur nom."
       }
     },
     "rolloutAge": {

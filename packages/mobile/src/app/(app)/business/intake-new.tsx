@@ -29,6 +29,7 @@ import {
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function StartBuyScreen() {
   const { collectionGuid: requestedCollectionGuid } = useLocalSearchParams<{ collectionGuid?: string }>();
@@ -224,7 +225,7 @@ export default function StartBuyScreen() {
         title={t("business.buy.storageLocation")}
         options={[
           { value: BUY_NO_STORAGE_LOCATION_OPTION, label: t("business.buy.noStorageLocation") },
-          ...storageLocations.map((location) => ({ value: location.guid, label: location.name })),
+          ...storageLocations.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) })),
         ]}
         selected={[storageLocationGuid || BUY_NO_STORAGE_LOCATION_OPTION]}
         onSelect={(value) => {

@@ -47,6 +47,8 @@ import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function BuyStartDialog({
   open,
@@ -199,14 +201,20 @@ export function BuyStartDialog({
                 <Select value={field.value} onValueChange={(value) => field.onChange(value ?? "")}>
                   <SelectTrigger id="buy-collection" aria-invalid={fieldState.invalid}>
                     <SelectValue>
-                      {collections.find((collection) => collection.guid === field.value)?.name ??
-                        t("intake.chooseCollection")}
+                      <PrivateName
+                        name={
+                          collections.find((collection) => collection.guid === field.value)?.name ??
+                          t("intake.chooseCollection")
+                        }
+                        isPrivate={collections.find((collection) => collection.guid === field.value)?.isPrivate}
+                      />
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {collections.map((collection) => (
                       <SelectItem key={collection.guid} value={collection.guid}>
                         {collection.name}
+                        <PrivateLockIcon isPrivate={collection.isPrivate} />
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -243,6 +251,7 @@ export function BuyStartDialog({
                     {locations.map((location) => (
                       <SelectItem key={location.guid} value={location.guid}>
                         {location.name}
+                        <PrivateLockIcon isPrivate={location.isPrivate} />
                       </SelectItem>
                     ))}
                   </SelectContent>

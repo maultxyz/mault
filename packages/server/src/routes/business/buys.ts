@@ -37,7 +37,7 @@ import {
   ISO_DAY_PATTERN,
 } from "../../lib/constants/business";
 import { findIntakeLot } from "../../lib/intake";
-import { inventoryCardSql } from "../../lib/inventory-sql";
+import { businessCardSql, inventoryCardSql } from "../../lib/inventory-sql";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { loadOrgPricing } from "../../lib/price-source";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -409,6 +409,7 @@ export const buysRoute = new Hono<AppEnv>()
                 eq(collectionCards.orgId, orgId),
                 eq(collections.isDeleted, false),
                 inventoryCardSql(),
+                businessCardSql(),
               ),
             );
           const costBasis = roundMoney(Number(row?.costBasis ?? 0));

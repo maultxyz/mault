@@ -26,6 +26,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { EMPTY_BIN_CLAIMED_LOCATION_OPTION, EMPTY_BIN_NO_LOCATION_OPTION } from "@/lib/constants/rules";
 import type { EmptyBinRequest } from "@/lib/interfaces/rules";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function BinFillScreen() {
   const { t } = useTranslation();
@@ -106,7 +107,7 @@ export default function BinFillScreen() {
         ...(canUseStorage
           ? (locations.data ?? [])
               .filter((location) => location.guid !== emptyingBin.claimedStorageLocation?.guid)
-              .map((location) => ({ value: location.guid, label: location.name }))
+              .map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))
           : []),
       ]
     : [];

@@ -110,6 +110,7 @@ import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function CollectionScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -553,6 +554,7 @@ export default function CollectionScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
         title={collection?.name ?? (collectionsPending ? undefined : t("collections.title"))}
+        titleAccessory={collection?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("collections.private")} /> : undefined}
         subtitle={headerSummary}
         onBack={() => router.back()}
         actions={

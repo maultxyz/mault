@@ -37,6 +37,8 @@ import { IconAlertTriangle, IconLoader2 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PrivateName } from "@/components/private-name";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function EmptyBinToLocationDialog({
   binNumber,
@@ -161,7 +163,8 @@ export function EmptyBinToLocationDialog({
   const optionLabel = (value: string) => {
     if (value === EMPTY_BIN_NEW_LOCATION) return t("emptyDialog.newLocation");
     if (value === EMPTY_BIN_NO_LOCATION) return t("emptyDialog.noLocation");
-    return locations.find((l) => l.guid === value)?.name ?? "";
+    const location = locations.find((l) => l.guid === value);
+    return <PrivateName name={location?.name ?? ""} isPrivate={location?.isPrivate} />;
   };
 
   return (
@@ -227,6 +230,7 @@ export function EmptyBinToLocationDialog({
                           <SelectItem key={location.guid} value={location.guid}>
                             <span className="flex w-full items-center justify-between gap-3">
                               <span className="truncate">{location.name}</span>
+                              <PrivateLockIcon isPrivate={location.isPrivate} />
                               <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
                                 {location.capacity != null
                                   ? t("emptyDialog.locationFill", {

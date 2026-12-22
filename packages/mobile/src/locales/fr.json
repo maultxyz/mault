@@ -210,7 +210,10 @@
     },
     "giveUpSession": "Abandonner la session",
     "sessionReleased": "Session libérée",
-    "releaseFailed": "Impossible de libérer la session"
+    "releaseFailed": "Impossible de libérer la session",
+    "private": "Privé",
+    "privateLabel": "Collection privée",
+    "privateDescription": "Ces cartes restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   },
   "shareLink": {
     "collectionTitle": "Partager un lien de consultation",
@@ -3144,7 +3147,10 @@
     },
     "inPlans_one": "Dans {{count}} plan",
     "inPlans_other": "Dans {{count}} plans",
-    "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans."
+    "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans.",
+    "private": "Privé",
+    "privateLabel": "Emplacement privé",
+    "privateDescription": "Les cartes rangées ici restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   },
   "settings": {
     "pushNotifications": {
@@ -8158,5 +8164,19 @@
     "milliseconds": "ms",
     "microseconds": "µs",
     "percent": "%"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Retirer ces cartes d'Achat & vente ?",
+      "toCollection": "{{name}} est une collection privée. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour. Les cartes rangées dans des emplacements publics sont aussi retirées de ces emplacements.",
+      "toLocation": "{{name}} est un emplacement privé. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour.",
+      "confirm": "Déplacer les cartes",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Les cartes d'une collection privée ne peuvent aller que dans un emplacement privé.",
+      "collectionHasCardsInPublicLocations": "Retirez les cartes de cette collection des emplacements publics avant de la rendre privée.",
+      "locationHoldsPrivateCards": "Cet emplacement contient des cartes d'une collection privée, il doit donc rester privé."
+    }
   }
 }

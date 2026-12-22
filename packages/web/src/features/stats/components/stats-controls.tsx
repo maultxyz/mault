@@ -13,6 +13,8 @@ import type { StatsControlsProps } from "@/lib/interfaces/stats";
 import { STATS_RANGES } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function StatsControls({
   collectionGuid,
@@ -43,7 +45,7 @@ export function StatsControls({
           aria-label={t("controls.collection")}
         >
           <SelectValue>
-            {selected?.name ?? t("controls.allCollections")}
+            <PrivateName name={selected?.name ?? t("controls.allCollections")} isPrivate={selected?.isPrivate} />
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -53,6 +55,7 @@ export function StatsControls({
           {collections.map((collection) => (
             <SelectItem key={collection.guid} value={collection.guid}>
               {collection.name}
+              <PrivateLockIcon isPrivate={collection.isPrivate} />
             </SelectItem>
           ))}
         </SelectContent>

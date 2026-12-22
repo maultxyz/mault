@@ -548,7 +548,8 @@
     },
     "adminNavigation": "Navigation de l'administration",
     "noPrice": "Pas de prix",
-    "loadingResults": "Chargement des résultats"
+    "loadingResults": "Chargement des résultats",
+    "private": "Privé"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} lien actif)",
@@ -1298,5 +1299,19 @@
     "percent": "%",
     "times": "×",
     "kelvin": "K"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Retirer ces cartes d'Achat & vente ?",
+      "toCollection": "{{name}} est une collection privée. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour. Les cartes rangées dans des emplacements publics sont aussi retirées de ces emplacements.",
+      "toLocation": "{{name}} est un emplacement privé. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour.",
+      "confirm": "Déplacer les cartes",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Les cartes d'une collection privée ne peuvent aller que dans un emplacement privé.",
+      "collectionHasCardsInPublicLocations": "Retirez les cartes de cette collection des emplacements publics avant de la rendre privée.",
+      "locationHoldsPrivateCards": "Cet emplacement contient des cartes d'une collection privée, il doit donc rester privé."
+    }
   }
 }

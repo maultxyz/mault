@@ -13,6 +13,7 @@ import type { ListRowProps } from "@/lib/interfaces/ui";
 
 export function ListRow({
   title,
+  titleIcon,
   subtitle,
   icon,
   leading,
@@ -44,6 +45,11 @@ export function ListRow({
     <Pressable
       accessibilityRole={checked != null ? "checkbox" : onPress ? "button" : undefined}
       accessibilityHint={accessibilityHint ?? actionLabel}
+      accessibilityLabel={
+        titleIcon
+          ? [title, titleIcon.accessibilityLabel, subtitle, valueAccessibilityLabel ?? value].filter(Boolean).join(", ")
+          : undefined
+      }
       accessibilityState={{ disabled, selected: selected ?? undefined, checked }}
       disabled={(!onPress && !onLongPress) || disabled}
       onPress={onPress}
@@ -67,9 +73,16 @@ export function ListRow({
     >
       {leading ?? (icon ? <IconBadge name={icon} tone={destructive ? "destructive" : "neutral"} size={LIST_ROW_ICON_SIZE} /> : null)}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <AppText weight="medium" numberOfLines={1} style={destructive ? { color: colors.destructiveForeground } : selected ? { color: colors.primaryText } : undefined}>
-          {title}
-        </AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+          <AppText
+            weight="medium"
+            numberOfLines={1}
+            style={[{ flexShrink: 1 }, destructive ? { color: colors.destructiveForeground } : selected ? { color: colors.primaryText } : undefined]}
+          >
+            {title}
+          </AppText>
+          {titleIcon ? <Icon name={titleIcon.name} size={14} color={colors.foregroundSecondary} /> : null}
+        </View>
         {subtitle ? (
           <AppText size="xs" tone="secondary" numberOfLines={subtitleNumberOfLines}>
             {subtitle}

@@ -114,6 +114,7 @@ import { startDeviceOfflineAlerts } from "./lib/device-alerts";
 import { startInventorySnapshots } from "./lib/inventory";
 import { startApiUsageFlushing } from "./lib/api-usage";
 import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { PrivateCardsNeedPrivateLocationError } from "./lib/private-inventory";
 import { startShortLinkStartupSync } from "./lib/short-links";
 import { startStatsSyncSchedule } from "./lib/stats-sync-connection";
 
@@ -239,6 +240,9 @@ app.onError((err, c) => {
   if (err instanceof CardMatchIndexLoadingError) {
     console.warn(`[card-match-index] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
     return c.json({ success: false, message: "Card matching is still loading. Try again in a moment." }, 503);
+  }
+  if (err instanceof PrivateCardsNeedPrivateLocationError) {
+    return c.json({ success: false, message: err.message, errorCode: err.errorCode });
   }
   console.error("[server] Unhandled error:", err);
   reportServerError(

@@ -26,6 +26,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function RaspberryPiRunScreen() {
   const { t } = useTranslation();
@@ -102,7 +103,7 @@ export default function RaspberryPiRunScreen() {
       <OptionSheet
         visible={sheet === "collection"}
         title={t("machines.hub.run.collectionLabel")}
-        options={collections.map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={collections.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={collectionGuid ? [collectionGuid] : []}
         onSelect={(value) => {
           form.setValue("collectionGuid", value, { shouldDirty: true, shouldValidate: true });

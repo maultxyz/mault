@@ -210,7 +210,10 @@
     },
     "giveUpSession": "Sitzung abgeben",
     "sessionReleased": "Sitzung freigegeben",
-    "releaseFailed": "Sitzung konnte nicht freigegeben werden"
+    "releaseFailed": "Sitzung konnte nicht freigegeben werden",
+    "private": "Privat",
+    "privateLabel": "Private Sammlung",
+    "privateDescription": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
   },
   "shareLink": {
     "collectionTitle": "Ansichtslink teilen",
@@ -3144,7 +3147,10 @@
     },
     "inPlans_one": "In {{count}} Plan",
     "inPlans_other": "In {{count}} Plänen",
-    "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt."
+    "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt.",
+    "private": "Privat",
+    "privateLabel": "Privater Lagerort",
+    "privateDescription": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
   },
   "settings": {
     "pushNotifications": {
@@ -8158,5 +8164,19 @@
     "milliseconds": "ms",
     "microseconds": "µs",
     "percent": "%"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Diese Karten aus An- & Verkauf nehmen?",
+      "toCollection": "{{name}} ist eine private Sammlung. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert. Karten an öffentlichen Lagerorten werden außerdem aus diesen Lagerorten genommen.",
+      "toLocation": "{{name}} ist ein privater Lagerort. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert.",
+      "confirm": "Karten verschieben",
+      "cancel": "Abbrechen"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Karten aus einer privaten Sammlung können nur an einem privaten Lagerort liegen.",
+      "collectionHasCardsInPublicLocations": "Nimm die Karten dieser Sammlung aus öffentlichen Lagerorten, bevor du sie privat machst.",
+      "locationHoldsPrivateCards": "An diesem Lagerort liegen Karten aus einer privaten Sammlung, daher muss er privat bleiben."
+    }
   }
 }

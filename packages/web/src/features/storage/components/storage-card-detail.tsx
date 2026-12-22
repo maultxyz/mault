@@ -121,6 +121,7 @@ export function StorageCardDetail({
       guid: locationGuid,
       scanIds: [scanId],
       collectionGuid: stored.collectionGuid,
+      sourceLocationGuid: location.guid,
     });
     if (moved) leaveCard();
     return moved;

@@ -548,7 +548,8 @@
     },
     "adminNavigation": "Admin-Navigation",
     "noPrice": "Kein Preis",
-    "loadingResults": "Ergebnisse werden geladen"
+    "loadingResults": "Ergebnisse werden geladen",
+    "private": "Privat"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} aktiver Link)",
@@ -1298,5 +1299,19 @@
     "percent": "%",
     "times": "×",
     "kelvin": "K"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Diese Karten aus An- & Verkauf nehmen?",
+      "toCollection": "{{name}} ist eine private Sammlung. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert. Karten an öffentlichen Lagerorten werden außerdem aus diesen Lagerorten genommen.",
+      "toLocation": "{{name}} ist ein privater Lagerort. Karten, die du dorthin verschiebst, erscheinen nicht mehr in Picks, Tauschlinks, Shop-Katalogen und Marktplatz-Angeboten, und ihre Preise werden nicht mehr aktualisiert.",
+      "confirm": "Karten verschieben",
+      "cancel": "Abbrechen"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Karten aus einer privaten Sammlung können nur an einem privaten Lagerort liegen.",
+      "collectionHasCardsInPublicLocations": "Nimm die Karten dieser Sammlung aus öffentlichen Lagerorten, bevor du sie privat machst.",
+      "locationHoldsPrivateCards": "An diesem Lagerort liegen Karten aus einer privaten Sammlung, daher muss er privat bleiben."
+    }
   }
 }

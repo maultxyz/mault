@@ -11,7 +11,9 @@ import { Callout } from "@/components/ui/callout";
 import { NumberTextField } from "@/components/ui/number-text-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
+import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { restoreCardCaches } from "@/features/cards/lib/card-list-cache";
 import {
   cachedStorageLocation,
@@ -35,6 +37,7 @@ export default function StorageNameScreen() {
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
   const editing = !!guid;
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const location = useQuery({
     ...storageLocationQueryOptions(guid ?? ""),
     enabled: editing,
@@ -47,13 +50,14 @@ export default function StorageNameScreen() {
             name: location.data.name,
             capacity: location.data.capacity ?? null,
             batchSize: location.data.batchSize ?? null,
+            isPrivate: location.data.isPrivate === true,
           }
         : undefined,
     [location.data],
   );
   const form = useForm<StorageLocationNameFormValues>({
     resolver: zodResolver(storageLocationNameFormSchema),
-    defaultValues: { name: name ?? "", capacity: null, batchSize: null },
+    defaultValues: { name: name ?? "", capacity: null, batchSize: null, isPrivate: false },
     values: serverValues,
     resetOptions: { keepDirtyValues: true },
   });
@@ -69,6 +73,7 @@ export default function StorageNameScreen() {
               name: values.name.trim(),
               capacity: values.capacity,
               batchSize: values.batchSize,
+              isPrivate: values.isPrivate || undefined,
             }),
           }
         : undefined,
@@ -143,6 +148,20 @@ export default function StorageNameScreen() {
           <AppText size="xs" tone="secondary">
             {t("storage.sizeHint")}
           </AppText>
+          {canMarkPrivate ? (
+            <Controller
+              control={form.control}
+              name="isPrivate"
+              render={({ field }) => (
+                <SwitchRow
+                  title={t("storage.privateLabel")}
+                  description={t("storage.privateDescription")}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                />
+              )}
+            />
+          ) : null}
         </View>
       </PinnedActionsLayout>
     </View>

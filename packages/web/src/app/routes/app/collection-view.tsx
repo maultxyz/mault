@@ -39,6 +39,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import { useState } from "react";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function CollectionViewPage() {
   const isMobile = useIsMobile();
@@ -191,6 +192,9 @@ function DesktopCollectionPage() {
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
       <PageHeader
         title={collection.name}
+        titleAccessory={
+          <PrivateLockIcon isPrivate={collection.isPrivate} className="size-4" />
+        }
         description={t("view.subtitle")}
         backTo={COLLECTIONS_PATH}
         backLabel={t("view.back")}

@@ -110,6 +110,7 @@ export function StorageCardSelectionBar({
     const moved = await bulkActions.moveToLocation(
       selectedReferences,
       targetLocationGuid,
+      location.guid,
     );
     if (moved) onClear();
     return moved;

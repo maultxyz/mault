@@ -386,7 +386,7 @@ export async function loadLocations(
   const pricing = await loadOrgPricing(tx, orgId);
   const result = await tx.execute(sql`
     SELECT sl.guid, sl.name, sl.created_at, sl.last_used_at, sl.label_short_code,
-      sl.capacity, sl.batch_size,
+      sl.capacity, sl.batch_size, sl.is_private,
       location_cards.used_slots, location_cards.card_count, location_cards.total_value
     FROM ${storageLocations} sl
     CROSS JOIN LATERAL (
@@ -419,6 +419,7 @@ export async function loadLocations(
     capacity: r.capacity,
     batchSize: r.batch_size,
     usedSlots: Number(r.used_slots),
+    isPrivate: r.is_private || undefined,
   }));
 }
 

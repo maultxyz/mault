@@ -35,6 +35,7 @@ import {
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
 } from "./constants/business";
 import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
+import { businessCardSql } from "./inventory-sql";
 import { resolveOrderLineProducts } from "./order-line-products";
 import type {
   OrderSubstituteCandidateRow,
@@ -156,7 +157,7 @@ export function carryOverOrderAllocations(
   });
 }
 
-async function existingScanIds(
+async function existingBusinessScanIds(
   tx: Transaction,
   orgId: string,
   ids: string[],
@@ -168,6 +169,7 @@ async function existingScanIds(
     JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND cc.guid = ANY(${uuidArraySql(ids)})
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
   `);
   return new Set(
     (result.rows as { scan_id: string }[]).map((row) => row.scan_id),
@@ -240,6 +242,7 @@ async function findCandidatesForLines(
       LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
       WHERE cc.org_id = ${orgId}
         AND (il.id IS NULL OR il.status = 'accepted')
+        AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
         AND CASE
           WHEN l.card_keys IS NOT NULL
             THEN (g.key || ${ORDER_LINE_CARD_KEY_SEPARATOR} || cc.card_id) = ANY(l.card_keys)
@@ -281,6 +284,7 @@ async function findSubstituteCandidates(
     LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id
     WHERE cc.org_id = ${orgId}
       AND (il.id IS NULL OR il.status = 'accepted')
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND (
         lower(cc.card_name) = ${name}
         OR lower(split_part(cc.card_name, ' // ', 1)) = ${name}
@@ -345,7 +349,7 @@ export async function allocateOrderLines(
 ): Promise<OrderLine[]> {
   const excluded = await allocatedElsewhere(tx, orgId, orderId);
   for (const id of releasedScanIds) excluded.add(id);
-  const existing = await existingScanIds(
+  const existing = await existingBusinessScanIds(
     tx,
     orgId,
     lines.flatMap((line) => line.allocations ?? []),

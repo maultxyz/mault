@@ -18,6 +18,8 @@ import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
 import type { LocationMoveFieldsProps } from "@/lib/interfaces/storage";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function LocationMoveFields({
   form,
@@ -35,12 +37,11 @@ export function LocationMoveFields({
     if (value === EMPTY_BIN_NEW_LOCATION) return t("emptyDialog.newLocation");
     const collectionGuid = collectionGuidFromMoveTarget(value);
     if (collectionGuid) {
-      return (
-        collections.find((collection) => collection.guid === collectionGuid)
-          ?.name ?? ""
-      );
+      const collection = collections.find((option) => option.guid === collectionGuid);
+      return <PrivateName name={collection?.name ?? ""} isPrivate={collection?.isPrivate} />;
     }
-    return locations.find((location) => location.guid === value)?.name ?? "";
+    const location = locations.find((option) => option.guid === value);
+    return <PrivateName name={location?.name ?? ""} isPrivate={location?.isPrivate} />;
   };
 
   return (
@@ -73,6 +74,7 @@ export function LocationMoveFields({
                     {locations.map((location) => (
                       <SelectItem key={location.guid} value={location.guid}>
                         {location.name}
+                        <PrivateLockIcon isPrivate={location.isPrivate} />
                       </SelectItem>
                     ))}
                     <SelectItem value={EMPTY_BIN_NEW_LOCATION}>
@@ -90,6 +92,7 @@ export function LocationMoveFields({
                         value={collectionMoveTarget(collection.guid)}
                       >
                         {collection.name}
+                        <PrivateLockIcon isPrivate={collection.isPrivate} />
                       </SelectItem>
                     ))}
                   </SelectGroup>

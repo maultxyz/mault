@@ -44,6 +44,7 @@ export function MobileCollectionSheet({
               <MobileListRow
                 key={collection.guid}
                 label={collection.name}
+                labelAccessory={<PrivateLockIcon isPrivate={collection.isPrivate} />}
                 description={t("cardCount", { count: collection.cardCount })}
                 selected={collection.guid === activeCollection?.guid}
                 leading={

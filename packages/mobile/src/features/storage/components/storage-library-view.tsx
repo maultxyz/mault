@@ -46,6 +46,7 @@ import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
 import type { StorageLocationActionTarget, StoragePlanBulkMode } from "@/lib/interfaces/storage";
 import { absoluteUrl } from "@/lib/url";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const { t } = useTranslation();
@@ -258,6 +259,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                         key={location.guid}
                         icon="storage"
                         title={location.name}
+                        titleIcon={privateTitleIcon(location, t)}
                         subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
                         onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
                         onPressIn={() => prefetchStorageLocation(location.guid)}
@@ -331,6 +333,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
             {isSelecting ? (
               <ListRow
                 title={location.name}
+                titleIcon={privateTitleIcon(location, t)}
                 subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
                 leading={<CheckboxIndicator checked={selectedGuids.includes(location.guid)} />}
                 checked={selectedGuids.includes(location.guid)}

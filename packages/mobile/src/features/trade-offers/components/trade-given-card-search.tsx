@@ -19,6 +19,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { IN_PERSON_GIVEN_ALL_COLLECTIONS, IN_PERSON_TRADE_SEARCH_MIN_LENGTH } from "@/lib/constants/trade-offers";
 import type { TradeGivenCardSearchProps } from "@/lib/interfaces/trade-offers";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function TradeGivenCardSearch({ selectedScanIds, onAdd }: TradeGivenCardSearchProps) {
   const { t } = useTranslation();
@@ -106,7 +107,7 @@ export function TradeGivenCardSearch({ selectedScanIds, onAdd }: TradeGivenCardS
         title={t("tradeOffers.inPerson.giveSource")}
         options={[
           { value: IN_PERSON_GIVEN_ALL_COLLECTIONS, label: t("tradeOffers.inPerson.allCollections") },
-          ...(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name })),
+          ...(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) })),
         ]}
         selected={[sourceGuid]}
         onSelect={(guid) => {

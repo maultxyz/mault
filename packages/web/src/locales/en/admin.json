@@ -1413,6 +1413,10 @@
       "autoRepriceAlerts": {
         "name": "Automatic repricing alerts",
         "description": "When the nightly automatic repricing changes sell prices, people who can see the price change history get a notification in the bell (desktop web, mobile web and the app) and, if they turned it on, a push notification in the app. Opening it shows Buy and sell > Pricing > Price changes, which this also adds on phones. Needs Price change history on as well."
+      },
+      "privateInventory": {
+        "name": "Private collections and locations",
+        "description": "Buy and sell orgs can mark a collection or storage location as private (switch in the add and edit dialogs on desktop web, mobile web and the app). Private cards are left out of pick allocation, repricing, marketplace listings and price updates, trades, shop catalogs and the Buy and sell overview. Private collections and locations show a lock icon next to their name."
       }
     },
     "rolloutAge": {
