@@ -2,6 +2,8 @@ import {
   activateToFRangesWhenDetected,
   createToFCalibration,
   isToFCalibrationDirty,
+  isToFDistanceDetected,
+  readToFReadings,
   readToFRanges,
   saveToFRange,
 } from "../../../../../shared/src/tof-ranges";
@@ -83,5 +85,17 @@ describe("ToF ranges", () => {
     calibration.discard();
     expect(isToFCalibrationDirty(calibration.getSnapshot())).toBe(false);
     expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads live ToF distances and evaluates card presence against draft limits", async () => {
+    const request = vi.fn()
+      .mockResolvedValueOnce(reply({ status: "ok", muxes: [112], mm: [6, 42, null], hopperMm: 8190 }))
+      .mockResolvedValueOnce(reply({ error: "unknown command" }));
+    expect(await readToFReadings(request)).toEqual({ modules: [6, 42, null], hopperMm: 8190 });
+    expect(await readToFReadings(request)).toBeNull();
+    expect(isToFDistanceDetected(6, { tof: true, lower: 5, upper: 8 }, true)).toBe(true);
+    expect(isToFDistanceDetected(9, { tof: true, lower: 5, upper: 8 }, true)).toBe(false);
+    expect(isToFDistanceDetected(8190, { tof: true, lower: 5, upper: 8 }, true)).toBe(false);
+    expect(isToFDistanceDetected(6, { tof: false, lower: 5, upper: 8 }, true)).toBeNull();
   });
 });

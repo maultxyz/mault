@@ -61,6 +61,7 @@ export function ToFCalibrationPanel({
     <View style={{ gap: SPACING.md }}>
       <SectionHeader title={t("calibration.tof.title")} />
       <AppText size="xs" tone="secondary">{t("calibration.tof.description")}</AppText>
+      <Callout title={t("calibration.tof.instructions")} />
       {snapshot.status === "loading" && <AppText accessibilityLiveRegion="polite">{t("calibration.tof.loading")}</AppText>}
       {snapshot.status === "unsupported" && <Callout title={t("calibration.tof.unsupported")} />}
       {snapshot.status === "error" && (
@@ -75,9 +76,9 @@ export function ToFCalibrationPanel({
           {!snapshot.draft.enabled && (snapshot.draft.hopper.tof || snapshot.draft.modules.some((range) => range.tof)) && (
             <Callout tone="warning" title={t("calibration.tof.notEnabled")} />
           )}
+          {renderSensor(0, t("calibration.tof.hopper"), snapshot.draft.hopper)}
           {Array.from({ length: moduleCount }, (_, index) =>
             renderSensor(index + 1, t("calibration.moduleLabel", { module: index + 1 }), snapshot.draft?.modules[index]))}
-          {renderSensor(0, t("calibration.tof.hopper"), snapshot.draft.hopper)}
           {snapshot.saveError && <Callout tone="destructive" title={t("calibration.tof.saveFailed")} />}
         </>
       )}

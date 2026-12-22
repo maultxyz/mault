@@ -2389,6 +2389,7 @@
     "tof": {
       "title": "Time-of-flight calibration",
       "description": "A card is detected when its distance is between the lower and upper limits, including both limits. Each sensor has its own limits.",
+      "instructions": "To calibrate the ToF sensor. Place a card in the module then move slider until the sensor detects the card. Then add an upper limit, how far the card can be from the sensor, that mault can detect the card. Set upper limit to detect bent, pringled, cards.",
       "lower": "Lower limit",
       "lowerDescription": "How close the card can be to the sensor.",
       "upper": "Upper limit",

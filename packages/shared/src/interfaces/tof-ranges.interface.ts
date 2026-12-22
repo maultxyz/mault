@@ -22,10 +22,24 @@ export interface ToFCalibrationSnapshot {
   saveError: boolean;
 }
 
+export interface ToFReadings {
+  modules: (number | null)[];
+  hopperMm: number | null;
+}
+
+export interface ToFSensorReading {
+  mm: number | null;
+  detected: boolean | null;
+}
+
 export interface ToFCalibrationPanelProps {
   snapshot: ToFCalibrationSnapshot;
   moduleCount: number;
   disabled: boolean;
   onChange: (module: number, field: "lower" | "upper", value: number) => void;
   onRetry: () => void;
+  monitoredModules?: readonly number[];
+  sensorReadings?: Readonly<Record<number, ToFSensorReading | undefined>>;
+  canMonitor?: boolean;
+  onToggleMonitor?: (module: number) => void;
 }

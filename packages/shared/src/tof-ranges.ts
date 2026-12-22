@@ -1,10 +1,48 @@
 import { parseSerialReply } from "./serial-protocol";
-import type { ToFCalibrationSnapshot, ToFRange, ToFRangeRequest, ToFRanges } from "./interfaces/tof-ranges.interface";
+import type {
+  ToFCalibrationSnapshot,
+  ToFRange,
+  ToFRangeRequest,
+  ToFRanges,
+  ToFReadings,
+} from "./interfaces/tof-ranges.interface";
 
 export const TOF_RANGE_MIN_MM = 4;
 export const TOF_RANGE_MAX_MM = 15;
 export const TOF_RANGE_DEFAULT_LOWER_MM = 5;
 export const TOF_RANGE_DEFAULT_UPPER_MM = 8;
+export const TOF_NO_TARGET_MM_THRESHOLD = 8000;
+
+function parseToFDistance(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export async function readToFReadings(
+  request: ToFRangeRequest,
+): Promise<ToFReadings | null> {
+  const result = await request({ readToF: true }, 2000);
+  const reply = parseSerialReply(result.line);
+  if (!result.sent || reply?.status !== "ok" || !Array.isArray(reply.mm)) {
+    return null;
+  }
+  return {
+    modules: (reply.mm as unknown[]).map(parseToFDistance),
+    hopperMm: parseToFDistance(reply.hopperMm),
+  };
+}
+
+export function isToFDistanceDetected(
+  mm: number | null,
+  range: ToFRange | undefined,
+  rangesEnabled: boolean,
+): boolean | null {
+  if (!range?.tof || typeof mm !== "number" || !Number.isFinite(mm)) {
+    return null;
+  }
+  if (mm >= TOF_NO_TARGET_MM_THRESHOLD) return false;
+  if (!rangesEnabled) return null;
+  return mm >= range.lower && mm <= range.upper;
+}
 
 function isToFRange(value: unknown): value is ToFRange {
   if (!value || typeof value !== "object") return false;

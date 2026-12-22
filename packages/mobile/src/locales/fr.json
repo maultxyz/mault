@@ -2389,6 +2389,7 @@
     "tof": {
       "title": "Étalonnage Time-of-Flight",
       "description": "Une carte est détectée lorsque sa distance se situe entre les deux limites, limites comprises. Chaque capteur a ses propres limites.",
+      "instructions": "Pour étalonner le capteur ToF, place une carte dans le module puis déplace le curseur jusqu'à ce que le capteur détecte la carte. Ajoute ensuite une limite supérieure correspondant à la distance maximale à laquelle Mault peut détecter la carte. Règle la limite supérieure pour détecter les cartes courbées ou gondolées.",
       "lower": "Limite inférieure",
       "lowerDescription": "La distance minimale entre la carte et le capteur.",
       "upper": "Limite supérieure",
