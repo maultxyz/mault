@@ -8,7 +8,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches/ patches/
 COPY packages/shared/package.json packages/shared/
 COPY packages/web/package.json packages/web/
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=mault-pnpm-store,target=/pnpm-store \
+    pnpm install --frozen-lockfile --prefer-offline --store-dir /pnpm-store
 
 # Copy source
 COPY packages/shared/ packages/shared/
