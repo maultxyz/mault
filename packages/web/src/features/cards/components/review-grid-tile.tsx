@@ -9,6 +9,7 @@ import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { cn } from "@/lib/utils";
+import { REVIEW_GRID_TILE_OFFSCREEN_SKIP_CLASS } from "@/lib/constants/card-grid";
 import type { ReviewGridTileProps } from "@/lib/interfaces/cards";
 import {
   IconAdjustments,
@@ -64,6 +65,7 @@ export function ReviewGridTile({
       aria-busy={isAutoChecking}
       className={cn(
         "flex min-w-0 flex-col gap-2 rounded-card bg-card p-2 animate-in fade-in-0 motion-reduce:animate-none",
+        REVIEW_GRID_TILE_OFFSCREEN_SKIP_CLASS,
         isAutoChecking && "ring-2 ring-primary",
       )}
     >

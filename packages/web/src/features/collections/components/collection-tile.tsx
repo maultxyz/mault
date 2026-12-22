@@ -15,7 +15,10 @@ import { CollectionPreviewStack } from "@/features/collections/components/collec
 import { ReleaseSessionButton } from "@/features/collections/components/release-session-button";
 import { ScanningPill } from "@/features/collections/components/scanning-pill";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
-import { CollectionChangeTrend } from "@/features/library/components/collection-change-trend";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StaticValueSparkline } from "@/features/cards/components/static-value-sparkline";
+import { ValueChangeText } from "@/features/library/components/value-change-text";
+import { COLLECTION_HEADER_VALUE_SPARKLINE } from "@/lib/constants/library";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import {
   collectionViewPath,
@@ -58,7 +61,6 @@ export function CollectionTile({
   onEdit,
   onEmpty,
   onDelete,
-  valueMode,
   change,
 }: CollectionTileProps) {
   const { t } = useTranslation("collections");
@@ -103,7 +105,7 @@ export function CollectionTile({
         </div>
         <span
           role="presentation"
-          className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/85 shadow-sm backdrop-blur-sm"
+          className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/95 shadow-sm"
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();
@@ -119,7 +121,7 @@ export function CollectionTile({
         </span>
       </div>
       {hasLiveInfo && (
-        <div className="absolute top-20 left-2 flex items-center gap-1.5 rounded-full bg-card/85 p-1 shadow-sm backdrop-blur-sm">
+        <div className="absolute top-20 left-2 flex items-center gap-1.5 rounded-full bg-card/95 p-1 shadow-sm">
           {scannerLock && !isOwnSession && (
             <InitialsAvatar
               name={scannerLock.displayName}
@@ -190,32 +192,40 @@ export function CollectionTile({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 truncate text-xs text-foreground/70 tabular-nums">
-            {t("page.cardCount", { count: collection.cardCount })} ·{" "}
-            {collection.sortsByGame
-              ? t("page.allGames")
-              : collection.game
-                ? collection.game.name
-                : t("page.noGame")}
-          </p>
-          {valueMode === "change" && change ? (
-            <CollectionChangeTrend
-              values={change.values}
-              baseline={change.baseline}
-              change={change.change}
-              noChangeLabel={tHome("library.noChange")}
-              label={change.label}
-              isLoading={change.isLoading}
-            />
-          ) : (
-            value != null && (
-              <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                <CompactPrice value={value} />
-              </p>
-            )
-          )}
-        </div>
+        <p className="min-w-0 truncate text-xs text-foreground/70 tabular-nums">
+          {t("page.cardCount", { count: collection.cardCount })} ·{" "}
+          {collection.sortsByGame
+            ? t("page.allGames")
+            : collection.game
+              ? collection.game.name
+              : t("page.noGame")}
+        </p>
+        {(value != null || change) && (
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-col">
+              {value != null && (
+                <span className="text-sm font-semibold tabular-nums text-foreground">
+                  <CompactPrice value={value} />
+                </span>
+              )}
+              {change?.isLoading ? (
+                <Skeleton className="mt-0.5 h-3 w-14 rounded-sm" />
+              ) : change?.change && change.change.direction !== "flat" ? (
+                <>
+                  <ValueChangeText change={change.change} />
+                  <span className="sr-only">{change.label}</span>
+                </>
+              ) : change ? (
+                <span className="text-xs text-foreground/70">{tHome("library.noChange")}</span>
+              ) : null}
+            </div>
+            {change?.isLoading ? (
+              <Skeleton className="rounded-sm" style={{ width: COLLECTION_HEADER_VALUE_SPARKLINE.width, height: COLLECTION_HEADER_VALUE_SPARKLINE.height }} />
+            ) : change && change.values.length > 1 ? (
+              <StaticValueSparkline values={change.values} dimensions={COLLECTION_HEADER_VALUE_SPARKLINE} />
+            ) : null}
+          </div>
+        )}
       </div>
       <ShareMonitorLinkDialog
         collectionGuid={collection.guid}

@@ -14,6 +14,8 @@ import {
   EMPTY_CARD_FILTERS,
   formatScanTimelineBucketLabel,
   groupCardsByScanTime,
+  cardFilterableFields,
+  countActiveCardFilters,
   type CardFilters,
   type CardGridTile,
   type GroupedScannedCard,
@@ -68,7 +70,7 @@ import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   buildCollectionCardsQuery,
   cardSortOptions,
-  countActiveCardFilters,
+  cardThenSortOptions,
   readStoredCollectionScanTimeline,
 } from "@/features/collections/lib/card-query";
 import { toStatsBreakdown } from "@/features/stats/lib/stats-breakdown";
@@ -331,6 +333,14 @@ export default function CollectionScreen() {
     showsPriceChangeSinceScan,
     showsDuplicatesSort,
   );
+  const showsAdvancedFilters = featureFlags?.advancedCardFilters === true;
+  const filterableFields = useMemo(
+    () => (showsAdvancedFilters ? cardFilterableFields(collection?.game?.fieldDefinitions ?? []) : []),
+    [showsAdvancedFilters, collection?.game?.fieldDefinitions],
+  );
+  const thenSortOptions = showsAdvancedFilters
+    ? cardThenSortOptions(collection?.game?.fieldDefinitions ?? [], sort, pricing.source, t, showsPriceChangeSinceScan)
+    : [];
   const activeSortAndFilterCount =
     countActiveCardFilters(filters) + (sort && !scanTimelineGrouping ? 1 : 0) + (scanTimelineGrouping ? 1 : 0);
 
@@ -479,6 +489,7 @@ export default function CollectionScreen() {
           <Callout
             tone="destructive"
             title={t("collections.cardsLoadFailed")}
+            error={cards.error}
             action={
               <Button
                 size="sm"
@@ -486,7 +497,6 @@ export default function CollectionScreen() {
                 label={t("recovery.retry")}
                 loading={cards.isRefetching}
                 onPress={() => void cards.refetch()}
-            error={cards.error}
               />
             }
           />
@@ -754,8 +764,11 @@ export default function CollectionScreen() {
         scanTimeline={scanTimeline}
         onScanTimelineChange={changeScanTimeline}
         sortOptions={sortOptions}
+        thenSortOptions={thenSortOptions}
         onSortChange={(value) => setSort(value === "scan-desc" ? null : value)}
         filters={filters}
+        filterableFields={filterableFields}
+        showsAdvancedFilters={showsAdvancedFilters}
         breakdown={breakdown}
         binCount={binCount}
         openBuyGuid={openBuy?.guid ?? null}

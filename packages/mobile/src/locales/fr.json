@@ -1585,6 +1585,34 @@
       "listingReadiness": {
         "ready": "Prête à mettre en vente",
         "notReady": "Non marquée prête"
+      },
+      "colorMatch": {
+        "label": "Correspondance des couleurs",
+        "options": {
+          "any": "Une",
+          "all": "Toutes",
+          "exactly": "Exactement",
+          "atMost": "Au plus"
+        },
+        "hints": {
+          "any": "Cartes avec au moins une des couleurs choisies.",
+          "all": "Cartes avec toutes les couleurs choisies, et éventuellement d'autres.",
+          "exactly": "Cartes avec uniquement les couleurs choisies, rien d'autre.",
+          "atMost": "Cartes sans couleur en dehors de celles choisies, incolores comprises."
+        }
+      },
+      "properties": {
+        "heading": "Propriétés des cartes",
+        "intro": "Filtrez selon n'importe quel détail de carte, comme le type, la valeur de mana, la force ou le texte de règles.",
+        "add": "Ajouter un filtre",
+        "editHint": "Ouvre le filtre pour le modifier ou le retirer",
+        "limit": "Vous pouvez ajouter jusqu'à {{count}} filtres de propriétés."
+      },
+      "advanced": {
+        "toggle": "Filtres avancés",
+        "toggleWithCount": "Filtres avancés ({{count}})",
+        "showHint": "Affiche plus de filtres",
+        "hideHint": "Masque les filtres supplémentaires"
       }
     },
     "sort": {
@@ -1596,7 +1624,8 @@
       "priceEur": "Prix (EUR)",
       "priceChange": "Variation de prix depuis le scan (%)",
       "priceChangeAmount": "Variation de prix depuis le scan (montant)",
-      "duplicates": "Doublons"
+      "duplicates": "Doublons",
+      "thenBy": "Puis par"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",
@@ -6404,8 +6433,6 @@
         "cards": "Nombre de cartes"
       }
     },
-    "showChange": "Afficher la variation de valeur",
-    "showValue": "Afficher la valeur de la collection",
     "noChange": "Pas encore d'historique",
     "changeLoadFailed": "Impossible de charger les variations de valeur",
     "sortCurrent": "Trié par {{sort}}",
@@ -6658,7 +6685,12 @@
         "description": "Cartes en vente dont le prix de vente a changé depuis le dernier envoi à leur marketplace.",
         "emptyTitle": "Tous les prix en vente sont à jour",
         "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
-        "loadFailed": "Impossible de charger les mises à jour de prix."
+        "loadFailed": "Impossible de charger les mises à jour de prix.",
+        "directions": {
+          "up": "en hausse à",
+          "down": "en baisse à",
+          "flat": "maintenant"
+        }
       }
     },
     "views": {

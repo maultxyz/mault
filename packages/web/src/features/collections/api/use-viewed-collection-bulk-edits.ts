@@ -9,7 +9,7 @@ import {
   invalidateCollectionCards,
   updateInCardPages,
 } from "@/features/collections/lib/card-page-cache";
-import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
+import { useScannedCardEdits } from "@/features/scanner/api/use-scanned-cards";
 import type { ViewedCollectionBulkEdits } from "@/lib/interfaces/cards";
 import { toast } from "@/lib/toast";
 import {
@@ -29,7 +29,7 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
     setCardsCondition,
     setCardsTags,
     removeCardsWithUndo,
-  } = useScannedCards();
+  } = useScannedCardEdits();
   const queryClient = useQueryClient();
   const { t } = useTranslation("scanner");
   const viewedGuid = isViewingOther ? collection?.guid : undefined;

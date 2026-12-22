@@ -176,6 +176,7 @@ export interface StorageRemoveCardsResult {
 export interface StorageLocationCardsSummary {
   stats: CardStatsAggregate;
   sortableFields: FieldMeta[];
+  filterableFields?: FieldMeta[];
 }
 
 export interface StorageLocationExportCard {

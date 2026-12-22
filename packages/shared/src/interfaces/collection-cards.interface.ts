@@ -12,9 +12,15 @@ import type { CardCondition } from "./card-condition.interface";
 import type { Result } from "./result.interface";
 import type { MarketplaceListingFilter } from "./marketplaces.interface";
 import type { ListingReadinessFilter } from "./card-tags.interface";
+import type { BinCondition } from "./sort-bins.interface";
+import type { CARD_COLOR_MATCHES } from "../constants/collection-cards.constant";
+
+export type CardColorMatch = (typeof CARD_COLOR_MATCHES)[number];
 
 export interface CardFilters {
   colors: string[];
+  colorMatch?: CardColorMatch;
+  fieldConditions?: BinCondition[];
   rarities: string[];
   bins: Array<number | null>;
   needsAttention: boolean;
@@ -206,3 +212,11 @@ export interface UnmatchedBulkRemoveSummary {
   removedCount: number;
   failedCount: number;
 }
+
+export type CardFieldFacetKind = "options" | "range" | "yesNo" | "text";
+
+export type CardFieldFacetValue =
+  | { kind: "options"; values: string[]; matchesAll: boolean }
+  | { kind: "range"; min: string | null; max: string | null }
+  | { kind: "yesNo"; value: "true" | "false" | null }
+  | { kind: "text"; text: string };

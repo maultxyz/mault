@@ -31,6 +31,7 @@ import {
   SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS,
 } from "@/lib/constants/nav";
 import { sidebarItemClassName, useSidebarExpanded } from "@/lib/sidebar-item";
+import { useSlidingSidebarSelection } from "@/hooks/use-sliding-sidebar-selection";
 import type {
   NavItemDef,
   NavItemWithSubItemsProps,
@@ -398,6 +399,7 @@ export function AppNav() {
       : {};
   };
   const { collections, activeCollection } = useCollections();
+  const navRef = useSlidingSidebarSelection<HTMLElement>();
   const { activeOrg } = useOrg();
   const storageLock = planLockFor(STORAGE_PATH);
   const showsStorageLocations = !storageLock?.isDisabled;
@@ -558,6 +560,7 @@ export function AppNav() {
       )}
     >
       <nav
+        ref={navRef}
         aria-label={t("a11y.mainNavigation")}
         className={cn(
           "flex flex-col flex-1 gap-0.5 min-h-0 overflow-y-auto",

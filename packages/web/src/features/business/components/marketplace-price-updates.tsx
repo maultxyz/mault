@@ -10,8 +10,11 @@ import { marketplacePriceUpdatesQueryOptions } from "@/features/business/api/bus
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { useUpdateMarketplacePrices } from "@/features/business/api/use-update-marketplace-prices";
 import type { MarketplacePriceUpdateRowProps } from "@/lib/interfaces/business";
-import { formatPriceInCurrency, marketplaceByKey } from "@magic-vault/shared";
-import { IconArrowRight, IconCircleCheck, IconLoader2, IconRefresh } from "@tabler/icons-react";
+import { formatPriceInCurrency, marketplaceByKey, marketplacePriceChangeDirection } from "@magic-vault/shared";
+import { IconCircleCheck, IconLoader2, IconRefresh } from "@tabler/icons-react";
+import { MarketplacePriceChangeArrow } from "@/features/business/components/marketplace-price-change-arrow";
+import { PRICE_CHANGE_TEXT_CLASS } from "@/lib/constants/business";
+import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -47,9 +50,11 @@ function MarketplacePriceUpdateRow({ update, currency }: MarketplacePriceUpdateR
                 ? t("priceUpdates.notRecorded")
                 : formatPriceInCurrency(change.sentPrice, currency)}
             </span>
-            <IconArrowRight aria-hidden className="size-3.5 text-foreground/70" />
-            <span className="sr-only">{t("priceUpdates.now")}</span>
-            <span className="font-medium">{formatPriceInCurrency(change.price, currency)}</span>
+            <MarketplacePriceChangeArrow direction={marketplacePriceChangeDirection(change)} />
+            <span className="sr-only">{t(`priceUpdates.directions.${marketplacePriceChangeDirection(change)}`)}</span>
+            <span className={cn("font-medium", PRICE_CHANGE_TEXT_CLASS[marketplacePriceChangeDirection(change)])}>
+              {formatPriceInCurrency(change.price, currency)}
+            </span>
           </li>
         ))}
       </ul>

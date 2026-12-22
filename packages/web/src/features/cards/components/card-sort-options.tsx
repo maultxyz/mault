@@ -3,10 +3,12 @@ import type {
   CardSortOptionsProps,
 } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
+import { CardThenSortSelect } from "@/features/cards/components/card-then-sort-select";
 import {
   cardSortDirectionForField,
   DEFAULT_CARD_SORT,
   nextCardSortKeyForField,
+  primaryCardSortKey,
   type CardSortDirection,
   type FieldMeta,
 } from "@magic-vault/shared";
@@ -74,11 +76,12 @@ export function CardSortOptions({
   onSortChange,
   sortableFields,
   defaultSortLabel,
+  showsThenSort = false,
 }: CardSortOptionsProps) {
   const { t } = useTranslation("cards");
   const optionListRef = useRef<HTMLDivElement>(null);
   const activeOptionRef = useRef<HTMLButtonElement>(null);
-  const isScanOrderActive = !sortKey || sortKey === DEFAULT_CARD_SORT;
+  const isScanOrderActive = primaryCardSortKey(sortKey) === null;
 
   useEffect(() => {
     const optionList = optionListRef.current;
@@ -90,6 +93,7 @@ export function CardSortOptions({
   }, []);
 
   return (
+    <div className="flex flex-col gap-2">
     <div
       ref={optionListRef}
       className="relative flex max-h-56 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-lg bg-foreground/6 p-1"
@@ -118,6 +122,14 @@ export function CardSortOptions({
           />
         );
       })}
+    </div>
+    {showsThenSort && (
+      <CardThenSortSelect
+        sortKey={sortKey}
+        onSortChange={onSortChange}
+        sortableFields={sortableFields}
+      />
+    )}
     </div>
   );
 }

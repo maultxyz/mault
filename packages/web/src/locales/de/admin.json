@@ -1166,6 +1166,10 @@
         "name": "Limit für Organisationsmitgliedschaften",
         "description": "Jedes Mitglied kann so viele Organisationen außerhalb des Business-Tarifs nutzen, wie das Limit Organisationsmitgliedschaften der Tarife erlaubt (standardmäßig eine), plus beliebig viele Business-Organisationen. Organisationen über dem Limit bleiben für dieses Mitglied gesperrt, bis sie auf Business umgestellt werden, und Mitgliedschaften, die vor dem Einschalten des Flags genutzt wurden, funktionieren weiter. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
       },
+      "advancedCardFilters": {
+        "name": "Erweiterte Kartenfilter",
+        "description": "Kartenraster und -listen erhalten Farbabgleich-Modi (enthält eine, enthält alle, genau, höchstens), Filter auf jede Karteneigenschaft des Spiels (Typ, Manawert, Stärke, Regeltext, Künstler und mehr) und eine Dann-nach-Sortierung. Sammlungen, Lager und Live-Monitor-Listen im Desktop-Web, mobilen Web und in der App; öffentliche Kataloge und Freigabelinks sind nicht enthalten."
+      },
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
         "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."

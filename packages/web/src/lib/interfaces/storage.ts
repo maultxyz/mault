@@ -4,6 +4,7 @@ import type { EmptyBinLocationFormValues } from "@/schemas/storage.schema";
 import type { UseFormReturn } from "react-hook-form";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 import type {
+  CardFilterSidebarToggleProps,
   CardGridDensity,
   CardViewMode,
   SelectToggleOptions,
@@ -246,6 +247,8 @@ export interface StorageLocationCardQueryState {
   sortKey: string | null;
   setSortKey: (sortKey: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;
@@ -253,7 +256,7 @@ export interface StorageLocationCardQueryState {
   stats: ScanStats | null;
 }
 
-export interface StorageCardQueryToolbarProps {
+export interface StorageCardQueryToolbarProps extends CardFilterSidebarToggleProps {
   cardQuery: StorageLocationCardQueryState;
   allSelected: boolean;
   canSelectAll: boolean;
@@ -277,6 +280,17 @@ export interface StorageCardGridProps extends StoredCardSelectionProps {
   entries: StorageLocationSearchResult[];
   density: CardGridDensity;
   onOpenCard: (entry: StorageLocationSearchResult) => void;
+}
+
+export interface StorageCardGridTileProps {
+  entry: StorageLocationSearchResult;
+  isSelected: boolean;
+  canListOnMarketplaces: boolean;
+  onOpenCard: (entry: StorageLocationSearchResult) => void;
+  onToggleSelect?: (
+    entry: StorageLocationSearchResult,
+    options: SelectToggleOptions,
+  ) => void;
 }
 
 export interface StorageCardSelectionBarProps {

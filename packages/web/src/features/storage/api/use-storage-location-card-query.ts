@@ -20,13 +20,18 @@ export function useStorageLocationCardQuery(
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     filters,
     setFilters,
     activeFilterCount,
   } = useCardQueryState(
     summary?.sortableFields ?? EMPTY_FIELD_DEFINITIONS,
     urlFilters,
-    { persistsSearchAndSortInUrl: true },
+    {
+      persistsSearchAndSortInUrl: true,
+      filterFieldDefinitions: summary?.filterableFields ?? EMPTY_FIELD_DEFINITIONS,
+    },
   );
 
   const debouncedSearch = searchQuery;
@@ -50,6 +55,8 @@ export function useStorageLocationCardQuery(
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     filters,
     setFilters,
     activeFilterCount,

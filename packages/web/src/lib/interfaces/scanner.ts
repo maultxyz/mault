@@ -598,6 +598,16 @@ export interface ScannedCardsContextValue {
   clearCards: () => void;
 }
 
+export type ScannedCardEdits = Pick<
+  ScannedCardsContextValue,
+  | "confirmCard"
+  | "setCardsFoilType"
+  | "setCardsCondition"
+  | "setCardsTags"
+  | "removeCardsWithUndo"
+  | "moveCardsToCollection"
+>;
+
 export type SerialBoardType = "esp32" | "uno_r4" | "raspberry_pi";
 
 export type SerialTransportType =
@@ -988,6 +998,8 @@ export interface MonitorCardsState {
   sortKey: string | null;
   setSortKey: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;

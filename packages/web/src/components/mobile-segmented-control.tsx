@@ -1,6 +1,6 @@
 import { useTabListKeyboard } from "@/hooks/use-tab-list-keyboard";
-import { SEGMENT_THUMB_SLIDE_TIMING } from "@/lib/constants/nav";
 import type { MobileSegmentedControlProps } from "@/lib/interfaces/nav";
+import { slideActiveIndicatorFromPreviousItem } from "@/lib/slide-active-indicator";
 import { cn } from "@/lib/utils";
 
 function revealSegment(segment: HTMLButtonElement | null) {
@@ -13,27 +13,7 @@ function revealSegment(segment: HTMLButtonElement | null) {
   } else if (segmentEnd > track.scrollLeft + track.clientWidth - trackPadding) {
     track.scrollLeft = segmentEnd - track.clientWidth + trackPadding;
   }
-  slideThumbFromPreviousSegment(track, segment);
-}
-
-function slideThumbFromPreviousSegment(track: HTMLElement, segment: HTMLButtonElement) {
-  const previousLeft = Number(track.dataset.thumbLeft);
-  const previousWidth = Number(track.dataset.thumbWidth);
-  const hadPreviousSegment = track.dataset.thumbLeft !== undefined;
-  track.dataset.thumbLeft = String(segment.offsetLeft);
-  track.dataset.thumbWidth = String(segment.offsetWidth);
-  const thumb = segment.querySelector<HTMLElement>("[data-slot=segment-thumb]");
-  if (!thumb || !hadPreviousSegment || previousLeft === segment.offsetLeft) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  thumb.animate(
-    [
-      {
-        transform: `translateX(${previousLeft - segment.offsetLeft}px) scaleX(${previousWidth / segment.offsetWidth})`,
-      },
-      { transform: "none" },
-    ],
-    SEGMENT_THUMB_SLIDE_TIMING,
-  );
+  slideActiveIndicatorFromPreviousItem(track, segment, { selector: "[data-slot=segment-thumb]" });
 }
 
 export function MobileSegmentedControl<T extends string>({

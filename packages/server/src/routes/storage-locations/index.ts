@@ -33,6 +33,7 @@ import {
   type StorageLocationCardsSummary,
   type StorageRemoveCardsResult,
   SORTABLE_FIELD_TYPES,
+  cardFilterableFields,
   type StorageLocationSearchResult,
   type BulkJobQueued,
   type MoveCardsToCollectionResult,
@@ -123,6 +124,7 @@ import {
   visibleAcquisitionCost,
 } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { STORAGE_LOCKED_RESULT } from "../../lib/constants/plan-access";
 import {
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
@@ -721,22 +723,27 @@ const router = new Hono<AppEnv>()
       authQuery(c.get("jwtClaims"), async (tx): Promise<StorageLocationCardsSummary | null> => {
         const locationId = await findLocationId(tx, orgId, guid);
         if (locationId === null) return null;
+        const fieldDefinitions = await loadLocationFieldDefinitions(tx, locationId);
         return {
           stats: await loadLocationCardStats(
             tx,
             locationId,
             await loadOrgPricing(tx, orgId),
           ),
-          sortableFields: (
-            await loadLocationFieldDefinitions(tx, locationId)
-          ).filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          sortableFields: fieldDefinitions.filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          filterableFields: cardFilterableFields(fieldDefinitions),
         };
       }),
     );
     if (!data) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
     }
-    return c.json({ success: true, data });
+    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
+    const { filterableFields, ...summary } = data;
+    return c.json({ success: true, data: showsAdvancedFilters ? data : summary });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");

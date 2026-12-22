@@ -5,6 +5,8 @@ import {
   observeContainerResize,
 } from "@/features/scanner/lib/canvas-fit";
 import type { ScanRegion } from "@magic-vault/shared";
+import { startVideoPreviewLoop } from "@/features/scanner/lib/video-preview-loop";
+import type { VideoPreviewLoop } from "@/lib/interfaces/scanner";
 import { useEffect, useRef } from "react";
 
 function drawRegion(
@@ -27,7 +29,6 @@ export function useVideoCanvasPreview(
   const videoRef = useRef<HTMLVideoElement>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef(0);
   const scanRegionRef = useRef(scanRegion);
   scanRegionRef.current = scanRegion;
 
@@ -41,17 +42,10 @@ export function useVideoCanvasPreview(
 
     video.srcObject = stream;
 
-    const detectionLoop = () => {
-      const displayCanvas = displayCanvasRef.current;
-      const displayCtx = displayCanvas?.getContext("2d");
-      if (
-        displayCanvas &&
-        displayCtx &&
-        video.readyState >= video.HAVE_ENOUGH_DATA
-      ) {
-        displayCtx.drawImage(video, 0, 0);
-      }
-      rafRef.current = requestAnimationFrame(detectionLoop);
+    let previewLoop: VideoPreviewLoop | null = null;
+    const drawPreviewFrame = () => {
+      displayCanvasRef.current?.getContext("2d")?.drawImage(video, 0, 0);
+      return true;
     };
 
     (async () => {
@@ -81,15 +75,18 @@ export function useVideoCanvasPreview(
         );
 
         drawRegion(overlayCanvasRef.current, scanRegionRef.current);
-        rafRef.current = requestAnimationFrame(detectionLoop);
+        previewLoop = startVideoPreviewLoop({
+          video,
+          drawFrame: drawPreviewFrame,
+          isForeground: () => true,
+        });
       } catch {}
     })();
 
     return () => {
       cancelled = true;
       stopObservingResize();
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
+      previewLoop?.stop();
       video.srcObject = null;
     };
   }, [stream]);

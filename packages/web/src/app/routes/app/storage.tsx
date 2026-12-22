@@ -388,7 +388,7 @@ function DesktopStoragePage() {
             {selected && !isSearching && (
               <div
                 ref={setLocationHeaderElement}
-                className="sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-1.5 border-b bg-background/80 p-2 pl-4 backdrop-blur-2xl md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
+                className="sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-1.5 border-b bg-background/95 p-2 pl-4 md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
                 <div className="mr-auto min-w-0">
                   <h2 className={cn(PAGE_TITLE_CLASS, "truncate")}>
                     {selected.name}

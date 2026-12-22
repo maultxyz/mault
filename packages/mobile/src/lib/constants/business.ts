@@ -1,3 +1,5 @@
+import type { ValueChange } from "@magic-vault/shared";
+import type { TextTone } from "@/lib/interfaces/ui";
 import type { OrderDecklistFormValues } from "@magic-vault/shared";
 import type { RepriceScope } from "@magic-vault/shared";
 import type {
@@ -207,3 +209,15 @@ export const PRICING_UPDATES_TAB = "updates";
 export const PRICING_CHANGES_TAB = "changes";
 export const PRICING_SETTINGS_TABS = ["market", "selling", "buying", PRICING_UPDATES_TAB, PRICING_CHANGES_TAB] as const;
 export const PRICE_UPDATES_TOAST_DURATION_MS = 10_000;
+
+export const PRICE_CHANGE_TONE: Record<ValueChange["direction"], TextTone> = {
+  up: "success",
+  down: "destructive",
+  flat: "default",
+};
+
+export const PRICE_CHANGE_ARROW: Record<ValueChange["direction"], string> = {
+  up: "↑",
+  down: "↓",
+  flat: "→",
+};

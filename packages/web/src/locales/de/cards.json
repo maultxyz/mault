@@ -254,7 +254,11 @@
       "day": "Nach Tag",
       "hour": "Nach Stunde"
     },
-    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst."
+    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst.",
+    "thenBy": "Dann nach",
+    "thenByNone": "Nichts weiter",
+    "thenByAscending": "Aufsteigend, zu absteigend wechseln",
+    "thenByDescending": "Absteigend, zu aufsteigend wechseln"
   },
   "routeReason": {
     "rule": "Passte zu den Regeln von Fach {{bin}}",
@@ -1177,5 +1181,71 @@
     "allSets": "Alle Sets",
     "setOption_one": "{{set}} ({{code}}), {{count}} Druck",
     "setOption_other": "{{set}} ({{code}}), {{count}} Drucke"
+  },
+  "cardFilters": {
+    "findFilter": "Filter suchen",
+    "noFilterMatches": "Keine passenden Filter.",
+    "groups": {
+      "card": "Karte",
+      "copies": "Deine Exemplare",
+      "selling": "Verkauf"
+    },
+    "range": {
+      "min": "Min.",
+      "max": "Max.",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "textLabel": "{{name}} enthält",
+    "textPlaceholder": "Enthält Text",
+    "findValue": "{{name}} suchen",
+    "match": {
+      "label": "Karten müssen haben",
+      "any": "Eines davon",
+      "all": "Alle davon"
+    },
+    "yesNo": {
+      "any": "Egal",
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "summary": {
+      "more": "{{values}} +{{count}}",
+      "between": "{{min}} bis {{max}}",
+      "atLeast": "Ab {{min}}",
+      "atMost": "Bis {{max}}",
+      "allOf": "Alle von {{values}}",
+      "contains": "Enthält \"{{text}}\"",
+      "colorMatch": "{{match}}: {{values}}",
+      "minMatch": "Ab {{percent}} %"
+    },
+    "colorMatch": {
+      "label": "Karten müssen haben",
+      "any": "Eine dieser Farben",
+      "all": "Alle diese Farben",
+      "exactly": "Genau diese Farben",
+      "atMost": "Keine anderen Farben"
+    },
+    "colorMatchShort": {
+      "any": "Eine",
+      "all": "Alle",
+      "exactly": "Genau",
+      "atMost": "Nur"
+    },
+    "colorMatchHints": {
+      "any": "Karten mit mindestens einer der gewählten Farben.",
+      "all": "Karten mit allen gewählten Farben, auch mit weiteren.",
+      "exactly": "Karten mit genau den gewählten Farben und keinen anderen.",
+      "atMost": "Karten ohne Farben außerhalb der gewählten, farblose eingeschlossen."
+    },
+    "minMatch": "Scan-Übereinstimmung",
+    "minMatchHint": "Niedrigste Übereinstimmung",
+    "anyValue": "Egal",
+    "applied": "Aktive Filter",
+    "appliedValue": "{{name}}: {{value}}",
+    "removeApplied": "Filter entfernen {{name}}: {{value}}",
+    "clearAll": "Alle löschen",
+    "sortDirection": "{{name}}, {{direction}}",
+    "thenBy": "dann"
   }
 }

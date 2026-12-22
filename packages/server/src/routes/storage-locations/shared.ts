@@ -64,6 +64,7 @@ import {
 } from "../../lib/constants/storage-locations";
 import {
   cardFilterSql,
+  cardQueryFiltersByFields,
   cardQueryFiltersByPrice,
   cardQueryUsesCatalog,
   cardSortKeySql,
@@ -538,7 +539,8 @@ export async function loadLocationCardSortScope(
 ): Promise<CardSortScope> {
   const needsPricing = !!query.sort || cardQueryFiltersByPrice(query);
   return {
-    fieldDefinitions: query.sort ? await loadLocationFieldDefinitions(tx, locationId) : [],
+    fieldDefinitions:
+      query.sort || cardQueryFiltersByFields(query) ? await loadLocationFieldDefinitions(tx, locationId) : [],
     pricing: needsPricing ? await loadOrgPricing(tx, orgId) : null,
   };
 }
@@ -562,7 +564,7 @@ function storedCardsRankedCte(
       ${cardQueryUsesCatalog(query, sortScope) ? cardCatalogJoinSql(STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS) : sql``}
       ${sortUsesStoredPrices(query.sort, sortScope) ? cardPricesJoinSql("cp", STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS) : sql``}
       WHERE cc.location_id = ${locationId}
-        AND ((${cardFilterSql(query, keepScanId, sortScope.pricing)})${keepCard})
+        AND ((${cardFilterSql(query, keepScanId, sortScope.pricing, undefined, sortScope.fieldDefinitions)})${keepCard})
     )`;
 }
 

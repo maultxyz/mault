@@ -177,6 +177,7 @@
     "discard": "Ignorer",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
+    "saved": "Enregistré",
     "leaveTitle": "Ignorer les modifications non enregistrées ?",
     "leaveDescription": "Vous avez des modifications non enregistrées. Si vous partez maintenant, elles seront perdues.",
     "keepEditing": "Continuer la modification",

@@ -19,6 +19,9 @@ import {
 import { useElementHeight } from "@/hooks/use-element-height";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { CardFilterSidebar } from "@/features/cards/components/card-filter-sidebar";
+import { CardResultsHeader } from "@/features/cards/components/card-results-header";
+import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
 import { useScanSelection } from "@/hooks/use-scan-selection";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import { STORAGE_PAGE_SEARCH_PARAM, STORAGE_TOOLBAR_TOP_CSS_VARIABLE } from "@/lib/constants/storage";
@@ -44,6 +47,7 @@ export function StorageLocationCards({
 }: StorageLocationCardsProps) {
   const { t } = useTranslation("storage");
   const isMobile = useIsMobile();
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useCardFilterSidebarOpen();
   const [searchParams, setSearchParams] = useSearchParams();
   const [viewMode, setViewMode] = useStorageCardViewMode();
   const [density, setDensity] = useCardGridDensity();
@@ -201,6 +205,7 @@ export function StorageLocationCards({
     );
   }
 
+  const hasFilterSidebar = cardQuery.showsAdvancedFilters && !isMobile;
   const isLoading =
     isPending || (isPlaceholderData && data?.page !== requestedPage);
   const selectionProps: StoredCardSelectionProps = isMobile
@@ -213,7 +218,7 @@ export function StorageLocationCards({
 
   return (
     <div ref={topRef} className="flex scroll-mt-20 flex-col gap-4 md:gap-2">
-      <div ref={setToolbarElement} className="sticky top-[var(--storage-toolbar-top,0px)] z-50 -mx-4 border-b bg-background/80 px-4 py-2 backdrop-blur-2xl md:-mx-3 md:px-3">
+      <div ref={setToolbarElement} className="sticky top-[var(--storage-toolbar-top,0px)] z-50 -mx-4 border-b bg-background/95 px-4 py-2 md:-mx-3 md:px-3">
         <StorageCardQueryToolbar
           cardQuery={cardQuery}
           allSelected={allSelected}
@@ -223,8 +228,39 @@ export function StorageLocationCards({
           onViewModeChange={setViewMode}
           density={density}
           onDensityChange={setDensity}
+          isFilterSidebarOpen={isFilterSidebarOpen}
+          onFilterSidebarOpenChange={hasFilterSidebar ? setIsFilterSidebarOpen : undefined}
         />
       </div>
+      <div className="flex min-w-0 gap-3">
+      {hasFilterSidebar && isFilterSidebarOpen && (
+        <CardFilterSidebar
+          className="-ml-3 -mt-2"
+          filterableFields={cardQuery.filterableFields}
+          activeFilters={cardQuery.filters}
+          onFiltersChange={cardQuery.setFilters}
+          availableRarities={cardQuery.stats?.rarities ?? []}
+          availableColors={cardQuery.stats?.colors ?? []}
+          availableFoilTypes={cardQuery.stats?.foilTypes ?? []}
+          filterFacets={cardQuery.stats ?? undefined}
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 md:gap-2">
+      {hasFilterSidebar && (
+        <CardResultsHeader
+          sortKey={cardQuery.sortKey}
+          onSortChange={cardQuery.setSortKey}
+          sortableFields={cardQuery.sortableFields}
+          defaultSortLabel={t("cards.positionOrder")}
+          filterableFields={cardQuery.filterableFields}
+          activeFilters={cardQuery.filters}
+          onFiltersChange={cardQuery.setFilters}
+          availableRarities={cardQuery.stats?.rarities ?? []}
+          availableColors={cardQuery.stats?.colors ?? []}
+          availableFoilTypes={cardQuery.stats?.foilTypes ?? []}
+          filterFacets={cardQuery.stats ?? undefined}
+        />
+      )}
       {!isLoading && entries.length > 0 && (
         <ListPagination
           alignsEnd
@@ -279,6 +315,8 @@ export function StorageLocationCards({
           onPageSizeChange={changePageSize}
         />
       )}
+      </div>
+      </div>
       {selectedReferences.length > 0 && (
         <StorageCardSelectionBar
           location={location}

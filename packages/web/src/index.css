@@ -231,6 +231,119 @@ code {
   --z-index-lock-screen: 60;
   --z-index-loading-gate: 9999;
   --z-index-skip-link: 10001;
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@utility motion-popup {
+  --tw-duration: 180ms;
+  --tw-ease: var(--ease-out-soft);
+  &[data-closed],
+  &[data-ending-style] {
+    --tw-duration: 110ms;
+    --tw-ease: var(--ease-in-soft);
+  }
+  &[data-closed] :focus-visible,
+  &[data-ending-style] :focus-visible {
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    outline: none;
+  }
+}
+
+@utility motion-dialog {
+  --tw-duration: 240ms;
+  --tw-ease: var(--ease-out-soft);
+  --tw-enter-blur: 3px;
+  &[data-closed],
+  &[data-ending-style] {
+    --tw-duration: 140ms;
+    --tw-ease: var(--ease-in-soft);
+  }
+  &[data-closed] :focus-visible,
+  &[data-ending-style] :focus-visible {
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    outline: none;
+  }
+  &[data-closed] [data-slot=dialog-close]:focus-visible,
+  &[data-ending-style] [data-slot=dialog-close]:focus-visible {
+    border-color: transparent;
+  }
+}
+
+@utility motion-backdrop {
+  --tw-duration: 240ms;
+  --tw-ease: var(--ease-out-soft);
+  &[data-closed],
+  &[data-ending-style] {
+    --tw-duration: 160ms;
+    --tw-ease: ease-in;
+  }
+}
+
+@keyframes status-attention {
+  0% {
+    scale: 0.97;
+  }
+  45% {
+    scale: 1.012;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes field-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -3px 0;
+  }
+  40% {
+    translate: 3px 0;
+  }
+  60% {
+    translate: -2px 0;
+  }
+  80% {
+    translate: 1px 0;
+  }
+}
+
+@keyframes copied-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@utility animate-status-attention {
+  animation: status-attention 420ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"],
+  [data-slot="input-group"]:has([aria-invalid="true"]) {
+    animation: field-shake 320ms var(--ease-out-soft);
+  }
+}
+
+[data-copied] > svg:first-of-type {
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+  animation: copied-pop 220ms var(--ease-out-soft);
+}
+
+[data-copied] > svg:first-of-type > * {
+  opacity: 0;
 }
 
 :root {

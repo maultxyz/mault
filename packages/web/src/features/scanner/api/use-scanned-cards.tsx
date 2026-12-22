@@ -149,6 +149,7 @@ import type {
   SessionStorageBatchStart,
   ScanPlacement,
   ScanCardMark,
+  ScannedCardEdits,
   SessionScanEntryPatch,
 } from "@/lib/interfaces/scanner";
 import type { StationAttention } from "@/lib/interfaces/stations";
@@ -161,6 +162,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -177,6 +179,7 @@ import { COLLECTION_COPY_RULES_FLAG } from "@/lib/constants/bins";
 const ScannedCardsContext = createContext<ScannedCardsContextValue | null>(
   null,
 );
+const ScannedCardEditsContext = createContext<ScannedCardEdits | null>(null);
 
 export function ScannedCardsProvider({
   children,
@@ -2656,16 +2659,55 @@ export function ScannedCardsProvider({
     ],
   );
 
+  const latestCardEditsRef = useRef<ScannedCardEdits>({
+    confirmCard,
+    setCardsFoilType,
+    setCardsCondition,
+    setCardsTags,
+    removeCardsWithUndo,
+    moveCardsToCollection,
+  });
+  useLayoutEffect(() => {
+    latestCardEditsRef.current = {
+      confirmCard,
+      setCardsFoilType,
+      setCardsCondition,
+      setCardsTags,
+      removeCardsWithUndo,
+      moveCardsToCollection,
+    };
+  });
+  const [stableCardEdits] = useState<ScannedCardEdits>(() => ({
+    confirmCard: (...args) => latestCardEditsRef.current.confirmCard(...args),
+    setCardsFoilType: (...args) => latestCardEditsRef.current.setCardsFoilType(...args),
+    setCardsCondition: (...args) => latestCardEditsRef.current.setCardsCondition(...args),
+    setCardsTags: (...args) => latestCardEditsRef.current.setCardsTags(...args),
+    removeCardsWithUndo: (...args) => latestCardEditsRef.current.removeCardsWithUndo(...args),
+    moveCardsToCollection: (...args) => latestCardEditsRef.current.moveCardsToCollection(...args),
+  }));
+
   return (
     <ScannedCardsContext value={contextValue}>
-      {children}
-      <BinCorrectionDialog
-        correction={binCorrection}
-        onMoved={moveCorrectedCard}
-        onClose={dismissBinCorrection}
-      />
+      <ScannedCardEditsContext value={stableCardEdits}>
+        {children}
+        <BinCorrectionDialog
+          correction={binCorrection}
+          onMoved={moveCorrectedCard}
+          onClose={dismissBinCorrection}
+        />
+      </ScannedCardEditsContext>
     </ScannedCardsContext>
   );
+}
+
+export function useScannedCardEdits(): ScannedCardEdits {
+  const context = useContext(ScannedCardEditsContext);
+  if (!context) {
+    throw new Error(
+      "useScannedCardEdits must be used within a ScannedCardsProvider",
+    );
+  }
+  return context;
 }
 
 export function useScanElapsedMs(isLive = true): number {

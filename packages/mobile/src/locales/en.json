@@ -1585,6 +1585,34 @@
       "listingReadiness": {
         "ready": "Ready to list",
         "notReady": "Not marked ready"
+      },
+      "colorMatch": {
+        "label": "Match colors",
+        "options": {
+          "any": "Any",
+          "all": "All",
+          "exactly": "Exactly",
+          "atMost": "At most"
+        },
+        "hints": {
+          "any": "Cards with at least one of the picked colors.",
+          "all": "Cards with every picked color, plus any others.",
+          "exactly": "Cards with only the picked colors and nothing else.",
+          "atMost": "Cards with no colors outside the picked ones, colorless included."
+        }
+      },
+      "properties": {
+        "heading": "Card properties",
+        "intro": "Filter by any card detail, such as type, mana value, power or rules text.",
+        "add": "Add filter",
+        "editHint": "Opens the filter to change or remove it",
+        "limit": "You can add up to {{count}} property filters."
+      },
+      "advanced": {
+        "toggle": "Advanced filters",
+        "toggleWithCount": "Advanced filters ({{count}} on)",
+        "showHint": "Shows more filters",
+        "hideHint": "Hides the extra filters"
       }
     },
     "sort": {
@@ -1596,7 +1624,8 @@
       "priceEur": "Price (EUR)",
       "priceChange": "Price change since scan (%)",
       "priceChangeAmount": "Price change since scan (amount)",
-      "duplicates": "Duplicates"
+      "duplicates": "Duplicates",
+      "thenBy": "Then by"
     },
     "actions": {
       "copies_one": "{{count}} copy",
@@ -6404,8 +6433,6 @@
         "cards": "Card count"
       }
     },
-    "showChange": "Show value change",
-    "showValue": "Show collection value",
     "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes",
     "sortCurrent": "Sort by {{sort}}",
@@ -6658,7 +6685,12 @@
         "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
         "emptyTitle": "Every listed price is up to date",
         "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
-        "loadFailed": "Couldn't load price updates."
+        "loadFailed": "Couldn't load price updates.",
+        "directions": {
+          "up": "up to",
+          "down": "down to",
+          "flat": "now"
+        }
       }
     },
     "views": {
