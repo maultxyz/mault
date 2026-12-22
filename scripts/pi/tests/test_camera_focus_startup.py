@@ -95,6 +95,22 @@ class CameraFocusStartupTests(unittest.TestCase):
             control.assert_called_once_with("focus_automatic_continuous=1")
             settle.assert_not_called()
 
+    def test_unusable_saved_focus_does_not_stop_the_camera_from_starting(self):
+        for saved in ("{not json", json.dumps({"mode": "manual", "lensPosition": 5000}), json.dumps({})):
+            with self.subTest(saved=saved), tempfile.TemporaryDirectory() as directory:
+                state_path = Path(directory) / "focus.json"
+                state_path.write_text(saved)
+                camera = CAMERA_HELPER.Camera()
+                camera.device = "/dev/video-test"
+                camera.focus = {"min": 1, "max": 831, "step": 1}
+                with (
+                    patch.object(CAMERA_HELPER, "FOCUS_STATE_PATH", state_path),
+                    patch.object(camera, "healthy", return_value=True),
+                    patch.object(camera, "_set_control") as control,
+                ):
+                    camera.restore_focus()
+                control.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

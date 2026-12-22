@@ -530,6 +530,7 @@
       "importFailed": "Importieren der Kalibrierung fehlgeschlagen",
       "calibrationSaved": "Kalibrierung gespeichert",
       "saveCalibrationFailed": "Scanbereich oder Aufnahme-Verzögerung konnte nicht gespeichert werden",
+      "cameraSettingsFailed": "Die Kameraeinstellungen konnten nicht geändert werden. Prüfe, ob die Kamera verbunden ist, und versuche es erneut.",
       "pushTestFailed": "Schiebetest fehlgeschlagen",
       "pushTestUnsupported": "Diese Firmware unterstützt keine Schiebetests. Aktualisiere die Sortierer-Firmware."
     }

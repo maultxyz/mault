@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import type { CameraSettingsDraft, CameraSettingsValues } from "@/lib/interfaces/calibration";
+import type { PendingFocusDistance } from "@/lib/interfaces/scanner";
 
 export function useCameraSettingsDraft(): CameraSettingsDraft {
   const { selectedCameraId, focusDistance, status, selectCamera, applyFocusDistance } = useCameraContext();
@@ -21,8 +22,9 @@ export function useCameraSettingsDraft(): CameraSettingsDraft {
   const restoreCamera = useRef<(() => Promise<void>) | null>(null);
   const restoreFocus = useRef<(() => Promise<void>) | null>(null);
   const queue = useRef(Promise.resolve());
-  const reportFailure = useRef(() => toast.error(t("useCalibrationPage.toasts.saveCalibrationFailed")));
-  reportFailure.current = () => toast.error(t("useCalibrationPage.toasts.saveCalibrationFailed"));
+  const pendingPreview = useRef<PendingFocusDistance | null>(null);
+  const reportFailure = useRef(() => toast.error(t("useCalibrationPage.toasts.cameraSettingsFailed")));
+  reportFailure.current = () => toast.error(t("useCalibrationPage.toasts.cameraSettingsFailed"));
 
   useEffect(() => {
     if (isDirty || restoreFocus.current || restoreCamera.current || status !== "ready") return;
@@ -44,8 +46,14 @@ export function useCameraSettingsDraft(): CameraSettingsDraft {
       restoreFocus.current = () => applyFocusDistance(original, false);
     }
     setValue("focusDistance", value, { shouldDirty: true });
+    const previewIsAlreadyQueued = pendingPreview.current !== null;
+    pendingPreview.current = { value };
+    if (previewIsAlreadyQueued) return;
     queue.current = queue.current.catch(() => {}).then(async () => {
-      await applyFocusDistance(value, false);
+      const latest = pendingPreview.current;
+      pendingPreview.current = null;
+      if (!latest) return;
+      await applyFocusDistance(latest.value, false);
       setPreviewFailed(false);
     });
     void queue.current.catch(() => { setPreviewFailed(true); reportFailure.current(); });
