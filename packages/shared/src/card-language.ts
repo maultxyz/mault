@@ -1,4 +1,5 @@
 import {
+  CARD_LANGUAGE_BY_TEXT,
   CARD_LANGUAGES,
   CARD_SEARCH_ALL_LANGUAGES,
   DEFAULT_CARD_LANGUAGE,
@@ -75,29 +76,24 @@ export function pickedCardLanguage(card: Pick<PlayingCard, "lang">): CardLanguag
 export function cardLanguageFromText(
   value: string | null | undefined,
 ): CardLanguage | null {
-  const text = value?.trim().toLowerCase();
+  const text = value
+    ?.normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, " ");
   if (!text) return null;
   if (isCardLanguage(text)) return text;
-  const byName: Record<string, CardLanguage> = {
-    english: "en",
-    german: "de",
-    deutsch: "de",
-    french: "fr",
-    francais: "fr",
-    italian: "it",
-    italiano: "it",
-    spanish: "es",
-    espanol: "es",
-    portuguese: "pt",
-    japanese: "ja",
-    korean: "ko",
-    russian: "ru",
-    "chinese simplified": "zhs",
-    "simplified chinese": "zhs",
-    "chinese traditional": "zht",
-    "traditional chinese": "zht",
-  };
-  return byName[text] ?? null;
+  return CARD_LANGUAGE_BY_TEXT.get(text) ?? null;
+}
+
+export function unrecognizedCardLanguages(values: (string | null | undefined)[]): string[] {
+  const unrecognized = new Set<string>();
+  for (const value of values) {
+    const text = value?.trim();
+    if (text && !cardLanguageFromText(text)) unrecognized.add(text);
+  }
+  return [...unrecognized];
 }
 
 export function gameReadsPrintedLanguage(gameKey: string): boolean {

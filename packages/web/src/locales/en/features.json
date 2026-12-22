@@ -222,7 +222,7 @@
     "picks": {
       "title": "Pick online orders from your boxes",
       "summary": "Bring in TCGplayer or Shopify orders, or a plain list, and Mault tells you which box and position every card is in.",
-      "body": "A pick is a pull sheet for one or more orders. You tick cards off as you pull them, and completing the pick takes them out of inventory and records the sale. Short lines can be re-allocated after more scanning or filled with substitutes in another printing, condition or finish.",
+      "body": "A pick is a pull sheet for one or more orders. You tick cards off as you pull them, and completing the pick takes them out of inventory and records the sale. Short lines can be re-allocated after more scanning or filled with substitutes in another printing, condition, finish or language. A language column in your import only allocates copies in that language.",
       "steps": [
         "Open Buy and sell, then Picks, and press New pick.",
         "Add a TCGplayer export, a Shopify export, a CSV or a pasted list, and check the column matching.",

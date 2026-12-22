@@ -4,6 +4,7 @@ import type {
   PRICING_RULE_TREND_DAYS,
 } from "../constants/pricing-rules.constant";
 import type { CardCondition } from "./card-condition.interface";
+import type { CardLanguage } from "./card-language.interface";
 import type { PriceLabelRoundingMode } from "./price-labels.interface";
 
 export type PricingInput = (typeof PRICING_INPUTS)[number];
@@ -18,6 +19,7 @@ export interface PricingRuleMatch {
   rarities: string[];
   finish: PricingRuleFinish;
   conditions: CardCondition[];
+  languages: CardLanguage[];
   minBasePrice: number | null;
   maxBasePrice: number | null;
   minListingCount: number | null;
@@ -54,6 +56,7 @@ export interface RepriceCardInputs {
   rarity: string | null;
   isFoil: boolean;
   condition: CardCondition | null;
+  language: string | null;
   prices: PricingInputValues;
   listingCount: number | null;
   trendPercent: Record<PricingRuleTrendDays, number | null>;

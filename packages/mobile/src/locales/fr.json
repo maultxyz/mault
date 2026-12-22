@@ -165,6 +165,7 @@
     "notFoundTitle": "Collection introuvable",
     "notFoundDescription": "Elle a peut-être été supprimée, ou tu n'y as plus accès.",
     "importCsv": {
+      "unrecognizedLanguages": "Ces langues n'ont pas été reconnues, ces cartes gardent donc la langue de la collection : {{values}}",
       "deckLink": {
         "label": "Lien du deck",
         "placeholder": "https://moxfield.com/decks/...",
@@ -3150,6 +3151,10 @@
         "sorterAlerts": {
           "title": "Alertes de la trieuse",
           "description": "Une trieuse se bloque, n'a plus de cartes, se déconnecte ou a besoin d'entretien."
+        },
+        "autoReprice": {
+          "title": "Recalcul automatique",
+          "description": "Le recalcul automatique modifie vos prix de vente après la mise à jour nocturne des prix."
         }
       }
     },
@@ -3364,7 +3369,8 @@
         "market": "Prix du marché",
         "selling": "Vente",
         "buying": "Achat",
-        "updates": "Mises à jour de prix"
+        "updates": "Mises à jour de prix",
+        "changes": "Changements de prix"
       }
     },
     "conditionPricing": {
@@ -6136,6 +6142,7 @@
     "markFoil": "Marquer comme foil",
     "markNotFoil": "Marquer comme non foil",
     "conditionOption": "État : {{condition}}",
+    "languageOption": "Langue : {{language}}",
     "conditions": {
       "NM": "Near Mint",
       "LP": "Lightly Played",
@@ -7023,7 +7030,8 @@
       "differences": {
         "printing": "Autre impression",
         "condition": "Autre état",
-        "finish": "Autre finition"
+        "finish": "Autre finition",
+        "language": "Autre langue"
       }
     },
     "reservations": {
@@ -7262,6 +7270,7 @@
           "foil": "Foil uniquement"
         },
         "conditions": "État : {{value}}",
+        "languages": "Langue : {{value}}",
         "value": "Valeur {{value}}",
         "listings": "Offres TCGplayer : {{value}}",
         "trend": {
@@ -7359,6 +7368,31 @@
         "shareOfSales": "{{percent}} % des ventes",
         "shareOfCards": "{{percent}} % des cartes vendues"
       }
+    },
+    "autoRepriceAlert": {
+      "trayHeading": "Prix",
+      "trayMessage_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "trayMessage_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "trayReview": "Voir les changements de prix"
+    },
+    "priceChanges": {
+      "heading": "Changements de prix",
+      "description": "Chaque fois que Mault fixe ou modifie le prix de vente d'une carte.",
+      "searchPlaceholder": "Rechercher par nom de carte",
+      "filterSource": "Filtrer par motif",
+      "allSources": "Tous les changements",
+      "sources": {
+        "reprice": "Prix recalculé",
+        "autoReprice": "Recalcul automatique",
+        "newCard": "Nouvelle carte tarifée",
+        "manual": "Fixé à la main"
+      },
+      "empty": "Aucun changement de prix",
+      "emptyDescription": "Les changements de prix dus aux recalculs, aux nouvelles cartes scannées et aux prix fixés à la main apparaissent ici.",
+      "automatic": "Automatique",
+      "loadFailed": "Impossible de charger les changements de prix",
+      "loadMore": "Charger plus",
+      "noAccess": "Seules les personnes autorisées à voir l'activité commerciale voient les changements de prix."
     }
   },
   "machines": {

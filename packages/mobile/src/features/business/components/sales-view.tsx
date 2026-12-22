@@ -1,4 +1,4 @@
-import { MISSING_PRICE_TEXT, SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
+import { copyConditionLanguageLabel, MISSING_PRICE_TEXT, SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -47,7 +47,7 @@ function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
   const printing = [
     sale.setCode ? sale.setCode.toUpperCase() : null,
     sale.collectorNumber ? `#${sale.collectorNumber}` : null,
-    sale.condition,
+    copyConditionLanguageLabel(sale),
     sale.isFoil ? t("business.picks.walk.foil") : null,
   ]
     .filter(Boolean)

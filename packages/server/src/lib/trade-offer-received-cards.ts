@@ -6,6 +6,7 @@ import {
   findReceiveCollection,
   insertReceivedTradeCards,
   loadReceivedCatalogCards,
+  receivedTradeCardKey,
 } from "./in-person-trades";
 import type { AuditRecorder } from "./interfaces/audit";
 import type {
@@ -35,11 +36,19 @@ export async function addTradeOfferOfferedCards(
     .where(openOffer)
     .limit(1);
   if (!offer) return { status: "unavailable" };
-  const matching = (offer.offeredCards as TradeOfferOfferedCard[]).filter(
-    (card) => card.gameKey === collection.gameKey && card.lang === collection.lang,
+  const matching = (offer.offeredCards as TradeOfferOfferedCard[])
+    .filter((card) => card.gameKey === collection.gameKey)
+    .map((card) => ({
+      cardId: card.cardId,
+      lang: card.lang,
+      quantity: card.quantity,
+      condition: card.condition,
+      isFoil: card.isFoil,
+    }));
+  const catalogCards = await loadReceivedCatalogCards(tx, collection, matching);
+  const received = matching.filter((card) =>
+    catalogCards.has(receivedTradeCardKey(collection, card)),
   );
-  const catalogCards = await loadReceivedCatalogCards(collection, matching);
-  const received = matching.filter((card) => catalogCards.has(card.cardId));
   if (received.length === 0) return { status: "wrong-game" };
   const receivedAt = new Date();
   const claimed = await tx

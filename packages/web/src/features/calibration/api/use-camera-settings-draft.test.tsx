@@ -50,6 +50,24 @@ it("previews focus without persistence, restores on Discard and persists only on
   expect(result.current.isDirty).toBe(false);
 });
 
+it("sends only the newest focus while an earlier preview is still applying", async () => {
+  let finishFirst = () => {};
+  mocks.camera.applyFocusDistance.mockImplementationOnce(
+    () => new Promise<void>((resolve) => { finishFirst = resolve; }),
+  );
+  const { result } = renderHook(useCameraSettingsDraft);
+  act(() => result.current.previewFocus(40));
+  await waitFor(() => expect(mocks.camera.applyFocusDistance).toHaveBeenCalledWith(40, false));
+  act(() => {
+    for (const value of [41, 42, 43, 44]) result.current.previewFocus(value);
+  });
+  await act(async () => finishFirst());
+  await waitFor(() => expect(mocks.camera.applyFocusDistance).toHaveBeenLastCalledWith(44, false));
+  expect(mocks.camera.applyFocusDistance.mock.calls).toEqual([[40, false], [44, false]]);
+  await act(() => result.current.commit());
+  expect(mocks.camera.applyFocusDistance).toHaveBeenLastCalledWith(44, true);
+});
+
 it("restores the original focus before switching cameras and does not carry focus to the new camera", async () => {
   const { result } = renderHook(useCameraSettingsDraft);
   act(() => result.current.previewFocus(45));

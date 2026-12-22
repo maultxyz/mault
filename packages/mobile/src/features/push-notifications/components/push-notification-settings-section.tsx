@@ -1,4 +1,3 @@
-import { PUSH_NOTIFICATION_KINDS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { Linking } from "react-native";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,7 @@ export function PushNotificationSettingsSection({ draft }: PushNotificationSetti
           }
         />
       ) : null}
-      {PUSH_NOTIFICATION_KINDS.map((kind) => (
+      {draft.availableKinds.map((kind) => (
         <SwitchRow
           key={kind}
           title={t(`settings.pushNotifications.kinds.${kind}.title`)}

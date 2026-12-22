@@ -1,4 +1,5 @@
 import {
+  copyConditionLanguageLabel,
   formatStorageSlot,
   type PickWalkEntry,
   type PullSheetEntry,
@@ -47,7 +48,7 @@ export function pickWalkPrintingLabel(
   return [
     entry.card.setName || entry.card.set.toUpperCase(),
     entry.card.collectorNumber ? `#${entry.card.collectorNumber}` : null,
-    entry.condition,
+    copyConditionLanguageLabel(entry),
     entry.isFoil ? t("table.foil") : null,
   ]
     .filter(Boolean)

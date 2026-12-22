@@ -6,13 +6,18 @@ import {
   PRICE_SOURCE_FIELDS,
   pickedCardLanguage,
   type CollectionCsvImportResult,
+  type PlayingCard,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
-import { authQuery } from "../../db";
+import { authQuery, db } from "../../db";
 import { collectionCards, collections, games } from "../../db/schema";
 import { findCatalogCardKeys } from "../../lib/card-catalog";
+import {
+  findLanguagePrintings,
+  languagePrintingKey,
+} from "../../lib/card-search/language-printing";
 import { resolveCardSearchForGame } from "../../lib/card-search/resolve";
 import { searchCardsByIds } from "../../lib/card-search/stored-cards";
 import { resolveCollectionCsvRows } from "../../lib/collection-csv-import";
@@ -63,14 +68,26 @@ async function resolveImport(
 
   const cardIdByLine = await resolveCollectionCsvRows(resolved, rows);
   const cards = await searchCardsByIds(resolved, [...new Set(cardIdByLine.values())]);
+  const languagePrintings = await findLanguagePrintings(
+    db,
+    collection.gameKey,
+    collection.lang,
+    rows.flatMap((row) => {
+      const cardId = cardIdByLine.get(row.lineNumber);
+      return cardId && row.language ? [{ cardId, language: row.language }] : [];
+    }),
+  );
   const matched: ResolvedCollectionCsvImport["matched"] = [];
   const unmatchedRows: CollectionCsvImportResult["unmatchedRows"] = [];
   let unmatchedRowCount = 0;
   for (const row of rows) {
     const cardId = cardIdByLine.get(row.lineNumber);
     const card = cardId ? cards.get(cardId) : undefined;
-    if (card) {
-      matched.push({ row, card });
+    if (cardId && card) {
+      const languagePrinting = row.language
+        ? languagePrintings.get(languagePrintingKey({ cardId, language: row.language }))
+        : undefined;
+      matched.push({ row, card: languagePrinting ?? card });
       continue;
     }
     unmatchedRowCount++;
@@ -137,15 +154,16 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
 
     const orgId = c.get("orgId");
     const userId = c.get("userId");
+    const printingKey = (card: PlayingCard) => `${card.lang ?? scope.lang}|${card.id}`;
     const distinctCards = [
-      ...new Map(matched.map(({ card }) => [card.id, card])).values(),
+      ...new Map(matched.map(({ card }) => [printingKey(card), card])).values(),
     ];
     const inCatalog = await findCatalogCardKeys(
       distinctCards.flatMap((card) => savedCardCatalogKeys(scope, card, null)),
     );
-    const snapshotByCardId = new Map(
+    const snapshotByPrinting = new Map(
       distinctCards.map((card) => [
-        card.id,
+        printingKey(card),
         slimSavedCardSnapshots(scope, card, null, inCatalog).card,
       ]),
     );
@@ -160,7 +178,7 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
           guid: randomUUID(),
           collectionId,
           cardId: card.id,
-          card: snapshotByCardId.get(card.id) ?? card,
+          card: snapshotByPrinting.get(printingKey(card)) ?? card,
           scannedAt,
           isFoil,
           foilType: isFoil ? (card.foilOnlyFoilType ?? null) : null,

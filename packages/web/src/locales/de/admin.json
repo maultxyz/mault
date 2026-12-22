@@ -1106,6 +1106,14 @@
         "name": "Erhaltene Tauschkarten hinzufügen",
         "description": "Nach dem Annehmen eines Tauschangebots können Inhaber die angebotenen Karten einmal von der Angebotsseite aus einer Sammlung hinzufügen (Desktop- und mobiles Web). Die Expo-App zeigt das noch nicht."
       },
+      "tradeCardLanguages": {
+        "name": "Sprachen erhaltener Karten",
+        "description": "Beim Erfassen eines Tauschs vor Ort wählen Besitzer die Sprache jeder erhaltenen Karte, und die Druckversion in dieser Sprache wird gespeichert (Desktop, mobiles Web und Expo-App)."
+      },
+      "pricingRuleLanguages": {
+        "name": "Sprachen in Preisregeln",
+        "description": "Preisregeln können Karten nach Sprache auswählen, anhand der Sprache jeder einzelnen Karte (Regeleditor im Desktop-Web)."
+      },
       "repriceReview": {
         "name": "Neubepreisung prüfen und rückgängig machen",
         "description": "In der Vorschau der Neubepreisung (Desktop- und mobiles Web) lassen sich Karten abwählen, damit sie ihren aktuellen Preis als Festpreis behalten, und eine ganze Neubepreisung über die Erfolgsmeldung rückgängig machen, wobei jede geänderte Karte ihren alten Preis als Festpreis erhält."
@@ -1397,6 +1405,10 @@
       "handScanDing": {
         "name": "Signalton nach jedem Scan von Hand",
         "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
+      },
+      "autoRepriceAlerts": {
+        "name": "Hinweise zur automatischen Neubepreisung",
+        "description": "Wenn die nächtliche automatische Neubepreisung Verkaufspreise ändert, bekommen alle, die den Verlauf der Preisänderungen sehen dürfen, einen Hinweis in der Glocke (Desktop-Web, mobiles Web und App) und, falls eingeschaltet, eine Push-Mitteilung in der App. Beim Öffnen erscheint An- & Verkauf > Preise > Preisänderungen, das damit auch auf Smartphones verfügbar wird. Verlauf der Preisänderungen muss ebenfalls eingeschaltet sein."
       }
     },
     "rolloutAge": {

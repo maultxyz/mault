@@ -1,5 +1,6 @@
 import {
   CARD_CONDITIONS,
+  CARD_LANGUAGES,
   formValidationMessage,
   PRICE_LABEL_ROUNDING_MODES,
   PRICING_INPUTS,
@@ -51,6 +52,7 @@ export const pricingRuleFormSchema = z
     rarities: matchValues,
     finish: z.enum(PRICING_RULE_FINISHES),
     conditions: z.array(z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]])),
+    languages: z.array(z.enum(CARD_LANGUAGES)),
     minBasePrice: optionalBounded(0, PRICING_RULE_PRICE_MAX),
     maxBasePrice: optionalBounded(0, PRICING_RULE_PRICE_MAX),
     minListingCount: optionalBounded(0, PRICING_RULE_LISTING_COUNT_MAX),

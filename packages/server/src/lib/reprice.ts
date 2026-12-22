@@ -10,6 +10,7 @@ import {
   type OrgPricing,
   type PricingRule,
   type PricingInputValues,
+  type AutoRepriceRun,
   type RepriceCardInputs,
   type RepriceChange,
   type RepriceScope,
@@ -53,6 +54,7 @@ import type {
 import { inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
+import { notifyAutoRepriced } from "./push-notifications/notify";
 import { uuidArraySql } from "./sql-arrays";
 
 type Runner = Transaction | typeof db;
@@ -104,6 +106,7 @@ async function loadRepricePage(
   const result = await runner.execute(sql`
     SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
       cc.card_collector_number, cc.is_foil, cc.condition,
+      lower(COALESCE(cc.language, cc.card_lang, c.lang)) AS copy_language,
       cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
       cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_priced_at,
       cc.acquisition_cost, cc.acquisition_currency,
@@ -160,6 +163,7 @@ export function repriceInputsFromRow(
     rarity: row.card_rarity,
     isFoil,
     condition,
+    language: row.copy_language ?? null,
     prices,
     listingCount: listingCounts?.[condition ?? "NM"] ?? null,
     trendPercent: {
@@ -232,6 +236,14 @@ export async function markOrgRepriced(runner: Runner, orgId: string, repricedAt:
   await runner.execute(sql`
     UPDATE ${orgSettings}
     SET sell_config = jsonb_set(COALESCE(sell_config, '{}'::jsonb), '{lastRepricedAt}', to_jsonb(${repricedAt.toISOString()}::text))
+    WHERE org_id = ${orgId}
+  `);
+}
+
+async function recordAutoRepriceRun(runner: Runner, orgId: string, run: AutoRepriceRun): Promise<void> {
+  await runner.execute(sql`
+    UPDATE ${orgSettings}
+    SET sell_config = jsonb_set(COALESCE(sell_config, '{}'::jsonb), '{lastAutoReprice}', ${JSON.stringify(run)}::jsonb)
     WHERE org_id = ${orgId}
   `);
 }
@@ -449,6 +461,10 @@ async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
   await db.transaction(async (tx) => {
     await markOrgRepriced(tx, orgId, pricedAt);
     if (result.changedCount > 0) {
+      await recordAutoRepriceRun(tx, orgId, {
+        repricedAt: pricedAt.toISOString(),
+        changedCount: result.changedCount,
+      });
       await logActivity(automaticAuditRecorder(tx, orgId), {
         action: "cards.repriced",
         summary: `${result.changedCount}`,
@@ -462,6 +478,13 @@ async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
       });
     }
   });
+  if (result.changedCount > 0) {
+    try {
+      await notifyAutoRepriced(orgId, result.changedCount);
+    } catch (err) {
+      console.error("[reprice] Auto-reprice push notification failed for org", orgId, err);
+    }
+  }
   return result;
 }
 

@@ -42,6 +42,7 @@
     "missingOneOf": "Choose a column for {{fields}} so each row can be matched to a card."
   },
   "orders": {
+    "unrecognizedLanguages": "These languages weren't recognized, so those lines can take a copy in any language: {{values}}",
     "lineCount_one": "{{count}} line",
     "lineCount_other": "{{count}} lines",
     "quantity_one": "{{count}} card",

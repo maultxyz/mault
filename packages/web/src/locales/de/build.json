@@ -105,6 +105,7 @@
     "affiliateDisclaimer": "Einige „Kaufen“-Links sind Amazon-Affiliate-Links – wir erhalten möglicherweise eine kleine Provision auf qualifizierte Käufe, ohne Mehrkosten für dich.",
     "partsListLabel": "Vollständige Teileliste",
     "kitCollapsedNote": "Du baust mit einem Bausatz, deshalb ist die Teileliste eingeklappt. Öffne sie, wenn du ein Teil nachsehen möchtest.",
+    "servoWear": "Die Servos sind Verschleißteile. Sie nutzen sich mit der Zeit ab und müssen irgendwann ersetzt werden, daher lohnen sich ein paar Ersatzservos. Wenn ein Servo hängen bleibt, nur schwach dreht oder brummt, tausche ihn gegen einen neuen aus.",
     "progress": {
       "partsCount": "{{done}} von {{total}} Teilen"
     },

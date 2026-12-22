@@ -1,5 +1,5 @@
 import { MARKETING_HERO_TITLE_CLASS } from "@/lib/constants/marketing-pages";
-import { LandingCustomPcbGroupBuy } from "@/features/landing/components/custom-pcb-group-buy";
+import { LandingCustomPcbGoalMet } from "@/features/landing/components/custom-pcb-goal-met";
 import { HeroSortingLine } from "@/features/landing/components/hero-sorting-line";
 import { LandingCommunityStats, LandingPlatformStats } from "@/features/landing/components/stats";
 import { buttonVariants } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export function LandingHero() {
             </a>
           </div>
         </div>
-        <LandingCustomPcbGroupBuy />
+        <LandingCustomPcbGoalMet />
       </div>
 
       <div className="relative w-full animate-in fade-in slide-in-from-bottom-6 duration-1000 [animation-delay:150ms] [animation-fill-mode:both] motion-reduce:animate-none">

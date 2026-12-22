@@ -48,6 +48,14 @@ export interface SellPriceConfig {
   autoRepriceAfterPriceSync: boolean;
   rulesUpdatedAt: string | null;
   lastRepricedAt: string | null;
+  lastAutoReprice: AutoRepriceRun | null;
+}
+
+export type AutoRepriceAlertSeenInput = Pick<AutoRepriceRun, "repricedAt">;
+
+export interface AutoRepriceRun {
+  repricedAt: string;
+  changedCount: number;
 }
 
 export interface BusinessSettings {
@@ -56,7 +64,7 @@ export interface BusinessSettings {
   permissions: BusinessPermissions;
 }
 
-export type SellPriceConfigUpdate = Omit<SellPriceConfig, "rulesUpdatedAt" | "lastRepricedAt">;
+export type SellPriceConfigUpdate = Omit<SellPriceConfig, "rulesUpdatedAt" | "lastRepricedAt" | "lastAutoReprice">;
 
 export interface BusinessSettingsUpdate {
   buylist: BuylistConfig;
@@ -304,6 +312,7 @@ export interface PullSheetEntry {
   card: PlayingCard;
   isFoil: boolean;
   condition: CardCondition;
+  language?: string | null;
   collectionGuid: string;
   collectionName: string;
   binNumber: number | null;
@@ -680,6 +689,7 @@ export interface OrderSubstituteCandidate {
   collectorNumber: string | null;
   condition: CardCondition;
   isFoil: boolean;
+  language: string | null;
 }
 
 export interface BusinessOverviewIntakeLot {
@@ -890,6 +900,7 @@ export interface SaleRow {
   collectorNumber: string | null;
   isFoil: boolean;
   condition: string;
+  language?: string | null;
   salePrice: number | null;
   cost: number | null;
   profit: number | null;

@@ -165,6 +165,7 @@
     "notFoundTitle": "Collection not found",
     "notFoundDescription": "It may have been deleted, or you no longer have access to it.",
     "importCsv": {
+      "unrecognizedLanguages": "These languages weren't recognized, so those cards keep the collection's language: {{values}}",
       "deckLink": {
         "label": "Deck link",
         "placeholder": "https://moxfield.com/decks/...",
@@ -3150,6 +3151,10 @@
         "sorterAlerts": {
           "title": "Sorter alerts",
           "description": "A sorter jams, runs out of cards, goes offline or needs maintenance."
+        },
+        "autoReprice": {
+          "title": "Automatic repricing",
+          "description": "Automatic repricing changes your sell prices after the nightly price update."
         }
       }
     },
@@ -3364,7 +3369,8 @@
         "market": "Market prices",
         "selling": "Selling",
         "buying": "Buying",
-        "updates": "Price updates"
+        "updates": "Price updates",
+        "changes": "Price changes"
       }
     },
     "conditionPricing": {
@@ -6136,6 +6142,7 @@
     "markFoil": "Mark as foil",
     "markNotFoil": "Mark as not foil",
     "conditionOption": "Condition: {{condition}}",
+    "languageOption": "Language: {{language}}",
     "conditions": {
       "NM": "Near Mint",
       "LP": "Lightly Played",
@@ -7023,7 +7030,8 @@
       "differences": {
         "printing": "Other printing",
         "condition": "Other condition",
-        "finish": "Other finish"
+        "finish": "Other finish",
+        "language": "Other language"
       }
     },
     "reservations": {
@@ -7262,6 +7270,7 @@
           "foil": "Foil only"
         },
         "conditions": "Condition: {{value}}",
+        "languages": "Language: {{value}}",
         "value": "Worth {{value}}",
         "listings": "TCGplayer listings: {{value}}",
         "trend": {
@@ -7359,6 +7368,31 @@
         "shareOfSales": "{{percent}}% of sales",
         "shareOfCards": "{{percent}}% of cards sold"
       }
+    },
+    "autoRepriceAlert": {
+      "trayHeading": "Pricing",
+      "trayMessage_one": "Automatic repricing changed {{count}} sell price.",
+      "trayMessage_other": "Automatic repricing changed {{count}} sell prices.",
+      "trayReview": "View price changes"
+    },
+    "priceChanges": {
+      "heading": "Price changes",
+      "description": "Every time Mault sets or changes a card's sell price.",
+      "searchPlaceholder": "Search by card name",
+      "filterSource": "Filter by reason",
+      "allSources": "All changes",
+      "sources": {
+        "reprice": "Repriced",
+        "autoReprice": "Automatic repricing",
+        "newCard": "New card priced",
+        "manual": "Set by hand"
+      },
+      "empty": "No price changes yet",
+      "emptyDescription": "Price changes from repricing, newly scanned cards and prices set by hand appear here.",
+      "automatic": "Automatic",
+      "loadFailed": "Couldn't load price changes",
+      "loadMore": "Load more",
+      "noAccess": "Only people allowed to see business activity can see price changes."
     }
   },
   "machines": {

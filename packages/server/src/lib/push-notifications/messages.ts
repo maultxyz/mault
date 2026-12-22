@@ -52,6 +52,8 @@ function eventPlaceholders(event: PushNotificationEvent): Record<string, string>
       return {
         details: event.sorterName ? `${event.sorterName}: ${event.alertTitle}` : event.alertTitle,
       };
+    case "autoRepriced":
+      return { cardCount: String(event.cardCount) };
   }
 }
 
@@ -65,7 +67,7 @@ export function buildPushNotificationText(
 ): PushNotificationText {
   const template = PUSH_NOTIFICATION_MESSAGES[toPushNotificationLocale(locale)][event.type];
   const body =
-    event.type === "reservationRequested" && event.cardCount === 1 && template.bodyForOne
+    "cardCount" in event && event.cardCount === 1 && template.bodyForOne
       ? template.bodyForOne
       : template.body;
   return {

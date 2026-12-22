@@ -74,6 +74,11 @@
       "The IR sensor wires and Wago connectors"
     ]
   },
+  "customPcbGoalMet": {
+    "eyebrow": "Group buy: goal met",
+    "title": "The custom sorter PCB is happening",
+    "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will be ordering the boards soon."
+  },
   "stats": {
     "platform": {
       "bins": "Sort bins, expandable",

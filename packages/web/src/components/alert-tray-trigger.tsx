@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DynamicPopover } from "@/components/ui/responsive-popover";
+import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-alert";
+import { AutoRepriceAlertTraySection } from "@/features/business/components/auto-reprice-alert-tray-section";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useDeclinedTradeOfferAlerts } from "@/features/trade-offers/api/use-outgoing-trade-offers";
 import { DeclinedTradeOfferTraySection } from "@/features/trade-offers/components/declined-trade-offer-tray-section";
@@ -75,7 +77,9 @@ export function AlertTrayTrigger({
   const reservationAlerts = useMyCardReservationAlerts();
   const declinedTradeOffers = useDeclinedTradeOfferAlerts();
   const reservationRequestsToPull = useReservationRequestsToPull();
+  const autoRepriceAlert = useAutoRepriceAlert();
   const trayItemCount =
+    (autoRepriceAlert.alert ? 1 : 0) +
     trayAlerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -159,6 +163,10 @@ export function AlertTrayTrigger({
       )}
       <ReservationRequestsTraySection
         groups={reservationRequestsToPull}
+        onNavigate={() => setIsTrayOpen(false)}
+      />
+      <AutoRepriceAlertTraySection
+        autoRepriceAlert={autoRepriceAlert}
         onNavigate={() => setIsTrayOpen(false)}
       />
       <DeclinedTradeOfferTraySection

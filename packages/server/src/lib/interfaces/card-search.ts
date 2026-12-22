@@ -300,3 +300,13 @@ export interface LanguagePrintingRow extends Record<string, unknown> {
   card_id: string;
   data: unknown;
 }
+
+export interface LanguagePrintingsRow extends LanguagePrintingRow {
+  source_card_id: string;
+  language: string;
+}
+
+export interface LanguagePrintingRequest {
+  cardId: string;
+  language: string;
+}

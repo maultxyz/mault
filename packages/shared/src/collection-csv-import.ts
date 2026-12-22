@@ -1,4 +1,4 @@
-import { cardLanguageFromText } from "./card-language";
+import { cardLanguageFromText, unrecognizedCardLanguages } from "./card-language";
 import { conditionFromText, foilFromText, parseCsvRows, parsePrice } from "./order-import";
 import {
   COLLECTION_CSV_COST_ALIASES,
@@ -90,6 +90,7 @@ export function parseCollectionCsv(text: string): CollectionCsvParseResult {
   };
 
   const rows: CollectionCsvImportRow[] = [];
+  const languageTexts: (string | null)[] = [];
   let skippedRows = 0;
   dataRows.forEach((row, index) => {
     if (row.every((value) => value.trim() === "")) return;
@@ -100,6 +101,8 @@ export function parseCollectionCsv(text: string): CollectionCsvParseResult {
       return;
     }
     const conditionText = cell(row, "condition");
+    const languageText = cell(row, "language");
+    languageTexts.push(languageText);
     rows.push({
       lineNumber: index + 2,
       name,
@@ -112,7 +115,7 @@ export function parseCollectionCsv(text: string): CollectionCsvParseResult {
         importedFoilFromText(cell(row, "foil")) ??
         (conditionText && /foil/i.test(conditionText) ? true : null),
       condition: importedConditionFromText(conditionText),
-      language: cardLanguageFromText(cell(row, "language")),
+      language: cardLanguageFromText(languageText),
       cost: parsePrice(cell(row, "cost") ?? undefined),
     });
   });
@@ -122,6 +125,7 @@ export function parseCollectionCsv(text: string): CollectionCsvParseResult {
     rows,
     skippedRows,
     hasNameColumn: indexes.name !== undefined,
+    unrecognizedLanguages: unrecognizedCardLanguages(languageTexts),
   };
 }
 

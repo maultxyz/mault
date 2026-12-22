@@ -28,7 +28,7 @@ Key facts:
 ## Source and community
 
 - [GitHub repository](https://github.com/maultxyz/mault): source code, releases, firmware and the 3D model
-- [Public API documentation](https://github.com/maultxyz/mault/blob/master/docs/public-api.md): the Scryfall-style REST API for collections and cards
+- [Public API documentation](https://mault.xyz/features#api): the Scryfall-style REST API for collections and cards
 - [3D print files on MakerWorld](https://makerworld.com/en/models/3066180-tcg-card-sorting-machine)
 - [Discord community](https://discord.gg/fYvw5PcvGg)
 

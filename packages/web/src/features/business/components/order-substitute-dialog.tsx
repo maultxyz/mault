@@ -17,7 +17,11 @@ import {
 } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
 import type { OrderSubstituteDialogProps } from "@/lib/interfaces/business";
-import { formatStorageSlot, orderLineLabel } from "@magic-vault/shared";
+import {
+  copyConditionLanguageLabel,
+  formatStorageSlot,
+  orderLineLabel,
+} from "@magic-vault/shared";
 import { IconReplace } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -89,7 +93,7 @@ export function OrderSubstituteDialog({ order, lineIndex, onOpenChange }: OrderS
                     })}
                   </p>
                   <p className="truncate text-xs text-foreground/70">
-                    {[entry.condition, entry.isFoil ? t("table.foil") : null]
+                    {[copyConditionLanguageLabel(entry), entry.isFoil ? t("table.foil") : null]
                       .filter(Boolean)
                       .join(" · ")}
                     {" · "}

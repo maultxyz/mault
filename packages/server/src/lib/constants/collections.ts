@@ -10,6 +10,8 @@ export const CARD_STATS_CATALOG_CTE = "card_stats_catalog";
 
 export const CARD_FILTER_LANGUAGE_SQL = sql`COALESCE(cc.language, cc.card_lang, (SELECT language_collection.lang FROM collections language_collection WHERE language_collection.id = cc.collection_id))`;
 
+export const JOINED_COLLECTION_CARD_LANGUAGE_SQL = sql`lower(COALESCE(cc.language, cc.card_lang, col.lang))`;
+
 export const CARD_SEARCH_FIELDS = [
   "name",
   "setName",

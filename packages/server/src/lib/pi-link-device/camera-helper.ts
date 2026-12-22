@@ -81,8 +81,9 @@ export async function runPiCameraHelperCommand(
       body: method === "POST" ? JSON.stringify(request.body) : undefined,
       signal: AbortSignal.timeout(PI_LINK_CAMERA_HELPER_TIMEOUT_MS),
     });
-    if (!response.ok) return failed(response.status, (await response.text()) || PI_LINK_CAMERA_UNAVAILABLE_MESSAGE);
-    return { status: response.status, body: { success: true, helper: await response.json() } };
+    const text = await response.text();
+    if (!response.ok) return failed(response.status, text || PI_LINK_CAMERA_UNAVAILABLE_MESSAGE);
+    return { status: 200, body: { success: true, helper: text ? JSON.parse(text) : {} } };
   } catch {
     return failed(503, PI_LINK_CAMERA_UNAVAILABLE_MESSAGE);
   }

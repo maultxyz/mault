@@ -1106,6 +1106,14 @@
         "name": "Ajouter les cartes reçues en échange",
         "description": "Après avoir accepté une offre d'échange par lien, les propriétaires peuvent ajouter une fois les cartes proposées à une collection depuis la page de l'offre (web ordinateur et mobile). L'application Expo ne l'affiche pas encore."
       },
+      "tradeCardLanguages": {
+        "name": "Langues des cartes reçues",
+        "description": "En enregistrant un échange en personne, les propriétaires choisissent la langue de chaque carte reçue, et l'impression dans cette langue est enregistrée (ordinateur, web mobile et app Expo)."
+      },
+      "pricingRuleLanguages": {
+        "name": "Langues des règles de prix",
+        "description": "Les règles de prix peuvent cibler les cartes par langue, selon la langue de chaque exemplaire (éditeur de règles sur le web pour ordinateur)."
+      },
       "repriceReview": {
         "name": "Vérifier et annuler une remise à prix",
         "description": "Dans l'aperçu de remise à prix (web ordinateur et mobile), décochez des cartes pour garder leur prix actuel comme prix fixe, et annulez toute une remise à prix depuis son message de réussite, ce qui remet chaque carte modifiée à son ancien prix comme prix fixe."
@@ -1397,6 +1405,10 @@
       "handScanDing": {
         "name": "Bip après chaque scan à la main",
         "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
+      },
+      "autoRepriceAlerts": {
+        "name": "Alertes de recalcul automatique",
+        "description": "Quand le recalcul automatique nocturne modifie des prix de vente, les personnes qui peuvent voir l'historique des changements de prix reçoivent une alerte dans la cloche (web sur ordinateur, web mobile et application) et, si elles l'ont activée, une notification push dans l'application. L'ouvrir affiche Achat & vente > Prix > Changements de prix, désormais aussi sur téléphone. Historique des changements de prix doit aussi être activé."
       }
     },
     "rolloutAge": {

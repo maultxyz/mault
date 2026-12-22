@@ -86,6 +86,7 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
   quantity: ["quantity", "qty", "count", "order quantity"],
   unitPrice: ["price", "unit price", "price each", "sold price", "sale price"],
   orderRef: ["order #", "order number", "order", "order id"],
+  language: ["language", "lang", "card language", "sprache", "langue"],
   tcgplayerId: [
     "tcgplayer id",
     "tcgplayer product id",
@@ -262,13 +263,15 @@ export const ORDER_BULK_ACTIONS = ["allocate", "cancel", "delete"] as const;
 
 export const ORDER_BULK_ACTION_MAX = 200;
 
-export const ORDER_SUBSTITUTE_DIFFERENCES = ["printing", "condition", "finish"] as const;
+export const ORDER_SUBSTITUTE_DIFFERENCES = ["printing", "condition", "finish", "language"] as const;
 
 export const ORDER_SUBSTITUTES_LIMIT = 12;
 
 export const ORDER_SUBSTITUTE_PRINTING_DIFFERENCE_COST = 4;
 
 export const ORDER_SUBSTITUTE_FINISH_DIFFERENCE_COST = 3;
+
+export const ORDER_SUBSTITUTE_LANGUAGE_DIFFERENCE_COST = 3;
 
 export const ORDER_SUBSTITUTE_WORSE_CONDITION_EXTRA_COST = 0.5;
 
@@ -314,6 +317,7 @@ export const DEFAULT_SELL_PRICE_CONFIG: SellPriceConfig = {
   autoRepriceAfterPriceSync: false,
   rulesUpdatedAt: null,
   lastRepricedAt: null,
+  lastAutoReprice: null,
 };
 
 export const BUY_SOURCE_TYPES = ["customer", "vendor", "opened"] as const;

@@ -1,4 +1,5 @@
 import { activeAnnouncementsQueryOptions } from "@/features/announcements/api/announcements";
+import { businessKeys } from "@/features/business/api/business";
 import { cardReservationsKeys } from "@/features/card-reservations/api/card-reservations";
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
@@ -17,6 +18,7 @@ export function useAlertTrayRefresh(): AlertTrayRefresh {
         [TRADE_OFFERS_QUERY_KEY],
         [MY_CARD_RESERVATIONS_QUERY_KEY],
         cardReservationsKeys.root(),
+        [...businessKeys.root(), "autoRepriceAlert"],
       ];
       await Promise.all(queryKeys.map((queryKey) => queryClient.refetchQueries({ queryKey })));
       return queryKeys.every((queryKey) =>

@@ -14,6 +14,7 @@ export interface StoredPushDevice {
 
 export interface PushNotificationSettingsDraft {
   isAvailable: boolean;
+  availableKinds: PushNotificationKind[];
   form: UseFormReturn<PushNotificationSettingsFormValues>;
   permission: PushPermissionState | null;
   isRequestingPermission: boolean;

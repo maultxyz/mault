@@ -138,6 +138,17 @@ def read_zoom_range(device: str) -> dict[str, int] | None:
     return read_control_range(device, "zoom_absolute")
 
 
+def read_saved_state(state_path: Path) -> dict | None:
+    try:
+        saved = json.loads(state_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        print(f"[camera-ctl] ignoring unreadable {state_path.name}:", exc)
+        return None
+    return saved if isinstance(saved, dict) else None
+
+
 def read_image_control_ranges(device: str) -> dict[str, dict[str, int]]:
     ranges = {}
     for key, names in IMAGE_CONTROLS.items():
@@ -197,6 +208,9 @@ class Camera:
             and self.proc is not None
             and self.proc.poll() is None
         )
+
+    def stream_exited(self) -> bool:
+        return self.proc is not None and self.proc.poll() is not None
 
     def start(self, device: str | None = None) -> None:
         self.idle_stopped = False
@@ -332,10 +346,9 @@ class Camera:
             return {"zoomLevel": int(level.group(1))}
 
     def restore_zoom(self) -> None:
-        state_path = self.zoom_state_path or ZOOM_STATE_PATH
-        if self.zoom is None or not state_path.exists():
+        saved = read_saved_state(self.zoom_state_path or ZOOM_STATE_PATH)
+        if self.zoom is None or saved is None:
             return
-        saved = json.loads(state_path.read_text())
         try:
             self.set_zoom(saved.get("zoomLevel"))
         except (ValueError, RuntimeError) as exc:
@@ -381,16 +394,15 @@ class Camera:
             return settings
 
     def restore_image_controls(self) -> None:
-        state_path = self.image_control_state_path or IMAGE_CONTROL_STATE_PATH
-        if not state_path.exists():
+        saved = read_saved_state(self.image_control_state_path or IMAGE_CONTROL_STATE_PATH)
+        if saved is None:
             return
-        saved = json.loads(state_path.read_text())
         for key, setting in saved.items():
             if key not in self.image_controls:
                 continue
             try:
                 self.set_image_control(key, setting["mode"], setting.get("value"))
-            except (ValueError, RuntimeError, KeyError) as exc:
+            except (ValueError, RuntimeError, KeyError, TypeError) as exc:
                 print(f"[camera-ctl] could not restore {key}:", exc)
 
     def set_image_control(self, key: str, mode: str, value: float | None) -> int | None:
@@ -428,14 +440,16 @@ class Camera:
             return applied
 
     def restore_focus(self) -> None:
-        state_path = self.focus_state_path or FOCUS_STATE_PATH
-        if not state_path.exists():
+        saved = read_saved_state(self.focus_state_path or FOCUS_STATE_PATH)
+        if saved is None:
             return
-        saved = json.loads(state_path.read_text())
-        self.set_focus(saved["mode"], saved.get("lensPosition"))
-        if saved["mode"] == "manual":
-            time.sleep(FOCUS_STARTUP_SETTLE_S)
-            self.set_focus("manual", saved.get("lensPosition"))
+        try:
+            self.set_focus(saved["mode"], saved.get("lensPosition"))
+            if saved["mode"] == "manual":
+                time.sleep(FOCUS_STARTUP_SETTLE_S)
+                self.set_focus("manual", saved.get("lensPosition"))
+        except (ValueError, RuntimeError, KeyError, TypeError) as exc:
+            print("[camera-ctl] could not restore focus:", exc)
 
     def set_focus(self, mode: str, lens_position: float | None, persist: bool = True) -> int | None:
         with self.focus_lock:
@@ -526,6 +540,8 @@ def chosen_camera(camera_id: str | None) -> Camera:
         with CAMERAS_LOCK:
             if CAMERA.idle_stopped:
                 CAMERA.restart_after_idle()
+            elif CAMERA.stream_exited():
+                CAMERA.start(CAMERA.device)
         return CAMERA
     devices = find_webcams()
     if camera_id not in devices:

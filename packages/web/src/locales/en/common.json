@@ -49,6 +49,13 @@
     "sorters": "Sorters"
   },
   "alerts": {
+    "autoReprice": {
+      "trayHeading": "Pricing",
+      "message_one": "Automatic repricing changed {{count}} sell price.",
+      "message_other": "Automatic repricing changed {{count}} sell prices.",
+      "view": "View price changes",
+      "dismissLabel": "Dismiss the automatic repricing alert"
+    },
     "dismiss": "Dismiss",
     "tray": {
       "trigger": "Notifications",

@@ -105,6 +105,7 @@
     "affiliateDisclaimer": "Certains liens « Acheter » sont des liens d'affiliation Amazon - nous pouvons toucher une petite commission sur les achats éligibles, sans coût supplémentaire pour toi.",
     "partsListLabel": "Liste complète des pièces",
     "kitCollapsedNote": "Tu construis à partir d'un kit, la liste des pièces est donc repliée. Ouvre-la si tu veux vérifier une pièce.",
+    "servoWear": "Les servos sont des consommables. Ils s'usent à l'utilisation et devront être remplacés avec le temps, alors prévoyez-en quelques-uns de rechange. Si un servo se bloque, tourne faiblement ou bourdonne, remplacez-le par un neuf.",
     "progress": {
       "partsCount": "{{done}} sur {{total}} pièces"
     },

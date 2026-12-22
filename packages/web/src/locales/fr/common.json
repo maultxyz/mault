@@ -49,6 +49,13 @@
     "sorters": "Trieuses"
   },
   "alerts": {
+    "autoReprice": {
+      "trayHeading": "Prix",
+      "message_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "message_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
+      "view": "Voir les changements de prix",
+      "dismissLabel": "Ignorer l'alerte de recalcul automatique"
+    },
     "dismiss": "Ignorer",
     "tray": {
       "trigger": "Notifications",

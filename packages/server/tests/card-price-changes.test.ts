@@ -32,6 +32,7 @@ const undercutRule: PricingRule = {
     rarities: [],
     finish: "any",
     conditions: [],
+    languages: [],
     minBasePrice: null,
     maxBasePrice: null,
     minListingCount: null,

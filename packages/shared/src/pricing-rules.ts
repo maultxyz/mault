@@ -1,3 +1,4 @@
+import { LANGUAGE_LABELS } from "./constants/card-language.constant";
 import {
   FALLBACK_PRICING_RULE_ID,
   PRICING_INPUT_CURRENCIES,
@@ -27,9 +28,16 @@ export function pricingInputsForCurrency(currency: string): PricingInput[] {
 export function toPricingRules(value: unknown): PricingRule[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, PRICING_RULES_MAX).flatMap((entry) => {
-    const parsed = pricingRuleSchema.safeParse(entry);
+    const parsed = pricingRuleSchema.safeParse(withPricingRuleMatchDefaults(entry));
     return parsed.success ? [parsed.data] : [];
   });
+}
+
+export function withPricingRuleMatchDefaults(rule: unknown): unknown {
+  if (!rule || typeof rule !== "object") return rule;
+  const { match } = rule as { match?: unknown };
+  if (!match || typeof match !== "object" || "languages" in match) return rule;
+  return { ...rule, match: { ...match, languages: [] } };
 }
 
 function usablePrice(value: number | null | undefined): number | null {
@@ -65,6 +73,7 @@ export function pricingRuleMatches(match: PricingRuleMatch, card: RepriceCardInp
   if (match.finish === "foil" && !card.isFoil) return false;
   if (match.finish === "nonfoil" && card.isFoil) return false;
   if (match.conditions.length > 0 && !match.conditions.includes(card.condition ?? "NM")) return false;
+  if (!includesIgnoringCase(match.languages, card.language)) return false;
   if (!isWithin(usablePrice(card.prices.orgMarket), match.minBasePrice, match.maxBasePrice)) return false;
   if (!isWithin(card.listingCount, match.minListingCount, match.maxListingCount)) return false;
   return isWithin(card.trendPercent[match.trendDays], match.minTrendPercent, match.maxTrendPercent);
@@ -149,6 +158,11 @@ export function describePricingRule(
     withLabel(context, "summary.rarities", listOrNull(match.rarities)),
     match.finish === "any" ? null : translate(`summary.finish.${match.finish}`),
     withLabel(context, "summary.conditions", listOrNull(match.conditions)),
+    withLabel(
+      context,
+      "summary.languages",
+      listOrNull(match.languages.map((language) => LANGUAGE_LABELS[language] ?? language)),
+    ),
     withLabel(context, "summary.value", describeRange(context, match.minBasePrice, match.maxBasePrice, formatPrice)),
     withLabel(
       context,
@@ -209,6 +223,7 @@ function pricingCardWithPrices(prices: RepriceCardInputs["prices"]): RepriceCard
     rarity: null,
     isFoil: false,
     condition: null,
+    language: null,
     prices,
     listingCount: null,
     trendPercent: { 7: null, 30: null },

@@ -44,7 +44,7 @@ import {
 } from "../db/schema";
 import { findPublicCardRowIds } from "./public-card-browse";
 import { tradeOfferSourceName, tradeOfferScopeColumns } from "./trade-offer-scopes";
-import { deleteSoldCards } from "./card-sales";
+import { deleteSoldCards, soldCardSaleValues } from "./card-sales";
 import {
   selectStoredCards,
   selectStoredCardsWithPlacements,
@@ -573,20 +573,10 @@ export async function removeTradeOfferWantedCards(
       orgId: input.orgId,
       salesChannel: TRADE_SALES_CHANNEL,
       soldThrough: "trade" satisfies SaleChannel,
-      scanId: card.scan_id,
-      cardId: card.card_id,
-      gameKey: card.game_key,
-      lang: card.lang,
-      cardName: card.name,
-      setCode: card.set_code,
-      collectorNumber: card.collector_number,
-      isFoil: card.is_foil,
-      condition: card.condition,
+      ...soldCardSaleValues(card),
       salePrice: tradePriceByScanId.get(card.scan_id) ?? null,
       acquisitionCost: card.acquisition_currency === currency ? card.acquisition_cost : null,
-      intakeLotId: card.intake_lot_id,
       currency,
-      collectionName: card.collection_name,
       soldByUserId: input.userId,
       soldAt,
     })),

@@ -9,7 +9,7 @@ import {
   FALLBACK_PRICING_RULE_ID,
   FALLBACK_PRICING_RULE_NAME,
 } from "./constants/pricing-rules.constant";
-import type { CardSellRule, SellPriceConfig } from "./interfaces/business.interface";
+import type { AutoRepriceRun, CardSellRule, SellPriceConfig } from "./interfaces/business.interface";
 import type { PricingRule } from "./interfaces/pricing-rules.interface";
 import { roundPriceUp } from "./price-labels";
 import { marketOnlyPricingCard, pricingRulePrice, toPricingRules } from "./pricing-rules";
@@ -53,6 +53,17 @@ function toIsoTimestampOrNull(value: unknown): string | null {
   return Number.isNaN(Date.parse(value)) ? null : value;
 }
 
+export function toAutoRepriceRun(value: unknown): AutoRepriceRun | null {
+  if (!value || typeof value !== "object") return null;
+  const input = value as Record<string, unknown>;
+  const repricedAt = toIsoTimestampOrNull(input.repricedAt);
+  const changedCount = input.changedCount;
+  if (!repricedAt || typeof changedCount !== "number" || !Number.isInteger(changedCount) || changedCount < 0) {
+    return null;
+  }
+  return { repricedAt, changedCount };
+}
+
 function asFallbackRule(rule: PricingRule): PricingRule {
   return {
     ...rule,
@@ -94,11 +105,24 @@ export function toSellPriceConfig(value: unknown): SellPriceConfig {
     autoRepriceAfterPriceSync: input.autoRepriceAfterPriceSync === true,
     rulesUpdatedAt: toIsoTimestampOrNull(input.rulesUpdatedAt),
     lastRepricedAt: toIsoTimestampOrNull(input.lastRepricedAt),
+    lastAutoReprice: toAutoRepriceRun(input.lastAutoReprice),
   };
 }
 
 export function sellPricingRules(config: SellPriceConfig): PricingRule[] {
   return [...config.rules, config.fallbackRule];
+}
+
+function withStoredRuleLanguages(rules: unknown, storedRules: PricingRule[]): unknown {
+  if (!Array.isArray(rules)) return rules;
+  const storedLanguagesById = new Map(storedRules.map((rule) => [rule.id, rule.match.languages]));
+  return rules.map((rule) => {
+    if (!rule || typeof rule !== "object") return rule;
+    const { id, match } = rule as { id?: unknown; match?: unknown };
+    if (!match || typeof match !== "object" || "languages" in match) return rule;
+    const languages = typeof id === "string" ? storedLanguagesById.get(id) : undefined;
+    return { ...rule, match: { ...match, languages: languages ?? [] } };
+  });
 }
 
 export function mergeSellPriceConfigUpdate(
@@ -108,7 +132,7 @@ export function mergeSellPriceConfigUpdate(
 ): SellPriceConfig {
   const input = update && typeof update === "object" ? (update as Record<string, unknown>) : {};
   const next = toSellPriceConfig({
-    rules: "rules" in input ? input.rules : stored.rules,
+    rules: "rules" in input ? withStoredRuleLanguages(input.rules, stored.rules) : stored.rules,
     fallbackRule: "fallbackRule" in input ? input.fallbackRule : stored.fallbackRule,
     autoRepriceAfterPriceSync:
       "autoRepriceAfterPriceSync" in input
@@ -116,6 +140,7 @@ export function mergeSellPriceConfigUpdate(
         : stored.autoRepriceAfterPriceSync,
     rulesUpdatedAt: stored.rulesUpdatedAt,
     lastRepricedAt: stored.lastRepricedAt,
+    lastAutoReprice: stored.lastAutoReprice,
   });
   const rulesChanged =
     JSON.stringify(sellPricingRules(next)) !== JSON.stringify(sellPricingRules(stored));

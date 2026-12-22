@@ -14,7 +14,7 @@ import { BOM_ANCHOR_PREFIX, POWER_SUPPLY_BUY_URL } from "@/lib/constants/build";
 import { useLocation } from "react-router-dom";
 import { visibleBomGroups } from "@/features/build/lib/bom-parts";
 import { Button } from "@/components/ui/button";
-import { IconExternalLink, IconPackage, IconPlug } from "@tabler/icons-react";
+import { IconExternalLink, IconPackage, IconPlug, IconRefresh } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
@@ -101,6 +101,14 @@ export function BuildBom() {
           </Button>
         </div>
       )}
+
+      <Callout
+        variant="neutral"
+        icon={IconRefresh}
+        className="mt-4 max-w-2xl px-3 py-2 text-sm/relaxed"
+      >
+        {t("bom.servoWear")}
+      </Callout>
 
       {usingKit && !openSections.includes("parts") && (
         <Callout
