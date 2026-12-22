@@ -8,8 +8,8 @@ import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type {
   StorageCardGridProps,
   StorageCardGridTileProps,
-  StorageLocationSearchResult,
 } from "@/lib/interfaces/storage";
+import type { StorageLocationSearchResult } from "@magic-vault/shared";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";

@@ -341,6 +341,7 @@ export default function StorageLocationScreen() {
                 <Callout
                   tone="destructive"
                   title={t("recovery.cardsLoadFailed")}
+                  error={cards.error}
                   action={
                     <Button
                       size="sm"
@@ -348,7 +349,6 @@ export default function StorageLocationScreen() {
                       label={t("recovery.retry")}
                       loading={cards.isRefetching}
                       onPress={() => void cards.refetch()}
-                  error={cards.error}
                     />
                   }
                 />

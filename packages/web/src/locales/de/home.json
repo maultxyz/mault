@@ -68,11 +68,6 @@
     "searchPlaceholder": "Sammlungen durchsuchen",
     "noSearchResultsTitle": "Keine Sammlungen gefunden",
     "noSearchResultsDescription": "Versuche einen anderen Namen.",
-    "valueModeLabel": "Sammlungswerte",
-    "valueModes": {
-      "value": "Wert",
-      "change": "Änderung"
-    },
     "noChange": "Noch kein Verlauf",
     "collectionsCount_one": "{{count, compact}} Sammlung",
     "collectionsCount_other": "{{count, compact}} Sammlungen",
@@ -101,6 +96,10 @@
       "weeks_one": "vor {{count}} Woche",
       "weeks_other": "vor {{count}} Wochen",
       "date": "am {{date}}"
+    },
+    "valueCard": {
+      "title": "Sammlungswert",
+      "loadFailed": "Wertverlauf konnte nicht geladen werden."
     }
   },
   "setupChecklist": {

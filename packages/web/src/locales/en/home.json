@@ -68,11 +68,6 @@
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
     "noSearchResultsDescription": "Try a different name.",
-    "valueModeLabel": "Collection values",
-    "valueModes": {
-      "value": "Value",
-      "change": "Change"
-    },
     "noChange": "No history yet",
     "collectionsCount_one": "{{count, compact}} collection",
     "collectionsCount_other": "{{count, compact}} collections",
@@ -101,6 +96,10 @@
       "weeks_one": "{{count}} week ago",
       "weeks_other": "{{count}} weeks ago",
       "date": "on {{date}}"
+    },
+    "valueCard": {
+      "title": "Collection value",
+      "loadFailed": "Couldn’t load the value history."
     }
   },
   "setupChecklist": {

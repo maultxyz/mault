@@ -6433,8 +6433,6 @@
         "cards": "Kartenanzahl"
       }
     },
-    "showChange": "Wertänderung anzeigen",
-    "showValue": "Sammlungswert anzeigen",
     "noChange": "Noch kein Verlauf",
     "changeLoadFailed": "Wertänderungen konnten nicht geladen werden",
     "sortCurrent": "Sortiert nach {{sort}}",
@@ -6687,7 +6685,12 @@
         "description": "Gelistete Karten, deren Verkaufspreis sich seit dem letzten Senden an ihren Marktplatz geändert hat.",
         "emptyTitle": "Alle gelisteten Preise sind aktuell",
         "emptyDescription": "Karten erscheinen hier, wenn sich ihr Verkaufspreis nach dem Senden an einen Marktplatz ändert.",
-        "loadFailed": "Preisaktualisierungen konnten nicht geladen werden."
+        "loadFailed": "Preisaktualisierungen konnten nicht geladen werden.",
+        "directions": {
+          "up": "gestiegen auf",
+          "down": "gesunken auf",
+          "flat": "jetzt"
+        }
       }
     },
     "views": {

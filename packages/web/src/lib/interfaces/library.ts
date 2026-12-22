@@ -15,14 +15,7 @@ export interface LibraryPageHeaderProps {
   children?: ReactNode;
 }
 
-export type LibraryValueMode = "value" | "change";
-
 export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];
-
-export interface LibraryValueModeSwitchProps {
-  value: LibraryValueMode;
-  onChange: (value: LibraryValueMode) => void;
-}
 
 export interface CollectionChangeTrendProps {
   values: number[];
@@ -58,4 +51,8 @@ export interface LibraryCollectionSelectionBarProps {
   allSelected: boolean;
   onToggleAll: () => void;
   onFinished: () => void;
+}
+
+export interface CollectionValueCardProps {
+  collectionGuid: string;
 }

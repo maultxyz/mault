@@ -1750,13 +1750,17 @@
     "copies_one": "({{count}} exemplaire)",
     "copies_other": "({{count}} exemplaires)",
     "notRecorded": "Non enregistré",
-    "now": "maintenant",
     "moreCards_one": "{{count}} autre carte a aussi besoin d'un nouveau prix.",
     "moreCards_other": "{{count}} autres cartes ont aussi besoin d'un nouveau prix.",
     "description": "Cartes en vente dont le prix de vente a changé depuis le dernier envoi à leur marketplace.",
     "emptyTitle": "Tous les prix en vente sont à jour",
     "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
-    "loadFailed": "Impossible de charger les mises à jour de prix."
+    "loadFailed": "Impossible de charger les mises à jour de prix.",
+    "directions": {
+      "up": "en hausse à",
+      "down": "en baisse à",
+      "flat": "maintenant"
+    }
   },
   "salesChannels": {
     "label": "Canal de vente",

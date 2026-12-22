@@ -2,6 +2,8 @@ import { tcgplayerId } from "./card-export/tcgplayer";
 import { MARKETPLACES } from "./constants/marketplaces.constant";
 import { TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX } from "./constants/tcgplayer-listings.constant";
 import type { PlayingCard } from "./interfaces/card.interface";
+import type { MarketplacePriceChange } from "./interfaces/business.interface";
+import type { ValueChange } from "./interfaces/value-change.interface";
 import type { ResolvedFeatureFlags } from "./interfaces/feature-flags.interface";
 import type {
   CardMarketplaceListing,
@@ -73,4 +75,9 @@ export function marketplacePriceUpdateSummary(result: MarketplacePriceUpdateResu
   ]);
   if (result.outcomes.some((outcome) => outcome.errorCode)) return { tone: "error", notices };
   return notices.length > 0 ? { tone: "success", notices } : { tone: "neutral", notices: [{ key: "allCurrent" }] };
+}
+
+export function marketplacePriceChangeDirection(change: Pick<MarketplacePriceChange, "sentPrice" | "price">): ValueChange["direction"] {
+  if (change.sentPrice == null || change.price === change.sentPrice) return "flat";
+  return change.price > change.sentPrice ? "up" : "down";
 }

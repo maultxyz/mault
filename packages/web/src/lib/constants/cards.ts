@@ -211,7 +211,6 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 } as const;
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
-export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
 export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;

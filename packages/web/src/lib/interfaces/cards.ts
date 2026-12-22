@@ -1266,6 +1266,19 @@ export interface PriceHistorySparklineProps {
   onSelectedIndexChange: (index: number | null) => void;
   ariaLabel: string;
   ariaValueText: string;
+  dimensions?: PriceHistorySparklineDimensions;
+}
+
+export interface StaticValueSparklineProps {
+  values: number[];
+  dimensions: PriceHistorySparklineDimensions;
+}
+
+export interface PriceHistorySparklineDimensions {
+  width: number;
+  height: number;
+  verticalPadding: number;
+  strokeWidth: number;
 }
 
 export interface CardPriceHistoryProps {

@@ -1,3 +1,4 @@
+import type { ValueChange } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
@@ -841,4 +842,8 @@ export interface AutoRepriceAlertState {
 export interface AutoRepriceAlertTraySectionProps {
   autoRepriceAlert: AutoRepriceAlertState;
   onNavigate: () => void;
+}
+
+export interface MarketplacePriceChangeArrowProps {
+  direction: ValueChange["direction"];
 }

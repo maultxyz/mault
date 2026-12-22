@@ -22,13 +22,10 @@ import { useCollectionChanges } from "@/features/library/api/use-collection-chan
 import { CollectionChangeTrend } from "@/features/library/components/collection-change-trend";
 import { LibraryPreviewFan } from "@/features/library/components/library-preview-fan";
 import { LibrarySummary } from "@/features/library/components/library-summary";
-import { LibraryValueModeSwitch } from "@/features/library/components/library-value-mode-switch";
-import { ValueChangeText } from "@/features/library/components/value-change-text";
 import { usePersistedState } from "@/hooks/use-persisted-state";
-import type { LibraryCollectionSort, LibraryValueMode } from "@/lib/interfaces/library";
+import type { LibraryCollectionSort } from "@/lib/interfaces/library";
 import type { CollectionBulkAction } from "@/lib/interfaces/collections";
 import { collectionViewPath, MOBILE_HOME_SEARCH_MIN_COLLECTIONS } from "@/lib/constants/collections";
-import { LIBRARY_VALUE_MODE_STORAGE_KEY } from "@/lib/constants/cards";
 import {
   LIBRARY_COLLECTION_SKELETON_ROWS,
   LIBRARY_COLLECTION_SORT_STORAGE_KEY,
@@ -48,10 +45,6 @@ function parseCollectionSort(stored: string | null): LibraryCollectionSort {
   return LIBRARY_COLLECTION_SORTS.find((sort) => sort === stored) ?? "recent";
 }
 
-function parseValueMode(stored: string | null): LibraryValueMode {
-  return stored === "change" ? "change" : "value";
-}
-
 export function LibraryCollectionList() {
   const { t, i18n } = useTranslation("home");
   const { t: tCollections } = useTranslation("collections");
@@ -67,7 +60,6 @@ export function LibraryCollectionList() {
   const { activeCollection, isMutating } = useCollections();
   const { locks, currentUserId } = useCollectionLocks();
   const [searchQuery, setSearchQuery] = useState("");
-  const [valueMode, setValueMode] = usePersistedState(LIBRARY_VALUE_MODE_STORAGE_KEY, parseValueMode);
   const [collectionSort, setCollectionSort] = usePersistedState(
     LIBRARY_COLLECTION_SORT_STORAGE_KEY,
     parseCollectionSort,
@@ -189,7 +181,6 @@ export function LibraryCollectionList() {
           variant="mobile"
         />
       )}
-      <LibraryValueModeSwitch value={valueMode} onChange={setValueMode} />
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-sm font-semibold">
           {t("library.collectionsCount", { count: filtered.length })}
@@ -263,7 +254,12 @@ export function LibraryCollectionList() {
                     </span>
                   )}
                 </span>
-                {valueMode === "change" ? (
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  {value != null && (
+                    <span className="font-semibold tabular-nums">
+                      <CompactPrice value={value} />
+                    </span>
+                  )}
                   <CollectionChangeTrend
                     values={change.values}
                     baseline={change.baseline}
@@ -272,18 +268,7 @@ export function LibraryCollectionList() {
                     label={change.label}
                     isLoading={change.isLoading}
                   />
-                ) : (
-                  value != null && (
-                    <span className="flex shrink-0 flex-col items-end gap-0.5">
-                      <span className="font-semibold tabular-nums">
-                        <CompactPrice value={value} />
-                      </span>
-                      {change.change && change.change.direction !== "flat" && (
-                        <ValueChangeText change={change.change} className="max-w-28" />
-                      )}
-                    </span>
-                  )
-                )}
+                </span>
               </>
             );
             return isSelecting ? (

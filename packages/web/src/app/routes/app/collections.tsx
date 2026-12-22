@@ -6,9 +6,7 @@ import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { StatGroupSkeleton } from "@/components/stat-group-skeleton";
 import { LibraryPageHeader } from "@/features/library/components/library-page-header";
-import { LibraryValueModeSwitch } from "@/features/library/components/library-value-mode-switch";
 import { useCollectionChanges } from "@/features/library/api/use-collection-changes";
-import type { LibraryValueMode } from "@/lib/interfaces/library";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -37,7 +35,6 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import { LIBRARY_VALUE_MODE_STORAGE_KEY } from "@/lib/constants/cards";
 import { useTranslation } from "react-i18next";
 import type { Collection } from "@magic-vault/shared";
 
@@ -64,24 +61,7 @@ export default function CollectionsPage() {
   const viewersByGuid = useSessionViewersByGuid();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [valueMode, setStoredValueMode] = useState<LibraryValueMode>(() => {
-    try {
-      return localStorage.getItem(LIBRARY_VALUE_MODE_STORAGE_KEY) === "change"
-        ? "change"
-        : "value";
-    } catch {
-      return "value";
-    }
-  });
-  const setValueMode = (mode: LibraryValueMode) => {
-    setStoredValueMode(mode);
-    try {
-      localStorage.setItem(LIBRARY_VALUE_MODE_STORAGE_KEY, mode);
-    } catch {
-      return;
-    }
-  };
-  const changeOf = useCollectionChanges(valueMode === "change");
+  const changeOf = useCollectionChanges();
   const filteredCollections = collections.filter((collection) =>
     collection.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
@@ -234,7 +214,6 @@ export default function CollectionsPage() {
               isHotkeySearchTarget
               className="min-w-48"
             />
-            <LibraryValueModeSwitch value={valueMode} onChange={setValueMode} />
           </div>
         )}
         {isLoading && (
@@ -328,8 +307,7 @@ export default function CollectionsPage() {
                   isActivating={isActivating}
                   isMutating={isMutating}
                   onActivate={() => activateCollection(collection.guid)}
-                  valueMode={valueMode}
-                  change={valueMode === "change" ? changeOf(collection.guid) : null}
+                  change={changeOf(collection.guid)}
                   onEdit={() => setEditTarget(collection)}
                   onEmpty={() =>
                     setEmptyChoice({ targets: [target], bulk: false })

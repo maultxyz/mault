@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { formatPriceInCurrency, marketplaceByKey } from "@magic-vault/shared";
+import { formatPriceInCurrency, marketplaceByKey, marketplacePriceChangeDirection } from "@magic-vault/shared";
+import { PRICE_CHANGE_ARROW, PRICE_CHANGE_TONE } from "@/lib/constants/business";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { ListGroup } from "@/components/ui/list-group";
@@ -29,7 +30,15 @@ function MarketplacePriceUpdateRow({ update, currency }: MarketplacePriceUpdateR
       change.sentPrice == null
         ? t("business.overview.priceUpdates.notRecorded")
         : formatPriceInCurrency(change.sentPrice, currency);
-    return `${name}: ${sent} → ${formatPriceInCurrency(change.price, currency)}`;
+    const direction = marketplacePriceChangeDirection(change);
+    const price = formatPriceInCurrency(change.price, currency);
+    return {
+      key: change.marketplace,
+      text: `${name}: ${sent} `,
+      direction,
+      price,
+      label: `${name}: ${sent}, ${t(`business.overview.priceUpdates.directions.${direction}`)} ${price}`,
+    };
   });
   return (
     <ListRow
@@ -39,8 +48,19 @@ function MarketplacePriceUpdateRow({ update, currency }: MarketplacePriceUpdateR
           ? `${update.name} ${t("business.overview.priceUpdates.copies", { count: update.scanIds.length })}`
           : update.name
       }
-      subtitle={[details.join(" · "), ...changeLines].join("\n")}
-      subtitleNumberOfLines={1 + changeLines.length}
+      subtitle={details.join(" · ")}
+      right={
+        <View style={{ alignItems: "flex-end", gap: 2 }}>
+          {changeLines.map((line) => (
+            <AppText key={line.key} size="xs" tone="secondary" accessibilityLabel={line.label}>
+              {line.text}
+              <AppText size="xs" weight="semibold" tone={PRICE_CHANGE_TONE[line.direction]}>
+                {`${PRICE_CHANGE_ARROW[line.direction]} ${line.price}`}
+              </AppText>
+            </AppText>
+          ))}
+        </View>
+      }
     />
   );
 }

@@ -6433,8 +6433,6 @@
         "cards": "Card count"
       }
     },
-    "showChange": "Show value change",
-    "showValue": "Show collection value",
     "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes",
     "sortCurrent": "Sort by {{sort}}",
@@ -6687,7 +6685,12 @@
         "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
         "emptyTitle": "Every listed price is up to date",
         "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
-        "loadFailed": "Couldn't load price updates."
+        "loadFailed": "Couldn't load price updates.",
+        "directions": {
+          "up": "up to",
+          "down": "down to",
+          "flat": "now"
+        }
       }
     },
     "views": {

@@ -6433,8 +6433,6 @@
         "cards": "Nombre de cartes"
       }
     },
-    "showChange": "Afficher la variation de valeur",
-    "showValue": "Afficher la valeur de la collection",
     "noChange": "Pas encore d'historique",
     "changeLoadFailed": "Impossible de charger les variations de valeur",
     "sortCurrent": "Trié par {{sort}}",
@@ -6687,7 +6685,12 @@
         "description": "Cartes en vente dont le prix de vente a changé depuis le dernier envoi à leur marketplace.",
         "emptyTitle": "Tous les prix en vente sont à jour",
         "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
-        "loadFailed": "Impossible de charger les mises à jour de prix."
+        "loadFailed": "Impossible de charger les mises à jour de prix.",
+        "directions": {
+          "up": "en hausse à",
+          "down": "en baisse à",
+          "flat": "maintenant"
+        }
       }
     },
     "views": {
