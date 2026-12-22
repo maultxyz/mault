@@ -99,6 +99,9 @@ import { useViewedCollectionBulkEdits } from "@/features/collections/api/use-vie
 import { useCollectionCardActions } from "@/features/collections/api/use-collection-card-actions";
 import { useMarkCardsDownloaded } from "@/features/collections/api/use-mark-cards-downloaded";
 import { useViewedCollection } from "@/features/collections/api/use-viewed-collection";
+import { CardFilterSidebar } from "@/features/cards/components/card-filter-sidebar";
+import { CardResultsHeader } from "@/features/cards/components/card-results-header";
+import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
 import { CardDetailScopeContext } from "@/features/cards/api/use-card-detail-scope";
 import {
@@ -184,7 +187,7 @@ import {
 } from "@/lib/constants/cards";
 import { useCollectionLocks, useSessionViewersByGuid } from "@/lib/app-stream";
 
-export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
+export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGridProps = {}) {
   const { t } = useTranslation("cards");
   const {
     collection: viewedCollection,
@@ -259,6 +262,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     activeFilterCount,
   } = useCardQueryState(
     fieldDefinitions,
@@ -291,6 +296,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const isGridReviewing =
     !openScanId && reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const isMobile = useIsMobile();
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useCardFilterSidebarOpen();
+  const hasFilterSidebar = offersFilterSidebar && showsAdvancedFilters && !isMobile;
   const { isDraggingCard } = useExternalCardDrop({
     collectionGuid: viewedCollection?.guid,
     isEnabled: !!viewedCollection && !isMobile && !isGridReviewing,
@@ -1371,6 +1378,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           sortKey={sortKey}
           onSortChange={setSortKey}
           sortableFields={sortableFields}
+          filterableFields={filterableFields}
+          showsAdvancedFilters={showsAdvancedFilters}
           onExport={() => setSummaryOpen(true)}
           onStartReview={startReview}
           needsReviewCount={reviewCount?.totalCount ?? 0}
@@ -1407,6 +1416,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           onGroupDuplicatesChange={handleGroupDuplicatesChange}
           scanTimeline={scanTimeline}
           onScanTimelineChange={handleScanTimelineChange}
+          isFilterSidebarOpen={isFilterSidebarOpen}
+          onFilterSidebarOpenChange={hasFilterSidebar ? setIsFilterSidebarOpen : undefined}
         />
         {collectionGuid && !readOnly && (
           <ShareMonitorLinkDialog
@@ -1416,6 +1427,42 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           />
         )}
       </div>
+      <div className="flex min-w-0 flex-1">
+      {hasFilterSidebar && isFilterSidebarOpen && (
+        <CardFilterSidebar
+          filterableFields={filterableFields}
+          activeFilters={filters}
+          onFiltersChange={setFilters}
+          availableRarities={stats?.rarities ?? []}
+          availableColors={stats?.colors ?? []}
+          availableFoilTypes={stats?.foilTypes ?? []}
+          filterFacets={stats ?? undefined}
+          binCount={computeBinCount(moduleCount)}
+          openBuyGuid={openBuyGuid}
+          unmatchedCount={unmatchedCount}
+          onShowUnmatched={() => inlineUnmatched.open(null)}
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+      {hasFilterSidebar && (
+        <div className="px-2 pt-2">
+          <CardResultsHeader
+            sortKey={sortKey}
+            onSortChange={setSortKey}
+            sortableFields={sortableFields}
+            scanTimeline={scanTimeline}
+            filterableFields={filterableFields}
+            activeFilters={filters}
+            onFiltersChange={setFilters}
+            availableRarities={stats?.rarities ?? []}
+            availableColors={stats?.colors ?? []}
+            availableFoilTypes={stats?.foilTypes ?? []}
+            filterFacets={stats ?? undefined}
+            binCount={computeBinCount(moduleCount)}
+            openBuyGuid={openBuyGuid}
+          />
+        </div>
+      )}
       {totalCards === 0 &&
         visiblePendingScanCards.length === 0 &&
         gridTiles.length === 0 && (
@@ -1524,6 +1571,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             />
           </>
         )}
+      </div>
+      </div>
       </div>
 
       {totalSelectedCount > 0 && (

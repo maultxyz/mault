@@ -1585,6 +1585,34 @@
       "listingReadiness": {
         "ready": "Prête à mettre en vente",
         "notReady": "Non marquée prête"
+      },
+      "colorMatch": {
+        "label": "Correspondance des couleurs",
+        "options": {
+          "any": "Une",
+          "all": "Toutes",
+          "exactly": "Exactement",
+          "atMost": "Au plus"
+        },
+        "hints": {
+          "any": "Cartes avec au moins une des couleurs choisies.",
+          "all": "Cartes avec toutes les couleurs choisies, et éventuellement d'autres.",
+          "exactly": "Cartes avec uniquement les couleurs choisies, rien d'autre.",
+          "atMost": "Cartes sans couleur en dehors de celles choisies, incolores comprises."
+        }
+      },
+      "properties": {
+        "heading": "Propriétés des cartes",
+        "intro": "Filtrez selon n'importe quel détail de carte, comme le type, la valeur de mana, la force ou le texte de règles.",
+        "add": "Ajouter un filtre",
+        "editHint": "Ouvre le filtre pour le modifier ou le retirer",
+        "limit": "Vous pouvez ajouter jusqu'à {{count}} filtres de propriétés."
+      },
+      "advanced": {
+        "toggle": "Filtres avancés",
+        "toggleWithCount": "Filtres avancés ({{count}})",
+        "showHint": "Affiche plus de filtres",
+        "hideHint": "Masque les filtres supplémentaires"
       }
     },
     "sort": {
@@ -1596,7 +1624,8 @@
       "priceEur": "Prix (EUR)",
       "priceChange": "Variation de prix depuis le scan (%)",
       "priceChangeAmount": "Variation de prix depuis le scan (montant)",
-      "duplicates": "Doublons"
+      "duplicates": "Doublons",
+      "thenBy": "Puis par"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",

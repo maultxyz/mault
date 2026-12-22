@@ -1,4 +1,4 @@
-import type { ScanRouteReason } from "@magic-vault/shared";
+import type { BinCondition, ScanRouteReason } from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
@@ -110,6 +110,7 @@ export interface CardSortOptionsProps {
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
   defaultSortLabel?: string;
+  showsThenSort?: boolean;
 }
 
 export interface CardDetailsListProps {
@@ -440,7 +441,7 @@ export interface AddCardButtonGroupProps {
   className?: string;
 }
 
-export interface CardToolbarProps {
+export interface CardToolbarProps extends CardFilterSidebarToggleProps {
   leading?: ReactNode;
   onShareLink?: () => void;
   onAddCard?: () => void;
@@ -453,6 +454,8 @@ export interface CardToolbarProps {
   sortKey: string | null;
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
   onExport?: () => void;
   onStartReview?: () => void;
   needsReviewCount?: number;
@@ -574,6 +577,7 @@ export interface ScannedCardTableProps {
 
 export interface CardGridProps {
   toolbarLeading?: ReactNode;
+  offersFilterSidebar?: boolean;
 }
 
 export interface SelectionActionBarProps {
@@ -922,6 +926,73 @@ export interface CardFilterFieldsProps {
   unmatchedCount?: number;
   onShowUnmatched?: () => void;
   openBuyGuid?: string | null;
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
+}
+
+export type CardFilterPanelProps = Omit<CardFilterFieldsProps, "activeFilterCount" | "showsAdvancedFilters">;
+
+export type CardFilterPanelGroup = "card" | "copies" | "selling";
+
+export interface CardFilterPanelItem {
+  key: string;
+  group: CardFilterPanelGroup;
+  label: string;
+  summary: string | null;
+  clear: () => void;
+  renderContent: () => ReactNode;
+}
+
+export interface CardFieldFacetFilterProps {
+  field: FieldMeta;
+  conditions: BinCondition[];
+  onConditionsChange: (conditions: BinCondition[]) => void;
+}
+
+export interface CardRangeFilterProps {
+  label: string;
+  inputType: "number" | "date";
+  min: string | null;
+  max: string | null;
+  onChange: (range: { min: string | null; max: string | null }) => void;
+}
+
+export interface CardTextFilterProps {
+  label: string;
+  value: string;
+  onChange: (text: string) => void;
+}
+
+export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSelectProps {
+  scanTimeline?: CardScanTimeline;
+}
+
+export interface CardFilterSidebarProps extends CardFilterPanelProps {
+  className?: string;
+}
+
+export interface CardSortSelectProps {
+  sortKey: string | null;
+  onSortChange: (key: string | null) => void;
+  sortableFields: FieldMeta[];
+  defaultSortLabel?: string;
+}
+
+export interface CardFilterSidebarToggleButtonProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  activeFilterCount: number;
+}
+
+export interface CardFilterSidebarToggleProps {
+  isFilterSidebarOpen?: boolean;
+  onFilterSidebarOpenChange?: (isOpen: boolean) => void;
+}
+
+export interface CardThenSortSelectProps {
+  sortKey: string | null;
+  onSortChange: (key: string | null) => void;
+  sortableFields: FieldMeta[];
 }
 
 export interface CardDisplayOptionsProps {
@@ -938,6 +1009,7 @@ export interface CardDisplayOptionsProps {
 export interface CardViewOptionsDrawerProps
   extends CardSortOptionsProps, CardFilterFieldsProps, CardDisplayOptionsProps {
   triggerClassName?: string;
+  leavesQueryToSidebar?: boolean;
 }
 
 export type GridNavigationKey =
@@ -997,6 +1069,7 @@ export interface CardGridLocationState {
 export interface CardQueryStateOptions {
   persistsSearchAndSortInUrl?: boolean;
   offersDuplicatesSort?: boolean;
+  filterFieldDefinitions?: FieldMeta[];
 }
 
 export interface DebouncedSearchParamTextOptions {
@@ -1160,7 +1233,7 @@ export interface DeckLinkImportFormProps {
 export interface CardFilterOption {
   key: string;
   label: string;
-  count: number;
+  count?: number;
 }
 
 export interface CardFilterCheckboxGroupProps {
@@ -1169,6 +1242,7 @@ export interface CardFilterCheckboxGroupProps {
   selected: string[];
   onChange: (selected: string[]) => void;
   searchPlaceholder?: string;
+  hidesLegend?: boolean;
 }
 
 export interface CardFilterRadioGroupProps<T extends string> {
@@ -1177,6 +1251,7 @@ export interface CardFilterRadioGroupProps<T extends string> {
   options: { key: T; label: string; count?: number }[];
   value: T;
   onChange: (value: T) => void;
+  hidesLegend?: boolean;
 }
 
 export interface CardPriceHistoryRequest {

@@ -51,6 +51,8 @@ export function MobileMonitorCards({
     sortKey,
     setSortKey,
     sortableFields,
+    filterableFields,
+    showsAdvancedFilters,
     filters,
     setFilters,
     activeFilterCount,
@@ -110,6 +112,8 @@ export function MobileMonitorCards({
             sortKey={sortKey}
             onSortChange={setSortKey}
             sortableFields={sortableFields}
+            filterableFields={filterableFields}
+            showsAdvancedFilters={showsAdvancedFilters}
             activeFilters={filters}
             onFiltersChange={setFilters}
             activeFilterCount={activeFilterCount}

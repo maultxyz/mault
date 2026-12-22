@@ -998,6 +998,8 @@ export interface MonitorCardsState {
   sortKey: string | null;
   setSortKey: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;

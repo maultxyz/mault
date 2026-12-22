@@ -1585,6 +1585,34 @@
       "listingReadiness": {
         "ready": "Bereit zum Einstellen",
         "notReady": "Nicht als bereit markiert"
+      },
+      "colorMatch": {
+        "label": "Farben abgleichen",
+        "options": {
+          "any": "Eine",
+          "all": "Alle",
+          "exactly": "Genau",
+          "atMost": "Höchstens"
+        },
+        "hints": {
+          "any": "Karten mit mindestens einer der gewählten Farben.",
+          "all": "Karten mit allen gewählten Farben, auch mit weiteren.",
+          "exactly": "Karten nur mit den gewählten Farben und keinen anderen.",
+          "atMost": "Karten ohne Farben außerhalb der gewählten, farblose eingeschlossen."
+        }
+      },
+      "properties": {
+        "heading": "Karteneigenschaften",
+        "intro": "Nach jedem Kartendetail filtern, etwa Typ, Manawert, Stärke oder Regeltext.",
+        "add": "Filter hinzufügen",
+        "editHint": "Öffnet den Filter zum Ändern oder Entfernen",
+        "limit": "Du kannst bis zu {{count}} Eigenschaftsfilter hinzufügen."
+      },
+      "advanced": {
+        "toggle": "Erweiterte Filter",
+        "toggleWithCount": "Erweiterte Filter ({{count}} aktiv)",
+        "showHint": "Zeigt weitere Filter",
+        "hideHint": "Blendet die weiteren Filter aus"
       }
     },
     "sort": {
@@ -1596,7 +1624,8 @@
       "priceEur": "Preis (EUR)",
       "priceChange": "Preisänderung seit Scan (%)",
       "priceChangeAmount": "Preisänderung seit Scan (Betrag)",
-      "duplicates": "Duplikate"
+      "duplicates": "Duplikate",
+      "thenBy": "Dann nach"
     },
     "actions": {
       "copies_one": "{{count}} Exemplar",

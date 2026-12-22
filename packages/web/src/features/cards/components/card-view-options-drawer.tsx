@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/drawer";
 import { CardDisplayOptions } from "@/features/cards/components/card-display-options";
 import { CardFilterFields } from "@/features/cards/components/card-filter-fields";
+import { CardFilterPanel } from "@/features/cards/components/card-filter-panel";
 import { CardSortOptions } from "@/features/cards/components/card-sort-options";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardViewOptionsDrawerProps } from "@/lib/interfaces/cards";
@@ -43,6 +44,9 @@ export function CardViewOptionsDrawer({
   scanTimeline,
   onScanTimelineChange,
   triggerClassName,
+  filterableFields,
+  showsAdvancedFilters = false,
+  leavesQueryToSidebar = false,
 }: CardViewOptionsDrawerProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -51,6 +55,26 @@ export function CardViewOptionsDrawer({
   const hasDisplayOptions = !!onViewModeChange || !!onGroupDuplicatesChange;
   const label = t("cardToolbar.viewOptions");
   const [isOpen, setIsOpen] = useState(false);
+  const usesFilterBar = leavesQueryToSidebar && !isMobile;
+  const showsQueryState = !usesFilterBar && (isSorted || activeFilterCount > 0);
+  if (usesFilterBar && !hasDisplayOptions) return null;
+  const filterProps = {
+    activeFilters,
+    onFiltersChange,
+    availableRarities,
+    availableColors,
+    availableFoilTypes,
+    filterFacets,
+    binCount,
+    openBuyGuid,
+    unmatchedCount,
+    onShowUnmatched:
+      onShowUnmatched &&
+      (() => {
+        setIsOpen(false);
+        onShowUnmatched();
+      }),
+  };
 
   return (
     <Drawer
@@ -60,9 +84,7 @@ export function CardViewOptionsDrawer({
     >
       <DrawerTrigger asChild>
         <Button
-          variant={
-            isSorted || activeFilterCount > 0 ? "outline-selected" : "outline"
-          }
+          variant={showsQueryState ? "outline-selected" : "outline"}
           size={isMobile ? "icon" : "default"}
           className={cn("shrink-0", triggerClassName)}
           data-tour="card-view-options"
@@ -71,7 +93,7 @@ export function CardViewOptionsDrawer({
         >
           <IconAdjustmentsHorizontal />
           {!isMobile && label}
-          {!isMobile && activeFilterCount > 0 && (
+          {!isMobile && !usesFilterBar && activeFilterCount > 0 && (
             <span className="tabular-nums text-foreground/70">
               {activeFilterCount}
             </span>
@@ -100,6 +122,7 @@ export function CardViewOptionsDrawer({
               />
             </section>
           )}
+          {!usesFilterBar && (
           <section className="flex flex-col gap-2">
             <h3 className="font-heading text-sm font-semibold">
               {t("cardToolbar.sortHeading")}
@@ -114,33 +137,23 @@ export function CardViewOptionsDrawer({
                 onSortChange={onSortChange}
                 sortableFields={sortableFields}
                 defaultSortLabel={defaultSortLabel}
+                showsThenSort={showsAdvancedFilters}
               />
             )}
           </section>
+          )}
+          {!usesFilterBar && (
           <section className="flex flex-col gap-2">
             <h3 className="font-heading text-sm font-semibold">
               {t("cardToolbar.filterHeading")}
             </h3>
-            <CardFilterFields
-              activeFilters={activeFilters}
-              onFiltersChange={onFiltersChange}
-              activeFilterCount={activeFilterCount}
-              availableRarities={availableRarities}
-              availableColors={availableColors}
-              availableFoilTypes={availableFoilTypes}
-              filterFacets={filterFacets}
-              binCount={binCount}
-              openBuyGuid={openBuyGuid}
-              unmatchedCount={unmatchedCount}
-              onShowUnmatched={
-                onShowUnmatched &&
-                (() => {
-                  setIsOpen(false);
-                  onShowUnmatched();
-                })
-              }
-            />
+            {showsAdvancedFilters ? (
+              <CardFilterPanel {...filterProps} filterableFields={filterableFields} />
+            ) : (
+              <CardFilterFields {...filterProps} activeFilterCount={activeFilterCount} />
+            )}
           </section>
+          )}
         </div>
         <DrawerFooter className="pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <DrawerClose asChild>

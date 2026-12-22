@@ -2,6 +2,10 @@ import { sql } from "drizzle-orm";
 
 export const NUMERIC_PREFIX_SQL_PATTERN = String.raw`^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)`;
 
+export const CARD_FIELD_FILTER_ISO_DATE_SQL_PATTERN = String.raw`^\d{4}-\d{2}-\d{2}($|T)`;
+
+export const CARD_FIELD_FILTER_DATE_SQL_PATTERN = String.raw`^\d{4}[-/]\d{2}[-/]\d{2}($|[T\s])`;
+
 export const CARD_STATS_KEYS_CTE = "card_stats_keys";
 
 export const CARD_STATS_PRICES_CTE = "card_stats_prices";

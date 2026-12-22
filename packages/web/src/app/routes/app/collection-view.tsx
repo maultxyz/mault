@@ -269,7 +269,7 @@ function DesktopCollectionPage() {
             />
           ) : (
             <RarityGameKeyContext value={collection.game?.key ?? null}>
-              <CardGrid />
+              <CardGrid offersFilterSidebar />
             </RarityGameKeyContext>
           )}
         </ViewedCollectionContext>
