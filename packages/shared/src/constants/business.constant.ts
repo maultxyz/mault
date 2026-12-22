@@ -314,6 +314,7 @@ export const DEFAULT_SELL_PRICE_CONFIG: SellPriceConfig = {
   autoRepriceAfterPriceSync: false,
   rulesUpdatedAt: null,
   lastRepricedAt: null,
+  lastAutoReprice: null,
 };
 
 export const BUY_SOURCE_TYPES = ["customer", "vendor", "opened"] as const;

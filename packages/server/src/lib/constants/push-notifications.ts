@@ -10,6 +10,7 @@ export const PUSH_NOTIFICATION_SORTER_ALERTS_PATH = "/machines";
 export const PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX = "/trade-offer/";
 export const PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX = "/sent-trade-offer/";
 export const PUSH_NOTIFICATION_PICK_PATH_PREFIX = "/business/order/";
+export const PUSH_NOTIFICATION_PRICE_CHANGES_PATH = "/business/pricing?tab=changes";
 
 export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
   en: {
@@ -38,6 +39,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       title: "Sorter alert",
       body: "{details}",
     },
+    autoRepriced: {
+      title: "Prices updated",
+      body: "Automatic repricing changed {cardCount} sell prices.",
+      bodyForOne: "Automatic repricing changed 1 sell price.",
+    },
   },
   de: {
     tradeOfferReceived: {
@@ -65,6 +71,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       title: "Sortierer-Warnung",
       body: "{details}",
     },
+    autoRepriced: {
+      title: "Preise aktualisiert",
+      body: "Die automatische Neubepreisung hat {cardCount} Verkaufspreise geändert.",
+      bodyForOne: "Die automatische Neubepreisung hat 1 Verkaufspreis geändert.",
+    },
   },
   fr: {
     tradeOfferReceived: {
@@ -91,6 +102,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
     sorterAlert: {
       title: "Alerte de la trieuse",
       body: "{details}",
+    },
+    autoRepriced: {
+      title: "Prix mis à jour",
+      body: "Le recalcul automatique a modifié {cardCount} prix de vente.",
+      bodyForOne: "Le recalcul automatique a modifié 1 prix de vente.",
     },
   },
 };

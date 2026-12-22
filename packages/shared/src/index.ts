@@ -389,6 +389,7 @@ export * from "./looking-for-list";
 export * from "./constants/push-notifications.constant";
 export * from "./interfaces/push-notifications.interface";
 export * from "./schemas/push-notifications.schema";
+export * from "./push-notifications";
 export * from "./share-link-lengths";
 export * from "./schemas/share-link-lengths.schema";
 export * from "./schemas/app-settings.schema";

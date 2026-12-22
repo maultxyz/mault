@@ -18,6 +18,8 @@ import type {
   AccuracySampleInput,
   ActivityAction,
   ActivityPage,
+  AutoRepriceAlertSeenInput,
+  AutoRepriceRun,
   CardPriceChangePage,
   CardPriceChangeSource,
   BusinessOverview,
@@ -177,6 +179,8 @@ export const businessKeys = {
     source: CardPriceChangeSource | null,
     search: string,
   ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source, search] as const,
+  autoRepriceAlert: (orgId: string | undefined) =>
+    [...businessKeys.root(), "autoRepriceAlert", orgId] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -665,6 +669,18 @@ export const priceChangesQueryOptions = (
     enabled: !!orgId,
     placeholderData: keepPreviousData,
   });
+
+export const autoRepriceAlertQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: businessKeys.autoRepriceAlert(orgId),
+    queryFn: () =>
+      apiGet<Result<AutoRepriceRun | null>>("/api/business/auto-reprice-alert").then(unwrap),
+    enabled: !!orgId && isEnabled,
+  });
+
+export function markAutoRepriceAlertSeen(input: AutoRepriceAlertSeenInput): Promise<Result<null>> {
+  return apiPost<Result<null>>("/api/business/auto-reprice-alert/seen", input);
+}
 
 export const accuracyReportQueryOptions = (
   collectionGuid: string | null,

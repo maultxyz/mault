@@ -41,6 +41,13 @@ export const PRICE_CHANGE_HISTORY_DISABLED_RESULT: BusinessResult = {
   message: "Price change history is not available yet.",
 };
 
+export const AUTO_REPRICE_ALERT_INVALID_RESULT: BusinessResult = {
+  success: false,
+  message: "Invalid repricing run.",
+};
+
+export const NO_AUTO_REPRICE_ALERT_RESULT: BusinessResult = { success: true, data: null };
+
 export const BUSINESS_FORBIDDEN_RESULT: BusinessResult = {
   success: false,
   message: BUSINESS_FORBIDDEN_MESSAGE,

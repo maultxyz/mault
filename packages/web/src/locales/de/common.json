@@ -49,6 +49,13 @@
     "sorters": "Sortierer"
   },
   "alerts": {
+    "autoReprice": {
+      "trayHeading": "Preise",
+      "message_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
+      "message_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
+      "view": "Preisänderungen ansehen",
+      "dismissLabel": "Hinweis zur automatischen Neubepreisung verwerfen"
+    },
     "dismiss": "Verwerfen",
     "tray": {
       "trigger": "Benachrichtigungen",
