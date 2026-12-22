@@ -279,6 +279,17 @@ export interface StorageCardGridProps extends StoredCardSelectionProps {
   onOpenCard: (entry: StorageLocationSearchResult) => void;
 }
 
+export interface StorageCardGridTileProps {
+  entry: StorageLocationSearchResult;
+  isSelected: boolean;
+  canListOnMarketplaces: boolean;
+  onOpenCard: (entry: StorageLocationSearchResult) => void;
+  onToggleSelect?: (
+    entry: StorageLocationSearchResult,
+    options: SelectToggleOptions,
+  ) => void;
+}
+
 export interface StorageCardSelectionBarProps {
   location: StorageLocation;
   selectedReferences: StorageLocationCardReference[];

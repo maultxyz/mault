@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CARD_CONDITIONS, toCardCondition } from "@magic-vault/shared";
@@ -73,6 +73,8 @@ export function CardHoverActions({
   actions,
   anchorRef,
   isHovered,
+  openMenuCount,
+  onMenuOpenChange,
   onPointerEnter,
   onPointerLeave,
   onRequestMove,
@@ -81,9 +83,7 @@ export function CardHoverActions({
   const { t } = useTranslation("cards");
   const { copyCardShareLink, isCopying } = useCopyCardShareLink();
   const availableCardTags = useAvailableCardTags();
-  const [openMenuCount, setOpenMenuCount] = useState(0);
-  const trackMenu = (open: boolean) =>
-    setOpenMenuCount((count) => Math.max(0, count + (open ? 1 : -1)));
+  const trackMenu = onMenuOpenChange;
   const currentFoil = actions.currentFoil ?? CARD_HOVER_ACTIONS_NON_FOIL_VALUE;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const isVisible = isHovered || openMenuCount > 0;

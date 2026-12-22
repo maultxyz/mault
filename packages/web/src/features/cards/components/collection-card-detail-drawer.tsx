@@ -13,7 +13,7 @@ import type {
   CollectionCardDetailDrawerProps,
 } from "@/lib/interfaces/cards";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -30,6 +30,7 @@ function CollectionCardDetailBody({
     collectionCardPositionQueryOptions(collectionGuid, scanId, ALL_CARDS_QUERY),
   );
   const entry = position?.entry.scanId === scanId ? position.entry : null;
+  const detailScope = useMemo(() => ({ collection, actions }), [collection, actions]);
 
   if (!entry) {
     return isPending ? (
@@ -42,7 +43,7 @@ function CollectionCardDetailBody({
   }
 
   return (
-    <CardDetailScopeContext value={{ collection, actions }}>
+    <CardDetailScopeContext value={detailScope}>
       <CardDetailPanel
         scanId={entry.scanId}
         currentCard={entry.card}

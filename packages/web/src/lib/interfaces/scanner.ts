@@ -598,6 +598,16 @@ export interface ScannedCardsContextValue {
   clearCards: () => void;
 }
 
+export type ScannedCardEdits = Pick<
+  ScannedCardsContextValue,
+  | "confirmCard"
+  | "setCardsFoilType"
+  | "setCardsCondition"
+  | "setCardsTags"
+  | "removeCardsWithUndo"
+  | "moveCardsToCollection"
+>;
+
 export type SerialBoardType = "esp32" | "uno_r4" | "raspberry_pi";
 
 export type SerialTransportType =

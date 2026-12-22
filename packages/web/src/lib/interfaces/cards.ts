@@ -622,6 +622,35 @@ export interface CardContextMenuProps {
   children: ReactNode;
 }
 
+export interface CardContextMenuItemsProps {
+  entry: GroupedScannedCard;
+  isSelected: boolean;
+  onOpen: () => void;
+  onToggleSelect: () => void;
+  onRequestMove: () => void;
+  onRequestRemove: () => void;
+}
+
+export interface CardHoverActionsLayerProps {
+  entry: GroupedScannedCard;
+  anchorRef: RefObject<HTMLDivElement | null>;
+  isHovered: boolean;
+  openMenuCount: number;
+  onMenuOpenChange: (open: boolean) => void;
+  onPointerEnter: (event: PointerEvent) => void;
+  onPointerLeave: () => void;
+  onRequestMove: () => void;
+  onRequestRemove: () => void;
+}
+
+export interface CardActionDialogsProps {
+  entry: GroupedScannedCard;
+  isConfirmRemoveOpen: boolean;
+  onConfirmRemoveOpenChange: (open: boolean) => void;
+  isMoveToLocationOpen: boolean;
+  onMoveToLocationOpenChange: (open: boolean) => void;
+}
+
 export interface ClearCardQueryButtonProps {
   searchQuery: string;
   activeFilterCount: number;
@@ -1282,6 +1311,8 @@ export interface CardHoverActionsProps {
   actions: CardActions;
   anchorRef: RefObject<HTMLDivElement | null>;
   isHovered: boolean;
+  openMenuCount: number;
+  onMenuOpenChange: (open: boolean) => void;
   onPointerEnter: (event: PointerEvent) => void;
   onPointerLeave: () => void;
   onRequestMove: () => void;

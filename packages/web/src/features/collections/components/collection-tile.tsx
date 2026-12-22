@@ -103,7 +103,7 @@ export function CollectionTile({
         </div>
         <span
           role="presentation"
-          className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/85 shadow-sm backdrop-blur-sm"
+          className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/95 shadow-sm"
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();
@@ -119,7 +119,7 @@ export function CollectionTile({
         </span>
       </div>
       {hasLiveInfo && (
-        <div className="absolute top-20 left-2 flex items-center gap-1.5 rounded-full bg-card/85 p-1 shadow-sm backdrop-blur-sm">
+        <div className="absolute top-20 left-2 flex items-center gap-1.5 rounded-full bg-card/95 p-1 shadow-sm">
           {scannerLock && !isOwnSession && (
             <InitialsAvatar
               name={scannerLock.displayName}

@@ -652,12 +652,18 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     }
   };
   const latestSelectGridTileRef = useRef(selectGridTile);
+  const latestOpenScanIdRef = useRef(setOpenScanId);
   useLayoutEffect(() => {
     latestSelectGridTileRef.current = selectGridTile;
+    latestOpenScanIdRef.current = setOpenScanId;
   });
   const selectCardGridTile = useCallback(
     (key: string, options: SelectToggleOptions) =>
       latestSelectGridTileRef.current(key, options),
+    [],
+  );
+  const openCardGridTile = useCallback(
+    (scanId: string) => latestOpenScanIdRef.current(scanId),
     [],
   );
   const scanTimelineBlocks = useMemo(
@@ -971,7 +977,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   if (viewedCollection && pagePending && !isCardListHidden) {
     return (
       <>
-        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-2xl p-2 border-b">
+        <div className="sticky top-0 z-50 bg-background/95 p-2 border-b">
           <div className="flex min-w-0 flex-row items-center gap-1.5">
             {toolbarLeading}
             <Skeleton className="h-7 min-w-0 flex-1 rounded-lg max-md:h-11" />
@@ -1272,7 +1278,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       isSelected={isItemSelected(entry)}
       canListOnMarketplaces={canListOnMarketplaces}
       showsRouteReasons={showsRouteReasons}
-      onOpenScan={setOpenScanId}
+      onOpenScan={openCardGridTile}
       onSelectScan={selectCardGridTile}
     />
   );
@@ -1355,7 +1361,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       <BulkJobCallouts subjectGuid={collectionGuid} className="px-2 pt-2" />
       <div
         ref={setToolbarElement}
-        className="sticky top-0 z-50 bg-background/80 backdrop-blur-2xl p-2 border-b"
+        className="sticky top-0 z-50 bg-background/95 p-2 border-b"
       >
         <CardToolbar
           leading={toolbarLeading}
