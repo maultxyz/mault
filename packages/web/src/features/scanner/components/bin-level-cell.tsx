@@ -41,7 +41,7 @@ export function BinLevelCell({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500",
+            "pointer-events-none absolute inset-0 origin-left transition-[scale,background-color] duration-500 ease-out-soft",
             status === "full"
               ? "bg-destructive/25"
               : status === "warning"
@@ -49,7 +49,7 @@ export function BinLevelCell({
                 : "bg-primary/15",
           )}
           style={{
-            width: `${Math.max(level.percent, level.count > 0 ? 3 : 0)}%`,
+            scale: `${Math.min(Math.max(level.percent, level.count > 0 ? 3 : 0), 100) / 100} 1`,
           }}
         />
       )}

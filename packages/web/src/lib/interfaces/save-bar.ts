@@ -61,3 +61,13 @@ export interface UnsavedChangesGuardProps {
   onDiscard?: () => void | Promise<void>;
   allowsSearchParamChanges?: boolean;
 }
+
+export type SaveBarExitPhase = "saved" | "leaving" | null;
+
+export interface SaveBarTransitionState {
+  show: boolean;
+  isSaving: boolean;
+  savedSinceShown: boolean;
+  discarding: boolean;
+  exitPhase: SaveBarExitPhase;
+}

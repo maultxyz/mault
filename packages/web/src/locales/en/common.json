@@ -177,6 +177,7 @@
     "discard": "Discard",
     "save": "Save",
     "saving": "Saving…",
+    "saved": "Saved",
     "leaveTitle": "Discard unsaved changes?",
     "leaveDescription": "You have unsaved changes. If you leave now, they'll be lost.",
     "keepEditing": "Keep editing",

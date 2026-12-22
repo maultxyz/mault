@@ -108,6 +108,7 @@ import {
 import { collectionViewPath } from "@/lib/constants/collections";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { cn } from "@/lib/utils";
+import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
 import { useElementHeight } from "@/hooks/use-element-height";
 import {
   CARD_GRID_DENSITY_CLASS,
@@ -963,6 +964,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     clearCards();
   }, [clearCards]);
 
+  const skeletonRevealClass = useSkeletonReveal(
+    !!viewedCollection && pagePending && !isCardListHidden,
+  );
+
   if (viewedCollection && pagePending && !isCardListHidden) {
     return (
       <>
@@ -1486,7 +1491,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             {viewMode === "list" ? (
               renderCardList(pagedCards, `${toolbarHeight}px`)
             ) : (
-              <div className={CARD_GRID_DENSITY_CLASS[density]}>
+              <div className={cn(CARD_GRID_DENSITY_CLASS[density], skeletonRevealClass)}>
                 {visiblePendingScanCards.map((pendingScanCard) => (
                   <PendingScanCardItem
                     key={`pending-${pendingScanCard.scanId}`}

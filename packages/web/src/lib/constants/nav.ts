@@ -14,7 +14,9 @@ export const SIDEBAR_IDLE_ITEM_CLASS =
 export const PAGE_TITLE_CLASS =
   "font-heading text-lg font-semibold tracking-tight text-foreground";
 export const SIDEBAR_SELECTED_ITEM_CLASS =
-  "bg-sidebar-selected text-primary hover:bg-sidebar-selected hover:text-primary dark:hover:bg-sidebar-selected aria-expanded:bg-sidebar-selected aria-expanded:text-primary";
+  "sidebar-selected relative isolate text-primary before:absolute before:inset-0 before:-z-10 before:origin-top-left before:rounded-[inherit] before:bg-sidebar-selected hover:bg-transparent hover:text-primary dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-primary";
+export const SIDEBAR_SELECTED_ITEM_SELECTOR = ".sidebar-selected";
+export const SIDEBAR_SELECTED_HIGHLIGHT_PSEUDO_ELEMENT = "::before";
 export const SIDEBAR_TOGGLE_ARIA_KEYSHORTCUTS = "[";
 export const SIDEBAR_EXPANDED_ITEM_CLASS =
   "w-full justify-start gap-2 px-2 border-0";
@@ -166,7 +168,7 @@ export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";
 export const MOBILE_SWIPE_ACTION_WIDTH_PX = 88;
 export const MOBILE_SWIPE_ACTIVATION_PX = 12;
 
-export const SEGMENT_THUMB_SLIDE_TIMING: KeyframeAnimationOptions = {
+export const ACTIVE_INDICATOR_SLIDE_TIMING: KeyframeAnimationOptions = {
   duration: 220,
   easing: "cubic-bezier(0.16, 1, 0.3, 1)",
 };

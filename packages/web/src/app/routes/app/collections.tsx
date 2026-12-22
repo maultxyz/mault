@@ -30,6 +30,7 @@ import {
 } from "@/lib/constants/collections";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
+import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
 import {
   IconAlbum,
   IconPlus,
@@ -57,6 +58,7 @@ export default function CollectionsPage() {
     enabled: !!activeOrg,
   });
   const showsLoadError = isError && collections.length === 0;
+  const skeletonRevealClass = useSkeletonReveal(isLoading);
 
   const { locks, currentUserId } = useCollectionLocks();
   const viewersByGuid = useSessionViewersByGuid();
@@ -224,7 +226,7 @@ export default function CollectionsPage() {
         )}
       >
         {!isLoading && collections.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={cn("flex flex-wrap items-center gap-2", skeletonRevealClass)}>
             <DeferredSearchInput
               value={searchQuery}
               onValueChange={setSearchQuery}
@@ -242,12 +244,14 @@ export default function CollectionsPage() {
           </div>
         )}
         {!isLoading && collections.length > 0 && (
-          <StatGroup
-            heading={t("page.stats.heading")}
-            tiles={stats}
-            live={liveCount > 0}
-            gridClassName="grid-cols-2 sm:grid-cols-4"
-          />
+          <div className={skeletonRevealClass}>
+            <StatGroup
+              heading={t("page.stats.heading")}
+              tiles={stats}
+              live={liveCount > 0}
+              gridClassName="grid-cols-2 sm:grid-cols-4"
+            />
+          </div>
         )}
 
         {isLoading && (
@@ -299,7 +303,7 @@ export default function CollectionsPage() {
           )}
 
         {sortedCollections.length > 0 && (
-          <div className={COLLECTIONS_GRID_CLASS}>
+          <div className={cn(COLLECTIONS_GRID_CLASS, skeletonRevealClass)}>
             {sortedCollections.map((collection) => {
               const target = { guid: collection.guid, name: collection.name };
               const scannerLock = locks[collection.guid];
