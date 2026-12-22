@@ -51,6 +51,7 @@ export interface CollectionCsvParseResult {
   rows: CollectionCsvImportRow[];
   skippedRows: number;
   hasNameColumn: boolean;
+  unrecognizedLanguages?: string[];
 }
 
 export interface CollectionCsvImportRequest {

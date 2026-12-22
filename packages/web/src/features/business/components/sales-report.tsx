@@ -61,6 +61,7 @@ import { cn } from "@/lib/utils";
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
   BUSINESS_LIST_SEARCH_PARAM,
+  copyConditionLanguageLabel,
   formatPriceInCurrency,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_FROM_PARAM,
@@ -94,7 +95,7 @@ function SaleCardLabel({ sale }: SaleRowProps) {
     <span className="flex min-w-0 flex-col">
       <span className="truncate font-medium">{sale.cardName}</span>
       <span className="truncate text-xs text-foreground/70">
-        {[printing, sale.condition, sale.isFoil ? t("table.foil") : null]
+        {[printing, copyConditionLanguageLabel(sale), sale.isFoil ? t("table.foil") : null]
           .filter(Boolean)
           .join(" · ")}
       </span>

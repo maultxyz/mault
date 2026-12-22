@@ -60,7 +60,7 @@ import {
   cardReservationSettlementHasChanges,
   planCardReservationSettlement,
 } from "./card-reservation-settlement";
-import { deleteSoldCards } from "./card-sales";
+import { deleteSoldCards, soldCardSaleValues } from "./card-sales";
 import { endPicksOfClosedReservations } from "./reservation-pick-cleanup";
 import { afterTransactionCommit } from "../db/after-commit";
 import type { ShopCatalogClaims } from "./interfaces/share-tokens";
@@ -568,20 +568,10 @@ export async function collectCardReservations(
       orgId,
       salesChannel: RESERVATION_PICK_SALES_CHANNEL,
       soldThrough: "reservation" satisfies SaleChannel,
-      scanId: card.scan_id,
-      cardId: card.card_id,
-      gameKey: card.game_key,
-      lang: card.lang,
-      cardName: card.name,
-      setCode: card.set_code,
-      collectorNumber: card.collector_number,
-      isFoil: card.is_foil,
-      condition: card.condition,
+      ...soldCardSaleValues(card),
       salePrice: salePriceOf(card),
       acquisitionCost: card.acquisition_currency === currency ? card.acquisition_cost : null,
-      intakeLotId: card.intake_lot_id,
       currency,
-      collectionName: card.collection_name,
       soldByUserId: input.userId,
       soldAt: now,
     })),

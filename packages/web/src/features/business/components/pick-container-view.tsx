@@ -9,6 +9,8 @@ import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import type { PickContainerViewProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import {
+  copyConditionLanguageLabel,
+  scanLanguage,
   STORAGE_CARDS_PAGE_SIZE_MAX,
   type PickWalkStop,
   type StorageLocationCard,
@@ -151,7 +153,7 @@ export function PickContainerView({
                 position={entry.locationPosition}
                 card={entry.card}
                 isFoil={entry.isFoil}
-                condition={entry.condition}
+                condition={copyConditionLanguageLabel(entry)}
                 isPickCard
                 isPicked={isPicked}
                 canPick={canPick}
@@ -182,7 +184,10 @@ export function PickContainerView({
                   position={card.position - 1}
                   card={card.card}
                   isFoil={card.isFoil}
-                  condition={card.condition}
+                  condition={copyConditionLanguageLabel({
+                    condition: card.condition,
+                    language: scanLanguage(card),
+                  })}
                   isPickCard={isPickCard}
                   isPicked={isPicked}
                   canPick={canPick}

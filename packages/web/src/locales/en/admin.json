@@ -1110,6 +1110,14 @@
         "name": "Add received trade cards",
         "description": "After accepting a trade link offer, owners can add the offered cards to a collection once from the offer page (desktop and mobile web). The Expo app doesn't show it yet."
       },
+      "tradeCardLanguages": {
+        "name": "Received card languages",
+        "description": "Recording an in-person trade lets owners pick the language of each received card, which saves that language's printing (desktop, mobile web and the Expo app)."
+      },
+      "pricingRuleLanguages": {
+        "name": "Pricing rule languages",
+        "description": "Pricing rules can match cards by language, using each copy's language (rule editor on desktop web)."
+      },
       "repriceReview": {
         "name": "Reprice review and undo",
         "description": "In the reprice preview (desktop and mobile web), untick cards to keep their current price as a fixed price, and undo a whole reprice from its success message, which puts every changed card back at its old price as a fixed price."

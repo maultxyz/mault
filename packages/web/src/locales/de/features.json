@@ -222,7 +222,7 @@
     "picks": {
       "title": "Onlinebestellungen aus deinen Boxen picken",
       "summary": "Hol dir Bestellungen von TCGplayer oder Shopify oder eine einfache Liste, und Mault sagt dir, in welcher Box und an welcher Position jede Karte liegt.",
-      "body": "Ein Pick ist eine Entnahmeliste für eine oder mehrere Bestellungen. Du hakst Karten ab, während du sie ziehst, und beim Abschließen des Picks werden sie aus dem Bestand genommen und der Verkauf erfasst. Fehlende Positionen lassen sich nach weiterem Scannen neu zuordnen oder durch Ersatz in einer anderen Druckversion, einem anderen Zustand oder einer anderen Ausführung füllen.",
+      "body": "Ein Pick ist eine Entnahmeliste für eine oder mehrere Bestellungen. Du hakst Karten ab, während du sie ziehst, und beim Abschließen des Picks werden sie aus dem Bestand genommen und der Verkauf erfasst. Fehlende Positionen lassen sich nach weiterem Scannen neu zuordnen oder durch Ersatz in einer anderen Druckversion, einem anderen Zustand, einer anderen Ausführung oder einer anderen Sprache füllen. Eine Sprachspalte im Import ordnet nur Exemplare in dieser Sprache zu.",
       "steps": [
         "Öffne An- & Verkauf, dann Picks, und klicke auf Neuer Pick.",
         "Füge einen TCGplayer-Export, einen Shopify-Export, eine CSV oder eine eingefügte Liste hinzu und prüfe die Spaltenzuordnung.",

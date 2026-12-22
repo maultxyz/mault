@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   CSV_IMPORT_FIELDS,
+  cardLanguageFromText,
+  copyConditionLanguageLabel,
+  unrecognizedCardLanguages,
   composeCsvInventoryRows,
   composeCsvOrders,
   composeCsvPickEntries,
@@ -427,6 +430,29 @@ describe("product ids on order lines", () => {
       orderLineLabel({ name: "", quantity: 1, tcgplayerProductId: 1, cardmarketProductId: 2 }),
       "TCGplayer #1 · Cardmarket #2",
     );
+  });
+
+  it("shows the requested language in line and copy labels", () => {
+    assert.equal(
+      orderLineLabel({ name: "Silverbluff Bridge", quantity: 1, setCode: "MH2", collectorNumber: "255", language: "en" }),
+      "Silverbluff Bridge (MH2 255 · EN)",
+    );
+    assert.equal(copyConditionLanguageLabel({ condition: "NM", language: "de" }), "NM · DE");
+    assert.equal(copyConditionLanguageLabel({ condition: "LP", language: null }), "LP");
+  });
+
+  it("reads the language column from pasted order CSVs", () => {
+    const { lines } = parseOrderImport("Name,Quantity,Language\nSilverbluff Bridge,1,Englisch\nIsland,2,JP\nForest,1,Klingon");
+    assert.deepEqual(lines.map(({ language }) => language), ["en", "ja", null]);
+  });
+
+  it("parses language names, codes and Cardmarket IDs", () => {
+    const parsed = ["EN", "english", "Englisch", "ENG", "Français", "GER", "jp", "CS", "zh-TW", "pt-BR", "Español", "7", " de "].map(
+      (value) => cardLanguageFromText(value),
+    );
+    assert.deepEqual(parsed, ["en", "en", "en", "en", "fr", "de", "ja", "zhs", "zht", "pt", "es", "ja", "de"]);
+    assert.equal(cardLanguageFromText("Klingon"), null);
+    assert.deepEqual(unrecognizedCardLanguages(["EN", "Klingon", "", null, " Klingon ", "Elvish"]), ["Klingon", "Elvish"]);
   });
 
   it("reads product IDs from pasted order CSVs", () => {

@@ -22,6 +22,7 @@ const candidate = (overrides: Partial<OrderSubstituteCandidate>): OrderSubstitut
   collectorNumber: "61",
   condition: "NM",
   isFoil: false,
+  language: "en",
   ...overrides,
 });
 
@@ -50,6 +51,16 @@ test("prefers a better condition over an equally distant worse one", () => {
   assert.ok(
     orderSubstituteCost(playedLine, candidate({ condition: "NM" })) <
       orderSubstituteCost(playedLine, candidate({ condition: "MP" })),
+  );
+});
+
+test("reports and ranks a copy in another language behind one in the ordered language", () => {
+  const englishLine: OrderLineInput = { ...line, language: "en" };
+  assert.deepEqual(orderSubstituteDifferences(englishLine, candidate({ language: "de" })), ["language"]);
+  assert.deepEqual(orderSubstituteDifferences(englishLine, candidate({ language: "EN" })), []);
+  assert.ok(
+    orderSubstituteCost(englishLine, candidate({ condition: "LP" })) <
+      orderSubstituteCost(englishLine, candidate({ language: "de" })),
   );
 });
 

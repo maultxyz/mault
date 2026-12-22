@@ -24,9 +24,7 @@ export function TradeOfferReceivedCards({ offer }: TradeOfferReceivedCardsProps)
   const addCards = useAddTradeOfferOfferedCards();
   const receivedCount = offer.offered.reduce((total, card) => total + card.quantity, 0);
   const matchingCollections = collections.filter((collection) =>
-    offer.offered.some(
-      (card) => card.gameKey === collection.game?.key && card.lang === collection.lang,
-    ),
+    offer.offered.some((card) => card.gameKey === collection.game?.key),
   );
   const defaultGuid =
     matchingCollections.find((collection) => collection.name === offer.sourceName)?.guid ??

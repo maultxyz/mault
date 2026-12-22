@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CARD_CONDITIONS } from "../constants/card-condition.constant";
+import { CARD_LANGUAGES } from "../constants/card-language.constant";
 import { PRICE_LABEL_ROUNDING_MODES } from "../constants/price-labels.constant";
 import {
   PRICING_INPUTS,
@@ -46,6 +47,7 @@ export const pricingRuleMatchSchema = z
     conditions: z
       .array(z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]))
       .max(CARD_CONDITIONS.length),
+    languages: z.array(z.enum(CARD_LANGUAGES)).max(CARD_LANGUAGES.length),
     minBasePrice: optionalBound(0, PRICING_RULE_PRICE_MAX),
     maxBasePrice: optionalBound(0, PRICING_RULE_PRICE_MAX),
     minListingCount: optionalBound(0, PRICING_RULE_LISTING_COUNT_MAX),

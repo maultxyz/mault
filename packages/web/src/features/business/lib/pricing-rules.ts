@@ -10,6 +10,7 @@ function hasMatchFilters(match: PricingRuleMatch): boolean {
     match.rarities.length > 0 ||
     match.finish !== "any" ||
     match.conditions.length > 0 ||
+    match.languages.length > 0 ||
     match.minBasePrice != null ||
     match.maxBasePrice != null ||
     match.minListingCount != null ||
@@ -32,6 +33,7 @@ export function pricingRuleToFormValues(rule: PricingRule): PricingRuleFormValue
     rarities: match.rarities,
     finish: match.finish,
     conditions: match.conditions,
+    languages: match.languages,
     minBasePrice: match.minBasePrice,
     maxBasePrice: match.maxBasePrice,
     minListingCount: match.minListingCount,
@@ -70,6 +72,7 @@ export function formValuesToPricingRule(id: string, values: PricingRuleFormValue
       rarities: filters.rarities,
       finish: filters.finish,
       conditions: filters.conditions,
+      languages: filters.languages,
       minBasePrice: filters.minBasePrice,
       maxBasePrice: filters.maxBasePrice,
       minListingCount: filters.minListingCount,

@@ -165,6 +165,7 @@
     "notFoundTitle": "Collection introuvable",
     "notFoundDescription": "Elle a peut-être été supprimée, ou tu n'y as plus accès.",
     "importCsv": {
+      "unrecognizedLanguages": "Ces langues n'ont pas été reconnues, ces cartes gardent donc la langue de la collection : {{values}}",
       "deckLink": {
         "label": "Lien du deck",
         "placeholder": "https://moxfield.com/decks/...",
@@ -6164,6 +6165,7 @@
     "markFoil": "Marquer comme foil",
     "markNotFoil": "Marquer comme non foil",
     "conditionOption": "État : {{condition}}",
+    "languageOption": "Langue : {{language}}",
     "conditions": {
       "NM": "Near Mint",
       "LP": "Lightly Played",
@@ -7051,7 +7053,8 @@
       "differences": {
         "printing": "Autre impression",
         "condition": "Autre état",
-        "finish": "Autre finition"
+        "finish": "Autre finition",
+        "language": "Autre langue"
       }
     },
     "reservations": {
@@ -7290,6 +7293,7 @@
           "foil": "Foil uniquement"
         },
         "conditions": "État : {{value}}",
+        "languages": "Langue : {{value}}",
         "value": "Valeur {{value}}",
         "listings": "Offres TCGplayer : {{value}}",
         "trend": {

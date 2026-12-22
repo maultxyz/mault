@@ -20,12 +20,14 @@ import { selectStoredCards, toStoredCards } from "../routes/storage-locations/sh
 import { logActivity } from "./activity-log";
 import { recordCardsReceivedInTrade } from "./audit/card-changes";
 import type { AuditRecorder } from "./interfaces/audit";
+import { findLanguagePrintings, languagePrintingKey } from "./card-search/language-printing";
 import { resolveCardSearchForGame } from "./card-search/resolve";
 import { searchCardsByIds } from "./card-search/stored-cards";
 import { findOpenIntakeLotId } from "./intake";
 import type {
   InPersonTradeCollection,
   InsertReceivedTradeCardsInput,
+  ReceivedTradeCard,
   RecordInPersonTradeInput,
   RecordInPersonTradeResult,
 } from "./interfaces/in-person-trades";
@@ -36,7 +38,6 @@ import { loadOrgPricing } from "./price-source";
 import { toSavedCardSnapshots } from "./saved-cards";
 import { uuidArraySql } from "./sql-arrays";
 import {
-  offeredCardPrices,
   removeTradeOfferWantedCards,
   storedCardPrice,
   sumPrices,
@@ -84,35 +85,62 @@ export async function findReceiveCollection(
   return collection ?? null;
 }
 
+function catalogLanguageOf(collection: InPersonTradeCollection, card: ReceivedTradeCard): string {
+  return card.lang ?? collection.lang;
+}
+
+export function receivedTradeCardKey(
+  collection: InPersonTradeCollection,
+  card: ReceivedTradeCard,
+): string {
+  return `${catalogLanguageOf(collection, card)}|${card.cardId}|${card.language ?? ""}`;
+}
+
 export async function loadReceivedCatalogCards(
+  tx: Transaction,
   collection: InPersonTradeCollection | null,
-  received: InPersonTradeQuoteRequest["received"],
+  received: ReceivedTradeCard[],
 ): Promise<Map<string, PlayingCard>> {
-  if (!collection || received.length === 0) return new Map();
-  const resolved = resolveCardSearchForGame(collection.gameKey, collection.lang);
-  if (!resolved) return new Map();
-  return searchCardsByIds(resolved, [...new Set(received.map((card) => card.cardId))]);
+  const cardsByKey = new Map<string, PlayingCard>();
+  if (!collection || received.length === 0) return cardsByKey;
+  const catalogLanguages = [...new Set(received.map((card) => catalogLanguageOf(collection, card)))];
+  for (const catalogLanguage of catalogLanguages) {
+    const resolved = resolveCardSearchForGame(collection.gameKey, catalogLanguage);
+    if (!resolved) continue;
+    const inLanguage = received.filter((card) => catalogLanguageOf(collection, card) === catalogLanguage);
+    const cards = await searchCardsByIds(resolved, [...new Set(inLanguage.map((card) => card.cardId))]);
+    const printings = await findLanguagePrintings(
+      tx,
+      collection.gameKey,
+      catalogLanguage,
+      inLanguage.flatMap((card) =>
+        card.language ? [{ cardId: card.cardId, language: card.language }] : [],
+      ),
+    );
+    for (const card of inLanguage) {
+      const catalogCard = cards.get(card.cardId);
+      if (!catalogCard) continue;
+      const printing = card.language
+        ? printings.get(languagePrintingKey({ cardId: card.cardId, language: card.language }))
+        : undefined;
+      cardsByKey.set(receivedTradeCardKey(collection, card), printing ?? {
+        ...catalogCard,
+        lang: catalogCard.lang ?? catalogLanguage,
+      });
+    }
+  }
+  return cardsByKey;
 }
 
-function receivedAsOfferedInputs(
-  collection: InPersonTradeCollection | null,
-  received: InPersonTradeQuoteRequest["received"],
-) {
-  return received.map((card) => ({
-    ...card,
-    gameKey: collection?.gameKey ?? "",
-    lang: collection?.lang ?? "",
-  }));
-}
-
-function catalogCardsByOfferedKey(
-  collection: InPersonTradeCollection | null,
-  cards: Map<string, PlayingCard>,
-): Map<string, PlayingCard> {
-  if (!collection) return new Map();
-  return new Map(
-    [...cards].map(([cardId, card]) => [`${collection.gameKey}|${collection.lang}|${cardId}`, card]),
-  );
+export function withReceivedCardLanguagesAllowed<T extends InPersonTradeQuoteRequest>(
+  request: T,
+  allowsLanguages: boolean,
+): T {
+  if (allowsLanguages) return request;
+  return {
+    ...request,
+    received: request.received.map((card) => ({ ...card, language: undefined })),
+  };
 }
 
 export async function quoteInPersonTrade(
@@ -122,20 +150,27 @@ export async function quoteInPersonTrade(
 ): Promise<TradeOfferQuote> {
   const pricing = await loadOrgPricing(tx, orgId);
   const collection = await findReceiveCollection(tx, orgId, request.receiveCollectionGuid);
-  const [{ stored }, catalogCards] = await Promise.all([
-    loadGivenStoredCards(tx, orgId, request.givenScanIds),
-    loadReceivedCatalogCards(collection, request.received),
-  ]);
+  const { stored } = await loadGivenStoredCards(tx, orgId, request.givenScanIds);
+  const catalogCards = await loadReceivedCatalogCards(tx, collection, request.received);
   const storedByScanId = new Map(stored.map((entry) => [entry.scanId, entry]));
   const wantedPrices = request.givenScanIds.map((scanId) => {
     const entry = storedByScanId.get(scanId);
     return entry ? storedCardPrice(entry, pricing) : null;
   });
-  const offeredPrices = offeredCardPrices(
-    receivedAsOfferedInputs(collection, request.received),
-    catalogCardsByOfferedKey(collection, catalogCards),
-    pricing,
-  );
+  const offeredPrices = request.received.map((card) => {
+    const catalogCard = collection
+      ? catalogCards.get(receivedTradeCardKey(collection, card))
+      : undefined;
+    if (!catalogCard) return null;
+    const unitPrice = cardPriceFor(
+      catalogCard,
+      card.isFoil,
+      pricing.source,
+      card.condition,
+      pricing.conditionMultipliers,
+    );
+    return unitPrice == null ? null : Math.round(unitPrice * card.quantity * 100) / 100;
+  });
   return {
     priceSource: pricing.source,
     wantedPrices,
@@ -157,7 +192,7 @@ export async function insertReceivedTradeCards(
   const intakeLotId = await findOpenIntakeLotId(tx, collection.id);
   const rows = [];
   for (const card of received) {
-    const catalogCard = catalogCards.get(card.cardId)!;
+    const catalogCard = catalogCards.get(receivedTradeCardKey(collection, card))!;
     const added: PlayingCardWithDistance = { ...catalogCard, distance: 0, confidence: 1 };
     const saved = await toSavedCardSnapshots(
       { gameKey: collection.gameKey, lang: collection.lang },
@@ -182,7 +217,7 @@ export async function insertReceivedTradeCards(
         scannedAt: receivedAt,
         isFoil: card.isFoil,
         condition: card.condition,
-        language: pickedCardLanguage(added),
+        language: card.language ?? pickedCardLanguage(added),
         isReviewed: true,
         scannedByUserId: userId,
         intakeLotId,
@@ -238,14 +273,16 @@ export async function recordInPersonTrade(
     priceAtTrade: storedCardPrice(entry, pricing),
   }));
 
-  const catalogCards = await loadReceivedCatalogCards(collection, request.received);
+  const catalogCards = await loadReceivedCatalogCards(tx, collection, request.received);
   const receivedCards: TradeOfferOfferedCard[] = [];
   for (const card of request.received) {
-    const catalogCard = catalogCards.get(card.cardId);
+    const catalogCard = collection
+      ? catalogCards.get(receivedTradeCardKey(collection, card))
+      : undefined;
     if (!catalogCard || !collection) return { status: "received-not-found" };
     receivedCards.push({
       ...toTradeOfferCardOption(catalogCard, collection.gameKey),
-      lang: collection.lang,
+      lang: catalogCard.lang ?? collection.lang,
       quantity: card.quantity,
       condition: card.condition,
       isFoil: card.isFoil,

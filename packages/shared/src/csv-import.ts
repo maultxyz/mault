@@ -11,7 +11,7 @@ import {
   stripNameSuffix,
 } from "./order-import";
 import { normalizePickListEntries } from "./pick-list";
-import { cardLanguageFromText } from "./card-language";
+import { cardLanguageFromText, unrecognizedCardLanguages } from "./card-language";
 import {
   CSV_IMPORT_FIELDS,
   CSV_IMPORT_HEADER_ALIASES,
@@ -392,7 +392,15 @@ export function composeCsvOrders(
     }
     orders.push({ reference: order.reference, ...order.fields, lines: merged });
   }
-  return { orders, skippedRows: skippedRows.count, emptyOrders, conflicts };
+  return {
+    orders,
+    skippedRows: skippedRows.count,
+    emptyOrders,
+    conflicts,
+    unrecognizedLanguages: unrecognizedCardLanguages(
+      rows.map((row) => cell(row, mapping, "language")),
+    ),
+  };
 }
 
 export function composeCsvPickEntries(

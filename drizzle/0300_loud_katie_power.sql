@@ -1,0 +1,1 @@
+ALTER TABLE "card_sales" ADD COLUMN "language" text;

@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   inPersonTradeQuoteQueryOptions,
   useRecordInPersonTrade,
@@ -65,6 +66,7 @@ export function InPersonTradeForm() {
   const { source: orgPriceSource } = usePriceSource();
   const [given, setGiven] = useState<InPersonGivenCardDraft[]>([]);
   const [received, setReceived] = useState<OfferedCardDraft[]>([]);
+  const canChooseLanguage = useFeatureFlag("tradeCardLanguages");
   const [receiveCollectionGuid, setReceiveCollectionGuid] = useState("");
   const receiveCollection = collections.find((collection) => collection.guid === receiveCollectionGuid) ?? null;
   const form = useForm<InPersonTradeFormValues>({
@@ -84,9 +86,10 @@ export function InPersonTradeForm() {
         quantity: draft.quantity,
         condition: draft.condition,
         isFoil: draft.isFoil,
+        ...(canChooseLanguage && draft.language ? { language: draft.language } : {}),
       })),
     }),
-    [given, received, receiveCollectionGuid],
+    [given, received, receiveCollectionGuid, canChooseLanguage],
   );
   const quote = useQuery(inPersonTradeQuoteQueryOptions(activeOrg?.id, quoteRequest));
   const currentQuote = quote.isPlaceholderData ? undefined : quote.data;
@@ -325,6 +328,7 @@ export function InPersonTradeForm() {
                     key={`${draft.option.cardId}-${index}`}
                     draft={draft}
                     priceLabel={rowPriceLabel(currentQuote?.offeredPrices[index])}
+                    defaultLanguage={canChooseLanguage ? receiveCollection?.lang : undefined}
                     onChange={(next) =>
                       setReceived((current) => current.map((item, itemIndex) => (itemIndex === index ? next : item)))
                     }

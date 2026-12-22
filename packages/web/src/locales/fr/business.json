@@ -620,7 +620,8 @@
       "differences": {
         "printing": "Autre impression",
         "condition": "Autre état",
-        "finish": "Autre finition"
+        "finish": "Autre finition",
+        "language": "Autre langue"
       },
       "findFor": "Substitut pour {{name}}"
     },
@@ -1460,6 +1461,7 @@
         "foil": "Foil uniquement"
       },
       "conditions": "État : {{value}}",
+      "languages": "Langue : {{value}}",
       "value": "Valeur {{value}}",
       "listings": "Offres TCGplayer : {{value}}",
       "trend": {
@@ -1569,6 +1571,8 @@
         "maxValue": "Valeur d'au plus ({{currency}})",
         "conditions": "État",
         "conditionsHint": "Ne cochez rien pour inclure tous les états.",
+        "languages": "Langue",
+        "languagesHint": "Ne cochez rien pour inclure toutes les langues. Utilise la langue de chaque exemplaire.",
         "sets": "Codes d'extension",
         "setsPlaceholder": "par exemple MKM, OTJ",
         "setsHint": "Séparez par des virgules. Laissez vide pour toutes les extensions.",

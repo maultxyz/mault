@@ -72,6 +72,7 @@ export function OrderLineCards({
                 (line.setCode ?? line.setName)?.toUpperCase(),
                 line.collectorNumber ? `#${line.collectorNumber}` : null,
                 line.condition,
+                line.language?.toUpperCase(),
               ]
                 .filter(Boolean)
                 .join(" · ");
