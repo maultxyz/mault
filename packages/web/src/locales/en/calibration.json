@@ -530,6 +530,7 @@
       "importFailed": "Failed to import calibration",
       "calibrationSaved": "Calibration saved",
       "saveCalibrationFailed": "Failed to save the scan region or capture settle delay",
+      "cameraSettingsFailed": "Could not change the camera settings. Check that the camera is connected and try again.",
       "pushTestFailed": "Push test failed",
       "pushTestUnsupported": "This firmware doesn't support push tests. Update the sorter firmware."
     }

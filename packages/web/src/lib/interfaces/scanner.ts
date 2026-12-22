@@ -115,6 +115,10 @@ export interface PiCameraReady {
 
 export type PiCameraHealth = PiCameraReady | { status: "down" | "absent" };
 
+export interface PendingFocusDistance {
+  value: number | null;
+}
+
 export interface CameraFocusControlProps {
   onFocusChange?: (value: number | null) => void;
   previewOnly?: boolean;

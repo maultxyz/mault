@@ -40,6 +40,13 @@ test("camera helper answers are passed back and focus changes wait for a scan to
   assert.equal(calls.length, 1);
   assert.equal((await runPiCameraHelperCommand({ helperAction: "devices" }, () => true)).status, 200);
   assert.equal((await runPiCameraHelperCommand({ helperAction: "nope" }, () => false)).status, 400);
+  piLinkCameraHelperRuntime.fetch = async () => new Response(null, { status: 204 });
+  for (const body of [{ mode: "manual", lensPosition: 120, persist: false }, { mode: "auto" }]) {
+    assert.deepEqual(await runPiCameraHelperCommand({ helperAction: "focus", body }, () => false), {
+      status: 200,
+      body: { success: true, helper: {} },
+    });
+  }
   piLinkCameraHelperRuntime.fetch = async () => {
     throw new Error("helper down");
   };

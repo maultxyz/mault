@@ -105,6 +105,7 @@
     "affiliateDisclaimer": "Some \"Buy\" links are Amazon affiliate links. We may earn a small commission on qualifying purchases at no extra cost to you.",
     "partsListLabel": "Full parts list",
     "kitCollapsedNote": "You're building from a kit, so the parts list is collapsed. Open it if you want to check any part.",
+    "servoWear": "The servos are consumables. They wear out with use and will need replacing over time, so it's worth keeping a few spares. If a servo starts stalling, moving weakly or buzzing, swap it for a new one.",
     "progress": {
       "partsCount": "{{done}} of {{total}} parts"
     },

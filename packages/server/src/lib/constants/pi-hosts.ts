@@ -1,5 +1,6 @@
 import type { OrgRole, PiLinkCapability } from "@magic-vault/shared";
 import type { PiLinkCalibrationRoute, PiLinkLocalSubnet } from "../interfaces/pi-hosts";
+import { PI_CAMERA_FRAME_TIMEOUT_MS } from "./pi-scan";
 
 export const PI_HOST_TOKEN_PREFIX = "mvpi_";
 export const PI_HOST_TOKEN_BYTES = 32;
@@ -72,7 +73,7 @@ export const PI_LINK_CAMERA_CALIBRATION_FRAME_INTERVAL_MS = 250;
 export const PI_LINK_CAMERA_CALIBRATION_FRAME_WIDTH = 1920;
 export const PI_LINK_CAMERA_CALIBRATION_FRAME_QUALITIES = [82, 70, 58];
 export const PI_LINK_CAMERA_CALIBRATION_FRAME_MAX_BYTES = 600 * 1024;
-export const PI_LINK_CAMERA_COMMAND_TIMEOUT_MS = 10_000;
+export const PI_LINK_CAMERA_COMMAND_TIMEOUT_MS = PI_CAMERA_FRAME_TIMEOUT_MS + 5_000;
 export const PI_LINK_DEVICE_CAPABILITIES: PiLinkCapability[] = ["cameraHelper", "localCalibration"];
 
 const DEVICE_GUID = "[0-9a-f-]{36}";
@@ -117,7 +118,7 @@ export const PI_LINK_CALIBRATION_NO_SORTER_MESSAGE = "Connect this Pi's sorter f
 export const PI_LINK_CALIBRATION_PAIRER_LEFT_MESSAGE =
   "The member who linked this Pi is no longer in the organization. Link the Pi again to calibrate it here.";
 export const PI_CAMERA_FOCUS_MODES = ["auto", "manual", "lock"];
-export const PI_LINK_CAMERA_HELPER_TIMEOUT_MS = 8_000;
+export const PI_LINK_CAMERA_HELPER_TIMEOUT_MS = PI_CAMERA_FRAME_TIMEOUT_MS;
 export const PI_HOST_CAMERA_HELPER_RATE_LIMIT_REQUESTS = 240;
 export const PI_HOST_CAMERA_HELPER_RATE_LIMIT_WINDOW_MS = 60_000;
 export const PI_HOST_UPDATE_REQUIRED_CODE = "updateRequired";
