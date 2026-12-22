@@ -340,6 +340,26 @@ export const featureHighlightViews = pgTable(
   ],
 ).enableRLS();
 
+export const autoRepriceAlertViews = pgTable(
+  "auto_reprice_alert_views",
+  {
+    userId: text("user_id").notNull(),
+    orgId: text("org_id").notNull(),
+    seenRepricedAt: timestamp("seen_repriced_at").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: "auto_reprice_alert_views_user_org_pk",
+      columns: [table.userId, table.orgId],
+    }),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {

@@ -1,5 +1,6 @@
 import {
   PUSH_NOTIFICATION_ANDROID_CHANNEL_ID,
+  type BusinessPermissionKey,
   type FeatureFlagKey,
   type PushNotificationKind,
 } from "@magic-vault/shared";
@@ -11,6 +12,7 @@ import { findOrgMembership, isPlatformStaff } from "../../middleware/auth";
 import { isBusinessManager, loadBusinessSettings } from "../business-access";
 import {
   PUSH_NOTIFICATION_PICK_PATH_PREFIX,
+  PUSH_NOTIFICATION_PRICE_CHANGES_PATH,
   PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_RESERVATIONS_PATH,
   PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX,
@@ -66,18 +68,24 @@ async function deliver(
 async function notifyOrgMembers(
   orgId: string,
   delivery: PushNotificationDelivery,
-  { onlyOrderFulfillers }: { onlyOrderFulfillers: boolean },
+  {
+    requiredPermission,
+    requiredFlags = [],
+  }: { requiredPermission: BusinessPermissionKey | null; requiredFlags?: readonly FeatureFlagKey[] },
 ): Promise<void> {
   const devices = await loadPushDevicesOfUsers(await authProvider.listOrgMemberUserIdsBySeat(orgId));
   if (!devices.some((device) => device.kinds.includes(delivery.kind))) return;
-  const membersMayFulfilOrders = onlyOrderFulfillers
-    ? (await loadBusinessSettings(db, orgId)).permissions.fulfilOrders
+  const membersHavePermission = requiredPermission
+    ? (await loadBusinessSettings(db, orgId)).permissions[requiredPermission]
     : true;
   const recipients = await selectPushRecipients(devices, delivery.kind, async (userId) => {
     const membership = await findOrgMembership(userId, orgId);
     if (!membership) return false;
-    if (!membersMayFulfilOrders && !isBusinessManager(membership.role)) return false;
-    return isFlagOnForUser("pushNotifications", orgId, userId);
+    if (!membersHavePermission && !isBusinessManager(membership.role)) return false;
+    for (const flag of ["pushNotifications", ...requiredFlags] as const) {
+      if (!(await isFlagOnForUser(flag, orgId, userId))) return false;
+    }
+    return true;
   });
   await deliver(recipients, delivery);
 }
@@ -121,7 +129,7 @@ export function notifyTradeOfferReceived(orgId: string, tradeOfferGuid: string, 
           path: `${PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX}${tradeOfferGuid}`,
         },
       },
-      { onlyOrderFulfillers: false },
+      { requiredPermission: null },
     ),
   );
 }
@@ -152,7 +160,7 @@ export function notifyCardReservationRequested(orgId: string, guestName: string,
         event: { type: "reservationRequested", guestName, cardCount },
         data: { kind: "cardReservations", orgId, path: PUSH_NOTIFICATION_RESERVATIONS_PATH },
       },
-      { onlyOrderFulfillers: true },
+      { requiredPermission: "fulfilOrders" },
     ),
   );
 }
@@ -171,7 +179,7 @@ export function notifyMarketplaceSales(
           event: { type: "marketplaceSale", orderName: pick.name },
           data: { kind: "marketplaceSales", orgId, path: `${PUSH_NOTIFICATION_PICK_PATH_PREFIX}${pick.guid}` },
         },
-        { onlyOrderFulfillers: true },
+        { requiredPermission: "fulfilOrders" },
       );
     }
   });
@@ -186,7 +194,19 @@ export function notifySorterAlert(orgId: string, alertTitle: string, sorterName:
         event: { type: "sorterAlert", alertTitle, sorterName },
         data: { kind: "sorterAlerts", orgId, path: PUSH_NOTIFICATION_SORTER_ALERTS_PATH },
       },
-      { onlyOrderFulfillers: false },
+      { requiredPermission: null },
     ),
+  );
+}
+
+export function notifyAutoRepriced(orgId: string, cardCount: number): Promise<void> {
+  return notifyOrgMembers(
+    orgId,
+    {
+      kind: "autoReprice",
+      event: { type: "autoRepriced", cardCount },
+      data: { kind: "autoReprice", orgId, path: PUSH_NOTIFICATION_PRICE_CHANGES_PATH },
+    },
+    { requiredPermission: "viewActivity", requiredFlags: ["autoRepriceAlerts", "priceChangeHistory"] },
   );
 }

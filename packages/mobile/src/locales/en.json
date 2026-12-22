@@ -3150,6 +3150,10 @@
         "sorterAlerts": {
           "title": "Sorter alerts",
           "description": "A sorter jams, runs out of cards, goes offline or needs maintenance."
+        },
+        "autoReprice": {
+          "title": "Automatic repricing",
+          "description": "Automatic repricing changes your sell prices after the nightly price update."
         }
       }
     },
@@ -3364,7 +3368,8 @@
         "market": "Market prices",
         "selling": "Selling",
         "buying": "Buying",
-        "updates": "Price updates"
+        "updates": "Price updates",
+        "changes": "Price changes"
       }
     },
     "conditionPricing": {
@@ -7359,6 +7364,31 @@
         "shareOfSales": "{{percent}}% of sales",
         "shareOfCards": "{{percent}}% of cards sold"
       }
+    },
+    "autoRepriceAlert": {
+      "trayHeading": "Pricing",
+      "trayMessage_one": "Automatic repricing changed {{count}} sell price.",
+      "trayMessage_other": "Automatic repricing changed {{count}} sell prices.",
+      "trayReview": "View price changes"
+    },
+    "priceChanges": {
+      "heading": "Price changes",
+      "description": "Every time Mault sets or changes a card's sell price.",
+      "searchPlaceholder": "Search by card name",
+      "filterSource": "Filter by reason",
+      "allSources": "All changes",
+      "sources": {
+        "reprice": "Repriced",
+        "autoReprice": "Automatic repricing",
+        "newCard": "New card priced",
+        "manual": "Set by hand"
+      },
+      "empty": "No price changes yet",
+      "emptyDescription": "Price changes from repricing, newly scanned cards and prices set by hand appear here.",
+      "automatic": "Automatic",
+      "loadFailed": "Couldn't load price changes",
+      "loadMore": "Load more",
+      "noAccess": "Only people allowed to see business activity can see price changes."
     }
   },
   "machines": {

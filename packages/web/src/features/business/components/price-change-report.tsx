@@ -22,6 +22,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { priceChangesQueryOptions } from "@/features/business/api/business";
+import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-alert";
+import { PriceChangeMobileList } from "@/features/business/components/price-change-mobile-list";
+import { MobileListSkeleton } from "@/components/mobile-list-skeleton";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { formatDateTime } from "@/features/business/lib/format";
 import {
@@ -42,7 +46,7 @@ import {
 } from "@magic-vault/shared";
 import { IconLock, IconTag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ListSearchInput } from "@/components/list-search-input";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -58,6 +62,12 @@ export function PriceChangeReportView() {
   const [search, setSearch] = useState("");
   const debouncedSearch = search.trim();
   const allowed = access?.canViewActivity ?? false;
+  const isMobile = useIsMobile();
+  const { alert: unseenAutoReprice, markSeen: markAutoRepriceSeen } = useAutoRepriceAlert();
+
+  useEffect(() => {
+    if (unseenAutoReprice) markAutoRepriceSeen(unseenAutoReprice);
+  }, [unseenAutoReprice, markAutoRepriceSeen]);
   const { data, isError, refetch } = useQuery({
     ...priceChangesQueryOptions(orgId, page, source, debouncedSearch),
     enabled: !!orgId && allowed,
@@ -138,10 +148,14 @@ export function PriceChangeReportView() {
         <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void refetch()} />
       ) : !data ? (
         <SkeletonStatus>
-          <TableSkeleton
-            columns={PRICE_CHANGES_SKELETON_COLUMNS}
-            rows={BUSINESS_TABLE_SKELETON_ROWS}
-          />
+          {isMobile ? (
+            <MobileListSkeleton rows={BUSINESS_TABLE_SKELETON_ROWS} leading="none" hasTrailing />
+          ) : (
+            <TableSkeleton
+              columns={PRICE_CHANGES_SKELETON_COLUMNS}
+              rows={BUSINESS_TABLE_SKELETON_ROWS}
+            />
+          )}
         </SkeletonStatus>
       ) : data.entries.length === 0 ? (
         <EmptyState
@@ -153,83 +167,87 @@ export function PriceChangeReportView() {
       ) : (
         <>
           {pagination && <ListPagination alignsEnd pagination={pagination} />}
-          <div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("table.date")}</TableHead>
-                  <TableHead>{t("table.card")}</TableHead>
-                  <TableHead className="text-right">{t("reports.pricing.columns.oldPrice")}</TableHead>
-                  <TableHead className="text-right">{t("reports.pricing.columns.newPrice")}</TableHead>
-                  <TableHead className="text-right">{t("reports.pricing.columns.change")}</TableHead>
-                  <TableHead>{t("reports.pricing.columns.reason")}</TableHead>
-                  <TableHead>{t("reports.pricing.columns.changedBy")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.entries.map((change) => (
-                  <TableRow
-                    key={change.id}
-                    className={cn(
-                      change.scanId &&
-                        change.collectionGuid &&
-                        "group relative cursor-pointer hover:bg-foreground/6 focus-within:bg-foreground/6",
-                    )}
-                  >
-                    <TableCell className="text-foreground/70">
-                      {formatDateTime(change.changedAt)}
-                    </TableCell>
-                    <TableCell className="max-w-72">
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        {change.scanId && change.collectionGuid ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenCard({
-                                collectionGuid: change.collectionGuid ?? "",
-                                scanId: change.scanId ?? "",
-                              })
-                            }
-                            className="truncate rounded-sm text-left font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                          >
-                            {change.cardName}
-                          </button>
-                        ) : (
-                          <span className="truncate font-medium">{change.cardName}</span>
-                        )}
-                        <span className="flex flex-wrap items-center gap-1 text-xs text-foreground/70">
-                          {[change.setCode?.toUpperCase(), change.collectorNumber && `#${change.collectorNumber}`]
-                            .filter(Boolean)
-                            .join(" ")}
-                          {change.isFoil && <FoilFinishBadge />}
-                          {change.condition && (
-                            <Badge variant="outline">
-                              {t(`pricingRules.conditions.${change.condition}`, {
-                                defaultValue: change.condition,
-                              })}
-                            </Badge>
-                          )}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <PriceChangePrice price={change.previousPrice} currency={change.currency} />
-                    </TableCell>
-                    <TableCell className="text-right font-medium tabular-nums">
-                      <PriceChangePrice price={change.nextPrice} currency={change.currency} />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <PriceChangeAmount change={change} />
-                    </TableCell>
-                    <TableCell className="max-w-56 truncate">{reasonOf(change)}</TableCell>
-                    <TableCell className="max-w-40 truncate text-foreground/70">
-                      {change.userName ?? t("reports.pricing.automatic")}
-                    </TableCell>
+          {isMobile ? (
+            <PriceChangeMobileList entries={data.entries} reasonOf={reasonOf} onOpenCard={setOpenCard} />
+          ) : (
+            <div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("table.date")}</TableHead>
+                    <TableHead>{t("table.card")}</TableHead>
+                    <TableHead className="text-right">{t("reports.pricing.columns.oldPrice")}</TableHead>
+                    <TableHead className="text-right">{t("reports.pricing.columns.newPrice")}</TableHead>
+                    <TableHead className="text-right">{t("reports.pricing.columns.change")}</TableHead>
+                    <TableHead>{t("reports.pricing.columns.reason")}</TableHead>
+                    <TableHead>{t("reports.pricing.columns.changedBy")}</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {data.entries.map((change) => (
+                    <TableRow
+                      key={change.id}
+                      className={cn(
+                        change.scanId &&
+                          change.collectionGuid &&
+                          "group relative cursor-pointer hover:bg-foreground/6 focus-within:bg-foreground/6",
+                      )}
+                    >
+                      <TableCell className="text-foreground/70">
+                        {formatDateTime(change.changedAt)}
+                      </TableCell>
+                      <TableCell className="max-w-72">
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                          {change.scanId && change.collectionGuid ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenCard({
+                                  collectionGuid: change.collectionGuid ?? "",
+                                  scanId: change.scanId ?? "",
+                                })
+                              }
+                              className="truncate rounded-sm text-left font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                              {change.cardName}
+                            </button>
+                          ) : (
+                            <span className="truncate font-medium">{change.cardName}</span>
+                          )}
+                          <span className="flex flex-wrap items-center gap-1 text-xs text-foreground/70">
+                            {[change.setCode?.toUpperCase(), change.collectorNumber && `#${change.collectorNumber}`]
+                              .filter(Boolean)
+                              .join(" ")}
+                            {change.isFoil && <FoilFinishBadge />}
+                            {change.condition && (
+                              <Badge variant="outline">
+                                {t(`pricingRules.conditions.${change.condition}`, {
+                                  defaultValue: change.condition,
+                                })}
+                              </Badge>
+                            )}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        <PriceChangePrice price={change.previousPrice} currency={change.currency} />
+                      </TableCell>
+                      <TableCell className="text-right font-medium tabular-nums">
+                        <PriceChangePrice price={change.nextPrice} currency={change.currency} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        <PriceChangeAmount change={change} />
+                      </TableCell>
+                      <TableCell className="max-w-56 truncate">{reasonOf(change)}</TableCell>
+                      <TableCell className="max-w-40 truncate text-foreground/70">
+                        {change.userName ?? t("reports.pricing.automatic")}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
           {pagination && <ListPagination alignsEnd pagination={pagination} />}
         </>
       )}

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
 import type {
+  AutoRepriceRun,
+  CardSellPriceChange,
   MarketplacePriceUpdate,
   MarketplacePriceUpdates,
   SellPriceConfig,
@@ -103,6 +105,8 @@ export interface BusinessStatusFilterProps<T extends string> {
   value: T | null;
   onChange: (value: T | null) => void;
   labelOf: (status: T) => string;
+  title?: string;
+  allLabel?: string;
 }
 
 export interface BusinessListSearchProps {
@@ -347,4 +351,19 @@ export interface AccuracyVerdictButtonProps {
   selected: boolean;
   disabled: boolean;
   onPress: () => void;
+}
+
+export interface AutoRepriceAlertState {
+  alert: AutoRepriceRun | null;
+  isMarkingSeen: boolean;
+  markSeen: (run: AutoRepriceRun) => void;
+}
+
+export interface AutoRepriceAlertProps {
+  alert: AutoRepriceRun | null;
+  onOpenPriceChanges: () => void;
+}
+
+export interface PriceChangeRowProps {
+  change: CardSellPriceChange;
 }
