@@ -27,6 +27,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
     (line.setCode ?? line.setName)?.toUpperCase(),
     line.collectorNumber ? `#${line.collectorNumber}` : null,
     line.condition,
+    line.language?.toUpperCase(),
     line.orderRef ? t("business.picks.walk.orderRef", { order: line.orderRef }) : null,
   ]
     .filter(Boolean)

@@ -31,11 +31,15 @@ export type RecordInPersonTradeResult =
   | { status: "given-not-found" }
   | { status: "received-not-found" };
 
+export type ReceivedTradeCard = InPersonTradeQuoteRequest["received"][number] & {
+  lang?: string;
+};
+
 export interface InsertReceivedTradeCardsInput {
   orgId: string;
   userId: string;
   collection: InPersonTradeCollection;
-  received: InPersonTradeQuoteRequest["received"];
+  received: ReceivedTradeCard[];
   catalogCards: Map<string, PlayingCard>;
   partnerName: string | null;
   receivedAt: Date;

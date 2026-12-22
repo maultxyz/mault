@@ -23,6 +23,7 @@ import type {
 } from "./interfaces/business.interface";
 import type { CardCondition } from "./interfaces/card-condition.interface";
 import { isCardCondition } from "./card-condition";
+import { cardLanguageFromText } from "./card-language";
 import { parseDecklist } from "./pick-list";
 
 type OrderField = keyof typeof ORDER_IMPORT_HEADER_ALIASES;
@@ -216,6 +217,7 @@ function parseMappedRows(headers: string[], rows: string[][]) {
       quantity: parseQuantity(cell(row, "quantity")),
       unitPrice: parsePrice(cell(row, "unitPrice")),
       orderRef: cleanText(cell(row, "orderRef")),
+      language: cardLanguageFromText(cell(row, "language")),
     });
   }
   return { lines, skipped };
@@ -273,7 +275,19 @@ export function orderLineLabel(line: OrderLineInput): string {
   const printing = [line.setCode ?? line.setName, line.collectorNumber]
     .filter(Boolean)
     .join(" ");
-  return printing ? `${name} (${printing})` : name;
+  const details = [printing, line.language?.toUpperCase()]
+    .filter(Boolean)
+    .join(ORDER_LINE_PRODUCT_ID_LABEL_SEPARATOR);
+  return details ? `${name} (${details})` : name;
+}
+
+export function copyConditionLanguageLabel(copy: {
+  condition: string;
+  language?: string | null;
+}): string {
+  return [copy.condition, copy.language?.toUpperCase()]
+    .filter(Boolean)
+    .join(ORDER_LINE_PRODUCT_ID_LABEL_SEPARATOR);
 }
 
 export function toOrderLineInput(line: OrderLine): OrderLineInput {

@@ -169,6 +169,13 @@ export function CollectionCsvImportDialog({
                   {file.parsed.skippedRows > 0 &&
                     ` ${t("importCsv.skipped", { count: file.parsed.skippedRows })}`}
                 </p>
+                {(file.parsed.unrecognizedLanguages?.length ?? 0) > 0 && (
+                  <Callout variant="warning">
+                    {t("importCsv.unrecognizedLanguages", {
+                      values: file.parsed.unrecognizedLanguages?.join(", "),
+                    })}
+                  </Callout>
+                )}
                 {preview.isPending && (
                   <>
                     <span className="sr-only">{t("importCsv.checking")}</span>

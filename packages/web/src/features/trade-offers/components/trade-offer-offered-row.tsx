@@ -12,8 +12,11 @@ import {
 import type { TradeOfferOfferedRowProps } from "@/lib/interfaces/trade-offers";
 import {
   CARD_CONDITIONS,
+  CARD_LANGUAGES,
+  LANGUAGE_LABELS,
   TRADE_OFFER_CARD_QUANTITY_MAX,
   isCardCondition,
+  isCardLanguage,
 } from "@magic-vault/shared";
 import { IconTrash } from "@tabler/icons-react";
 import { useId } from "react";
@@ -23,6 +26,7 @@ export function TradeOfferOfferedRow({
   draft,
   priceLabel,
   layout = "compact",
+  defaultLanguage,
   onChange,
   onRemove,
 }: TradeOfferOfferedRowProps) {
@@ -30,6 +34,7 @@ export function TradeOfferOfferedRow({
   const { t: tCommon } = useTranslation("common");
   const foilId = useId();
   const { option } = draft;
+  const selectedLanguage = draft.language ?? defaultLanguage ?? "";
 
   const setLine = [option.setName || option.setCode.toUpperCase(), option.collectorNumber ? `#${option.collectorNumber}` : null]
     .filter(Boolean)
@@ -72,6 +77,30 @@ export function TradeOfferOfferedRow({
           ))}
         </SelectContent>
       </Select>
+      {defaultLanguage != null && (
+        <Select
+          value={selectedLanguage}
+          onValueChange={(next) => {
+            if (isCardLanguage(next)) {
+              onChange({ ...draft, language: next === defaultLanguage ? undefined : next });
+            }
+          }}
+        >
+          <SelectTrigger
+            className="max-md:min-w-0 max-md:flex-1 md:w-36"
+            aria-label={t("tradeOffers.languageFor", { name: option.name })}
+          >
+            <SelectValue>{LANGUAGE_LABELS[selectedLanguage] ?? selectedLanguage}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {CARD_LANGUAGES.map((language) => (
+              <SelectItem key={language} value={language}>
+                {LANGUAGE_LABELS[language] ?? language}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       <span className="flex items-center gap-1.5 pl-1">
         <Checkbox
           id={foilId}

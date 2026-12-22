@@ -15,11 +15,14 @@ import {
   PricingRuleNumberField,
   PricingRuleStep,
 } from "@/features/business/components/pricing-rule-fields";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { PRICING_RULE_ANY_GAME_OPTION } from "@/lib/constants/business";
 import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import {
   CARD_CONDITIONS,
+  CARD_LANGUAGES,
+  LANGUAGE_LABELS,
   PRICING_RULE_FINISHES,
   PRICING_RULE_TREND_DAYS,
 } from "@magic-vault/shared";
@@ -33,6 +36,7 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
   const { t } = useTranslation("business");
   const id = useId();
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const canMatchLanguages = useFeatureFlag("pricingRuleLanguages");
   const coversAllCards = useWatch({ control, name: "coversAllCards" });
   const minListingCount = useWatch({ control, name: "minListingCount" });
   const maxListingCount = useWatch({ control, name: "maxListingCount" });
@@ -177,6 +181,43 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
               </fieldset>
             )}
           />
+          {canMatchLanguages && (
+            <Controller
+              control={control}
+              name="languages"
+              render={({ field }) => (
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="text-control font-medium">{t("pricingRules.editor.cards.languages")}</legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {CARD_LANGUAGES.map((language) => {
+                      const checkboxId = `${id}-language-${language}`;
+                      return (
+                        <div key={language} className="flex items-center gap-2">
+                          <Checkbox
+                            id={checkboxId}
+                            checked={field.value.includes(language)}
+                            onCheckedChange={(checked) =>
+                              field.onChange(
+                                checked === true
+                                  ? CARD_LANGUAGES.filter(
+                                      (entry) => entry === language || field.value.includes(entry),
+                                    )
+                                  : field.value.filter((entry) => entry !== language),
+                              )
+                            }
+                          />
+                          <label htmlFor={checkboxId} className="text-control">
+                            {LANGUAGE_LABELS[language] ?? language}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-foreground/70">{t("pricingRules.editor.cards.languagesHint")}</p>
+                </fieldset>
+              )}
+            />
+          )}
           <div className="flex flex-wrap gap-4">
             <Controller
               control={control}

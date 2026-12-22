@@ -113,6 +113,18 @@ export function sellPricingRules(config: SellPriceConfig): PricingRule[] {
   return [...config.rules, config.fallbackRule];
 }
 
+function withStoredRuleLanguages(rules: unknown, storedRules: PricingRule[]): unknown {
+  if (!Array.isArray(rules)) return rules;
+  const storedLanguagesById = new Map(storedRules.map((rule) => [rule.id, rule.match.languages]));
+  return rules.map((rule) => {
+    if (!rule || typeof rule !== "object") return rule;
+    const { id, match } = rule as { id?: unknown; match?: unknown };
+    if (!match || typeof match !== "object" || "languages" in match) return rule;
+    const languages = typeof id === "string" ? storedLanguagesById.get(id) : undefined;
+    return { ...rule, match: { ...match, languages: languages ?? [] } };
+  });
+}
+
 export function mergeSellPriceConfigUpdate(
   stored: SellPriceConfig,
   update: unknown,
@@ -120,7 +132,7 @@ export function mergeSellPriceConfigUpdate(
 ): SellPriceConfig {
   const input = update && typeof update === "object" ? (update as Record<string, unknown>) : {};
   const next = toSellPriceConfig({
-    rules: "rules" in input ? input.rules : stored.rules,
+    rules: "rules" in input ? withStoredRuleLanguages(input.rules, stored.rules) : stored.rules,
     fallbackRule: "fallbackRule" in input ? input.fallbackRule : stored.fallbackRule,
     autoRepriceAfterPriceSync:
       "autoRepriceAfterPriceSync" in input

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type {
   CardCondition,
+  CardLanguage,
   ParsedShareLinkUrl,
   PriceSource,
   PublicCard,
@@ -23,6 +24,7 @@ export interface OfferedTradeCard {
   quantity: number;
   condition: CardCondition;
   isFoil: boolean;
+  language?: CardLanguage;
 }
 
 export type NewOfferedTradeCard = Omit<OfferedTradeCard, "key" | "quantity">;
@@ -80,6 +82,8 @@ export interface OfferedTradeCardDetailsSheetProps {
   card: OfferedTradeCard | null;
   onToggleFoil: (card: OfferedTradeCard) => void;
   onConditionChange: (card: OfferedTradeCard, condition: CardCondition) => void;
+  defaultLanguage?: string;
+  onLanguageChange?: (card: OfferedTradeCard, language: CardLanguage | undefined) => void;
   onClose: () => void;
 }
 

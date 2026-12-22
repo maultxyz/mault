@@ -42,6 +42,7 @@
     "missingOneOf": "Choisissez une colonne pour {{fields}} afin que chaque ligne corresponde à une carte."
   },
   "orders": {
+    "unrecognizedLanguages": "Ces langues n'ont pas été reconnues, ces lignes peuvent donc prendre un exemplaire dans n'importe quelle langue : {{values}}",
     "lineCount_one": "{{count}} ligne",
     "lineCount_other": "{{count}} lignes",
     "quantity_one": "{{count}} carte",

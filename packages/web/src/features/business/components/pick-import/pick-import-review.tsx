@@ -211,6 +211,16 @@ export function PickImportReview({
             </Callout>
           </div>
         )}
+
+      {composed && composed.unrecognizedLanguages.length > 0 && (
+        <div role="status">
+          <Callout variant="warning">
+            {t("orders.unrecognizedLanguages", {
+              values: composed.unrecognizedLanguages.join(", "),
+            })}
+          </Callout>
+        </div>
+      )}
     </div>
   );
 }

@@ -222,7 +222,7 @@
     "picks": {
       "title": "Préparez les commandes en ligne depuis vos boîtes",
       "summary": "Importez des commandes TCGplayer ou Shopify, ou une simple liste, et Mault vous indique la boîte et la position de chaque carte.",
-      "body": "Une préparation est une liste de collecte pour une ou plusieurs commandes. Vous cochez les cartes au fur et à mesure, et terminer la préparation les retire du stock et enregistre la vente. Les lignes incomplètes peuvent être réattribuées après d'autres scans ou complétées par des substituts dans une autre impression, un autre état ou une autre finition.",
+      "body": "Une préparation est une liste de collecte pour une ou plusieurs commandes. Vous cochez les cartes au fur et à mesure, et terminer la préparation les retire du stock et enregistre la vente. Les lignes incomplètes peuvent être réattribuées après d'autres scans ou complétées par des substituts dans une autre impression, un autre état, une autre finition ou une autre langue. Une colonne de langue dans l'import n'attribue que des exemplaires dans cette langue.",
       "steps": [
         "Ouvrez Achat & vente, puis Préparations, et appuyez sur Nouvelle préparation.",
         "Ajoutez un export TCGplayer, un export Shopify, un CSV ou une liste collée, et vérifiez la correspondance des colonnes.",

@@ -1106,6 +1106,14 @@
         "name": "Erhaltene Tauschkarten hinzufügen",
         "description": "Nach dem Annehmen eines Tauschangebots können Inhaber die angebotenen Karten einmal von der Angebotsseite aus einer Sammlung hinzufügen (Desktop- und mobiles Web). Die Expo-App zeigt das noch nicht."
       },
+      "tradeCardLanguages": {
+        "name": "Sprachen erhaltener Karten",
+        "description": "Beim Erfassen eines Tauschs vor Ort wählen Besitzer die Sprache jeder erhaltenen Karte, und die Druckversion in dieser Sprache wird gespeichert (Desktop, mobiles Web und Expo-App)."
+      },
+      "pricingRuleLanguages": {
+        "name": "Sprachen in Preisregeln",
+        "description": "Preisregeln können Karten nach Sprache auswählen, anhand der Sprache jeder einzelnen Karte (Regeleditor im Desktop-Web)."
+      },
       "repriceReview": {
         "name": "Neubepreisung prüfen und rückgängig machen",
         "description": "In der Vorschau der Neubepreisung (Desktop- und mobiles Web) lassen sich Karten abwählen, damit sie ihren aktuellen Preis als Festpreis behalten, und eine ganze Neubepreisung über die Erfolgsmeldung rückgängig machen, wobei jede geänderte Karte ihren alten Preis als Festpreis erhält."

@@ -3,6 +3,7 @@ import {
   mergeSellPriceConfigUpdate,
   PRICING_RULES_MAX,
   pricingRuleSchema,
+  withPricingRuleMatchDefaults,
   type SellPriceConfig,
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
@@ -16,7 +17,8 @@ import {
   BUSINESS_UPGRADE_REQUIRED_RESULT,
 } from "../../lib/constants/business";
 import { UUID_PATTERN } from "../../lib/constants/validation";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery } from "./shared";
 
 async function saveRules(
@@ -44,15 +46,24 @@ async function saveRules(
 export const pricingRulesRoute = new Hono<AppEnv>()
   .put("/pricing-rules/:ruleId", requireAuth, requireOrg, async (c) => {
     const ruleId = c.req.param("ruleId");
-    const parsed = pricingRuleSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = pricingRuleSchema.safeParse(
+      withPricingRuleMatchDefaults(await c.req.json().catch(() => null)),
+    );
     if (!UUID_PATTERN.test(ruleId) || !parsed.success || parsed.data.id !== ruleId) {
       return c.json({ success: false, message: "Invalid pricing rule." }, 400);
     }
-    const rule = parsed.data;
+    const allowsLanguages = isFeatureEnabled("pricingRuleLanguages", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       return saveRules(tx, audit, c, ({ rules }) => {
+        const storedLanguages = rules.find((entry) => entry.id === ruleId)?.match.languages ?? [];
+        const rule = allowsLanguages
+          ? parsed.data
+          : { ...parsed.data, match: { ...parsed.data.match, languages: storedLanguages } };
         if (ruleId === FALLBACK_PRICING_RULE_ID) return { fallbackRule: rule };
         const index = rules.findIndex((entry) => entry.id === ruleId);
         if (index >= 0) return { rules: rules.map((entry, i) => (i === index ? rule : entry)) };

@@ -18,6 +18,7 @@ export const IN_PERSON_RECEIVED_CARD_LIMITS: ReceivedTradeCardLimits = {
 };
 export const TRADE_QUANTITY_VALUE_MIN_WIDTH = 28;
 export const OFFERED_TRADE_CARD_FOIL_OPTION = "foil";
+export const OFFERED_TRADE_CARD_LANGUAGE_OPTION_PREFIX = "language:";
 export const TRADE_SCAN_NOTICE_TONES: Record<TradeScanNotice["kind"], StatusTone> = {
   added: "success",
   "no-match": "warning",

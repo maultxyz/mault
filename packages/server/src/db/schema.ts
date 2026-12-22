@@ -1731,6 +1731,7 @@ export const cardSales = pgTable(
     cardId: text("card_id").notNull(),
     gameKey: text("game_key"),
     lang: text("lang"),
+    language: text("language"),
     cardName: text("card_name").notNull(),
     setCode: text("set_code"),
     collectorNumber: text("collector_number"),

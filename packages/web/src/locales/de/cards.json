@@ -699,6 +699,7 @@
     }
   },
   "importCsv": {
+    "unrecognizedLanguages": "Diese Sprachen wurden nicht erkannt, daher behalten diese Karten die Sprache der Sammlung: {{values}}",
     "deckLink": {
       "label": "Deck-Link",
       "placeholder": "https://moxfield.com/decks/...",
@@ -885,6 +886,7 @@
     "needGet": "Füge eine gewünschte Karte hinzu, um fortzufahren.",
     "quantityFor": "Anzahl von {{name}}",
     "conditionFor": "Zustand von {{name}}",
+    "languageFor": "Sprache von {{name}}",
     "yourOffers_one": "Deine gesendeten Angebote ({{count}})",
     "yourOffers_other": "Deine gesendeten Angebote ({{count}})",
     "account": {

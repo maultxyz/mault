@@ -1,4 +1,9 @@
-import { formatStorageSlot, type PickWalkEntry, type PullSheetEntry } from "@magic-vault/shared";
+import {
+  copyConditionLanguageLabel,
+  formatStorageSlot,
+  type PickWalkEntry,
+  type PullSheetEntry,
+} from "@magic-vault/shared";
 import type { TFunction } from "i18next";
 
 export function pickPlaceTitle(
@@ -26,7 +31,7 @@ export function pickWalkPrintingLabel(entry: PullSheetEntry, t: TFunction): stri
   return [
     entry.card.setName || entry.card.set.toUpperCase(),
     entry.card.collectorNumber ? `#${entry.card.collectorNumber}` : null,
-    entry.condition,
+    copyConditionLanguageLabel(entry),
     entry.isFoil ? t("business.picks.walk.foil") : null,
   ]
     .filter(Boolean)

@@ -2101,6 +2101,13 @@
       "when": 1797889028441,
       "tag": "0299_auto_reprice_alert_views",
       "breakpoints": true
+    },
+    {
+      "idx": 300,
+      "version": "7",
+      "when": 1797949304870,
+      "tag": "0300_loud_katie_power",
+      "breakpoints": true
     }
   ]
 }

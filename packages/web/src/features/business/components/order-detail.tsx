@@ -65,6 +65,7 @@ import {
 import type { OrderDetailProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
+  copyConditionLanguageLabel,
   formatStorageSlot,
   formatDecklist,
   orderLineLabel,
@@ -471,7 +472,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell>{entry.condition}</TableCell>
+                          <TableCell>{copyConditionLanguageLabel(entry)}</TableCell>
                           <TableCell colSpan={3} />
                           {canAct && (
                             <TableCell className="py-0 text-right">

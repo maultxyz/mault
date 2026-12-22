@@ -42,6 +42,7 @@
     "missingOneOf": "Wähle eine Spalte für {{fields}}, damit jede Zeile einer Karte zugeordnet werden kann."
   },
   "orders": {
+    "unrecognizedLanguages": "Diese Sprachen wurden nicht erkannt, daher können diese Zeilen eine Karte in jeder Sprache nehmen: {{values}}",
     "lineCount_one": "{{count}} Position",
     "lineCount_other": "{{count}} Positionen",
     "quantity_one": "{{count}} Karte",

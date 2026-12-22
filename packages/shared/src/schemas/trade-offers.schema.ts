@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CARD_CONDITIONS } from "../constants/card-condition.constant";
+import { CARD_LANGUAGES } from "../constants/card-language.constant";
 import {
   IN_PERSON_TRADE_CASH_DIRECTIONS,
   IN_PERSON_TRADE_GIVEN_CARDS_MAX,
@@ -76,12 +77,16 @@ export const tradeOfferQuoteRequestSchema = z.object({
   offered: z.array(tradeOfferOfferedCardInputSchema).max(TRADE_OFFER_OFFERED_CARDS_MAX),
 });
 
-const inPersonTradeReceivedCardSchema = tradeOfferOfferedCardInputSchema.pick({
-  cardId: true,
-  quantity: true,
-  condition: true,
-  isFoil: true,
-});
+const inPersonTradeReceivedCardSchema = tradeOfferOfferedCardInputSchema
+  .pick({
+    cardId: true,
+    quantity: true,
+    condition: true,
+    isFoil: true,
+  })
+  .extend({
+    language: z.enum(CARD_LANGUAGES).optional(),
+  });
 
 export const inPersonTradeFormSchema = z.object({
   partnerName: z
