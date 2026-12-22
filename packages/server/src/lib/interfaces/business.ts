@@ -139,6 +139,7 @@ export interface OrderSubstituteCandidateRow {
   collector_number: string | null;
   condition: string | null;
   is_foil: boolean;
+  language: string | null;
 }
 
 export interface SaleQueryRow {

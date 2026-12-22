@@ -33,6 +33,7 @@ import {
   ORDER_LINE_CARD_KEY_SEPARATOR,
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
 } from "./constants/business";
+import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
 import { resolveOrderLineProducts } from "./order-line-products";
 import type {
   OrderSubstituteCandidateRow,
@@ -222,7 +223,7 @@ async function findCandidatesForLines(
     WITH requested_lines AS (
       SELECT * FROM jsonb_to_recordset(${JSON.stringify(requests)}::jsonb) AS l(
         line_index int, name text, set_code text, set_name text,
-        collector_number text, condition text, is_foil boolean, card_keys text[],
+        collector_number text, condition text, is_foil boolean, language text, card_keys text[],
         candidate_limit int
       )
     )
@@ -251,6 +252,7 @@ async function findCandidatesForLines(
         AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number)
         AND (l.condition IS NULL OR cc.condition = l.condition)
         AND (l.is_foil IS NULL OR cc.is_foil = l.is_foil)
+        AND (l.language IS NULL OR ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} = l.language)
         ${excluded.size > 0 ? sql`AND NOT (cc.guid = ANY(${uuidArraySql([...excluded])}))` : sql``}
       ORDER BY (sl.id IS NULL), sl.name, cc.location_position, cc.id
       LIMIT l.candidate_limit
@@ -271,7 +273,8 @@ async function findSubstituteCandidates(
   const name = line.name.trim().toLowerCase();
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS scan_id, cc.card_set AS set_code, cc.card_set_name AS set_name,
-      cc.card_collector_number AS collector_number, cc.condition, cc.is_foil
+      cc.card_collector_number AS collector_number, cc.condition, cc.is_foil,
+      ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} AS language
     FROM collection_cards cc
     JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
     LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id
@@ -295,6 +298,7 @@ function toSubstituteCandidate(row: OrderSubstituteCandidateRow): OrderSubstitut
     collectorNumber: row.collector_number,
     condition: toCardCondition(row.condition),
     isFoil: row.is_foil,
+    language: row.language,
   };
 }
 

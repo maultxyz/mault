@@ -1,5 +1,6 @@
 import {
   ORDER_SUBSTITUTE_FINISH_DIFFERENCE_COST,
+  ORDER_SUBSTITUTE_LANGUAGE_DIFFERENCE_COST,
   ORDER_SUBSTITUTE_PRINTING_DIFFERENCE_COST,
   ORDER_SUBSTITUTE_WORSE_CONDITION_EXTRA_COST,
 } from "./constants/business.constant";
@@ -32,6 +33,7 @@ export function orderSubstituteDifferences(
   if (printingDiffers) differences.push("printing");
   if (line.condition && line.condition !== candidate.condition) differences.push("condition");
   if (line.isFoil != null && line.isFoil !== candidate.isFoil) differences.push("finish");
+  if (line.language && !sameText(line.language, candidate.language)) differences.push("language");
   return differences;
 }
 
@@ -43,6 +45,7 @@ export function orderSubstituteCost(
   let cost = 0;
   if (differences.includes("printing")) cost += ORDER_SUBSTITUTE_PRINTING_DIFFERENCE_COST;
   if (differences.includes("finish")) cost += ORDER_SUBSTITUTE_FINISH_DIFFERENCE_COST;
+  if (differences.includes("language")) cost += ORDER_SUBSTITUTE_LANGUAGE_DIFFERENCE_COST;
   if (line.condition && differences.includes("condition")) {
     const requestedIndex = CARD_CONDITIONS.indexOf(line.condition);
     const candidateIndex = CARD_CONDITIONS.indexOf(candidate.condition);

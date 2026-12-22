@@ -7028,7 +7028,8 @@
       "differences": {
         "printing": "Autre impression",
         "condition": "Autre état",
-        "finish": "Autre finition"
+        "finish": "Autre finition",
+        "language": "Autre langue"
       }
     },
     "reservations": {

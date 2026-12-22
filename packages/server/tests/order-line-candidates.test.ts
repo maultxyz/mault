@@ -59,6 +59,7 @@ test("order line candidates: requests keep the filters the old per-line query us
       collector_number: "290a",
       condition: "LP",
       is_foil: false,
+      language: null,
       card_keys: null,
       candidate_limit: 9,
     },
@@ -73,11 +74,21 @@ test("order line candidates: requests keep the filters the old per-line query us
       collector_number: null,
       condition: null,
       is_foil: null,
+      language: null,
       card_keys: null,
       candidate_limit: 1,
     },
   );
   assert.equal(toOrderLineCandidateRequest(line({ setName: "!!" }), 0, 1).set_name, null);
+});
+
+test("order line candidates: a line with a language only matches copies in that language", () => {
+  assert.equal(toOrderLineCandidateRequest(line({ language: "EN" }), 0, 1).language, "en");
+  assert.equal(
+    toOrderLineCandidateRequest(line({ language: "de" }), 0, 1, { cardKeys: ["mtg:abc"], name: "Brainstorm" }).language,
+    "de",
+  );
+  assert.equal(toOrderLineCandidateRequest(line({ language: " " }), 0, 1).language, null);
 });
 
 test("order line candidates: a line with a product ID matches only the owned printings with that ID", () => {

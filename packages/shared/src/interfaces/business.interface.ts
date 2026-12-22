@@ -688,6 +688,7 @@ export interface OrderSubstituteCandidate {
   collectorNumber: string | null;
   condition: CardCondition;
   isFoil: boolean;
+  language: string | null;
 }
 
 export interface BusinessOverviewIntakeLot {

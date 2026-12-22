@@ -620,7 +620,8 @@
       "differences": {
         "printing": "Andere Ausgabe",
         "condition": "Anderer Zustand",
-        "finish": "Andere Veredelung"
+        "finish": "Andere Veredelung",
+        "language": "Andere Sprache"
       },
       "findFor": "Ersatz für {{name}}"
     },
