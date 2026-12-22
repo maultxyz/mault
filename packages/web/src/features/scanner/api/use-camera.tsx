@@ -817,7 +817,9 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       const latest = pendingFocusDistanceRef.current;
       pendingFocusDistanceRef.current = null;
       if (latest) await applyFocusDistance(latest.value);
-    }).catch(() => toast.error(t("cameraAccessError")));
+    }).catch(() => {
+      toast.error(t("cameraAccessError"));
+    });
   }, [applyFocusDistance, t]);
 
   const setZoomLevel = useCallback((value: number) => {
