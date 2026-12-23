@@ -259,7 +259,7 @@
       },
       "views": {
         "title": "Choisir comment préparer",
-        "content": "Guidé vous accompagne carte par carte. Vous pouvez aussi voir toutes les cartes, avancer une par une, travailler boîte par boîte ou répartir les cartes par commande."
+        "content": "Le guide affiche la prochaine carte à prendre. Agrandissez-le pour avancer carte par carte, ou masquez-le pour ne voir que la liste. Ouvrez une boîte depuis son titre pour voir tout son contenu, puis répartissez les cartes par commande à la fin."
       },
       "phone": {
         "title": "Préparer sur le téléphone",

@@ -357,6 +357,8 @@ export interface PickWalkNextUpProps {
   isReleasing?: boolean;
   onPicked: () => void;
   onMissing: () => void;
+  onExpand?: () => void;
+  onCollapse?: () => void;
 }
 
 export interface PickWalkStopListProps {
@@ -368,6 +370,7 @@ export interface PickWalkStopListProps {
   onToggle: (scanId: string, isPicked: boolean) => void;
   onMissing?: (scanId: string) => void;
   onSorterPick?: (stop: PickWalkStop) => void;
+  onOpenBox?: (stop: PickWalkStop) => void;
 }
 
 export interface OrderSubstituteDialogProps {
@@ -433,14 +436,17 @@ export interface PickFocusViewProps {
   onComplete: () => void;
   completedCount: number;
   completeLabel?: string;
+  onClose?: () => void;
 }
 
 export interface PickContainerViewProps {
   stops: PickWalkStop[];
+  initialStopKey?: string | null;
   pickedScanIds: ReadonlySet<string>;
   canPick: boolean;
   onToggle: (scanId: string, isPicked: boolean) => void;
   onSorterPick?: (stop: PickWalkStop) => void;
+  onClose: () => void;
 }
 
 export interface PickSorterPickDialogProps {
