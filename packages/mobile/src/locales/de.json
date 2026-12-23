@@ -2631,6 +2631,11 @@
       "experimentalBadge": "Vorschau",
       "pipelinedFeedLabel": "Nächste Karte während des Sortierens scannen",
       "pipelinedFeedDescription": "Führt die nächste Karte zu und scannt sie, sobald die vorherige Modul 1 verlassen hat, statt zu warten, bis sie ihr Fach erreicht. Erfordert Firmware 2.1.0 oder neuer und aktivierte automatische Zufuhr. Schalte dies aus, wenn Karten klemmen oder Scans die sich bewegende Karte erfassen.",
+      "overlappingRoutesLabel": "Wahnsinnsgeschwindigkeit",
+      "overlappingRoutesConfirmTitle": "Wahnsinnsgeschwindigkeit einschalten?",
+      "overlappingRoutesConfirmDescription": "Mehrere Karten bewegen sich gleichzeitig durch den Sortierer. Dabei können Karten zusammenstoßen, klemmen, beschädigt werden oder im falschen Fach landen. Probiere es zuerst mit Karten aus, bei denen Schäden egal sind, und bleib beim Sortierer, während er läuft. Schalte es aus, wenn Karten klemmen.",
+      "overlappingRoutesConfirm": "Einschalten",
+      "overlappingRoutesDescription": "Lässt die nächste Karte los, während vorherige noch sortiert werden: Sie wird zugeführt, sobald die letzte Karte an Modul 1 vorbeigefallen ist, und ihr Weg ins Fach beginnt, während die letzte Karte noch ausgeschoben wird. Am nützlichsten, wenn Karten schnell erkannt werden. Erfordert „Nächste Karte während des Sortierens scannen“. Schalte dies aus, wenn Karten klemmen.",
       "firmwareNote": "Firmware-Updates brauchen die Desktop-App, da sie über USB geflasht werden."
     },
     "ir": {

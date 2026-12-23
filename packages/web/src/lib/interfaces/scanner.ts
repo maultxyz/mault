@@ -1553,6 +1553,7 @@ export interface RouteCardToBinParams {
   deviceGuid?: string;
   isAutoFeedEnabled: () => boolean;
   isPipelinedFeedEnabled: () => boolean;
+  isOverlappingRoutesEnabled?: () => boolean;
   pause: () => void;
   triggerAutoFeedAfterRoutedCard: () => Promise<void>;
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;

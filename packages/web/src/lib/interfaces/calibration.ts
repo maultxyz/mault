@@ -227,7 +227,7 @@ export interface SetupWizardContextValue {
   forceSetup: () => Promise<void>;
 }
 
-export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed";
+export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed" | "overlappingRoutes";
 
 export type DeviceToggles = Record<DeviceToggleKey, boolean>;
 

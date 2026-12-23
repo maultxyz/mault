@@ -919,6 +919,41 @@ must still start the next card from the final response when no event came.
 Older firmware ignores the flag, so only send it to a version that supports
 it.
 
+#### `overlap` (firmware 2.17.0+, Pi controller pi-0.5.0)
+```json
+{"route": {"module": 3, "direction": "left", "feedNext": true, "overlap": true}}
+```
+Keeps several cards moving at once. Two things change compared with a plain
+`feedNext` route:
+
+- **The next card is fed earlier.** Module 1 closes and the feeder runs once
+  module 1's sensor has read clear for 120 ms and a lower module's sensor has
+  seen the card, instead of when the card reaches its target. A card no lower
+  sensor has seen could be caught between modules 1 and 2, so nothing is fed
+  until it turns up or the jam recovery has run.
+- **The next route can start earlier.** From the `fed` event on, the firmware
+  accepts the next `overlap` route while this card is still being pushed or
+  dropped. The final `{"status":"routed",...}` still comes once this card is
+  out, tagged with this route's own `seq`, so it can arrive after the next
+  route was sent. Always send a `seq` with `overlap`.
+
+A route waits inside the firmware until every module its card falls through or
+lands in is done with the previous card and closed again, so cards never
+overtake each other. The `fed` event is held back until the routed card has
+landed: if it jams, the error follows the event and no later route has started.
+A `"bottom"` drop also closes as soon as the module's sensor has read clear for
+120 ms, instead of after a fixed 600 ms.
+
+If a module on the way still holds a card, nothing moves and the reply is
+`{"error":"module 2 still holds a card - remove it before continuing"}`.
+`getStatus`, `readIR`, the LED commands and `feeder` run while earlier cards are
+still being pushed; every other command waits for them first. `stop` ends all of
+them, each with its own `{"error":"stopped"}`. A route to module 1 with
+`feedNext` runs as a plain route, since module 1 can't take the next card yet.
+
+The Pi controller feeds early in the same way but still handles one route at a
+time: it answers `busy` until the final reply. Older firmware ignores the flag.
+
 ## Error responses
 
 | Response | When |

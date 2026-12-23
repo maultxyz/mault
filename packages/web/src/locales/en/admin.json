@@ -1421,6 +1421,10 @@
       "binEmptyIntoCollection": {
         "name": "Move bin cards to a collection when emptied",
         "description": "Each sorting bin can name a collection its cards move to when the bin is emptied (bin settings on desktop web, mobile web and the app). Cards stay in the scanned collection while they sit in the bin, so copy counts and bin levels keep working. Useful for sending extra copies to a selling collection."
+      },
+      "overlappingRoutes": {
+        "name": "Ludicrous speed",
+        "description": "A sorter switch (Calibrate > Connection, desktop web, mobile web and the app) that keeps several cards moving at once: the next card is fed as soon as the last one has dropped past module 1, and its route starts while the last one is still being pushed out. Needs firmware 2.17.0 or Pi controller pi-0.5.0. Off for every sorter until switched on."
       }
     },
     "rolloutAge": {

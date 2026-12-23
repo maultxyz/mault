@@ -52,7 +52,12 @@
     "title": "Fonctions en aperçu",
     "badge": "Aperçu",
     "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
-    "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement."
+    "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement.",
+    "overlappingRoutesLabel": "Vitesse démentielle",
+    "overlappingRoutesConfirmTitle": "Activer la vitesse démentielle ?",
+    "overlappingRoutesConfirmDescription": "Plusieurs cartes se déplacent en même temps dans la trieuse : elles peuvent se percuter, se coincer, s'abîmer ou tomber dans le mauvais bac. Essaie d'abord avec des cartes que tu peux te permettre d'abîmer et reste près de la trieuse pendant qu'elle tourne. Désactive cette option si des cartes se coincent.",
+    "overlappingRoutesConfirm": "Activer",
+    "overlappingRoutesDescription": "Laisse partir la carte suivante pendant que les précédentes sont encore en cours de tri : elle est alimentée dès que la dernière carte est tombée sous le module 1, et son trajet vers le bac commence pendant que la dernière est encore poussée dehors. Surtout utile quand les cartes sont reconnues rapidement. Nécessite « Scanner la carte suivante pendant le tri ». Désactive cette option si des cartes se coincent."
   },
   "sections": {
     "scanRegion": "Caméra",

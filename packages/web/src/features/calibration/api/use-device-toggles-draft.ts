@@ -25,8 +25,9 @@ export function useDeviceTogglesDraft(): DeviceTogglesDraft {
       autoConnect: device?.autoConnect ?? false,
       testOnConnect: device?.testOnConnect ?? true,
       pipelinedFeed: device?.pipelinedFeed ?? true,
+      overlappingRoutes: device?.overlappingRoutes ?? false,
     }),
-    [device?.autoConnect, device?.testOnConnect, device?.pipelinedFeed],
+    [device?.autoConnect, device?.testOnConnect, device?.pipelinedFeed, device?.overlappingRoutes],
   );
 
   const changed = useMemo(

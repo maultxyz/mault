@@ -107,6 +107,7 @@ export const PI_LINK_CALIBRATION_DEVICE_EDIT_FIELDS = [
   "channelLayout",
   "setupCompleted",
   "pipelinedFeed",
+  "overlappingRoutes",
   "autoConnect",
   "testOnConnect",
   "ledBrightness",

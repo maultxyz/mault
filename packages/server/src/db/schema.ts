@@ -528,6 +528,7 @@ export const devices = pgTable(
     channelLayout: text("channel_layout"),
     setupCompletedAt: timestamp("setup_completed_at"),
     pipelinedFeed: boolean("pipelined_feed").notNull().default(true),
+    overlappingRoutes: boolean("overlapping_routes").notNull().default(false),
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),

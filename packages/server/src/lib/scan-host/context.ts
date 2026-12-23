@@ -144,6 +144,7 @@ async function loadRunContext(
       flipCamera: true,
       matchesNeeded: true,
       pipelinedFeed: true,
+      overlappingRoutes: true,
       ledBrightness: true,
     },
   });
@@ -284,6 +285,8 @@ async function loadRunContext(
     deviceGuid: device.guid,
     moduleCount: device.moduleCount,
     pipelinedFeed: device.pipelinedFeed,
+    overlappingRoutes:
+      features.isOverlappingRoutesEnabled && device.overlappingRoutes,
     ledBrightness: features.isSorterLedsEnabled
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
       : null,

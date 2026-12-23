@@ -140,6 +140,7 @@ export const DEVICE_TOGGLE_KEYS: DeviceToggleKey[] = [
   "autoConnect",
   "testOnConnect",
   "pipelinedFeed",
+  "overlappingRoutes",
 ];
 
 export const CALIBRATION_SECTION_PATHS: Record<CalibrationSection, string> = {

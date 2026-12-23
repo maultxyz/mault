@@ -37,6 +37,7 @@ export async function loadDeviceFieldFlags(
       "foilLightingCalibration",
       audience,
     ),
+    isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", audience),
   };
 }
 
@@ -45,12 +46,14 @@ export function withFlaggedDeviceFields<
     ledBrightness: number;
     captureStillCardTimeoutMs: number;
     foilLightingSettings: FoilLightingDetectionSettings | null;
+    overlappingRoutes: boolean;
   },
 >(device: T, flags: DeviceFieldFlags) {
   const {
     ledBrightness,
     captureStillCardTimeoutMs,
     foilLightingSettings,
+    overlappingRoutes,
     ...withoutFlaggedFields
   } = device;
   return {
@@ -60,6 +63,7 @@ export function withFlaggedDeviceFields<
       ? { captureStillCardTimeoutMs }
       : {}),
     ...(flags.isFoilLightingCalibrationEnabled ? { foilLightingSettings } : {}),
+    ...(flags.isOverlappingRoutesEnabled ? { overlappingRoutes } : {}),
   };
 }
 
@@ -87,6 +91,7 @@ export function toDevice(row: {
   channelLayout: string | null;
   setupCompletedAt: Date | null;
   pipelinedFeed: boolean;
+  overlappingRoutes: boolean;
   autoConnect: boolean;
   testOnConnect: boolean;
   ledBrightness: number | null;
@@ -112,6 +117,7 @@ export function toDevice(row: {
     channelLayout: row.channelLayout,
     setupCompletedAt: row.setupCompletedAt?.toISOString() ?? null,
     pipelinedFeed: row.pipelinedFeed,
+    overlappingRoutes: row.overlappingRoutes,
     autoConnect: row.autoConnect,
     testOnConnect: row.testOnConnect,
     ledBrightness: row.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS,

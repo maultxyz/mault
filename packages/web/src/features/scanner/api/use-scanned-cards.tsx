@@ -224,10 +224,16 @@ export function ScannedCardsProvider({
   feedRetryCountRef.current = feederConfig.feedRetryCount;
   const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? true);
   pipelinedFeedRef.current = device?.pipelinedFeed ?? true;
+  const overlappingRoutesRef = useRef(false);
+  overlappingRoutesRef.current = device?.overlappingRoutes === true;
   const hasCustomFeedSourceRef = useRef<() => boolean>(() => false);
   const isPipelinedFeedEnabled = useCallback(
     () => pipelinedFeedRef.current && !hasCustomFeedSourceRef.current(),
     [],
+  );
+  const isOverlappingRoutesEnabled = useCallback(
+    () => overlappingRoutesRef.current && isPipelinedFeedEnabled(),
+    [isPipelinedFeedEnabled],
   );
   const {
     sendRoute,
@@ -928,6 +934,7 @@ export function ScannedCardsProvider({
         deviceGuid: deviceGuidRef.current,
         isAutoFeedEnabled,
         isPipelinedFeedEnabled,
+        isOverlappingRoutesEnabled,
         pause: pauseForRoutingFailure,
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed: (feedNextCard) => {
@@ -959,6 +966,7 @@ export function ScannedCardsProvider({
       resolveRoute,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       triggerAutoFeedAfterRoutedCard,
       showJamToast,
@@ -1369,6 +1377,7 @@ export function ScannedCardsProvider({
             deviceGuid: deviceGuidRef.current,
             isAutoFeedEnabled,
             isPipelinedFeedEnabled,
+            isOverlappingRoutesEnabled,
             pause: pauseForRoutingFailure,
             triggerAutoFeedAfterRoutedCard,
             deferNextFeed: (feedNextCard) => {
@@ -1406,6 +1415,7 @@ export function ScannedCardsProvider({
       tracksBinContents,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       pauseForSorterNotReady,
       pauseForAttention,
@@ -1513,6 +1523,7 @@ export function ScannedCardsProvider({
         deviceGuid: deviceGuidRef.current,
         isAutoFeedEnabled,
         isPipelinedFeedEnabled,
+        isOverlappingRoutesEnabled,
         pause: pauseForRoutingFailure,
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed,
@@ -1528,6 +1539,7 @@ export function ScannedCardsProvider({
       resolveRoute,
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
+      isOverlappingRoutesEnabled,
       pauseForRoutingFailure,
       pauseForSorterNotReady,
       triggerAutoFeedAfterRoutedCard,
