@@ -1,4 +1,4 @@
-import i18n from "@/lib/i18n";
+import i18n from "i18next";
 import { privateInventoryErrorCode, type Response } from "@magic-vault/shared";
 
 export function privateInventoryErrorMessage(result: Pick<Response, "errorCode">): string | null {
