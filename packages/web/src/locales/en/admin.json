@@ -276,6 +276,10 @@
       "sync_cancel": {
         "label": "Cancel sync",
         "description": "Stop the sync that is running."
+      },
+      "prices_synced": {
+        "label": "Report new prices",
+        "description": "Tell the server that new market prices are in, so it runs nightly repricing and price warnings."
       }
     },
     "empty": "No sync API keys yet",
@@ -1429,6 +1433,18 @@
       "priceWarnings": {
         "name": "Price warnings",
         "description": "Buy and sell > Pricing > Selling gets limits, in percent and as an amount, for price changes. After the nightly price update, cards past a limit show an alert on the Pricing page and in the notifications, send a push notification and can be reviewed in a filtered list. Desktop web, mobile web and the app. Push notifications also need the push notifications flag."
+      },
+      "pricingPipeline": {
+        "name": "Pricing workspace",
+        "description": "Buy and sell > Pricing on desktop web becomes one workspace for owners and admins: a side list with prices to review, sell price rules, buy prices and limits, rules edited in place, and a card tester that prices any owned card from unsaved settings. Mobile web and the app keep their tabs."
+      },
+      "priceChangeApprovals": {
+        "name": "Price change approvals",
+        "description": "In the pricing workspace, the nightly reprice can hold changes past the price warning limit until someone approves them or keeps the current price. Adds the To approve, At a limit and No price lists. Needs the pricing workspace and price warnings flags."
+      },
+      "marketplacePricing": {
+        "name": "Marketplace pricing",
+        "description": "In the pricing workspace, raise or lower listing prices per marketplace by a percentage, and send new prices to Mana Pool automatically after a reprice. Needs the pricing workspace and marketplace price updates flags."
       }
     },
     "rolloutAge": {

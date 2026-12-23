@@ -23,4 +23,5 @@ export const SYNC_API_KEY_PERMISSION_DENIED_MESSAGES: Record<
   sync_force: "This API key is not allowed to start a force resync.",
   sync_card: "This API key is not allowed to sync single cards.",
   sync_cancel: "This API key is not allowed to cancel a sync.",
+  prices_synced: "This API key is not allowed to report new prices.",
 };

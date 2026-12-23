@@ -15,6 +15,8 @@ import {
   sendPlatformDiscordNotification,
 } from "../src/lib/discord";
 import type { PriceSyncSummary } from "../src/lib/interfaces/discord";
+import { PRICES_SYNCED_ARGUMENT } from "../src/lib/constants/price-sync-follow-up";
+import { latestCardPriceUpdate, reportPricesSynced } from "../src/lib/prices-synced-report";
 import { checkPriceWarningsAfterPriceSync } from "../src/lib/price-warnings";
 import { repriceOrgsWithAutoReprice } from "../src/lib/reprice";
 import { syncTcgplayerPrices } from "../src/lib/tcgplayer-price-sync";
@@ -26,6 +28,7 @@ const warnPartialFailure = (msg: string) =>
   console.log(`::warning::[sync-prices] ${msg}`);
 const force = process.argv.includes("--force");
 const refreshOnly = process.argv.includes("--refresh-only");
+const followsUpOnServer = process.argv.includes(PRICES_SYNCED_ARGUMENT);
 const gameKeys = process.argv
   .find((arg) => arg.startsWith("--games="))
   ?.slice("--games=".length)
@@ -61,6 +64,25 @@ async function notifyDiscord(summary: PriceSyncSummary): Promise<void> {
     else if (outcome === "failed") log("Discord price update post failed.");
   } catch (err) {
     console.error("[sync-prices] Discord notification failed:", err);
+  }
+}
+
+async function handOverToServer(pulled: boolean): Promise<boolean> {
+  try {
+    const syncedAt = pulled ? new Date() : await latestCardPriceUpdate();
+    if (!syncedAt) return true;
+    await reportPricesSynced({
+      apiUrl: process.env.MAULT_API_URL,
+      apiKey: process.env.MAULT_SYNC_API_KEY,
+      syncedAt,
+    });
+    log("Told the server about the new prices. It reprices and checks price warnings.");
+    return true;
+  } catch (err) {
+    console.log(
+      `::error::[sync-prices] Nightly repricing didn't start: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return false;
   }
 }
 
@@ -205,15 +227,15 @@ async function run(): Promise<boolean> {
     console.error("[sync-prices] Collection value snapshots failed:", err);
     ok = false;
   }
-  if (pulled) {
+  if (followsUpOnServer) {
+    ok = (await handOverToServer(pulled)) && ok;
+  } else if (pulled) {
     try {
       await repriceOrgsWithAutoReprice(log);
     } catch (err) {
       console.error("[sync-prices] Auto-reprice failed:", err);
       ok = false;
     }
-  }
-  if (pulled) {
     try {
       await checkPriceWarningsAfterPriceSync(log);
     } catch (err) {

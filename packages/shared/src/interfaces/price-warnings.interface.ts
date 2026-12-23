@@ -3,6 +3,7 @@ export interface PriceWarningSettings {
   percent: number | null;
   amount: number | null;
   minPrice: number;
+  holdsLargeChanges: boolean;
 }
 
 export interface PriceWarningSummary {

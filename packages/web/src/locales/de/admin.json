@@ -276,6 +276,10 @@
       "sync_cancel": {
         "label": "Sync abbrechen",
         "description": "Stoppt den laufenden Sync."
+      },
+      "prices_synced": {
+        "label": "Neue Preise melden",
+        "description": "Meldet dem Server neue Marktpreise, damit er die nächtliche Neuberechnung und die Preiswarnungen ausführt."
       }
     },
     "empty": "Noch keine Sync-API-Schlüssel",
@@ -1429,6 +1433,18 @@
       "priceWarnings": {
         "name": "Preiswarnungen",
         "description": "An- & Verkauf > Preise > Verkauf bekommt Grenzwerte für Preisänderungen, in Prozent und als Betrag. Nach dem nächtlichen Preisupdate zeigen Karten über einem Grenzwert einen Hinweis auf der Preisseite und in den Benachrichtigungen, senden eine Push-Mitteilung und lassen sich in einer gefilterten Liste prüfen. Desktop-Web, mobiles Web und App. Push-Mitteilungen brauchen zusätzlich das Flag für Push-Mitteilungen."
+      },
+      "pricingPipeline": {
+        "name": "Preis-Arbeitsbereich",
+        "description": "Kaufen und Verkaufen > Preise wird im Desktop-Web für Inhaber und Admins zu einem Arbeitsbereich: eine Seitenliste mit zu prüfenden Preisen, Verkaufsregeln, Ankaufspreisen und Grenzen, Regeln direkt bearbeitbar und ein Kartentest, der jede eigene Karte mit ungespeicherten Einstellungen bepreist. Mobiles Web und App behalten ihre Tabs."
+      },
+      "priceChangeApprovals": {
+        "name": "Genehmigung von Preisänderungen",
+        "description": "Im Preis-Arbeitsbereich kann die nächtliche Neuberechnung Änderungen über der Warngrenze zurückhalten, bis jemand sie genehmigt oder den aktuellen Preis behält. Ergänzt die Listen Zu genehmigen, An einer Grenze und Ohne Preis. Braucht die Flags für Preis-Arbeitsbereich und Preiswarnungen."
+      },
+      "marketplacePricing": {
+        "name": "Preise pro Marktplatz",
+        "description": "Im Preis-Arbeitsbereich Angebotspreise pro Marktplatz um einen Prozentsatz erhöhen oder senken und neue Preise nach einer Neuberechnung automatisch an Mana Pool senden. Braucht die Flags für Preis-Arbeitsbereich und Marktplatz-Preisupdates."
       }
     },
     "rolloutAge": {

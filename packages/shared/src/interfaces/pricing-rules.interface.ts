@@ -63,9 +63,21 @@ export interface RepriceCardInputs {
   cost: number | null;
 }
 
+export type PricingRuleLimit = "floorInput" | "minPrice" | "maxPrice" | "cost";
+
+export interface PricingRulePriceSteps {
+  input: PricingInput;
+  startPrice: number;
+  adjustedPrice: number;
+  limit: PricingRuleLimit | null;
+  limitedPrice: number;
+  finalPrice: number;
+}
+
 export interface PricingRuleResult {
   price: number;
   ruleId: string;
+  limit: PricingRuleLimit | null;
 }
 
 export interface RepriceScope {
@@ -85,9 +97,13 @@ export interface RepriceChange {
   ruleId: string | null;
 }
 
-export interface RepriceRuleCount {
+export interface PricingRuleCardCount {
   ruleId: string;
   count: number;
+}
+
+export interface RepriceRuleCount extends PricingRuleCardCount {
+  changedCount: number;
 }
 
 export interface RepriceSummary {

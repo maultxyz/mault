@@ -20,6 +20,7 @@ export const priceWarningSettingsSchema = z
     percent: boundedNumber(PRICE_WARNING_PERCENT_MIN, PRICE_WARNING_PERCENT_MAX).nullable(),
     amount: boundedNumber(PRICE_WARNING_AMOUNT_MIN, PRICE_WARNING_AMOUNT_MAX).nullable(),
     minPrice: boundedNumber(0, PRICE_WARNING_AMOUNT_MAX),
+    holdsLargeChanges: z.boolean(),
   })
   .refine((settings) => !settings.isEnabled || settings.percent != null || settings.amount != null, {
     message: formValidationMessage("priceWarningLimitRequired"),

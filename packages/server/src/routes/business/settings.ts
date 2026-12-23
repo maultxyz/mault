@@ -34,10 +34,10 @@ export const businessSettingsRoute = new Hono<AppEnv>()
     const body = await readJson<BusinessSettings>(c);
     const buylist = toBuylistConfig(body.buylist);
     const permissions = toBusinessPermissions(body.permissions);
-    const arePriceWarningsEnabled = isFeatureEnabled("priceWarnings", {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
+    const audience = { orgId: c.get("orgId"), isStaff: await isPlatformStaff(c.get("userId")) };
+    const arePriceWarningsEnabled = isFeatureEnabled("priceWarnings", audience);
+    const arePriceApprovalsEnabled = isFeatureEnabled("priceChangeApprovals", audience);
+    const isMarketplacePricingEnabled = isFeatureEnabled("marketplacePricing", audience);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
@@ -47,9 +47,15 @@ export const businessSettingsRoute = new Hono<AppEnv>()
         body.sell === undefined
           ? storedSell
           : mergeSellPriceConfigUpdate(storedSell, body.sell, new Date());
-      const sell = arePriceWarningsEnabled
-        ? mergedSell
-        : { ...mergedSell, priceWarnings: storedSell.priceWarnings };
+      const sell = {
+        ...mergedSell,
+        priceWarnings: !arePriceWarningsEnabled
+          ? storedSell.priceWarnings
+          : arePriceApprovalsEnabled
+            ? mergedSell.priceWarnings
+            : { ...mergedSell.priceWarnings, holdsLargeChanges: storedSell.priceWarnings.holdsLargeChanges },
+        marketplaces: isMarketplacePricingEnabled ? mergedSell.marketplaces : storedSell.marketplaces,
+      };
       const values = {
         buylistConfig: buylist,
         sellConfig: sell,

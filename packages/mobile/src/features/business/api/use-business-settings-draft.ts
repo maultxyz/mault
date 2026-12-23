@@ -10,6 +10,7 @@ import {
   DEFAULT_BUYLIST_CONFIG,
   DEFAULT_SELL_PRICE_CONFIG,
   sortBuylistTiers,
+  toSellPriceConfig,
 } from "@magic-vault/shared";
 import { businessSettingsQueryOptions, saveBusinessSettings } from "@/features/business/api/business-access";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -24,7 +25,7 @@ export function useBusinessSettingsDraft(): BusinessSettingsDraft {
   const isLoadError = isError && !data;
   const values = useMemo<BusinessSettingsDraftValues>(
     () => ({
-      sell: data?.settings.sell ?? DEFAULT_SELL_PRICE_CONFIG,
+      sell: data ? toSellPriceConfig(data.settings.sell) : DEFAULT_SELL_PRICE_CONFIG,
       buylist: data?.settings.buylist ?? DEFAULT_BUYLIST_CONFIG,
       permissions: data?.settings.permissions ?? DEFAULT_BUSINESS_PERMISSIONS,
     }),

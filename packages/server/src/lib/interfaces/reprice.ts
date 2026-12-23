@@ -4,7 +4,11 @@ import type {
   CardConditionListingCounts,
   CardConditionPrices,
   CardPriceChangeSource,
+  OrgPricing,
   PlayingCard,
+  PriceWarningSettings,
+  PricingRuleLimit,
+  SellPriceConfig,
 } from "@magic-vault/shared";
 
 export type RepriceCardPriceDetails = Partial<
@@ -42,6 +46,7 @@ export interface RepriceCardRow extends Record<string, unknown> {
   rule_sell_price: number | null;
   rule_sell_currency: string | null;
   rule_sell_rule_id: string | null;
+  rule_sell_limit?: string | null;
   rule_priced_at: Date | string | null;
   acquisition_cost: number | null;
   acquisition_currency: string | null;
@@ -63,11 +68,41 @@ export interface TcgplayerCopyPrices {
   listingCounts: CardConditionListingCounts | undefined;
 }
 
+export interface PricingTestCardRow extends Record<string, unknown> {
+  scan_id: string;
+  collection_guid: string;
+  card_name: string | null;
+  card_set: string | null;
+  card_collector_number: string | null;
+  image_url: string | null;
+  is_foil: boolean | null;
+  condition: string | null;
+}
+
+export interface PricingRuleCountRow extends Record<string, unknown> {
+  rule_id: string;
+  card_count: number;
+}
+
+export interface PricingPipelineSettings {
+  pricing: OrgPricing;
+  config: SellPriceConfig;
+}
+
 export interface RepriceRuleUpdate {
   id: number;
   price: number | null;
   currency: string | null;
   ruleId: string | null;
+  limit: PricingRuleLimit | null;
+}
+
+export interface HeldPrice {
+  id: number;
+  previousPrice: number;
+  nextPrice: number;
+  ruleId: string;
+  limit: PricingRuleLimit | null;
 }
 
 export interface RepriceOptions {
@@ -76,6 +111,7 @@ export interface RepriceOptions {
   changeSource: CardPriceChangeSource;
   audit: AuditRecorder | null;
   keptScanIds?: Set<string>;
+  holdLimits?: PriceWarningSettings | null;
   runId?: string;
 }
 

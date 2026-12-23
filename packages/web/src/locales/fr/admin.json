@@ -276,6 +276,10 @@
       "sync_cancel": {
         "label": "Annuler la synchro",
         "description": "Arrête la synchronisation en cours."
+      },
+      "prices_synced": {
+        "label": "Signaler de nouveaux prix",
+        "description": "Indique au serveur que de nouveaux prix du marché sont arrivés, pour qu'il lance le recalcul nocturne et les alertes de prix."
       }
     },
     "empty": "Aucune clé d'API de synchronisation",
@@ -1429,6 +1433,18 @@
       "priceWarnings": {
         "name": "Alertes de prix",
         "description": "Achat & vente > Prix > Vente reçoit des limites de variation de prix, en pourcentage et en montant. Après la mise à jour nocturne des prix, les cartes au-delà d'une limite affichent une alerte sur la page Prix et dans les notifications, envoient une notification push et peuvent être vérifiées dans une liste filtrée. Web ordinateur, web mobile et app. Les notifications push nécessitent aussi leur propre flag."
+      },
+      "pricingPipeline": {
+        "name": "Espace de tarification",
+        "description": "Acheter et vendre > Prix devient un seul espace de travail sur ordinateur pour les propriétaires et admins : une liste latérale avec les prix à vérifier, les règles de vente, les prix d'achat et les limites, des règles modifiables sur place et un test de carte qui calcule le prix de n'importe quelle carte avec les réglages non enregistrés. Le web mobile et l'application gardent leurs onglets."
+      },
+      "priceChangeApprovals": {
+        "name": "Approbation des changements de prix",
+        "description": "Dans l'espace de tarification, le recalcul nocturne peut retenir les changements au-delà de la limite d'alerte jusqu'à ce que quelqu'un les approuve ou garde le prix actuel. Ajoute les listes À approuver, À une limite et Sans prix. Nécessite les options espace de tarification et alertes de prix."
+      },
+      "marketplacePricing": {
+        "name": "Prix par place de marché",
+        "description": "Dans l'espace de tarification, augmenter ou baisser les prix affichés par place de marché d'un pourcentage et envoyer automatiquement les nouveaux prix à Mana Pool après un recalcul. Nécessite les options espace de tarification et mises à jour des prix."
       }
     },
     "rolloutAge": {

@@ -70,7 +70,7 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
       if (!access.canManageSettings) return c.json(BUSINESS_FORBIDDEN_RESULT);
       const outcomes = [];
       for (const marketplace of marketplaces) {
-        const outcome = await MARKETPLACE_PRICE_UPDATERS[marketplace]?.(c);
+        const outcome = await MARKETPLACE_PRICE_UPDATERS[marketplace]?.(c.get("orgId"));
         if (!outcome) continue;
         outcomes.push(outcome);
         await authQuery(c.get("jwtClaims"), (tx) =>

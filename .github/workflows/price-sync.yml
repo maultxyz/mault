@@ -35,7 +35,9 @@ concurrency:
 # The sync runs on the runner itself, not on the server: the same script the
 # server image ships, writing straight to the production database. The pull
 # guards live in the database, so they hold across runners. The Discord post
-# goes to a webhook, like the card catalog sync's report.
+# goes to a webhook, like the card catalog sync's report. Repricing and price
+# warnings change customer data, so those run on the server: the script only
+# tells it that new prices are in.
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -45,6 +47,8 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       CARD_API_USER_AGENT: ${{ vars.CARD_API_USER_AGENT }}
+      MAULT_API_URL: ${{ secrets.MAULT_API_URL }}
+      MAULT_SYNC_API_KEY: ${{ secrets.MAULT_SYNC_API_KEY }}
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_CATALOG_SYNC_WEBHOOK_URL || secrets.DISCORD_DEPLOY_WEBHOOK_URL }}
     steps:
       - name: Check secrets
@@ -56,6 +60,9 @@ jobs:
           if [ -z "$CARD_API_USER_AGENT" ]; then
             echo "::error::Set the CARD_API_USER_AGENT variable in the production environment."
             exit 1
+          fi
+          if [ -z "$MAULT_API_URL" ] || [ -z "$MAULT_SYNC_API_KEY" ]; then
+            echo "::warning::MAULT_API_URL or MAULT_SYNC_API_KEY isn't set. Prices still sync, but nightly repricing and price warnings won't run and this run will fail at the end."
           fi
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
             echo "::warning::Neither DISCORD_CATALOG_SYNC_WEBHOOK_URL nor DISCORD_DEPLOY_WEBHOOK_URL is set, so the price update won't be posted to Discord."
@@ -82,7 +89,7 @@ jobs:
           FORCE: ${{ inputs.force && 'true' || 'false' }}
           REFRESH_ONLY: ${{ inputs.refresh_only && 'true' || 'false' }}
         run: |
-          ARGS=()
+          ARGS=("--follow-up-on-server")
           if [ -n "$GAMES" ]; then ARGS+=("--games=$GAMES"); fi
           if [ "$FORCE" = "true" ]; then ARGS+=("--force"); fi
           if [ "$REFRESH_ONLY" = "true" ]; then ARGS+=("--refresh-only"); fi

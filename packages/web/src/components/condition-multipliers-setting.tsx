@@ -1,6 +1,7 @@
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { ConditionMultipliersSettingProps } from "@/lib/interfaces/settings";
+import { cn } from "@/lib/utils";
 import {
   CARD_CONDITIONS,
   CONDITION_MULTIPLIER_MAX,
@@ -13,23 +14,28 @@ export function ConditionMultipliersSetting({
   value,
   disabled,
   errors,
+  layout = "list",
   onChange,
 }: ConditionMultipliersSettingProps) {
   const { t } = useTranslation("settings");
   const { t: tCards } = useTranslation("cards");
+  const isRow = layout === "row";
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="rounded-lg border divide-y">
+      <div className={isRow ? "flex flex-wrap gap-x-4 gap-y-2" : "rounded-lg border divide-y"}>
         {CARD_CONDITIONS.map((condition) => {
           const isBase = condition === DEFAULT_CARD_CONDITION;
           const current = value[condition];
           return (
             <label
               key={condition}
-              className="flex items-center justify-between gap-3 px-3 py-2"
+              className={cn(
+                "flex",
+                isRow ? "flex-col gap-1" : "items-center justify-between gap-3 px-3 py-2",
+              )}
             >
-              <span className="text-sm">
+              <span className={isRow ? "text-xs text-foreground/70" : "text-sm"}>
                 {tCards(`condition.names.${condition}`)}
               </span>
               <span className="flex items-center gap-2">

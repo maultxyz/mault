@@ -11,4 +11,5 @@ export const DEFAULT_PRICE_WARNING_SETTINGS: PriceWarningSettings = {
   percent: 20,
   amount: null,
   minPrice: 1,
+  holdsLargeChanges: false,
 };

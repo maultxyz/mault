@@ -4,7 +4,9 @@ import {
   type RevertedReprice,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
+import { afterTransactionCommit } from "../../db/after-commit";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { sendPricesAfterRepriceInBackground } from "../../lib/marketplace-auto-price-updates";
 import { revertRepriceRun } from "../../lib/reprice-revert";
 import {
   REPRICE_RUN_ALREADY_REVERTED_MESSAGE,
@@ -53,6 +55,7 @@ async function handleReprice(c: Context<AppEnv>, apply: boolean) {
         ? { keptScanIds: new Set(scope.keepScanIds ?? []), runId: randomUUID() }
         : {}),
     });
+    if (apply) afterTransactionCommit(tx, () => sendPricesAfterRepriceInBackground(orgId));
     if (apply && data.changedCount > 0) {
       await logActivity(audit, {
         action: "cards.repriced",
@@ -89,6 +92,7 @@ export const repriceRoute = new Hono<AppEnv>()
       if (result.status === "already-reverted") {
         return { success: false, message: REPRICE_RUN_ALREADY_REVERTED_MESSAGE };
       }
+      afterTransactionCommit(tx, () => sendPricesAfterRepriceInBackground(orgId));
       const data: RevertedReprice = { revertedCount: result.revertedCount };
       return { success: true, data };
     });

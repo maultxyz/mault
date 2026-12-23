@@ -5775,6 +5775,10 @@
           "sync_cancel": {
             "label": "Annuler la synchro",
             "description": "Arrête la synchronisation en cours."
+          },
+          "prices_synced": {
+            "label": "Signaler de nouveaux prix",
+            "description": "Indique au serveur que de nouveaux prix du marché sont arrivés, pour qu'il lance le recalcul nocturne et les alertes de prix."
           }
         },
         "revokeConfirmTitle": "Révoquer « {{name}} » ?",

@@ -2,15 +2,19 @@ import {
   cardSellPrice,
   conditionFactor,
   evaluatePricingRules,
+  reachesPriceChangeLimit,
   PRICE_SOURCE_FIELDS,
   sellPricingRules,
   REPRICE_PREVIEW_MAX_ROWS,
   toCardCondition,
   type CardCondition,
   type OrgPricing,
+  type PriceWarningSettings,
   type PricingRule,
   type PricingInputValues,
   type AutoRepriceRun,
+  type CardSellRule,
+  type PricingRuleResult,
   type RepriceCardInputs,
   type RepriceChange,
   type RepriceScope,
@@ -45,6 +49,7 @@ import type {
   EffectiveSellPrice,
 } from "./interfaces/card-price-changes";
 import type {
+  HeldPrice,
   RepriceCardRow,
   RepriceMarginConversion,
   RepriceOptions,
@@ -52,6 +57,8 @@ import type {
   RepriceRuleUpdate,
   TcgplayerCopyPrices,
 } from "./interfaces/reprice";
+import { isFeatureEnabled } from "./feature-flags";
+import { replaceHeldPrices } from "./held-prices";
 import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
 import { acceptRepricedSellPrices } from "./price-warnings";
@@ -83,7 +90,7 @@ function scopeFilterSql(scope: RepriceScope): SQL {
   return filters.length === 0 ? sql`true` : sql.join(filters, sql` AND `);
 }
 
-async function loadRepricePage(
+export async function loadRepricePage(
   runner: Runner,
   orgId: string,
   pricing: OrgPricing,
@@ -110,7 +117,7 @@ async function loadRepricePage(
       cc.card_collector_number, cc.is_foil, cc.foil_type, cc.stamp, cc.condition,
       lower(COALESCE(cc.language, cc.card_lang, c.lang)) AS copy_language,
       cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
-      cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_priced_at,
+      cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_sell_limit, cc.rule_priced_at,
       cc.acquisition_cost, cc.acquisition_currency,
       ${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")} AS org_market,
       ${currentSourcePrice} AS current_source_price,
@@ -207,13 +214,52 @@ export function repriceInputsFromRow(
   };
 }
 
+export function repricedSellRule(
+  currentRule: CardSellRule,
+  result: PricingRuleResult | null,
+  currency: string,
+  pinnedPrice: { price: number | null } | null,
+): CardSellRule {
+  return {
+    ...currentRule,
+    markupPercent: null,
+    fixedPrice: pinnedPrice ? pinnedPrice.price : currentRule.fixedPrice,
+    fixedCurrency: pinnedPrice
+      ? pinnedPrice.price == null
+        ? null
+        : currency
+      : currentRule.fixedCurrency,
+    rulePrice: result?.price ?? null,
+    ruleCurrency: result ? currency : null,
+  };
+}
+
+export function heldPriceOf(
+  row: Pick<
+    RepriceCardRow,
+    "id" | "rule_priced_at" | "rule_sell_price" | "rule_sell_currency" | "sell_price_fixed" | "sell_price_currency"
+  >,
+  result: PricingRuleResult | null,
+  previousPrice: number | null,
+  nextPrice: number | null,
+  currency: string,
+  limits: PriceWarningSettings | null | undefined,
+): HeldPrice | null {
+  if (!limits || !result || previousPrice == null || nextPrice == null) return null;
+  const isPricedByRule =
+    row.rule_priced_at != null && row.rule_sell_price != null && row.rule_sell_currency === currency;
+  const hasFixedPrice = row.sell_price_fixed != null && row.sell_price_currency === currency;
+  if (!isPricedByRule || hasFixedPrice || !reachesPriceChangeLimit(previousPrice, nextPrice, limits)) return null;
+  return { id: row.id, previousPrice, nextPrice, ruleId: result.ruleId, limit: result.limit };
+}
+
 function keepLargestChanges(changes: RepriceChange[], limit: number): RepriceChange[] {
   const delta = (change: RepriceChange) =>
     Math.abs((change.nextPrice ?? 0) - (change.previousPrice ?? 0));
   return changes.sort((a, b) => delta(b) - delta(a)).slice(0, limit);
 }
 
-async function writeRuleUpdates(
+export async function writeRuleUpdates(
   runner: Runner,
   orgId: string,
   updates: RepriceRuleUpdate[],
@@ -225,7 +271,7 @@ async function writeRuleUpdates(
         .slice(i, i + REPRICE_UPDATE_CHUNK_SIZE)
         .map(
           (update) =>
-            sql`(${update.id}::int, ${update.price}::float8, ${update.currency}::text, ${update.ruleId}::text)`,
+            sql`(${update.id}::int, ${update.price}::float8, ${update.currency}::text, ${update.ruleId}::text, ${update.limit}::text)`,
         ),
       sql`, `,
     );
@@ -234,8 +280,9 @@ async function writeRuleUpdates(
       SET rule_sell_price = v.price,
         rule_sell_currency = v.currency,
         rule_sell_rule_id = v.rule_id,
+        rule_sell_limit = v.rule_limit,
         rule_priced_at = ${pricedAt}
-      FROM (VALUES ${values}) AS v(id, price, currency, rule_id)
+      FROM (VALUES ${values}) AS v(id, price, currency, rule_id, rule_limit)
       WHERE cc.id = v.id AND cc.org_id = ${orgId}
     `);
   }
@@ -365,6 +412,7 @@ async function repricePages(
   const trendDays = pricingRuleTrendDays(rules);
   const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
   const ruleCounts = new Map<string, number>();
+  const ruleChangedCounts = new Map<string, number>();
   let changes: RepriceChange[] = [];
   const summary: RepriceSummary = {
     currency,
@@ -392,6 +440,7 @@ async function repricePages(
       const updates: RepriceRuleUpdate[] = [];
       const priceChanges: CardPriceChangeInsert[] = [];
       const conversions: RepriceMarginConversion[] = [];
+      const heldPrices: HeldPrice[] = [];
       for (const row of rows) {
         const inputs = repriceInputsFromRow(row, pricing, currency);
         const result = evaluatePricingRules(inputs, rules, currency);
@@ -406,16 +455,25 @@ async function repricePages(
         const keepsCurrentPrice =
           previousPrice != null && (options.keptScanIds?.has(row.guid) ?? false);
         const convertsMargin = currentRule.markupPercent != null || keepsCurrentPrice;
-        const nextRule = {
-          ...currentRule,
-          markupPercent: null,
-          fixedPrice: convertsMargin ? previousPrice : currentRule.fixedPrice,
-          fixedCurrency: convertsMargin ? (previousPrice == null ? null : currency) : currentRule.fixedCurrency,
-          rulePrice: result?.price ?? null,
-          ruleCurrency: result ? currency : null,
-        };
+        const nextRule = repricedSellRule(
+          currentRule,
+          result,
+          currency,
+          convertsMargin ? { price: previousPrice } : null,
+        );
         if (convertsMargin) conversions.push({ id: row.id, fixedPrice: previousPrice });
         const nextPrice = cardSellPrice(inputs.prices.orgMarket, nextRule, config, currency);
+        const heldPrice = convertsMargin
+          ? null
+          : heldPriceOf(row, result, previousPrice, nextPrice, currency, options.holdLimits);
+        if (heldPrice && result) {
+          heldPrices.push(heldPrice);
+          summary.cardCount += 1;
+          summary.totalBefore += heldPrice.previousPrice;
+          summary.totalAfter += heldPrice.previousPrice;
+          ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
+          continue;
+        }
         summary.cardCount += 1;
         summary.totalBefore += previousPrice ?? 0;
         summary.totalAfter += nextPrice ?? 0;
@@ -431,6 +489,9 @@ async function repricePages(
             ),
           );
           summary.changedCount += 1;
+          if (result) {
+            ruleChangedCounts.set(result.ruleId, (ruleChangedCounts.get(result.ruleId) ?? 0) + 1);
+          }
           changes.push({
             scanId: row.guid,
             name: row.card_name ?? "",
@@ -451,14 +512,22 @@ async function repricePages(
           row.rule_priced_at == null ||
           nextRule.rulePrice !== row.rule_sell_price ||
           nextRule.ruleCurrency !== row.rule_sell_currency ||
-          ruleId !== row.rule_sell_rule_id
+          ruleId !== row.rule_sell_rule_id ||
+          (result?.limit ?? null) !== (row.rule_sell_limit ?? null)
         ) {
-          updates.push({ id: row.id, price: nextRule.rulePrice, currency: nextRule.ruleCurrency, ruleId });
+          updates.push({
+            id: row.id,
+            price: nextRule.rulePrice,
+            currency: nextRule.ruleCurrency,
+            ruleId,
+            limit: result?.limit ?? null,
+          });
         }
       }
       if (apply) {
         await writeRuleUpdates(runner, orgId, updates, pricedAt);
         await pinFixedSellPrices(runner, orgId, conversions, currency);
+        await replaceHeldPrices(runner, orgId, rows.map((row) => row.id), heldPrices, currency, pricedAt);
         if (audit) await recordCardPriceChanges(audit, priceChanges);
       }
       return rows.length;
@@ -467,13 +536,25 @@ async function repricePages(
   }
   summary.totalBefore = Math.round(summary.totalBefore * 100) / 100;
   summary.totalAfter = Math.round(summary.totalAfter * 100) / 100;
-  summary.ruleCounts = [...ruleCounts].map(([ruleId, count]) => ({ ruleId, count }));
+  summary.ruleCounts = [...ruleCounts].map(([ruleId, count]) => ({
+    ruleId,
+    count,
+    changedCount: ruleChangedCounts.get(ruleId) ?? 0,
+  }));
   summary.changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
   if (apply && summary.changedCount > 0 && options.runId) summary.runId = options.runId;
   return summary;
 }
 
-async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
+function autoRepriceHoldLimits(orgId: string, config: SellPriceConfig): PriceWarningSettings | null {
+  const canReviewHeldPrices = (["pricingPipeline", "priceWarnings", "priceChangeApprovals"] as const).every((flag) =>
+    isFeatureEnabled(flag, { orgId, isStaff: true }),
+  );
+  const { priceWarnings } = config;
+  return canReviewHeldPrices && priceWarnings.isEnabled && priceWarnings.holdsLargeChanges ? priceWarnings : null;
+}
+
+export async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
   const context = await db.transaction(async (tx) =>
     (await orgHasFeature(tx, orgId, "businessTools"))
       ? { config: await loadSellPriceConfig(tx, orgId), pricing: await loadOrgPricing(tx, orgId) }
@@ -486,6 +567,7 @@ async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
     onlyUnpriced: false,
     changeSource: "autoReprice",
     audit: null,
+    holdLimits: autoRepriceHoldLimits(orgId, context.config),
   };
   const pricedAt = new Date();
   const result = await repricePages(

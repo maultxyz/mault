@@ -5775,6 +5775,10 @@
           "sync_cancel": {
             "label": "Sync abbrechen",
             "description": "Stoppt den laufenden Sync."
+          },
+          "prices_synced": {
+            "label": "Neue Preise melden",
+            "description": "Meldet dem Server neue Marktpreise, damit er die nächtliche Neuberechnung und die Preiswarnungen ausführt."
           }
         },
         "revokeConfirmTitle": "„{{name}}“ widerrufen?",

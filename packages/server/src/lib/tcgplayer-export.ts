@@ -1,15 +1,16 @@
-import { exportEntryKey, groupExportCards } from "@magic-vault/shared";
+import { exportEntryKey, groupExportCards, TCGPLAYER_MARKETPLACE_KEY } from "@magic-vault/shared";
 import type { Context } from "hono";
 import type { Transaction } from "../db";
 import type { AppEnv } from "../middleware/auth";
 import { auditedQuery } from "./audit/audited-query";
-import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
+import { pricingCurrency } from "./card-pricing";
 import { highestSellPriceByEntryKey } from "./export-listing-prices";
 import {
   TCGPLAYER_EXPORT_FORMAT,
   TCGPLAYER_EXPORT_LISTING_CURRENCY,
 } from "./constants/tcgplayer-export";
 import { isFeatureEnabled } from "./feature-flags";
+import { loadMarketplaceSellPrices } from "./marketplace-pricing";
 import type { ExportListingPricesInput } from "./interfaces/export-listing-prices";
 import type { TcgplayerExportListing } from "./interfaces/tcgplayer-export";
 import { orgHasFeature } from "./plan-config";
@@ -24,9 +25,10 @@ export async function loadTcgplayerExportListing(
   if (pricingCurrency(input.pricing) !== TCGPLAYER_EXPORT_LISTING_CURRENCY) return null;
   if (!isFeatureEnabled("marketplaceListings", { orgId: input.orgId, isStaff: input.isStaff })) return null;
   if (!(await orgHasFeature(tx, input.orgId, "businessTools"))) return null;
-  const sellPrices = await loadCardSellPrices(
+  const sellPrices = await loadMarketplaceSellPrices(
     tx,
     input.orgId,
+    TCGPLAYER_MARKETPLACE_KEY,
     input.cards.map((card) => card.scanId),
     input.pricing,
   );

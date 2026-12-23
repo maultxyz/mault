@@ -2136,6 +2136,20 @@
       "when": 1798048621375,
       "tag": "0304_price_warnings",
       "breakpoints": true
+    },
+    {
+      "idx": 305,
+      "version": "7",
+      "when": 1798057698821,
+      "tag": "0305_held_card_prices",
+      "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1798060151483,
+      "tag": "0306_price_sync_follow_ups",
+      "breakpoints": true
     }
   ]
 }

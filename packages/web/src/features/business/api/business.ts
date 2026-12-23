@@ -27,6 +27,12 @@ import type {
   ReviewedPriceWarnings,
   CardPriceChangeSource,
   BusinessOverview,
+  PricingInventorySummary,
+  PricingTestCards,
+  HeldPricesRequest,
+  PricingAttentionPage,
+  PricingAttentionView,
+  ResolvedHeldPrices,
   MarketplacePriceUpdates,
   MarketplacePriceUpdateResult,
   CardCostRequest,
@@ -85,6 +91,8 @@ import type {
   SorterPickReleaseResult,
   StatsRange,
   PosExportRequest,
+  PricingPipeline,
+  PricingPipelineRequest,
   PricingRule,
   RepriceRequest,
   RevertedReprice,
@@ -116,6 +124,12 @@ export const businessKeys = {
     [...businessKeys.root(), "marketplace-price-updates", orgId] as const,
   reprice: (orgId: string | undefined, scope: RepriceScope) =>
     [...businessKeys.root(), "reprice", orgId, scope] as const,
+  pricingPipelineRoot: () => [...businessKeys.root(), "pricing-pipeline"] as const,
+  pricingPipeline: (
+    orgId: string | undefined,
+    part: "example" | "inventory" | "cards" | "summary" | "attention",
+    settingsJson: string | null,
+  ) => [...businessKeys.pricingPipelineRoot(), orgId, part, settingsJson] as const,
   intakeRoot: () => [...businessKeys.root(), "intake"] as const,
   intakeList: (orgId: string | undefined, page: PageRequest) =>
     [...businessKeys.intakeRoot(), "list", orgId, page] as const,
@@ -254,6 +268,63 @@ export function setCardSellPrice(request: CardSellPriceRequest) {
 export function setCardCost(request: CardCostRequest) {
   return apiPut<Result<CardPricesUpdateResult>>("/api/business/cards/cost", request);
 }
+
+export async function fetchPricingPipeline(request: PricingPipelineRequest): Promise<PricingPipeline> {
+  const result = await apiPost<Result<PricingPipeline>>("/api/business/pricing-pipeline", request);
+  if (!result.success || !result.data) throw new Error(result.message);
+  return result.data;
+}
+
+export const pricingInventorySummaryQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: businessKeys.pricingPipeline(orgId, "summary", null),
+    queryFn: async () => {
+      const result = await apiGet<Result<PricingInventorySummary>>("/api/business/pricing-pipeline/summary");
+      if (!result.success || !result.data) throw new Error(result.message);
+      return result.data;
+    },
+    enabled: !!orgId,
+  });
+
+export const pricingAttentionQueryOptions = (
+  orgId: string | undefined,
+  view: PricingAttentionView,
+  page: number,
+  search: string,
+) => {
+  const params = new URLSearchParams({ view, page: String(page) });
+  if (search) params.set("search", search);
+  return queryOptions({
+    queryKey: businessKeys.pricingPipeline(orgId, "attention", params.toString()),
+    queryFn: () =>
+      apiGet<Result<PricingAttentionPage>>(`/api/business/pricing-pipeline/attention?${params}`).then(unwrap),
+    enabled: !!orgId,
+    placeholderData: keepPreviousData,
+  });
+};
+
+export function resolveHeldPrices(request: HeldPricesRequest): Promise<ResolvedHeldPrices> {
+  return apiPost<Result<ResolvedHeldPrices>>("/api/business/pricing-pipeline/held", request).then(unwrap);
+}
+
+export const pricingTestCardsQueryOptions = (
+  orgId: string | undefined,
+  search: string,
+  ruleId: string | null,
+) => {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  else if (ruleId) params.set("ruleId", ruleId);
+  return queryOptions({
+    queryKey: businessKeys.pricingPipeline(orgId, "cards", params.toString()),
+    queryFn: async () => {
+      const result = await apiGet<Result<PricingTestCards>>(`/api/business/pricing-pipeline/cards?${params}`);
+      if (!result.success || !result.data) throw new Error(result.message);
+      return result.data.cards;
+    },
+    enabled: !!orgId,
+  });
+};
 
 export function previewReprice(request: RepriceRequest) {
   return apiPost<Result<RepriceSummary>>("/api/business/reprice/preview", request);

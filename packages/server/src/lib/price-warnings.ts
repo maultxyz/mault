@@ -248,7 +248,7 @@ export async function markPriceWarningsReviewed(
   return result.rowCount ?? 0;
 }
 
-async function checkOrgAfterPriceSync(orgId: string): Promise<number> {
+export async function checkOrgPriceWarningsAfterPriceSync(orgId: string): Promise<number> {
   if (!isFeatureEnabled("priceWarnings", { orgId, isStaff: true })) return 0;
   const check = await db.transaction(async (tx) => {
     if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
@@ -276,7 +276,7 @@ export async function checkPriceWarningsAfterPriceSync(log: (message: string) =>
   let failedOrgs = 0;
   for (const { orgId } of orgs) {
     try {
-      newWarnings += await checkOrgAfterPriceSync(orgId);
+      newWarnings += await checkOrgPriceWarningsAfterPriceSync(orgId);
     } catch (err) {
       failedOrgs += 1;
       console.error("[price-warnings] Price check failed for org", orgId, err);

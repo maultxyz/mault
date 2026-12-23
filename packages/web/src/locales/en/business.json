@@ -1829,5 +1829,138 @@
       "sellPrice": "Sell price",
       "actions": "Actions"
     }
+  },
+  "pricingWorkspace": {
+    "views": {
+      "review": "Needs review",
+      "updates": "To send",
+      "history": "History",
+      "base": "Base price",
+      "buy": "Buy prices",
+      "schedule": "Schedule and limits",
+      "held": "To approve",
+      "atLimit": "At a limit",
+      "noPrice": "No price",
+      "marketplaces": "Marketplaces"
+    },
+    "rail": {
+      "label": "Pricing",
+      "review": "Review",
+      "rules": "Sell price rules",
+      "rulesInOrder": "Rules in the order they are checked",
+      "setup": "Setup",
+      "unfinished": "Unfinished",
+      "cardCount_one": "{{count}} card",
+      "cardCount_other": "{{count}} cards"
+    },
+    "stages": {
+      "cards": "Which cards",
+      "price": "Price",
+      "limits": "Limits and rounding"
+    },
+    "rule": {
+      "position": "Checked {{position}} of {{total}}. The first rule that fits a card sets its price.",
+      "fallbackDescription": "Prices every card no rule above fits. It always comes last and can't be turned off.",
+      "remove": "Delete {{name}}"
+    },
+    "base": {
+      "description": "What a card is worth before any rule changes it. Every rule and buy price starts from here.",
+      "source": "Price source"
+    },
+    "schedule": {
+      "description": "When your rules run on their own, and which price moves you want to hear about.",
+      "nightly": "Nightly reprice",
+      "approvals": "Approvals",
+      "hold": "Hold big changes for my approval",
+      "holdHint": "The nightly reprice leaves a card's price alone when the change passes a warning limit above. You find it under To approve.",
+      "holdNeeds": "Turn on nightly repricing and price warnings to use this."
+    },
+    "updates": {
+      "sentPrice": "Sent price",
+      "newPrice": "New price",
+      "marketplace": "Marketplace"
+    },
+    "saveToReprice": "Save to reprice",
+    "status": {
+      "rulesChanged": "Your settings changed after the last reprice. Your cards still have the old prices.",
+      "lastRepriced": "Last full reprice: {{date}}",
+      "neverRepriced": "Your inventory has not had a full reprice yet.",
+      "invalid": "Finish the field you are editing to see the result.",
+      "counting": "Checking your inventory",
+      "noChanges": "These settings change no prices.",
+      "changes": "These settings change {{changed}} of {{total}} prices.",
+      "currencyChange": "Saving moves all {{total}} prices from {{from}} to {{to}}. Rules that use another marketplace's prices stop fitting."
+    },
+    "tester": {
+      "heading": "Test a card",
+      "description": "See how one of your cards gets its price. Unsaved changes count.",
+      "search": "Search your cards",
+      "results": "Cards found",
+      "noResults": "None of your cards match.",
+      "noCards": "Scan or import cards to test your prices on them.",
+      "loadFailed": "Couldn't price this card.",
+      "nearMint": "Near mint market price",
+      "condition": "{{condition}}, {{percent}}%",
+      "raised": "Raised by {{amount}}",
+      "lowered": "Lowered by {{amount}}",
+      "limits": {
+        "floorInput": "Raised to your minimum price source",
+        "minPrice": "Raised to your lowest price",
+        "maxPrice": "Held at your highest price",
+        "cost": "Raised to cover what you paid"
+      },
+      "sell": "Sell price",
+      "was": "was {{price}}",
+      "noChange": "No change",
+      "newPrice": "New price",
+      "up": "Price goes up",
+      "down": "Price goes down",
+      "buy": "Buy price, {{percent}}% of market",
+      "notBuying": "Buy price, not buying",
+      "fixedPrice": "This card has its own fixed price, so rules don't change it.",
+      "noRule": "No rule can price this card, because it has no market price.",
+      "otherRule": "This rule doesn't price this card. {{name}} does.",
+      "ruleCards_one": "This rule prices {{count}} card.",
+      "ruleCards_other": "This rule prices {{count}} cards.",
+      "ruleChanges_one": "{{count}} of them would change.",
+      "ruleChanges_other": "{{count}} of them would change.",
+      "listedAt": "Price on {{marketplace}}"
+    },
+    "held": {
+      "description": "Changes the nightly reprice held back because they pass your price warning limit. The old price stays until you decide.",
+      "empty": "No price changes are waiting for you.",
+      "currentPrice": "Current price",
+      "approve": "Approve",
+      "approveCard": "Approve the new price of {{name}}",
+      "approveAll_one": "Approve {{count}}",
+      "approveAll_other": "Approve all {{count}}",
+      "keep": "Keep current",
+      "keepCard": "Keep the current price of {{name}} as its fixed price",
+      "done": {
+        "approve_one": "{{count}} new price approved",
+        "approve_other": "{{count}} new prices approved",
+        "keep_one": "{{count}} card keeps its price as a fixed price",
+        "keep_other": "{{count}} cards keep their price as a fixed price"
+      },
+      "failed": "Couldn't save your decision."
+    },
+    "atLimit": {
+      "description": "Cards one of your limits priced, instead of the rule's own math. Biggest difference from the market first.",
+      "empty": "No card is priced by a limit.",
+      "marketPrice": "Market price",
+      "difference": "Difference"
+    },
+    "noPrice": {
+      "description": "Cards without any price to start from. Open a card to give it a fixed price.",
+      "empty": "Every card has a price.",
+      "reason": "No market price"
+    },
+    "marketplaces": {
+      "description": "Charge more or less on one marketplace, for example to cover its fees. Your own sell price stays the same.",
+      "adjust": "Raise or lower by (%)",
+      "adjustHint": "Use a minus to go lower. 0 lists at your sell price.",
+      "send": "Send new prices when you reprice",
+      "sendHint": "Listed cards get their new price on {{marketplace}} when you reprice or approve prices here. The nightly reprice doesn't send prices, so send those from To send."
+    }
   }
 }

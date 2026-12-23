@@ -1,46 +1,53 @@
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
-import { Callout } from "@/components/callout";
-import { MarketPricingSections } from "@/components/market-pricing-sections";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { SaveBar } from "@/components/save-bar";
-import { SettingsSection, SettingsSections } from "@/components/settings-section";
-import { SkeletonStatus } from "@/components/skeleton-status";
+import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBusinessPricingTabs } from "@/features/business/api/use-business-pricing-tabs";
-import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
+import { usePriceChangeHistoryEnabled } from "@/features/business/api/use-price-change-history-enabled";
+import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
+import { usePricingDrafts } from "@/features/business/api/use-pricing-drafts";
+import { usePricingWorkspaceEnabled } from "@/features/business/api/use-pricing-preview";
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
-import { BusinessTour } from "@/features/business/components/business-tour";
-import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { MarketplacePriceUpdates } from "@/features/business/components/marketplace-price-updates";
 import { PriceChangeReportView } from "@/features/business/components/price-change-report";
 import { PriceWarningReport } from "@/features/business/components/price-warning-report";
 import { PriceWarningsCallout } from "@/features/business/components/price-warnings-callout";
-import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
-import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
-import {
-  BuylistSettingsSkeleton,
-  PricingRulesSettingsSkeleton,
-} from "@/features/business/components/pricing-settings-skeletons";
-import { PRICING_RULES_TOUR } from "@/features/business/lib/business-tours";
-import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
-import { usePriceChangeHistoryEnabled } from "@/features/business/api/use-price-change-history-enabled";
-import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
+import { PricingTabSections } from "@/features/business/components/pricing-tab-sections";
+import { PricingWorkspace } from "@/features/business/components/pricing-workspace";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   BUSINESS_PRICING_CHANGES_TAB,
   BUSINESS_PRICING_DEFAULT_TAB,
   BUSINESS_PRICING_TAB_PARAM,
+  BUSINESS_PRICING_UPDATES_TAB,
   PRICE_WARNINGS_PARAM,
   PRICE_WARNINGS_PARAM_VALUE,
 } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
-import type { BusinessPricingTab } from "@/lib/interfaces/business";
+import type { BusinessPricingTab, PricingDraftsProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
 export function BusinessPricingPage() {
+  const isMobile = useIsMobile();
+  const isWorkspaceEnabled = usePricingWorkspaceEnabled();
+  const drafts = usePricingDrafts();
+  const { businessDraft } = drafts;
+  if (!isMobile && isWorkspaceEnabled && (businessDraft.isLoading || businessDraft.canManage)) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <BusinessPageHeader view="pricing" />
+        <PricingWorkspace drafts={drafts} />
+      </div>
+    );
+  }
+  return <BusinessPricingTabbedPage drafts={drafts} />;
+}
+
+function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const tabs = useBusinessPricingTabs();
@@ -48,19 +55,6 @@ export function BusinessPricingPage() {
   const tab =
     tabs.find((key) => key === searchParams.get(BUSINESS_PRICING_TAB_PARAM)) ??
     BUSINESS_PRICING_DEFAULT_TAB;
-  const orgDraft = useOrgSettingsDraft();
-  const businessDraft = useBusinessSettingsDraft();
-  const businessDisabled =
-    businessDraft.isLoading || businessDraft.isSaving || !businessDraft.canManage;
-  const isDirty = orgDraft.isDirty || businessDraft.isDirty;
-  const save = () => {
-    if (orgDraft.isDirty) orgDraft.save();
-    if (businessDraft.isDirty) businessDraft.save();
-  };
-  const discard = () => {
-    orgDraft.discard();
-    businessDraft.discard();
-  };
   const isPriceWarningsEnabled = usePriceWarningsEnabled();
   const isPriceChangeHistoryEnabled = usePriceChangeHistoryEnabled();
   const showsPriceWarnings =
@@ -78,8 +72,6 @@ export function BusinessPricingPage() {
       },
       { replace: true },
     );
-  const showsManagersOnly =
-    (tab === "selling" || tab === "buying") && !businessDraft.isLoading && !businessDraft.canManage;
 
   return (
     <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
@@ -110,63 +102,21 @@ export function BusinessPricingPage() {
           />
         ) : tab === BUSINESS_PRICING_CHANGES_TAB ? (
           <PriceChangeReportView />
-        ) : tab === "updates" ? (
+        ) : tab === BUSINESS_PRICING_UPDATES_TAB ? (
           <SettingsSections>
             <MarketplacePriceUpdates />
           </SettingsSections>
         ) : (
-          <SettingsSections>
-            {tab === "market" && <MarketPricingSections draft={orgDraft} />}
-            {showsManagersOnly && <Callout variant="info">{t("settings.managersOnly")}</Callout>}
-            {tab === "selling" && (
-              <SettingsSection
-                heading={t("pricingRules.heading")}
-                description={t("pricingRules.description")}
-                action={isMobile ? undefined : <BusinessTour tour={PRICING_RULES_TOUR} />}
-              >
-                {businessDraft.isLoading ? (
-                  <SkeletonStatus>
-                    <PricingRulesSettingsSkeleton />
-                  </SkeletonStatus>
-                ) : (
-                  <PricingRulesSettings
-                    control={businessDraft.control}
-                    disabled={businessDisabled}
-                    hasUnsavedChanges={businessDraft.isDirty}
-                  />
-                )}
-              </SettingsSection>
-            )}
-            {tab === "selling" && isPriceWarningsEnabled && !businessDraft.isLoading && (
-              <SettingsSection
-                heading={t("priceWarnings.settings.heading")}
-                description={t("priceWarnings.settings.description")}
-              >
-                <PriceWarningSettingsFields control={businessDraft.control} disabled={businessDisabled} />
-              </SettingsSection>
-            )}
-            {tab === "buying" && (
-              <SettingsSection
-                heading={t("settings.buylist.heading")}
-                description={t("settings.buylist.description")}
-              >
-                {businessDraft.isLoading ? (
-                  <BuylistSettingsSkeleton />
-                ) : (
-                  <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
-                )}
-              </SettingsSection>
-            )}
-          </SettingsSections>
+          <PricingTabSections tab={tab} drafts={drafts} />
         )}
       </div>
       <SaveBar
-        show={isDirty}
-        isSaving={orgDraft.isSaving || businessDraft.isSaving}
-        onSave={save}
-        onDiscard={discard}
+        show={drafts.isDirty}
+        isSaving={drafts.isSaving}
+        onSave={drafts.save}
+        onDiscard={drafts.discard}
       />
-      <UnsavedChangesGuard isDirty={isDirty} onDiscard={discard} />
+      <UnsavedChangesGuard isDirty={drafts.isDirty} onDiscard={drafts.discard} />
     </div>
   );
 }

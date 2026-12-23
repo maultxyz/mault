@@ -385,6 +385,30 @@ export const cardPriceWatches = pgTable(
   ],
 ).enableRLS();
 
+export const heldCardPrices = pgTable(
+  "held_card_prices",
+  {
+    collectionCardId: integer("collection_card_id")
+      .primaryKey()
+      .references(() => collectionCards.id, { onDelete: "cascade" }),
+    orgId: text("org_id").notNull(),
+    currency: text("currency").notNull(),
+    previousPrice: doublePrecision("previous_price").notNull(),
+    nextPrice: doublePrecision("next_price").notNull(),
+    ruleId: text("rule_id").notNull(),
+    ruleLimit: text("rule_limit"),
+    heldAt: timestamp("held_at").notNull(),
+  },
+  (table) => [
+    index("held_card_prices_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {
@@ -1113,6 +1137,7 @@ export const collectionCards = pgTable(
     ruleSellPrice: doublePrecision("rule_sell_price"),
     ruleSellCurrency: text("rule_sell_currency"),
     ruleSellRuleId: text("rule_sell_rule_id"),
+    ruleSellLimit: text("rule_sell_limit"),
     rulePricedAt: timestamp("rule_priced_at"),
     readyToListAt: timestamp("ready_to_list_at"),
     marketplaceListings: jsonb("marketplace_listings")
@@ -2521,6 +2546,14 @@ export const statsSyncConnections = pgTable(
     }),
   ],
 ).enableRLS();
+
+export const priceSyncFollowUps = pgTable("price_sync_follow_ups", {
+  orgId: text("org_id").primaryKey(),
+  pricesSyncedAt: timestamp("prices_synced_at").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+}).enableRLS();
 
 export const manapoolConnections = pgTable(
   "manapool_connections",

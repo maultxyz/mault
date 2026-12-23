@@ -95,7 +95,7 @@ test("the first enabled matching rule wins", () => {
     rule({ id: RULE_B, match: { setCodes: ["NEO"] }, price: { inputs: ["tcgLow"] } }),
     rule({ id: RULE_A, price: { inputs: ["ckRetail"] } }),
   ];
-  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 8, ruleId: RULE_B });
+  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 8, ruleId: RULE_B, limit: null });
 });
 
 test("a language filter matches the copy's language", () => {
@@ -126,7 +126,7 @@ test("inputs fall back in order and a rule without any input falls through", () 
     10,
   );
   const rules = [rule({ id: RULE_A, price: { inputs: ["tcgLow"] } }), rule({ id: RULE_B, price: { inputs: ["ckRetail"] } })];
-  assert.deepEqual(evaluatePricingRules(noLow, rules, "USD"), { price: 12, ruleId: RULE_B });
+  assert.deepEqual(evaluatePricingRules(noLow, rules, "USD"), { price: 12, ruleId: RULE_B, limit: null });
 });
 
 test("inputs in another currency are never used", () => {
@@ -251,8 +251,8 @@ test("the everything-else rule prices cards no other rule fits", () => {
   const config = toSellPriceConfig({ defaultMarkupPercent: 10, rounding: "none" });
   const foilOnly = rule({ match: { finish: "foil" }, price: { inputs: ["tcgLow"] } });
   const rules = sellPricingRules({ ...config, rules: [foilOnly] });
-  assert.deepEqual(evaluatePricingRules(card({ isFoil: true }), rules, "USD"), { price: 8, ruleId: RULE_A });
-  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 11, ruleId: FALLBACK_PRICING_RULE_ID });
+  assert.deepEqual(evaluatePricingRules(card({ isFoil: true }), rules, "USD"), { price: 8, ruleId: RULE_A, limit: null });
+  assert.deepEqual(evaluatePricingRules(card(), rules, "USD"), { price: 11, ruleId: FALLBACK_PRICING_RULE_ID, limit: null });
   const fallbackWithFilters = toSellPriceConfig({ fallbackRule: { ...rule({ match: { finish: "foil" } }) } });
   assert.equal(fallbackWithFilters.fallbackRule.match.finish, "any");
   assert.equal(fallbackWithFilters.fallbackRule.id, FALLBACK_PRICING_RULE_ID);

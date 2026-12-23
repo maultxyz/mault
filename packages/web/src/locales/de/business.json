@@ -1829,5 +1829,138 @@
       "sellPrice": "Verkaufspreis",
       "actions": "Aktionen"
     }
+  },
+  "pricingWorkspace": {
+    "views": {
+      "review": "Zu prüfen",
+      "updates": "Zu senden",
+      "history": "Verlauf",
+      "base": "Grundpreis",
+      "buy": "Ankaufspreise",
+      "schedule": "Zeitplan und Grenzen",
+      "held": "Zu genehmigen",
+      "atLimit": "An einer Grenze",
+      "noPrice": "Ohne Preis",
+      "marketplaces": "Marktplätze"
+    },
+    "rail": {
+      "label": "Preise",
+      "review": "Prüfen",
+      "rules": "Regeln für Verkaufspreise",
+      "rulesInOrder": "Regeln in der Reihenfolge, in der sie geprüft werden",
+      "setup": "Einrichtung",
+      "unfinished": "Unfertig",
+      "cardCount_one": "{{count}} Karte",
+      "cardCount_other": "{{count}} Karten"
+    },
+    "stages": {
+      "cards": "Welche Karten",
+      "price": "Preis",
+      "limits": "Grenzen und Rundung"
+    },
+    "rule": {
+      "position": "Wird als {{position}} von {{total}} geprüft. Die erste passende Regel bestimmt den Preis einer Karte.",
+      "fallbackDescription": "Bestimmt den Preis aller Karten, auf die keine Regel darüber passt. Steht immer am Ende und lässt sich nicht ausschalten.",
+      "remove": "{{name}} löschen"
+    },
+    "base": {
+      "description": "Was eine Karte wert ist, bevor eine Regel sie ändert. Jede Regel und jeder Ankaufspreis beginnt hier.",
+      "source": "Preisquelle"
+    },
+    "schedule": {
+      "description": "Wann deine Regeln von allein laufen und von welchen Preisänderungen du hören willst.",
+      "nightly": "Nächtliche Neuberechnung",
+      "approvals": "Genehmigungen",
+      "hold": "Große Änderungen zur Genehmigung zurückhalten",
+      "holdHint": "Die nächtliche Neuberechnung lässt den Preis einer Karte stehen, wenn die Änderung eine Warngrenze oben überschreitet. Du findest sie unter Zu genehmigen.",
+      "holdNeeds": "Schalte dafür die nächtliche Neuberechnung und Preiswarnungen ein."
+    },
+    "updates": {
+      "sentPrice": "Gesendeter Preis",
+      "newPrice": "Neuer Preis",
+      "marketplace": "Marktplatz"
+    },
+    "saveToReprice": "Zum Neuberechnen speichern",
+    "status": {
+      "rulesChanged": "Deine Einstellungen haben sich seit der letzten Neuberechnung geändert. Deine Karten haben noch die alten Preise.",
+      "lastRepriced": "Letzte vollständige Neuberechnung: {{date}}",
+      "neverRepriced": "Dein Bestand wurde noch nie vollständig neu berechnet.",
+      "invalid": "Fülle das Feld fertig aus, um das Ergebnis zu sehen.",
+      "counting": "Dein Bestand wird geprüft",
+      "noChanges": "Diese Einstellungen ändern keine Preise.",
+      "changes": "Diese Einstellungen ändern {{changed}} von {{total}} Preisen.",
+      "currencyChange": "Beim Speichern wechseln alle {{total}} Preise von {{from}} zu {{to}}. Regeln, die Preise eines anderen Marktplatzes nutzen, passen dann nicht mehr."
+    },
+    "tester": {
+      "heading": "Karte testen",
+      "description": "Sieh, wie eine deiner Karten ihren Preis bekommt. Ungespeicherte Änderungen zählen mit.",
+      "search": "Deine Karten durchsuchen",
+      "results": "Gefundene Karten",
+      "noResults": "Keine deiner Karten passt.",
+      "noCards": "Scanne oder importiere Karten, um deine Preise daran zu testen.",
+      "loadFailed": "Der Preis dieser Karte konnte nicht berechnet werden.",
+      "nearMint": "Marktpreis in Near Mint",
+      "condition": "{{condition}}, {{percent}} %",
+      "raised": "Um {{amount}} erhöht",
+      "lowered": "Um {{amount}} gesenkt",
+      "limits": {
+        "floorInput": "Auf deine Mindestpreisquelle angehoben",
+        "minPrice": "Auf deinen niedrigsten Preis angehoben",
+        "maxPrice": "Bei deinem höchsten Preis begrenzt",
+        "cost": "Angehoben, um deinen Einkaufspreis zu decken"
+      },
+      "sell": "Verkaufspreis",
+      "was": "vorher {{price}}",
+      "noChange": "Keine Änderung",
+      "newPrice": "Neuer Preis",
+      "up": "Preis steigt",
+      "down": "Preis sinkt",
+      "buy": "Ankaufspreis, {{percent}} % vom Marktpreis",
+      "notBuying": "Ankaufspreis, kein Ankauf",
+      "fixedPrice": "Diese Karte hat einen eigenen Festpreis, deshalb ändern Regeln sie nicht.",
+      "noRule": "Keine Regel kann diese Karte bepreisen, weil sie keinen Marktpreis hat.",
+      "otherRule": "Diese Regel gilt nicht für diese Karte. Es gilt {{name}}.",
+      "ruleCards_one": "Diese Regel bestimmt den Preis von {{count}} Karte.",
+      "ruleCards_other": "Diese Regel bestimmt den Preis von {{count}} Karten.",
+      "ruleChanges_one": "{{count}} davon würde sich ändern.",
+      "ruleChanges_other": "{{count}} davon würden sich ändern.",
+      "listedAt": "Preis auf {{marketplace}}"
+    },
+    "held": {
+      "description": "Änderungen, die die nächtliche Neuberechnung zurückgehalten hat, weil sie deine Warngrenze überschreiten. Der alte Preis bleibt, bis du entscheidest.",
+      "empty": "Keine Preisänderungen warten auf dich.",
+      "currentPrice": "Aktueller Preis",
+      "approve": "Genehmigen",
+      "approveCard": "Neuen Preis von {{name}} genehmigen",
+      "approveAll_one": "{{count}} genehmigen",
+      "approveAll_other": "Alle {{count}} genehmigen",
+      "keep": "Preis behalten",
+      "keepCard": "Aktuellen Preis von {{name}} als Festpreis behalten",
+      "done": {
+        "approve_one": "{{count}} neuer Preis genehmigt",
+        "approve_other": "{{count}} neue Preise genehmigt",
+        "keep_one": "{{count}} Karte behält ihren Preis als Festpreis",
+        "keep_other": "{{count}} Karten behalten ihren Preis als Festpreis"
+      },
+      "failed": "Deine Entscheidung konnte nicht gespeichert werden."
+    },
+    "atLimit": {
+      "description": "Karten, deren Preis eine deiner Grenzen bestimmt und nicht die Rechnung der Regel. Größter Unterschied zum Marktpreis zuerst.",
+      "empty": "Keine Karte hat ihren Preis von einer Grenze.",
+      "marketPrice": "Marktpreis",
+      "difference": "Unterschied"
+    },
+    "noPrice": {
+      "description": "Karten ohne Ausgangspreis. Öffne eine Karte, um ihr einen Festpreis zu geben.",
+      "empty": "Jede Karte hat einen Preis.",
+      "reason": "Kein Marktpreis"
+    },
+    "marketplaces": {
+      "description": "Verlange auf einem Marktplatz mehr oder weniger, zum Beispiel um Gebühren zu decken. Dein eigener Verkaufspreis bleibt gleich.",
+      "adjust": "Erhöhen oder senken um (%)",
+      "adjustHint": "Mit Minus wird es günstiger. 0 nimmt deinen Verkaufspreis.",
+      "send": "Neue Preise senden, wenn du neu berechnest",
+      "sendHint": "Eingestellte Karten bekommen ihren neuen Preis auf {{marketplace}}, wenn du hier Preise neu berechnest oder genehmigst. Die nächtliche Neuberechnung sendet keine Preise, sende diese unter Zu senden."
+    }
   }
 }

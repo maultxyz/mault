@@ -49,6 +49,7 @@ import {
   statsSyncKeys,
   manapoolConnections,
   marketplaceStockRemovals,
+  priceSyncFollowUps,
   orgMarketplaces,
   unmatchedCards,
   notificationRules,
@@ -248,6 +249,7 @@ export async function purgeOrgServerData(orgId: string): Promise<void> {
   await db.delete(marketplaceStockRemovals).where(eq(marketplaceStockRemovals.orgId, orgId));
   await db.delete(orgMarketplaces).where(eq(orgMarketplaces.orgId, orgId));
   await db.delete(autoRepriceAlertViews).where(eq(autoRepriceAlertViews.orgId, orgId));
+  await db.delete(priceSyncFollowUps).where(eq(priceSyncFollowUps.orgId, orgId));
   await db.delete(cardPriceWatches).where(eq(cardPriceWatches.orgId, orgId));
   await purgeOrgContentReports(orgId);
   forgetDiscordGuildOrgs();

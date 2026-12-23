@@ -9,7 +9,7 @@ import {
 } from "@magic-vault/shared";
 import { buildPushNotificationText } from "../src/lib/push-notifications/messages";
 
-const SETTINGS = { isEnabled: true, percent: 15, amount: 5, minPrice: 2 };
+const SETTINGS = { isEnabled: true, percent: 15, amount: 5, minPrice: 2, holdsLargeChanges: false };
 
 test("price warnings need a limit only while they are on", () => {
   const withoutLimits = { ...SETTINGS, percent: null, amount: null };

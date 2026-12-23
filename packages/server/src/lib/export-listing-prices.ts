@@ -1,8 +1,9 @@
-import { allExportAdapters, exportEntryKey, groupExportCards } from "@magic-vault/shared";
+import { allExportAdapters, exportEntryKey, groupExportCards, marketplaceByKey } from "@magic-vault/shared";
 import type { Transaction } from "../db";
 import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
 import { isFeatureEnabled } from "./feature-flags";
 import type { ExportListingPricesInput, ScanExportCard } from "./interfaces/export-listing-prices";
+import { adjustedSellPrices, marketplaceAdjustPercent } from "./marketplace-pricing";
 import { orgHasFeature } from "./plan-config";
 
 export function exportFormatListsPrices(format: string): boolean {
@@ -39,5 +40,9 @@ export async function loadExportListingPrices(
     input.cards.map((card) => card.scanId),
     input.pricing,
   );
-  return Object.fromEntries(highestSellPriceByEntryKey(input.cards, sellPrices));
+  const marketplace = marketplaceByKey(input.format);
+  const listingPrices = marketplace
+    ? adjustedSellPrices(sellPrices, await marketplaceAdjustPercent(tx, input.orgId, marketplace.key))
+    : sellPrices;
+  return Object.fromEntries(highestSellPriceByEntryKey(input.cards, listingPrices));
 }
