@@ -68,6 +68,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   settleMs: number;
   feedRetryCount: number;
   pipelinedFeed: boolean;
+  overlappingRoutes?: boolean;
   ledBrightness: number | null;
   sorterLedControls?: boolean;
   lightsLedsWhileScanning?: boolean;
@@ -174,6 +175,7 @@ export interface PiScanPrefetchedCard {
 
 export interface PiScanPipelineOptions {
   enabled: () => boolean;
+  overlapsRoutes?: () => boolean;
   onFed: (reply: Record<string, unknown>) => void;
 }
 

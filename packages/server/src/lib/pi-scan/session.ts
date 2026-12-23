@@ -1583,6 +1583,7 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
       !context.set.isRepackMode &&
       !context.set.isOrderSortMode &&
       !session.removalEnabled,
+    overlapsRoutes: () => context.overlappingRoutes === true,
     onFed: (reply: Record<string, unknown>) => {
       if (prefetch.hasPending) return;
       const timing = createPiScanTiming(session.orgId, String(session.startedAt), "pipelined-feed-confirmed");

@@ -217,7 +217,7 @@ export interface FeederPanelProps {
 
 export type { DevicePatch } from "@magic-vault/shared";
 
-export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed";
+export type DeviceToggleKey = "autoConnect" | "testOnConnect" | "pipelinedFeed" | "overlappingRoutes";
 
 export interface CalibrationSectionLink {
   path: "/calibrate/servos" | "/calibrate/layout" | "/calibrate/scan-region" | "/calibrate/connection" | "/calibrate/test";

@@ -17,7 +17,7 @@ import {
   type PickList,
   type PickListInput,
 } from "@magic-vault/shared";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { loadBinEmptiedTimes } from "../../lib/bin-emptying";
 import {
   loadFillLocations,
@@ -496,6 +496,21 @@ export function activeBinSetWhere(
     eq(t.orgId, orgId),
     eq(t.isDeleted, false),
   );
+}
+
+export function shownBinSetQuery(orgId: string, gameId: number | null) {
+  return {
+    where: (t: (typeof binSets)["_"]["columns"]) =>
+      and(
+        gameId === null ? isNull(t.gameId) : eq(t.gameId, gameId),
+        eq(t.orgId, orgId),
+        eq(t.isDeleted, false),
+      ),
+    orderBy: (t: (typeof binSets)["_"]["columns"]) => [
+      desc(t.isActive),
+      desc(t.updatedAt),
+    ],
+  };
 }
 
 export function editableBinSetWhere(

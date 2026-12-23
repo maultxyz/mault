@@ -13,6 +13,7 @@ export async function routeCardToBin({
   deviceGuid,
   isAutoFeedEnabled,
   isPipelinedFeedEnabled,
+  isOverlappingRoutesEnabled,
   pause,
   triggerAutoFeedAfterRoutedCard,
   deferNextFeed,
@@ -36,6 +37,7 @@ export async function routeCardToBin({
     feedNext,
     requireLoadedCard: true,
     announceModuleOneClear,
+    overlap: isOverlappingRoutesEnabled?.() ?? false,
   });
   const startedNextFeedEarly = feedCoordination?.finishRoute() ?? false;
   const outcome = classifyRouteReply(response);

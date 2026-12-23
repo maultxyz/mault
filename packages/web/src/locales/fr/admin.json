@@ -1421,6 +1421,10 @@
       "binEmptyIntoCollection": {
         "name": "Déplacer les cartes d'un bac vers une collection au vidage",
         "description": "Chaque bac de tri peut indiquer une collection vers laquelle ses cartes sont déplacées quand il est vidé (réglages du bac sur le web ordinateur, le web mobile et l'app). Les cartes restent dans la collection scannée tant qu'elles sont dans le bac, pour que le nombre d'exemplaires et le remplissage des bacs restent justes. Pratique pour envoyer les exemplaires en trop vers une collection de vente."
+      },
+      "overlappingRoutes": {
+        "name": "Vitesse démentielle",
+        "description": "Un réglage par trieuse (Calibrer > Connexion, web ordinateur, web mobile et app) qui garde plusieurs cartes en mouvement à la fois : la carte suivante est alimentée dès que la dernière est tombée sous le module 1, et son trajet commence pendant que la dernière est encore poussée dehors. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0. Désactivé pour chaque trieuse jusqu'à son activation."
       }
     },
     "rolloutAge": {

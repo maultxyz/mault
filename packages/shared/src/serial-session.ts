@@ -28,6 +28,7 @@ import {
   isBootBanner,
   isBusyResponse,
   isFailedRouteResponse,
+  isFedEvent,
   isUnsolicitedSerialMessage,
   parseSerialReply,
   replySeq,
@@ -35,7 +36,12 @@ import {
 } from "./serial-protocol";
 
 function emptyRouteQueue(): SerialRouteQueue {
-  return { tail: Promise.resolve(null), pending: 0 };
+  return {
+    tail: Promise.resolve(null),
+    settled: Promise.resolve(null),
+    pending: 0,
+    hasFailedRoute: false,
+  };
 }
 
 export class SerialSession<TTransport extends SerialSessionTransport> {
@@ -298,24 +304,51 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
     );
   }
 
+  private waitForFedEvent(): { received: Promise<void>; cancel: () => void } {
+    let cancel = () => {};
+    const received = new Promise<void>((resolve) => {
+      cancel = this.subscribe((message) => {
+        if (isFedEvent(message)) resolve();
+      });
+    });
+    return { received, cancel };
+  }
+
   private async sendRouteCommand(
     route: BinRoute,
     options: RouteOptions,
+    allowNextRoute: () => void,
   ): Promise<SerialReply | NoLoadedCardRouteResponse | null> {
     while (this.exclusiveCommandRunning) await this.waitUntilExclusiveCommandEnds();
     if (!this.activeTransport) return null;
-    return this.runExclusive<
-      SerialReply | NoLoadedCardRouteResponse | null,
-      null
-    >(
-      () =>
-        requestSorterRoute(
-          (command, timeout) => this.sendParsed(command, timeout),
-          route,
-          options,
-        ),
-      () => null,
-    );
+    const requestRoute = () =>
+      requestSorterRoute(
+        (command, timeout) => this.sendParsed(command, timeout),
+        route,
+        options,
+      );
+    if (!options.overlap || !options.acceptsNextRouteAfterFeed) {
+      return this.runExclusive<
+        SerialReply | NoLoadedCardRouteResponse | null,
+        null
+      >(requestRoute, () => null);
+    }
+    const fedEvent = this.waitForFedEvent();
+    const reply = requestRoute();
+    try {
+      const wasFedFirst = await this.runExclusive(
+        () =>
+          Promise.race([
+            reply.then(() => false),
+            fedEvent.received.then(() => true),
+          ]),
+        () => false,
+      );
+      if (wasFedFirst) allowNextRoute();
+    } finally {
+      fedEvent.cancel();
+    }
+    return reply;
   }
 
   sendRoute(
@@ -327,28 +360,41 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
     const queue = this.routeQueue;
     const waitsOnPrevious = queue.pending > 0;
     queue.pending += 1;
+    let allowNextRoute = () => {};
+    const nextRouteAllowed = new Promise<void>((resolve) => {
+      allowNextRoute = resolve;
+    });
+    const finishRoute = (failed: boolean) => {
+      queue.pending -= 1;
+      queue.hasFailedRoute = queue.pending > 0 && (queue.hasFailedRoute || failed);
+      allowNextRoute();
+    };
     const next = queue.tail
-      .then((previous) => {
-        if (waitsOnPrevious && isFailedRouteResponse(previous)) {
+      .then(() => {
+        if (waitsOnPrevious && queue.hasFailedRoute) {
           return { skipped: true } satisfies SkippedRouteResponse;
         }
-        return this.sendRouteCommand(route, options);
+        return this.sendRouteCommand(route, options, allowNextRoute);
       })
-      .finally(() => {
-        queue.pending -= 1;
-      });
-    queue.tail = next.catch(() => null);
+      .then(
+        (response) => {
+          finishRoute(isFailedRouteResponse(response));
+          return response;
+        },
+        (error: unknown) => {
+          finishRoute(true);
+          throw error;
+        },
+      );
+    queue.tail = nextRouteAllowed;
+    queue.settled = Promise.all([queue.settled, next.catch(() => null)]);
     return next;
   }
 
   runAfterRoutes<T>(task: () => Promise<T>): Promise<T> {
     const queue = this.routeQueue;
-    const previousTail = queue.tail;
-    const result = previousTail.then(task);
-    queue.tail = result.then(
-      () => previousTail,
-      () => previousTail,
-    );
+    const result = Promise.all([queue.tail, queue.settled]).then(task);
+    queue.tail = result.catch(() => null);
     return result;
   }
 

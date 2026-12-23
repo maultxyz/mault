@@ -52,6 +52,15 @@ describe("routeCardToBin", () => {
     }
   });
 
+  it("asks for overlapping routes only while fast sorting is on", async () => {
+    const plain = routeParams({ status: "routed" });
+    await routeCardToBin(plain);
+    expect(plain.sendRoute).toHaveBeenCalledWith(plain.route, expect.objectContaining({ overlap: false }));
+    const fast = routeParams({ status: "routed" }, { isOverlappingRoutesEnabled: () => true });
+    await routeCardToBin(fast);
+    expect(fast.sendRoute).toHaveBeenCalledWith(fast.route, expect.objectContaining({ overlap: true }));
+  });
+
   it("feeds the next card through the module 1 check after a routed card", async () => {
     const params = routeParams({ status: "routed" });
     await routeCardToBin(params);
