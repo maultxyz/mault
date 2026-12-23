@@ -509,7 +509,7 @@ Install, updates and privileges:
 - Forms: React Hook Form + Zod resolver, never `useState` per field. Schemas for forms both apps have live in `shared`; messages are `formValidationMessage(...)` keys, never literal English.
 - Loading: screens never render an empty form or list; use a skeleton shaped like the loaded screen.
 - Edits update caches first and roll back on failure.
-- User-initiated card removal is undoable even though `collection_cards` hard-delete: web `removeCardsWithUndo`, Expo `useDeferredCardRemoval` (hides cards in caches and deletes when the toast expires).
+- Card deletion has no undo: web `deleteCards` and Expo `useCardDeletion` hide the cards in caches, delete at once (bulk shows a progress toast) and restore them on failure. Bulk deletions confirm first (web in the calling dialog, Expo inside `useCardDeletion`); single cards don't.
 - Card art: web `CardImage`, Expo `CardArt`/`CardThumbnail`; never a bare `img`/`Image`. Scan photos are stored square (the dewarped card squeezed to 448x448), so every scan photo renders through `ScanPhoto` (web `components/scan-photo.tsx`, Expo `components/cards/scan-photo.tsx`), which stretches it back to the card's aspect ratio.
 - Numbers use tabular figures by default. Counts and money in tight spots go through shared `formatCompactNumber`/`formatCompactPriceInCurrency`, never `notation: "compact"` (German has no short thousands).
 - Global search ranking lives in shared `global-search.ts`; catalog results load one query per game.

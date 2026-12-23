@@ -643,6 +643,8 @@ export interface ToastOptions {
   action?: ToastAction;
   durationMs?: number;
   onExpire?: () => void;
+  toastKey?: string;
+  skipsWhileAnotherToastIsShown?: boolean;
 }
 
 export interface ToastContextValue {

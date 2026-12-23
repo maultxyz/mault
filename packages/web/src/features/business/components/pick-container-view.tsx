@@ -15,7 +15,9 @@ import {
   type PickWalkStop,
   type StorageLocationCard,
 } from "@magic-vault/shared";
-import { useQuery } from "@tanstack/react-query";import {
+import { useQuery } from "@tanstack/react-query";
+import {
+  IconArrowLeft,
   IconArrowsSort,
   IconCheck,
   IconChevronLeft,
@@ -38,13 +40,17 @@ type ContainerCard = {
 
 export function PickContainerView({
   stops,
+  initialStopKey,
   pickedScanIds,
   canPick,
   onToggle,
   onSorterPick,
+  onClose,
 }: PickContainerViewProps) {
   const { t } = useTranslation("business");
-  const [stopIndex, setStopIndex] = useState(0);
+  const [stopIndex, setStopIndex] = useState(() =>
+    Math.max(0, stops.findIndex((candidate) => candidate.stopKey === initialStopKey)),
+  );
   const [pagesLoaded, setPagesLoaded] = useState(1);
   const stop = stops[Math.min(stopIndex, stops.length - 1)] as
     | PickWalkStop
@@ -85,6 +91,15 @@ export function PickContainerView({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("orders.pickWalk.closeBox")}
+          title={t("orders.pickWalk.closeBox")}
+          onClick={onClose}
+        >
+          <IconArrowLeft />
+        </Button>
         <Button
           variant="outline"
           size="icon"

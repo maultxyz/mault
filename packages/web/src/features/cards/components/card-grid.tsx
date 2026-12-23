@@ -198,7 +198,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   } = useViewedCollection();
   const viewedCardActions = useCollectionCardActions(viewedCollection?.guid);
   const {
-    removeCardsWithUndo,
+    deleteCards,
     setCardsCondition,
     setCardsTags,
     setCardsFoilType,
@@ -960,18 +960,18 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
 
   const handleDeleteExported = useCallback(() => {
     if (!exportedScanIds) return;
-    removeCardsWithUndo(exportedScanIds);
+    deleteCards(exportedScanIds);
     setSelectedIds((prev) => {
       const next = new Set(prev);
       for (const id of exportedScanIds) next.delete(id);
       return next;
     });
-  }, [exportedScanIds, removeCardsWithUndo, setSelectedIds]);
+  }, [exportedScanIds, deleteCards, setSelectedIds]);
 
   const handleBulkDelete = useCallback(() => {
-    removeCardsWithUndo(Array.from(selectedIds));
+    deleteCards(Array.from(selectedIds));
     setSelectedIds(new Set());
-  }, [removeCardsWithUndo, selectedIds, setSelectedIds]);
+  }, [deleteCards, selectedIds, setSelectedIds]);
 
   const handleClearSession = useCallback(async () => {
     clearCards();
@@ -1208,7 +1208,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           readOnly
             ? undefined
             : () => {
-                removeCardsWithUndo([openEntry.scanId]);
+                deleteCards([openEntry.scanId]);
                 if (isReviewing) {
                   reviewSession.forget(openEntry.scanId);
                   reviewQueueStore.markRemoved(openEntry.scanId);

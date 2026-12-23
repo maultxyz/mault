@@ -268,7 +268,8 @@
     "removed": {
       "title_one": "{{count}} Karte entfernt",
       "title_other": "{{count}} Karten entfernt",
-      "undo": "Rückgängig"
+      "removing_one": "{{count}} Karte wird gerade entfernt…",
+      "removing_other": "{{count}} Karten werden gerade entfernt…"
     },
     "editFailed": {
       "title": "Die Änderung konnte nicht gespeichert werden und wurde zurückgesetzt."

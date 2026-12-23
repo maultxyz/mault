@@ -1437,7 +1437,7 @@ export interface ViewedCollectionBulkEdits {
   setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
   setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
-  removeCardsWithUndo: (scanIds: string[]) => void;
+  deleteCards: (scanIds: string[]) => void;
 }
 
 export interface RememberedCardView {

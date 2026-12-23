@@ -8,7 +8,7 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast-provider";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import { cardUpdatePatch, patchCardsInCaches, restoreCardCaches } from "@/features/cards/lib/card-list-cache";
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
@@ -77,7 +77,7 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
     onClose();
     update.mutate(change);
   };
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
 
   const { targetCollections, moveToCollection } = useMoveCardsToCollection({
     sourceCollectionGuid: collectionGuid,
@@ -119,9 +119,9 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
     onSettled: refreshAfterLocationChange,
   });
 
-  const removeWithUndo = () => {
+  const removeCards = () => {
     onClose();
-    removeCardsWithUndo({ collectionGuid, scanIds });
+    deleteCards({ collectionGuid, scanIds });
   };
 
   return (
@@ -159,7 +159,7 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
               onPress={() => setPicker("collection")}
             />
           ) : null}
-          <ListRow icon="trash" tone="destructive" title={t("cardDetail.remove")} onPress={removeWithUndo} />
+          <ListRow icon="trash" tone="destructive" title={t("cardDetail.remove")} onPress={removeCards} />
         </ListGroup>
       </Sheet>
       <OptionSheet

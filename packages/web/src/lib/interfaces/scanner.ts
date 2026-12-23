@@ -403,7 +403,7 @@ export interface PendingScanSaveCallbacks {
   onQueued?: () => void;
 }
 
-export interface CardRemovalUndoOptions {
+export interface CardDeletionOptions {
   message?: string;
   onHidden?: () => void;
   onRestored?: () => void;
@@ -576,10 +576,10 @@ export interface ScannedCardsContextValue {
   showJamToast: (options: JamToastOptions) => void;
   removeCard: (scanId: string) => void;
   removeCards: (scanIds: string[]) => Promise<boolean>;
-  removeCardsWithUndo: (
+  deleteCards: (
     scanIds: string[],
     collectionGuid?: string,
-    options?: CardRemovalUndoOptions,
+    options?: CardDeletionOptions,
   ) => void;
   moveCardsToCollection: (
     input: MoveCardsToCollectionInput,
@@ -604,7 +604,7 @@ export type ScannedCardEdits = Pick<
   | "setCardsFoilType"
   | "setCardsCondition"
   | "setCardsTags"
-  | "removeCardsWithUndo"
+  | "deleteCards"
   | "moveCardsToCollection"
 >;
 

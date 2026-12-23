@@ -54,7 +54,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCardCorrection } from "@/features/cards/api/use-card-correction";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import {
   patchCardsInCaches,
   restoreCardCaches,
@@ -473,7 +473,7 @@ export default function CardDetailScreen() {
     onSettled: () => invalidateCollectionCardsAfterEdits(queryClient, guid),
   });
 
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
 
   const { targetCollections, moveToCollection } = useMoveCardsToCollection({
     sourceCollectionGuid: guid,
@@ -608,8 +608,8 @@ export default function CardDetailScreen() {
     router.replace({ pathname: "/review-grid", params: storageReview ? { storage: storageGuid } : { guid } });
   };
 
-  const removeWithUndo = () => {
-    removeCardsWithUndo({ collectionGuid: guid, scanIds: [scanId] });
+  const removeCards = () => {
+    deleteCards({ collectionGuid: guid, scanIds: [scanId] });
     router.back();
   };
 
@@ -755,7 +755,7 @@ export default function CardDetailScreen() {
                 <IconButton icon="edit" accessibilityLabel={t("cardDetail.correctCard")} onPress={() => setEditing(true)} />
               )}
               {reviewMode ? (
-                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
+                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeCards} />
               ) : null}
               <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
             </View>
@@ -1279,7 +1279,7 @@ export default function CardDetailScreen() {
           }
           if (value === CARD_DETAIL_REMOVE_ACTION) {
             setSheet(null);
-            removeWithUndo();
+            removeCards();
             return;
           }
           setSheet(CARD_DETAIL_MENU_SHEETS.find((menuSheet) => menuSheet === value) ?? null);

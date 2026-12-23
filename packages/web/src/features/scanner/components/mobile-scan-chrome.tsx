@@ -84,7 +84,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const {
     sessionScanCount,
     correctCard,
-    removeCardsWithUndo,
+    deleteCards,
     sessionScans: sessionScansStore,
   } = useScannedCards();
   const { pendingCount } = usePendingScanSaves();
@@ -251,7 +251,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       return;
     }
     if (!entry.collectionGuid) return;
-    removeCardsWithUndo([entry.scanId], entry.collectionGuid, {
+    deleteCards([entry.scanId], entry.collectionGuid, {
       message:
         chrome.isConnected && entry.binNumber != null
           ? t("mobileScan.panel.removedFromBin", { name, bin: entry.binNumber })

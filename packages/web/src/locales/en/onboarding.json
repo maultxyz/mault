@@ -258,8 +258,8 @@
         "content": "Filter picks by status. Tick several picks to pull them together in one walk with Pick together."
       },
       "views": {
-        "title": "Choose how to pick",
-        "content": "Guided walks you through each card. You can also see all cards, go one at a time, work box by box or split the cards by order."
+        "title": "Pick your way",
+        "content": "The guide shows the next card to pull. Expand it to go one card at a time, or hide it to see just the list. Open a box from its heading to see everything in it, and split the pulled cards by order when you're done."
       },
       "phone": {
         "title": "Pick on your phone",

@@ -28,7 +28,7 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
     setCardsFoilType,
     setCardsCondition,
     setCardsTags,
-    removeCardsWithUndo,
+    deleteCards,
   } = useScannedCardEdits();
   const queryClient = useQueryClient();
   const { t } = useTranslation("scanner");
@@ -41,7 +41,7 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
         setCardsFoilType,
         setCardsCondition,
         setCardsTags,
-        removeCardsWithUndo: (scanIds) => removeCardsWithUndo(scanIds),
+        deleteCards: (scanIds) => deleteCards(scanIds),
       };
     }
     const notifyEditFailed = () =>
@@ -96,7 +96,7 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
           () => setCollectionCardTags(viewedGuid, { scanIds, tags, enabled }),
         );
       },
-      removeCardsWithUndo: (scanIds) => removeCardsWithUndo(scanIds, viewedGuid),
+      deleteCards: (scanIds) => deleteCards(scanIds, viewedGuid),
     };
   }, [
     viewedGuid,
@@ -104,7 +104,7 @@ export function useViewedCollectionBulkEdits(): ViewedCollectionBulkEdits {
     setCardsFoilType,
     setCardsCondition,
     setCardsTags,
-    removeCardsWithUndo,
+    deleteCards,
     queryClient,
     t,
   ]);

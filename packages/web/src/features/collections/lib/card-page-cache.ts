@@ -1,5 +1,6 @@
 import {
   collectionCardsKeys,
+  collectionCardsPageQueryOptions,
   unmatchedCardsKeys,
 } from "@/features/collections/api/collection-cards";
 import {
@@ -62,18 +63,58 @@ export function patchCardPages(
   );
 }
 
+function withoutScanIds(
+  items: GroupedScannedCard[],
+  scanIds: ReadonlySet<string>,
+): GroupedScannedCard[] {
+  return items.flatMap((item) => {
+    const remaining = item.scanIds.filter((id) => !scanIds.has(id));
+    if (remaining.length === 0) return [];
+    if (remaining.length === item.scanIds.length) return [item];
+    return [{ ...item, scanIds: remaining, quantity: remaining.length }];
+  });
+}
+
 export function removeFromCardPages(
   queryClient: QueryClient,
   guid: string,
   scanIds: Set<string>,
+  { refillsFromNextPage = false }: { refillsFromNextPage?: boolean } = {},
 ) {
-  patchCardPages(queryClient, guid, (items) =>
-    items.flatMap((item) => {
-      const remaining = item.scanIds.filter((id) => !scanIds.has(id));
-      if (remaining.length === 0) return [];
-      return [{ ...item, scanIds: remaining, quantity: remaining.length }];
-    }),
-  );
+  patchCardPages(queryClient, guid, (items) => withoutScanIds(items, scanIds));
+  if (refillsFromNextPage) refillShortCardPages(queryClient, guid, scanIds);
+}
+
+function refillShortCardPages(
+  queryClient: QueryClient,
+  guid: string,
+  hiddenScanIds: ReadonlySet<string>,
+) {
+  const pageKey = [...collectionCardsKeys.all(guid), "page"];
+  for (const query of queryClient.getQueryCache().findAll({ queryKey: pageKey, type: "active" })) {
+    const cardsQuery = query.queryKey[pageKey.length] as CollectionCardsQuery;
+    const shortPage = query.state.data as CollectionCardsPage | undefined;
+    if (!shortPage) continue;
+    const missingCount = shortPage.pageSize - shortPage.items.length;
+    const hasLaterEntries = (shortPage.page + 1) * shortPage.pageSize < shortPage.totalEntries;
+    if (missingCount <= 0 || !hasLaterEntries) continue;
+    void queryClient
+      .fetchQuery({
+        ...collectionCardsPageQueryOptions(guid, cardsQuery, shortPage.page + 1, shortPage.pageSize),
+        staleTime: 0,
+      })
+      .then((nextPage) => {
+        queryClient.setQueryData<CollectionCardsPage>(query.queryKey, (current) => {
+          if (current !== shortPage) return current;
+          const shownScanIds = new Set(current.items.flatMap((item) => item.scanIds));
+          const refill = withoutScanIds(nextPage.items, hiddenScanIds)
+            .filter((item) => !item.scanIds.some((id) => shownScanIds.has(id)))
+            .slice(0, missingCount);
+          return { ...current, items: [...current.items, ...refill] };
+        });
+      })
+      .catch(() => undefined);
+  }
 }
 
 export function updateInCardPages(

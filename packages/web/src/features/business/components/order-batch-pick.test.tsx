@@ -373,24 +373,28 @@ describe("OrderBatchPick", () => {
         screen.getAllByText("orders.batch.sortStillToPick").length,
       ).toBe(3);
     });
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.walkTab" }));
-    expect(screen.getByRole("button", { name: "orders.batch.walkTab" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "orders.batch.sortTab" }));
+    expect(screen.getByRole("button", { name: "orders.batch.sortTab" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByRole("region", { name: "orders.batch.sortGroupLabel" })).toBeNull();
   });
 
-  it("offers a list only view without the next up hero", async () => {
+  it("collapses the next up hero to a list and brings it back", async () => {
     renderBatch();
-    await heroSection();
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.listTab" }));
+    const hero = await heroSection();
+    fireEvent.click(within(hero).getByRole("button", { name: "orders.pickWalk.collapse" }));
     await waitFor(() => {
       expect(screen.queryByText("orders.pickWalk.nextUp")).toBeNull();
     });
     expect(screen.getByRole("button", { name: "orders.pickCopyForOrder" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "orders.pickWalk.showGuide" }));
+    expect(await screen.findByText("orders.pickWalk.nextUp")).toBeTruthy();
   });
 
   it("picks and skips in the focus view and returns to picking", async () => {
     renderBatch();
-    await heroSection();
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.focusTab" }));
+    fireEvent.click(
+      within(await heroSection()).getByRole("button", { name: "orders.pickWalk.expand" }),
+    );
     await waitFor(() => {
       expect(screen.getByText("Alpha")).toBeTruthy();
     });
@@ -404,16 +408,18 @@ describe("OrderBatchPick", () => {
     await waitFor(() => {
       expect(screen.getByText("Bravo")).toBeTruthy();
     });
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.walkTab" }));
+    fireEvent.click(screen.getByRole("button", { name: "orders.pickWalk.shrink" }));
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "orders.batch.focusSkip" })).toBeNull();
     });
+    expect(await screen.findByText("orders.pickWalk.nextUp")).toBeTruthy();
   });
 
   it("picks by swiping right in the focus view", async () => {
     renderBatch();
-    await heroSection();
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.focusTab" }));
+    fireEvent.click(
+      within(await heroSection()).getByRole("button", { name: "orders.pickWalk.expand" }),
+    );
     const stage = await screen.findByText("Alpha");
     const swipeArea = stage.closest("div")!.parentElement!;
     fireEvent.touchStart(swipeArea, {
@@ -431,7 +437,7 @@ describe("OrderBatchPick", () => {
   it("shows every card of the current container with picks highlighted", async () => {
     renderBatch();
     await heroSection();
-    fireEvent.click(screen.getByRole("button", { name: "orders.batch.boxTab" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "orders.pickWalk.openBox" })[0]);
     expect(
       await screen.findByText("Zulu"),
     ).toBeTruthy();
