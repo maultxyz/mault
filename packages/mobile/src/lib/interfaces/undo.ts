@@ -1,11 +1,7 @@
 import type { QueryKey } from "@tanstack/react-query";
 import type { CardCondition, CardStorageLocation } from "@magic-vault/shared";
 
-export interface PendingCardRemoval {
-  commit: () => Promise<void>;
-}
-
-export interface DeferredCardRemovalRequest {
+export interface CardDeletionRequest {
   collectionGuid: string;
   scanIds: string[];
   message?: string;

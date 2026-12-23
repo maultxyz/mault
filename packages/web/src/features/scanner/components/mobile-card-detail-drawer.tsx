@@ -70,7 +70,7 @@ function MobileCardDetailBody({
   onClose,
 }: MobileCardDetailBodyProps) {
   const { t } = useTranslation("cards");
-  const { removeCardsWithUndo } = useScannedCards();
+  const { deleteCards } = useScannedCards();
   const collectionCardActions = useCollectionCardActions(collectionGuid);
   const queryClient = useQueryClient();
   const query = reviewMode
@@ -142,7 +142,7 @@ function MobileCardDetailBody({
       onRemove={
         canEditCards
           ? () => {
-              removeCardsWithUndo([entry.scanId]);
+              deleteCards([entry.scanId]);
               if (reviewMode) reviewSession.forget(entry.scanId);
               if (reviewMode && nextScanId) onNavigate(nextScanId);
               else onClose();

@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { intakeLotCardsQueryOptions, intakeLotQueryOptions } from "@/features/business/api/business";
 import { businessSettingsQueryOptions } from "@/features/business/api/business-access";
 import { setCardAcquisitionCost } from "@/features/business/api/card-cost";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { BUSINESS_INTAKE_QUERY_KEY } from "@/lib/constants/business";
@@ -25,7 +25,7 @@ export function useIntakeCardEdits(lotGuid: string) {
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
   const buylist = useQuery(businessSettingsQueryOptions(orgId)).data?.settings.buylist ?? DEFAULT_BUYLIST_CONFIG;
   const cardsKey = intakeLotCardsQueryOptions(lotGuid).queryKey;
   const lotKey = intakeLotQueryOptions(lotGuid).queryKey;
@@ -100,7 +100,7 @@ export function useIntakeCardEdits(lotGuid: string) {
     if (cards.length === 0) return;
     const scanIds = new Set(cards.map((card) => card.scanId));
     let previous: IntakeCardsSnapshot | null = null;
-    removeCardsWithUndo({
+    deleteCards({
       collectionGuid,
       scanIds: [...scanIds],
       message:

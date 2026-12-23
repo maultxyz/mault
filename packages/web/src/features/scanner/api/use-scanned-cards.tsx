@@ -138,7 +138,7 @@ import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player"
 import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
 import type {
   BinCorrection,
-  CardRemovalUndoOptions,
+  CardDeletionOptions,
   EarlyRoutedScan,
   LastRoutedBin,
   MatchedScanPlanSource,
@@ -155,7 +155,6 @@ import type {
 import type { StationAttention } from "@/lib/interfaces/stations";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { generateScanId } from "@/lib/utils";
-import { CARD_REMOVAL_UNDO_MS } from "@/lib/constants/toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -1945,13 +1944,11 @@ export function ScannedCardsProvider({
     [sessionScans],
   );
 
-  const pendingRemovalsRef = useRef(new Map<string, () => void>());
-
-  const removeCardsWithUndo = useCallback(
+  const deleteCards = useCallback(
     (
       scanIds: string[],
       collectionGuid?: string,
-      options?: CardRemovalUndoOptions,
+      options?: CardDeletionOptions,
     ) => {
       const activeCollection = activeCollectionRef.current;
       const collection = collectionGuid
@@ -1971,70 +1968,37 @@ export function ScannedCardsProvider({
           (c) => !idSet.has(c.scanId),
         );
       }
-      removeFromCardPages(queryClient, collection.guid, idSet);
+      removeFromCardPages(queryClient, collection.guid, idSet, { refillsFromNextPage: true });
       patchSessionScans(scanIds, { saveState: "removed" });
       options?.onHidden?.();
-      const removalId = generateScanId();
-      const send = () => {
-        if (!pendingRemovalsRef.current.delete(removalId)) return;
-        const request =
-          scanIds.length === 1
-            ? removeCollectionCard(collection.guid, scanIds[0])
-            : removeCollectionCards(collection.guid, scanIds);
-        request
-          .then((result) => {
-            if (!result.success) notifyEditFailed();
-          })
-          .catch((err) => {
-            console.error("Failed to remove cards:", err);
-            notifyEditFailed();
-          })
-          .finally(
-            () => void invalidateCollectionCards(queryClient, collection.guid),
-          );
-      };
-      pendingRemovalsRef.current.set(removalId, send);
-      toast(options?.message ?? t("scannedCards.removed.title", { count: scanIds.length }), {
-        id: removalId,
-        duration: CARD_REMOVAL_UNDO_MS,
-        onAutoClose: send,
-        onDismiss: send,
-        action: {
-          label: t("scannedCards.removed.undo"),
-          onClick: () => {
-            if (!pendingRemovalsRef.current.delete(removalId)) return;
-            binContentsRef.current = [
-              ...binContentsRef.current,
-              ...removedEntries,
-            ];
+      const count = scanIds.length;
+      const deletion = (
+        count === 1
+          ? removeCollectionCard(collection.guid, scanIds[0])
+          : removeCollectionCards(collection.guid, scanIds)
+      ).then((result) => {
+        if (!result.success) throw new Error("Failed to delete cards");
+      });
+      toast.promise(deletion, {
+        loading: t("scannedCards.removed.removing", { count }),
+        success: options?.message ?? t("scannedCards.removed.title", { count }),
+        error: t("scannedCards.editFailed.title"),
+      });
+      deletion
+        .catch((err) => {
+          console.error("Failed to delete cards:", err);
+          if (isActiveCollection) {
+            binContentsRef.current = [...binContentsRef.current, ...removedEntries];
             for (const [untrackedScanId, untrackedCard] of untrackedCopies)
               collectionCopiesRef.current?.track(untrackedScanId, untrackedCard);
-            patchSessionScans(scanIds, { saveState: "saved" });
-            options?.onRestored?.();
-            void invalidateCollectionCards(queryClient, collection.guid);
-          },
-        },
-      });
+          }
+          patchSessionScans(scanIds, { saveState: "saved" });
+          options?.onRestored?.();
+        })
+        .finally(() => void invalidateCollectionCards(queryClient, collection.guid));
     },
-    [queryClient, t, toast, notifyEditFailed, patchSessionScans],
+    [queryClient, t, toast, patchSessionScans],
   );
-
-  useEffect(() => {
-    const pending = pendingRemovalsRef.current;
-    const flush = () => {
-      for (const send of [...pending.values()]) send();
-    };
-    const flushWhenHidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    window.addEventListener("pagehide", flush);
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      flush();
-    };
-  }, []);
 
   const correctCard = useCallback(
     (scanId: string, card: PlayingCard) => {
@@ -2565,7 +2529,7 @@ export function ScannedCardsProvider({
         countCardsInBin: countCardsLocally,
         removeCard,
         removeCards,
-        removeCardsWithUndo,
+        deleteCards,
         moveCardsToCollection,
         correctCard,
         confirmCard,
@@ -2642,7 +2606,7 @@ export function ScannedCardsProvider({
       countCardsLocally,
       removeCard,
       removeCards,
-      removeCardsWithUndo,
+      deleteCards,
       moveCardsToCollection,
       correctCard,
       confirmCard,
@@ -2664,7 +2628,7 @@ export function ScannedCardsProvider({
     setCardsFoilType,
     setCardsCondition,
     setCardsTags,
-    removeCardsWithUndo,
+    deleteCards,
     moveCardsToCollection,
   });
   useLayoutEffect(() => {
@@ -2673,7 +2637,7 @@ export function ScannedCardsProvider({
       setCardsFoilType,
       setCardsCondition,
       setCardsTags,
-      removeCardsWithUndo,
+      deleteCards,
       moveCardsToCollection,
     };
   });
@@ -2682,7 +2646,7 @@ export function ScannedCardsProvider({
     setCardsFoilType: (...args) => latestCardEditsRef.current.setCardsFoilType(...args),
     setCardsCondition: (...args) => latestCardEditsRef.current.setCardsCondition(...args),
     setCardsTags: (...args) => latestCardEditsRef.current.setCardsTags(...args),
-    removeCardsWithUndo: (...args) => latestCardEditsRef.current.removeCardsWithUndo(...args),
+    deleteCards: (...args) => latestCardEditsRef.current.deleteCards(...args),
     moveCardsToCollection: (...args) => latestCardEditsRef.current.moveCardsToCollection(...args),
   }));
 

@@ -116,7 +116,7 @@ import type { CameraNoticeStackItem, ScanFeedEntry, ScanTargetSheetRow } from "@
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-label";
 import { useCardCorrection } from "@/features/cards/api/use-card-correction";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 
 export default function ScanScreen() {
@@ -414,7 +414,7 @@ export default function ScanScreen() {
   const [dismissedScanId, setDismissedScanId] = useState<string | null>(null);
   const [swappingScanId, setSwappingScanId] = useState<string | null>(null);
   const { pendingCount } = usePendingSaves();
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
   const cardCorrection = useCardCorrection(latestFeedEntry?.collectionGuid ?? collection?.guid ?? "");
   const { priceOf } = pricing;
   const sessionSummary = useMemo(
@@ -572,7 +572,7 @@ export default function ScanScreen() {
       return;
     }
     if (!entry.collectionGuid) return;
-    removeCardsWithUndo({
+    deleteCards({
       collectionGuid: entry.collectionGuid,
       scanIds: [entry.scanId],
       message:
