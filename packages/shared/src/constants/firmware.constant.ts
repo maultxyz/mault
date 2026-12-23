@@ -35,7 +35,7 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   sensorCheckedCommands: "2.13.4",
   sorterName: "2.14.0",
   moduleOneClearEvent: "2.16.0",
-  overlappingRoutes: "2.16.0",
+  overlappingRoutes: "2.17.0",
 };
 
 export const PI_CONTROLLER_VERSIONS: readonly string[] = [
