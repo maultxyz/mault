@@ -1421,7 +1421,7 @@
     "moveDown": "{{name}} nach unten",
     "autoReprice": "Nach dem nächtlichen Preisupdate automatisch neu bepreisen",
     "autoRepriceHint": "Wendet deine Regeln auf den gesamten Bestand an, sobald neue Preise da sind. Jede Preisänderung erscheint unter An- & Verkauf im Tab Preise.",
-    "changedSinceReprice": "Deine Regeln wurden nach der letzten vollständigen Neubepreisung geändert. Bepreise deinen Bestand neu, um sie zu verwenden.",
+    "changedSinceReprice": "Deine Regeln oder Preiseinstellungen wurden nach der letzten vollständigen Neubepreisung geändert. Bepreise deinen Bestand neu, um sie zu verwenden.",
     "editOnDesktop": "Regeln lassen sich auf einem größeren Bildschirm erstellen und bearbeiten.",
     "reprice": "Bestand neu bepreisen",
     "repriceHint": "Sieh dir die Änderungen an, bevor etwas aktualisiert wird.",
@@ -1628,7 +1628,7 @@
         "minPrice": "Niedrigster Preis ({{currency}})",
         "maxPrice": "Höchster Preis ({{currency}})",
         "margin": "Gewinn über Einkaufspreis (%)",
-        "marginHint": "Gilt nur für Karten, bei denen du den Einkaufspreis eingetragen hast.",
+        "marginHint": "Gilt nur für Karten, bei denen du den Einkaufspreis eingetragen hast. Hat Vorrang vor dem höchsten Preis.",
         "rounding": "Preise runden",
         "floorCost": "Einkaufspreis",
         "floorCostHint": "Was du für die Karte bezahlt hast. Karten ohne Einkaufspreis werden nicht begrenzt."
@@ -1789,6 +1789,45 @@
       "orderCount_one": "{{count}} Bestellung",
       "orderCount_other": "{{count}} Bestellungen",
       "averageCardValue": "Ø Karte {{value}}"
+    }
+  },
+  "priceWarnings": {
+    "heading": "Preiswarnungen",
+    "description": "Karten, deren Preis sich seit deiner letzten Prüfung stärker geändert hat als dein Grenzwert. Die größten Änderungen zuerst.",
+    "callout_one": "Der Preis von {{count}} Karte hat sich stärker geändert als dein Grenzwert.",
+    "callout_other": "Der Preis von {{count}} Karten hat sich stärker geändert als dein Grenzwert.",
+    "showCards": "Karten anzeigen",
+    "showAllChanges": "Alle Preisänderungen",
+    "markReviewed": "Als geprüft markieren",
+    "markCardReviewed": "{{name}} als geprüft markieren",
+    "markAllReviewed": "Alle als geprüft markieren",
+    "reviewed_one": "{{count}} Karte als geprüft markiert",
+    "reviewed_other": "{{count}} Karten als geprüft markiert",
+    "reviewFailed": "Die Karten konnten nicht als geprüft markiert werden",
+    "empty": "Keine Karte braucht Aufmerksamkeit",
+    "emptyDescription": "Karten erscheinen hier, wenn sich ihr Preis stärker ändert als dein Grenzwert.",
+    "sellPriceLine": "Verkaufspreis {{price}}",
+    "sellPriceFixedLine": "Verkaufspreis {{price}}, von Hand gesetzt",
+    "settings": {
+      "heading": "Preiswarnungen",
+      "description": "Erfahre, wenn sich der Preis einer Karte stark ändert, damit du ihn vor dem Verkauf prüfen kannst.",
+      "enable": "Bei großen Preisänderungen warnen",
+      "enableHint": "Die Preise werden nach jedem nächtlichen Update geprüft. Du siehst einen Hinweis hier und in deinen Benachrichtigungen. Für eine Push-Mitteilung auf dem Handy schalte Preiswarnungen in den Mitteilungseinstellungen der App ein.",
+      "percent": "Änderung von mindestens (%)",
+      "amount": "Änderung von mindestens ({{currency}})",
+      "minPrice": "Karten ignorieren unter ({{currency}})",
+      "limitsHint": "Gib einen oder beide Grenzwerte an. Bei beiden reicht es, wenn eine Karte einen davon erreicht. Gemessen wird ab dem Preis, den du zuletzt geprüft hast, beim Marktpreis und beim Verkaufspreis aus deinen Regeln."
+    },
+    "fixedSellPrice": "Von Hand gesetzt",
+    "noChange": "Keine Änderung",
+    "foil": "Foil",
+    "noResults": "Keine passenden Karten",
+    "columns": {
+      "marketBefore": "Markt vorher",
+      "marketNow": "Markt jetzt",
+      "change": "Änderung",
+      "sellPrice": "Verkaufspreis",
+      "actions": "Aktionen"
     }
   }
 }

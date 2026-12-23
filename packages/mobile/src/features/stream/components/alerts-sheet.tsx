@@ -16,6 +16,7 @@ import { MyCardReservationAlerts } from "@/features/card-reservations/components
 import { DeclinedTradeOfferAlerts } from "@/features/trade-offers/components/declined-trade-offer-alerts";
 import { AutoRepriceAlert } from "@/features/business/components/auto-reprice-alert";
 import { PriceUpdatesAlert } from "@/features/business/components/price-updates-alert";
+import { PriceWarningsAlert } from "@/features/business/components/price-warnings-alert";
 import { ReservationRequestsAlerts } from "@/features/business/components/reservation-requests-alerts";
 import { useAlertsRefresh } from "@/features/stream/api/use-alerts-refresh";
 import { useTheme } from "@/hooks/use-theme";
@@ -33,6 +34,8 @@ export function AlertsSheet({
   onOpenPriceUpdates,
   autoRepriceAlert,
   onOpenPriceChanges,
+  priceWarningCount,
+  onOpenPriceWarnings,
   onOpenTradeOffer,
   onOpenSentTradeOffer,
   onOpenReservations,
@@ -42,6 +45,7 @@ export function AlertsSheet({
   const itemCount =
     (priceUpdateCardCount > 0 ? 1 : 0) +
     (autoRepriceAlert ? 1 : 0) +
+    (priceWarningCount > 0 ? 1 : 0) +
     alerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -118,6 +122,7 @@ export function AlertsSheet({
         groups={reservationRequestsToPull}
         onOpenReservations={onOpenReservationRequests}
       />
+      <PriceWarningsAlert cardCount={priceWarningCount} onOpenPriceWarnings={onOpenPriceWarnings} />
       <PriceUpdatesAlert cardCount={priceUpdateCardCount} onOpenPriceUpdates={onOpenPriceUpdates} />
       <AutoRepriceAlert alert={autoRepriceAlert} onOpenPriceChanges={onOpenPriceChanges} />
       <DeclinedTradeOfferAlerts offers={declinedTradeOffers} onOpenSentTradeOffer={onOpenSentTradeOffer} />

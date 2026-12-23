@@ -1421,7 +1421,7 @@
     "moveDown": "Descendre {{name}}",
     "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
     "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix.",
-    "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
+    "changedSinceReprice": "Vos règles ou réglages de prix ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
     "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
     "reprice": "Recalculer les prix du stock",
     "repriceHint": "Voyez ce qui change avant toute mise à jour.",
@@ -1628,7 +1628,7 @@
         "minPrice": "Prix le plus bas ({{currency}})",
         "maxPrice": "Prix le plus haut ({{currency}})",
         "margin": "Bénéfice sur le prix d'achat (%)",
-        "marginHint": "S'applique seulement aux cartes dont vous avez saisi le prix d'achat.",
+        "marginHint": "S'applique uniquement aux cartes dont vous avez saisi le prix d'achat. Elle l'emporte sur le prix maximum.",
         "rounding": "Arrondir les prix",
         "floorCost": "Coût d'achat",
         "floorCostHint": "Ce que vous avez payé la carte. Les cartes sans coût d'achat ne sont pas limitées."
@@ -1789,6 +1789,45 @@
       "orderCount_one": "{{count}} commande",
       "orderCount_other": "{{count}} commandes",
       "averageCardValue": "Carte moy. {{value}}"
+    }
+  },
+  "priceWarnings": {
+    "heading": "Alertes de prix",
+    "description": "Cartes dont le prix a varié au-delà de votre limite depuis votre dernière vérification. Les plus gros écarts d'abord.",
+    "callout_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
+    "callout_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
+    "showCards": "Voir les cartes",
+    "showAllChanges": "Tous les changements de prix",
+    "markReviewed": "Marquer comme vérifiée",
+    "markCardReviewed": "Marquer {{name}} comme vérifiée",
+    "markAllReviewed": "Tout marquer comme vérifié",
+    "reviewed_one": "{{count}} carte marquée comme vérifiée",
+    "reviewed_other": "{{count}} cartes marquées comme vérifiées",
+    "reviewFailed": "Impossible de marquer les cartes comme vérifiées",
+    "empty": "Aucune carte à vérifier",
+    "emptyDescription": "Les cartes apparaissent ici quand leur prix varie au-delà de votre limite.",
+    "sellPriceLine": "Prix de vente {{price}}",
+    "sellPriceFixedLine": "Prix de vente {{price}}, fixé à la main",
+    "settings": {
+      "heading": "Alertes de prix",
+      "description": "Soyez prévenu quand le prix d'une carte bouge beaucoup, pour le vérifier avant la vente.",
+      "enable": "M'alerter des gros changements de prix",
+      "enableHint": "Les prix sont vérifiés après chaque mise à jour nocturne. Une alerte s'affiche ici et dans vos notifications. Pour une notification push sur votre téléphone, activez Alertes de prix dans les réglages de notifications de l'app.",
+      "percent": "Variation d'au moins (%)",
+      "amount": "Variation d'au moins ({{currency}})",
+      "minPrice": "Ignorer les cartes sous ({{currency}})",
+      "limitsHint": "Indiquez une limite ou les deux. Avec les deux, il suffit qu'une carte en atteigne une. La variation est mesurée depuis le dernier prix vérifié, pour le prix du marché et pour le prix de vente fixé par vos règles."
+    },
+    "fixedSellPrice": "Fixé à la main",
+    "noChange": "Aucun changement",
+    "foil": "Foil",
+    "noResults": "Aucune carte correspondante",
+    "columns": {
+      "marketBefore": "Marché avant",
+      "marketNow": "Marché maintenant",
+      "change": "Variation",
+      "sellPrice": "Prix de vente",
+      "actions": "Actions"
     }
   }
 }

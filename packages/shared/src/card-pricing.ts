@@ -12,6 +12,7 @@ import {
 import type { AutoRepriceRun, CardSellRule, SellPriceConfig } from "./interfaces/business.interface";
 import type { PricingRule } from "./interfaces/pricing-rules.interface";
 import { roundPriceUp } from "./price-labels";
+import { toPriceWarningSettings } from "./price-warnings";
 import { marketOnlyPricingCard, pricingRulePrice, toPricingRules } from "./pricing-rules";
 import { pricingRuleSchema } from "./schemas/pricing-rules.schema";
 
@@ -103,6 +104,7 @@ export function toSellPriceConfig(value: unknown): SellPriceConfig {
     rules: toPricingRules(input.rules).filter((rule) => rule.id !== FALLBACK_PRICING_RULE_ID),
     fallbackRule: toFallbackPricingRule(input.fallbackRule, input),
     autoRepriceAfterPriceSync: input.autoRepriceAfterPriceSync === true,
+    priceWarnings: toPriceWarningSettings(input.priceWarnings),
     rulesUpdatedAt: toIsoTimestampOrNull(input.rulesUpdatedAt),
     lastRepricedAt: toIsoTimestampOrNull(input.lastRepricedAt),
     lastAutoReprice: toAutoRepriceRun(input.lastAutoReprice),
@@ -138,6 +140,7 @@ export function mergeSellPriceConfigUpdate(
       "autoRepriceAfterPriceSync" in input
         ? input.autoRepriceAfterPriceSync
         : stored.autoRepriceAfterPriceSync,
+    priceWarnings: "priceWarnings" in input ? input.priceWarnings : stored.priceWarnings,
     rulesUpdatedAt: stored.rulesUpdatedAt,
     lastRepricedAt: stored.lastRepricedAt,
     lastAutoReprice: stored.lastAutoReprice,

@@ -49,6 +49,7 @@ DECLARE
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
     'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
   ];
+  read_write_tables_without_sequence text[] := ARRAY['card_price_watches'];
   user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views'];
   tbl text;
 BEGIN
@@ -70,6 +71,13 @@ BEGIN
     IF to_regclass('public.' || tbl) IS NOT NULL THEN
       EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO authenticated', tbl);
       EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %I TO authenticated', tbl || '_id_seq');
+    END IF;
+  END LOOP;
+
+  -- Org-scoped tables keyed by another table's id, so there is no sequence to grant.
+  FOREACH tbl IN ARRAY read_write_tables_without_sequence LOOP
+    IF to_regclass('public.' || tbl) IS NOT NULL THEN
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO authenticated', tbl);
     END IF;
   END LOOP;
 

@@ -50,9 +50,11 @@ import type {
   RepriceOptions,
   RepricePageRunner,
   RepriceRuleUpdate,
+  TcgplayerCopyPrices,
 } from "./interfaces/reprice";
 import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
+import { acceptRepricedSellPrices } from "./price-warnings";
 import { loadOrgPricing } from "./price-source";
 import { notifyAutoRepriced } from "./push-notifications/notify";
 import { uuidArraySql } from "./sql-arrays";
@@ -105,7 +107,7 @@ async function loadRepricePage(
     trendDays.has(days) ? cardSourcePriceDaysAgoSql(pricing, historyCard, days) : sql`NULL`;
   const result = await runner.execute(sql`
     SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
-      cc.card_collector_number, cc.is_foil, cc.condition,
+      cc.card_collector_number, cc.is_foil, cc.foil_type, cc.stamp, cc.condition,
       lower(COALESCE(cc.language, cc.card_lang, c.lang)) AS copy_language,
       cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
       cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_priced_at,
@@ -132,6 +134,39 @@ async function loadRepricePage(
   return result.rows as unknown as RepriceCardRow[];
 }
 
+function tcgplayerCopyPrices(row: RepriceCardRow, isFoil: boolean): TcgplayerCopyPrices {
+  const details = row.details ?? {};
+  const range = isFoil ? details.priceRangeFoil : details.priceRange;
+  const listed: TcgplayerCopyPrices = {
+    market: range?.market ?? toNumberOrNull(isFoil ? row.tcg_price_foil : row.tcg_price),
+    low: range?.low ?? null,
+    byCondition: isFoil ? details.priceFoilByCondition : details.priceByCondition,
+    listingCounts: isFoil ? details.listingCountFoilByCondition : details.listingCountByCondition,
+  };
+  const stampPrices = row.stamp ? details.stampPrices?.[row.stamp] : undefined;
+  const stampMarket = isFoil ? stampPrices?.priceFoil : stampPrices?.price;
+  if (stampPrices && stampMarket != null) {
+    const low = isFoil ? stampPrices.lowPriceFoil : stampPrices.lowPrice;
+    return {
+      market: stampMarket,
+      low: low ?? null,
+      byCondition: isFoil ? stampPrices.priceFoilByCondition : stampPrices.priceByCondition,
+      listingCounts: isFoil ? stampPrices.listingCountFoilByCondition : stampPrices.listingCountByCondition,
+    };
+  }
+  const finishPrices = isFoil && row.foil_type ? details.finishPrices?.[row.foil_type] : undefined;
+  if (finishPrices?.priceFoil == null) return listed;
+  return {
+    market: finishPrices.priceFoil,
+    low: finishPrices.lowPriceFoil === undefined ? listed.low : finishPrices.lowPriceFoil,
+    byCondition: finishPrices.priceFoilByCondition,
+    listingCounts:
+      finishPrices.lowPriceFoil === undefined
+        ? listed.listingCounts
+        : finishPrices.listingCountFoilByCondition,
+  };
+}
+
 export function repriceInputsFromRow(
   row: RepriceCardRow,
   pricing: OrgPricing,
@@ -141,16 +176,13 @@ export function repriceInputsFromRow(
   const condition: CardCondition | null = row.condition ? toCardCondition(row.condition) : null;
   const factor = conditionFactor(condition, pricing.conditionMultipliers);
   const details = row.details ?? {};
-  const range = isFoil ? details.priceRangeFoil : details.priceRange;
+  const tcgplayer = tcgplayerCopyPrices(row, isFoil);
   const cardmarket = isFoil ? details.cardmarketPriceFoil : details.cardmarketPrice;
-  const byCondition = isFoil ? details.priceFoilByCondition : details.priceByCondition;
-  const listingCounts = isFoil ? details.listingCountFoilByCondition : details.listingCountByCondition;
-  const tcgMarket = range?.market ?? toNumberOrNull(isFoil ? row.tcg_price_foil : row.tcg_price);
   const prices: PricingInputValues = {
     orgMarket: toNumberOrNull(row.org_market),
-    tcgMarket: scaled(tcgMarket, factor),
-    tcgLow: scaled(range?.low, factor),
-    tcgConditionMarket: byCondition?.[condition ?? "NM"] ?? null,
+    tcgMarket: scaled(tcgplayer.market, factor),
+    tcgLow: scaled(tcgplayer.low, factor),
+    tcgConditionMarket: tcgplayer.byCondition?.[condition ?? "NM"] ?? null,
     cmLow: scaled(cardmarket?.low, factor),
     cmTrend: scaled(cardmarket?.trend, factor),
     cmAvg7: scaled(cardmarket?.avg7, factor),
@@ -166,7 +198,7 @@ export function repriceInputsFromRow(
     condition,
     language: row.copy_language ?? null,
     prices,
-    listingCount: listingCounts?.[condition ?? "NM"] ?? null,
+    listingCount: tcgplayer.listingCounts?.[condition ?? "NM"] ?? null,
     trendPercent: {
       7: trendPercent(currentSourcePrice, toNumberOrNull(row.source_price_7_days_ago)),
       30: trendPercent(currentSourcePrice, toNumberOrNull(row.source_price_30_days_ago)),
@@ -314,6 +346,7 @@ export async function runReprice(
     options,
     pricedAt,
   );
+  if (options.apply) await acceptRepricedSellPrices(runner, orgId, pricedAt);
   if (isWholeOrgReprice(scope, options)) await markOrgRepriced(runner, orgId, pricedAt);
   return summary;
 }
@@ -389,8 +422,13 @@ async function repricePages(
         if (result) ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
         else summary.unmatchedCount += 1;
         if (isSellPriceChange(previousPrice, nextPrice)) {
+          const wasPricedBefore = options.onlyUnpriced && row.rule_sell_rule_id != null;
           priceChanges.push(
-            cardPriceChangeFromRow(row, { previousPrice, nextPrice, ruleId: result?.ruleId ?? null }, changeContext),
+            cardPriceChangeFromRow(
+              row,
+              { previousPrice, nextPrice, ruleId: result?.ruleId ?? null },
+              wasPricedBefore ? { ...changeContext, source: "reprice" } : changeContext,
+            ),
           );
           summary.changedCount += 1;
           changes.push({

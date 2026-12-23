@@ -53,6 +53,10 @@ function inputValue(
   return usablePrice(card.prices[input]);
 }
 
+function roundedToCents(value: number | null): number | null {
+  return value == null ? null : roundPriceUp(value, "none");
+}
+
 function includesIgnoringCase(values: string[], value: string | null): boolean {
   if (values.length === 0) return true;
   if (value == null) return false;
@@ -74,7 +78,7 @@ export function pricingRuleMatches(match: PricingRuleMatch, card: RepriceCardInp
   if (match.finish === "nonfoil" && card.isFoil) return false;
   if (match.conditions.length > 0 && !match.conditions.includes(card.condition ?? "NM")) return false;
   if (!includesIgnoringCase(match.languages, card.language)) return false;
-  if (!isWithin(usablePrice(card.prices.orgMarket), match.minBasePrice, match.maxBasePrice)) return false;
+  if (!isWithin(roundedToCents(usablePrice(card.prices.orgMarket)), match.minBasePrice, match.maxBasePrice)) return false;
   if (!isWithin(card.listingCount, match.minListingCount, match.maxListingCount)) return false;
   return isWithin(card.trendPercent[match.trendDays], match.minTrendPercent, match.maxTrendPercent);
 }
@@ -92,13 +96,17 @@ export function pricingRulePrice(
   let result = base * (1 + price.adjustPercent / 100) + price.adjustAmount;
   const floor = price.floorInput ? inputValue(price.floorInput, card, currency) : null;
   if (floor != null) result = Math.max(result, floor);
-  if (price.minMarginOverCostPercent != null && card.cost != null && card.cost > 0) {
-    result = Math.max(result, card.cost * (1 + price.minMarginOverCostPercent / 100));
-  }
   if (price.minPrice != null) result = Math.max(result, price.minPrice);
   if (price.maxPrice != null) result = Math.min(result, price.maxPrice);
-  const rounded = roundPriceUp(result, price.rounding);
-  return rounded > 0 ? rounded : null;
+  const costFloor =
+    price.minMarginOverCostPercent != null && card.cost != null && card.cost > 0
+      ? card.cost * (1 + price.minMarginOverCostPercent / 100)
+      : 0;
+  const rounded = roundPriceUp(Math.max(result, costFloor), price.rounding);
+  const highestPrice =
+    price.maxPrice == null ? rounded : Math.max(price.maxPrice, roundPriceUp(costFloor, "none"));
+  const capped = Math.min(rounded, highestPrice);
+  return capped > 0 ? capped : null;
 }
 
 export function evaluatePricingRules(

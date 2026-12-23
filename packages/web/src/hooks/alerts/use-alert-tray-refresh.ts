@@ -19,6 +19,7 @@ export function useAlertTrayRefresh(): AlertTrayRefresh {
         [MY_CARD_RESERVATIONS_QUERY_KEY],
         cardReservationsKeys.root(),
         [...businessKeys.root(), "autoRepriceAlert"],
+        businessKeys.priceWarningsRoot(),
       ];
       await Promise.all(queryKeys.map((queryKey) => queryClient.refetchQueries({ queryKey })));
       return queryKeys.every((queryKey) =>

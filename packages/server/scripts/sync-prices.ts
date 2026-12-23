@@ -15,6 +15,7 @@ import {
   sendPlatformDiscordNotification,
 } from "../src/lib/discord";
 import type { PriceSyncSummary } from "../src/lib/interfaces/discord";
+import { checkPriceWarningsAfterPriceSync } from "../src/lib/price-warnings";
 import { repriceOrgsWithAutoReprice } from "../src/lib/reprice";
 import { syncTcgplayerPrices } from "../src/lib/tcgplayer-price-sync";
 import { syncGameFoilTypesFromTcgplayer } from "../src/lib/tcgplayer-foil-types";
@@ -209,6 +210,14 @@ async function run(): Promise<boolean> {
       await repriceOrgsWithAutoReprice(log);
     } catch (err) {
       console.error("[sync-prices] Auto-reprice failed:", err);
+      ok = false;
+    }
+  }
+  if (pulled) {
+    try {
+      await checkPriceWarningsAfterPriceSync(log);
+    } catch (err) {
+      console.error("[sync-prices] Price warnings failed:", err);
       ok = false;
     }
   }

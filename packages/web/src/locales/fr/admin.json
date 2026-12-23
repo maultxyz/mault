@@ -1425,6 +1425,10 @@
       "overlappingRoutes": {
         "name": "Vitesse démentielle",
         "description": "Un réglage par trieuse (Calibrer > Connexion, web ordinateur, web mobile et app) qui garde plusieurs cartes en mouvement à la fois : la carte suivante est alimentée dès que la dernière est tombée sous le module 1, et son trajet commence pendant que la dernière est encore poussée dehors. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0. Désactivé pour chaque trieuse jusqu'à son activation."
+      },
+      "priceWarnings": {
+        "name": "Alertes de prix",
+        "description": "Achat & vente > Prix > Vente reçoit des limites de variation de prix, en pourcentage et en montant. Après la mise à jour nocturne des prix, les cartes au-delà d'une limite affichent une alerte sur la page Prix et dans les notifications, envoient une notification push et peuvent être vérifiées dans une liste filtrée. Web ordinateur, web mobile et app. Les notifications push nécessitent aussi leur propre flag."
       }
     },
     "rolloutAge": {

@@ -13,6 +13,7 @@ import { isBusinessManager, loadBusinessSettings } from "../business-access";
 import {
   PUSH_NOTIFICATION_PICK_PATH_PREFIX,
   PUSH_NOTIFICATION_PRICE_CHANGES_PATH,
+  PUSH_NOTIFICATION_PRICE_WARNINGS_PATH,
   PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_RESERVATIONS_PATH,
   PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX,
@@ -196,6 +197,18 @@ export function notifySorterAlert(orgId: string, alertTitle: string, sorterName:
       },
       { requiredPermission: null },
     ),
+  );
+}
+
+export function notifyPriceWarnings(orgId: string, cardCount: number): Promise<void> {
+  return notifyOrgMembers(
+    orgId,
+    {
+      kind: "priceWarnings",
+      event: { type: "priceWarnings", cardCount },
+      data: { kind: "priceWarnings", orgId, path: PUSH_NOTIFICATION_PRICE_WARNINGS_PATH },
+    },
+    { requiredPermission: "viewActivity", requiredFlags: ["priceWarnings"] },
   );
 }
 

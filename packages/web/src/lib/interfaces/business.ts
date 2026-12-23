@@ -2,6 +2,7 @@ import type { ValueChange } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
+  PriceWarning,
   SalesChannel,
   SoldSalesChannel,
 } from "@magic-vault/shared";
@@ -490,7 +491,31 @@ export interface PriceChangePriceCellProps {
 }
 
 export interface PriceChangeAmountCellProps {
-  change: CardSellPriceChange;
+  change: Pick<CardSellPriceChange, "previousPrice" | "nextPrice" | "currency">;
+}
+
+export interface PriceWarningSettingsFieldsProps {
+  control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+}
+
+export interface PriceWarningReportProps {
+  onShowAllChanges: (() => void) | null;
+}
+
+export interface PriceWarningsCalloutProps {
+  onShowCards: () => void;
+}
+
+export interface PriceWarningListProps {
+  entries: PriceWarning[];
+  isReviewing: boolean;
+  onOpenCard: (card: CollectionCardReference) => void;
+  onMarkReviewed: ((warning: PriceWarning) => void) | null;
+}
+
+export interface PriceWarningSellPriceProps {
+  warning: PriceWarning;
 }
 
 export interface PriceChangeMobileListProps {

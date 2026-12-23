@@ -12,6 +12,8 @@ export const PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX = "/sent-trade-offer
 export const PUSH_NOTIFICATION_PICK_PATH_PREFIX = "/business/order/";
 export const PUSH_NOTIFICATION_PRICE_CHANGES_PATH = "/business/pricing?tab=changes";
 
+export const PUSH_NOTIFICATION_PRICE_WARNINGS_PATH = "/business/pricing?tab=changes&attention=1";
+
 export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
   en: {
     tradeOfferReceived: {
@@ -43,6 +45,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       title: "Prices updated",
       body: "Automatic repricing changed {cardCount} sell prices.",
       bodyForOne: "Automatic repricing changed 1 sell price.",
+    },
+    priceWarnings: {
+      title: "Price warning",
+      body: "{cardCount} cards changed in price by more than your limit.",
+      bodyForOne: "1 card changed in price by more than your limit.",
     },
   },
   de: {
@@ -76,6 +83,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       body: "Die automatische Neubepreisung hat {cardCount} Verkaufspreise geändert.",
       bodyForOne: "Die automatische Neubepreisung hat 1 Verkaufspreis geändert.",
     },
+    priceWarnings: {
+      title: "Preiswarnung",
+      body: "Der Preis von {cardCount} Karten hat sich stärker geändert als dein Grenzwert.",
+      bodyForOne: "Der Preis von 1 Karte hat sich stärker geändert als dein Grenzwert.",
+    },
   },
   fr: {
     tradeOfferReceived: {
@@ -107,6 +119,11 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       title: "Prix mis à jour",
       body: "Le recalcul automatique a modifié {cardCount} prix de vente.",
       bodyForOne: "Le recalcul automatique a modifié 1 prix de vente.",
+    },
+    priceWarnings: {
+      title: "Alerte de prix",
+      body: "Le prix de {cardCount} cartes a varié au-delà de votre limite.",
+      bodyForOne: "Le prix de 1 carte a varié au-delà de votre limite.",
     },
   },
 };

@@ -360,6 +360,31 @@ export const autoRepriceAlertViews = pgTable(
   ],
 ).enableRLS();
 
+export const cardPriceWatches = pgTable(
+  "card_price_watches",
+  {
+    collectionCardId: integer("collection_card_id")
+      .primaryKey()
+      .references(() => collectionCards.id, { onDelete: "cascade" }),
+    orgId: text("org_id").notNull(),
+    pricedAs: text("priced_as").notNull(),
+    currency: text("currency").notNull(),
+    reviewedPrice: doublePrecision("reviewed_price"),
+    currentPrice: doublePrecision("current_price"),
+    reviewedSellPrice: doublePrecision("reviewed_sell_price"),
+    currentSellPrice: doublePrecision("current_sell_price"),
+    warnedAt: timestamp("warned_at"),
+  },
+  (table) => [
+    index("card_price_watches_org_warned_idx").on(table.orgId, table.warnedAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {

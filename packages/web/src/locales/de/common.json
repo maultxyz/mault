@@ -64,6 +64,11 @@
       "refresh": "Benachrichtigungen aktualisieren",
       "refreshed": "Benachrichtigungen aktualisiert",
       "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden"
+    },
+    "priceWarnings": {
+      "message_one": "Der Preis von {{count}} Karte hat sich stärker geändert als dein Grenzwert.",
+      "message_other": "Der Preis von {{count}} Karten hat sich stärker geändert als dein Grenzwert.",
+      "view": "Karten anzeigen"
     }
   },
   "breadcrumb": {
@@ -478,7 +483,8 @@
     "pricingInputsRequired": "Wähle einen Ausgangspreis.",
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
     "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
-    "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein."
+    "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein.",
+    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",

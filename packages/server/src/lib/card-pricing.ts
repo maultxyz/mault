@@ -1,5 +1,6 @@
 import {
   cardSellPrice,
+  type PriceLabelRoundingMode,
   FALLBACK_PRICING_RULE_ID,
   sellPricingRules,
   INTAKE_LOT_STATUSES,
@@ -15,6 +16,7 @@ import type { db, Transaction } from "../db";
 import { collectionCards, intakeLots } from "../db/schema";
 import { loadBusinessSettings } from "./business-access";
 import { scannedCardPriceSql } from "./card-price-sql";
+import type { AdjustedMarketPriceOptions } from "./interfaces/card-pricing";
 import { loadOrgPricing } from "./price-source";
 import { uuidArraySql } from "./sql-arrays";
 import { toBuySourceType } from "./intake";
@@ -30,11 +32,65 @@ export async function loadSellPriceConfig(
   return (await loadBusinessSettings(runner, orgId)).sell;
 }
 
-function fallbackAdjustmentOf(config: SellPriceConfig): { percent: number; amount: number } {
+function roundedUpCentsSql(cents: SQL, rounding: PriceLabelRoundingMode): SQL {
+  switch (rounding) {
+    case "quarter":
+      return sql`CEIL(${cents} / 25) * 25`;
+    case "whole":
+      return sql`CEIL(${cents} / 100) * 100`;
+    case "ninetyNine":
+      return sql`CEIL((${cents} + 1) / 100) * 100 - 1`;
+    case "none":
+      return cents;
+  }
+}
+
+function adjustedMarketPriceSql(
+  marketPrice: SQL,
+  adjustedPrice: (market: SQL) => SQL,
+  { rounding, maxPrice, priceWhenNotPositive }: AdjustedMarketPriceOptions,
+): SQL {
+  const market = sql.raw("market_input.market");
+  const cents = sql.raw("adjusted_input.cents");
+  const rounded = sql`${roundedUpCentsSql(cents, rounding)}`;
+  const capped = maxPrice == null ? rounded : sql`LEAST(${rounded}, ROUND(${maxPrice}::numeric * 100))`;
+  return sql`(
+    SELECT CASE
+      WHEN adjusted_input.market IS NULL THEN NULL
+      WHEN adjusted_input.cents > 0 THEN ((${capped}) / 100)::float8
+      ELSE ${priceWhenNotPositive === "market" ? sql`adjusted_input.market` : sql`0::float8`}
+    END
+    FROM (
+      SELECT market_input.market, ROUND((${adjustedPrice(market)})::numeric * 100) AS cents
+      FROM (SELECT (${marketPrice})::float8 AS market OFFSET 0) market_input
+      OFFSET 0
+    ) adjusted_input
+  )`;
+}
+
+function fallbackSellPriceSql(marketPrice: SQL, config: SellPriceConfig): SQL {
   const { price } = config.fallbackRule;
-  return price.inputs[0] === "orgMarket"
-    ? { percent: price.adjustPercent, amount: price.adjustAmount }
-    : { percent: 0, amount: 0 };
+  if (!price.inputs.includes("orgMarket")) return marketPrice;
+  const isUnadjusted =
+    price.adjustPercent === 0 &&
+    price.adjustAmount === 0 &&
+    price.minPrice == null &&
+    price.maxPrice == null &&
+    price.rounding === "none";
+  if (isUnadjusted) return marketPrice;
+  return adjustedMarketPriceSql(
+    marketPrice,
+    (market) => {
+      const adjusted = sql`${market} * (1 + ${price.adjustPercent}::float8 / 100.0) + ${price.adjustAmount}::float8`;
+      const floors = [
+        ...(price.floorInput === "orgMarket" ? [market] : []),
+        ...(price.minPrice == null ? [] : [sql`${price.minPrice}::float8`]),
+      ];
+      const raised = floors.length > 0 ? sql`GREATEST(${sql.join([adjusted, ...floors], sql`, `)})` : adjusted;
+      return price.maxPrice == null ? raised : sql`LEAST(${raised}, ${price.maxPrice}::float8)`;
+    },
+    { rounding: price.rounding, maxPrice: price.maxPrice, priceWhenNotPositive: "market" },
+  );
 }
 
 export function sellPriceSql(
@@ -44,20 +100,24 @@ export function sellPriceSql(
   cardAlias = "cc",
 ): SQL {
   const column = (name: string) => sql.raw(`${cardAlias}.${name}`);
-  const fallback = fallbackAdjustmentOf(config);
   return sql`(CASE
     WHEN ${column("sell_price_fixed")} IS NOT NULL AND ${column("sell_price_currency")} = ${currency}
       THEN ${column("sell_price_fixed")}
     WHEN ${column("sell_markup_percent")} IS NOT NULL
-      THEN ${marketPrice} * (1 + ${column("sell_markup_percent")} / 100.0)
+      THEN ${adjustedMarketPriceSql(
+        marketPrice,
+        (market) => sql`${market} * (1 + ${column("sell_markup_percent")} / 100.0)`,
+        { rounding: config.fallbackRule.price.rounding, maxPrice: null, priceWhenNotPositive: "zero" },
+      )}
     WHEN ${column("rule_sell_price")} IS NOT NULL AND ${column("rule_sell_currency")} = ${currency}
       THEN ${column("rule_sell_price")}
-    ELSE ${marketPrice} * (1 + ${fallback.percent}::float8 / 100.0) + ${fallback.amount}::float8
+    ELSE ${fallbackSellPriceSql(marketPrice, config)}
   END)`;
 }
 
 export function legacyDefaultMarkupPercent(config: SellPriceConfig): number {
-  return fallbackAdjustmentOf(config).percent;
+  const { price } = config.fallbackRule;
+  return price.inputs[0] === "orgMarket" ? price.adjustPercent : 0;
 }
 
 const sellRuleColumns = {

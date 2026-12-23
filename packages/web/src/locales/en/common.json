@@ -64,6 +64,11 @@
       "refresh": "Refresh notifications",
       "refreshed": "Notifications refreshed",
       "refreshFailed": "Couldn't refresh notifications"
+    },
+    "priceWarnings": {
+      "message_one": "{{count}} card changed in price by more than your limit.",
+      "message_other": "{{count}} cards changed in price by more than your limit.",
+      "view": "Show cards"
     }
   },
   "breadcrumb": {
@@ -478,7 +483,8 @@
     "pricingInputsRequired": "Pick a price to start from.",
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
-    "ruleOutputRequired": "Pick a sound or turn on the lights."
+    "ruleOutputRequired": "Pick a sound or turn on the lights.",
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",

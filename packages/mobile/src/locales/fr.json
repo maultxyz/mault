@@ -1914,7 +1914,6 @@
       "emptyTitle": "Vider le bac {{number}}",
       "emptyDescription": "Choisis où sont rangées les cartes que tu as retirées.",
       "noLocation": "Ne pas les ranger dans un emplacement",
-
       "moveToCollection": "Déplacer les cartes vers cette collection",
       "claimedLocation": "{{name}} (emplacement de ce bac)",
       "emptyAll": "Vider tous les bacs",
@@ -2009,11 +2008,8 @@
     "datePlaceholder": "AAAA-MM-JJ",
     "needCatchAll": "Au moins un bac doit être un bac fourre-tout. Fais d'abord d'un autre bac le bac fourre-tout.",
     "overflowNone": "Pas de débordement",
-
     "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
-
     "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
-
     "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
     "overflowTargetNotice_one": "Ce bac est le débordement du bac {{bins}}. Les cartes arrivent ici quand ce bac est plein, il ne peut donc pas avoir ses propres règles.",
@@ -3203,6 +3199,10 @@
         "autoReprice": {
           "title": "Recalcul automatique",
           "description": "Le recalcul automatique modifie vos prix de vente après la mise à jour nocturne des prix."
+        },
+        "priceWarnings": {
+          "title": "Alertes de prix",
+          "description": "Le prix de cartes varie au-delà de la limite fixée pour votre boutique."
         }
       }
     },
@@ -4929,7 +4929,8 @@
     "pricingInputsRequired": "Choisissez un prix de départ.",
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
-    "ruleOutputRequired": "Choisis un son ou allume les lumières."
+    "ruleOutputRequired": "Choisis un son ou allume les lumières.",
+    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -7297,7 +7298,7 @@
       "off": "Désactivée",
       "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
       "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque passage apparaît dans l'activité.",
-      "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
+      "changedSinceReprice": "Vos règles ou réglages de prix ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
       "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
       "reprice": "Recalculer les prix du stock",
       "saveFirst": "Enregistrez vos modifications avant de recalculer les prix.",
@@ -7450,6 +7451,36 @@
       "loadFailed": "Impossible de charger les changements de prix",
       "loadMore": "Charger plus",
       "noAccess": "Seules les personnes autorisées à voir l'activité commerciale voient les changements de prix."
+    },
+    "priceWarnings": {
+      "heading": "Alertes de prix",
+      "description": "Cartes dont le prix a varié au-delà de votre limite depuis votre dernière vérification. Les plus gros écarts d'abord.",
+      "callout_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
+      "callout_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
+      "showCards": "Voir les cartes",
+      "showAllChanges": "Tous les changements de prix",
+      "markReviewed": "Marquer comme vérifiée",
+      "markCardReviewed": "Marquer {{name}} comme vérifiée",
+      "markAllReviewed": "Tout marquer comme vérifié",
+      "reviewed_one": "{{count}} carte marquée comme vérifiée",
+      "reviewed_other": "{{count}} cartes marquées comme vérifiées",
+      "reviewFailed": "Impossible de marquer les cartes comme vérifiées",
+      "empty": "Aucune carte à vérifier",
+      "emptyDescription": "Les cartes apparaissent ici quand leur prix varie au-delà de votre limite.",
+      "sellPriceLine": "Prix de vente {{price}}",
+      "sellPriceFixedLine": "Prix de vente {{price}}, fixé à la main",
+      "settings": {
+        "heading": "Alertes de prix",
+        "description": "Soyez prévenu quand le prix d'une carte bouge beaucoup, pour le vérifier avant la vente.",
+        "enable": "M'alerter des gros changements de prix",
+        "enableHint": "Les prix sont vérifiés après chaque mise à jour nocturne. Une alerte s'affiche ici et dans vos notifications. Pour une notification push sur votre téléphone, activez Alertes de prix dans les réglages de notifications de l'app.",
+        "percent": "Variation d'au moins (%)",
+        "amount": "Variation d'au moins ({{currency}})",
+        "minPrice": "Ignorer les cartes sous ({{currency}})",
+        "limitsHint": "Indiquez une limite ou les deux. Avec les deux, il suffit qu'une carte en atteigne une. La variation est mesurée depuis le dernier prix vérifié, pour le prix du marché et pour le prix de vente fixé par vos règles."
+      },
+      "marketLine": "Marché {{price}}",
+      "loadFailed": "Impossible de charger les alertes de prix"
     }
   },
   "machines": {

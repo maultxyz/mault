@@ -5,10 +5,14 @@ import {
   type BusinessSettings,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
+import { afterTransactionCommit } from "../../db/after-commit";
 import { orgSettings } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { loadBusinessSettings } from "../../lib/business-access";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { loadOrgPricing } from "../../lib/price-source";
+import { applyPriceWarningSettingsInBackground } from "../../lib/price-warnings";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { revalidateWithEtag } from "../../middleware/etag";
 import { businessQuery, readJson } from "./shared";
 import {
@@ -30,15 +34,22 @@ export const businessSettingsRoute = new Hono<AppEnv>()
     const body = await readJson<BusinessSettings>(c);
     const buylist = toBuylistConfig(body.buylist);
     const permissions = toBusinessPermissions(body.permissions);
+    const arePriceWarningsEnabled = isFeatureEnabled("priceWarnings", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const storedSell = (await loadBusinessSettings(tx, orgId)).sell;
-      const sell =
+      const mergedSell =
         body.sell === undefined
           ? storedSell
           : mergeSellPriceConfigUpdate(storedSell, body.sell, new Date());
+      const sell = arePriceWarningsEnabled
+        ? mergedSell
+        : { ...mergedSell, priceWarnings: storedSell.priceWarnings };
       const values = {
         buylistConfig: buylist,
         sellConfig: sell,
@@ -52,6 +63,10 @@ export const businessSettingsRoute = new Hono<AppEnv>()
       await logActivity(audit, {
         action: "business.settings",
       });
+      if (JSON.stringify(sell.priceWarnings) !== JSON.stringify(storedSell.priceWarnings)) {
+        const check = { orgId, settings: sell.priceWarnings, pricing: await loadOrgPricing(tx, orgId) };
+        afterTransactionCommit(tx, () => applyPriceWarningSettingsInBackground(check));
+      }
       return { success: true, data: { buylist, sell, permissions } };
     });
   });

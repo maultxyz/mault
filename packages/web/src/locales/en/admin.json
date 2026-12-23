@@ -1425,6 +1425,10 @@
       "overlappingRoutes": {
         "name": "Ludicrous speed",
         "description": "A sorter switch (Calibrate > Connection, desktop web, mobile web and the app) that keeps several cards moving at once: the next card is fed as soon as the last one has dropped past module 1, and its route starts while the last one is still being pushed out. Needs firmware 2.17.0 or Pi controller pi-0.5.0. Off for every sorter until switched on."
+      },
+      "priceWarnings": {
+        "name": "Price warnings",
+        "description": "Buy and sell > Pricing > Selling gets limits, in percent and as an amount, for price changes. After the nightly price update, cards past a limit show an alert on the Pricing page and in the notifications, send a push notification and can be reviewed in a filtered list. Desktop web, mobile web and the app. Push notifications also need the push notifications flag."
       }
     },
     "rolloutAge": {

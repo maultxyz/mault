@@ -21,6 +21,10 @@ import type {
   AutoRepriceAlertSeenInput,
   AutoRepriceRun,
   CardPriceChangePage,
+  PriceWarningPage,
+  PriceWarningsReviewedInput,
+  PriceWarningSummary,
+  ReviewedPriceWarnings,
   CardPriceChangeSource,
   BusinessOverview,
   MarketplacePriceUpdates,
@@ -181,6 +185,11 @@ export const businessKeys = {
   ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source, search] as const,
   autoRepriceAlert: (orgId: string | undefined) =>
     [...businessKeys.root(), "autoRepriceAlert", orgId] as const,
+  priceWarningsRoot: () => [...businessKeys.root(), "priceWarnings"] as const,
+  priceWarningSummary: (orgId: string | undefined) =>
+    [...businessKeys.priceWarningsRoot(), "summary", orgId] as const,
+  priceWarnings: (orgId: string | undefined, page: number, search: string) =>
+    [...businessKeys.priceWarningsRoot(), "list", orgId, page, search] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -680,6 +689,34 @@ export const autoRepriceAlertQueryOptions = (orgId: string | undefined, isEnable
 
 export function markAutoRepriceAlertSeen(input: AutoRepriceAlertSeenInput): Promise<Result<null>> {
   return apiPost<Result<null>>("/api/business/auto-reprice-alert/seen", input);
+}
+
+export const priceWarningSummaryQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: businessKeys.priceWarningSummary(orgId),
+    queryFn: () =>
+      apiGet<Result<PriceWarningSummary>>("/api/business/price-warnings/summary").then(unwrap),
+    enabled: !!orgId && isEnabled,
+  });
+
+export const priceWarningsQueryOptions = (orgId: string | undefined, page: number, search: string) =>
+  queryOptions({
+    queryKey: businessKeys.priceWarnings(orgId, page, search),
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page) });
+      if (search) params.set("search", search);
+      return apiGet<Result<PriceWarningPage>>(
+        `/api/business/price-warnings?${params.toString()}`,
+      ).then(unwrap);
+    },
+    enabled: !!orgId,
+    placeholderData: keepPreviousData,
+  });
+
+export function markPriceWarningsReviewed(
+  input: PriceWarningsReviewedInput,
+): Promise<ReviewedPriceWarnings> {
+  return apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input).then(unwrap);
 }
 
 export const accuracyReportQueryOptions = (

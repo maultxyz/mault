@@ -64,6 +64,11 @@
       "refresh": "Actualiser les notifications",
       "refreshed": "Notifications actualisées",
       "refreshFailed": "Impossible d'actualiser les notifications"
+    },
+    "priceWarnings": {
+      "message_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
+      "message_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
+      "view": "Voir les cartes"
     }
   },
   "breadcrumb": {
@@ -478,7 +483,8 @@
     "pricingInputsRequired": "Choisissez un prix de départ.",
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
-    "ruleOutputRequired": "Choisis un son ou allume les lumières."
+    "ruleOutputRequired": "Choisis un son ou allume les lumières.",
+    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
   },
   "memberSeatLock": {
     "title": "Cette organisation dépasse sa limite de membres",

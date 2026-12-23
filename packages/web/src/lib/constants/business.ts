@@ -53,6 +53,8 @@ export const BUSINESS_PRICING_PATH = `${ORDERS_PATH}/pricing`;
 export const BUSINESS_PRICING_TAB_PARAM = "tab";
 export const BUSINESS_PRICING_CHANGES_TAB = "changes";
 export const BUSINESS_PRICING_UPDATES_TAB = "updates";
+export const PRICE_WARNINGS_PARAM = "attention";
+export const PRICE_WARNINGS_PARAM_VALUE = "1";
 export const PRICING_UPDATES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_UPDATES_TAB}`;
 export const SHOP_CATALOGS_PATH = `${ORDERS_PATH}/catalogs`;
 export const SHOP_CATALOG_NEW_PATH = `${SHOP_CATALOGS_PATH}/new`;
@@ -294,6 +296,15 @@ export const PRICE_CHANGES_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
   { barClassName: "w-16" },
 ];
 
+export const PRICE_WARNINGS_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
+  { barClassName: "w-32", className: "flex-[2]" },
+  { barClassName: "w-12", alignsEnd: true },
+  { barClassName: "w-12", alignsEnd: true },
+  { barClassName: "w-16", alignsEnd: true },
+  { barClassName: "w-16", alignsEnd: true },
+  { barClassName: "w-20", alignsEnd: true },
+];
+
 export const STAFF_ACTIVITY_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
   { barClassName: "w-24" },
   { barClassName: "w-20" },
@@ -355,6 +366,7 @@ export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as 
 export const PRICING_RULE_EXTRA_OPTION = "extra";
 export const PRICING_SELLING_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=selling`;
 export const PRICING_CHANGES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_CHANGES_TAB}`;
+export const PRICE_WARNINGS_PATH = `${PRICING_CHANGES_PATH}&${PRICE_WARNINGS_PARAM}=${PRICE_WARNINGS_PARAM_VALUE}`;
 export const PRICING_RULE_PATH_PATTERN = `${BUSINESS_PRICING_PATH}/rules/:ruleId`;
 export const LEGACY_PRICING_RULE_PATH_PATTERN = "/app/settings/pricing/rules/:ruleId";
 

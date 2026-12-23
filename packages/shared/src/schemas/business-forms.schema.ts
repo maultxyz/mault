@@ -21,6 +21,7 @@ import {
 import { BULK_SCAN_IDS_MAX, LIST_SELL_PRICES_MAX_SCAN_IDS } from "../constants/collection-cards.constant";
 import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { formValidationMessage } from "../form-validation";
+import { priceWarningSettingsSchema } from "./price-warnings.schema";
 import { pricingRuleSchema, pricingRulesSchema } from "./pricing-rules.schema";
 import { normalizePickListEntries, parseDecklist } from "../pick-list";
 
@@ -39,6 +40,7 @@ export const sellPriceConfigSchema = z.object({
   rules: pricingRulesSchema,
   fallbackRule: pricingRuleSchema,
   autoRepriceAfterPriceSync: z.boolean(),
+  priceWarnings: priceWarningSettingsSchema,
 });
 
 export const businessSettingsDraftSchema = z.object({

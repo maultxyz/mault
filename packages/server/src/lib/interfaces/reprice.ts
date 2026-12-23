@@ -1,6 +1,11 @@
 import type { db, Transaction } from "../../db";
 import type { AuditRecorder } from "./audit";
-import type { CardPriceChangeSource, PlayingCard } from "@magic-vault/shared";
+import type {
+  CardConditionListingCounts,
+  CardConditionPrices,
+  CardPriceChangeSource,
+  PlayingCard,
+} from "@magic-vault/shared";
 
 export type RepriceCardPriceDetails = Partial<
   Pick<
@@ -13,6 +18,8 @@ export type RepriceCardPriceDetails = Partial<
     | "priceFoilByCondition"
     | "listingCountByCondition"
     | "listingCountFoilByCondition"
+    | "finishPrices"
+    | "stampPrices"
   >
 >;
 
@@ -25,6 +32,8 @@ export interface RepriceCardRow extends Record<string, unknown> {
   card_rarity: string | null;
   card_collector_number: string | null;
   is_foil: boolean | null;
+  foil_type?: string | null;
+  stamp?: string | null;
   condition: string | null;
   copy_language?: string | null;
   sell_markup_percent: number | null;
@@ -45,6 +54,13 @@ export interface RepriceCardRow extends Record<string, unknown> {
   ck_price: number | string | null;
   ck_price_foil: number | string | null;
   details: RepriceCardPriceDetails | null;
+}
+
+export interface TcgplayerCopyPrices {
+  market: number | null;
+  low: number | null;
+  byCondition: CardConditionPrices | undefined;
+  listingCounts: CardConditionListingCounts | undefined;
 }
 
 export interface RepriceRuleUpdate {

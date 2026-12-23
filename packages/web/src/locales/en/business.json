@@ -1421,7 +1421,7 @@
     "moveDown": "Move {{name}} down",
     "autoReprice": "Reprice automatically after the nightly price update",
     "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Every price change shows up in Buy and sell, on the Pricing tab.",
-    "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
+    "changedSinceReprice": "Your rules or price settings changed after the last full reprice. Reprice your inventory to use them.",
     "editOnDesktop": "Rules can be created and edited on a larger screen.",
     "reprice": "Reprice inventory",
     "repriceHint": "See what changes before anything is updated.",
@@ -1628,7 +1628,7 @@
         "minPrice": "Lowest price ({{currency}})",
         "maxPrice": "Highest price ({{currency}})",
         "margin": "Profit over what I paid (%)",
-        "marginHint": "Only applies to cards where you've entered what you paid.",
+        "marginHint": "Only applies to cards where you've entered what you paid. It wins over the highest price.",
         "rounding": "Round prices",
         "floorCost": "Cost",
         "floorCostHint": "What you paid for the card. Cards without a cost are not limited."
@@ -1789,6 +1789,45 @@
       "orderCount_one": "{{count}} order",
       "orderCount_other": "{{count}} orders",
       "averageCardValue": "Avg card {{value}}"
+    }
+  },
+  "priceWarnings": {
+    "heading": "Price warnings",
+    "description": "Cards whose price changed by more than your limit since you last reviewed them. Biggest changes first.",
+    "callout_one": "{{count}} card changed in price by more than your limit.",
+    "callout_other": "{{count}} cards changed in price by more than your limit.",
+    "showCards": "Show cards",
+    "showAllChanges": "All price changes",
+    "markReviewed": "Mark reviewed",
+    "markCardReviewed": "Mark {{name}} as reviewed",
+    "markAllReviewed": "Mark all reviewed",
+    "reviewed_one": "{{count}} card marked as reviewed",
+    "reviewed_other": "{{count}} cards marked as reviewed",
+    "reviewFailed": "Couldn't mark the cards as reviewed",
+    "empty": "No cards need attention",
+    "emptyDescription": "Cards appear here when their price changes by more than your limit.",
+    "sellPriceLine": "Sell price {{price}}",
+    "sellPriceFixedLine": "Sell price {{price}}, set by hand",
+    "settings": {
+      "heading": "Price warnings",
+      "description": "Find out when a card's price moves a lot, so you can check it before it sells.",
+      "enable": "Warn me about big price changes",
+      "enableHint": "Prices are checked after every nightly update. You see an alert here and in your notifications. For a push notification on your phone, turn on Price warnings in the app's notification settings.",
+      "percent": "Change of at least (%)",
+      "amount": "Change of at least ({{currency}})",
+      "minPrice": "Ignore cards under ({{currency}})",
+      "limitsHint": "Fill in one limit or both. With both, a card needs to reach only one. Changes are measured from the price you last reviewed, for both the market price and the sell price your rules set."
+    },
+    "fixedSellPrice": "Set by hand",
+    "noChange": "No change",
+    "foil": "Foil",
+    "noResults": "No matching cards",
+    "columns": {
+      "marketBefore": "Market before",
+      "marketNow": "Market now",
+      "change": "Change",
+      "sellPrice": "Sell price",
+      "actions": "Actions"
     }
   }
 }

@@ -11,7 +11,8 @@ export type PushNotificationEvent =
   | { type: "reservationRequested"; guestName: string; cardCount: number }
   | { type: "marketplaceSale"; orderName: string }
   | { type: "sorterAlert"; alertTitle: string; sorterName: string | null }
-  | { type: "autoRepriced"; cardCount: number };
+  | { type: "autoRepriced"; cardCount: number }
+  | { type: "priceWarnings"; cardCount: number };
 
 export type PushNotificationEventType = PushNotificationEvent["type"];
 

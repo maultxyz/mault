@@ -23,6 +23,8 @@ export interface AlertsSheetProps {
   onOpenPriceUpdates: () => void;
   autoRepriceAlert: AutoRepriceRun | null;
   onOpenPriceChanges: () => void;
+  priceWarningCount: number;
+  onOpenPriceWarnings: () => void;
   onOpenTradeOffer: (guid: string) => void;
   onOpenSentTradeOffer: (guid: string) => void;
   onOpenReservations: () => void;

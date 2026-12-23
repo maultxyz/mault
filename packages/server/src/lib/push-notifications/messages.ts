@@ -53,6 +53,7 @@ function eventPlaceholders(event: PushNotificationEvent): Record<string, string>
         details: event.sorterName ? `${event.sorterName}: ${event.alertTitle}` : event.alertTitle,
       };
     case "autoRepriced":
+    case "priceWarnings":
       return { cardCount: String(event.cardCount) };
   }
 }

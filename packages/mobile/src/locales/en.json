@@ -1914,7 +1914,6 @@
       "emptyTitle": "Empty bin {{number}}",
       "emptyDescription": "Choose where the cards you took out are stored.",
       "noLocation": "Don't store them in a location",
-
       "moveToCollection": "Move cards to this collection",
       "claimedLocation": "{{name}} (this bin's location)",
       "emptyAll": "Empty all bins",
@@ -2009,11 +2008,8 @@
     "datePlaceholder": "YYYY-MM-DD",
     "needCatchAll": "At least one bin must be catch-all. Make another bin the catch-all first.",
     "overflowNone": "Don't overflow",
-
     "emptyIntoCollectionLabel": "When emptied, move cards to",
-
     "emptyIntoCollectionDescription": "Cards stay in the scanned collection while they sit in this bin, so copy counts keep working. When you empty the bin they move to this collection.",
-
     "emptyIntoCollectionNone": "Keep in collection",
     "overflowNoOptions": "No free bins. Clear a bin's rules to use it as an overflow.",
     "overflowTargetNotice_one": "This bin is the overflow for bin {{bins}}. Cards land here when that bin is full, so it can't have rules of its own.",
@@ -3203,6 +3199,10 @@
         "autoReprice": {
           "title": "Automatic repricing",
           "description": "Automatic repricing changes your sell prices after the nightly price update."
+        },
+        "priceWarnings": {
+          "title": "Price warnings",
+          "description": "Cards change in price by more than the limit set for your shop."
         }
       }
     },
@@ -4929,7 +4929,8 @@
     "pricingInputsRequired": "Pick a price to start from.",
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
-    "ruleOutputRequired": "Pick a sound or turn on the lights."
+    "ruleOutputRequired": "Pick a sound or turn on the lights.",
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
   },
   "cardTags": {
     "title": "Tags",
@@ -7297,7 +7298,7 @@
       "off": "Off",
       "autoReprice": "Reprice automatically after the nightly price update",
       "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
-      "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
+      "changedSinceReprice": "Your rules or price settings changed after the last full reprice. Reprice your inventory to use them.",
       "editOnDesktop": "Rules can be created and edited on a larger screen.",
       "reprice": "Reprice inventory",
       "saveFirst": "Save your changes before repricing.",
@@ -7450,6 +7451,36 @@
       "loadFailed": "Couldn't load price changes",
       "loadMore": "Load more",
       "noAccess": "Only people allowed to see business activity can see price changes."
+    },
+    "priceWarnings": {
+      "heading": "Price warnings",
+      "description": "Cards whose price changed by more than your limit since you last reviewed them. Biggest changes first.",
+      "callout_one": "{{count}} card changed in price by more than your limit.",
+      "callout_other": "{{count}} cards changed in price by more than your limit.",
+      "showCards": "Show cards",
+      "showAllChanges": "All price changes",
+      "markReviewed": "Mark reviewed",
+      "markCardReviewed": "Mark {{name}} as reviewed",
+      "markAllReviewed": "Mark all reviewed",
+      "reviewed_one": "{{count}} card marked as reviewed",
+      "reviewed_other": "{{count}} cards marked as reviewed",
+      "reviewFailed": "Couldn't mark the cards as reviewed",
+      "empty": "No cards need attention",
+      "emptyDescription": "Cards appear here when their price changes by more than your limit.",
+      "sellPriceLine": "Sell price {{price}}",
+      "sellPriceFixedLine": "Sell price {{price}}, set by hand",
+      "settings": {
+        "heading": "Price warnings",
+        "description": "Find out when a card's price moves a lot, so you can check it before it sells.",
+        "enable": "Warn me about big price changes",
+        "enableHint": "Prices are checked after every nightly update. You see an alert here and in your notifications. For a push notification on your phone, turn on Price warnings in the app's notification settings.",
+        "percent": "Change of at least (%)",
+        "amount": "Change of at least ({{currency}})",
+        "minPrice": "Ignore cards under ({{currency}})",
+        "limitsHint": "Fill in one limit or both. With both, a card needs to reach only one. Changes are measured from the price you last reviewed, for both the market price and the sell price your rules set."
+      },
+      "marketLine": "Market {{price}}",
+      "loadFailed": "Couldn't load price warnings"
     }
   },
   "machines": {

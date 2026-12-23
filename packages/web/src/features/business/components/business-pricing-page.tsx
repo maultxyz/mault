@@ -14,15 +14,26 @@ import { BusinessTour } from "@/features/business/components/business-tour";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { MarketplacePriceUpdates } from "@/features/business/components/marketplace-price-updates";
 import { PriceChangeReportView } from "@/features/business/components/price-change-report";
+import { PriceWarningReport } from "@/features/business/components/price-warning-report";
+import { PriceWarningsCallout } from "@/features/business/components/price-warnings-callout";
+import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
 import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
 import {
   BuylistSettingsSkeleton,
   PricingRulesSettingsSkeleton,
 } from "@/features/business/components/pricing-settings-skeletons";
 import { PRICING_RULES_TOUR } from "@/features/business/lib/business-tours";
+import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
+import { usePriceChangeHistoryEnabled } from "@/features/business/api/use-price-change-history-enabled";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { BUSINESS_PRICING_DEFAULT_TAB, BUSINESS_PRICING_TAB_PARAM } from "@/lib/constants/business";
+import {
+  BUSINESS_PRICING_CHANGES_TAB,
+  BUSINESS_PRICING_DEFAULT_TAB,
+  BUSINESS_PRICING_TAB_PARAM,
+  PRICE_WARNINGS_PARAM,
+  PRICE_WARNINGS_PARAM_VALUE,
+} from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { BusinessPricingTab } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
@@ -50,10 +61,19 @@ export function BusinessPricingPage() {
     orgDraft.discard();
     businessDraft.discard();
   };
-  const changeTab = (next: BusinessPricingTab) =>
+  const isPriceWarningsEnabled = usePriceWarningsEnabled();
+  const isPriceChangeHistoryEnabled = usePriceChangeHistoryEnabled();
+  const showsPriceWarnings =
+    tab === BUSINESS_PRICING_CHANGES_TAB &&
+    isPriceWarningsEnabled &&
+    (!isPriceChangeHistoryEnabled ||
+      searchParams.get(PRICE_WARNINGS_PARAM) === PRICE_WARNINGS_PARAM_VALUE);
+  const openTab = (next: BusinessPricingTab, onlyPriceWarnings: boolean) =>
     setSearchParams(
       (params) => {
         params.set(BUSINESS_PRICING_TAB_PARAM, next);
+        if (onlyPriceWarnings) params.set(PRICE_WARNINGS_PARAM, PRICE_WARNINGS_PARAM_VALUE);
+        else params.delete(PRICE_WARNINGS_PARAM);
         return params;
       },
       { replace: true },
@@ -76,10 +96,19 @@ export function BusinessPricingPage() {
             label={t("pricingPage.tabsLabel")}
             items={tabs.map((key) => ({ key, label: t(`pricingPage.tabs.${key}`) }))}
             value={tab}
-            onChange={changeTab}
+            onChange={(next) => openTab(next, false)}
           />
         </div>
-        {tab === "changes" ? (
+        {!showsPriceWarnings && (
+          <PriceWarningsCallout onShowCards={() => openTab(BUSINESS_PRICING_CHANGES_TAB, true)} />
+        )}
+        {showsPriceWarnings ? (
+          <PriceWarningReport
+            onShowAllChanges={
+              isPriceChangeHistoryEnabled ? () => openTab(BUSINESS_PRICING_CHANGES_TAB, false) : null
+            }
+          />
+        ) : tab === BUSINESS_PRICING_CHANGES_TAB ? (
           <PriceChangeReportView />
         ) : tab === "updates" ? (
           <SettingsSections>
@@ -106,6 +135,14 @@ export function BusinessPricingPage() {
                     hasUnsavedChanges={businessDraft.isDirty}
                   />
                 )}
+              </SettingsSection>
+            )}
+            {tab === "selling" && isPriceWarningsEnabled && !businessDraft.isLoading && (
+              <SettingsSection
+                heading={t("priceWarnings.settings.heading")}
+                description={t("priceWarnings.settings.description")}
+              >
+                <PriceWarningSettingsFields control={businessDraft.control} disabled={businessDisabled} />
               </SettingsSection>
             )}
             {tab === "buying" && (
