@@ -605,6 +605,14 @@ export function BinConfigsProvider({
         return;
       }
       rememberBinsEmptiedHere([binNumber], emptiedAt);
+      if (result.movedToCollectionCount) {
+        toast.success(
+          t("useBinConfigs.toasts.cardsMovedToCollection", {
+            count: result.movedToCollectionCount,
+          }),
+        );
+        void queryClient.invalidateQueries({ queryKey: ["collections"] });
+      }
       if (result.assignedCount) {
         toast.success(
           t("useBinConfigs.toasts.cardsStored", {

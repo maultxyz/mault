@@ -197,6 +197,10 @@
       "resortModeFailed": "Failed to update re-sort",
       "cardsStored_one": "Stored {{count}} card",
       "cardsStored_other": "Stored {{count}} cards",
+
+      "cardsMovedToCollection_one": "Moved {{count}} card to the collection",
+
+      "cardsMovedToCollection_other": "Moved {{count}} cards to the collection",
       "matchGamesFailed": "Failed to update games",
       "fillLocationsFailed": "Failed to update storage locations",
       "nextFillLocation": "Bin {{bin}} now fills {{location}}",

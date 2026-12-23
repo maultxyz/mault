@@ -1914,6 +1914,8 @@
       "emptyTitle": "Fach {{number}} leeren",
       "emptyDescription": "Wähle, wo die herausgenommenen Karten gelagert werden.",
       "noLocation": "Nicht an einem Lagerort ablegen",
+
+      "moveToCollection": "Karten in diese Sammlung verschieben",
       "claimedLocation": "{{name}} (Lagerort dieses Fachs)",
       "emptyAll": "Alle Fächer leeren",
       "emptyAllTitle": "Alle Fächer leeren?",

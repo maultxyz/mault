@@ -1914,6 +1914,8 @@
       "emptyTitle": "Empty bin {{number}}",
       "emptyDescription": "Choose where the cards you took out are stored.",
       "noLocation": "Don't store them in a location",
+
+      "moveToCollection": "Move cards to this collection",
       "claimedLocation": "{{name}} (this bin's location)",
       "emptyAll": "Empty all bins",
       "emptyAllTitle": "Empty all bins?",

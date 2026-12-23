@@ -40,7 +40,8 @@ export function BinStatusMeter() {
   const canResetAutoAssignedRules = !!sets.find((set) => set.isActive)
     ?.autoAssignField;
 
-  if (levels.length === 0 || !isSorterConnected) return null;
+  if (levels.length === 0 || (!isSorterConnected && summary.totalCards === 0))
+    return null;
 
   const toggleCollapsed = () => setExpanded(!expanded);
 

@@ -8,8 +8,13 @@ import {
   findEmptiedBinCardsToMove,
   isBinEmptyIntoCollectionEnabledFor,
   moveEmptiedBinCards,
+  resolveEmptyIntoCollectionId,
   targetCollectionIdsOfBin,
 } from "../../lib/bin-empty-into-collection";
+import {
+  INVALID_EMPTY_INTO_COLLECTION,
+  INVALID_EMPTY_INTO_COLLECTION_MESSAGE,
+} from "../../lib/constants/bin-empty-into-collection";
 import { assignBinToLocation } from "../../lib/storage-locations";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
@@ -30,7 +35,12 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Invalid bin number." }, 400);
     }
     const gameGuid = c.req.query("gameGuid");
-    const { locationGuid: requestedLocationGuid, collectionGuid, storeInClaimedLocation = false } =
+    const {
+      locationGuid: requestedLocationGuid,
+      collectionGuid,
+      storeInClaimedLocation = false,
+      moveToCollectionGuid,
+    } =
       await c.req.json<EmptyBinOptions>().catch((): EmptyBinOptions => ({}));
     if ((requestedLocationGuid || storeInClaimedLocation) && !collectionGuid) {
       return c.json(
@@ -43,10 +53,22 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
       const gameId = await resolveGameId(tx, gameGuid);
       const activeBinSet = await tx.query.binSets.findFirst({
         where: (t) => activeBinSetWhere(t, orgId, gameId),
-        columns: { id: true },
+        columns: { id: true, gameId: true },
       });
       if (!activeBinSet)
         return { message: "No active set found.", success: false };
+
+      const requestedTargetCollectionId =
+        movesIntoCollections && typeof moveToCollectionGuid === "string"
+          ? await resolveEmptyIntoCollectionId(
+              tx,
+              orgId,
+              activeBinSet.gameId,
+              moveToCollectionGuid,
+            )
+          : null;
+      if (requestedTargetCollectionId === INVALID_EMPTY_INTO_COLLECTION)
+        return { message: INVALID_EMPTY_INTO_COLLECTION_MESSAGE, success: false };
 
       const collection = collectionGuid
         ? await tx.query.collections.findFirst({
@@ -109,6 +131,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
             binSetId: activeBinSet.id,
             binNumbers: [binNumber],
             sourceCollectionId: collection?.id,
+            targetCollectionId: requestedTargetCollectionId,
           })
         : [];
       const movedToCollectionCount = await moveEmptiedBinCards(

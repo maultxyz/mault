@@ -1914,6 +1914,8 @@
       "emptyTitle": "Vider le bac {{number}}",
       "emptyDescription": "Choisis où sont rangées les cartes que tu as retirées.",
       "noLocation": "Ne pas les ranger dans un emplacement",
+
+      "moveToCollection": "Déplacer les cartes vers cette collection",
       "claimedLocation": "{{name}} (emplacement de ce bac)",
       "emptyAll": "Vider tous les bacs",
       "emptyAllTitle": "Vider tous les bacs ?",

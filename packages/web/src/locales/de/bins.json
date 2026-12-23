@@ -197,6 +197,10 @@
       "resortModeFailed": "Neusortierung konnte nicht aktualisiert werden",
       "cardsStored_one": "{{count}} Karte eingelagert",
       "cardsStored_other": "{{count}} Karten eingelagert",
+
+      "cardsMovedToCollection_one": "{{count}} Karte in die Sammlung verschoben",
+
+      "cardsMovedToCollection_other": "{{count}} Karten in die Sammlung verschoben",
       "matchGamesFailed": "Spiele konnten nicht aktualisiert werden",
       "fillLocationsFailed": "Lagerorte konnten nicht aktualisiert werden",
       "nextFillLocation": "Fach {{bin}} füllt jetzt {{location}}",

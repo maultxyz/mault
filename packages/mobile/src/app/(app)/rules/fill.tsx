@@ -23,7 +23,12 @@ import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { binCountsQueryOptions } from "@/features/scanner/api/bin-counts";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
-import { EMPTY_BIN_CLAIMED_LOCATION_OPTION, EMPTY_BIN_NO_LOCATION_OPTION } from "@/lib/constants/rules";
+import {
+  EMPTY_BIN_CLAIMED_LOCATION_OPTION,
+  EMPTY_BIN_COLLECTION_OPTION_PREFIX,
+  EMPTY_BIN_NO_LOCATION_OPTION,
+} from "@/lib/constants/rules";
+import { useBinEmptyIntoCollection } from "@/features/rules/api/use-bin-empty-into-collection";
 import type { EmptyBinRequest } from "@/lib/interfaces/rules";
 import { errorMessageWithReason } from "@/lib/error-reason";
 import { privateTitleIcon } from "@/lib/private-title-icon";
@@ -39,6 +44,10 @@ export default function BinFillScreen() {
   const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage));
   const counts = useQuery(binCountsQueryOptions(collection?.guid, bins));
   const [emptyingBin, setEmptyingBin] = useState<BinConfig | null>(null);
+  const emptyIntoCollection = useBinEmptyIntoCollection(gameGuid);
+  const targetCollections = emptyIntoCollection.collections.filter(
+    (candidate) => candidate.guid !== collection?.guid,
+  );
   const countOf = (binNumber: number) => counts.data?.find((entry) => entry.binNumber === binNumber)?.count ?? 0;
   const filledBins = bins.filter((bin) => countOf(bin.binNumber) > 0);
   const storesInLocations = storesEmptiedBinCards(activeSet);
@@ -52,8 +61,10 @@ export default function BinFillScreen() {
 
   const emptyOne = useMutation({
     mutationFn: ({ binNumber, options }: EmptyBinRequest) => emptyBin(binNumber, gameGuid, options),
-    onSuccess: (_result, { binNumber }) =>
-      showToast({ message: t("rules.fill.emptied", { number: binNumber }), tone: "success" }),
+    onSuccess: (_result, { binNumber, options }) => {
+      showToast({ message: t("rules.fill.emptied", { number: binNumber }), tone: "success" });
+      if (options?.moveToCollectionGuid) void queryClient.invalidateQueries({ queryKey: ["collections"] });
+    },
     onError: (error) => showToast({ message: errorMessageWithReason(t("scan.emptyBin.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
@@ -109,6 +120,12 @@ export default function BinFillScreen() {
               .filter((location) => location.guid !== emptyingBin.claimedStorageLocation?.guid)
               .map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))
           : []),
+        ...targetCollections.map((candidate) => ({
+          value: `${EMPTY_BIN_COLLECTION_OPTION_PREFIX}${candidate.guid}`,
+          label: candidate.name,
+          description: t("rules.fill.moveToCollection"),
+          titleIcon: privateTitleIcon(candidate, t),
+        })),
       ]
     : [];
   const confirmEmptyBin = (bin: BinConfig, value: string, targetLabel: string) => {
@@ -125,6 +142,11 @@ export default function BinFillScreen() {
               options:
                 value === EMPTY_BIN_NO_LOCATION_OPTION
                   ? {}
+                  : value.startsWith(EMPTY_BIN_COLLECTION_OPTION_PREFIX)
+                    ? {
+                        collectionGuid: collection?.guid,
+                        moveToCollectionGuid: value.slice(EMPTY_BIN_COLLECTION_OPTION_PREFIX.length),
+                      }
                   : value === EMPTY_BIN_CLAIMED_LOCATION_OPTION
                     ? { collectionGuid: collection?.guid, storeInClaimedLocation: true }
                     : { collectionGuid: collection?.guid, locationGuid: value },

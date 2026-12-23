@@ -101,6 +101,7 @@ export interface BinModeDraft {
 export interface EmptyBinResultExtras {
   assignedCount?: number;
   storedLocationGuid?: string | null;
+  movedToCollectionCount?: number;
 }
 
 export interface ChaosConfig {

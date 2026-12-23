@@ -204,6 +204,7 @@ export interface EmptyBinOptions {
   locationGuid?: string;
   collectionGuid?: string;
   storeInClaimedLocation?: boolean;
+  moveToCollectionGuid?: string;
 }
 
 export interface StorageLocationExportSummary {

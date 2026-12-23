@@ -48,6 +48,7 @@ export async function findEmptiedBinCardsToMove(
     binSetId: number;
     binNumbers: number[];
     sourceCollectionId?: number | null;
+    targetCollectionId?: number | null;
   },
 ): Promise<EmptiedBinCardsMove[]> {
   if (input.binNumbers.length === 0) return [];
@@ -60,7 +61,7 @@ export async function findEmptiedBinCardsToMove(
       target.id AS target_collection_id, target.guid::text AS target_collection_guid,
       array_agg(cc.guid::text) AS scan_ids
     FROM bins b
-    JOIN collections target ON target.id = b.empty_into_collection_id
+    JOIN collections target ON target.id = COALESCE(${input.targetCollectionId ?? null}::int, b.empty_into_collection_id)
       AND target.org_id = ${input.orgId} AND target.is_deleted = false
     JOIN collection_cards cc ON cc.org_id = ${input.orgId}
       AND cc.bin_number = b.bin_number
