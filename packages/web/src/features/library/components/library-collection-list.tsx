@@ -40,6 +40,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 function parseCollectionSort(stored: string | null): LibraryCollectionSort {
   return LIBRARY_COLLECTION_SORTS.find((sort) => sort === stored) ?? "recent";
@@ -237,7 +238,10 @@ export function LibraryCollectionList() {
                 )}
                 <span className="flex w-10 shrink-0 justify-center">{rowLeading(collection)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">{collection.name}</span>
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="truncate">{collection.name}</span>
+                    <PrivateLockIcon isPrivate={collection.isPrivate} />
+                  </span>
                   <span className="block truncate text-xs font-normal text-foreground/70">
                     {[
                       lock ? (isOwn ? t("live.yourSession") : t("live.scanning")) : isActive ? tCollections("page.activeBadge") : null,

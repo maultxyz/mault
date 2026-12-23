@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
+import { Icon } from "@/components/ui/icon";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { CollectionPreviewFan } from "@/features/collections/components/collection-preview-fan";
@@ -14,6 +15,7 @@ import type { HomeCollectionRowProps } from "@/lib/interfaces/ui";
 
 export function HomeCollectionRow({
   name,
+  isPrivate = false,
   subtitle,
   caption,
   value,
@@ -41,7 +43,13 @@ export function HomeCollectionRow({
       <Pressable
         accessibilityRole={checked === undefined ? "button" : "checkbox"}
         accessibilityState={checked === undefined ? undefined : { checked }}
-        accessibilityLabel={[name, subtitle, caption, trailing ? trailingAccessibilityLabel : (exactValue ?? value)]
+        accessibilityLabel={[
+          name,
+          isPrivate ? t("collections.private") : null,
+          subtitle,
+          caption,
+          trailing ? trailingAccessibilityLabel : (exactValue ?? value),
+        ]
           .filter(Boolean)
           .join(", ")}
         onPress={onPress}
@@ -70,9 +78,12 @@ export function HomeCollectionRow({
           )}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <AppText weight="medium" numberOfLines={1}>
-            {name}
-          </AppText>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+            <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {name}
+            </AppText>
+            {isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+          </View>
           <AppText size="xs" tone="secondary" numberOfLines={1}>
             {subtitle}
           </AppText>

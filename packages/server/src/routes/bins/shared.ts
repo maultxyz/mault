@@ -213,6 +213,9 @@ function toBinConfig(
         ? undefined
         : fillLocations.get(bin.claimedStorageLocationId),
     ),
+    ...(bin.emptyIntoCollection && !bin.emptyIntoCollection.isDeleted
+      ? { emptyIntoCollectionGuid: bin.emptyIntoCollection.guid }
+      : {}),
   };
 }
 
@@ -355,6 +358,9 @@ const binSetQuery = {
         repackPriority: true,
         claimedStorageLocationId: true,
       },
+      with: {
+        emptyIntoCollection: { columns: { guid: true, isDeleted: true } },
+      },
     },
     game: {
       columns: { guid: true, key: true, name: true },
@@ -403,6 +409,7 @@ export async function loadBinConfigs(
   const rows = await tx.query.bins.findMany({
     where: (t, { eq, and }) => and(eq(t.binSet, binSetId), eq(t.isDeleted, false)),
     columns: binSetQuery.with.bins.columns,
+    with: binSetQuery.with.bins.with,
   });
   const emptiedTimes = await loadBinEmptiedTimes(tx, orgId);
   const claimedLocations = await loadFillLocations(

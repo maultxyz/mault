@@ -28,7 +28,7 @@ import type {
   TcgplayerListingDraft,
   TcgplayerPricesSentResult,
 } from "./interfaces/tcgplayer-listings";
-import { inventoryCardSql } from "./inventory-sql";
+import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
   isListedOnMarketplaceSql,
@@ -59,6 +59,7 @@ async function loadListableCardStates(
         OR ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, TCGPLAYER_MARKETPLACE_KEY)}
       )
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
       AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}
   `);

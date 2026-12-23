@@ -442,6 +442,9 @@ export * from "./constants/status-messages.constant";
 export * from "./schemas/status-messages.schema";
 export * from "./status-messages";
 export * from "./card-tags";
+export * from "./private-inventory";
+export * from "./constants/private-inventory.constant";
+export * from "./interfaces/private-inventory.interface";
 
 export * from "./serial-route";
 export * from "./module-one-clearance";

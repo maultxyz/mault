@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
+import { OrderListContextMenu } from "@/features/business/components/order-list-context-menu";
 import { StatusBadge } from "@/features/business/components/status-badge";
 import { formatDay } from "@/features/business/lib/format";
 import { BUSINESS_LIST_SKELETON_COUNT } from "@/lib/constants/business";
@@ -84,64 +85,66 @@ export function OrderList({
                 />
               </span>
             )}
-            <Button
-              variant={order.guid === selectedGuid ? "selected" : "ghost"}
-              aria-current={order.guid === selectedGuid || undefined}
-              className="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-0.5 p-2 text-start max-md:h-auto max-md:gap-1 max-md:p-3"
-              onClick={() => onSelect(order.guid)}
-            >
-              <span className="flex w-full items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                  {order.name}
+            <OrderListContextMenu order={order}>
+              <Button
+                variant={order.guid === selectedGuid ? "selected" : "ghost"}
+                aria-current={order.guid === selectedGuid || undefined}
+                className="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-0.5 p-2 text-start max-md:h-auto max-md:gap-1 max-md:p-3"
+                onClick={() => onSelect(order.guid)}
+              >
+                <span className="flex w-full items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    {order.name}
+                  </span>
+                  {order.revenue != null && (
+                    <span className="shrink-0 text-sm font-medium tabular-nums">
+                      {format(order.revenue)}
+                    </span>
+                  )}
+                  <StatusBadge status={order.status} />
                 </span>
-                {order.revenue != null && (
-                  <span className="shrink-0 text-sm font-medium tabular-nums">
-                    {format(order.revenue)}
+                <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
+                  <span>
+                    {order.status === "open" && order.allocated > 0
+                      ? [
+                          t("orders.pickedOf", {
+                            picked: order.picked,
+                            allocated: order.allocated,
+                          }),
+                          order.allocated < order.quantity
+                            ? t("orders.allocatedOf", {
+                                allocated: order.allocated,
+                                quantity: order.quantity,
+                              })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : t("orders.allocatedOf", {
+                          allocated: order.allocated,
+                          quantity: order.quantity,
+                        })}
+                  </span>
+                  <span>{formatDay(order.createdAt)}</span>
+                </span>
+                {order.status === "open" && order.allocated > 0 && (
+                  <Progress
+                    value={order.picked}
+                    max={order.allocated}
+                    size="sm"
+                    decorative
+                    className="w-full"
+                  />
+                )}
+                {order.status === "open" && order.assignedToUserId !== undefined && (
+                  <span className="w-full truncate text-xs text-foreground/70">
+                    {order.assignedToName
+                      ? t("orders.assignment.rowAssignee", { name: order.assignedToName })
+                      : t("orders.assignment.rowUnassigned")}
                   </span>
                 )}
-                <StatusBadge status={order.status} />
-              </span>
-              <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
-                <span>
-                  {order.status === "open" && order.allocated > 0
-                    ? [
-                        t("orders.pickedOf", {
-                          picked: order.picked,
-                          allocated: order.allocated,
-                        }),
-                        order.allocated < order.quantity
-                          ? t("orders.allocatedOf", {
-                              allocated: order.allocated,
-                              quantity: order.quantity,
-                            })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : t("orders.allocatedOf", {
-                        allocated: order.allocated,
-                        quantity: order.quantity,
-                      })}
-                </span>
-                <span>{formatDay(order.createdAt)}</span>
-              </span>
-              {order.status === "open" && order.allocated > 0 && (
-                <Progress
-                  value={order.picked}
-                  max={order.allocated}
-                  size="sm"
-                  decorative
-                  className="w-full"
-                />
-              )}
-              {order.status === "open" && order.assignedToUserId !== undefined && (
-                <span className="w-full truncate text-xs text-foreground/70">
-                  {order.assignedToName
-                    ? t("orders.assignment.rowAssignee", { name: order.assignedToName })
-                    : t("orders.assignment.rowUnassigned")}
-                </span>
-              )}
-            </Button>
+              </Button>
+            </OrderListContextMenu>
           </div>
         ))}
       </div>

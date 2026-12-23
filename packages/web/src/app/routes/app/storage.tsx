@@ -86,6 +86,7 @@ import { useCallback, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 function DesktopStoragePage() {
   const { t } = useTranslation("storage");
@@ -390,9 +391,12 @@ function DesktopStoragePage() {
                 ref={setLocationHeaderElement}
                 className="sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-1.5 border-b bg-background/95 p-2 pl-4 md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
                 <div className="mr-auto min-w-0">
-                  <h2 className={cn(PAGE_TITLE_CLASS, "truncate")}>
-                    {selected.name}
-                  </h2>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <h2 className={cn(PAGE_TITLE_CLASS, "min-w-0 truncate")}>
+                      {selected.name}
+                    </h2>
+                    <PrivateLockIcon isPrivate={selected.isPrivate} className="size-4" />
+                  </div>
                   <p className="text-xs tabular-nums text-foreground/70">
                     {[
                       t("page.summary", {
@@ -461,8 +465,8 @@ function DesktopStoragePage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      aria-label={t("page.rename")}
-                      title={t("page.rename")}
+                      aria-label={t("page.edit")}
+                      title={t("page.edit")}
                       disabled={isMutating}
                       onClick={() => {
                         setMenuLocation(null);

@@ -1,3 +1,4 @@
+import { privateInventoryErrorMessage } from "@/lib/private-inventory-errors";
 import {
   activateSet as activateSetFn,
   binsQueryOptions,
@@ -192,7 +193,7 @@ export function CollectionsProvider({
         return;
       }
       if (context?.previous) setCollections(context.previous);
-      toast.error(r.message || t("errors.renameFailed"));
+      toast.error(privateInventoryErrorMessage(r) ?? (r.message || t("errors.renameFailed")));
     },
     onError: (_error, _variables, context) => {
       if (context?.previous) setCollections(context.previous);

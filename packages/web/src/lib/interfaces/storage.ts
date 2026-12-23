@@ -64,6 +64,7 @@ export interface MoveCardsToLocationInput {
   guid: string;
   scanIds: string[];
   collectionGuid: string | undefined;
+  sourceLocationGuid?: string;
 }
 
 export interface RemoveCardFromLocationInput {

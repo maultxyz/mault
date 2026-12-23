@@ -99,6 +99,7 @@ import {
   toMoney,
 } from "./shared";
 import { withCardAudit } from "../../lib/audit/card-changes";
+import { takeCardsOutOfPublicLocationsForCollection } from "../../lib/private-inventory";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
@@ -638,13 +639,20 @@ export const intakeRoute = new Hono<AppEnv>()
           return { success: true, data };
         }
       }
-      const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
-        tx
+      const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, async () => {
+        await takeCardsOutOfPublicLocationsForCollection(
+          tx,
+          target!.id,
+          sql`cc.org_id = ${orgId} AND cc.collection_id = ${source.id} ${
+            row.ownsCollection ? sql`` : sql`AND cc.intake_lot_id = ${row.id}`
+          }`,
+        );
+        return tx
           .update(collectionCards)
           .set({ collectionId: target!.id, binNumber: null, updatedAt: new Date() })
           .where(transferredCardsWhere)
-          .returning({ guid: collectionCards.guid }),
-      );
+          .returning({ guid: collectionCards.guid });
+      });
       if (row.ownsCollection) {
         await tx
           .update(unmatchedCards)

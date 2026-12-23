@@ -18,6 +18,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
 import { checkCollectionName, collectionsQueryOptions, createCollection } from "@/features/collections/api/collections";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { rememberScanPileCollection } from "@/features/scanner/lib/scan-pile-store";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
@@ -44,9 +45,10 @@ export default function NewCollectionScreen() {
   const collectionLimitReached = collectionLimit != null && (billing?.collectionCount ?? 0) >= collectionLimit;
   const activeGames = useMemo(() => games.filter((g) => g.isActive), [games]);
   const canSortByGame = billing?.featureFlags?.gameSortCollections === true;
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<NewCollectionFormValues>({
     resolver: zodResolver(newCollectionFormSchema),
-    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, sortsByGame: false },
+    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, sortsByGame: false, isPrivate: false },
   });
   const sortsByGame = form.watch("sortsByGame");
   const gameGuid = form.watch("gameGuid");
@@ -222,6 +224,20 @@ export default function NewCollectionScreen() {
             />
           </>
         )}
+        {canMarkPrivate ? (
+          <Controller
+            control={form.control}
+            name="isPrivate"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("collections.privateLabel")}
+                description={t("collections.privateDescription")}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        ) : null}
       </PinnedActionsLayout>
       <OptionSheet
         visible={sheet === "game"}

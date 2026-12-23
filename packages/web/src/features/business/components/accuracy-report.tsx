@@ -39,6 +39,8 @@ import { IconListCheck, IconTargetArrow } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function AccuracyReportView({
   collectionGuid,
@@ -78,12 +80,15 @@ export function AccuracyReportView({
           onValueChange={(value) => value && onCollectionChange(value)}
         >
           <SelectTrigger className="w-56" aria-label={t("table.collection")}>
-            <SelectValue>{selected?.name ?? t("intake.chooseCollection")}</SelectValue>
+            <SelectValue>
+              <PrivateName name={selected?.name ?? t("intake.chooseCollection")} isPrivate={selected?.isPrivate} />
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {collections.map((collection) => (
               <SelectItem key={collection.guid} value={collection.guid}>
                 {collection.name}
+                <PrivateLockIcon isPrivate={collection.isPrivate} />
               </SelectItem>
             ))}
           </SelectContent>

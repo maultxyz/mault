@@ -30,6 +30,7 @@ export interface BinSaveInput {
   maxCopiesBy?: string | null;
   maxCards?: number | null;
   pickList?: PickListInput | null;
+  emptyIntoCollectionGuid?: string | null;
 }
 
 

@@ -126,11 +126,12 @@ export const createCollectionFormSchema = z.object({
   gameGuid: z.string().min(1, formValidationMessage("gameRequired")),
   lang: z.string().min(1, formValidationMessage("languageRequired")),
   matchAllLanguages: z.boolean(),
+  isPrivate: z.boolean(),
 });
 
 export const newCollectionFormSchema = z.discriminatedUnion("sortsByGame", [
   createCollectionFormSchema.extend({ sortsByGame: z.literal(false) }),
-  createCollectionFormSchema.pick({ name: true }).extend({
+  createCollectionFormSchema.pick({ name: true, isPrivate: true }).extend({
     sortsByGame: z.literal(true),
     gameGuid: z.string(),
     lang: z.string(),
@@ -269,6 +270,7 @@ export const storageLocationNameFormSchema = z.object({
   name: nameSchema(STORAGE_LOCATION_NAME_MAX_LENGTH),
   capacity: storageLocationCapacitySchema,
   batchSize: storageLocationBatchSizeSchema,
+  isPrivate: z.boolean(),
 });
 
 export const storageLocationBulkSizesFormSchema = z

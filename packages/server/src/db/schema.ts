@@ -681,6 +681,10 @@ export const bins = pgTable(
       (): AnyPgColumn => storageLocations.id,
       { onDelete: "set null" },
     ),
+    emptyIntoCollectionId: integer("empty_into_collection_id").references(
+      (): AnyPgColumn => collections.id,
+      { onDelete: "set null" },
+    ),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
@@ -833,6 +837,7 @@ export const collections = pgTable(
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
     sortsByGame: boolean("sorts_by_game").notNull().default(false),
+    isPrivate: boolean("is_private").notNull().default(false),
     orgId: text("org_id").notNull(),
     discordScanChannelId: text("discord_scan_channel_id"),
     discordScanThreadId: text("discord_scan_thread_id"),
@@ -867,6 +872,7 @@ export const storageLocations = pgTable(
     labelShortCode: text("label_short_code"),
     capacity: integer("capacity"),
     batchSize: integer("batch_size"),
+    isPrivate: boolean("is_private").notNull().default(false),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     lastUsedAt: timestamp("last_used_at"),
@@ -2877,6 +2883,10 @@ export const binRelations = relations(bins, ({ one }) => ({
   claimedStorageLocation: one(storageLocations, {
     fields: [bins.claimedStorageLocationId],
     references: [storageLocations.id],
+  }),
+  emptyIntoCollection: one(collections, {
+    fields: [bins.emptyIntoCollectionId],
+    references: [collections.id],
   }),
 }));
 

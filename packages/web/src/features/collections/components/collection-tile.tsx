@@ -46,6 +46,7 @@ import { useQuery } from "@tanstack/react-query";
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function CollectionTile({
   collection,
@@ -144,6 +145,7 @@ export function CollectionTile({
           >
             {collection.name}
           </Link>
+          <PrivateLockIcon isPrivate={collection.isPrivate} />
           {isOwnSession && <ReleaseSessionButton guid={collection.guid} />}
           <DropdownMenu>
             <DropdownMenuTrigger

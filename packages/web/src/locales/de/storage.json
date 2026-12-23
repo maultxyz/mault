@@ -8,7 +8,7 @@
     "emptyDescription": "Wenn du ein Fach über die Füllstände im Scanner leerst oder ein volles Fach das Scannen pausiert, wähle oder erstelle einen Lagerort, um festzuhalten, wohin die Karten kamen.",
     "cardCount_one": "{{count, compact}} Karte",
     "cardCount_other": "{{count, compact}} Karten",
-    "rename": "Lagerort umbenennen",
+    "edit": "Lagerort bearbeiten",
     "delete": "Lagerort löschen",
     "actions": "Aktionen für {{name}}",
     "deleteTitle": "{{name}} löschen?",
@@ -382,5 +382,9 @@
     "rowBadge_other": "In {{count}} Plänen",
     "deleteWarning_one": "{{locations}} ist im Lagerplan von {{presets}}. Beim Löschen wird der Ort aus diesem Plan entfernt.",
     "deleteWarning_other": "{{locations}} sind im Lagerplan von {{presets}}. Beim Löschen werden sie aus diesen Plänen entfernt."
+  },
+  "privateLocation": {
+    "label": "Privater Lagerort",
+    "description": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
   }
 }

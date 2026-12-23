@@ -15,6 +15,7 @@ import type {
 } from "./interfaces/storage-locations";
 import { withCardAudit } from "./audit/card-changes";
 import type { AuditRecorder, CardAuditChain } from "./interfaces/audit";
+import { assertPrivateCardsFitLocation } from "./private-inventory";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 
 export async function assignBinToLocation(
@@ -69,6 +70,7 @@ export async function assignBinToLocation(
     cardPositions.push(positions[index]);
   });
   if (cardIds.length === 0) return [];
+  await assertPrivateCardsFitLocation(tx, locationId, sql`cc.id = ANY(${integerArraySql(cardIds)})`);
   const result = await withCardAudit(tx, audit, cardIds, () => tx.execute(sql`
     UPDATE ${collectionCards} cc
     SET location_id = ${locationId},
@@ -109,6 +111,15 @@ export async function moveCardsToLocation(
       : sql`JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
         WHERE cc.org_id = ${orgId}
           AND cc.id = ANY(${integerArraySql(input.collectionCardIds)})`;
+  await assertPrivateCardsFitLocation(
+    tx,
+    locationId,
+    sql`cc.org_id = ${orgId} AND ${
+      "scanIds" in input
+        ? sql`cc.guid = ANY(${uuidArraySql(input.scanIds)})`
+        : sql`cc.id = ANY(${integerArraySql(input.collectionCardIds)})`
+    }`,
+  );
   const result = await withCardAudit(tx, audit, { where: movedCardsWhere }, () => tx.execute(sql`
     WITH targets AS (
       SELECT cc.id, row_number() OVER (ORDER BY cc.scanned_at, cc.id) AS rn
@@ -142,6 +153,11 @@ export async function moveCollectionToLocation(
     eq(collectionCards.collectionId, collectionId),
     isNull(collectionCards.locationId),
   )!;
+  await assertPrivateCardsFitLocation(
+    tx,
+    locationId,
+    sql`cc.collection_id = ${collectionId} AND cc.location_id IS NULL`,
+  );
   const result = await withCardAudit(tx, audit, { where: unplacedCardsWhere }, () => tx.execute(sql`
     WITH targets AS (
       SELECT cc.id, row_number() OVER (ORDER BY cc.scanned_at, cc.id) AS rn

@@ -2,11 +2,13 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import {
   FULFILMENT_ORDER_STATUSES,
   ORDER_PICK_LINK_MAX_ORDERS,
   isOrderClaimableForBatch,
+  pickAssignmentState,
+  type FulfilmentOrder,
   type FulfilmentOrderStatus,
 } from "@magic-vault/shared";
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,9 @@ import { BusinessStatusFilter } from "@/features/business/components/business-st
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { OrderRow } from "@/features/business/components/order-row";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
+import { cancelOrder, orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
+import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
@@ -54,6 +58,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const [onlyAssignedToMe, setOnlyAssignedToMe] = useState(false);
   const { user } = useSession();
   const billing = useQuery(billingQueryOptions(orgId));
+  const access = useQuery(businessAccessQueryOptions(orgId));
   const tracksPickAssignment = billing.data?.featureFlags?.pickAssignment === true;
   const showsOnlyMine = tracksPickAssignment && onlyAssignedToMe;
   const orders = useInfiniteQuery(ordersQueryOptions(orgId, true, debouncedSearch, statusFilter, showsOnlyMine));
@@ -83,6 +88,19 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const openOrders = items.filter((order) => order.status === "open");
   const closedOrders = items.filter((order) => order.status !== "open");
   const openOrderPage = (guid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid } });
+  const { run: runAction } = useBusinessAction();
+  const isManager = access.data?.canManageSettings ?? false;
+  const canCancel = (order: FulfilmentOrder) =>
+    canAct && order.status === "open" && (isManager || pickAssignmentState(order, user?.id ?? null) !== "someoneElse");
+  const confirmCancel = (order: FulfilmentOrder) =>
+    Alert.alert(t("business.order.cancelTitle"), t("business.order.cancelDescription"), [
+      { text: t("business.back"), style: "cancel" },
+      {
+        text: t("business.order.cancelConfirm"),
+        style: "destructive",
+        onPress: () => void runAction(() => cancelOrder(order.guid), t("business.order.cancelled")),
+      },
+    ]);
   const pickableOrderGuids = openOrders
     .filter((order) => order.allocated > 0 && isOrderClaimableForBatch(order, user?.id ?? null))
     .slice(0, ORDER_PICK_LINK_MAX_ORDERS)
@@ -170,6 +188,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
                 order={order}
                 onPress={() => openOrderPage(order.guid)}
                 onPressIn={() => prefetchOrder(order.guid)}
+                onCancel={canCancel(order) ? () => confirmCancel(order) : undefined}
               />
             ))}
           </ListGroup>

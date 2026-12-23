@@ -41,6 +41,7 @@ export const EMPTY_STORAGE_LOCATION_NAME_FORM: StorageLocationNameFormValues = {
   name: "",
   capacity: null,
   batchSize: null,
+  isPrivate: false,
 };
 
 export const DEFAULT_STORAGE_LOCATION_SERIES_FORM: StorageLocationSeriesFormValues = {

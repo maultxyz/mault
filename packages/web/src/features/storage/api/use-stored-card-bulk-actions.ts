@@ -12,6 +12,9 @@ import {
   removeCardsFromStorageLocations,
   storageLocationKeys,
 } from "@/features/storage/api/storage-locations";
+import { useOrg } from "@/features/companies/api/use-organization";
+import { confirmMoveToCollectionLeavingBusiness, confirmMoveToLocationLeavingBusiness } from "@/features/storage/lib/private-moves";
+import { privateInventoryErrorMessage } from "@/lib/private-inventory-errors";
 import { toast } from "@/lib/toast";
 import type {
   CardCondition,
@@ -34,6 +37,7 @@ function scanIdsByCollection(references: StorageLocationCardReference[]) {
 export function useStoredCardBulkActions() {
   const { t } = useTranslation("storage");
   const queryClient = useQueryClient();
+  const { activeOrg } = useOrg();
   const { moveCardsToCollection } = useScannedCards();
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -103,7 +107,15 @@ export function useStoredCardBulkActions() {
     moveToLocation: async (
       references: StorageLocationCardReference[],
       locationGuid: string,
+      sourceLocationGuid?: string,
     ) => {
+      const confirmed = await confirmMoveToLocationLeavingBusiness(queryClient, {
+        orgId: activeOrg?.id,
+        locationGuid,
+        sourceLocationGuid,
+        sourceCollectionGuids: [...scanIdsByCollection(references).keys()],
+      });
+      if (!confirmed) return false;
       setIsUpdating(true);
       try {
         const result = await moveCardsToStorageLocation(
@@ -111,7 +123,7 @@ export function useStoredCardBulkActions() {
           references.map((reference) => reference.scanId),
         );
         if (!result.success || !result.data) {
-          toast.error(result.message ?? t("toasts.failed"));
+          toast.error(privateInventoryErrorMessage(result) ?? result.message ?? t("toasts.failed"));
           return false;
         }
         if (!result.data.queuedJob) {
@@ -139,6 +151,11 @@ export function useStoredCardBulkActions() {
           .getQueryData(collectionsQueryOptions.queryKey)
           ?.find((collection) => collection.guid === targetCollectionGuid)
           ?.name ?? "";
+      const confirmed = await confirmMoveToCollectionLeavingBusiness(queryClient, {
+        targetCollectionGuid,
+        sourceCollectionGuids: grouped.map(([collectionGuid]) => collectionGuid),
+      });
+      if (!confirmed) return false;
       setIsUpdating(true);
       try {
         const movedCounts = await Promise.all(

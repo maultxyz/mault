@@ -6,7 +6,7 @@ import { notHeldByCardReservationsSql } from "../card-reservation-sql";
 import { loadCardSellPrices } from "../card-pricing";
 import { MANAPOOL_GAME_KEY, MANAPOOL_LISTING_CURRENCY } from "../constants/manapool";
 import type { ManapoolCopy, ManapoolListedCopies, ManapoolReadyCopies } from "../interfaces/manapool";
-import { inventoryCardSql } from "../inventory-sql";
+import { businessCardSql, inventoryCardSql } from "../inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "../marketplace-listings";
 import { notHeldForPickingSql } from "../order-reservations";
 import { uuidArraySql } from "../sql-arrays";
@@ -22,6 +22,7 @@ function readyCopiesFromSql(orgId: string, scanIds: string[] | null): SQL {
       AND ${scanIds ? sql`cc.guid = ANY(${uuidArraySql(scanIds)})` : sql`cc.ready_to_list_at IS NOT NULL`}
       AND NOT ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, MANAPOOL_MARKETPLACE_KEY)}
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
       AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}`;
 }

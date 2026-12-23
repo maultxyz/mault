@@ -12,6 +12,8 @@ import {
 } from "@/lib/constants/storage";
 import type { StorageLocationSelectProps } from "@/lib/interfaces/storage";
 import { useTranslation } from "react-i18next";
+import { PrivateName } from "@/components/private-name";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function StorageLocationSelect({
   value,
@@ -25,7 +27,8 @@ export function StorageLocationSelect({
   const optionLabel = (option: string) => {
     if (option === EMPTY_BIN_NEW_LOCATION) return t("emptyDialog.newLocation");
     if (option === EMPTY_BIN_NO_LOCATION) return t("emptyDialog.noLocation");
-    return locations.find((l) => l.guid === option)?.name ?? "";
+    const location = locations.find((l) => l.guid === option);
+    return <PrivateName name={location?.name ?? ""} isPrivate={location?.isPrivate} />;
   };
 
   return (
@@ -42,6 +45,7 @@ export function StorageLocationSelect({
         {locations.map((location) => (
           <SelectItem key={location.guid} value={location.guid}>
             {location.name}
+            <PrivateLockIcon isPrivate={location.isPrivate} />
           </SelectItem>
         ))}
         <SelectItem value={EMPTY_BIN_NEW_LOCATION}>

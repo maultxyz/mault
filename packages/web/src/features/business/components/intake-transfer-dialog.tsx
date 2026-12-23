@@ -32,6 +32,8 @@ import {
   type IntakeTransferFormValues,
   INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
 } from "@magic-vault/shared";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function IntakeTransferDialog({
   lot,
@@ -114,16 +116,21 @@ export function IntakeTransferDialog({
                 >
                   <SelectTrigger id="transfer-target">
                     <SelectValue>
-                      {isNew
-                        ? t("transfer.newCollection")
-                        : (targets.find((c) => c.guid === field.value)?.name ??
-                          t("intake.chooseCollection"))}
+                      {isNew ? (
+                        t("transfer.newCollection")
+                      ) : (
+                        <PrivateName
+                          name={targets.find((c) => c.guid === field.value)?.name ?? t("intake.chooseCollection")}
+                          isPrivate={targets.find((c) => c.guid === field.value)?.isPrivate}
+                        />
+                      )}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {targets.map((collection) => (
                       <SelectItem key={collection.guid} value={collection.guid}>
                         {collection.name}
+                        <PrivateLockIcon isPrivate={collection.isPrivate} />
                       </SelectItem>
                     ))}
                     <SelectItem value={INTAKE_TRANSFER_NEW_COLLECTION_OPTION}>

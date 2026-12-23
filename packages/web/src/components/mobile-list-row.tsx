@@ -14,6 +14,7 @@ export function MobileListRow({
   icon,
   leading,
   label,
+  labelAccessory,
   description,
   details,
   value,
@@ -36,14 +37,23 @@ export function MobileListRow({
           </MobileIconBadge>
         ))}
       <span className="min-w-0 flex-1">
-        <span
-          className={cn(
-            "block truncate",
-            destructive && "text-destructive",
-          )}
-        >
-          {label}
-        </span>
+        {labelAccessory ? (
+          <span className="flex min-w-0 items-center gap-1">
+            <span className={cn("truncate", destructive && "text-destructive")}>
+              {label}
+            </span>
+            {labelAccessory}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "block truncate",
+              destructive && "text-destructive",
+            )}
+          >
+            {label}
+          </span>
+        )}
         {description && (
           <span className="line-clamp-2 text-xs font-normal text-foreground/70">
             {description}

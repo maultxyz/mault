@@ -12,7 +12,10 @@ import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -37,6 +40,15 @@ import { IconAlertTriangle, IconLoader2 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { PrivateName } from "@/components/private-name";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { useCollections } from "@/features/collections/api/use-collections";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import {
+  collectionGuidFromMoveTarget,
+  collectionMoveTarget,
+} from "@/features/storage/lib/move-target";
+import { BIN_EMPTY_INTO_COLLECTION_FLAG } from "@/lib/constants/bins";
 
 export function EmptyBinToLocationDialog({
   binNumber,
@@ -55,9 +67,23 @@ export function EmptyBinToLocationDialog({
   const { locations, isLoading: locationsLoading, create } =
     useStorageLocations();
   const { isLocked: isStorageLocked } = useStorageAccess();
-  const isLocked = isStorageLocked || !asksForLocation;
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { configs, selectedSet } = useBinConfigs();
+  const { collections } = useCollections();
+  const movesIntoCollections = useFeatureFlag(BIN_EMPTY_INTO_COLLECTION_FLAG);
+  const gameGuid = selectedSet?.game?.guid;
+  const targetCollections =
+    movesIntoCollections && asksForLocation && gameGuid
+      ? collections.filter(
+          (collection) =>
+            collection.guid !== collectionGuid &&
+            !collection.sortsByGame &&
+            collection.game?.guid === gameGuid,
+        )
+      : [];
+  const hasTargetCollections = targetCollections.length > 0;
+  const isLocked = (isStorageLocked && !hasTargetCollections) || !asksForLocation;
+  const showsLocations = !isStorageLocked;
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fillLevels = useBinFillLevels();
   const open = binNumber != null;
   const claimedLocation =
@@ -93,7 +119,7 @@ export function EmptyBinToLocationDialog({
     const { locations, preferLocation, isLocked, claimedLocationGuid, requestedLocationGuid } =
       latestRef.current;
     const fallback =
-      isLocked || !preferLocation
+      isLocked || isStorageLocked || !preferLocation
         ? EMPTY_BIN_NO_LOCATION
         : locations.length > 0
           ? ""
@@ -116,10 +142,10 @@ export function EmptyBinToLocationDialog({
         ? lastPicked
         : lastUsedLocationGuid(locations));
     form.reset({
-      locationGuid: isLocked ? fallback : (lastUsed ?? fallback),
+      locationGuid: isLocked || isStorageLocked ? fallback : (lastUsed ?? fallback),
       newName: "",
     });
-  }, [open, binNumber, locationsLoading, form]);
+  }, [open, binNumber, locationsLoading, form, isStorageLocked]);
 
   const locationGuid = form.watch("locationGuid");
   const chosenLocation = locations.find((l) => l.guid === locationGuid) ?? null;
@@ -146,6 +172,11 @@ export function EmptyBinToLocationDialog({
         await onConfirm({});
         return;
       }
+      const moveToCollectionGuid = collectionGuidFromMoveTarget(values.locationGuid);
+      if (moveToCollectionGuid) {
+        await onConfirm({ moveToCollectionGuid });
+        return;
+      }
       const guid =
         values.locationGuid === EMPTY_BIN_NEW_LOCATION
           ? await create({ name: values.newName })
@@ -161,7 +192,13 @@ export function EmptyBinToLocationDialog({
   const optionLabel = (value: string) => {
     if (value === EMPTY_BIN_NEW_LOCATION) return t("emptyDialog.newLocation");
     if (value === EMPTY_BIN_NO_LOCATION) return t("emptyDialog.noLocation");
-    return locations.find((l) => l.guid === value)?.name ?? "";
+    const targetCollectionGuid = collectionGuidFromMoveTarget(value);
+    if (targetCollectionGuid) {
+      const collection = targetCollections.find((c) => c.guid === targetCollectionGuid);
+      return <PrivateName name={collection?.name ?? ""} isPrivate={collection?.isPrivate} />;
+    }
+    const location = locations.find((l) => l.guid === value);
+    return <PrivateName name={location?.name ?? ""} isPrivate={location?.isPrivate} />;
   };
 
   return (
@@ -211,7 +248,9 @@ export function EmptyBinToLocationDialog({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid || undefined}>
                     <FieldLabel htmlFor="empty-bin-location">
-                      {t("emptyDialog.locationLabel")}
+                      {hasTargetCollections
+                        ? t("moveDialog.targetLabel")
+                        : t("emptyDialog.locationLabel")}
                     </FieldLabel>
                     <Select
                       value={field.value || null}
@@ -223,26 +262,52 @@ export function EmptyBinToLocationDialog({
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        {locations.map((location) => (
-                          <SelectItem key={location.guid} value={location.guid}>
-                            <span className="flex w-full items-center justify-between gap-3">
-                              <span className="truncate">{location.name}</span>
-                              <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
-                                {location.capacity != null
-                                  ? t("emptyDialog.locationFill", {
-                                      used: location.usedSlots ?? location.cardCount,
-                                      capacity: location.capacity,
-                                    })
-                                  : t("emptyDialog.locationCount", {
-                                      count: location.cardCount,
-                                    })}
-                              </span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                        <SelectItem value={EMPTY_BIN_NEW_LOCATION}>
-                          {t("emptyDialog.newLocation")}
-                        </SelectItem>
+                        {showsLocations && (
+                          <SelectGroup>
+                            {hasTargetCollections && (
+                              <SelectLabel>{t("moveDialog.locationsGroup")}</SelectLabel>
+                            )}
+                            {locations.map((location) => (
+                              <SelectItem key={location.guid} value={location.guid}>
+                                <span className="flex w-full items-center justify-between gap-3">
+                                  <span className="truncate">{location.name}</span>
+                                  <PrivateLockIcon isPrivate={location.isPrivate} />
+                                  <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
+                                    {location.capacity != null
+                                      ? t("emptyDialog.locationFill", {
+                                          used: location.usedSlots ?? location.cardCount,
+                                          capacity: location.capacity,
+                                        })
+                                      : t("emptyDialog.locationCount", {
+                                          count: location.cardCount,
+                                        })}
+                                  </span>
+                                </span>
+                              </SelectItem>
+                            ))}
+                            <SelectItem value={EMPTY_BIN_NEW_LOCATION}>
+                              {t("emptyDialog.newLocation")}
+                            </SelectItem>
+                          </SelectGroup>
+                        )}
+                        {hasTargetCollections && (
+                          <>
+                            {showsLocations && <SelectSeparator />}
+                            <SelectGroup>
+                              <SelectLabel>{t("moveDialog.collectionsGroup")}</SelectLabel>
+                              {targetCollections.map((collection) => (
+                                <SelectItem
+                                  key={collection.guid}
+                                  value={collectionMoveTarget(collection.guid)}
+                                >
+                                  {collection.name}
+                                  <PrivateLockIcon isPrivate={collection.isPrivate} />
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </>
+                        )}
+                        <SelectSeparator />
                         <SelectItem value={EMPTY_BIN_NO_LOCATION}>
                           {t("emptyDialog.noLocation")}
                         </SelectItem>

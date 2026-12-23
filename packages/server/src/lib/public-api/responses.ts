@@ -4,6 +4,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { getApiUrl } from "../constants/urls";
 import type { PublicApiCursorPage } from "../interfaces/public-api";
 import { PublicApiInputError } from "./pagination";
+import { PrivateCardsNeedPrivateLocationError } from "../private-inventory";
 
 export function apiError(
   c: Context,
@@ -17,6 +18,9 @@ export function apiError(
 
 export function apiErrorFrom(c: Context, err: unknown) {
   if (err instanceof PublicApiInputError) {
+    return apiError(c, 400, "bad_request", err.message);
+  }
+  if (err instanceof PrivateCardsNeedPrivateLocationError) {
     return apiError(c, 400, "bad_request", err.message);
   }
   console.error(err);

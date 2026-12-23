@@ -52,6 +52,7 @@ import { COLLECTION_CARDS_QUERY_ROOT, TRADE_OFFERS_QUERY_KEY } from "@/lib/const
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type { OfferedTradeCard } from "@/lib/interfaces/trade";
 import type { InPersonGivenTradeCard } from "@/lib/interfaces/trade-offers";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function InPersonTradeScreen() {
   const { t } = useTranslation();
@@ -413,7 +414,7 @@ export default function InPersonTradeScreen() {
       <OptionSheet
         visible={isCollectionSheetOpen}
         title={t("tradeOffers.inPerson.receiveCollection")}
-        options={(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={receiveCollectionGuid ? [receiveCollectionGuid] : []}
         onSelect={(guid) => {
           setIsCollectionSheetOpen(false);

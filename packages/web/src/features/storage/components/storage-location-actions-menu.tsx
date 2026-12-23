@@ -48,7 +48,7 @@ export function StorageLocationActionsMenu({
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onRename(location)}>
           <IconEdit />
-          {t("page.rename")}
+          {t("page.edit")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => onDelete(location)}>

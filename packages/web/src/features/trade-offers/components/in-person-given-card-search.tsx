@@ -25,6 +25,8 @@ import { IconPlus } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function InPersonGivenCardSearch({ selectedScanIds, onAdd }: InPersonGivenCardSearchProps) {
   const { t } = useTranslation("common");
@@ -73,7 +75,10 @@ export function InPersonGivenCardSearch({ selectedScanIds, onAdd }: InPersonGive
           >
             <SelectTrigger id={sourceId} className="w-full">
               <SelectValue>
-                {sourceCollection?.name ?? t("tradeOffers.inPerson.allCollections")}
+                <PrivateName
+                  name={sourceCollection?.name ?? t("tradeOffers.inPerson.allCollections")}
+                  isPrivate={sourceCollection?.isPrivate}
+                />
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -83,6 +88,7 @@ export function InPersonGivenCardSearch({ selectedScanIds, onAdd }: InPersonGive
               {collections.map((collection) => (
                 <SelectItem key={collection.guid} value={collection.guid}>
                   {collection.name}
+                  <PrivateLockIcon isPrivate={collection.isPrivate} />
                 </SelectItem>
               ))}
             </SelectContent>

@@ -55,6 +55,7 @@ import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { DiscordChannelPicker, DiscordLinkCode, NotificationTestType } from "@/lib/interfaces/integrations";
 import type { SettingsNotice } from "@/lib/interfaces/settings";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function NotificationsSettingsScreen() {
   const { t } = useTranslation();
@@ -229,7 +230,7 @@ export default function NotificationsSettingsScreen() {
         title: t("settings.discord.overrides.pickCollection"),
         options: (collections.data ?? [])
           .filter((collection) => !taken.has(collection.guid))
-          .map((collection) => ({ value: collection.guid, label: collection.name })),
+          .map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) })),
         selected: [] as string[],
       };
     }

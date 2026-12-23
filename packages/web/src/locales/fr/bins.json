@@ -40,6 +40,12 @@
   "binConfigPanel": {
     "overflowLabel": "Une fois plein, déborder dans",
     "overflowNone": "Pas de débordement",
+
+    "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
+
+    "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
+
+    "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowDescription": "Quand ce bac est plein ou a atteint sa limite de copies, les cartes qui lui correspondent vont dans le bac choisi au lieu de mettre le scan en pause. Seuls les bacs sans règles propres peuvent être choisis, et un bac de débordement ne peut pas avoir ses propres règles.",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
     "overflowTargetNotice_one": "Ce bac est le débordement du bac {{bins}}. Les cartes arrivent ici quand ce bac est plein, il ne peut donc pas avoir ses propres règles. Change le débordement du bac {{bins}} pour redonner des règles à ce bac.",
@@ -191,6 +197,10 @@
       "resortModeFailed": "Impossible de mettre à jour le retri",
       "cardsStored_one": "{{count}} carte rangée",
       "cardsStored_other": "{{count}} cartes rangées",
+
+      "cardsMovedToCollection_one": "{{count}} carte déplacée vers la collection",
+
+      "cardsMovedToCollection_other": "{{count}} cartes déplacées vers la collection",
       "matchGamesFailed": "Impossible de mettre à jour les jeux",
       "fillLocationsFailed": "Impossible de mettre à jour les emplacements",
       "nextFillLocation": "Le bac {{bin}} remplit maintenant {{location}}",

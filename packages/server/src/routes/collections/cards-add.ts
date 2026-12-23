@@ -12,6 +12,7 @@ import { auditedQuery } from "../../lib/audit/audited-query";
 import { collectionCards, collections, storageLocations } from "../../db/schema";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { moveCardsToLocation } from "../../lib/storage-locations";
+import { isPrivateLocation } from "../../lib/private-inventory";
 import { findLocationId } from "../storage-locations/shared";
 import {
   acquireDeviceLease,
@@ -428,7 +429,11 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
         if (inserted.length > 0)
           await applyScanPickListUpdate(tx, orgId, pickListUpdate);
 
-        if (storageLocationId !== null && !alreadySaved) {
+        const placesInStorageLocation =
+          storageLocationId !== null &&
+          !alreadySaved &&
+          (!saveContext.collection.isPrivate || (await isPrivateLocation(tx, storageLocationId)));
+        if (storageLocationId !== null && placesInStorageLocation) {
           await moveCardsToLocation(tx, null, {
             orgId,
             locationId: storageLocationId,

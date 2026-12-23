@@ -296,6 +296,11 @@ export interface IntakeCancelDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface OrderListContextMenuProps {
+  order: FulfilmentOrder;
+  children: ReactNode;
+}
+
 export interface OrderListProps {
   orders: FulfilmentOrder[];
   pagination: ClientPagination<FulfilmentOrder>;

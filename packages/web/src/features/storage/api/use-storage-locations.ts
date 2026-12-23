@@ -29,6 +29,8 @@ import type {
   RemoveCardFromLocationInput,
 } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
+import { privateInventoryErrorMessage } from "@/lib/private-inventory-errors";
+import { confirmMoveToLocationLeavingBusiness } from "@/features/storage/lib/private-moves";
 import {
   STORAGE_LOCATION_CREATION_RATE_LIMITED_ERROR_CODE,
   STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE,
@@ -78,7 +80,7 @@ export function useStorageLocations({ withList = true } = {}) {
 
   const applyResult = (result: Result<null>) => {
     if (!result.success) {
-      toast.error(result.message ?? t("toasts.failed"));
+      toast.error(privateInventoryErrorMessage(result) ?? result.message ?? t("toasts.failed"));
       return false;
     }
     invalidateAll();
@@ -197,13 +199,14 @@ export function useStorageLocations({ withList = true } = {}) {
 export function useMoveCardsToLocation() {
   const { t } = useTranslation("storage");
   const queryClient = useQueryClient();
+  const { activeOrg } = useOrg();
 
   const mutation = useMutation({
     mutationFn: ({ guid, scanIds }: MoveCardsToLocationInput) =>
       moveCardsToStorageLocation(guid, scanIds),
     onSuccess: (result, { collectionGuid }) => {
       if (!result.success || !result.data) {
-        toast.error(result.message ?? t("toasts.failed"));
+        toast.error(privateInventoryErrorMessage(result) ?? result.message ?? t("toasts.failed"));
         return;
       }
       if (!result.data.queuedJob) {
@@ -220,6 +223,13 @@ export function useMoveCardsToLocation() {
   });
 
   const moveCards = async (input: MoveCardsToLocationInput) => {
+    const confirmed = await confirmMoveToLocationLeavingBusiness(queryClient, {
+      orgId: activeOrg?.id,
+      locationGuid: input.guid,
+      sourceLocationGuid: input.sourceLocationGuid,
+      sourceCollectionGuids: input.collectionGuid ? [input.collectionGuid] : [],
+    });
+    if (!confirmed) return false;
     const result = await mutation.mutateAsync(input).catch(() => null);
     return !!result?.success;
   };
@@ -230,6 +240,7 @@ export function useMoveCardsToLocation() {
 export function useMoveCollectionsToLocation() {
   const { t } = useTranslation("storage");
   const queryClient = useQueryClient();
+  const { activeOrg } = useOrg();
 
   const mutation = useMutation({
     mutationFn: async ({
@@ -252,7 +263,8 @@ export function useMoveCollectionsToLocation() {
     onSuccess: (result, { collectionGuids }) => {
       if (!result.success) {
         toast.error(
-          ("message" in result && result.message) || t("toasts.failed"),
+          ("errorCode" in result ? privateInventoryErrorMessage(result) : null) ??
+            (("message" in result && result.message) || t("toasts.failed")),
         );
       } else if (result.moved > 0 || result.queuedJobs === 0) {
         toast.success(t("toasts.cardsMoved", { count: result.moved }));
@@ -268,6 +280,12 @@ export function useMoveCollectionsToLocation() {
   });
 
   const moveCollections = async (input: MoveCollectionsToLocationInput) => {
+    const confirmed = await confirmMoveToLocationLeavingBusiness(queryClient, {
+      orgId: activeOrg?.id,
+      locationGuid: input.guid,
+      sourceCollectionGuids: input.collectionGuids,
+    });
+    if (!confirmed) return false;
     const result = await mutation.mutateAsync(input).catch(() => null);
     return !!result?.success;
   };

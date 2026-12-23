@@ -91,6 +91,7 @@ export interface BinConfig {
   repackPriority?: number | null;
   lastEmptiedAt?: number | null;
   claimedStorageLocation?: ClaimedStorageLocation | null;
+  emptyIntoCollectionGuid?: string | null;
 }
 
 export interface ClaimedStorageLocation {

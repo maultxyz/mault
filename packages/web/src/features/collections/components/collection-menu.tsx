@@ -43,6 +43,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function CollectionMenu() {
   const { t } = useTranslation(["collections", "common", "business"]);
@@ -177,6 +178,7 @@ export function CollectionMenu() {
                     onClick={() => activateCollection(collection.guid)}
                   >
                     <span className="flex-1 truncate">{collection.name}</span>
+                    <PrivateLockIcon isPrivate={collection.isPrivate} />
                     <CollectionGameBadge collection={collection} />
                     {lockedByOther && (
                       <IconLock

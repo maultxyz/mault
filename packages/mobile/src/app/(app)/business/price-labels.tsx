@@ -56,6 +56,7 @@ import type {
   PriceLabelsScreenParams,
 } from "@/lib/interfaces/price-labels";
 import type { PrintableDocument } from "@/lib/interfaces/printing";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function PriceLabelsScreen() {
   const params = useLocalSearchParams<PriceLabelsScreenParams>();
@@ -114,9 +115,9 @@ export default function PriceLabelsScreen() {
 
   const sourceOptions: PriceLabelSourceOption[] =
     source === "collection"
-      ? (collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name }))
+      ? (collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))
       : source === "location"
-        ? (locations.data ?? []).map((location) => ({ value: location.guid, label: location.name }))
+        ? (locations.data ?? []).map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))
         : (lots.data?.pages.flatMap((page) => page.items) ?? []).map((lot) => ({
             value: lot.guid,
             label: lot.customerName,

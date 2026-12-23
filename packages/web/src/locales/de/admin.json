@@ -1413,6 +1413,14 @@
       "autoRepriceAlerts": {
         "name": "Hinweise zur automatischen Neubepreisung",
         "description": "Wenn die nächtliche automatische Neubepreisung Verkaufspreise ändert, bekommen alle, die den Verlauf der Preisänderungen sehen dürfen, einen Hinweis in der Glocke (Desktop-Web, mobiles Web und App) und, falls eingeschaltet, eine Push-Mitteilung in der App. Beim Öffnen erscheint An- & Verkauf > Preise > Preisänderungen, das damit auch auf Smartphones verfügbar wird. Verlauf der Preisänderungen muss ebenfalls eingeschaltet sein."
+      },
+      "privateInventory": {
+        "name": "Private Sammlungen und Lagerorte",
+        "description": "Organisationen mit An- & Verkauf können eine Sammlung oder einen Lagerort als privat markieren (Schalter in den Dialogen zum Anlegen und Bearbeiten im Desktop-Web, mobilen Web und in der App). Private Karten werden beim Picken, bei der Neubepreisung, bei Marktplatz-Listings und Preisaktualisierungen, bei Tauschangeboten, in Shopkatalogen und in der An- & Verkauf-Übersicht ausgelassen. Private Sammlungen und Lagerorte zeigen ein Schloss neben ihrem Namen."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Fachkarten beim Leeren in eine Sammlung verschieben",
+        "description": "Jedes Sortierfach kann eine Sammlung angeben, in die seine Karten beim Leeren verschoben werden (Facheinstellungen in Desktop-Web, mobilem Web und der App). Solange die Karten im Fach liegen, bleiben sie in der gescannten Sammlung, damit Kopienzahlen und Füllstände stimmen. Praktisch, um zusätzliche Exemplare in eine Verkaufssammlung zu schicken."
       }
     },
     "rolloutAge": {

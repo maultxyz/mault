@@ -1,6 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { withCardAudit } from "../audit/card-changes";
+import { assertPrivateCardsFitLocation } from "../private-inventory";
 import type { AuditRecorder } from "../interfaces/audit";
 import type {
   PublicApiCardWriteResult,
@@ -64,6 +65,7 @@ export async function movePublicApiCard(
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`storage_location:${locationId}`}))`,
   );
+  await assertPrivateCardsFitLocation(tx, locationId, sql`cc.org_id = ${orgId} AND cc.guid = ${scanId}::uuid`);
   const result = await withCardAudit(tx, audit, { where: liveCardScopeSql(orgId, scanId) }, () => tx.execute(sql`
     UPDATE collection_cards cc
     SET location_id = ${locationId},
