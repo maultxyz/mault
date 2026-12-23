@@ -45,7 +45,7 @@ export async function findEmptiedBinCardsToMove(
   tx: Transaction,
   input: {
     orgId: string;
-    binSetId: number;
+    binSetId: number | null;
     binNumbers: number[];
     sourceCollectionId?: number | null;
     targetCollectionId?: number | null;
@@ -57,24 +57,24 @@ export async function findEmptiedBinCardsToMove(
       ? sql``
       : sql` AND cc.collection_id = ${input.sourceCollectionId}`;
   const result = await tx.execute(sql`
-    SELECT b.bin_number, src.id AS source_collection_id, src.guid::text AS source_collection_guid,
+    SELECT emptied.bin_number, src.id AS source_collection_id, src.guid::text AS source_collection_guid,
       target.id AS target_collection_id, target.guid::text AS target_collection_guid,
       array_agg(cc.guid::text) AS scan_ids
-    FROM bins b
+    FROM unnest(${integerArraySql([...new Set(input.binNumbers)])}) AS emptied(bin_number)
+    LEFT JOIN bins b ON b.bin_set = ${input.binSetId}::int
+      AND b.is_deleted = false
+      AND b.bin_number = emptied.bin_number
     JOIN collections target ON target.id = COALESCE(${input.targetCollectionId ?? null}::int, b.empty_into_collection_id)
       AND target.org_id = ${input.orgId} AND target.is_deleted = false
     JOIN collection_cards cc ON cc.org_id = ${input.orgId}
-      AND cc.bin_number = b.bin_number
+      AND cc.bin_number = emptied.bin_number
       AND cc.bin_emptied_at IS NULL
       AND cc.location_id IS NULL${sourceFilter}
     JOIN collections src ON src.id = cc.collection_id
       AND src.is_deleted = false
       AND src.game_id = target.game_id
       AND src.id <> target.id
-    WHERE b.bin_set = ${input.binSetId}
-      AND b.is_deleted = false
-      AND b.bin_number = ANY(${integerArraySql(input.binNumbers)})
-    GROUP BY b.bin_number, src.id, src.guid, target.id, target.guid
+    GROUP BY emptied.bin_number, src.id, src.guid, target.id, target.guid
   `);
   return (
     result.rows as {

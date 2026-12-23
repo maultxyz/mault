@@ -19,7 +19,7 @@ import { assignBinToLocation } from "../../lib/storage-locations";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { resolveGameId, activeBinSetWhere, loadBinConfigs } from "./shared";
+import { resolveGameId, shownBinSetQuery, loadBinConfigs } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
@@ -51,19 +51,17 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
     const movesIntoCollections = await isBinEmptyIntoCollectionEnabledFor(c);
     const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
-      const activeBinSet = await tx.query.binSets.findFirst({
-        where: (t) => activeBinSetWhere(t, orgId, gameId),
-        columns: { id: true, gameId: true },
+      const shownBinSet = await tx.query.binSets.findFirst({
+        ...shownBinSetQuery(orgId, gameId),
+        columns: { id: true },
       });
-      if (!activeBinSet)
-        return { message: "No active set found.", success: false };
 
       const requestedTargetCollectionId =
         movesIntoCollections && typeof moveToCollectionGuid === "string"
           ? await resolveEmptyIntoCollectionId(
               tx,
               orgId,
-              activeBinSet.gameId,
+              gameId,
               moveToCollectionGuid,
             )
           : null;
@@ -86,12 +84,12 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
       }
 
       let locationGuid = requestedLocationGuid;
-      if (!locationGuid && storeInClaimedLocation) {
-        await reclaimFillLocations(tx, activeBinSet.id);
+      if (!locationGuid && storeInClaimedLocation && shownBinSet) {
+        await reclaimFillLocations(tx, shownBinSet.id);
         const bin = await tx.query.bins.findFirst({
           where: (t, { eq, and }) =>
             and(
-              eq(t.binSet, activeBinSet.id),
+              eq(t.binSet, shownBinSet.id),
               eq(t.binNumber, binNumber),
               eq(t.isDeleted, false),
               eq(t.isCatchAll, false),
@@ -128,7 +126,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
       const collectionMoves = movesIntoCollections
         ? await findEmptiedBinCardsToMove(tx, {
             orgId,
-            binSetId: activeBinSet.id,
+            binSetId: shownBinSet?.id ?? null,
             binNumbers: [binNumber],
             sourceCollectionId: collection?.id,
             targetCollectionId: requestedTargetCollectionId,
@@ -170,7 +168,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
           await markBinsEmptied(tx, audit, orgId, [binNumber], targetCollectionId);
         }
       }
-      await reclaimFillLocations(tx, activeBinSet.id);
+      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id);
 
       return {
         message: "Bin marked as emptied.",
@@ -179,7 +177,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
         storedScanIds,
         storedLocationGuid: storedScanIds.length > 0 ? (locationGuid ?? null) : null,
         ...(movedToCollectionCount > 0 ? { movedToCollectionCount } : {}),
-        data: await loadBinConfigs(tx, orgId, activeBinSet.id),
+        data: shownBinSet ? await loadBinConfigs(tx, orgId, shownBinSet.id) : [],
       };
     });
     if (
