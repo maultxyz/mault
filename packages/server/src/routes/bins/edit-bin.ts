@@ -6,6 +6,14 @@ import { bins } from "../../db/schema";
 import { isValidBinNumber } from "../../lib/bin-set-limits";
 import { isRuleGroupWithinLimits } from "../../lib/rule-groups";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
+import {
+  isBinEmptyIntoCollectionEnabledFor,
+  resolveEmptyIntoCollectionId,
+} from "../../lib/bin-empty-into-collection";
+import {
+  INVALID_EMPTY_INTO_COLLECTION,
+  INVALID_EMPTY_INTO_COLLECTION_MESSAGE,
+} from "../../lib/constants/bin-empty-into-collection";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   resolveGameId,
@@ -47,6 +55,7 @@ export const editBinRoute = new Hono<AppEnv>().put(
       isDisabled,
       pickList,
       repackPriority,
+      emptyIntoCollectionGuid,
     } = await c.req.json<{
       rules: BinRuleGroup;
       isCatchAll?: boolean;
@@ -60,15 +69,19 @@ export const editBinRoute = new Hono<AppEnv>().put(
       isDisabled?: boolean;
       pickList?: PickListInput | null;
       repackPriority?: number | null;
+      emptyIntoCollectionGuid?: string | null;
     }>();
     if (!isValidBinNumber(binNumber) || (rules !== undefined && !isRuleGroupWithinLimits(rules))) {
       return c.json({ success: false, message: "Invalid bin." }, 400);
     }
+    const acceptsEmptyIntoCollection =
+      emptyIntoCollectionGuid !== undefined &&
+      (await isBinEmptyIntoCollectionEnabledFor(c));
     const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
       const activeBinSet = await tx.query.binSets.findFirst({
         where: (t) => editableBinSetWhere(t, orgId, gameId, presetGuid),
-        columns: { id: true, guid: true },
+        columns: { id: true, guid: true, gameId: true },
         with: {
           bins: {
             where: (bin, { eq }) => eq(bin.isDeleted, false),
@@ -80,12 +93,24 @@ export const editBinRoute = new Hono<AppEnv>().put(
               pickList: true,
               repackPriority: true,
               maxCards: true,
+              emptyIntoCollectionId: true,
             },
           },
         },
       });
       if (!activeBinSet)
         return { message: "No active set found.", success: false };
+
+      const requestedEmptyIntoCollectionId = acceptsEmptyIntoCollection
+        ? await resolveEmptyIntoCollectionId(
+            tx,
+            orgId,
+            activeBinSet.gameId,
+            emptyIntoCollectionGuid ?? null,
+          )
+        : undefined;
+      if (requestedEmptyIntoCollectionId === INVALID_EMPTY_INTO_COLLECTION)
+        return { message: INVALID_EMPTY_INTO_COLLECTION_MESSAGE, success: false };
 
       if (isCatchAll) {
         await tx
@@ -144,6 +169,10 @@ export const editBinRoute = new Hono<AppEnv>().put(
             ),
             maxCards:
               maxCards === undefined ? existing.maxCards : toMaxCards(maxCards),
+            emptyIntoCollectionId:
+              requestedEmptyIntoCollectionId === undefined
+                ? existing.emptyIntoCollectionId
+                : requestedEmptyIntoCollectionId,
             updatedAt: new Date(),
           })
           .where(eq(bins.id, existing.id));
@@ -155,6 +184,7 @@ export const editBinRoute = new Hono<AppEnv>().put(
           isDisabled: toIsDisabled(isDisabled, isCatchAll),
           repackPriority: toRepackPriority(repackPriority, isCatchAll),
           maxCards: toMaxCards(maxCards),
+          emptyIntoCollectionId: requestedEmptyIntoCollectionId ?? null,
           binSet: activeBinSet.id,
           orgId,
         });

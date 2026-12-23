@@ -681,6 +681,10 @@ export const bins = pgTable(
       (): AnyPgColumn => storageLocations.id,
       { onDelete: "set null" },
     ),
+    emptyIntoCollectionId: integer("empty_into_collection_id").references(
+      (): AnyPgColumn => collections.id,
+      { onDelete: "set null" },
+    ),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
@@ -2879,6 +2883,10 @@ export const binRelations = relations(bins, ({ one }) => ({
   claimedStorageLocation: one(storageLocations, {
     fields: [bins.claimedStorageLocationId],
     references: [storageLocations.id],
+  }),
+  emptyIntoCollection: one(collections, {
+    fields: [bins.emptyIntoCollectionId],
+    references: [collections.id],
   }),
 }));
 

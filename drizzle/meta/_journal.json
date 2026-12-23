@@ -2115,6 +2115,13 @@
       "when": 1797979688544,
       "tag": "0301_private_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1797982876298,
+      "tag": "0302_bin_empty_into_collection",
+      "breakpoints": true
     }
   ]
 }

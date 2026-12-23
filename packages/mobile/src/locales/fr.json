@@ -2007,6 +2007,12 @@
     "datePlaceholder": "AAAA-MM-JJ",
     "needCatchAll": "Au moins un bac doit être un bac fourre-tout. Fais d'abord d'un autre bac le bac fourre-tout.",
     "overflowNone": "Pas de débordement",
+
+    "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
+
+    "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
+
+    "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
     "overflowTargetNotice_one": "Ce bac est le débordement du bac {{bins}}. Les cartes arrivent ici quand ce bac est plein, il ne peut donc pas avoir ses propres règles.",
     "overflowTargetNotice_other": "Ce bac est le débordement des bacs {{bins}}. Les cartes arrivent ici quand ces bacs sont pleins, il ne peut donc pas avoir ses propres règles.",

@@ -1417,6 +1417,10 @@
       "privateInventory": {
         "name": "Collections et emplacements privés",
         "description": "Les organisations avec Achat & vente peuvent marquer une collection ou un emplacement comme privé (interrupteur dans les fenêtres de création et de modification sur le web ordinateur, le web mobile et l'application). Les cartes privées sont exclues du prélèvement, du recalcul des prix, des mises en vente et mises à jour de prix sur les marketplaces, des échanges, des catalogues et de l'aperçu Achat & vente. Les collections et emplacements privés affichent un cadenas à côté de leur nom."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Déplacer les cartes d'un bac vers une collection au vidage",
+        "description": "Chaque bac de tri peut indiquer une collection vers laquelle ses cartes sont déplacées quand il est vidé (réglages du bac sur le web ordinateur, le web mobile et l'app). Les cartes restent dans la collection scannée tant qu'elles sont dans le bac, pour que le nombre d'exemplaires et le remplissage des bacs restent justes. Pratique pour envoyer les exemplaires en trop vers une collection de vente."
       }
     },
     "rolloutAge": {

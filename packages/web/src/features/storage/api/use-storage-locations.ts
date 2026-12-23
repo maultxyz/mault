@@ -263,7 +263,7 @@ export function useMoveCollectionsToLocation() {
     onSuccess: (result, { collectionGuids }) => {
       if (!result.success) {
         toast.error(
-          privateInventoryErrorMessage(result) ??
+          ("errorCode" in result ? privateInventoryErrorMessage(result) : null) ??
             (("message" in result && result.message) || t("toasts.failed")),
         );
       } else if (result.moved > 0 || result.queuedJobs === 0) {

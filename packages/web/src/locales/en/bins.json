@@ -40,6 +40,12 @@
   "binConfigPanel": {
     "overflowLabel": "When full, overflow to",
     "overflowNone": "Don't overflow",
+
+    "emptyIntoCollectionLabel": "When emptied, move cards to",
+
+    "emptyIntoCollectionDescription": "Cards stay in the scanned collection while they sit in this bin, so copy counts keep working. When you empty the bin they move to this collection.",
+
+    "emptyIntoCollectionNone": "Keep in collection",
     "overflowDescription": "When this bin is full or at its copy limit, cards that match it go to the bin you pick instead of pausing the scan. Only bins without rules of their own can be picked, and a bin can't have its own rules while it's an overflow.",
     "overflowNoOptions": "No free bins. Clear a bin's rules to use it as an overflow.",
     "overflowTargetNotice_one": "This bin is the overflow for bin {{bins}}. Cards land here when that bin is full, so it can't have rules of its own. Change the overflow on bin {{bins}} to give this bin rules again.",

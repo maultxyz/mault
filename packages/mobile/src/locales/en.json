@@ -2007,6 +2007,12 @@
     "datePlaceholder": "YYYY-MM-DD",
     "needCatchAll": "At least one bin must be catch-all. Make another bin the catch-all first.",
     "overflowNone": "Don't overflow",
+
+    "emptyIntoCollectionLabel": "When emptied, move cards to",
+
+    "emptyIntoCollectionDescription": "Cards stay in the scanned collection while they sit in this bin, so copy counts keep working. When you empty the bin they move to this collection.",
+
+    "emptyIntoCollectionNone": "Keep in collection",
     "overflowNoOptions": "No free bins. Clear a bin's rules to use it as an overflow.",
     "overflowTargetNotice_one": "This bin is the overflow for bin {{bins}}. Cards land here when that bin is full, so it can't have rules of its own.",
     "overflowTargetNotice_other": "This bin is the overflow for bins {{bins}}. Cards land here when those bins are full, so it can't have rules of its own.",

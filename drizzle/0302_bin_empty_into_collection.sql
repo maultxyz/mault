@@ -1,0 +1,2 @@
+ALTER TABLE "bins" ADD COLUMN "empty_into_collection_id" integer;--> statement-breakpoint
+ALTER TABLE "bins" ADD CONSTRAINT "bins_empty_into_collection_id_collections_id_fk" FOREIGN KEY ("empty_into_collection_id") REFERENCES "public"."collections"("id") ON DELETE set null ON UPDATE no action;

@@ -422,6 +422,7 @@ export function BinConfigsProvider({
         isDisabled,
         pickList,
         repackPriority,
+        emptyIntoCollectionGuid,
       } = variables;
       await queryClient.cancelQueries({ queryKey: binsQueryOptions.queryKey });
       const previous = queryClient.getQueryData<BinSet[]>(binsQueryOptions.queryKey);
@@ -478,6 +479,12 @@ export function BinConfigsProvider({
                   : null
                 : repackPriority,
             lastEmptiedAt: idx >= 0 ? set.bins[idx].lastEmptiedAt : null,
+            emptyIntoCollectionGuid:
+              emptyIntoCollectionGuid === undefined
+                ? idx >= 0
+                  ? (set.bins[idx].emptyIntoCollectionGuid ?? null)
+                  : null
+                : emptyIntoCollectionGuid,
           };
           const bins =
             idx >= 0

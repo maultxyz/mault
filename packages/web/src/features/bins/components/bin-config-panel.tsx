@@ -73,6 +73,7 @@ import { IconArrowsExchange } from "@tabler/icons-react";
 import { useShowsRuleList } from "@/features/bins/api/use-shows-rule-list";
 import { BinRuleTransferDialog } from "@/features/bins/components/bin-rule-transfer-dialog";
 import { BinMatchPreview } from "@/features/bins/components/bin-match-preview";
+import { BinEmptyIntoCollectionRow } from "@/features/bins/components/bin-empty-into-collection-row";
 import { CheckFirstOrderControl } from "@/features/bins/components/check-first-order-control";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import type {
@@ -145,6 +146,7 @@ export function BinConfigPanel({
       maxCopiesBy: REPACK_UNIQUE_BY_PRINTING,
       maxCards: null,
       overflowBin: null,
+      emptyIntoCollectionGuid: null,
       lowMatchPercent: null,
       pickList: null,
     },
@@ -300,6 +302,7 @@ export function BinConfigPanel({
         maxCopiesBy: REPACK_UNIQUE_BY_PRINTING,
         maxCards: form.getValues("maxCards"),
         overflowBin: null,
+        emptyIntoCollectionGuid: form.getValues("emptyIntoCollectionGuid"),
         lowMatchPercent: null,
         pickList: null,
       },
@@ -1127,18 +1130,26 @@ export function BinConfigPanel({
     </section>
   );
 
+  const emptyIntoCollectionRow = (
+    <BinEmptyIntoCollectionRow
+      key="empty-into-collection"
+      control={form.control}
+      gameGuid={selectedSet?.game?.guid ?? undefined}
+    />
+  );
   const settingsRows = (
     isPickList
-      ? [disableRow, maxCardsRow]
+      ? [disableRow, maxCardsRow, emptyIntoCollectionRow]
       : isCatchAll
-        ? [lowMatchRow, maxCardsRow]
+        ? [lowMatchRow, maxCardsRow, emptyIntoCollectionRow]
         : ordersByFlow
-          ? [disableRow, maxCardsRow, overflowRow, copiesRow]
+          ? [disableRow, maxCardsRow, overflowRow, copiesRow, emptyIntoCollectionRow]
           : [
               disableRow,
               maxCardsRow,
               overflowRow,
               copiesRow,
+              emptyIntoCollectionRow,
               overrideRow,
               isOverride && priorityRow,
             ]

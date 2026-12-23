@@ -1417,6 +1417,10 @@
       "privateInventory": {
         "name": "Private collections and locations",
         "description": "Buy and sell orgs can mark a collection or storage location as private (switch in the add and edit dialogs on desktop web, mobile web and the app). Private cards are left out of pick allocation, repricing, marketplace listings and price updates, trades, shop catalogs and the Buy and sell overview. Private collections and locations show a lock icon next to their name."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Move bin cards to a collection when emptied",
+        "description": "Each sorting bin can name a collection its cards move to when the bin is emptied (bin settings on desktop web, mobile web and the app). Cards stay in the scanned collection while they sit in the bin, so copy counts and bin levels keep working. Useful for sending extra copies to a selling collection."
       }
     },
     "rolloutAge": {
