@@ -256,6 +256,12 @@ export function buildPickWalk(orders: FulfilmentOrderDetail[]): PickWalkEntry[] 
     );
 }
 
+export function pickWalkPileCount(
+  entries: Pick<PickWalkEntry, "orderGuid" | "orderRef">[],
+): number {
+  return new Set(entries.map((entry) => `${entry.orderGuid}|${entry.orderRef ?? ""}`)).size;
+}
+
 export function pickWalkStops(entries: PickWalkEntry[]): PickWalkStop[] {
   const stops: PickWalkStop[] = [];
   for (const entry of entries) {

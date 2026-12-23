@@ -31,7 +31,12 @@ import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { OrderBatchPickProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { buildPickWalk, fullyPickedOrders, isOrderClaimableForBatch } from "@magic-vault/shared";
+import {
+  buildPickWalk,
+  fullyPickedOrders,
+  isOrderClaimableForBatch,
+  pickWalkPileCount,
+} from "@magic-vault/shared";
 import { useClaimPicksForBatch } from "@/features/business/api/use-pick-assignment";
 import {
   IconAlertTriangle,
@@ -124,10 +129,9 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   });
   const actions = (
     <>
-      {canAct && !isMobile && (
+      {canAct && !isMobile && pickWalkPileCount(entries) > 1 && (
         <Button
           variant="outline"
-          disabled={entries.length === 0 || openOrders.length === 0}
           title={t("orders.batch.sortPresetHint")}
           onClick={() => setSortPresetOpen(true)}
         >

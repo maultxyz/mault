@@ -116,15 +116,12 @@ export function PickWalkWorkspace({
     { key: "pick", label: t("orders.batch.walkTab") },
     { key: "focus", label: t("orders.batch.focusTab") },
     { key: "box", label: t("orders.batch.boxTab") },
-    { key: "sort", label: t("orders.batch.sortTab") },
+    ...(sortGroups.length > 1 ? [{ key: "sort" as const, label: t("orders.batch.sortTab") }] : []),
     ...(linesView ? [{ key: "lines" as const, label: linesView.label }] : []),
   ];
   const viewItems = isMobile
     ? allViewItems.filter(
-        (item) =>
-          item.key === "pick" ||
-          item.key === "lines" ||
-          (item.key === "sort" && orders.length > 1),
+        (item) => item.key === "pick" || item.key === "lines" || item.key === "sort",
       )
     : allViewItems;
   const view = viewItems.some((item) => item.key === selectedView) ? selectedView : "pick";
