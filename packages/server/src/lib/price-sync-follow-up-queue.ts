@@ -1,7 +1,11 @@
 import type { PriceSyncFollowUpStatus } from "@magic-vault/shared";
-import { and, asc, eq, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { orgSettings, priceSyncFollowUps } from "../db/schema";
-import { PRICE_SYNC_FOLLOW_UP_MAX_ATTEMPTS } from "./constants/price-sync-follow-up";
+import { orgsWithTrackedValuesSql } from "./collection-value-snapshots";
+import {
+  PRICES_SYNCED_MIN_INTERVAL_MS,
+  PRICE_SYNC_FOLLOW_UP_MAX_ATTEMPTS,
+} from "./constants/price-sync-follow-up";
 import type {
   PriceSyncFollowUp,
   PriceSyncFollowUpDatabase,
@@ -32,13 +36,17 @@ export async function queuePriceSyncFollowUps(
   pricesSyncedAt: Date,
 ): Promise<number> {
   const result = await runner.execute(sql`
-    INSERT INTO price_sync_follow_ups AS queued (org_id, prices_synced_at, server_url)
-    SELECT org_id, ${pricesSyncedAt.toISOString()}::timestamp, ${serverUrl}
-    FROM ${orgSettings}
-    WHERE ${ORG_USES_NIGHTLY_PRICES}
+    INSERT INTO price_sync_follow_ups AS queued (org_id, prices_synced_at, server_url, queued_at)
+    SELECT org_id, ${pricesSyncedAt.toISOString()}::timestamp, ${serverUrl}, ${new Date().toISOString()}::timestamp
+    FROM (
+      SELECT org_id FROM ${orgSettings} WHERE ${ORG_USES_NIGHTLY_PRICES}
+      UNION
+      (${orgsWithTrackedValuesSql()})
+    ) orgs
     ON CONFLICT (org_id) DO UPDATE
     SET prices_synced_at = GREATEST(queued.prices_synced_at, excluded.prices_synced_at),
       server_url = excluded.server_url,
+      queued_at = excluded.queued_at,
       attempts = 0,
       completed_at = NULL,
       failed_at = NULL,
@@ -49,6 +57,21 @@ export async function queuePriceSyncFollowUps(
     RETURNING org_id
   `);
   return result.rows.length;
+}
+
+export async function msUntilPricesSyncedIsAccepted(
+  runner: PriceSyncFollowUpRunner,
+  serverUrl: string,
+  pricesSyncedAt: Date,
+): Promise<number> {
+  const [latest] = await runner
+    .select({ pricesSyncedAt: priceSyncFollowUps.pricesSyncedAt, queuedAt: priceSyncFollowUps.queuedAt })
+    .from(priceSyncFollowUps)
+    .where(eq(priceSyncFollowUps.serverUrl, serverUrl))
+    .orderBy(desc(priceSyncFollowUps.queuedAt))
+    .limit(1);
+  if (!latest || latest.pricesSyncedAt >= pricesSyncedAt) return 0;
+  return Math.max(latest.queuedAt.getTime() + PRICES_SYNCED_MIN_INTERVAL_MS - Date.now(), 0);
 }
 
 export async function claimNextPriceSyncFollowUp(
@@ -177,7 +200,13 @@ export async function loadPriceSyncFollowUpStatus(
       repricedCardCount: sql<number>`COALESCE(sum(${priceSyncFollowUps.repricedCardCount}), 0)::int`,
     })
     .from(priceSyncFollowUps)
-    .innerJoin(orgSettings, eq(orgSettings.orgId, priceSyncFollowUps.orgId))
-    .where(and(eq(priceSyncFollowUps.serverUrl, serverUrl), ORG_USES_NIGHTLY_PRICES));
+    .where(
+      and(
+        eq(priceSyncFollowUps.serverUrl, serverUrl),
+        sql`${priceSyncFollowUps.pricesSyncedAt} = (
+          SELECT max(latest.prices_synced_at) FROM price_sync_follow_ups latest WHERE latest.server_url = ${serverUrl}
+        )`,
+      ),
+    );
   return status!;
 }

@@ -3,7 +3,11 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { PRICES_SYNCED_API_PATH, pricesSyncedRequestSchema } from "@magic-vault/shared";
-import { reportPricesSynced, waitForPriceSyncFollowUps } from "../src/lib/prices-synced-report";
+import {
+  loadPricesSyncedStatus,
+  reportPricesSynced,
+  waitForPriceSyncFollowUps,
+} from "../src/lib/prices-synced-report";
 
 const SYNCED_AT = new Date("2026-12-23T07:40:00.123Z");
 
@@ -65,18 +69,26 @@ test("a refused key fails at once and an unreachable server fails after its retr
   );
 });
 
+const loadFrom = (apiUrl: string) => () => loadPricesSyncedStatus({ apiUrl, apiKey: "mvsync_test" });
+
+test("checking the connection says why the server refused it", async () => {
+  await withServer([403], async (apiUrl) => {
+    await assert.rejects(loadFrom(apiUrl), /HTTP 403/);
+  });
+});
+
 test("the workflow waits for the result, also through a server restart", async () => {
   const waiting = { waitingOrgCount: 2, completedOrgCount: 0, failedOrgCount: 0, repricedCardCount: 0 };
   const finished = { waitingOrgCount: 0, completedOrgCount: 1, failedOrgCount: 1, repricedCardCount: 7 };
   await withServer([waiting, 502, finished], async (apiUrl) => {
-    assert.deepEqual(await waitForPriceSyncFollowUps({ apiUrl, apiKey: "mvsync_test", pollMs: 1 }), {
+    assert.deepEqual(await waitForPriceSyncFollowUps({ loadStatus: loadFrom(apiUrl), pollMs: 1 }), {
       isFinished: true,
       status: finished,
     });
   });
   await withServer([waiting, waiting], async (apiUrl) => {
     assert.deepEqual(
-      await waitForPriceSyncFollowUps({ apiUrl, apiKey: "mvsync_test", pollMs: 60, maxWaitMs: 100 }),
+      await waitForPriceSyncFollowUps({ loadStatus: loadFrom(apiUrl), pollMs: 60, maxWaitMs: 100 }),
       { isFinished: false, status: waiting },
     );
   });

@@ -558,7 +558,7 @@ async function repricePages(
 
 function autoRepriceHoldLimits(orgId: string, config: SellPriceConfig): PriceWarningSettings | null {
   const canReviewHeldPrices = (["pricingPipeline", "priceWarnings", "priceChangeApprovals"] as const).every((flag) =>
-    isFeatureEnabled(flag, { orgId, isStaff: true }),
+    isFeatureEnabled(flag, { orgId, isStaff: false }),
   );
   const { priceWarnings } = config;
   return canReviewHeldPrices && priceWarnings.isEnabled && priceWarnings.holdsLargeChanges ? priceWarnings : null;
@@ -566,7 +566,7 @@ function autoRepriceHoldLimits(orgId: string, config: SellPriceConfig): PriceWar
 
 export async function autoRepriceOrg(
   orgId: string,
-  progress?: AutoRepriceProgress,
+  progress: AutoRepriceProgress,
 ): Promise<RepriceSummary | null> {
   const context = await db.transaction(async (tx) =>
     (await orgHasFeature(tx, orgId, "businessTools"))
@@ -581,7 +581,7 @@ export async function autoRepriceOrg(
     changeSource: "autoReprice",
     audit: null,
     holdLimits: autoRepriceHoldLimits(orgId, context.config),
-    onPageRepriced: progress?.onPageRepriced,
+    onPageRepriced: progress.onPageRepriced,
   };
   const pricedAt = new Date();
   const repriced = await repricePages(
@@ -599,13 +599,13 @@ export async function autoRepriceOrg(
   );
   const result: RepriceSummary = {
     ...repriced,
-    changedCount: repriced.changedCount + (progress?.earlier.changedCount ?? 0),
+    changedCount: repriced.changedCount + progress.earlier.changedCount,
     totalBefore:
-      Math.round((repriced.totalBefore - (progress?.earlier.valueChange ?? 0)) * 100) / 100,
+      Math.round((repriced.totalBefore - progress.earlier.valueChange) * 100) / 100,
   };
   await db.transaction(async (tx) => {
     await markOrgRepriced(tx, orgId, pricedAt);
-    await progress?.onRepriced(tx);
+    await progress.onRepriced(tx);
     if (result.changedCount > 0) {
       await recordAutoRepriceRun(tx, orgId, {
         repricedAt: pricedAt.toISOString(),
@@ -632,22 +632,4 @@ export async function autoRepriceOrg(
     }
   }
   return result;
-}
-
-export async function repriceOrgsWithAutoReprice(log: (message: string) => void): Promise<void> {
-  const orgs = await db
-    .select({ orgId: orgSettings.orgId })
-    .from(orgSettings)
-    .where(sql`${orgSettings.sellConfig} ->> 'autoRepriceAfterPriceSync' = 'true'`);
-  let repricedOrgs = 0;
-  let failedOrgs = 0;
-  for (const { orgId } of orgs) {
-    try {
-      if (await autoRepriceOrg(orgId)) repricedOrgs += 1;
-    } catch (err) {
-      failedOrgs += 1;
-      console.error("[reprice] Auto-reprice failed for org", orgId, err);
-    }
-  }
-  log(`Auto-reprice: ${repricedOrgs} orgs repriced, ${failedOrgs} failed.`);
 }

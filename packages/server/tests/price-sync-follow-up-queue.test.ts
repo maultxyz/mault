@@ -8,6 +8,7 @@ import { createPriceSyncFollowUpLoop } from "../src/lib/price-sync-follow-up-loo
 import {
   claimNextPriceSyncFollowUp,
   loadPriceSyncFollowUpStatus,
+  msUntilPricesSyncedIsAccepted,
   markFollowUpRepriced,
   queuePriceSyncFollowUps,
   saveRepricedPage,
@@ -15,7 +16,7 @@ import {
 
 const SERVER = "https://shop.example";
 const RETRY_AFTER_MS = 5 * 60_000;
-const MIGRATIONS = ["0306_price_sync_follow_ups", "0307_price_sync_follow_up_progress"];
+const MIGRATIONS = ["0306_price_sync_follow_ups", "0307_price_sync_follow_up_progress", "0308_price_sync_follow_up_queued_at"];
 const client = new PGlite();
 const database = drizzle(client) as unknown as PriceSyncFollowUpDatabase;
 const night = (day: number) => new Date(Date.UTC(2026, 11, day, 7, 40, 0, 123));
@@ -46,8 +47,9 @@ async function runLoop(
 beforeEach(async (context) => {
   context.mock.method(console, "error", () => {});
   context.mock.method(console, "info", () => {});
-  await client.exec("DROP TABLE IF EXISTS price_sync_follow_ups, org_settings");
+  await client.exec("DROP TABLE IF EXISTS price_sync_follow_ups, org_settings, collection_value_snapshots");
   await client.exec("CREATE TABLE org_settings (org_id text PRIMARY KEY, sell_config jsonb)");
+  await client.exec("CREATE TABLE collection_value_snapshots (org_id text, day date)");
   for (const name of MIGRATIONS) {
     await client.exec(await readFile(new URL(`../../../drizzle/${name}.sql`, import.meta.url), "utf8"));
   }
@@ -178,4 +180,33 @@ test("prices that arrive while an organization runs make it run again", async ()
     failedOrgCount: 0,
     repricedCardCount: 0,
   });
+});
+
+test("organizations with recent collection values are followed up without nightly prices", async () => {
+  await client.exec(`INSERT INTO collection_value_snapshots VALUES
+    ('a', current_date), ('widget', current_date), ('widget', current_date - 1), ('left', current_date - 60)`);
+  assert.equal(await queue(20), 3);
+  const ran: string[] = [];
+  await runLoop(async ({ orgId }) => void ran.push(orgId));
+  assert.deepEqual(ran, ["a", "b", "widget"]);
+});
+
+test("newer prices are refused for a few minutes, a repeated report never is", async () => {
+  const wait = (day: number, serverUrl = SERVER) => msUntilPricesSyncedIsAccepted(database, serverUrl, night(day));
+  assert.equal(await wait(20), 0);
+  await queue(20);
+  assert.equal(await wait(20), 0);
+  assert.equal(await wait(21, "https://other.example"), 0);
+  const waitMs = await wait(21);
+  assert.ok(waitMs > 9 * 60_000 && waitMs <= 10 * 60_000);
+  await client.query("UPDATE price_sync_follow_ups SET queued_at = queued_at - interval '10 minutes'");
+  assert.equal(await wait(21), 0);
+});
+
+test("an organization that stopped using nightly prices doesn't keep the status failed", async () => {
+  await queue(20);
+  await client.query("UPDATE price_sync_follow_ups SET failed_at = now() WHERE org_id = 'a'");
+  await client.query("DELETE FROM org_settings WHERE org_id = 'a'");
+  await queue(21);
+  assert.equal((await status()).failedOrgCount, 0);
 });

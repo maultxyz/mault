@@ -3,29 +3,20 @@ import {
   PUBLIC_API_KEY_HEADER,
   type PriceSyncFollowUpStatus,
 } from "@magic-vault/shared";
-import { sql } from "drizzle-orm";
 import { setTimeout as wait } from "node:timers/promises";
-import { db } from "../db";
-import { cardPrices } from "../db/schema";
 import {
+  PRICES_SYNCED_MIN_INTERVAL_MS,
   PRICES_SYNCED_REQUEST_RETRY_DELAYS_MS,
   PRICES_SYNCED_REQUEST_TIMEOUT_MS,
   PRICES_SYNCED_STATUS_MAX_WAIT_MS,
   PRICES_SYNCED_STATUS_POLL_MS,
 } from "./constants/price-sync-follow-up";
 import type {
+  PriceSyncFollowUpWait,
   PricesSyncedOutcome,
   PricesSyncedReport,
   PricesSyncedServer,
-  PricesSyncedStatusWait,
 } from "./interfaces/price-sync-follow-up";
-
-export async function latestCardPriceUpdate(): Promise<Date | null> {
-  const [row] = await db
-    .select({ updatedAt: sql<Date | null>`max(${cardPrices.updatedAt})`.mapWith(cardPrices.updatedAt) })
-    .from(cardPrices);
-  return row?.updatedAt ?? null;
-}
 
 function requestPricesSynced({ apiUrl, apiKey }: PricesSyncedServer, body?: object): Promise<Response> {
   if (!apiUrl || !apiKey) throw new Error("MAULT_API_URL and MAULT_SYNC_API_KEY must both be set.");
@@ -46,9 +37,18 @@ export async function reportPricesSynced({
     const failure = await requestPricesSynced(server, { syncedAt: syncedAt.toISOString() }).then(
       async (response) => {
         await response.body?.cancel();
-        return response.ok ? null : { status: response.status, reason: `HTTP ${response.status}` };
+        if (response.ok) return null;
+        return {
+          status: response.status,
+          reason: `HTTP ${response.status}`,
+          retryAfterMs: Number(response.headers.get("Retry-After") ?? 0) * 1000 || 0,
+        };
       },
-      (error: unknown) => ({ status: null, reason: error instanceof Error ? error.name : "network error" }),
+      (error: unknown) => ({
+        status: null,
+        reason: error instanceof Error ? error.name : "network error",
+        retryAfterMs: 0,
+      }),
     );
     if (!failure) return;
     const isWorthRetrying = failure.status === null || failure.status >= 500 || failure.status === 429;
@@ -56,32 +56,28 @@ export async function reportPricesSynced({
     if (!isWorthRetrying || delayMs === undefined) {
       throw new Error(`The server didn't accept the new prices (${failure.reason}).`);
     }
-    await wait(delayMs);
+    await wait(Math.max(delayMs, Math.min(failure.retryAfterMs, PRICES_SYNCED_MIN_INTERVAL_MS)));
   }
 }
 
-async function loadPricesSyncedStatus(server: PricesSyncedServer): Promise<PriceSyncFollowUpStatus | null> {
-  try {
-    const response = await requestPricesSynced(server);
-    if (!response.ok) {
-      await response.body?.cancel();
-      return null;
-    }
-    return ((await response.json()) as { data: PriceSyncFollowUpStatus }).data;
-  } catch {
-    return null;
+export async function loadPricesSyncedStatus(server: PricesSyncedServer): Promise<PriceSyncFollowUpStatus> {
+  const response = await requestPricesSynced(server);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`The server answered HTTP ${response.status}.`);
   }
+  return ((await response.json()) as { data: PriceSyncFollowUpStatus }).data;
 }
 
 export async function waitForPriceSyncFollowUps({
+  loadStatus,
   pollMs = PRICES_SYNCED_STATUS_POLL_MS,
   maxWaitMs = PRICES_SYNCED_STATUS_MAX_WAIT_MS,
-  ...server
-}: PricesSyncedStatusWait): Promise<PricesSyncedOutcome> {
+}: PriceSyncFollowUpWait): Promise<PricesSyncedOutcome> {
   const deadline = Date.now() + maxWaitMs;
   let status: PriceSyncFollowUpStatus | null = null;
   for (;;) {
-    status = (await loadPricesSyncedStatus(server)) ?? status;
+    status = await loadStatus().catch(() => status);
     if (status?.waitingOrgCount === 0) return { isFinished: true, status };
     if (Date.now() + pollMs > deadline) return { isFinished: false, status };
     await wait(pollMs);

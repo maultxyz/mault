@@ -1,0 +1,1 @@
+ALTER TABLE "price_sync_follow_ups" ADD COLUMN "queued_at" timestamp DEFAULT now() NOT NULL;

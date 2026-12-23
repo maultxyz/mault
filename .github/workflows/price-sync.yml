@@ -24,6 +24,10 @@ on:
         description: Only rebuild card prices from the stored source prices (no downloads)
         type: boolean
         default: false
+      check_server:
+        description: Only check that the server accepts the sync key (no downloads, no repricing)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,15 +39,17 @@ concurrency:
 # The sync runs on the runner itself, not on the server: the same script the
 # server image ships, writing straight to the production database. The pull
 # guards live in the database, so they hold across runners. The Discord post
-# goes to a webhook, like the card catalog sync's report. Repricing and price
-# warnings change customer data, so with the PRICE_SYNC_REPRICES_ON_SERVER
+# goes to a webhook, like the card catalog sync's report. Repricing, price
+# warnings and collection value snapshots write customer data, so with the PRICE_SYNC_REPRICES_ON_SERVER
 # variable set to true they run on the server: the script tells it that new
 # prices are in and waits for the result. Set the variable only once production
-# runs a server that has /sync-api/prices-synced. Until then they run here.
+# runs a server that has /sync-api/prices-synced (the check_server input tests
+# that). Until then they run here.
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Downloads take about 80 minutes, then up to 45 waiting for the server.
+    timeout-minutes: 180
     environment:
       name: production
     env:
@@ -91,12 +97,14 @@ jobs:
           GAMES: ${{ inputs.games }}
           FORCE: ${{ inputs.force && 'true' || 'false' }}
           REFRESH_ONLY: ${{ inputs.refresh_only && 'true' || 'false' }}
+          CHECK_SERVER: ${{ inputs.check_server && 'true' || 'false' }}
         run: |
           ARGS=()
           if [ "$REPRICES_ON_SERVER" = "true" ]; then ARGS+=("--follow-up-on-server"); fi
           if [ -n "$GAMES" ]; then ARGS+=("--games=$GAMES"); fi
           if [ "$FORCE" = "true" ]; then ARGS+=("--force"); fi
           if [ "$REFRESH_ONLY" = "true" ]; then ARGS+=("--refresh-only"); fi
+          if [ "$CHECK_SERVER" = "true" ]; then ARGS=("--check-server"); fi
           pnpm --filter @magic-vault/server exec tsx scripts/sync-prices.ts "${ARGS[@]}"
 
       - name: Report to Better Stack

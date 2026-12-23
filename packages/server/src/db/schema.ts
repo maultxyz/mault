@@ -2558,6 +2558,7 @@ export const priceSyncFollowUps = pgTable("price_sync_follow_ups", {
   repricedAt: timestamp("repriced_at"),
   repricedCardCount: integer("repriced_card_count").default(0).notNull(),
   repricedValueChange: doublePrecision("repriced_value_change").default(0).notNull(),
+  queuedAt: timestamp("queued_at").defaultNow().notNull(),
 }).enableRLS();
 
 export const manapoolConnections = pgTable(

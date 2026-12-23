@@ -42,7 +42,17 @@ export interface PricesSyncedReport extends PricesSyncedServer {
   retryDelaysMs?: readonly number[];
 }
 
-export interface PricesSyncedStatusWait extends PricesSyncedServer {
+export type PricesSyncedAcceptance = { isAccepted: true; queuedOrgCount: number } | { isAccepted: false; retryAfterMs: number };
+
+export interface PriceSyncFollowUps {
+  start: () => void;
+  whenIdle: () => Promise<void>;
+  queue: (pricesSyncedAt: Date) => Promise<number>;
+  status: () => Promise<PriceSyncFollowUpStatus>;
+}
+
+export interface PriceSyncFollowUpWait {
+  loadStatus: () => Promise<PriceSyncFollowUpStatus>;
   pollMs?: number;
   maxWaitMs?: number;
 }

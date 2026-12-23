@@ -7,7 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { eq, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
-import { cardPriceWatches, orgSettings } from "../db/schema";
+import { cardPriceWatches } from "../db/schema";
 import { loadCardSellPrices, loadSellPriceConfig } from "./card-pricing";
 import { cardPricesJoinSql, conditionFactorSql, joinedScannedCardPriceSql } from "./card-price-sql";
 import { CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
@@ -249,7 +249,7 @@ export async function markPriceWarningsReviewed(
 }
 
 export async function checkOrgPriceWarningsAfterPriceSync(orgId: string): Promise<number> {
-  if (!isFeatureEnabled("priceWarnings", { orgId, isStaff: true })) return 0;
+  if (!isFeatureEnabled("priceWarnings", { orgId, isStaff: false })) return 0;
   const check = await db.transaction(async (tx) => {
     if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
     const settings = (await loadSellPriceConfig(tx, orgId)).priceWarnings;
@@ -265,22 +265,4 @@ export async function checkOrgPriceWarningsAfterPriceSync(orgId: string): Promis
     }
   }
   return newWarningCount;
-}
-
-export async function checkPriceWarningsAfterPriceSync(log: (message: string) => void): Promise<void> {
-  const orgs = await db
-    .select({ orgId: orgSettings.orgId })
-    .from(orgSettings)
-    .where(sql`${orgSettings.sellConfig} -> 'priceWarnings' ->> 'isEnabled' = 'true'`);
-  let newWarnings = 0;
-  let failedOrgs = 0;
-  for (const { orgId } of orgs) {
-    try {
-      newWarnings += await checkOrgPriceWarningsAfterPriceSync(orgId);
-    } catch (err) {
-      failedOrgs += 1;
-      console.error("[price-warnings] Price check failed for org", orgId, err);
-    }
-  }
-  log(`Price warnings: ${orgs.length} orgs checked, ${newWarnings} new warnings, ${failedOrgs} failed.`);
 }

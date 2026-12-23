@@ -6,7 +6,10 @@ import type {
 } from "../../lib/interfaces/sync-job";
 import type { SyncApiKeyEnv } from "../../lib/interfaces/sync-api-keys";
 import { SYNC_API_KEY_PERMISSION_DENIED_MESSAGES } from "../../lib/constants/sync-api-keys";
-import { PRICES_SYNCED_INVALID_MESSAGE } from "../../lib/constants/price-sync-follow-up";
+import {
+  PRICES_SYNCED_INVALID_MESSAGE,
+  PRICES_SYNCED_TOO_SOON_MESSAGE,
+} from "../../lib/constants/price-sync-follow-up";
 import { followUpOnSyncedPrices, priceSyncFollowUpStatus } from "../../lib/price-sync-follow-up";
 import {
   hasSyncApiKeyPermission,
@@ -85,7 +88,12 @@ const router = new Hono<SyncApiKeyEnv>()
   .post("/prices-synced", requireSyncApiKeyPermission("prices_synced"), async (c) => {
     const parsed = pricesSyncedRequestSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ success: false, message: PRICES_SYNCED_INVALID_MESSAGE }, 400);
-    const queuedOrgCount = await followUpOnSyncedPrices(new Date(parsed.data.syncedAt));
+    const acceptance = await followUpOnSyncedPrices(new Date(parsed.data.syncedAt));
+    if (!acceptance.isAccepted) {
+      c.header("Retry-After", String(Math.ceil(acceptance.retryAfterMs / 1000)));
+      return c.json({ success: false, message: PRICES_SYNCED_TOO_SOON_MESSAGE }, 429);
+    }
+    const { queuedOrgCount } = acceptance;
     console.info(`[sync-api] ${c.get("syncApiKeyName")} reported new prices: ${queuedOrgCount} organizations queued.`);
     return c.json({ success: true, data: { queuedOrgCount } }, 202);
   })
