@@ -46,6 +46,7 @@ import {
   toggledGlobalSearchSections,
   type GlobalSearchSectionKey,
 } from "@magic-vault/shared";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const { t } = useTranslation();
@@ -359,6 +360,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                         key={collection.guid}
                         icon="collections"
                         title={collection.name}
+                        titleIcon={privateTitleIcon(collection, t)}
                         subtitle={t("collection.cardsCount", { count: collection.cardCount })}
                         onPress={() => {
                           rememberSearch();
@@ -387,6 +389,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                         key={location.guid}
                         icon="storage"
                         title={location.name}
+                        titleIcon={privateTitleIcon(location, t)}
                         subtitle={t("collection.cardsCount", { count: location.cardCount })}
                         onPress={() => {
                           rememberSearch();

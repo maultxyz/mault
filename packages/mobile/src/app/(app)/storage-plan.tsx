@@ -30,6 +30,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { STORAGE_ADD_ROUTES } from "@/lib/constants/storage";
 import { STORAGE_PLAN_FILL_BAR_WIDTH } from "@/lib/constants/rules";
 import { SPACING } from "@/lib/constants/theme";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function StoragePlanScreen() {
   const { t } = useTranslation();
@@ -183,6 +184,7 @@ export default function StoragePlanScreen() {
                     <ListRow
                       key={location.guid}
                       title={location.name}
+                      titleIcon={privateTitleIcon(location, t)}
                       subtitle={
                         location.capacity != null
                           ? t("storage.slotsUsed", { used: location.usedSlots ?? 0, capacity: location.capacity })

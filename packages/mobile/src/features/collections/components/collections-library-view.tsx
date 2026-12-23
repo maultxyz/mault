@@ -22,7 +22,6 @@ import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary
 import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
-import { CollectionValueWithChange } from "@/features/collections/components/collection-value-with-change";
 import { LibrarySummary } from "@/features/collections/components/library-summary";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 import { relativeTimeLabel } from "@/lib/relative-time-label";
@@ -31,7 +30,7 @@ import { LIBRARY_COLLECTION_SORT_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { absoluteUrl } from "@/lib/url";
 import { playSelectionHaptic } from "@/lib/haptics";
-import type { LibraryCollectionSort, LibraryValueMode } from "@/lib/interfaces/library";
+import type { LibraryCollectionSort } from "@/lib/interfaces/library";
 import { useCollectionActions } from "@/features/collections/api/use-collection-actions";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
@@ -57,7 +56,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const locks = useScanLocks();
   const { collection: scanTarget, collections: allCollections, collectionsQuery } = useScanTarget();
   const overview = useQuery(orgOverviewQueryOptions(orgId));
-  const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
   const widgetSummary = useQuery({
     ...widgetSummaryQueryOptions(orgId, false),
     refetchInterval: false,
@@ -68,14 +66,13 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const rowChange = (guid: string) => {
     const trend = trendsByGuid.get(guid);
     const change = trend ? valueChangeOf(trend, pricing.format, i18n.language) : null;
-    const compactChange = trend ? valueChangeOf(trend, pricing.formatCompact, i18n.language) : null;
     const values = trend ? [...trend.valueHistory.map((point) => point.totalValue), trend.totalValue] : [];
     const label = change ? `${change.change}, ${change.percent}` : t("library.noChange");
     const addedToday =
       trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
         ? trend.cardCount - trend.previousCardCount
         : 0;
-    return { change, compactChange, values, baseline: trend?.previousValue ?? null, label, addedToday };
+    return { change, values, baseline: trend?.previousValue ?? null, label, addedToday };
   };
   const scanTargetGuid = scanTarget?.guid;
   const [collectionSort, setCollectionSort] = useState<LibraryCollectionSort>(() => {
@@ -123,7 +120,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const runListMenuAction = (action: string) => {
     setListMenuOpen(false);
     if (action === "select") setIsSelecting(true);
-    else setValueMode(valueMode === "value" ? "change" : "value");
   };
   const [selectedGuids, setSelectedGuids] = useState<string[]>([]);
   const stopSelecting = () => {
@@ -269,7 +265,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           onOpenReview={() => openOrgReview(summaryData?.review.cards[0])}
         />
       ) : null}
-      {valueMode === "change" && widgetSummary.isError ? (
+      {widgetSummary.isError ? (
         <Callout
           tone="destructive"
           title={t("library.changeLoadFailed")}
@@ -325,21 +321,25 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   key={collection.guid}
                   onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                   name={collection.name}
+                  isPrivate={collection.isPrivate}
                   previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
                   isScanTarget={isScanTarget}
                   isLive={!!lock}
-                  value={valueMode === "value" ? rowValue(value) : null}
-                  exactValue={valueMode === "value" ? rowExactValue(value) : null}
+                  value={rowValue(value)}
+                  exactValue={rowExactValue(value)}
                   caption={
                     lock
                       ? null
                       : t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })
                   }
                   trailing={
-                    valueMode === "value" ? (
-                      <CollectionValueWithChange value={rowValue(value)} change={change.compactChange} />
-                    ) : (
-                      widgetSummary.isPending ? (
+                    <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
+                      {rowValue(value) ? (
+                        <AppText weight="semibold" numberOfLines={1}>
+                          {rowValue(value)}
+                        </AppText>
+                      ) : null}
+                      {widgetSummary.isPending ? (
                         <Skeleton width={LIBRARY_CHANGE_SPARKLINE.width + LIBRARY_CHANGE_PILL_MIN_WIDTH} height={LIBRARY_CHANGE_SPARKLINE.height} />
                       ) : (
                         <CollectionChangeTrend
@@ -348,18 +348,12 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                           change={change.change}
                           noChangeLabel={t("library.noChange")}
                         />
-                      )
-                    )
+                      )}
+                    </View>
                   }
-                  trailingAccessibilityLabel={
-                    valueMode === "value"
-                      ? [rowExactValue(value), change.change && change.change.direction !== "flat" ? change.label : null]
-                          .filter(Boolean)
-                          .join(", ")
-                      : widgetSummary.isPending
-                        ? undefined
-                        : change.label
-                  }
+                  trailingAccessibilityLabel={[rowExactValue(value), widgetSummary.isPending ? null : change.label]
+                    .filter(Boolean)
+                    .join(", ")}
                   subtitle={[
                     statusLabel,
                     collection.game?.name,
@@ -389,7 +383,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
         title={title}
         options={[
           { value: "select", label: t("collections.bulk.select") },
-          { value: "valueMode", label: t(valueMode === "value" ? "library.showChange" : "library.showValue") },
         ]}
         selected={[]}
         onSelect={runListMenuAction}

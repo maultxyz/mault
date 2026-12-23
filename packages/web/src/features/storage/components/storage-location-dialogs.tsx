@@ -24,8 +24,9 @@ export function StorageLocationDialogs({
       name: actionTarget?.name ?? "",
       capacity: actionTarget?.capacity ?? null,
       batchSize: actionTarget?.batchSize ?? null,
+      isPrivate: actionTarget?.isPrivate === true,
     }),
-    [actionTarget?.name, actionTarget?.capacity, actionTarget?.batchSize],
+    [actionTarget?.name, actionTarget?.capacity, actionTarget?.batchSize, actionTarget?.isPrivate],
   );
   return (
     <>
@@ -44,7 +45,7 @@ export function StorageLocationDialogs({
         open={dialogs.renameOpen}
         onOpenChange={dialogs.setRenameOpen}
         initialValues={renameInitialValues}
-        title={t("page.rename")}
+        title={t("page.edit")}
         submitLabel={t("nameDialog.save")}
         onSubmit={(values) =>
           actionTarget

@@ -20,6 +20,7 @@ export interface StorageLocation {
   capacity?: number | null;
   batchSize?: number | null;
   usedSlots?: number;
+  isPrivate?: boolean;
 }
 
 export type StorageLocationSort = (typeof STORAGE_LOCATION_SORTS)[number];
@@ -59,6 +60,7 @@ export interface StorageLocationSettingsInput {
   name: string;
   capacity?: number | null;
   batchSize?: number | null;
+  isPrivate?: boolean;
 }
 
 export interface StorageLocationSeriesInput {
@@ -176,6 +178,7 @@ export interface StorageRemoveCardsResult {
 export interface StorageLocationCardsSummary {
   stats: CardStatsAggregate;
   sortableFields: FieldMeta[];
+  filterableFields?: FieldMeta[];
 }
 
 export interface StorageLocationExportCard {
@@ -201,6 +204,7 @@ export interface EmptyBinOptions {
   locationGuid?: string;
   collectionGuid?: string;
   storeInClaimedLocation?: boolean;
+  moveToCollectionGuid?: string;
 }
 
 export interface StorageLocationExportSummary {

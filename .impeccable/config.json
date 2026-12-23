@@ -5,5 +5,20 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "packages/web/src/components/view-tabs.tsx"
+        ],
+        "createdAt": "2026-12-22T18:18:12.734Z",
+        "reason": "Claude triage: tab underline (border-b-2) on a tab whose rounded-t-sm only shapes the focus ring; not a card, predates this session"
+      }
+    ]
   }
 }

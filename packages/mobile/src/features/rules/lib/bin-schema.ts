@@ -14,6 +14,7 @@ export const binSchema = z.object({
   isCatchAll: z.boolean(),
   isDisabled: z.boolean(),
   overflowBin: z.number().int().nullable(),
+  emptyIntoCollectionGuid: z.string().nullable(),
   maxCards: z
     .number()
     .int(formValidationMessage("wholeNumber"))

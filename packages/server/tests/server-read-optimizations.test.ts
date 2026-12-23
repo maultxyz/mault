@@ -282,6 +282,7 @@ test("the scan save context maps one row to the values the save needs", () => {
         gameKey: null,
         gameName: null,
         sortsByGame: false,
+        isPrivate: false,
       },
       scansToday: 12,
       isAlreadySaved: false,

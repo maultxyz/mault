@@ -268,7 +268,8 @@
     "removed": {
       "title_one": "Removed {{count}} card",
       "title_other": "Removed {{count}} cards",
-      "undo": "Undo"
+      "removing_one": "Removing {{count}} card…",
+      "removing_other": "Removing {{count}} cards…"
     },
     "editFailed": {
       "title": "Couldn't save that change. It's been put back."

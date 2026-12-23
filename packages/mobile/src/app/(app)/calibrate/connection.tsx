@@ -16,6 +16,7 @@ export default function CalibrationConnectionScreen() {
   const navigation = useNavigation();
   const sorter = useSorter();
   const draft = useDeviceTogglesDraft();
+  const overlappingRoutesSupported = isFirmwareFeatureSupported(sorter.firmwareVersion, "overlappingRoutes");
   const pipelinedSupported = isFirmwareFeatureSupported(sorter.firmwareVersion, "pipelinedFeed");
 
   usePreventRemove(draft.isDirty && !draft.isSaving, ({ data }) => {
@@ -24,6 +25,25 @@ export default function CalibrationConnectionScreen() {
       { text: t("common.discard"), style: "destructive", onPress: () => navigation.dispatch(data.action) },
     ]);
   });
+
+  const changeOverlappingRoutes = (enabled: boolean) => {
+    if (!enabled) {
+      draft.set("overlappingRoutes", false);
+      return;
+    }
+    Alert.alert(
+      t("calibration.connection.overlappingRoutesConfirmTitle"),
+      t("calibration.connection.overlappingRoutesConfirmDescription"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("calibration.connection.overlappingRoutesConfirm"),
+          style: "destructive",
+          onPress: () => draft.set("overlappingRoutes", true),
+        },
+      ],
+    );
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -61,6 +81,19 @@ export default function CalibrationConnectionScreen() {
             disabled={!pipelinedSupported}
             onValueChange={(value) => draft.set("pipelinedFeed", value)}
           />
+          {sorter.device?.overlappingRoutes !== undefined ? (
+            <SwitchRow
+              title={t("calibration.connection.overlappingRoutesLabel")}
+              description={
+                overlappingRoutesSupported
+                  ? t("calibration.connection.overlappingRoutesDescription")
+                  : t("calibration.firmwareRequired", { version: FIRMWARE_FEATURE_MIN_VERSIONS.overlappingRoutes })
+              }
+              value={draft.values.overlappingRoutes && draft.values.pipelinedFeed}
+              disabled={!overlappingRoutesSupported || !draft.values.pipelinedFeed}
+              onValueChange={changeOverlappingRoutes}
+            />
+          ) : null}
         </SettingsSection>
         <Callout
           tone="info"

@@ -1,6 +1,8 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type {
+  BinCondition,
   CardFilters,
+  FieldMeta,
   Collection,
   CollectionCsvParseResult,
   GroupedScannedCard,
@@ -86,8 +88,11 @@ export interface CardViewOptionsSheetProps {
   scanTimeline?: CollectionScanTimeline;
   onScanTimelineChange?: (scanTimeline: CollectionScanTimeline) => void;
   sortOptions: CardSortOption[];
+  thenSortOptions?: CardSortOption[];
   onSortChange: (sort: string) => void;
   filters: CardFilters;
+  filterableFields?: FieldMeta[];
+  showsAdvancedFilters?: boolean;
   breakdown: StatsBreakdown | null;
   binCount?: number;
   openBuyGuid?: string | null;
@@ -95,6 +100,18 @@ export interface CardViewOptionsSheetProps {
   onCardSizeChange?: (cardSize: CardSize) => void;
   onChange: (filters: CardFilters) => void;
   onClose: () => void;
+}
+
+export interface CardPropertyFiltersSectionProps {
+  conditions: BinCondition[];
+  filterableFields: FieldMeta[];
+  onAdd: () => void;
+  onEdit: (condition: BinCondition) => void;
+}
+
+export interface CardPropertyFilterEdit {
+  condition: BinCondition;
+  isNew: boolean;
 }
 
 export type CardSize = "small" | "medium" | "large";

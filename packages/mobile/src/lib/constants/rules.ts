@@ -18,6 +18,7 @@ export const DEFAULT_MAX_COPIES = 4;
 export const ALLOW_DUPLICATES_OPTION = "$allow";
 export const EMPTY_BIN_NO_LOCATION_OPTION = "$none";
 export const EMPTY_BIN_CLAIMED_LOCATION_OPTION = "$claimed";
+export const EMPTY_BIN_COLLECTION_OPTION_PREFIX = "collection:";
 export const BIN_RULES_FILE_MIME_TYPES = ["application/json", "text/json", "text/plain"];
 export const BIN_ROW_SUMMARY_MAX_LINES = 3;
 export const ORDER_SORT_FILE_MIME_TYPES = ["text/csv", "text/comma-separated-values", "application/vnd.ms-excel", "text/plain"];

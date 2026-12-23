@@ -53,6 +53,8 @@ import {
   IconTag,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -105,6 +107,8 @@ export function HomeDashboard() {
   };
   const collectionNames = new Map(collections.map((collection) => [collection.guid, collection.name]));
 
+  const skeletonRevealClass = useSkeletonReveal(overview.isPending);
+
   return (
     <div className="flex flex-col gap-6 md:gap-2">
       {showsSetupChecklist && overviewData && (
@@ -127,7 +131,7 @@ export function HomeDashboard() {
       {overview.isPending ? (
         <HomeDashboardSkeleton />
       ) : overviewData ? (
-        <>
+        <div className={cn("flex flex-col gap-6 md:gap-2", skeletonRevealClass)}>
           <ValueHero
             label={t("hero.value")}
             value={
@@ -338,7 +342,7 @@ export function HomeDashboard() {
             cards={overviewData.recentCards}
             captionOf={(card) => card.collectionName}
           />
-        </>
+        </div>
       ) : null}
     </div>
   );

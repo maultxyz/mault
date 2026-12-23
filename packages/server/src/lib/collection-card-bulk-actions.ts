@@ -29,6 +29,7 @@ import type {
   CollectionCardsJobPlan,
 } from "./interfaces/bulk-jobs";
 import { marketplaceListedTagsSql } from "./marketplace-listings";
+import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import { hydrateSavedCards, savedCardCatalogKeys, slimSavedCardSnapshots } from "./saved-cards";
 import { deleteScanImages } from "./scan-images";
 import { setScansCorrected } from "./scan-stats";
@@ -198,13 +199,18 @@ export async function moveCardsToCollection(
     scanIdsWhere(input.orgId, input.scanIds),
     eq(collectionCards.collectionId, input.sourceCollectionId),
   )!;
-  const moved = await withCardAudit(tx, audit, { where }, () =>
-    tx
+  const moved = await withCardAudit(tx, audit, { where }, async () => {
+    await takeCardsOutOfPublicLocationsForCollection(
+      tx,
+      input.targetCollectionId,
+      sql`cc.org_id = ${input.orgId} AND cc.collection_id = ${input.sourceCollectionId} AND cc.guid = ANY(${uuidArraySql(input.scanIds)})`,
+    );
+    return tx
       .update(collectionCards)
       .set({ collectionId: input.targetCollectionId, binNumber: null, updatedAt: new Date() })
       .where(where)
-      .returning({ guid: collectionCards.guid }),
-  );
+      .returning({ guid: collectionCards.guid });
+  });
   const movedScanIds = moved.map((row) => row.guid!);
   return {
     movedScanIds,

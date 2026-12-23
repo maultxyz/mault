@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { CollectionValueCard } from "@/features/library/components/collection-value-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardGrid } from "@/features/cards/components/card-grid";
@@ -38,6 +39,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import { useState } from "react";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function CollectionViewPage() {
   const isMobile = useIsMobile();
@@ -190,6 +192,9 @@ function DesktopCollectionPage() {
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
       <PageHeader
         title={collection.name}
+        titleAccessory={
+          <PrivateLockIcon isPrivate={collection.isPrivate} className="size-4" />
+        }
         description={t("view.subtitle")}
         backTo={COLLECTIONS_PATH}
         backLabel={t("view.back")}
@@ -239,6 +244,9 @@ function DesktopCollectionPage() {
                 {t("page.setActiveCollection")}
               </Button>
             )}
+            {!isActive && (
+              <CollectionValueCard collectionGuid={collection.guid} />
+            )}
           </>
         }
       />
@@ -269,7 +277,7 @@ function DesktopCollectionPage() {
             />
           ) : (
             <RarityGameKeyContext value={collection.game?.key ?? null}>
-              <CardGrid />
+              <CardGrid offersFilterSidebar />
             </RarityGameKeyContext>
           )}
         </ViewedCollectionContext>

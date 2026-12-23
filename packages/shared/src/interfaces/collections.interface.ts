@@ -10,6 +10,7 @@ export interface Collection {
   lang: string;
   matchAllLanguages: boolean;
   sortsByGame: boolean;
+  isPrivate?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -40,6 +40,12 @@
   "binConfigPanel": {
     "overflowLabel": "Wenn voll, überlaufen in",
     "overflowNone": "Kein Überlauf",
+
+    "emptyIntoCollectionLabel": "Beim Leeren Karten verschieben nach",
+
+    "emptyIntoCollectionDescription": "Solange die Karten in diesem Fach liegen, bleiben sie in der gescannten Sammlung, damit die Kopienzahlen stimmen. Beim Leeren des Fachs werden sie in diese Sammlung verschoben.",
+
+    "emptyIntoCollectionNone": "In der Sammlung lassen",
     "overflowDescription": "Wenn dieses Fach voll ist oder sein Kopienlimit erreicht hat, gehen passende Karten in das gewählte Fach, statt den Scan anzuhalten. Nur Fächer ohne eigene Regeln stehen zur Auswahl, und ein Überlauffach kann keine eigenen Regeln haben.",
     "overflowNoOptions": "Keine freien Fächer. Lösche die Regeln eines Fachs, um es als Überlauf zu nutzen.",
     "overflowTargetNotice_one": "Dieses Fach ist der Überlauf für Fach {{bins}}. Karten landen hier, wenn dieses Fach voll ist, daher kann es keine eigenen Regeln haben. Ändere den Überlauf von Fach {{bins}}, um diesem Fach wieder Regeln zu geben.",
@@ -191,6 +197,10 @@
       "resortModeFailed": "Neusortierung konnte nicht aktualisiert werden",
       "cardsStored_one": "{{count}} Karte eingelagert",
       "cardsStored_other": "{{count}} Karten eingelagert",
+
+      "cardsMovedToCollection_one": "{{count}} Karte in die Sammlung verschoben",
+
+      "cardsMovedToCollection_other": "{{count}} Karten in die Sammlung verschoben",
       "matchGamesFailed": "Spiele konnten nicht aktualisiert werden",
       "fillLocationsFailed": "Lagerorte konnten nicht aktualisiert werden",
       "nextFillLocation": "Fach {{bin}} füllt jetzt {{location}}",

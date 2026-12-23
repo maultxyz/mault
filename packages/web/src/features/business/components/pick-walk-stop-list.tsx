@@ -15,6 +15,7 @@ import { pickWalkStops, type PickWalkEntry } from "@magic-vault/shared";
 import {
   IconArrowsSort,
   IconBox,
+  IconBoxSeam,
   IconCircle,
   IconCircleCheckFilled,
   IconEyeOff,
@@ -31,6 +32,7 @@ export function PickWalkStopList({
   onToggle,
   onMissing,
   onSorterPick,
+  onOpenBox,
 }: PickWalkStopListProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
@@ -222,6 +224,18 @@ export function PickWalkStopList({
                   total: stop.entries.length,
                 })}
               </span>
+              {onOpenBox && stop.locationGuid != null && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0"
+                  aria-label={t("orders.pickWalk.openBox", { location: stop.locationName })}
+                  title={t("orders.pickWalk.openBox", { location: stop.locationName })}
+                  onClick={() => onOpenBox(stop)}
+                >
+                  <IconBoxSeam />
+                </Button>
+              )}
               {onSorterPick && canPick && stop.locationGuid != null && (
                 <Button
                   variant="outline"

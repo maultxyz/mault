@@ -549,7 +549,6 @@
       "title": "Pick together",
       "description": "Picks: {{picks}} · Cards: {{cards}}",
       "back": "Picks",
-      "walkTab": "Guided",
       "sortTab": "Split by order",
       "viewLabel": "Pick batch view",
       "pickColumn": "Pick",
@@ -580,9 +579,6 @@
       "stop": "Stop picking together",
       "stopHint": "Leaves this group. Cards you ticked stay ticked on each pick, and nothing is completed.",
       "stopped": "Stopped picking together. Ticked cards stay on each pick.",
-      "listTab": "All cards",
-      "focusTab": "One at a time",
-      "boxTab": "By box",
       "focusBackCard": "Previous card",
       "focusSkip": "Skip",
       "focusSwipeHint": "Swipe right to pick, left to skip",
@@ -654,6 +650,12 @@
     "pickWalk": {
       "cardPosition": "Card {{index}} of {{total}}",
       "nextUp": "Next up",
+      "expand": "One card at a time",
+      "collapse": "Hide the next card and show only the list",
+      "shrink": "Back to the guide",
+      "showGuide": "Show next card",
+      "closeBox": "Close box",
+      "openBox": "Open {{location}}",
       "slot": "Slot {{position}}",
       "bin": "Bin {{bin}}",
       "collectionBin": "{{collection}} · Bin {{bin}}",
@@ -1750,13 +1752,17 @@
     "copies_one": "({{count}} copy)",
     "copies_other": "({{count}} copies)",
     "notRecorded": "Not recorded",
-    "now": "now",
     "moreCards_one": "{{count}} more card also needs a new price.",
     "moreCards_other": "{{count}} more cards also need a new price.",
     "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
     "emptyTitle": "Every listed price is up to date",
     "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
-    "loadFailed": "Couldn't load price updates."
+    "loadFailed": "Couldn't load price updates.",
+    "directions": {
+      "up": "up to",
+      "down": "down to",
+      "flat": "now"
+    }
   },
   "salesChannels": {
     "label": "Sales channel",

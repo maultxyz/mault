@@ -1,3 +1,4 @@
+import { privateInventoryError } from "@/lib/private-inventory-errors";
 import { infiniteQueryOptions, queryOptions, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import type {
   CardStorageLocation,
@@ -39,8 +40,10 @@ import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
-function check(result: { success: boolean; message?: string }): void {
-  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+function check(result: { success: boolean; message?: string; errorCode?: string }): void {
+  if (!result.success) {
+    throw privateInventoryError(result) ?? new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+  }
 }
 
 export const storageLocationsPageQueryOptions = (orgId: string | null, sort: StorageLocationSort = "name") =>

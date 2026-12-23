@@ -70,6 +70,7 @@ import {
   formatDecklist,
   orderLineLabel,
   orderRefsOf,
+  pickWalkPileCount,
   orderSortRefsOf,
   pickOrderGroups,
   toOrderLineInput,
@@ -179,6 +180,8 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     order.orderBins,
   );
   const showOrderGroups = orderRefs.length > 0;
+  const splitsIntoSeveralPiles =
+    pickWalkPileCount(order.pullSheet.map((entry) => ({ ...entry, orderGuid: order.guid }))) > 1;
   const columnCount = (showPullSheet ? 1 : 0) + 5 + (canAct ? 1 : 0);
 
   const act = async <T,>(
@@ -649,7 +652,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
         )}
         {canAct && (
           <>
-            {!isMobile && (
+            {!isMobile && splitsIntoSeveralPiles && (
               <Button
                 variant="outline"
                 disabled={!showPullSheet || !canPick}

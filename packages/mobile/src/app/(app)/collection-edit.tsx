@@ -19,6 +19,7 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { checkCollectionName, collectionsQueryOptions, updateCollection } from "@/features/collections/api/collections";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { gameLanguagesQueryOptions } from "@/features/games/api/games";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -37,12 +38,14 @@ export default function EditCollectionScreen() {
   const { data: collections, isPending: collectionsPending } = useQuery(options);
   const collection = collections?.find((c) => c.guid === guid);
   const [languageSheetOpen, setLanguageSheetOpen] = useState(false);
+  const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<EditCollectionFormValues>({
     resolver: zodResolver(editCollectionFormSchema),
     values: {
       name: collection?.name ?? "",
       lang: collection?.lang ?? "",
       matchAllLanguages: collection?.matchAllLanguages ?? false,
+      isPrivate: collection?.isPrivate === true,
     },
     resetOptions: { keepDirtyValues: true },
   });
@@ -66,7 +69,9 @@ export default function EditCollectionScreen() {
       await queryClient.cancelQueries({ queryKey: options.queryKey });
       const previous = queryClient.getQueryData(options.queryKey);
       queryClient.setQueryData(options.queryKey, (current) =>
-        current?.map((item) => (item.guid === guid ? { ...item, ...values } : item)),
+        current?.map((item) =>
+          item.guid === guid ? { ...item, ...values, isPrivate: values.isPrivate || undefined } : item,
+        ),
       );
       return { previous };
     },
@@ -162,6 +167,20 @@ export default function EditCollectionScreen() {
             </View>
           )}
         />
+        {canMarkPrivate ? (
+          <Controller
+            control={form.control}
+            name="isPrivate"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("collections.privateLabel")}
+                description={t("collections.privateDescription")}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        ) : null}
       </PinnedActionsLayout>
       <OptionSheet
         visible={languageSheetOpen}

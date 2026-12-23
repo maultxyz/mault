@@ -27,6 +27,7 @@ import { collectionsQueryOptions } from "@/features/collections/api/collections"
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function TransferIntakeLotScreen() {
   const { guid, afterFinish } = useLocalSearchParams<{ guid: string; afterFinish?: string }>();
@@ -181,7 +182,7 @@ export default function TransferIntakeLotScreen() {
         visible={targetSheetOpen}
         title={t("business.transfer.target")}
         options={[
-          ...targets.map((collection) => ({ value: collection.guid, label: collection.name })),
+          ...targets.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) })),
           { value: INTAKE_TRANSFER_NEW_COLLECTION_OPTION, label: t("business.transfer.newCollection") },
         ]}
         selected={[target]}

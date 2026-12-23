@@ -1166,6 +1166,10 @@
         "name": "Limit für Organisationsmitgliedschaften",
         "description": "Jedes Mitglied kann so viele Organisationen außerhalb des Business-Tarifs nutzen, wie das Limit Organisationsmitgliedschaften der Tarife erlaubt (standardmäßig eine), plus beliebig viele Business-Organisationen. Organisationen über dem Limit bleiben für dieses Mitglied gesperrt, bis sie auf Business umgestellt werden, und Mitgliedschaften, die vor dem Einschalten des Flags genutzt wurden, funktionieren weiter. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
       },
+      "advancedCardFilters": {
+        "name": "Erweiterte Kartenfilter",
+        "description": "Kartenraster und -listen erhalten Farbabgleich-Modi (enthält eine, enthält alle, genau, höchstens), Filter auf jede Karteneigenschaft des Spiels (Typ, Manawert, Stärke, Regeltext, Künstler und mehr) und eine Dann-nach-Sortierung. Sammlungen, Lager und Live-Monitor-Listen im Desktop-Web, mobilen Web und in der App; öffentliche Kataloge und Freigabelinks sind nicht enthalten."
+      },
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
         "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
@@ -1409,6 +1413,18 @@
       "autoRepriceAlerts": {
         "name": "Hinweise zur automatischen Neubepreisung",
         "description": "Wenn die nächtliche automatische Neubepreisung Verkaufspreise ändert, bekommen alle, die den Verlauf der Preisänderungen sehen dürfen, einen Hinweis in der Glocke (Desktop-Web, mobiles Web und App) und, falls eingeschaltet, eine Push-Mitteilung in der App. Beim Öffnen erscheint An- & Verkauf > Preise > Preisänderungen, das damit auch auf Smartphones verfügbar wird. Verlauf der Preisänderungen muss ebenfalls eingeschaltet sein."
+      },
+      "privateInventory": {
+        "name": "Private Sammlungen und Lagerorte",
+        "description": "Organisationen mit An- & Verkauf können eine Sammlung oder einen Lagerort als privat markieren (Schalter in den Dialogen zum Anlegen und Bearbeiten im Desktop-Web, mobilen Web und in der App). Private Karten werden beim Picken, bei der Neubepreisung, bei Marktplatz-Listings und Preisaktualisierungen, bei Tauschangeboten, in Shopkatalogen und in der An- & Verkauf-Übersicht ausgelassen. Private Sammlungen und Lagerorte zeigen ein Schloss neben ihrem Namen."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Fachkarten beim Leeren in eine Sammlung verschieben",
+        "description": "Jedes Sortierfach kann eine Sammlung angeben, in die seine Karten beim Leeren verschoben werden (Facheinstellungen in Desktop-Web, mobilem Web und der App). Solange die Karten im Fach liegen, bleiben sie in der gescannten Sammlung, damit Kopienzahlen und Füllstände stimmen. Praktisch, um zusätzliche Exemplare in eine Verkaufssammlung zu schicken."
+      },
+      "overlappingRoutes": {
+        "name": "Wahnsinnsgeschwindigkeit",
+        "description": "Ein Schalter pro Sortierer (Kalibrieren > Verbindung, Desktop-Web, mobiles Web und App), der mehrere Karten gleichzeitig in Bewegung hält: Die nächste Karte wird zugeführt, sobald die letzte an Modul 1 vorbeigefallen ist, und ihr Weg beginnt, während die letzte noch ausgeschoben wird. Erfordert Firmware 2.17.0 oder Pi-Controller pi-0.5.0. Für jeden Sortierer aus, bis er eingeschaltet wird."
       }
     },
     "rolloutAge": {

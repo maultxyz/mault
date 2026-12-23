@@ -23,7 +23,7 @@ import {
 import type { BusinessMarketplaceOverviews } from "../../lib/interfaces/business-overview";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { listOwnerCardReservations } from "../../lib/card-reservations";
-import { inventoryCardSql } from "../../lib/inventory-sql";
+import { businessCardSql, inventoryCardSql } from "../../lib/inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
 import { isOrderReadyToComplete, summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -238,6 +238,7 @@ async function loadMarketplaceOverviews(
     LEFT JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
     GROUP BY c.id, c.guid, c.name
     ORDER BY c.name
   `);

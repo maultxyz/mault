@@ -1,5 +1,5 @@
 import type { CardFilters, ScanLockInfo } from "@magic-vault/shared";
-import type { CollectionChangeSummary, LibraryValueMode } from "@/lib/interfaces/library";
+import type { CollectionChangeSummary } from "@/lib/interfaces/library";
 import type {
   CreateCollectionFormValues,
   EditCollectionFormValues,
@@ -56,7 +56,7 @@ export interface CollectionsContextValue {
 
 export type CreateCollectionRequest =
   | CreateCollectionFormValues
-  | { name: string; sortsByGame: true };
+  | { name: string; sortsByGame: true; isPrivate: boolean };
 
 export interface CreateCollectionDialogProps {
   trigger?: (ctx: { disabled: boolean; noGames: boolean }) => ReactElement;
@@ -139,7 +139,6 @@ export interface CollectionTileProps {
   onEdit: () => void;
   onEmpty: () => void;
   onDelete: () => void;
-  valueMode: LibraryValueMode;
   change: CollectionChangeSummary | null;
 }
 

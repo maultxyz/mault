@@ -15,6 +15,8 @@ import type { QuickAddOptionsProps } from "@/lib/interfaces/cards";
 import { CARD_CONDITIONS, toCardCondition } from "@magic-vault/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function QuickAddOptions({
   collectionGuid,
@@ -53,13 +55,17 @@ export function QuickAddOptions({
         >
           <SelectTrigger id={collectionSelectId} className="w-full">
             <SelectValue>
-              {collections.find((c) => c.guid === collectionGuid)?.name}
+              <PrivateName
+                name={collections.find((c) => c.guid === collectionGuid)?.name ?? ""}
+                isPrivate={collections.find((c) => c.guid === collectionGuid)?.isPrivate}
+              />
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {collections.map((collection) => (
               <SelectItem key={collection.guid} value={collection.guid}>
                 {collection.name}
+                <PrivateLockIcon isPrivate={collection.isPrivate} />
               </SelectItem>
             ))}
           </SelectContent>
@@ -75,7 +81,12 @@ export function QuickAddOptions({
             }}
           >
             <SelectTrigger id={locationSelectId} className="w-full">
-              <SelectValue>{locationName(locationGuid)}</SelectValue>
+              <SelectValue>
+                <PrivateName
+                  name={locationName(locationGuid)}
+                  isPrivate={locations.find((location) => location.guid === locationGuid)?.isPrivate}
+                />
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={QUICK_ADD_NO_LOCATION}>
@@ -84,6 +95,7 @@ export function QuickAddOptions({
               {locations.map((location) => (
                 <SelectItem key={location.guid} value={location.guid}>
                   {location.name}
+                  <PrivateLockIcon isPrivate={location.isPrivate} />
                 </SelectItem>
               ))}
             </SelectContent>

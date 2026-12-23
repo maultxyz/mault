@@ -403,7 +403,7 @@ export interface PendingScanSaveCallbacks {
   onQueued?: () => void;
 }
 
-export interface CardRemovalUndoOptions {
+export interface CardDeletionOptions {
   message?: string;
   onHidden?: () => void;
   onRestored?: () => void;
@@ -576,10 +576,10 @@ export interface ScannedCardsContextValue {
   showJamToast: (options: JamToastOptions) => void;
   removeCard: (scanId: string) => void;
   removeCards: (scanIds: string[]) => Promise<boolean>;
-  removeCardsWithUndo: (
+  deleteCards: (
     scanIds: string[],
     collectionGuid?: string,
-    options?: CardRemovalUndoOptions,
+    options?: CardDeletionOptions,
   ) => void;
   moveCardsToCollection: (
     input: MoveCardsToCollectionInput,
@@ -597,6 +597,16 @@ export interface ScannedCardsContextValue {
   setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
   clearCards: () => void;
 }
+
+export type ScannedCardEdits = Pick<
+  ScannedCardsContextValue,
+  | "confirmCard"
+  | "setCardsFoilType"
+  | "setCardsCondition"
+  | "setCardsTags"
+  | "deleteCards"
+  | "moveCardsToCollection"
+>;
 
 export type SerialBoardType = "esp32" | "uno_r4" | "raspberry_pi";
 
@@ -988,6 +998,8 @@ export interface MonitorCardsState {
   sortKey: string | null;
   setSortKey: (key: string | null) => void;
   sortableFields: FieldMeta[];
+  filterableFields: FieldMeta[];
+  showsAdvancedFilters: boolean;
   filters: CardFilters;
   setFilters: (filters: CardFilters) => void;
   activeFilterCount: number;
@@ -1541,6 +1553,7 @@ export interface RouteCardToBinParams {
   deviceGuid?: string;
   isAutoFeedEnabled: () => boolean;
   isPipelinedFeedEnabled: () => boolean;
+  isOverlappingRoutesEnabled?: () => boolean;
   pause: () => void;
   triggerAutoFeedAfterRoutedCard: () => Promise<void>;
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;

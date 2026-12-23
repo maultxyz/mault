@@ -268,7 +268,8 @@
     "removed": {
       "title_one": "{{count}} carte retirée",
       "title_other": "{{count}} cartes retirées",
-      "undo": "Annuler"
+      "removing_one": "Retrait de {{count}} carte…",
+      "removing_other": "Retrait de {{count}} cartes…"
     },
     "editFailed": {
       "title": "Impossible d'enregistrer cette modification. Elle a été annulée."

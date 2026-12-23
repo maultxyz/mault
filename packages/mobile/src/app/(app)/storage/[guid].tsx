@@ -9,6 +9,7 @@ import {
   DEFAULT_CARD_SORT,
   EMPTY_CARD_FILTERS,
   exportFilename,
+  countActiveCardFilters,
   type CardFilters,
   type ExportAdapter,
   formatStorageSlot,
@@ -49,7 +50,7 @@ import { CardQuickFilters } from "@/features/collections/components/card-quick-f
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
-import { cardSortOptions, countActiveCardFilters } from "@/features/collections/lib/card-query";
+import { cardSortOptions, cardThenSortOptions } from "@/features/collections/lib/card-query";
 import { toStatsBreakdown } from "@/features/stats/lib/stats-breakdown";
 import { StorageLocationVerify } from "@/features/storage/components/storage-location-verify";
 import { StorageLocationPlanUses } from "@/features/storage/components/storage-location-plan-uses";
@@ -81,6 +82,7 @@ import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listing
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -130,6 +132,10 @@ export default function StorageLocationScreen() {
     [summary.data],
   );
   const sortOptions = cardSortOptions(summary.data?.sortableFields ?? [], t("storage.positionOrder"), sort, pricing.source, t, showsPriceChangeSinceScan);
+  const showsAdvancedFilters = billing?.featureFlags?.advancedCardFilters === true;
+  const thenSortOptions = showsAdvancedFilters
+    ? cardThenSortOptions(summary.data?.sortableFields ?? [], sort, pricing.source, t, showsPriceChangeSinceScan)
+    : [];
   const activeSortAndFilterCount = countActiveCardFilters(filters) + (sort ? 1 : 0);
   const isQueryActive = !!debouncedSearch || activeSortAndFilterCount > 0 || filters.needsAttention;
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.cards) ?? [], [cards.data]);
@@ -228,6 +234,7 @@ export default function StorageLocationScreen() {
       header={
         <PageHeader
           title={location?.name ?? t("storage.title")}
+          titleAccessory={location?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("storage.private")} /> : undefined}
           subtitle={
             location
               ? [
@@ -336,6 +343,7 @@ export default function StorageLocationScreen() {
                 <Callout
                   tone="destructive"
                   title={t("recovery.cardsLoadFailed")}
+                  error={cards.error}
                   action={
                     <Button
                       size="sm"
@@ -343,7 +351,6 @@ export default function StorageLocationScreen() {
                       label={t("recovery.retry")}
                       loading={cards.isRefetching}
                       onPress={() => void cards.refetch()}
-                  error={cards.error}
                     />
                   }
                 />
@@ -476,8 +483,11 @@ export default function StorageLocationScreen() {
         viewMode={viewMode}
         onViewModeChange={changeViewMode}
         sortOptions={sortOptions}
+        thenSortOptions={thenSortOptions}
         onSortChange={(value) => setSort(value === DEFAULT_CARD_SORT ? null : value)}
         filters={filters}
+        filterableFields={showsAdvancedFilters ? (summary.data?.filterableFields ?? []) : []}
+        showsAdvancedFilters={showsAdvancedFilters}
         breakdown={breakdown}
         onChange={setFilters}
         onClose={() => setViewOptionsOpen(false)}

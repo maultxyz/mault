@@ -30,7 +30,12 @@ export function useCardDetailMoveActions({
     isMoving: isMoving || isMovingToCollection,
     moveToLocation: async (locationGuid: string) =>
       !!scanId &&
-      moveCards({ guid: locationGuid, scanIds: [scanId], collectionGuid }),
+      moveCards({
+        guid: locationGuid,
+        scanIds: [scanId],
+        collectionGuid,
+        sourceLocationGuid: storageLocation?.guid,
+      }),
     moveToCollection: async (targetCollectionGuid: string) => {
       if (!scanId) return false;
       const moved = await moveToCollection([scanId], targetCollectionGuid);

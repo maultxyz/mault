@@ -8,6 +8,7 @@ export interface StorageLocationRow {
   label_short_code: string | null;
   capacity: number | null;
   batch_size: number | null;
+  is_private: boolean;
   used_slots: number;
 }
 

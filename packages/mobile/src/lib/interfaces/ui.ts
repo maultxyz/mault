@@ -132,8 +132,14 @@ export interface SkeletonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+export interface TitleIcon {
+  name: IconName;
+  accessibilityLabel: string;
+}
+
 export interface ListRowProps {
   title: string;
+  titleIcon?: TitleIcon;
   subtitle?: string;
   icon?: IconName;
   leading?: ReactNode;
@@ -319,6 +325,7 @@ export interface TabStripProps<T extends string> {
 
 export interface HomeCollectionRowProps {
   name: string;
+  isPrivate?: boolean;
   subtitle: string;
   value?: string | null;
   exactValue?: string | null;
@@ -382,6 +389,7 @@ export interface ShutterButtonProps {
 export interface OptionItem {
   value: string;
   label: string;
+  titleIcon?: TitleIcon;
   description?: string;
   badge?: string;
 }
@@ -635,6 +643,8 @@ export interface ToastOptions {
   action?: ToastAction;
   durationMs?: number;
   onExpire?: () => void;
+  toastKey?: string;
+  skipsWhileAnotherToastIsShown?: boolean;
 }
 
 export interface ToastContextValue {

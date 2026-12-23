@@ -254,7 +254,11 @@
       "day": "Par jour",
       "hour": "Par heure"
     },
-    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier."
+    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier.",
+    "thenBy": "Puis par",
+    "thenByNone": "Rien d'autre",
+    "thenByAscending": "Croissant, passer en décroissant",
+    "thenByDescending": "Décroissant, passer en croissant"
   },
   "routeReason": {
     "rule": "Correspond aux règles du bac {{bin}}",
@@ -1177,5 +1181,71 @@
     "allSets": "Toutes les extensions",
     "setOption_one": "{{set}} ({{code}}), {{count}} impression",
     "setOption_other": "{{set}} ({{code}}), {{count}} impressions"
+  },
+  "cardFilters": {
+    "findFilter": "Chercher un filtre",
+    "noFilterMatches": "Aucun filtre ne correspond.",
+    "groups": {
+      "card": "Carte",
+      "copies": "Vos exemplaires",
+      "selling": "Vente"
+    },
+    "range": {
+      "min": "Min.",
+      "max": "Max.",
+      "from": "Du",
+      "to": "Au"
+    },
+    "textLabel": "{{name}} contient",
+    "textPlaceholder": "Contient le texte",
+    "findValue": "Chercher {{name}}",
+    "match": {
+      "label": "Les cartes doivent avoir",
+      "any": "Au moins une",
+      "all": "Toutes"
+    },
+    "yesNo": {
+      "any": "Peu importe",
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "summary": {
+      "more": "{{values}} +{{count}}",
+      "between": "{{min}} à {{max}}",
+      "atLeast": "{{min}} ou plus",
+      "atMost": "Jusqu’à {{max}}",
+      "allOf": "Toutes : {{values}}",
+      "contains": "Contient « {{text}} »",
+      "colorMatch": "{{match}} : {{values}}",
+      "minMatch": "{{percent}} % ou plus"
+    },
+    "colorMatch": {
+      "label": "Les cartes doivent avoir",
+      "any": "Au moins une de ces couleurs",
+      "all": "Toutes ces couleurs",
+      "exactly": "Exactement ces couleurs",
+      "atMost": "Aucune autre couleur"
+    },
+    "colorMatchShort": {
+      "any": "Une",
+      "all": "Toutes",
+      "exactly": "Exactement",
+      "atMost": "Seulement"
+    },
+    "colorMatchHints": {
+      "any": "Cartes avec au moins une des couleurs choisies.",
+      "all": "Cartes avec toutes les couleurs choisies, et éventuellement d’autres.",
+      "exactly": "Cartes avec uniquement les couleurs choisies.",
+      "atMost": "Cartes sans couleur en dehors de celles choisies, incolores comprises."
+    },
+    "minMatch": "Correspondance du scan",
+    "minMatchHint": "Score de correspondance minimal",
+    "anyValue": "Peu importe",
+    "applied": "Filtres appliqués",
+    "appliedValue": "{{name}} : {{value}}",
+    "removeApplied": "Retirer le filtre {{name}} : {{value}}",
+    "clearAll": "Tout effacer",
+    "sortDirection": "{{name}}, {{direction}}",
+    "thenBy": "puis"
   }
 }

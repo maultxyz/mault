@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { PrivateInventorySwitch } from "@/components/private-inventory-switch";
+import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { checkCollectionName } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { gameLanguagesQueryOptions } from "@/features/games/api/games";
@@ -36,9 +38,10 @@ export function EditCollectionDialog({
   const { isMutating, updateCollection } = useCollections();
   const form = useForm<EditCollectionFormValues>({
     resolver: zodResolver(editCollectionFormSchema),
-    defaultValues: { name: "", lang: "", matchAllLanguages: false },
+    defaultValues: { name: "", lang: "", matchAllLanguages: false, isPrivate: false },
     mode: "onChange",
   });
+  const canMarkPrivate = usePrivateInventoryEnabled();
 
   useEffect(() => {
     if (!collection) return;
@@ -46,6 +49,7 @@ export function EditCollectionDialog({
       name: collection.name,
       lang: collection.lang,
       matchAllLanguages: collection.matchAllLanguages,
+      isPrivate: collection.isPrivate === true,
     });
   }, [collection, form]);
 
@@ -194,6 +198,21 @@ export function EditCollectionDialog({
             </div>
           )}
         />
+        {canMarkPrivate && (
+          <Controller
+            name="isPrivate"
+            control={form.control}
+            render={({ field }) => (
+              <PrivateInventorySwitch
+                id="edit-collection-private"
+                label={t("privateCollection.label")}
+                description={t("privateCollection.description")}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+        )}
       </form>
     </DynamicDialog>
   );

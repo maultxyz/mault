@@ -4,16 +4,22 @@ import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { storageLocations } from "../../db/schema";
 import { markBinsEmptied } from "../../lib/bin-emptying";
+import {
+  findEmptiedBinCardsToMove,
+  isBinEmptyIntoCollectionEnabledFor,
+  moveEmptiedBinCards,
+  targetCollectionIdsOfBin,
+} from "../../lib/bin-empty-into-collection";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { assignBinToLocation } from "../../lib/storage-locations";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
-  activeBinSetWhere,
   loadSets,
   resetAutoAssignBins,
   resolveGameId,
+  shownBinSetQuery,
   snapshotBinSet,
 } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
@@ -74,10 +80,11 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
         400,
       );
     }
+    const movesIntoCollections = await isBinEmptyIntoCollectionEnabledFor(c);
     const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
-      const activeBinSet = await tx.query.binSets.findFirst({
-        where: (t) => activeBinSetWhere(t, orgId, gameId),
+      const shownBinSet = await tx.query.binSets.findFirst({
+        ...shownBinSetQuery(orgId, gameId),
         columns: { id: true, guid: true, autoAssignField: true },
         with: {
           bins: {
@@ -87,13 +94,13 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
         },
       });
       const locations = [...requestedLocations];
-      if (storeInClaimedLocations && activeBinSet) {
-        await reclaimFillLocations(tx, activeBinSet.id);
+      if (storeInClaimedLocations && shownBinSet) {
+        await reclaimFillLocations(tx, shownBinSet.id);
         const explicitBins = new Set(locations.map((l) => l.binNumber));
         const claimedBins = await tx.query.bins.findMany({
           where: (t, { eq, and, isNotNull }) =>
             and(
-              eq(t.binSet, activeBinSet.id),
+              eq(t.binSet, shownBinSet.id),
               eq(t.isDeleted, false),
               eq(t.isCatchAll, false),
               isNotNull(t.claimedStorageLocationId),
@@ -110,7 +117,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
       }
       const emptiedBinNumbers = [
         ...new Set([
-          ...(activeBinSet?.bins.map((b) => b.binNumber) ?? []),
+          ...(shownBinSet?.bins.map((b) => b.binNumber) ?? []),
           ...binNumbers,
           ...locations.map((l) => l.binNumber),
         ]),
@@ -133,42 +140,71 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
         return { message: "Collection not found.", success: false };
       }
 
-      const stored = new Map<string, string[]>();
-      if (locations.length > 0 && collection) {
-        if (!(await orgHasFeature(tx, orgId, "storage"))) {
-          return {
-            message: STORAGE_UPGRADE_MESSAGE,
-            success: false,
-            upgradeRequired: true,
-          };
-        }
-        const locationIds = new Map<string, number>();
-        for (const { binNumber, locationGuid } of locations) {
-          let locationId = locationIds.get(locationGuid);
-          if (locationId === undefined) {
-            const location = await tx.query.storageLocations.findFirst({
-              where: (t, { eq, and }) =>
-                and(
-                  eq(t.guid, locationGuid),
-                  eq(t.orgId, orgId),
-                  eq(t.isDeleted, false),
-                ),
-              columns: { id: true },
-            });
-            if (!location) {
-              return {
-                message: STORAGE_LOCATION_NOT_FOUND_MESSAGE,
-                success: false,
-              };
-            }
-            locationId = location.id;
-            locationIds.set(locationGuid, locationId);
+      const storesInLocations = locations.length > 0 && !!collection;
+      if (storesInLocations && !(await orgHasFeature(tx, orgId, "storage"))) {
+        return {
+          message: STORAGE_UPGRADE_MESSAGE,
+          success: false,
+          upgradeRequired: true,
+        };
+      }
+      const locationIds = new Map<string, number>();
+      if (storesInLocations) {
+        for (const { locationGuid } of locations) {
+          if (locationIds.has(locationGuid)) continue;
+          const location = await tx.query.storageLocations.findFirst({
+            where: (t, { eq, and }) =>
+              and(
+                eq(t.guid, locationGuid),
+                eq(t.orgId, orgId),
+                eq(t.isDeleted, false),
+              ),
+            columns: { id: true },
+          });
+          if (!location) {
+            return {
+              message: STORAGE_LOCATION_NOT_FOUND_MESSAGE,
+              success: false,
+            };
           }
+          locationIds.set(locationGuid, location.id);
+        }
+      }
+
+      const collectionMoves =
+        movesIntoCollections && shownBinSet
+          ? await findEmptiedBinCardsToMove(tx, {
+              orgId,
+              binSetId: shownBinSet.id,
+              binNumbers: emptiedBinNumbers,
+              sourceCollectionId: collection?.id,
+            })
+          : [];
+      const movedToCollectionCount = await moveEmptiedBinCards(
+        tx,
+        audit,
+        orgId,
+        collectionMoves,
+      );
+
+      const stored = new Map<string, string[]>();
+      if (storesInLocations && collection) {
+        for (const { binNumber, locationGuid } of locations) {
+          const locationId = locationIds.get(locationGuid)!;
           const scanIds = await assignBinToLocation(tx, audit, {
             binNumber,
             collectionId: collection.id,
             locationId,
           });
+          for (const targetCollectionId of targetCollectionIdsOfBin(collectionMoves, binNumber)) {
+            scanIds.push(
+              ...(await assignBinToLocation(tx, audit, {
+                binNumber,
+                collectionId: targetCollectionId,
+                locationId,
+              })),
+            );
+          }
           stored.set(locationGuid, [
             ...(stored.get(locationGuid) ?? []),
             ...scanIds,
@@ -184,11 +220,24 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
       }
 
       await markBinsEmptied(tx, audit, orgId, emptiedBinNumbers, collection?.id);
-      if (activeBinSet) await reclaimFillLocations(tx, activeBinSet.id);
+      if (collection) {
+        for (const targetCollectionId of new Set(collectionMoves.map((move) => move.targetCollectionId))) {
+          await markBinsEmptied(
+            tx,
+            audit,
+            orgId,
+            collectionMoves
+              .filter((move) => move.targetCollectionId === targetCollectionId)
+              .map((move) => move.binNumber),
+            targetCollectionId,
+          );
+        }
+      }
+      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id);
 
-      if (resetAutoAssignedRules && activeBinSet?.autoAssignField) {
-        await snapshotBinSet(tx, audit, activeBinSet.id, activeBinSet.guid!, orgId);
-        await resetAutoAssignBins(tx, activeBinSet.id);
+      if (resetAutoAssignedRules && shownBinSet?.autoAssignField) {
+        await snapshotBinSet(tx, audit, shownBinSet.id, shownBinSet.guid!, orgId);
+        await resetAutoAssignBins(tx, shownBinSet.id);
       }
 
       const sets = await loadSets(tx, orgId);
@@ -198,6 +247,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
           (sum, ids) => sum + ids.length,
           0,
         ),
+        ...(movedToCollectionCount > 0 ? { movedToCollectionCount } : {}),
         stored,
       };
     });

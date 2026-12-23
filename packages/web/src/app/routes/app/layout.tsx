@@ -15,6 +15,7 @@ import { KeyboardShortcutsButton } from "@/components/keyboard-shortcuts-dialog"
 import { MobileNav } from "@/components/mobile-nav";
 import { MobileTopBar } from "@/components/mobile-top-bar";
 import { PageTransition } from "@/components/page-transition";
+import { PrivateMoveConfirmationHost } from "@/components/private-move-confirmation-host";
 import { PlanBadge } from "@/components/plan-badge";
 import { PiScanStatusBar } from "@/features/scanner/components/pi-scan-status-bar";
 import { DesktopFeatureSync } from "@/features/scanner/components/desktop-feature-sync";
@@ -63,6 +64,7 @@ export default function AppLayout() {
       <GlobalSearchCommand />
       <ServiceWorkerRegistration />
       <DesktopFeatureSync />
+      <PrivateMoveConfirmationHost />
       {isMobile ? (
         <div
           className={cn(

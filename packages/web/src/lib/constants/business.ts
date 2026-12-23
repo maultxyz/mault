@@ -1,3 +1,4 @@
+import type { ValueChange } from "@magic-vault/shared";
 import type { PageRequest } from "@/lib/interfaces/pagination";
 import type {
   SettingsSectionSkeletonProps,
@@ -416,3 +417,9 @@ export const PRICING_RULE_TEMPLATES: readonly PricingRuleTemplate[] = [
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
 
 export const INTAKE_HISTORY_PAGE: PageRequest = { page: 1, selected: null };
+
+export const PRICE_CHANGE_TEXT_CLASS: Record<ValueChange["direction"], string> = {
+  up: "text-success-foreground",
+  down: "text-destructive",
+  flat: "text-foreground/70",
+};

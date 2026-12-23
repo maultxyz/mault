@@ -33,9 +33,11 @@ import {
   type StorageLocationCardsSummary,
   type StorageRemoveCardsResult,
   SORTABLE_FIELD_TYPES,
+  cardFilterableFields,
   type StorageLocationSearchResult,
   type BulkJobQueued,
   type MoveCardsToCollectionResult,
+  LOCATION_HOLDS_PRIVATE_CARDS_ERROR_CODE,
 } from "@magic-vault/shared";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
@@ -123,6 +125,7 @@ import {
   visibleAcquisitionCost,
 } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { STORAGE_LOCKED_RESULT } from "../../lib/constants/plan-access";
 import {
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
@@ -135,6 +138,11 @@ import {
 } from "../../lib/constants/storage-location-summaries";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { reclaimOrgFillLocations } from "../../lib/storage-fill-claims";
+import {
+  assertPrivateCardsFitLocation,
+  countPrivateCollectionCards,
+} from "../../lib/private-inventory";
+import { LOCATION_HOLDS_PRIVATE_CARDS_MESSAGE } from "../../lib/constants/private-inventory";
 
 const storageLocationListCache = createOrgReadCache<StorageLocation[]>(
   "org.storageLocationList",
@@ -457,6 +465,12 @@ const router = new Hono<AppEnv>()
     if (!name || !sizes) {
       return c.json({ success: false, message: "Invalid name." }, 400);
     }
+    const requestsPrivateLocation =
+      body.isPrivate === true &&
+      isFeatureEnabled("privateInventory", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -471,6 +485,7 @@ const router = new Hono<AppEnv>()
         .values({
           name,
           orgId,
+          isPrivate: requestsPrivateLocation && (await orgHasFeature(tx, orgId, "businessTools")),
           capacity: sizes.capacity ?? null,
           batchSize: sizes.batchSize ?? null,
         })
@@ -493,6 +508,15 @@ const router = new Hono<AppEnv>()
     if (!name || !sizes) {
       return c.json({ success: false, message: "Invalid name." }, 400);
     }
+    const bodyIsPrivate = typeof body.isPrivate === "boolean" ? body.isPrivate : undefined;
+    const requestedIsPrivate =
+      bodyIsPrivate !== undefined &&
+      isFeatureEnabled("privateInventory", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      })
+        ? bodyIsPrivate
+        : undefined;
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -500,10 +524,26 @@ const router = new Hono<AppEnv>()
       if (await locationNameTaken(tx, orgId, name, guid)) {
         return { success: false, message: STORAGE_LOCATION_NAME_TAKEN_MESSAGE };
       }
+      const appliesIsPrivate =
+        requestedIsPrivate !== undefined && (await orgHasFeature(tx, orgId, "businessTools"));
+      if (appliesIsPrivate && requestedIsPrivate === false) {
+        const privateCardCount = await countPrivateCollectionCards(
+          tx,
+          sql`cc.location_id = (SELECT id FROM storage_locations WHERE guid = ${guid}::uuid AND org_id = ${orgId})`,
+        );
+        if (privateCardCount > 0) {
+          return {
+            success: false,
+            message: LOCATION_HOLDS_PRIVATE_CARDS_MESSAGE,
+            errorCode: LOCATION_HOLDS_PRIVATE_CARDS_ERROR_CODE,
+          };
+        }
+      }
       const updated = await tx
         .update(storageLocations)
         .set({
           name,
+          ...(appliesIsPrivate ? { isPrivate: requestedIsPrivate } : {}),
           ...(sizes.capacity !== undefined ? { capacity: sizes.capacity } : {}),
           ...(sizes.batchSize !== undefined ? { batchSize: sizes.batchSize } : {}),
           updatedAt: new Date(),
@@ -721,22 +761,27 @@ const router = new Hono<AppEnv>()
       authQuery(c.get("jwtClaims"), async (tx): Promise<StorageLocationCardsSummary | null> => {
         const locationId = await findLocationId(tx, orgId, guid);
         if (locationId === null) return null;
+        const fieldDefinitions = await loadLocationFieldDefinitions(tx, locationId);
         return {
           stats: await loadLocationCardStats(
             tx,
             locationId,
             await loadOrgPricing(tx, orgId),
           ),
-          sortableFields: (
-            await loadLocationFieldDefinitions(tx, locationId)
-          ).filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          sortableFields: fieldDefinitions.filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+          filterableFields: cardFilterableFields(fieldDefinitions),
         };
       }),
     );
     if (!data) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
     }
-    return c.json({ success: true, data });
+    const showsAdvancedFilters = isFeatureEnabled("advancedCardFilters", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
+    const { filterableFields, ...summary } = data;
+    return c.json({ success: true, data: showsAdvancedFilters ? data : summary });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -962,6 +1007,11 @@ const router = new Hono<AppEnv>()
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);
         if (isLargeBulkAction(unplaced.length)) {
+          await assertPrivateCardsFitLocation(
+            tx,
+            locationId,
+            sql`cc.collection_id = ${collection.id} AND cc.location_id IS NULL`,
+          );
           const queuedJob = await jobs.queue(tx, c, {
             subjectGuid: guid,
             subjectName: location.name,
@@ -1047,6 +1097,11 @@ const router = new Hono<AppEnv>()
             ),
           )
           .orderBy(collectionCards.scannedAt, collectionCards.id);
+        await assertPrivateCardsFitLocation(
+          tx,
+          location.id,
+          sql`cc.org_id = ${orgId} AND cc.guid = ANY(${uuidArraySql(scanIds)})`,
+        );
         const sourceCollections = new Set(cards.map((card) => card.collectionGuid));
         const onlySource = sourceCollections.size === 1 ? cards[0] : null;
         const queuedJob = await jobs.queue(tx, c, {

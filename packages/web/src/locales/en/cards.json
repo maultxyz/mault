@@ -254,7 +254,11 @@
       "day": "By day",
       "hour": "By hour"
     },
-    "scanTimelineSortNote": "The scan timeline always shows the newest scans first."
+    "scanTimelineSortNote": "The scan timeline always shows the newest scans first.",
+    "thenBy": "Then by",
+    "thenByNone": "Nothing else",
+    "thenByAscending": "Ascending, switch to descending",
+    "thenByDescending": "Descending, switch to ascending"
   },
   "routeReason": {
     "rule": "Matched the rules for bin {{bin}}",
@@ -1177,5 +1181,71 @@
     "allSets": "All sets",
     "setOption_one": "{{set}} ({{code}}), {{count}} printing",
     "setOption_other": "{{set}} ({{code}}), {{count}} printings"
+  },
+  "cardFilters": {
+    "findFilter": "Find a filter",
+    "noFilterMatches": "No filters match.",
+    "groups": {
+      "card": "Card",
+      "copies": "Your copies",
+      "selling": "Selling"
+    },
+    "range": {
+      "min": "Min",
+      "max": "Max",
+      "from": "From",
+      "to": "To"
+    },
+    "textLabel": "{{name}} contains",
+    "textPlaceholder": "Contains text",
+    "findValue": "Find {{name}}",
+    "match": {
+      "label": "Cards must have",
+      "any": "Any of these",
+      "all": "All of these"
+    },
+    "yesNo": {
+      "any": "Any",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "summary": {
+      "more": "{{values}} +{{count}}",
+      "between": "{{min}} to {{max}}",
+      "atLeast": "{{min}} or more",
+      "atMost": "Up to {{max}}",
+      "allOf": "All of {{values}}",
+      "contains": "Contains \"{{text}}\"",
+      "colorMatch": "{{match}}: {{values}}",
+      "minMatch": "{{percent}}% or higher"
+    },
+    "colorMatch": {
+      "label": "Cards must have",
+      "any": "Any of these colors",
+      "all": "All of these colors",
+      "exactly": "Exactly these colors",
+      "atMost": "No other colors"
+    },
+    "colorMatchShort": {
+      "any": "Any",
+      "all": "All",
+      "exactly": "Exactly",
+      "atMost": "Only"
+    },
+    "colorMatchHints": {
+      "any": "Cards with at least one of the picked colors.",
+      "all": "Cards with every picked color, plus any others.",
+      "exactly": "Cards with only the picked colors and nothing else.",
+      "atMost": "Cards with no colors outside the picked ones, colorless included."
+    },
+    "minMatch": "Scan match",
+    "minMatchHint": "Lowest match score",
+    "anyValue": "Any",
+    "applied": "Applied filters",
+    "appliedValue": "{{name}}: {{value}}",
+    "removeApplied": "Remove filter {{name}}: {{value}}",
+    "clearAll": "Clear all",
+    "sortDirection": "{{name}}, {{direction}}",
+    "thenBy": "then"
   }
 }

@@ -858,7 +858,11 @@ export function useScanSession({
         latestRef.current.autoFeed &&
         !!s.device?.pipelinedFeed;
       return trackSorterCommand(
-        s.sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true }),
+        s.sendRoute(routeFor(binNumber), {
+          feedNext,
+          requireLoadedCard: true,
+          overlap: feedNext && s.device?.overlappingRoutes === true,
+        }),
         "routing",
       ).then((response) => {
         handleRouteResponse(response, { binNumber, cardName });

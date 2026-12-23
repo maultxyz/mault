@@ -1,4 +1,5 @@
 import { PlanLockTag } from "@/components/plan-lock-tag";
+import { useSlidingSidebarSelection } from "@/hooks/use-sliding-sidebar-selection";
 import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import type { SectionNavProps } from "@/lib/interfaces/nav";
 import { sidebarItemClassName } from "@/lib/sidebar-item";
@@ -13,8 +14,10 @@ export function SectionNav({
   className,
   "data-tour": dataTour,
 }: SectionNavProps) {
+  const navRef = useSlidingSidebarSelection<HTMLElement>();
   return (
     <nav
+      ref={navRef}
       aria-label={title}
       className={cn(
         "flex items-center gap-1 p-2 border-b bg-sidebar/70 overflow-x-auto shrink-0",

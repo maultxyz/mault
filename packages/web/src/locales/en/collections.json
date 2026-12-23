@@ -160,5 +160,9 @@
     "delete": "Delete cards permanently",
     "confirm": "Move cards",
     "continue": "Continue"
+  },
+  "privateCollection": {
+    "label": "Private collection",
+    "description": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
   }
 }

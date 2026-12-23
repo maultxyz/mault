@@ -115,6 +115,7 @@ export const binConfigSchema = z.object({
     .max(CONDITION_NUMERIC_MAX, formValidationMessage("atMost", { max: CONDITION_NUMERIC_MAX }))
     .nullable(),
   overflowBin: z.number().int().positive().nullable(),
+  emptyIntoCollectionGuid: z.string().nullable(),
   lowMatchPercent: z
     .number()
     .min(1, formValidationMessage("percentAtLeast", { min: 1 }))

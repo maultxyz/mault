@@ -210,7 +210,10 @@
     },
     "giveUpSession": "Give up session",
     "sessionReleased": "Session released",
-    "releaseFailed": "Couldn't release the session"
+    "releaseFailed": "Couldn't release the session",
+    "private": "Private",
+    "privateLabel": "Private collection",
+    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
   },
   "shareLink": {
     "collectionTitle": "Share view link",
@@ -1585,6 +1588,34 @@
       "listingReadiness": {
         "ready": "Ready to list",
         "notReady": "Not marked ready"
+      },
+      "colorMatch": {
+        "label": "Match colors",
+        "options": {
+          "any": "Any",
+          "all": "All",
+          "exactly": "Exactly",
+          "atMost": "At most"
+        },
+        "hints": {
+          "any": "Cards with at least one of the picked colors.",
+          "all": "Cards with every picked color, plus any others.",
+          "exactly": "Cards with only the picked colors and nothing else.",
+          "atMost": "Cards with no colors outside the picked ones, colorless included."
+        }
+      },
+      "properties": {
+        "heading": "Card properties",
+        "intro": "Filter by any card detail, such as type, mana value, power or rules text.",
+        "add": "Add filter",
+        "editHint": "Opens the filter to change or remove it",
+        "limit": "You can add up to {{count}} property filters."
+      },
+      "advanced": {
+        "toggle": "Advanced filters",
+        "toggleWithCount": "Advanced filters ({{count}} on)",
+        "showHint": "Shows more filters",
+        "hideHint": "Hides the extra filters"
       }
     },
     "sort": {
@@ -1596,7 +1627,8 @@
       "priceEur": "Price (EUR)",
       "priceChange": "Price change since scan (%)",
       "priceChangeAmount": "Price change since scan (amount)",
-      "duplicates": "Duplicates"
+      "duplicates": "Duplicates",
+      "thenBy": "Then by"
     },
     "actions": {
       "copies_one": "{{count}} copy",
@@ -1882,6 +1914,8 @@
       "emptyTitle": "Empty bin {{number}}",
       "emptyDescription": "Choose where the cards you took out are stored.",
       "noLocation": "Don't store them in a location",
+
+      "moveToCollection": "Move cards to this collection",
       "claimedLocation": "{{name}} (this bin's location)",
       "emptyAll": "Empty all bins",
       "emptyAllTitle": "Empty all bins?",
@@ -1975,6 +2009,12 @@
     "datePlaceholder": "YYYY-MM-DD",
     "needCatchAll": "At least one bin must be catch-all. Make another bin the catch-all first.",
     "overflowNone": "Don't overflow",
+
+    "emptyIntoCollectionLabel": "When emptied, move cards to",
+
+    "emptyIntoCollectionDescription": "Cards stay in the scanned collection while they sit in this bin, so copy counts keep working. When you empty the bin they move to this collection.",
+
+    "emptyIntoCollectionNone": "Keep in collection",
     "overflowNoOptions": "No free bins. Clear a bin's rules to use it as an overflow.",
     "overflowTargetNotice_one": "This bin is the overflow for bin {{bins}}. Cards land here when that bin is full, so it can't have rules of its own.",
     "overflowTargetNotice_other": "This bin is the overflow for bins {{bins}}. Cards land here when those bins are full, so it can't have rules of its own.",
@@ -2591,6 +2631,11 @@
       "experimentalBadge": "Preview",
       "pipelinedFeedLabel": "Scan the next card while sorting",
       "pipelinedFeedDescription": "Feeds and scans the next card as soon as the previous one has left module 1, instead of waiting for it to reach its bin. Needs firmware 2.1.0 or newer and auto-feed turned on. Turn this off if cards jam or scans start picking up the moving card.",
+      "overlappingRoutesLabel": "Ludicrous speed",
+      "overlappingRoutesConfirmTitle": "Turn on Ludicrous speed?",
+      "overlappingRoutesConfirmDescription": "Several cards move through the sorter at once, so cards can collide, jam or get damaged, or land in the wrong bin. Try it with cards you don't mind damaging first, and stay near the sorter while it runs. Turn it off if cards jam.",
+      "overlappingRoutesConfirm": "Turn on",
+      "overlappingRoutesDescription": "Lets the next card go while earlier ones are still being sorted: it is fed as soon as the last card has dropped past module 1, and its bin move starts while the last card is still being pushed out. Most useful when cards are recognized quickly. Needs \"Scan the next card while sorting\". Turn this off if cards jam.",
       "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB."
     },
     "ir": {
@@ -3115,7 +3160,10 @@
     },
     "inPlans_one": "In {{count}} plan",
     "inPlans_other": "In {{count}} plans",
-    "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
+    "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans.",
+    "private": "Private",
+    "privateLabel": "Private location",
+    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
   },
   "settings": {
     "pushNotifications": {
@@ -6374,6 +6422,12 @@
     "scannerNotReady": "The scanner couldn't get ready. Check your connection and try again.",
     "cardsRemoved_one": "Card removed",
     "cardsRemoved_other": "{{count}} cards removed",
+    "cardsRemoving_one": "Removing {{count}} card…",
+    "cardsRemoving_other": "Removing {{count}} cards…",
+    "removeCardsConfirmTitle_one": "Remove {{count}} card?",
+    "removeCardsConfirmTitle_other": "Remove {{count}} cards?",
+    "removeCardsConfirmDescription_one": "It is removed from the collection. This can't be undone.",
+    "removeCardsConfirmDescription_other": "They are removed from the collection. This can't be undone.",
     "tagAdded": "{{tag}} added",
     "tagRemoved": "{{tag}} removed",
     "movedTo": "Moved to {{name}}",
@@ -6404,8 +6458,6 @@
         "cards": "Card count"
       }
     },
-    "showChange": "Show value change",
-    "showValue": "Show collection value",
     "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes",
     "sortCurrent": "Sort by {{sort}}",
@@ -6658,7 +6710,12 @@
         "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
         "emptyTitle": "Every listed price is up to date",
         "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
-        "loadFailed": "Couldn't load price updates."
+        "loadFailed": "Couldn't load price updates.",
+        "directions": {
+          "up": "up to",
+          "down": "down to",
+          "flat": "now"
+        }
       }
     },
     "views": {
@@ -8132,5 +8189,19 @@
     "milliseconds": "ms",
     "microseconds": "µs",
     "percent": "%"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Take these cards out of Buy and sell?",
+      "toCollection": "{{name}} is a private collection. Cards you move there stop showing in picks, trade links, shop catalogs and marketplace listings, and their prices are no longer updated. Cards sitting in public storage locations are also taken out of those locations.",
+      "toLocation": "{{name}} is a private location. Cards you move there stop showing in picks, trade links, shop catalogs and marketplace listings, and their prices are no longer updated.",
+      "confirm": "Move cards",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Cards from a private collection can only go in a private storage location.",
+      "collectionHasCardsInPublicLocations": "Move this collection's cards out of public storage locations before making it private.",
+      "locationHoldsPrivateCards": "This location holds cards from a private collection, so it has to stay private."
+    }
   }
 }

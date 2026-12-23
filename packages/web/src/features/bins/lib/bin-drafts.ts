@@ -26,6 +26,7 @@ export function binFormValuesFromConfig(config: BinConfig): BinConfigFormValues 
     maxCopiesBy: config.maxCopiesBy ?? REPACK_UNIQUE_BY_PRINTING,
     maxCards: config.maxCards ?? null,
     overflowBin: config.overflowBin ?? null,
+    emptyIntoCollectionGuid: config.emptyIntoCollectionGuid ?? null,
     lowMatchPercent: config.isCatchAll ? (config.lowMatchPercent ?? null) : null,
     pickList:
       config.pickList && !config.isCatchAll
@@ -72,6 +73,7 @@ export function binSaveInputFromForm(
       maxCards: values.maxCards,
       isDisabled: !values.isCatchAll && values.isDisabled,
       repackPriority: values.isCatchAll ? null : values.repackPriority,
+      emptyIntoCollectionGuid: values.emptyIntoCollectionGuid,
     };
   }
   if (values.pickList && !values.isCatchAll) {
@@ -87,6 +89,7 @@ export function binSaveInputFromForm(
       maxCards: values.maxCards,
       overflowBin: null,
       isDisabled: values.isDisabled,
+      emptyIntoCollectionGuid: values.emptyIntoCollectionGuid,
       pickList: {
         mode: values.pickList.mode,
         entries: parseDecklist(values.pickList.decklist),
@@ -111,6 +114,7 @@ export function binSaveInputFromForm(
         : values.maxCopiesBy,
     maxCards: values.maxCards,
     isDisabled: !values.isCatchAll && values.isDisabled,
+    emptyIntoCollectionGuid: values.emptyIntoCollectionGuid,
     pickList: null,
   };
 }
@@ -134,6 +138,7 @@ function configWithDraft(
     maxCopiesBy: isCatchAll ? null : draft.maxCopiesBy,
     maxCards: draft.maxCards,
     overflowBin: draft.isDisabled ? null : draft.overflowBin,
+    emptyIntoCollectionGuid: draft.emptyIntoCollectionGuid,
     lowMatchPercent: isCatchAll ? draft.lowMatchPercent : null,
     pickList: usesPickList ? (config.pickList ?? null) : null,
   };

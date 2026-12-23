@@ -51,7 +51,7 @@ import type {
   RepricePageRunner,
   RepriceRuleUpdate,
 } from "./interfaces/reprice";
-import { inventoryCardSql } from "./inventory-sql";
+import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
 import { notifyAutoRepriced } from "./push-notifications/notify";
@@ -124,6 +124,7 @@ async function loadRepricePage(
     WHERE cc.org_id = ${orgId}
       AND cc.id > ${afterId}
       AND ${options.onlyUnpriced ? sql`cc.rule_priced_at IS NULL` : inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
       AND ${scopeFilterSql(scope)}
     ORDER BY cc.id
     LIMIT ${REPRICE_PAGE_SIZE}

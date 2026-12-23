@@ -15,6 +15,8 @@ import type { TradeOfferReceivedCardsProps } from "@/lib/interfaces/trade-offers
 import { IconInbox, IconLoader2 } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PrivateLockIcon } from "@/components/private-lock-icon";
+import { PrivateName } from "@/components/private-name";
 
 export function TradeOfferReceivedCards({ offer }: TradeOfferReceivedCardsProps) {
   const { t } = useTranslation("common");
@@ -59,12 +61,15 @@ export function TradeOfferReceivedCards({ offer }: TradeOfferReceivedCardsProps)
                 onValueChange={(value) => setChosenGuid(String(value ?? ""))}
               >
                 <SelectTrigger id={selectId}>
-                  <SelectValue>{chosen?.name}</SelectValue>
+                  <SelectValue>
+                    {chosen ? <PrivateName name={chosen.name} isPrivate={chosen.isPrivate} /> : undefined}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {matchingCollections.map((collection) => (
                     <SelectItem key={collection.guid} value={collection.guid}>
                       {collection.name}
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </SelectItem>
                   ))}
                 </SelectContent>

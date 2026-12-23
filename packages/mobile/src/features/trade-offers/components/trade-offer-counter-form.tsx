@@ -56,6 +56,7 @@ import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type { OfferedTradeCard } from "@/lib/interfaces/trade";
 import type { InPersonGivenTradeCard, TradeOfferCounterFormProps } from "@/lib/interfaces/trade-offers";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
   const { t } = useTranslation();
@@ -375,7 +376,7 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
       <OptionSheet
         visible={isCollectionSheetOpen}
         title={t("tradeOffers.counter.searchCollection")}
-        options={(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name }))}
+        options={(collections.data ?? []).map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) }))}
         selected={searchCollection ? [searchCollection.guid] : []}
         onSelect={(guid) => {
           setIsCollectionSheetOpen(false);

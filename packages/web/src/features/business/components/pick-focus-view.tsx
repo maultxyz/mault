@@ -12,6 +12,7 @@ import type { PickFocusViewProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import {
   IconAlertTriangle,
+  IconArrowsMinimize,
   IconCheck,
   IconChevronLeft,
   IconEyeOff,
@@ -36,6 +37,7 @@ export function PickFocusView({
   onComplete,
   completedCount,
   completeLabel,
+  onClose,
 }: PickFocusViewProps) {
   const { t } = useTranslation("business");
   const firstUnpickedIndex = entries.findIndex(
@@ -115,7 +117,19 @@ export function PickFocusView({
   const swiping = swipeDelta !== 0;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-card bg-card">
+    <div className="relative flex flex-col overflow-hidden rounded-card bg-card">
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-1.5 right-1.5 z-10"
+          aria-label={t("orders.pickWalk.shrink")}
+          title={t("orders.pickWalk.shrink")}
+          onClick={onClose}
+        >
+          <IconArrowsMinimize />
+        </Button>
+      )}
       {complete ? (
         <div className="flex flex-col items-center justify-center gap-4 p-6 text-center">
           <p className="text-lg font-semibold">{t("orders.pickWalk.allPicked")}</p>

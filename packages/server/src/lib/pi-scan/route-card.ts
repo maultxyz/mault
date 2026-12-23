@@ -2,6 +2,7 @@ import {
   requestSorterRoute,
   isFirmwareFeatureSupported,
   routeAllowsPipelinedFeed,
+  routeOptionsForFirmware,
   type BinRoute,
 } from "@magic-vault/shared";
 import {
@@ -43,14 +44,14 @@ export async function routeLoadedPiCard(
     const result = await requestSorterRoute(
       (command, timeout) => link.command(command, timeout),
       route,
-      {
-        feedNext,
-        requireLoadedCard: true,
-        firmwareChecksLoadedCard: isFirmwareFeatureSupported(
-          link.firmwareVersion,
-          "sensorCheckedCommands",
-        ),
-      },
+      routeOptionsForFirmware(
+        {
+          feedNext,
+          requireLoadedCard: true,
+          overlap: pipeline?.overlapsRoutes?.(),
+        },
+        link.firmwareVersion,
+      ),
       commandTimeout,
       PI_SCAN_STATUS_TIMEOUT_MS,
     );

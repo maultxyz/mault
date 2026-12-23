@@ -46,6 +46,7 @@ import { NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 import { useEffect } from "react";
 
 export default function ScanPileScreen() {
@@ -352,7 +353,7 @@ export default function ScanPileScreen() {
         title={t("scan.destination.title")}
         options={[
           { value: NO_STORAGE_LOCATION_OPTION_VALUE, label: t("scan.destination.noLocation") },
-          ...filing.storageLocations.map((location) => ({ value: location.guid, label: location.name })),
+          ...filing.storageLocations.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) })),
         ]}
         selected={[filing.storageLocationGuid ?? NO_STORAGE_LOCATION_OPTION_VALUE]}
         onSelect={(value) => {

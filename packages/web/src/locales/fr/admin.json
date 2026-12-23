@@ -1166,6 +1166,10 @@
         "name": "Limite d'appartenance aux organisations",
         "description": "Chaque membre peut utiliser autant d'organisations hors de l'offre Business que la limite Appartenances aux organisations des offres le permet (une par défaut), plus un nombre illimité d'organisations Business. Les organisations au-delà de la limite restent verrouillées pour ce membre jusqu'à leur passage à Business, et les appartenances utilisées avant l'activation du flag continuent de fonctionner. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
       },
+      "advancedCardFilters": {
+        "name": "Filtres de cartes avancés",
+        "description": "Les grilles et listes de cartes gagnent des modes de correspondance des couleurs (contient une, contient toutes, exactement, au plus), des filtres sur toute propriété de carte du jeu (type, valeur de mana, force, texte de règles, artiste et plus) et un tri Puis par. Collections, rangements et listes du suivi en direct sur le web ordinateur, le web mobile et l'application ; les catalogues publics et liens de partage ne sont pas inclus."
+      },
       "duplicatesSort": {
         "name": "Trier par doublons",
         "description": "Le menu de tri des grilles de collection gagne Doublons, qui classe les cartes selon le nombre d'exemplaires partageant la même impression, la même finition, le même tampon, le même état et la même langue (le nombre affiché sur une tuile groupée), compté dans la recherche et les filtres en cours. Les cartes au même nombre sont classées par nom. Web sur ordinateur et mobile ainsi que l'application mobile ; les listes de rangement ne sont pas incluses."
@@ -1409,6 +1413,18 @@
       "autoRepriceAlerts": {
         "name": "Alertes de recalcul automatique",
         "description": "Quand le recalcul automatique nocturne modifie des prix de vente, les personnes qui peuvent voir l'historique des changements de prix reçoivent une alerte dans la cloche (web sur ordinateur, web mobile et application) et, si elles l'ont activée, une notification push dans l'application. L'ouvrir affiche Achat & vente > Prix > Changements de prix, désormais aussi sur téléphone. Historique des changements de prix doit aussi être activé."
+      },
+      "privateInventory": {
+        "name": "Collections et emplacements privés",
+        "description": "Les organisations avec Achat & vente peuvent marquer une collection ou un emplacement comme privé (interrupteur dans les fenêtres de création et de modification sur le web ordinateur, le web mobile et l'application). Les cartes privées sont exclues du prélèvement, du recalcul des prix, des mises en vente et mises à jour de prix sur les marketplaces, des échanges, des catalogues et de l'aperçu Achat & vente. Les collections et emplacements privés affichent un cadenas à côté de leur nom."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Déplacer les cartes d'un bac vers une collection au vidage",
+        "description": "Chaque bac de tri peut indiquer une collection vers laquelle ses cartes sont déplacées quand il est vidé (réglages du bac sur le web ordinateur, le web mobile et l'app). Les cartes restent dans la collection scannée tant qu'elles sont dans le bac, pour que le nombre d'exemplaires et le remplissage des bacs restent justes. Pratique pour envoyer les exemplaires en trop vers une collection de vente."
+      },
+      "overlappingRoutes": {
+        "name": "Vitesse démentielle",
+        "description": "Un réglage par trieuse (Calibrer > Connexion, web ordinateur, web mobile et app) qui garde plusieurs cartes en mouvement à la fois : la carte suivante est alimentée dès que la dernière est tombée sous le module 1, et son trajet commence pendant que la dernière est encore poussée dehors. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0. Désactivé pour chaque trieuse jusqu'à son activation."
       }
     },
     "rolloutAge": {

@@ -210,7 +210,10 @@
     },
     "giveUpSession": "Abandonner la session",
     "sessionReleased": "Session libérée",
-    "releaseFailed": "Impossible de libérer la session"
+    "releaseFailed": "Impossible de libérer la session",
+    "private": "Privé",
+    "privateLabel": "Collection privée",
+    "privateDescription": "Ces cartes restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   },
   "shareLink": {
     "collectionTitle": "Partager un lien de consultation",
@@ -1585,6 +1588,34 @@
       "listingReadiness": {
         "ready": "Prête à mettre en vente",
         "notReady": "Non marquée prête"
+      },
+      "colorMatch": {
+        "label": "Correspondance des couleurs",
+        "options": {
+          "any": "Une",
+          "all": "Toutes",
+          "exactly": "Exactement",
+          "atMost": "Au plus"
+        },
+        "hints": {
+          "any": "Cartes avec au moins une des couleurs choisies.",
+          "all": "Cartes avec toutes les couleurs choisies, et éventuellement d'autres.",
+          "exactly": "Cartes avec uniquement les couleurs choisies, rien d'autre.",
+          "atMost": "Cartes sans couleur en dehors de celles choisies, incolores comprises."
+        }
+      },
+      "properties": {
+        "heading": "Propriétés des cartes",
+        "intro": "Filtrez selon n'importe quel détail de carte, comme le type, la valeur de mana, la force ou le texte de règles.",
+        "add": "Ajouter un filtre",
+        "editHint": "Ouvre le filtre pour le modifier ou le retirer",
+        "limit": "Vous pouvez ajouter jusqu'à {{count}} filtres de propriétés."
+      },
+      "advanced": {
+        "toggle": "Filtres avancés",
+        "toggleWithCount": "Filtres avancés ({{count}})",
+        "showHint": "Affiche plus de filtres",
+        "hideHint": "Masque les filtres supplémentaires"
       }
     },
     "sort": {
@@ -1596,7 +1627,8 @@
       "priceEur": "Prix (EUR)",
       "priceChange": "Variation de prix depuis le scan (%)",
       "priceChangeAmount": "Variation de prix depuis le scan (montant)",
-      "duplicates": "Doublons"
+      "duplicates": "Doublons",
+      "thenBy": "Puis par"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",
@@ -1882,6 +1914,8 @@
       "emptyTitle": "Vider le bac {{number}}",
       "emptyDescription": "Choisis où sont rangées les cartes que tu as retirées.",
       "noLocation": "Ne pas les ranger dans un emplacement",
+
+      "moveToCollection": "Déplacer les cartes vers cette collection",
       "claimedLocation": "{{name}} (emplacement de ce bac)",
       "emptyAll": "Vider tous les bacs",
       "emptyAllTitle": "Vider tous les bacs ?",
@@ -1975,6 +2009,12 @@
     "datePlaceholder": "AAAA-MM-JJ",
     "needCatchAll": "Au moins un bac doit être un bac fourre-tout. Fais d'abord d'un autre bac le bac fourre-tout.",
     "overflowNone": "Pas de débordement",
+
+    "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
+
+    "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
+
+    "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
     "overflowTargetNotice_one": "Ce bac est le débordement du bac {{bins}}. Les cartes arrivent ici quand ce bac est plein, il ne peut donc pas avoir ses propres règles.",
     "overflowTargetNotice_other": "Ce bac est le débordement des bacs {{bins}}. Les cartes arrivent ici quand ces bacs sont pleins, il ne peut donc pas avoir ses propres règles.",
@@ -2591,6 +2631,11 @@
       "experimentalBadge": "Aperçu",
       "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
       "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement.",
+      "overlappingRoutesLabel": "Vitesse démentielle",
+      "overlappingRoutesConfirmTitle": "Activer la vitesse démentielle ?",
+      "overlappingRoutesConfirmDescription": "Plusieurs cartes se déplacent en même temps dans la trieuse : elles peuvent se percuter, se coincer, s'abîmer ou tomber dans le mauvais bac. Essaie d'abord avec des cartes que tu peux te permettre d'abîmer et reste près de la trieuse pendant qu'elle tourne. Désactive cette option si des cartes se coincent.",
+      "overlappingRoutesConfirm": "Activer",
+      "overlappingRoutesDescription": "Laisse partir la carte suivante pendant que les précédentes sont encore en cours de tri : elle est alimentée dès que la dernière carte est tombée sous le module 1, et son trajet vers le bac commence pendant que la dernière est encore poussée dehors. Surtout utile quand les cartes sont reconnues rapidement. Nécessite « Scanner la carte suivante pendant le tri ». Désactive cette option si des cartes se coincent.",
       "firmwareNote": "Les mises à jour du firmware nécessitent l'application de bureau, car elles sont flashées via USB."
     },
     "ir": {
@@ -3115,7 +3160,10 @@
     },
     "inPlans_one": "Dans {{count}} plan",
     "inPlans_other": "Dans {{count}} plans",
-    "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans."
+    "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans.",
+    "private": "Privé",
+    "privateLabel": "Emplacement privé",
+    "privateDescription": "Les cartes rangées ici restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
   },
   "settings": {
     "pushNotifications": {
@@ -6374,6 +6422,12 @@
     "scannerNotReady": "Le scanner n'a pas pu se préparer. Vérifiez votre connexion et réessayez.",
     "cardsRemoved_one": "Carte retirée",
     "cardsRemoved_other": "{{count}} cartes retirées",
+    "cardsRemoving_one": "Retrait de {{count}} carte…",
+    "cardsRemoving_other": "Retrait de {{count}} cartes…",
+    "removeCardsConfirmTitle_one": "Retirer {{count}} carte ?",
+    "removeCardsConfirmTitle_other": "Retirer {{count}} cartes ?",
+    "removeCardsConfirmDescription_one": "Elle sera retirée de la collection. Cette action est irréversible.",
+    "removeCardsConfirmDescription_other": "Elles seront retirées de la collection. Cette action est irréversible.",
     "tagAdded": "{{tag}} ajouté",
     "tagRemoved": "{{tag}} retiré",
     "movedTo": "Déplacé vers {{name}}",
@@ -6404,8 +6458,6 @@
         "cards": "Nombre de cartes"
       }
     },
-    "showChange": "Afficher la variation de valeur",
-    "showValue": "Afficher la valeur de la collection",
     "noChange": "Pas encore d'historique",
     "changeLoadFailed": "Impossible de charger les variations de valeur",
     "sortCurrent": "Trié par {{sort}}",
@@ -6658,7 +6710,12 @@
         "description": "Cartes en vente dont le prix de vente a changé depuis le dernier envoi à leur marketplace.",
         "emptyTitle": "Tous les prix en vente sont à jour",
         "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
-        "loadFailed": "Impossible de charger les mises à jour de prix."
+        "loadFailed": "Impossible de charger les mises à jour de prix.",
+        "directions": {
+          "up": "en hausse à",
+          "down": "en baisse à",
+          "flat": "maintenant"
+        }
       }
     },
     "views": {
@@ -8133,5 +8190,19 @@
     "milliseconds": "ms",
     "microseconds": "µs",
     "percent": "%"
+  },
+  "privateInventory": {
+    "moveConfirmation": {
+      "title": "Retirer ces cartes d'Achat & vente ?",
+      "toCollection": "{{name}} est une collection privée. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour. Les cartes rangées dans des emplacements publics sont aussi retirées de ces emplacements.",
+      "toLocation": "{{name}} est un emplacement privé. Les cartes que vous y déplacez n'apparaissent plus dans les préparations, les liens d'échange, les catalogues de boutique et les annonces des marketplaces, et leurs prix ne sont plus mis à jour.",
+      "confirm": "Déplacer les cartes",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "privateCardsNeedPrivateLocation": "Les cartes d'une collection privée ne peuvent aller que dans un emplacement privé.",
+      "collectionHasCardsInPublicLocations": "Retirez les cartes de cette collection des emplacements publics avant de la rendre privée.",
+      "locationHoldsPrivateCards": "Cet emplacement contient des cartes d'une collection privée, il doit donc rester privé."
+    }
   }
 }

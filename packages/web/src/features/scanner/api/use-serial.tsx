@@ -83,7 +83,7 @@ import {
   SERIAL_IDENTIFY_TIMEOUT_MS,
   SERIAL_PUSH_BLOCKED_ERROR,
   isBootBanner,
-  isFirmwareFeatureSupported,
+  routeOptionsForFirmware,
   isServoDriverMissing,
   type SerialMessageListener,
   type SerialRequestResult,
@@ -1650,13 +1650,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
 
   const sendRoute = useCallback(
     (route: BinRoute, options: RouteOptions = {}) =>
-      session.sendRoute(route, {
-        ...options,
-        firmwareChecksLoadedCard: isFirmwareFeatureSupported(
-          firmwareVersion,
-          "sensorCheckedCommands",
-        ),
-      }),
+      session.sendRoute(route, routeOptionsForFirmware(options, firmwareVersion)),
     [session, firmwareVersion],
   );
 

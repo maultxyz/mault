@@ -48,6 +48,7 @@ export interface BinConfigSaveInput {
   isDisabled?: boolean;
   pickList?: PickListInput | null;
   repackPriority?: number | null;
+  emptyIntoCollectionGuid?: string | null;
 }
 
 export interface OrderSortPassState {
@@ -100,6 +101,7 @@ export interface BinModeDraft {
 export interface EmptyBinResultExtras {
   assignedCount?: number;
   storedLocationGuid?: string | null;
+  movedToCollectionCount?: number;
 }
 
 export interface ChaosConfig {
@@ -423,6 +425,11 @@ export interface BinLocationDiagramProps {
 
 export interface SortingRulesIntroProps {
   className?: string;
+}
+
+export interface BinEmptyIntoCollectionRowProps {
+  control: Control<BinConfigFormValues>;
+  gameGuid: string | undefined;
 }
 
 export interface BinSettingRowProps {

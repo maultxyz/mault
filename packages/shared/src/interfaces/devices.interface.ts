@@ -17,6 +17,7 @@ export interface DevicePatch {
   channelLayout?: ChannelLayout;
   setupCompleted?: boolean;
   pipelinedFeed?: boolean;
+  overlappingRoutes?: boolean;
   autoConnect?: boolean;
   testOnConnect?: boolean;
   ledBrightness?: number;
@@ -38,6 +39,7 @@ export interface Device {
   channelLayout: ChannelLayout;
   setupCompletedAt: string | null;
   pipelinedFeed: boolean;
+  overlappingRoutes?: boolean;
   autoConnect: boolean;
   testOnConnect: boolean;
   ledBrightness?: number;

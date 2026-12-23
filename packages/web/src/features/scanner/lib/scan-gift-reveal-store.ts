@@ -22,9 +22,15 @@ function useScanGiftWrapStoreVersion(): number {
 export function useWrappedScanGiftReveal(
   scanIds: string | readonly string[] | undefined,
 ): ScanGiftReveal | null {
-  useScanGiftWrapStoreVersion();
-  if (!scanIds) return null;
-  return scanGiftWrapStore.wrappedRevealFor(typeof scanIds === "string" ? [scanIds] : scanIds);
+  const wrappedRevealForScanIds = () =>
+    scanIds
+      ? scanGiftWrapStore.wrappedRevealFor(typeof scanIds === "string" ? [scanIds] : scanIds)
+      : null;
+  return useSyncExternalStore(
+    scanGiftWrapStore.subscribe,
+    wrappedRevealForScanIds,
+    wrappedRevealForScanIds,
+  );
 }
 
 export function useLatestScanGiftReveal(): ScanGiftReveal | null {

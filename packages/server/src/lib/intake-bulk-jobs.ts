@@ -4,6 +4,7 @@ import { logActivity } from "./activity-log";
 import { withCardAudit } from "./audit/card-changes";
 import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
 import { retireIntakeCollection } from "./intake";
+import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import type {
   BulkJobHandler,
   IntakeCancelJobPlan,
@@ -23,13 +24,18 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
       eq(collectionCards.collectionId, plan.sourceCollectionId),
       eq(collectionCards.orgId, job.orgId),
     )!;
-    const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
-      tx
+    const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, async () => {
+      await takeCardsOutOfPublicLocationsForCollection(
+        tx,
+        plan.targetCollectionId,
+        sql`cc.org_id = ${job.orgId} AND cc.collection_id = ${plan.sourceCollectionId} AND cc.id = ANY(${integerArraySql(items)})`,
+      );
+      return tx
         .update(collectionCards)
         .set({ collectionId: plan.targetCollectionId, binNumber: null, updatedAt: new Date() })
         .where(transferredCardsWhere)
-        .returning({ guid: collectionCards.guid }),
-    );
+        .returning({ guid: collectionCards.guid });
+    });
     const scanIds = moved.map((row) => row.guid!);
     return () => {
       if (scanIds.length > 0) {

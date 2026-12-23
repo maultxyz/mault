@@ -51,6 +51,7 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       channelLayout?: ChannelLayout;
       setupCompleted?: boolean;
       pipelinedFeed?: boolean;
+      overlappingRoutes?: boolean;
       autoConnect?: boolean;
       testOnConnect?: boolean;
       ledBrightness?: number;
@@ -174,6 +175,11 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
           typeof body.pipelinedFeed === "boolean"
             ? body.pipelinedFeed
             : device.pipelinedFeed,
+        overlappingRoutes:
+          deviceFieldFlags.isOverlappingRoutesEnabled &&
+          typeof body.overlappingRoutes === "boolean"
+            ? body.overlappingRoutes
+            : device.overlappingRoutes,
         autoConnect:
           typeof body.autoConnect === "boolean"
             ? body.autoConnect

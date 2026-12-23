@@ -54,7 +54,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCardCorrection } from "@/features/cards/api/use-card-correction";
-import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { useCardDeletion } from "@/features/cards/api/use-card-deletion";
 import {
   patchCardsInCaches,
   restoreCardCaches,
@@ -105,6 +105,7 @@ import {
 } from "@/features/collections/api/collection-cards";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { useShareCardLink } from "@/features/cards/api/use-share-card-link";
 import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
 import { useShareScanImage } from "@/features/cards/api/use-share-scan-image";
@@ -143,6 +144,7 @@ import { saveReviewLayout } from "@/lib/review-layout";
 import { absoluteUrl } from "@/lib/url";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function CardDetailScreen() {
   const { scanId, guid, review, storage: storageGuid } = useLocalSearchParams<{
@@ -154,6 +156,7 @@ export default function CardDetailScreen() {
   const reviewMode = review === "1";
   const storageReview = reviewMode && !!storageGuid;
   const { t, i18n } = useTranslation();
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const colors = useTheme();
   const pricing = usePricing();
   const navigation = useNavigation();
@@ -470,7 +473,7 @@ export default function CardDetailScreen() {
     onSettled: () => invalidateCollectionCardsAfterEdits(queryClient, guid),
   });
 
-  const removeCardsWithUndo = useDeferredCardRemoval();
+  const deleteCards = useCardDeletion();
 
   const { targetCollections, moveToCollection } = useMoveCardsToCollection({
     sourceCollectionGuid: guid,
@@ -605,8 +608,8 @@ export default function CardDetailScreen() {
     router.replace({ pathname: "/review-grid", params: storageReview ? { storage: storageGuid } : { guid } });
   };
 
-  const removeWithUndo = () => {
-    removeCardsWithUndo({ collectionGuid: guid, scanIds: [scanId] });
+  const removeCards = () => {
+    deleteCards({ collectionGuid: guid, scanIds: [scanId] });
     router.back();
   };
 
@@ -752,7 +755,7 @@ export default function CardDetailScreen() {
                 <IconButton icon="edit" accessibilityLabel={t("cardDetail.correctCard")} onPress={() => setEditing(true)} />
               )}
               {reviewMode ? (
-                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
+                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeCards} />
               ) : null}
               <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
             </View>
@@ -1276,7 +1279,7 @@ export default function CardDetailScreen() {
           }
           if (value === CARD_DETAIL_REMOVE_ACTION) {
             setSheet(null);
-            removeWithUndo();
+            removeCards();
             return;
           }
           setSheet(CARD_DETAIL_MENU_SHEETS.find((menuSheet) => menuSheet === value) ?? null);
@@ -1354,12 +1357,13 @@ export default function CardDetailScreen() {
         visible={sheet === "collection"}
         title={t("storage.moveToCollection")}
         emptyMessage={t("cardDetail.noCollectionsToMoveTo")}
-        options={targetCollections.map((target) => ({ value: target.guid, label: target.name }))}
+        options={targetCollections.map((target) => ({ value: target.guid, label: target.name, titleIcon: privateTitleIcon(target, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchCollections")}
-        onSelect={(targetCollectionGuid) => {
+        onSelect={async (targetCollectionGuid) => {
           setSheet(null);
-          moveToCollection.mutate({ scanIds: [scanId], targetCollectionGuid });
+          const confirmed = await confirmMoveToCollection({ targetCollectionGuid, sourceCollectionGuids: [guid] });
+          if (confirmed) moveToCollection.mutate({ scanIds: [scanId], targetCollectionGuid });
         }}
         onClose={() => setSheet(null)}
       />
@@ -1367,12 +1371,17 @@ export default function CardDetailScreen() {
         visible={sheet === "location"}
         title={t("storage.moveToLocation")}
         emptyMessage={t("cardDetail.noLocationsToMoveTo")}
-        options={moveTargets.map((location) => ({ value: location.guid, label: location.name }))}
+        options={moveTargets.map((location) => ({ value: location.guid, label: location.name, titleIcon: privateTitleIcon(location, t) }))}
         selected={[]}
         searchPlaceholder={t("storage.searchLocations")}
-        onSelect={(locationGuid) => {
+        onSelect={async (locationGuid) => {
           setSheet(null);
-          moveToLocation.mutate(locationGuid);
+          const confirmed = await confirmMoveToLocation({
+            locationGuid,
+            sourceLocationGuid: storage.data?.guid,
+            sourceCollectionGuids: [guid],
+          });
+          if (confirmed) moveToLocation.mutate(locationGuid);
         }}
         onClose={() => setSheet(null)}
       />

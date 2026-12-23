@@ -87,6 +87,10 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     }),
+    isOverlappingRoutesEnabled: isFeatureEnabled("overlappingRoutes", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
   };
 }
 

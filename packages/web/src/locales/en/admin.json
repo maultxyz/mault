@@ -1166,6 +1166,10 @@
         "name": "Organization membership limit",
         "description": "Each member can use as many organizations outside the Business plan as the plans' Organization memberships limit allows (one by default), plus any number of Business organizations. Organizations past the limit stay locked for that member until they move to Business, and memberships used before the flag turned on keep working. Desktop and mobile web, the mobile app and the Pi host."
       },
+      "advancedCardFilters": {
+        "name": "Advanced card filters",
+        "description": "Card grids and lists gain color match modes (includes any, includes all, exactly, at most), filters on any card property of the game (type, mana value, power, rules text, artist and more) and a Then by sort. Collections, storage and live monitor lists on desktop web, mobile web and the mobile app; public catalog and share link filters are not included."
+      },
       "duplicatesSort": {
         "name": "Sort by duplicates",
         "description": "The sort menu on collection grids gains Duplicates, which orders cards by how many copies share the same printing, finish, stamp, condition and language (the number on a grouped tile), counted within the current search and filters. Cards with the same count are listed by name. Desktop and mobile web and the mobile app; storage lists are not included."
@@ -1409,6 +1413,18 @@
       "autoRepriceAlerts": {
         "name": "Automatic repricing alerts",
         "description": "When the nightly automatic repricing changes sell prices, people who can see the price change history get a notification in the bell (desktop web, mobile web and the app) and, if they turned it on, a push notification in the app. Opening it shows Buy and sell > Pricing > Price changes, which this also adds on phones. Needs Price change history on as well."
+      },
+      "privateInventory": {
+        "name": "Private collections and locations",
+        "description": "Buy and sell orgs can mark a collection or storage location as private (switch in the add and edit dialogs on desktop web, mobile web and the app). Private cards are left out of pick allocation, repricing, marketplace listings and price updates, trades, shop catalogs and the Buy and sell overview. Private collections and locations show a lock icon next to their name."
+      },
+      "binEmptyIntoCollection": {
+        "name": "Move bin cards to a collection when emptied",
+        "description": "Each sorting bin can name a collection its cards move to when the bin is emptied (bin settings on desktop web, mobile web and the app). Cards stay in the scanned collection while they sit in the bin, so copy counts and bin levels keep working. Useful for sending extra copies to a selling collection."
+      },
+      "overlappingRoutes": {
+        "name": "Ludicrous speed",
+        "description": "A sorter switch (Calibrate > Connection, desktop web, mobile web and the app) that keeps several cards moving at once: the next card is fed as soon as the last one has dropped past module 1, and its route starts while the last one is still being pushed out. Needs firmware 2.17.0 or Pi controller pi-0.5.0. Off for every sorter until switched on."
       }
     },
     "rolloutAge": {

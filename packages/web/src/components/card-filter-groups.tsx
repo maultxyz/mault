@@ -19,6 +19,7 @@ export function CardFilterCheckboxGroup({
   selected,
   onChange,
   searchPlaceholder,
+  hidesLegend = false,
 }: CardFilterCheckboxGroupProps) {
   const { t } = useTranslation("cards");
   const idPrefix = useId();
@@ -31,7 +32,7 @@ export function CardFilterCheckboxGroup({
 
   return (
     <fieldset className="flex min-w-0 flex-col">
-      <legend className={LEGEND_CLASS}>{legend}</legend>
+      <legend className={hidesLegend ? "sr-only" : LEGEND_CLASS}>{legend}</legend>
       {searchPlaceholder && (
         <Input
           type="search"
@@ -61,7 +62,7 @@ export function CardFilterCheckboxGroup({
               />
               <label htmlFor={id} className={LABEL_CLASS}>
                 <span className="min-w-0 truncate">{option.label}</span>
-                <span className={COUNT_CLASS}>{option.count}</span>
+                {option.count !== undefined && <span className={COUNT_CLASS}>{option.count}</span>}
               </label>
             </div>
           );
@@ -80,11 +81,12 @@ export function CardFilterRadioGroup<T extends string>({
   options,
   value,
   onChange,
+  hidesLegend = false,
 }: CardFilterRadioGroupProps<T>) {
   const idPrefix = useId();
   return (
     <fieldset className="flex min-w-0 flex-col">
-      <legend className={LEGEND_CLASS}>{legend}</legend>
+      <legend className={hidesLegend ? "sr-only" : LEGEND_CLASS}>{legend}</legend>
       {options.map((option) => {
         const id = `${idPrefix}-${option.key}`;
         return (

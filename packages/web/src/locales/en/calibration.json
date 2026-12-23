@@ -52,7 +52,12 @@
     "title": "Preview features",
     "badge": "Preview",
     "pipelinedFeedLabel": "Scan the next card while sorting",
-    "pipelinedFeedDescription": "Feeds and scans the next card as soon as the previous one has left module 1, instead of waiting for it to reach its bin. Needs firmware 2.1.0 or newer and auto-feed turned on. Turn this off if cards jam or scans start picking up the moving card."
+    "pipelinedFeedDescription": "Feeds and scans the next card as soon as the previous one has left module 1, instead of waiting for it to reach its bin. Needs firmware 2.1.0 or newer and auto-feed turned on. Turn this off if cards jam or scans start picking up the moving card.",
+    "overlappingRoutesLabel": "Ludicrous speed",
+    "overlappingRoutesConfirmTitle": "Turn on Ludicrous speed?",
+    "overlappingRoutesConfirmDescription": "Several cards move through the sorter at once, so cards can collide, jam or get damaged, or land in the wrong bin. Try it with cards you don't mind damaging first, and stay near the sorter while it runs. Turn it off if cards jam.",
+    "overlappingRoutesConfirm": "Turn on",
+    "overlappingRoutesDescription": "Lets the next card go while earlier ones are still being sorted: it is fed as soon as the last card has dropped past module 1, and its bin move starts while the last card is still being pushed out. Most useful when cards are recognized quickly. Needs \"Scan the next card while sorting\". Turn this off if cards jam."
   },
   "sections": {
     "scanRegion": "Camera",

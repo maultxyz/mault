@@ -28,6 +28,7 @@ export function toCollection(row: {
   lang: string;
   matchAllLanguages: boolean;
   sortsByGame: boolean;
+  isPrivate?: boolean;
   createdAt: Date;
   updatedAt: Date;
   gameGuid: string | null;
@@ -51,6 +52,7 @@ export function toCollection(row: {
     lang: row.lang,
     matchAllLanguages: row.matchAllLanguages,
     sortsByGame: row.sortsByGame,
+    isPrivate: row.isPrivate || undefined,
     game: row.gameGuid
       ? {
           guid: row.gameGuid,
@@ -193,6 +195,7 @@ export async function loadCollections(
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
       sortsByGame: collections.sortsByGame,
+      isPrivate: collections.isPrivate,
       createdAt: collections.createdAt,
       updatedAt: collections.updatedAt,
       gameGuid: games.guid,

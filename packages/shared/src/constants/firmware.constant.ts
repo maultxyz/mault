@@ -35,6 +35,7 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   sensorCheckedCommands: "2.13.4",
   sorterName: "2.14.0",
   moduleOneClearEvent: "2.16.0",
+  overlappingRoutes: "2.17.0",
 };
 
 export const PI_CONTROLLER_VERSIONS: readonly string[] = [
@@ -42,6 +43,7 @@ export const PI_CONTROLLER_VERSIONS: readonly string[] = [
   "pi-0.2.0",
   "pi-0.3.0",
   "pi-0.4.0",
+  "pi-0.5.0",
 ];
 
 const PI_CONTROLLER_FEATURE_MIN_VERSIONS: Partial<
@@ -49,9 +51,13 @@ const PI_CONTROLLER_FEATURE_MIN_VERSIONS: Partial<
 > = {
   moduleDetection: "pi-0.2.0",
   sensorCheckedCommands: "pi-0.3.0",
+  overlappingRoutes: "pi-0.5.0",
 };
 
-export const MODULE_DETECTION_BOARDS: readonly string[] = ["esp32", "raspberry_pi"];
+export const MODULE_DETECTION_BOARDS: readonly string[] = [
+  "esp32",
+  "raspberry_pi",
+];
 
 export function isModuleDetectionSupported(
   version: string | null | undefined,
@@ -82,7 +88,8 @@ export function isFirmwareFeatureSupported(
       feature !== "moduleOneClearEvent" &&
       !isFirmwareVersionOutdated(
         version,
-        PI_CONTROLLER_FEATURE_MIN_VERSIONS[feature] ?? PI_CONTROLLER_VERSIONS[0],
+        PI_CONTROLLER_FEATURE_MIN_VERSIONS[feature] ??
+          PI_CONTROLLER_VERSIONS[0],
       )
     );
   }
@@ -111,7 +118,12 @@ export const LED_STRIP_COUNT = 1;
 export const LEDS_PER_STRIP = 8;
 export const LED_LEVEL_MAX = 255;
 export const LED_CHANNELS = ["red", "green", "blue", "white"] as const;
-export const LED_DEFAULT_LEVELS = { red: 0, green: 0, blue: 0, white: 255 } as const;
+export const LED_DEFAULT_LEVELS = {
+  red: 0,
+  green: 0,
+  blue: 0,
+  white: 255,
+} as const;
 export const LED_DEFAULT_BRIGHTNESS = 128;
 export const SORTER_LED_BRIGHTNESS_MIN = 1;
 export const SORTER_LED_BRIGHTNESS_MAX = LED_LEVEL_MAX;
@@ -144,8 +156,10 @@ export const SERIAL_ABNORMAL_RESET_REASONS = ["watchdog", "brownout", "panic"];
 export const SERIAL_BOOT_MATCH_TOLERANCE_MS = 10_000;
 
 export const NUS_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-export const NUS_RX_CHARACTERISTIC_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-export const NUS_TX_CHARACTERISTIC_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+export const NUS_RX_CHARACTERISTIC_UUID =
+  "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+export const NUS_TX_CHARACTERISTIC_UUID =
+  "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
 export const BLE_WRITE_CHUNK_SIZE = 20;
 export const BLE_ATT_HEADER_SIZE = 3;

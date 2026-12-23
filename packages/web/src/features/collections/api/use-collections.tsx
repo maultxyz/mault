@@ -1,3 +1,4 @@
+import { privateInventoryErrorMessage } from "@/lib/private-inventory-errors";
 import {
   activateSet as activateSetFn,
   binsQueryOptions,
@@ -192,7 +193,7 @@ export function CollectionsProvider({
         return;
       }
       if (context?.previous) setCollections(context.previous);
-      toast.error(r.message || t("errors.renameFailed"));
+      toast.error(privateInventoryErrorMessage(r) ?? (r.message || t("errors.renameFailed")));
     },
     onError: (_error, _variables, context) => {
       if (context?.previous) setCollections(context.previous);
@@ -247,19 +248,24 @@ export function CollectionsProvider({
     deleteMutation.isPending ||
     emptyMutation.isPending;
 
+  const createCollectionAsync = createMutation.mutateAsync;
+  const updateCollectionAsync = updateMutation.mutateAsync;
+  const deleteCollectionAsync = deleteMutation.mutateAsync;
+  const emptyCollectionAsync = emptyMutation.mutateAsync;
+
   const create = useCallback(
     async (values: CreateCollectionRequest) => {
-      const result = await createMutation.mutateAsync(values);
+      const result = await createCollectionAsync(values);
       return result.success;
     },
-    [createMutation],
+    [createCollectionAsync],
   );
 
   const update = useCallback(
     async (guid: string, values: EditCollectionFormValues) => {
-      await updateMutation.mutateAsync({ guid, values });
+      await updateCollectionAsync({ guid, values });
     },
-    [updateMutation],
+    [updateCollectionAsync],
   );
 
   const activate = useCallback(
@@ -272,40 +278,53 @@ export function CollectionsProvider({
 
   const remove = useCallback(
     async (guid: string) => {
-      const result = await deleteMutation.mutateAsync(guid).catch(() => null);
+      const result = await deleteCollectionAsync(guid).catch(() => null);
       return !!result?.success;
     },
-    [deleteMutation],
+    [deleteCollectionAsync],
   );
 
   const empty = useCallback(
     async (guid: string) => {
-      const result = await emptyMutation.mutateAsync(guid).catch(() => null);
+      const result = await emptyCollectionAsync(guid).catch(() => null);
       return !!result?.success;
     },
-    [emptyMutation],
+    [emptyCollectionAsync],
   );
 
-  return (
-    <CollectionsContext
-      value={{
-        collections,
-        activeCollection,
-        isLoading,
-        isError,
-        refetch: () => void refetch(),
-        isActivating: false,
-        isMutating,
-        createCollection: create,
-        updateCollection: update,
-        activateCollection: activate,
-        deleteCollection: remove,
-        emptyCollection: empty,
-      }}
-    >
-      {children}
-    </CollectionsContext>
+  const refetchCollections = useCallback(() => void refetch(), [refetch]);
+
+  const contextValue = useMemo<CollectionsContextValue>(
+    () => ({
+      collections,
+      activeCollection,
+      isLoading,
+      isError,
+      refetch: refetchCollections,
+      isActivating: false,
+      isMutating,
+      createCollection: create,
+      updateCollection: update,
+      activateCollection: activate,
+      deleteCollection: remove,
+      emptyCollection: empty,
+    }),
+    [
+      collections,
+      activeCollection,
+      isLoading,
+      isError,
+      refetchCollections,
+      isMutating,
+      create,
+      update,
+      activate,
+      remove,
+      empty,
+    ],
   );
+
+  return <CollectionsContext value={contextValue}>{children}</CollectionsContext>;
 }
 
 export function useOptionalActiveCollection() {

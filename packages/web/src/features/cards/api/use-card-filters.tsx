@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useState,
 } from "react";
 import { EMPTY_CARD_FILTERS, type CardFilters } from "@magic-vault/shared";
@@ -63,13 +64,12 @@ export function CardFiltersProvider({ children }: { children: React.ReactNode })
     [updateFilters],
   );
 
-  return (
-    <CardFiltersContext
-      value={{ filters, setFilters, toggleRarity, toggleColor, toggleSet }}
-    >
-      {children}
-    </CardFiltersContext>
+  const contextValue = useMemo<CardFiltersContextValue>(
+    () => ({ filters, setFilters, toggleRarity, toggleColor, toggleSet }),
+    [filters, setFilters, toggleRarity, toggleColor, toggleSet],
   );
+
+  return <CardFiltersContext value={contextValue}>{children}</CardFiltersContext>;
 }
 
 export function useCardFilters() {

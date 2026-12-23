@@ -28,6 +28,7 @@ import {
   moveCardsToStorageLocation,
   removeCardsFromStorageLocations,
 } from "@/features/storage/api/storage";
+import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { CardBulkActionRun, CardBulkActionsOptions } from "@/lib/interfaces/cards";
 import { errorMessageWithReason } from "@/lib/error-reason";
@@ -37,6 +38,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const orgId = useActiveOrgId();
+  const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const collections = useQuery(collectionsQueryOptions(orgId));
   const count = references.length;
   const scanIds = useMemo(() => references.map((reference) => reference.scanId), [references]);
@@ -138,12 +140,26 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
         ),
         successMessage: t("cardBulk.updated", { count }),
       }),
-    moveToLocation: (locationGuid: string, locationName: string) =>
+    moveToLocation: async (locationGuid: string, locationName: string) => {
+      const confirmed = await confirmMoveToLocation({
+        locationGuid,
+        sourceLocationGuid: storageLocationGuid,
+        sourceCollectionGuids: [...scanIdsByCollection.keys()],
+      });
+      if (!confirmed) return;
       run.mutate({
         work: () => moveCardsToStorageLocation(locationGuid, scanIds),
         successMessage: t("cardBulk.movedTo", { count, name: locationName }),
-      }),
-    moveToCollection: (targetCollectionGuid: string, targetName: string) =>
+      });
+    },
+    moveToCollection: async (targetCollectionGuid: string, targetName: string) => {
+      const confirmed = await confirmMoveToCollection({
+        targetCollectionGuid,
+        sourceCollectionGuids: [...scanIdsByCollection.keys()].filter(
+          (collectionGuid) => collectionGuid !== targetCollectionGuid,
+        ),
+      });
+      if (!confirmed) return;
       run.mutate({
         work: () =>
           Promise.all(
@@ -152,7 +168,8 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
               .map(([collectionGuid, ids]) => moveCollectionCardsToCollection(collectionGuid, ids, targetCollectionGuid)),
           ),
         successMessage: t("cardBulk.movedTo", { count, name: targetName }),
-      }),
+      });
+    },
     confirmRemoveFromLocation: () =>
       Alert.alert(t("cardBulk.removeFromLocationTitle", { count }), t("cardBulk.removeFromLocationDescription"), [
         { text: t("common.cancel"), style: "cancel" },

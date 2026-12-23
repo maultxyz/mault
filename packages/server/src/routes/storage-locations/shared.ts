@@ -64,6 +64,7 @@ import {
 } from "../../lib/constants/storage-locations";
 import {
   cardFilterSql,
+  cardQueryFiltersByFields,
   cardQueryFiltersByPrice,
   cardQueryUsesCatalog,
   cardSortKeySql,
@@ -385,7 +386,7 @@ export async function loadLocations(
   const pricing = await loadOrgPricing(tx, orgId);
   const result = await tx.execute(sql`
     SELECT sl.guid, sl.name, sl.created_at, sl.last_used_at, sl.label_short_code,
-      sl.capacity, sl.batch_size,
+      sl.capacity, sl.batch_size, sl.is_private,
       location_cards.used_slots, location_cards.card_count, location_cards.total_value
     FROM ${storageLocations} sl
     CROSS JOIN LATERAL (
@@ -418,6 +419,7 @@ export async function loadLocations(
     capacity: r.capacity,
     batchSize: r.batch_size,
     usedSlots: Number(r.used_slots),
+    isPrivate: r.is_private || undefined,
   }));
 }
 
@@ -538,7 +540,8 @@ export async function loadLocationCardSortScope(
 ): Promise<CardSortScope> {
   const needsPricing = !!query.sort || cardQueryFiltersByPrice(query);
   return {
-    fieldDefinitions: query.sort ? await loadLocationFieldDefinitions(tx, locationId) : [],
+    fieldDefinitions:
+      query.sort || cardQueryFiltersByFields(query) ? await loadLocationFieldDefinitions(tx, locationId) : [],
     pricing: needsPricing ? await loadOrgPricing(tx, orgId) : null,
   };
 }
@@ -562,7 +565,7 @@ function storedCardsRankedCte(
       ${cardQueryUsesCatalog(query, sortScope) ? cardCatalogJoinSql(STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS) : sql``}
       ${sortUsesStoredPrices(query.sort, sortScope) ? cardPricesJoinSql("cp", STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS) : sql``}
       WHERE cc.location_id = ${locationId}
-        AND ((${cardFilterSql(query, keepScanId, sortScope.pricing)})${keepCard})
+        AND ((${cardFilterSql(query, keepScanId, sortScope.pricing, undefined, sortScope.fieldDefinitions)})${keepCard})
     )`;
 }
 

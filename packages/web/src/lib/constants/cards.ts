@@ -1,7 +1,13 @@
-import type { CardReviewStatus } from "@magic-vault/shared";
+import {
+  CARD_DUPLICATES_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+  CARD_PRICE_CHANGE_SORT_FIELD,
+  type CardReviewStatus,
+} from "@magic-vault/shared";
 import { IconAppWindow, IconArrowsMaximize, IconLayoutSidebarRight } from "@tabler/icons-react";
 import type {
   CardDetailViewMode,
+  CardFilterPanelGroup,
   ExternalCardSourceHost,
   WrappedStorySlide,
 } from "@/lib/interfaces/cards";
@@ -79,8 +85,25 @@ export const CARD_FILTER_LISTING_READINESS_PARAM = "ready";
 export const CARD_FILTER_MARKETPLACE_LISTING_PARAM = "listing";
 export const CARD_FILTER_MARKETPLACE_LISTING_SEPARATOR = ":";
 export const CARD_FILTER_ENABLED_PARAM_VALUE = "1";
+export const FLAGGED_CARD_SORT_FIELDS: readonly string[] = [
+  CARD_PRICE_CHANGE_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+  CARD_DUPLICATES_SORT_FIELD,
+];
+export const CARD_FILTER_COLOR_MATCH_PARAM = "colorMatch";
+export const CARD_FILTER_FIELD_CONDITIONS_PARAM = "props";
+export const CARD_FILTER_TEXT_INPUT_DEBOUNCE_MS = 400;
+export const CARD_FILTER_PANEL_OPEN_BY_DEFAULT: readonly string[] = ["color", "rarity"];
+export const CARD_FILTER_PANEL_SUMMARY_MAX_VALUES = 2;
+export const CARD_FILTER_PANEL_GROUPS: readonly CardFilterPanelGroup[] = ["card", "copies", "selling"];
+export const CARD_THEN_SORT_NONE_VALUE = "none";
+
+export const CARD_FILTER_SIDEBAR_HIDDEN_STORAGE_KEY = "mault:card-filter-sidebar-hidden";
+
 export const CARD_FILTER_SEARCH_PARAM_NAMES: readonly string[] = [
   ...Object.values(CARD_FILTER_LIST_SEARCH_PARAMS),
+  CARD_FILTER_COLOR_MATCH_PARAM,
+  CARD_FILTER_FIELD_CONDITIONS_PARAM,
   CARD_FILTER_BINS_PARAM,
   CARD_FILTER_NEEDS_ATTENTION_PARAM,
   CARD_FILTER_HIDE_DOWNLOADED_PARAM,
@@ -188,7 +211,6 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 } as const;
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
-export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
 export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;

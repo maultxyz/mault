@@ -199,6 +199,7 @@ export interface OrderRowProps {
   order: FulfilmentOrder;
   onPress: () => void;
   onPressIn: () => void;
+  onCancel?: () => void;
 }
 
 export interface OrderLineRowProps {

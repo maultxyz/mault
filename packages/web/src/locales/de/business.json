@@ -549,7 +549,6 @@
       "title": "Zusammen picken",
       "description": "Picks: {{picks}} · Karten: {{cards}}",
       "back": "Picks",
-      "walkTab": "Geführt",
       "sortTab": "Nach Bestellung aufteilen",
       "viewLabel": "Pick-Batch-Ansicht",
       "pickColumn": "Pick",
@@ -580,9 +579,6 @@
       "stop": "Zusammen picken beenden",
       "stopHint": "Verlässt diese Gruppe. Abgehakte Karten bleiben in jedem Pick abgehakt, nichts wird abgeschlossen.",
       "stopped": "Zusammen picken beendet. Abgehakte Karten bleiben in jedem Pick.",
-      "listTab": "Alle Karten",
-      "focusTab": "Einzeln",
-      "boxTab": "Nach Box",
       "focusBackCard": "Vorherige Karte",
       "focusSkip": "Überspringen",
       "focusSwipeHint": "Nach rechts wischen zum Picken, nach links zum Überspringen",
@@ -654,6 +650,12 @@
     "pickWalk": {
       "cardPosition": "Karte {{index}} von {{total}}",
       "nextUp": "Als Nächstes",
+      "expand": "Einzeln",
+      "collapse": "Nächste Karte ausblenden und nur die Liste zeigen",
+      "shrink": "Zurück zur Anleitung",
+      "showGuide": "Nächste Karte zeigen",
+      "closeBox": "Box schließen",
+      "openBox": "{{location}} öffnen",
       "slot": "Platz {{position}}",
       "bin": "Fach {{bin}}",
       "collectionBin": "{{collection}} · Fach {{bin}}",
@@ -1750,13 +1752,17 @@
     "copies_one": "({{count}} Exemplar)",
     "copies_other": "({{count}} Exemplare)",
     "notRecorded": "Nicht erfasst",
-    "now": "jetzt",
     "moreCards_one": "{{count}} weitere Karte braucht ebenfalls einen neuen Preis.",
     "moreCards_other": "{{count}} weitere Karten brauchen ebenfalls einen neuen Preis.",
     "description": "Gelistete Karten, deren Verkaufspreis sich seit dem letzten Senden an ihren Marktplatz geändert hat.",
     "emptyTitle": "Alle gelisteten Preise sind aktuell",
     "emptyDescription": "Karten erscheinen hier, wenn sich ihr Verkaufspreis nach dem Senden an einen Marktplatz ändert.",
-    "loadFailed": "Preisaktualisierungen konnten nicht geladen werden."
+    "loadFailed": "Preisaktualisierungen konnten nicht geladen werden.",
+    "directions": {
+      "up": "gestiegen auf",
+      "down": "gesunken auf",
+      "flat": "jetzt"
+    }
   },
   "salesChannels": {
     "label": "Verkaufskanal",

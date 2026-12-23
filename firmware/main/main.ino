@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.16.2"
+#define FIRMWARE_VERSION "2.17.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -344,6 +344,7 @@ RTC_NOINIT_ATTR uint32_t consecutiveBrownoutBoots;
 enum FeedResult { FEED_DETECTED, FEED_TIMEOUT, FEED_EMPTY };
 FeedResult runFeeder();
 void printFeedFailureFields(FeedResult feedResult, Print& reply);
+void printFedEvent(FeedResult feedResult, Print& reply);
 
 // Modules on the first board: the largest count whose 3 channels, plus one
 // feeder channel right after them, still fit in channels [offset, 15].
@@ -502,10 +503,55 @@ extern bool commandInProgress;
 // Only {"neutral": true} clears it.
 bool emergencyStopped = false;
 
+// One card on its way out through an overlapping route, see overlap.ino. The
+// phases run in this order; everything up to OVERLAP_CLOSING_PATH still has
+// open flaps above the target.
+enum OverlapPhase : uint8_t {
+  OVERLAP_IDLE,
+  OVERLAP_FALLING,
+  OVERLAP_LOST,
+  OVERLAP_SETTLING,
+  OVERLAP_CLOSING_PATH,
+  OVERLAP_DROPPING,
+  OVERLAP_LOWERING_PADDLE,
+  OVERLAP_PUSHING,
+  OVERLAP_RAISING_PADDLE,
+  OVERLAP_CLOSING
+};
+
+struct OverlappedRoute {
+  uint8_t phase = OVERLAP_IDLE;
+  char direction[7] = "";
+  bool feedNext = false;
+  bool isFeeding = false;
+  bool seenBelowModuleOne = false;
+  bool hasSeq = false;
+  uint32_t seq = 0;
+  Print* reply = nullptr;
+  int nextPathModule = 2;
+  unsigned long phaseSince = 0;
+  unsigned long pathClosedAt = 0;
+  unsigned long pusherFiredAt = 0;
+  unsigned long clearSince = 0;
+};
+
+// Indexed by target module, which only ever holds one card.
+OverlappedRoute overlappedRoutes[MAX_MODULES];
+
+// Where the running command's replies go, so an overlapping route can still
+// answer after its command has returned.
+Print* commandTransport = nullptr;
+bool commandHasSeq = false;
+uint32_t commandSeq = 0;
+
+bool overlappedRoutesActive();
+void tickOverlappedRoutes();
+
 void waitMs(unsigned long ms) {
   unsigned long start = millis();
   while (millis() - start < ms && !emergencyStopped) {
     feedWatchdog();
+    tickOverlappedRoutes();
     if (commandInProgress) pumpInput();
     ledsTick();
     // pumpInput() can outlast a short wait; without this check the
@@ -513,7 +559,8 @@ void waitMs(unsigned long ms) {
     unsigned long elapsed = millis() - start;
     if (elapsed >= ms) break;
     unsigned long left = ms - elapsed;
-    delay(left < 50 ? left : 50);
+    unsigned long longestSleep = overlappedRoutesActive() ? 2 : 50;
+    delay(left < longestSleep ? left : longestSleep);
   }
   feedWatchdog();
 }
@@ -1137,6 +1184,7 @@ void releaseAllServos() {
 }
 
 void releaseIdleServos() {
+  if (overlappedRoutesActive()) return;
   if (servosReleased || millis() - lastServoMoveAt < SERVO_IDLE_RELEASE_MS) {
     return;
   }
@@ -1498,11 +1546,15 @@ bool feedNextCard(Print& reply) {
 
 void feedAndReportEvent(Print& reply) {
   FeedResult feedResult = runFeeder();
+  if (feedResult != FEED_DETECTED) stopFeeder();
+  printFedEvent(feedResult, reply);
+}
+
+void printFedEvent(FeedResult feedResult, Print& reply) {
   if (feedResult == FEED_DETECTED) {
     reply.println(F("{\"event\":\"fed\",\"status\":\"ok\",\"detected\":true,\"empty\":false}"));
     return;
   }
-  stopFeeder();
   reply.print(F("{\"event\":\"fed\","));
   printFeedFailureFields(feedResult, reply);
 }
@@ -1554,7 +1606,7 @@ void routeCard(int targetModule, const char* direction, bool feedNext,
     int stuckModule = announceClear && !feedNext
         ? (waitForCardAnnouncingModuleOneClear(targetModule, announcedClear, reply)
                ? 0
-               : recoverCardFallingTo(targetModule))
+               : recoverCardFallingTo(targetModule, 1))
         : dropCardThroughToModule(targetModule);
     unsigned long arrivedAt = millis();
     if (stuckModule != 0) {
@@ -1606,7 +1658,7 @@ void routeCard(int targetModule, const char* direction, bool feedNext,
 // per route, followed by a short wait (UNSEEN_CARD_ARRIVAL_WAIT_MS).
 int dropCardThroughToModule(int targetModule) {
   if (waitForCard(targetModule, FIRST_ARRIVAL_WAIT_MS)) return 0;
-  return recoverCardFallingTo(targetModule);
+  return recoverCardFallingTo(targetModule, 1);
 }
 
 // Waits like dropCardThroughToModule()'s first wait, but once module 1's
@@ -1638,16 +1690,17 @@ bool waitForCardAnnouncingModuleOneClear(int targetModule, bool& announced, Prin
 }
 
 // The recovery half of dropCardThroughToModule(), for a card that didn't
-// land within the first wait.
-int recoverCardFallingTo(int targetModule) {
+// land within the first wait. Modules above firstModule are left alone:
+// overlapping routes pass 2 once module 1 may hold the next card.
+int recoverCardFallingTo(int targetModule, int firstModule) {
   bool flappedForUnseenCard = false;
   for (int attempt = 1; attempt < targetModule; attempt++) {
-    int stuckModule = findCardBeforeModule(targetModule);
+    int stuckModule = findCardBeforeModule(targetModule, firstModule);
     if (stuckModule != 0) {
       wiggleModulePaddle(stuckModule);
     } else if (!flappedForUnseenCard) {
       flappedForUnseenCard = true;
-      for (int m = 1; m < targetModule; m++) {
+      for (int m = firstModule; m < targetModule; m++) {
         wiggleModulePaddle(m, targetModule);
         if (cardPresent(targetModule)) return 0;
       }
@@ -1658,13 +1711,14 @@ int recoverCardFallingTo(int targetModule) {
     }
     if (waitForCard(targetModule)) return 0;
   }
-  int stuckModule = findCardBeforeModule(targetModule);
+  int stuckModule = findCardBeforeModule(targetModule, firstModule);
   return stuckModule != 0 ? stuckModule : targetModule - 1;
 }
 
-// The last module before targetModule whose sensor sees a card, or 0.
-int findCardBeforeModule(int targetModule) {
-  for (int m = targetModule - 1; m >= 1; m--) {
+// The last module from firstModule up to the one before targetModule whose
+// sensor sees a card, or 0.
+int findCardBeforeModule(int targetModule, int firstModule) {
+  for (int m = targetModule - 1; m >= firstModule; m--) {
     if (cardPresent(m)) return m;
   }
   return 0;
@@ -1857,6 +1911,15 @@ void emergencyStop() {
   cutAllServoSignals();
   for (int m = 1; m <= maxModuleForOffset(); m++) paddleOpenedAt[m - 1] = 0;
   servosReleased = true;
+  abortOverlappedRoutes();
+}
+
+// Commands that can run while overlapping routes are still pushing. Any other
+// one waits for them first.
+bool runsDuringOverlappedRoutes(JsonDocument& doc) {
+  return isTrue(doc["getStatus"]) || isTrue(doc["readIR"]) ||
+         (isTrue(doc["feeder"]) && overlappedRoutes[0].phase == OVERLAP_IDLE) ||
+         isTrue(doc["route"]["overlap"]);
 }
 
 // Commands that move a servo or the feeder. While emergencyStopped they're
@@ -1905,6 +1968,9 @@ void handleCommand(const char* json, Print& reply) {
   bool stoppedBefore = emergencyStopped;
   StopAwarePrint guarded(tagged, !stoppedBefore);
   commandInProgress = true;
+  commandTransport = &reply;
+  commandHasSeq = hasSeq;
+  commandSeq = hasSeq ? doc["seq"].as<uint32_t>() : 0;
   runCommand(doc, guarded);
   commandInProgress = false;
   if (!stoppedBefore && emergencyStopped) {
@@ -1991,6 +2057,8 @@ void runCommand(JsonDocument& doc, Print& reply) {
 #endif
 
   if (handleLedCommand(doc, reply)) return;
+
+  if (!runsDuringOverlappedRoutes(doc)) finishAllOverlappedRoutes();
 
   // {"setName": "Kitchen sorter"} - see PROTOCOL.md. An empty name goes back
   // to the default "Mault Sorter <id>".
@@ -2296,7 +2364,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
     return;
   }
 
-  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool, "announceClear": bool}}, see routeCard()
+  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool, "announceClear": bool, "overlap": bool}}, see routeCard() and overlap.ino
   if (!doc["route"].isNull()) {
     JsonObjectConst route = doc["route"];
     int module = route["module"] | 0;
@@ -2313,6 +2381,15 @@ void runCommand(JsonDocument& doc, Print& reply) {
     if (isTrue(route["requireLoaded"]) && !cardPresent(1)) {
       reply.println(F("{\"error\":\"no card loaded at module 1\",\"noLoadedCard\":true}"));
       return;
+    }
+    // Module 1 can't hold the next card before its own card is out, so an
+    // overlapping route there never feeds.
+    if (isTrue(route["overlap"])) {
+      if (module > 1 || !isTrue(route["feedNext"])) {
+        routeCardOverlapped(module, direction, isTrue(route["feedNext"]), reply);
+        return;
+      }
+      finishAllOverlappedRoutes();
     }
     routeCard(module, direction, route["feedNext"] | false, isTrue(route["announceClear"]), reply);
     return;
@@ -2438,6 +2515,7 @@ void loop() {
   clearBrownoutBootsWhenStable();
 #endif
   pumpInput();
+  tickOverlappedRoutes();
   checkModuleJams();
   releaseIdleServos();
   ledsTick();

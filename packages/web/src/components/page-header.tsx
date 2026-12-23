@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 
 export function PageHeader({
   title,
+  titleAccessory,
   description,
   backTo,
   backLabel,
@@ -48,7 +49,14 @@ export function PageHeader({
               </Button>
             )}
             <div className="min-w-0">
-              <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
+              {titleAccessory ? (
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <h1 className={cn(PAGE_TITLE_CLASS, "min-w-0")}>{title}</h1>
+                  {titleAccessory}
+                </div>
+              ) : (
+                <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
+              )}
               {description && (
                 <p className="text-xs text-foreground/70">{description}</p>
               )}
