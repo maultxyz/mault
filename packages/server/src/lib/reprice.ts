@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import {
   cardSellPrice,
   conditionFactor,
@@ -49,6 +50,7 @@ import type {
   EffectiveSellPrice,
 } from "./interfaces/card-price-changes";
 import type {
+  AutoRepriceProgress,
   HeldPrice,
   RepriceCardRow,
   RepriceMarginConversion,
@@ -59,6 +61,7 @@ import type {
 } from "./interfaces/reprice";
 import { isFeatureEnabled } from "./feature-flags";
 import { replaceHeldPrices } from "./held-prices";
+import { PRICE_SYNC_FOLLOW_UP_PAGE_PAUSE_MS } from "./constants/price-sync-follow-up";
 import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import { orgHasFeature } from "./plan-config";
 import { acceptRepricedSellPrices } from "./price-warnings";
@@ -437,6 +440,8 @@ async function repricePages(
       const rows = await loadRepricePage(runner, orgId, pricing, scope, options, afterId, trendDays);
       if (rows.length === 0) return 0;
       afterId = rows[rows.length - 1].id;
+      const changedCountBefore = summary.changedCount;
+      const valueChangeBefore = summary.totalAfter - summary.totalBefore;
       const updates: RepriceRuleUpdate[] = [];
       const priceChanges: CardPriceChangeInsert[] = [];
       const conversions: RepriceMarginConversion[] = [];
@@ -529,6 +534,11 @@ async function repricePages(
         await pinFixedSellPrices(runner, orgId, conversions, currency);
         await replaceHeldPrices(runner, orgId, rows.map((row) => row.id), heldPrices, currency, pricedAt);
         if (audit) await recordCardPriceChanges(audit, priceChanges);
+        await options.onPageRepriced?.(runner, {
+          changedCount: summary.changedCount - changedCountBefore,
+          valueChange: summary.totalAfter - summary.totalBefore - valueChangeBefore,
+          heldCount: heldPrices.length,
+        });
       }
       return rows.length;
     });
@@ -554,7 +564,10 @@ function autoRepriceHoldLimits(orgId: string, config: SellPriceConfig): PriceWar
   return canReviewHeldPrices && priceWarnings.isEnabled && priceWarnings.holdsLargeChanges ? priceWarnings : null;
 }
 
-export async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
+export async function autoRepriceOrg(
+  orgId: string,
+  progress?: AutoRepriceProgress,
+): Promise<RepriceSummary | null> {
   const context = await db.transaction(async (tx) =>
     (await orgHasFeature(tx, orgId, "businessTools"))
       ? { config: await loadSellPriceConfig(tx, orgId), pricing: await loadOrgPricing(tx, orgId) }
@@ -568,10 +581,15 @@ export async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | nu
     changeSource: "autoReprice",
     audit: null,
     holdLimits: autoRepriceHoldLimits(orgId, context.config),
+    onPageRepriced: progress?.onPageRepriced,
   };
   const pricedAt = new Date();
-  const result = await repricePages(
-    (work) => db.transaction((tx) => work(tx, automaticAuditRecorder(tx, orgId))),
+  const repriced = await repricePages(
+    async (work) => {
+      const page = await db.transaction((tx) => work(tx, automaticAuditRecorder(tx, orgId)));
+      await setTimeout(PRICE_SYNC_FOLLOW_UP_PAGE_PAUSE_MS);
+      return page;
+    },
     orgId,
     context.pricing,
     context.config,
@@ -579,8 +597,15 @@ export async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | nu
     options,
     pricedAt,
   );
+  const result: RepriceSummary = {
+    ...repriced,
+    changedCount: repriced.changedCount + (progress?.earlier.changedCount ?? 0),
+    totalBefore:
+      Math.round((repriced.totalBefore - (progress?.earlier.valueChange ?? 0)) * 100) / 100,
+  };
   await db.transaction(async (tx) => {
     await markOrgRepriced(tx, orgId, pricedAt);
+    await progress?.onRepriced(tx);
     if (result.changedCount > 0) {
       await recordAutoRepriceRun(tx, orgId, {
         repricedAt: pricedAt.toISOString(),

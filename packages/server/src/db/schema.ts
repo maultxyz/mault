@@ -2553,6 +2553,11 @@ export const priceSyncFollowUps = pgTable("price_sync_follow_ups", {
   attempts: integer("attempts").default(0).notNull(),
   startedAt: timestamp("started_at"),
   completedAt: timestamp("completed_at"),
+  serverUrl: text("server_url").default("").notNull(),
+  failedAt: timestamp("failed_at"),
+  repricedAt: timestamp("repriced_at"),
+  repricedCardCount: integer("repriced_card_count").default(0).notNull(),
+  repricedValueChange: doublePrecision("repriced_value_change").default(0).notNull(),
 }).enableRLS();
 
 export const manapoolConnections = pgTable(

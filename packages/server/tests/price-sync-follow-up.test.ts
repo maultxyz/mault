@@ -3,12 +3,12 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { PRICES_SYNCED_API_PATH, pricesSyncedRequestSchema } from "@magic-vault/shared";
-import { reportPricesSynced } from "../src/lib/prices-synced-report";
+import { reportPricesSynced, waitForPriceSyncFollowUps } from "../src/lib/prices-synced-report";
 
 const SYNCED_AT = new Date("2026-12-23T07:40:00.123Z");
 
 async function withServer(
-  statuses: number[],
+  answers: (number | object)[],
   run: (apiUrl: string, requests: { path?: string; key?: unknown; body: string }[]) => Promise<void>,
 ) {
   const requests: { path?: string; key?: unknown; body: string }[] = [];
@@ -17,7 +17,10 @@ async function withServer(
     request.on("data", (chunk) => (body += chunk));
     request.on("end", () => {
       requests.push({ path: request.url, key: request.headers["x-api-key"], body });
-      response.writeHead(statuses[requests.length - 1] ?? 500).end("{}");
+      const answer = answers[requests.length - 1] ?? 500;
+      response
+        .writeHead(typeof answer === "number" ? answer : 200)
+        .end(typeof answer === "number" ? "{}" : JSON.stringify({ success: true, data: answer }));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -60,6 +63,23 @@ test("a refused key fails at once and an unreachable server fails after its retr
     reportPricesSynced({ apiUrl: undefined, apiKey: "mvsync_test", syncedAt: SYNCED_AT }),
     /must both be set/,
   );
+});
+
+test("the workflow waits for the result, also through a server restart", async () => {
+  const waiting = { waitingOrgCount: 2, completedOrgCount: 0, failedOrgCount: 0, repricedCardCount: 0 };
+  const finished = { waitingOrgCount: 0, completedOrgCount: 1, failedOrgCount: 1, repricedCardCount: 7 };
+  await withServer([waiting, 502, finished], async (apiUrl) => {
+    assert.deepEqual(await waitForPriceSyncFollowUps({ apiUrl, apiKey: "mvsync_test", pollMs: 1 }), {
+      isFinished: true,
+      status: finished,
+    });
+  });
+  await withServer([waiting, waiting], async (apiUrl) => {
+    assert.deepEqual(
+      await waitForPriceSyncFollowUps({ apiUrl, apiKey: "mvsync_test", pollMs: 60, maxWaitMs: 100 }),
+      { isFinished: false, status: waiting },
+    );
+  });
 });
 
 test("a report can't be dated in the future, which would block later ones", () => {

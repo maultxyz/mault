@@ -16,7 +16,11 @@ import {
 } from "../src/lib/discord";
 import type { PriceSyncSummary } from "../src/lib/interfaces/discord";
 import { PRICES_SYNCED_ARGUMENT } from "../src/lib/constants/price-sync-follow-up";
-import { latestCardPriceUpdate, reportPricesSynced } from "../src/lib/prices-synced-report";
+import {
+  latestCardPriceUpdate,
+  reportPricesSynced,
+  waitForPriceSyncFollowUps,
+} from "../src/lib/prices-synced-report";
 import { checkPriceWarningsAfterPriceSync } from "../src/lib/price-warnings";
 import { repriceOrgsWithAutoReprice } from "../src/lib/reprice";
 import { syncTcgplayerPrices } from "../src/lib/tcgplayer-price-sync";
@@ -71,13 +75,19 @@ async function handOverToServer(pulled: boolean): Promise<boolean> {
   try {
     const syncedAt = pulled ? new Date() : await latestCardPriceUpdate();
     if (!syncedAt) return true;
-    await reportPricesSynced({
-      apiUrl: process.env.MAULT_API_URL,
-      apiKey: process.env.MAULT_SYNC_API_KEY,
-      syncedAt,
-    });
-    log("Told the server about the new prices. It reprices and checks price warnings.");
-    return true;
+    const server = { apiUrl: process.env.MAULT_API_URL, apiKey: process.env.MAULT_SYNC_API_KEY };
+    await reportPricesSynced({ ...server, syncedAt });
+    log("Told the server about the new prices. Waiting for repricing and price warnings.");
+    const { isFinished, status } = await waitForPriceSyncFollowUps(server);
+    if (status) {
+      log(
+        `Server: ${status.completedOrgCount} orgs done, ${status.waitingOrgCount} waiting, ${status.failedOrgCount} failed, ${status.repricedCardCount} cards repriced.`,
+      );
+    }
+    if (!isFinished) warnPartialFailure("The server is still repricing. It carries on by itself.");
+    if (!status?.failedOrgCount) return true;
+    console.log(`::error::[sync-prices] Nightly repricing failed for ${status.failedOrgCount} orgs.`);
+    return false;
   } catch (err) {
     console.log(
       `::error::[sync-prices] Nightly repricing didn't start: ${err instanceof Error ? err.message : String(err)}`,

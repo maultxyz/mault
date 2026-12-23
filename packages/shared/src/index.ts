@@ -541,3 +541,4 @@ export * from "./interfaces/typed-slider-value.interface";
 export * from "./constants/typed-slider-limits.constant";
 export * from "./constants/price-sync.constant";
 export * from "./schemas/price-sync.schema";
+export * from "./interfaces/price-sync.interface";

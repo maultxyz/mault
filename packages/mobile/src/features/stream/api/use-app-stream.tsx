@@ -24,6 +24,7 @@ import {
   MY_CARD_RESERVATIONS_CHANGED_EVENT,
   MY_TRADE_OFFERS_CHANGED_EVENT,
   ORG_CARD_STATS_REFRESHED_EVENT,
+  PRICES_CHANGED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
   isUnknownPiHostStatusEvent,
@@ -160,6 +161,10 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
           refreshCollections();
         }
         refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
+      });
+      on(PRICES_CHANGED_EVENT, () => {
+        void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+        void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
       });
       on(ORG_CARD_STATS_REFRESHED_EVENT, () => {
         void queryClient.invalidateQueries({ queryKey: ["org-overview"] });

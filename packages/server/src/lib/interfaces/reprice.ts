@@ -1,3 +1,4 @@
+import type { RepricedPage } from "./price-sync-follow-up";
 import type { db, Transaction } from "../../db";
 import type { AuditRecorder } from "./audit";
 import type {
@@ -113,6 +114,17 @@ export interface RepriceOptions {
   keptScanIds?: Set<string>;
   holdLimits?: PriceWarningSettings | null;
   runId?: string;
+  onPageRepriced?: (runner: Transaction | typeof db, page: AutoRepricedPage) => Promise<void>;
+}
+
+export interface AutoRepricedPage extends RepricedPage {
+  heldCount: number;
+}
+
+export interface AutoRepriceProgress {
+  earlier: RepricedPage;
+  onPageRepriced: (runner: Transaction | typeof db, page: AutoRepricedPage) => Promise<void>;
+  onRepriced: (runner: Transaction | typeof db) => Promise<void>;
 }
 
 export type RepricePageRunner = <T>(
