@@ -1749,6 +1749,7 @@
       "busy": "Another {{marketplace}} upload or removal is already running. Try again when it finishes."
     },
     "pricingToolHint": "Send {{marketplace}} prices with Update changed prices in the Mault Pricing Tool.",
+    "csvExportHint": "Export these cards for {{marketplace}} again to send the new prices.",
     "copies_one": "({{count}} copy)",
     "copies_other": "({{count}} copies)",
     "notRecorded": "Not recorded",

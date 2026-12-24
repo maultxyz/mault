@@ -1445,6 +1445,10 @@
       "marketplacePricing": {
         "name": "Marketplace pricing",
         "description": "In the pricing workspace, raise or lower listing prices per marketplace by a percentage, and send new prices to Mana Pool automatically after a reprice. Needs the pricing workspace and marketplace price updates flags."
+      },
+      "exportListingChoice": {
+        "name": "Mark cards as listed when exporting",
+        "description": "On every CSV export of cards, whatever the format, ask whether it's going to a marketplace and mark the cards as listed on the one picked (web, mobile web and mobile app). Adds Cardmarket as a marketplace. Needs the marketplace listings flag. While off, the TCGplayer format marks cards without asking."
       }
     },
     "rolloutAge": {

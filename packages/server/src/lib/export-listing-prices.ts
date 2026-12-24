@@ -1,6 +1,13 @@
-import { allExportAdapters, exportEntryKey, groupExportCards, marketplaceByKey } from "@magic-vault/shared";
+import {
+  allExportAdapters,
+  exportEntryKey,
+  groupExportCards,
+  marketplaceByKey,
+  marketplaceForExportFormat,
+} from "@magic-vault/shared";
 import type { Transaction } from "../db";
 import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
+import { TCGPLAYER_EXPORT_FORMAT } from "./constants/tcgplayer-export";
 import { isFeatureEnabled } from "./feature-flags";
 import type { ExportListingPricesInput, ScanExportCard } from "./interfaces/export-listing-prices";
 import { adjustedSellPrices, marketplaceAdjustPercent } from "./marketplace-pricing";
@@ -32,7 +39,11 @@ export async function loadExportListingPrices(
   const adapter = allExportAdapters.find((candidate) => candidate.key === input.format);
   if (!adapter?.listingPriceCurrency || input.cards.length === 0) return undefined;
   if (pricingCurrency(input.pricing) !== adapter.listingPriceCurrency) return undefined;
-  if (!isFeatureEnabled("exportSellPrices", { orgId: input.orgId, isStaff: input.isStaff })) return undefined;
+  const audience = { orgId: input.orgId, isStaff: input.isStaff };
+  const exportsSellPrices =
+    isFeatureEnabled("exportSellPrices", audience) ||
+    (input.format === TCGPLAYER_EXPORT_FORMAT && isFeatureEnabled("marketplaceListings", audience));
+  if (!exportsSellPrices) return undefined;
   if (!(await orgHasFeature(tx, input.orgId, "businessTools"))) return undefined;
   const sellPrices = await loadCardSellPrices(
     tx,
@@ -40,7 +51,8 @@ export async function loadExportListingPrices(
     input.cards.map((card) => card.scanId),
     input.pricing,
   );
-  const marketplace = marketplaceByKey(input.format);
+  const chosenMarketplace = isFeatureEnabled("exportListingChoice", audience) ? input.listedOn : undefined;
+  const marketplace = marketplaceByKey(chosenMarketplace) ?? marketplaceForExportFormat(input.format);
   const listingPrices = marketplace
     ? adjustedSellPrices(sellPrices, await marketplaceAdjustPercent(tx, input.orgId, marketplace.key))
     : sellPrices;

@@ -16,4 +16,5 @@ export const marketplacePricingSettingsSchema = z.object({
 export const marketplacePricingSchema = z.object({
   tcgplayer: marketplacePricingSettingsSchema,
   manapool: marketplacePricingSettingsSchema,
+  cardmarket: marketplacePricingSettingsSchema,
 });

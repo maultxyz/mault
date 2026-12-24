@@ -1281,6 +1281,13 @@
     "alertMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
     "alertAction": "Preise prüfen"
   },
+  "exportListing": {
+    "title": "Geht dieser Export an einen Marktplatz?",
+    "description_one": "Wähle den Marktplatz, dann wird diese Karte dort als eingestellt markiert. Du kannst das Tag später wieder entfernen.",
+    "description_other": "Wähle den Marktplatz, dann werden diese {{count}} Karten dort als eingestellt markiert. Du kannst das Tag später wieder entfernen.",
+    "yes": "Ja, {{marketplace}}",
+    "no": "Nein, nur exportieren"
+  },
   "exportFormats": {
     "builtIn": "Integriert",
     "custom": "Eigene"

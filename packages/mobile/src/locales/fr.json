@@ -4627,7 +4627,9 @@
         "automatic": "Automatique",
         "chromeExtension": "Extension Chrome",
         "fileImport": "Import du fichier de commandes sur le web",
-        "byHand": "Liste ici et dans l'extension Chrome"
+        "byHand": "Liste ici et dans l'extension Chrome",
+        "csvExport": "Export CSV",
+        "checklist": "Liste ici"
       },
       "lastSucceeded": "Fait le {{date}}",
       "lastFailed": "Échec le {{date}}",
@@ -4831,7 +4833,15 @@
     "failed": "Impossible d'exporter les cartes",
     "exporting": "Export en cours",
     "builtInFormats": "Intégrés",
-    "customFormats": "Personnalisés"
+    "customFormats": "Personnalisés",
+    "listing": {
+      "title": "Cet export est-il destiné à une place de marché ?",
+      "description_one": "Choisis la place de marché et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
+      "description_other": "Choisis la place de marché et ces {{count}} cartes y seront marquées comme en vente. Tu peux retirer l'étiquette plus tard.",
+      "yes": "Oui, {{marketplace}}",
+      "no": "Non, exporter seulement",
+      "back": "Choisir un autre format"
+    }
   },
   "alerts": {
     "title": "Notifications",
@@ -4942,6 +4952,7 @@
       "corrected": "Corrigée",
       "listedOnTcgplayer": "En vente sur TCGplayer",
       "listedOnManapool": "En vente sur Mana Pool",
+      "listedOnCardmarket": "En vente sur Cardmarket",
       "readyToList": "Prête à mettre en vente"
     }
   },
@@ -6706,6 +6717,7 @@
           "busy": "Un autre envoi ou retrait {{marketplace}} est déjà en cours. Réessaie quand il sera terminé."
         },
         "pricingToolHint": "Envoie les prix {{marketplace}} avec Mettre à jour les prix modifiés dans le Mault Pricing Tool.",
+        "csvExportHint": "Exporte à nouveau ces cartes pour {{marketplace}} afin d'envoyer les nouveaux prix.",
         "copies_one": "({{count}} exemplaire)",
         "copies_other": "({{count}} exemplaires)",
         "notRecorded": "Non enregistré",

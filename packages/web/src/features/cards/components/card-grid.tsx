@@ -65,6 +65,8 @@ import {
   downloadCollectionCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import {
@@ -150,6 +152,7 @@ import {
   groupCardsByScanTime,
   toReviewGridCard,
   type GroupedScannedCard,
+  type MarketplaceKey,
   type ScanTimelineBlock,
   hasAlternativeMatches,
 } from "@magic-vault/shared";
@@ -896,7 +899,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   );
 
   const handleExportSelected = useCallback(
-    async (adapter: ExportAdapter) => {
+    async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
       if (!collectionGuid) return;
       setExportingSelected(true);
       try {
@@ -905,7 +908,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           collectionGuid,
           adapter,
           viewedCollection?.name ?? "collection",
-          { scanIds: exportedIds, combineDuplicates: true },
+          { scanIds: exportedIds, combineDuplicates: true, listedOn },
         );
         markCardsDownloaded(exportedIds);
         if (!readOnly) setExportedScanIds(exportedIds);
@@ -925,6 +928,8 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       t,
     ],
   );
+
+  const exportListingPrompt = useExportListingPrompt(handleExportSelected, selectedIds.size);
 
   const handleMoveExported = useCallback(
     (locationGuid: string) =>
@@ -1625,7 +1630,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
                 <IconChevronDown />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="center" side="top">
-                <ExportFormatMenuItems adapters={exportAdapters} onSelect={handleExportSelected} />
+                <ExportFormatMenuItems adapters={exportAdapters} onSelect={exportListingPrompt.startExport} />
               </DropdownMenuContent>
             </DropdownMenu>
                 <CardBulkEditMenu
@@ -1749,6 +1754,8 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         onMove={handleMoveSelected}
         onMoveToCollection={handleMoveSelectedToCollection}
       />
+
+      <ExportListingDialog {...exportListingPrompt.dialog} />
 
       <ExportedCardsDialog
         open={exportedScanIds != null && !storageLocked && !confirmDeleteExported}

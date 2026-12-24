@@ -16,6 +16,8 @@ import {
   downloadCollectionCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { buildWrappedSlides } from "@/features/cards/lib/wrapped-slides";
@@ -32,7 +34,7 @@ import { formatElapsed } from "@/lib/format";
 import { ALL_CARDS_QUERY, NEW_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { EMPTY_CARD_FILTERS } from "@magic-vault/shared";
+import { EMPTY_CARD_FILTERS, type MarketplaceKey } from "@magic-vault/shared";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -502,7 +504,7 @@ export function SessionSummaryDialog({
     return () => document.removeEventListener("keydown", handler);
   }, [open, goPrev, goNext]);
 
-  async function handleDownload(adapter: ExportAdapter) {
+  async function handleDownload(adapter: ExportAdapter, listedOn?: MarketplaceKey | null) {
     if (!collectionGuid) return;
     setDownloading(true);
     try {
@@ -510,6 +512,7 @@ export function SessionSummaryDialog({
       await downloadCollectionCsv(collectionGuid, adapter, collectionName, {
         scanIds,
         combineDuplicates,
+        listedOn,
       });
       onOpenChange(false);
       onExported(scanIds);
@@ -520,6 +523,8 @@ export function SessionSummaryDialog({
       setDownloading(false);
     }
   }
+
+  const exportListingPrompt = useExportListingPrompt(handleDownload, exportCardCount);
 
   function handleTouchStart(e: TouchEvent) {
     const touch = e.touches[0];
@@ -728,7 +733,7 @@ export function SessionSummaryDialog({
         <DropdownMenuContent align="center">
           <ExportFormatMenuItems
             adapters={exportAdapters}
-            onSelect={(adapter) => void handleDownload(adapter)}
+            onSelect={exportListingPrompt.startExport}
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -897,6 +902,7 @@ export function SessionSummaryDialog({
               <span className="sr-only">{t("sessionWrapped.next")}</span>
             </button>
           )}
+          <ExportListingDialog {...exportListingPrompt.dialog} drawerOnMobile={false} />
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

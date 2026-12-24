@@ -6,7 +6,6 @@ import {
   exportFilename,
   type CardCondition,
   type CardTag,
-  type ExportAdapter,
 } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
 import { shareCsv } from "@/features/cards/lib/share-csv";
@@ -30,7 +29,8 @@ import {
 } from "@/features/storage/api/storage";
 import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
 import { useActiveOrgId } from "@/hooks/use-org";
-import type { CardBulkActionRun, CardBulkActionsOptions } from "@/lib/interfaces/cards";
+import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
+import type { CardBulkActionRun, CardBulkActionsOptions, CardExportRun } from "@/lib/interfaces/cards";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished }: CardBulkActionsOptions) {
@@ -80,6 +80,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
     for (const collectionGuid of scanIdsByCollection.keys()) invalidateCollectionCards(queryClient, collectionGuid);
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
     void queryClient.invalidateQueries({ queryKey: ["collections"] });
+    void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
   };
 
   const run = useMutation({
@@ -99,8 +100,8 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
       );
 
   const exportCsv = useMutation({
-    mutationFn: async (adapter: ExportAdapter) => {
-      const request = { format: adapter.key, combineDuplicates: true, scanIds };
+    mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
+      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn };
       const [onlyCollectionGuid] = scanIdsByCollection.keys();
       const csv = storageLocationGuid
         ? await downloadStorageLocationCsv(storageLocationGuid, request)
@@ -122,7 +123,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
     foilOptions,
     exportAdapters,
     targetCollections,
-    exportCsv: (adapter: ExportAdapter) => exportCsv.mutate(adapter),
+    exportCsv: (exportRun: CardExportRun) => exportCsv.mutate(exportRun),
     setFoilType: (foilType: string | null) =>
       run.mutate({
         work: perCollection((collectionGuid, ids) => setCollectionCardsFoilType(collectionGuid, ids, foilType)),

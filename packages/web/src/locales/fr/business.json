@@ -1749,6 +1749,7 @@
       "busy": "Un autre envoi ou retrait {{marketplace}} est déjà en cours. Réessaie quand il sera terminé."
     },
     "pricingToolHint": "Envoie les prix {{marketplace}} avec Mettre à jour les prix modifiés dans le Mault Pricing Tool.",
+    "csvExportHint": "Exporte à nouveau ces cartes pour {{marketplace}} afin d'envoyer les nouveaux prix.",
     "copies_one": "({{count}} exemplaire)",
     "copies_other": "({{count}} exemplaires)",
     "notRecorded": "Non enregistré",

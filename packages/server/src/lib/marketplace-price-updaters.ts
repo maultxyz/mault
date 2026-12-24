@@ -12,7 +12,7 @@ function manapoolListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<str
   );
 }
 
-function tcgplayerListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<string, number | null>): Map<string, number> {
+function highestCopyListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<string, number | null>): Map<string, number> {
   const entries = groupExportCards(cards, "card-foil", false);
   const highestByKey = new Map<string, number>();
   cards.forEach((card, index) => {
@@ -30,8 +30,9 @@ function tcgplayerListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<st
 }
 
 export const MARKETPLACE_LISTING_PRICES: Record<MarketplaceKey, MarketplaceListingPrices> = {
-  tcgplayer: tcgplayerListingPrices,
+  tcgplayer: highestCopyListingPrices,
   manapool: manapoolListingPrices,
+  cardmarket: highestCopyListingPrices,
 };
 
 export const MARKETPLACE_PRICE_UPDATERS: Partial<Record<MarketplaceKey, MarketplacePriceUpdater>> = {

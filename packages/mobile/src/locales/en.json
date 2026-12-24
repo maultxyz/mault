@@ -4627,7 +4627,9 @@
         "automatic": "Automatic",
         "chromeExtension": "Chrome extension",
         "fileImport": "Order file import on the web",
-        "byHand": "Checklist here and in the Chrome extension"
+        "byHand": "Checklist here and in the Chrome extension",
+        "csvExport": "CSV export",
+        "checklist": "Checklist here"
       },
       "lastSucceeded": "Done {{date}}",
       "lastFailed": "Failed {{date}}",
@@ -4831,7 +4833,15 @@
     "failed": "Couldn't export the cards",
     "exporting": "Exporting",
     "builtInFormats": "Built in",
-    "customFormats": "Custom"
+    "customFormats": "Custom",
+    "listing": {
+      "title": "Is this export going to a marketplace?",
+      "description_one": "Pick the marketplace and this card gets marked as listed there. You can remove the tag later.",
+      "description_other": "Pick the marketplace and these {{count}} cards get marked as listed there. You can remove the tag later.",
+      "yes": "Yes, {{marketplace}}",
+      "no": "No, just export",
+      "back": "Choose another format"
+    }
   },
   "alerts": {
     "title": "Notifications",
@@ -4942,6 +4952,7 @@
       "corrected": "Corrected",
       "listedOnTcgplayer": "Listed on TCGplayer",
       "listedOnManapool": "Listed on Mana Pool",
+      "listedOnCardmarket": "Listed on Cardmarket",
       "readyToList": "Ready to list"
     }
   },
@@ -6706,6 +6717,7 @@
           "busy": "Another {{marketplace}} upload or removal is already running. Try again when it finishes."
         },
         "pricingToolHint": "Send {{marketplace}} prices with Update changed prices in the Mault Pricing Tool.",
+        "csvExportHint": "Export these cards for {{marketplace}} again to send the new prices.",
         "copies_one": "({{count}} copy)",
         "copies_other": "({{count}} copies)",
         "notRecorded": "Not recorded",

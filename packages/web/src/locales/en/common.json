@@ -1281,6 +1281,13 @@
     "alertMessage_other": "{{count}} listed cards need a new price. Send the new prices to keep your listings current.",
     "alertAction": "Review prices"
   },
+  "exportListing": {
+    "title": "Is this export going to a marketplace?",
+    "description_one": "Pick the marketplace and this card gets marked as listed there. You can remove the tag later.",
+    "description_other": "Pick the marketplace and these {{count}} cards get marked as listed there. You can remove the tag later.",
+    "yes": "Yes, {{marketplace}}",
+    "no": "No, just export"
+  },
   "exportFormats": {
     "builtIn": "Built in",
     "custom": "Custom"

@@ -158,8 +158,10 @@ export function CardBulkActionsSheet({
         contentContainerStyle={{ gap: SPACING.md }}
       >
         <ExportFormatGroups
+          key={picker === "export" ? "open" : "closed"}
           adapters={bulk.exportAdapters}
-          onExport={(adapter) => choose(() => bulk.exportCsv(adapter))}
+          cardCount={count}
+          onExport={(run) => choose(() => bulk.exportCsv(run))}
         />
       </Sheet>
       <OptionSheet

@@ -70,6 +70,7 @@ export const powertoolsAdapter: ExportAdapter = {
   filenameSlug: "powertools",
   groupBy: "card-foil",
   games: ["pokemon"],
+  marketplace: "cardmarket",
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",

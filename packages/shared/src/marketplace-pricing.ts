@@ -11,7 +11,11 @@ export function toMarketplacePricing(
     const parsed = marketplacePricingSettingsSchema.safeParse(input[key]);
     return parsed.success ? parsed.data : fallback[key];
   };
-  return { tcgplayer: settingsOf("tcgplayer"), manapool: settingsOf("manapool") };
+  return {
+    tcgplayer: settingsOf("tcgplayer"),
+    manapool: settingsOf("manapool"),
+    cardmarket: settingsOf("cardmarket"),
+  };
 }
 
 export function marketplaceListingPrice(sellPrice: number, adjustPercent: number): number {

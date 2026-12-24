@@ -2164,6 +2164,13 @@
       "when": 1798062404091,
       "tag": "0308_price_sync_follow_up_queued_at",
       "breakpoints": true
+    },
+    {
+      "idx": 309,
+      "version": "7",
+      "when": 1798064927842,
+      "tag": "0309_csv_export_template_marketplace",
+      "breakpoints": true
     }
   ]
 }

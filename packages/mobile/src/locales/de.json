@@ -4627,7 +4627,9 @@
         "automatic": "Automatisch",
         "chromeExtension": "Chrome-Erweiterung",
         "fileImport": "Bestelldatei-Import im Web",
-        "byHand": "Checkliste hier und in der Chrome-Erweiterung"
+        "byHand": "Checkliste hier und in der Chrome-Erweiterung",
+        "csvExport": "CSV-Export",
+        "checklist": "Checkliste hier"
       },
       "lastSucceeded": "Erledigt {{date}}",
       "lastFailed": "Fehlgeschlagen {{date}}",
@@ -4831,7 +4833,15 @@
     "failed": "Die Karten konnten nicht exportiert werden",
     "exporting": "Wird exportiert",
     "builtInFormats": "Integriert",
-    "customFormats": "Eigene"
+    "customFormats": "Eigene",
+    "listing": {
+      "title": "Geht dieser Export an einen Marktplatz?",
+      "description_one": "Wähle den Marktplatz, dann wird diese Karte dort als eingestellt markiert. Du kannst das Tag später wieder entfernen.",
+      "description_other": "Wähle den Marktplatz, dann werden diese {{count}} Karten dort als eingestellt markiert. Du kannst das Tag später wieder entfernen.",
+      "yes": "Ja, {{marketplace}}",
+      "no": "Nein, nur exportieren",
+      "back": "Anderes Format wählen"
+    }
   },
   "alerts": {
     "title": "Benachrichtigungen",
@@ -4942,6 +4952,7 @@
       "corrected": "Korrigiert",
       "listedOnTcgplayer": "Auf TCGplayer eingestellt",
       "listedOnManapool": "Auf Mana Pool eingestellt",
+      "listedOnCardmarket": "Auf Cardmarket eingestellt",
       "readyToList": "Bereit zum Einstellen"
     }
   },
@@ -6706,6 +6717,7 @@
           "busy": "Ein anderer Upload zu {{marketplace}} oder eine Entfernung läuft bereits. Versuche es danach erneut."
         },
         "pricingToolHint": "Sende {{marketplace}}-Preise mit Geänderte Preise aktualisieren im Mault Pricing Tool.",
+        "csvExportHint": "Exportiere diese Karten erneut für {{marketplace}}, um die neuen Preise zu senden.",
         "copies_one": "({{count}} Exemplar)",
         "copies_other": "({{count}} Exemplare)",
         "notRecorded": "Nicht erfasst",

@@ -1445,6 +1445,10 @@
       "marketplacePricing": {
         "name": "Preise pro Marktplatz",
         "description": "Im Preis-Arbeitsbereich Angebotspreise pro Marktplatz um einen Prozentsatz erhöhen oder senken und neue Preise nach einer Neuberechnung automatisch an Mana Pool senden. Braucht die Flags für Preis-Arbeitsbereich und Marktplatz-Preisupdates."
+      },
+      "exportListingChoice": {
+        "name": "Karten beim Export als eingestellt markieren",
+        "description": "Bei jedem CSV-Export von Karten, egal in welchem Format, fragen, ob er an einen Marktplatz geht, und die Karten auf dem gewählten als eingestellt markieren (Web, mobiles Web und mobile App). Fügt Cardmarket als Marktplatz hinzu. Braucht das Flag für Marktplatz-Angebote. Solange es aus ist, markiert das TCGplayer-Format Karten ohne Nachfrage."
       }
     },
     "rolloutAge": {

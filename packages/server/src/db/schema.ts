@@ -7,6 +7,7 @@ import {
   type AdminFeatureHighlightSlideInput,
   type CardMarketplaceListings,
   type MarketplaceActivities,
+  type MarketplaceKey,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
@@ -2044,6 +2045,7 @@ export const csvExportTemplates = pgTable(
     gameId: integer("game_id")
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
+    marketplace: text("marketplace").$type<MarketplaceKey>(),
     columns: jsonb("columns").notNull().default([]),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),

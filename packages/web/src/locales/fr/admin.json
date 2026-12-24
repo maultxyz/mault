@@ -1445,6 +1445,10 @@
       "marketplacePricing": {
         "name": "Prix par place de marché",
         "description": "Dans l'espace de tarification, augmenter ou baisser les prix affichés par place de marché d'un pourcentage et envoyer automatiquement les nouveaux prix à Mana Pool après un recalcul. Nécessite les options espace de tarification et mises à jour des prix."
+      },
+      "exportListingChoice": {
+        "name": "Marquer les cartes en vente à l'export",
+        "description": "À chaque export CSV de cartes, quel que soit le format, demander s'il est destiné à une place de marché et marquer les cartes comme en vente sur celle choisie (web, web mobile et application mobile). Ajoute Cardmarket comme place de marché. Nécessite l'option des annonces sur les places de marché. Tant qu'elle est désactivée, le format TCGplayer marque les cartes sans demander."
       }
     },
     "rolloutAge": {
