@@ -241,6 +241,23 @@ describe("pricing workspace", () => {
     expect(screen.getByText("$9.41 USD")).toBeInTheDocument();
   });
 
+  it("asks to accept the liability notice before prices are sent automatically", async () => {
+    renderWorkspace("?view=marketplaces");
+    const name = "pricingWorkspace.marketplaces.send";
+    const [send] = await screen.findAllByRole("switch", { name });
+    fireEvent.click(send);
+    fireEvent.click(await screen.findByRole("button", { name: "pricingWorkspace.marketplaces.liability.cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(send).not.toBeChecked();
+    fireEvent.click(send);
+    fireEvent.click(await screen.findByRole("button", { name: "pricingWorkspace.marketplaces.liability.confirm" }));
+    await waitFor(() => expect(send).toBeChecked());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    fireEvent.click(send);
+    expect(send).not.toBeChecked();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("opens the first rule and shows how one of its cards gets its price", async () => {
     renderWorkspace("?tab=selling");
     expect(within(rail()).getByRole("link", { name: /Chase cards/ })).toHaveAttribute("aria-current", "page");

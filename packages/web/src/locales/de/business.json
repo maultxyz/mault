@@ -1961,7 +1961,13 @@
       "adjust": "Erhöhen oder senken um (%)",
       "adjustHint": "Mit Minus wird es günstiger. 0 nimmt deinen Verkaufspreis.",
       "send": "Neue Preise senden, wenn du neu berechnest",
-      "sendHint": "Eingestellte Karten bekommen ihren neuen Preis auf {{marketplace}}, wenn du hier Preise neu berechnest oder genehmigst. Die nächtliche Neuberechnung sendet keine Preise, sende diese unter Zu senden."
+      "sendHint": "Eingestellte Karten bekommen ihren neuen Preis auf {{marketplace}}, wenn du hier Preise neu berechnest oder genehmigst. Die nächtliche Neuberechnung sendet keine Preise, sende diese unter Zu senden.",
+      "liability": {
+        "title": "Preise automatisch an {{marketplace}} senden?",
+        "description": "Mault ändert die Preise deiner Angebote auf {{marketplace}}, ohne jedes Mal nachzufragen. Du bist für die Preise deiner Angebote verantwortlich, prüfe sie also regelmäßig. Soweit gesetzlich zulässig, übernimmt Mault LLC keine Haftung für falsche, verspätete oder fehlende Preisaktualisierungen oder für dadurch entstehende entgangene Verkäufe, Gebühren oder andere Verluste.",
+        "confirm": "Verstanden, einschalten",
+        "cancel": "Abbrechen"
+      }
     }
   }
 }

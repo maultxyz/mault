@@ -1,3 +1,4 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { CountDot } from "@/components/count-dot";
 import { BrandIcon } from "@/components/brand-icon";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
@@ -558,6 +559,7 @@ export function PublicCardBrowser({
               />
             </>
           )}
+          <CardRightsNotice className="mt-8" />
         </div>
       </div>
       {activeTradeOfferLink && (
@@ -573,6 +575,7 @@ export function PublicCardBrowser({
             onBack={closeTradeOffer}
             onOpenLookingFor={openLookingFor}
           />
+          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
         </div>
       )}
       {takesReservations && (
@@ -585,6 +588,7 @@ export function PublicCardBrowser({
             onBack={closeReservationComposer}
             onOpenCard={openCard}
           />
+          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
         </div>
       )}
       {openScanId && !showsComposer && (
@@ -596,6 +600,7 @@ export function PublicCardBrowser({
               games={info.games}
               onClose={closeCard}
             />
+            <CardRightsNotice className="p-4 md:px-3" />
           </div>
         </div>
       )}

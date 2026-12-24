@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Features | Mault",
-    "description": "What every Mault feature does, how to set it up and which plans include it: sorting with a sorter or your phone, 14 card games, storage, pricing, trading, buying and selling, Discord and more."
+    "description": "What every Mault feature does, how to set it up and which plans have it: sorting, phone scanning, 16 card games, storage, pricing, trading, buying and selling, Discord and more."
   },
   "hero": {
     "eyebrow": "Feature guides",
     "title": "Everything Mault can do, explained",
-    "description": "How each feature works, how to set it up and which plans include it. Pick a feature from the list or read straight through."
+    "description": "What each feature does, how to set it up and which plans have it. Pick one from the list or just scroll."
   },
   "sidebar": {
     "label": "Features",
@@ -45,265 +45,307 @@
   "guides": {
     "recognition": {
       "title": "Visual recognition",
-      "summary": "No typing card names and no barcodes. Mault works out exactly which printing each card is from the picture, and reads the text when two printings look alike.",
-      "body": "Every scan is compared against every printing in the game, and a match is only accepted when it's clearly closer than any other, so near misses are flagged instead of guessed. When the picture is unsure, Mault reads the name, set line and collector number to settle it.",
+      "summary": "No typing names, no barcodes. Mault finds the exact printing from the picture.",
+      "body": "Every scan is compared with every printing in the game. If the picture isn't enough, Mault reads the name, set line and collector number. Close calls get flagged, not guessed.",
       "steps": [
         "Open Sorter setup, draw the scan region and check the match score.",
         "Turn on Check Both Directions if cards may be fed upside down.",
         "Open Settings, then Scanning, and switch on Enable text recognition.",
-        "Optionally switch on Higher accuracy scans to read every card, not only uncertain ones."
+        "Want every card read, not just the uncertain ones? Switch on Higher accuracy scans."
       ]
     },
     "rules": {
       "title": "Rules you control",
-      "summary": "Give every bin its own rules, let bins claim values on their own, or sort a pile from A to Z.",
-      "body": "Build rules from any card field, such as color, rarity, set or price, combined with AND, OR and groups. Anything that matches nothing goes to the catch-all. Auto-detect sorting gives each new value of one field its own bin, alphabetical sorting splits a pile into letter ranges, and copy limits and overflow bins keep a full bin from stopping the sort.",
+      "summary": "Give each bin its own rules, let bins claim values themselves, or sort a pile from A to Z.",
+      "body": "Build rules from any card field, like color, rarity, set or price, and combine them with AND, OR and groups. Anything that doesn't match goes to the catch-all. Copy limits and overflow bins keep one full bin from stopping the sort.",
       "steps": [
         "Open Sorting rules, choose or create a preset and pick a sorting mode.",
         "Click a bin and add conditions: a field, an operator and a value.",
-        "Use Duplicates in this bin and When full, overflow to for copy limits and overflow.",
-        "Press Test with a random card to see where a card would go, then Make active."
+        "Set copy limits with Duplicates in this bin, and pick a backup bin with When full, overflow to.",
+        "Press Test with a random card to see where it would go, then Make active."
       ]
     },
     "chaos": {
       "title": "Chaos sort",
-      "summary": "No rules at all. Bins fill one after another, and when you empty one, Mault records exactly where every card went.",
-      "body": "Chaos sort is the quickest way to put away a big pile. Cards go into the first bin until it is full, then the next. When you empty a bin you choose the storage location it goes into, and every card is recorded there in order. If that location uses batches, each bin stops at the end of a batch, so every bin you empty is one whole batch.",
+      "summary": "No rules at all. Bins fill one after another, and Mault remembers where every card went.",
+      "body": "It's the fastest way to put away a big pile. When you empty a bin, pick a storage location and every card is recorded there in order. If the location uses batches, each bin you empty is one whole batch.",
       "steps": [
         "Open Sorting rules and set Sorting mode to Chaos sort.",
-        "Optionally set Cards per bin, or leave it empty to fill each bin to its calibrated size.",
-        "Scan. Each bin fills in turn.",
-        "Empty a full bin into a storage location and Mault records every card's position."
+        "Set Cards per bin, or leave it empty to fill each bin to its calibrated size.",
+        "Scan and let the bins fill up.",
+        "Empty a full bin into a storage location. Mault records every card's position."
       ]
     },
     "repack": {
       "title": "Build repacks",
-      "summary": "Define the slots for a pack, like 3 commons, 2 uncommons and 1 rare, and every bin builds its own pack at the same time.",
-      "body": "Each bin except the catch-all fills a pack from the slots you define. Cards that don't fit an open slot go to the catch-all, and a finished pack stops taking cards until you empty it.",
+      "summary": "Pick what goes in a pack, like 3 commons, 2 uncommons and 1 rare, and every bin builds its own.",
+      "body": "Cards that don't fit an open slot go to the catch-all. A finished pack takes no more cards until you empty it.",
       "steps": [
         "Open Sorting rules and set Sorting mode to Build repacks.",
-        "Under Pack slots, add a slot for each part of the pack and set its count.",
-        "Choose how duplicates are handled and whether bins can hold multiple packs.",
-        "Scan. When a pack is complete, empty the bin to start the next one."
+        "Under Pack slots, add each part of the pack and how many cards it needs.",
+        "Choose how to handle duplicates and whether a bin can hold multiple packs.",
+        "Scan. When a pack is done, empty the bin to start the next one."
+      ]
+    },
+    "orderSort": {
+      "title": "TCGplayer RI order",
+      "summary": "Import a TCGplayer Direct invoice (RI) and get your cards in packing slip order.",
+      "body": "Pick the sections you're feeding, like only Near Mint Foil, and Mault splits those cards across the bins in order. A card that isn't on the RI stops the sorter so you can check it. Nothing is saved to a collection.",
+      "steps": [
+        "Open Sorting rules and set Sorting mode to TCGplayer RI order.",
+        "Press Import RI CSV and choose your packing slip file.",
+        "Pick what you're feeding under Sections to sort, then scan.",
+        "Empty the bins, then use Refeed a bin to sort a pile further."
       ]
     },
     "pickList": {
       "title": "Pull cards from a decklist",
-      "summary": "Paste a decklist into a bin and Mault pulls those cards out of the pile as they're scanned. Everything else sorts as usual.",
-      "body": "A pick-list bin is checked before any other bin's rules. Each listed card is crossed off as it's found until the list is complete, so you can build a deck straight out of your bulk while you sort it.",
+      "summary": "Paste a decklist into a bin and Mault pulls those cards as you scan. The rest sorts as usual.",
+      "body": "The pick list is checked before any other bin's rules, and each card is crossed off as it's found. It's an easy way to build a deck out of your bulk.",
       "steps": [
-        "Open Sorting rules and click a bin to open its settings.",
+        "Open Sorting rules and click a bin.",
         "Under This bin takes, choose Pick list.",
-        "Paste the list into Cards, one card per line with an optional quantity, or import it from a file.",
-        "Choose Cross it off to stop at the listed quantity, or Pull every copy, then scan."
+        "Paste your list into Cards, one card per line, or import a file.",
+        "Choose Cross it off to stop at the listed quantity, or Pull every copy. Then scan."
       ]
     },
     "controlCards": {
       "title": "Control cards",
-      "summary": "Print QR cards that switch the collection, rule preset, foil, condition or scan options when the sorter reads one.",
-      "body": "Slip a control card into the stack and Mault applies it mid-run, without anyone touching the screen. Control cards are never saved. A batch separator follows the last sorted card into its bin, so you can see where each batch ends.",
+      "summary": "Print QR cards that switch the collection, rules, foil, condition or scan options mid-run.",
+      "body": "Slip one into the stack and Mault applies it when the sorter reads it, no screen needed. Control cards are never saved. A batch separator lands on the last sorted card, so you can see where a batch ends.",
       "steps": [
         "Open Settings, then Scanning, and choose Create control cards.",
-        "Pick what the card changes. Anything left on No change stays as it is.",
-        "Choose Add to sheet for each card you need, then print on cardstock at actual size.",
-        "Feed a control card through the sorter whenever you want to switch."
+        "Pick what the card changes. Anything on No change stays as it is.",
+        "Press Add to sheet for each card, then print on cardstock at actual size.",
+        "Feed one through whenever you want to switch."
       ]
     },
     "games": {
       "title": "Every game you collect",
-      "summary": "Scan and sort Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece and nine more games, in English or other languages.",
-      "body": "Mault recognizes Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Digimon, Flesh and Blood, Grand Archive, Gundam, Sorcery: Contested Realm, Star Wars: Unlimited, Union Arena, Weiß Schwarz, Riftbound and Elestrals. Each collection holds one game in the language you pick, and Match cards in every language lets it take printings in any of that game's languages.",
+      "summary": "Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece and eleven more, in English or other languages.",
+      "body": "Mault knows Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Digimon, Flesh and Blood, Grand Archive, Gundam, Sorcery: Contested Realm, Star Wars: Unlimited, Union Arena, Weiß Schwarz, Riftbound, Elestrals and Cyberpunk. Each collection holds one game in one language, unless you turn on Match cards in every language.",
       "steps": [
         "Open Library, then Collections, and choose New collection.",
         "Pick the game and its language.",
-        "Optionally switch on Match cards in every language.",
+        "Got cards in several languages? Switch on Match cards in every language.",
         "Make it the active collection and scan."
       ]
     },
     "hardware": {
       "title": "Built for the table",
-      "summary": "Mault drives a physical sorter, so your cards land in real bins, not just another spreadsheet.",
-      "body": "A feeder puts each card under the camera, and stacked sorting modules push it left or right into a bin. Every module adds two bins, and there is always a catch-all at the bottom, so three modules give you seven bins and five give you eleven. Add modules any time.",
+      "summary": "Mault runs a real sorter, so your cards land in real bins, not just another spreadsheet.",
+      "body": "A feeder puts each card under the camera, then stacked modules push it left or right into a bin. Each module adds two bins, plus a catch-all at the bottom: three modules make seven bins, five make eleven. Add more any time.",
       "steps": [
         "Open Sorter setup and connect the sorter on the Connection tab.",
-        "On the Layout tab, set the number of sorting modules, or press Detect to count them.",
-        "Work through Camera, Servos & feeder and Test in order.",
-        "Optionally set up Wi-Fi so you can control the sorter without a cable."
+        "On the Layout tab, set how many modules you have, or press Detect.",
+        "Go through Camera, Servos & feeder and Test in order.",
+        "Want to go cable-free? Set up Wi-Fi."
       ]
     },
     "phoneScanning": {
       "title": "Scan with your phone",
-      "summary": "No sorter needed: hold a card in front of your phone and Mault saves it to your collection.",
-      "body": "Open the Scan tab in the Mault app or on mault.xyz in your phone's browser, and each card you hold still is identified and saved. Your phone can also stand in as the camera for a sorter run from your computer.",
+      "summary": "No sorter? Hold a card in front of your phone and Mault saves it to your collection.",
+      "body": "Use the Scan tab in the Mault app or at mault.xyz in your phone's browser. Your phone can also be the camera for a sorter you run from your computer.",
       "steps": [
         "On your phone, open the Scan tab and choose a collection.",
-        "In Scan options, keep Auto-detect cards on, then hold each card still until it scans.",
-        "To use your phone as a sorter's camera, choose Use Phone as Camera on your computer.",
+        "Keep Auto-detect cards on in Scan options, and hold each card still until it scans.",
+        "To use it as a sorter's camera, choose Use Phone as Camera on your computer.",
         "Then choose Use as a desktop camera on your phone and scan the QR code."
       ]
     },
     "stations": {
       "title": "Several sorters at once",
-      "summary": "Run more than one sorter from a single browser tab, each with its own camera and collection.",
-      "body": "Each connected sorter becomes a station with its own tab, camera and collection. Background stations keep sorting while you look at another one, and the All sorters overview shows every sorter in your organization with its last card and a live camera view. On a self-hosted Pi, a sorter stays listed while the host scan is running or paused, even without a direct browser connection. The sorter menu offers Stop to end that host scan.",
+      "summary": "Run several sorters from one browser tab, each with its own camera and collection.",
+      "body": "Every sorter gets its own tab and keeps sorting while you look at another. All sorters shows them all, with the last card and a live camera view. On a self-hosted Pi, a sorter stays listed while its scan is running or paused, and Stop in the sorter menu ends that scan.",
       "steps": [
         "Open Sort and connect your first sorter.",
-        "From the scanner menu, choose Connect another sorter over USB, Bluetooth or Wi-Fi.",
-        "Pick a camera and a collection for the new station. Two stations can't share a collection.",
-        "Use All sorters to pause, resume or rename them together."
+        "In the scanner menu, choose Connect another sorter over USB, Bluetooth or Wi-Fi.",
+        "Pick its camera and collection. Two stations can't share a collection.",
+        "Pause, resume or rename them all from All sorters."
       ]
     },
     "desktopApp": {
       "title": "Desktop app",
-      "summary": "The desktop app for Windows and Linux keeps sorting when it's minimized or behind other windows.",
-      "body": "It's the full Mault app in its own window. A floating preview shows the camera, status and card count, errors arrive as desktop notifications, and on Windows you can pause or resume from the taskbar and scan from a document scanner.",
+      "summary": "Keeps sorting while it's minimized or behind other windows. For Windows and Linux.",
+      "body": "It's all of Mault in its own window. A floating preview shows the camera, status and card count, and errors pop up as notifications. On Windows, you can also pause from the taskbar and use a document scanner.",
       "steps": [
-        "Open the Download page and download the app for your system.",
+        "Get the app for your system from the Download page.",
         "Install it and sign in.",
-        "Start scanning, then minimize the window or switch apps.",
-        "On Windows, pick a document scanner from the camera menu to scan cards with it."
+        "Start scanning, then minimize it or switch apps.",
+        "Using a document scanner on Windows? Pick it in the camera menu."
       ]
     },
     "storage": {
       "title": "Know which box every card is in",
-      "summary": "When a bin is full, empty it into a storage box and Mault records each card's exact position in the stack.",
-      "body": "Search every box at once, see what each box is worth, move or remove cards, verify a box by scanning it back, print QR labels, share a box read-only and export it to ManaBox, Moxfield, TCGplayer and other formats.",
+      "summary": "Empty a full bin into a box and Mault remembers each card's exact spot in the stack.",
+      "body": "Search every box at once, see what each one is worth, and move or remove cards. You can also scan a box back to verify it, print QR labels, share it read-only or export it.",
       "steps": [
-        "Open Storage and create a location, or a series of them like A1 to A10.",
-        "When a bin fills, choose Empty bin and pick the storage location you put the cards in.",
-        "Search across every location from the Storage page.",
-        "Optionally plan ahead on the Storage tab of Sorting rules, so each bin fills the next box with room."
+        "Open Storage and create a location, or a whole series like A1 to A10.",
+        "When a bin fills up, choose Empty bin and pick where the cards went.",
+        "Search all your locations from the Storage page.",
+        "Like to plan ahead? Use the Storage tab in Sorting rules so each bin fills the next box with room."
       ]
     },
     "pricing": {
       "title": "Prices from three markets",
-      "summary": "Value your collection with TCGplayer, Cardmarket or Card Kingdom prices, refreshed daily, adjusted for each card's condition.",
-      "body": "On Business, pricing rules turn market prices into your sell prices: undercut the market, set a minimum for cheap cards, protect your margin over cost or charge more for foils. Rules run top to bottom, and you preview every change before repricing.",
+      "summary": "TCGplayer, Cardmarket or Card Kingdom prices, updated daily and adjusted for condition.",
+      "body": "On Business, pricing rules set your sell prices: undercut the market, set a minimum, protect your margin or charge more for foils. Rules run top to bottom, and you see every change before you reprice.",
       "steps": [
-        "Open Settings, then Pricing, and choose your price source.",
-        "Adjust Condition pricing if you value played cards differently.",
-        "On Business, open Buy and sell, then Pricing, and add a rule under Selling.",
-        "Press Reprice inventory, review the preview and apply the new prices."
+        "Open Settings, then Pricing, and choose your price source. On Business, it's under Buy and sell, then Pricing.",
+        "Value played cards differently? Adjust Condition pricing.",
+        "On Business, add rules there to set your sell prices.",
+        "Press Reprice inventory, check the preview and apply."
       ]
     },
     "insights": {
       "title": "Know what you own",
-      "summary": "See counts and value across your whole library, and on Business, costs, margins and daily value history.",
-      "body": "With Buy and sell, the overview shows your stock value recorded every day and the profit you would make selling it at your prices. Stats adds what you paid and the margin for each collection. Costs come from finished intakes or can be set by hand.",
+      "summary": "See how many cards you have and what they're worth. Business adds costs, margins and daily value history.",
+      "body": "With Buy and sell, the overview shows your stock value day by day and what you'd make selling it at your prices. Stats adds cost and margin per collection. Costs come from finished intakes, or set them yourself.",
       "steps": [
-        "Open Stats for charts across your collections.",
-        "In the Library, switch between Value and Change.",
+        "Open Stats for charts of your collections.",
+        "Check each collection's value and how it's changed in the Library.",
         "On Business, open Buy and sell, then Overview, for stock value and profit if sold.",
-        "Set costs on cards you bought elsewhere with Set prices, then Cost."
+        "Bought cards elsewhere? Add what you paid with Set prices, then Cost."
+      ]
+    },
+    "review": {
+      "title": "Review uncertain cards",
+      "summary": "Mault flags the matches it isn't sure about, so you only check those.",
+      "body": "Compare the scan photo with the match, then confirm it or pick the right card. On plans with Auto-check, Mault rescans the photos with high accuracy and accepts the ones that match, leaving you just the tricky ones.",
+      "steps": [
+        "Open a collection and choose Review.",
+        "Confirm what looks right and fix what doesn't.",
+        "Got Auto-check in your plan? Press it first and let Mault go through the photos."
+      ]
+    },
+    "scanPhotos": {
+      "title": "Full-resolution scan photos",
+      "summary": "Save card photos at your camera's full resolution, ready for listings.",
+      "body": "Mault normally keeps a small square image. Turn this on to save a sharp photo cut out along the card's edges. It takes more storage, and scans run a little slower.",
+      "steps": [
+        "Open Settings, then Scanning.",
+        "Switch on Save full-resolution scan photos and save.",
+        "Scan as usual, then open a card to see its photo."
       ]
     },
     "importExport": {
       "title": "Import and export",
-      "summary": "Bring your collection from ManaBox, Moxfield, Archidekt, TCGplayer and more, and export to the formats stores and apps use.",
-      "body": "Import CSV recognizes exports from ManaBox, Helvault, Dragon Shield, TCGplayer, Deckbox, Moxfield and Archidekt, plus any CSV with a card name column, and loads a public Moxfield or Archidekt deck from its link. Exports cover ManaBox, Moxfield, TCGplayer, Card Kingdom buylists, TCG Powertools and plain CSV.",
+      "summary": "Bring your collection over from other apps, and export it to the formats stores and apps use.",
+      "body": "Import from ManaBox, Helvault, Dragon Shield, TCGplayer, Deckbox, Moxfield, Archidekt or any CSV with a card name column. Public Moxfield and Archidekt decks load from a link. Export to ManaBox, Moxfield, TCGplayer, Card Kingdom buylists, TCG Quick Ship, Sort Swift, TCG Powertools or plain CSV.",
       "steps": [
-        "Open a collection and choose More actions, then Import CSV.",
-        "Upload or paste a file, or paste a Deck link and choose Load deck.",
+        "Open a collection and choose More actions, then Import cards.",
+        "Add a file, or paste a Deck link and choose Load deck.",
         "Check the matches and import.",
         "To export, choose More actions, then Export."
       ]
     },
+    "customExports": {
+      "title": "Custom CSV exports",
+      "summary": "Build an export with exactly the columns you need.",
+      "body": "Pick the columns, their order and their headers. Each template is for one game and shows up in that game's export menus, on the web and in the mobile app.",
+      "steps": [
+        "On a computer, open Settings, then CSV exports, and press New template.",
+        "Name it and pick its game.",
+        "Press Add a column for each one, then reorder or rename them.",
+        "Export a collection or storage location and pick your template."
+      ]
+    },
     "intake": {
       "title": "Buy collections over the counter",
-      "summary": "Scan cards from a customer, a vendor or a freshly opened box straight into your stock and watch a cash and store credit offer build from your buylist.",
-      "body": "Each card's offer comes from your buylist tiers, such as 70% of market from $20 and 60% from $5. Bulk gets a flat price per card, store credit can carry a bonus, and cards below your minimum are struck out.",
+      "summary": "Scan cards you're buying straight into stock and watch your cash and store credit offer add up.",
+      "body": "Offers come from your buylist tiers, like 70% of market from $20 and 60% from $5. Bulk gets a flat price per card, store credit can include a bonus, and cards below your minimum are struck out.",
       "steps": [
-        "Set up your tiers under Buy and sell, Pricing, Buying.",
-        "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and which collection they go into.",
-        "Scan the cards. The live offer updates as you go, and you can set any card's offer by hand.",
+        "Set up your tiers under Buy and sell, then Pricing.",
+        "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and where they go.",
+        "Scan the cards. The offer updates live, and you can change any card's offer.",
         "Press Finish, choose cash or store credit and print the receipt."
       ]
     },
     "picks": {
       "title": "Pick online orders from your boxes",
-      "summary": "Bring in TCGplayer or Shopify orders, or a plain list, and Mault tells you which box and position every card is in.",
-      "body": "A pick is a pull sheet for one or more orders. You tick cards off as you pull them, and completing the pick takes them out of inventory and records the sale. Short lines can be re-allocated after more scanning or filled with substitutes in another printing, condition, finish or language. A language column in your import only allocates copies in that language.",
+      "summary": "Bring in TCGplayer or Shopify orders, or a plain list, and see which box and position every card is in.",
+      "body": "A pick is a pull sheet for one or more orders. Tick cards off as you pull them. Completing it takes them out of stock and records the sale. Missing a card? Scan more and re-allocate, or swap in another printing, condition, finish or language. If your import has a language column, only copies in that language are used.",
       "steps": [
         "Open Buy and sell, then Picks, and press New pick.",
-        "Add a TCGplayer export, a Shopify export, a CSV or a pasted list, and check the column matching.",
-        "Choose one pick for all orders or one per order.",
-        "Pull the cards from the boxes shown, then press Complete."
+        "Add a TCGplayer or Shopify export, a CSV or a pasted list, and check the columns.",
+        "Make one pick for everything or one per order.",
+        "Pull the cards from the boxes shown, then press Complete pick."
       ]
     },
     "shopCatalogs": {
       "title": "Shop catalogs and holds",
-      "summary": "Put your stock on a store tablet or your website, and let customers reserve cards to pick up.",
-      "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Switch on Accept trade offers and customers can also offer cards or cash for cards in the catalog. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together. If a catalog holds more than one game, customers can choose which one to look at next to the search.",
+      "summary": "Show your stock on a store tablet or your website, and let customers reserve cards for pickup.",
+      "body": "Pick which collections and locations to show, with or without prices. If a card is already reserved, customers can join the line. Turn on Accept trade offers to let them offer cards or cash too. Got several games in one catalog? Customers can switch between them. Your profile page at mault.xyz/@handle ties it all together.",
       "steps": [
         "Open Buy and sell, then Catalogs, and choose New catalog.",
-        "Pick its collections and storage locations, and choose whether to Show prices.",
-        "Switch on Let customers reserve cards and set the hold time.",
+        "Pick its collections and storage locations, and whether to Show prices.",
+        "Switch on Let customers reserve cards and set how long you'll hold them.",
         "Handle pickups under Reservations, and set up your page under Settings, then Profile page."
       ]
     },
     "api": {
       "title": "API and webhooks",
-      "summary": "Connect your shop: look up where any card is stored and get notified as cards are scanned, stored or a sorter needs attention.",
-      "body": "API keys let your shop or your own tools read collections, storage locations and cards, for example to find which box a card is in while picking. Keys with write access can also move cards, take them out of a location or delete them.",
+      "summary": "Hook up your shop: look up where any card is, and hear about it when cards are scanned or stored or a sorter needs you.",
+      "body": "API keys let your shop or tools read collections, storage locations and cards. Keys with write access can also move cards, take them out of a location or delete them.",
       "steps": [
         "Open Settings, then API & webhooks.",
-        "Press Create key, name it and choose read only or read and write. Copy the key, it's shown once.",
-        "Press Add webhook, enter a public https URL and choose the events.",
-        "Use Send test event to check your endpoint."
+        "Press Create key, name it and choose read only or read and write. Copy it now, it's only shown once.",
+        "Press Add webhook, enter a public https URL and pick your events.",
+        "Try it out with Send test event."
       ]
     },
     "fleet": {
       "title": "Sorter alerts",
-      "summary": "Get told on Discord or by webhook when a sorter jams, errors or goes offline.",
-      "body": "Fleet health shows every sorter's cards sorted and when it was last seen, with a history of jams, errors, restarts, empty feeders and offline spells.",
+      "summary": "Get a Discord message or webhook when a sorter jams, errors or goes offline.",
+      "body": "Fleet health shows how many cards each sorter has sorted, when it was last seen, and its past jams, errors, restarts, empty feeders and offline spells.",
       "steps": [
         "Open All sorters from the sorter menu.",
-        "See recent jams, errors and lost connections under Fleet health.",
-        "Pick an Errors and alerts channel under Settings, Discord, and optionally a role to ping."
+        "Check Fleet health for recent jams, errors and lost connections.",
+        "Under Settings, Notifications, pick an Errors and alerts channel and, if you like, a role to ping."
       ]
     },
     "trades": {
       "title": "Trade links and offers",
-      "summary": "Share a trade link, let people pick the cards they want and send you an offer, then accept or decline.",
-      "body": "Anyone with a trade link can browse your cards, add the cards or cash they'll give and send an offer, with no account needed unless you ask for one. Each offer shows what both sides are worth, and accepting gives you a pick list. Trades made at the table can be recorded too, with the balance worked out for you.",
+      "summary": "Share a link, let people pick the cards they want, and accept or decline their offer.",
+      "body": "Anyone with the link can browse your cards and offer cards or cash. No account needed, unless you ask for one. You see what both sides are worth, and accepting gives you a pick list. Trading in person? Record it and Mault works out the balance.",
       "steps": [
         "Open Library, then Trades, and choose New trade, then Trade link.",
-        "Pick a collection or storage location to share and copy the link.",
-        "When an offer arrives, open it to compare both sides, then Accept or Decline.",
-        "For a trade made in person, choose New trade, then In-person trade, and Record trade."
+        "Pick a collection or storage location and copy the link.",
+        "When an offer comes in, compare both sides, then Accept or Decline.",
+        "Traded in person? Choose New trade, then In-person trade, and Record trade."
       ]
     },
     "monitor": {
       "title": "Watch from your phone",
-      "summary": "Follow a scan session live from anywhere, or share a read-only link with a friend.",
-      "body": "A view link lets anyone watch without signing in. They can't change anything, and you choose whether prices and scan photos are shown. There's also a TV display link that shows each card large as it's scanned, made for a stream or a shop counter.",
+      "summary": "Follow a scan live from anywhere, or share a view-only link with a friend.",
+      "body": "Anyone with a view link can watch without signing in, but can't change anything. You choose whether prices and scan photos show. There's also a TV display link that shows each card big as it's scanned, great for streams and shop counters.",
       "steps": [
         "Open a collection and press Share.",
-        "Choose View link, how long it should last and whether to show prices.",
+        "Choose View link, how long it lasts and whether to show prices.",
         "Press Create link, then copy it or scan the QR code.",
-        "Use Revoke all links to cut every link off at once."
+        "Changed your mind? Revoke all links cuts them all off at once."
       ]
     },
     "discord": {
       "title": "Discord alerts and bot",
       "summary": "Post scans and sorter alerts to your server, and check stats or show off cards with slash commands.",
-      "body": "Notification rules post only the cards you care about, like anything over $20 or every mythic, to the channel you choose and can ping a role. Members can use /stats, /showoff and /leaderboard, and after linking their account, /my-trades and /my-reservations.",
+      "body": "Rules post only the cards you care about, like anything over $20 or every mythic, and can ping a role. Members get /stats, /showoff and /leaderboard, plus /my-trades and /my-reservations once they link their account.",
       "steps": [
         "Add the Mault bot to your server.",
-        "In Mault, open Settings, then Discord, press Generate link code and run /link with it.",
-        "Pick channels and roles for scans and alerts, then add notification rules.",
-        "Optionally link your own account under Account, then Discord account."
+        "In Mault, open Settings, then Notifications, press Generate link code and run /link with it.",
+        "Pick channels and roles, then add notification rules.",
+        "Want your own account linked too? Go to Account, then Discord account."
       ]
     },
     "sounds": {
       "title": "Custom sounds",
-      "summary": "Play a sound when a matching card is sorted, like a fanfare for every mythic or a cha-ching for anything over $20.",
-      "body": "Sound rules use the same conditions as sorting rules. They're checked from top to bottom and the first match plays its clip.",
+      "summary": "Play a fanfare for every mythic, or a cha-ching for anything over $20.",
+      "body": "Sound rules work just like sorting rules. They're checked top to bottom, and the first match plays its clip.",
       "steps": [
         "Open Settings, then Scan sounds.",
-        "Under Sound clips, upload a clip or pick a built-in one.",
-        "Under Sound rules, press Add rule, choose the clip and set its conditions.",
-        "Use Move up and Move down to choose which rule wins."
+        "Under Sound clips, upload your own or use a built-in one.",
+        "Under Sound rules, press Add rule, pick a clip and set its conditions.",
+        "Use Move up and Move down to decide which rule wins."
       ]
     }
   }

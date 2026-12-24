@@ -176,7 +176,7 @@ pnpm + Turborepo, one root `.env`:
 
 ### Game adapters and fields (multi-TCG)
 
-- One adapter per game in `server/src/lib/adapters/<game>/`, registered in `card-search/resolve.ts` and `lib/sync-job/sources.ts`, plus a `Game` row.
+- One adapter per game in `server/src/lib/adapters/<game>/`, registered in `card-search/resolve.ts` and `lib/sync-job/sources.ts`, plus a `Game` row. A new game also joins `CARD_RIGHTS_NOTICES` (web `CardRightsNotice`, shown on every public page with cards).
 - Per-game quirks (names, set codes, linking keys, `rarePrintingSql` choices) live in each adapter: read it before changing a game, and put new game-specific behaviour there.
 - Never hardcode source fields: read through the game's `fieldDefinitions` and `getByPath`/`getCardValue`.
 - Field definitions come from shared `buildFieldDefinition`; `boolean` always gets `BOOLEAN_FIELD_OPTIONS`. `getCardValue` normalizes booleans to `"true"`/`"false"`/null and dates to `YYYY-MM-DD`.

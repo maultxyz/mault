@@ -234,7 +234,8 @@
     "signIn": "Se connecter",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "copyright": "© {{year}} Mault LLC"
+    "copyright": "© {{year}} Mault LLC",
+    "cardRights": "Les noms et images des cartes ainsi que toutes les marques associées appartiennent à leurs propriétaires respectifs. Mault n'en est pas propriétaire et n'est ni affilié à ces entreprises, ni approuvé ou sponsorisé par elles."
   },
   "publicNav": {
     "pagesAria": "Pages du site",
