@@ -10,6 +10,7 @@ export interface MarketingFooterLink {
 export interface MarketingFooterProps {
   links: MarketingFooterLink[];
   end: ReactNode;
+  notice?: ReactNode;
 }
 
 export interface GuideFooterProps {

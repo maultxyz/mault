@@ -1,4 +1,4 @@
-import type { ValueChange } from "@magic-vault/shared";
+import type { MarketplaceKey, ValueChange } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
@@ -751,6 +751,13 @@ export interface PricingRulesSettingsProps {
 
 export interface PricingAutoRepriceSwitchProps {
   control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+}
+
+export interface MarketplaceSendPricesSwitchProps {
+  control: Control<BusinessSettingsDraftValues>;
+  marketplaceKey: MarketplaceKey;
+  marketplaceName: string;
   disabled: boolean;
 }
 

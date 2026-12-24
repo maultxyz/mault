@@ -17,6 +17,18 @@ export interface CardSheetGeometry {
   trimYs: number[];
 }
 
+export interface CardCornerMark {
+  length: number;
+  width: number;
+  color: string;
+}
+
+export interface CardCornerMarksProps {
+  cardWidth: number;
+  cardHeight: number;
+  mark: CardCornerMark;
+}
+
 export interface CardSheetCutLinesProps {
   grid: CardSheetGrid;
   geometry: CardSheetGeometry;

@@ -1,9 +1,9 @@
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
 import {
   useMarketplacePriceUpdatesEnabled,
   useReleasedMarketplaces,
 } from "@/features/business/api/use-marketplace-listings-enabled";
+import { MarketplaceSendPricesSwitch } from "@/features/business/components/marketplace-send-prices-switch";
 import { NumberInput } from "@/features/business/components/number-input";
 import { PricingPanel, PricingPanelStage } from "@/features/business/components/pricing-panel";
 import type { PricingDraftsProps } from "@/lib/interfaces/business";
@@ -59,28 +59,11 @@ export function PricingMarketplacesPanel({ drafts }: PricingDraftsProps) {
               {t("priceUpdates.pricingToolHint", { marketplace: name })}
             </p>
           ) : canSendPrices ? (
-            <Controller
+            <MarketplaceSendPricesSwitch
               control={control}
-              name={`sell.marketplaces.${key}.sendsAfterReprice`}
-              render={({ field }) => (
-                <div className="flex items-start gap-3">
-                  <Switch
-                    id={`${id}-${key}-send`}
-                    checked={field.value}
-                    disabled={disabled}
-                    onCheckedChange={field.onChange}
-                    aria-describedby={`${id}-${key}-send-hint`}
-                  />
-                  <div className="flex flex-col gap-0.5">
-                    <label htmlFor={`${id}-${key}-send`} className="text-control font-medium">
-                      {t("pricingWorkspace.marketplaces.send")}
-                    </label>
-                    <p id={`${id}-${key}-send-hint`} className="text-xs text-pretty text-foreground/70">
-                      {t("pricingWorkspace.marketplaces.sendHint", { marketplace: name })}
-                    </p>
-                  </div>
-                </div>
-              )}
+              marketplaceKey={key}
+              marketplaceName={name}
+              disabled={disabled}
             />
           ) : null}
         </PricingPanelStage>

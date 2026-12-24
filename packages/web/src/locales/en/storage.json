@@ -313,7 +313,7 @@
     },
     "dividers": {
       "formDescription": "Card-width dividers, one per batch, that stand taller than your cards so the batch shows above them.",
-      "printTip": "Print at 100% scale (actual size) on cardstock, then cut along the solid lines. The dashed line marks the top of your cards.",
+      "printTip": "Print on Letter cardstock at 100% scale (actual size) with margins set to None. Cut along the corner marks. The dashed line marks the top of your cards.",
       "slotRange": "Slots {{first}} to {{last}}",
       "emptyTitle": "No batch dividers",
       "emptyDescription": "Type custom divider text, or select a location with a capacity and a batch size.",

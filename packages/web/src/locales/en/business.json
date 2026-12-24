@@ -1961,7 +1961,13 @@
       "adjust": "Raise or lower by (%)",
       "adjustHint": "Use a minus to go lower. 0 lists at your sell price.",
       "send": "Send new prices when you reprice",
-      "sendHint": "Listed cards get their new price on {{marketplace}} when you reprice or approve prices here. The nightly reprice doesn't send prices, so send those from To send."
+      "sendHint": "Listed cards get their new price on {{marketplace}} when you reprice or approve prices here. The nightly reprice doesn't send prices, so send those from To send.",
+      "liability": {
+        "title": "Send prices to {{marketplace}} automatically?",
+        "description": "Mault will change the prices of your {{marketplace}} listings without asking you each time. You are responsible for the prices of your listings, so check them regularly. To the fullest extent permitted by law, Mault LLC assumes no liability for wrong, late or missing price updates, or for any lost sales, fees or other losses they cause.",
+        "confirm": "I understand, turn on",
+        "cancel": "Cancel"
+      }
     }
   }
 }

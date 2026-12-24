@@ -22,6 +22,24 @@ export function cardSheetGeometry(grid: CardSheetGrid): CardSheetGeometry {
   };
 }
 
+export function cardCornerMarksPath(
+  cardWidth: number,
+  cardHeight: number,
+  markLength: number,
+): string {
+  return [
+    { x: 0, y: 0, inwardX: 1, inwardY: 1 },
+    { x: cardWidth, y: 0, inwardX: -1, inwardY: 1 },
+    { x: 0, y: cardHeight, inwardX: 1, inwardY: -1 },
+    { x: cardWidth, y: cardHeight, inwardX: -1, inwardY: -1 },
+  ]
+    .map(
+      ({ x, y, inwardX, inwardY }) =>
+        `M${x} ${y + inwardY * markLength}V${y}H${x + inwardX * markLength}`,
+    )
+    .join("");
+}
+
 export function percentOf(part: number, whole: number): string {
   return `${(part / whole) * 100}%`;
 }

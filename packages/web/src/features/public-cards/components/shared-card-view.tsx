@@ -1,3 +1,4 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { PoweredByMault } from "@/features/public-cards/components/powered-by-mault";
 import { PublicCardDetailView } from "@/features/public-cards/components/public-card-detail";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
@@ -24,6 +25,9 @@ export function SharedCardView({ token, scanId }: SharedCardViewProps) {
         <PoweredByMault />
       </header>
       <PublicCardDetailView source={source} scanId={scanId} />
+      <footer className="mt-auto px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-3">
+        <CardRightsNotice />
+      </footer>
     </main>
   );
 }
