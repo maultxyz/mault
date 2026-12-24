@@ -226,6 +226,11 @@ export const businessKeys = {
 
 const unwrap = <T>(result: Result<T>) => result.data ?? null;
 
+const unwrapOrThrow = <T>(result: Result<T>): T => {
+  if (!result.success || !result.data) throw new Error(result.message);
+  return result.data;
+};
+
 export const businessSettingsQueryOptions = (orgId: string | undefined) =>
   queryOptions({
     queryKey: businessKeys.settings(orgId),
@@ -304,7 +309,7 @@ export const pricingAttentionQueryOptions = (
 };
 
 export function resolveHeldPrices(request: HeldPricesRequest): Promise<ResolvedHeldPrices> {
-  return apiPost<Result<ResolvedHeldPrices>>("/api/business/pricing-pipeline/held", request).then(unwrap);
+  return apiPost<Result<ResolvedHeldPrices>>("/api/business/pricing-pipeline/held", request).then(unwrapOrThrow);
 }
 
 export const pricingTestCardsQueryOptions = (
@@ -797,7 +802,7 @@ export const priceWarningsQueryOptions = (orgId: string | undefined, page: numbe
 export function markPriceWarningsReviewed(
   input: PriceWarningsReviewedInput,
 ): Promise<ReviewedPriceWarnings> {
-  return apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input).then(unwrap);
+  return apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input).then(unwrapOrThrow);
 }
 
 export const accuracyReportQueryOptions = (

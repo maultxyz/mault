@@ -1,7 +1,7 @@
 import type { ListPaginationProps } from "@/lib/interfaces/pagination";
 
 export function pricingReviewPagination(
-  data: { page: number; pageSize: number; total: number; entries: readonly unknown[] } | undefined,
+  data: { page: number; pageSize: number; total: number; entries: readonly unknown[] } | null | undefined,
   setPage: (page: number) => void,
 ): ListPaginationProps["pagination"] | null {
   if (!data) return null;

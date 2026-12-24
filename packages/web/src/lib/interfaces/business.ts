@@ -577,7 +577,7 @@ export interface BusinessMobileSectionTabsProps {
 
 export interface BusinessPageHeaderProps {
   view: BusinessPageView;
-  description: string;
+  description?: string;
   actions?: ReactNode;
   children?: ReactNode;
 }
