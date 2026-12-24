@@ -4802,6 +4802,33 @@
       "language": "Langue"
     }
   },
+  "moveRules": {
+    "title": "Déplacer selon des règles",
+    "target": "Déplacer vers",
+    "choose": "Choisir une destination",
+    "search": "Rechercher des emplacements et collections",
+    "failed": "Impossible de déplacer les cartes. Réessayez.",
+    "leave": "Vos règles n'ont pas encore été utilisées. Quitter les supprime.",
+    "description": "Chaque carte suit la première règle qui lui correspond. Les exemples utilisent vos cartes les plus récentes.",
+    "rule": "Règle {{number}}",
+    "moveUp": "Monter la règle {{number}}",
+    "moveDown": "Descendre la règle {{number}}",
+    "remove": "Supprimer la règle {{number}}",
+    "add": "Ajouter une règle",
+    "everythingElse": "Tout le reste",
+    "stay": "Restent où elles sont",
+    "moved_one": "{{count}} carte déplacée",
+    "moved_other": "{{count}} cartes déplacées",
+    "preview": {
+      "landsHere_one": "{{count}} de vos {{total}} dernières cartes irait ici",
+      "landsHere_other": "{{count}} de vos {{total}} dernières cartes iraient ici",
+      "none": "Aucune de vos {{total}} dernières cartes n'irait ici.",
+      "noCards": "Aucune carte récente à montrer en exemple.",
+      "more": "et {{count}} de plus",
+      "loadFailed": "Impossible de charger vos cartes récentes."
+    },
+    "submit": "Déplacer les cartes"
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} carte sélectionnée",
     "selectedCount_other": "{{count}} cartes sélectionnées",
@@ -4887,6 +4914,8 @@
     "ledStepsTooLong": "Les étapes peuvent durer au plus {{max}} secondes au total.",
     "clipRequired": "Choisis un clip sonore.",
     "conditionsRequired": "Ajoute au moins une condition.",
+    "conditionValuesRequired": "Remplis chaque condition ou supprime-la.",
+    "moveTargetRequired": "Choisis où vont ces cartes.",
     "emailInvalid": "Saisis une adresse e-mail valide.",
     "currentPasswordRequired": "Saisis ton mot de passe actuel.",
     "passwordTooShort": "Doit contenir au moins {{min}} caractères.",
@@ -8068,6 +8097,7 @@
       "collectionToLocation": "Rangement de {{target}} dans {{name}}",
       "cardsToLocation": "Rangement des cartes dans {{name}}",
       "cardsFromLocation": "Sortie des cartes du rangement",
+      "moveByRules": "Déplacement de cartes selon des règles",
       "csvImport": "Importation de cartes dans {{name}}",
       "reprice": "Recalcul de vos prix",
       "repriceUndo": "Annulation d'un recalcul des prix"
@@ -8085,6 +8115,7 @@
       "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
       "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
       "cardsFromLocation": "Sortie des cartes : {{percent}} %",
+      "moveByRules": "Déplacement de cartes selon des règles : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul des prix : {{percent}} %",
       "repriceUndo": "Annulation du recalcul : {{percent}} %"
@@ -8102,6 +8133,7 @@
       "collectionToLocation": "Rangement : {{percent}} %",
       "cardsToLocation": "Rangement : {{percent}} %",
       "cardsFromLocation": "Retrait : {{percent}} %",
+      "moveByRules": "Déplacement : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul : {{percent}} %",
       "repriceUndo": "Annulation : {{percent}} %"
@@ -8119,6 +8151,7 @@
       "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
       "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
       "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
+      "moveByRules": "Déplacement de chaque carte sélectionnée vers la destination donnée par vos règles.",
       "csvImport": "Ajout des cartes de votre importation.",
       "reprice": "Application de vos règles de prix à chaque carte.",
       "repriceUndo": "Rétablissement des prix d'avant le recalcul."
@@ -8136,6 +8169,7 @@
       "collectionToLocation": "{{target}} rangée dans {{name}}",
       "cardsToLocation": "Cartes rangées dans {{name}}",
       "cardsFromLocation": "Cartes sorties du rangement",
+      "moveByRules": "Cartes déplacées selon des règles",
       "csvImport": "Cartes importées dans {{name}}",
       "reprice": "Recalcul des prix terminé",
       "repriceUndo": "Recalcul des prix annulé"

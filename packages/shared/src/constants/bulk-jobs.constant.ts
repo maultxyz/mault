@@ -6,6 +6,7 @@ export const BULK_JOB_KINDS = [
   "collectionToLocation",
   "cardsToLocation",
   "cardsFromLocation",
+  "moveByRules",
   "csvImport",
   "reprice",
   "repriceUndo",

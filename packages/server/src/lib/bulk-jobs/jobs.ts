@@ -45,6 +45,8 @@ function planOutcome(row: BulkJobRow): Partial<BulkJob> {
         processedCount: changedCount,
         totalCount: row.plan.copyCount,
       };
+    case "moveByRules":
+      return { changedCount };
     case "reprice":
       return { changedCount, undoRunId: changedCount > 0 ? row.plan.runId : null };
     default:

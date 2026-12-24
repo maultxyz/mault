@@ -60,7 +60,15 @@ it("says when a task is only waiting", () => {
   expect(screen.getByText("Waiting")).toBeInTheDocument();
 });
 
-it("shows nothing when no task is going", () => {
+it("stays in the footer and opens the queue when no task is going", async () => {
+  useBulkJobs.mockReturnValue([]);
+  renderItem();
+  await userEvent.click(screen.getByRole("button", { name: /No background tasks are running/ }));
+  expect(screen.getByText("Tasks page")).toBeInTheDocument();
+});
+
+it("shows nothing when idle without the background tasks page", () => {
+  useFeatureFlag.mockReturnValue(false);
   useBulkJobs.mockReturnValue([{ ...JOB, hasFailed: true }]);
   renderItem();
   expect(screen.queryByRole("button")).not.toBeInTheDocument();

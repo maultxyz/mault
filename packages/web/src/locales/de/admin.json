@@ -1502,6 +1502,10 @@
       "queuedOperations": {
         "name": "Warteschlange und Meldungen für große Vorgänge",
         "description": "Große Neubepreisungen (und ihr Rückgängigmachen), Kartenimporte und das Auslagern von Karten kommen in dieselbe Warteschlange wie Massenaktionen im Hintergrund. Alle sehen laufende Hintergrundaufgaben in ihren Benachrichtigungen, und wer sie gestartet hat, bekommt eine Meldung und eine Push-Benachrichtigung, wenn sie fertig sind oder anhalten. Benötigt Massenaktionen im Hintergrund."
+      },
+      "bulkMoveRules": {
+        "name": "Karten nach Regeln verschieben",
+        "description": "Beim Verschieben mehrerer ausgewählter Karten lässt sich Regeln verwenden einschalten. Die Regeln entstehen im selben Editor wie die Sortierregeln, jede mit eigenem Lagerort oder eigener Sammlung. Vor dem Verschieben ist zu sehen, wie viele Karten wohin kommen."
       }
     },
     "rolloutAge": {

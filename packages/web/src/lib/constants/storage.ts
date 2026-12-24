@@ -54,7 +54,8 @@ export const DEFAULT_STORAGE_LOCATION_SERIES_FORM: StorageLocationSeriesFormValu
 
 export const STORAGE_LOCATION_SERIES_PREVIEW_MAX = 6;
 export const EMPTY_BIN_NO_LOCATION = "__none__";
-export const MOVE_TARGET_COLLECTION_PREFIX = "collection:";
+export const MOVE_USES_RULES_SWITCH_ID = "move-uses-rules";
+export const MOVE_USES_RULES_DESCRIPTION_ID = "move-uses-rules-description";
 export const STORAGE_CARD_SEARCH_PARAM = "card";
 export const EMPTY_BIN_INTO_LOCATION_PARAM = "emptyInto";
 export const STORAGE_REVIEW_SEARCH_PARAM = "review";

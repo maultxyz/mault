@@ -942,6 +942,10 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   );
 
   const [moveSelectedOpen, setMoveSelectedOpen] = useState(false);
+  const selectedScanIdsToMove = useMemo(
+    () => Array.from(selectedIds),
+    [selectedIds],
+  );
   const handleMoveSelected = useCallback(
     (locationGuid: string) =>
       moveCards({
@@ -1748,12 +1752,14 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       <MoveToLocationDialog
         open={moveSelectedOpen}
         count={selectedIds.size}
+        scanIds={selectedScanIdsToMove}
         isMoving={isMoving || isMovingToCollection}
         showLocations={!storageLocked}
         sourceCollectionGuid={collectionGuid}
         onOpenChange={setMoveSelectedOpen}
         onMove={handleMoveSelected}
         onMoveToCollection={handleMoveSelectedToCollection}
+        onMovedByRules={() => setSelectedIds(new Set())}
       />
 
       <ExportListingDialog {...exportListingPrompt.dialog} />

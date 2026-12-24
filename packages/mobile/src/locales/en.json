@@ -4802,6 +4802,33 @@
       "language": "Language"
     }
   },
+  "moveRules": {
+    "title": "Move by rules",
+    "target": "Move to",
+    "choose": "Choose a place",
+    "search": "Search locations and collections",
+    "failed": "Couldn't move the cards. Try again.",
+    "leave": "Your rules haven't been used yet. Leaving discards them.",
+    "description": "Each card goes to the first rule it matches. The examples use your most recent cards.",
+    "rule": "Rule {{number}}",
+    "moveUp": "Move rule {{number}} up",
+    "moveDown": "Move rule {{number}} down",
+    "remove": "Remove rule {{number}}",
+    "add": "Add rule",
+    "everythingElse": "Everything else",
+    "stay": "Stay where they are",
+    "moved_one": "{{count}} card moved",
+    "moved_other": "{{count}} cards moved",
+    "preview": {
+      "landsHere_one": "{{count}} of your last {{total}} cards would go here",
+      "landsHere_other": "{{count}} of your last {{total}} cards would go here",
+      "none": "None of your last {{total}} cards would go here.",
+      "noCards": "There are no recent cards to show as an example.",
+      "more": "and {{count}} more",
+      "loadFailed": "Couldn't load your recent cards."
+    },
+    "submit": "Move cards"
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} card selected",
     "selectedCount_other": "{{count}} cards selected",
@@ -4887,6 +4914,8 @@
     "ledStepsTooLong": "The steps can run for at most {{max}} seconds in total.",
     "clipRequired": "Choose a sound clip.",
     "conditionsRequired": "Add at least one condition.",
+    "conditionValuesRequired": "Fill in every condition or remove it.",
+    "moveTargetRequired": "Choose where these cards go.",
     "emailInvalid": "Enter a valid email address.",
     "currentPasswordRequired": "Enter your current password.",
     "passwordTooShort": "Must be at least {{min}} characters.",
@@ -8068,6 +8097,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}",
       "cardsToLocation": "Moving cards to {{name}}",
       "cardsFromLocation": "Taking cards out of storage",
+      "moveByRules": "Moving cards by rules",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
       "repriceUndo": "Undoing a reprice"
@@ -8085,6 +8115,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
       "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
       "cardsFromLocation": "Taking cards out {{percent}}%",
+      "moveByRules": "Moving cards by rules: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing the reprice {{percent}}%"
@@ -8102,6 +8133,7 @@
       "collectionToLocation": "Storing {{percent}}%",
       "cardsToLocation": "Storing {{percent}}%",
       "cardsFromLocation": "Removing {{percent}}%",
+      "moveByRules": "Moving {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing {{percent}}%"
@@ -8119,6 +8151,7 @@
       "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
       "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
       "cardsFromLocation": "Taking the selected cards out of their storage locations.",
+      "moveByRules": "Moving each selected card to the place your rules give it.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
       "repriceUndo": "Putting back the prices from before the reprice."
@@ -8136,6 +8169,7 @@
       "collectionToLocation": "{{target}} stored in {{name}}",
       "cardsToLocation": "Cards stored in {{name}}",
       "cardsFromLocation": "Cards taken out of storage",
+      "moveByRules": "Cards moved by rules",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
       "repriceUndo": "Reprice undone"

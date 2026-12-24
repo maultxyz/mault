@@ -1,17 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CARD_CONDITIONS, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
+import { setBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { BULK_MOVE_ROUTE } from "@/lib/constants/cards";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
 import { privateTitleIcon } from "@/lib/private-title-icon";
@@ -34,6 +37,10 @@ export function CardBulkActionsSheet({
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
   const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
   const count = references.length;
+  const canMoveByRules =
+    billing.data?.featureFlags?.[BULK_MOVE_RULES_FLAG] === true &&
+    bulk.ruleGameGuid !== null &&
+    ((canUseStorage && moveTargets.length > 0) || bulk.targetCollections.length > 0);
   const unmatchedCount = unmatchedActions?.count ?? 0;
   const manapool = useManapoolActions();
   const tagOptions = cardTagsFor(
@@ -125,6 +132,19 @@ export function CardBulkActionsSheet({
                 title={t("storage.moveToCollection")}
                 disabled={bulk.isPending}
                 onPress={() => setPicker("collection")}
+              />
+            ) : null}
+            {canMoveByRules ? (
+              <ListRow
+                icon="rules"
+                title={t("moveRules.title")}
+                disabled={bulk.isPending}
+                onPress={() =>
+                  choose(() => {
+                    setBulkMoveSelection({ references, storageLocationGuid, onFinished });
+                    router.push(BULK_MOVE_ROUTE);
+                  })
+                }
               />
             ) : null}
             {storageLocationGuid ? (

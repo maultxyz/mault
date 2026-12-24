@@ -223,6 +223,7 @@ export function StorageCardSelectionBar({
       <MoveToLocationDialog
         open={moveOpen}
         count={selectedCount}
+        scanIds={selectedScanIds}
         excludedLocationGuid={location.guid}
         isMoving={bulkActions.isUpdating}
         showLocations={!storageLocked}
@@ -230,6 +231,7 @@ export function StorageCardSelectionBar({
         onOpenChange={setMoveOpen}
         onMove={moveSelected}
         onMoveToCollection={moveSelectedToCollection}
+        onMovedByRules={onClear}
       />
 
       <DeleteDialog

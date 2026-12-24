@@ -30,6 +30,7 @@ import { setCollectionCardsConditionRoute } from "./cards-set-condition";
 import { setCollectionCardsFoilTypeRoute } from "./cards-set-foil";
 import { collectionCardPositionRoute } from "./cards-position";
 import { removeBulkCollectionCardsRoute } from "./cards-remove-bulk";
+import { moveCardsByRulesRoute } from "./cards-move-by-rules";
 import { moveCollectionCardsToCollectionRoute } from "./cards-move-to-collection";
 import { collectionCardsCountRoute } from "./cards-count";
 import { collectionCardsScanTimelineRoute } from "./cards-scan-timeline";
@@ -88,6 +89,7 @@ const router = new Hono<AppEnv>()
   .route("/", clearCollectionCardsRoute)
   .route("/", removeBulkCollectionCardsRoute)
   .route("/", moveCollectionCardsToCollectionRoute)
+  .route("/", moveCardsByRulesRoute)
   .route("/", markCollectionCardsDownloadedRoute)
   .route("/", setCollectionCardsConditionRoute)
   .route("/", setCollectionCardsFoilTypeRoute)

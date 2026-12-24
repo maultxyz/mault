@@ -1,0 +1,80 @@
+import { Button } from "@/components/ui/button";
+import { useRetryBulkJob } from "@/features/bulk-jobs/api/use-retry-bulk-job";
+import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
+import { bulkJobPath } from "@/features/bulk-jobs/lib/bulk-job-path";
+import type { BulkJobActionsProps } from "@/lib/interfaces/bulk-jobs";
+import {
+  bulkJobLabel,
+  canDismissFailedBulkJob,
+  finishedBulkJobCount,
+} from "@magic-vault/shared";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+export function StoppedBulkJobActions({ job, onDismiss }: BulkJobActionsProps) {
+  const { t } = useTranslation("common");
+  const { isRetrying, retry } = useRetryBulkJob(job.guid);
+  const task = t(`bulkJobs.task.${bulkJobLabel(job)}`, {
+    name: job.subjectName,
+    target: job.targetName ?? "",
+  });
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <Button
+        variant="outline"
+        disabled={isRetrying}
+        aria-label={t("bulkJobs.tray.retryFor", { task })}
+        onClick={() => void retry()}
+      >
+        {t("bulkJobs.retry")}
+      </Button>
+      {canDismissFailedBulkJob(job) && (
+        <Button variant="ghost" aria-label={t("bulkJobs.tray.dismissFor", { task })} onClick={onDismiss}>
+          {t("bulkJobs.tray.dismiss")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobActionsProps) {
+  const { t } = useTranslation("common");
+  const undoReprice = useUndoReprice();
+  const task = t(`bulkJobs.finished.${bulkJobLabel(job)}`, {
+    name: job.subjectName,
+    target: job.targetName ?? "",
+  });
+  const path = bulkJobPath(job);
+  const { undoRunId } = job;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {path && (
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link to={path} aria-label={t("bulkJobs.tray.openFor", { task })} />}
+          onClick={onOpen}
+        >
+          {t("bulkJobs.open")}
+        </Button>
+      )}
+      {undoRunId && (
+        <Button
+          variant="outline"
+          disabled={undoReprice.isPending}
+          onClick={() =>
+            undoReprice.mutate(
+              { runId: undoRunId, changedCount: finishedBulkJobCount(job) },
+              { onSuccess: onDismiss },
+            )
+          }
+        >
+          {t("bulkJobs.tray.undo")}
+        </Button>
+      )}
+      <Button variant="ghost" aria-label={t("bulkJobs.tray.dismissFor", { task })} onClick={onDismiss}>
+        {t("bulkJobs.tray.dismiss")}
+      </Button>
+    </div>
+  );
+}

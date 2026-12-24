@@ -18,6 +18,7 @@ import type {
   EmptyBinOptions,
   FieldMeta,
   FieldOption,
+  Game,
   PickList,
   PickListInput,
   PlayingCard,
@@ -375,6 +376,7 @@ export interface PresetActionDialogsProps {
 }
 
 export interface RuleLogicBuilderProps {
+  emptyMessage?: string;
   group: BinRuleGroup;
   onChange: (group: BinRuleGroup) => void;
   openConditionId: string | null;
@@ -608,6 +610,17 @@ export interface MultiValueComboboxProps {
   options: FieldOption[];
   value: string[];
   onChange: (value: string[]) => void;
+}
+
+export interface RuleFieldScope {
+  fieldDefinitions: FieldMeta[];
+  cardLanguage: string | undefined;
+}
+
+export interface GameRuleFieldOptions {
+  game: Game | null | undefined;
+  matchedGameOptions?: FieldOption[];
+  languageUnavailableReason?: string;
 }
 
 export interface RulePreviewCard {

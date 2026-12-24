@@ -1502,6 +1502,10 @@
       "queuedOperations": {
         "name": "Queue and notices for large operations",
         "description": "Large repricing (and undoing it), card imports and taking cards out of storage join the same queue as background bulk actions. Everyone gets a list of background work in their notifications, and the person who started it gets a notice and a push notification when it finishes or stops. Needs Background bulk actions."
+      },
+      "bulkMoveRules": {
+        "name": "Move cards by rules",
+        "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
       }
     },
     "rolloutAge": {

@@ -4802,6 +4802,33 @@
       "language": "Sprache"
     }
   },
+  "moveRules": {
+    "title": "Nach Regeln verschieben",
+    "target": "Verschieben nach",
+    "choose": "Ort wählen",
+    "search": "Lagerorte und Sammlungen suchen",
+    "failed": "Die Karten konnten nicht verschoben werden. Versuche es erneut.",
+    "leave": "Deine Regeln wurden noch nicht verwendet. Beim Verlassen gehen sie verloren.",
+    "description": "Jede Karte folgt der ersten Regel, die auf sie zutrifft. Die Beispiele zeigen deine neuesten Karten.",
+    "rule": "Regel {{number}}",
+    "moveUp": "Regel {{number}} nach oben",
+    "moveDown": "Regel {{number}} nach unten",
+    "remove": "Regel {{number}} entfernen",
+    "add": "Regel hinzufügen",
+    "everythingElse": "Alles andere",
+    "stay": "Bleiben, wo sie sind",
+    "moved_one": "{{count}} Karte verschoben",
+    "moved_other": "{{count}} Karten verschoben",
+    "preview": {
+      "landsHere_one": "{{count}} deiner letzten {{total}} Karten käme hierhin",
+      "landsHere_other": "{{count}} deiner letzten {{total}} Karten kämen hierhin",
+      "none": "Keine deiner letzten {{total}} Karten käme hierhin.",
+      "noCards": "Es gibt keine neuesten Karten als Beispiel.",
+      "more": "und {{count}} weitere",
+      "loadFailed": "Deine neuesten Karten konnten nicht geladen werden."
+    },
+    "submit": "Karten verschieben"
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} Karte ausgewählt",
     "selectedCount_other": "{{count}} Karten ausgewählt",
@@ -4887,6 +4914,8 @@
     "ledStepsTooLong": "Die Schritte dürfen insgesamt höchstens {{max}} Sekunden dauern.",
     "clipRequired": "Wähle einen Soundclip.",
     "conditionsRequired": "Füge mindestens eine Bedingung hinzu.",
+    "conditionValuesRequired": "Fülle jede Bedingung aus oder entferne sie.",
+    "moveTargetRequired": "Wähle, wohin diese Karten kommen.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "currentPasswordRequired": "Gib dein aktuelles Passwort ein.",
     "passwordTooShort": "Muss mindestens {{min}} Zeichen lang sein.",
@@ -8068,6 +8097,7 @@
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert",
       "cardsToLocation": "Karten werden in {{name}} eingelagert",
       "cardsFromLocation": "Karten werden ausgelagert",
+      "moveByRules": "Karten werden nach Regeln verschoben",
       "csvImport": "Karten werden in {{name}} importiert",
       "reprice": "Karten werden neu bepreist",
       "repriceUndo": "Neubepreisung wird rückgängig gemacht"
@@ -8085,6 +8115,7 @@
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert: {{percent}} %",
       "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %",
       "cardsFromLocation": "Karten werden ausgelagert: {{percent}} %",
+      "moveByRules": "Karten werden nach Regeln verschoben: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
       "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
@@ -8102,6 +8133,7 @@
       "collectionToLocation": "Wird eingelagert: {{percent}} %",
       "cardsToLocation": "Wird eingelagert: {{percent}} %",
       "cardsFromLocation": "Wird entfernt: {{percent}} %",
+      "moveByRules": "Wird verschoben: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
       "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
@@ -8119,6 +8151,7 @@
       "collectionToLocation": "Alle Karten aus {{target}} kommen in Scan-Reihenfolge nach {{name}}.",
       "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}.",
       "cardsFromLocation": "Die ausgewählten Karten werden aus ihren Lagerorten genommen.",
+      "moveByRules": "Jede ausgewählte Karte kommt an den Ort, den deine Regeln vorgeben.",
       "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
       "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
       "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
@@ -8136,6 +8169,7 @@
       "collectionToLocation": "{{target}} in {{name}} eingelagert",
       "cardsToLocation": "Karten in {{name}} eingelagert",
       "cardsFromLocation": "Karten ausgelagert",
+      "moveByRules": "Karten nach Regeln verschoben",
       "csvImport": "Karten in {{name}} importiert",
       "reprice": "Neubepreisung fertig",
       "repriceUndo": "Neubepreisung rückgängig gemacht"
