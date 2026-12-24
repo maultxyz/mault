@@ -39,7 +39,7 @@ export function toScanStats(
     ),
     colors: [...aggregate.colors]
       .sort((a, b) => b.count - a.count)
-      .map(({ key, count }) => ({ key, ...colorSwatch(key), count })),
+      .map(({ key, count }) => ({ key, ...colorSwatch(key, gameKey), count })),
     foilTypes: [...aggregate.foilTypes]
       .sort((a, b) => b.count - a.count)
       .map(({ key, count }) => ({ key, label: key, count })),

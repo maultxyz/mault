@@ -92,7 +92,7 @@ import {
 } from "../../lib/card-price-sql";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
 import { isListedOnMarketplaceSql } from "../../lib/marketplace-listings";
-import { cardColorFilterSql, cardFieldConditionsSql } from "../../lib/card-field-filter-sql";
+import { cardColorCountsSql, cardColorFilterSql, cardFieldConditionsSql } from "../../lib/card-field-filter-sql";
 import {
   CARD_CATALOG_ALIAS,
   CATALOG_CC_ALIAS_COLUMNS,
@@ -1142,9 +1142,7 @@ function cardStatsJsonSql(source: SQL): SQL {
     ),
     'colors', (
       SELECT COALESCE(json_agg(c), '[]'::json) FROM (
-        SELECT color AS key, count(*)::int AS count
-        FROM ${source}, jsonb_array_elements_text(colors) AS color
-        GROUP BY color
+        ${cardColorCountsSql(source)}
       ) c
     ),
     'foilTypes', (

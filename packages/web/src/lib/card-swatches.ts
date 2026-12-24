@@ -33,7 +33,7 @@ export function raritySwatch(
   return { tier: null, bg, textClass: textClassFor(bg) };
 }
 
-export function colorSwatch(key: string): Swatch & { label: string } {
-  const { label, hex } = cardColorSwatch(key);
+export function colorSwatch(key: string, gameKey?: string | null): Swatch & { label: string } {
+  const { label, hex } = cardColorSwatch(key, gameKey);
   return { label, bg: hex, textClass: textClassFor(hex) };
 }
