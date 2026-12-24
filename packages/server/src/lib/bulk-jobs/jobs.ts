@@ -65,6 +65,7 @@ export function toBulkJob(row: BulkJobRow): BulkJob {
     totalCount: row.totalCount,
     hasFailed: row.status === "failed",
     startedByUserId: bulkJobStarterUserId(row.actor),
+    queuedAt: row.createdAt.toISOString(),
     ...planOutcome(row),
   };
 }
@@ -84,6 +85,7 @@ export const bulkJobRowColumns = {
   totalCount: bulkJobs.totalCount,
   totals: bulkJobs.totals,
   status: bulkJobs.status,
+  createdAt: bulkJobs.createdAt,
 };
 
 export async function createBulkJob(tx: Transaction, input: NewBulkJob): Promise<BulkJobRow> {

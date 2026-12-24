@@ -21,7 +21,8 @@
     "developer": "Watch API usage, clear caches and test error reporting.",
     "whatsNew": "Write the highlights people see after they sign in.",
     "featureFlags": "Choose who gets each new feature.",
-    "reports": "Review what shops report about their guests."
+    "reports": "Review what shops report about their guests.",
+    "queues": "See what's waiting, running or stopped across every organization."
   },
   "pageGroups": {
     "gamesAndActivity": "Games and activity",
@@ -44,7 +45,8 @@
     "developer": "Developer",
     "whatsNew": "What's new",
     "featureFlags": "Feature flags",
-    "reports": "Reports"
+    "reports": "Reports",
+    "queues": "Queues"
   },
   "kitTest": {
     "board": {
@@ -1562,6 +1564,41 @@
     "sources": {
       "tradeOffer": "Trade offer",
       "cardReservationRequest": "Reservation"
+    }
+  },
+  "queues": {
+    "loadFailed": "Couldn't load the queues.",
+    "refresh": "Refresh",
+    "unknownStarter": "Not recorded",
+    "showingFirst": "Showing the first {{shown}} of {{total}}.",
+    "columns": {
+      "status": "Status",
+      "organization": "Organization",
+      "task": "Task",
+      "progress": "Progress",
+      "startedBy": "Started by",
+      "queuedAt": "Added",
+      "updatedAt": "Last progress",
+      "repriced": "Cards repriced",
+      "attempts": "Tries",
+      "pricesFrom": "Prices from",
+      "endedAt": "Ended"
+    },
+    "tasks": {
+      "heading": "Background tasks",
+      "description": "Large operations people started. Each organization runs one at a time, and finished tasks leave this list.",
+      "empty": "No background tasks right now"
+    },
+    "priceSync": {
+      "heading": "Nightly price sync",
+      "description": "Each organization's repricing, price warnings and value history after the latest price sync. In progress also covers the few minutes before another try.",
+      "empty": "No price sync has queued any organization yet",
+      "status": {
+        "failed": "Failed",
+        "running": "In progress",
+        "waiting": "Waiting",
+        "finished": "Finished"
+      }
     }
   }
 }

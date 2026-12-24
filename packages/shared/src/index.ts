@@ -311,6 +311,8 @@ export * from "./intake-offers";
 export * from "./bulk-jobs";
 export * from "./interfaces/bulk-jobs.interface";
 export * from "./constants/bulk-jobs.constant";
+export * from "./constants/queue-overview.constant";
+export * from "./interfaces/queue-overview.interface";
 export * from "./business-overview";
 export * from "./card-pricing";
 export * from "./pricing-rules";

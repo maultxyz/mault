@@ -24,13 +24,14 @@ export interface BackgroundTasksTraySectionProps {
 
 export interface BulkJobTrayRowProps {
   job: BulkJob;
+  detail?: string;
   onDismiss: () => void;
 }
 
 export interface BulkJobNoticeTrayRowProps {
   notice: BulkJobNotice;
   onDismiss: () => void;
-  onNavigate: () => void;
+  onOpen?: () => void;
 }
 
 export interface RepriceToUndo {

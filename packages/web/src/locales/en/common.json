@@ -128,7 +128,9 @@
     "health": "Health",
     "healthOk": "All systems normal",
     "healthOkTooltip": "The database is reachable. Click for details.",
-    "healthChecking": "Checking service status…"
+    "healthChecking": "Checking service status…",
+    "bulkJobWithOthers_one": "{{status}} · {{count}} more",
+    "bulkJobWithOthers_other": "{{status}} · {{count}} more"
   },
   "appVersion": {
     "outdatedBanner": "A new version of Mault is available.",
@@ -1302,6 +1304,28 @@
       "undoFailed": "Couldn't undo the reprice. Try again.",
       "pricesChanged_one": "{{count}} price changed.",
       "pricesChanged_other": "{{count}} prices changed."
+    },
+    "page": {
+      "title": "Background tasks",
+      "description": "Large operations waiting, running or finished in your organization.",
+      "seeAll": "See all background tasks",
+      "loadFailed": "Couldn't load background tasks.",
+      "empty": "Nothing in the queue",
+      "emptyDescription": "Large operations, like repricing or importing thousands of cards, show up here while they run.",
+      "status": {
+        "running": "Running",
+        "waiting": "Waiting",
+        "stopped": "Stopped",
+        "finished": "Finished"
+      },
+      "statusCount": "{{status}} ({{total}})",
+      "finishedDescription": "Tasks you started. They stay for {{days}} days or until you dismiss them.",
+      "startedBy": "Started by {{name}}",
+      "startedByYou": "Started by you",
+      "queuedAt": "Added {{time}}",
+      "next": "Next in line",
+      "ahead_one": "{{count}} task ahead",
+      "ahead_other": "{{count}} tasks ahead"
     }
   },
   "sorterModelVisibility": {

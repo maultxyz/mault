@@ -26,6 +26,7 @@ import {
   PRICING_CHANGES_TAB,
   PRICING_UPDATES_TAB,
 } from "@/lib/constants/business";
+import { BACKGROUND_TASKS_PATHNAME } from "@/lib/constants/bulk-jobs";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
 import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { useSession } from "@/lib/auth/session";
@@ -215,6 +216,10 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
           const href = bulkJobHref(job);
           closeSheet();
           if (href) router.push(href);
+        }}
+        onOpenBackgroundTasks={() => {
+          closeSheet();
+          router.push(BACKGROUND_TASKS_PATHNAME);
         }}
         alerts={alerts}
         tradeOffers={tradeOffers}

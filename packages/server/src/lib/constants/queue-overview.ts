@@ -1,0 +1,1 @@
+export const QUEUE_OVERVIEW_MAX_ROWS = 200;

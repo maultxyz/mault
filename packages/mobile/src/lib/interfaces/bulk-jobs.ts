@@ -8,6 +8,10 @@ export interface BulkJobSectionsProps {
   subjectGuid: string | null | undefined;
 }
 
+export interface BulkJobsQueryInput {
+  refetchesOnMount?: boolean;
+}
+
 export interface BackgroundTasks {
   jobs: BulkJob[];
   notices: BulkJobNotice[];
@@ -18,10 +22,12 @@ export interface BackgroundTasks {
 export interface BackgroundTasksAlertsProps {
   tasks: BackgroundTasks;
   onOpenJob: (job: BulkJob) => void;
+  onSeeAll: () => void;
 }
 
 export interface BulkJobAlertProps {
   job: BulkJob;
+  detail?: string;
   onDismiss: () => void;
 }
 

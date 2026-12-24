@@ -21,7 +21,8 @@
     "developer": "Suivez l'utilisation de l'API, videz les caches et testez le signalement des erreurs.",
     "whatsNew": "Rédigez les nouveautés affichées après la connexion.",
     "featureFlags": "Choisissez qui reçoit chaque nouvelle fonctionnalité.",
-    "reports": "Examinez ce que les boutiques signalent sur leurs invités."
+    "reports": "Examinez ce que les boutiques signalent sur leurs invités.",
+    "queues": "Voyez ce qui attend, tourne ou s'est arrêté dans toutes les organisations."
   },
   "pageGroups": {
     "gamesAndActivity": "Jeux et activité",
@@ -44,7 +45,8 @@
     "developer": "Développeur",
     "whatsNew": "Nouveautés",
     "featureFlags": "Feature flags",
-    "reports": "Signalements"
+    "reports": "Signalements",
+    "queues": "Files d'attente"
   },
   "kitTest": {
     "board": {
@@ -1562,6 +1564,41 @@
     "sources": {
       "tradeOffer": "Offre d'échange",
       "cardReservationRequest": "Réservation"
+    }
+  },
+  "queues": {
+    "loadFailed": "Impossible de charger les files d'attente.",
+    "refresh": "Actualiser",
+    "unknownStarter": "Non enregistré",
+    "showingFirst": "Affichage des {{shown}} premières sur {{total}}.",
+    "columns": {
+      "status": "Statut",
+      "organization": "Organisation",
+      "task": "Tâche",
+      "progress": "Progression",
+      "startedBy": "Lancée par",
+      "queuedAt": "Ajoutée",
+      "updatedAt": "Dernière progression",
+      "repriced": "Cartes recalculées",
+      "attempts": "Essais",
+      "pricesFrom": "Prix du",
+      "endedAt": "Fin"
+    },
+    "tasks": {
+      "heading": "Tâches en arrière-plan",
+      "description": "Les grandes opérations lancées par les utilisateurs. Chaque organisation en exécute une à la fois, et les tâches terminées quittent cette liste.",
+      "empty": "Aucune tâche en arrière-plan pour le moment"
+    },
+    "priceSync": {
+      "heading": "Synchronisation nocturne des prix",
+      "description": "Le recalcul, les alertes de prix et l'historique de valeur de chaque organisation après la dernière synchronisation. En cours comprend aussi les minutes avant un nouvel essai.",
+      "empty": "Aucune synchronisation n'a encore mis d'organisation en file",
+      "status": {
+        "failed": "Échec",
+        "running": "En cours",
+        "waiting": "En attente",
+        "finished": "Terminée"
+      }
     }
   }
 }

@@ -8150,6 +8150,28 @@
       "undoFailed": "Impossible d'annuler le recalcul. Réessayez.",
       "pricesChanged_one": "{{count}} prix modifié.",
       "pricesChanged_other": "{{count}} prix modifiés."
+    },
+    "page": {
+      "title": "Tâches en arrière-plan",
+      "description": "Les grandes opérations en attente, en cours ou terminées dans votre organisation.",
+      "seeAll": "Voir toutes les tâches en arrière-plan",
+      "loadFailed": "Impossible de charger les tâches en arrière-plan.",
+      "empty": "Rien dans la file d'attente",
+      "emptyDescription": "Les grandes opérations, comme le recalcul des prix ou l'import de milliers de cartes, s'affichent ici pendant leur exécution.",
+      "status": {
+        "running": "En cours",
+        "waiting": "En attente",
+        "stopped": "Arrêtée",
+        "finished": "Terminée"
+      },
+      "statusCount": "{{status}} ({{total}})",
+      "finishedDescription": "Les tâches que vous avez lancées. Elles restent {{days}} jours ou jusqu'à ce que vous les masquiez.",
+      "startedBy": "Lancée par {{name}}",
+      "startedByYou": "Lancée par vous",
+      "queuedAt": "Ajoutée : {{time}}",
+      "next": "Prochaine à passer",
+      "ahead_one": "{{count}} tâche avant",
+      "ahead_other": "{{count}} tâches avant"
     }
   },
   "lookingFor": {
