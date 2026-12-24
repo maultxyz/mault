@@ -714,6 +714,7 @@
       "anyGroup": "Eine davon muss zutreffen",
       "newQuestion": "Neue Regel",
       "emptyQuestion": "Dieses Fach hat noch keine Regel, daher landen hier keine Karten.",
+      "noConditions": "Noch keine Bedingungen. Füge eine hinzu, um festzulegen, auf welche Karten diese Regel zutrifft.",
       "noRule": "Noch keine Regel",
       "addGroup": "Gruppe hinzufügen",
       "addGroupTo": "Gruppe zu dieser Regel hinzufügen",

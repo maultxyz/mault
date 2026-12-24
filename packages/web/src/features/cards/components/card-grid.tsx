@@ -947,41 +947,35 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     [selectedIds],
   );
   const handleMoveSelected = useCallback(
-    (locationGuid: string, scanIds?: string[]) =>
+    (locationGuid: string) =>
       moveCards({
         guid: locationGuid,
-        scanIds: scanIds ?? Array.from(selectedIds),
+        scanIds: Array.from(selectedIds),
         collectionGuid,
       }),
     [moveCards, selectedIds, collectionGuid],
   );
   const handleMoveSelectedToCollection = useCallback(
-    async (targetCollectionGuid: string, scanIds?: string[]) => {
+    async (targetCollectionGuid: string) => {
       const moved = await moveToCollection(
-        scanIds ?? Array.from(selectedIds),
+        Array.from(selectedIds),
         targetCollectionGuid,
       );
-      if (moved && !scanIds) setSelectedIds(new Set());
+      if (moved) setSelectedIds(new Set());
       return moved;
     },
     [moveToCollection, selectedIds, setSelectedIds],
   );
 
-  const deselectCards = useCallback(
-    (scanIds: string[]) =>
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        for (const id of scanIds) next.delete(id);
-        return next;
-      }),
-    [setSelectedIds],
-  );
-
   const handleDeleteExported = useCallback(() => {
     if (!exportedScanIds) return;
     deleteCards(exportedScanIds);
-    deselectCards(exportedScanIds);
-  }, [exportedScanIds, deleteCards, deselectCards]);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const id of exportedScanIds) next.delete(id);
+      return next;
+    });
+  }, [exportedScanIds, deleteCards, setSelectedIds]);
 
   const handleBulkDelete = useCallback(() => {
     deleteCards(Array.from(selectedIds));
@@ -1764,7 +1758,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         onOpenChange={setMoveSelectedOpen}
         onMove={handleMoveSelected}
         onMoveToCollection={handleMoveSelectedToCollection}
-        onMovedByRules={deselectCards}
+        onMovedByRules={() => setSelectedIds(new Set())}
       />
 
       <ExportListingDialog {...exportListingPrompt.dialog} />

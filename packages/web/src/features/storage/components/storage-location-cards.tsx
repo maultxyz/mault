@@ -109,12 +109,6 @@ export function StorageLocationCards({
       }),
     [selectedIds, collectionGuidByScanId],
   );
-  const deselectCards = (scanIds: string[]) =>
-    setSelectedIds((previous) => {
-      const next = new Set(previous);
-      for (const scanId of scanIds) next.delete(scanId);
-      return next;
-    });
   useHotkeys({
     clearSelection: selectedIds.size > 0 ? clearSelection : undefined,
   });
@@ -328,7 +322,6 @@ export function StorageLocationCards({
           location={location}
           selectedReferences={selectedReferences}
           onClear={clearSelection}
-          onDeselect={deselectCards}
         />
       )}
     </div>

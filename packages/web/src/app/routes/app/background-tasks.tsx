@@ -17,8 +17,8 @@ export default function BackgroundTasksPage() {
         <MobilePageHeader title={title} subtitle={description} backTo={MOBILE_ACCOUNT_PATH} />
       )}
       <div className={cn("min-h-0 w-full flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
-        {!isMobile && <PageHeader title={title} description={description} maxWidthClassName="max-w-2xl" />}
-        <div className="mx-auto flex w-full max-w-2xl flex-col p-4 md:px-3 md:py-2">
+        {!isMobile && <PageHeader title={title} description={description} spansFullWidth />}
+        <div className="flex w-full flex-col p-4 md:px-3 md:py-2">
           <BackgroundTasksList />
         </div>
       </div>

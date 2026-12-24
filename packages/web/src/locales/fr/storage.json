@@ -183,7 +183,7 @@
   "moveRules": {
     "useRules": "Utiliser des règles",
     "useRulesDescription": "Envoyez les cartes à différents endroits selon leurs caractéristiques.",
-    "description": "Chaque carte suit la première règle qui lui correspond. Vous voyez combien de cartes vont où avant tout déplacement.",
+    "description": "Chaque carte suit la première règle qui lui correspond. Les exemples utilisent vos cartes les plus récentes.",
     "rule": "Règle {{number}}",
     "conditions": "Conditions de la règle {{number}}",
     "moveUp": "Monter la règle {{number}}",
@@ -192,15 +192,18 @@
     "add": "Ajouter une règle",
     "everythingElse": "Tout le reste",
     "stay": "Restent où elles sont",
-    "check": "Vérifier les cartes",
-    "checkFailed": "Impossible de vérifier les cartes avec vos règles. Réessayez.",
-    "planLabel": "Où vont les cartes",
-    "cardCount_one": "{{count}} carte",
-    "cardCount_other": "{{count}} cartes",
-    "nothingMoves": "Aucune carte ne serait déplacée avec ces règles.",
-    "back": "Retour aux règles",
-    "moveCount_one": "Déplacer {{count}} carte",
-    "moveCount_other": "Déplacer {{count}} cartes"
+    "failed": "Impossible de déplacer les cartes. Réessayez.",
+    "moved_one": "{{count}} carte déplacée",
+    "moved_other": "{{count}} cartes déplacées",
+    "preview": {
+      "title": "Exemple avec des cartes récentes",
+      "landsHere_one": "{{count}} de vos {{total}} dernières cartes irait ici",
+      "landsHere_other": "{{count}} de vos {{total}} dernières cartes iraient ici",
+      "none": "Aucune de vos {{total}} dernières cartes n'irait ici.",
+      "noCards": "Aucune carte récente à montrer en exemple.",
+      "more": "et {{count}} de plus",
+      "loadFailed": "Impossible de charger vos cartes récentes."
+    }
   },
   "pickList": {
     "open": "Liste de collecte",

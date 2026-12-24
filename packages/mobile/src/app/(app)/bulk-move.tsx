@@ -1,18 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useDeferredValue, useMemo, useState } from "react";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
   BULK_MOVE_RULES_MAX,
   BULK_MOVE_STAY_TARGET,
   bulkMoveRulesFormSchema,
-  collectionGuidFromMoveTarget,
   collectionMoveTarget,
-  planBulkMove,
-  type BulkMovePlan,
+  previewMoveRules,
   type BulkMoveRulesFormValues,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
@@ -29,14 +27,16 @@ import { SelectField } from "@/components/ui/select-field";
 import { Surface } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast-provider";
 import { useMoveRuleFields } from "@/features/cards/api/use-move-rule-fields";
-import { useRunBulkMoves } from "@/features/cards/api/use-run-bulk-moves";
+import { useMoveByRules } from "@/features/cards/api/use-move-by-rules";
+import { useMoveRulesSample } from "@/features/cards/api/use-move-rules-sample";
+import { MoveRulePreview } from "@/features/cards/components/move-rule-preview";
 import { readBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { RuleGroupEditor } from "@/features/rules/components/rule-group-editor";
 import { emptyRules } from "@/features/rules/lib/rules";
 import { useLeaveGuard } from "@/features/settings/lib/use-leave-guard";
-import { splitCardsByMoveRules, storageLocationsQueryOptions } from "@/features/storage/api/storage";
+import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
@@ -51,13 +51,12 @@ export default function BulkMoveScreen() {
   const { showToast } = useToast();
   const orgId = useActiveOrgId();
   const [selection] = useState(readBulkMoveSelection);
-  const [plan, setPlan] = useState<BulkMovePlan | null>(null);
   const [editedTarget, setEditedTarget] = useState<"fallbackTarget" | `rules.${number}.target` | null>(null);
   const billing = useQuery(billingQueryOptions(orgId));
   const canUseStorage = !!billing.data && billing.data.storage !== false;
   const collections = useQuery(collectionsQueryOptions(orgId));
   const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage));
-  const runMoves = useRunBulkMoves(selection);
+  const moveByRules = useMoveByRules(selection);
 
   const sourceCollections = useMemo(() => {
     const sourceGuids = new Set(selection?.references.map((reference) => reference.collectionGuid));
@@ -90,54 +89,44 @@ export default function BulkMoveScreen() {
   const { fields, append, remove, move } = useFieldArray({ control: form.control, name: "rules", keyName: "fieldKey" });
   const { errors, isDirty } = form.formState;
   const { leaveWithoutGuard } = useLeaveGuard({
-    isGuarded: isDirty || runMoves.isPending,
+    isGuarded: isDirty || moveByRules.isPending,
     title: t("common.discardTitle"),
     description: t("moveRules.leave"),
     stayLabel: t("common.keepEditing"),
     leaveLabel: t("common.discard"),
   });
 
-  const checkCards = useMutation({
-    mutationFn: async (values: BulkMoveRulesFormValues) => {
-      const split = await splitCardsByMoveRules({
-        scanIds: (selection?.references ?? []).map((reference) => reference.scanId),
-        rules: values.rules.map((rule) => rule.rules),
-      });
-      return planBulkMove(split, values);
-    },
-    onSuccess: setPlan,
-    onError: (error) =>
-      showToast({ message: errorMessageWithReason(t("moveRules.checkFailed"), error, t), tone: "destructive" }),
-  });
+  const sourceCollectionGuids = useMemo(
+    () => [...new Set(selection?.references.map((reference) => reference.collectionGuid))],
+    [selection],
+  );
+  const sample = useMoveRulesSample(sourceCollectionGuids);
+  const watchedRules = useDeferredValue(useWatch({ control: form.control, name: "rules" }));
+  const preview = useMemo(
+    () => previewMoveRules(sample.cards, watchedRules.map((rule) => rule.rules), fieldDefinitions),
+    [sample.cards, watchedRules, fieldDefinitions],
+  );
 
-  const run = ({ moves, stayingCount }: BulkMovePlan) =>
-    runMoves.mutate(moves, {
-      onSuccess: ({ remainingMoves, hasMoved, isQueued, error }) => {
-        if (hasMoved) selection?.onFinished();
-        if (error) {
-          showToast({ message: errorMessageWithReason(t("moveRules.failed"), error, t), tone: "destructive" });
+  const submit = form.handleSubmit((values) =>
+    moveByRules.mutate(values, {
+      onSuccess: (result) => {
+        if (!result) return;
+        if (!result.queuedJob) {
+          showToast({ message: t("moveRules.moved", { count: result.moved }), tone: "success" });
         }
-        if (remainingMoves.length > 0) {
-          setPlan({ moves: remainingMoves, stayingCount });
-          return;
-        }
-        if (!isQueued) showToast({ message: t("moveRules.done"), tone: "success" });
+        selection?.onFinished();
         leaveWithoutGuard();
       },
-    });
-
-  const hasStartedMoving = !!plan && !!runMoves.data?.hasMoved;
-  const goBack = () => {
-    if (plan && !hasStartedMoving && !runMoves.isPending) setPlan(null);
-    else router.back();
-  };
-  const movingCount = plan?.moves.reduce((total, { scanIds }) => total + scanIds.length, 0) ?? 0;
+      onError: (error) =>
+        showToast({ message: errorMessageWithReason(t("moveRules.failed"), error, t), tone: "destructive" }),
+    }),
+  );
   const loadError = collections.isError && !collections.data ? collections : locations.isError && !locations.data ? locations : null;
   const isLoading = collections.isPending || billing.isPending || (canUseStorage && locations.isPending);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("moveRules.title")} onBack={goBack} />
+      <PageHeader title={t("moveRules.title")} onBack={() => router.back()} />
       {loadError ? (
         <QueryErrorState
           error={loadError.error}
@@ -148,52 +137,14 @@ export default function BulkMoveScreen() {
         <PinnedActionsLayout>
           <ListSkeleton rows={3} hasTrailing={false} />
         </PinnedActionsLayout>
-      ) : plan ? (
-        <PinnedActionsLayout
-          actions={
-            <>
-              <Button
-                label={t("moveRules.moveCount", { count: movingCount })}
-                loading={runMoves.isPending}
-                disabled={movingCount === 0}
-                onPress={() => run(plan)}
-              />
-              {hasStartedMoving ? null : (
-                <Button
-                  variant="secondary"
-                  label={t("moveRules.back")}
-                  disabled={runMoves.isPending}
-                  onPress={() => setPlan(null)}
-                />
-              )}
-            </>
-          }
-        >
-          <AppText accessibilityLiveRegion="polite" tone="secondary">
-            {movingCount === 0 ? t("moveRules.nothingMoves") : t("moveRules.planLabel")}
-          </AppText>
-          <ListGroup>
-            {plan.moves.map(({ target, scanIds }) => (
-              <ListRow
-                key={target}
-                icon={collectionGuidFromMoveTarget(target) ? "collections" : "storage"}
-                title={targetName(target) ?? ""}
-                value={t("moveRules.cardCount", { count: scanIds.length })}
-              />
-            ))}
-            {plan.stayingCount > 0 ? (
-              <ListRow title={t("moveRules.stay")} value={t("moveRules.cardCount", { count: plan.stayingCount })} />
-            ) : null}
-          </ListGroup>
-        </PinnedActionsLayout>
       ) : (
         <PinnedActionsLayout
           actions={
             <Button
-              label={t("moveRules.check")}
-              loading={checkCards.isPending}
+              label={t("moveRules.submit")}
+              loading={moveByRules.isPending}
               disabled={!selection}
-              onPress={form.handleSubmit((values) => checkCards.mutate(values))}
+              onPress={() => void submit()}
             />
           }
         >
@@ -266,6 +217,12 @@ export default function BulkMoveScreen() {
                     />
                   )}
                 />
+                <MoveRulePreview
+                  cards={preview.cardsByRule[index] ?? []}
+                  total={preview.total}
+                  isLoading={sample.isLoading}
+                  isError={sample.isError}
+                />
               </Surface>
             );
           })}
@@ -288,6 +245,12 @@ export default function BulkMoveScreen() {
                 onPress={() => setEditedTarget("fallbackTarget")}
               />
             )}
+          />
+          <MoveRulePreview
+            cards={preview.unmatchedCards}
+            total={preview.total}
+            isLoading={sample.isLoading}
+            isError={sample.isError}
           />
         </PinnedActionsLayout>
       )}

@@ -4,10 +4,18 @@ import type { BinRuleGroup, StorageLocation } from "@magic-vault/shared";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
-const split = vi.hoisted(() => vi.fn());
+const moveByRules = vi.hoisted(() => vi.fn());
+const sample = vi.hoisted(() => ({
+  cards: [] as unknown[],
+  isLoading: false,
+  isError: false,
+}));
 
-vi.mock("@/features/storage/api/move-rule-split", () => ({
-  splitCardsByMoveRules: split,
+vi.mock("@/features/storage/api/use-move-by-rules", () => ({
+  useMoveByRules: () => moveByRules,
+}));
+vi.mock("@/features/storage/api/use-move-rules-sample", () => ({
+  useMoveRulesSample: () => sample,
 }));
 vi.mock("@/features/bins/api/use-uses-rule-logic-builder", () => ({
   useUsesRuleLogicBuilder: () => true,
@@ -50,25 +58,32 @@ vi.mock("@/features/storage/components/move-target-select", () => ({
   ),
 }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: { count?: number }) =>
+      values?.count === undefined ? key : `${key} ${values.count}`,
+  }),
 }));
 
 const props = (): MoveByRulesFormProps => ({
   scanIds: ["a", "b", "c"],
-  scope: { fieldDefinitions: [], cardLanguage: "en" },
+  sourceCollectionGuids: ["collection"],
+  scope: {
+    fieldDefinitions: [
+      { field: "rarity", path: "rarity", label: "Rarity", type: "string", operators: [] },
+    ] as unknown as MoveByRulesFormProps["scope"]["fieldDefinitions"],
+    cardLanguage: "en",
+  },
   locations: [
     { guid: "box", name: "Box" },
     { guid: "binder", name: "Binder" },
   ] as StorageLocation[],
   showLocations: true,
   collections: [],
-  isMoving: false,
-  onMove: vi.fn(async () => true),
-  onMovedByRules: vi.fn(),
+  onMoved: vi.fn(),
   onClose: vi.fn(),
 });
 
-async function checkCards() {
+function fillForm() {
   fireEvent.click(screen.getByText("fill conditions"));
   fireEvent.change(screen.getByLabelText("moveDialog.targetLabel"), {
     target: { value: "box" },
@@ -76,47 +91,54 @@ async function checkCards() {
   fireEvent.change(screen.getByLabelText("moveRules.everythingElse"), {
     target: { value: "binder" },
   });
-  fireEvent.click(screen.getByText("moveRules.check"));
-  await screen.findByText("moveRules.moveCount");
 }
 
 beforeEach(() => {
-  split.mockReset();
-  split.mockResolvedValue({
-    success: true,
-    data: { scanIdsByRule: [["a"]], unmatchedScanIds: ["b", "c"] },
-  });
+  moveByRules.mockReset();
+  moveByRules.mockResolvedValue(true);
+  sample.cards = [
+    { scanId: "a", card: { name: "Rare card", rarity: "rare" } },
+    { scanId: "b", card: { name: "Common card", rarity: "common" } },
+    { scanId: "c", card: { name: "Other common card", rarity: "common" } },
+  ];
 });
 
-test("an unfinished rule isn't checked", async () => {
+test("an unfinished rule isn't submitted", async () => {
   render(<MoveByRulesForm {...props()} />);
-  fireEvent.click(screen.getByText("moveRules.check"));
+  fireEvent.click(screen.getByText("moveDialog.confirm"));
   expect((await screen.findAllByRole("alert")).length).toBeGreaterThan(0);
-  expect(split).not.toHaveBeenCalled();
+  expect(moveByRules).not.toHaveBeenCalled();
 });
 
-test("nothing moves until the plan is confirmed, then each destination gets its cards", async () => {
+test("the example follows the rules as they are edited", async () => {
+  render(<MoveByRulesForm {...props()} />);
+  expect(screen.getByText("moveRules.preview.landsHere 3")).toBeTruthy();
+  fireEvent.click(screen.getByText("fill conditions"));
+  expect(await screen.findByText("moveRules.preview.landsHere 1")).toBeTruthy();
+  expect(screen.getByText("moveRules.preview.landsHere 2")).toBeTruthy();
+});
+
+test("submitting sends the rules once and closes", async () => {
   const formProps = props();
   render(<MoveByRulesForm {...formProps} />);
-  await checkCards();
-  expect(formProps.onMove).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("moveRules.moveCount"));
+  fillForm();
+  fireEvent.click(screen.getByText("moveDialog.confirm"));
   await waitFor(() => expect(formProps.onClose).toHaveBeenCalled());
-  expect(formProps.onMove).toHaveBeenNthCalledWith(1, "box", ["a"]);
-  expect(formProps.onMove).toHaveBeenNthCalledWith(2, "binder", ["b", "c"]);
-  expect(formProps.onMovedByRules).toHaveBeenCalledWith(["a", "b", "c"]);
+  expect(moveByRules).toHaveBeenCalledTimes(1);
+  expect(moveByRules.mock.calls[0][0]).toMatchObject({
+    rules: [{ target: "box" }],
+    fallbackTarget: "binder",
+  });
+  expect(formProps.onMoved).toHaveBeenCalled();
 });
 
-test("a failed destination stays listed and only moved cards are deselected", async () => {
+test("a failed move keeps the rules open", async () => {
+  moveByRules.mockResolvedValue(false);
   const formProps = props();
-  formProps.onMove = vi.fn(async (target: string) => target === "box");
   render(<MoveByRulesForm {...formProps} />);
-  await checkCards();
-  fireEvent.click(screen.getByText("moveRules.moveCount"));
-  await waitFor(() =>
-    expect(formProps.onMovedByRules).toHaveBeenCalledWith(["a"]),
-  );
+  fillForm();
+  fireEvent.click(screen.getByText("moveDialog.confirm"));
+  await waitFor(() => expect(moveByRules).toHaveBeenCalled());
   expect(formProps.onClose).not.toHaveBeenCalled();
-  expect(screen.queryByText("Box")).toBeNull();
-  expect(screen.getByText("Binder")).toBeTruthy();
+  expect(formProps.onMoved).not.toHaveBeenCalled();
 });

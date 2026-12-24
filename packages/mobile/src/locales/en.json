@@ -4803,10 +4803,9 @@
     "target": "Move to",
     "choose": "Choose a place",
     "search": "Search locations and collections",
-    "done": "Cards moved",
-    "failed": "Some cards couldn't be moved. The rest are still listed here.",
+    "failed": "Couldn't move the cards. Try again.",
     "leave": "Your rules haven't been used yet. Leaving discards them.",
-    "description": "Each card goes to the first rule it matches. You see how many cards go where before anything moves.",
+    "description": "Each card goes to the first rule it matches. The examples use your most recent cards.",
     "rule": "Rule {{number}}",
     "moveUp": "Move rule {{number}} up",
     "moveDown": "Move rule {{number}} down",
@@ -4814,15 +4813,17 @@
     "add": "Add rule",
     "everythingElse": "Everything else",
     "stay": "Stay where they are",
-    "check": "Check cards",
-    "checkFailed": "Couldn't check the cards against your rules. Try again.",
-    "planLabel": "Where the cards go",
-    "cardCount_one": "{{count}} card",
-    "cardCount_other": "{{count}} cards",
-    "nothingMoves": "No card would move with these rules.",
-    "back": "Back to rules",
-    "moveCount_one": "Move {{count}} card",
-    "moveCount_other": "Move {{count}} cards"
+    "moved_one": "{{count}} card moved",
+    "moved_other": "{{count}} cards moved",
+    "preview": {
+      "landsHere_one": "{{count}} of your last {{total}} cards would go here",
+      "landsHere_other": "{{count}} of your last {{total}} cards would go here",
+      "none": "None of your last {{total}} cards would go here.",
+      "noCards": "There are no recent cards to show as an example.",
+      "more": "and {{count}} more",
+      "loadFailed": "Couldn't load your recent cards."
+    },
+    "submit": "Move cards"
   },
   "cardBulk": {
     "selectedCount_one": "{{count}} card selected",
@@ -8091,6 +8092,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}",
       "cardsToLocation": "Moving cards to {{name}}",
       "cardsFromLocation": "Taking cards out of storage",
+      "moveByRules": "Moving cards by rules",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
       "repriceUndo": "Undoing a reprice"
@@ -8108,6 +8110,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
       "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
       "cardsFromLocation": "Taking cards out {{percent}}%",
+      "moveByRules": "Moving cards by rules: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing the reprice {{percent}}%"
@@ -8125,6 +8128,7 @@
       "collectionToLocation": "Storing {{percent}}%",
       "cardsToLocation": "Storing {{percent}}%",
       "cardsFromLocation": "Removing {{percent}}%",
+      "moveByRules": "Moving {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing {{percent}}%"
@@ -8142,6 +8146,7 @@
       "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
       "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
       "cardsFromLocation": "Taking the selected cards out of their storage locations.",
+      "moveByRules": "Moving each selected card to the place your rules give it.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
       "repriceUndo": "Putting back the prices from before the reprice."
@@ -8159,6 +8164,7 @@
       "collectionToLocation": "{{target}} stored in {{name}}",
       "cardsToLocation": "Cards stored in {{name}}",
       "cardsFromLocation": "Cards taken out of storage",
+      "moveByRules": "Cards moved by rules",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
       "repriceUndo": "Reprice undone"

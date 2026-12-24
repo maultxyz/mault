@@ -183,7 +183,7 @@
   "moveRules": {
     "useRules": "Use rules",
     "useRulesDescription": "Send cards to different places depending on what they are.",
-    "description": "Each card goes to the first rule it matches. You see how many cards go where before anything moves.",
+    "description": "Each card goes to the first rule it matches. The examples use your most recent cards.",
     "rule": "Rule {{number}}",
     "conditions": "Conditions of rule {{number}}",
     "moveUp": "Move rule {{number}} up",
@@ -192,15 +192,18 @@
     "add": "Add rule",
     "everythingElse": "Everything else",
     "stay": "Stay where they are",
-    "check": "Check cards",
-    "checkFailed": "Couldn't check the cards against your rules. Try again.",
-    "planLabel": "Where the cards go",
-    "cardCount_one": "{{count}} card",
-    "cardCount_other": "{{count}} cards",
-    "nothingMoves": "No card would move with these rules.",
-    "back": "Back to rules",
-    "moveCount_one": "Move {{count}} card",
-    "moveCount_other": "Move {{count}} cards"
+    "failed": "Couldn't move the cards. Try again.",
+    "moved_one": "{{count}} card moved",
+    "moved_other": "{{count}} cards moved",
+    "preview": {
+      "title": "Example with recent cards",
+      "landsHere_one": "{{count}} of your last {{total}} cards would go here",
+      "landsHere_other": "{{count}} of your last {{total}} cards would go here",
+      "none": "None of your last {{total}} cards would go here.",
+      "noCards": "There are no recent cards to show as an example.",
+      "more": "and {{count}} more",
+      "loadFailed": "Couldn't load your recent cards."
+    }
   },
   "pickList": {
     "open": "Pick list",

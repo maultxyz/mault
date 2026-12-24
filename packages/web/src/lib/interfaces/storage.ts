@@ -27,6 +27,7 @@ import type {
   StorageLocationCard,
   StorageLocationSearchResult,
   ScanCheckCard,
+  ScannedCard,
   StorageLocationNameFormValues,
   StorageLocationSeriesInput,
   StorageLocationSeriesResult,
@@ -117,24 +118,33 @@ export interface MoveToLocationDialogProps {
   showLocations?: boolean;
   sourceCollectionGuid?: string | string[];
   onOpenChange: (open: boolean) => void;
-  onMove: (locationGuid: string, scanIds?: string[]) => Promise<boolean>;
-  onMoveToCollection?: (
-    collectionGuid: string,
-    scanIds?: string[],
-  ) => Promise<boolean>;
-  onMovedByRules?: (scanIds: string[]) => void;
+  onMove: (locationGuid: string) => Promise<boolean>;
+  onMoveToCollection?: (collectionGuid: string) => Promise<boolean>;
+  onMovedByRules?: () => void;
 }
 
-export interface MoveByRulesFormProps
-  extends Pick<
-    MoveToLocationDialogProps,
-    "isMoving" | "onMove" | "onMoveToCollection" | "onMovedByRules"
-  > {
+export interface MoveByRulesSource {
   scanIds: string[];
+  sourceCollectionGuids: string[];
+  sourceLocationGuid?: string;
+}
+
+export interface MoveRulesSample {
+  cards: ScannedCard[];
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface MoveRulePreviewProps extends MoveRulesSample {
+  total: number;
+}
+
+export interface MoveByRulesFormProps extends MoveByRulesSource {
   scope: RuleFieldScope;
   locations: StorageLocation[];
   showLocations: boolean;
   collections: Collection[];
+  onMoved?: () => void;
   onClose: () => void;
 }
 
@@ -328,7 +338,6 @@ export interface StorageCardSelectionBarProps {
   location: StorageLocation;
   selectedReferences: StorageLocationCardReference[];
   onClear: () => void;
-  onDeselect: (scanIds: string[]) => void;
 }
 
 export interface StoragePlanDeleteWarningProps {

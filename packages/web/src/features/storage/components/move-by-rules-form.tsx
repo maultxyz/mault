@@ -1,23 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { PrivateName } from "@/components/private-name";
 import { RuleFieldScopeProvider } from "@/features/bins/api/rule-field-scope";
 import { useUsesRuleLogicBuilder } from "@/features/bins/api/use-uses-rule-logic-builder";
 import { RuleConditionsEditor } from "@/features/bins/components/rule-conditions-editor";
-import { splitCardsByMoveRules } from "@/features/storage/api/move-rule-split";
+import { useMoveByRules } from "@/features/storage/api/use-move-by-rules";
+import { useMoveRulesSample } from "@/features/storage/api/use-move-rules-sample";
+import { MoveRulePreview } from "@/features/storage/components/move-rule-preview";
 import { MoveTargetSelect } from "@/features/storage/components/move-target-select";
 import type { MoveByRulesFormProps } from "@/lib/interfaces/storage";
 import { newRuleGroup } from "@/lib/rule-groups";
-import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BULK_MOVE_RULES_MAX,
   BULK_MOVE_STAY_TARGET,
   bulkMoveRulesFormSchema,
-  collectionGuidFromMoveTarget,
-  planBulkMove,
-  type BulkMovePlan,
+  previewMoveRules,
   type BulkMoveRulesFormValues,
 } from "@magic-vault/shared";
 import {
@@ -28,8 +26,8 @@ import {
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
-import { useEffect, useId, useRef, useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useDeferredValue, useId, useMemo } from "react";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 export function MoveByRulesForm({
@@ -38,19 +36,14 @@ export function MoveByRulesForm({
   locations,
   showLocations,
   collections,
-  isMoving,
-  onMove,
-  onMoveToCollection,
-  onMovedByRules,
+  sourceCollectionGuids,
+  sourceLocationGuid,
+  onMoved,
   onClose,
 }: MoveByRulesFormProps) {
   const { t } = useTranslation("storage");
   const formId = useId();
   const usesRuleLogicBuilder = useUsesRuleLogicBuilder();
-  const [plan, setPlan] = useState<BulkMovePlan | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
-  const planRef = useRef<HTMLDivElement>(null);
-  const isShowingPlan = plan !== null;
   const newRule = () => ({
     rules: newRuleGroup(usesRuleLogicBuilder),
     target: "",
@@ -69,121 +62,35 @@ export function MoveByRulesForm({
     keyName: "fieldKey",
   });
 
-  useEffect(() => {
-    if (isShowingPlan) planRef.current?.focus();
-  }, [isShowingPlan]);
-
-  const checkCards = form.handleSubmit(async (values) => {
-    const result = await splitCardsByMoveRules({
-      scanIds,
-      rules: values.rules.map((rule) => rule.rules),
-    }).catch(() => null);
-    if (!result?.success || !result.data) {
-      toast.error(result?.message ?? t("moveRules.checkFailed"));
-      return;
-    }
-    setPlan(planBulkMove(result.data, values));
+  const sample = useMoveRulesSample(sourceCollectionGuids);
+  const watchedRules = useDeferredValue(
+    useWatch({ control: form.control, name: "rules" }),
+  );
+  const preview = useMemo(
+    () =>
+      previewMoveRules(
+        sample.cards,
+        watchedRules.map((rule) => rule.rules),
+        scope.fieldDefinitions,
+      ),
+    [sample.cards, watchedRules, scope.fieldDefinitions],
+  );
+  const moveByRules = useMoveByRules({
+    scanIds,
+    sourceCollectionGuids,
+    sourceLocationGuid,
   });
-
-  const targetOf = (target: string) => {
-    const collectionGuid = collectionGuidFromMoveTarget(target);
-    return collectionGuid
-      ? collections.find((collection) => collection.guid === collectionGuid)
-      : locations.find((location) => location.guid === target);
-  };
-
-  const runMoves = async ({ moves, stayingCount }: BulkMovePlan) => {
-    const movedScanIds: string[] = [];
-    let remainingMoves = moves;
-    setIsRunning(true);
-    try {
-      for (const { target, scanIds: targetScanIds } of moves) {
-        const collectionGuid = collectionGuidFromMoveTarget(target);
-        const hasMoved = collectionGuid
-          ? await onMoveToCollection?.(collectionGuid, targetScanIds)
-          : await onMove(target, targetScanIds);
-        if (!hasMoved) break;
-        movedScanIds.push(...targetScanIds);
-        remainingMoves = remainingMoves.slice(1);
-      }
-    } finally {
-      setIsRunning(false);
-    }
-    if (remainingMoves.length === 0) onClose();
-    else setPlan({ moves: remainingMoves, stayingCount });
-    if (movedScanIds.length > 0) onMovedByRules?.(movedScanIds);
-  };
-
-  if (plan) {
-    const isBusy = isMoving || isRunning;
-    const movingCount = plan.moves.reduce(
-      (total, { scanIds: targetScanIds }) => total + targetScanIds.length,
-      0,
-    );
-    return (
-      <>
-        <div
-          ref={planRef}
-          tabIndex={-1}
-          role="group"
-          aria-label={t("moveRules.planLabel")}
-          className="flex min-h-0 flex-col gap-2 overflow-y-auto outline-none"
-        >
-          {movingCount === 0 && <p>{t("moveRules.nothingMoves")}</p>}
-          <ul className="flex flex-col divide-y divide-border">
-            {plan.moves.map(({ target, scanIds: targetScanIds }) => (
-              <li
-                key={target}
-                className="flex items-center justify-between gap-3 py-2"
-              >
-                <PrivateName
-                  name={targetOf(target)?.name ?? ""}
-                  isPrivate={targetOf(target)?.isPrivate}
-                />
-                <span className="shrink-0">
-                  {t("moveRules.cardCount", { count: targetScanIds.length })}
-                </span>
-              </li>
-            ))}
-            {plan.stayingCount > 0 && (
-              <li className="flex items-center justify-between gap-3 py-2 text-foreground/70">
-                <span>{t("moveRules.stay")}</span>
-                <span className="shrink-0">
-                  {t("moveRules.cardCount", { count: plan.stayingCount })}
-                </span>
-              </li>
-            )}
-          </ul>
-        </div>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={isBusy}
-            onClick={() => setPlan(null)}
-          >
-            {t("moveRules.back")}
-          </Button>
-          <Button
-            disabled={isBusy || movingCount === 0}
-            onClick={() => void runMoves(plan)}
-          >
-            {isBusy ? (
-              <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <IconBox />
-            )}
-            {t("moveRules.moveCount", { count: movingCount })}
-          </Button>
-        </DialogFooter>
-      </>
-    );
-  }
+  const submit = form.handleSubmit(async (values) => {
+    if (!(await moveByRules(values))) return;
+    onClose();
+    onMoved?.();
+  });
 
   return (
     <RuleFieldScopeProvider scope={scope}>
       <form
         id={formId}
-        onSubmit={checkCards}
+        onSubmit={submit}
         className="-mx-4 flex min-h-0 flex-col gap-3 overflow-y-auto px-4"
       >
         <ol className="flex flex-col gap-3">
@@ -267,6 +174,12 @@ export function MoveByRulesForm({
                     </Field>
                   )}
                 />
+                <MoveRulePreview
+                  cards={preview.cardsByRule[index] ?? []}
+                  total={preview.total}
+                  isLoading={sample.isLoading}
+                  isError={sample.isError}
+                />
               </li>
             );
           })}
@@ -301,16 +214,24 @@ export function MoveByRulesForm({
             </Field>
           )}
         />
+        <MoveRulePreview
+          cards={preview.unmatchedCards}
+          total={preview.total}
+          isLoading={sample.isLoading}
+          isError={sample.isError}
+        />
       </form>
       <DialogFooter>
         <Button variant="outline" disabled={isSubmitting} onClick={onClose}>
           {t("moveDialog.cancel")}
         </Button>
         <Button type="submit" form={formId} disabled={isSubmitting}>
-          {isSubmitting && (
+          {isSubmitting ? (
             <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <IconBox />
           )}
-          {t("moveRules.check")}
+          {t("moveDialog.confirm")}
         </Button>
       </DialogFooter>
     </RuleFieldScopeProvider>

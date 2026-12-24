@@ -376,6 +376,7 @@ export interface PresetActionDialogsProps {
 }
 
 export interface RuleLogicBuilderProps {
+  emptyMessage?: string;
   group: BinRuleGroup;
   onChange: (group: BinRuleGroup) => void;
   openConditionId: string | null;

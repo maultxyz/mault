@@ -6,13 +6,18 @@ import {
   collectionGuidFromMoveTarget,
   collectionMoveTarget,
   firstMatchingMoveRuleIndex,
-  planBulkMove,
+  moveTargetForCard,
+  moveTargetsOfRules,
+  newestScannedCards,
+  previewMoveRules,
+  RULE_PREVIEW_SAMPLE_SIZE,
   toRuleCard,
   withScanRuleFields,
   type BinCondition,
   type BinRuleGroup,
   type FieldMeta,
   type PlayingCardWithDistance,
+  type ScannedCard,
 } from "@magic-vault/shared";
 
 const fields = withScanRuleFields(
@@ -47,31 +52,41 @@ test("a card goes to the first rule it matches", () => {
   assert.equal(firstMatchingMoveRuleIndex(ruleCard("common"), rules, fields), null);
 });
 
-test("rules with the same destination become one move and staying cards aren't moved", () => {
-  const plan = planBulkMove(
-    { scanIdsByRule: [["a"], ["b"], ["c"], []], unmatchedScanIds: ["d", "e"] },
-    {
-      rules: [
-        { rules: rule(), target: "box" },
-        { rules: rule(), target: BULK_MOVE_STAY_TARGET },
-        { rules: rule(), target: "box" },
-        { rules: rule(), target: "empty" },
-      ],
-      fallbackTarget: BULK_MOVE_STAY_TARGET,
-    },
-  );
-  assert.deepEqual(plan, { moves: [{ target: "box", scanIds: ["a", "c"] }], stayingCount: 3 });
+function scannedCard(scanId: string, rarity: string, scannedAt = 0): ScannedCard {
+  return { scanId, scannedAt, card: { id: rarity, name: rarity, rarity } as unknown as PlayingCardWithDistance };
+}
+
+test("each card gets the destination of its rule and the rest get the everything else destination", () => {
+  const plan = {
+    rules: [
+      { rules: rule({ value: "mythic" }), target: "box" },
+      { rules: rule({ value: "rare" }), target: BULK_MOVE_STAY_TARGET },
+    ],
+    fallbackTarget: collectionMoveTarget("bulk"),
+  };
+  assert.equal(moveTargetForCard(ruleCard("mythic"), plan, fields), "box");
+  assert.equal(moveTargetForCard(ruleCard("rare"), plan, fields), BULK_MOVE_STAY_TARGET);
+  assert.equal(moveTargetForCard(ruleCard("common"), plan, fields), "collection:bulk");
+  assert.deepEqual(moveTargetsOfRules(plan), ["box", "collection:bulk"]);
+  assert.equal(collectionGuidFromMoveTarget("collection:bulk"), "bulk");
+  assert.equal(collectionGuidFromMoveTarget("box"), null);
 });
 
-test("unmatched cards go to the everything else destination", () => {
-  const fallbackTarget = collectionMoveTarget("bulk");
-  const plan = planBulkMove(
-    { scanIdsByRule: [[]], unmatchedScanIds: ["a"] },
-    { rules: [{ rules: rule(), target: "box" }], fallbackTarget },
-  );
-  assert.deepEqual(plan, { moves: [{ target: fallbackTarget, scanIds: ["a"] }], stayingCount: 0 });
-  assert.equal(collectionGuidFromMoveTarget(fallbackTarget), "bulk");
-  assert.equal(collectionGuidFromMoveTarget("box"), null);
+test("the example shows each recent card under its first rule and ignores unfinished rules", () => {
+  const cards = [scannedCard("a", "mythic"), scannedCard("b", "rare"), scannedCard("c", "common")];
+  const unfinished = rule({ operator: "not_in", value: [] });
+  const preview = previewMoveRules(cards, [unfinished, rule({ value: "mythic" })], fields);
+  assert.equal(preview.total, 3);
+  assert.deepEqual(preview.cardsByRule.map((list) => list.map((card) => card.scanId)), [[], ["a"]]);
+  assert.deepEqual(preview.unmatchedCards.map((card) => card.scanId), ["b", "c"]);
+});
+
+test("the example uses the newest cards across collections", () => {
+  const older = Array.from({ length: RULE_PREVIEW_SAMPLE_SIZE }, (_, index) => scannedCard(`old-${index}`, "rare", index));
+  const newest = newestScannedCards([older, [scannedCard("new", "rare", 1000)]]);
+  assert.equal(newest.length, RULE_PREVIEW_SAMPLE_SIZE);
+  assert.equal(newest[0].scanId, "new");
+  assert.ok(!newest.some((card) => card.scanId === "old-0"));
 });
 
 test("empty or half-filled rules and rules without a destination are refused", () => {

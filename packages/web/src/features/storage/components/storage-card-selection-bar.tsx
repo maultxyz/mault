@@ -45,7 +45,6 @@ export function StorageCardSelectionBar({
   location,
   selectedReferences,
   onClear,
-  onDeselect,
 }: StorageCardSelectionBarProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
@@ -112,34 +111,22 @@ export function StorageCardSelectionBar({
 
   const exportListingPrompt = useExportListingPrompt(exportSelected, selectedCount);
 
-  const referencesToMove = (scanIds: string[] | undefined) => {
-    if (!scanIds) return selectedReferences;
-    const scanIdSet = new Set(scanIds);
-    return selectedReferences.filter(({ scanId }) => scanIdSet.has(scanId));
-  };
-
-  const moveSelected = async (
-    targetLocationGuid: string,
-    scanIds?: string[],
-  ) => {
+  const moveSelected = async (targetLocationGuid: string) => {
     const moved = await bulkActions.moveToLocation(
-      referencesToMove(scanIds),
+      selectedReferences,
       targetLocationGuid,
       location.guid,
     );
-    if (moved && !scanIds) onClear();
+    if (moved) onClear();
     return moved;
   };
 
-  const moveSelectedToCollection = async (
-    targetCollectionGuid: string,
-    scanIds?: string[],
-  ) => {
+  const moveSelectedToCollection = async (targetCollectionGuid: string) => {
     const moved = await bulkActions.moveToCollection(
-      referencesToMove(scanIds),
+      selectedReferences,
       targetCollectionGuid,
     );
-    if (moved && !scanIds) onClear();
+    if (moved) onClear();
     return moved;
   };
 
@@ -244,7 +231,7 @@ export function StorageCardSelectionBar({
         onOpenChange={setMoveOpen}
         onMove={moveSelected}
         onMoveToCollection={moveSelectedToCollection}
-        onMovedByRules={onDeselect}
+        onMovedByRules={onClear}
       />
 
       <DeleteDialog

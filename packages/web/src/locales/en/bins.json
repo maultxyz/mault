@@ -714,6 +714,7 @@
       "anyGroup": "Any one of these can be true",
       "newQuestion": "New rule",
       "emptyQuestion": "This bin has no rule yet, so no cards are sent here.",
+      "noConditions": "No conditions yet. Add one to choose which cards this rule matches.",
       "noRule": "No rule yet",
       "addGroup": "add group",
       "addGroupTo": "Add a group to this rule",

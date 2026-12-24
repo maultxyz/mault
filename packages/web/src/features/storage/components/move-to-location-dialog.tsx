@@ -125,10 +125,9 @@ export function MoveToLocationDialog({
             locations={locations}
             showLocations={showLocations}
             collections={targetCollections}
-            isMoving={isMoving}
-            onMove={onMove}
-            onMoveToCollection={onMoveToCollection}
-            onMovedByRules={onMovedByRules}
+            sourceCollectionGuids={[sourceCollectionGuid ?? []].flat()}
+            sourceLocationGuid={excludedLocationGuid}
+            onMoved={onMovedByRules}
             onClose={() => changeOpen(false)}
           />
         ) : (

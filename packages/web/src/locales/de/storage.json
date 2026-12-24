@@ -183,7 +183,7 @@
   "moveRules": {
     "useRules": "Regeln verwenden",
     "useRulesDescription": "Verteile Karten je nach ihren Eigenschaften auf verschiedene Orte.",
-    "description": "Jede Karte folgt der ersten Regel, die auf sie zutrifft. Vor dem Verschieben siehst du, wie viele Karten wohin kommen.",
+    "description": "Jede Karte folgt der ersten Regel, die auf sie zutrifft. Die Beispiele zeigen deine neuesten Karten.",
     "rule": "Regel {{number}}",
     "conditions": "Bedingungen von Regel {{number}}",
     "moveUp": "Regel {{number}} nach oben",
@@ -192,15 +192,18 @@
     "add": "Regel hinzufügen",
     "everythingElse": "Alles andere",
     "stay": "Bleiben, wo sie sind",
-    "check": "Karten prüfen",
-    "checkFailed": "Die Karten konnten nicht mit deinen Regeln geprüft werden. Versuche es erneut.",
-    "planLabel": "Wohin die Karten kommen",
-    "cardCount_one": "{{count}} Karte",
-    "cardCount_other": "{{count}} Karten",
-    "nothingMoves": "Mit diesen Regeln würde keine Karte verschoben.",
-    "back": "Zurück zu den Regeln",
-    "moveCount_one": "{{count}} Karte verschieben",
-    "moveCount_other": "{{count}} Karten verschieben"
+    "failed": "Die Karten konnten nicht verschoben werden. Versuche es erneut.",
+    "moved_one": "{{count}} Karte verschoben",
+    "moved_other": "{{count}} Karten verschoben",
+    "preview": {
+      "title": "Beispiel mit neuesten Karten",
+      "landsHere_one": "{{count}} deiner letzten {{total}} Karten käme hierhin",
+      "landsHere_other": "{{count}} deiner letzten {{total}} Karten kämen hierhin",
+      "none": "Keine deiner letzten {{total}} Karten käme hierhin.",
+      "noCards": "Es gibt keine neuesten Karten als Beispiel.",
+      "more": "und {{count}} weitere",
+      "loadFailed": "Deine neuesten Karten konnten nicht geladen werden."
+    }
   },
   "pickList": {
     "open": "Pickliste",

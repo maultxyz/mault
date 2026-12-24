@@ -4,6 +4,7 @@ import { intakeAcceptJobHandler } from "../intake-accept";
 import { intakeCancelJobHandler, intakeTransferJobHandler } from "../intake-bulk-jobs";
 import { csvImportJobHandler } from "../collection-csv-import-job";
 import { repriceJobHandler, repriceUndoJobHandler } from "../reprice-jobs";
+import { moveByRulesJobHandler } from "../move-by-rules";
 import type { BulkJobHandler, BulkJobPlan } from "../interfaces/bulk-jobs";
 import {
   cardsFromLocationJobHandler,
@@ -21,6 +22,7 @@ export const BULK_JOB_HANDLERS: {
   collectionToLocation: collectionToLocationJobHandler,
   cardsToLocation: cardsToLocationJobHandler,
   cardsFromLocation: cardsFromLocationJobHandler,
+  moveByRules: moveByRulesJobHandler,
   csvImport: csvImportJobHandler,
   reprice: repriceJobHandler,
   repriceUndo: repriceUndoJobHandler,

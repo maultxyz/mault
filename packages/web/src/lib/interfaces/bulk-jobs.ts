@@ -17,6 +17,23 @@ export interface BackgroundTasks {
   dismissFailedJob: (jobGuid: string) => void;
 }
 
+export interface BackgroundTasksTableProps {
+  tasks: BackgroundTasks;
+  userId: string | null;
+}
+
+export interface BackgroundTaskMenuProps {
+  job: BulkJob;
+  task: string;
+  onDismiss: () => void;
+}
+
+export interface BulkJobActionsProps {
+  job: BulkJob;
+  onDismiss: () => void;
+  onOpen?: () => void;
+}
+
 export interface BackgroundTasksTraySectionProps {
   tasks: BackgroundTasks;
   onNavigate: () => void;
