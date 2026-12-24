@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { TabStrip } from "@/components/ui/tab-strip";
+import { pricingInventorySummaryQueryOptions } from "@/features/business/api/pricing-rules";
+import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
 import { useAutoRepriceAlertsEnabled } from "@/features/business/api/use-auto-reprice-alert";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
@@ -19,10 +22,13 @@ import { MarketplacePriceUpdatesSection } from "@/features/business/components/m
 import { PriceChangesSection } from "@/features/business/components/price-changes-section";
 import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
 import { PriceWarningsSection } from "@/features/business/components/price-warnings-section";
+import { MarketplacePricingSection } from "@/features/business/components/marketplace-pricing-section";
+import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { PRICING_CHANGES_TAB, PRICING_SETTINGS_TABS, PRICING_UPDATES_TAB } from "@/lib/constants/business";
 import { CONDITION_MULTIPLIER_INPUT_WIDTH } from "@/lib/constants/settings";
 import type { PricingSettingsPageProps, PricingSettingsTab } from "@/lib/interfaces/business";
@@ -41,6 +47,11 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
   const isPriceWarningsEnabled = usePriceWarningsEnabled();
   const priceWarningCount = usePriceWarningSummary()?.count ?? 0;
   const [showsOnlyWarnings, setShowsOnlyWarnings] = useState(opensPriceWarnings);
+  const mobilePricing = useMobilePricing();
+  const pricingSummary = useQuery(
+    pricingInventorySummaryQueryOptions(useActiveOrgId(), mobilePricing.canReviewPrices),
+  );
+  const attentionCounts = pricingSummary.data?.attention;
   const tabs = PRICING_SETTINGS_TABS.filter((value) => {
     if (value === PRICING_UPDATES_TAB) return isPriceUpdatesEnabled;
     if (value === PRICING_CHANGES_TAB) return isPriceChangesEnabled || isPriceWarningsEnabled;
@@ -102,6 +113,9 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
             />
           }
         />
+      ) : null}
+      {hasTabs && !showsPriceWarnings && mobilePricing.canReviewPrices && attentionCounts ? (
+        <PricingReviewLink counts={attentionCounts} />
       ) : null}
       {showsMarket ? (
         <>
@@ -178,7 +192,14 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
         />
       ) : null}
       {hasTabs && tab === "selling" && isPriceWarningsEnabled ? (
-        <PriceWarningSettingsFields control={businessDraft.control} disabled={businessDisabled} />
+        <PriceWarningSettingsFields
+          control={businessDraft.control}
+          disabled={businessDisabled}
+          canHoldPrices={mobilePricing.canHoldPrices}
+        />
+      ) : null}
+      {hasTabs && tab === "selling" && mobilePricing.canPriceMarketplaces ? (
+        <MarketplacePricingSection control={businessDraft.control} disabled={businessDisabled} />
       ) : null}
       {hasTabs && tab === "buying" ? (
         <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />

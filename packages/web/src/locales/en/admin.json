@@ -1502,6 +1502,10 @@
       "mobileCatchUp": {
         "name": "Phone inventory and pick tools",
         "description": "Phone app: empty collections into storage, review the cards of a buy, remove cards below the minimum, show picks that are ready to complete and resume picking together."
+      },
+      "mobilePricing": {
+        "name": "Phone pricing tools",
+        "description": "Phone app and mobile web: create, edit, order and test pricing rules, review held price changes, set prices or cost for several cards at once, adjust prices per marketplace and see sell prices in card lists. Testing and reviewing also need the pricing workspace and price approval features."
       }
     },
     "rolloutAge": {

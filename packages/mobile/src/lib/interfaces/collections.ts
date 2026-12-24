@@ -30,7 +30,10 @@ export interface CollectionCardTileProps {
   onToggleSelected?: (item: GroupedScannedCard) => void;
 }
 
-export type CollectionCardListRowProps = Omit<CollectionCardTileProps, "width" | "showsListingState" | "showsRouteReasons" | "showsPriceChangeSinceScan">;
+export interface CollectionCardListRowProps
+  extends Omit<CollectionCardTileProps, "width" | "showsListingState" | "showsRouteReasons" | "showsPriceChangeSinceScan"> {
+  sellPrice?: number | null;
+}
 
 export interface CollectionUnmatchedTileProps {
   entry: InlineUnmatchedCard;

@@ -22,13 +22,11 @@ import type {
   PICK_IMPORT_STEPS,
   BUSINESS_PRICING_TABS,
   PRICING_WORKSPACE_VIEWS,
-  SET_PRICES_TABS,
 } from "@/lib/constants/business";
 import type { CardListFile } from "@/lib/interfaces/card-list-import";
 import type { UseCsvImportResult } from "@/lib/interfaces/csv-import";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { PickImportFormValues } from "@/schemas/business.schema";
-import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import type {
   BusinessOverview,
   BusinessSettingsDraftValues,
@@ -49,6 +47,7 @@ import type {
   CardSellRule,
   PricingInput,
   PricingRule,
+  PricingRuleFormValues,
   RepriceScope,
   OrderLineInput,
   OrderSource,
@@ -60,6 +59,7 @@ import type {
   MarketplacePriceUpdate,
   MarketplacePricing,
   PricingAttentionView,
+  SetPricesTab,
 } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 import type { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
@@ -616,8 +616,6 @@ export interface SetPricesFormsProps {
   onDone: () => void;
 }
 
-export type SetPricesTab = (typeof SET_PRICES_TABS)[number];
-
 export interface SetPricesTabFormProps {
   scanIds: string[];
   sellRule?: CardSellRule;
@@ -782,8 +780,6 @@ export interface PricingTabSectionsProps extends PricingDraftsProps {
 
 export type PricingWorkspaceView = (typeof PRICING_WORKSPACE_VIEWS)[number];
 
-export type SellPriceDirection = "same" | "up" | "down" | "new";
-
 export interface PricingWorkspaceLocation {
   view: PricingWorkspaceView;
   ruleId: string | null;
@@ -940,6 +936,11 @@ export interface PricingReviewTableProps {
   hidesPrices?: boolean;
 }
 
+export interface PricingReviewMobileListProps
+  extends Pick<PricingReviewTableProps, "rows" | "hidesPrices" | "previousLabel" | "nextLabel"> {
+  onOpenCard: (card: CollectionCardReference) => void;
+}
+
 export interface PricingReviewListProps extends Omit<PricingReviewTableProps, "rows"> {
   heading: string;
   description: string;
@@ -957,12 +958,6 @@ export interface PricingReviewListProps extends Omit<PricingReviewTableProps, "r
 export interface PricingRuleSummaryProps {
   rule: PricingRule;
   className?: string;
-}
-
-export interface PricingRuleTemplate {
-  key: string;
-  icon: Icon;
-  values: Partial<PricingRuleFormValues>;
 }
 
 export type BusinessPricingTab = (typeof BUSINESS_PRICING_TABS)[number];
@@ -1009,6 +1004,54 @@ export interface PricingRuleFormSectionProps {
   control: Control<PricingRuleFormValues>;
   currency: string;
   stepNumber: number;
+}
+
+export interface PhonePricingAccess {
+  isEnabled: boolean;
+  canTestCards: boolean;
+  canHoldPrices: boolean;
+  canReviewPrices: boolean;
+  canPriceMarketplaces: boolean;
+}
+
+export interface PricingHoldSwitchProps {
+  control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+}
+
+export interface PricingRuleTestOptions {
+  ruleId: string;
+  rule: PricingRule | null;
+  isNew: boolean;
+}
+
+export interface PricingRuleTest {
+  preview: PricingPreviewState;
+  rules: readonly PricingRule[];
+  fallbackRule: PricingRule | null;
+  marketplacePricing: MarketplacePricing | null;
+  scanId: string | null;
+  isLoadingCards: boolean;
+  selectCard: (scanId: string) => void;
+}
+
+export interface PricingRuleEditLinkProps {
+  ruleId: string;
+  name: string;
+  disabled: boolean;
+}
+
+export interface PricingRuleRowControlsProps {
+  control: Control<BusinessSettingsDraftValues>;
+  index: number;
+  rule: PricingRule;
+  ruleCount: number;
+  canOpen: boolean;
+  onMove: (from: number, to: number) => void;
+}
+
+export interface PhonePricingOptions {
+  onDesktop: boolean;
 }
 
 export interface PricingRuleEditorProps {

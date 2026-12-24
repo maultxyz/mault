@@ -1,10 +1,9 @@
 import { MissingPrice } from "@/components/missing-price";
 import { usePricingRuleDescription } from "@/features/business/api/use-pricing-rule-description";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { PRICING_RULE_EXAMPLE_MARKET_PRICES } from "@/lib/constants/business";
 import type { PricingRuleSummaryProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
-import { PRICE_SOURCE_FIELDS, pricingRuleExamplePrice } from "@magic-vault/shared";
+import { PRICE_SOURCE_FIELDS, PRICING_RULE_EXAMPLE_MARKET_PRICES, pricingRuleExamplePrice } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PricingRuleSummaryText({ rule, className }: PricingRuleSummaryProps) {

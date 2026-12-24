@@ -279,6 +279,7 @@ export interface CardRowProps {
   isScanPhoto?: boolean;
   quantity?: number;
   price?: string | null;
+  sellPrice?: string | null;
   foilPrice?: string | null;
   binNumber?: number;
   lowConfidence?: boolean;

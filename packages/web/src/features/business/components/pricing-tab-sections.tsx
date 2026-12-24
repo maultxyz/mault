@@ -2,10 +2,13 @@ import { Callout } from "@/components/callout";
 import { MarketPricingSections } from "@/components/market-pricing-sections";
 import { SettingsSection, SettingsSections } from "@/components/settings-section";
 import { SkeletonStatus } from "@/components/skeleton-status";
+import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
+import { PricingHoldSwitch } from "@/features/business/components/pricing-hold-switch";
+import { PricingMarketplacesPanel } from "@/features/business/components/pricing-marketplaces-panel";
 import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
 import {
   BuylistSettingsSkeleton,
@@ -20,6 +23,7 @@ export function PricingTabSections({ tab, drafts }: PricingTabSectionsProps) {
   const { orgDraft, businessDraft } = drafts;
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
+  const phonePricing = usePhonePricing();
   const isPriceWarningsEnabled = usePriceWarningsEnabled();
   const businessDisabled =
     businessDraft.isLoading || businessDraft.isSaving || !businessDraft.canManage;
@@ -55,7 +59,13 @@ export function PricingTabSections({ tab, drafts }: PricingTabSectionsProps) {
           description={t("priceWarnings.settings.description")}
         >
           <PriceWarningSettingsFields control={businessDraft.control} disabled={businessDisabled} />
+          {phonePricing.canHoldPrices && (
+            <PricingHoldSwitch control={businessDraft.control} disabled={businessDisabled} />
+          )}
         </SettingsSection>
+      )}
+      {tab === "selling" && phonePricing.canPriceMarketplaces && !businessDraft.isLoading && (
+        <PricingMarketplacesPanel drafts={drafts} />
       )}
       {tab === "buying" && (
         <SettingsSection

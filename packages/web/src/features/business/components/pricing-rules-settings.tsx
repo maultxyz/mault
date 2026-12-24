@@ -1,9 +1,11 @@
 import { Callout } from "@/components/callout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { PricingAutoRepriceSwitch } from "@/features/business/components/pricing-auto-reprice-switch";
+import { PricingRuleEditLink } from "@/features/business/components/pricing-rule-edit-link";
+import { PricingRuleRowControls } from "@/features/business/components/pricing-rule-row-controls";
 import { PricingRulesHowItWorks } from "@/features/business/components/pricing-rules-how-it-works";
 import { PricingRuleSummaryText } from "@/features/business/components/pricing-rule-summary";
 import { RepriceDialog } from "@/features/business/components/reprice-dialog";
@@ -20,14 +22,11 @@ import {
   PRICING_RULES_MAX,
 } from "@magic-vault/shared";
 import {
-  IconArrowDown,
-  IconArrowUp,
-  IconPencil,
   IconPlus,
   IconWand,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { Controller, useFieldArray, useWatch } from "react-hook-form";
+import { useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -42,7 +41,9 @@ export function PricingRulesSettings({
   const { fields, move } = useFieldArray({ control, name: "sell.rules", keyName: "fieldKey" });
   const rules = useWatch({ control, name: "sell.rules" });
   const [isRepriceOpen, setIsRepriceOpen] = useState(false);
-  const canEdit = !disabled && !isMobile;
+  const canEditOnThisScreen = useOffersPhonePricing({ onDesktop: true });
+  const canEdit = !disabled && canEditOnThisScreen;
+  const canOpenRules = !isMobile || !hasUnsavedChanges;
   const rulesChanged =
     !!settings &&
     hasRulesChangedSinceReprice(
@@ -69,16 +70,16 @@ export function PricingRulesSettings({
           {t("pricingRules.changedSinceReprice")}
         </Callout>
       )}
-      {isMobile && <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>}
+      {!canEditOnThisScreen && <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>}
       <ol className="flex flex-col divide-y rounded-lg bg-foreground/6" data-tour="pricing-rules-list">
         {fields.map((field, index) => {
           const rule = rules[index] ?? field;
           return (
-            <li key={field.fieldKey} className="flex items-start gap-3 px-3 py-2.5">
+            <li key={field.fieldKey} className="flex items-start gap-3 px-3 py-2.5 max-md:flex-wrap max-md:justify-end">
               <span className="mt-0.5 w-5 shrink-0 text-xs text-foreground/70 tabular-nums">
                 {index + 1}
               </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 flex-1 flex-col gap-1 max-md:basis-[calc(100%-2rem)]">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <span className="truncate">{rule.name}</span>
                   {!rule.isEnabled && <Badge variant="outline">{t("pricingRules.off")}</Badge>}
@@ -86,49 +87,14 @@ export function PricingRulesSettings({
                 <PricingRuleSummaryText rule={rule} />
               </div>
               {canEdit && (
-                <div
-                  className="flex shrink-0 items-center gap-1.5"
-                  data-tour={index === 0 ? "pricing-rule-row-controls" : undefined}
-                >
-                  <Controller
-                    control={control}
-                    name={`sell.rules.${index}.isEnabled`}
-                    render={({ field: enabledField }) => (
-                      <Switch
-                        aria-label={t("pricingRules.enable", { name: rule.name })}
-                        checked={enabledField.value}
-                        onCheckedChange={enabledField.onChange}
-                      />
-                    )}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("pricingRules.moveUp", { name: rule.name })}
-                    disabled={index === 0}
-                    onClick={() => move(index, index - 1)}
-                  >
-                    <IconArrowUp />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("pricingRules.moveDown", { name: rule.name })}
-                    disabled={index === fields.length - 1}
-                    onClick={() => move(index, index + 1)}
-                  >
-                    <IconArrowDown />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("pricingRules.edit", { name: rule.name })}
-                    nativeButton={false}
-                    render={<Link to={pricingRulePath(rule.id)} />}
-                  >
-                    <IconPencil />
-                  </Button>
-                </div>
+                <PricingRuleRowControls
+                  control={control}
+                  index={index}
+                  rule={rule}
+                  ruleCount={fields.length}
+                  canOpen={canOpenRules}
+                  onMove={move}
+                />
               )}
             </li>
           );
@@ -145,15 +111,11 @@ export function PricingRulesSettings({
             <PricingRuleSummaryText rule={fallbackRule} />
           </div>
           {canEdit && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("pricingRules.edit", { name: t("pricingRules.everythingElse") })}
-              nativeButton={false}
-              render={<Link to={pricingRulePath(FALLBACK_PRICING_RULE_ID)} />}
-            >
-              <IconPencil />
-            </Button>
+            <PricingRuleEditLink
+              ruleId={FALLBACK_PRICING_RULE_ID}
+              name={t("pricingRules.everythingElse")}
+              disabled={!canOpenRules}
+            />
           )}
         </li>
       </ol>
@@ -163,15 +125,20 @@ export function PricingRulesSettings({
             <Button
               variant="outline"
               data-tour="pricing-rules-add"
-              disabled={fields.length >= PRICING_RULES_MAX}
-              nativeButton={false}
-              render={<Link to={pricingRulePath(PRICING_RULE_NEW_ID)} />}
+              disabled={!canOpenRules || fields.length >= PRICING_RULES_MAX}
+              nativeButton={!canOpenRules}
+              render={canOpenRules ? <Link to={pricingRulePath(PRICING_RULE_NEW_ID)} /> : undefined}
             >
               <IconPlus />
               {t("pricingRules.add")}
             </Button>
           </div>
-          {fields.length === 0 && (
+          {!canOpenRules && (
+            <p role="status" className="text-xs text-foreground/70">
+              {t("pricingRules.openAfterSave")}
+            </p>
+          )}
+          {canOpenRules && fields.length === 0 && (
             <p className="text-xs text-foreground/70">{t("pricingRules.addHint")}</p>
           )}
         </div>

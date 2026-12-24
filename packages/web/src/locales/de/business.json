@@ -1635,11 +1635,13 @@
       },
       "fallbackTitle": "Alles andere bearbeiten",
       "fallbackDescription": "Diese Regel bepreist jede Karte, zu der keine andere Regel passt.",
-      "fallbackNote": "Alles andere kommt immer zuletzt und deckt jede Karte ab, zu der keine andere Regel passt, damit jede Karte einen Preis hat. Sie kann nicht ausgeschaltet oder gelöscht werden."
+      "fallbackNote": "Alles andere kommt immer zuletzt und deckt jede Karte ab, zu der keine andere Regel passt, damit jede Karte einen Preis hat. Sie kann nicht ausgeschaltet oder gelöscht werden.",
+      "phoneDescription": "Beantworte drei Fragen, um festzulegen, wie diese Karten bepreist werden."
     },
     "everythingElse": "Alles andere",
     "alwaysLast": "Immer zuletzt",
-    "addHint": "Füge Regeln hinzu, um manche Karten anders zu bepreisen, zum Beispiel Foils oder günstige Karten. Sie werden vor Alles andere geprüft."
+    "addHint": "Füge Regeln hinzu, um manche Karten anders zu bepreisen, zum Beispiel Foils oder günstige Karten. Sie werden vor Alles andere geprüft.",
+    "openAfterSave": "Speichere oder verwirf deine Änderungen, bevor du eine Regel öffnest oder hinzufügst."
   },
   "reprice": {
     "title": "Mit deinen Regeln neu bepreisen",
@@ -1874,7 +1876,8 @@
       "approvals": "Genehmigungen",
       "hold": "Große Änderungen zur Genehmigung zurückhalten",
       "holdHint": "Die nächtliche Neuberechnung lässt den Preis einer Karte stehen, wenn die Änderung eine Warngrenze oben überschreitet. Du findest sie unter Zu genehmigen.",
-      "holdNeeds": "Schalte dafür die nächtliche Neuberechnung und Preiswarnungen ein."
+      "holdNeeds": "Schalte dafür die nächtliche Neuberechnung und Preiswarnungen ein.",
+      "phoneHoldHint": "Die nächtliche Neuberechnung lässt den Preis einer Karte stehen, wenn die Änderung eine Warngrenze oben überschreitet. Du findest sie unter Preise prüfen."
     },
     "updates": {
       "sentPrice": "Gesendeter Preis",
@@ -1967,7 +1970,12 @@
         "description": "Mault ändert die Preise deiner Angebote auf {{marketplace}}, ohne jedes Mal nachzufragen. Du bist für die Preise deiner Angebote verantwortlich, prüfe sie also regelmäßig. Soweit gesetzlich zulässig, übernimmt Mault LLC keine Haftung für falsche, verspätete oder fehlende Preisaktualisierungen oder für dadurch entstehende entgangene Verkäufe, Gebühren oder andere Verluste.",
         "confirm": "Verstanden, einschalten",
         "cancel": "Abbrechen"
-      }
+      },
+      "phoneSendHint": "Eingestellte Karten bekommen ihren neuen Preis auf {{marketplace}}, wenn du hier Preise neu berechnest oder genehmigst. Die nächtliche Neuberechnung sendet keine Preise, sende diese unter Preisaktualisierungen."
     }
+  },
+  "pricingReview": {
+    "title": "Preise prüfen",
+    "allClear": "Kein Preis muss geprüft werden."
   }
 }

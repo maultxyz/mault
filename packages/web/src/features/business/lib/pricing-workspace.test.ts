@@ -1,12 +1,12 @@
+import { pricingWorkspaceLocation, pricingWorkspacePath } from "@/features/business/lib/pricing-workspace";
+import { PRICE_WARNINGS_PATH, PRICING_CHANGES_PATH, PRICING_UPDATES_PATH, PRICING_WORKSPACE_VIEWS } from "@/lib/constants/business";
 import {
   buyShareOfMarketPercent,
+  DEFAULT_SELL_PRICE_CONFIG,
+  FALLBACK_PRICING_RULE_ID,
   movedRule,
-  pricingWorkspaceLocation,
-  pricingWorkspacePath,
   sellPriceDirection,
-} from "@/features/business/lib/pricing-workspace";
-import { PRICE_WARNINGS_PATH, PRICING_CHANGES_PATH, PRICING_UPDATES_PATH, PRICING_WORKSPACE_VIEWS } from "@/lib/constants/business";
-import { DEFAULT_SELL_PRICE_CONFIG, FALLBACK_PRICING_RULE_ID } from "@magic-vault/shared";
+} from "@magic-vault/shared";
 import { describe, expect, it } from "vitest";
 
 const RULES = ["a", "b", "c"].map((id) => ({ ...DEFAULT_SELL_PRICE_CONFIG.fallbackRule, id }));

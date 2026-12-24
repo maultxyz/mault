@@ -4,6 +4,7 @@ import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBusinessPricingTabs } from "@/features/business/api/use-business-pricing-tabs";
+import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { usePriceChangeHistoryEnabled } from "@/features/business/api/use-price-change-history-enabled";
 import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
 import { usePricingDrafts } from "@/features/business/api/use-pricing-drafts";
@@ -14,6 +15,7 @@ import { MarketplacePriceUpdates } from "@/features/business/components/marketpl
 import { PriceChangeReportView } from "@/features/business/components/price-change-report";
 import { PriceWarningReport } from "@/features/business/components/price-warning-report";
 import { PriceWarningsCallout } from "@/features/business/components/price-warnings-callout";
+import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingTabSections } from "@/features/business/components/pricing-tab-sections";
 import { PricingWorkspace } from "@/features/business/components/pricing-workspace";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -51,6 +53,7 @@ function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const tabs = useBusinessPricingTabs();
+  const { canReviewPrices } = usePhonePricing();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab =
     tabs.find((key) => key === searchParams.get(BUSINESS_PRICING_TAB_PARAM)) ??
@@ -94,6 +97,7 @@ function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
         {!showsPriceWarnings && (
           <PriceWarningsCallout onShowCards={() => openTab(BUSINESS_PRICING_CHANGES_TAB, true)} />
         )}
+        {!showsPriceWarnings && canReviewPrices && <PricingReviewLink />}
         {showsPriceWarnings ? (
           <PriceWarningReport
             onShowAllChanges={

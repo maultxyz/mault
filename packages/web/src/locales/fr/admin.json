@@ -1502,6 +1502,10 @@
       "mobileCatchUp": {
         "name": "Outils d'inventaire et de préparation sur téléphone",
         "description": "Application mobile : vider des collections vers le rangement, vérifier les cartes d'une entrée de stock, retirer les cartes sous le minimum, afficher les préparations prêtes à terminer et reprendre une préparation groupée."
+      },
+      "mobilePricing": {
+        "name": "Outils de prix sur téléphone",
+        "description": "Application mobile et site mobile : créer, modifier, ordonner et tester les règles de prix, vérifier les changements de prix retenus, définir le prix ou le coût de plusieurs cartes, ajuster les prix par place de marché et voir les prix de vente dans les listes. Tester et vérifier demandent aussi l'espace de prix et l'approbation des prix."
       }
     },
     "rolloutAge": {

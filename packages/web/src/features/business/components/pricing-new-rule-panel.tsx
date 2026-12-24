@@ -1,7 +1,7 @@
 import { PricingPanel } from "@/features/business/components/pricing-panel";
-import { pricingRuleTemplateValues } from "@/features/business/lib/pricing-rules";
-import { PRICING_RULE_TEMPLATES } from "@/lib/constants/business";
+import { PRICING_RULE_TEMPLATE_ICONS } from "@/lib/constants/business";
 import type { PricingNewRulePanelProps } from "@/lib/interfaces/business";
+import { PRICING_RULE_TEMPLATES, pricingRuleTemplateValues } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PricingNewRulePanel({ ruleDrafts, onAdded }: PricingNewRulePanelProps) {
@@ -13,6 +13,7 @@ export function PricingNewRulePanel({ ruleDrafts, onAdded }: PricingNewRulePanel
     >
       <ul className="grid gap-2 border-t pt-4 lg:grid-cols-2">
         {PRICING_RULE_TEMPLATES.map((template) => {
+          const TemplateIcon = PRICING_RULE_TEMPLATE_ICONS[template.key];
           const isScratch = template.key === "scratch";
           const title = t(`pricingRules.templates.${template.key}.name`);
           return (
@@ -31,7 +32,7 @@ export function PricingNewRulePanel({ ruleDrafts, onAdded }: PricingNewRulePanel
                   )
                 }
               >
-                <template.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+                <TemplateIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{title}</span>
                   <span className="text-xs text-pretty text-foreground/70">

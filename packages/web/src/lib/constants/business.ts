@@ -8,11 +8,8 @@ import type {
   BusinessBadgeVariant,
   BusinessStatus,
   PricingWorkspaceView,
-  PricingRuleTemplate,
-  SetPricesTab,
 } from "@/lib/interfaces/business";
 import type { PickImportFormValues } from "@/schemas/business.schema";
-import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import {
   type Icon,
   IconBookmark,
@@ -37,10 +34,10 @@ import {
   ORDER_PICKS_PATH,
   SALES_REPORT_BUY_PARAM,
   type BuyStartFormValues,
-  type CardCostFormValues,
   type IntakeLotStatus,
-  type SellPriceFormValues,
+  type SetPricesTab,
   type CsvImportField,
+  type PricingRuleTemplateKey,
   type RepriceScope,
   PRICING_ATTENTION_VIEWS,
 } from "@magic-vault/shared";
@@ -243,16 +240,7 @@ export const INTAKE_CARD_PARAM = "card";
 export const INTAKE_REVIEW_PARAM = "review";
 export const RECEIPT_PRINT_PARAM = "print";
 
-export const SET_PRICES_TABS = ["sell", "cost", "reprice"] as const;
 export const SELL_PRICE_ONLY_TABS: readonly SetPricesTab[] = ["sell"];
-export const SELL_PRICE_FORM_DEFAULT_VALUES: SellPriceFormValues = {
-  mode: "default",
-  fixedPrice: 0,
-};
-export const CARD_COST_FORM_DEFAULT_VALUES: CardCostFormValues = {
-  mode: "each",
-  amount: 0,
-};
 
 export const salesPath = (buyGuid?: string | null) =>
   `${SALES_PATH}${buyGuid ? `?${SALES_REPORT_BUY_PARAM}=${buyGuid}` : ""}`;
@@ -351,12 +339,6 @@ export const SHOP_CATALOG_EDITOR_SKELETON_SECTIONS: readonly SettingsSectionSkel
 export const PRICING_RULE_NONE_OPTION = "none";
 export const PRICING_RULE_ANY_GAME_OPTION = "any";
 export const PRICING_RULE_NEW_ID = "new";
-export const PRICING_RULE_CARD_SCOPES = ["all", "some"] as const;
-export const PRICING_RULE_ADJUST_DIRECTIONS = ["none", "lower", "raise"] as const;
-export const PRICING_RULE_ADJUST_UNITS = ["percent", "amount"] as const;
-export const PRICING_RULE_LOWER_PERCENT_MAX = 90;
-export const PRICING_RULE_FALLBACK_SLOTS = 2;
-export const PRICING_RULE_EXAMPLE_MARKET_PRICES = [0.5, 5, 25, 100] as const;
 export const BUSINESS_PRICING_TABS = [
   "market",
   "selling",
@@ -407,6 +389,7 @@ export const PRICING_RULE_EXTRA_OPTION = "extra";
 export const PRICING_SELLING_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=selling`;
 export const PRICING_CHANGES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_CHANGES_TAB}`;
 export const PRICE_WARNINGS_PATH = `${PRICING_CHANGES_PATH}&${PRICE_WARNINGS_PARAM}=${PRICE_WARNINGS_PARAM_VALUE}`;
+export const PRICE_REVIEW_PATH = `${BUSINESS_PRICING_PATH}/review`;
 export const PRICING_RULE_PATH_PATTERN = `${BUSINESS_PRICING_PATH}/rules/:ruleId`;
 export const LEGACY_PRICING_RULE_PATH_PATTERN = "/app/settings/pricing/rules/:ruleId";
 
@@ -414,58 +397,14 @@ export function pricingRulePath(ruleId: string): string {
   return `${BUSINESS_PRICING_PATH}/rules/${ruleId}`;
 }
 
-export const PRICING_RULE_FORM_DEFAULT_VALUES: PricingRuleFormValues = {
-  name: "",
-  isEnabled: true,
-  coversAllCards: true,
-  gameKey: "",
-  setCodes: [],
-  rarities: [],
-  finish: "any",
-  conditions: [],
-  languages: [],
-  minBasePrice: null,
-  maxBasePrice: null,
-  minListingCount: null,
-  maxListingCount: null,
-  trendDays: 7,
-  minTrendPercent: null,
-  maxTrendPercent: null,
-  startFrom: "orgMarket",
-  fallbackInputs: [],
-  adjustDirection: "none",
-  adjustValue: null,
-  adjustUnit: "percent",
-  floorInput: null,
-  minPrice: null,
-  maxPrice: null,
-  minMarginOverCostPercent: null,
-  rounding: "none",
+export const PRICING_RULE_TEMPLATE_ICONS: Record<PricingRuleTemplateKey, Icon> = {
+  undercut: IconTrendingDown,
+  bulkMinimum: IconCoins,
+  protectMargin: IconShieldCheck,
+  premiumFoils: IconSparkles,
+  scratch: IconPencil,
 };
 
-export const PRICING_RULE_TEMPLATES: readonly PricingRuleTemplate[] = [
-  {
-    key: "undercut",
-    icon: IconTrendingDown,
-    values: { adjustDirection: "lower", adjustValue: 5, adjustUnit: "percent", rounding: "ninetyNine" },
-  },
-  {
-    key: "bulkMinimum",
-    icon: IconCoins,
-    values: { coversAllCards: false, maxBasePrice: 0.5, minPrice: 0.25 },
-  },
-  {
-    key: "protectMargin",
-    icon: IconShieldCheck,
-    values: { minMarginOverCostPercent: 20 },
-  },
-  {
-    key: "premiumFoils",
-    icon: IconSparkles,
-    values: { coversAllCards: false, finish: "foil", adjustDirection: "raise", adjustValue: 10, adjustUnit: "percent" },
-  },
-  { key: "scratch", icon: IconPencil, values: {} },
-];
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
 
 export const INTAKE_HISTORY_PAGE: PageRequest = { page: 1, selected: null };

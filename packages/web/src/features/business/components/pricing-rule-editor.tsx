@@ -9,29 +9,30 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { deletePricingRule, savePricingRule } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
+import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { PricingRuleCardsStep } from "@/features/business/components/pricing-rule-cards-step";
 import { PricingRuleLimitsStep } from "@/features/business/components/pricing-rule-limits-step";
 import { PricingRulePriceStep } from "@/features/business/components/pricing-rule-price-step";
 import { PricingRuleSummaryCard } from "@/features/business/components/pricing-rule-summary";
+import { PricingRuleTestDrawer } from "@/features/business/components/pricing-rule-test-drawer";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { PRICING_RULE_EDITOR_TOUR } from "@/features/business/lib/business-tours";
-import {
-  formValuesToPricingRule,
-  pricingRuleTemplateValues,
-  pricingRuleToFormValues,
-} from "@/features/business/lib/pricing-rules";
-import {
-  PRICING_RULE_FORM_DEFAULT_VALUES,
-  PRICING_RULE_TEMPLATES,
-  PRICING_SELLING_PATH,
-} from "@/lib/constants/business";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { PRICING_RULE_TEMPLATE_ICONS, PRICING_SELLING_PATH } from "@/lib/constants/business";
+import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { PricingRuleEditorProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import {
+  FALLBACK_PRICING_RULE_ID,
+  formValuesToPricingRule,
+  PRICING_RULE_FORM_DEFAULT_VALUES,
+  PRICING_RULE_TEMPLATES,
   pricingRuleFormSchema,
+  pricingRuleTemplateValues,
+  pricingRuleToFormValues,
   type PricingRuleFormValues,
-} from "@/schemas/pricing-rule-form.schema";
-import { FALLBACK_PRICING_RULE_ID } from "@magic-vault/shared";
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2, IconTrash } from "@tabler/icons-react";
 import { useEffect, useId, useState } from "react";
@@ -60,6 +61,18 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
   const { control } = form;
   const values = useWatch({ control }) as PricingRuleFormValues;
   const previewRule = formValuesToPricingRule(ruleId, { ...PRICING_RULE_FORM_DEFAULT_VALUES, ...values });
+  const isMobile = useIsMobile();
+  const { canTestCards } = usePhonePricing();
+  const testedValues = pricingRuleFormSchema.safeParse({
+    ...values,
+    name: values.name?.trim() || t("pricingRules.editor.defaultName"),
+  });
+  const testedRule = testedValues.success
+    ? formValuesToPricingRule(
+        ruleId,
+        isFallback ? { ...testedValues.data, coversAllCards: true, isEnabled: true } : testedValues.data,
+      )
+    : null;
   const hasErrors = Object.keys(form.formState.errors).length > 0;
 
   useEffect(() => {
@@ -106,7 +119,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       <PageHeader
         title={
           isFallback
@@ -116,20 +129,23 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
               : t("pricingRules.editor.editTitle")
         }
         description={
-          isFallback ? t("pricingRules.editor.fallbackDescription") : t("pricingRules.editor.description")
+          isFallback
+            ? t("pricingRules.editor.fallbackDescription")
+            : t(isMobile ? "pricingRules.editor.phoneDescription" : "pricingRules.editor.description")
         }
         backTo={PRICING_SELLING_PATH}
         backLabel={t("pricingRules.editor.back")}
         maxWidthClassName="max-w-5xl"
         actions={
           <>
-            {!isNew && !isFallback && (
+            {canTestCards && <PricingRuleTestDrawer ruleId={ruleId} rule={testedRule} isNew={isNew} />}
+            {!isNew && !isFallback && !isMobile && (
               <Button variant="outline" onClick={() => setIsDeleteOpen(true)}>
                 <IconTrash />
                 {t("pricingRules.editor.delete")}
               </Button>
             )}
-            <BusinessTour tour={PRICING_RULE_EDITOR_TOUR} />
+            {!isMobile && <BusinessTour tour={PRICING_RULE_EDITOR_TOUR} />}
             <Button
               type="submit"
               form={formId}
@@ -176,7 +192,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
                 {PRICING_RULE_TEMPLATES.map((template) => (
                   <OptionCard
                     key={template.key}
-                    icon={template.icon}
+                    icon={PRICING_RULE_TEMPLATE_ICONS[template.key]}
                     title={t(`pricingRules.templates.${template.key}.name`)}
                     description={t(`pricingRules.templates.${template.key}.description`)}
                     selected={templateKey === template.key}
@@ -240,6 +256,12 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
         <div className="md:col-span-4">
           <PricingRuleSummaryCard rule={previewRule} className="md:sticky md:top-24" />
         </div>
+        {isMobile && !isNew && !isFallback && (
+          <Button variant="outline" onClick={() => setIsDeleteOpen(true)}>
+            <IconTrash />
+            {t("pricingRules.editor.delete")}
+          </Button>
+        )}
       </form>
       <ConfirmDialog
         open={isDeleteOpen}

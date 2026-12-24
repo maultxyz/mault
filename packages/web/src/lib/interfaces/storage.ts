@@ -383,6 +383,10 @@ export interface StorageCardListProps extends StoredCardSelectionProps {
   stickyHeaderTop?: string;
 }
 
+export interface MobileStorageCardListProps extends StorageCardListProps {
+  sellPriceOf?: (scanId: string) => number | null | undefined;
+}
+
 export interface StorageSearchResultsProps {
   query: string;
   onOpenLocation: (guid: string) => void;

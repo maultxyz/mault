@@ -1,8 +1,13 @@
+import { z } from "zod";
+import { CARD_CONDITIONS } from "../constants/card-condition.constant";
+import { CARD_LANGUAGES } from "../constants/card-language.constant";
+import { PRICE_LABEL_ROUNDING_MODES } from "../constants/price-labels.constant";
 import {
-  CARD_CONDITIONS,
-  CARD_LANGUAGES,
-  formValidationMessage,
-  PRICE_LABEL_ROUNDING_MODES,
+  PRICING_RULE_ADJUST_DIRECTIONS,
+  PRICING_RULE_ADJUST_UNITS,
+  PRICING_RULE_LOWER_PERCENT_MAX,
+} from "../constants/pricing-rule-form.constant";
+import {
   PRICING_INPUTS,
   PRICING_RULE_ADJUST_PERCENT_MAX,
   PRICING_RULE_FINISHES,
@@ -14,14 +19,9 @@ import {
   PRICING_RULE_PRICE_MAX,
   PRICING_RULE_TREND_PERCENT_MAX,
   PRICING_RULE_TREND_PERCENT_MIN,
-  type CardCondition,
-} from "@magic-vault/shared";
-import {
-  PRICING_RULE_ADJUST_DIRECTIONS,
-  PRICING_RULE_ADJUST_UNITS,
-  PRICING_RULE_LOWER_PERCENT_MAX,
-} from "@/lib/constants/business";
-import { z } from "zod";
+} from "../constants/pricing-rules.constant";
+import { formValidationMessage } from "../form-validation";
+import type { CardCondition } from "../interfaces/card-condition.interface";
 
 const bounded = (min: number, max: number) =>
   z

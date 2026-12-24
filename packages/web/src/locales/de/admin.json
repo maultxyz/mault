@@ -1502,6 +1502,10 @@
       "mobileCatchUp": {
         "name": "Bestands- und Pick-Werkzeuge am Handy",
         "description": "Handy-App: Sammlungen ins Lager leeren, Karten eines Wareneingangs prüfen, Karten unter dem Mindestwert entfernen, abschlussbereite Picks anzeigen und gemeinsames Picken fortsetzen."
+      },
+      "mobilePricing": {
+        "name": "Preis-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Preisregeln erstellen, bearbeiten, sortieren und testen, zurückgehaltene Preisänderungen prüfen, Preise oder Kosten für mehrere Karten setzen, Preise pro Marktplatz anpassen und Verkaufspreise in Kartenlisten sehen. Testen und Prüfen brauchen außerdem den Preis-Arbeitsbereich und die Preisgenehmigung."
       }
     },
     "rolloutAge": {

@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { SetPricesDialog } from "@/features/business/components/set-prices-dialog";
-import { setPricesTabsFor } from "@/features/business/lib/set-prices";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { SetPricesActionProps } from "@/lib/interfaces/business";
 import { IconTag } from "@tabler/icons-react";
+import { setPricesTabsFor } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,8 +13,8 @@ function SetPricesActionForBusiness({ scanIds, buttonClassName }: SetPricesActio
   const { t } = useTranslation("business");
   const { access } = useBusinessAccess();
   const [open, setOpen] = useState(false);
-  const isMobile = useIsMobile();
-  const tabs = setPricesTabsFor(access, !isMobile);
+  const offersRepriceTab = useOffersPhonePricing({ onDesktop: true });
+  const tabs = setPricesTabsFor(access, offersRepriceTab);
 
   if (tabs.length === 0) return null;
 

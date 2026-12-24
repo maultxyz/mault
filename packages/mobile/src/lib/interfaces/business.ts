@@ -1,6 +1,6 @@
 import type { BusinessOverviewSalesChannel } from "@magic-vault/shared";
 import type { ReactNode } from "react";
-import type { Control } from "react-hook-form";
+import type { Control, FieldPath } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
 import type {
   AutoRepriceRun,
@@ -12,6 +12,7 @@ import type {
   BuyPerformance,
   BuySourceType,
   BusinessSettingsDraftValues,
+  CardPricesUpdateResult,
   CardPricing,
   CardReservationRequestGroup,
   FulfilmentOrder,
@@ -27,6 +28,18 @@ import type {
   PullSheetEntry,
   SaleRow,
   UnmovedBuy,
+  MarketplaceKey,
+  MarketplacePricing,
+  PricingAttentionCounts,
+  PricingAttentionEntry,
+  PricingAttentionView,
+  PricingInput,
+  PricingPipeline,
+  PricingRule,
+  PricingRuleFormValues,
+  PricingTestCard,
+  RepriceScope,
+  SetPricesTab,
 } from "@magic-vault/shared";
 import type {
   BUSINESS_HUB_SECTIONS,
@@ -35,7 +48,7 @@ import type {
   PRICING_SETTINGS_TABS,
   SALES_RANGES,
 } from "@/lib/constants/business";
-import type { IconName } from "@/lib/interfaces/ui";
+import type { IconName, OptionItem } from "@/lib/interfaces/ui";
 
 export type BusinessView = (typeof BUSINESS_VIEWS)[number];
 
@@ -255,6 +268,202 @@ export interface PricingRulesOverviewProps {
   disabled: boolean;
   savedSell: SellPriceConfig;
   hasUnsavedChanges: boolean;
+}
+
+export interface MobilePricingAccess {
+  isEnabled: boolean;
+  canTestCards: boolean;
+  canReviewPrices: boolean;
+  canHoldPrices: boolean;
+  canPriceMarketplaces: boolean;
+  setPricesTabs: SetPricesTab[];
+}
+
+export interface PricingRuleListRowProps {
+  rule: PricingRule;
+  position: number;
+  disabled: boolean;
+  canOpen: boolean;
+  onOpen: () => void;
+  onToggle: () => void;
+  onShowActions: () => void;
+}
+
+export interface PricingRuleListProps {
+  control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+  hasUnsavedChanges: boolean;
+}
+
+export interface PricingRuleEditorProps {
+  ruleId: string;
+  rule: PricingRule | null;
+  currency: string;
+}
+
+export interface PricingRuleStepProps {
+  stepNumber: number;
+  control: Control<PricingRuleFormValues>;
+  currency: string;
+}
+
+export type PricingRuleNumberFieldName = {
+  [Name in FieldPath<PricingRuleFormValues>]: Name extends keyof PricingRuleFormValues
+    ? number | null extends PricingRuleFormValues[Name]
+      ? Name
+      : never
+    : never;
+}[FieldPath<PricingRuleFormValues>];
+
+export interface PricingRuleNumberFieldProps {
+  control: Control<PricingRuleFormValues>;
+  name: PricingRuleNumberFieldName;
+  label: string;
+  placeholder?: string;
+  allowsNegative?: boolean;
+}
+
+export interface LabelledControlProps {
+  label: string;
+  children: ReactNode;
+}
+
+export interface OptionPickerFieldProps {
+  label: string;
+  options: OptionItem[];
+  selected: string[];
+  placeholder: string;
+  onSelect: (value: string) => void;
+  hint?: string;
+  searchPlaceholder?: string;
+  staysOpenOnSelect?: boolean;
+}
+
+export interface CommaListFieldProps {
+  label: string;
+  value: string[];
+  onChange: (value: string[]) => void;
+  placeholder: string;
+  hint: string;
+}
+
+export interface PricingInputExtraOption {
+  option: OptionItem;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface PricingInputFieldProps {
+  label: string;
+  value: PricingInput | null;
+  onChange: (value: PricingInput | null) => void;
+  currency: string;
+  noneLabel?: string;
+  hint?: string;
+  excluded?: readonly PricingInput[];
+  extraOption?: PricingInputExtraOption;
+}
+
+export interface PricingRuleTest {
+  pipeline: PricingPipeline | null;
+  testedRules: readonly PricingRule[];
+  fallbackRule: PricingRule | null;
+  hasNoCards: boolean;
+  isError: boolean;
+  isUpdating: boolean;
+  retry: () => void;
+  selectCard: (scanId: string) => void;
+}
+
+export interface PricingRuleTesterProps {
+  ruleId: string;
+  rule: PricingRule | null;
+  isNew: boolean;
+}
+
+export interface PricingTestSheetProps {
+  visible: boolean;
+  isRuleFinished: boolean;
+  test: PricingRuleTest;
+  viewedRuleId: string;
+  onClose: () => void;
+}
+
+export interface PricingTestResultProps {
+  pipeline: PricingPipeline;
+  rules: readonly PricingRule[];
+  fallbackRule: PricingRule | null;
+  viewedRuleId: string;
+  marketplacePricing: MarketplacePricing | null;
+}
+
+export interface PricingTestStepRowProps {
+  label: string;
+  value: string;
+  isTotal?: boolean;
+}
+
+export interface PricingTestCardRowProps {
+  card: PricingTestCard;
+  onSelect: () => void;
+}
+
+export interface PricingAttentionSectionProps {
+  view: PricingAttentionView;
+}
+
+export interface PricingReviewLinkProps {
+  counts: PricingAttentionCounts;
+}
+
+export interface PricingAttentionRowProps {
+  entry: PricingAttentionEntry;
+  view: PricingAttentionView;
+  reason: string;
+  isResolving: boolean;
+  onApprove: () => void;
+  onKeep: () => void;
+}
+
+export interface MarketplacePricingFieldsProps extends BusinessSettingsFormProps {
+  marketplaceKey: MarketplaceKey;
+  marketplaceName: string;
+  updatesPricesAutomatically: boolean;
+}
+
+export interface PriceWarningSettingsFieldsProps extends BusinessSettingsFormProps {
+  canHoldPrices: boolean;
+}
+
+export interface SetPricesSelection {
+  scanIds: string[];
+  onFinished: () => void;
+}
+
+export interface SetPricesOptions<Request> {
+  setPrices: (request: Request) => Promise<CardPricesUpdateResult>;
+  successMessage: (updatedCount: number) => string;
+  onDone: () => void;
+}
+
+export interface SetPricesFormErrorProps {
+  error: Error | null;
+}
+
+export interface SetPricesFormProps {
+  scanIds: string[];
+  header: ReactNode;
+  onDone: () => void;
+}
+
+export interface RepricePreviewProps {
+  scope: RepriceScope;
+  header?: ReactNode;
+  onDone: () => void;
+}
+
+export interface ListSellPrices {
+  sellPriceOf: (scanId: string) => number | null | undefined;
 }
 
 export interface BusinessSettingsFormProps {

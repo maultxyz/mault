@@ -18,12 +18,13 @@ import {
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { PricingRuleStepLayoutContext } from "@/features/business/lib/pricing-rule-step-layout";
-import { PRICING_RULE_ANY_GAME_OPTION, PRICING_RULE_CARD_SCOPES } from "@/lib/constants/business";
+import { PRICING_RULE_ANY_GAME_OPTION } from "@/lib/constants/business";
 import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   LANGUAGE_LABELS,
+  PRICING_RULE_CARD_SCOPES,
   PRICING_RULE_FINISHES,
   PRICING_RULE_TREND_DAYS,
 } from "@magic-vault/shared";

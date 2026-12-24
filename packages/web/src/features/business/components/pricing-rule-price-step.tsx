@@ -5,25 +5,16 @@ import {
   PricingRuleNumberField,
   PricingRuleStep,
 } from "@/features/business/components/pricing-rule-fields";
+import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import {
   PRICING_RULE_ADJUST_DIRECTIONS,
   PRICING_RULE_ADJUST_UNITS,
   PRICING_RULE_FALLBACK_SLOTS,
-} from "@/lib/constants/business";
-import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
-import type { PricingInput } from "@magic-vault/shared";
+  pricingRuleFallbacksWith,
+} from "@magic-vault/shared";
 import { useId } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-function withFallback(fallbacks: PricingInput[], slot: number, value: PricingInput | null): PricingInput[] {
-  const slots = Array.from(
-    { length: PRICING_RULE_FALLBACK_SLOTS },
-    (_, index): PricingInput | null => fallbacks[index] ?? null,
-  );
-  slots[slot] = value;
-  return slots.filter((input): input is PricingInput => input != null);
-}
 
 export function PricingRulePriceStep({ control, currency, stepNumber }: PricingRuleFormSectionProps) {
   const { t } = useTranslation("business");
@@ -122,7 +113,7 @@ export function PricingRulePriceStep({ control, currency, stepNumber }: PricingR
                     <PricingInputSelect
                       id={slotId}
                       value={field.value[slot] ?? null}
-                      onChange={(value) => field.onChange(withFallback(field.value, slot, value))}
+                      onChange={(value) => field.onChange(pricingRuleFallbacksWith(field.value, slot, value))}
                       currency={currency}
                       noneLabel={t("pricingRules.editor.price.noFallback")}
                       excluded={[startFrom, ...fallbackInputs]}

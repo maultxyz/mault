@@ -1,7 +1,7 @@
 import type { ValueChange } from "@magic-vault/shared";
 import type { TextTone } from "@/lib/interfaces/ui";
 import type { OrderDecklistFormValues } from "@magic-vault/shared";
-import type { RepriceScope } from "@magic-vault/shared";
+import type { PricingRuleTemplateKey, RepriceScope } from "@magic-vault/shared";
 import type {
   AccuracyCheckStatus,
   BuySourceType,
@@ -208,6 +208,24 @@ export const BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT = 2;
 export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
+export const PRICING_PIPELINE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "pricing-pipeline"] as const;
+export const CARD_SELL_PRICES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-sell-prices"] as const;
+export const PRICING_RULE_ROUTE = "/business/pricing-rule";
+export const PRICING_RULE_TEMPLATE_ICONS: Record<PricingRuleTemplateKey, IconName> = {
+  undercut: "arrowDown",
+  bulkMinimum: "coins",
+  protectMargin: "check",
+  premiumFoils: "sparkles",
+  scratch: "edit",
+};
+export const PRICING_RULE_NEW_ID = "new";
+export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const PRICING_RULE_NO_INPUT_OPTION = "none";
+export const PRICING_RULE_COST_FLOOR_OPTION = "cost";
+export const PRICING_TEST_DEBOUNCE_MS = 250;
+export const PRICING_TEST_THUMBNAIL_WIDTH = 48;
+export const PRICE_REVIEW_ROUTE = "/business/price-review";
+export const SET_PRICES_ROUTE = "/business/set-prices";
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
 export const PRICING_UPDATES_TAB = "updates";
 export const PRICING_CHANGES_TAB = "changes";

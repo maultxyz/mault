@@ -1635,11 +1635,13 @@
       },
       "fallbackTitle": "Edit Everything else",
       "fallbackDescription": "This rule prices every card that no other rule fits.",
-      "fallbackNote": "Everything else always comes last and covers every card that no other rule fits, so every card has a price. It can't be turned off or deleted."
+      "fallbackNote": "Everything else always comes last and covers every card that no other rule fits, so every card has a price. It can't be turned off or deleted.",
+      "phoneDescription": "Answer three questions to set how these cards are priced."
     },
     "everythingElse": "Everything else",
     "alwaysLast": "Always last",
-    "addHint": "Add rules to price some cards differently, for example foils or cheap cards. They're checked before Everything else."
+    "addHint": "Add rules to price some cards differently, for example foils or cheap cards. They're checked before Everything else.",
+    "openAfterSave": "Save or discard your changes before opening or adding a rule."
   },
   "reprice": {
     "title": "Reprice with your rules",
@@ -1874,7 +1876,8 @@
       "approvals": "Approvals",
       "hold": "Hold big changes for my approval",
       "holdHint": "The nightly reprice leaves a card's price alone when the change passes a warning limit above. You find it under To approve.",
-      "holdNeeds": "Turn on nightly repricing and price warnings to use this."
+      "holdNeeds": "Turn on nightly repricing and price warnings to use this.",
+      "phoneHoldHint": "The nightly reprice leaves a card's price alone when the change passes a warning limit above. You find it in Review prices."
     },
     "updates": {
       "sentPrice": "Sent price",
@@ -1967,7 +1970,12 @@
         "description": "Mault will change the prices of your {{marketplace}} listings without asking you each time. You are responsible for the prices of your listings, so check them regularly. To the fullest extent permitted by law, Mault LLC assumes no liability for wrong, late or missing price updates, or for any lost sales, fees or other losses they cause.",
         "confirm": "I understand, turn on",
         "cancel": "Cancel"
-      }
+      },
+      "phoneSendHint": "Listed cards get their new price on {{marketplace}} when you reprice or approve prices here. The nightly reprice doesn't send prices, so send those from Price updates."
     }
+  },
+  "pricingReview": {
+    "title": "Review prices",
+    "allClear": "No price needs a look."
   }
 }

@@ -45,6 +45,7 @@ import {
 import { toScanTimelineListRows } from "@/features/collections/lib/scan-timeline-rows";
 import { CardActionsSheet } from "@/features/collections/components/card-actions-sheet";
 import { CollectionCardTile } from "@/features/collections/components/collection-card-tile";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CollectionCardListRow } from "@/features/collections/components/collection-card-list-row";
 import { CollectionStatsLine } from "@/features/collections/components/collection-stats-line";
 import { ListGroupItem } from "@/components/ui/list-group-item";
@@ -235,6 +236,11 @@ export default function CollectionScreen() {
   );
 
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.items) ?? [], [cards.data]);
+  const scanIdPages = useMemo(
+    () => cards.data?.pages.map((page) => page.items.map((item) => item.scanId)) ?? [],
+    [cards.data],
+  );
+  const { sellPriceOf } = useListSellPrices(scanIdPages, isListView);
   const gridTiles = useMemo(
     () =>
       cards.data?.pages.flatMap((page) =>
@@ -423,6 +429,7 @@ export default function CollectionScreen() {
         key={item.scanId}
         item={item}
         pricing={pricing}
+        sellPrice={sellPriceOf(item.scanId)}
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
@@ -431,7 +438,7 @@ export default function CollectionScreen() {
         onToggleSelected={toggleSelectedEntry}
       />
     ),
-    [pricing, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+    [pricing, sellPriceOf, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
   );
   const listRowCount = gridTiles.length;
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;

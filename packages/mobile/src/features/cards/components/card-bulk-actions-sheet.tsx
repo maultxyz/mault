@@ -7,6 +7,8 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
+import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
+import { rememberSetPricesSelection } from "@/features/business/lib/set-prices-selection-store";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
 import { setBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
@@ -14,6 +16,7 @@ import { useManapoolActions } from "@/features/integrations/api/use-manapool-act
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { SET_PRICES_ROUTE } from "@/lib/constants/business";
 import { BULK_MOVE_ROUTE } from "@/lib/constants/cards";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
@@ -43,6 +46,7 @@ export function CardBulkActionsSheet({
     ((canUseStorage && moveTargets.length > 0) || bulk.targetCollections.length > 0);
   const unmatchedCount = unmatchedActions?.count ?? 0;
   const manapool = useManapoolActions();
+  const canSetPrices = useMobilePricing().setPricesTabs.length > 0;
   const tagOptions = cardTagsFor(
     billing.data?.businessTools === true && billing.data.featureFlags?.marketplaceListings === true,
     billing.data?.featureFlags,
@@ -95,6 +99,22 @@ export function CardBulkActionsSheet({
               disabled={bulk.isPending}
               onPress={() => setPicker("condition")}
             />
+            {canSetPrices ? (
+              <ListRow
+                icon="tag"
+                title={t("business.setPrices.button")}
+                disabled={bulk.isPending}
+                onPress={() =>
+                  choose(() => {
+                    rememberSetPricesSelection({
+                      scanIds: references.map((reference) => reference.scanId),
+                      onFinished,
+                    });
+                    router.push(SET_PRICES_ROUTE);
+                  })
+                }
+              />
+            ) : null}
             {manapool.canUpload ? (
               <ListRow
                 icon="upload"

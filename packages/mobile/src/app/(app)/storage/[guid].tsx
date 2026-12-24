@@ -14,6 +14,7 @@ import {
   formatStorageSlot,
   priceChangeSinceScan,
 } from "@magic-vault/shared";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CardRow } from "@/components/cards/card-row";
 import { CardTile } from "@/components/cards/card-tile";
 import { Button } from "@/components/ui/button";
@@ -140,6 +141,11 @@ export default function StorageLocationScreen() {
   const activeSortAndFilterCount = countActiveCardFilters(filters) + (sort ? 1 : 0);
   const isQueryActive = !!debouncedSearch || activeSortAndFilterCount > 0 || filters.needsAttention;
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.cards) ?? [], [cards.data]);
+  const scanIdPages = useMemo(
+    () => cards.data?.pages.map((page) => page.cards.map((entry) => entry.scanId)) ?? [],
+    [cards.data],
+  );
+  const { sellPriceOf } = useListSellPrices(scanIdPages, !isGrid);
   const { showToast } = useToast();
   const selection = useCardSelection();
   const [bulkActionsOpen, setBulkActionsOpen] = useState(false);
@@ -444,6 +450,7 @@ export default function StorageLocationScreen() {
                 </View>
               );
             }
+            const sellPrice = sellPriceOf(entry.scanId);
             return (
               <View style={{ paddingHorizontal: SPACING.sm }}>
                 <ListGroupItem index={index} count={items.length}>
@@ -452,6 +459,7 @@ export default function StorageLocationScreen() {
                     subtitle={`${t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) })} · ${entry.collectionName}`}
                     imageUrl={absoluteUrl(entry.card.image?.small)}
                     price={value != null ? pricing.format(value) : null}
+                    sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
                     lowConfidence={entry.lowConfidenceMatch && !entry.reviewed}
                     checked={selection.isSelecting ? isEntrySelected : undefined}
                     onPress={openEntry}

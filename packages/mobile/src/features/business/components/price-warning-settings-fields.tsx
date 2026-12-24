@@ -1,6 +1,6 @@
 import { DEFAULT_PRICE_SOURCE, PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { AppText } from "@/components/ui/app-text";
 import { DecimalTextField } from "@/components/ui/decimal-text-field";
@@ -11,12 +11,17 @@ import { SettingsSection } from "@/features/settings/components/settings-section
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
-import type { BusinessSettingsFormProps } from "@/lib/interfaces/business";
+import type { PriceWarningSettingsFieldsProps } from "@/lib/interfaces/business";
 
-export function PriceWarningSettingsFields({ control, disabled }: BusinessSettingsFormProps) {
+export function PriceWarningSettingsFields({ control, disabled, canHoldPrices }: PriceWarningSettingsFieldsProps) {
   const { t } = useTranslation();
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(useActiveOrgId()));
   const { currency } = PRICE_SOURCE_FIELDS[orgSettings?.priceSource ?? DEFAULT_PRICE_SOURCE];
+  const [repricesNightly, warnsAboutChanges] = useWatch({
+    control,
+    name: ["sell.autoRepriceAfterPriceSync", "sell.priceWarnings.isEnabled"],
+  });
+  const canHoldNow = repricesNightly && warnsAboutChanges;
   return (
     <SettingsSection
       title={t("business.priceWarnings.settings.heading")}
@@ -82,6 +87,27 @@ export function PriceWarningSettingsFields({ control, disabled }: BusinessSettin
           {t("business.priceWarnings.settings.limitsHint")}
         </AppText>
       </Surface>
+      {canHoldPrices ? (
+        <Surface>
+          <Controller
+            control={control}
+            name="sell.priceWarnings.holdsLargeChanges"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("business.pricingWorkspace.schedule.hold")}
+                description={t(
+                  canHoldNow
+                    ? "business.pricingWorkspace.schedule.holdHint"
+                    : "business.pricingWorkspace.schedule.holdNeeds",
+                )}
+                value={!!field.value && canHoldNow}
+                disabled={disabled || !canHoldNow}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </Surface>
+      ) : null}
     </SettingsSection>
   );
 }

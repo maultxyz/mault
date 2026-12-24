@@ -7,11 +7,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { SetPricesDialog } from "@/features/business/components/set-prices-dialog";
-import { setPricesTabsFor } from "@/features/business/lib/set-prices";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardBulkSellMenuProps } from "@/lib/interfaces/business";
 import {
   IconChevronDown,
@@ -22,6 +21,7 @@ import {
   IconTagStarred,
   IconTags,
 } from "@tabler/icons-react";
+import { setPricesTabsFor } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,9 +30,9 @@ function CardBulkSellMenuForBusiness({ scanIds, buttonClassName, onMarkReadyToLi
   const { t: tCards } = useTranslation("cards");
   const { access } = useBusinessAccess();
   const manapool = useManapoolActions();
-  const isMobile = useIsMobile();
+  const offersRepriceTab = useOffersPhonePricing({ onDesktop: true });
   const [isSetPricesOpen, setIsSetPricesOpen] = useState(false);
-  const setPricesTabs = setPricesTabsFor(access, !isMobile);
+  const setPricesTabs = setPricesTabsFor(access, offersRepriceTab);
   const isManapoolBusy = manapool.upload.isPending || manapool.remove.isPending;
   if (setPricesTabs.length === 0 && !onMarkReadyToList && !manapool.canUpload) return null;
   return (

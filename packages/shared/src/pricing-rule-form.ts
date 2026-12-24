@@ -1,7 +1,13 @@
-import { PRICING_RULE_FORM_DEFAULT_VALUES } from "@/lib/constants/business";
-import type { PricingRuleTemplate } from "@/lib/interfaces/business";
-import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
-import type { PricingRule, PricingRuleMatch } from "@magic-vault/shared";
+import {
+  PRICING_RULE_FALLBACK_SLOTS,
+  PRICING_RULE_FORM_DEFAULT_VALUES,
+} from "./constants/pricing-rule-form.constant";
+import { FALLBACK_PRICING_RULE_ID } from "./constants/pricing-rules.constant";
+import type { SellPriceConfig } from "./interfaces/business.interface";
+import type { PricingPipelineExample } from "./interfaces/pricing-pipeline.interface";
+import type { PricingRuleTemplate, SellPriceDirection } from "./interfaces/pricing-rule-form.interface";
+import type { PricingInput, PricingRule, PricingRuleMatch } from "./interfaces/pricing-rules.interface";
+import type { PricingRuleFormValues } from "./schemas/pricing-rule-form.schema";
 
 function hasMatchFilters(match: PricingRuleMatch): boolean {
   return (
@@ -99,4 +105,61 @@ export function pricingRuleTemplateValues(
   name: string,
 ): PricingRuleFormValues {
   return { ...PRICING_RULE_FORM_DEFAULT_VALUES, ...template.values, name };
+}
+
+export function pricingRuleFallbacksWith(
+  fallbacks: readonly PricingInput[],
+  slot: number,
+  value: PricingInput | null,
+): PricingInput[] {
+  const slots = Array.from(
+    { length: PRICING_RULE_FALLBACK_SLOTS },
+    (_, index): PricingInput | null => fallbacks[index] ?? null,
+  );
+  slots[slot] = value;
+  return slots.filter((input): input is PricingInput => input != null);
+}
+
+export function sellRulesWith(
+  sell: Pick<SellPriceConfig, "rules" | "fallbackRule">,
+  rule: PricingRule,
+): Pick<SellPriceConfig, "rules" | "fallbackRule"> {
+  if (rule.id === FALLBACK_PRICING_RULE_ID) return { rules: sell.rules, fallbackRule: rule };
+  const isSaved = sell.rules.some((entry) => entry.id === rule.id);
+  return {
+    rules: isSaved ? sell.rules.map((entry) => (entry.id === rule.id ? rule : entry)) : [...sell.rules, rule],
+    fallbackRule: sell.fallbackRule,
+  };
+}
+
+export function sellPriceDirection(
+  example: Pick<PricingPipelineExample, "sellPrice" | "currentSellPrice">,
+  changesCurrency = false,
+): SellPriceDirection {
+  const { sellPrice, currentSellPrice } = example;
+  if (sellPrice == null || currentSellPrice == null) {
+    return sellPrice === currentSellPrice ? "same" : "new";
+  }
+  if (changesCurrency) return "new";
+  const centsDelta = Math.round(sellPrice * 100) - Math.round(currentSellPrice * 100);
+  if (centsDelta === 0) return "same";
+  return centsDelta > 0 ? "up" : "down";
+}
+
+export function buyShareOfMarketPercent(
+  example: Pick<PricingPipelineExample, "buyPrice" | "marketPrice">,
+): number | null {
+  const { buyPrice, marketPrice } = example;
+  if (buyPrice <= 0 || marketPrice == null || marketPrice <= 0) return null;
+  return Math.round((buyPrice / marketPrice) * 100);
+}
+
+export function movedRule(rules: readonly PricingRule[], ruleId: string, offset: -1 | 1): PricingRule[] {
+  const from = rules.findIndex((rule) => rule.id === ruleId);
+  const to = from + offset;
+  const next = [...rules];
+  if (from < 0 || to < 0 || to >= rules.length) return next;
+  const [rule] = next.splice(from, 1);
+  next.splice(to, 0, rule);
+  return next;
 }

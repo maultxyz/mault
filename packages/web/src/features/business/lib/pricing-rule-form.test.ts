@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { pricingRuleExamplePrice, pricingRuleSchema } from "@magic-vault/shared";
-import { PRICING_RULE_FORM_DEFAULT_VALUES, PRICING_RULE_TEMPLATES } from "@/lib/constants/business";
-import { pricingRuleFormSchema } from "@/schemas/pricing-rule-form.schema";
 import {
   formValuesToPricingRule,
+  PRICING_RULE_FORM_DEFAULT_VALUES,
+  PRICING_RULE_TEMPLATES,
+  pricingRuleExamplePrice,
+  pricingRuleFormSchema,
+  pricingRuleSchema,
   pricingRuleTemplateValues,
   pricingRuleToFormValues,
-} from "./pricing-rules";
+} from "@magic-vault/shared";
 
 const RULE_ID = "11111111-1111-4111-8111-111111111111";
 

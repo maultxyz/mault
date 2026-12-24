@@ -1635,11 +1635,13 @@
       },
       "fallbackTitle": "Modifier Tout le reste",
       "fallbackDescription": "Cette règle fixe le prix de toute carte qu'aucune autre règle ne couvre.",
-      "fallbackNote": "Tout le reste vient toujours en dernier et couvre toute carte qu'aucune autre règle ne couvre, pour que chaque carte ait un prix. Elle ne peut pas être désactivée ni supprimée."
+      "fallbackNote": "Tout le reste vient toujours en dernier et couvre toute carte qu'aucune autre règle ne couvre, pour que chaque carte ait un prix. Elle ne peut pas être désactivée ni supprimée.",
+      "phoneDescription": "Répondez à trois questions pour définir le prix de ces cartes."
     },
     "everythingElse": "Tout le reste",
     "alwaysLast": "Toujours en dernier",
-    "addHint": "Ajoutez des règles pour tarifer certaines cartes autrement, par exemple les foils ou les cartes bon marché. Elles sont vérifiées avant Tout le reste."
+    "addHint": "Ajoutez des règles pour tarifer certaines cartes autrement, par exemple les foils ou les cartes bon marché. Elles sont vérifiées avant Tout le reste.",
+    "openAfterSave": "Enregistrez ou annulez vos modifications avant d'ouvrir ou d'ajouter une règle."
   },
   "reprice": {
     "title": "Recalculer avec vos règles",
@@ -1874,7 +1876,8 @@
       "approvals": "Approbations",
       "hold": "Retenir les gros changements pour approbation",
       "holdHint": "Le recalcul nocturne ne touche pas au prix d'une carte quand le changement dépasse une limite d'alerte ci-dessus. Vous la trouvez dans À approuver.",
-      "holdNeeds": "Activez le recalcul nocturne et les alertes de prix pour l'utiliser."
+      "holdNeeds": "Activez le recalcul nocturne et les alertes de prix pour l'utiliser.",
+      "phoneHoldHint": "Le recalcul nocturne ne touche pas au prix d'une carte quand le changement dépasse une limite d'alerte ci-dessus. Vous la trouvez dans Vérifier les prix."
     },
     "updates": {
       "sentPrice": "Prix envoyé",
@@ -1967,7 +1970,12 @@
         "description": "Mault modifiera les prix de vos annonces sur {{marketplace}} sans vous demander à chaque fois. Vous êtes responsable des prix de vos annonces, vérifiez-les donc régulièrement. Dans toute la mesure permise par la loi, Mault LLC décline toute responsabilité en cas de mise à jour de prix erronée, tardive ou manquante, ainsi que pour les ventes perdues, frais ou autres pertes qui en résultent.",
         "confirm": "J'ai compris, activer",
         "cancel": "Annuler"
-      }
+      },
+      "phoneSendHint": "Les cartes en vente reçoivent leur nouveau prix sur {{marketplace}} quand vous recalculez ou approuvez des prix ici. Le recalcul nocturne n'envoie pas de prix, envoyez-les depuis Mises à jour de prix."
     }
+  },
+  "pricingReview": {
+    "title": "Vérifier les prix",
+    "allClear": "Aucun prix à vérifier."
   }
 }
