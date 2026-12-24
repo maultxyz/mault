@@ -3,7 +3,7 @@ import { MARKETING_FOOTER_LINK_CLASS } from "@/lib/constants/landing";
 import type { MarketingFooterProps } from "@/lib/interfaces/marketing-footer";
 import { Link } from "react-router-dom";
 
-export function MarketingFooter({ links, end }: MarketingFooterProps) {
+export function MarketingFooter({ links, end, notice }: MarketingFooterProps) {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
@@ -37,6 +37,7 @@ export function MarketingFooter({ links, end }: MarketingFooterProps) {
 
         {end}
       </div>
+      {notice && <div className="mx-auto max-w-6xl px-4 pb-8">{notice}</div>}
     </footer>
   );
 }

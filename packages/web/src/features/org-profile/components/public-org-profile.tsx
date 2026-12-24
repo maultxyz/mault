@@ -1,3 +1,4 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { Button } from "@/components/ui/button";
@@ -197,7 +198,8 @@ export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps
           </>
         )}
       </div>
-      <footer className="flex justify-center px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <footer className="flex flex-col items-center gap-4 px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {info.cardCount > 0 && <CardRightsNotice className="max-w-2xl text-center" />}
         <PoweredByMault />
       </footer>
     </main>
