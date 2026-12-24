@@ -5,7 +5,6 @@ import type { InfiniteData } from "@tanstack/react-query";
 import type {
   AutoRepriceRun,
   CardSellPriceChange,
-  PriceWarning,
   MarketplacePriceUpdate,
   MarketplacePriceUpdates,
   SellPriceConfig,
@@ -324,7 +323,6 @@ export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
 export interface PricingSettingsPageProps {
   title: string;
   initialTab?: PricingSettingsTab;
-  opensPriceWarnings?: boolean;
 }
 
 
@@ -365,21 +363,6 @@ export interface AutoRepriceAlertState {
 export interface AutoRepriceAlertProps {
   alert: AutoRepriceRun | null;
   onOpenPriceChanges: () => void;
-}
-
-export interface PriceWarningsAlertProps {
-  cardCount: number;
-  onOpenPriceWarnings: () => void;
-}
-
-export interface PriceWarningRowProps {
-  warning: PriceWarning;
-  isReviewing: boolean;
-  onMarkReviewed: (() => void) | null;
-}
-
-export interface PriceWarningsSectionProps {
-  onShowAllChanges: (() => void) | null;
 }
 
 export interface PriceChangeRowProps {

@@ -64,11 +64,6 @@
       "refresh": "Actualiser les notifications",
       "refreshed": "Notifications actualisées",
       "refreshFailed": "Impossible d'actualiser les notifications"
-    },
-    "priceWarnings": {
-      "message_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
-      "message_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
-      "view": "Voir les cartes"
     }
   },
   "breadcrumb": {
@@ -213,15 +208,6 @@
     "title": "Une erreur est survenue",
     "description": "Une erreur inattendue s'est produite. Essaie de recharger la page.",
     "reload": "Recharger la page"
-  },
-  "appVersionInfo": {
-    "web": "Web v{{version}}",
-    "desktop": "Bureau v{{version}}",
-    "desktopUnknown": "Version de bureau inconnue",
-    "desktopUnknownHint": "Cette application de bureau est trop ancienne pour afficher sa version. Cliquez pour copier les informations connues.",
-    "copy": "Copier les informations de version",
-    "copied": "Informations de version copiées",
-    "copyFailed": "Impossible de copier les informations de version"
   },
   "footer": {
     "donate": "Faire un don",
@@ -492,8 +478,7 @@
     "pricingInputsRequired": "Choisissez un prix de départ.",
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
-    "ruleOutputRequired": "Choisis un son ou allume les lumières.",
-    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
+    "ruleOutputRequired": "Choisis un son ou allume les lumières."
   },
   "memberSeatLock": {
     "title": "Cette organisation dépasse sa limite de membres",
@@ -1192,7 +1177,7 @@
     "failed": "{{processed}} cartes sur {{total}} étaient traitées avant l'interruption. Réessayez pour terminer le reste. Les cartes déjà traitées le restent.",
     "retry": "Réessayer",
     "retryFailed": "Impossible de relancer. Réessayez.",
-    "started": "Ajouté à la file d'attente",
+    "started": "En cours en arrière-plan",
     "startedDescription_one": "{{count}} carte. Vous serez prévenu à la fin.",
     "startedDescription_other": "{{count}} cartes. Vous serez prévenu à la fin.",
     "finishedDescription_one": "{{count}} carte traitée.",
@@ -1213,11 +1198,7 @@
       "acceptReview": "Acceptation des vérifications dans {{name}}",
       "remove": "Retrait des cartes de {{name}}",
       "collectionToLocation": "Rangement de {{target}} dans {{name}}",
-      "cardsToLocation": "Rangement des cartes dans {{name}}",
-      "cardsFromLocation": "Sortie des cartes du rangement",
-      "csvImport": "Importation de cartes dans {{name}}",
-      "reprice": "Recalcul de vos prix",
-      "repriceUndo": "Annulation d'un recalcul des prix"
+      "cardsToLocation": "Rangement des cartes dans {{name}}"
     },
     "running": {
       "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
@@ -1230,11 +1211,7 @@
       "acceptReview": "Acceptation des vérifications dans {{name}} : {{percent}} %",
       "remove": "Retrait des cartes de {{name}} : {{percent}} %",
       "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
-      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
-      "cardsFromLocation": "Sortie des cartes : {{percent}} %",
-      "csvImport": "Importation : {{percent}} %",
-      "reprice": "Recalcul des prix : {{percent}} %",
-      "repriceUndo": "Annulation du recalcul : {{percent}} %"
+      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %"
     },
     "status": {
       "intakeAccept": "Finalisation : {{percent}} %",
@@ -1247,11 +1224,7 @@
       "acceptReview": "Mise à jour : {{percent}} %",
       "remove": "Retrait : {{percent}} %",
       "collectionToLocation": "Rangement : {{percent}} %",
-      "cardsToLocation": "Rangement : {{percent}} %",
-      "cardsFromLocation": "Retrait : {{percent}} %",
-      "csvImport": "Importation : {{percent}} %",
-      "reprice": "Recalcul : {{percent}} %",
-      "repriceUndo": "Annulation : {{percent}} %"
+      "cardsToLocation": "Rangement : {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
@@ -1264,11 +1237,7 @@
       "acceptReview": "Marquage des cartes sélectionnées comme vérifiées.",
       "remove": "Retrait des cartes sélectionnées.",
       "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
-      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
-      "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
-      "csvImport": "Ajout des cartes de votre importation.",
-      "reprice": "Application de vos règles de prix à chaque carte.",
-      "repriceUndo": "Rétablissement des prix d'avant le recalcul."
+      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan."
     },
     "finished": {
       "intakeAccept": "Entrée de stock pour {{name}} terminée",
@@ -1281,27 +1250,7 @@
       "acceptReview": "Vérifications acceptées dans {{name}}",
       "remove": "Cartes retirées de {{name}}",
       "collectionToLocation": "{{target}} rangée dans {{name}}",
-      "cardsToLocation": "Cartes rangées dans {{name}}",
-      "cardsFromLocation": "Cartes sorties du rangement",
-      "csvImport": "Cartes importées dans {{name}}",
-      "reprice": "Recalcul des prix terminé",
-      "repriceUndo": "Recalcul des prix annulé"
-    },
-    "tray": {
-      "heading": "En arrière-plan",
-      "waiting": "En attente de son tour",
-      "waitingFor": "En attente : {{task}}",
-      "dismiss": "Masquer",
-      "dismissFor": "Masquer : {{task}}",
-      "dismissFailed": "Impossible de masquer. Réessayez.",
-      "retryFor": "Réessayer : {{task}}",
-      "openFor": "Ouvrir : {{task}}",
-      "undo": "Annuler le recalcul",
-      "undone_one": "Recalcul annulé. {{count}} prix est redevenu comme avant.",
-      "undone_other": "Recalcul annulé. {{count}} prix sont redevenus comme avant.",
-      "undoFailed": "Impossible d'annuler le recalcul. Réessayez.",
-      "pricesChanged_one": "{{count}} prix modifié.",
-      "pricesChanged_other": "{{count}} prix modifiés."
+      "cardsToLocation": "Cartes rangées dans {{name}}"
     }
   },
   "sorterModelVisibility": {
@@ -1325,13 +1274,6 @@
     "alertMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
     "alertMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
     "alertAction": "Voir les prix"
-  },
-  "exportListing": {
-    "title": "Cet export est-il destiné à une place de marché ?",
-    "description_one": "Choisis la place de marché et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
-    "description_other": "Choisis la place de marché et ces {{count}} cartes y seront marquées comme en vente. Tu peux retirer l'étiquette plus tard.",
-    "yes": "Oui, {{marketplace}}",
-    "no": "Non, exporter seulement"
   },
   "exportFormats": {
     "builtIn": "Intégrés",

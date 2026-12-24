@@ -52,25 +52,16 @@ export type CardPricesAtScan = Partial<
 export type CardFinishPrices = Partial<
   Pick<
     PlayingCard,
-    | "priceFoil"
-    | "priceEurFoil"
-    | "priceCardKingdomFoil"
-    | "priceFoilByCondition"
-    | "listingCountFoilByCondition"
+    "priceFoil" | "priceEurFoil" | "priceCardKingdomFoil" | "priceFoilByCondition"
   >
-> & { lowPriceFoil?: number | null };
+>;
 
 export type CardStampPrices = Partial<
   Pick<
     PlayingCard,
-    | "price"
-    | "priceFoil"
-    | "priceByCondition"
-    | "priceFoilByCondition"
-    | "listingCountByCondition"
-    | "listingCountFoilByCondition"
+    "price" | "priceFoil" | "priceByCondition" | "priceFoilByCondition"
   >
-> & { lowPrice?: number | null; lowPriceFoil?: number | null };
+>;
 
 export interface CardFinish {
   isFoil?: boolean | null;

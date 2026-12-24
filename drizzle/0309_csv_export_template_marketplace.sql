@@ -1,1 +1,0 @@
-ALTER TABLE "csv_export_templates" ADD COLUMN "marketplace" text;

@@ -369,9 +369,7 @@
       "automatic": "Automatique",
       "chromeExtension": "Extension Chrome",
       "fileImport": "Importer le fichier de commandes dans Picks",
-      "byHand": "Liste ici et dans l'extension Chrome",
-      "csvExport": "Export CSV",
-      "checklist": "Liste ici"
+      "byHand": "Liste ici et dans l'extension Chrome"
     },
     "lastSucceeded": "Fait le {{date}}",
     "lastFailed": "Échec le {{date}}",
@@ -455,9 +453,6 @@
       "name": "Nom",
       "game": "Jeu",
       "gameLocked": "Le jeu d'un modèle ne peut pas être modifié.",
-      "marketplace": "Place de marché",
-      "marketplaceNone": "Aucune",
-      "marketplaceDescription": "Quand tu exportes avec ce modèle, cette place de marché est proposée pour marquer les cartes comme en vente.",
       "columnsHeading": "Colonnes",
       "columnsDescription": "Chaque ligne est une colonne du fichier, de gauche à droite.",
       "headerFor": "En-tête pour {{column}}",

@@ -1,4 +1,3 @@
-import { SettingsGroupCard } from "@/components/settings-group-card";
 import { useKitServoStressTest } from "@/features/admin/api/use-kit-servo-stress-test";
 import { useKitServoWatchCamera } from "@/features/admin/api/use-kit-servo-watch-camera";
 import { useKitTestSession } from "@/features/admin/api/use-kit-test-session";
@@ -34,7 +33,7 @@ export function KitTestBench() {
   );
 
   return (
-    <SettingsGroupCard>
+    <div className="flex flex-col gap-6 md:gap-2">
       <KitBoardPanel />
       <KitServoBench session={session} disabled={isBenchLocked} />
       <KitServoStressBench
@@ -45,6 +44,6 @@ export function KitTestBench() {
       />
       <KitLedBench disabled={isBenchLocked} />
       <KitRawCommandConsole disabled={!isConnected} />
-    </SettingsGroupCard>
+    </div>
   );
 }

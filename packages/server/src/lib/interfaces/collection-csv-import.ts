@@ -14,17 +14,7 @@ export interface CatalogImportCandidate {
 
 export interface ResolvedCollectionCsvImport {
   collectionId: number;
-  collectionName: string;
-  canRunInBackground: boolean | undefined;
   scope: { gameKey: string; lang: string };
   matched: { row: CollectionCsvImportRow; card: PlayingCard }[];
   result: CollectionCsvImportResult;
-}
-
-export interface ImportedCopiesTarget {
-  orgId: string;
-  userId: string | null;
-  collectionId: number;
-  currency: string;
-  importedAt: Date;
 }

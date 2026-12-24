@@ -369,9 +369,7 @@
       "automatic": "Automatisch",
       "chromeExtension": "Chrome-Erweiterung",
       "fileImport": "Bestelldatei unter Picks importieren",
-      "byHand": "Checkliste hier und in der Chrome-Erweiterung",
-      "csvExport": "CSV-Export",
-      "checklist": "Checkliste hier"
+      "byHand": "Checkliste hier und in der Chrome-Erweiterung"
     },
     "lastSucceeded": "Erledigt {{date}}",
     "lastFailed": "Fehlgeschlagen {{date}}",
@@ -455,9 +453,6 @@
       "name": "Name",
       "game": "Spiel",
       "gameLocked": "Das Spiel einer Vorlage lässt sich nicht ändern.",
-      "marketplace": "Marktplatz",
-      "marketplaceNone": "Keiner",
-      "marketplaceDescription": "Wenn du mit dieser Vorlage exportierst, wird dieser Marktplatz vorgeschlagen, um die Karten als eingestellt zu markieren.",
       "columnsHeading": "Spalten",
       "columnsDescription": "Jede Zeile ist eine Spalte der Datei, von links nach rechts.",
       "headerFor": "Überschrift für {{column}}",

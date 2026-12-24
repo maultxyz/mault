@@ -75,7 +75,6 @@ export const tcgplayerAdapter: ExportAdapter = {
   filenameSlug: "tcgplayer",
   groupBy: "card-foil",
   games: "all",
-  marketplace: "tcgplayer",
   usesTcgplayerSkus: true,
   listingPriceCurrency: "USD",
   rowKey: (entry, ctx) => tcgplayerIdForEntry(entry, ctx) || exportEntryKey(entry),

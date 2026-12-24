@@ -1,7 +1,6 @@
 import type { CardCondition, OrgPricing } from "./card-condition.interface";
 import type { FieldMeta } from "./sort-bins.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
-import type { MarketplaceKey } from "./marketplaces.interface";
 import type { ScannedCard } from "./scanner.interface";
 
 export interface TcgplayerProductDetails {
@@ -52,7 +51,6 @@ export interface ExportAdapter {
   filenameSlug: string;
   groupBy: GroupBy;
   games: "all" | string[];
-  marketplace?: MarketplaceKey;
   usesTcgplayerSkus?: boolean;
   listingPriceCurrency?: string;
   exportsEachCopyInScanOrder?: boolean;

@@ -18,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useExportMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useOrg } from "@/features/companies/api/use-organization";
 import {
   addCsvExportTemplate,
@@ -33,7 +32,6 @@ import {
   CSV_EXPORT_TEMPLATE_NAME_MAX_LENGTH,
   DEFAULT_CSV_EXPORT_TEMPLATE_COPY_COLUMNS,
   csvExportTemplateFormSchema,
-  marketplaceByKey,
   type CsvExportTemplate,
   type CsvExportTemplateFormValues,
   type CsvExportTemplateInput,
@@ -49,23 +47,20 @@ function formValues(template: CsvExportTemplate | null, games: Game[]): CsvExpor
     return {
       name: template.name,
       gameGuid: template.gameGuid,
-      marketplace: template.marketplace ?? null,
       columns: template.columns.map((column) => ({ ...column, header: column.header ?? "" })),
     };
   }
   return {
     name: "",
     gameGuid: games[0]?.guid ?? "",
-    marketplace: null,
     columns: DEFAULT_CSV_EXPORT_TEMPLATE_COPY_COLUMNS.map((key) => ({ source: "copy" as const, key, header: "" })),
   };
 }
 
-function toInput(values: CsvExportTemplateFormValues, sendsMarketplace: boolean): CsvExportTemplateInput {
+function toInput(values: CsvExportTemplateFormValues): CsvExportTemplateInput {
   return {
     name: values.name,
     gameGuid: values.gameGuid,
-    ...(sendsMarketplace ? { marketplace: values.marketplace } : {}),
     columns: values.columns.map((column) => ({
       source: column.source,
       key: column.key,
@@ -78,10 +73,7 @@ export function CsvExportTemplateDialog({ open, onOpenChange, template, games }:
   const { t } = useTranslation("settings");
   const { activeOrg } = useOrg();
   const queryClient = useQueryClient();
-  const marketplaces = useExportMarketplaces();
   const nameId = useId();
-  const marketplaceLabelId = useId();
-  const marketplaceDescriptionId = useId();
   const gameLabelId = useId();
   const columnsHeadingId = useId();
   const {
@@ -129,7 +121,7 @@ export function CsvExportTemplateDialog({ open, onOpenChange, template, games }:
     <Dialog drawerOnMobile={false} open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <form
-          onSubmit={handleSubmit((values) => save.mutate(toInput(values, marketplaces.length > 0)))}
+          onSubmit={handleSubmit((values) => save.mutate(toInput(values)))}
           className="flex flex-col gap-5 md:gap-4"
         >
           <DialogHeader>
@@ -181,39 +173,6 @@ export function CsvExportTemplateDialog({ open, onOpenChange, template, games }:
               )}
             </Field>
           </div>
-
-          {marketplaces.length > 0 && (
-            <Field>
-              <Label id={marketplaceLabelId}>{t("csvExports.dialog.marketplace")}</Label>
-              <Controller
-                control={control}
-                name="marketplace"
-                render={({ field }) => (
-                  <Select
-                    value={field.value ?? ""}
-                    onValueChange={(value) => field.onChange(marketplaceByKey(value)?.key ?? null)}
-                  >
-                    <SelectTrigger aria-labelledby={marketplaceLabelId} aria-describedby={marketplaceDescriptionId}>
-                      <SelectValue>
-                        {marketplaceByKey(field.value)?.name ?? t("csvExports.dialog.marketplaceNone")}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">{t("csvExports.dialog.marketplaceNone")}</SelectItem>
-                      {marketplaces.map((marketplace) => (
-                        <SelectItem key={marketplace.key} value={marketplace.key}>
-                          {marketplace.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <p id={marketplaceDescriptionId} className="text-xs text-foreground/70">
-                {t("csvExports.dialog.marketplaceDescription")}
-              </p>
-            </Field>
-          )}
 
           <section aria-labelledby={columnsHeadingId} className="flex flex-col gap-3 md:gap-2">
             <div className="flex flex-col gap-0.5">

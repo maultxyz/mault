@@ -39,7 +39,6 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
   groupBy: "card-foil",
   splitsRowsByStorageStack: true,
   games: POWERTOOLS_CARDMARKET_GAME_KEYS,
-  marketplace: "cardmarket",
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",

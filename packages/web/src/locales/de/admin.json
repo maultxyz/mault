@@ -3,35 +3,6 @@
     "title": "Admin",
     "subtitle": "Verwalte Spiele, die Kartensynchronisierung und die Kartenbild-Vektordatenbank"
   },
-  "groups": {
-    "content": "Karten und Sounds",
-    "accounts": "Konten",
-    "messages": "Nachrichten und Links",
-    "system": "System"
-  },
-  "sectionIntros": {
-    "cards": "Richte Spiele ein, halte Kartendaten aktuell und sieh dir die Scan-Aktivität an.",
-    "users": "Sieh dir die Benutzer einer Organisation an und stelle Gelöschtes wieder her.",
-    "plans": "Sieh dir Abonnements an und lege fest, was jeder Tarif enthält.",
-    "discord": "Lege fest, wohin Discord-Beiträge gehen, und kündige Neues in der App an.",
-    "sounds": "Verwalte die Soundclips, die jede Organisation verwenden kann.",
-    "shortLinks": "Erstelle Kurzlinks, die überallhin weiterleiten.",
-    "appSettings": "Lege Link-Laufzeiten, Grenzen und die Aufgaben dieses Servers fest.",
-    "hardware": "Teste Bausatz-Platinen, Servos und LED-Streifen vor dem Versand.",
-    "developer": "Behalte die API-Nutzung im Blick, leere Caches und teste Fehlermeldungen.",
-    "whatsNew": "Schreibe die Hinweise, die nach der Anmeldung erscheinen.",
-    "featureFlags": "Lege fest, wer jede neue Funktion bekommt.",
-    "reports": "Prüfe, was Shops über ihre Gäste melden."
-  },
-  "pageGroups": {
-    "gamesAndActivity": "Spiele und Aktivität",
-    "cardData": "Kartendaten",
-    "automation": "Automatisierung und Bereinigung",
-    "subscriptions": "Abonnements und Preise",
-    "planContents": "Was jeder Tarif enthält",
-    "discordServer": "Discord-Server",
-    "inApp": "In der App"
-  },
   "sections": {
     "cards": "Spiele und Karten",
     "users": "Organisationen",
@@ -305,10 +276,6 @@
       "sync_cancel": {
         "label": "Sync abbrechen",
         "description": "Stoppt den laufenden Sync."
-      },
-      "prices_synced": {
-        "label": "Neue Preise melden",
-        "description": "Meldet dem Server neue Marktpreise, damit er die nächtliche Neuberechnung und die Preiswarnungen ausführt."
       }
     },
     "empty": "Noch keine Sync-API-Schlüssel",
@@ -903,7 +870,7 @@
     }
   },
   "featureHighlights": {
-    "heading": "Hinweise auf neue Funktionen",
+    "heading": "Neuigkeiten",
     "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
     "add": "Neuigkeit hinzufügen",
     "loadFailed": "Neuigkeiten konnten nicht geladen werden.",
@@ -980,12 +947,6 @@
   },
   "featureFlags": {
     "heading": "Feature-Flags",
-    "listHeading": "Alle Flags",
-    "views": {
-      "label": "Ansicht der Feature-Flags",
-      "flags": "Flags",
-      "removal": "Bereit zum Entfernen"
-    },
     "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
     "searchPlaceholder": "Feature-Flags durchsuchen",
     "noMatches": "Keine Feature-Flags passen zu deiner Suche und deinem Filter.",
@@ -1273,10 +1234,6 @@
         "name": "Lokales Lesen von Text in der Desktop-App",
         "description": "In der Mault Desktop-App wird der Kartentext (Name, Set-Zeile, Nummer) auf dem Computer gelesen und mit der Textsuche gesendet, sodass der Server seine eigene Warteschlange zum Lesen von Text überspringt. Der Server prüft das Ergebnis weiterhin und liest den Text selbst, wenn es fehlt oder zu einem anderen Spiel gehört."
       },
-      "desktopVersionInfo": {
-        "name": "Desktop-Version in der Fußzeile",
-        "description": "Zeigt die Versionen der Desktop-App und der Web-App in der Fußzeile der Desktop-App. Ein Klick kopiert die Angaben für einen Fehlerbericht."
-      },
       "desktopCloseToTray": {
         "name": "Desktop-App beim Scannen in den Infobereich schließen",
         "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
@@ -1468,30 +1425,6 @@
       "overlappingRoutes": {
         "name": "Wahnsinnsgeschwindigkeit",
         "description": "Ein Schalter pro Sortierer (Kalibrieren > Verbindung, Desktop-Web, mobiles Web und App), der mehrere Karten gleichzeitig in Bewegung hält: Die nächste Karte wird zugeführt, sobald die letzte an Modul 1 vorbeigefallen ist, und ihr Weg beginnt, während die letzte noch ausgeschoben wird. Erfordert Firmware 2.17.0 oder Pi-Controller pi-0.5.0. Für jeden Sortierer aus, bis er eingeschaltet wird."
-      },
-      "priceWarnings": {
-        "name": "Preiswarnungen",
-        "description": "An- & Verkauf > Preise > Verkauf bekommt Grenzwerte für Preisänderungen, in Prozent und als Betrag. Nach dem nächtlichen Preisupdate zeigen Karten über einem Grenzwert einen Hinweis auf der Preisseite und in den Benachrichtigungen, senden eine Push-Mitteilung und lassen sich in einer gefilterten Liste prüfen. Desktop-Web, mobiles Web und App. Push-Mitteilungen brauchen zusätzlich das Flag für Push-Mitteilungen."
-      },
-      "pricingPipeline": {
-        "name": "Preis-Arbeitsbereich",
-        "description": "Kaufen und Verkaufen > Preise wird im Desktop-Web für Inhaber und Admins zu einem Arbeitsbereich: eine Seitenliste mit zu prüfenden Preisen, Verkaufsregeln, Ankaufspreisen und Grenzen, Regeln direkt bearbeitbar und ein Kartentest, der jede eigene Karte mit ungespeicherten Einstellungen bepreist. Mobiles Web und App behalten ihre Tabs."
-      },
-      "priceChangeApprovals": {
-        "name": "Genehmigung von Preisänderungen",
-        "description": "Im Preis-Arbeitsbereich kann die nächtliche Neuberechnung Änderungen über der Warngrenze zurückhalten, bis jemand sie genehmigt oder den aktuellen Preis behält. Ergänzt die Listen Zu genehmigen, An einer Grenze und Ohne Preis. Braucht die Flags für Preis-Arbeitsbereich und Preiswarnungen."
-      },
-      "marketplacePricing": {
-        "name": "Preise pro Marktplatz",
-        "description": "Im Preis-Arbeitsbereich Angebotspreise pro Marktplatz um einen Prozentsatz erhöhen oder senken und neue Preise nach einer Neuberechnung automatisch an Mana Pool senden. Braucht die Flags für Preis-Arbeitsbereich und Marktplatz-Preisupdates."
-      },
-      "exportListingChoice": {
-        "name": "Karten beim Export als eingestellt markieren",
-        "description": "Bei jedem CSV-Export von Karten, egal in welchem Format, fragen, ob er an einen Marktplatz geht, und die Karten auf dem gewählten als eingestellt markieren (Web, mobiles Web und mobile App). Fügt Cardmarket als Marktplatz hinzu. Braucht das Flag für Marktplatz-Angebote. Solange es aus ist, markiert das TCGplayer-Format Karten ohne Nachfrage."
-      },
-      "queuedOperations": {
-        "name": "Warteschlange und Meldungen für große Vorgänge",
-        "description": "Große Neubepreisungen (und ihr Rückgängigmachen), Kartenimporte und das Auslagern von Karten kommen in dieselbe Warteschlange wie Massenaktionen im Hintergrund. Alle sehen laufende Hintergrundaufgaben in ihren Benachrichtigungen, und wer sie gestartet hat, bekommt eine Meldung und eine Push-Benachrichtigung, wenn sie fertig sind oder anhalten. Benötigt Massenaktionen im Hintergrund."
       }
     },
     "rolloutAge": {
@@ -1512,7 +1445,7 @@
     }
   },
   "organizations": {
-    "heading": "Alle Organisationen",
+    "heading": "Organisationen",
     "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder etwas Gelöschtes wiederherzustellen. Die Suche findet Organisationsnamen sowie Namen und E-Mail-Adressen von Mitgliedern.",
     "searchPlaceholder": "Organisationen oder Mitglieder suchen...",
     "loadFailed": "Die Organisationen konnten nicht geladen werden.",
@@ -1530,7 +1463,7 @@
     "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen"
   },
   "contentReports": {
-    "heading": "Meldungen über Gäste",
+    "heading": "Meldungen",
     "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben. Prüfe jede Meldung und markiere sie als erledigt, sobald sie bearbeitet ist.",
     "statusLabel": "Status der Meldung",
     "status": {

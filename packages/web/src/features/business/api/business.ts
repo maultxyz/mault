@@ -21,18 +21,8 @@ import type {
   AutoRepriceAlertSeenInput,
   AutoRepriceRun,
   CardPriceChangePage,
-  PriceWarningPage,
-  PriceWarningsReviewedInput,
-  PriceWarningSummary,
-  ReviewedPriceWarnings,
   CardPriceChangeSource,
   BusinessOverview,
-  PricingInventorySummary,
-  PricingTestCards,
-  HeldPricesRequest,
-  PricingAttentionPage,
-  PricingAttentionView,
-  ResolvedHeldPrices,
   MarketplacePriceUpdates,
   MarketplacePriceUpdateResult,
   CardCostRequest,
@@ -91,8 +81,6 @@ import type {
   SorterPickReleaseResult,
   StatsRange,
   PosExportRequest,
-  PricingPipeline,
-  PricingPipelineRequest,
   PricingRule,
   RepriceRequest,
   RevertedReprice,
@@ -124,12 +112,6 @@ export const businessKeys = {
     [...businessKeys.root(), "marketplace-price-updates", orgId] as const,
   reprice: (orgId: string | undefined, scope: RepriceScope) =>
     [...businessKeys.root(), "reprice", orgId, scope] as const,
-  pricingPipelineRoot: () => [...businessKeys.root(), "pricing-pipeline"] as const,
-  pricingPipeline: (
-    orgId: string | undefined,
-    part: "example" | "inventory" | "cards" | "summary" | "attention",
-    settingsJson: string | null,
-  ) => [...businessKeys.pricingPipelineRoot(), orgId, part, settingsJson] as const,
   intakeRoot: () => [...businessKeys.root(), "intake"] as const,
   intakeList: (orgId: string | undefined, page: PageRequest) =>
     [...businessKeys.intakeRoot(), "list", orgId, page] as const,
@@ -199,11 +181,6 @@ export const businessKeys = {
   ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source, search] as const,
   autoRepriceAlert: (orgId: string | undefined) =>
     [...businessKeys.root(), "autoRepriceAlert", orgId] as const,
-  priceWarningsRoot: () => [...businessKeys.root(), "priceWarnings"] as const,
-  priceWarningSummary: (orgId: string | undefined) =>
-    [...businessKeys.priceWarningsRoot(), "summary", orgId] as const,
-  priceWarnings: (orgId: string | undefined, page: number, search: string) =>
-    [...businessKeys.priceWarningsRoot(), "list", orgId, page, search] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -269,63 +246,6 @@ export function setCardCost(request: CardCostRequest) {
   return apiPut<Result<CardPricesUpdateResult>>("/api/business/cards/cost", request);
 }
 
-export async function fetchPricingPipeline(request: PricingPipelineRequest): Promise<PricingPipeline> {
-  const result = await apiPost<Result<PricingPipeline>>("/api/business/pricing-pipeline", request);
-  if (!result.success || !result.data) throw new Error(result.message);
-  return result.data;
-}
-
-export const pricingInventorySummaryQueryOptions = (orgId: string | undefined) =>
-  queryOptions({
-    queryKey: businessKeys.pricingPipeline(orgId, "summary", null),
-    queryFn: async () => {
-      const result = await apiGet<Result<PricingInventorySummary>>("/api/business/pricing-pipeline/summary");
-      if (!result.success || !result.data) throw new Error(result.message);
-      return result.data;
-    },
-    enabled: !!orgId,
-  });
-
-export const pricingAttentionQueryOptions = (
-  orgId: string | undefined,
-  view: PricingAttentionView,
-  page: number,
-  search: string,
-) => {
-  const params = new URLSearchParams({ view, page: String(page) });
-  if (search) params.set("search", search);
-  return queryOptions({
-    queryKey: businessKeys.pricingPipeline(orgId, "attention", params.toString()),
-    queryFn: () =>
-      apiGet<Result<PricingAttentionPage>>(`/api/business/pricing-pipeline/attention?${params}`).then(unwrap),
-    enabled: !!orgId,
-    placeholderData: keepPreviousData,
-  });
-};
-
-export function resolveHeldPrices(request: HeldPricesRequest): Promise<ResolvedHeldPrices> {
-  return apiPost<Result<ResolvedHeldPrices>>("/api/business/pricing-pipeline/held", request).then(unwrap);
-}
-
-export const pricingTestCardsQueryOptions = (
-  orgId: string | undefined,
-  search: string,
-  ruleId: string | null,
-) => {
-  const params = new URLSearchParams();
-  if (search) params.set("search", search);
-  else if (ruleId) params.set("ruleId", ruleId);
-  return queryOptions({
-    queryKey: businessKeys.pricingPipeline(orgId, "cards", params.toString()),
-    queryFn: async () => {
-      const result = await apiGet<Result<PricingTestCards>>(`/api/business/pricing-pipeline/cards?${params}`);
-      if (!result.success || !result.data) throw new Error(result.message);
-      return result.data.cards;
-    },
-    enabled: !!orgId,
-  });
-};
-
 export function previewReprice(request: RepriceRequest) {
   return apiPost<Result<RepriceSummary>>("/api/business/reprice/preview", request);
 }
@@ -339,22 +259,12 @@ export const repricePreviewQueryOptions = (orgId: string | undefined, scope: Rep
     gcTime: 0,
   });
 
-export async function applyReprice(request: RepriceRequest) {
-  return announceQueuedBulkJob(
-    await apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", {
-      ...request,
-      canRunInBackground: true,
-    }),
-  );
+export function applyReprice(request: RepriceRequest) {
+  return apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request);
 }
 
-export async function revertReprice(runId: string) {
-  return announceQueuedBulkJob(
-    await apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", {
-      runId,
-      canRunInBackground: true,
-    }),
-  );
+export function revertReprice(runId: string) {
+  return apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId });
 }
 
 export function savePricingRule(rule: PricingRule) {
@@ -770,34 +680,6 @@ export const autoRepriceAlertQueryOptions = (orgId: string | undefined, isEnable
 
 export function markAutoRepriceAlertSeen(input: AutoRepriceAlertSeenInput): Promise<Result<null>> {
   return apiPost<Result<null>>("/api/business/auto-reprice-alert/seen", input);
-}
-
-export const priceWarningSummaryQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
-  queryOptions({
-    queryKey: businessKeys.priceWarningSummary(orgId),
-    queryFn: () =>
-      apiGet<Result<PriceWarningSummary>>("/api/business/price-warnings/summary").then(unwrap),
-    enabled: !!orgId && isEnabled,
-  });
-
-export const priceWarningsQueryOptions = (orgId: string | undefined, page: number, search: string) =>
-  queryOptions({
-    queryKey: businessKeys.priceWarnings(orgId, page, search),
-    queryFn: () => {
-      const params = new URLSearchParams({ page: String(page) });
-      if (search) params.set("search", search);
-      return apiGet<Result<PriceWarningPage>>(
-        `/api/business/price-warnings?${params.toString()}`,
-      ).then(unwrap);
-    },
-    enabled: !!orgId,
-    placeholderData: keepPreviousData,
-  });
-
-export function markPriceWarningsReviewed(
-  input: PriceWarningsReviewedInput,
-): Promise<ReviewedPriceWarnings> {
-  return apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input).then(unwrap);
 }
 
 export const accuracyReportQueryOptions = (

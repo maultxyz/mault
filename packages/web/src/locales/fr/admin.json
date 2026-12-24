@@ -3,35 +3,6 @@
     "title": "Admin",
     "subtitle": "Gère les jeux, la synchronisation des cartes et la base de données de vecteurs d'image"
   },
-  "groups": {
-    "content": "Cartes et sons",
-    "accounts": "Comptes",
-    "messages": "Messages et liens",
-    "system": "Système"
-  },
-  "sectionIntros": {
-    "cards": "Configurez les jeux, synchronisez les cartes et suivez l'activité de scan.",
-    "users": "Consultez les utilisateurs d'une organisation et restaurez ce qu'elle a supprimé.",
-    "plans": "Consultez les abonnements et choisissez ce que contient chaque offre.",
-    "discord": "Choisissez où vont les messages Discord et publiez des annonces dans l'app.",
-    "sounds": "Gérez les clips sonores que chaque organisation peut utiliser.",
-    "shortLinks": "Créez des liens courts qui redirigent où vous voulez.",
-    "appSettings": "Réglez la durée des liens, les limites et ce que ce serveur stocke et exécute.",
-    "hardware": "Testez les cartes de kit, les servos et les bandes LED avant l'envoi.",
-    "developer": "Suivez l'utilisation de l'API, videz les caches et testez le signalement des erreurs.",
-    "whatsNew": "Rédigez les nouveautés affichées après la connexion.",
-    "featureFlags": "Choisissez qui reçoit chaque nouvelle fonctionnalité.",
-    "reports": "Examinez ce que les boutiques signalent sur leurs invités."
-  },
-  "pageGroups": {
-    "gamesAndActivity": "Jeux et activité",
-    "cardData": "Données des cartes",
-    "automation": "Automatisation et nettoyage",
-    "subscriptions": "Abonnements et tarifs",
-    "planContents": "Contenu de chaque offre",
-    "discordServer": "Serveur Discord",
-    "inApp": "Dans l'app"
-  },
   "sections": {
     "cards": "Jeux et cartes",
     "users": "Organisations",
@@ -305,10 +276,6 @@
       "sync_cancel": {
         "label": "Annuler la synchro",
         "description": "Arrête la synchronisation en cours."
-      },
-      "prices_synced": {
-        "label": "Signaler de nouveaux prix",
-        "description": "Indique au serveur que de nouveaux prix du marché sont arrivés, pour qu'il lance le recalcul nocturne et les alertes de prix."
       }
     },
     "empty": "Aucune clé d'API de synchronisation",
@@ -903,7 +870,7 @@
     }
   },
   "featureHighlights": {
-    "heading": "Présentations de fonctionnalités",
+    "heading": "Nouveautés",
     "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
     "add": "Ajouter une nouveauté",
     "loadFailed": "Impossible de charger les nouveautés.",
@@ -980,12 +947,6 @@
   },
   "featureFlags": {
     "heading": "Feature flags",
-    "listHeading": "Tous les flags",
-    "views": {
-      "label": "Vue des feature flags",
-      "flags": "Flags",
-      "removal": "Prêts à supprimer"
-    },
     "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
     "searchPlaceholder": "Rechercher des feature flags",
     "noMatches": "Aucun feature flag ne correspond à votre recherche et à votre filtre.",
@@ -1273,10 +1234,6 @@
         "name": "Lecture locale du texte sur ordinateur",
         "description": "Dans l’application de bureau Mault, le texte de la carte (nom, ligne d’extension, numéro) est lu sur l’ordinateur et envoyé avec la recherche par texte, ce qui évite au serveur sa propre file de lecture du texte. Le serveur vérifie toujours le résultat et lit le texte lui-même s’il manque ou concerne un autre jeu."
       },
-      "desktopVersionInfo": {
-        "name": "Version de bureau dans le pied de page",
-        "description": "Affiche les versions de l'application de bureau et de l'application web dans le pied de page de l'application de bureau. Un clic copie les informations pour un rapport de bug."
-      },
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
         "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
@@ -1468,30 +1425,6 @@
       "overlappingRoutes": {
         "name": "Vitesse démentielle",
         "description": "Un réglage par trieuse (Calibrer > Connexion, web ordinateur, web mobile et app) qui garde plusieurs cartes en mouvement à la fois : la carte suivante est alimentée dès que la dernière est tombée sous le module 1, et son trajet commence pendant que la dernière est encore poussée dehors. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0. Désactivé pour chaque trieuse jusqu'à son activation."
-      },
-      "priceWarnings": {
-        "name": "Alertes de prix",
-        "description": "Achat & vente > Prix > Vente reçoit des limites de variation de prix, en pourcentage et en montant. Après la mise à jour nocturne des prix, les cartes au-delà d'une limite affichent une alerte sur la page Prix et dans les notifications, envoient une notification push et peuvent être vérifiées dans une liste filtrée. Web ordinateur, web mobile et app. Les notifications push nécessitent aussi leur propre flag."
-      },
-      "pricingPipeline": {
-        "name": "Espace de tarification",
-        "description": "Acheter et vendre > Prix devient un seul espace de travail sur ordinateur pour les propriétaires et admins : une liste latérale avec les prix à vérifier, les règles de vente, les prix d'achat et les limites, des règles modifiables sur place et un test de carte qui calcule le prix de n'importe quelle carte avec les réglages non enregistrés. Le web mobile et l'application gardent leurs onglets."
-      },
-      "priceChangeApprovals": {
-        "name": "Approbation des changements de prix",
-        "description": "Dans l'espace de tarification, le recalcul nocturne peut retenir les changements au-delà de la limite d'alerte jusqu'à ce que quelqu'un les approuve ou garde le prix actuel. Ajoute les listes À approuver, À une limite et Sans prix. Nécessite les options espace de tarification et alertes de prix."
-      },
-      "marketplacePricing": {
-        "name": "Prix par place de marché",
-        "description": "Dans l'espace de tarification, augmenter ou baisser les prix affichés par place de marché d'un pourcentage et envoyer automatiquement les nouveaux prix à Mana Pool après un recalcul. Nécessite les options espace de tarification et mises à jour des prix."
-      },
-      "exportListingChoice": {
-        "name": "Marquer les cartes en vente à l'export",
-        "description": "À chaque export CSV de cartes, quel que soit le format, demander s'il est destiné à une place de marché et marquer les cartes comme en vente sur celle choisie (web, web mobile et application mobile). Ajoute Cardmarket comme place de marché. Nécessite l'option des annonces sur les places de marché. Tant qu'elle est désactivée, le format TCGplayer marque les cartes sans demander."
-      },
-      "queuedOperations": {
-        "name": "File d'attente et avis pour les grandes opérations",
-        "description": "Les grands recalculs de prix (et leur annulation), les importations de cartes et la sortie de cartes du rangement rejoignent la même file d'attente que les actions groupées en arrière-plan. Chacun voit les tâches en arrière-plan dans ses notifications, et la personne qui les a lancées reçoit un avis et une notification push quand elles se terminent ou s'interrompent. Nécessite les actions groupées en arrière-plan."
       }
     },
     "rolloutAge": {
@@ -1512,7 +1445,7 @@
     }
   },
   "organizations": {
-    "heading": "Toutes les organisations",
+    "heading": "Organisations",
     "description": "Trouvez une organisation pour voir ses utilisateurs ou restaurer un élément supprimé. La recherche porte sur les noms d'organisation ainsi que sur les noms et e-mails des membres.",
     "searchPlaceholder": "Rechercher des organisations ou des membres...",
     "loadFailed": "Impossible de charger les organisations.",
@@ -1530,7 +1463,7 @@
     "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
   },
   "contentReports": {
-    "heading": "Signalements d'invités",
+    "heading": "Signalements",
     "description": "Signalements envoyés par les boutiques au sujet des personnes qui leur ont envoyé des offres d'échange ou des réservations. Examinez chacun d'eux et marquez-le comme traité une fois réglé.",
     "statusLabel": "Statut du signalement",
     "status": {

@@ -1421,7 +1421,7 @@
     "moveDown": "Descendre {{name}}",
     "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
     "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix.",
-    "changedSinceReprice": "Vos règles ou réglages de prix ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
+    "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
     "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
     "reprice": "Recalculer les prix du stock",
     "repriceHint": "Voyez ce qui change avant toute mise à jour.",
@@ -1628,7 +1628,7 @@
         "minPrice": "Prix le plus bas ({{currency}})",
         "maxPrice": "Prix le plus haut ({{currency}})",
         "margin": "Bénéfice sur le prix d'achat (%)",
-        "marginHint": "S'applique uniquement aux cartes dont vous avez saisi le prix d'achat. Elle l'emporte sur le prix maximum.",
+        "marginHint": "S'applique seulement aux cartes dont vous avez saisi le prix d'achat.",
         "rounding": "Arrondir les prix",
         "floorCost": "Coût d'achat",
         "floorCostHint": "Ce que vous avez payé la carte. Les cartes sans coût d'achat ne sont pas limitées."
@@ -1749,7 +1749,6 @@
       "busy": "Un autre envoi ou retrait {{marketplace}} est déjà en cours. Réessaie quand il sera terminé."
     },
     "pricingToolHint": "Envoie les prix {{marketplace}} avec Mettre à jour les prix modifiés dans le Mault Pricing Tool.",
-    "csvExportHint": "Exporte à nouveau ces cartes pour {{marketplace}} afin d'envoyer les nouveaux prix.",
     "copies_one": "({{count}} exemplaire)",
     "copies_other": "({{count}} exemplaires)",
     "notRecorded": "Non enregistré",
@@ -1790,178 +1789,6 @@
       "orderCount_one": "{{count}} commande",
       "orderCount_other": "{{count}} commandes",
       "averageCardValue": "Carte moy. {{value}}"
-    }
-  },
-  "priceWarnings": {
-    "heading": "Alertes de prix",
-    "description": "Cartes dont le prix a varié au-delà de votre limite depuis votre dernière vérification. Les plus gros écarts d'abord.",
-    "callout_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
-    "callout_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
-    "showCards": "Voir les cartes",
-    "showAllChanges": "Tous les changements de prix",
-    "markReviewed": "Marquer comme vérifiée",
-    "markCardReviewed": "Marquer {{name}} comme vérifiée",
-    "markAllReviewed": "Tout marquer comme vérifié",
-    "reviewed_one": "{{count}} carte marquée comme vérifiée",
-    "reviewed_other": "{{count}} cartes marquées comme vérifiées",
-    "reviewFailed": "Impossible de marquer les cartes comme vérifiées",
-    "empty": "Aucune carte à vérifier",
-    "emptyDescription": "Les cartes apparaissent ici quand leur prix varie au-delà de votre limite.",
-    "sellPriceLine": "Prix de vente {{price}}",
-    "sellPriceFixedLine": "Prix de vente {{price}}, fixé à la main",
-    "settings": {
-      "heading": "Alertes de prix",
-      "description": "Soyez prévenu quand le prix d'une carte bouge beaucoup, pour le vérifier avant la vente.",
-      "enable": "M'alerter des gros changements de prix",
-      "enableHint": "Les prix sont vérifiés après chaque mise à jour nocturne. Une alerte s'affiche ici et dans vos notifications. Pour une notification push sur votre téléphone, activez Alertes de prix dans les réglages de notifications de l'app.",
-      "percent": "Variation d'au moins (%)",
-      "amount": "Variation d'au moins ({{currency}})",
-      "minPrice": "Ignorer les cartes sous ({{currency}})",
-      "limitsHint": "Indiquez une limite ou les deux. Avec les deux, il suffit qu'une carte en atteigne une. La variation est mesurée depuis le dernier prix vérifié, pour le prix du marché et pour le prix de vente fixé par vos règles."
-    },
-    "fixedSellPrice": "Fixé à la main",
-    "noChange": "Aucun changement",
-    "foil": "Foil",
-    "noResults": "Aucune carte correspondante",
-    "columns": {
-      "marketBefore": "Marché avant",
-      "marketNow": "Marché maintenant",
-      "change": "Variation",
-      "sellPrice": "Prix de vente",
-      "actions": "Actions"
-    }
-  },
-  "pricingWorkspace": {
-    "views": {
-      "review": "À vérifier",
-      "updates": "À envoyer",
-      "history": "Historique",
-      "base": "Prix de base",
-      "buy": "Prix d'achat",
-      "schedule": "Horaires et limites",
-      "held": "À approuver",
-      "atLimit": "À une limite",
-      "noPrice": "Sans prix",
-      "marketplaces": "Places de marché"
-    },
-    "rail": {
-      "label": "Prix",
-      "review": "Vérifier",
-      "rules": "Règles de prix de vente",
-      "rulesInOrder": "Règles dans l'ordre où elles sont vérifiées",
-      "setup": "Configuration",
-      "unfinished": "Incomplète",
-      "cardCount_one": "{{count}} carte",
-      "cardCount_other": "{{count}} cartes"
-    },
-    "stages": {
-      "cards": "Quelles cartes",
-      "price": "Prix",
-      "limits": "Limites et arrondi"
-    },
-    "rule": {
-      "position": "Vérifiée en position {{position}} sur {{total}}. La première règle qui correspond à une carte fixe son prix.",
-      "fallbackDescription": "Fixe le prix de toutes les cartes auxquelles aucune règle ci-dessus ne correspond. Elle vient toujours en dernier et ne peut pas être désactivée.",
-      "remove": "Supprimer {{name}}"
-    },
-    "base": {
-      "description": "Ce que vaut une carte avant qu'une règle ne la modifie. Chaque règle et chaque prix d'achat part d'ici.",
-      "source": "Source des prix"
-    },
-    "schedule": {
-      "description": "Quand vos règles s'appliquent toutes seules, et quelles variations de prix vous voulez connaître.",
-      "nightly": "Recalcul nocturne",
-      "approvals": "Approbations",
-      "hold": "Retenir les gros changements pour approbation",
-      "holdHint": "Le recalcul nocturne ne touche pas au prix d'une carte quand le changement dépasse une limite d'alerte ci-dessus. Vous la trouvez dans À approuver.",
-      "holdNeeds": "Activez le recalcul nocturne et les alertes de prix pour l'utiliser."
-    },
-    "updates": {
-      "sentPrice": "Prix envoyé",
-      "newPrice": "Nouveau prix",
-      "marketplace": "Place de marché"
-    },
-    "saveToReprice": "Enregistrer pour recalculer",
-    "status": {
-      "rulesChanged": "Vos réglages ont changé depuis le dernier recalcul. Vos cartes ont encore les anciens prix.",
-      "lastRepriced": "Dernier recalcul complet : {{date}}",
-      "neverRepriced": "Votre inventaire n'a encore jamais été entièrement recalculé.",
-      "invalid": "Terminez le champ en cours pour voir le résultat.",
-      "counting": "Vérification de votre inventaire",
-      "noChanges": "Ces réglages ne changent aucun prix.",
-      "changes": "Ces réglages changent {{changed}} prix sur {{total}}.",
-      "currencyChange": "L'enregistrement fait passer les {{total}} prix de {{from}} à {{to}}. Les règles qui utilisent les prix d'une autre place de marché ne correspondront plus."
-    },
-    "tester": {
-      "heading": "Tester une carte",
-      "description": "Voyez comment une de vos cartes obtient son prix. Les modifications non enregistrées comptent.",
-      "search": "Rechercher dans vos cartes",
-      "results": "Cartes trouvées",
-      "noResults": "Aucune de vos cartes ne correspond.",
-      "noCards": "Scannez ou importez des cartes pour tester vos prix.",
-      "loadFailed": "Impossible de calculer le prix de cette carte.",
-      "nearMint": "Prix du marché en Near Mint",
-      "condition": "{{condition}}, {{percent}} %",
-      "raised": "Augmenté de {{amount}}",
-      "lowered": "Baissé de {{amount}}",
-      "limits": {
-        "floorInput": "Relevé à votre source de prix minimum",
-        "minPrice": "Relevé à votre prix le plus bas",
-        "maxPrice": "Limité à votre prix le plus haut",
-        "cost": "Relevé pour couvrir ce que vous avez payé"
-      },
-      "sell": "Prix de vente",
-      "was": "avant {{price}}",
-      "noChange": "Aucun changement",
-      "newPrice": "Nouveau prix",
-      "up": "Le prix augmente",
-      "down": "Le prix baisse",
-      "buy": "Prix d'achat, {{percent}} % du marché",
-      "notBuying": "Prix d'achat, pas d'achat",
-      "fixedPrice": "Cette carte a son propre prix fixe, les règles ne la modifient donc pas.",
-      "noRule": "Aucune règle ne peut fixer le prix de cette carte, car elle n'a pas de prix du marché.",
-      "otherRule": "Cette règle ne fixe pas le prix de cette carte. C'est {{name}} qui le fait.",
-      "ruleCards_one": "Cette règle fixe le prix de {{count}} carte.",
-      "ruleCards_other": "Cette règle fixe le prix de {{count}} cartes.",
-      "ruleChanges_one": "{{count}} d'entre elles changerait.",
-      "ruleChanges_other": "{{count}} d'entre elles changeraient.",
-      "listedAt": "Prix sur {{marketplace}}"
-    },
-    "held": {
-      "description": "Changements retenus par le recalcul nocturne car ils dépassent votre limite d'alerte. L'ancien prix reste jusqu'à votre décision.",
-      "empty": "Aucun changement de prix ne vous attend.",
-      "currentPrice": "Prix actuel",
-      "approve": "Approuver",
-      "approveCard": "Approuver le nouveau prix de {{name}}",
-      "approveAll_one": "Approuver {{count}}",
-      "approveAll_other": "Approuver les {{count}}",
-      "keep": "Garder le prix",
-      "keepCard": "Garder le prix actuel de {{name}} comme prix fixe",
-      "done": {
-        "approve_one": "{{count}} nouveau prix approuvé",
-        "approve_other": "{{count}} nouveaux prix approuvés",
-        "keep_one": "{{count}} carte garde son prix comme prix fixe",
-        "keep_other": "{{count}} cartes gardent leur prix comme prix fixe"
-      },
-      "failed": "Impossible d'enregistrer votre décision."
-    },
-    "atLimit": {
-      "description": "Cartes dont le prix vient d'une de vos limites et non du calcul de la règle. Plus grand écart avec le marché en premier.",
-      "empty": "Aucune carte n'a un prix fixé par une limite.",
-      "marketPrice": "Prix du marché",
-      "difference": "Écart"
-    },
-    "noPrice": {
-      "description": "Cartes sans aucun prix de départ. Ouvrez une carte pour lui donner un prix fixe.",
-      "empty": "Chaque carte a un prix.",
-      "reason": "Pas de prix du marché"
-    },
-    "marketplaces": {
-      "description": "Demandez plus ou moins sur une place de marché, par exemple pour couvrir ses frais. Votre propre prix de vente ne change pas.",
-      "adjust": "Augmenter ou baisser de (%)",
-      "adjustHint": "Utilisez un moins pour baisser. 0 reprend votre prix de vente.",
-      "send": "Envoyer les nouveaux prix quand vous recalculez",
-      "sendHint": "Les cartes en vente reçoivent leur nouveau prix sur {{marketplace}} quand vous recalculez ou approuvez des prix ici. Le recalcul nocturne n'envoie pas de prix, envoyez-les depuis À envoyer."
     }
   }
 }

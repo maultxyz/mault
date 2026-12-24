@@ -1,2 +1,0 @@
-export const PRICING_TEST_CARDS_MAX = 6;
-export const PRICING_TEST_CARD_CANDIDATES_MAX = 120;

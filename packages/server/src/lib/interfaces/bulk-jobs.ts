@@ -5,9 +5,6 @@ import type {
   CardCondition,
   CardTag,
   IntakePayoutMethod,
-  OrgPricing,
-  PlayingCard,
-  SellPriceConfig,
 } from "@magic-vault/shared";
 import type { Transaction } from "../../db";
 import type { AuditActor, AuditRecorder } from "./audit";
@@ -81,65 +78,13 @@ export interface CardsToLocationJobPlan {
   items: number[];
 }
 
-export interface CardsFromLocationJobPlan {
-  kind: "cardsFromLocation";
-  items: string[];
-}
-
-export interface CsvImportJobItem {
-  quantity: number;
-  card: PlayingCard;
-  isFoil: boolean;
-  foilType: string | null;
-  condition: CardCondition;
-  language: string | null;
-  cost: number | null;
-}
-
-export interface CsvImportJobPlan {
-  kind: "csvImport";
-  collectionId: number;
-  collectionGuid: string;
-  copyCount: number;
-  currency: string;
-  importedAt: string;
-  items: CsvImportJobItem[];
-}
-
-export interface RepriceJobPlan {
-  kind: "reprice";
-  runId: string | null;
-  isWholeOrg: boolean;
-  keepScanIds: string[];
-  pricing: OrgPricing;
-  config: SellPriceConfig;
-  pricedAt: string;
-  items: number[];
-}
-
-export interface RepriceUndoJobPlan {
-  kind: "repriceUndo";
-  runId: string;
-  items: number[];
-}
-
 export type BulkJobPlan =
   | IntakeAcceptJobPlan
   | IntakeTransferJobPlan
   | IntakeCancelJobPlan
   | CollectionCardsJobPlan
   | CollectionToLocationJobPlan
-  | CardsToLocationJobPlan
-  | CardsFromLocationJobPlan
-  | CsvImportJobPlan
-  | RepriceJobPlan
-  | RepriceUndoJobPlan;
-
-export interface BulkJobTotals {
-  changedCount: number;
-  valueBefore: number;
-  valueAfter: number;
-}
+  | CardsToLocationJobPlan;
 
 export type BulkJobPlanSettings<TPlan extends BulkJobPlan = BulkJobPlan> = TPlan extends unknown
   ? Omit<TPlan, "items">
@@ -158,7 +103,6 @@ export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
   actor: AuditActor;
   processedCount: number;
   totalCount: number;
-  totals: BulkJobTotals | null;
   status: string;
 }
 
@@ -170,7 +114,6 @@ export interface BulkJobChunk<TPlan extends BulkJobPlan> {
   job: BulkJobRow<TPlan>;
   items: TPlan["items"];
   startIndex: number;
-  totals: BulkJobTotals;
 }
 
 export interface BulkJobHandler<TPlan extends BulkJobPlan> {
@@ -192,7 +135,6 @@ export interface BulkJobHandler<TPlan extends BulkJobPlan> {
 export interface BulkJobStepResult {
   orgId: string;
   job: BulkJob;
-  starterUserId: string | null;
   outcome: BulkJobOutcome;
   changesNonCardData: boolean;
   afterCommit: AfterBulkJobCommit;
@@ -206,16 +148,4 @@ export interface NewBulkJob {
   targetName?: string | null;
   plan: BulkJobPlan;
   actor: AuditActor;
-}
-
-export interface BulkJobSchedulerOptions {
-  maxRunningOrgs: number;
-  runStep: (jobId: number) => Promise<{ hasMoreSteps: boolean }>;
-  onStepFailed: (jobId: number, error: unknown) => Promise<void>;
-}
-
-export interface BulkJobScheduler {
-  enqueue: (orgId: string, jobId: number) => void;
-  isQueued: (jobId: number) => boolean;
-  whenIdle: () => Promise<void>;
 }

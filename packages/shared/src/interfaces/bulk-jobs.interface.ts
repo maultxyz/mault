@@ -20,20 +20,6 @@ export interface BulkJob {
   processedCount: number;
   totalCount: number;
   hasFailed: boolean;
-  collectionGuid?: string | null;
-  startedByUserId?: string | null;
-  changedCount?: number | null;
-  undoRunId?: string | null;
-}
-
-export interface BulkJobNotice {
-  job: BulkJob;
-  finishedAt: string;
-}
-
-export interface BulkJobDestination {
-  page: "intakeLot" | "collection" | "storageLocation" | "priceChanges";
-  guid: string | null;
 }
 
 export type BulkJobOutcome = "progress" | "finished" | "failed";

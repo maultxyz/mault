@@ -34,7 +34,6 @@ export function useCollectionCsvImport(collectionGuid: string) {
       return result.data;
     },
     onSuccess: (result) => {
-      if (result.queuedJob) return;
       toast.success(
         result.unmatchedRowCount > 0
           ? t("importCsv.importedWithSkipped", {

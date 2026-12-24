@@ -17,8 +17,7 @@ import {
 } from "@/features/business/components/pricing-rule-fields";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gamesQueryOptions } from "@/features/games/api/games";
-import { PricingRuleStepLayoutContext } from "@/features/business/lib/pricing-rule-step-layout";
-import { PRICING_RULE_ANY_GAME_OPTION, PRICING_RULE_CARD_SCOPES } from "@/lib/constants/business";
+import { PRICING_RULE_ANY_GAME_OPTION } from "@/lib/constants/business";
 import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import {
   CARD_CONDITIONS,
@@ -29,7 +28,7 @@ import {
 } from "@magic-vault/shared";
 import { IconChevronDown, IconFilter, IconStack2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useContext, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -43,96 +42,42 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
   const maxListingCount = useWatch({ control, name: "maxListingCount" });
   const minTrendPercent = useWatch({ control, name: "minTrendPercent" });
   const maxTrendPercent = useWatch({ control, name: "maxTrendPercent" });
-  const isStages = useContext(PricingRuleStepLayoutContext) === "stages";
-  const languages = useWatch({ control, name: "languages" });
   const [showsMoreFilters, setShowsMoreFilters] = useState(
-    [minListingCount, maxListingCount, minTrendPercent, maxTrendPercent].some((value) => value != null) ||
-      (isStages && canMatchLanguages && languages.length > 0),
-  );
-
-  const languageFilter = canMatchLanguages && (
-    <Controller
-      control={control}
-      name="languages"
-      render={({ field }) => (
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-control font-medium">{t("pricingRules.editor.cards.languages")}</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {CARD_LANGUAGES.map((language) => {
-              const checkboxId = `${id}-language-${language}`;
-              return (
-                <div key={language} className="flex items-center gap-2">
-                  <Checkbox
-                    id={checkboxId}
-                    checked={field.value.includes(language)}
-                    onCheckedChange={(checked) =>
-                      field.onChange(
-                        checked === true
-                          ? CARD_LANGUAGES.filter(
-                              (entry) => entry === language || field.value.includes(entry),
-                            )
-                          : field.value.filter((entry) => entry !== language),
-                      )
-                    }
-                  />
-                  <label htmlFor={checkboxId} className="text-control">
-                    {LANGUAGE_LABELS[language] ?? language}
-                  </label>
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-xs text-foreground/70">{t("pricingRules.editor.cards.languagesHint")}</p>
-        </fieldset>
-      )}
-    />
+    [minListingCount, maxListingCount, minTrendPercent, maxTrendPercent].some((value) => value != null),
   );
 
   return (
     <PricingRuleStep
       number={stepNumber}
       title={t("pricingRules.editor.cards.title")}
-      stageTitle={t("pricingWorkspace.stages.cards")}
       description={t("pricingRules.editor.cards.description")}
       dataTour="pricing-rule-cards"
     >
       <Controller
         control={control}
         name="coversAllCards"
-        render={({ field }) =>
-          isStages ? (
-            <ResponsiveSegmented
-              label={t("pricingWorkspace.stages.cards")}
-              items={PRICING_RULE_CARD_SCOPES.map((scope) => ({
-                key: scope,
-                label: t(`pricingRules.editor.cards.${scope}`),
-              }))}
-              value={field.value ? "all" : "some"}
-              onChange={(scope) => field.onChange(scope === "all")}
+        render={({ field }) => (
+          <div
+            role="radiogroup"
+            aria-label={t("pricingRules.editor.cards.title")}
+            className="grid gap-2 md:grid-cols-2"
+          >
+            <OptionCard
+              icon={IconStack2}
+              title={t("pricingRules.editor.cards.all")}
+              description={t("pricingRules.editor.cards.allDescription")}
+              selected={field.value}
+              onSelect={() => field.onChange(true)}
             />
-          ) : (
-            <div
-              role="radiogroup"
-              aria-label={t("pricingRules.editor.cards.title")}
-              className="grid gap-2 md:grid-cols-2"
-            >
-              <OptionCard
-                icon={IconStack2}
-                title={t("pricingRules.editor.cards.all")}
-                description={t("pricingRules.editor.cards.allDescription")}
-                selected={field.value}
-                onSelect={() => field.onChange(true)}
-              />
-              <OptionCard
-                icon={IconFilter}
-                title={t("pricingRules.editor.cards.some")}
-                description={t("pricingRules.editor.cards.someDescription")}
-                selected={!field.value}
-                onSelect={() => field.onChange(false)}
-              />
-            </div>
-          )
-        }
+            <OptionCard
+              icon={IconFilter}
+              title={t("pricingRules.editor.cards.some")}
+              description={t("pricingRules.editor.cards.someDescription")}
+              selected={!field.value}
+              onSelect={() => field.onChange(false)}
+            />
+          </div>
+        )}
       />
       {!coversAllCards && (
         <div className="flex flex-col gap-4">
@@ -173,20 +118,15 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
               control={control}
               name="finish"
               render={({ field }) => (
-                <div className="flex flex-col gap-1.5">
-                  <span aria-hidden="true" className="text-control font-medium">
-                    {t("pricingRules.editor.cards.finish")}
-                  </span>
-                  <ResponsiveSegmented
-                    label={t("pricingRules.editor.cards.finish")}
-                    items={PRICING_RULE_FINISHES.map((finish) => ({
-                      key: finish,
-                      label: t(`pricingRules.finishes.${finish}`),
-                    }))}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                </div>
+                <ResponsiveSegmented
+                  label={t("pricingRules.editor.cards.finish")}
+                  items={PRICING_RULE_FINISHES.map((finish) => ({
+                    key: finish,
+                    label: t(`pricingRules.finishes.${finish}`),
+                  }))}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
               )}
             />
           </div>
@@ -241,7 +181,43 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
               </fieldset>
             )}
           />
-          {!isStages && languageFilter}
+          {canMatchLanguages && (
+            <Controller
+              control={control}
+              name="languages"
+              render={({ field }) => (
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="text-control font-medium">{t("pricingRules.editor.cards.languages")}</legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {CARD_LANGUAGES.map((language) => {
+                      const checkboxId = `${id}-language-${language}`;
+                      return (
+                        <div key={language} className="flex items-center gap-2">
+                          <Checkbox
+                            id={checkboxId}
+                            checked={field.value.includes(language)}
+                            onCheckedChange={(checked) =>
+                              field.onChange(
+                                checked === true
+                                  ? CARD_LANGUAGES.filter(
+                                      (entry) => entry === language || field.value.includes(entry),
+                                    )
+                                  : field.value.filter((entry) => entry !== language),
+                              )
+                            }
+                          />
+                          <label htmlFor={checkboxId} className="text-control">
+                            {LANGUAGE_LABELS[language] ?? language}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-foreground/70">{t("pricingRules.editor.cards.languagesHint")}</p>
+                </fieldset>
+              )}
+            />
+          )}
           <div className="flex flex-wrap gap-4">
             <Controller
               control={control}
@@ -298,7 +274,6 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
             </div>
             {showsMoreFilters && (
               <div id={`${id}-more`} className="flex flex-col gap-4 rounded-lg bg-foreground/6 p-3">
-                {isStages && languageFilter}
                 <div className="flex flex-col gap-2">
                   <p className="text-sm font-medium">{t("pricingRules.editor.cards.listingsTitle")}</p>
                   <p className="text-xs text-foreground/70">{t("pricingRules.editor.cards.listingsHint")}</p>

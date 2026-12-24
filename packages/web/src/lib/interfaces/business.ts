@@ -2,11 +2,6 @@ import type { ValueChange } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
-  PriceWarning,
-  PricingPipeline,
-  PricingPipelineExample,
-  PricingPipelineInventory,
-  PricingTestCard,
   SalesChannel,
   SoldSalesChannel,
 } from "@magic-vault/shared";
@@ -21,7 +16,6 @@ import type {
   PICK_IMPORT_CREATE_MODES,
   PICK_IMPORT_STEPS,
   BUSINESS_PRICING_TABS,
-  PRICING_WORKSPACE_VIEWS,
   SET_PRICES_TABS,
 } from "@/lib/constants/business";
 import type { CardListFile } from "@/lib/interfaces/card-list-import";
@@ -58,13 +52,8 @@ import type {
   StatsRange,
   StatsReport,
   MarketplacePriceUpdate,
-  MarketplacePricing,
-  PricingAttentionView,
 } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
-import type { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
-import type { OrgSettingsDraft } from "@/lib/interfaces/settings";
-import type { ListPaginationProps } from "@/lib/interfaces/pagination";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import type { Control, FieldPath } from "react-hook-form";
 
@@ -501,31 +490,7 @@ export interface PriceChangePriceCellProps {
 }
 
 export interface PriceChangeAmountCellProps {
-  change: Pick<CardSellPriceChange, "previousPrice" | "nextPrice" | "currency">;
-}
-
-export interface PriceWarningSettingsFieldsProps {
-  control: Control<BusinessSettingsDraftValues>;
-  disabled: boolean;
-}
-
-export interface PriceWarningReportProps {
-  onShowAllChanges: (() => void) | null;
-}
-
-export interface PriceWarningsCalloutProps {
-  onShowCards: () => void;
-}
-
-export interface PriceWarningListProps {
-  entries: PriceWarning[];
-  isReviewing: boolean;
-  onOpenCard: (card: CollectionCardReference) => void;
-  onMarkReviewed: ((warning: PriceWarning) => void) | null;
-}
-
-export interface PriceWarningSellPriceProps {
-  warning: PriceWarning;
+  change: CardSellPriceChange;
 }
 
 export interface PriceChangeMobileListProps {
@@ -749,204 +714,6 @@ export interface PricingRulesSettingsProps {
   hasUnsavedChanges: boolean;
 }
 
-export interface PricingAutoRepriceSwitchProps {
-  control: Control<BusinessSettingsDraftValues>;
-  disabled: boolean;
-}
-
-export type BusinessSettingsDraft = ReturnType<typeof useBusinessSettingsDraft>;
-
-export interface PricingDrafts {
-  orgDraft: OrgSettingsDraft;
-  businessDraft: BusinessSettingsDraft;
-  isDirty: boolean;
-  isSaving: boolean;
-  save: () => void;
-  discard: () => void;
-}
-
-export interface PricingDraftsProps {
-  drafts: PricingDrafts;
-}
-
-export interface PricingTabSectionsProps extends PricingDraftsProps {
-  tab: BusinessPricingTab;
-}
-
-export type PricingWorkspaceView = (typeof PRICING_WORKSPACE_VIEWS)[number];
-
-export type SellPriceDirection = "same" | "up" | "down" | "new";
-
-export interface PricingWorkspaceLocation {
-  view: PricingWorkspaceView;
-  ruleId: string | null;
-}
-
-export interface SellRuleDrafts {
-  rules: readonly PricingRule[];
-  fallbackRule: PricingRule;
-  unfinishedValuesByRuleId: ReadonlyMap<string, PricingRuleFormValues>;
-  editVersion: number;
-  changeRule: (ruleId: string, values: PricingRuleFormValues) => void;
-  addRule: (values: PricingRuleFormValues) => string;
-  moveRule: (ruleId: string, offset: -1 | 1) => void;
-  removeRule: (ruleId: string) => void;
-  resetEdits: () => void;
-}
-
-export interface PricingPreviewOptions {
-  drafts: PricingDrafts;
-  scanId: string | null;
-}
-
-export type PricingInventoryPreview = PricingPipelineInventory &
-  Pick<PricingPipeline, "currency" | "currentCurrency">;
-
-export interface PricingPreviewState {
-  preview: PricingPipeline | null;
-  inventory: PricingInventoryPreview | null;
-  isDraftValid: boolean;
-  isUpdating: boolean;
-  isError: boolean;
-  retry: () => void;
-}
-
-export interface PricingTesterCard {
-  ruleId: string | null;
-  scanId: string;
-}
-
-export interface PricingWorkspaceRailProps {
-  location: PricingWorkspaceLocation;
-  views: readonly PricingWorkspaceView[];
-  reviewCounts: Partial<Record<PricingWorkspaceView, number>>;
-  ruleDrafts: SellRuleDrafts;
-  cardCountByRuleId: ReadonlyMap<string, number>;
-  children: ReactNode;
-}
-
-export interface PricingWorkspaceRailItemProps {
-  to: string;
-  isActive: boolean;
-  label: string;
-  leading?: ReactNode;
-  count?: number;
-  countLabel?: string;
-  isMuted?: boolean;
-  needsAttention?: boolean;
-  note?: string;
-}
-
-export interface PricingRepriceStatusProps {
-  preview: PricingPreviewState;
-  isDirty: boolean;
-}
-
-export interface PricingRulePanelProps {
-  rule: PricingRule;
-  ruleDrafts: SellRuleDrafts;
-  currency: string;
-  showsAllErrors: boolean;
-  onRemoved: () => void;
-}
-
-export interface PricingNewRulePanelProps {
-  ruleDrafts: SellRuleDrafts;
-  onAdded: (ruleId: string) => void;
-}
-
-export interface PricingPanelProps {
-  heading: string;
-  description?: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-}
-
-export interface PricingPanelStageProps {
-  heading: string;
-  description?: ReactNode;
-  children: ReactNode;
-}
-
-export interface PricingCardTesterProps {
-  marketplacePricing: MarketplacePricing | null;
-  preview: PricingPreviewState;
-  rules: readonly PricingRule[];
-  fallbackRule: PricingRule;
-  viewedRuleId: string | null;
-  cardCount: number | null;
-  selectedScanId: string | null;
-  isLoadingCards: boolean;
-  onSelectCard: (scanId: string) => void;
-}
-
-export interface PricingTestCardOptionProps {
-  card: PricingTestCard;
-  onSelect: () => void;
-}
-
-export interface PricingReviewAttentionProps {
-  view: PricingAttentionView;
-  rules: readonly PricingRule[];
-}
-
-export interface PricingTestResultProps {
-  marketplacePricing: MarketplacePricing | null;
-  example: PricingPipelineExample;
-  currency: string;
-  currentCurrency: string;
-  rule: PricingRule | null;
-  viewedRuleId: string | null;
-}
-
-export interface PricingTestStepProps {
-  label: string;
-  value: ReactNode;
-  valueKey: string;
-}
-
-export interface PricingReviewRow {
-  key: string;
-  cardName: string;
-  setCode?: string | null;
-  setName?: string | null;
-  collectorNumber: string | null;
-  isFoil: boolean;
-  condition: string | null;
-  copyCount?: number;
-  previousPrice: number | null;
-  nextPrice: number | null;
-  currency: string;
-  detail: ReactNode;
-  card: CollectionCardReference | null;
-  action?: ReactNode;
-}
-
-export interface PricingReviewTableProps {
-  rows: readonly PricingReviewRow[];
-  previousLabel: string;
-  nextLabel: string;
-  detailLabel: string;
-  alignsDetailRight?: boolean;
-  actionLabel?: string;
-  changeLabel?: string;
-  hidesPrices?: boolean;
-}
-
-export interface PricingReviewListProps extends Omit<PricingReviewTableProps, "rows"> {
-  heading: string;
-  description: string;
-  toolbar?: ReactNode;
-  rows: readonly PricingReviewRow[] | null;
-  isError: boolean;
-  onRetry: () => void;
-  emptyIcon: Icon;
-  emptyTitle: string;
-  emptyDescription?: string;
-  pagination?: ListPaginationProps["pagination"] | null;
-  children?: ReactNode;
-}
-
 export interface PricingRuleSummaryProps {
   rule: PricingRule;
   className?: string;
@@ -969,12 +736,9 @@ export interface PricingRuleNumberFieldProps {
   allowsNegative?: boolean;
 }
 
-export type PricingRuleStepLayout = "cards" | "stages";
-
 export interface PricingRuleStepProps {
   number: number;
   title: string;
-  stageTitle: string;
   description: string;
   dataTour?: string;
   children: ReactNode;

@@ -1,4 +1,3 @@
-import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type { CardMarketplaceListings } from "./marketplaces.interface";
 import type { ShareLinkPurpose } from "./monitor-links.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
@@ -172,7 +171,7 @@ export type ScanCheckMatch<T extends ScanCheckCard> =
   | { kind: "unchecked"; card: T }
   | { kind: "already-checked"; card: T };
 
-export interface StorageRemoveCardsResult extends BulkJobQueued {
+export interface StorageRemoveCardsResult {
   removed: number;
 }
 

@@ -79,17 +79,6 @@ test("automatic repricing text counts the changed prices", () => {
   );
 });
 
-test("background task text names the task and counts its cards", () => {
-  assert.deepEqual(buildPushNotificationText({ type: "bulkJobFinished", label: "reprice", cardCount: 1200 }, "en"), {
-    title: "Background task finished",
-    body: "Repricing: 1200 cards.",
-  });
-  assert.equal(
-    buildPushNotificationText({ type: "bulkJobFailed", label: "csvImport" }, "fr").body,
-    "Importation de cartes : interrompu avant la fin. Ouvrez Mault pour réessayer.",
-  );
-});
-
 test("sorter alert text names the sorter when there is one", () => {
   assert.equal(
     buildPushNotificationText({ type: "sorterAlert", alertTitle: "Sorter Offline", sorterName: "Bench" }, "en").body,

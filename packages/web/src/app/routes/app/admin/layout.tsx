@@ -11,11 +11,11 @@ import { SettingsSectionLayoutContext } from "@/lib/settings-section-context";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ADMIN_PATH, ADMIN_SECTIONS } from "@/lib/constants/admin";
-import { useAdminSections } from "@/hooks/use-admin-sections";
+import { useRole } from "@/hooks/use-role";
 
 export default function AdminLayout() {
   const { t } = useTranslation("admin");
-  const sections = useAdminSections();
+  const { isAdmin } = useRole();
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
 
@@ -30,11 +30,7 @@ export default function AdminLayout() {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         {current ? (
-          <MobilePageHeader
-            title={t(current.labelKey)}
-            subtitle={t(current.introKey)}
-            backTo={ADMIN_PATH}
-          />
+          <MobilePageHeader title={t(current.labelKey)} backTo={ADMIN_PATH} />
         ) : (
           <MobilePageHeader
             title={t("page.title")}
@@ -63,25 +59,22 @@ export default function AdminLayout() {
       <SectionNav
         title={t("page.title")}
         subtitle={t("page.subtitle")}
-        items={sections.map((section, index) => ({
-          groupLabel:
-            sections[index - 1]?.group !== section.group
-              ? t(`groups.${section.group}`)
-              : undefined,
-          to: section.path,
-          icon: <section.icon size={16} />,
-          label: t(section.labelKey),
+        items={ADMIN_SECTIONS.filter(
+          (item) => isAdmin || !item.adminOnly,
+        ).map((item) => ({
+          to: item.path,
+          icon: <item.icon size={16} />,
+          label: t(item.labelKey),
         }))}
         className="lg:col-span-2"
       />
 
       <div className="flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto">
-        <div className="flex flex-col p-4 md:px-3 md:py-2 max-w-4xl w-full gap-4">
+        <div className="flex flex-col p-4 md:px-3 md:py-2 max-w-4xl mx-auto w-full gap-6 md:gap-2">
           <PageIntro
             isPageHeading
-            className="mb-2"
             title={current ? t(current.labelKey) : t("page.title")}
-            description={current ? t(current.introKey) : t("page.subtitle")}
+            description={current ? undefined : t("page.subtitle")}
           />
           <SettingsSectionLayoutContext value="card">
             <Outlet />

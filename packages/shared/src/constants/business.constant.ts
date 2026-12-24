@@ -4,8 +4,6 @@ import {
   FALLBACK_PRICING_RULE_ID,
   FALLBACK_PRICING_RULE_NAME,
 } from "./pricing-rules.constant";
-import { DEFAULT_MARKETPLACE_PRICING } from "./marketplace-pricing.constant";
-import { DEFAULT_PRICE_WARNING_SETTINGS } from "./price-warnings.constant";
 import type {
   ActivityAction,
   BuylistConfig,
@@ -317,8 +315,6 @@ export const DEFAULT_SELL_PRICE_CONFIG: SellPriceConfig = {
     },
   },
   autoRepriceAfterPriceSync: false,
-  priceWarnings: DEFAULT_PRICE_WARNING_SETTINGS,
-  marketplaces: DEFAULT_MARKETPLACE_PRICING,
   rulesUpdatedAt: null,
   lastRepricedAt: null,
   lastAutoReprice: null,

@@ -67,8 +67,7 @@ export default function RepriceScreen() {
   };
   const undo = async (runId: string, count: number) => {
     try {
-      const { queuedJob } = await revertReprice(runId);
-      if (queuedJob) return;
+      await revertReprice(runId);
       await queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
       announce(t("business.reprice.undone", { count }), "success");
     } catch {
@@ -89,10 +88,9 @@ export default function RepriceScreen() {
       ),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
-      router.back();
-      if (result.queuedJob) return;
       const message = t("business.reprice.applied", { count: result.changedCount });
       const runId = result.runId;
+      router.back();
       AccessibilityInfo.announceForAccessibility(message);
       showToast({
         message,

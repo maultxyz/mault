@@ -117,15 +117,10 @@ export const storagePickListQueryOptions = (
     placeholderData: keepPreviousData,
   });
 
-export async function removeCardsFromStorageLocations(
+export function removeCardsFromStorageLocations(
   scanIds: string[],
 ): Promise<Result<StorageRemoveCardsResult>> {
-  return announceQueuedBulkJob(
-    await apiPost<Result<StorageRemoveCardsResult>>("/api/storage-locations/remove-cards", {
-      scanIds,
-      canRunInBackground: true,
-    }),
-  );
+  return apiPost("/api/storage-locations/remove-cards", { scanIds });
 }
 
 export const storageSearchQueryOptions = (query: string) =>

@@ -11,7 +11,7 @@ import { cardExportQueue } from "../../lib/org-request-queue";
 import { loadOrgPricing } from "../../lib/price-source";
 import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
 import { exportFormatListsPrices, loadExportListingPrices } from "../../lib/export-listing-prices";
-import { loadMarketplaceExportListing, recordMarketplaceExportListing } from "../../lib/marketplace-export";
+import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
 import {
   isPlatformStaff,
   markRequestAsReadOnly,
@@ -36,10 +36,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
     }
     const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      (!!input.data.listedOn ||
-        input.data.format === TCGPLAYER_EXPORT_FORMAT ||
-        isCustomFormat ||
-        exportFormatListsPrices(input.data.format)) &&
+      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat || exportFormatListsPrices(input.data.format)) &&
       (await isPlatformStaff(c.get("userId")));
     const loadsCustomTemplate =
       isCustomFormat && isCsvExportTemplatesEnabledFor(c.get("orgId"), isStaff);
@@ -56,13 +53,26 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           : null;
         const cards = await loadAllCards(tx, collection, input.data.scanIds);
         const pricing = await loadOrgPricing(tx, c.get("orgId"));
-        const listingInput = { orgId: c.get("orgId"), isStaff, format: input.data.format, listedOn: input.data.listedOn, cards, pricing };
-        const listingPricesByEntryKey = await loadExportListingPrices(tx, listingInput);
-        const marketplaceListing = await loadMarketplaceExportListing(tx, listingInput, listingPricesByEntryKey);
-        return { collection, customTemplate, cards, pricing, marketplaceListing, listingPricesByEntryKey };
+        const tcgplayerListing = await loadTcgplayerExportListing(tx, {
+          orgId: c.get("orgId"),
+          isStaff,
+          format: input.data.format,
+          cards,
+          pricing,
+        });
+        const listingPricesByEntryKey =
+          tcgplayerListing?.pricesByEntryKey ??
+          (await loadExportListingPrices(tx, {
+            orgId: c.get("orgId"),
+            isStaff,
+            format: input.data.format,
+            cards,
+            pricing,
+          }));
+        return { collection, customTemplate, cards, pricing, tcgplayerListing, listingPricesByEntryKey };
       });
       if (!loaded) return null;
-      const { collection, customTemplate, cards, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
+      const { collection, customTemplate, cards, pricing, tcgplayerListing, listingPricesByEntryKey } = loaded;
       const exported = await buildCardExport({
         format: input.data.format,
         customTemplate,
@@ -80,7 +90,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
         pricing,
         listingPricesByEntryKey,
       });
-      if (exported.success && marketplaceListing) await recordMarketplaceExportListing(c, marketplaceListing);
+      if (exported.success && tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
       return exported;
     });
     if (!queuedExport) {

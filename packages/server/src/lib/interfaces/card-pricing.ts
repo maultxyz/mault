@@ -1,10 +1,4 @@
-import type { PriceLabelRoundingMode, SellPriceConfig } from "@magic-vault/shared";
-
-export interface AdjustedMarketPriceOptions {
-  rounding: PriceLabelRoundingMode;
-  maxPrice: number | null;
-  priceWhenNotPositive: "market" | "zero";
-}
+import type { SellPriceConfig } from "@magic-vault/shared";
 
 export interface SellPriceSqlContext {
   config: SellPriceConfig;

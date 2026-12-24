@@ -1,4 +1,3 @@
-import type { BulkJobLabel, PushNotificationLocale } from "@magic-vault/shared";
 import type { PushMessageTable } from "../interfaces/push-notifications";
 
 export const EXPO_PUSH_SEND_URL = "https://exp.host/--/api/v2/push/send";
@@ -12,67 +11,6 @@ export const PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX = "/trade-offer/
 export const PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX = "/sent-trade-offer/";
 export const PUSH_NOTIFICATION_PICK_PATH_PREFIX = "/business/order/";
 export const PUSH_NOTIFICATION_PRICE_CHANGES_PATH = "/business/pricing?tab=changes";
-
-export const PUSH_NOTIFICATION_PRICE_WARNINGS_PATH = "/business/pricing?tab=changes&attention=1";
-
-export const PUSH_NOTIFICATION_INTAKE_LOT_PATH_PREFIX = "/business/intake/";
-export const PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX = "/collection/";
-export const PUSH_NOTIFICATION_STORAGE_LOCATION_PATH_PREFIX = "/storage/";
-export const PUSH_NOTIFICATION_HOME_PATH = "/";
-
-export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobLabel, string>> = {
-  en: {
-    intakeAccept: "Finishing an intake",
-    intakeTransfer: "Moving an intake",
-    intakeCancel: "Cancelling an intake",
-    condition: "Changing condition",
-    foil: "Changing finish",
-    tags: "Updating tags",
-    move: "Moving cards",
-    acceptReview: "Accepting reviews",
-    remove: "Removing cards",
-    collectionToLocation: "Storing a collection",
-    cardsToLocation: "Storing cards",
-    cardsFromLocation: "Taking cards out of storage",
-    csvImport: "Importing cards",
-    reprice: "Repricing",
-    repriceUndo: "Undoing a reprice",
-  },
-  de: {
-    intakeAccept: "Wareneingang abschließen",
-    intakeTransfer: "Wareneingang verschieben",
-    intakeCancel: "Wareneingang stornieren",
-    condition: "Zustand ändern",
-    foil: "Ausführung ändern",
-    tags: "Markierungen aktualisieren",
-    move: "Karten verschieben",
-    acceptReview: "Prüfungen übernehmen",
-    remove: "Karten entfernen",
-    collectionToLocation: "Sammlung einlagern",
-    cardsToLocation: "Karten einlagern",
-    cardsFromLocation: "Karten auslagern",
-    csvImport: "Karten importieren",
-    reprice: "Neubepreisung",
-    repriceUndo: "Neubepreisung rückgängig machen",
-  },
-  fr: {
-    intakeAccept: "Finalisation d'une entrée de stock",
-    intakeTransfer: "Déplacement d'une entrée de stock",
-    intakeCancel: "Annulation d'une entrée de stock",
-    condition: "Modification de l'état",
-    foil: "Modification de la finition",
-    tags: "Mise à jour des étiquettes",
-    move: "Déplacement de cartes",
-    acceptReview: "Acceptation des vérifications",
-    remove: "Retrait de cartes",
-    collectionToLocation: "Rangement d'une collection",
-    cardsToLocation: "Rangement de cartes",
-    cardsFromLocation: "Sortie de cartes du rangement",
-    csvImport: "Importation de cartes",
-    reprice: "Recalcul des prix",
-    repriceUndo: "Annulation d'un recalcul des prix",
-  },
-};
 
 export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
   en: {
@@ -106,20 +44,6 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       body: "Automatic repricing changed {cardCount} sell prices.",
       bodyForOne: "Automatic repricing changed 1 sell price.",
     },
-    priceWarnings: {
-      title: "Price warning",
-      body: "{cardCount} cards changed in price by more than your limit.",
-      bodyForOne: "1 card changed in price by more than your limit.",
-    },
-    bulkJobFinished: {
-      title: "Background task finished",
-      body: "{task}: {cardCount} cards.",
-      bodyForOne: "{task}: 1 card.",
-    },
-    bulkJobFailed: {
-      title: "Background task stopped",
-      body: "{task} stopped before it was done. Open Mault to try again.",
-    },
   },
   de: {
     tradeOfferReceived: {
@@ -152,20 +76,6 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       body: "Die automatische Neubepreisung hat {cardCount} Verkaufspreise geändert.",
       bodyForOne: "Die automatische Neubepreisung hat 1 Verkaufspreis geändert.",
     },
-    priceWarnings: {
-      title: "Preiswarnung",
-      body: "Der Preis von {cardCount} Karten hat sich stärker geändert als dein Grenzwert.",
-      bodyForOne: "Der Preis von 1 Karte hat sich stärker geändert als dein Grenzwert.",
-    },
-    bulkJobFinished: {
-      title: "Hintergrundaufgabe fertig",
-      body: "{task}: {cardCount} Karten.",
-      bodyForOne: "{task}: 1 Karte.",
-    },
-    bulkJobFailed: {
-      title: "Hintergrundaufgabe angehalten",
-      body: "{task}: vorzeitig angehalten. Öffne Mault, um es erneut zu versuchen.",
-    },
   },
   fr: {
     tradeOfferReceived: {
@@ -197,20 +107,6 @@ export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
       title: "Prix mis à jour",
       body: "Le recalcul automatique a modifié {cardCount} prix de vente.",
       bodyForOne: "Le recalcul automatique a modifié 1 prix de vente.",
-    },
-    priceWarnings: {
-      title: "Alerte de prix",
-      body: "Le prix de {cardCount} cartes a varié au-delà de votre limite.",
-      bodyForOne: "Le prix de 1 carte a varié au-delà de votre limite.",
-    },
-    bulkJobFinished: {
-      title: "Tâche en arrière-plan terminée",
-      body: "{task} : {cardCount} cartes.",
-      bodyForOne: "{task} : 1 carte.",
-    },
-    bulkJobFailed: {
-      title: "Tâche en arrière-plan interrompue",
-      body: "{task} : interrompu avant la fin. Ouvrez Mault pour réessayer.",
     },
   },
 };

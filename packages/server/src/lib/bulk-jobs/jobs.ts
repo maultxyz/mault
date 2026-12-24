@@ -3,8 +3,6 @@ import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { bulkJobs } from "../../db/schema";
 import { INTAKE_LOCKING_BULK_JOB_KINDS } from "../constants/bulk-jobs";
-import { getWebUrl } from "../constants/urls";
-import type { AuditActor } from "../interfaces/audit";
 import type { BulkJobPlanSettings, BulkJobRow, NewBulkJob } from "../interfaces/bulk-jobs";
 
 export function bulkJobJsonSql(alias: SQL): SQL {
@@ -32,26 +30,6 @@ export function bulkJobForSubjectSql(subjectGuid: SQL | unknown, orgId: SQL | un
   )`;
 }
 
-export function bulkJobStarterUserId(actor: AuditActor): string | null {
-  return actor.actorKind === "user" && !actor.impersonatedByUserId ? actor.actorUserId : null;
-}
-
-function planOutcome(row: BulkJobRow): Partial<BulkJob> {
-  const changedCount = row.totals?.changedCount ?? 0;
-  switch (row.plan.kind) {
-    case "csvImport":
-      return {
-        collectionGuid: row.plan.collectionGuid,
-        processedCount: changedCount,
-        totalCount: row.plan.copyCount,
-      };
-    case "reprice":
-      return { changedCount, undoRunId: changedCount > 0 ? row.plan.runId : null };
-    default:
-      return {};
-  }
-}
-
 export function toBulkJob(row: BulkJobRow): BulkJob {
   return {
     guid: row.guid,
@@ -64,8 +42,6 @@ export function toBulkJob(row: BulkJobRow): BulkJob {
     processedCount: row.processedCount,
     totalCount: row.totalCount,
     hasFailed: row.status === "failed",
-    startedByUserId: bulkJobStarterUserId(row.actor),
-    ...planOutcome(row),
   };
 }
 
@@ -82,7 +58,6 @@ export const bulkJobRowColumns = {
   actor: bulkJobs.actor,
   processedCount: bulkJobs.processedCount,
   totalCount: bulkJobs.totalCount,
-  totals: bulkJobs.totals,
   status: bulkJobs.status,
 };
 
@@ -99,7 +74,6 @@ export async function createBulkJob(tx: Transaction, input: NewBulkJob): Promise
       plan: input.plan,
       actor: input.actor,
       totalCount: input.plan.items.length,
-      serverUrl: getWebUrl(),
     })
     .returning(bulkJobRowColumns);
   return row;
@@ -144,10 +118,6 @@ export async function findBulkJob(
     .where(and(eq(bulkJobs.orgId, orgId), eq(bulkJobs.guid, guid)))
     .limit(1);
   return row ?? null;
-}
-
-export async function deleteBulkJob(tx: Transaction, id: number): Promise<void> {
-  await tx.delete(bulkJobs).where(eq(bulkJobs.id, id));
 }
 
 export async function markBulkJobRunning(tx: Transaction, id: number): Promise<void> {

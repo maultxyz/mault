@@ -1,4 +1,3 @@
-import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type { CardCondition } from "./card-condition.interface";
 import type { CardLanguage } from "./card-language.interface";
 
@@ -74,7 +73,7 @@ export type CollectionCsvUnmatchedRow = Pick<
   "lineNumber" | "name" | "setCode" | "collectorNumber" | "quantity"
 >;
 
-export interface CollectionCsvImportResult extends BulkJobQueued {
+export interface CollectionCsvImportResult {
   matchedCopies: number;
   importedCopies: number;
   unmatchedRowCount: number;

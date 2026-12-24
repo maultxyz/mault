@@ -26,7 +26,6 @@ export function PricingRuleLimitsStep({ control, currency, stepNumber }: Pricing
     <PricingRuleStep
       number={stepNumber}
       title={t("pricingRules.editor.limits.title")}
-      stageTitle={t("pricingWorkspace.stages.limits")}
       description={t("pricingRules.editor.limits.description")}
     >
       <Controller

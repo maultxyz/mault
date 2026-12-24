@@ -1,4 +1,4 @@
-import type { BulkJob, BulkJobNotice } from "@magic-vault/shared";
+import type { BulkJob } from "@magic-vault/shared";
 
 export interface BulkJobCalloutProps {
   job: BulkJob;
@@ -8,32 +8,4 @@ export interface BulkJobCalloutProps {
 export interface BulkJobCalloutsProps {
   subjectGuid: string | null | undefined;
   className?: string;
-}
-
-export interface BackgroundTasks {
-  jobs: BulkJob[];
-  notices: BulkJobNotice[];
-  dismissNotice: (jobGuid: string) => void;
-  dismissFailedJob: (jobGuid: string) => void;
-}
-
-export interface BackgroundTasksTraySectionProps {
-  tasks: BackgroundTasks;
-  onNavigate: () => void;
-}
-
-export interface BulkJobTrayRowProps {
-  job: BulkJob;
-  onDismiss: () => void;
-}
-
-export interface BulkJobNoticeTrayRowProps {
-  notice: BulkJobNotice;
-  onDismiss: () => void;
-  onNavigate: () => void;
-}
-
-export interface RepriceToUndo {
-  runId: string;
-  changedCount: number;
 }
