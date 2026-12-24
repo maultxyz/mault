@@ -180,6 +180,31 @@
     "cancel": "Annuler",
     "confirm": "Déplacer"
   },
+  "moveRules": {
+    "useRules": "Utiliser des règles",
+    "useRulesDescription": "Envoyez les cartes à différents endroits selon leurs caractéristiques.",
+    "description": "Chaque carte suit la première règle qui lui correspond. Les exemples utilisent vos cartes les plus récentes.",
+    "rule": "Règle {{number}}",
+    "conditions": "Conditions de la règle {{number}}",
+    "moveUp": "Monter la règle {{number}}",
+    "moveDown": "Descendre la règle {{number}}",
+    "remove": "Supprimer la règle {{number}}",
+    "add": "Ajouter une règle",
+    "everythingElse": "Tout le reste",
+    "stay": "Restent où elles sont",
+    "failed": "Impossible de déplacer les cartes. Réessayez.",
+    "moved_one": "{{count}} carte déplacée",
+    "moved_other": "{{count}} cartes déplacées",
+    "preview": {
+      "title": "Exemple avec des cartes récentes",
+      "landsHere_one": "{{count}} de vos {{total}} dernières cartes irait ici",
+      "landsHere_other": "{{count}} de vos {{total}} dernières cartes iraient ici",
+      "none": "Aucune de vos {{total}} dernières cartes n'irait ici.",
+      "noCards": "Aucune carte récente à montrer en exemple.",
+      "more": "et {{count}} de plus",
+      "loadFailed": "Impossible de charger vos cartes récentes."
+    }
+  },
   "pickList": {
     "open": "Liste de collecte",
     "title": "Liste de collecte",

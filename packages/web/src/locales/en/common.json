@@ -130,7 +130,8 @@
     "healthOkTooltip": "The database is reachable. Click for details.",
     "healthChecking": "Checking service status…",
     "bulkJobWithOthers_one": "{{status}} · {{count}} more",
-    "bulkJobWithOthers_other": "{{status}} · {{count}} more"
+    "bulkJobWithOthers_other": "{{status}} · {{count}} more",
+    "noBackgroundTasks": "No background tasks are running"
   },
   "appVersion": {
     "outdatedBanner": "A new version of Mault is available.",
@@ -434,6 +435,8 @@
     "ledStepsTooLong": "The steps can run for at most {{max}} seconds in total.",
     "clipRequired": "Choose a sound clip.",
     "conditionsRequired": "Add at least one condition.",
+    "conditionValuesRequired": "Fill in every condition or remove it.",
+    "moveTargetRequired": "Choose where these cards go.",
     "emailInvalid": "Enter a valid email address.",
     "currentPasswordRequired": "Enter your current password.",
     "passwordTooShort": "Must be at least {{min}} characters.",
@@ -1217,6 +1220,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}",
       "cardsToLocation": "Moving cards to {{name}}",
       "cardsFromLocation": "Taking cards out of storage",
+      "moveByRules": "Moving cards by rules",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
       "repriceUndo": "Undoing a reprice"
@@ -1234,6 +1238,7 @@
       "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
       "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
       "cardsFromLocation": "Taking cards out {{percent}}%",
+      "moveByRules": "Moving cards by rules: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing the reprice {{percent}}%"
@@ -1251,6 +1256,7 @@
       "collectionToLocation": "Storing {{percent}}%",
       "cardsToLocation": "Storing {{percent}}%",
       "cardsFromLocation": "Removing {{percent}}%",
+      "moveByRules": "Moving {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing {{percent}}%"
@@ -1268,6 +1274,7 @@
       "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
       "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
       "cardsFromLocation": "Taking the selected cards out of their storage locations.",
+      "moveByRules": "Moving each selected card to the place your rules give it.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
       "repriceUndo": "Putting back the prices from before the reprice."
@@ -1285,6 +1292,7 @@
       "collectionToLocation": "{{target}} stored in {{name}}",
       "cardsToLocation": "Cards stored in {{name}}",
       "cardsFromLocation": "Cards taken out of storage",
+      "moveByRules": "Cards moved by rules",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
       "repriceUndo": "Reprice undone"
@@ -1325,7 +1333,19 @@
       "queuedAt": "Added {{time}}",
       "next": "Next in line",
       "ahead_one": "{{count}} task ahead",
-      "ahead_other": "{{count}} tasks ahead"
+      "ahead_other": "{{count}} tasks ahead",
+      "you": "You",
+      "finishedHint": "Finished tasks are ones you started. They stay for {{days}} days or until you dismiss them.",
+      "columns": {
+        "status": "Status",
+        "task": "Task",
+        "progress": "Progress",
+        "startedBy": "Started by",
+        "queuedAt": "Added",
+        "finishedAt": "Finished",
+        "actions": "Actions"
+      },
+      "actionsFor": "Actions: {{task}}"
     }
   },
   "sorterModelVisibility": {

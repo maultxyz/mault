@@ -40,14 +40,10 @@ import {
   withBinCopyLimitsAsRules,
   withBinCopyRuleFields,
   withCollectionCopyRuleFields,
-  withCardLanguageRuleField,
   gameSortBinRules,
   gameSortMatchGameKeys,
   rememberBinsEmptiedLocally,
   withBinsEmptiedLocally,
-  withCollectorNumberRuleFieldWhenReleased,
-  withScanRuleFields,
-  withoutRuleFieldDeprecation,
 } from "@magic-vault/shared";
 
 import {
@@ -72,6 +68,7 @@ import {
   setResortMode as setResortModeAction,
   setFillStorageLocations as setFillStorageLocationsAction,
 } from "@/features/bins/api/sort-bins";
+import { useGameRuleFieldDefinitions } from "@/features/bins/api/use-game-rule-field-definitions";
 import { useModuleCount } from "@/features/calibration/api/use-module-count";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -88,22 +85,15 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { presetWorkflowsQueryKey } from "@/features/bins/api/preset-workflows";
-import {
-  gameLanguagesQueryOptions,
-  gamesQueryOptions,
-} from "@/features/games/api/games";
-import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
+import { gamesQueryOptions } from "@/features/games/api/games";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   BIN_COPY_RULES_FLAG,
-  CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
-  COLLECTOR_NUMBER_RULES_FLAG,
   NO_BINS_EMPTIED_LOCALLY,
-  DEPRECATED_RULE_FIELDS_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
 import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
@@ -159,9 +149,6 @@ export function BinConfigsProvider({
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const usesBinCopyRules = useFeatureFlag(BIN_COPY_RULES_FLAG);
-  const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
-  const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
-  const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -201,7 +188,6 @@ export function BinConfigsProvider({
     () => targetCollection?.game?.fieldDefinitions ?? [],
     [targetCollection?.game?.fieldDefinitions],
   );
-  const foilTypes = targetCollection?.game?.foilTypes;
   const apiDocsUrl = targetCollection?.game?.apiDocsUrl ?? null;
   const hasGame = !!targetCollection?.game;
   const hasCollection = !!targetCollection;
@@ -223,56 +209,24 @@ export function BinConfigsProvider({
   );
 
   const { data: allGames = [] } = useQuery(gamesQueryOptions);
-  const { data: gameLanguages = EMPTY_LANGUAGES } = useQuery({
-    ...gameLanguagesQueryOptions(activeGameGuid),
-    enabled: !!activeGameGuid && usesCardLanguageRules,
-  });
   const matchedGameOptions = useMemo(
     () => presetMatchedGameOptions(selectedSet, allGames),
     [selectedSet, allGames],
   );
+  const gameRuleFieldDefinitions = useGameRuleFieldDefinitions({
+    game: targetCollection?.game,
+    matchedGameOptions,
+    languageUnavailableReason: matchesAllLanguages
+      ? undefined
+      : t("ruleBuilder.languageNeedsEveryLanguage"),
+  });
   const ruleFieldDefinitions = useMemo(() => {
-    const labels = {
-      foil: t("scanRuleFields.foil"),
-      foilType: t("scanRuleFields.foilType"),
-      matchPercent: t("scanRuleFields.matchPercent"),
-      marketValueUsd: t("scanRuleFields.marketValueUsd"),
-      marketValueEur: t("scanRuleFields.marketValueEur"),
-      collectorNumber: t("scanRuleFields.collectorNumber"),
-      foilOption: t("scanRuleFields.foilOption"),
-      nonFoilOption: t("scanRuleFields.nonFoilOption"),
-      game: t("scanRuleFields.game"),
-      stamp: t("scanRuleFields.stamp"),
-      language: t("scanRuleFields.language"),
-      collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
-      collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
-    };
-    const scanRuleFields = withCollectorNumberRuleFieldWhenReleased(
-      withScanRuleFields(
-        usesDeprecatedRuleFields
-          ? fieldDefinitions
-          : withoutRuleFieldDeprecation(fieldDefinitions),
-        foilTypes ?? [],
-        gameKey,
-        labels,
-        matchedGameOptions,
-      ),
-      gameKey,
-      usesCollectorNumberRules,
-    );
-    const languageRuleFields =
-      usesCardLanguageRules && gameKey
-        ? withCardLanguageRuleField(scanRuleFields, {
-            gameLanguages,
-            label: labels.language,
-            unavailableReason: matchesAllLanguages
-              ? undefined
-              : t("ruleBuilder.languageNeedsEveryLanguage"),
-          })
-        : scanRuleFields;
     const copyRuleFields = usesCollectionCopyRules
-      ? withCollectionCopyRuleFields(languageRuleFields, labels)
-      : languageRuleFields;
+      ? withCollectionCopyRuleFields(gameRuleFieldDefinitions, {
+          collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
+          collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
+        })
+      : gameRuleFieldDefinitions;
     return usesBinCopyRules
       ? withBinCopyRuleFields(copyRuleFields, {
           printing: t("scanRuleFields.binPrintingCopies"),
@@ -284,20 +238,7 @@ export function BinConfigsProvider({
           sameField: (field) => t("scanRuleFields.binCopiesSameField", { field }),
         })
       : copyRuleFields;
-  }, [
-    usesBinCopyRules,
-    fieldDefinitions,
-    foilTypes,
-    gameKey,
-    gameLanguages,
-    matchedGameOptions,
-    matchesAllLanguages,
-    usesCardLanguageRules,
-    usesCollectionCopyRules,
-    usesCollectorNumberRules,
-    usesDeprecatedRuleFields,
-    t,
-  ]);
+  }, [gameRuleFieldDefinitions, usesBinCopyRules, usesCollectionCopyRules, t]);
 
   const [binsEmptiedLocallyAt, setBinsEmptiedLocallyAt] = useState(
     NO_BINS_EMPTIED_LOCALLY,

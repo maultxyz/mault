@@ -714,6 +714,7 @@
       "anyGroup": "Une seule suffit",
       "newQuestion": "Nouvelle règle",
       "emptyQuestion": "Ce bac n'a pas encore de règle, donc aucune carte n'y est envoyée.",
+      "noConditions": "Aucune condition pour l'instant. Ajoutez-en une pour choisir les cartes concernées par cette règle.",
       "noRule": "Pas encore de règle",
       "addGroup": "ajouter un groupe",
       "addGroupTo": "Ajouter un groupe à cette règle",

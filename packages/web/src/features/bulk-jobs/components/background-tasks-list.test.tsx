@@ -3,6 +3,7 @@ import common from "@/locales/en/common.json";
 import type { BulkJob } from "@magic-vault/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
@@ -24,6 +25,7 @@ const JOB = {
   queuedAt: "2026-12-23T10:00:00.000Z",
 } satisfies BulkJob;
 
+const screenSize = vi.hoisted(() => ({ isMobile: false }));
 const { getBulkJobs, getBulkJobNotices } = vi.hoisted(() => ({
   getBulkJobs: vi.fn(),
   getBulkJobNotices: vi.fn(),
@@ -35,6 +37,7 @@ vi.mock("@/features/bulk-jobs/api/bulk-jobs", async (importOriginal) => ({
   getBulkJobNotices,
 }));
 vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({ useFeatureFlag: () => true }));
+vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => screenSize.isMobile }));
 vi.mock("@/lib/auth", () => ({ useAuthSession: () => ({ data: { user: { id: "user-1" } } }) }));
 
 const i18n = i18next.createInstance();
@@ -53,10 +56,37 @@ function renderList() {
 }
 
 beforeEach(() => {
+  screenSize.isMobile = false;
   getBulkJobNotices.mockResolvedValue([]);
 });
 
-it("groups tasks by status with their place in line and who started them", async () => {
+it("lists every task in one table on wide screens", async () => {
+  getBulkJobs.mockResolvedValue([
+    JOB,
+    { ...JOB, guid: "waiting", processedCount: 0, startedByUserId: "user-2" },
+    { ...JOB, guid: "stopped", hasFailed: true },
+  ]);
+  getBulkJobNotices.mockResolvedValue([
+    { job: { ...JOB, guid: "finished", changedCount: 12 }, finishedAt: "2026-12-23T11:00:00.000Z" },
+  ]);
+  renderList();
+  expect(await screen.findByText("12 prices changed.")).toBeInTheDocument();
+  const [, stopped, running, waiting, finished] = screen.getAllByRole("row");
+  expect(within(running).queryByRole("button")).not.toBeInTheDocument();
+  expect(within(running).getByRole("progressbar")).toBeInTheDocument();
+  expect(within(running).getByText("You")).toBeInTheDocument();
+  expect(within(waiting).getByText("1 task ahead")).toBeInTheDocument();
+  expect(within(waiting).getByText("Sam")).toBeInTheDocument();
+  await userEvent.click(within(stopped).getByRole("button", { name: /^Actions: / }));
+  expect(await screen.findByRole("menuitem", { name: "Try again" })).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(within(finished).getByRole("button", { name: /^Actions: / }));
+  expect(await screen.findByRole("menuitem", { name: "Open" })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Dismiss" })).toBeInTheDocument();
+});
+
+it("groups tasks by status with their place in line and who started them on phones", async () => {
+  screenSize.isMobile = true;
   getBulkJobs.mockResolvedValue([
     JOB,
     { ...JOB, guid: "stopped", hasFailed: true },

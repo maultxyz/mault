@@ -1,4 +1,5 @@
 import type {
+  BulkMoveRules,
   BulkJob,
   BulkJobKind,
   BulkJobOutcome,
@@ -86,6 +87,12 @@ export interface CardsFromLocationJobPlan {
   items: string[];
 }
 
+export interface MoveByRulesJobPlan extends BulkMoveRules {
+  kind: "moveByRules";
+  gameId: number;
+  items: number[];
+}
+
 export interface CsvImportJobItem {
   quantity: number;
   card: PlayingCard;
@@ -131,6 +138,7 @@ export type BulkJobPlan =
   | CollectionToLocationJobPlan
   | CardsToLocationJobPlan
   | CardsFromLocationJobPlan
+  | MoveByRulesJobPlan
   | CsvImportJobPlan
   | RepriceJobPlan
   | RepriceUndoJobPlan;

@@ -382,6 +382,22 @@ export interface CardSelectionReference {
   collectionGuid: string;
 }
 
+export interface BulkMoveSelection {
+  references: CardSelectionReference[];
+  storageLocationGuid?: string;
+  onFinished: () => void;
+}
+
+export interface MoveRulesSample {
+  cards: ScannedCard[];
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface MoveRulePreviewProps extends MoveRulesSample {
+  total: number;
+}
+
 export interface CardSelectionState {
   isSelecting: boolean;
   references: CardSelectionReference[];

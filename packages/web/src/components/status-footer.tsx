@@ -160,7 +160,19 @@ export function BulkJobStatusItem() {
   const canOpenBackgroundTasks = useFeatureFlag("queuedOperations");
   const unfinishedJobs = useBulkJobs().filter((job) => !job.hasFailed);
   const job = unfinishedJobs.find((candidate) => bulkJobStatus(candidate) === "running") ?? unfinishedJobs[0];
-  if (!job || pathname === BACKGROUND_TASKS_PATH) return null;
+  if (pathname === BACKGROUND_TASKS_PATH) return null;
+  const openBackgroundTasks = canOpenBackgroundTasks ? () => navigate(BACKGROUND_TASKS_PATH) : undefined;
+  if (!job) {
+    if (!openBackgroundTasks) return null;
+    return (
+      <StatusItem
+        label={t("bulkJobs.page.title")}
+        dot="muted"
+        tooltip={t("statusFooter.noBackgroundTasks")}
+        onClick={openBackgroundTasks}
+      />
+    );
+  }
 
   const isRunning = bulkJobStatus(job) === "running";
   const taskLabel = bulkJobLabel(job);
@@ -178,7 +190,7 @@ export function BulkJobStatusItem() {
           ? `${task}. ${t("bulkJobs.counts", { processed: job.processedCount, total: job.totalCount })}`
           : t("bulkJobs.tray.waitingFor", { task })
       }
-      onClick={canOpenBackgroundTasks ? () => navigate(BACKGROUND_TASKS_PATH) : undefined}
+      onClick={openBackgroundTasks}
     />
   );
 }
