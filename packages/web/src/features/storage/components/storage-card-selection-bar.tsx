@@ -10,6 +10,8 @@ import {
   downloadStorageLocationCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -26,7 +28,7 @@ import {
 } from "@/lib/constants/card-grid";
 import type { StorageCardSelectionBarProps } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
-import { READY_TO_LIST_CARD_TAG } from "@magic-vault/shared";
+import { READY_TO_LIST_CARD_TAG, type MarketplaceKey } from "@magic-vault/shared";
 import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   IconBoxOff,
@@ -90,12 +92,13 @@ export function StorageCardSelectionBar({
       : [t("foil")]
     : null;
 
-  const exportSelected = async (adapter: ExportAdapter) => {
+  const exportSelected = async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
     setIsExporting(true);
     try {
       await downloadStorageLocationCsv(location.guid, adapter, location.name, {
         combineDuplicates: true,
         scanIds: selectedScanIds,
+        listedOn,
       });
       markCardsDownloaded(selectedScanIds);
     } catch (error) {
@@ -105,6 +108,8 @@ export function StorageCardSelectionBar({
       setIsExporting(false);
     }
   };
+
+  const exportListingPrompt = useExportListingPrompt(exportSelected, selectedCount);
 
   const moveSelected = async (targetLocationGuid: string) => {
     const moved = await bulkActions.moveToLocation(
@@ -157,7 +162,7 @@ export function StorageCardSelectionBar({
           <DropdownMenuContent align="center" side="top">
             <ExportFormatMenuItems
               adapters={exportAdapters}
-              onSelect={(adapter) => void exportSelected(adapter)}
+              onSelect={exportListingPrompt.startExport}
             />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -212,6 +217,8 @@ export function StorageCardSelectionBar({
           {t("cardGrid.delete")}
         </Button>
       </SelectionActionBar>
+
+      <ExportListingDialog {...exportListingPrompt.dialog} />
 
       <MoveToLocationDialog
         open={moveOpen}

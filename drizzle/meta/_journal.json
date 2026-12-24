@@ -2129,6 +2129,55 @@
       "when": 1798039820287,
       "tag": "0303_overlapping_routes",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1798048621375,
+      "tag": "0304_price_warnings",
+      "breakpoints": true
+    },
+    {
+      "idx": 305,
+      "version": "7",
+      "when": 1798057698821,
+      "tag": "0305_held_card_prices",
+      "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1798060151483,
+      "tag": "0306_price_sync_follow_ups",
+      "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1798061473847,
+      "tag": "0307_price_sync_follow_up_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 308,
+      "version": "7",
+      "when": 1798062404091,
+      "tag": "0308_price_sync_follow_up_queued_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 309,
+      "version": "7",
+      "when": 1798064927842,
+      "tag": "0309_csv_export_template_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 310,
+      "version": "7",
+      "when": 1798072771478,
+      "tag": "0310_overrated_betty_brant",
+      "breakpoints": true
     }
   ]
 }

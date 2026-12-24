@@ -23,6 +23,7 @@ import type {
   AppSettingsSection,
   DeletedItemTypeFilter,
   FeatureFlagRolloutFilter,
+  FeatureFlagView,
   ShareLinkLengthOptionField,
 } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
@@ -143,11 +144,42 @@ export const APP_SETTINGS_SECTION_FIELDS: Record<
   visionWork: ["visionWork"],
 };
 
+export const ADMIN_SECTION_GROUPS = ["content", "accounts", "messages", "system"] as const;
+
+export const ADMIN_CARDS_GROUP_IDS = {
+  activity: "admin-cards-activity",
+  cardData: "admin-cards-data",
+  automation: "admin-cards-automation",
+} as const;
+
+export const ADMIN_PLANS_GROUP_IDS = {
+  subscriptions: "admin-plans-subscriptions",
+  contents: "admin-plans-contents",
+} as const;
+
+export const ADMIN_DISCORD_GROUP_IDS = {
+  server: "admin-discord-server",
+  inApp: "admin-discord-in-app",
+} as const;
+
+export const FEATURE_FLAG_VIEWS: FeatureFlagView[] = ["flags", "removal"];
+
 export const ADMIN_SECTIONS = [
   {
     path: "cards",
     icon: IconCards,
     labelKey: "sections.cards",
+    introKey: "sectionIntros.cards",
+    group: "content",
+    adminOnly: false,
+    showsOnMobile: true,
+  },
+  {
+    path: "sounds",
+    icon: IconMusic,
+    labelKey: "sections.sounds",
+    introKey: "sectionIntros.sounds",
+    group: "content",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -155,6 +187,8 @@ export const ADMIN_SECTIONS = [
     path: "users",
     icon: IconUserScan,
     labelKey: "sections.users",
+    introKey: "sectionIntros.users",
+    group: "accounts",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -162,13 +196,26 @@ export const ADMIN_SECTIONS = [
     path: "plans",
     icon: IconCreditCard,
     labelKey: "sections.plans",
+    introKey: "sectionIntros.plans",
+    group: "accounts",
     adminOnly: true,
     showsOnMobile: true,
+  },
+  {
+    path: "reports",
+    icon: IconMessageReport,
+    labelKey: "sections.reports",
+    introKey: "sectionIntros.reports",
+    group: "accounts",
+    adminOnly: false,
+    showsOnMobile: false,
   },
   {
     path: "discord",
     icon: IconBrandDiscord,
     labelKey: "sections.discord",
+    introKey: "sectionIntros.discord",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: true,
   },
@@ -176,34 +223,17 @@ export const ADMIN_SECTIONS = [
     path: "whats-new",
     icon: IconSparkles,
     labelKey: "sections.whatsNew",
+    introKey: "sectionIntros.whatsNew",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: false,
-  },
-  {
-    path: "sounds",
-    icon: IconMusic,
-    labelKey: "sections.sounds",
-    adminOnly: false,
-    showsOnMobile: true,
   },
   {
     path: "short-links",
     icon: IconLink,
     labelKey: "sections.shortLinks",
-    adminOnly: false,
-    showsOnMobile: false,
-  },
-  {
-    path: "app-settings",
-    icon: IconAdjustments,
-    labelKey: "sections.appSettings",
-    adminOnly: true,
-    showsOnMobile: false,
-  },
-  {
-    path: "reports",
-    icon: IconMessageReport,
-    labelKey: "sections.reports",
+    introKey: "sectionIntros.shortLinks",
+    group: "messages",
     adminOnly: false,
     showsOnMobile: false,
   },
@@ -211,13 +241,26 @@ export const ADMIN_SECTIONS = [
     path: "feature-flags",
     icon: IconFlag,
     labelKey: "sections.featureFlags",
+    introKey: "sectionIntros.featureFlags",
+    group: "system",
     adminOnly: false,
+    showsOnMobile: false,
+  },
+  {
+    path: "app-settings",
+    icon: IconAdjustments,
+    labelKey: "sections.appSettings",
+    introKey: "sectionIntros.appSettings",
+    group: "system",
+    adminOnly: true,
     showsOnMobile: false,
   },
   {
     path: "hardware",
     icon: IconRotate360,
     labelKey: "sections.hardware",
+    introKey: "sectionIntros.hardware",
+    group: "system",
     adminOnly: false,
     showsOnMobile: false,
   },
@@ -225,6 +268,8 @@ export const ADMIN_SECTIONS = [
     path: "developer",
     icon: IconBug,
     labelKey: "sections.developer",
+    introKey: "sectionIntros.developer",
+    group: "system",
     adminOnly: true,
     showsOnMobile: false,
   },

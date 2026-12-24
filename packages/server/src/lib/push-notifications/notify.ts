@@ -1,5 +1,9 @@
 import {
   PUSH_NOTIFICATION_ANDROID_CHANNEL_ID,
+  bulkJobDestination,
+  bulkJobLabel,
+  finishedBulkJobCount,
+  type BulkJob,
   type BusinessPermissionKey,
   type FeatureFlagKey,
   type PushNotificationKind,
@@ -11,12 +15,17 @@ import { tradeOffers } from "../../db/schema";
 import { findOrgMembership, isPlatformStaff } from "../../middleware/auth";
 import { isBusinessManager, loadBusinessSettings } from "../business-access";
 import {
+  PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX,
+  PUSH_NOTIFICATION_HOME_PATH,
+  PUSH_NOTIFICATION_INTAKE_LOT_PATH_PREFIX,
   PUSH_NOTIFICATION_PICK_PATH_PREFIX,
   PUSH_NOTIFICATION_PRICE_CHANGES_PATH,
+  PUSH_NOTIFICATION_PRICE_WARNINGS_PATH,
   PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_RESERVATIONS_PATH,
   PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX,
   PUSH_NOTIFICATION_SORTER_ALERTS_PATH,
+  PUSH_NOTIFICATION_STORAGE_LOCATION_PATH_PREFIX,
 } from "../constants/push-notifications";
 import { isFeatureEnabled } from "../feature-flags";
 import type {
@@ -199,6 +208,18 @@ export function notifySorterAlert(orgId: string, alertTitle: string, sorterName:
   );
 }
 
+export function notifyPriceWarnings(orgId: string, cardCount: number): Promise<void> {
+  return notifyOrgMembers(
+    orgId,
+    {
+      kind: "priceWarnings",
+      event: { type: "priceWarnings", cardCount },
+      data: { kind: "priceWarnings", orgId, path: PUSH_NOTIFICATION_PRICE_WARNINGS_PATH },
+    },
+    { requiredPermission: "viewActivity", requiredFlags: ["priceWarnings"] },
+  );
+}
+
 export function notifyAutoRepriced(orgId: string, cardCount: number): Promise<void> {
   return notifyOrgMembers(
     orgId,
@@ -209,4 +230,39 @@ export function notifyAutoRepriced(orgId: string, cardCount: number): Promise<vo
     },
     { requiredPermission: "viewActivity", requiredFlags: ["autoRepriceAlerts", "priceChangeHistory"] },
   );
+}
+
+export function bulkJobPushPath(job: BulkJob): string {
+  const destination = bulkJobDestination(job);
+  switch (destination?.page) {
+    case "intakeLot":
+      return `${PUSH_NOTIFICATION_INTAKE_LOT_PATH_PREFIX}${destination.guid}`;
+    case "collection":
+      return `${PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX}${destination.guid}`;
+    case "storageLocation":
+      return `${PUSH_NOTIFICATION_STORAGE_LOCATION_PATH_PREFIX}${destination.guid}`;
+    case "priceChanges":
+      return PUSH_NOTIFICATION_PRICE_CHANGES_PATH;
+    case undefined:
+      return PUSH_NOTIFICATION_HOME_PATH;
+  }
+}
+
+export function notifyBulkJobEnded(orgId: string, userId: string, job: BulkJob): void {
+  const kind: PushNotificationKind = "backgroundTasks";
+  runInBackground(async () => {
+    const recipients = await selectPushRecipients(await loadPushDevicesOfUsers([userId]), kind, async () =>
+      !!(await findOrgMembership(userId, orgId)) &&
+      (await isFlagOnForUser("pushNotifications", orgId, userId)) &&
+      (await isFlagOnForUser("queuedOperations", orgId, userId)),
+    );
+    const label = bulkJobLabel(job);
+    await deliver(recipients, {
+      kind,
+      event: job.hasFailed
+        ? { type: "bulkJobFailed", label }
+        : { type: "bulkJobFinished", label, cardCount: finishedBulkJobCount(job) },
+      data: { kind, orgId, path: bulkJobPushPath(job) },
+    });
+  });
 }

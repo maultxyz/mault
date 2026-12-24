@@ -17,7 +17,7 @@ import { forgetLeaderboardOptIns } from "../../lib/leaderboard";
 import { refreshOrgCardSnapshotsForPricing } from "../../lib/org-card-value-summary";
 import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
@@ -243,13 +243,18 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       if (JSON.stringify(savedPricing) !== JSON.stringify(currentPricing)) {
         pricingChange.savedPricing = savedPricing;
       }
+      const pricingRulesNeedReprice = pricingChange.savedPricing
+        ? {
+            sellConfig: sql`jsonb_set(COALESCE(${orgSettings.sellConfig}, '{}'::jsonb), '{rulesUpdatedAt}', to_jsonb(${new Date().toISOString()}::text))`,
+          }
+        : {};
 
       await tx
         .insert(orgSettings)
         .values({ orgId, ...merged })
         .onConflictDoUpdate({
           target: [orgSettings.orgId],
-          set: { ...merged, updatedAt: new Date() },
+          set: { ...merged, ...pricingRulesNeedReprice, updatedAt: new Date() },
         });
 
       return {

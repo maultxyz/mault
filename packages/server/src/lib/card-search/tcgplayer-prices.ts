@@ -106,15 +106,21 @@ function finishPricesFor(
   finishes: TcgplayerFinishProduct[],
   rangeOf: (productId: number, subTypes: string[]) => PlayingCardPriceRange | undefined,
   conditionPricesOf: (productId: number, subTypes: string[]) => CardConditionPrices | undefined,
+  listingCountsOf: (productId: number, subTypes: string[]) => CardConditionListingCounts | undefined,
 ): Record<string, CardFinishPrices> | undefined {
   const entries = finishes.flatMap((finish) => {
     const range = rangeOf(finish.productId, finish.subTypes);
     const priceFoil = range?.market ?? range?.low ?? null;
     if (priceFoil == null) return [];
     const priceFoilByCondition = conditionPricesOf(finish.productId, finish.subTypes);
-    return [
-      [finish.foilType, priceFoilByCondition ? { priceFoil, priceFoilByCondition } : { priceFoil }] as const,
-    ];
+    const listingCountFoilByCondition = listingCountsOf(finish.productId, finish.subTypes);
+    const prices: CardFinishPrices = {
+      priceFoil,
+      lowPriceFoil: range?.low ?? null,
+      ...(priceFoilByCondition ? { priceFoilByCondition } : {}),
+      ...(listingCountFoilByCondition ? { listingCountFoilByCondition } : {}),
+    };
+    return [[finish.foilType, prices] as const];
   });
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
@@ -123,6 +129,7 @@ function stampPricesFor(
   stamps: TcgplayerStampProduct[],
   rangeOf: (productId: number, subTypes: string[]) => PlayingCardPriceRange | undefined,
   conditionPricesOf: (productId: number, subTypes: string[]) => CardConditionPrices | undefined,
+  listingCountsOf: (productId: number, subTypes: string[]) => CardConditionListingCounts | undefined,
 ): Record<string, CardStampPrices> | undefined {
   const pricesByStamp: Record<string, CardStampPrices> = {};
   for (const stampProduct of stamps) {
@@ -133,13 +140,18 @@ function stampPricesFor(
       stampProduct.productId,
       stampProduct.subTypes,
     );
+    const listingCounts = listingCountsOf(stampProduct.productId, stampProduct.subTypes);
     const prices = pricesByStamp[stampProduct.stamp] ?? {};
     if (stampProduct.isFoil) {
       prices.priceFoil = marketPrice;
+      prices.lowPriceFoil = range?.low ?? null;
       if (conditionPrices) prices.priceFoilByCondition = conditionPrices;
+      if (listingCounts) prices.listingCountFoilByCondition = listingCounts;
     } else {
       prices.price = marketPrice;
+      prices.lowPrice = range?.low ?? null;
       if (conditionPrices) prices.priceByCondition = conditionPrices;
+      if (listingCounts) prices.listingCountByCondition = listingCounts;
     }
     pricesByStamp[stampProduct.stamp] = prices;
   }
@@ -259,7 +271,16 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       subTypes
         .map((subType) => conditionPricesByKey.get(`${productId}:${subType}:${languageCode}`))
         .find((prices) => prices != null);
-    const finishPrices = finishPricesFor(finishProductsByCard[i], rangeOf, conditionPricesOf);
+    const listingCountsOf = (productId: number, subTypes: string[]) =>
+      subTypes
+        .map((subType) => listingCountsByKey.get(`${productId}:${subType}:${languageCode}`))
+        .find((listingCounts) => listingCounts != null);
+    const finishPrices = finishPricesFor(
+      finishProductsByCard[i],
+      rangeOf,
+      conditionPricesOf,
+      listingCountsOf,
+    );
     const singleProductId =
       cardProductIds.length === 1 ? cardProductIds[0] : null;
     const stampSubTypeProducts: TcgplayerStampProduct[] =
@@ -275,6 +296,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       [...stampSubTypeProducts, ...stampProductsByCard[i]],
       rangeOf,
       conditionPricesOf,
+      listingCountsOf,
     );
     if (cardProductIds.length === 0 && !finishPrices && !stampPrices) return card;
 
@@ -285,13 +307,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
         ? undefined
         : conditionPricesOf(singleProductId, subTypes);
     const listingCountsFor = (subTypes: string[]) =>
-      singleProductId === null
-        ? undefined
-        : subTypes
-            .map((subType) =>
-              listingCountsByKey.get(`${singleProductId}:${subType}:${languageCode}`),
-            )
-            .find((listingCounts) => listingCounts != null);
+      singleProductId === null ? undefined : listingCountsOf(singleProductId, subTypes);
 
     const subTypes = pricing.subTypes(card);
     const range = rangeFor(subTypes.price);

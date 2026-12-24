@@ -104,7 +104,12 @@ export function MarketplacePriceUpdatesSection() {
           <AppText key={marketplace?.key} size="sm" tone="secondary">
             {t("business.overview.priceUpdates.marketplaceCount", { marketplace: marketplace?.name, count: copyCount })}
             {marketplace && marketplace.integration.priceUpdates !== "automatic"
-              ? ` ${t("business.overview.priceUpdates.pricingToolHint", { marketplace: marketplace.name })}`
+              ? ` ${t(
+                  marketplace.integration.priceUpdates === "csvExport"
+                    ? "business.overview.priceUpdates.csvExportHint"
+                    : "business.overview.priceUpdates.pricingToolHint",
+                  { marketplace: marketplace.name },
+                )}`
               : ""}
           </AppText>
         ))}

@@ -106,10 +106,12 @@ export const repriceRequestSchema = z.object({
   collectionGuid: z.uuid().optional(),
   scanIds: z.array(z.uuid()).min(1).max(BULK_SCAN_IDS_MAX).optional(),
   keepScanIds: z.array(z.uuid()).max(REPRICE_PREVIEW_MAX_ROWS).optional(),
+  canRunInBackground: z.boolean().optional(),
 });
 
 export const repriceRevertRequestSchema = z.object({
   runId: z.uuid(),
+  canRunInBackground: z.boolean().optional(),
 });
 
 export type RepriceRequest = z.infer<typeof repriceRequestSchema>;

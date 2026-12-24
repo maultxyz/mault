@@ -7,6 +7,8 @@ import type {
 } from "../constants/business.constant";
 import type { BulkJob } from "./bulk-jobs.interface";
 import type { MarketplaceKey } from "./marketplaces.interface";
+import type { MarketplacePricing } from "./marketplace-pricing.interface";
+import type { PriceWarningSettings } from "./price-warnings.interface";
 import type { PricingRule } from "./pricing-rules.interface";
 import type {
   ORDER_BULK_ACTIONS,
@@ -46,6 +48,8 @@ export interface SellPriceConfig {
   rules: PricingRule[];
   fallbackRule: PricingRule;
   autoRepriceAfterPriceSync: boolean;
+  priceWarnings: PriceWarningSettings;
+  marketplaces: MarketplacePricing;
   rulesUpdatedAt: string | null;
   lastRepricedAt: string | null;
   lastAutoReprice: AutoRepriceRun | null;

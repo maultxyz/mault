@@ -7,6 +7,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NumberInput } from "@/features/business/components/number-input";
+import { PricingPanelStage } from "@/features/business/components/pricing-panel";
+import { PricingRuleStepLayoutContext } from "@/features/business/lib/pricing-rule-step-layout";
 import { PRICING_RULE_EXTRA_OPTION, PRICING_RULE_NONE_OPTION } from "@/lib/constants/business";
 import type {
   PricingInputSelectProps,
@@ -14,12 +16,21 @@ import type {
   PricingRuleStepProps,
 } from "@/lib/interfaces/business";
 import { pricingInputsForCurrency, PRICING_INPUTS } from "@magic-vault/shared";
-import { useId } from "react";
+import { useContext, useId } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-export function PricingRuleStep({ number, title, description, dataTour, children }: PricingRuleStepProps) {
+export function PricingRuleStep({
+  number,
+  title,
+  stageTitle,
+  description,
+  dataTour,
+  children,
+}: PricingRuleStepProps) {
   const headingId = useId();
+  const layout = useContext(PricingRuleStepLayoutContext);
+  if (layout === "stages") return <PricingPanelStage heading={stageTitle}>{children}</PricingPanelStage>;
   return (
     <section aria-labelledby={headingId} data-tour={dataTour} className="flex flex-col gap-4 rounded-card bg-card p-4">
       <div className="flex items-start gap-3">
