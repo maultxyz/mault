@@ -5,7 +5,7 @@ import {
   type OrgPricing,
   type WidgetValuePoint,
 } from "@magic-vault/shared";
-import { and, count, eq, inArray, lt, sql, type SQL } from "drizzle-orm";
+import { and, count, eq, inArray, lt, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import {
   cardPrices,
@@ -219,14 +219,27 @@ export async function loadCollectionValueHistories(
   return historiesByCollectionGuid;
 }
 
-export function orgsWithTrackedValuesSql(): SQL {
-  const since = utcDay(Date.now() - COLLECTION_VALUE_SNAPSHOT_TRACKED_ORG_DAYS * ONE_DAY_MS);
-  return sql`SELECT org_id FROM ${collectionValueSnapshots} WHERE day >= ${since}`;
-}
-
-export async function snapshotTrackedCollectionValues(orgId: string): Promise<void> {
-  const tracked = await db.execute(sql`${orgsWithTrackedValuesSql()} AND org_id = ${orgId} LIMIT 1`);
-  if (tracked.rows.length === 0) return;
-  const { currency, rows } = await loadCollectionValues(db, orgId);
-  await writeCollectionValueSnapshots(orgId, currency, rows);
+export async function snapshotTrackedOrgCollectionValues(
+  log: (message: string) => void,
+): Promise<void> {
+  const since = utcDay(
+    Date.now() - COLLECTION_VALUE_SNAPSHOT_TRACKED_ORG_DAYS * ONE_DAY_MS,
+  );
+  const trackedOrgs = await db
+    .selectDistinct({ orgId: collectionValueSnapshots.orgId })
+    .from(collectionValueSnapshots)
+    .where(sql`${collectionValueSnapshots.day} >= ${since}`);
+  let failedOrgs = 0;
+  for (const { orgId } of trackedOrgs) {
+    try {
+      const { currency, rows } = await loadCollectionValues(db, orgId);
+      await writeCollectionValueSnapshots(orgId, currency, rows);
+    } catch (err) {
+      failedOrgs += 1;
+      console.error("[collection-value-snapshots] Snapshot failed for org", orgId, err);
+    }
+  }
+  log(
+    `Collection value snapshots: ${trackedOrgs.length - failedOrgs} orgs, ${failedOrgs} failed.`,
+  );
 }

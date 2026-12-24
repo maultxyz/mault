@@ -1,5 +1,4 @@
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
-import { businessKeys } from "@/features/business/api/business";
 import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import {
   orgSettingsQueryOptions,
@@ -86,7 +85,6 @@ export function useOrgSettingsDraft() {
         void queryClient.invalidateQueries({
           queryKey: collectionCardsKeys.root(),
         });
-        void queryClient.invalidateQueries({ queryKey: businessKeys.root() });
       }
       if ("leaderboardOptIn" in patch) {
         void queryClient.invalidateQueries({

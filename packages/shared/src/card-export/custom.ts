@@ -114,7 +114,7 @@ function templateFilenameSlug(name: string): string {
 }
 
 export function customExportAdapter(
-  template: Pick<CsvExportTemplate, "guid" | "name" | "gameKey" | "marketplace" | "columns">,
+  template: Pick<CsvExportTemplate, "guid" | "name" | "gameKey" | "columns">,
 ): ExportAdapter {
   return {
     key: customExportFormatKey(template.guid),
@@ -122,7 +122,6 @@ export function customExportAdapter(
     filenameSlug: templateFilenameSlug(template.name),
     groupBy: "card-foil",
     games: [template.gameKey],
-    ...(template.marketplace ? { marketplace: template.marketplace } : {}),
     headers: (ctx) =>
       template.columns.map((column) =>
         csvEscape(column.header?.trim() || csvExportColumnDefaultHeader(column, ctx.fieldDefinitions)),

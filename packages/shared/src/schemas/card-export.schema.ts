@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { allExportAdapters, customExportTemplateGuid } from "../card-export";
 import { BULK_SCAN_IDS_MAX } from "../constants/collection-cards.constant";
-import { MARKETPLACE_KEYS } from "../constants/marketplaces.constant";
 
 const exportFormatSchema = z
   .string()
@@ -14,7 +13,6 @@ const exportFormatSchema = z
 export const storageLocationCsvExportRequestSchema = z.object({
   format: exportFormatSchema,
   combineDuplicates: z.boolean(),
-  listedOn: z.enum(MARKETPLACE_KEYS).nullable().optional(),
   scanIds: z.array(z.string()).max(BULK_SCAN_IDS_MAX).optional(),
 });
 

@@ -13,10 +13,6 @@ import {
   type AutoRepriceAlertSeenInput,
   type AutoRepriceRun,
   type CardPriceChangePage,
-  type PriceWarningPage,
-  type PriceWarningsReviewedInput,
-  type PriceWarningSummary,
-  type ReviewedPriceWarnings,
   type CardPriceChangeSource,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
@@ -63,7 +59,6 @@ import {
   MARKETPLACE_PRICE_UPDATES_QUERY_KEY,
   AUTO_REPRICE_ALERT_QUERY_KEY,
   PRICE_CHANGES_QUERY_KEY,
-  PRICE_WARNINGS_QUERY_KEY,
   BUSINESS_LIST_PAGE_SIZE,
   BUSINESS_ORDERS_QUERY_KEY,
   INTAKE_LOT_CARDS_PAGE_SIZE,
@@ -141,33 +136,6 @@ export const priceChangesQueryOptions = (
     enabled: !!orgId && isEnabled,
     staleTime: QUERY_STALE_MS,
   });
-
-export const priceWarningSummaryQueryOptions = (orgId: string | null, isEnabled: boolean) =>
-  queryOptions({
-    queryKey: [...PRICE_WARNINGS_QUERY_KEY, "summary", orgId] as const,
-    queryFn: () => unwrap(apiGet<Result<PriceWarningSummary>>("/api/business/price-warnings/summary")),
-    enabled: !!orgId && isEnabled,
-    staleTime: QUERY_STALE_MS,
-  });
-
-export const priceWarningsQueryOptions = (orgId: string | null, isEnabled: boolean, search: string) =>
-  infiniteQueryOptions({
-    queryKey: [...PRICE_WARNINGS_QUERY_KEY, "list", orgId, search] as const,
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ page: String(pageParam) });
-      if (search) params.set("search", search);
-      return unwrap(apiGet<Result<PriceWarningPage>>(`/api/business/price-warnings?${params.toString()}`));
-    },
-    initialPageParam: 1,
-    getNextPageParam: (last: PriceWarningPage) =>
-      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
-    enabled: !!orgId && isEnabled,
-    staleTime: QUERY_STALE_MS,
-  });
-
-export function markPriceWarningsReviewed(input: PriceWarningsReviewedInput): Promise<ReviewedPriceWarnings> {
-  return unwrap(apiPost<Result<ReviewedPriceWarnings>>("/api/business/price-warnings/reviewed", input));
-}
 
 export function updateMarketplacePrices(): Promise<MarketplacePriceUpdateResult> {
   return unwrap(apiPost<Result<MarketplacePriceUpdateResult>>("/api/business/marketplace-price-updates", {}));

@@ -25,19 +25,6 @@ export const MARKETPLACES = [
       stockSync: "automatic",
     },
   },
-  {
-    key: "cardmarket",
-    name: "Cardmarket",
-    listedTag: "listedOnCardmarket",
-    releaseFlag: "exportListingChoice",
-    listingCurrency: "EUR",
-    integration: {
-      listing: "csvExport",
-      priceUpdates: "csvExport",
-      orderImport: "fileImport",
-      stockSync: "checklist",
-    },
-  },
 ] as const;
 
 export const TCGPLAYER_MARKETPLACE_KEY = "tcgplayer";
@@ -46,7 +33,7 @@ export const MARKETPLACE_KEYS = MARKETPLACES.map((marketplace) => marketplace.ke
 
 export const MARKETPLACE_LISTED_TAGS = MARKETPLACES.map((marketplace) => marketplace.listedTag);
 
-export const MARKETPLACE_INTEGRATION_METHODS = ["automatic", "chromeExtension", "csvExport", "fileImport", "byHand", "checklist"] as const;
+export const MARKETPLACE_INTEGRATION_METHODS = ["automatic", "chromeExtension", "fileImport", "byHand"] as const;
 
 export const MARKETPLACE_ACTIVITY_KINDS = ["listing", "priceUpdates", "orderImport", "stockSync"] as const;
 

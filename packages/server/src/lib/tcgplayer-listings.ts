@@ -19,6 +19,7 @@ import type { AuditRecorder } from "./interfaces/audit";
 import { collections } from "../db/schema";
 import { findCardsCollection, loadAllCards } from "../routes/collections/cards-query";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
+import { loadCardSellPrices } from "./card-pricing";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import type {
   ListableCardState,
@@ -37,7 +38,6 @@ import {
   marketplaceSentPriceSql,
   recordMarketplaceSentPrices,
 } from "./marketplace-listings";
-import { loadMarketplaceSellPrices } from "./marketplace-pricing";
 import { notHeldForPickingSql } from "./order-reservations";
 import { resolveTcgplayerSkus } from "./tcgplayer-skus";
 
@@ -174,10 +174,9 @@ export async function loadTcgplayerListings(
     const listable = await loadListableCardStates(tx, orgId, collection.id);
     if (listable.size === 0) continue;
     const cards = await loadAllCards(tx, collection, [...listable.keys()], { includesAlternativeMatches: false });
-    const sellPrices = await loadMarketplaceSellPrices(
+    const sellPrices = await loadCardSellPrices(
       tx,
       orgId,
-      TCGPLAYER_MARKETPLACE_KEY,
       cards.map((card) => card.scanId),
       pricing,
     );

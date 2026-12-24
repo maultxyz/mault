@@ -10,9 +10,7 @@ import type {
   PricingRule,
   PricingRuleDescription,
   PricingRuleDescriptionContext,
-  PricingRuleLimit,
   PricingRuleMatch,
-  PricingRulePriceSteps,
   PricingRuleResult,
   RepriceCardInputs,
 } from "./interfaces/pricing-rules.interface";
@@ -55,10 +53,6 @@ function inputValue(
   return usablePrice(card.prices[input]);
 }
 
-function roundedToCents(value: number | null): number | null {
-  return value == null ? null : roundPriceUp(value, "none");
-}
-
 function includesIgnoringCase(values: string[], value: string | null): boolean {
   if (values.length === 0) return true;
   if (value == null) return false;
@@ -80,49 +74,9 @@ export function pricingRuleMatches(match: PricingRuleMatch, card: RepriceCardInp
   if (match.finish === "nonfoil" && card.isFoil) return false;
   if (match.conditions.length > 0 && !match.conditions.includes(card.condition ?? "NM")) return false;
   if (!includesIgnoringCase(match.languages, card.language)) return false;
-  if (!isWithin(roundedToCents(usablePrice(card.prices.orgMarket)), match.minBasePrice, match.maxBasePrice)) return false;
+  if (!isWithin(usablePrice(card.prices.orgMarket), match.minBasePrice, match.maxBasePrice)) return false;
   if (!isWithin(card.listingCount, match.minListingCount, match.maxListingCount)) return false;
   return isWithin(card.trendPercent[match.trendDays], match.minTrendPercent, match.maxTrendPercent);
-}
-
-export function pricingRulePriceSteps(
-  rule: PricingRule,
-  card: RepriceCardInputs,
-  currency: string,
-): PricingRulePriceSteps | null {
-  const { price } = rule;
-  const input = price.inputs.find((candidate) => inputValue(candidate, card, currency) != null);
-  const startPrice = input ? inputValue(input, card, currency) : null;
-  if (!input || startPrice == null) return null;
-  const adjustedPrice = startPrice * (1 + price.adjustPercent / 100) + price.adjustAmount;
-  let limitedPrice = adjustedPrice;
-  let limit: PricingRuleLimit | null = null;
-  const floor = price.floorInput ? inputValue(price.floorInput, card, currency) : null;
-  if (floor != null && floor > limitedPrice) {
-    limitedPrice = floor;
-    limit = "floorInput";
-  }
-  if (price.minPrice != null && price.minPrice > limitedPrice) {
-    limitedPrice = price.minPrice;
-    limit = "minPrice";
-  }
-  if (price.maxPrice != null && price.maxPrice < limitedPrice) {
-    limitedPrice = price.maxPrice;
-    limit = "maxPrice";
-  }
-  const costFloor =
-    price.minMarginOverCostPercent != null && card.cost != null && card.cost > 0
-      ? card.cost * (1 + price.minMarginOverCostPercent / 100)
-      : 0;
-  if (costFloor > limitedPrice) {
-    limitedPrice = costFloor;
-    limit = "cost";
-  }
-  const rounded = roundPriceUp(limitedPrice, price.rounding);
-  const highestPrice =
-    price.maxPrice == null ? rounded : Math.max(price.maxPrice, roundPriceUp(costFloor, "none"));
-  const finalPrice = Math.min(rounded, highestPrice);
-  return finalPrice > 0 ? { input, startPrice, adjustedPrice, limit, limitedPrice, finalPrice } : null;
 }
 
 export function pricingRulePrice(
@@ -130,7 +84,21 @@ export function pricingRulePrice(
   card: RepriceCardInputs,
   currency: string,
 ): number | null {
-  return pricingRulePriceSteps(rule, card, currency)?.finalPrice ?? null;
+  const { price } = rule;
+  const base = price.inputs
+    .map((input) => inputValue(input, card, currency))
+    .find((value) => value != null);
+  if (base == null) return null;
+  let result = base * (1 + price.adjustPercent / 100) + price.adjustAmount;
+  const floor = price.floorInput ? inputValue(price.floorInput, card, currency) : null;
+  if (floor != null) result = Math.max(result, floor);
+  if (price.minMarginOverCostPercent != null && card.cost != null && card.cost > 0) {
+    result = Math.max(result, card.cost * (1 + price.minMarginOverCostPercent / 100));
+  }
+  if (price.minPrice != null) result = Math.max(result, price.minPrice);
+  if (price.maxPrice != null) result = Math.min(result, price.maxPrice);
+  const rounded = roundPriceUp(result, price.rounding);
+  return rounded > 0 ? rounded : null;
 }
 
 export function evaluatePricingRules(
@@ -140,8 +108,8 @@ export function evaluatePricingRules(
 ): PricingRuleResult | null {
   for (const rule of rules) {
     if (!rule.isEnabled || !pricingRuleMatches(rule.match, card)) continue;
-    const steps = pricingRulePriceSteps(rule, card, currency);
-    if (steps) return { price: steps.finalPrice, ruleId: rule.id, limit: steps.limit };
+    const price = pricingRulePrice(rule, card, currency);
+    if (price != null) return { price, ruleId: rule.id };
   }
   return null;
 }

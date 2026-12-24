@@ -13,16 +13,12 @@ import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
 import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { useBackgroundTasks } from "@/features/bulk-jobs/api/use-background-tasks";
-import { bulkJobHref } from "@/features/bulk-jobs/lib/bulk-job-href";
 import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-alert";
-import { usePriceWarningSummary } from "@/features/business/api/use-price-warnings";
 import { useReservationRequestsToPull } from "@/features/business/api/use-reservation-requests-to-pull";
 import {
   BUSINESS_PRICING_PATH,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_TAB_PATHNAME,
-  PRICE_WARNINGS_PARAM_VALUE,
   PRICING_CHANGES_TAB,
   PRICING_UPDATES_TAB,
 } from "@/lib/constants/business";
@@ -68,14 +64,9 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const reservationRequestsToPull = useReservationRequestsToPull();
   const priceUpdateCardCount = usePriceUpdateCardCount();
   const { alert: autoRepriceAlert } = useAutoRepriceAlert();
-  const priceWarningCount = usePriceWarningSummary()?.count ?? 0;
-  const backgroundTasks = useBackgroundTasks();
   const notificationCount =
-    backgroundTasks.notices.length +
-    backgroundTasks.jobs.filter((job) => job.hasFailed).length +
     (priceUpdateCardCount > 0 ? 1 : 0) +
     (autoRepriceAlert ? 1 : 0) +
-    (priceWarningCount > 0 ? 1 : 0) +
     alerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -210,12 +201,6 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
       />
       <AlertsSheet
         visible={openSheet === "alerts"}
-        backgroundTasks={backgroundTasks}
-        onOpenBackgroundTask={(job) => {
-          const href = bulkJobHref(job);
-          closeSheet();
-          if (href) router.push(href);
-        }}
         alerts={alerts}
         tradeOffers={tradeOffers}
         reservationAlerts={reservationAlerts}
@@ -230,14 +215,6 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         onOpenPriceChanges={() => {
           closeSheet();
           router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_CHANGES_TAB } });
-        }}
-        priceWarningCount={priceWarningCount}
-        onOpenPriceWarnings={() => {
-          closeSheet();
-          router.push({
-            pathname: BUSINESS_PRICING_PATH,
-            params: { tab: PRICING_CHANGES_TAB, attention: PRICE_WARNINGS_PARAM_VALUE },
-          });
         }}
         onOpenReservationRequests={() => {
           closeSheet();

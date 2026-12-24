@@ -82,11 +82,9 @@ export function useStoragePickList(): StoragePickListState {
         toast.error(result.message ?? t("toasts.failed"));
         return;
       }
-      if (!result.data.queuedJob) {
-        toast.success(
-          t("pickList.toasts.removed", { count: result.data.removed }),
-        );
-      }
+      toast.success(
+        t("pickList.toasts.removed", { count: result.data.removed }),
+      );
       save(EMPTY_STORED_STORAGE_PICK_LIST);
       void queryClient.invalidateQueries({
         queryKey: storageLocationKeys.root(),

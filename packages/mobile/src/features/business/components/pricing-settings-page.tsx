@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CARD_CONDITIONS, CONDITION_MULTIPLIER_MAX, PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
-import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
@@ -13,12 +12,9 @@ import { TabStrip } from "@/components/ui/tab-strip";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
 import { useAutoRepriceAlertsEnabled } from "@/features/business/api/use-auto-reprice-alert";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
-import { usePriceWarningsEnabled, usePriceWarningSummary } from "@/features/business/api/use-price-warnings";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { MarketplacePriceUpdatesSection } from "@/features/business/components/marketplace-price-updates-section";
 import { PriceChangesSection } from "@/features/business/components/price-changes-section";
-import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
-import { PriceWarningsSection } from "@/features/business/components/price-warnings-section";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -28,7 +24,7 @@ import { CONDITION_MULTIPLIER_INPUT_WIDTH } from "@/lib/constants/settings";
 import type { PricingSettingsPageProps, PricingSettingsTab } from "@/lib/interfaces/business";
 import { SPACING } from "@/lib/constants/theme";
 
-export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = false }: PricingSettingsPageProps) {
+export function PricingSettingsPage({ title, initialTab }: PricingSettingsPageProps) {
   const { t } = useTranslation();
   const draft = useOrgSettingsDraft();
   const businessDraft = useBusinessSettingsDraft();
@@ -38,26 +34,14 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
   const [selectedTab, setTab] = useState<PricingSettingsTab>(initialTab ?? "selling");
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled();
   const isPriceChangesEnabled = useAutoRepriceAlertsEnabled();
-  const isPriceWarningsEnabled = usePriceWarningsEnabled();
-  const priceWarningCount = usePriceWarningSummary()?.count ?? 0;
-  const [showsOnlyWarnings, setShowsOnlyWarnings] = useState(opensPriceWarnings);
   const tabs = PRICING_SETTINGS_TABS.filter((value) => {
     if (value === PRICING_UPDATES_TAB) return isPriceUpdatesEnabled;
-    if (value === PRICING_CHANGES_TAB) return isPriceChangesEnabled || isPriceWarningsEnabled;
+    if (value === PRICING_CHANGES_TAB) return isPriceChangesEnabled;
     return true;
   });
   const tab = tabs.includes(selectedTab) ? selectedTab : "selling";
   const hasTabs = businessDraft.hasBusinessTools;
   const showsMarket = !hasTabs || tab === "market";
-  const showsPriceWarnings =
-    hasTabs &&
-    tab === PRICING_CHANGES_TAB &&
-    isPriceWarningsEnabled &&
-    (showsOnlyWarnings || !isPriceChangesEnabled);
-  const openTab = (nextTab: PricingSettingsTab, onlyWarnings: boolean) => {
-    setShowsOnlyWarnings(onlyWarnings);
-    setTab(nextTab);
-  };
   return (
     <SettingsPage
       title={title}
@@ -84,25 +68,12 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
         hasTabs ? (
           <TabStrip<PricingSettingsTab>
             value={tab}
-            onChange={(value) => openTab(value, false)}
+            onChange={setTab}
             items={tabs.map((value) => ({ value, label: t(`settings.pricing.tabs.${value}`) }))}
           />
         ) : undefined
       }
     >
-      {hasTabs && !showsPriceWarnings && priceWarningCount > 0 ? (
-        <Callout
-          tone="warning"
-          title={t("business.priceWarnings.callout", { count: priceWarningCount })}
-          action={
-            <Button
-              label={t("business.priceWarnings.showCards")}
-              variant="secondary"
-              onPress={() => openTab(PRICING_CHANGES_TAB, true)}
-            />
-          }
-        />
-      ) : null}
       {showsMarket ? (
         <>
           <SettingsSection title={t("settings.pricing.heading")} description={t("settings.pricing.description")}>
@@ -177,19 +148,11 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
           hasUnsavedChanges={businessDraft.isDirty}
         />
       ) : null}
-      {hasTabs && tab === "selling" && isPriceWarningsEnabled ? (
-        <PriceWarningSettingsFields control={businessDraft.control} disabled={businessDisabled} />
-      ) : null}
       {hasTabs && tab === "buying" ? (
         <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
       ) : null}
       {hasTabs && tab === PRICING_UPDATES_TAB && businessDraft.canManage ? <MarketplacePriceUpdatesSection /> : null}
-      {showsPriceWarnings ? (
-        <PriceWarningsSection
-          onShowAllChanges={isPriceChangesEnabled ? () => openTab(PRICING_CHANGES_TAB, false) : null}
-        />
-      ) : null}
-      {hasTabs && tab === PRICING_CHANGES_TAB && !showsPriceWarnings ? <PriceChangesSection /> : null}
+      {hasTabs && tab === PRICING_CHANGES_TAB ? <PriceChangesSection /> : null}
     </SettingsPage>
   );
 }

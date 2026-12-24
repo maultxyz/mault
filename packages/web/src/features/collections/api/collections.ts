@@ -559,14 +559,12 @@ export function previewCollectionCsvImport(
   );
 }
 
-export async function importCollectionCsv(
+export function importCollectionCsv(
   guid: string,
   request: CollectionCsvImportRequest,
 ): Promise<Result<CollectionCsvImportResult>> {
-  return announceQueuedBulkJob(
-    await apiPost<Result<CollectionCsvImportResult>>(
-      `/api/collections/${guid}/cards/csv-import`,
-      { ...request, canRunInBackground: true },
-    ),
+  return apiPost<Result<CollectionCsvImportResult>>(
+    `/api/collections/${guid}/cards/csv-import`,
+    request,
   );
 }

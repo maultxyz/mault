@@ -1,14 +1,12 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
-import type { BulkJobPlan, BulkJobTotals } from "../lib/interfaces/bulk-jobs";
+import type { BulkJobPlan } from "../lib/interfaces/bulk-jobs";
 import type { AuditActor } from "../lib/interfaces/audit";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
-  type BulkJob,
   type CardMarketplaceListings,
   type MarketplaceActivities,
-  type MarketplaceKey,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
@@ -358,55 +356,6 @@ export const autoRepriceAlertViews = pgTable(
       role: authenticatedRole,
       read: sql`${table.userId} = ${claimedUserIdSql}`,
       modify: sql`${table.userId} = ${claimedUserIdSql}`,
-    }),
-  ],
-).enableRLS();
-
-export const cardPriceWatches = pgTable(
-  "card_price_watches",
-  {
-    collectionCardId: integer("collection_card_id")
-      .primaryKey()
-      .references(() => collectionCards.id, { onDelete: "cascade" }),
-    orgId: text("org_id").notNull(),
-    pricedAs: text("priced_as").notNull(),
-    currency: text("currency").notNull(),
-    reviewedPrice: doublePrecision("reviewed_price"),
-    currentPrice: doublePrecision("current_price"),
-    reviewedSellPrice: doublePrecision("reviewed_sell_price"),
-    currentSellPrice: doublePrecision("current_sell_price"),
-    warnedAt: timestamp("warned_at"),
-  },
-  (table) => [
-    index("card_price_watches_org_warned_idx").on(table.orgId, table.warnedAt),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const heldCardPrices = pgTable(
-  "held_card_prices",
-  {
-    collectionCardId: integer("collection_card_id")
-      .primaryKey()
-      .references(() => collectionCards.id, { onDelete: "cascade" }),
-    orgId: text("org_id").notNull(),
-    currency: text("currency").notNull(),
-    previousPrice: doublePrecision("previous_price").notNull(),
-    nextPrice: doublePrecision("next_price").notNull(),
-    ruleId: text("rule_id").notNull(),
-    ruleLimit: text("rule_limit"),
-    heldAt: timestamp("held_at").notNull(),
-  },
-  (table) => [
-    index("held_card_prices_org_idx").on(table.orgId),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
     }),
   ],
 ).enableRLS();
@@ -1008,8 +957,6 @@ export const bulkJobs = pgTable(
     actor: jsonb("actor").$type<AuditActor>().notNull(),
     processedCount: integer("processed_count").notNull().default(0),
     totalCount: integer("total_count").notNull(),
-    totals: jsonb("totals").$type<BulkJobTotals>(),
-    serverUrl: text("server_url"),
     status: text("status").notNull().default("running"),
     failedAt: timestamp("failed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1023,25 +970,6 @@ export const bulkJobs = pgTable(
       role: authenticatedRole,
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const bulkJobNotices = pgTable(
-  "bulk_job_notices",
-  {
-    jobGuid: uuid("job_guid").primaryKey(),
-    orgId: text("org_id").notNull(),
-    userId: text("user_id").notNull(),
-    job: jsonb("job").$type<BulkJob>().notNull(),
-    finishedAt: timestamp("finished_at").defaultNow().notNull(),
-  },
-  (table) => [
-    index("bulk_job_notices_user_org_idx").on(table.userId, table.orgId),
-    crudPolicy({
-      role: authenticatedRole,
-      read: sql`${table.userId} = ${claimedUserIdSql}`,
-      modify: sql`${table.userId} = ${claimedUserIdSql}`,
     }),
   ],
 ).enableRLS();
@@ -1160,7 +1088,6 @@ export const collectionCards = pgTable(
     ruleSellPrice: doublePrecision("rule_sell_price"),
     ruleSellCurrency: text("rule_sell_currency"),
     ruleSellRuleId: text("rule_sell_rule_id"),
-    ruleSellLimit: text("rule_sell_limit"),
     rulePricedAt: timestamp("rule_priced_at"),
     readyToListAt: timestamp("ready_to_list_at"),
     marketplaceListings: jsonb("marketplace_listings")
@@ -2067,7 +1994,6 @@ export const csvExportTemplates = pgTable(
     gameId: integer("game_id")
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
-    marketplace: text("marketplace").$type<MarketplaceKey>(),
     columns: jsonb("columns").notNull().default([]),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
@@ -2570,20 +2496,6 @@ export const statsSyncConnections = pgTable(
     }),
   ],
 ).enableRLS();
-
-export const priceSyncFollowUps = pgTable("price_sync_follow_ups", {
-  orgId: text("org_id").primaryKey(),
-  pricesSyncedAt: timestamp("prices_synced_at").notNull(),
-  attempts: integer("attempts").default(0).notNull(),
-  startedAt: timestamp("started_at"),
-  completedAt: timestamp("completed_at"),
-  serverUrl: text("server_url").default("").notNull(),
-  failedAt: timestamp("failed_at"),
-  repricedAt: timestamp("repriced_at"),
-  repricedCardCount: integer("repriced_card_count").default(0).notNull(),
-  repricedValueChange: doublePrecision("repriced_value_change").default(0).notNull(),
-  queuedAt: timestamp("queued_at").defaultNow().notNull(),
-}).enableRLS();
 
 export const manapoolConnections = pgTable(
   "manapool_connections",

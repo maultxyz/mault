@@ -124,12 +124,7 @@ export function MarketplacePriceUpdates() {
           </p>
           {pricingToolMarketplaces.map(({ marketplace }) => (
             <Callout key={marketplace!.key} variant="info">
-              {t(
-                marketplace!.integration.priceUpdates === "csvExport"
-                  ? "priceUpdates.csvExportHint"
-                  : "priceUpdates.pricingToolHint",
-                { marketplace: marketplace!.name },
-              )}
+              {t("priceUpdates.pricingToolHint", { marketplace: marketplace!.name })}
             </Callout>
           ))}
           <div className="rounded-card bg-card p-3 md:p-2">

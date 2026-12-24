@@ -19,7 +19,6 @@ export function ExportSheet({
   failed,
   combineDuplicates,
   onCombineDuplicatesChange,
-  cardCount,
   onExport,
   onClose,
 }: ExportSheetProps) {
@@ -41,13 +40,7 @@ export function ExportSheet({
           </AppText>
         </View>
       ) : (
-        <ExportFormatGroups
-          key={visible ? "open" : "closed"}
-          adapters={adapters}
-          disabled={exporting}
-          cardCount={cardCount}
-          onExport={onExport}
-        />
+        <ExportFormatGroups adapters={adapters} disabled={exporting} onExport={onExport} />
       )}
     </Sheet>
   );

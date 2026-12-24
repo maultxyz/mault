@@ -29,7 +29,6 @@ import type {
   CollectionCardsJobPlan,
 } from "./interfaces/bulk-jobs";
 import { marketplaceListedTagsSql } from "./marketplace-listings";
-import { priceUnpricedCardsSoon } from "./new-card-pricing";
 import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import { hydrateSavedCards, savedCardCatalogKeys, slimSavedCardSnapshots } from "./saved-cards";
 import { deleteScanImages } from "./scan-images";
@@ -53,13 +52,11 @@ export async function setCardsCondition(
   await withCardAudit(tx, audit, { where }, () =>
     tx.update(collectionCards).set({ condition: input.condition }).where(where),
   );
-  return () => {
+  return () =>
     emitToSession(input.orgId, input.collectionGuid, "cards_condition_changed", {
       scanIds: input.scanIds,
       condition: input.condition,
     });
-    priceUnpricedCardsSoon(input.orgId);
-  };
 }
 
 export async function setCardsFoil(
@@ -133,7 +130,6 @@ export async function setCardsFoil(
     for (const scan of swappedScans) {
       emitToSession(input.orgId, input.collectionGuid, "card_updated", scan);
     }
-    priceUnpricedCardsSoon(input.orgId);
   };
 }
 

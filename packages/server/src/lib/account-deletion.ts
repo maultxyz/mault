@@ -4,7 +4,6 @@ import { authProvider } from "../auth";
 import { authQuery, db } from "../db";
 import {
   autoRepriceAlertViews,
-  bulkJobNotices,
   cardReservations,
   customerStatusMessages,
   discordUserLinks,
@@ -79,7 +78,6 @@ export async function deleteUserAccount(userId: string): Promise<void> {
   await db
     .delete(autoRepriceAlertViews)
     .where(eq(autoRepriceAlertViews.userId, userId));
-  await db.delete(bulkJobNotices).where(eq(bulkJobNotices.userId, userId));
   await deleteUserPushDevices(userId);
   await db
     .update(tradeOffers)

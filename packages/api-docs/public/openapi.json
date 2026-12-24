@@ -1689,8 +1689,7 @@
               "type": "string",
               "enum": [
                 "tcgplayer",
-                "manapool",
-                "cardmarket"
+                "manapool"
               ]
             }
           }
@@ -3391,8 +3390,7 @@
             "type": "string",
             "enum": [
               "tcgplayer",
-              "manapool",
-              "cardmarket"
+              "manapool"
             ],
             "description": "Marketplace key, e.g. tcgplayer."
           },
@@ -3521,8 +3519,7 @@
             "type": "string",
             "enum": [
               "tcgplayer",
-              "manapool",
-              "cardmarket"
+              "manapool"
             ],
             "description": "Marketplace key, e.g. tcgplayer."
           },

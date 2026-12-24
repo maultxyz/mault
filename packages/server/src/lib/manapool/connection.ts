@@ -77,15 +77,6 @@ export async function saveManapoolConnection(
     .onConflictDoUpdate({ target: manapoolConnections.orgId, set: values });
 }
 
-async function loadTokensRefreshedElsewhere(orgId: string, usedRefreshToken: string): Promise<string | null> {
-  const [row] = await db
-    .select({ accessToken: manapoolConnections.accessToken, refreshToken: manapoolConnections.refreshToken })
-    .from(manapoolConnections)
-    .where(eq(manapoolConnections.orgId, orgId))
-    .limit(1);
-  return row && row.refreshToken !== usedRefreshToken ? row.accessToken : null;
-}
-
 async function refreshConnectionTokens(config: ManapoolOAuthConfig, orgId: string): Promise<string> {
   const [row] = await db
     .select({ refreshToken: manapoolConnections.refreshToken })
@@ -107,8 +98,6 @@ async function refreshConnectionTokens(config: ManapoolOAuthConfig, orgId: strin
     return refreshed.accessToken;
   } catch (error) {
     if (error instanceof ManapoolRequestError && error.errorCode === "reconnectNeeded") {
-      const refreshedElsewhere = await loadTokensRefreshedElsewhere(orgId, row.refreshToken);
-      if (refreshedElsewhere) return refreshedElsewhere;
       await recordManapoolError(orgId, "reconnectNeeded");
     }
     throw error;

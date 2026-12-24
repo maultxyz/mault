@@ -42,7 +42,6 @@ function businessActionRefreshKeys(
       [...businessKeys.root(), "card-pricing"],
       [...businessKeys.root(), "card-sell-prices"],
       [...businessKeys.root(), "reprice"],
-      businessKeys.pricingPipelineRoot(),
       [...businessKeys.root(), "marketplace-price-updates"],
       [...businessKeys.root(), "inventory-margin"],
       [...businessKeys.root(), "settings"],

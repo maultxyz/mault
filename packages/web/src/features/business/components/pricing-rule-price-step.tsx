@@ -37,7 +37,6 @@ export function PricingRulePriceStep({ control, currency, stepNumber }: PricingR
     <PricingRuleStep
       number={stepNumber}
       title={t("pricingRules.editor.price.title")}
-      stageTitle={t("pricingWorkspace.stages.price")}
       description={t("pricingRules.editor.price.description")}
     >
       <Controller

@@ -8,13 +8,10 @@ export interface PlatformRole {
   isStaff: boolean;
 }
 
-export type AdminSectionGroup = "content" | "accounts" | "messages";
-
 export interface AdminSection {
   key: "cards" | "users" | "plans" | "discord" | "sounds" | "deleted";
   route: "/admin/cards" | "/admin/users" | "/admin/plans" | "/admin/discord" | "/admin/sounds" | "/admin/deleted";
   icon: IconName;
-  group: AdminSectionGroup;
   requiresPlatformAdmin: boolean;
 }
 

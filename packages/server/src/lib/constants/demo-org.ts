@@ -18,14 +18,6 @@ export const DEMO_ORG_DEVICE_NAME = "Counter sorter";
 export const DEMO_ORG_MODULE_COUNT = 3;
 export const DEMO_ORG_PRICE_SOURCE = "tcgplayer";
 export const DEMO_ORG_CURRENCY = "USD";
-export const DEMO_ORG_PRICE_WARNING_SETTINGS = {
-  isEnabled: true,
-  percent: 20,
-  amount: 10,
-  minPrice: 2,
-} as const;
-export const DEMO_ORG_PRICE_WARNING_CARD_PRICES = { min: 5, max: 150 } as const;
-export const DEMO_ORG_PRICE_WARNING_CHANGES = [0.62, 0.34, -0.28, 0.45, -0.22, 0.26, 0.38, -0.31] as const;
 export const DEMO_ORG_TRADE_LINK_DAYS = 30;
 export const DEMO_ORG_TRADE_LINK_LABEL = "Trade night";
 export const DEMO_ORG_FOIL_SHARE = 0.14;

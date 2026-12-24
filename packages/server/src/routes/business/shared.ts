@@ -6,7 +6,6 @@ import {
 import { sql } from "drizzle-orm";
 import type { Context } from "hono";
 import type { Transaction } from "../../db";
-import { afterTransactionCommit } from "../../db/after-commit";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { withCardAudit } from "../../lib/audit/card-changes";
 import type { AuditRecorder, CardAuditChain } from "../../lib/interfaces/audit";
@@ -19,7 +18,6 @@ import type {
 } from "../../lib/interfaces/business";
 import type { AppEnv } from "../../middleware/auth";
 import { databaseErrorResponse } from "../../lib/database-error-response";
-import { priceUnpricedCardsSoon } from "../../lib/new-card-pricing";
 
 export function notFound(message: string): BusinessResult {
   return { success: false, message };
@@ -83,7 +81,6 @@ export async function updateAcquisitionCosts(
     () => writeAcquisitionCosts(tx, input),
     sameRowsAsPreviousWrite,
   );
-  afterTransactionCommit(tx, () => priceUnpricedCardsSoon(input.orgId));
 }
 
 async function writeAcquisitionCosts(

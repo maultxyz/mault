@@ -44,9 +44,7 @@ import {
   BulkJobStarter,
   isLargeBulkAction,
   runsLargeBulkActionsInBackground,
-  runsQueuedOperations,
 } from "../../lib/bulk-jobs/queue";
-import { randomUUID } from "node:crypto";
 import { storageLocationLimitReachedResult } from "../../lib/storage-location-limit";
 import {
   ensureStorageLabelLinks,
@@ -95,7 +93,7 @@ import { parseCardsQuery, parseScanIds } from "../collections/cards-query";
 import { loadOrgPricing } from "../../lib/price-source";
 import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
 import { exportFormatListsPrices, loadExportListingPrices } from "../../lib/export-listing-prices";
-import { loadMarketplaceExportListing, recordMarketplaceExportListing } from "../../lib/marketplace-export";
+import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
 import {
   findLocationId,
   loadLocationCardStats,
@@ -264,37 +262,21 @@ const router = new Hono<AppEnv>()
   })
   .post("/remove-cards", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
-    const body = await c.req
-      .json<{ scanIds?: unknown; canRunInBackground?: boolean }>()
-      .catch((): { scanIds?: unknown; canRunInBackground?: boolean } => ({}));
-    const scanIds = parseScanIds(body);
+    const scanIds = parseScanIds(
+      await c.req.json<{ scanIds?: unknown }>().catch(() => ({})),
+    );
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
-    const inBackground =
-      isLargeBulkAction(scanIds.length) && (await runsQueuedOperations(c, body.canRunInBackground));
-    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
-      }
-      if (inBackground) {
-        const queued: StorageRemoveCardsResult = {
-          removed: 0,
-          queuedJob: await jobs.queue(tx, c, {
-            subjectGuid: randomUUID(),
-            subjectName: "",
-            plan: { kind: "cardsFromLocation", items: scanIds },
-          }),
-        };
-        return { success: true, data: queued };
       }
       const data: StorageRemoveCardsResult = {
         removed: await removeCardsFromLocations(tx, audit, orgId, scanIds),
       };
       return { success: true, data };
     });
-    jobs.startAfterCommit();
     return c.json(result);
   })
   .get("/:guid", requireAuth, requireOrg, async (c) => {
@@ -842,10 +824,7 @@ const router = new Hono<AppEnv>()
     }
     const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      (!!input.data.listedOn ||
-        input.data.format === TCGPLAYER_EXPORT_FORMAT ||
-        isCustomFormat ||
-        exportFormatListsPrices(input.data.format)) &&
+      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat || exportFormatListsPrices(input.data.format)) &&
       (await isPlatformStaff(c.get("userId")));
     const loadsCustomTemplate = isCustomFormat && isCsvExportTemplatesEnabledFor(orgId, isStaff);
     const queuedLoad = cardExportQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
@@ -875,10 +854,17 @@ const router = new Hono<AppEnv>()
         : undefined;
       const pricing = await loadOrgPricing(tx, orgId);
       const exportCards = cards.map((card) => ({ ...exportableStorageCard(card), scanId: card.scanId }));
-      const listingInput = { orgId, isStaff, format: input.data.format, listedOn: input.data.listedOn, cards: exportCards, pricing };
-      const listingPricesByEntryKey = await loadExportListingPrices(tx, listingInput);
-      const marketplaceListing = await loadMarketplaceExportListing(tx, listingInput, listingPricesByEntryKey);
-      return { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey };
+      const tcgplayerListing = await loadTcgplayerExportListing(tx, {
+        orgId,
+        isStaff,
+        format: input.data.format,
+        cards: exportCards,
+        pricing,
+      });
+      const listingPricesByEntryKey =
+        tcgplayerListing?.pricesByEntryKey ??
+        (await loadExportListingPrices(tx, { orgId, isStaff, format: input.data.format, cards: exportCards, pricing }));
+      return { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing, listingPricesByEntryKey };
     }));
     if (!queuedLoad) {
       return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
@@ -887,7 +873,7 @@ const router = new Hono<AppEnv>()
     if (!loaded) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE }, 404);
     }
-    const { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
+    const { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing, listingPricesByEntryKey } = loaded;
     const result = await buildCardExport({
       format: input.data.format,
       customTemplate,
@@ -914,7 +900,7 @@ const router = new Hono<AppEnv>()
       listingPricesByEntryKey,
     });
     if (!result.success) return c.json(result, 400);
-    if (marketplaceListing) await recordMarketplaceExportListing(c, marketplaceListing);
+    if (tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
     return csvResponse(c, result.csv, result.filename);
   })
   .post("/:guid/cards/mark-downloaded", requireAuth, requireOrg, async (c) => {

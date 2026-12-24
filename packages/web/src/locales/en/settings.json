@@ -369,9 +369,7 @@
       "automatic": "Automatic",
       "chromeExtension": "Chrome extension",
       "fileImport": "Import the order file on Picks",
-      "byHand": "Checklist here and in the Chrome extension",
-      "csvExport": "CSV export",
-      "checklist": "Checklist here"
+      "byHand": "Checklist here and in the Chrome extension"
     },
     "lastSucceeded": "Done {{date}}",
     "lastFailed": "Failed {{date}}",
@@ -455,9 +453,6 @@
       "name": "Name",
       "game": "Game",
       "gameLocked": "A template's game can't be changed.",
-      "marketplace": "Marketplace",
-      "marketplaceNone": "None",
-      "marketplaceDescription": "When you export with this template, this marketplace is suggested for marking the cards as listed.",
       "columnsHeading": "Columns",
       "columnsDescription": "Each row is one column of the file, from left to right.",
       "headerFor": "Header for {{column}}",

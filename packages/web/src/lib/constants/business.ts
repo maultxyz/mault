@@ -7,7 +7,6 @@ import type {
 import type {
   BusinessBadgeVariant,
   BusinessStatus,
-  PricingWorkspaceView,
   PricingRuleTemplate,
   SetPricesTab,
 } from "@/lib/interfaces/business";
@@ -42,7 +41,6 @@ import {
   type SellPriceFormValues,
   type CsvImportField,
   type RepriceScope,
-  PRICING_ATTENTION_VIEWS,
 } from "@magic-vault/shared";
 
 export const ORDERS_PATH = "/app/orders";
@@ -55,8 +53,6 @@ export const BUSINESS_PRICING_PATH = `${ORDERS_PATH}/pricing`;
 export const BUSINESS_PRICING_TAB_PARAM = "tab";
 export const BUSINESS_PRICING_CHANGES_TAB = "changes";
 export const BUSINESS_PRICING_UPDATES_TAB = "updates";
-export const PRICE_WARNINGS_PARAM = "attention";
-export const PRICE_WARNINGS_PARAM_VALUE = "1";
 export const PRICING_UPDATES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_UPDATES_TAB}`;
 export const SHOP_CATALOGS_PATH = `${ORDERS_PATH}/catalogs`;
 export const SHOP_CATALOG_NEW_PATH = `${SHOP_CATALOGS_PATH}/new`;
@@ -298,15 +294,6 @@ export const PRICE_CHANGES_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
   { barClassName: "w-16" },
 ];
 
-export const PRICE_WARNINGS_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
-  { barClassName: "w-32", className: "flex-[2]" },
-  { barClassName: "w-12", alignsEnd: true },
-  { barClassName: "w-12", alignsEnd: true },
-  { barClassName: "w-16", alignsEnd: true },
-  { barClassName: "w-16", alignsEnd: true },
-  { barClassName: "w-20", alignsEnd: true },
-];
-
 export const STAFF_ACTIVITY_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
   { barClassName: "w-24" },
   { barClassName: "w-20" },
@@ -351,7 +338,6 @@ export const SHOP_CATALOG_EDITOR_SKELETON_SECTIONS: readonly SettingsSectionSkel
 export const PRICING_RULE_NONE_OPTION = "none";
 export const PRICING_RULE_ANY_GAME_OPTION = "any";
 export const PRICING_RULE_NEW_ID = "new";
-export const PRICING_RULE_CARD_SCOPES = ["all", "some"] as const;
 export const PRICING_RULE_ADJUST_DIRECTIONS = ["none", "lower", "raise"] as const;
 export const PRICING_RULE_ADJUST_UNITS = ["percent", "amount"] as const;
 export const PRICING_RULE_LOWER_PERCENT_MAX = 90;
@@ -365,48 +351,10 @@ export const BUSINESS_PRICING_TABS = [
   BUSINESS_PRICING_CHANGES_TAB,
 ] as const;
 export const BUSINESS_PRICING_DEFAULT_TAB = "selling";
-export const PRICING_WORKSPACE_VIEW_PARAM = "view";
-export const PRICING_WORKSPACE_RULE_PARAM = "rule";
-export const PRICING_WORKSPACE_REVIEW_VIEWS = [
-  "review",
-  ...PRICING_ATTENTION_VIEWS,
-  "updates",
-  "history",
-] as const;
-export const PRICING_WORKSPACE_RULE_VIEWS = ["base", "rule", "newRule"] as const;
-export const PRICING_WORKSPACE_SETUP_VIEWS = ["buy", "marketplaces", "schedule"] as const;
-export const PRICING_WORKSPACE_VIEWS = [
-  ...PRICING_WORKSPACE_REVIEW_VIEWS,
-  ...PRICING_WORKSPACE_RULE_VIEWS,
-  ...PRICING_WORKSPACE_SETUP_VIEWS,
-] as const;
-export const PRICING_WORKSPACE_TESTER_VIEWS: readonly PricingWorkspaceView[] = [
-  "base",
-  "rule",
-  "buy",
-  "marketplaces",
-];
-export const PRICING_WORKSPACE_VIEW_BY_TAB: Readonly<Record<string, PricingWorkspaceView>> = {
-  market: "base",
-  selling: "rule",
-  buying: "buy",
-  [BUSINESS_PRICING_UPDATES_TAB]: "updates",
-  [BUSINESS_PRICING_CHANGES_TAB]: "history",
-};
-export const PRICING_EXAMPLE_DEBOUNCE_MS = 250;
-export const PRICING_INVENTORY_DEBOUNCE_MS = 900;
-export const PRICING_REVIEW_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
-  { barClassName: "w-32", className: "flex-[2]" },
-  { barClassName: "w-12", alignsEnd: true },
-  { barClassName: "w-12", alignsEnd: true },
-  { barClassName: "w-16", alignsEnd: true },
-  { barClassName: "w-24" },
-];
 export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as const;
 export const PRICING_RULE_EXTRA_OPTION = "extra";
 export const PRICING_SELLING_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=selling`;
 export const PRICING_CHANGES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_CHANGES_TAB}`;
-export const PRICE_WARNINGS_PATH = `${PRICING_CHANGES_PATH}&${PRICE_WARNINGS_PARAM}=${PRICE_WARNINGS_PARAM_VALUE}`;
 export const PRICING_RULE_PATH_PATTERN = `${BUSINESS_PRICING_PATH}/rules/:ruleId`;
 export const LEGACY_PRICING_RULE_PATH_PATTERN = "/app/settings/pricing/rules/:ruleId";
 

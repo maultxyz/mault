@@ -7,10 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   applyReprice,
   repricePreviewQueryOptions,
+  revertReprice,
 } from "@/features/business/api/business";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { RepricePreviewProps } from "@/lib/interfaces/business";
@@ -52,7 +52,6 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
   const query = useQuery(repricePreviewQueryOptions(orgId, scope));
   const summary = query.data;
   const run = useBusinessAction();
-  const { mutate: undoReprice } = useUndoReprice();
   const [isApplying, setIsApplying] = useState(false);
   const isReviewEnabled = useFeatureFlag("repriceReview");
   const [keptScanIds, setKeptScanIds] = useState<ReadonlySet<string>>(new Set());
@@ -99,10 +98,6 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
     );
     setIsApplying(false);
     if (!result?.data) return;
-    if (result.data.queuedJob) {
-      onDone();
-      return;
-    }
     const { changedCount, runId } = result.data;
     const seeChanges = {
       label: t("reprice.seeChanges"),
@@ -114,7 +109,10 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
             duration: REPRICE_UNDO_TOAST_DURATION_MS,
             action: {
               label: t("reprice.undo"),
-              onClick: () => undoReprice({ runId, changedCount }),
+              onClick: () =>
+                void run(() => revertReprice(runId), t("reprice.undone", { count: changedCount }), {
+                  refreshes: ["pricing", "cards"],
+                }),
             },
             cancel: seeChanges,
           }

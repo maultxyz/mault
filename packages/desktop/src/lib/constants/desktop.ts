@@ -103,7 +103,6 @@ export const DOCUMENT_SCAN_IMAGE_MIME_TYPES: Record<string, string> = {
 };
 
 export const NOTIFICATION_CHANNEL = "desktop:notify";
-export const APP_INFO_CHANNEL = "desktop:app-info";
 
 export const TRAY_CHANNELS = {
   closeToTray: "tray:close-to-tray",

@@ -37,7 +37,6 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "tiersRequired",
   "tooManyTiers",
   "pricingInputsRequired",
-  "priceWarningLimitRequired",
   "rangeInvalid",
   "customerNameRequired",
   "buyNameRequired",

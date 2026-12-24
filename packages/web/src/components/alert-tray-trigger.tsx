@@ -2,8 +2,6 @@ import { Button } from "@/components/ui/button";
 import { DynamicPopover } from "@/components/ui/responsive-popover";
 import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-alert";
 import { AutoRepriceAlertTraySection } from "@/features/business/components/auto-reprice-alert-tray-section";
-import { useBackgroundTasks } from "@/features/bulk-jobs/api/use-background-tasks";
-import { BackgroundTasksTraySection } from "@/features/bulk-jobs/components/background-tasks-tray-section";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useDeclinedTradeOfferAlerts } from "@/features/trade-offers/api/use-outgoing-trade-offers";
 import { DeclinedTradeOfferTraySection } from "@/features/trade-offers/components/declined-trade-offer-tray-section";
@@ -80,11 +78,7 @@ export function AlertTrayTrigger({
   const declinedTradeOffers = useDeclinedTradeOfferAlerts();
   const reservationRequestsToPull = useReservationRequestsToPull();
   const autoRepriceAlert = useAutoRepriceAlert();
-  const backgroundTasks = useBackgroundTasks();
-  const runningTaskCount = backgroundTasks.jobs.filter((job) => !job.hasFailed).length;
-  const attentionCount =
-    backgroundTasks.notices.length +
-    (backgroundTasks.jobs.length - runningTaskCount) +
+  const trayItemCount =
     (autoRepriceAlert.alert ? 1 : 0) +
     trayAlerts.length +
     tradeOffers.length +
@@ -107,7 +101,7 @@ export function AlertTrayTrigger({
       side={side}
       align={align}
       contentClassName="w-80"
-      trigger={trigger(attentionCount)}
+      trigger={trigger(trayItemCount)}
     >
       <div className="flex items-center justify-between px-1">
         <span className="text-sm font-medium">{t("alerts.tray.title")}</span>
@@ -131,10 +125,6 @@ export function AlertTrayTrigger({
       <span role="status" className="sr-only">
         {refreshStatus}
       </span>
-      <BackgroundTasksTraySection
-        tasks={backgroundTasks}
-        onNavigate={() => setIsTrayOpen(false)}
-      />
       {tradeOffers.length > 0 && (
         <section aria-labelledby={tradeOffersHeadingId} className="flex flex-col gap-0.5">
           <h3
@@ -187,7 +177,7 @@ export function AlertTrayTrigger({
         alerts={reservationAlerts}
         onNavigate={() => setIsTrayOpen(false)}
       />
-      {attentionCount + runningTaskCount === 0 ? (
+      {trayItemCount === 0 ? (
         <p className="px-1 py-4 text-center text-foreground/70">
           {t("alerts.tray.empty")}
         </p>

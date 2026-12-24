@@ -49,7 +49,6 @@ export default function CollectionCsvImportScreen() {
       void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
       void queryClient.invalidateQueries({ queryKey: ["collections"] });
       router.back();
-      if (result.queuedJob) return;
       showToast({ message: t("collections.importCsv.imported", { count: result.importedCopies }), tone: "success" });
     },
   });

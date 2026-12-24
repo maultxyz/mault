@@ -8,7 +8,6 @@ import type {
   CardTag,
   CollectionCardPosition,
   ExportAdapter,
-  MarketplaceKey,
   OcrOverlayRegion,
   PlayingCard,
   PlayingCardWithDistance,
@@ -147,11 +146,6 @@ export interface PriceSourceSection {
   extraTables?: PriceTableData[];
 }
 
-export interface CardExportRun {
-  adapter: ExportAdapter;
-  listedOn?: MarketplaceKey | null;
-}
-
 export interface ExportSheetProps {
   visible: boolean;
   title: string;
@@ -161,16 +155,14 @@ export interface ExportSheetProps {
   failed: boolean;
   combineDuplicates: boolean;
   onCombineDuplicatesChange: (value: boolean) => void;
-  cardCount: number;
-  onExport: (run: CardExportRun) => void;
+  onExport: (adapter: ExportAdapter) => void;
   onClose: () => void;
 }
 
 export interface ExportFormatGroupsProps {
   adapters: ExportAdapter[];
   disabled?: boolean;
-  cardCount: number;
-  onExport: (run: CardExportRun) => void;
+  onExport: (adapter: ExportAdapter) => void;
 }
 
 export interface CardDetailPrefetchTarget {

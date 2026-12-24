@@ -49,8 +49,7 @@ DECLARE
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
     'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
   ];
-  read_write_tables_without_sequence text[] := ARRAY['card_price_watches', 'held_card_prices'];
-  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views', 'bulk_job_notices'];
+  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views'];
   tbl text;
 BEGIN
   -- Global read-only tables (crudPolicy read: true, modify: false) - written
@@ -74,13 +73,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Org-scoped tables keyed by another table's id, so there is no sequence to grant.
-  FOREACH tbl IN ARRAY read_write_tables_without_sequence LOOP
-    IF to_regclass('public.' || tbl) IS NOT NULL THEN
-      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO authenticated', tbl);
-    END IF;
-  END LOOP;
-
   -- User-scoped tables (crudPolicy read/modify: user_id = the claim's sub)
   -- with composite or text primary keys, so there is no sequence to grant.
   FOREACH tbl IN ARRAY user_scoped_tables LOOP
@@ -96,7 +88,7 @@ $$;
 -- platform_stats_settings, platform_billing_settings, platform_share_link_settings, platform_app_settings, platform_feature_flags,
 -- platform_discord_channels, platform_discord_roles,
 -- webhook_deliveries, discord_user_links, customer_status_messages, pi_host_pairings, pi_host_setup_codes, organization_membership_grants,
--- price_sync_follow_ups (lib/price-sync-follow-up.ts), card_catalog_imports (scripts/import-card-catalogs.ts)
+-- card_catalog_imports (scripts/import-card-catalogs.ts)
 -- and content_reports are intentionally not granted here - the app only ever
 -- touches them via `db` directly (see auth/local.ts, routes/impersonation.ts,
 -- lib/sync-api-keys.ts, routes/admin/foil-labels.ts, routes/match-validations,

@@ -12,16 +12,12 @@ import { PUSH_HANDLED_RESPONSE_STORAGE_KEY } from "@/lib/constants/push-notifica
 import { readKv, writeKv } from "@/lib/storage/kv";
 
 Notifications.setNotificationHandler({
-  handleNotification: async (notification) => {
-    const parsed = pushNotificationDataSchema.safeParse(notification.request.content.data);
-    const isShownAsToast = parsed.success && parsed.data.kind === "backgroundTasks";
-    return {
-      shouldShowBanner: !isShownAsToast,
-      shouldShowList: !isShownAsToast,
-      shouldPlaySound: !isShownAsToast,
-      shouldSetBadge: false,
-    };
-  },
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
 });
 
 function refreshInBackground(userId: string, rolledDevicePushToken?: Notifications.DevicePushToken): void {

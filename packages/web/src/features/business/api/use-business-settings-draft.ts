@@ -12,7 +12,6 @@ import {
   DEFAULT_BUYLIST_CONFIG,
   DEFAULT_SELL_PRICE_CONFIG,
   sortBuylistTiers,
-  toSellPriceConfig,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -27,7 +26,7 @@ export function useBusinessSettingsDraft() {
   const values = useMemo<BusinessSettingsDraftValues>(
     () => ({
       buylist: settings?.buylist ?? DEFAULT_BUYLIST_CONFIG,
-      sell: settings ? toSellPriceConfig(settings.sell) : DEFAULT_SELL_PRICE_CONFIG,
+      sell: settings?.sell ?? DEFAULT_SELL_PRICE_CONFIG,
       permissions: settings?.permissions ?? DEFAULT_BUSINESS_PERMISSIONS,
     }),
     [settings],
@@ -55,7 +54,7 @@ export function useBusinessSettingsDraft() {
       });
       form.reset({
         buylist: result.data.buylist,
-        sell: toSellPriceConfig(result.data.sell),
+        sell: result.data.sell,
         permissions: result.data.permissions,
       });
       toast.success(t("settings.saved"));
