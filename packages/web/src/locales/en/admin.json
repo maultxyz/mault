@@ -1018,6 +1018,27 @@
       "description": "One organization ID per line.",
       "none": "No organizations added."
     },
+    "removalReport": {
+      "heading": "Ready to remove",
+      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "empty": "No flags have been on for everyone long enough to remove yet.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
+      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
+    },
+    "columns": {
+      "feature": "Feature",
+      "rollout": "Who gets it",
+      "unchangedFor": "Unchanged for"
+    },
+    "unchangedFor": {
+      "today": "Changed today",
+      "untracked": "Not tracked",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Faster document scanner",
@@ -1054,6 +1075,10 @@
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
         "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
+      },
+      "shareLinkStatsVisibility": {
+        "name": "Stats visibility on share links",
+        "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
       },
       "cardActivity": {
         "name": "Card activity",
@@ -1178,6 +1203,10 @@
       "lookingForList": {
         "name": "Looking for list",
         "description": "Owners and admins build a list of cards they want under Settings, Looking for (up to 60 catalog cards, in their own order). Trade links and shop catalogs show it to visitors, and someone making a trade offer can add a wanted card to their offer in one tap. Desktop and mobile web and the mobile app. Public pages only show the list once the flag is on for that organization, not for staff alone."
+      },
+      "lookingForPage": {
+        "name": "Looking for page",
+        "description": "Looking for gets its own page in the Library (desktop web, mobile web and the app) with no card limit, up to 10 most wanted cards, search, sorting and bulk removal. Trade links and shop catalogs show the most wanted cards large and the rest as a searchable list. Needs Looking for list. Public pages only change once the flag is on for that organization, not for staff alone. Off keeps the old editor in Settings, which shows the first 60 cards."
       },
       "alphabetIgnoredWords": {
         "name": "Ignore leading words in alphabetical sort",
@@ -1499,22 +1528,6 @@
         "name": "Move cards by rules",
         "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} for {{count}} day",
-      "days_other": "{{rollout}} for {{count}} days",
-      "today": "{{rollout}} since today",
-      "untracked": "{{rollout}} since before change tracking started"
-    },
-    "removalReport": {
-      "heading": "Ready to remove",
-      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
-      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
-      "empty": "No flags have been on for everyone long enough to remove yet.",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
-      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
     }
   },
   "organizations": {

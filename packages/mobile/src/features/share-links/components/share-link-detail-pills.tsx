@@ -11,6 +11,7 @@ export function ShareLinkDetailPills({ link }: ShareLinkDetailPillsProps) {
     <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: SPACING.xs }}>
       <Pill icon={shareLinkIcon(link)} label={shareLinkPurposeTitle(t, link)} />
       <Pill label={link.showsPrices ? t("shareLinks.pricesShown") : t("shareLinks.pricesHidden")} />
+      {link.showsStats === false ? <Pill label={t("shareLinks.statsHidden")} /> : null}
       <Pill label={link.showsScans === false ? t("shareLinks.scansHidden") : t("shareLinks.scansShown")} />
       {link.isPublic ? <Pill tone="info" label={t("shareLink.publicLink")} /> : null}
     </View>

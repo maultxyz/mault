@@ -55,6 +55,7 @@ import {
   TRADE_OFFER_COUNTER_PATH,
   TRADES_PATH,
 } from "@/lib/constants/trade-offers";
+import { LOOKING_FOR_IMPORT_PATH, LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { CATALOG_CARD_ROUTE_PATH, SEARCH_PATH } from "@/lib/constants/search";
 import { CONTROL_CARDS_PATH } from "@/lib/constants/control-cards";
@@ -332,6 +333,15 @@ const SettingsBusinessPage = lazyRoute(
 );
 const SettingsProfilePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/profile"), ["org-profile"]),
+);
+const LookingForPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/looking-for"), ["org-profile"]),
+);
+const LookingForImportPage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/app/looking-for-import"),
+    ["org-profile", "csvImport"],
+  ),
 );
 const SettingsLookingForPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/looking-for"), ["org-profile"]),
@@ -965,6 +975,14 @@ export const routes: RouteObject[] = [
               {
                 path: TRADES_PATH,
                 element: <TradesPage />,
+              },
+              {
+                path: LOOKING_FOR_PATH,
+                element: <LookingForPage />,
+              },
+              {
+                path: LOOKING_FOR_IMPORT_PATH,
+                element: <LookingForImportPage />,
               },
               {
                 path: IN_PERSON_TRADE_PATH,

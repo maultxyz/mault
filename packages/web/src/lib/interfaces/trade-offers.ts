@@ -1,6 +1,7 @@
 import type {
   CardCondition,
   CardLanguage,
+  LookingForCardRef,
   OutgoingTradeOffer,
   PublicTradeOffer,
   PriceSource,
@@ -25,7 +26,7 @@ import type {
 } from "@magic-vault/shared";
 import type { TRADE_OFFER_SIDES } from "@/lib/constants/trade-offers";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 export interface TradeOfferLink {
   basePath: string;
@@ -49,6 +50,10 @@ export interface TradeOfferContextValue {
   toggleWanted: (entry: PublicCard) => void;
   removeWanted: (scanId: string) => void;
   clearWanted: () => void;
+  offered: OfferedCardDraft[];
+  setOffered: Dispatch<SetStateAction<OfferedCardDraft[]>>;
+  addOffered: (option: TradeOfferCardOption) => boolean;
+  removeOffered: (option: LookingForCardRef) => void;
   replaceWanted: (entries: PublicCard[]) => void;
   openComposer: () => void;
   keepWantedForSignIn: () => void;
@@ -79,6 +84,7 @@ export interface TradeOfferPageProps {
   showsPrices: boolean;
   isVisible: boolean;
   onBack: () => void;
+  onOpenLookingFor: () => void;
 }
 
 export interface TradeOfferPanelProps {

@@ -15,6 +15,7 @@ import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-disco
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
 import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
+import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import type { UseFormReturn } from "react-hook-form";
 
 export type DeletedItemTypeFilter = DeletedItemType | "all";
@@ -252,4 +253,16 @@ export interface DataSectionSwitchesProps {
   form: UseFormReturn<AppSettingsFormValues>;
   savedDataSections: DataSections | null;
   onRestoreDefaults: () => void;
+}
+
+export interface FeatureFlagsTableProps {
+  flagKeys: FeatureFlagKey[];
+  form: UseFormReturn<FeatureFlagsFormValues>;
+  rolloutChangedAt: FeatureFlagRolloutChangedAt;
+  now: number;
+  canEdit: boolean;
+}
+
+export interface FeatureFlagTableRowProps extends Omit<FeatureFlagsTableProps, "flagKeys"> {
+  flagKey: FeatureFlagKey;
 }

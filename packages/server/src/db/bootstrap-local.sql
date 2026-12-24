@@ -47,7 +47,7 @@ DECLARE
     'audit_log',
     'devices', 'foil_lighting_calibration_cards', 'sound_clips', 'sound_rules', 'led_rules', 'csv_export_templates', 'notification_rules',
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
-    'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
+    'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals', 'looking_for_cards'
   ];
   read_write_tables_without_sequence text[] := ARRAY['card_price_watches', 'held_card_prices'];
   user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views', 'bulk_job_notices'];

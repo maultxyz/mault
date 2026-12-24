@@ -110,6 +110,7 @@ export interface MonitorLinkInfo {
   conditionMultipliers: ConditionMultipliers;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -131,6 +132,7 @@ export interface OrgShareLink {
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   createdAt: string;
   expiresAt: string;
   token: string;

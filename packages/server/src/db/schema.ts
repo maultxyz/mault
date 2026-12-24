@@ -411,6 +411,34 @@ export const heldCardPrices = pgTable(
   ],
 ).enableRLS();
 
+export const lookingForCards = pgTable(
+  "looking_for_cards",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    cardId: text("card_id").notNull(),
+    position: integer("position").notNull(),
+    mostWantedRank: smallint("most_wanted_rank"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("looking_for_cards_org_card_idx").on(
+      table.orgId,
+      table.gameKey,
+      table.lang,
+      table.cardId,
+    ),
+    index("looking_for_cards_org_added_idx").on(table.orgId, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {
@@ -1526,6 +1554,7 @@ export const shareLinks = pgTable(
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
     showsScans: boolean("shows_scans").notNull().default(true),
+    showsStats: boolean("shows_stats").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(false),
