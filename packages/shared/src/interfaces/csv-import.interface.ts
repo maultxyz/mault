@@ -1,3 +1,4 @@
+import type { CardLanguage } from "./card-language.interface";
 import type { CardCondition } from "./card-condition.interface";
 import type { OrderLineInput } from "./business.interface";
 
@@ -83,7 +84,7 @@ export interface ComposedCsvInventoryRow {
   collectorNumber: string | null;
   condition: CardCondition | null;
   isFoil: boolean | null;
-  language: string | null;
+  language: CardLanguage | null;
   quantity: number;
   storageLocation: string | null;
 }
