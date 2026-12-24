@@ -8,6 +8,8 @@ import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatch
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import { useSessionScans } from "@/features/scanner/api/use-session-scans";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { MobileScanBinsChip } from "@/features/scanner/components/mobile-scan-bins-chip";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { MobileScanPileBar } from "@/features/scanner/components/mobile-scan-pile-bar";
 import { MobileScanPileTargetSheet } from "@/features/scanner/components/mobile-scan-pile-target-sheet";
@@ -44,12 +46,14 @@ import { MOBILE_SCAN_PILE_PATH } from "@/lib/constants/nav";
 import type {
   MobileScanChromeProps,
   MobileScanNoticeItem,
+  ScanCardMark,
   SessionScanEntry,
 } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import {
   CARD_SEARCH_ALL_LANGUAGES,
   LANGUAGE_LABELS,
+  MARKABLE_SCAN_SAVE_STATES,
   canFixScanInPlace,
   scanPileAlternativeKey,
   summarizeScanSession,
@@ -84,6 +88,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const {
     sessionScanCount,
     correctCard,
+    markScannedCard,
     deleteCards,
     sessionScans: sessionScansStore,
   } = useScannedCards();
@@ -138,6 +143,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       saveState: "saved",
     }));
   }, [isHostSession, localSessionScans, activeCollection, sessionScanCount, latestCardsPage]);
+  const hasScanTools = useFeatureFlag("mobileScanTools");
+  const hasCardMarking = useFeatureFlag("scanCardMarking") && hasScanTools;
+  const [isMarkingOpen, setIsMarkingOpen] = useState(false);
   const [dismissedScanId, setDismissedScanId] = useState<string | null>(null);
   const latestScan = sessionScans.find((entry) => entry.saveState !== "removed") ?? null;
   const sessionSummary = useMemo(
@@ -233,6 +241,23 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       return;
     }
     correctCard(entry.scanId, card);
+  };
+  const canMarkScan = (entry: SessionScanEntry) =>
+    hasCardMarking &&
+    !chrome.isConnected &&
+    !isHostSession &&
+    (entry.saveState === "inPile" || MARKABLE_SCAN_SAVE_STATES.includes(entry.saveState));
+  const markScan = (entry: SessionScanEntry, { condition, foilType }: ScanCardMark) => {
+    if (entry.saveState !== "inPile") {
+      markScannedCard(entry.scanId, { condition, foilType });
+      return;
+    }
+    const patch = {
+      ...(condition && { condition }),
+      ...(foilType !== undefined && { isFoil: foilType !== null, foilType: foilType ?? undefined }),
+    };
+    scanPile.replace(entry.scanId, patch);
+    sessionScansStore.update(entry.scanId, patch);
   };
   const undoScan = (entry: SessionScanEntry) => {
     const name = entry.card?.name ?? t("mobileScan.panel.unmatchedTitle");
@@ -531,6 +556,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               isRemoveModeActive={isRemoveModeActive}
             />
           )}
+          {hasScanTools && !inPile && !isRemoveModeActive && (chrome.isReady || (chrome.handScanActive && chrome.handScanBins)) && (
+            <MobileScanBinsChip />
+          )}
           <div role="status" aria-live="polite">
             <MobileScanNoticeStack notices={notices} />
           </div>
@@ -594,6 +622,15 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
                 onPickAlternative={(card) => swapToAlternative(latestScan, card)}
                 onDismiss={() => setDismissedScanId(latestScan.scanId)}
                 cardDetailsPath={scannedCardDetailsPath(latestScan, catalogGameKey)}
+                marking={
+                  canMarkScan(latestScan)
+                    ? {
+                        isOpen: isMarkingOpen,
+                        onOpenChange: setIsMarkingOpen,
+                        onMark: (mark) => markScan(latestScan, mark),
+                      }
+                    : undefined
+                }
               />
             )}
           </div>
@@ -713,6 +750,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         collectionGuid={activeCollection?.guid}
         catalogGameKey={catalogGameKey}
         entries={sessionScans}
+        collectionName={activeCollection?.name ?? ""}
       />
     </>
   );

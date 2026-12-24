@@ -32,3 +32,5 @@ export const CARD_PRICE_HISTORY_SPARKLINE = { width: 192, height: 48, verticalPa
 export const CARD_IMAGE_VIEWER_MAX_SCALE = 5;
 export const CARD_IMAGE_VIEWER_DOUBLE_TAP_SCALE = 2.5;
 export const BULK_MOVE_ROUTE = "/bulk-move";
+
+export const QUICK_ADD_NO_LOCATION = "none";

@@ -1,4 +1,9 @@
-import type { BinCondition, ScanRouteReason } from "@magic-vault/shared";
+import type {
+  BinCondition,
+  ScanRouteReason,
+  WrappedSlide,
+  WrappedStorySlide,
+} from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
@@ -693,36 +698,21 @@ export interface SessionSummaryDialogProps {
   gridFilterCount: number;
 }
 
-export type WrappedStorySlide = Exclude<WrappedSlide, { type: "outro" }>;
+export interface WrappedSlideContentProps {
+  slide: WrappedStorySlide;
+  active: boolean;
+  collectionName: string;
+}
 
-export type WrappedSlide =
-  | { key: string; type: "intro" }
-  | { key: string; type: "total"; count: number }
-  | { key: string; type: "unique"; uniqueCount: number; totalCount: number }
-  | { key: string; type: "set"; name: string; count: number }
-  | {
-      key: string;
-      type: "rarity";
-      rarities: ScanStats["rarities"];
-      total: number;
-    }
-  | {
-      key: string;
-      type: "color";
-      label: string;
-      bg: string;
-      count: number;
-      total: number;
-    }
-  | { key: string; type: "mvp"; name: string; price: number }
-  | { key: string; type: "value"; totalValue: number; avgValue: number }
-  | {
-      key: string;
-      type: "speed";
-      cardsPerHour: number | null;
-      elapsedMs: number;
-    }
-  | { key: string; type: "outro" };
+export interface WrappedStoryDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  slides: WrappedSlide[];
+  collectionName: string;
+  outroTitle: string;
+  outro: ReactNode;
+  children?: ReactNode;
+}
 
 export interface CardFiltersSearchParamsState {
   filters: CardFilters;
@@ -1320,14 +1310,6 @@ export interface QuickAddPanelProps {
   initialCollectionGuid?: string;
   initialLocationGuid?: string;
   searchInputRef: RefObject<HTMLInputElement | null>;
-}
-
-export interface ParsedQuickAddLine {
-  quantity: number;
-  cardName: string;
-  setCode?: string;
-  collectorNumber?: string;
-  isFoil: boolean;
 }
 
 export interface QuickAddRequest {

@@ -1,3 +1,4 @@
+import type { BinFillLevel, ScanSessionRecap, WrappedSlide, WrappedStorySlide } from "@magic-vault/shared";
 import type { ReactNode, RefObject } from "react";
 import type { CameraDevice, CameraFrameOutput, CameraOutput } from "react-native-vision-camera";
 import type {
@@ -199,7 +200,7 @@ export interface ScanFeedEntry {
 }
 
 export type ScanFeedEntryPatch = Partial<
-  Pick<ScanFeedEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "binNumber">
+  Pick<ScanFeedEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "binNumber" | "condition" | "isFoil" | "foilType">
 >;
 
 export interface PendingSaveCallbacks {
@@ -313,6 +314,7 @@ export interface ScanSessionValue extends ScanSessionState {
   markFullBinsEmpty: () => Promise<boolean>;
   emptyBinsInSession: (binNumbers: number[]) => Promise<boolean>;
   binsHoldingCards: () => number[];
+  binFillLevels: BinFillLevel[];
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;
@@ -422,6 +424,8 @@ export interface SessionScansSheetProps {
   visible: boolean;
   entries: ScanFeedEntry[];
   collectionGuid: string | null;
+  collectionName: string;
+  gameKey: string | null;
   onClose: () => void;
   onOpenCard?: (entry: ScanFeedEntry) => void;
 }
@@ -677,6 +681,75 @@ export interface ScanResultPanelProps {
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
   onOpenCard?: () => void;
+  marking?: ScanPanelMarking;
+}
+
+export interface ScanMark {
+  condition?: CardCondition;
+  foilType?: string | null;
+}
+
+export type ScanMarkFields = Pick<ScanFeedEntry, "condition" | "isFoil" | "foilType">;
+
+export interface HeldScanMark {
+  mark: ScanMark;
+  previous: ScanMarkFields;
+}
+
+export interface ScanMarksInputs {
+  feed: ScanFeedEntry[];
+  updateFeedEntry: (scanId: string, patch: ScanFeedEntryPatch) => void;
+  replacePileCard: (scanId: string, patch: ScanMarkFields) => void;
+}
+
+export interface ScanPanelMarking {
+  isOpen: boolean;
+  foilTypes: string[];
+  onOpenChange: (isOpen: boolean) => void;
+  onMark: (mark: ScanMark) => void;
+}
+
+export interface ScanMarkRowProps {
+  entry: ScanFeedEntry;
+  foilTypes: string[];
+  onMark: (mark: ScanMark) => void;
+}
+
+export interface ScanMarkChipProps {
+  label: string;
+  accessibilityLabel?: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface ScanBinsSheetProps {
+  visible: boolean;
+  levels: BinFillLevel[];
+  onEmptyBin: (binNumber: number) => void;
+  onClose: () => void;
+}
+
+export interface SessionStatsProps {
+  recap: ScanSessionRecap;
+  onOpenSummary?: () => void;
+}
+
+export interface SessionStoryProps {
+  slides: WrappedSlide[];
+  recap: ScanSessionRecap;
+  collectionName: string;
+  onDone: () => void;
+}
+
+export interface SessionStorySlideProps {
+  slide: WrappedStorySlide;
+  collectionName: string;
+}
+
+export interface SessionStorySlideText {
+  eyebrow?: string;
+  title?: string;
+  detail?: string;
 }
 
 export interface ScanResultAlternativesProps {
@@ -725,6 +798,7 @@ export interface CameraNoticeActionProps {
   label: string;
   accessibilityHint?: string;
   disabled?: boolean;
+  isExpanded?: boolean;
   onPress: () => void;
 }
 
@@ -853,6 +927,7 @@ export interface ScanGiftWrapSparkleProps {
 
 export interface CameraSessionChipProps {
   label: string;
+  icon?: IconName;
   accessibilityLabel: string;
   onPress: () => void;
 }

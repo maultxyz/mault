@@ -1,0 +1,3 @@
+export const BIN_LEVEL_WARNING_PERCENT = 70;
+
+export const BIN_LEVEL_FULL_PERCENT = 90;

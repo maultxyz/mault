@@ -1110,7 +1110,9 @@
         "notSaved": "Non enregistrée",
         "removed": "Retirée",
         "inPile": "Dans la pile"
-      }
+      },
+      "mark": "Marquer",
+      "markHint": "Définir l'état et la finition de cette carte"
     },
     "sessionBar": {
       "cards_one": "{{count}} carte",
@@ -1214,6 +1216,22 @@
       "description": "Touchez la caméra pour ajouter un autre exemplaire, ou montrez la carte suivante.",
       "action": "Ajouter un exemplaire",
       "tapArea": "Ajouter un autre exemplaire de {{name}}"
+    },
+    "stats": {
+      "title": "Statistiques de la session",
+      "cards": "Cartes",
+      "value": "Valeur",
+      "pace": "Cartes / h",
+      "unique": "Uniques",
+      "unmatched": "Non reconnues",
+      "duration": "Temps de scan",
+      "topCards": "Les plus chères",
+      "openSummary": "Résumé de la session",
+      "done": "Terminé"
+    },
+    "bins": {
+      "fullest": "Le bac {{bin}} est plein à {{percent}} %",
+      "description": "Touche un bac pour le vider."
     }
   },
   "mobileSorter": {

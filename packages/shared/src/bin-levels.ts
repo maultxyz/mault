@@ -1,12 +1,9 @@
-import {
-  BIN_LEVEL_FULL_PERCENT,
-  BIN_LEVEL_WARNING_PERCENT,
-} from "@/lib/constants/scanner";
-import type {
-  BinFillLevel,
-  BinLevelStatus,
-  BinLevelSummary,
-} from "@/lib/interfaces/scanner";
+import { BIN_LEVEL_FULL_PERCENT, BIN_LEVEL_WARNING_PERCENT } from "./constants/bin-levels.constant";
+import type { BinFillLevel, BinLevelStatus, BinLevelSummary } from "./interfaces/bin-levels.interface";
+
+export function binFillPercent(count: number, capacity: number | null): number {
+  return capacity ? Math.min(100, Math.round((count / capacity) * 100)) : 0;
+}
 
 export function binLevelStatus(level: BinFillLevel): BinLevelStatus {
   if (level.capacity == null) return "normal";

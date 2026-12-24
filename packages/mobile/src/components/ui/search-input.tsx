@@ -13,6 +13,7 @@ export function SearchInput({
   onClear,
   clearAccessibilityLabel,
   onSubmit,
+  keepsKeyboardOpenOnSubmit = false,
 }: SearchInputProps) {
   const colors = useTheme();
   const showsClearButton = !!onClear && value.length > 0;
@@ -31,6 +32,7 @@ export function SearchInput({
         autoCorrect={false}
         returnKeyType="search"
         onSubmitEditing={onSubmit}
+        submitBehavior={keepsKeyboardOpenOnSubmit ? "submit" : "blurAndSubmit"}
         clearButtonMode={onClear ? "never" : "while-editing"}
         style={{
           height: SEARCH_INPUT_HEIGHT,

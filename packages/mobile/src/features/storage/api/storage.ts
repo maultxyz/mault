@@ -11,6 +11,7 @@ import type {
   StoragePickList,
   StorageRemoveCardsResult,
   Result,
+  StorageLabelLink,
   StorageLocation,
   StorageLocationCard,
   StorageLocationCardContext,
@@ -274,3 +275,6 @@ export function moveCardsByRules(request: MoveByRulesRequest): Promise<MoveByRul
 export async function markStorageLocationCardsDownloaded(guid: string, scanIds: string[]): Promise<void> {
   check(await apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards/mark-downloaded`, { scanIds }));
 }
+
+export const ensureStorageLabelLinks = (locationGuids: string[]) =>
+  unwrap(apiPost<Result<StorageLabelLink[]>>("/api/storage-locations/label-links", { locationGuids }));

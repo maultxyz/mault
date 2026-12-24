@@ -1,12 +1,11 @@
+import { MANUAL_CARD_ADD_MAX_QUANTITY } from "./constants/collection-cards.constant";
 import {
   QUICK_ADD_FOIL_MARKER_PATTERN,
-  QUICK_ADD_NO_LOCATION,
   QUICK_ADD_PRINTING_PATTERN,
   QUICK_ADD_QUANTITY_PATTERN,
-} from "@/lib/constants/cards";
-import type { ParsedQuickAddLine } from "@/lib/interfaces/cards";
-import type { PlayingCard } from "@magic-vault/shared";
-import { MANUAL_CARD_ADD_MAX_QUANTITY } from "@magic-vault/shared";
+} from "./constants/quick-add.constant";
+import type { PlayingCard } from "./interfaces/card.interface";
+import type { ParsedQuickAddLine } from "./interfaces/quick-add.interface";
 
 export function parseQuickAddLine(line: string): ParsedQuickAddLine {
   let remaining = line.trim();
@@ -40,12 +39,4 @@ export function matchesQuickAddCollectorNumber(
     !collectorNumber ||
     card.collectorNumber?.toLowerCase() === collectorNumber
   );
-}
-
-export function storedTextOrEmpty(stored: string | null): string {
-  return stored ?? "";
-}
-
-export function storedLocationOrNone(stored: string | null): string {
-  return stored ?? QUICK_ADD_NO_LOCATION;
 }

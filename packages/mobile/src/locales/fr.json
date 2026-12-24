@@ -198,7 +198,9 @@
       "failed": "Impossible d'importer les cartes.",
       "chooseFile": "Choisir un fichier",
       "chooseAnother": "Choisir un autre fichier",
-      "readFailed": "Impossible de lire ce fichier."
+      "readFailed": "Impossible de lire ce fichier.",
+      "fixHint": "Touchez une ligne pour trouver la bonne carte.",
+      "fixTitle": "Trouver la bonne carte"
     },
     "gameSort": {
       "oneGame": "Un jeu",
@@ -1140,7 +1142,11 @@
         "notSaved": "Non enregistrée",
         "removed": "Retirée",
         "inPile": "Dans la pile"
-      }
+      },
+      "mark": "Marquer",
+      "markHint": "Définir l'état et la finition de cette carte",
+      "marked": "{{name}} marquée {{value}}",
+      "markFailed": "Impossible d'enregistrer la modification. Réessaie."
     },
     "sessionBar": {
       "cards_one": "{{count}} carte",
@@ -1433,6 +1439,84 @@
       "description": "Touchez la caméra pour ajouter un autre exemplaire, ou montrez la carte suivante.",
       "action": "Ajouter un exemplaire",
       "tapArea": "Ajouter un autre exemplaire de {{name}}"
+    },
+    "stats": {
+      "value": "Valeur",
+      "pace": "Cartes / h",
+      "unique": "Uniques",
+      "unmatched": "Non reconnues",
+      "topCards": "Les plus chères",
+      "openSummary": "Résumé de la session",
+      "backToScans": "Retour aux scans",
+      "slidePosition": "{{current}} sur {{total}}"
+    },
+    "bins": {
+      "title": "Niveaux des bacs",
+      "description": "Cartes comptées depuis que chaque bac a été vidé.",
+      "fullest": "Le bac {{number}} est plein à {{percent}} %",
+      "total_one": "{{count}} carte dans les bacs",
+      "total_other": "{{count}} cartes dans les bacs",
+      "count_one": "{{count}} carte",
+      "count_other": "{{count}} cartes",
+      "countOfCapacity": "{{count}} cartes sur {{capacity}}",
+      "full": "Plein",
+      "warning": "Presque plein",
+      "needsEmptying_one": "{{count}} bac à vider",
+      "needsEmptying_other": "{{count}} bacs à vider",
+      "empty": "Vider",
+      "emptyBin": "Vider le bac {{number}}",
+      "emptied": "Bac {{number}} marqué comme vide"
+    },
+    "unmatchedRate": {
+      "title": "Beaucoup de cartes ne sont pas reconnues",
+      "description": "Garde toute la carte visible, évite les reflets et utilise une lumière homogène.",
+      "descriptionWithOcr": "Garde toute la carte visible, évite les reflets et utilise une lumière homogène. Activer la lecture du texte dans Réglages, Scan peut aussi aider.",
+      "tips": "Conseils"
+    },
+    "wrapped": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "skipAll": "Tout passer",
+      "pause": "Mettre le diaporama en pause",
+      "play": "Lire le diaporama",
+      "intro": {
+        "eyebrow": "Ta session",
+        "title": "Le récap de {{collectionName}}",
+        "subtitle": "Touche Suivant pour voir ton récap"
+      },
+      "total": {
+        "title": "cartes triées"
+      },
+      "unique": {
+        "title": "cartes uniques",
+        "subtitle": "{{percent}}% de ton lot était inédit"
+      },
+      "set": {
+        "eyebrow": "Ton set favori",
+        "subtitle": "{{count}} cartes"
+      },
+      "rarity": {
+        "eyebrow": "Ta répartition de raretés"
+      },
+      "color": {
+        "eyebrow": "Ta couleur dominante",
+        "subtitle": "{{count}} sur {{total}} cartes"
+      },
+      "mvp": {
+        "eyebrow": "Ta carte MVP"
+      },
+      "value": {
+        "eyebrow": "Valeur totale",
+        "avgLabel": "Moyenne par carte :"
+      },
+      "speed": {
+        "eyebrow": "Ton rythme",
+        "unit": "cartes / heure",
+        "fast": "Ultra rapide",
+        "medium": "Bon rythme",
+        "slow": "Lent et minutieux",
+        "unknown": "Pas encore assez de scans"
+      }
     }
   },
   "home": {
@@ -1652,7 +1736,12 @@
       "copies_one": "{{count}} exemplaire",
       "copies_other": "{{count}} exemplaires",
       "removeTitle_one": "Retirer cette carte ?",
-      "removeTitle_other": "Retirer {{count}} exemplaires ?"
+      "removeTitle_other": "Retirer {{count}} exemplaires ?",
+      "copyName": "Copier le nom",
+      "nameCopied": "{{name}} copié",
+      "shareScanPhoto": "Partager la photo du scan",
+      "select": "Sélectionner",
+      "tagsDescription": "Choisissez une étiquette pour l'ajouter ou la retirer."
     },
     "viewOptions": "Options d'affichage",
     "display": "Affichage",
@@ -1819,7 +1908,9 @@
       "sellPriceSaved": "Prix de vente enregistré.",
       "sellPriceSaveFailed": "Impossible d'enregistrer le prix de vente. Réessayez.",
       "rulesModeHint": "La carte suit vos règles de prix dans Achat et vente > Tarifs."
-    }
+    },
+    "previousCard": "Précédente",
+    "nextCard": "Suivante"
   },
   "reviewGrid": {
     "title": "Vérifier les cartes",
@@ -3177,7 +3268,34 @@
     "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans.",
     "private": "Privé",
     "privateLabel": "Emplacement privé",
-    "privateDescription": "Les cartes rangées ici restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
+    "privateDescription": "Les cartes rangées ici restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues.",
+    "labels": {
+      "title": "Étiquettes de rangement",
+      "description": "Imprimez des étiquettes QR pour vos boîtes et classeurs. Scannez-en une avec l'app MAULT pour ouvrir les cartes de cet emplacement.",
+      "print": "Imprimer les étiquettes",
+      "kindLabel": "Quoi imprimer",
+      "kinds": {
+        "labels": "Étiquettes",
+        "batchDividers": "Intercalaires de lot"
+      },
+      "locations_one": "{{count}} emplacement sélectionné",
+      "locations_other": "{{count}} emplacements sélectionnés",
+      "selectAll": "Tout sélectionner",
+      "selectNone": "Tout désélectionner",
+      "dividers": {
+        "formDescription": "Intercalaires de la largeur d'une carte, un par lot, plus hauts que vos cartes pour que le lot se voie au-dessus.",
+        "printTip": "Imprimez sur du papier cartonné au format Letter à 100 % (taille réelle), avec les marges sur Aucune. Découpez le long des repères de coupe. La ligne pointillée indique le haut de vos cartes.",
+        "slotRange": "Emplacements {{first}} à {{last}}",
+        "skipped_one": "{{names}} n'a pas de capacité ou de taille de lot, il n'aura donc pas d'intercalaires de lot.",
+        "skipped_other": "{{count}} emplacements n'ont pas de capacité ou de taille de lot, ils n'auront donc pas d'intercalaires de lot : {{names}}",
+        "truncated": "Affichage des {{shown}} premiers intercalaires sur {{total}}. Sélectionnez moins d'emplacements pour imprimer le reste.",
+        "customLabel": "Intercalaires personnalisés",
+        "customPlaceholder": "Communes\nRares\nClasseur d'échange",
+        "customDescription": "Un intercalaire par ligne. Chacun s'imprime une fois pour chaque emplacement sélectionné, avant ses intercalaires de lot, ou seul si aucun emplacement n'est sélectionné.",
+        "batchTitle": "Lot {{batch}}",
+        "showLocationName": "Afficher le nom de l'emplacement sous le libellé"
+      }
+    }
   },
   "settings": {
     "pushNotifications": {
@@ -4890,6 +5008,16 @@
       "yes": "Oui, {{marketplace}}",
       "no": "Non, exporter seulement",
       "back": "Choisir un autre format"
+    },
+    "done": {
+      "title_one": "{{count}} carte exportée",
+      "title_other": "{{count}} cartes exportées",
+      "description_one": "Rangez la carte dans un emplacement pour la retrouver plus tard, supprimez-la de la collection ou laissez-la où elle est.",
+      "description_other": "Rangez les {{count}} cartes dans un emplacement pour les retrouver plus tard, supprimez-les de la collection ou laissez-les où elles sont.",
+      "keep_one": "La laisser où elle est",
+      "keep_other": "Les laisser où elles sont",
+      "delete_one": "Supprimer la carte",
+      "delete_other": "Supprimer {{count}} cartes"
     }
   },
   "alerts": {
@@ -5209,7 +5337,12 @@
       "match": "Correspondance",
       "otherMatches": "Autres correspondances",
       "searchForCard": "Rechercher la bonne carte"
-    }
+    },
+    "choosePhotos": "Choisir des photos",
+    "openPhotoFailed": "Impossible d'ouvrir la photo. Réessayez.",
+    "skipPhoto": "Photo suivante",
+    "photosLeft_one": "Encore {{count}} photo",
+    "photosLeft_other": "Encore {{count}} photos"
   },
   "admin": {
     "title": "Admin",
@@ -9041,5 +9174,35 @@
   "dayPicker": {
     "choose": "Choisir",
     "cancel": "Annuler"
+  },
+  "quickAdd": {
+    "button": "Ajout rapide",
+    "title": "Ajout rapide de cartes",
+    "description": "Saisissez une carte et touchez Retour pour l'ajouter. Le champ se vide aussitôt pour que vous puissiez continuer.",
+    "searchLabel": "Carte à ajouter",
+    "placeholder": "4x Lightning Bolt (m10) 146 *f*",
+    "syntaxHint": "Commencez par une quantité (4x), ajoutez un code d'extension entre parenthèses (m10) et un numéro de collection, ou *f* pour foil. Retour ajoute le premier résultat, ou touchez l'impression voulue.",
+    "collection": "Collection",
+    "location": "Emplacement de rangement",
+    "noLocation": "Aucun emplacement",
+    "condition": "État",
+    "foil": "Foil",
+    "noCollections": "Créez d'abord une collection pour y ajouter des cartes.",
+    "noCollectorNumberMatch": "Aucune impression ne correspond au numéro de collection {{number}}.",
+    "logTitle": "Ajoutées pendant cette session",
+    "logEmpty": "Les cartes ajoutées apparaissent ici pour que vous puissiez annuler une erreur.",
+    "status": {
+      "saving": "Ajout...",
+      "failed": "Non ajoutée",
+      "undoing": "Annulation...",
+      "undone": "Annulée"
+    },
+    "undo": "Annuler",
+    "undoLabel": "Annuler l'ajout de {{count}}x {{name}}",
+    "undoFailed": "Impossible d'annuler. Réessayez.",
+    "addedAnnouncement_one": "{{name}} ajoutée",
+    "addedAnnouncement_other": "{{count}} exemplaires de {{name}} ajoutés",
+    "failedAnnouncement": "Impossible d'ajouter {{name}}",
+    "undoneAnnouncement": "{{name}} retirée"
   }
 }

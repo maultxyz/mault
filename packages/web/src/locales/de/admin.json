@@ -1510,6 +1510,10 @@
       "mobileSellingTools": {
         "name": "Verkaufswerkzeuge für Smartphones",
         "description": "Smartphone-App und mobile Website: mehrere Picks auf einmal zuweisen, drucken, neu zuordnen, stornieren oder löschen, einen Pick bearbeiten, die Pickliste teilen, den Teambericht und das Aktivitätsprotokoll ansehen, Tauschangebote durchsuchen und alle Reservierungen zusammen picken. Die App erhält außerdem den Pick-Import aus Dateien, Picks nach Bestellung sortiert, Ankaufsbelege, den Verkaufsexport mit eigenem Zeitraum und das Diagramm zum Lagerwert."
+      },
+      "mobileScanTools": {
+        "name": "Scan- und Karten-Werkzeuge fürs Handy",
+        "description": "Handy-App und mobile Webseite: Live-Sitzungsstatistik mit Sitzungsübersicht, Fach-Füllstände beim Scannen und Schnelles Hinzufügen. Die Handy-App bekommt außerdem eine Warnung bei vielen nicht erkannten Karten, Fotoauswahl beim Stapelscan, einen nächsten Schritt nach dem Export, Korrektur von Importzeilen, Vor und Zurück in den Kartendetails, mehr Aktionen beim langen Drücken und Lagerort-Etiketten. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
       }
     },
     "rolloutAge": {

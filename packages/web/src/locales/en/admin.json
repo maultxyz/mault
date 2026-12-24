@@ -1510,6 +1510,10 @@
       "mobileSellingTools": {
         "name": "Phone selling tools",
         "description": "Phone app and mobile web: assign, print, re-allocate, cancel or delete several picks at once, edit a pick, share its pull sheet, see the staff report and activity log, search trades and pick all reservations together. The phone app also gets pick file import, picks sorted by order, buy receipts, sales export with custom dates and the stock value chart."
+      },
+      "mobileScanTools": {
+        "name": "Phone scan and card tools",
+        "description": "Phone app and mobile web: live session stats with a session summary, bin levels while scanning and quick add. The phone app also gets a warning when many cards don't match, choosing photos in batch scan, a next step after exporting, fixing import rows, previous and next on card details, more long-press actions and storage label printing. Marking the last scan also needs that feature on."
       }
     },
     "rolloutAge": {

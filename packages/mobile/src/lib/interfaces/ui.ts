@@ -94,6 +94,7 @@ export interface SearchInputProps {
   onClear?: () => void;
   clearAccessibilityLabel?: string;
   onSubmit?: () => void;
+  keepsKeyboardOpenOnSubmit?: boolean;
 }
 
 export interface SurfaceProps {

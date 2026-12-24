@@ -1,9 +1,6 @@
 import { z } from "zod";
-import { STORAGE_LABEL_SHEET_KINDS } from "@/lib/constants/storage-labels";
-import {
-  labelSheetOptionsShape,
-  refineLabelSheetStartPosition,
-} from "@magic-vault/shared";
+import { STORAGE_LABEL_SHEET_KINDS } from "../constants/storage-label-sheets.constant";
+import { labelSheetOptionsShape, refineLabelSheetStartPosition } from "./price-labels.schema";
 
 export const storageLabelOptionsSchema = z
   .object({

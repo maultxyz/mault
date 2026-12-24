@@ -148,6 +148,8 @@ export default function AppLayout() {
           />
           <Stack.Screen name="shared-link" />
           <Stack.Screen name="add-card" />
+          <Stack.Screen name="quick-add" />
+          <Stack.Screen name="storage-labels" />
           <Stack.Screen name="in-person-trade" />
           <Stack.Screen name="trade-offer-counter/[guid]" />
           <Stack.Screen name="trade/index" />

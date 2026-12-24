@@ -150,3 +150,22 @@ export const SCAN_SAVE_STATE_ICONS = {
   removed: "trash",
   inPile: "multiCard",
 } as const satisfies Record<ScanSaveState, IconName>;
+
+export const SESSION_STORY_MIN_HEIGHT = 320;
+export const SESSION_STORY_STEP_HEIGHT = 4;
+export const SESSION_STORY_BAR_HEIGHT = 8;
+export const SESSION_STORY_SWATCH_SIZE = 40;
+export const SESSION_STORY_FADE_MS = 250;
+export const SESSION_STORY_SLIDE_ICONS = {
+  intro: "sparkles",
+  total: "multiCard",
+  unique: "layout",
+  set: "trophy",
+  rarity: "stamp",
+  color: "palette",
+  mvp: "crown",
+  value: "coins",
+  speed: "clock",
+} as const;
+export const FILE_URI_SCHEME_PATTERN = /^file:\/\//;
+export const BATCH_SCAN_PHOTO_MIME_TYPE = "image/*";

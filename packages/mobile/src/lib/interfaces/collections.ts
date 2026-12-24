@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type {
   BinCondition,
   CardFilters,
+  CardTag,
   FieldMeta,
   Collection,
   CollectionCsvParseResult,
@@ -124,6 +125,7 @@ export interface CardActionsSheetProps {
   entry: GroupedScannedCard | null;
   collectionGuid: string;
   foilOptions: string[];
+  onSelect?: (entry: GroupedScannedCard) => void;
   onClose: () => void;
 }
 
@@ -204,6 +206,12 @@ export interface CardActionsUpdate {
   undoBody?: CardUpdateBody;
   changeMessage?: string;
   isUndo?: boolean;
+}
+
+export interface CardActionsTagToggle {
+  scanIds: string[];
+  tag: CardTag;
+  enabled: boolean;
 }
 
 export interface CardActionsLocationMove {

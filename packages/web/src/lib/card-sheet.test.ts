@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONTROL_CARD_SHEET_LAYOUT } from "@/lib/constants/control-cards";
-import { BATCH_DIVIDER_SHEET_LAYOUT } from "@/lib/constants/storage-labels";
-import { cardCornerMarksPath, cardSheetGeometry } from "@/lib/card-sheet";
+import { BATCH_DIVIDER_SHEET_LAYOUT } from "@magic-vault/shared";
+import { cardCornerMarksPath, cardSheetGeometry } from "@magic-vault/shared";
 
 describe("cardSheetGeometry", () => {
   it("centers a 3 by 3 grid of bled cards on a Letter page with cut lines on each trim edge", () => {

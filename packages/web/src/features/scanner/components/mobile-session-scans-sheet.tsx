@@ -3,6 +3,8 @@ import { CardImage } from "@/components/card-image";
 import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { MobileSessionStats } from "@/features/scanner/components/mobile-session-stats";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { appLocale } from "@/lib/format";
@@ -20,8 +22,10 @@ export function MobileSessionScansSheet({
   collectionGuid,
   catalogGameKey,
   entries,
+  collectionName,
 }: MobileSessionScansSheetProps) {
   const { t } = useTranslation("scanner");
+  const showsStats = useFeatureFlag("mobileScanTools");
   const { priceOf, format } = usePriceSource();
   const visibleEntries = entries.filter((entry) => entry.saveState !== "removed");
 
@@ -37,6 +41,13 @@ export function MobileSessionScansSheet({
               {t("mobileScan.session.count", { count: visibleEntries.length })}
             </p>
           </div>
+          {showsStats && visibleEntries.length > 0 && (
+            <MobileSessionStats
+              entries={visibleEntries}
+              gameKey={catalogGameKey}
+              collectionName={collectionName}
+            />
+          )}
           {visibleEntries.length === 0 ? (
             <EmptyState size="compact" icon={IconScan} title={t("mobileScan.session.empty")} />
           ) : (

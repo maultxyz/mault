@@ -7,7 +7,7 @@ import type {
   CONTROL_CARD_TOGGLE_VALUES,
 } from "@/lib/constants/control-cards";
 import type { ControlCardFormValues } from "@/schemas/control-cards.schema";
-import type { CardSheetGrid } from "@/lib/interfaces/card-sheets";
+import type { CardSheetGrid } from "@magic-vault/shared";
 
 export type ScannerTFunction = TFunction<"scanner">;
 

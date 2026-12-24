@@ -12,6 +12,8 @@ import { rememberSetPricesSelection } from "@/features/business/lib/set-prices-s
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
 import { setBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
+import { ExportedCardsSheet } from "@/features/cards/components/exported-cards-sheet";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
@@ -30,15 +32,23 @@ export function CardBulkActionsSheet({
   onClose,
   onFinished,
   unmatchedActions,
+  isExportFollowUp = false,
 }: CardBulkActionsSheetProps) {
   const { t } = useTranslation();
   const [picker, setPicker] = useState<CardBulkActionsPicker | null>(null);
   const orgId = useActiveOrgId();
   const billing = useQuery(billingQueryOptions(orgId));
   const canUseStorage = !!billing.data && billing.data.storage !== false;
-  const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage && visible));
+  const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage && (visible || picker !== null)));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
-  const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
+  const hasScanTools = useMobileScanToolsEnabled();
+  const bulk = useCardBulkActions({
+    references,
+    storageLocationGuid,
+    exportName,
+    onFinished,
+    onExported: hasScanTools ? () => setPicker("exported") : undefined,
+  });
   const count = references.length;
   const canMoveByRules =
     billing.data?.featureFlags?.[BULK_MOVE_RULES_FLAG] === true &&
@@ -64,7 +74,7 @@ export function CardBulkActionsSheet({
   return (
     <>
       <Sheet
-        visible={visible && picker == null}
+        visible={visible && !isExportFollowUp && picker == null}
         onClose={onClose}
         title={t("cardBulk.selectedCount", { count: count + unmatchedCount })}
       >
@@ -191,6 +201,13 @@ export function CardBulkActionsSheet({
           </ListGroup>
         ) : null}
       </Sheet>
+      <ExportedCardsSheet
+        visible={picker === "exported" || (visible && isExportFollowUp && picker == null)}
+        count={count}
+        onMove={canUseStorage && moveTargets.length > 0 ? () => setPicker("location") : undefined}
+        onDelete={() => choose(bulk.confirmDelete)}
+        onKeep={() => choose(onFinished)}
+      />
       <Sheet
         visible={picker === "export"}
         onClose={() => setPicker(null)}

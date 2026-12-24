@@ -1110,7 +1110,9 @@
         "notSaved": "Nicht gespeichert",
         "removed": "Entfernt",
         "inPile": "Im Stapel"
-      }
+      },
+      "mark": "Markieren",
+      "markHint": "Zustand und Ausführung dieser Karte festlegen"
     },
     "sessionBar": {
       "cards_one": "{{count}} Karte",
@@ -1214,6 +1216,22 @@
       "description": "Tippe auf die Kamera, um ein weiteres Exemplar hinzuzufügen, oder zeige die nächste Karte.",
       "action": "Exemplar hinzufügen",
       "tapArea": "Weiteres Exemplar von {{name}} hinzufügen"
+    },
+    "stats": {
+      "title": "Sitzungsstatistik",
+      "cards": "Karten",
+      "value": "Wert",
+      "pace": "Karten / Std.",
+      "unique": "Verschiedene",
+      "unmatched": "Nicht erkannt",
+      "duration": "Scanzeit",
+      "topCards": "Am wertvollsten",
+      "openSummary": "Sitzungsübersicht",
+      "done": "Fertig"
+    },
+    "bins": {
+      "fullest": "Fach {{bin}} ist zu {{percent}} % voll",
+      "description": "Tippe auf ein Fach, um es zu leeren."
     }
   },
   "mobileSorter": {

@@ -1,8 +1,8 @@
-import { LABEL_SHEET_DEFAULT_TEMPLATE_ID } from "@magic-vault/shared";
 import type {
   BatchDividerSheetLayout,
   StorageLabelSheetKind,
-} from "@/lib/interfaces/storage-labels";
+} from "../interfaces/storage-label-sheets.interface";
+import { LABEL_SHEET_DEFAULT_TEMPLATE_ID } from "./label-sheets.constant";
 
 export const STORAGE_LABEL_SHEET_KINDS = ["labels", "batchDividers"] as const;
 
@@ -28,7 +28,6 @@ export const STORAGE_LABEL_NAME_MAX_LINES = 2;
 export const STORAGE_LABEL_DETAIL_FONT_RATIO = 0.6;
 
 export const STORAGE_LABEL_TEXT_GAP = 3;
-
 
 export const BATCH_DIVIDER_SHEET_LAYOUT: BatchDividerSheetLayout = {
   pageWidth: 215.9,

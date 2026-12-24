@@ -193,10 +193,6 @@ export const SESSION_LOCK_ALERT_ID = "session-lock";
 export const PARKED_PANELS_ROOT_CLASS =
   "fixed top-0 left-0 -z-10 invisible pointer-events-none";
 
-export const UNMATCHED_RATE_WINDOW = 20;
-export const UNMATCHED_RATE_MIN_SCANS = 10;
-export const UNMATCHED_RATE_THRESHOLD = 0.3;
-export const UNMATCHED_RATE_TOAST_COOLDOWN_MS = 30 * 60 * 1000;
 export const UNMATCHED_RATE_TOAST_ID = "unmatched-rate";
 export const RETAINED_SCAN_SETTINGS_TOAST_ID = "retained-scan-settings";
 
@@ -214,8 +210,6 @@ export const SCAN_RATE_BUCKET_COUNT = 12;
 export const SCAN_RATE_WINDOW_MS = SCAN_RATE_BUCKET_MS * SCAN_RATE_BUCKET_COUNT;
 export const SCAN_RATE_REFRESH_MS = 5_000;
 
-export const BIN_LEVEL_WARNING_PERCENT = 70;
-export const BIN_LEVEL_FULL_PERCENT = 90;
 
 export const SCANNER_PATH = "/app";
 export const SORTERS_OVERVIEW_PATH = "/app/sorters";
@@ -562,8 +556,6 @@ export const MOBILE_SCAN_CHROME_RUNNING_STATUSES: ScannerStatus[] = [
   "searching",
   "captured",
 ];
-export const MARKABLE_SCAN_SAVE_STATES: ScanSaveState[] = ["saving", "queued", "saved"];
-
 export const SCAN_MARK_FINISH_BUTTONS_MAX = 3;
 
 export const SCAN_MARK_CONDITION_HOTKEYS = {

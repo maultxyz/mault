@@ -21,7 +21,14 @@ import {
   summarizeScanSession,
   type PlayingCardWithDistance,
   storesEmptiedBinCards,
+  MARKABLE_SCAN_SAVE_STATES,
+  OCR_REGIONS_BY_GAME_KEY,
+  summarizeBinLevels,
 } from "@magic-vault/shared";
+import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
+import { useScanMarks } from "@/features/scanner/api/use-scan-marks";
+import { useUnmatchedRateWarning } from "@/features/scanner/api/use-unmatched-rate-warning";
+import { ScanBinsSheet } from "@/features/scanner/components/scan-bins-sheet";
 import {
   Camera,
   type CameraRef,
@@ -239,6 +246,30 @@ export default function ScanScreen() {
     [scanPile.cards, pricing],
   );
   useScanResultAnnouncements(session.feed);
+  const hasScanTools = billing?.featureFlags?.mobileScanTools === true;
+  const canMarkScans = hasScanTools && billing?.featureFlags?.scanCardMarking === true && !sorter.isConnected;
+  const [isMarkingOpen, setIsMarkingOpen] = useState(false);
+  const markScan = useScanMarks({
+    feed: session.feed,
+    updateFeedEntry: session.updateFeedEntry,
+    replacePileCard: scanPile.replace,
+  });
+  const unmatchedRate = useUnmatchedRateWarning(session.feed, hasScanTools);
+  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
+  const scannedGameKey = (inPile ? scanPile.game : collection?.game)?.key ?? null;
+  const canSuggestOcr =
+    orgSettings?.ocrEnabled === false && !!scannedGameKey && !!OCR_REGIONS_BY_GAME_KEY[scannedGameKey];
+  const binSummary = summarizeBinLevels(session.binFillLevels);
+  const showsBinLevels =
+    hasScanTools &&
+    !inPile &&
+    !session.removal.isEnabled &&
+    session.sortsCards &&
+    session.binFillLevels.length > 0 &&
+    (sorter.isReady || (session.handScanActive && session.handScanBins));
+  const binSummaryLabel = binSummary.fullest
+    ? t("scan.bins.fullest", { number: binSummary.fullest.binNumber, percent: binSummary.fullest.percent })
+    : t("scan.bins.total", { count: binSummary.totalCards });
   const orderSortProgress = session.orderSortProgress;
   const { data: cardSets } = useQuery({
     ...cardSetsQueryOptions(collection?.guid ?? null),
@@ -294,13 +325,15 @@ export default function ScanScreen() {
     void session.markFullBinsEmpty().then((marked) => setMarkFullBinsEmptyFailed(!marked));
   };
   const emptiesCompletePacks = session.pauseReason === "repack-complete";
-  const confirmMarkFullBinsEmpty = () => {
+  const confirmEmptyBins = (binNumbers: number[], onConfirm: () => void) => {
     const claimedBins =
       emptiesCompletePacks || !storesEmptiedBinCards(session.binSet)
         ? []
-        : session.binConfigs.filter((bin) => bin.claimedStorageLocation != null);
+        : session.binConfigs.filter(
+            (bin) => binNumbers.includes(bin.binNumber) && bin.claimedStorageLocation != null,
+          );
     Alert.alert(
-      t("scan.emptyBin.confirmTitle", { bins: session.fullBinNumbers.join(", ") }),
+      t("scan.emptyBin.confirmTitle", { bins: binNumbers.join(", ") }),
       claimedBins.length > 0
         ? t("scan.emptyBin.storeDescription", {
             locations: claimedBins
@@ -314,11 +347,21 @@ export default function ScanScreen() {
         { text: t("common.cancel"), style: "cancel" },
         {
           text: claimedBins.length > 0 ? t("scan.emptyBin.storeConfirm") : t("scan.emptyBin.confirm"),
-          onPress: markFullBinsEmpty,
+          onPress: onConfirm,
         },
       ],
     );
   };
+  const confirmMarkFullBinsEmpty = () => confirmEmptyBins(session.fullBinNumbers, markFullBinsEmpty);
+  const emptyBin = (binNumber: number) =>
+    confirmEmptyBins(
+      [binNumber],
+      () =>
+        void session.emptyBinsInSession([binNumber]).then((emptied) => {
+          if (emptied) AccessibilityInfo.announceForAccessibility(t("scan.bins.emptied", { number: binNumber }));
+          else Alert.alert(t("scan.emptyBin.failed"));
+        }),
+    );
   const forcedSetName =
     session.forcedSetCodes.length === 0
       ? t("scan.options.anySet")
@@ -452,6 +495,7 @@ export default function ScanScreen() {
     lastBinNumber: session.feed[0]?.binNumber ?? null,
   });
   const [sessionOpen, setSessionOpen] = useState(false);
+  const [binsOpen, setBinsOpen] = useState(false);
   const [orderSortProgressOpen, setOrderSortProgressOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [removalQueueOpen, setRemovalQueueOpen] = useState(false);
@@ -490,6 +534,7 @@ export default function ScanScreen() {
     foilPickerOpen ||
     buySheetOpen ||
     sessionOpen ||
+    binsOpen ||
     controlsOpen ||
     removalQueueOpen ||
     removalBinPickerOpen ||
@@ -809,6 +854,25 @@ export default function ScanScreen() {
           ),
         }
       : null,
+    unmatchedRate.isWarningShown
+      ? {
+          key: "unmatched-rate",
+          element: (
+            <CameraNotice
+              tone="warning"
+              title={t("scan.unmatchedRate.title")}
+              description={t(canSuggestOcr ? "scan.unmatchedRate.descriptionWithOcr" : "scan.unmatchedRate.description")}
+              secondaryActionLabel={t("scan.unmatchedRate.tips")}
+              onSecondaryAction={() => {
+                unmatchedRate.dismissWarning();
+                setTipsOpen(true);
+              }}
+              actionLabel={t("common.dismiss")}
+              onAction={unmatchedRate.dismissWarning}
+            />
+          ),
+        }
+      : null,
     collection && session.retainedSettingsNotice
       ? {
           key: session.retainedSettingsNotice.noticeId,
@@ -1097,6 +1161,22 @@ export default function ScanScreen() {
               />
             </View>
           ) : null}
+          {showsBinLevels ? (
+            <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
+              <CameraSessionChip
+                icon={binSummary.needsEmptying > 0 ? "warning" : undefined}
+                label={binSummaryLabel}
+                accessibilityLabel={[
+                  t("scan.bins.title"),
+                  binSummaryLabel,
+                  binSummary.needsEmptying > 0 ? t("scan.bins.needsEmptying", { count: binSummary.needsEmptying }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                onPress={() => setBinsOpen(true)}
+              />
+            </View>
+          ) : null}
           {showsOpenBuyLine && openBuy ? (
             <ScanBuyChip
               buy={openBuy}
@@ -1152,6 +1232,18 @@ export default function ScanScreen() {
                 onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
                 onDismiss={() => setDismissedScanId(latestFeedEntry.scanId)}
                 onOpenCard={scannedCardOpener(latestFeedEntry)}
+                marking={
+                  canMarkScans &&
+                  (latestFeedEntry.saveState === "inPile" ||
+                    MARKABLE_SCAN_SAVE_STATES.includes(latestFeedEntry.saveState))
+                    ? {
+                        isOpen: isMarkingOpen,
+                        foilTypes,
+                        onOpenChange: setIsMarkingOpen,
+                        onMark: (mark) => markScan(latestFeedEntry, mark),
+                      }
+                    : undefined
+                }
               />
             ) : null}
             <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
@@ -1223,6 +1315,12 @@ export default function ScanScreen() {
           </View>
         </TabBottomSafeAreaView>
       </CameraColorScope>
+      <ScanBinsSheet
+        visible={binsOpen}
+        levels={session.binFillLevels}
+        onEmptyBin={emptyBin}
+        onClose={() => setBinsOpen(false)}
+      />
       <ScanTargetSheet visible={targetSheetOpen} rows={targetRows} onClose={() => setTargetSheetOpen(false)} />
       <ScanTipsSheet visible={tipsOpen && focused} onClose={closeTips} />
       <ScanOptionsSheet
@@ -1435,6 +1533,8 @@ export default function ScanScreen() {
         onClose={() => setPileLanguagePickerOpen(false)}
       />
       <SessionScansSheet
+        collectionName={collection?.name ?? ""}
+        gameKey={scannedGameKey}
         visible={sessionOpen}
         entries={session.feed}
         collectionGuid={inPile ? null : (collection?.guid ?? null)}

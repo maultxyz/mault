@@ -1,6 +1,7 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as DocumentPicker from "expo-document-picker";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -25,6 +26,8 @@ import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
+import { CameraNoticeAction } from "@/features/scanner/components/camera-notice-action";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
 import { BatchScanCardSheet } from "@/features/scanner/components/batch-scan-card-sheet";
 import { BatchScanCorrectionSheet } from "@/features/scanner/components/batch-scan-correction-sheet";
@@ -38,13 +41,14 @@ import { CameraNotice } from "@/features/scanner/components/camera-notice";
 import { ScanDestinationSheet } from "@/features/scanner/components/scan-destination-sheet";
 import { ScanRemovalQueueSheet } from "@/features/scanner/components/scan-removal-queue-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
-import { captureFrame } from "@/features/scanner/lib/frame";
+import { captureFrame, photoFileToCapturedFrame } from "@/features/scanner/lib/frame";
 import { warmScanModels } from "@/features/scanner/lib/inference";
 import { useAppState } from "@/hooks/use-app-state";
 import { useTheme } from "@/hooks/use-theme";
 import {
   BATCH_CAPTURE_TARGET_RESOLUTION,
   BATCH_SCAN_PHOTO_MAX_HEIGHT_RATIO,
+  BATCH_SCAN_PHOTO_MIME_TYPE,
   BATCH_WORKING_LONG_SIDE,
   NOT_FOIL_OPTION_VALUE,
 } from "@/lib/constants/scanner";
@@ -142,13 +146,46 @@ export default function BatchScanScreen() {
     }
   };
 
+  const hasScanTools = useMobileScanToolsEnabled();
+  const [waitingPhotoUris, setWaitingPhotoUris] = useState<string[]>([]);
+  const openPhotoFiles = async (photoUris: string[]) => {
+    const [photoUri, ...laterPhotoUris] = photoUris;
+    setWaitingPhotoUris(laterPhotoUris);
+    if (!photoUri) return;
+    setIsCapturing(true);
+    try {
+      const frame = await photoFileToCapturedFrame(photoUri, BATCH_WORKING_LONG_SIDE);
+      setIsCapturing(false);
+      await batch.processPhoto(frame);
+    } catch {
+      setIsCapturing(false);
+      showToast({ message: t("batchScan.openPhotoFailed"), tone: "destructive" });
+    }
+  };
+  const choosePhotos = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: BATCH_SCAN_PHOTO_MIME_TYPE,
+        multiple: true,
+        copyToCacheDirectory: true,
+      });
+      if (!picked.canceled) await openPhotoFiles(picked.assets.map((asset) => asset.uri));
+    } catch {
+      showToast({ message: t("batchScan.openPhotoFailed"), tone: "destructive" });
+    }
+  };
+  const leavePhoto = () => {
+    batch.reset();
+    if (waitingPhotoUris.length > 0) void openPhotoFiles(waitingPhotoUris);
+  };
+
   const saveCards = async () => {
     const { saved, failed } = await batch.save();
     if (failed > 0) {
       Alert.alert(t("batchScan.savePartialTitle", { count: saved }), t("batchScan.savePartialDescription", { count: failed }));
       return;
     }
-    batch.reset();
+    leavePhoto();
     showToast({
       message: batch.pileScope ? t("scanPile.addedFromBatch", { count: saved }) : t("batchScan.savedTitle", { count: saved }),
       tone: "success",
@@ -168,7 +205,12 @@ export default function BatchScanScreen() {
   };
 
   const finishRemoval = (removedCount: number) => {
-    router.back();
+    if (waitingPhotoUris.length > 0) {
+      setRemovalReviewOpen(false);
+      leavePhoto();
+    } else {
+      router.back();
+    }
     showToast({ message: t("scan.removal.notice.removed", { count: removedCount }), tone: "success" });
   };
 
@@ -229,6 +271,11 @@ export default function BatchScanScreen() {
                 ) : null}
               </View>
             ) : null}
+            {waitingPhotoUris.length > 0 ? (
+              <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
+                {t("batchScan.photosLeft", { count: waitingPhotoUris.length })}
+              </AppText>
+            ) : null}
             <ListGroup>
               <ListRow
                 icon="multiCard"
@@ -273,10 +320,10 @@ export default function BatchScanScreen() {
           <Button
             style={{ flex: 1 }}
             variant="secondary"
-            icon="camera"
-            label={t("batchScan.retake")}
+            icon={waitingPhotoUris.length > 0 ? "arrowRight" : "camera"}
+            label={waitingPhotoUris.length > 0 ? t("batchScan.skipPhoto") : t("batchScan.retake")}
             disabled={isBusy}
-            onPress={batch.reset}
+            onPress={leavePhoto}
           />
           {isRemoveMode ? (
             <Button
@@ -490,6 +537,13 @@ export default function BatchScanScreen() {
             disabled={!active || !modelsReady || !!modelError || isCapturing || !canScanBatch}
             onPress={() => void takePhoto()}
           />
+          {hasScanTools ? (
+            <CameraNoticeAction
+              label={t("batchScan.choosePhotos")}
+              disabled={!modelsReady || !!modelError || isCapturing || !canScanBatch}
+              onPress={() => void choosePhotos()}
+            />
+          ) : null}
         </View>
       </CameraColorScope>
       {destinationSheet}

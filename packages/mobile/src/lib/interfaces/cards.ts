@@ -416,6 +416,7 @@ export interface CardBulkActionsOptions {
   storageLocationGuid?: string;
   exportName: string;
   onFinished: () => void;
+  onExported?: () => void;
 }
 
 export interface CardBulkActionRun {
@@ -440,7 +441,67 @@ export interface CardBulkActionsSheetProps {
   onClose: () => void;
   onFinished: () => void;
   unmatchedActions?: CardBulkUnmatchedActions;
+  isExportFollowUp?: boolean;
 }
+
+export interface ExportedCardsSheetProps {
+  visible: boolean;
+  count: number;
+  onMove?: () => void;
+  onDelete: () => void;
+  onKeep: () => void;
+}
+
+export interface CardNeighbourReference {
+  scanId: string;
+  collectionGuid: string;
+}
+
+export interface CardNeighbours {
+  previous: CardNeighbourReference | null;
+  next: CardNeighbourReference | null;
+}
+
+export interface CardNeighbourButtonsProps {
+  neighbours: CardNeighbours;
+  onOpen: (card: CardNeighbourReference) => void;
+}
+
+export interface QuickAddRequest {
+  collectionGuid: string;
+  locationGuid?: string;
+  card: PlayingCard;
+  quantity: number;
+  isFoil: boolean;
+  condition: CardCondition;
+}
+
+export type QuickAddLogEntryStatus = "saving" | "added" | "failed" | "undoing" | "undone";
+
+export interface QuickAddLogEntry extends QuickAddRequest {
+  id: string;
+  status: QuickAddLogEntryStatus;
+  scanIds: string[];
+}
+
+export interface QuickAddPreferences {
+  collectionGuid: string | null;
+  locationGuid: string | null;
+  condition: CardCondition;
+  isFoil: boolean;
+}
+
+export interface QuickAddLogProps {
+  entries: QuickAddLogEntry[];
+  onUndo: (entry: QuickAddLogEntry) => void;
+}
+
+export type QuickAddPicker = "collection" | "location" | "condition" | "language";
+
+export type QuickAddScreenParams = {
+  collectionGuid?: string;
+  locationGuid?: string;
+};
 
 export interface CardBulkUnmatchedActions {
   count: number;
@@ -449,7 +510,7 @@ export interface CardBulkUnmatchedActions {
   onRemove: () => void;
 }
 
-export type CardBulkActionsPicker = "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";
+export type CardBulkActionsPicker = "exported" | "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";
 
 export interface CardActivityTimelineProps {
   collectionGuid: string;

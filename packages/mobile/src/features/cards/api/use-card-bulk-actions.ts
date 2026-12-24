@@ -34,7 +34,7 @@ import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
 import type { CardBulkActionRun, CardBulkActionsOptions, CardExportRun } from "@/lib/interfaces/cards";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
-export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished }: CardBulkActionsOptions) {
+export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished, onExported }: CardBulkActionsOptions) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -125,7 +125,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
           : markCollectionCardsDownloaded(onlyCollectionGuid, scanIds)
       ).catch((error) => console.error("Failed to mark cards downloaded:", error));
     },
-    onSuccess: onFinished,
+    onSuccess: onExported ?? onFinished,
     onError: (error) => showToast({ message: errorMessageWithReason(t("export.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });

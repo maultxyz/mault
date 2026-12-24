@@ -12,6 +12,8 @@ import {
   scanCompletionPauseReason,
   applyPickListFound,
   scanBinCapacity,
+  binFillPercent,
+  type BinFillLevel,
   computeBinCount,
   consecutiveUnmatchedScansAfter,
   pausesForConsecutiveUnmatchedScans,
@@ -343,6 +345,8 @@ export function useScanSession({
   const lastScannedCardBinRef = useRef<number | null>(null);
   const storageBatchStartBinsRef = useRef(new Set<number>());
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
+  const [shownBinCounts, setShownBinCounts] = useState<ReadonlyMap<number, number>>(new Map());
+  const publishBinCounts = useCallback(() => setShownBinCounts(new Map(binCountsRef.current)), []);
   const sorterCardOrientationRef = useRef<Orientation | null>(null);
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
   const secondAttemptResolverRef = useRef<((choice: ScanSecondAttemptChoice) => void) | null>(null);
@@ -576,6 +580,7 @@ export function useScanSession({
         );
         binCountsLoadRef.current += 1;
         binCountsLoadedRef.current = true;
+        publishBinCounts();
       })
       .catch((error: unknown) => {
         console.warn("Loading bin counts failed, retrying", error);
@@ -589,7 +594,7 @@ export function useScanSession({
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [collectionGuid, binCountWindowsKey, binDataReloadAttempt]);
+  }, [collectionGuid, binCountWindowsKey, binDataReloadAttempt, publishBinCounts]);
 
   useEffect(() => {
     locallyUpdatedConfigsRef.current = null;
@@ -882,8 +887,9 @@ export function useScanSession({
       if (binNumber == null || countsLoad !== binCountsLoadRef.current) return;
       const count = binCountsRef.current.get(binNumber) ?? 0;
       binCountsRef.current.set(binNumber, Math.max(0, count - 1));
+      publishBinCounts();
     },
-    [publishOrderSortBinContents],
+    [publishBinCounts, publishOrderSortBinContents],
   );
 
   const handleSaveResult = useCallback(
@@ -1113,6 +1119,7 @@ export function useScanSession({
               record.binNumber,
               countInBin(record.binNumber) + 1,
             );
+            publishBinCounts();
             if (
               plan.binContent &&
               tracksScanBinContents(ctx.set, tracksBinCopies(configs))
@@ -1285,6 +1292,7 @@ export function useScanSession({
             countInBin(binNumber),
           );
           binCountsRef.current.set(binNumber, countInBin(binNumber) + 1);
+          publishBinCounts();
         },
         pick: () => {},
         route: (plan) => {
@@ -1916,6 +1924,7 @@ export function useScanSession({
       binCountsRef.current.set(binNumber, 0);
       binStorageBatchStartsRef.current.delete(binNumber);
     }
+    publishBinCounts();
     const emptiedBins = new Set(binNumbers);
     binContentsRef.current = binContentsRef.current.filter(
       (entry) => !emptiedBins.has(entry.binNumber),
@@ -1927,7 +1936,7 @@ export function useScanSession({
     });
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
     return true;
-  }, [publishOrderSortBinContents, queryClient]);
+  }, [publishBinCounts, publishOrderSortBinContents, queryClient]);
 
   const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
     if (!(await emptyBinsInSession(fullBinNumbers))) return false;
@@ -1942,6 +1951,29 @@ export function useScanSession({
         .map((config) => config.binNumber)
         .filter((binNumber) => (binCountsRef.current.get(binNumber) ?? 0) > 0),
     [],
+  );
+
+  const binFillLevels = useMemo(
+    () =>
+      configs
+        .map((bin): BinFillLevel => {
+          const count = shownBinCounts.get(bin.binNumber) ?? 0;
+          const capacity = scanBinCapacity(
+            binHeights?.find((height) => height.binNumber === bin.binNumber)?.height,
+            collection?.game?.cardThickness,
+            set,
+            bin,
+            binStorageBatchStarts(
+              binStorageBatchStartsRef.current.get(bin.binNumber),
+              count,
+              storageBatchStartBinsRef.current.has(bin.binNumber),
+            ),
+          );
+          return { binNumber: bin.binNumber, count, capacity, percent: binFillPercent(count, capacity) };
+        })
+        .filter((level) => level.count > 0 || !configs.find((bin) => bin.binNumber === level.binNumber)?.isDisabled)
+        .sort((first, second) => first.binNumber - second.binNumber),
+    [binHeights, collection?.game?.cardThickness, configs, set, shownBinCounts],
   );
 
   const scanOnce = useCallback(() => {
@@ -2143,6 +2175,7 @@ export function useScanSession({
     markFullBinsEmpty,
     emptyBinsInSession,
     binsHoldingCards,
+    binFillLevels,
     binConfigs: configs,
     removal,
     holdStillProgress,

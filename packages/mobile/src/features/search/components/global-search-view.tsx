@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,6 +59,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
     setCollapsedSections((current) => toggledGlobalSearchSections(current, section));
   const searchViewKey = useId();
   const isSearchTab = !onBack;
+  const hasScanTools = useMobileScanToolsEnabled();
   useEffect(() => {
     const viewKeys = isSearchTab ? [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY] : [searchViewKey];
     const applyRequestedSearch = () => {
@@ -146,7 +148,27 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   return (
     <Screen
       onRefresh={() => Promise.all([locations.refetch(), searchesCards ? cards.refetch() : null])}
-      header={<PageHeader title={t("search.title")} onBack={onBack} />}
+      header={
+        <PageHeader
+          title={t("search.title")}
+          onBack={onBack}
+          actions={
+            onBack && hasScanTools ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                label={t("quickAdd.button")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/quick-add",
+                    params: { collectionGuid: addCardTarget.addToCollection, locationGuid: addCardTarget.addToLocation },
+                  })
+                }
+              />
+            ) : undefined
+          }
+        />
+      }
     >
       <SearchInput
         value={search}

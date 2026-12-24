@@ -1,4 +1,4 @@
-import { binLevelStatus } from "@/features/scanner/lib/bin-levels";
+import { binLevelStatus } from "@magic-vault/shared";
 import type { BinLevelCellProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import {

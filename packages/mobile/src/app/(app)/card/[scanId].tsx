@@ -6,6 +6,8 @@ import {
   rarityLabel,
   scanRouteReasonMessage,
 } from "@magic-vault/shared";
+import { CardNeighbourButtons } from "@/features/cards/components/card-neighbour-buttons";
+import { cardNeighboursOf } from "@/features/cards/lib/card-neighbours-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
@@ -154,14 +156,17 @@ export default function CardDetailScreen() {
     review,
     storage: storageGuid,
     intake: intakeGuid,
+    list,
   } = useLocalSearchParams<{
     scanId: string;
     guid: string;
     review?: string;
     storage?: string;
     intake?: string;
+    list?: string;
   }>();
   const reviewMode = review === "1";
+  const neighbours = list === "1" && !reviewMode ? cardNeighboursOf(scanId) : null;
   const storageReview = reviewMode && !!storageGuid;
   const intakeReview = reviewMode && !storageReview && !!intakeGuid;
   const isScopedReview = storageReview || intakeReview;
@@ -930,6 +935,17 @@ export default function CardDetailScreen() {
           <CardDetailSkeleton variant="copy" />
         ) : (
           <>
+            {neighbours ? (
+              <CardNeighbourButtons
+                neighbours={neighbours}
+                onOpen={(neighbour) =>
+                  router.replace({
+                    pathname: "/card/[scanId]",
+                    params: { scanId: neighbour.scanId, guid: neighbour.collectionGuid, list: "1" },
+                  })
+                }
+              />
+            ) : null}
             <View style={{ gap: SPACING.md }}>
               <CardDetailHeader
                 name={card?.name ?? t("cardDetail.fallbackTitle")}

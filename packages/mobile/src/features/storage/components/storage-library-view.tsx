@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { parseStorageLocationSort, STORAGE_LOCATION_BULK_MAX, STORAGE_LOCATION_SORTS } from "@magic-vault/shared";
@@ -40,7 +41,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { LIST_END_THRESHOLD, SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
-import { STORAGE_ADD_ROUTES, STORAGE_BULK_SIZE_ROUTE } from "@/lib/constants/storage";
+import { STORAGE_LABELS_ROUTE, STORAGE_ADD_ROUTES, STORAGE_BULK_SIZE_ROUTE } from "@/lib/constants/storage";
 import { storageLocationFillLabel } from "@/features/storage/lib/storage-location-fill";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
@@ -93,6 +94,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
     planMode === "remove"
       ? presets.filter((preset) => preset.fillStorageLocationGuids.some((guid) => selectedGuids.includes(guid)))
       : presets;
+  const hasScanTools = useMobileScanToolsEnabled();
   const hasSelection = selectedGuids.length > 0;
   const isBulkPending = bulk.remove.isPending || bulk.plan.isPending;
 
@@ -149,6 +151,18 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 />
               </View>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+                {hasScanTools ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    label={t("storage.labels.print")}
+                    disabled={!hasSelection || isBulkPending}
+                    onPress={() => {
+                      setStorageSelection(selectedGuids);
+                      router.push(STORAGE_LABELS_ROUTE);
+                    }}
+                  />
+                ) : null}
                 <Button
                   size="sm"
                   variant="secondary"

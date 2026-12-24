@@ -198,7 +198,9 @@
       "failed": "Die Karten konnten nicht importiert werden.",
       "chooseFile": "Datei auswählen",
       "chooseAnother": "Andere Datei auswählen",
-      "readFailed": "Die Datei konnte nicht gelesen werden."
+      "readFailed": "Die Datei konnte nicht gelesen werden.",
+      "fixHint": "Tippe auf eine Zeile, um die richtige Karte zu suchen.",
+      "fixTitle": "Richtige Karte suchen"
     },
     "gameSort": {
       "oneGame": "Ein Spiel",
@@ -1140,7 +1142,11 @@
         "notSaved": "Nicht gespeichert",
         "removed": "Entfernt",
         "inPile": "Im Stapel"
-      }
+      },
+      "mark": "Markieren",
+      "markHint": "Zustand und Ausführung dieser Karte festlegen",
+      "marked": "{{name}} als {{value}} markiert",
+      "markFailed": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut."
     },
     "sessionBar": {
       "cards_one": "{{count}} Karte",
@@ -1433,6 +1439,84 @@
       "description": "Tippe auf die Kamera, um ein weiteres Exemplar hinzuzufügen, oder zeige die nächste Karte.",
       "action": "Exemplar hinzufügen",
       "tapArea": "Weiteres Exemplar von {{name}} hinzufügen"
+    },
+    "stats": {
+      "value": "Wert",
+      "pace": "Karten / Std.",
+      "unique": "Verschiedene",
+      "unmatched": "Nicht erkannt",
+      "topCards": "Am wertvollsten",
+      "openSummary": "Sitzungsübersicht",
+      "backToScans": "Zurück zu den Scans",
+      "slidePosition": "{{current}} von {{total}}"
+    },
+    "bins": {
+      "title": "Fach-Füllstände",
+      "description": "Karten seit dem letzten Leeren jedes Fachs.",
+      "fullest": "Fach {{number}} ist zu {{percent}} % voll",
+      "total_one": "{{count}} Karte in den Fächern",
+      "total_other": "{{count}} Karten in den Fächern",
+      "count_one": "{{count}} Karte",
+      "count_other": "{{count}} Karten",
+      "countOfCapacity": "{{count}} von {{capacity}} Karten",
+      "full": "Voll",
+      "warning": "Fast voll",
+      "needsEmptying_one": "{{count}} Fach muss geleert werden",
+      "needsEmptying_other": "{{count}} Fächer müssen geleert werden",
+      "empty": "Leeren",
+      "emptyBin": "Fach {{number}} leeren",
+      "emptied": "Fach {{number}} als leer markiert"
+    },
+    "unmatchedRate": {
+      "title": "Viele Karten werden nicht erkannt",
+      "description": "Halte die ganze Karte im Bild, vermeide Spiegelungen und sorge für gleichmäßiges Licht.",
+      "descriptionWithOcr": "Halte die ganze Karte im Bild, vermeide Spiegelungen und sorge für gleichmäßiges Licht. Auch die Texterkennung unter Einstellungen, Scannen kann helfen.",
+      "tips": "Tipps"
+    },
+    "wrapped": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "skipAll": "Alles überspringen",
+      "pause": "Diashow anhalten",
+      "play": "Diashow abspielen",
+      "intro": {
+        "eyebrow": "Deine Sitzung",
+        "title": "{{collectionName}} Rückblick",
+        "subtitle": "Tippe auf Weiter für deinen Rückblick"
+      },
+      "total": {
+        "title": "Karten sortiert"
+      },
+      "unique": {
+        "title": "einzigartige Karten",
+        "subtitle": "{{percent}}% deiner Ausbeute war neu"
+      },
+      "set": {
+        "eyebrow": "Deine Top-Edition",
+        "subtitle": "{{count}} Karten"
+      },
+      "rarity": {
+        "eyebrow": "Deine Seltenheitsverteilung"
+      },
+      "color": {
+        "eyebrow": "Deine dominante Farbe",
+        "subtitle": "{{count}} von {{total}} Karten"
+      },
+      "mvp": {
+        "eyebrow": "Deine wertvollste Karte"
+      },
+      "value": {
+        "eyebrow": "Gesamtausbeute",
+        "avgLabel": "Durchschnitt pro Karte:"
+      },
+      "speed": {
+        "eyebrow": "Dein Tempo",
+        "unit": "Karten / Stunde",
+        "fast": "Blitzschnell",
+        "medium": "Solides Tempo",
+        "slow": "Langsam und gründlich",
+        "unknown": "Noch nicht genug Scans"
+      }
     }
   },
   "home": {
@@ -1652,7 +1736,12 @@
       "copies_one": "{{count}} Exemplar",
       "copies_other": "{{count}} Exemplare",
       "removeTitle_one": "Diese Karte entfernen?",
-      "removeTitle_other": "{{count}} Exemplare entfernen?"
+      "removeTitle_other": "{{count}} Exemplare entfernen?",
+      "copyName": "Namen kopieren",
+      "nameCopied": "{{name}} kopiert",
+      "shareScanPhoto": "Scanfoto teilen",
+      "select": "Auswählen",
+      "tagsDescription": "Wähle ein Tag, um es hinzuzufügen oder zu entfernen."
     },
     "viewOptions": "Ansichtsoptionen",
     "display": "Anzeige",
@@ -1819,7 +1908,9 @@
       "sellPriceSaved": "Verkaufspreis gespeichert.",
       "sellPriceSaveFailed": "Der Verkaufspreis konnte nicht gespeichert werden. Versuch es noch einmal.",
       "rulesModeHint": "Die Karte folgt deinen Preisregeln unter Ankauf und Verkauf > Preise."
-    }
+    },
+    "previousCard": "Vorherige",
+    "nextCard": "Nächste"
   },
   "reviewGrid": {
     "title": "Karten prüfen",
@@ -3177,7 +3268,34 @@
     "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt.",
     "private": "Privat",
     "privateLabel": "Privater Lagerort",
-    "privateDescription": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
+    "privateDescription": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt.",
+    "labels": {
+      "title": "Lagerort-Etiketten",
+      "description": "Drucke QR-Etiketten für deine Boxen und Ordner. Scanne eines mit der MAULT-App, um die Karten dieses Lagerorts zu öffnen.",
+      "print": "Etiketten drucken",
+      "kindLabel": "Was drucken",
+      "kinds": {
+        "labels": "Etiketten",
+        "batchDividers": "Stapeltrenner"
+      },
+      "locations_one": "{{count}} Lagerort ausgewählt",
+      "locations_other": "{{count}} Lagerorte ausgewählt",
+      "selectAll": "Alle auswählen",
+      "selectNone": "Keine auswählen",
+      "dividers": {
+        "formDescription": "Trenner in Kartenbreite, einer pro Stapel, die höher als deine Karten sind, sodass der Stapel darüber sichtbar ist.",
+        "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (tatsächliche Größe) und Rändern auf Keine. Schneide entlang der Eckmarken. Die gestrichelte Linie markiert die Oberkante deiner Karten.",
+        "slotRange": "Plätze {{first}} bis {{last}}",
+        "skipped_one": "{{names}} hat keine Kapazität oder Stapelgröße und bekommt daher keine Stapeltrenner.",
+        "skipped_other": "{{count}} Lagerorte haben keine Kapazität oder Stapelgröße und bekommen daher keine Stapeltrenner: {{names}}",
+        "truncated": "Die ersten {{shown}} von {{total}} Trennern werden angezeigt. Wähle weniger Lagerorte, um den Rest zu drucken.",
+        "customLabel": "Eigene Trenner",
+        "customPlaceholder": "Häufige\nSeltene\nTauschordner",
+        "customDescription": "Ein Trenner pro Zeile. Jeder wird für jeden ausgewählten Lagerort vor dessen Stapeltrennern gedruckt, oder einzeln, wenn kein Lagerort ausgewählt ist.",
+        "batchTitle": "Stapel {{batch}}",
+        "showLocationName": "Lagerortnamen unter der Beschriftung anzeigen"
+      }
+    }
   },
   "settings": {
     "pushNotifications": {
@@ -4890,6 +5008,16 @@
       "yes": "Ja, {{marketplace}}",
       "no": "Nein, nur exportieren",
       "back": "Anderes Format wählen"
+    },
+    "done": {
+      "title_one": "{{count}} Karte exportiert",
+      "title_other": "{{count}} Karten exportiert",
+      "description_one": "Lege die Karte in einen Lagerort, damit du sie später wiederfindest, lösche sie aus der Sammlung oder lass sie, wo sie ist.",
+      "description_other": "Lege die {{count}} Karten in einen Lagerort, damit du sie später wiederfindest, lösche sie aus der Sammlung oder lass sie, wo sie sind.",
+      "keep_one": "Dort lassen",
+      "keep_other": "Dort lassen",
+      "delete_one": "Karte löschen",
+      "delete_other": "{{count}} Karten löschen"
     }
   },
   "alerts": {
@@ -5209,7 +5337,12 @@
       "match": "Treffer",
       "otherMatches": "Weitere Treffer",
       "searchForCard": "Nach der richtigen Karte suchen"
-    }
+    },
+    "choosePhotos": "Fotos auswählen",
+    "openPhotoFailed": "Das Foto konnte nicht geöffnet werden. Versuche es erneut.",
+    "skipPhoto": "Nächstes Foto",
+    "photosLeft_one": "Noch {{count}} Foto",
+    "photosLeft_other": "Noch {{count}} Fotos"
   },
   "admin": {
     "title": "Admin",
@@ -9041,5 +9174,35 @@
   "dayPicker": {
     "choose": "Auswählen",
     "cancel": "Abbrechen"
+  },
+  "quickAdd": {
+    "button": "Schnell hinzufügen",
+    "title": "Karten schnell hinzufügen",
+    "description": "Gib eine Karte ein und tippe auf die Eingabetaste, um sie hinzuzufügen. Das Feld wird sofort geleert, damit du weitermachen kannst.",
+    "searchLabel": "Hinzuzufügende Karte",
+    "placeholder": "4x Lightning Bolt (m10) 146 *f*",
+    "syntaxHint": "Beginne mit einer Anzahl (4x), ergänze einen Setcode in Klammern (m10) und eine Sammlernummer oder *f* für Foil. Die Eingabetaste fügt den obersten Treffer hinzu, oder tippe auf den gewünschten Druck.",
+    "collection": "Sammlung",
+    "location": "Lagerort",
+    "noLocation": "Kein Lagerort",
+    "condition": "Zustand",
+    "foil": "Foil",
+    "noCollections": "Lege zuerst eine Sammlung an, um Karten hinzuzufügen.",
+    "noCollectorNumberMatch": "Kein Druck mit der Sammlernummer {{number}} gefunden.",
+    "logTitle": "In dieser Sitzung hinzugefügt",
+    "logEmpty": "Hinzugefügte Karten erscheinen hier, damit du Fehler rückgängig machen kannst.",
+    "status": {
+      "saving": "Wird hinzugefügt...",
+      "failed": "Nicht hinzugefügt",
+      "undoing": "Wird rückgängig gemacht...",
+      "undone": "Rückgängig gemacht"
+    },
+    "undo": "Rückgängig",
+    "undoLabel": "Hinzufügen von {{count}}x {{name}} rückgängig machen",
+    "undoFailed": "Rückgängig machen fehlgeschlagen. Versuche es erneut.",
+    "addedAnnouncement_one": "{{name}} hinzugefügt",
+    "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
+    "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
+    "undoneAnnouncement": "{{name}} wieder entfernt"
   }
 }

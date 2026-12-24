@@ -198,7 +198,9 @@
       "failed": "Couldn't import the cards.",
       "chooseFile": "Choose file",
       "chooseAnother": "Choose another file",
-      "readFailed": "Couldn't read that file."
+      "readFailed": "Couldn't read that file.",
+      "fixHint": "Tap a row to find the right card.",
+      "fixTitle": "Find the right card"
     },
     "gameSort": {
       "oneGame": "One game",
@@ -1140,7 +1142,11 @@
         "notSaved": "Not saved",
         "removed": "Removed",
         "inPile": "In pile"
-      }
+      },
+      "mark": "Mark",
+      "markHint": "Set the condition and finish of this card",
+      "marked": "{{name}} marked {{value}}",
+      "markFailed": "Couldn't save the change. Try again."
     },
     "sessionBar": {
       "cards_one": "{{count}} card",
@@ -1433,6 +1439,84 @@
       "description": "Tap the camera to add another copy, or show the next card.",
       "action": "Add copy",
       "tapArea": "Add another copy of {{name}}"
+    },
+    "stats": {
+      "value": "Value",
+      "pace": "Cards / hr",
+      "unique": "Unique",
+      "unmatched": "Not matched",
+      "topCards": "Most valuable",
+      "openSummary": "Session summary",
+      "backToScans": "Back to scans",
+      "slidePosition": "{{current}} of {{total}}"
+    },
+    "bins": {
+      "title": "Bin levels",
+      "description": "Cards counted since each bin was last emptied.",
+      "fullest": "Bin {{number}} is {{percent}}% full",
+      "total_one": "{{count}} card in the bins",
+      "total_other": "{{count}} cards in the bins",
+      "count_one": "{{count}} card",
+      "count_other": "{{count}} cards",
+      "countOfCapacity": "{{count}} of {{capacity}} cards",
+      "full": "Full",
+      "warning": "Nearly full",
+      "needsEmptying_one": "{{count}} bin needs emptying",
+      "needsEmptying_other": "{{count}} bins need emptying",
+      "empty": "Empty",
+      "emptyBin": "Empty bin {{number}}",
+      "emptied": "Bin {{number}} marked empty"
+    },
+    "unmatchedRate": {
+      "title": "Lots of cards aren't matching",
+      "description": "Keep the whole card in view, avoid glare and use even light.",
+      "descriptionWithOcr": "Keep the whole card in view, avoid glare and use even light. Turning on text reading in Settings, Scanning can also help.",
+      "tips": "Tips"
+    },
+    "wrapped": {
+      "previous": "Previous",
+      "next": "Next",
+      "skipAll": "Skip all",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "intro": {
+        "eyebrow": "Your session",
+        "title": "{{collectionName}} Wrapped",
+        "subtitle": "Tap next to see your recap"
+      },
+      "total": {
+        "title": "cards sorted"
+      },
+      "unique": {
+        "title": "unique cards",
+        "subtitle": "{{percent}}% of your haul was something new"
+      },
+      "set": {
+        "eyebrow": "Your top set",
+        "subtitle": "{{count}} cards"
+      },
+      "rarity": {
+        "eyebrow": "Your rarity mix"
+      },
+      "color": {
+        "eyebrow": "Your dominant color",
+        "subtitle": "{{count}} of {{total}} cards"
+      },
+      "mvp": {
+        "eyebrow": "Your MVP"
+      },
+      "value": {
+        "eyebrow": "Total haul",
+        "avgLabel": "Average per card:"
+      },
+      "speed": {
+        "eyebrow": "Your pace",
+        "unit": "cards / hour",
+        "fast": "Lightning fast",
+        "medium": "Solid pace",
+        "slow": "Slow and steady",
+        "unknown": "Not enough scans yet"
+      }
     }
   },
   "home": {
@@ -1652,7 +1736,12 @@
       "copies_one": "{{count}} copy",
       "copies_other": "{{count}} copies",
       "removeTitle_one": "Remove this card?",
-      "removeTitle_other": "Remove {{count}} copies?"
+      "removeTitle_other": "Remove {{count}} copies?",
+      "copyName": "Copy name",
+      "nameCopied": "{{name}} copied",
+      "shareScanPhoto": "Share scan photo",
+      "select": "Select",
+      "tagsDescription": "Choose a tag to add or remove it."
     },
     "viewOptions": "View options",
     "display": "Display",
@@ -1819,7 +1908,9 @@
       "sellPriceSaved": "Sell price saved.",
       "sellPriceSaveFailed": "Couldn't save the sell price. Try again.",
       "rulesModeHint": "The card follows your pricing rules from Buy and sell > Pricing."
-    }
+    },
+    "previousCard": "Previous",
+    "nextCard": "Next"
   },
   "reviewGrid": {
     "title": "Review cards",
@@ -3177,7 +3268,34 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans.",
     "private": "Private",
     "privateLabel": "Private location",
-    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
+    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs.",
+    "labels": {
+      "title": "Storage labels",
+      "description": "Print QR labels for your boxes and binders. Scan one with the MAULT app to open that location's cards.",
+      "print": "Print labels",
+      "kindLabel": "What to print",
+      "kinds": {
+        "labels": "Labels",
+        "batchDividers": "Batch dividers"
+      },
+      "locations_one": "{{count}} location selected",
+      "locations_other": "{{count}} locations selected",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
+      "dividers": {
+        "formDescription": "Card-width dividers, one per batch, that stand taller than your cards so the batch shows above them.",
+        "printTip": "Print on Letter cardstock at 100% scale (actual size) with margins set to None. Cut along the corner marks. The dashed line marks the top of your cards.",
+        "slotRange": "Slots {{first}} to {{last}}",
+        "skipped_one": "{{names}} has no capacity or batch size, so it gets no batch dividers.",
+        "skipped_other": "{{count}} locations have no capacity or batch size, so they get no batch dividers: {{names}}",
+        "truncated": "Showing the first {{shown}} of {{total}} dividers. Select fewer locations to print the rest.",
+        "customLabel": "Custom dividers",
+        "customPlaceholder": "Commons\nRares\nTrade binder",
+        "customDescription": "One divider per line. Each prints once for every selected location, before its batch dividers, or on its own when no location is selected.",
+        "batchTitle": "Batch {{batch}}",
+        "showLocationName": "Show location name under the label"
+      }
+    }
   },
   "settings": {
     "pushNotifications": {
@@ -4890,6 +5008,16 @@
       "yes": "Yes, {{marketplace}}",
       "no": "No, just export",
       "back": "Choose another format"
+    },
+    "done": {
+      "title_one": "{{count}} card exported",
+      "title_other": "{{count}} cards exported",
+      "description_one": "Move the card into a storage location so you can find it later, delete it from the collection, or leave it where it is.",
+      "description_other": "Move the {{count}} cards into a storage location so you can find them later, delete them from the collection, or leave them where they are.",
+      "keep_one": "Leave it where it is",
+      "keep_other": "Leave them where they are",
+      "delete_one": "Delete card",
+      "delete_other": "Delete {{count}} cards"
     }
   },
   "alerts": {
@@ -5209,7 +5337,12 @@
       "match": "Match",
       "otherMatches": "Other matches",
       "searchForCard": "Search for the right card"
-    }
+    },
+    "choosePhotos": "Choose photos",
+    "openPhotoFailed": "Couldn't open the photo. Try again.",
+    "skipPhoto": "Next photo",
+    "photosLeft_one": "{{count}} more photo to go",
+    "photosLeft_other": "{{count}} more photos to go"
   },
   "admin": {
     "title": "Admin",
@@ -9041,5 +9174,35 @@
   "dayPicker": {
     "choose": "Choose",
     "cancel": "Cancel"
+  },
+  "quickAdd": {
+    "button": "Quick add",
+    "title": "Quick add cards",
+    "description": "Type a card and tap Return to add it. The field clears right away, so you can keep going.",
+    "searchLabel": "Card to add",
+    "placeholder": "4x Lightning Bolt (m10) 146 *f*",
+    "syntaxHint": "Start with a quantity (4x), add a set code in brackets (m10) and a collector number, or *f* for foil. Return adds the top result, or tap the printing you want.",
+    "collection": "Collection",
+    "location": "Storage location",
+    "noLocation": "No location",
+    "condition": "Condition",
+    "foil": "Foil",
+    "noCollections": "Create a collection first to add cards to it.",
+    "noCollectorNumberMatch": "No printing with collector number {{number}} matches.",
+    "logTitle": "Added this session",
+    "logEmpty": "Cards you add show up here, so you can undo a mistake.",
+    "status": {
+      "saving": "Adding...",
+      "failed": "Not added",
+      "undoing": "Undoing...",
+      "undone": "Undone"
+    },
+    "undo": "Undo",
+    "undoLabel": "Undo adding {{count}}x {{name}}",
+    "undoFailed": "Couldn't undo. Try again.",
+    "addedAnnouncement_one": "Added {{name}}",
+    "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
+    "failedAnnouncement": "Couldn't add {{name}}",
+    "undoneAnnouncement": "Removed {{name}} again"
   }
 }

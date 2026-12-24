@@ -1110,7 +1110,9 @@
         "notSaved": "Not saved",
         "removed": "Removed",
         "inPile": "In pile"
-      }
+      },
+      "mark": "Mark",
+      "markHint": "Set the condition and finish of this card"
     },
     "sessionBar": {
       "cards_one": "{{count}} card",
@@ -1214,6 +1216,22 @@
       "description": "Tap the camera to add another copy, or show the next card.",
       "action": "Add copy",
       "tapArea": "Add another copy of {{name}}"
+    },
+    "stats": {
+      "title": "Session stats",
+      "cards": "Cards",
+      "value": "Value",
+      "pace": "Cards / hr",
+      "unique": "Unique",
+      "unmatched": "Not matched",
+      "duration": "Scanning time",
+      "topCards": "Most valuable",
+      "openSummary": "Session summary",
+      "done": "Done"
+    },
+    "bins": {
+      "fullest": "Bin {{bin}} is {{percent}}% full",
+      "description": "Tap a bin to empty it."
     }
   },
   "mobileSorter": {

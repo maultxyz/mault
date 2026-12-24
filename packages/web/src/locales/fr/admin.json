@@ -1510,6 +1510,10 @@
       "mobileSellingTools": {
         "name": "Outils de vente sur téléphone",
         "description": "Application et web mobile : attribuer, imprimer, réallouer, annuler ou supprimer plusieurs prélèvements à la fois, modifier un prélèvement, partager sa fiche de prélèvement, consulter le rapport d'équipe et le journal d'activité, rechercher dans les échanges et prélever toutes les réservations ensemble. L'application reçoit aussi l'import de prélèvements par fichier, le tri par commande, les reçus d'achat, l'export des ventes avec dates personnalisées et le graphique de valeur du stock."
+      },
+      "mobileScanTools": {
+        "name": "Outils de scan et de cartes sur téléphone",
+        "description": "Application mobile et web mobile : statistiques de session en direct avec un résumé, niveaux des bacs pendant le scan et ajout rapide. L'application mobile reçoit aussi un avertissement quand beaucoup de cartes ne sont pas reconnues, le choix de photos pour le scan par lot, une étape après l'export, la correction des lignes d'import, les boutons précédent et suivant sur les détails d'une carte, plus d'actions à l'appui long et l'impression d'étiquettes de rangement. Marquer le dernier scan demande aussi cette fonctionnalité."
       }
     },
     "rolloutAge": {

@@ -10,6 +10,7 @@ import type {
   ScanSaveState,
   ScanSessionSummary,
   OcrRegionReadouts,
+  BinFillLevel,
 } from "@magic-vault/shared";
 import type { CAMERA_IMAGE_CONTROL_KEYS } from "@/lib/constants/scanner";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
@@ -426,6 +427,32 @@ export interface MobileScanResultPanelProps {
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
   cardDetailsPath: string | null;
+  marking?: MobileScanMarking;
+}
+
+export interface MobileScanMarking {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMark: (mark: ScanCardMark) => void;
+}
+
+export interface MobileScanMarkRowProps {
+  entry: SessionScanEntry & { card: PlayingCardWithDistance };
+  foilOptions: string[];
+  onMark: (mark: ScanCardMark) => void;
+}
+
+export interface MobileScanMarkChipProps {
+  label: string;
+  accessibleName?: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export interface MobileSessionStatsProps {
+  entries: SessionScanEntry[];
+  gameKey: string | null;
+  collectionName: string;
 }
 
 export interface SwipeToDismissPointerStart {
@@ -888,13 +915,6 @@ export interface ScanStats {
   nonFoilCount: number;
 }
 
-export interface BinFillLevel {
-  binNumber: number;
-  count: number;
-  capacity: number | null;
-  percent: number;
-}
-
 export interface BinCardCounts {
   counts: Map<number, number>;
   storageBatchStarts: Map<number, number[]>;
@@ -919,8 +939,6 @@ export interface PendingBinCard {
   savedAt: number | null;
 }
 
-export type BinLevelStatus = "normal" | "warning" | "full";
-
 export interface LastRoutedBin {
   binNumber: number;
   at: number;
@@ -943,12 +961,6 @@ export interface BinLevelCellProps {
 
 export interface BinLevelGridProps {
   className?: string;
-}
-
-export interface BinLevelSummary {
-  totalCards: number;
-  fullest: BinFillLevel | null;
-  needsEmptying: number;
 }
 
 export interface SerialRecoveryMark {
@@ -1187,6 +1199,7 @@ export interface MobileSessionScansSheetProps {
   collectionGuid: string | undefined;
   catalogGameKey: string | null;
   entries: SessionScanEntry[];
+  collectionName: string;
 }
 
 export interface UnmatchedDiagnosticsDetailsProps {

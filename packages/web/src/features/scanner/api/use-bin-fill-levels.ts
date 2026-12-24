@@ -1,7 +1,6 @@
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useComputedBinFillLevels } from "@/features/scanner/api/use-computed-bin-fill-levels";
-import type { BinFillLevel } from "@/lib/interfaces/scanner";
-import { binFillDisplayCapacity } from "@magic-vault/shared";
+import { binFillDisplayCapacity, type BinFillLevel } from "@magic-vault/shared";
 import { useMemo } from "react";
 
 export function useBinFillLevels(): BinFillLevel[] {

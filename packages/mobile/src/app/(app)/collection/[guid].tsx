@@ -1,4 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { rememberListedCards } from "@/features/cards/lib/card-neighbours-store";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlurView } from "expo-blur";
@@ -236,6 +238,9 @@ export default function CollectionScreen() {
   );
 
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.items) ?? [], [cards.data]);
+  const hasScanTools = useMobileScanToolsEnabled();
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
   const scanIdPages = useMemo(
     () => cards.data?.pages.map((page) => page.items.map((item) => item.scanId)) ?? [],
     [cards.data],
@@ -380,8 +385,13 @@ export default function CollectionScreen() {
   );
 
   const openCard = useCallback(
-    (scanId: string) => router.push({ pathname: "/card/[scanId]", params: { scanId, guid } }),
-    [guid],
+    (scanId: string) => {
+      if (hasScanTools) {
+        rememberListedCards(itemsRef.current.map((item) => ({ scanId: item.scanId, collectionGuid: guid })));
+      }
+      router.push({ pathname: "/card/[scanId]", params: { scanId, guid, ...(hasScanTools ? { list: "1" } : {}) } });
+    },
+    [guid, hasScanTools],
   );
   const prefetchCard = useCallback(
     (scanId: string) => prefetchCollectionCard(guid, scanId),
@@ -807,6 +817,10 @@ export default function CollectionScreen() {
         entry={actionsEntry}
         collectionGuid={guid}
         foilOptions={foilOptions}
+        onSelect={(entry) => {
+          selection.startSelecting();
+          toggleSelectedEntry(entry);
+        }}
         onClose={() => setActionsEntry(null)}
       />
       <UnmatchedScanActionsSheet

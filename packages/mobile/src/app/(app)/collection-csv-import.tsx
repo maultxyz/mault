@@ -5,6 +5,9 @@ import {
   parseCollectionCsv,
   type DeckLinkImportFailure,
   type DeckLinkImportRequest,
+  fixCollectionCsvRow,
+  type CollectionCsvUnmatchedRow,
+  type PlayingCard,
 } from "@magic-vault/shared";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +24,10 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
+import { Sheet } from "@/components/ui/sheet";
+import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-provider";
 import { TextField } from "@/components/ui/text-field";
@@ -54,6 +61,16 @@ export default function CollectionCsvImportScreen() {
     },
   });
   const previewResult = preview.data;
+  const hasScanTools = useMobileScanToolsEnabled();
+  const [fixingRow, setFixingRow] = useState<CollectionCsvUnmatchedRow | null>(null);
+  const canFixRows = hasScanTools && !preview.isPending && !importRows.isPending;
+  const fixRow = (card: PlayingCard) => {
+    if (!file || !fixingRow) return;
+    const parsed = { ...file.parsed, rows: fixCollectionCsvRow(file.parsed.rows, fixingRow.lineNumber, card) };
+    setFile({ ...file, parsed });
+    setFixingRow(null);
+    preview.mutate(parsed);
+  };
   const deckLinkForm = useForm<DeckLinkImportRequest>({
     resolver: zodResolver(deckLinkImportRequestSchema),
     defaultValues: { url: "" },
@@ -190,11 +207,13 @@ export default function CollectionCsvImportScreen() {
                         <Callout
                           tone="warning"
                           title={t("collections.importCsv.unmatchedTitle", { count: previewResult.unmatchedRowCount })}
+                          description={hasScanTools ? t("collections.importCsv.fixHint") : undefined}
                         />
                         <ListGroup>
                           {previewResult.unmatchedRows.map((row) => (
                             <ListRow
                               key={row.lineNumber}
+                              onPress={canFixRows ? () => setFixingRow(row) : undefined}
                               title={row.name}
                               subtitle={t("collections.importCsv.unmatchedLine", {
                                 line: row.lineNumber,
@@ -213,6 +232,22 @@ export default function CollectionCsvImportScreen() {
           </View>
         ) : null}
       </PinnedActionsLayout>
+      <Sheet
+        visible={!!fixingRow}
+        onClose={() => setFixingRow(null)}
+        title={t("collections.importCsv.fixTitle")}
+        description={fixingRow?.name}
+        maxHeightRatio={BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO}
+      >
+        {fixingRow ? (
+          <CardCorrectionSearch
+            key={fixingRow.lineNumber}
+            scope={{ collectionGuid: guid }}
+            initialQuery={fixingRow.name}
+            onSelect={fixRow}
+          />
+        ) : null}
+      </Sheet>
     </View>
   );
 }
