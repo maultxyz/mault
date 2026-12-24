@@ -3,12 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { PricingAutoRepriceSwitch } from "@/features/business/components/pricing-auto-reprice-switch";
+import { PricingRulesHowItWorks } from "@/features/business/components/pricing-rules-how-it-works";
 import { PricingRuleSummaryText } from "@/features/business/components/pricing-rule-summary";
 import { RepriceDialog } from "@/features/business/components/reprice-dialog";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   PRICING_RULE_NEW_ID,
-  PRICING_RULES_HOW_IT_WORKS_STEPS,
   pricingRulePath,
   REPRICE_ALL_INVENTORY_SCOPE,
 } from "@/lib/constants/business";
@@ -52,19 +53,7 @@ export function PricingRulesSettings({
 
   return (
     <div className="flex flex-col gap-4 md:gap-3">
-      <ol className="grid gap-2 text-sm md:grid-cols-3" aria-label={t("pricingRules.howItWorks.title")}>
-        {PRICING_RULES_HOW_IT_WORKS_STEPS.map((step, index) => (
-          <li key={step} className="flex gap-2 rounded-lg bg-foreground/6 p-3">
-            <span
-              aria-hidden="true"
-              className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-            >
-              {index + 1}
-            </span>
-            <span>{t(`pricingRules.howItWorks.${step}`)}</span>
-          </li>
-        ))}
-      </ol>
+      <PricingRulesHowItWorks />
       {rulesChanged && !hasUnsavedChanges && (
         <Callout
           variant="warning"
@@ -187,29 +176,7 @@ export function PricingRulesSettings({
           )}
         </div>
       )}
-      <Controller
-        control={control}
-        name="sell.autoRepriceAfterPriceSync"
-        render={({ field }) => (
-          <div className="flex items-start gap-3" data-tour="pricing-rules-auto-reprice">
-            <Switch
-              id="pricing-rules-auto-reprice"
-              checked={field.value}
-              disabled={disabled}
-              onCheckedChange={field.onChange}
-              aria-describedby="pricing-rules-auto-reprice-hint"
-            />
-            <div className="flex flex-col gap-0.5">
-              <label htmlFor="pricing-rules-auto-reprice" className="text-control font-medium">
-                {t("pricingRules.autoReprice")}
-              </label>
-              <p id="pricing-rules-auto-reprice-hint" className="text-xs text-foreground/70">
-                {t("pricingRules.autoRepriceHint")}
-              </p>
-            </div>
-          </div>
-        )}
-      />
+      <PricingAutoRepriceSwitch control={control} disabled={disabled} />
       {access?.canManageSettings && (
         <div className="flex flex-col gap-1">
           <div>

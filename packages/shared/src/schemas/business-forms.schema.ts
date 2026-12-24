@@ -21,6 +21,8 @@ import {
 import { BULK_SCAN_IDS_MAX, LIST_SELL_PRICES_MAX_SCAN_IDS } from "../constants/collection-cards.constant";
 import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { formValidationMessage } from "../form-validation";
+import { priceWarningSettingsSchema } from "./price-warnings.schema";
+import { marketplacePricingSchema } from "./marketplace-pricing.schema";
 import { pricingRuleSchema, pricingRulesSchema } from "./pricing-rules.schema";
 import { normalizePickListEntries, parseDecklist } from "../pick-list";
 
@@ -39,20 +41,24 @@ export const sellPriceConfigSchema = z.object({
   rules: pricingRulesSchema,
   fallbackRule: pricingRuleSchema,
   autoRepriceAfterPriceSync: z.boolean(),
+  priceWarnings: priceWarningSettingsSchema,
+  marketplaces: marketplacePricingSchema,
+});
+
+export const buylistConfigDraftSchema = z.object({
+  minCardValue: businessMoneySchema,
+  tiers: z
+    .array(z.object({ minPrice: businessMoneySchema, percent: buylistPercentSchema(BUYLIST_PERCENT_MAX) }))
+    .min(1, formValidationMessage("tiersRequired"))
+    .max(BUYLIST_TIERS_MAX, formValidationMessage("tooManyTiers", { max: BUYLIST_TIERS_MAX })),
+  bulkThreshold: businessMoneySchema,
+  bulkOffer: businessMoneySchema,
+  creditBonusPercent: buylistPercentSchema(BUYLIST_CREDIT_BONUS_MAX),
 });
 
 export const businessSettingsDraftSchema = z.object({
   sell: sellPriceConfigSchema,
-  buylist: z.object({
-    minCardValue: businessMoneySchema,
-    tiers: z
-      .array(z.object({ minPrice: businessMoneySchema, percent: buylistPercentSchema(BUYLIST_PERCENT_MAX) }))
-      .min(1, formValidationMessage("tiersRequired"))
-      .max(BUYLIST_TIERS_MAX, formValidationMessage("tooManyTiers", { max: BUYLIST_TIERS_MAX })),
-    bulkThreshold: businessMoneySchema,
-    bulkOffer: businessMoneySchema,
-    creditBonusPercent: buylistPercentSchema(BUYLIST_CREDIT_BONUS_MAX),
-  }),
+  buylist: buylistConfigDraftSchema,
   permissions: z.object(
     Object.fromEntries(BUSINESS_PERMISSION_KEYS.map((key) => [key, z.boolean()])) as Record<
       (typeof BUSINESS_PERMISSION_KEYS)[number],

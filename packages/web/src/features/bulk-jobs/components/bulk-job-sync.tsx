@@ -1,4 +1,6 @@
 import { bulkJobsKeys, retryBulkJob } from "@/features/bulk-jobs/api/bulk-jobs";
+import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
+import { bulkJobPath } from "@/features/bulk-jobs/lib/bulk-job-path";
 import {
   forgetBulkJobStartedHere,
   subscribeToQueuedBulkJobs,
@@ -8,13 +10,16 @@ import { businessKeys } from "@/features/business/api/business";
 import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import { storageLocationKeys } from "@/features/storage/api/storage-locations";
 import { useAppStreamSource } from "@/lib/app-stream";
-import { intakeLotPath } from "@/lib/constants/business";
+import { useAuthSession } from "@/lib/auth";
+import { REPRICE_UNDO_TOAST_DURATION_MS } from "@/lib/constants/business";
 import { toast } from "@/lib/toast";
 import {
   BULK_JOB_PROGRESS_EVENT,
   bulkJobLabel,
   bulkJobsWithEvent,
+  finishedBulkJobCount,
   isIntakeBulkJob,
+  isPricingBulkJob,
   lotsWithBulkJobEvent,
   overviewWithBulkJobEvent,
   type BulkJob,
@@ -50,7 +55,7 @@ function patchBusinessCaches(queryClient: QueryClient, event: BulkJobProgressEve
 function refreshAfterBulkJob(queryClient: QueryClient, job: BulkJob) {
   void queryClient.invalidateQueries({ queryKey: collectionCardsKeys.root() });
   void queryClient.invalidateQueries({ queryKey: storageLocationKeys.root() });
-  if (isIntakeBulkJob(job)) {
+  if (isIntakeBulkJob(job) || isPricingBulkJob(job)) {
     void queryClient.invalidateQueries({ queryKey: businessKeys.root() });
   }
 }
@@ -60,6 +65,9 @@ export function BulkJobSync() {
   const queryClient = useQueryClient();
   const eventSource = useAppStreamSource();
   const navigate = useNavigate();
+  const { mutate: undoReprice } = useUndoReprice();
+  const { data: session } = useAuthSession();
+  const userId = session?.user?.id ?? null;
 
   useEffect(
     () =>
@@ -84,16 +92,34 @@ export function BulkJobSync() {
       );
       if (isIntakeBulkJob(job)) patchBusinessCaches(queryClient, event);
       if (outcome === "progress") return;
-      if (outcome === "finished") refreshAfterBulkJob(queryClient, job);
-      if (!wasBulkJobStartedHere(job.guid)) return;
+      if (outcome === "finished") {
+        refreshAfterBulkJob(queryClient, job);
+        void queryClient.invalidateQueries({ queryKey: bulkJobsKeys.notices() });
+      }
+      const isStartedByUser = userId !== null && job.startedByUserId === userId;
+      if (!isStartedByUser && !wasBulkJobStartedHere(job.guid)) return;
       const names = { name: job.subjectName, target: job.targetName ?? "" };
       if (outcome === "finished") {
         forgetBulkJobStartedHere(job.guid);
+        const count = finishedBulkJobCount(job);
+        const path = bulkJobPath(job);
+        const open = path ? { label: t("bulkJobs.open"), onClick: () => navigate(path) } : undefined;
+        const { undoRunId } = job;
         toast.success(t(`bulkJobs.finished.${bulkJobLabel(job)}`, names), {
-          description: t("bulkJobs.finishedDescription", { count: job.totalCount }),
-          action: isIntakeBulkJob(job)
-            ? { label: t("bulkJobs.open"), onClick: () => navigate(intakeLotPath(job.subjectGuid)) }
-            : undefined,
+          description: t(
+            job.kind === "reprice" ? "bulkJobs.tray.pricesChanged" : "bulkJobs.finishedDescription",
+            { count },
+          ),
+          ...(undoRunId
+            ? {
+                duration: REPRICE_UNDO_TOAST_DURATION_MS,
+                action: {
+                  label: t("bulkJobs.tray.undo"),
+                  onClick: () => undoReprice({ runId: undoRunId, changedCount: count }),
+                },
+                cancel: open,
+              }
+            : { action: open }),
         });
         return;
       }
@@ -104,7 +130,7 @@ export function BulkJobSync() {
     };
     eventSource.addEventListener(BULK_JOB_PROGRESS_EVENT, handle);
     return () => eventSource.removeEventListener(BULK_JOB_PROGRESS_EVENT, handle);
-  }, [eventSource, navigate, queryClient, t]);
+  }, [eventSource, navigate, queryClient, t, undoReprice, userId]);
 
   return null;
 }

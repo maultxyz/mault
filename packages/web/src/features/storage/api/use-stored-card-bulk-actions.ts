@@ -194,9 +194,11 @@ export function useStoredCardBulkActions() {
           toast.error(result.message ?? t("toasts.failed"));
           return false;
         }
-        toast.success(
-          t("pickList.toasts.removed", { count: result.data.removed }),
-        );
+        if (!result.data.queuedJob) {
+          toast.success(
+            t("pickList.toasts.removed", { count: result.data.removed }),
+          );
+        }
         return true;
       } catch (error) {
         console.error("Failed to remove stored cards:", error);

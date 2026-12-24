@@ -1914,7 +1914,6 @@
       "emptyTitle": "Vider le bac {{number}}",
       "emptyDescription": "Choisis où sont rangées les cartes que tu as retirées.",
       "noLocation": "Ne pas les ranger dans un emplacement",
-
       "moveToCollection": "Déplacer les cartes vers cette collection",
       "claimedLocation": "{{name}} (emplacement de ce bac)",
       "emptyAll": "Vider tous les bacs",
@@ -2009,11 +2008,8 @@
     "datePlaceholder": "AAAA-MM-JJ",
     "needCatchAll": "Au moins un bac doit être un bac fourre-tout. Fais d'abord d'un autre bac le bac fourre-tout.",
     "overflowNone": "Pas de débordement",
-
     "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
-
     "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
-
     "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
     "overflowTargetNotice_one": "Ce bac est le débordement du bac {{bins}}. Les cartes arrivent ici quand ce bac est plein, il ne peut donc pas avoir ses propres règles.",
@@ -3203,6 +3199,14 @@
         "autoReprice": {
           "title": "Recalcul automatique",
           "description": "Le recalcul automatique modifie vos prix de vente après la mise à jour nocturne des prix."
+        },
+        "priceWarnings": {
+          "title": "Alertes de prix",
+          "description": "Le prix de cartes varie au-delà de la limite fixée pour votre boutique."
+        },
+        "backgroundTasks": {
+          "title": "Tâches en arrière-plan",
+          "description": "Une grande opération que vous avez lancée, comme un recalcul des prix ou une importation, se termine ou s'interrompt."
         }
       }
     },
@@ -4627,7 +4631,9 @@
         "automatic": "Automatique",
         "chromeExtension": "Extension Chrome",
         "fileImport": "Import du fichier de commandes sur le web",
-        "byHand": "Liste ici et dans l'extension Chrome"
+        "byHand": "Liste ici et dans l'extension Chrome",
+        "csvExport": "Export CSV",
+        "checklist": "Liste ici"
       },
       "lastSucceeded": "Fait le {{date}}",
       "lastFailed": "Échec le {{date}}",
@@ -4831,7 +4837,15 @@
     "failed": "Impossible d'exporter les cartes",
     "exporting": "Export en cours",
     "builtInFormats": "Intégrés",
-    "customFormats": "Personnalisés"
+    "customFormats": "Personnalisés",
+    "listing": {
+      "title": "Cet export est-il destiné à une place de marché ?",
+      "description_one": "Choisis la place de marché et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
+      "description_other": "Choisis la place de marché et ces {{count}} cartes y seront marquées comme en vente. Tu peux retirer l'étiquette plus tard.",
+      "yes": "Oui, {{marketplace}}",
+      "no": "Non, exporter seulement",
+      "back": "Choisir un autre format"
+    }
   },
   "alerts": {
     "title": "Notifications",
@@ -4929,7 +4943,8 @@
     "pricingInputsRequired": "Choisissez un prix de départ.",
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
-    "ruleOutputRequired": "Choisis un son ou allume les lumières."
+    "ruleOutputRequired": "Choisis un son ou allume les lumières.",
+    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -4941,6 +4956,7 @@
       "corrected": "Corrigée",
       "listedOnTcgplayer": "En vente sur TCGplayer",
       "listedOnManapool": "En vente sur Mana Pool",
+      "listedOnCardmarket": "En vente sur Cardmarket",
       "readyToList": "Prête à mettre en vente"
     }
   },
@@ -5152,6 +5168,11 @@
     "title": "Admin",
     "subtitle": "Outils de la plateforme pour l'équipe.",
     "entrySubtitle": "Cartes, utilisateurs, offres et plus",
+    "groups": {
+      "content": "Cartes et sons",
+      "accounts": "Comptes",
+      "messages": "Messages et liens"
+    },
     "sections": {
       "cards": {
         "title": "Cartes et jeux",
@@ -5774,6 +5795,10 @@
           "sync_cancel": {
             "label": "Annuler la synchro",
             "description": "Arrête la synchronisation en cours."
+          },
+          "prices_synced": {
+            "label": "Signaler de nouveaux prix",
+            "description": "Indique au serveur que de nouveaux prix du marché sont arrivés, pour qu'il lance le recalcul nocturne et les alertes de prix."
           }
         },
         "revokeConfirmTitle": "Révoquer « {{name}} » ?",
@@ -6701,6 +6726,7 @@
           "busy": "Un autre envoi ou retrait {{marketplace}} est déjà en cours. Réessaie quand il sera terminé."
         },
         "pricingToolHint": "Envoie les prix {{marketplace}} avec Mettre à jour les prix modifiés dans le Mault Pricing Tool.",
+        "csvExportHint": "Exporte à nouveau ces cartes pour {{marketplace}} afin d'envoyer les nouveaux prix.",
         "copies_one": "({{count}} exemplaire)",
         "copies_other": "({{count}} exemplaires)",
         "notRecorded": "Non enregistré",
@@ -7297,7 +7323,7 @@
       "off": "Désactivée",
       "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
       "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque passage apparaît dans l'activité.",
-      "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
+      "changedSinceReprice": "Vos règles ou réglages de prix ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
       "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
       "reprice": "Recalculer les prix du stock",
       "saveFirst": "Enregistrez vos modifications avant de recalculer les prix.",
@@ -7450,6 +7476,36 @@
       "loadFailed": "Impossible de charger les changements de prix",
       "loadMore": "Charger plus",
       "noAccess": "Seules les personnes autorisées à voir l'activité commerciale voient les changements de prix."
+    },
+    "priceWarnings": {
+      "heading": "Alertes de prix",
+      "description": "Cartes dont le prix a varié au-delà de votre limite depuis votre dernière vérification. Les plus gros écarts d'abord.",
+      "callout_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
+      "callout_other": "Le prix de {{count}} cartes a varié au-delà de votre limite.",
+      "showCards": "Voir les cartes",
+      "showAllChanges": "Tous les changements de prix",
+      "markReviewed": "Marquer comme vérifiée",
+      "markCardReviewed": "Marquer {{name}} comme vérifiée",
+      "markAllReviewed": "Tout marquer comme vérifié",
+      "reviewed_one": "{{count}} carte marquée comme vérifiée",
+      "reviewed_other": "{{count}} cartes marquées comme vérifiées",
+      "reviewFailed": "Impossible de marquer les cartes comme vérifiées",
+      "empty": "Aucune carte à vérifier",
+      "emptyDescription": "Les cartes apparaissent ici quand leur prix varie au-delà de votre limite.",
+      "sellPriceLine": "Prix de vente {{price}}",
+      "sellPriceFixedLine": "Prix de vente {{price}}, fixé à la main",
+      "settings": {
+        "heading": "Alertes de prix",
+        "description": "Soyez prévenu quand le prix d'une carte bouge beaucoup, pour le vérifier avant la vente.",
+        "enable": "M'alerter des gros changements de prix",
+        "enableHint": "Les prix sont vérifiés après chaque mise à jour nocturne. Une alerte s'affiche ici et dans vos notifications. Pour une notification push sur votre téléphone, activez Alertes de prix dans les réglages de notifications de l'app.",
+        "percent": "Variation d'au moins (%)",
+        "amount": "Variation d'au moins ({{currency}})",
+        "minPrice": "Ignorer les cartes sous ({{currency}})",
+        "limitsHint": "Indiquez une limite ou les deux. Avec les deux, il suffit qu'une carte en atteigne une. La variation est mesurée depuis le dernier prix vérifié, pour le prix du marché et pour le prix de vente fixé par vos règles."
+      },
+      "marketLine": "Marché {{price}}",
+      "loadFailed": "Impossible de charger les alertes de prix"
     }
   },
   "machines": {
@@ -7984,7 +8040,7 @@
     "failed": "{{processed}} cartes sur {{total}} étaient traitées avant l'interruption. Réessayez pour terminer le reste. Les cartes déjà traitées le restent.",
     "retry": "Réessayer",
     "retryFailed": "Impossible de relancer. Réessayez.",
-    "started": "En cours en arrière-plan",
+    "started": "Ajouté à la file d'attente",
     "startedDescription_one": "{{count}} carte. Vous serez prévenu à la fin.",
     "startedDescription_other": "{{count}} cartes. Vous serez prévenu à la fin.",
     "finishedDescription_one": "{{count}} carte traitée.",
@@ -8005,7 +8061,11 @@
       "acceptReview": "Acceptation des vérifications dans {{name}}",
       "remove": "Retrait des cartes de {{name}}",
       "collectionToLocation": "Rangement de {{target}} dans {{name}}",
-      "cardsToLocation": "Rangement des cartes dans {{name}}"
+      "cardsToLocation": "Rangement des cartes dans {{name}}",
+      "cardsFromLocation": "Sortie des cartes du rangement",
+      "csvImport": "Importation de cartes dans {{name}}",
+      "reprice": "Recalcul de vos prix",
+      "repriceUndo": "Annulation d'un recalcul des prix"
     },
     "running": {
       "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
@@ -8018,7 +8078,11 @@
       "acceptReview": "Acceptation des vérifications dans {{name}} : {{percent}} %",
       "remove": "Retrait des cartes de {{name}} : {{percent}} %",
       "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
-      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %"
+      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
+      "cardsFromLocation": "Sortie des cartes : {{percent}} %",
+      "csvImport": "Importation : {{percent}} %",
+      "reprice": "Recalcul des prix : {{percent}} %",
+      "repriceUndo": "Annulation du recalcul : {{percent}} %"
     },
     "status": {
       "intakeAccept": "Finalisation : {{percent}} %",
@@ -8031,7 +8095,11 @@
       "acceptReview": "Mise à jour : {{percent}} %",
       "remove": "Retrait : {{percent}} %",
       "collectionToLocation": "Rangement : {{percent}} %",
-      "cardsToLocation": "Rangement : {{percent}} %"
+      "cardsToLocation": "Rangement : {{percent}} %",
+      "cardsFromLocation": "Retrait : {{percent}} %",
+      "csvImport": "Importation : {{percent}} %",
+      "reprice": "Recalcul : {{percent}} %",
+      "repriceUndo": "Annulation : {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
@@ -8044,7 +8112,11 @@
       "acceptReview": "Marquage des cartes sélectionnées comme vérifiées.",
       "remove": "Retrait des cartes sélectionnées.",
       "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
-      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan."
+      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
+      "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
+      "csvImport": "Ajout des cartes de votre importation.",
+      "reprice": "Application de vos règles de prix à chaque carte.",
+      "repriceUndo": "Rétablissement des prix d'avant le recalcul."
     },
     "finished": {
       "intakeAccept": "Entrée de stock pour {{name}} terminée",
@@ -8057,7 +8129,27 @@
       "acceptReview": "Vérifications acceptées dans {{name}}",
       "remove": "Cartes retirées de {{name}}",
       "collectionToLocation": "{{target}} rangée dans {{name}}",
-      "cardsToLocation": "Cartes rangées dans {{name}}"
+      "cardsToLocation": "Cartes rangées dans {{name}}",
+      "cardsFromLocation": "Cartes sorties du rangement",
+      "csvImport": "Cartes importées dans {{name}}",
+      "reprice": "Recalcul des prix terminé",
+      "repriceUndo": "Recalcul des prix annulé"
+    },
+    "tray": {
+      "heading": "En arrière-plan",
+      "waiting": "En attente de son tour",
+      "waitingFor": "En attente : {{task}}",
+      "dismiss": "Masquer",
+      "dismissFor": "Masquer : {{task}}",
+      "dismissFailed": "Impossible de masquer. Réessayez.",
+      "retryFor": "Réessayer : {{task}}",
+      "openFor": "Ouvrir : {{task}}",
+      "undo": "Annuler le recalcul",
+      "undone_one": "Recalcul annulé. {{count}} prix est redevenu comme avant.",
+      "undone_other": "Recalcul annulé. {{count}} prix sont redevenus comme avant.",
+      "undoFailed": "Impossible d'annuler le recalcul. Réessayez.",
+      "pricesChanged_one": "{{count}} prix modifié.",
+      "pricesChanged_other": "{{count}} prix modifiés."
     }
   },
   "lookingFor": {

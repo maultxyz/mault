@@ -3,6 +3,7 @@ import { AppProviders } from "@/app/providers";
 import { AppHotkeys } from "@/components/app-hotkeys";
 import { AppNav } from "@/components/app-nav";
 import { AppTopBar } from "@/components/app-top-bar";
+import { AppVersion } from "@/components/app-version";
 import { AlertStack } from "@/components/alert-stack";
 import { EnvBanner } from "@/components/env-banner";
 import { SeasonalAccent, SeasonalGarlandStrip } from "@/components/seasonal-decor";
@@ -155,7 +156,7 @@ export default function AppLayout() {
               <FooterDivider />
               <div className="flex items-center gap-2">
                 <SeasonalAccent className="size-3.5" />
-                <span className="text-foreground/70">v{__APP_VERSION__}</span>
+                <AppVersion />
                 <EnvBanner />
               </div>
             </div>

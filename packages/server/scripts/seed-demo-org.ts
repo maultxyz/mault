@@ -5,10 +5,12 @@
  *   pnpm seed:demo-org                                         # dry run: catalog check only
  *   pnpm seed:demo-org --owner-email <email>                   # dry run: also finds the org
  *   pnpm seed:demo-org --owner-email <email> --apply           # wipe and rebuild it
+ *   pnpm seed:demo-org --owner-email <email> --only-price-warnings --apply # add price warnings, keep everything else
  *
  * Options:
  *   --owner-email <email>  the demo account that owns the organization (required with --apply)
  *   --org-name <name>      exact organization name (default "Copper Lantern Games")
+ *   --only-price-warnings  only turn price warnings on and add some, nothing is wiped
  *   --apply                write to the database
  *
  * Everything the organization holds is deleted first (whole-org purge), then rebuilt with the
@@ -25,6 +27,7 @@ import { parseArgs } from "node:util";
 import {
   CARD_CONDITIONS,
   FEATURE_FLAG_KEYS,
+  type FeatureFlagKey,
   SCAN_RULE_MARKET_VALUE_USD_FIELD,
   cardPriceFor,
   detectedFoilFamily,
@@ -125,6 +128,7 @@ import {
 } from "../src/lib/constants/demo-org";
 import { CARD_API_USER_AGENT } from "../src/lib/constants/card-search";
 import { SCAN_OUTCOME_MATCHED, SCAN_OUTCOME_UNMATCHED } from "../src/lib/constants/scan-stats";
+import { createDemoPriceWarnings } from "../src/lib/demo-price-warnings";
 import { getOrCreateDevice } from "../src/lib/devices";
 import { hashGuestKey } from "../src/lib/guest-keys";
 import { loadOrderLineProductNames, withOrderLineNames } from "../src/lib/order-line-products";
@@ -199,6 +203,7 @@ const { values } = parseArgs({
   options: {
     "owner-email": { type: "string" },
     "org-name": { type: "string", default: DEMO_ORG_DEFAULT_NAME },
+    "only-price-warnings": { type: "boolean", default: false },
     apply: { type: "boolean", default: false },
   },
 });
@@ -584,11 +589,11 @@ async function wipeOrg(orgId: string): Promise<void> {
   await purgeOrgServerData(orgId);
 }
 
-async function enableFeatureFlags(orgId: string): Promise<string[]> {
+async function enableFeatureFlags(orgId: string, keys: readonly FeatureFlagKey[] = FEATURE_FLAG_KEYS): Promise<string[]> {
   const rows = await db.select().from(platformFeatureFlags);
   const rowsByKey = new Map(rows.map((row) => [row.key, row]));
   const changed: string[] = [];
-  for (const key of FEATURE_FLAG_KEYS) {
+  for (const key of keys) {
     const row = rowsByKey.get(key);
     if (row && row.rollout !== "off" && row.rollout !== "organizations") continue;
     if (row?.rollout === "organizations" && row.organizationIds.includes(orgId)) continue;
@@ -1210,6 +1215,18 @@ async function main() {
   if (demoOrg) console.log(`Organization id: ${demoOrg.orgId}`);
   else console.log("No --owner-email: skipping the organization lookup.");
 
+  if (values["only-price-warnings"]) {
+    if (!values.apply || !demoOrg) {
+      console.log("Dry run: nothing written. Add --owner-email <email> --apply to add the price warnings.");
+      return;
+    }
+    const warningCount = await db.transaction((tx) => createDemoPriceWarnings(tx, demoOrg.orgId));
+    await enableFeatureFlags(demoOrg.orgId, ["priceWarnings"]);
+    console.log(`Price warnings: ${warningCount}`);
+    console.log("The running API caches feature flags: clear caches on the admin Caches page, or restart it.");
+    return;
+  }
+
   const mtg = await loadCatalogByNames("mtg", DEMO_ORG_MTG_NAMES);
   const pokemon = await loadCatalogByNames("pokemon", DEMO_ORG_POKEMON_NAMES);
   const bulk = await loadBulkCatalog();
@@ -1272,6 +1289,7 @@ async function main() {
     const locations = await createStorage(tx, orgId, copies);
     const scans = await writeScanHistory(tx, orgId, ownerUserId, device.guid!, copies);
     const repriced = await writeSellConfigAndReprice(tx, orgId);
+    const priceWarnings = await createDemoPriceWarnings(tx, orgId);
     const heldGuids = await createOrders(tx, orgId, ownerUserId, copies);
     const sales = await createCardSales(tx, orgId, ownerUserId, [
       ...mtg.choices.map((choice) => ({ collectionKey: "magicSingles" as const, choice })),
@@ -1298,6 +1316,7 @@ async function main() {
       matchedScans: scans.matched,
       unmatchedScans: scans.unmatched,
       cardsRepriced: repriced,
+      priceWarnings,
       openPicks: DEMO_ORG_ORDERS.length,
       cardSales: sales,
       tradeOffers: trades,

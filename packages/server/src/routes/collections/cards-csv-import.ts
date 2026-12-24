@@ -3,7 +3,6 @@ import {
   COLLECTION_CSV_IMPORT_UNMATCHED_ROWS_MAX,
   collectionCsvImportRequestSchema,
   DEFAULT_CARD_CONDITION,
-  PRICE_SOURCE_FIELDS,
   pickedCardLanguage,
   type CollectionCsvImportResult,
   type PlayingCard,
@@ -12,7 +11,9 @@ import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { authQuery, db } from "../../db";
-import { collectionCards, collections, games } from "../../db/schema";
+import { collections, games } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { BulkJobStarter, isLargeBulkAction, runsQueuedOperations } from "../../lib/bulk-jobs/queue";
 import { findCatalogCardKeys } from "../../lib/card-catalog";
 import {
   findLanguagePrintings,
@@ -21,8 +22,13 @@ import {
 import { resolveCardSearchForGame } from "../../lib/card-search/resolve";
 import { searchCardsByIds } from "../../lib/card-search/stored-cards";
 import { resolveCollectionCsvRows } from "../../lib/collection-csv-import";
-import { COLLECTION_CSV_IMPORT_INSERT_BATCH_SIZE } from "../../lib/constants/collection-csv-import";
-import { findOpenIntakeLotId } from "../../lib/intake";
+import {
+  csvImportJobItems,
+  insertImportedCopies,
+  markCollectionImportedInto,
+} from "../../lib/collection-csv-import-job";
+import { pricingCurrency } from "../../lib/card-pricing";
+import type { CsvImportJobItem } from "../../lib/interfaces/bulk-jobs";
 import { loadOrgPricing } from "../../lib/price-source";
 import type { ResolvedCollectionCsvImport } from "../../lib/interfaces/collection-csv-import";
 import { savedCardCatalogKeys, slimSavedCardSnapshots } from "../../lib/saved-cards";
@@ -43,10 +49,10 @@ async function resolveImport(
   if (!parsed.success) {
     return c.json({ success: false, message: "Invalid import rows." }, 400);
   }
-  const { rows, includeMatchedRows } = parsed.data;
+  const { rows, includeMatchedRows, canRunInBackground } = parsed.data;
   const [collection] = await authQuery(c.get("jwtClaims"), (tx) =>
     tx
-      .select({ id: collections.id, lang: collections.lang, gameKey: games.key })
+      .select({ id: collections.id, name: collections.name, lang: collections.lang, gameKey: games.key })
       .from(collections)
       .innerJoin(games, eq(games.id, collections.gameId))
       .where(
@@ -113,6 +119,8 @@ async function resolveImport(
   }
   return {
     collectionId: collection.id,
+    collectionName: collection.name,
+    canRunInBackground,
     scope: { gameKey: collection.gameKey, lang: collection.lang },
     matched,
     result: {
@@ -149,7 +157,7 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
   .post("/:guid/cards/csv-import", requireAuth, requireOrg, async (c) => {
     const resolved = await resolveImport(c);
     if (resolved instanceof Response) return resolved;
-    const { collectionId, scope, matched, result } = resolved;
+    const { collectionId, collectionName, canRunInBackground, scope, matched, result } = resolved;
     if (matched.length === 0) return c.json({ success: true, data: result });
 
     const orgId = c.get("orgId");
@@ -168,49 +176,52 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
       ]),
     );
 
-    await authQuery(c.get("jwtClaims"), async (tx) => {
-      const intakeLotId = await findOpenIntakeLotId(tx, collectionId);
-      const scannedAt = new Date();
-      const currency = PRICE_SOURCE_FIELDS[(await loadOrgPricing(tx, orgId)).source].currency;
-      const values = matched.flatMap(({ row, card }) => {
-        const isFoil = row.isFoil ?? !!card.foilOnlyFoilType;
-        return Array.from({ length: row.quantity }, () => ({
-          guid: randomUUID(),
-          collectionId,
-          cardId: card.id,
-          card: snapshotByPrinting.get(printingKey(card)) ?? card,
-          scannedAt,
-          isFoil,
-          foilType: isFoil ? (card.foilOnlyFoilType ?? null) : null,
-          condition: row.condition ?? DEFAULT_CARD_CONDITION,
-          language: row.language ?? pickedCardLanguage(card),
-          isReviewed: true,
-          scannedByUserId: userId,
-          intakeLotId,
-          orgId,
-          ...(row.cost == null
-            ? {}
-            : intakeLotId
-              ? { intakeOffer: row.cost, intakeOfferCurrency: currency }
-              : { acquisitionCost: row.cost, acquisitionCurrency: currency, acquiredAt: scannedAt }),
-        }));
-      });
-      for (
-        let start = 0;
-        start < values.length;
-        start += COLLECTION_CSV_IMPORT_INSERT_BATCH_SIZE
-      ) {
-        await tx
-          .insert(collectionCards)
-          .values(values.slice(start, start + COLLECTION_CSV_IMPORT_INSERT_BATCH_SIZE));
-      }
-      await tx
-        .update(collections)
-        .set({ updatedAt: new Date() })
-        .where(eq(collections.id, collectionId));
+    const items: CsvImportJobItem[] = matched.map(({ row, card }) => {
+      const isFoil = row.isFoil ?? !!card.foilOnlyFoilType;
+      return {
+        quantity: row.quantity,
+        card: snapshotByPrinting.get(printingKey(card)) ?? card,
+        isFoil,
+        foilType: isFoil ? (card.foilOnlyFoilType ?? null) : null,
+        condition: row.condition ?? DEFAULT_CARD_CONDITION,
+        language: row.language ?? pickedCardLanguage(card),
+        cost: row.cost ?? null,
+      };
     });
+    const collectionGuid = c.req.param("guid");
+    const importedAt = new Date();
+    const inBackground =
+      isLargeBulkAction(result.matchedCopies) && (await runsQueuedOperations(c, canRunInBackground));
+    const jobs = new BulkJobStarter();
 
-    emitCollectionCardsChanged(orgId, c.req.param("guid"));
+    const queuedJob = await auditedQuery(c, async (tx) => {
+      const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
+      if (inBackground) {
+        return jobs.queue(tx, c, {
+          subjectGuid: randomUUID(),
+          subjectName: collectionName,
+          plan: {
+            kind: "csvImport",
+            collectionId,
+            collectionGuid,
+            copyCount: result.matchedCopies,
+            currency,
+            importedAt: importedAt.toISOString(),
+            items: csvImportJobItems(items),
+          },
+        });
+      }
+      await insertImportedCopies(tx, { orgId, userId, collectionId, currency, importedAt }, items);
+      await markCollectionImportedInto(tx, collectionId);
+      return null;
+    });
+    if (queuedJob) {
+      jobs.startAfterCommit();
+      const data: CollectionCsvImportResult = { ...result, queuedJob };
+      return c.json({ success: true, data });
+    }
+
+    emitCollectionCardsChanged(orgId, collectionGuid);
     return c.json({
       success: true,
       data: { ...result, importedCopies: result.matchedCopies },

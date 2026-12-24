@@ -13,6 +13,7 @@ export const tcgQuickShipAdapter: ExportAdapter = {
   filenameSlug: "tcg-quick-ship",
   groupBy: "card-foil",
   games: "all",
+  marketplace: "tcgplayer",
   usesTcgplayerSkus: true,
   listingPriceCurrency: "USD",
   exportsEachCopyInScanOrder: true,

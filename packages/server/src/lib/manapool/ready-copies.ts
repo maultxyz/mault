@@ -3,11 +3,11 @@ import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { loadAllCards } from "../../routes/collections/cards-query";
 import { notHeldByCardReservationsSql } from "../card-reservation-sql";
-import { loadCardSellPrices } from "../card-pricing";
 import { MANAPOOL_GAME_KEY, MANAPOOL_LISTING_CURRENCY } from "../constants/manapool";
 import type { ManapoolCopy, ManapoolListedCopies, ManapoolReadyCopies } from "../interfaces/manapool";
 import { businessCardSql, inventoryCardSql } from "../inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "../marketplace-listings";
+import { loadMarketplaceSellPrices } from "../marketplace-pricing";
 import { notHeldForPickingSql } from "../order-reservations";
 import { uuidArraySql } from "../sql-arrays";
 import { loadOrgPricing } from "../price-source";
@@ -77,9 +77,10 @@ export async function loadManapoolReadyCopies(
   const pricing = await loadOrgPricing(tx, orgId);
   if (PRICE_SOURCE_FIELDS[pricing.source].currency !== MANAPOOL_LISTING_CURRENCY) return { kind: "needsUsdPricing" };
   const cards = await loadCopyCards(tx, readyCopiesFromSql(orgId, scanIds));
-  const sellPrices = await loadCardSellPrices(
+  const sellPrices = await loadMarketplaceSellPrices(
     tx,
     orgId,
+    MANAPOOL_MARKETPLACE_KEY,
     cards.map((card) => card.scanId),
     pricing,
   );
@@ -104,7 +105,7 @@ export async function loadManapoolListedCopies(tx: Transaction, orgId: string): 
   if (PRICE_SOURCE_FIELDS[pricing.source].currency !== MANAPOOL_LISTING_CURRENCY) return { kind: "needsUsdPricing" };
   const cards = await loadManapoolListedCards(tx, orgId);
   const scanIds = cards.map((card) => card.scanId);
-  const sellPrices = await loadCardSellPrices(tx, orgId, scanIds, pricing);
+  const sellPrices = await loadMarketplaceSellPrices(tx, orgId, MANAPOOL_MARKETPLACE_KEY, scanIds, pricing);
   const plan = planManapoolListings(
     cards.map((card) => ({ scanId: card.scanId, card, price: sellPrices.get(card.scanId) ?? null })),
   );

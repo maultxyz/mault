@@ -207,6 +207,11 @@ export function parsePlanConfig(input: unknown): PlanConfig | null {
   return config;
 }
 
+let markPlanConfigLoaded: () => void;
+export const whenPlanConfigIsLoaded = new Promise<void>((resolve) => {
+  markPlanConfigLoaded = resolve;
+});
+
 export async function refreshPlanConfig(): Promise<PlanConfig> {
   const [rows] = await Promise.all([
     db.select().from(planSettings),
@@ -223,6 +228,7 @@ export async function refreshPlanConfig(): Promise<PlanConfig> {
     next[plan] = mergeSettings(defaults[plan], row.features, row.limits);
   }
   cachedConfig = next;
+  markPlanConfigLoaded();
   return next;
 }
 

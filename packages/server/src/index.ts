@@ -115,6 +115,8 @@ import { startInventorySnapshots } from "./lib/inventory";
 import { startApiUsageFlushing } from "./lib/api-usage";
 import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
 import { PrivateCardsNeedPrivateLocationError } from "./lib/private-inventory";
+import { startPriceSyncFollowUps } from "./lib/price-sync-follow-up";
+import { startUnfinishedBulkJobs } from "./lib/bulk-jobs/runner";
 import { startShortLinkStartupSync } from "./lib/short-links";
 import { startStatsSyncSchedule } from "./lib/stats-sync-connection";
 
@@ -260,6 +262,8 @@ startInventorySnapshots();
 startApiUsageFlushing();
 startCardMatchIndexWarmup();
 startShortLinkStartupSync();
+startPriceSyncFollowUps();
+startUnfinishedBulkJobs();
 startStatsSyncSchedule();
 startPiHostMachineStatusPublisher();
 setPiScanApi(localPiScanApi);

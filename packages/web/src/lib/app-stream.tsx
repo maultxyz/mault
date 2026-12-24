@@ -4,6 +4,7 @@ import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { businessKeys } from "@/features/business/api/business";
+import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
 import { setBinPickListInCache } from "@/features/bins/api/use-pick-list";
 import { cardReservationsKeys } from "@/features/card-reservations/api/card-reservations";
@@ -72,6 +73,7 @@ import {
   ORDER_PICK_PROGRESS_REFRESH_KEY,
   ORDER_PICK_PROGRESS_REFRESH_MS,
   ORG_CARD_STATS_REFRESHED_EVENT,
+  PRICES_CHANGED_EVENT,
   type OrdersChangedEvent,
 } from "@magic-vault/shared";
 
@@ -344,6 +346,11 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
               queryKey: [WIDGET_SUMMARY_QUERY_KEY],
             });
           });
+        });
+
+        es.addEventListener(PRICES_CHANGED_EVENT, () => {
+          void queryClient.invalidateQueries({ queryKey: businessKeys.root() });
+          void queryClient.invalidateQueries({ queryKey: collectionCardsKeys.root() });
         });
 
         es.addEventListener(ORG_CARD_STATS_REFRESHED_EVENT, () => {

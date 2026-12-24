@@ -2,8 +2,11 @@ import type { BulkJobKind } from "@magic-vault/shared";
 import { collectionCardsJobHandler } from "../collection-card-bulk-actions";
 import { intakeAcceptJobHandler } from "../intake-accept";
 import { intakeCancelJobHandler, intakeTransferJobHandler } from "../intake-bulk-jobs";
+import { csvImportJobHandler } from "../collection-csv-import-job";
+import { repriceJobHandler, repriceUndoJobHandler } from "../reprice-jobs";
 import type { BulkJobHandler, BulkJobPlan } from "../interfaces/bulk-jobs";
 import {
+  cardsFromLocationJobHandler,
   cardsToLocationJobHandler,
   collectionToLocationJobHandler,
 } from "../storage-location-bulk-jobs";
@@ -17,4 +20,8 @@ export const BULK_JOB_HANDLERS: {
   collectionCards: collectionCardsJobHandler,
   collectionToLocation: collectionToLocationJobHandler,
   cardsToLocation: cardsToLocationJobHandler,
+  cardsFromLocation: cardsFromLocationJobHandler,
+  csvImport: csvImportJobHandler,
+  reprice: repriceJobHandler,
+  repriceUndo: repriceUndoJobHandler,
 };

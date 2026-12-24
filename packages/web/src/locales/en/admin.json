@@ -3,6 +3,35 @@
     "title": "Admin",
     "subtitle": "Manage games, sync card data, and the card image vector database"
   },
+  "groups": {
+    "content": "Cards and sounds",
+    "accounts": "Accounts",
+    "messages": "Messages and links",
+    "system": "System"
+  },
+  "sectionIntros": {
+    "cards": "Set up games, keep card data in sync and see scan activity.",
+    "users": "See an organization's users and restore what it deleted.",
+    "plans": "See subscriptions and choose what each plan includes.",
+    "discord": "Choose where Discord posts go and announce things in the app.",
+    "sounds": "Manage the sound clips every organization can use.",
+    "shortLinks": "Create short links that redirect anywhere.",
+    "appSettings": "Set link lengths, limits and what this server stores and runs.",
+    "hardware": "Test kit boards, servos and LED strips before they ship.",
+    "developer": "Watch API usage, clear caches and test error reporting.",
+    "whatsNew": "Write the highlights people see after they sign in.",
+    "featureFlags": "Choose who gets each new feature.",
+    "reports": "Review what shops report about their guests."
+  },
+  "pageGroups": {
+    "gamesAndActivity": "Games and activity",
+    "cardData": "Card data",
+    "automation": "Automation and cleanup",
+    "subscriptions": "Subscriptions and pricing",
+    "planContents": "What each plan includes",
+    "discordServer": "Discord server",
+    "inApp": "In the app"
+  },
   "sections": {
     "cards": "Games and cards",
     "users": "Organizations",
@@ -276,6 +305,10 @@
       "sync_cancel": {
         "label": "Cancel sync",
         "description": "Stop the sync that is running."
+      },
+      "prices_synced": {
+        "label": "Report new prices",
+        "description": "Tell the server that new market prices are in, so it runs nightly repricing and price warnings."
       }
     },
     "empty": "No sync API keys yet",
@@ -870,7 +903,7 @@
     }
   },
   "featureHighlights": {
-    "heading": "What's new",
+    "heading": "Feature highlights",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
     "add": "Add highlight",
     "loadFailed": "Couldn't load highlights.",
@@ -947,6 +980,12 @@
   },
   "featureFlags": {
     "heading": "Feature flags",
+    "listHeading": "All flags",
+    "views": {
+      "label": "Feature flag view",
+      "flags": "Flags",
+      "removal": "Ready to remove"
+    },
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
     "searchPlaceholder": "Search feature flags",
     "noMatches": "No feature flags match your search and filter.",
@@ -1234,6 +1273,10 @@
         "name": "Desktop local text reading",
         "description": "In the Mault desktop app, card text (name, set line, number) is read on the computer and sent with the text search, so the server skips its own text reading queue. The server still checks the readout and reads the text itself when it is missing or for another game."
       },
+      "desktopVersionInfo": {
+        "name": "Desktop version in the footer",
+        "description": "Shows the desktop app and web app versions in the footer of the desktop app. Clicking them copies the details for a bug report."
+      },
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
         "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
@@ -1425,6 +1468,30 @@
       "overlappingRoutes": {
         "name": "Ludicrous speed",
         "description": "A sorter switch (Calibrate > Connection, desktop web, mobile web and the app) that keeps several cards moving at once: the next card is fed as soon as the last one has dropped past module 1, and its route starts while the last one is still being pushed out. Needs firmware 2.17.0 or Pi controller pi-0.5.0. Off for every sorter until switched on."
+      },
+      "priceWarnings": {
+        "name": "Price warnings",
+        "description": "Buy and sell > Pricing > Selling gets limits, in percent and as an amount, for price changes. After the nightly price update, cards past a limit show an alert on the Pricing page and in the notifications, send a push notification and can be reviewed in a filtered list. Desktop web, mobile web and the app. Push notifications also need the push notifications flag."
+      },
+      "pricingPipeline": {
+        "name": "Pricing workspace",
+        "description": "Buy and sell > Pricing on desktop web becomes one workspace for owners and admins: a side list with prices to review, sell price rules, buy prices and limits, rules edited in place, and a card tester that prices any owned card from unsaved settings. Mobile web and the app keep their tabs."
+      },
+      "priceChangeApprovals": {
+        "name": "Price change approvals",
+        "description": "In the pricing workspace, the nightly reprice can hold changes past the price warning limit until someone approves them or keeps the current price. Adds the To approve, At a limit and No price lists. Needs the pricing workspace and price warnings flags."
+      },
+      "marketplacePricing": {
+        "name": "Marketplace pricing",
+        "description": "In the pricing workspace, raise or lower listing prices per marketplace by a percentage, and send new prices to Mana Pool automatically after a reprice. Needs the pricing workspace and marketplace price updates flags."
+      },
+      "exportListingChoice": {
+        "name": "Mark cards as listed when exporting",
+        "description": "On every CSV export of cards, whatever the format, ask whether it's going to a marketplace and mark the cards as listed on the one picked (web, mobile web and mobile app). Adds Cardmarket as a marketplace. Needs the marketplace listings flag. While off, the TCGplayer format marks cards without asking."
+      },
+      "queuedOperations": {
+        "name": "Queue and notices for large operations",
+        "description": "Large repricing (and undoing it), card imports and taking cards out of storage join the same queue as background bulk actions. Everyone gets a list of background work in their notifications, and the person who started it gets a notice and a push notification when it finishes or stops. Needs Background bulk actions."
       }
     },
     "rolloutAge": {
@@ -1445,7 +1512,7 @@
     }
   },
   "organizations": {
-    "heading": "Organizations",
+    "heading": "All organizations",
     "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
     "searchPlaceholder": "Search organizations or members...",
     "loadFailed": "Couldn't load organizations.",
@@ -1463,7 +1530,7 @@
     "platformDetail": "Items that belong to no organization, such as games and announcements"
   },
   "contentReports": {
-    "heading": "Reports",
+    "heading": "Guest reports",
     "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
     "statusLabel": "Report status",
     "status": {

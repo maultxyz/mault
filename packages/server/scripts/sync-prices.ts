@@ -1,21 +1,31 @@
 import "../src/lib/console-timestamps";
 import { pool } from "../src/db";
-import { refreshAppLimits } from "../src/lib/app-limits";
-import { refreshFeatureFlags } from "../src/lib/feature-flags";
 import { refreshCardPrices } from "../src/lib/card-price-refresh";
 import { cardPriceRefreshScope } from "../src/lib/card-price-refresh-scope";
 import type { PriceSourceChanges } from "../src/lib/interfaces/card-price-refresh-scope";
 import { adapterEntriesForGameKeys } from "../src/lib/card-search/resolve";
 import { syncCardKingdomPrices } from "../src/lib/cardkingdom-price-sync";
 import { syncCardmarketPrices } from "../src/lib/cardmarket-price-sync";
-import { snapshotTrackedOrgCollectionValues } from "../src/lib/collection-value-snapshots";
 import {
   buildPriceSyncEmbed,
   postDiscordWebhook,
   sendPlatformDiscordNotification,
 } from "../src/lib/discord";
 import type { PriceSyncSummary } from "../src/lib/interfaces/discord";
-import { repriceOrgsWithAutoReprice } from "../src/lib/reprice";
+import {
+  CHECK_PRICES_SYNCED_SERVER_ARGUMENT,
+  PRICES_SYNCED_ARGUMENT,
+  PRICE_SYNC_FOLLOW_UP_IN_SCRIPT,
+  PRICE_SYNC_FOLLOW_UP_SCRIPT_POLL_MS,
+} from "../src/lib/constants/price-sync-follow-up";
+import type { PriceSyncFollowUpWait } from "../src/lib/interfaces/price-sync-follow-up";
+import { refreshPlanConfig } from "../src/lib/plan-config";
+import { createPriceSyncFollowUps } from "../src/lib/price-sync-follow-up";
+import {
+  loadPricesSyncedStatus,
+  reportPricesSynced,
+  waitForPriceSyncFollowUps,
+} from "../src/lib/prices-synced-report";
 import { syncTcgplayerPrices } from "../src/lib/tcgplayer-price-sync";
 import { syncGameFoilTypesFromTcgplayer } from "../src/lib/tcgplayer-foil-types";
 import { syncTcgplayerSkus } from "../src/lib/tcgplayer-sku-sync";
@@ -25,6 +35,9 @@ const warnPartialFailure = (msg: string) =>
   console.log(`::warning::[sync-prices] ${msg}`);
 const force = process.argv.includes("--force");
 const refreshOnly = process.argv.includes("--refresh-only");
+const followsUpOnServer = process.argv.includes(PRICES_SYNCED_ARGUMENT);
+const onlyChecksServer = process.argv.includes(CHECK_PRICES_SYNCED_SERVER_ARGUMENT);
+const priceServer = { apiUrl: process.env.MAULT_API_URL, apiKey: process.env.MAULT_SYNC_API_KEY };
 const gameKeys = process.argv
   .find((arg) => arg.startsWith("--games="))
   ?.slice("--games=".length)
@@ -60,6 +73,66 @@ async function notifyDiscord(summary: PriceSyncSummary): Promise<void> {
     else if (outcome === "failed") log("Discord price update post failed.");
   } catch (err) {
     console.error("[sync-prices] Discord notification failed:", err);
+  }
+}
+
+async function followUpOnServer(): Promise<PriceSyncFollowUpWait> {
+  await reportPricesSynced({ ...priceServer, syncedAt: new Date() });
+  log("Told the server about the new prices. Waiting for repricing and price warnings.");
+  return { loadStatus: () => loadPricesSyncedStatus(priceServer) };
+}
+
+async function followUpHere(): Promise<PriceSyncFollowUpWait> {
+  const followUps = createPriceSyncFollowUps(PRICE_SYNC_FOLLOW_UP_IN_SCRIPT);
+  const queuedOrgCount = await followUps.queue(new Date());
+  log(`Following up on the prices for ${queuedOrgCount} orgs.`);
+  return {
+    loadStatus: async () => {
+      await followUps.whenIdle();
+      return followUps.status();
+    },
+    pollMs: PRICE_SYNC_FOLLOW_UP_SCRIPT_POLL_MS,
+  };
+}
+
+async function followUpOnPrices(): Promise<boolean> {
+  try {
+    const { isFinished, status } = await waitForPriceSyncFollowUps(
+      await (followsUpOnServer ? followUpOnServer() : followUpHere()),
+    );
+    if (status) {
+      log(
+        `Follow-up: ${status.completedOrgCount} orgs done, ${status.waitingOrgCount} waiting, ${status.failedOrgCount} failed, ${status.repricedCardCount} cards repriced.`,
+      );
+    }
+    if (!isFinished) {
+      warnPartialFailure(
+        followsUpOnServer
+          ? "The server is still following up on the prices. It carries on by itself."
+          : "Some orgs are unfinished. The next price sync tries them again.",
+      );
+    }
+    if (!status?.failedOrgCount) return true;
+    console.log(`::error::[sync-prices] Repricing or value snapshots failed for ${status.failedOrgCount} orgs.`);
+    return false;
+  } catch (err) {
+    console.log(
+      `::error::[sync-prices] The price follow-up didn't start: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return false;
+  }
+}
+
+async function checkServer(): Promise<boolean> {
+  try {
+    const status = await loadPricesSyncedStatus(priceServer);
+    log(`The server accepts the key. Last price sync: ${JSON.stringify(status)}`);
+    return true;
+  } catch (err) {
+    console.log(
+      `::error::[sync-prices] The server check failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return false;
   }
 }
 
@@ -198,20 +271,7 @@ async function run(): Promise<boolean> {
     console.error("[sync-prices] Card price refresh failed:", err);
     ok = false;
   }
-  try {
-    await snapshotTrackedOrgCollectionValues(log);
-  } catch (err) {
-    console.error("[sync-prices] Collection value snapshots failed:", err);
-    ok = false;
-  }
-  if (pulled) {
-    try {
-      await repriceOrgsWithAutoReprice(log);
-    } catch (err) {
-      console.error("[sync-prices] Auto-reprice failed:", err);
-      ok = false;
-    }
-  }
+  ok = (await followUpOnPrices()) && ok;
   if (pulled) {
     await notifyDiscord({
       forced: force,
@@ -222,8 +282,7 @@ async function run(): Promise<boolean> {
   return ok;
 }
 
-Promise.all([refreshFeatureFlags(), refreshAppLimits()])
-  .then(() => (refreshOnly ? refresh() : run()))
+(onlyChecksServer ? checkServer() : refreshPlanConfig().then(() => (refreshOnly ? refresh() : run())))
   .then((ok) => {
     process.exitCode = ok ? 0 : 1;
   })

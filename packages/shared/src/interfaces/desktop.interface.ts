@@ -191,6 +191,11 @@ export interface DesktopDocumentScanArchiveRequest {
   images: DesktopDocumentScanArchiveImage[];
 }
 
+export interface DesktopAppInfo {
+  version: string;
+  channel: "production" | "development";
+}
+
 export interface DesktopBridge {
   setScannerButtons: (buttons: DesktopScannerButton[] | null) => void;
   notify: (notification: DesktopNotification) => void;
@@ -223,4 +228,5 @@ export interface DesktopBridge {
   runVisionModel?: (request: DesktopVisionModelRequest) => Promise<DesktopVisionModelResult>;
   readCardText?: (request: DesktopCardTextRequest) => Promise<OcrRegionReadouts | null>;
   setCloseToTray?: (enabled: boolean) => void;
+  getAppInfo?: () => Promise<DesktopAppInfo | null>;
 }

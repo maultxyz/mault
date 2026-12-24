@@ -1,10 +1,8 @@
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import { SaveBar } from "@/components/save-bar";
 import { cn } from "@/lib/utils";
-import {
-  SettingsSection,
-  SettingsSections,
-} from "@/components/settings-section";
+import { SettingsGroupCard } from "@/components/settings-group-card";
+import { SettingsSection } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { Button } from "@/components/ui/button";
 import {
@@ -131,7 +129,7 @@ export function GameEditor({ game }: GameEditorProps) {
 
       <FormProvider {...form}>
         <form id={GAME_FORM_ID} onSubmit={handleSubmit(handleFormSubmit)}>
-          <SettingsSections>
+          <SettingsGroupCard>
             <SettingsSection
               heading={t("gameForm.general.heading")}
               description={t("gameForm.general.description")}
@@ -253,11 +251,15 @@ export function GameEditor({ game }: GameEditorProps) {
             </SettingsSection>
 
             <GameFieldDefinitionsEditor />
-          </SettingsSections>
+          </SettingsGroupCard>
         </form>
       </FormProvider>
 
-      {game && isCardBackDetectionEnabled && <GameCardBackSection game={game} />}
+      {game && isCardBackDetectionEnabled && (
+        <SettingsGroupCard>
+          <GameCardBackSection game={game} />
+        </SettingsGroupCard>
+      )}
 
       <SaveBar
         show={isDirty}
