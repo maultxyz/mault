@@ -140,6 +140,7 @@ export async function promoteUnmatchedScan(
         card: identified,
         scannedAt: unmatched.scannedAt,
         binNumber: unmatched.binNumber,
+        isBinEmptied: unmatched.binEmptiedAt != null,
         isFoil: savedIsFoil,
         foilType: foilType ?? null,
         language: pickedCardLanguage(identified),

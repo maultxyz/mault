@@ -445,7 +445,8 @@ export async function loadPullSheet(
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS scan_id,
       (cc.card - 'raw') AS card,
-      cc.is_foil, cc.condition, cc.bin_number, cc.location_position,
+      cc.is_foil, cc.condition, cc.location_position,
+      CASE WHEN cc.location_id IS NULL AND cc.bin_emptied_at IS NULL THEN cc.bin_number END AS bin_number,
       col.guid::text AS collection_guid, col.name AS collection_name,
       col.lang AS collection_lang, g.key AS game_key,
       ${JOINED_COLLECTION_CARD_LANGUAGE_SQL} AS language,
@@ -457,7 +458,7 @@ export async function loadPullSheet(
     LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND cc.guid = ANY(${uuidArraySql([...lineOf.keys()])})
-    ORDER BY (sl.name IS NULL), sl.name, cc.location_position, col.name, cc.bin_number, cc.card_name
+    ORDER BY (sl.name IS NULL), sl.name, cc.location_position, col.name, bin_number, cc.card_name
   `);
   const rows = result.rows as unknown as PullSheetRow[];
   const cards = await hydrateSavedCards(

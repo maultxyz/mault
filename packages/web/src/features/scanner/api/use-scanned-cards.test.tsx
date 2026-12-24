@@ -118,6 +118,7 @@ vi.mock("@/features/collections/lib/card-page-cache", () => ({
   invalidateCollectionCards: vi.fn(),
   updateInCardPages: vi.fn(),
   findInCardPages: vi.fn(),
+  findSingleCardInCache: vi.fn(),
   addScannedCardToCollectionCardCaches: vi.fn(),
   refreshCollectionCardsAfterScanSave: vi.fn(),
   invalidateBinCounts: vi.fn(),

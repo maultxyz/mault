@@ -152,6 +152,7 @@ export function StorageCardDetail({
         condition={stored.condition}
         language={stored.language ?? undefined}
         binNumber={scanned.binNumber}
+        isBinEmptied
         onClose={onClose}
         onPrev={() => prevScanId && onNavigate(prevScanId)}
         onNext={() => nextScanId && onNavigate(nextScanId)}

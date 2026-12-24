@@ -26,6 +26,7 @@ import {
   type ScanRoutingContext,
   type CorrectedScanBinTarget,
   resolveCorrectedScanBin,
+  canCorrectionChangeBin,
   correctedScanFoilType,
   releasedPickListNameAfterCorrection,
   applyAutoAssignTarget,
@@ -104,6 +105,7 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import {
   addScannedCardToCollectionCardCaches,
   findInCardPages,
+  findSingleCardInCache,
   invalidateBinCounts,
   invalidateCollectionCards,
   invalidateUnmatchedCards,
@@ -1810,7 +1812,7 @@ export function ScannedCardsProvider({
         collectionCopiesRef.current?.track(scanId, added.card);
         dropUnmatched(scanId);
         syncUnmatched(collection.guid);
-        if (added.binNumber != null) {
+        if (added.binNumber != null && !added.isBinEmptied) {
           binContentsRef.current = [
             ...binContentsRef.current,
             {
@@ -1824,7 +1826,11 @@ export function ScannedCardsProvider({
           ];
         }
         void invalidateCollectionCards(queryClient, collection.guid);
-        if (!correctionBinPromptRef.current) return true;
+        if (
+          !correctionBinPromptRef.current ||
+          !canCorrectionChangeBin(added, selectedSetRef.current)
+        )
+          return true;
         const target = resolveCorrectedBin(
           toRuleCard(
             { ...card, distance: 0, confidence: 1 },
@@ -2020,12 +2026,30 @@ export function ScannedCardsProvider({
         distance: 0,
         confidence: 1,
       };
+      const cachedScan = collection
+        ? findSingleCardInCache(queryClient, collection.guid, scanId)
+        : undefined;
+      const sessionScan = sessionScans
+        .getSnapshot()
+        .find((entry) => entry.scanId === scanId);
+      const sessionScanBin = rawBinConfigsRef.current.find(
+        (bin) => bin.binNumber === sessionScan?.binNumber,
+      );
+      const placement =
+        cachedScan ??
+        binContentsRef.current.find((entry) => entry.scanId === scanId) ??
+        (sessionScan && {
+          binNumber: sessionScan.binNumber,
+          isBinEmptied:
+            (sessionScanBin?.lastEmptiedAt ?? 0) >= sessionScan.scannedAt,
+        });
       const scan =
         binContentsRef.current.find((entry) => entry.scanId === scanId) ??
+        cachedScan ??
         (collection
           ? findInCardPages(queryClient, collection.guid, scanId)
           : undefined);
-      const currentBin = scan?.binNumber;
+      const currentBin = placement?.binNumber;
       const correctedFoilType = correctedScanFoilType(
         corrected,
         { isFoil: scan?.isFoil, foilType: scan?.foilType },
@@ -2046,7 +2070,12 @@ export function ScannedCardsProvider({
             ? { ...entry, ...correctedFinish, card: ruleCard }
             : entry,
         );
-        if (!correctionBinPromptRef.current) return;
+        if (
+          !correctionBinPromptRef.current ||
+          !placement ||
+          !canCorrectionChangeBin(placement, selectedSetRef.current)
+        )
+          return;
         const target = resolveCorrectedBin(ruleCard, currentBin);
         setBinCorrection({
           id: generateScanId(),
@@ -2093,9 +2122,6 @@ export function ScannedCardsProvider({
           lowConfidenceMatch: false,
         }),
       );
-      const sessionScan = sessionScans
-        .getSnapshot()
-        .find((entry) => entry.scanId === scanId);
       if (sessionScan?.card) {
         sessionScans.update(scanId, {
           ...correctedFinish,
@@ -2107,7 +2133,7 @@ export function ScannedCardsProvider({
           ]),
         });
       }
-      updateCollectionCard(collection.guid, scanId, corrected, currentBin)
+      updateCollectionCard(collection.guid, scanId, corrected)
         .catch((err) => {
           console.error("Failed to update card:", err);
           notifyEditFailed();
@@ -2176,12 +2202,17 @@ export function ScannedCardsProvider({
       if (!collection || !correctionBinPromptRef.current) return;
       const findScan = () => {
         const pageEntry = findInCardPages(queryClient, collection.guid, scanId);
-        if (pageEntry) return pageEntry;
+        if (pageEntry?.scanId === scanId) return pageEntry;
         const binEntry = binContentsRef.current.find((entry) => entry.scanId === scanId);
         return binEntry;
       };
       const scan = findScan();
-      if (!scan || scan.binNumber == null || ("storageLocation" in scan && scan.storageLocation)) return;
+      if (
+        !scan ||
+        scan.binNumber == null ||
+        !canCorrectionChangeBin(scan, selectedSetRef.current)
+      )
+        return;
       void withRawCardDataForRules(scan.card, (cardWithoutRawData) =>
         getCardById(
           cardWithoutRawData.id,

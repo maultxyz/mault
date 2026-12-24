@@ -61,6 +61,7 @@ function CollectionCardDetailBody({
         condition={entry.condition}
         language={entry.language}
         binNumber={entry.binNumber}
+        isBinEmptied={entry.isBinEmptied}
         routeReason={entry.routeReason}
         copyIndex={position?.copyIndex ?? -1}
         copyCount={position?.copyCount ?? 1}
