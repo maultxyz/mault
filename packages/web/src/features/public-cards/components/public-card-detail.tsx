@@ -18,6 +18,8 @@ import { CardImageViewer } from "@/features/cards/components/card-image-viewer";
 import { CardPriceDetails } from "@/features/cards/components/card-price-details";
 import { DetailSection } from "@/features/cards/components/detail-section";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
+import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
 import type { CardImageViewerView } from "@/lib/interfaces/cards";
 import type { PublicCardDetailViewProps } from "@/lib/interfaces/public-cards";
@@ -41,11 +43,13 @@ import { useTranslation } from "react-i18next";
 export function PublicCardDetailView({
   source,
   scanId,
+  games = [],
   onClose,
 }: PublicCardDetailViewProps) {
   const { t } = useTranslation("cards");
   const { t: tCards } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
+  const pageRarityGameKey = useRarityGameKey();
   const tradeOffer = useTradeOfferContext();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [backSideScanId, setBackSideScanId] = useState<string | null>(null);
@@ -120,7 +124,10 @@ export function PublicCardDetailView({
   const toggleSideLabel = showsBackSide
     ? tCards("cardDetailPanel.showFrontSide")
     : tCards("cardDetailPanel.showBackSide");
+  const gameName =
+    games.length > 1 ? games.find((game) => game.key === detail.gameKey)?.name : undefined;
   const attributes = [
+    { label: t("publicBrowse.gameFilter"), value: gameName },
     { label: tCards("foil"), value: foilLabel ?? tCards("foilNone") },
     { label: tCards("stamp"), value: detail.stamp },
     { label: tCards("condition.label"), value: conditionName },
@@ -275,7 +282,9 @@ export function PublicCardDetailView({
           <div className="flex min-w-0 flex-col gap-6 md:gap-2">
             <DetailSection title={tCards("cardDetailPanel.details")}>
               <div className="flex flex-col gap-4">
-                <CardDetailsList card={card} />
+                <RarityGameKeyContext value={detail.gameKey ?? pageRarityGameKey}>
+                  <CardDetailsList card={card} />
+                </RarityGameKeyContext>
                 {card.text && (
                   <p className="rounded-lg bg-foreground/6 p-3 text-sm leading-relaxed whitespace-pre-line">
                     {card.text}

@@ -27,6 +27,9 @@ function toggle(list: string[], value: string): string[] {
 
 export function SharedLinkFilterSheet({
   visible,
+  games,
+  gameKey,
+  onGameKeyChange,
   facets,
   showsPrices,
   sort,
@@ -40,6 +43,7 @@ export function SharedLinkFilterSheet({
   const sorts = PUBLIC_CARD_SORTS.filter(
     (option) => showsPrices || !(PUBLIC_CARD_PRICE_SORTS as readonly string[]).includes(option),
   );
+  const needsGameChoice = games.length > 1 && gameKey === null;
   const finishCounts = { all: undefined, foil: facets?.foilCount, nonfoil: facets?.nonFoilCount };
 
   const section = (title: string, children: ReactNode) => (
@@ -81,12 +85,35 @@ export function SharedLinkFilterSheet({
           variant="secondary"
           label={t("collection.filters.reset")}
           onPress={() => {
+            onGameKeyChange(null);
             onSortChange(DEFAULT_PUBLIC_CARD_SORT);
             onFiltersChange(EMPTY_PUBLIC_CARD_FILTERS);
           }}
         />
       }
     >
+      {games.length > 1
+        ? section(
+            t("sharedLink.filters.game"),
+            <>
+              <FilterChip
+                label={t("sharedLink.filters.allGames")}
+                selectionRole="radio"
+                selected={gameKey === null}
+                onPress={() => onGameKeyChange(null)}
+              />
+              {games.map((game) => (
+                <FilterChip
+                  key={game.key}
+                  label={withCount(game.name, game.cardCount)}
+                  selectionRole="radio"
+                  selected={gameKey === game.key}
+                  onPress={() => onGameKeyChange(game.key)}
+                />
+              ))}
+            </>,
+          )
+        : null}
       {section(
         t("collection.sort.title"),
         sorts.map((option) => (
@@ -115,14 +142,22 @@ export function SharedLinkFilterSheet({
           />
         )),
       )}
-      {facetSection(t("collection.filters.rarity"), "rarities", facets?.rarities, (value) => value)}
-      {facetSection(t("collection.filters.colors"), "colors", facets?.colors, (value) => cardColorSwatch(value).label)}
-      {facetSection(t("collection.filters.foil"), "foilTypes", facets?.foilTypes, (value) => value)}
+      {needsGameChoice ? (
+        <AppText size="sm" tone="secondary">
+          {t("sharedLink.filters.chooseGame")}
+        </AppText>
+      ) : (
+        <>
+          {facetSection(t("collection.filters.rarity"), "rarities", facets?.rarities, (value) => value)}
+          {facetSection(t("collection.filters.colors"), "colors", facets?.colors, (value) => cardColorSwatch(value, gameKey).label)}
+          {facetSection(t("collection.filters.foil"), "foilTypes", facets?.foilTypes, (value) => value)}
+        </>
+      )}
       {facetSection(t("collection.filters.condition"), "conditions", facets?.conditions, (value) =>
         isCardCondition(value) ? t(`cardDetail.conditions.${value}`) : value,
       )}
       {facetSection(t("collection.filters.language"), "languages", facets?.languages, (value) => LANGUAGE_LABELS[value] ?? value)}
-      {facets && facets.sets.length > 0
+      {!needsGameChoice && facets && facets.sets.length > 0
         ? section(
             t("collection.filters.sets"),
             facets.sets.slice(0, Math.max(SET_FILTER_CHIPS_MAX, filters.sets.length)).map((set) => (

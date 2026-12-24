@@ -2,6 +2,7 @@ import {
   PRICE_SOURCE_FIELDS,
   SHARE_LINK_GUEST_KEY_HEADER,
   type MonitorLinkInfo,
+  type PublicCardBrowseInfo,
   type PublicCardFacets,
   type PublicCardPage,
   type Result,
@@ -74,19 +75,25 @@ export const tradeLinkInfoQueryOptions = (link: TradeLinkRef) =>
     retry: false,
   });
 
-export const tradeLinkFacetsQueryOptions = (link: TradeLinkRef) =>
+export const tradeLinkGamesQueryOptions = (link: TradeLinkRef) =>
   queryOptions({
-    queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, "facets"] as const,
-    queryFn: async () => readResult<PublicCardFacets>(await fetch(publicUrl(link, "/browse/facets"))),
+    queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, "games"] as const,
+    queryFn: async () => (await readResult<PublicCardBrowseInfo>(await fetch(publicUrl(link, "/browse")))).games,
+  });
+
+export const tradeLinkFacetsQueryOptions = (link: TradeLinkRef, gameKey: string | null = null) =>
+  queryOptions({
+    queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, "facets", gameKey] as const,
+    queryFn: async () => readResult<PublicCardFacets>(await fetch(publicUrl(link, "/browse/facets", gameKey ? { game: gameKey } : {}))),
   });
 
 export const tradeLinkCardsQueryOptions = (
   link: TradeLinkRef,
   search: string,
-  { sort, filters }: TradeLinkCardsQueryOptions = {},
+  { sort, filters, gameKey }: TradeLinkCardsQueryOptions = {},
 ) =>
   infiniteQueryOptions({
-    queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, search, sort ?? null, filters ?? null] as const,
+    queryKey: [TRADE_LINK_CARDS_QUERY_KEY, link.kind, link.guid, link.token, search, sort ?? null, filters ?? null, gameKey ?? null] as const,
     queryFn: async ({ pageParam }) =>
       readResult<PublicCardPage>(
         await fetch(
@@ -94,6 +101,7 @@ export const tradeLinkCardsQueryOptions = (
             page: String(pageParam),
             limit: String(TRADE_LINK_CARDS_PAGE_SIZE),
             ...(search ? { search } : {}),
+            ...(gameKey ? { game: gameKey } : {}),
             ...(sort ? { sort } : {}),
             ...(filters ? { filters: JSON.stringify(filters) } : {}),
           }),

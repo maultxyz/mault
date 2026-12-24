@@ -5,6 +5,7 @@ import type {
   PublicCardBrowseInfo,
   PublicCardFacets,
   PublicCardFilters,
+  PublicCardGame,
   PublicCardPage,
   PublicCardSort,
 } from "@magic-vault/shared";
@@ -51,8 +52,16 @@ export interface PublicCardBrowserProps {
   reservationsAreKiosk?: boolean;
 }
 
+export interface PublicCardGameSwitcherProps {
+  games: PublicCardGame[];
+  cardCount: number;
+  selectedGameKey: string | null;
+  onChange: (gameKey: string | null) => void;
+}
+
 export interface PublicCardResultsProps {
   info: PublicCardBrowseInfo;
+  showsGameNames: boolean;
   page: PublicCardPage | undefined;
   isPending: boolean;
   isError: boolean;
@@ -64,12 +73,14 @@ export interface PublicCardResultsProps {
 export interface PublicCardTileProps {
   entry: PublicCard;
   showsPrices: boolean;
+  gameName?: string;
   onOpen: (scanId: string) => void;
 }
 
 export interface PublicCardDetailViewProps {
   source: PublicCardsSource;
   scanId: string;
+  games?: PublicCardGame[];
   onClose?: () => void;
 }
 
@@ -92,8 +103,7 @@ export interface PublicCardBadgesProps {
 export interface PublicCardFilterPanelProps {
   info: PublicCardBrowseInfo;
   facets: PublicCardFacets | undefined;
-  gameKey: string;
-  onGameKeyChange: (gameKey: string) => void;
+  gameKey: string | null;
   sort: PublicCardSort;
   sorts: readonly PublicCardSort[];
   onSortChange: (sort: PublicCardSort) => void;

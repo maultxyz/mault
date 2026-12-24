@@ -788,6 +788,7 @@
     "sortLabel": "Sortieren nach",
     "gameFilter": "Spiel",
     "allGames": "Alle Spiele",
+    "chooseGameForFilters": "Wähle ein Spiel, um nach Set, Seltenheit oder Farbe zu filtern.",
     "sorts": {
       "newest": "Neueste zuerst",
       "name": "Name",

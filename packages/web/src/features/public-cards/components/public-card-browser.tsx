@@ -32,6 +32,7 @@ import { TradeOfferReviewBar } from "@/features/trade-offers/components/trade-of
 import { TradeOfferProvider } from "@/features/trade-offers/components/trade-offer-provider";
 import { PoweredByMault } from "@/features/public-cards/components/powered-by-mault";
 import { PublicCardDetailView } from "@/features/public-cards/components/public-card-detail";
+import { PublicCardGameSwitcher } from "@/features/public-cards/components/public-card-game-switcher";
 import { PublicCardFilterPanel } from "@/features/public-cards/components/public-card-filter-panel";
 import { PublicCardResults } from "@/features/public-cards/components/public-card-results";
 import {
@@ -81,6 +82,7 @@ import {
   PUBLIC_CARD_PRICE_SORTS,
   PUBLIC_CARDS_SEARCH_MAX_LENGTH,
   PUBLIC_CARD_SORTS,
+  withoutGameSpecificFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
@@ -137,16 +139,19 @@ export function PublicCardBrowser({
   );
   const sortInUrl = readPublicCardSortFromSearchParams(searchParams);
   const sort = sorts.includes(sortInUrl) ? sortInUrl : DEFAULT_PUBLIC_CARD_SORT;
-  const gameKey = readPublicCardGameKeyFromSearchParams(searchParams);
+  const gameKeyInUrl = readPublicCardGameKeyFromSearchParams(searchParams);
+  const hasSeveralGames = info.games.length > 1;
+  const selectedGameKey = info.games.some((game) => game.key === gameKeyInUrl) ? gameKeyInUrl : null;
+  const showsAllGames = hasSeveralGames && selectedGameKey === null;
+  const shownGameKey = selectedGameKey ?? (info.games.length === 1 ? info.games[0].key : null);
   const viewStateKey = searchParamsSubsetKey(
     searchParams,
     PUBLIC_CARD_VIEW_STATE_PARAM_NAMES,
   );
-  const filters = useMemo(
-    () =>
-      readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey)),
-    [viewStateKey],
-  );
+  const filters = useMemo(() => {
+    const filtersInUrl = readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey));
+    return showsAllGames ? withoutGameSpecificFilters(filtersInUrl) : filtersInUrl;
+  }, [viewStateKey, showsAllGames]);
   const requestedPage = readPageNumberSearchParam(
     searchParams,
     PUBLIC_CARD_PAGE_PARAM,
@@ -159,7 +164,6 @@ export function PublicCardBrowser({
   }, [info.primaryColor]);
   const debouncedMinPrice = parsePriceInput(debouncedMinPriceInput);
   const debouncedMaxPrice = parsePriceInput(debouncedMaxPriceInput);
-  const selectedGameKey = gameKey === ALL_PUBLIC_CARD_GAMES ? null : gameKey;
   const appliedFilters = useMemo<PublicCardFilters>(
     () => ({ ...filters, minPrice: debouncedMinPrice, maxPrice: debouncedMaxPrice }),
     [filters, debouncedMinPrice, debouncedMaxPrice],
@@ -175,7 +179,7 @@ export function PublicCardBrowser({
       filters: appliedFilters,
     }),
   );
-  const activeFilterCount = countActivePublicCardFilters(appliedFilters, gameKey);
+  const activeFilterCount = countActivePublicCardFilters(appliedFilters);
   const openScanId = searchParams.get(PUBLIC_CARD_PARAM);
   const takesReservations = reservationHoldDays !== null;
   const offersCatalogModes = !!tradeOfferLink && takesReservations;
@@ -338,12 +342,12 @@ export function PublicCardBrowser({
     changeResultsViewState((nextSearchParams) =>
       writePublicCardFiltersToSearchParams(nextSearchParams, nextFilters),
     );
-  const changeGameKey = (nextGameKey: string) =>
+  const changeGameKey = (nextGameKey: string | null) =>
     changeResultsViewState((nextSearchParams) => {
       writeTextSearchParam(
         nextSearchParams,
         PUBLIC_CARD_GAME_PARAM,
-        nextGameKey,
+        nextGameKey ?? ALL_PUBLIC_CARD_GAMES,
         ALL_PUBLIC_CARD_GAMES,
       );
       writePublicCardFiltersToSearchParams(nextSearchParams, {
@@ -364,7 +368,6 @@ export function PublicCardBrowser({
     setMinPriceInput("");
     setMaxPriceInput("");
     changeResultsViewState((nextSearchParams) => {
-      nextSearchParams.delete(PUBLIC_CARD_GAME_PARAM);
       writePublicCardFiltersToSearchParams(
         nextSearchParams,
         EMPTY_PUBLIC_CARD_FILTERS,
@@ -382,8 +385,7 @@ export function PublicCardBrowser({
     <PublicCardFilterPanel
       info={info}
       facets={facets.data}
-      gameKey={gameKey}
-      onGameKeyChange={changeGameKey}
+      gameKey={shownGameKey}
       sort={sort}
       sorts={sorts}
       onSortChange={changeSort}
@@ -503,18 +505,29 @@ export function PublicCardBrowser({
           {browseView === "lookingFor" ? (
             <PublicLookingForPanel cards={lookingForCards} />
           ) : (
-            <PublicCardResults
-              info={info}
-              page={cards.data}
-              isPending={cards.isPending}
-              isError={cards.isError}
-              onRetry={() => void cards.refetch()}
-              onPageChange={(next) => {
-                changePage(next);
-                resultsRef.current?.scrollTo({ top: 0 });
-              }}
-              onOpenCard={openCard}
-            />
+            <>
+              {hasSeveralGames && (
+                <PublicCardGameSwitcher
+                  games={info.games}
+                  cardCount={info.cardCount}
+                  selectedGameKey={selectedGameKey}
+                  onChange={changeGameKey}
+                />
+              )}
+              <PublicCardResults
+                info={info}
+                showsGameNames={showsAllGames}
+                page={cards.data}
+                isPending={cards.isPending}
+                isError={cards.isError}
+                onRetry={() => void cards.refetch()}
+                onPageChange={(next) => {
+                  changePage(next);
+                  resultsRef.current?.scrollTo({ top: 0 });
+                }}
+                onOpenCard={openCard}
+              />
+            </>
           )}
         </div>
       </div>
@@ -523,7 +536,7 @@ export function PublicCardBrowser({
           <TradeOfferPage
             link={activeTradeOfferLink}
             sourceName={title}
-            defaultGameKey={info.games[0]?.key ?? null}
+            defaultGameKey={shownGameKey ?? info.games[0]?.key ?? null}
             cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
             priceSource={info.priceSource}
             showsPrices={info.showsPrices}
@@ -550,6 +563,7 @@ export function PublicCardBrowser({
             <PublicCardDetailView
               source={source}
               scanId={openScanId}
+              games={info.games}
               onClose={closeCard}
             />
           </div>
@@ -578,10 +592,8 @@ export function PublicCardBrowser({
     </main>
   );
 
-  const rarityGameKey =
-    selectedGameKey ?? (info.games.length === 1 ? info.games[0].key : null);
   const pageWithRarityGame = (
-    <RarityGameKeyContext value={rarityGameKey}>{page}</RarityGameKeyContext>
+    <RarityGameKeyContext value={shownGameKey}>{page}</RarityGameKeyContext>
   );
 
   const pageWithReservations =

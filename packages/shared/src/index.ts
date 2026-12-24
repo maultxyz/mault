@@ -388,6 +388,7 @@ export * from "./schemas/card-tags.schema";
 export * from "./schemas/public-cards.schema";
 export * from "./schemas/trade-offers.schema";
 export * from "./schemas/business-forms.schema";
+export * from "./public-card-filters";
 export * from "./share-link-url";
 export * from "./constants/org-profiles.constant";
 export * from "./interfaces/org-profiles.interface";

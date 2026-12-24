@@ -9,15 +9,18 @@ import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { PublicCardTileProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
+import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
 import { rarityLabel, cardTileImageUrl } from "@magic-vault/shared";
 import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTileProps) {
+export function PublicCardTile({ entry, showsPrices, gameName, onOpen }: PublicCardTileProps) {
   const { t } = useTranslation("cards");
   const { price, formattedPrice } = usePublicCardPrice(entry);
   const finish = entry.isFoil ? (entry.foilType ?? t("foil")) : null;
+  const pageRarityGameKey = useRarityGameKey();
   const tradeOffer = useTradeOfferContext();
   const isWanted = tradeOffer?.isWanted(entry.scanId) ?? false;
   const reservationLabel = useCardReservationTileLabel(entry.scanId);
@@ -30,6 +33,7 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
         aria-label={t("publicBrowse.openCard", {
           name: entry.card.name,
           details: [
+            gameName,
             entry.card.setName,
             rarityLabel(entry.card.rarity),
             entry.condition,
@@ -60,11 +64,18 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             className={cn(entry.isFoil && "rounded-md")}
           />
         </span>
-        <CardTileCaption
-          card={entry.card}
-          price={showsPrices ? price : undefined}
-          isRarityDecorative
-        />
+        <RarityGameKeyContext value={entry.gameKey ?? pageRarityGameKey}>
+          <CardTileCaption
+            card={entry.card}
+            price={showsPrices ? price : undefined}
+            isRarityDecorative
+          />
+        </RarityGameKeyContext>
+        {gameName && (
+          <span className="truncate px-1 pb-0.5 text-2xs text-foreground/70" title={gameName}>
+            {gameName}
+          </span>
+        )}
       </button>
       {tradeOffer && (
         <Button

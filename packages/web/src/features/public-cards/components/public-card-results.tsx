@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 export function PublicCardResults({
   info,
+  showsGameNames,
   page: cardPage,
   isPending,
   isError,
@@ -25,6 +26,7 @@ export function PublicCardResults({
   const page = cardPage?.page ?? 1;
   const total = cardPage?.total ?? 0;
   const start = (page - 1) * pageSize;
+  const gameNamesByKey = new Map(info.games.map((game) => [game.key, game.name]));
   const pagination = {
     page,
     pageCount: Math.max(1, Math.ceil(total / pageSize)),
@@ -58,6 +60,9 @@ export function PublicCardResults({
                 key={entry.scanId}
                 entry={entry}
                 showsPrices={info.showsPrices}
+                gameName={
+                  showsGameNames && entry.gameKey ? gameNamesByKey.get(entry.gameKey) : undefined
+                }
                 onOpen={onOpenCard}
               />
             ))}

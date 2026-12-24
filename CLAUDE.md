@@ -443,7 +443,7 @@ Install, updates and privileges:
 - Lengths are admin platform settings enforced at verify time from `iat`, so shortening cuts live links; requested day counts are clamped, not rejected.
 - Card share links (`/shared/card/<scan guid>`) never expire and are keyed by `collection_card_id` (survives the re-sort guid rewrite).
 - Shop catalogs (`businessTools`) are never-expiring links reset via `shop_catalogs.share_link_version`; `is_public` catalogs open without a token. Prices follow `shows_prices`, not a claim.
-- Public card browsing (catalogs, watch, shared storage) is one page (`PublicCardBrowser`) over `createPublicCardBrowseRoute`: a link only resolves a `PublicCardBrowseScope`, never per-link card queries.
+- Public card browsing (catalogs, watch, shared storage) is one page (`PublicCardBrowser`) over `createPublicCardBrowseRoute`: a link only resolves a `PublicCardBrowseScope`, never per-link card queries. With several games and none chosen it hides and ignores set, rarity, color and foil type filters (`withoutGameSpecificFilters`), since their keys collide across games.
 - Share pages: nginx serves `share.html` with SSI from `/public/share-preview<path>`; set `SHARE_PREVIEW_API_URL` when `/api` routes straight to the API or previews silently fall back.
 - OG images (`lib/open-graph-image.ts`, sharp): text is Figtree outlines via `opentype.js` (no system fonts), overflowing stats are dropped, card art only from `ALLOWED_IMAGE_HOSTS`. robots.txt keeps `Allow: /api/public/og-image/`.
 

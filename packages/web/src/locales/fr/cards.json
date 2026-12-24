@@ -788,6 +788,7 @@
     "sortLabel": "Trier par",
     "gameFilter": "Jeu",
     "allGames": "Tous les jeux",
+    "chooseGameForFilters": "Choisissez un jeu pour filtrer par extension, rareté ou couleur.",
     "sorts": {
       "newest": "Plus récentes",
       "name": "Nom",

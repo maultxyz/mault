@@ -29,6 +29,7 @@ export interface PublicCardBrowseInfo {
 
 export type PublicCard = Omit<SharedStorageCard, "position"> & {
   sellPrice?: number | null;
+  gameKey?: string | null;
 };
 
 export interface PublicCardPage {

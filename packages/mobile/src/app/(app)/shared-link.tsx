@@ -4,6 +4,7 @@ import {
   EMPTY_PUBLIC_CARD_FILTERS,
   parseShareLinkUrl,
   parseStorageLabelUrl,
+  withoutGameSpecificFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
@@ -26,6 +27,7 @@ import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-lab
 import {
   tradeLinkCardsQueryOptions,
   tradeLinkFacetsQueryOptions,
+  tradeLinkGamesQueryOptions,
   tradeLinkInfoQueryOptions,
 } from "@/features/trade-offers/api/public-trade";
 import { IconButton } from "@/components/ui/icon-button";
@@ -85,12 +87,21 @@ export default function SharedLinkScreen() {
   const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const [sort, setSort] = useState<PublicCardSort>(DEFAULT_PUBLIC_CARD_SORT);
   const [filters, setFilters] = useState<PublicCardFilters>(EMPTY_PUBLIC_CARD_FILTERS);
+  const [requestedGameKey, setRequestedGameKey] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { data: games = [] } = useQuery({
+    ...tradeLinkGamesQueryOptions(link ?? placeholderLink),
+    enabled: isViewLink && link?.kind === "storage",
+  });
+  const gameKey = games.some((game) => game.key === requestedGameKey) ? requestedGameKey : null;
+  const showsAllGames = games.length > 1 && gameKey === null;
+  const gameNamesByKey = new Map(games.map((game) => [game.key, game.name]));
+  const appliedFilters = showsAllGames ? withoutGameSpecificFilters(filters) : filters;
   const cards = useInfiniteQuery({
-    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters }),
+    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters: appliedFilters, gameKey }),
     enabled: !!link && isViewLink,
   });
-  const facets = useQuery({ ...tradeLinkFacetsQueryOptions(link ?? placeholderLink), enabled: !!link && isViewLink && filtersOpen });
+  const facets = useQuery({ ...tradeLinkFacetsQueryOptions(link ?? placeholderLink, gameKey), enabled: !!link && isViewLink && filtersOpen });
   const entries = cards.data?.pages.flatMap((page) => page.cards) ?? [];
   const total = cards.data?.pages[0]?.total;
 
@@ -214,7 +225,12 @@ export default function SharedLinkScreen() {
             <TradeCardRow
               key={card.scanId}
               name={card.card.name}
-              subtitle={[card.card.setName, card.condition, card.isFoil ? (card.foilType ?? t("trade.foil")) : null]
+              subtitle={[
+                showsAllGames && card.gameKey ? gameNamesByKey.get(card.gameKey) : null,
+                card.card.setName,
+                card.condition,
+                card.isFoil ? (card.foilType ?? t("trade.foil")) : null,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
               imageUrl={card.card.image?.small ?? card.card.image?.normal ?? null}
@@ -232,10 +248,16 @@ export default function SharedLinkScreen() {
       ) : null}
       <SharedLinkFilterSheet
         visible={filtersOpen}
+        games={games}
+        gameKey={gameKey}
+        onGameKeyChange={(nextGameKey) => {
+          setRequestedGameKey(nextGameKey);
+          setFilters(withoutGameSpecificFilters(filters));
+        }}
         facets={facets.data}
         showsPrices={!!info.data?.showsPrices}
         sort={sort}
-        filters={filters}
+        filters={appliedFilters}
         onSortChange={setSort}
         onFiltersChange={setFilters}
         onClose={() => setFiltersOpen(false)}

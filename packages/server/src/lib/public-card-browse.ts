@@ -267,15 +267,14 @@ export async function loadPublicCardDetail(
   `);
   const row = result.rows[0] as unknown as PublicCardImageRow | undefined;
   if (!row) return null;
-  const [stored] = await toStoredCards(
-    await loadStoredCardsByRowIds(tx, [Number(row.id)]),
-    false,
-  );
+  const storedRows = await loadStoredCardsByRowIds(tx, [Number(row.id)]);
+  const [stored] = await toStoredCards(storedRows, false);
   if (!stored) return null;
   const sellPrices = await loadScopeSellPrices(tx, scope, [stored.scanId]);
   const detail: PublicCardDetail = {
     ...(sellPrices ? { sellPrice: sellPrices.get(stored.scanId) ?? null } : {}),
     scanId: stored.scanId,
+    gameKey: storedRows[0].gameKey,
     card: stored.card,
     isFoil: stored.isFoil,
     foilType: stored.foilType,
@@ -396,16 +395,18 @@ export async function loadPublicCardPage(
   pricing: OrgPricing,
 ): Promise<PublicCardPage> {
   const { rowIds, total, page } = await loadPublicCardIdsPage(tx, scope, request, pricing);
-  const storedCards = await toStoredCards(await loadStoredCardsByRowIds(tx, rowIds), false);
+  const storedRows = await loadStoredCardsByRowIds(tx, rowIds);
+  const storedCards = await toStoredCards(storedRows, false);
   const sellPrices = await loadScopeSellPrices(
     tx,
     scope,
     storedCards.map((stored) => stored.scanId),
   );
   const cardPage: PublicCardPage = {
-    cards: storedCards.map((stored) => ({
+    cards: storedCards.map((stored, index) => ({
       ...(sellPrices ? { sellPrice: sellPrices.get(stored.scanId) ?? null } : {}),
       scanId: stored.scanId,
+      gameKey: storedRows[index].gameKey,
       card: stored.card,
       isFoil: stored.isFoil,
       foilType: stored.foilType,

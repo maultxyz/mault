@@ -1,10 +1,6 @@
-import { ALL_PUBLIC_CARD_GAMES } from "@/lib/constants/public-cards";
 import type { PublicCardFilters } from "@magic-vault/shared";
 
-export function countActivePublicCardFilters(
-  filters: PublicCardFilters,
-  gameKey: string,
-): number {
+export function countActivePublicCardFilters(filters: PublicCardFilters): number {
   return (
     filters.sets.length +
     filters.rarities.length +
@@ -14,8 +10,7 @@ export function countActivePublicCardFilters(
     filters.languages.length +
     (filters.finish === "all" ? 0 : 1) +
     (filters.minPrice === null ? 0 : 1) +
-    (filters.maxPrice === null ? 0 : 1) +
-    (gameKey === ALL_PUBLIC_CARD_GAMES ? 0 : 1)
+    (filters.maxPrice === null ? 0 : 1)
   );
 }
 
@@ -26,5 +21,5 @@ export function parsePriceInput(value: string): number | null {
 }
 
 export function hasPublicCardFilters(filters: PublicCardFilters): boolean {
-  return countActivePublicCardFilters(filters, ALL_PUBLIC_CARD_GAMES) > 0;
+  return countActivePublicCardFilters(filters) > 0;
 }
