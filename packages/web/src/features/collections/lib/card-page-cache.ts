@@ -9,6 +9,7 @@ import {
   cardsSummaryWithScannedCards,
   COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM,
   SCAN_SAVE_CARD_LISTS_REFRESH_MS,
+  type CollectionCardPosition,
   type CollectionCardsPage,
   type CollectionCardsQuery,
   type CollectionCardsSummary,
@@ -148,6 +149,21 @@ export function findInCardPages(
       const item = page.items.find((i) => i.scanIds.includes(scanId));
       if (item) return item;
     }
+  }
+  return undefined;
+}
+
+export function findSingleCardInCache(
+  queryClient: QueryClient,
+  guid: string,
+  scanId: string,
+): ScannedCard | undefined {
+  const listed = findInCardPages(queryClient, guid, scanId);
+  if (listed?.scanId === scanId) return listed;
+  for (const [, position] of queryClient.getQueriesData<CollectionCardPosition | null>({
+    queryKey: [...collectionCardsKeys.all(guid), "position", scanId],
+  })) {
+    if (position?.entry.scanId === scanId) return position.entry;
   }
   return undefined;
 }

@@ -205,13 +205,11 @@ export async function updateCollectionCard(
   guid: string,
   scanId: string,
   card: ScannedCard["card"],
-  binNumber?: number,
 ): Promise<Result<ScannedCard>> {
   return apiPut<Result<ScannedCard>>(
     `/api/collections/${guid}/cards/${scanId}`,
     {
       card,
-      binNumber,
     },
   );
 }

@@ -2,6 +2,7 @@ import type { SourceCard } from "./card.interface";
 import type { CollectionCopyCounts } from "./scan-rule-fields.interface";
 import type { PickListMatch } from "./pick-list.interface";
 import type { ScanRouteReason } from "./scan-route-reason.interface";
+import type { ScannedCard } from "./scanner.interface";
 import type {
   BinConfig,
   BinRuleGroup,
@@ -54,6 +55,11 @@ export type ScanRoutingDecision =
       pickListMatch: PickListMatch | null;
       autoAssignTarget: AutoAssignTarget | null;
     };
+
+export type CardBinPlacement = Pick<
+  ScannedCard,
+  "binNumber" | "isBinEmptied" | "storageLocation" | "routeReason"
+>;
 
 export interface CorrectedScanBinTarget {
   bin: BinConfig | undefined;

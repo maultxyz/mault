@@ -1207,6 +1207,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         condition={openEntry.condition}
         language={openEntry.language}
         binNumber={openEntry.binNumber}
+        isBinEmptied={openEntry.isBinEmptied}
         routeReason={openEntry.routeReason}
         onClose={() => setOpenScanId(null)}
         onRemove={

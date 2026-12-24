@@ -138,6 +138,7 @@ function MobileCardDetailBody({
       condition={entry.condition}
       language={entry.language}
       binNumber={entry.binNumber}
+      isBinEmptied={entry.isBinEmptied}
       onClose={onClose}
       onRemove={
         canEditCards

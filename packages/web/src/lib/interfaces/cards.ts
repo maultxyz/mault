@@ -848,6 +848,7 @@ export interface CardDetailPanelProps {
   condition?: CardCondition;
   language?: string;
   binNumber?: number;
+  isBinEmptied?: boolean;
   routeReason?: ScanRouteReason;
   onPrev?: () => void;
   onNext?: () => void;
