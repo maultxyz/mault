@@ -10,6 +10,7 @@ import { authQuery, type Transaction } from "../db";
 import { auditedQuery } from "../lib/audit/audited-query";
 import { deleteBulkJob, findBulkJob, listBulkJobs, toBulkJob } from "../lib/bulk-jobs/jobs";
 import { dismissBulkJobNotice, listBulkJobNotices } from "../lib/bulk-jobs/notices";
+import { withStarterNames } from "../lib/bulk-jobs/starter-names";
 import { isFeatureEnabled } from "../lib/feature-flags";
 import type { BulkJobRow } from "../lib/interfaces/bulk-jobs";
 import { BulkJobStarter } from "../lib/bulk-jobs/queue";
@@ -40,7 +41,7 @@ export const bulkJobsRouter = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const rows = await authQuery(c.get("jwtClaims"), (tx) => listBulkJobs(tx, orgId));
     if (rows.length > 0) resumeStalledBulkJobsSoon(orgId);
-    const data: BulkJob[] = rows.map(toBulkJob);
+    const data: BulkJob[] = await withStarterNames(rows.map(toBulkJob));
     return c.json({ success: true, data });
   })
   .get("/notices", requireAuth, requireOrg, async (c) => {

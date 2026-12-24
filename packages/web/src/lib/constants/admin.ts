@@ -30,6 +30,7 @@ import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-disco
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
 import {
+  IconStack2,
   IconBrandDiscord,
   IconBug,
   IconCards,
@@ -242,6 +243,15 @@ export const ADMIN_SECTIONS = [
     icon: IconFlag,
     labelKey: "sections.featureFlags",
     introKey: "sectionIntros.featureFlags",
+    group: "system",
+    adminOnly: false,
+    showsOnMobile: false,
+  },
+  {
+    path: "queues",
+    icon: IconStack2,
+    labelKey: "sections.queues",
+    introKey: "sectionIntros.queues",
     group: "system",
     adminOnly: false,
     showsOnMobile: false,

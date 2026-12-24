@@ -28,6 +28,7 @@ export function AlertsSheet({
   visible,
   backgroundTasks,
   onOpenBackgroundTask,
+  onOpenBackgroundTasks,
   alerts,
   tradeOffers,
   reservationAlerts,
@@ -87,7 +88,11 @@ export function AlertsSheet({
         />
       }
     >
-      <BackgroundTasksAlerts tasks={backgroundTasks} onOpenJob={onOpenBackgroundTask} />
+      <BackgroundTasksAlerts
+        tasks={backgroundTasks}
+        onOpenJob={onOpenBackgroundTask}
+        onSeeAll={onOpenBackgroundTasks}
+      />
       {tradeOffers.length > 0 ? (
         <View style={{ gap: SPACING.sm }}>
           <AppText size="sm" weight="semibold" accessibilityRole="header">

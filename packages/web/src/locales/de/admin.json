@@ -21,7 +21,8 @@
     "developer": "Behalte die API-Nutzung im Blick, leere Caches und teste Fehlermeldungen.",
     "whatsNew": "Schreibe die Hinweise, die nach der Anmeldung erscheinen.",
     "featureFlags": "Lege fest, wer jede neue Funktion bekommt.",
-    "reports": "Prüfe, was Shops über ihre Gäste melden."
+    "reports": "Prüfe, was Shops über ihre Gäste melden.",
+    "queues": "Sieh, was in allen Organisationen wartet, läuft oder angehalten wurde."
   },
   "pageGroups": {
     "gamesAndActivity": "Spiele und Aktivität",
@@ -44,7 +45,8 @@
     "developer": "Entwickler",
     "whatsNew": "Neuigkeiten",
     "featureFlags": "Feature-Flags",
-    "reports": "Meldungen"
+    "reports": "Meldungen",
+    "queues": "Warteschlangen"
   },
   "kitTest": {
     "board": {
@@ -1562,6 +1564,41 @@
     "sources": {
       "tradeOffer": "Tauschangebot",
       "cardReservationRequest": "Reservierung"
+    }
+  },
+  "queues": {
+    "loadFailed": "Die Warteschlangen konnten nicht geladen werden.",
+    "refresh": "Aktualisieren",
+    "unknownStarter": "Nicht erfasst",
+    "showingFirst": "Die ersten {{shown}} von {{total}} werden angezeigt.",
+    "columns": {
+      "status": "Status",
+      "organization": "Organisation",
+      "task": "Aufgabe",
+      "progress": "Fortschritt",
+      "startedBy": "Gestartet von",
+      "queuedAt": "Hinzugefügt",
+      "updatedAt": "Letzter Fortschritt",
+      "repriced": "Neu bepreiste Karten",
+      "attempts": "Versuche",
+      "pricesFrom": "Preise vom",
+      "endedAt": "Beendet"
+    },
+    "tasks": {
+      "heading": "Hintergrundaufgaben",
+      "description": "Große Vorgänge, die Nutzer gestartet haben. Jede Organisation führt einen nach dem anderen aus, und fertige Aufgaben verschwinden aus dieser Liste.",
+      "empty": "Gerade keine Hintergrundaufgaben"
+    },
+    "priceSync": {
+      "heading": "Nächtlicher Preisabgleich",
+      "description": "Neubepreisung, Preiswarnungen und Wertverlauf jeder Organisation nach dem letzten Preisabgleich. In Arbeit umfasst auch die Minuten vor einem neuen Versuch.",
+      "empty": "Noch kein Preisabgleich hat eine Organisation eingereiht",
+      "status": {
+        "failed": "Fehlgeschlagen",
+        "running": "In Arbeit",
+        "waiting": "Wartet",
+        "finished": "Fertig"
+      }
     }
   }
 }

@@ -27,6 +27,7 @@ import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { ADMIN_PATH } from "@/lib/constants/admin";
 import { useRole } from "@/hooks/use-role";
 import { STATS_PATH } from "@/lib/constants/stats";
+import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { MACHINES_ROUTE_PATH } from "@/lib/constants/machines";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { INTAKE_PATH } from "@/lib/constants/business";
@@ -35,6 +36,7 @@ import type { ThemeOption } from "@/lib/interfaces/nav";
 import { cn } from "@/lib/utils";
 import {
   IconActivityHeartbeat,
+  IconStack2,
   IconArrowsSplit2,
   IconDatabaseCog,
   IconCash,
@@ -73,6 +75,7 @@ export default function MePage() {
   const hasBusinessTools = useHasBusinessTools();
   const publicProfileUrl = usePublishedOrgProfileUrl();
   const isSetupGuideEnabled = useFeatureFlag("mobileSetupGuide");
+  const showsBackgroundTasks = useFeatureFlag("queuedOperations");
 
   if (!isMobile) return <Navigate to={SETTINGS_PATHS.root} replace />;
 
@@ -158,6 +161,13 @@ export default function MePage() {
                 to={INTAKE_PATH}
                 disabled={intakeLock?.isDisabled}
                 trailing={intakeLock && <PlanLockTag label={intakeLock.tag} />}
+              />
+            )}
+            {showsBackgroundTasks && (
+              <MobileListRow
+                icon={<IconStack2 />}
+                label={t("bulkJobs.page.title")}
+                to={BACKGROUND_TASKS_PATH}
               />
             )}
             <MobileListRow

@@ -8,8 +8,7 @@ import {
   fetchBulkJobNotices,
 } from "@/features/bulk-jobs/api/bulk-jobs";
 import { useBulkJobs } from "@/features/bulk-jobs/api/use-bulk-jobs";
-import { billingQueryOptions } from "@/features/org/api/billing";
-import { useSession } from "@/lib/auth/session";
+import { useQueuedOperationsEnabled } from "@/features/bulk-jobs/api/use-queued-operations-enabled";
 import {
   BULK_JOB_NOTICES_QUERY_KEY,
   BULK_JOBS_QUERY_KEY,
@@ -43,9 +42,7 @@ function useDismissal<TItem>(
 }
 
 export function useBackgroundTasks(): BackgroundTasks {
-  const { activeOrgId } = useSession();
-  const billing = useQuery(billingQueryOptions(activeOrgId));
-  const isEnabled = billing.data?.featureFlags?.queuedOperations === true;
+  const isEnabled = useQueuedOperationsEnabled();
   const jobs = useBulkJobs();
   const { data: notices = NO_BULK_JOB_NOTICES } = useQuery({
     queryKey: BULK_JOB_NOTICES_QUERY_KEY,

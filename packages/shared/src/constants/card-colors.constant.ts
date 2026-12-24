@@ -24,6 +24,9 @@ export const CARD_COLOR_SYMBOL_SWATCHES: Record<string, CardColorSwatch> = {
   C: { label: "Colorless", hex: "#94979A" },
 };
 
+export const NO_COLOR_LABEL = "No color";
+export const COLORLESS_LABEL_GAME_KEYS: readonly string[] = ["mtg"];
+
 export const CARD_COLOR_NAME_HEX: Record<string, string> = {
   white: "#F9FAF4",
   blue: "#0E68AB",

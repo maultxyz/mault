@@ -17,6 +17,7 @@ export interface AlertsSheetProps {
   visible: boolean;
   backgroundTasks: BackgroundTasks;
   onOpenBackgroundTask: (job: BulkJob) => void;
+  onOpenBackgroundTasks: () => void;
   alerts: AppAlert[];
   tradeOffers: TradeOffer[];
   reservationAlerts: MyCardReservation[];

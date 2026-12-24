@@ -128,7 +128,9 @@
     "health": "Status",
     "healthOk": "Alle Systeme normal",
     "healthOkTooltip": "Die Datenbank ist erreichbar. Für Details klicken.",
-    "healthChecking": "Dienststatus wird geprüft…"
+    "healthChecking": "Dienststatus wird geprüft…",
+    "bulkJobWithOthers_one": "{{status}} · {{count}} weitere",
+    "bulkJobWithOthers_other": "{{status}} · {{count}} weitere"
   },
   "appVersion": {
     "outdatedBanner": "Eine neue Version von Mault ist verfügbar.",
@@ -1302,6 +1304,28 @@
       "undoFailed": "Die Neubepreisung konnte nicht rückgängig gemacht werden. Versuche es erneut.",
       "pricesChanged_one": "{{count}} Preis geändert.",
       "pricesChanged_other": "{{count}} Preise geändert."
+    },
+    "page": {
+      "title": "Hintergrundaufgaben",
+      "description": "Große Vorgänge, die in deiner Organisation warten, laufen oder fertig sind.",
+      "seeAll": "Alle Hintergrundaufgaben anzeigen",
+      "loadFailed": "Hintergrundaufgaben konnten nicht geladen werden.",
+      "empty": "Nichts in der Warteschlange",
+      "emptyDescription": "Große Vorgänge, etwa das Neubepreisen oder Importieren tausender Karten, erscheinen hier, während sie laufen.",
+      "status": {
+        "running": "Läuft",
+        "waiting": "Wartet",
+        "stopped": "Angehalten",
+        "finished": "Fertig"
+      },
+      "statusCount": "{{status}} ({{total}})",
+      "finishedDescription": "Aufgaben, die du gestartet hast. Sie bleiben {{days}} Tage oder bis du sie ausblendest.",
+      "startedBy": "Gestartet von {{name}}",
+      "startedByYou": "Von dir gestartet",
+      "queuedAt": "Hinzugefügt: {{time}}",
+      "next": "Als Nächstes an der Reihe",
+      "ahead_one": "{{count}} Aufgabe davor",
+      "ahead_other": "{{count}} Aufgaben davor"
     }
   },
   "sorterModelVisibility": {

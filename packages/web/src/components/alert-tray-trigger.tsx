@@ -4,6 +4,7 @@ import { useAutoRepriceAlert } from "@/features/business/api/use-auto-reprice-al
 import { AutoRepriceAlertTraySection } from "@/features/business/components/auto-reprice-alert-tray-section";
 import { useBackgroundTasks } from "@/features/bulk-jobs/api/use-background-tasks";
 import { BackgroundTasksTraySection } from "@/features/bulk-jobs/components/background-tasks-tray-section";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useDeclinedTradeOfferAlerts } from "@/features/trade-offers/api/use-outgoing-trade-offers";
 import { DeclinedTradeOfferTraySection } from "@/features/trade-offers/components/declined-trade-offer-tray-section";
@@ -11,6 +12,7 @@ import { useMyCardReservationAlerts } from "@/features/card-reservations/api/use
 import { MyCardReservationTraySection } from "@/features/card-reservations/components/my-card-reservation-tray-section";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { ReservationRequestsTraySection } from "@/features/card-reservations/components/reservation-requests-tray-section";
+import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { tradeOfferPath } from "@/lib/constants/trade-offers";
 import { Link } from "react-router-dom";
 import { IconArrowsExchange, IconRefresh } from "@tabler/icons-react";
@@ -81,6 +83,7 @@ export function AlertTrayTrigger({
   const reservationRequestsToPull = useReservationRequestsToPull();
   const autoRepriceAlert = useAutoRepriceAlert();
   const backgroundTasks = useBackgroundTasks();
+  const showsBackgroundTasksLink = useFeatureFlag("queuedOperations");
   const runningTaskCount = backgroundTasks.jobs.filter((job) => !job.hasFailed).length;
   const attentionCount =
     backgroundTasks.notices.length +
@@ -197,6 +200,16 @@ export function AlertTrayTrigger({
             <TrayItem key={alert.id} alert={alert} />
           ))}
         </div>
+      )}
+      {showsBackgroundTasksLink && (
+        <Button
+          variant="ghost"
+          nativeButton={false}
+          render={<Link to={BACKGROUND_TASKS_PATH} />}
+          onClick={() => setIsTrayOpen(false)}
+        >
+          {t("bulkJobs.page.seeAll")}
+        </Button>
       )}
     </DynamicPopover>
   );

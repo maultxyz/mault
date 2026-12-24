@@ -80,6 +80,7 @@ export default function AppLayout() {
           <Stack.Screen name="machines" />
           <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />
           <Stack.Screen name="whats-new" />
+          <Stack.Screen name="background-tasks" />
           <Stack.Screen name="validate-matches" />
           <Stack.Screen name="collection-new" options={sheetOptions} />
           <Stack.Screen name="collection-edit" options={sheetOptions} />

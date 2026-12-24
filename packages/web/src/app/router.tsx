@@ -39,6 +39,7 @@ import {
   withNamespaces,
 } from "@/lib/i18n";
 import { lazyRoute } from "@/lib/route-chunks";
+import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { MACHINES_ROUTE_PATH } from "@/lib/constants/machines";
 import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
 import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
@@ -277,6 +278,9 @@ const AdminFeatureFlagsPage = lazyRoute(
 const AdminReportsPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/reports"), ["admin"]),
 );
+const AdminQueuesPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/admin/queues"), ["admin"]),
+);
 const AdminDeveloperPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/developer"), ["admin"]),
 );
@@ -367,6 +371,7 @@ const SettingsNotificationsPage = lazyRoute(
 const AccountPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/account"), ["account"]),
 );
+const BackgroundTasksPage = lazyRoute(() => import("@/app/routes/app/background-tasks"));
 const HealthPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/health"), ["games", "health"]),
 );
@@ -838,6 +843,10 @@ export const routes: RouteObject[] = [
                         element: <AdminReportsPage />,
                       },
                       {
+                        path: "queues",
+                        element: <AdminQueuesPage />,
+                      },
+                      {
                         path: "feature-flags",
                         element: <AdminFeatureFlagsPage />,
                       },
@@ -1139,6 +1148,10 @@ export const routes: RouteObject[] = [
               {
                 path: "/app/health",
                 element: <HealthPage />,
+              },
+              {
+                path: BACKGROUND_TASKS_PATH,
+                element: <BackgroundTasksPage />,
               },
               {
                 path: CONTROL_CARDS_PATH,

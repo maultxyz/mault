@@ -190,7 +190,7 @@ export function PublicCardFilterPanel({
         legend={t("publicBrowse.colorFilter")}
         options={(facets?.colors ?? []).map(({ key, count }) => ({
           key,
-          label: colorSwatch(key).label,
+          label: colorSwatch(key, gameKey).label,
           count,
         }))}
         selected={filters.colors}

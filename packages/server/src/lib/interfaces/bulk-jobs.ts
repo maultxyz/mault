@@ -160,6 +160,7 @@ export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
   totalCount: number;
   totals: BulkJobTotals | null;
   status: string;
+  createdAt: Date;
 }
 
 export type BulkJobRowWithChunkItems = BulkJobRow & { chunkItems: unknown[] };

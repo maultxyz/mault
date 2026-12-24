@@ -1,3 +1,4 @@
+import { CARD_COLORLESS_FILTER_KEY } from "@magic-vault/shared";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 import type { WrappedSlide } from "@/lib/interfaces/cards";
 
@@ -42,7 +43,7 @@ export function buildWrappedSlides(
     });
   }
 
-  const topColor = stats.colors[0];
+  const topColor = stats.colors.find((color) => color.key !== CARD_COLORLESS_FILTER_KEY);
   if (topColor) {
     slides.push({
       key: "color",

@@ -12,8 +12,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useBulkJobs } from "@/features/bulk-jobs/api/use-bulk-jobs";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { gameCoverageQueryOptions } from "@/features/games/api/games";
 import { useHealthQuery } from "@/features/health/api/health";
+import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { GAMES_ADMIN_PATH } from "@/lib/constants/games";
 import { useQuery } from "@tanstack/react-query";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
@@ -29,7 +32,12 @@ import { useRole } from "@/hooks/use-role";
 import { useStickToBottom } from "@/hooks/use-stick-to-bottom";
 import { useSyncState } from "@/lib/app-stream";
 import { useLatestFirmwareVersion } from "@/hooks/use-latest-firmware-version";
-import { isFirmwareVersionOutdated } from "@magic-vault/shared";
+import {
+  bulkJobLabel,
+  bulkJobPercent,
+  bulkJobStatus,
+  isFirmwareVersionOutdated,
+} from "@magic-vault/shared";
 import { IconCopy } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -142,6 +150,36 @@ function SyncStatusItem() {
       </TooltipTrigger>
       <TooltipContent side="top">{tooltip}</TooltipContent>
     </Tooltip>
+  );
+}
+
+export function BulkJobStatusItem() {
+  const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const canOpenBackgroundTasks = useFeatureFlag("queuedOperations");
+  const unfinishedJobs = useBulkJobs().filter((job) => !job.hasFailed);
+  const job = unfinishedJobs.find((candidate) => bulkJobStatus(candidate) === "running") ?? unfinishedJobs[0];
+  if (!job || pathname === BACKGROUND_TASKS_PATH) return null;
+
+  const isRunning = bulkJobStatus(job) === "running";
+  const taskLabel = bulkJobLabel(job);
+  const task = t(`bulkJobs.task.${taskLabel}`, { name: job.subjectName, target: job.targetName ?? "" });
+  const status = isRunning
+    ? t(`bulkJobs.status.${taskLabel}`, { percent: bulkJobPercent(job) })
+    : t("bulkJobs.page.status.waiting");
+  const otherCount = unfinishedJobs.length - 1;
+  return (
+    <StatusItem
+      label={otherCount > 0 ? t("statusFooter.bulkJobWithOthers", { status, count: otherCount }) : status}
+      dot={isRunning ? "warning" : "muted"}
+      tooltip={
+        isRunning
+          ? `${task}. ${t("bulkJobs.counts", { processed: job.processedCount, total: job.totalCount })}`
+          : t("bulkJobs.tray.waitingFor", { task })
+      }
+      onClick={canOpenBackgroundTasks ? () => navigate(BACKGROUND_TASKS_PATH) : undefined}
+    />
   );
 }
 
@@ -372,6 +410,7 @@ export function StatusFooter() {
         />
         <SorterStatusItem />
         <SyncStatusItem />
+        <BulkJobStatusItem />
         <HealthStatusItem />
         <NoCardGamesStatusItem />
       </div>

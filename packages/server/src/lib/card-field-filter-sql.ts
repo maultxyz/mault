@@ -231,6 +231,20 @@ export function cardFieldConditionsSql(
   );
 }
 
+export function cardColorCountsSql(source: SQL): SQL {
+  return sql`
+    SELECT color AS key, count(*)::int AS count
+    FROM ${source}, jsonb_array_elements_text(
+      CASE
+        WHEN jsonb_array_length(COALESCE(colors, '[]'::jsonb)) = 0
+        THEN jsonb_build_array(${CARD_COLORLESS_FILTER_KEY}::text)
+        ELSE colors
+      END
+    ) AS color
+    GROUP BY color
+  `;
+}
+
 export function cardColorFilterSql(colors: string[], match: CardColorMatch, colorIdentity: SQL): SQL {
   const identity = sql`COALESCE(${colorIdentity}, '[]'::jsonb)`;
   const named = colors.filter((color) => color !== CARD_COLORLESS_FILTER_KEY);

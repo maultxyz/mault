@@ -1,9 +1,12 @@
 import {
   bulkJobDestination,
   bulkJobsForSubject,
+  bulkJobStatus,
+  bulkJobsWithEvent,
   canDismissFailedBulkJob,
   finishedBulkJobCount,
   isBulkJobWaiting,
+  unfinishedBulkJobsAhead,
   type BulkJob,
   type PlayingCard,
 } from "@magic-vault/shared";
@@ -61,6 +64,7 @@ function jobRow(overrides: Partial<BulkJobRow>): BulkJobRow {
     totalCount: 2000,
     totals: null,
     status: "running",
+    createdAt: new Date("2026-12-23T00:00:00.000Z"),
     ...overrides,
   };
 }
@@ -143,6 +147,19 @@ test("large quantities are split without losing copies", () => {
     cost: null,
   };
   assert.deepEqual(csvImportJobItems([item, { ...item, quantity: 1 }]).map((entry) => entry.quantity), [10, 10, 3, 1]);
+});
+
+test("a progress update keeps a job's place in line and who started it", () => {
+  const first: BulkJob = { ...toBulkJob(jobRow({})), guid: "first", startedByName: "Sam" };
+  const stopped: BulkJob = { ...first, guid: "stopped", hasFailed: true };
+  const last: BulkJob = { ...first, guid: "last" };
+  const { startedByName: _name, ...update } = { ...first, processedCount: 500 };
+  const jobs = bulkJobsWithEvent([first, stopped, last], { job: update, outcome: "progress" });
+  assert.deepEqual(jobs.map((job) => job.guid), ["first", "stopped", "last"]);
+  assert.equal(jobs[0].startedByName, "Sam");
+  assert.deepEqual(jobs.map(bulkJobStatus), ["running", "stopped", "waiting"]);
+  assert.equal(unfinishedBulkJobsAhead(jobs, "first"), 0);
+  assert.equal(unfinishedBulkJobsAhead(jobs, "last"), 1);
 });
 
 test("waiting, dismissing and finished counts", () => {

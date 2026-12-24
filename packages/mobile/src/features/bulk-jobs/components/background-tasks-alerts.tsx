@@ -24,7 +24,7 @@ import type {
   BulkJobNoticeAlertProps,
 } from "@/lib/interfaces/bulk-jobs";
 
-function BulkJobAlert({ job, onDismiss }: BulkJobAlertProps) {
+export function BulkJobAlert({ job, detail, onDismiss }: BulkJobAlertProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const { showToast } = useToast();
@@ -65,6 +65,11 @@ function BulkJobAlert({ job, onDismiss }: BulkJobAlertProps) {
           <AppText size="xs" tone="secondary">
             {isWaiting ? t("bulkJobs.tray.waiting") : counts}
           </AppText>
+          {detail ? (
+            <AppText size="xs" tone="secondary">
+              {detail}
+            </AppText>
+          ) : null}
         </View>
       </View>
       {!job.hasFailed && !isWaiting ? (
@@ -98,7 +103,7 @@ function BulkJobAlert({ job, onDismiss }: BulkJobAlertProps) {
   );
 }
 
-function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeAlertProps) {
+export function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeAlertProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const undoReprice = useUndoReprice();
@@ -157,7 +162,7 @@ function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeAlertPro
   );
 }
 
-export function BackgroundTasksAlerts({ tasks, onOpenJob }: BackgroundTasksAlertsProps) {
+export function BackgroundTasksAlerts({ tasks, onOpenJob, onSeeAll }: BackgroundTasksAlertsProps) {
   const { t } = useTranslation();
   const { jobs, notices, dismissNotice, dismissFailedJob } = tasks;
   if (jobs.length === 0 && notices.length === 0) return null;
@@ -180,6 +185,7 @@ export function BackgroundTasksAlerts({ tasks, onOpenJob }: BackgroundTasksAlert
           }}
         />
       ))}
+      <Button variant="ghost" label={t("bulkJobs.page.seeAll")} onPress={onSeeAll} />
     </View>
   );
 }

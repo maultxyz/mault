@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
+  cardColorSwatch,
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_PUBLIC_CARD_FILTERS,
   isCardCondition,
@@ -115,7 +116,7 @@ export function SharedLinkFilterSheet({
         )),
       )}
       {facetSection(t("collection.filters.rarity"), "rarities", facets?.rarities, (value) => value)}
-      {facetSection(t("collection.filters.colors"), "colors", facets?.colors, (value) => value)}
+      {facetSection(t("collection.filters.colors"), "colors", facets?.colors, (value) => cardColorSwatch(value).label)}
       {facetSection(t("collection.filters.foil"), "foilTypes", facets?.foilTypes, (value) => value)}
       {facetSection(t("collection.filters.condition"), "conditions", facets?.conditions, (value) =>
         isCardCondition(value) ? t(`cardDetail.conditions.${value}`) : value,
