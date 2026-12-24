@@ -25,7 +25,7 @@ export {
   STORAGE_PATH,
 };
 
-export const EMPTY_BIN_NEW_LOCATION = "__new__";
+export { EMPTY_BIN_NEW_LOCATION } from "@magic-vault/shared";
 
 export const EMPTY_STORAGE_LOCATION_BULK_SIZES_FORM: StorageLocationBulkSizesFormValues = {
   changesCapacity: false,

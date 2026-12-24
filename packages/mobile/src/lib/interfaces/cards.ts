@@ -177,6 +177,7 @@ export interface CardDetailPrefetchTarget {
   collectionGuid: string;
   reviewMode: boolean;
   storageGuid?: string;
+  intakeGuid?: string;
 }
 
 export interface CardDetailPrefetchStep {

@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 import {
+  FULFILMENT_ORDER_LIST_FILTERS,
   FULFILMENT_ORDER_STATUSES,
   ORDER_PICK_LINK_MAX_ORDERS,
   isOrderClaimableForBatch,
   pickAssignmentState,
   type FulfilmentOrder,
-  type FulfilmentOrderStatus,
+  type FulfilmentOrderListFilter,
 } from "@magic-vault/shared";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -24,6 +25,8 @@ import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
+import { ResumePickBatch } from "@/features/business/components/resume-pick-batch";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { OrderRow } from "@/features/business/components/order-row";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cancelOrder, orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
@@ -36,9 +39,9 @@ import {
   PICK_WALK_ORDERS_SEPARATOR,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { BusinessListViewProps } from "@/lib/interfaces/business";
+import type { OrdersViewProps } from "@/lib/interfaces/business";
 
-export function OrdersView({ canAct }: BusinessListViewProps) {
+export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
@@ -54,7 +57,8 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   ) : null;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
-  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderStatus | null>(null);
+  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderListFilter | null>(initialFilter);
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [onlyAssignedToMe, setOnlyAssignedToMe] = useState(false);
   const { user } = useSession();
   const billing = useQuery(billingQueryOptions(orgId));
@@ -65,8 +69,8 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const searchInput = (
     <View style={{ gap: SPACING.sm }}>
       <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.picksPlaceholder")} />
-      <BusinessStatusFilter<FulfilmentOrderStatus>
-        statuses={FULFILMENT_ORDER_STATUSES}
+      <BusinessStatusFilter<FulfilmentOrderListFilter>
+        statuses={isCatchUpEnabled ? FULFILMENT_ORDER_LIST_FILTERS : FULFILMENT_ORDER_STATUSES}
         value={statusFilter}
         onChange={setStatusFilter}
         labelOf={(status) => t(`business.status.${status}`)}
@@ -168,6 +172,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   return (
     <View style={{ gap: SPACING.lg }}>
       {searchInput}
+      {canAct && isCatchUpEnabled ? <ResumePickBatch /> : null}
       {manapoolImportButton}
       {canAct && pickableOrderGuids.length > 1 ? (
         <Button

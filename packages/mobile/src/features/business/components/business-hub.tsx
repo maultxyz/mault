@@ -1,4 +1,4 @@
-import { SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
+import { FULFILMENT_ORDER_READY_FILTER, SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -29,6 +29,8 @@ import {
   BUSINESS_INTAKE_VIEW,
   BUSINESS_LABELS_SECTION,
   BUSINESS_OVERVIEW_VIEW,
+  BUSINESS_PICK_STATUS_PARAM,
+  BUSINESS_PICKS_VIEW,
   BUSINESS_PRICING_PATH,
   BUSINESS_PRICING_SECTION,
   BUSINESS_QUERY_KEY,
@@ -44,7 +46,13 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
-  const params = useLocalSearchParams<{ view?: string; [SALES_REPORT_BUY_PARAM]?: string }>();
+  const params = useLocalSearchParams<{
+    view?: string;
+    [SALES_REPORT_BUY_PARAM]?: string;
+    [BUSINESS_PICK_STATUS_PARAM]?: string;
+  }>();
+  const pickFilter =
+    params[BUSINESS_PICK_STATUS_PARAM] === FULFILMENT_ORDER_READY_FILTER ? FULFILMENT_ORDER_READY_FILTER : null;
   const viewParam = params.view;
   const salesBuyGuid = params[SALES_REPORT_BUY_PARAM] || null;
   const view: BusinessView =
@@ -67,7 +75,9 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
       (candidate !== BUSINESS_ACCURACY_SECTION || isMobileShopToolsEnabled) &&
       (candidate !== BUSINESS_LABELS_SECTION || isMobileShopToolsEnabled),
   );
-  const openView = (nextView: BusinessView) => router.setParams({ view: nextView });
+  const openView = (nextView: BusinessView) => router.setParams({ view: nextView, [BUSINESS_PICK_STATUS_PARAM]: "" });
+  const openReadyPicks = () =>
+    router.setParams({ view: BUSINESS_PICKS_VIEW, [BUSINESS_PICK_STATUS_PARAM]: FULFILMENT_ORDER_READY_FILTER });
   const openSection = (section: BusinessHubSection) =>
     section === BUSINESS_PRICING_SECTION
       ? router.push(BUSINESS_PRICING_PATH)
@@ -122,7 +132,7 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
     >
       {isLocked ? <Callout tone="info" title={t("business.locked")} description={t("business.lockedDescription")} /> : null}
       {isOverview ? (
-        <BusinessOverviewView onOpenView={openView} />
+        <BusinessOverviewView onOpenView={openView} onOpenReadyPicks={openReadyPicks} />
       ) : isIntake ? (
         <IntakeLotsView canAct={canCreateIntake} />
       ) : isReservations ? (
@@ -132,7 +142,11 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
       ) : isCatalogs ? (
         <ShopCatalogsView />
       ) : (
-        <OrdersView canAct={!!access.data?.canFulfilOrders} />
+        <OrdersView
+          key={pickFilter ?? "all"}
+          canAct={!!access.data?.canFulfilOrders}
+          initialFilter={pickFilter}
+        />
       )}
       <BusinessTipsSheet topic={tipsTopic} visible={tips.isOpen} onClose={tips.close} />
     </Screen>

@@ -26,7 +26,7 @@ import {
   type CollectedCardReservations,
   type ReleasedCardReservations,
   type FulfilmentOrder,
-  type FulfilmentOrderStatus,
+  type FulfilmentOrderListFilter,
   type FulfilmentOrderDetail,
   type FulfilmentOrderCreated,
   type FulfilmentOrderInput,
@@ -291,7 +291,7 @@ export const ordersQueryOptions = (
   orgId: string | null,
   enabled: boolean,
   search = "",
-  status: FulfilmentOrderStatus | null = null,
+  status: FulfilmentOrderListFilter | null = null,
   onlyAssignedToMe = false,
 ) =>
   infiniteQueryOptions({

@@ -213,7 +213,24 @@
     "releaseFailed": "Sitzung konnte nicht freigegeben werden",
     "private": "Privat",
     "privateLabel": "Private Sammlung",
-    "privateDescription": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
+    "privateDescription": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt.",
+    "emptyChoice": {
+      "title": "{{name}} leeren",
+      "description": "Wähle einen Lagerort, in den die Karten verschoben werden. Sie bleiben in der Sammlung und erscheinen an diesem Lagerort. Karten, die schon an einem Lagerort liegen, bleiben, wo sie sind.",
+      "lockedDescription": "Lager ist in deinem Tarif nicht verfügbar, daher werden die Karten beim Leeren gelöscht.",
+      "locationLabel": "Karten verschieben nach",
+      "placeholder": "Lagerort wählen",
+      "newBoxName": "Name des Lagerorts",
+      "delete": "Karten dauerhaft löschen",
+      "confirm": "Karten verschieben",
+      "modes": {
+        "move": "Ins Lager verschieben",
+        "delete": "Karten löschen"
+      },
+      "typeToConfirm": "Gib „{{text}}“ ein, um zu bestätigen",
+      "moved_one": "{{count}} Karte ins Lager verschoben",
+      "moved_other": "{{count}} Karten ins Lager verschoben"
+    }
   },
   "shareLink": {
     "collectionTitle": "Ansichtslink teilen",
@@ -6194,6 +6211,18 @@
       "loadFailed": "Tauschlinks konnten nicht geladen werden.",
       "emptyTitle": "Keine aktiven Tauschlinks",
       "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
+    },
+    "received": {
+      "title_one": "Erhaltene Karte hinzufügen",
+      "title_other": "Die {{count}} erhaltenen Karten hinzufügen",
+      "description": "Lege die Karten aus diesem Tausch in eine Sammlung, damit sie zum Bestand zählen. Das geht nur einmal.",
+      "collection": "Sammlung",
+      "add_one": "{{count}} Karte hinzufügen",
+      "add_other": "{{count}} Karten hinzufügen",
+      "added_one": "{{count}} Karte hinzugefügt",
+      "added_other": "{{count}} Karten hinzugefügt",
+      "failed": "Karten konnten nicht hinzugefügt werden",
+      "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
     }
   },
   "trade": {
@@ -6847,7 +6876,8 @@
       "open": "Offen",
       "accepted": "Abgeschlossen",
       "fulfilled": "Abgeschlossen",
-      "cancelled": "Abgebrochen"
+      "cancelled": "Abgebrochen",
+      "ready": "Bereit zum Abschließen"
     },
     "intake": {
       "title": "Wareneingang",
@@ -6957,7 +6987,11 @@
       "saveOffer": "Angebot speichern",
       "useBuylist": "Ankaufspreis verwenden",
       "offerSaved": "Angebot für {{name}} ist jetzt {{amount}}",
-      "offerSaveFailed": "Das Angebot konnte nicht gespeichert werden"
+      "offerSaveFailed": "Das Angebot konnte nicht gespeichert werden",
+      "review": {
+        "start": "Karten prüfen",
+        "nothingLeft": "Nichts mehr zu prüfen. Jede Karte in diesem Wareneingang wurde bereits geprüft."
+      }
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -7078,6 +7112,12 @@
         "rowUnassigned": "Nicht zugewiesen",
         "claimedForBatch_one": "{{count}} Pick dir zugewiesen.",
         "claimedForBatch_other": "{{count}} Picks dir zugewiesen."
+      },
+      "batch": {
+        "resume_one": "Zusammen picken fortsetzen ({{count}} Pick)",
+        "resume_other": "Zusammen picken fortsetzen ({{count}} Picks)",
+        "stop": "Zusammen picken beenden",
+        "stopped": "Zusammen picken beendet. Abgehakte Karten bleiben in jedem Pick."
       }
     },
     "order": {

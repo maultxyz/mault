@@ -28,6 +28,7 @@ import {
   marketplacePriceUpdatesQueryOptions,
 } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { shopCatalogsQueryOptions } from "@/features/business/api/shop-catalogs";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
@@ -59,7 +60,7 @@ function formatSalesDay(day: string, locale: string): string {
   });
 }
 
-export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) {
+export function BusinessOverviewView({ onOpenView, onOpenReadyPicks }: BusinessOverviewViewProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const orgId = useActiveOrgId();
@@ -73,6 +74,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
   const shopCatalogs = useQuery(shopCatalogsQueryOptions(orgId, canManageCatalogs));
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled() && canManageCatalogs;
   const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isPriceUpdatesEnabled));
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [isListingSheetOpen, setIsListingSheetOpen] = useState(false);
   const data = overview.data;
   const formatPercent = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
@@ -122,7 +124,9 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
                   onPress={() =>
                     item.section === BUSINESS_PRICING_SECTION
                       ? router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })
-                      : onOpenView(item.section)
+                      : item.key === "readyToComplete" && isCatchUpEnabled
+                        ? onOpenReadyPicks()
+                        : onOpenView(item.section)
                   }
                 />
               ))

@@ -213,7 +213,24 @@
     "releaseFailed": "Impossible de libérer la session",
     "private": "Privé",
     "privateLabel": "Collection privée",
-    "privateDescription": "Ces cartes restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues."
+    "privateDescription": "Ces cartes restent en dehors d'Achat & vente. Elles ne sont jamais prélevées pour des commandes, recalculées, mises en vente sur les marketplaces, proposées en échange ni affichées dans les catalogues.",
+    "emptyChoice": {
+      "title": "Vider {{name}}",
+      "description": "Choisis un emplacement de rangement où déplacer les cartes. Elles restent dans la collection et apparaissent à cet emplacement. Les cartes déjà rangées à un emplacement y restent.",
+      "lockedDescription": "Le rangement n'est pas disponible avec ton abonnement, donc vider supprime les cartes.",
+      "locationLabel": "Déplacer les cartes vers",
+      "placeholder": "Choisis un emplacement de rangement",
+      "newBoxName": "Nom de l'emplacement",
+      "delete": "Supprimer définitivement les cartes",
+      "confirm": "Déplacer les cartes",
+      "modes": {
+        "move": "Ranger en stockage",
+        "delete": "Supprimer les cartes"
+      },
+      "typeToConfirm": "Saisis « {{text}} » pour confirmer",
+      "moved_one": "{{count}} carte rangée en stockage",
+      "moved_other": "{{count}} cartes rangées en stockage"
+    }
   },
   "shareLink": {
     "collectionTitle": "Partager un lien de consultation",
@@ -6194,6 +6211,18 @@
       "loadFailed": "Impossible de charger les liens d'échange.",
       "emptyTitle": "Aucun lien d'échange actif",
       "emptyDescription": "Créez-en un avec Nouvel échange, puis Lien d'échange."
+    },
+    "received": {
+      "title_one": "Ajouter la carte reçue",
+      "title_other": "Ajouter les {{count}} cartes reçues",
+      "description": "Placez les cartes de cet échange dans une collection pour qu'elles comptent dans l'inventaire. Possible une seule fois.",
+      "collection": "Collection",
+      "add_one": "Ajouter {{count}} carte",
+      "add_other": "Ajouter {{count}} cartes",
+      "added_one": "{{count}} carte ajoutée",
+      "added_other": "{{count}} cartes ajoutées",
+      "failed": "Impossible d'ajouter les cartes",
+      "noCollection": "Créez d'abord une collection pour ce jeu, puis revenez ajouter ces cartes."
     }
   },
   "trade": {
@@ -6847,7 +6876,8 @@
       "open": "Ouvert",
       "accepted": "Terminé",
       "fulfilled": "Terminée",
-      "cancelled": "Annulé"
+      "cancelled": "Annulé",
+      "ready": "Prêtes à terminer"
     },
     "intake": {
       "title": "Entrée de stock",
@@ -6957,7 +6987,11 @@
       "saveOffer": "Enregistrer l'offre",
       "useBuylist": "Utiliser le prix de rachat",
       "offerSaved": "L'offre pour {{name}} est maintenant de {{amount}}",
-      "offerSaveFailed": "Impossible d'enregistrer l'offre"
+      "offerSaveFailed": "Impossible d'enregistrer l'offre",
+      "review": {
+        "start": "Vérifier les cartes",
+        "nothingLeft": "Plus rien à vérifier. Toutes les cartes de cette entrée de stock ont déjà été vérifiées."
+      }
     },
     "transfer": {
       "title": "Déplacer les cartes de l'entrée de stock",
@@ -7078,6 +7112,12 @@
         "rowUnassigned": "Non attribuée",
         "claimedForBatch_one": "{{count}} préparation attribuée à vous.",
         "claimedForBatch_other": "{{count}} préparations attribuées à vous."
+      },
+      "batch": {
+        "resume_one": "Reprendre la préparation ({{count}} prélèvement)",
+        "resume_other": "Reprendre la préparation ({{count}} prélèvements)",
+        "stop": "Arrêter de préparer ensemble",
+        "stopped": "Préparation groupée arrêtée. Les cartes cochées restent dans chaque préparation."
       }
     },
     "order": {

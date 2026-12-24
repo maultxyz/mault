@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -22,10 +22,11 @@ import { usePickWalk } from "@/features/business/api/use-pick-walk";
 import { PickWalkEntryRow } from "@/features/business/components/pick-walk-entry-row";
 import { PickWalkNextCard } from "@/features/business/components/pick-walk-next-card";
 import { PickWalkSkeleton } from "@/features/business/components/pick-walk-skeleton";
+import { clearActivePickBatch, writeActivePickBatch } from "@/features/business/lib/active-pick-batch";
 import { pickPlaceTitle } from "@/features/business/lib/pick-walk-labels";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
-import { PICK_WALK_ORDERS_SEPARATOR } from "@/lib/constants/business";
+import { ACTIVE_PICK_BATCH_MIN_ORDERS, PICK_WALK_ORDERS_SEPARATOR } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function PickWalkScreen() {
@@ -39,6 +40,13 @@ export default function PickWalkScreen() {
     [ordersParam],
   );
   const walk = usePickWalk(orderGuids);
+  const hasLoadedWalk = !walk.isLoading && !walk.isError;
+  const hasOpenOrders = walk.openOrders.length > 0;
+  useEffect(() => {
+    if (!hasLoadedWalk || orderGuids.length < ACTIVE_PICK_BATCH_MIN_ORDERS) return;
+    if (hasOpenOrders) writeActivePickBatch(orgId, orderGuids);
+    else clearActivePickBatch(orgId);
+  }, [hasLoadedWalk, hasOpenOrders, orderGuids, orgId]);
   const access = useQuery(businessAccessQueryOptions(orgId));
   const tips = useBusinessTips("picks", !!access.data && !access.data.isLocked);
   const actions = usePickActions();

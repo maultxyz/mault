@@ -1498,6 +1498,10 @@
       "bulkMoveRules": {
         "name": "Move cards by rules",
         "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
+      },
+      "mobileCatchUp": {
+        "name": "Phone inventory and pick tools",
+        "description": "Phone app: empty collections into storage, review the cards of a buy, remove cards below the minimum, show picks that are ready to complete and resume picking together."
       }
     },
     "rolloutAge": {

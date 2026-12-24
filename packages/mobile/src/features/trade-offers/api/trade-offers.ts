@@ -1,4 +1,4 @@
-import type { Result, TradeOffer, TradeOfferAcceptResult, TradeOfferPickResult } from "@magic-vault/shared";
+import type { AddedTradeOfferOfferedCards, Result, TradeOffer, TradeOfferAcceptResult, TradeOfferPickResult } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet, apiPost, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
@@ -31,6 +31,12 @@ export function acceptTradeOffer(
       removeWantedCardsWhenPicked: !removesCardsNow,
       pickName,
     }),
+  );
+}
+
+export function addTradeOfferOfferedCards(guid: string, collectionGuid: string): Promise<AddedTradeOfferOfferedCards> {
+  return unwrap(
+    apiPost<Result<AddedTradeOfferOfferedCards>>(`/api/trade-offers/${guid}/receive-offered`, { collectionGuid }),
   );
 }
 

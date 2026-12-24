@@ -22,7 +22,7 @@ import {
   useStorageLocations,
 } from "@/features/storage/api/use-storage-locations";
 import { StorageUpgradeNote } from "@/features/storage/components/storage-upgrade-note";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import { EMPTY_COLLECTION_DELETE } from "@/lib/constants/collections";
 import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
 import type { EmptyCollectionDialogProps } from "@/lib/interfaces/collections";

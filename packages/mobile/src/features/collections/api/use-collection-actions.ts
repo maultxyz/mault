@@ -10,6 +10,7 @@ import {
 } from "@/features/collections/api/collections";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { useActiveShareLinkCount } from "@/features/share-links/api/use-active-share-link-count";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
 import { useToast } from "@/components/ui/toast-provider";
@@ -31,6 +32,7 @@ export function useCollectionActions({
   const orgId = useActiveOrgId();
   const collectionsOptions = collectionsQueryOptions(orgId);
   const canGiveUpSession = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.mobileGiveUpSession === true;
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const locks = useScanLocks();
   const { user } = useSession();
   const { showToast } = useToast();
@@ -92,6 +94,8 @@ export function useCollectionActions({
       router.push({ pathname: "/collection-csv-import", params: { guid: collection.guid } });
     } else if (action === "share") {
       router.push({ pathname: "/share-link", params: { kind: "collection", guid: collection.guid } });
+    } else if (action === "empty" && isCatchUpEnabled) {
+      router.push({ pathname: "/collection-empty", params: { guids: collection.guid } });
     } else if (action === "empty") {
       Alert.alert(t("collections.empty"), t("collections.emptyDescription", { name: collection.name }), [
         { text: t("collections.cancel"), style: "cancel" },

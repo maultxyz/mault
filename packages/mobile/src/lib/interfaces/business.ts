@@ -16,6 +16,7 @@ import type {
   CardReservationRequestGroup,
   FulfilmentOrder,
   FulfilmentOrderDetail,
+  FulfilmentOrderListFilter,
   IntakeLot,
   IntakeLotCard,
   IntakeLotDetail,
@@ -95,10 +96,15 @@ export interface PickWalk {
 
 export interface BusinessOverviewViewProps {
   onOpenView: (view: BusinessView) => void;
+  onOpenReadyPicks: () => void;
 }
 
 export interface BusinessListViewProps {
   canAct: boolean;
+}
+
+export interface OrdersViewProps extends BusinessListViewProps {
+  initialFilter?: FulfilmentOrderListFilter | null;
 }
 
 export interface BusinessStatusFilterProps<T extends string> {

@@ -40,7 +40,8 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { usePrefetchCollectionFirstPage } from "@/hooks/use-prefetch-collection-first-page";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
-import { COLLECTION_SEARCH_MIN_COUNT } from "@/lib/constants/collections";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
+import { COLLECTION_EMPTY_GUIDS_SEPARATOR, COLLECTION_SEARCH_MIN_COUNT } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CollectionActionTarget } from "@/lib/interfaces/collections";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
@@ -115,6 +116,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const openNewCollection = () => router.push("/collection-new");
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [isSelecting, setIsSelecting] = useState(false);
   const [listMenuOpen, setListMenuOpen] = useState(false);
   const runListMenuAction = (action: string) => {
@@ -214,7 +216,14 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   variant="secondary"
                   label={t("collections.empty")}
                   disabled={selectedGuids.length === 0 || bulk.isPending}
-                  onPress={() => confirmBulk("empty")}
+                  onPress={() =>
+                    isCatchUpEnabled
+                      ? router.push({
+                          pathname: "/collection-empty",
+                          params: { guids: selectedGuids.join(COLLECTION_EMPTY_GUIDS_SEPARATOR) },
+                        })
+                      : confirmBulk("empty")
+                  }
                 />
                 <Button
                   size="sm"

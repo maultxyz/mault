@@ -22,6 +22,7 @@ import { SET_DESCRIPTION_MAX_LENGTH, SET_NAME_MAX_LENGTH } from "../constants/so
 import { DEVICE_NAME_MAX_LENGTH } from "../constants/sorters.constant";
 import { storagePickListEntries } from "../storage-pick-list";
 import {
+  EMPTY_BIN_NEW_LOCATION,
   STORAGE_LOCATION_BATCH_SIZE_MAX,
   STORAGE_LOCATION_CAPACITY_MAX,
   STORAGE_LOCATION_NAME_MAX_LENGTH,
@@ -271,6 +272,23 @@ export const storageLocationNameFormSchema = z.object({
   capacity: storageLocationCapacitySchema,
   batchSize: storageLocationBatchSizeSchema,
   isPrivate: z.boolean(),
+});
+
+export const binLocationChoiceSchema = z.object({
+  locationGuid: z.string().min(1, formValidationMessage("storageLocationRequired")),
+  newName: z
+    .string()
+    .trim()
+    .max(
+      STORAGE_LOCATION_NAME_MAX_LENGTH,
+      formValidationMessage("nameTooLong", { max: STORAGE_LOCATION_NAME_MAX_LENGTH }),
+    ),
+});
+
+export const emptyBinLocationSchema = binLocationChoiceSchema.superRefine((values, ctx) => {
+  if (values.locationGuid === EMPTY_BIN_NEW_LOCATION && !values.newName) {
+    ctx.addIssue({ code: "custom", message: formValidationMessage("nameRequired"), path: ["newName"] });
+  }
 });
 
 export const storageLocationBulkSizesFormSchema = z

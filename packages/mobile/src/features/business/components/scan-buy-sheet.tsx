@@ -10,6 +10,8 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { cancelIntakeLot, intakeLotQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
+import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { BulkJobSection } from "@/features/bulk-jobs/components/bulk-job-section";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -30,7 +32,10 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
   const lotQuery = useQuery({ ...intakeLotQueryOptions(buy?.guid), enabled: visible && !!buy?.guid });
   const lot = lotQuery.data ?? buy;
   const isOpenedProduct = lot?.sourceType === "opened";
-  const belowMinimumCount = lotQuery.data?.belowMinimumScanIds.length ?? 0;
+  const belowMinimumScanIds = lotQuery.data?.belowMinimumScanIds ?? [];
+  const belowMinimumCount = belowMinimumScanIds.length;
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
+  const { removeCardsBelowMinimum } = useIntakeCardEdits(buy?.guid ?? "");
   const bulkJob = lot?.bulkJob;
 
   const cancel = useMutation({
@@ -146,7 +151,20 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
           ) : null}
         </StatGroup>
         {!isOpenedProduct && belowMinimumCount > 0 ? (
-          <Callout tone="info" title={t("business.intake.belowMinimum", { count: belowMinimumCount })} />
+          <Callout
+            tone="info"
+            title={t("business.intake.belowMinimum", { count: belowMinimumCount })}
+            action={
+              isCatchUpEnabled && !bulkJob ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("business.intake.removeSelected", { count: belowMinimumCount })}
+                  onPress={() => closeThen(() => removeCardsBelowMinimum(lot.collectionGuid, belowMinimumScanIds))}
+                />
+              ) : undefined
+            }
+          />
         ) : null}
         <Button variant="ghost" icon="help" label={t("businessTips.scanBuy.open")} onPress={() => closeThen(onShowTips)} />
       </View>

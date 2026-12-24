@@ -39,6 +39,7 @@ import {
   COLLECTION_CARDS_ALTERNATIVES_PARAM,
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { BUSINESS_INTAKE_REVIEW_QUERY_KEY } from "@/lib/constants/business";
 import { UNFILTERED_CARDS_QUERY } from "@/lib/constants/collections";
 import { CARD_EDIT_REFRESH_DELAY_MS, SCAN_IMAGE_STALE_MS } from "@/lib/constants/query";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
@@ -206,6 +207,7 @@ export function invalidateCollectionCards(queryClient: QueryClient, guid: string
   void queryClient.invalidateQueries({ queryKey: ["org-overview"], refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: ["stats"], refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+  void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_REVIEW_QUERY_KEY });
 }
 
 const cardEditRefreshTimers = new Map<string, ReturnType<typeof setTimeout>>();

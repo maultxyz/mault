@@ -125,9 +125,33 @@ export function useIntakeCardEdits(lotGuid: string) {
     });
   };
 
+  const removeCardsBelowMinimum = (collectionGuid: string, belowMinimumScanIds: string[]) => {
+    const scanIds = new Set(belowMinimumScanIds);
+    let previous: IntakeCardsSnapshot | null = null;
+    deleteCards({
+      collectionGuid,
+      scanIds: belowMinimumScanIds,
+      message: t("business.intake.removedCards", { count: belowMinimumScanIds.length }),
+      onHidden: () => {
+        previous = snapshot();
+        patchCards((entries) => entries.filter((entry) => !scanIds.has(entry.scanId)), scanIds.size);
+        patchLot((lot) => ({
+          ...lot,
+          cardCount: Math.max(0, lot.cardCount - scanIds.size),
+          belowMinimumScanIds: lot.belowMinimumScanIds.filter((scanId) => !scanIds.has(scanId)),
+        }));
+      },
+      onRestored: () => {
+        if (previous) restore(previous);
+      },
+      onCommitted: () => void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY }),
+    });
+  };
+
   return {
     buylist,
     saveOffer: (change: IntakeOfferChange) => offerMutation.mutate(change),
     removeCards,
+    removeCardsBelowMinimum,
   };
 }

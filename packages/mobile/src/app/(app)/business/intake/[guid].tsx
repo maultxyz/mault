@@ -33,6 +33,8 @@ import { BusinessTipsSheet } from "@/features/business/components/business-tips-
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
 import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
+import { useStartIntakeReview } from "@/features/business/api/use-start-intake-review";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
 import { IntakeLotCardRow } from "@/features/business/components/intake-lot-card-row";
@@ -72,6 +74,8 @@ export default function IntakeLotScreen() {
   const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
   const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
+  const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
   const canAccept = !!access.data?.canAcceptIntake;
   const showMoney = !!access.data?.canViewCosts;
@@ -148,6 +152,9 @@ export default function IntakeLotScreen() {
     });
 
   const menuOptions = [
+    ...(isCatchUpEnabled && lot && lot.cardCount > 0 && !lot.collectionDeleted
+      ? [{ value: "review", label: t("business.intake.review.start") }]
+      : []),
     ...(canEditCards ? [{ value: "addCard", label: t("business.intake.addCard") }] : []),
     ...(canEditCards && cardItems.length > 0 && !isSelecting
       ? [{ value: "select", label: t("business.intake.selectCards") }]
@@ -161,6 +168,7 @@ export default function IntakeLotScreen() {
   ];
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
+    if (action === "review") void startReview();
     if (action === "addCard" && lot) {
       router.push({ pathname: "/add-card", params: { addToCollection: lot.collectionGuid } });
     }
@@ -287,7 +295,20 @@ export default function IntakeLotScreen() {
           {lot.collectionDeleted ? <Callout tone="warning" title={t("business.intake.collectionDeleted")} /> : null}
           <IntakeOfferSummary lot={lot} showsMoney={showMoney} isLive={isOpen} />
           {isOpen && !isOpenedProduct && lot.belowMinimumScanIds.length > 0 ? (
-            <Callout tone="info" title={t("business.intake.belowMinimum", { count: lot.belowMinimumScanIds.length })} />
+            <Callout
+              tone="info"
+              title={t("business.intake.belowMinimum", { count: lot.belowMinimumScanIds.length })}
+              action={
+                isCatchUpEnabled && canEditCards ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    label={t("business.intake.removeSelected", { count: lot.belowMinimumScanIds.length })}
+                    onPress={() => edits.removeCardsBelowMinimum(lot.collectionGuid, lot.belowMinimumScanIds)}
+                  />
+                ) : undefined
+              }
+            />
           ) : null}
           {bulkJob ? (
             <BulkJobSection job={bulkJob} />

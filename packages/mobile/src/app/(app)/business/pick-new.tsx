@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   formValidationMessage,
   isSalesChannel,
-  normalizePickListEntries,
   orderDecklistWithChannelSchema,
   parseDecklist,
   type OrderDecklistFormValues,
@@ -50,9 +49,12 @@ export default function NewPickScreen() {
         name: values.name.trim(),
         source: "generic",
         ...(asksForSalesChannel ? { salesChannel: values.salesChannel } : {}),
-        lines: normalizePickListEntries(parseDecklist(values.decklist)).map((entry) => ({
+        lines: parseDecklist(values.decklist).map((entry) => ({
           name: entry.name,
           quantity: entry.quantity,
+          setCode: entry.setCode,
+          collectorNumber: entry.collectorNumber,
+          isFoil: entry.isFoil,
         })),
       }),
     onSuccess: ({ guid }) => {

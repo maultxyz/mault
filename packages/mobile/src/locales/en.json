@@ -213,7 +213,24 @@
     "releaseFailed": "Couldn't release the session",
     "private": "Private",
     "privateLabel": "Private collection",
-    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
+    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs.",
+    "emptyChoice": {
+      "title": "Empty {{name}}",
+      "description": "Choose a storage location to move the cards into. They stay in the collection and show up in that location. Cards already in a location stay where they are.",
+      "lockedDescription": "Storage isn't available on your plan, so emptying deletes the cards.",
+      "locationLabel": "Move cards to",
+      "placeholder": "Choose a storage location",
+      "newBoxName": "Location name",
+      "delete": "Delete cards permanently",
+      "confirm": "Move cards",
+      "modes": {
+        "move": "Move to storage",
+        "delete": "Delete cards"
+      },
+      "typeToConfirm": "Type \"{{text}}\" to confirm",
+      "moved_one": "{{count}} card moved to storage",
+      "moved_other": "{{count}} cards moved to storage"
+    }
   },
   "shareLink": {
     "collectionTitle": "Share view link",
@@ -6194,6 +6211,18 @@
       "loadFailed": "Couldn't load trade links.",
       "emptyTitle": "No active trade links",
       "emptyDescription": "Make one with New trade, then Trade link."
+    },
+    "received": {
+      "title_one": "Add the card you got",
+      "title_other": "Add the {{count}} cards you got",
+      "description": "Put the cards from this trade into a collection so they count as inventory. You can only do this once.",
+      "collection": "Collection",
+      "add_one": "Add {{count}} card",
+      "add_other": "Add {{count}} cards",
+      "added_one": "Added {{count}} card",
+      "added_other": "Added {{count}} cards",
+      "failed": "Couldn't add the cards",
+      "noCollection": "Make a collection for this game first, then come back to add these cards."
     }
   },
   "trade": {
@@ -6847,7 +6876,8 @@
       "open": "Open",
       "accepted": "Finished",
       "fulfilled": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "ready": "Ready to complete"
     },
     "intake": {
       "title": "Intake",
@@ -6957,7 +6987,11 @@
       "saveOffer": "Save offer",
       "useBuylist": "Use buylist price",
       "offerSaved": "Offer for {{name}} is now {{amount}}",
-      "offerSaveFailed": "Couldn't save the offer"
+      "offerSaveFailed": "Couldn't save the offer",
+      "review": {
+        "start": "Review cards",
+        "nothingLeft": "Nothing left to review. Every card in this intake has already been reviewed."
+      }
     },
     "transfer": {
       "title": "Move the intake's cards",
@@ -7078,6 +7112,12 @@
         "rowUnassigned": "Not assigned",
         "claimedForBatch_one": "{{count}} pick assigned to you.",
         "claimedForBatch_other": "{{count}} picks assigned to you."
+      },
+      "batch": {
+        "resume_one": "Resume pick together ({{count}} pick)",
+        "resume_other": "Resume pick together ({{count}} picks)",
+        "stop": "Stop picking together",
+        "stopped": "Stopped picking together. Ticked cards stay on each pick."
       }
     },
     "order": {

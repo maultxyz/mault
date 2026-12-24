@@ -10,6 +10,7 @@ import type {
   ScanTimelineGrouping,
   UnmatchedCard,
 } from "@magic-vault/shared";
+import type { COLLECTION_EMPTY_MODES } from "@/lib/constants/collections";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { PriceFormatter } from "@/lib/interfaces/pricing";
 import type { StatsBreakdown } from "@/lib/interfaces/stats";
@@ -179,6 +180,8 @@ export interface CollectionCardsQueryInput {
 export type ScanTimelineListRow =
   | { kind: "header"; key: string; bucketKey: string; cardCount: number }
   | { kind: "cards"; key: string; cards: GroupedScannedCard[] };
+
+export type CollectionEmptyMode = (typeof COLLECTION_EMPTY_MODES)[number];
 
 export interface CollectionActionTarget {
   guid: string;

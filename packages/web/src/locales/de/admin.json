@@ -1498,6 +1498,10 @@
       "bulkMoveRules": {
         "name": "Karten nach Regeln verschieben",
         "description": "Beim Verschieben mehrerer ausgewählter Karten lässt sich Regeln verwenden einschalten. Die Regeln entstehen im selben Editor wie die Sortierregeln, jede mit eigenem Lagerort oder eigener Sammlung. Vor dem Verschieben ist zu sehen, wie viele Karten wohin kommen."
+      },
+      "mobileCatchUp": {
+        "name": "Bestands- und Pick-Werkzeuge am Handy",
+        "description": "Handy-App: Sammlungen ins Lager leeren, Karten eines Wareneingangs prüfen, Karten unter dem Mindestwert entfernen, abschlussbereite Picks anzeigen und gemeinsames Picken fortsetzen."
       }
     },
     "rolloutAge": {

@@ -88,6 +88,7 @@ import { CardDetailInfoSections } from "@/features/cards/components/card-detail-
 import { CardAttributeChip } from "@/features/cards/components/card-attribute-chip";
 import { CardDetailHeader } from "@/features/cards/components/card-detail-header";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { intakeReviewCardContextQueryOptions, loadIntakeReviewCardPage } from "@/features/cards/api/review-grid";
 import { setCardAcquisitionCost } from "@/features/business/api/card-cost";
 import { cardPricingQueryOptions } from "@/features/business/api/card-pricing";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
@@ -147,14 +148,23 @@ import { errorMessageWithReason } from "@/lib/error-reason";
 import { privateTitleIcon } from "@/lib/private-title-icon";
 
 export default function CardDetailScreen() {
-  const { scanId, guid, review, storage: storageGuid } = useLocalSearchParams<{
+  const {
+    scanId,
+    guid,
+    review,
+    storage: storageGuid,
+    intake: intakeGuid,
+  } = useLocalSearchParams<{
     scanId: string;
     guid: string;
     review?: string;
     storage?: string;
+    intake?: string;
   }>();
   const reviewMode = review === "1";
   const storageReview = reviewMode && !!storageGuid;
+  const intakeReview = reviewMode && !storageReview && !!intakeGuid;
+  const isScopedReview = storageReview || intakeReview;
   const { t, i18n } = useTranslation();
   const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const colors = useTheme();
@@ -163,10 +173,12 @@ export default function CardDetailScreen() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const position = useQuery({
-    ...collectionCardQueryOptions(guid, scanId, reviewMode && !storageReview),
+    ...collectionCardQueryOptions(guid, scanId, reviewMode && !isScopedReview),
     placeholderData: reviewMode ? undefined : () => cachedCollectionCardPosition(queryClient, guid, scanId),
   });
   const storageContext = useQuery(storageLocationCardContextQueryOptions(storageGuid ?? "", scanId, storageReview));
+  const intakeContext = useQuery(intakeReviewCardContextQueryOptions(intakeGuid ?? "", scanId, intakeReview));
+  const scopedReviewContext = (intakeReview ? intakeContext.data : storageContext.data) ?? null;
   const image = useQuery(scanImageQueryOptions(guid, scanId));
   const origin = useQuery(cardScanOriginQueryOptions(guid, scanId));
   const hasScanOrigin =
@@ -219,15 +231,16 @@ export default function CardDetailScreen() {
   const nextScanId = position.data?.nextScanId ?? null;
   const reviewPrefetchStartScanId = !reviewMode
     ? null
-    : storageReview
-      ? storageContext.data?.next?.scanId
+    : isScopedReview
+      ? scopedReviewContext?.next?.scanId
       : entry
         ? nextScanId
         : null;
   usePrefetchCardDetails(reviewPrefetchStartScanId, {
     collectionGuid: guid,
-    reviewMode: reviewMode && !storageReview,
+    reviewMode: reviewMode && !isScopedReview,
     storageGuid: storageReview ? storageGuid : undefined,
+    intakeGuid: intakeReview ? intakeGuid : undefined,
   });
   const collection = collections.data?.find((c) => c.guid === guid);
   const gameFoilOptions = collection?.game?.foilTypes?.length ? collection.game.foilTypes : [t("cardDetail.foil")];
@@ -561,6 +574,22 @@ export default function CardDetailScreen() {
       }
       return;
     }
+    if (intakeReview && intakeGuid) {
+      const context = await queryClient
+        .fetchQuery({ ...intakeReviewCardContextQueryOptions(intakeGuid, scanId, true), staleTime: 0 })
+        .catch(() => intakeContext.data ?? null);
+      const next =
+        context?.next ?? (await loadIntakeReviewCardPage(intakeGuid, 0).catch(() => [])).find((card) => card.scanId !== scanId);
+      if (next && next.scanId !== scanId) {
+        router.replace({
+          pathname: "/card/[scanId]",
+          params: { scanId: next.scanId, guid: next.collectionGuid, review: "1", intake: intakeGuid },
+        });
+      } else {
+        finishReview();
+      }
+      return;
+    }
     if (nextScanId) {
       router.replace({ pathname: "/card/[scanId]", params: { scanId: nextScanId, guid, review: "1" } });
     } else {
@@ -584,7 +613,7 @@ export default function CardDetailScreen() {
 
   const acceptInReview = async () => {
     const kind = canConfirm ? "confirm" : "review";
-    if (storageReview) {
+    if (isScopedReview) {
       await markCorrect.mutateAsync(kind);
       await goToNextInReview();
       return;
@@ -605,7 +634,10 @@ export default function CardDetailScreen() {
 
   const showReviewGrid = () => {
     saveReviewLayout("grid");
-    router.replace({ pathname: "/review-grid", params: storageReview ? { storage: storageGuid } : { guid } });
+    router.replace({
+      pathname: "/review-grid",
+      params: storageReview ? { storage: storageGuid } : intakeReview ? { intake: intakeGuid } : { guid },
+    });
   };
 
   const removeCards = () => {
@@ -707,8 +739,8 @@ export default function CardDetailScreen() {
   ) : null;
 
   const cardDetailSubtitle =
-    storageReview && storageContext.data
-      ? t("cardDetail.reviewProgress", { index: storageContext.data.index + 1, total: storageContext.data.total })
+    scopedReviewContext
+      ? t("cardDetail.reviewProgress", { index: scopedReviewContext.index + 1, total: scopedReviewContext.total })
       : reviewMode && position.data
         ? t("cardDetail.reviewProgress", { index: position.data.index + 1, total: position.data.total })
         : card?.typeLine;

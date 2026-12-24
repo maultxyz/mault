@@ -1,4 +1,4 @@
-import type { StorageLocation } from "@magic-vault/shared";
+import type { StorageLocation } from "./interfaces/storage-locations.interface";
 
 export function lastUsedLocationGuid(
   locations: StorageLocation[],

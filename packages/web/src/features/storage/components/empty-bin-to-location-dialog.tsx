@@ -25,7 +25,7 @@ import { useBinFillLevels } from "@/features/scanner/api/use-bin-fill-levels";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
 import { StorageUpgradeNote } from "@/features/storage/components/storage-upgrade-note";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import {
   EMPTY_BIN_NEW_LOCATION,
   EMPTY_BIN_NO_LOCATION,
