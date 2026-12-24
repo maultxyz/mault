@@ -3,6 +3,35 @@
     "title": "Admin",
     "subtitle": "Gère les jeux, la synchronisation des cartes et la base de données de vecteurs d'image"
   },
+  "groups": {
+    "content": "Cartes et sons",
+    "accounts": "Comptes",
+    "messages": "Messages et liens",
+    "system": "Système"
+  },
+  "sectionIntros": {
+    "cards": "Configurez les jeux, synchronisez les cartes et suivez l'activité de scan.",
+    "users": "Consultez les utilisateurs d'une organisation et restaurez ce qu'elle a supprimé.",
+    "plans": "Consultez les abonnements et choisissez ce que contient chaque offre.",
+    "discord": "Choisissez où vont les messages Discord et publiez des annonces dans l'app.",
+    "sounds": "Gérez les clips sonores que chaque organisation peut utiliser.",
+    "shortLinks": "Créez des liens courts qui redirigent où vous voulez.",
+    "appSettings": "Réglez la durée des liens, les limites et ce que ce serveur stocke et exécute.",
+    "hardware": "Testez les cartes de kit, les servos et les bandes LED avant l'envoi.",
+    "developer": "Suivez l'utilisation de l'API, videz les caches et testez le signalement des erreurs.",
+    "whatsNew": "Rédigez les nouveautés affichées après la connexion.",
+    "featureFlags": "Choisissez qui reçoit chaque nouvelle fonctionnalité.",
+    "reports": "Examinez ce que les boutiques signalent sur leurs invités."
+  },
+  "pageGroups": {
+    "gamesAndActivity": "Jeux et activité",
+    "cardData": "Données des cartes",
+    "automation": "Automatisation et nettoyage",
+    "subscriptions": "Abonnements et tarifs",
+    "planContents": "Contenu de chaque offre",
+    "discordServer": "Serveur Discord",
+    "inApp": "Dans l'app"
+  },
   "sections": {
     "cards": "Jeux et cartes",
     "users": "Organisations",
@@ -874,7 +903,7 @@
     }
   },
   "featureHighlights": {
-    "heading": "Nouveautés",
+    "heading": "Présentations de fonctionnalités",
     "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
     "add": "Ajouter une nouveauté",
     "loadFailed": "Impossible de charger les nouveautés.",
@@ -951,6 +980,12 @@
   },
   "featureFlags": {
     "heading": "Feature flags",
+    "listHeading": "Tous les flags",
+    "views": {
+      "label": "Vue des feature flags",
+      "flags": "Flags",
+      "removal": "Prêts à supprimer"
+    },
     "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
     "searchPlaceholder": "Rechercher des feature flags",
     "noMatches": "Aucun feature flag ne correspond à votre recherche et à votre filtre.",
@@ -1238,6 +1273,10 @@
         "name": "Lecture locale du texte sur ordinateur",
         "description": "Dans l’application de bureau Mault, le texte de la carte (nom, ligne d’extension, numéro) est lu sur l’ordinateur et envoyé avec la recherche par texte, ce qui évite au serveur sa propre file de lecture du texte. Le serveur vérifie toujours le résultat et lit le texte lui-même s’il manque ou concerne un autre jeu."
       },
+      "desktopVersionInfo": {
+        "name": "Version de bureau dans le pied de page",
+        "description": "Affiche les versions de l'application de bureau et de l'application web dans le pied de page de l'application de bureau. Un clic copie les informations pour un rapport de bug."
+      },
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
         "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
@@ -1469,7 +1508,7 @@
     }
   },
   "organizations": {
-    "heading": "Organisations",
+    "heading": "Toutes les organisations",
     "description": "Trouvez une organisation pour voir ses utilisateurs ou restaurer un élément supprimé. La recherche porte sur les noms d'organisation ainsi que sur les noms et e-mails des membres.",
     "searchPlaceholder": "Rechercher des organisations ou des membres...",
     "loadFailed": "Impossible de charger les organisations.",
@@ -1487,7 +1526,7 @@
     "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
   },
   "contentReports": {
-    "heading": "Signalements",
+    "heading": "Signalements d'invités",
     "description": "Signalements envoyés par les boutiques au sujet des personnes qui leur ont envoyé des offres d'échange ou des réservations. Examinez chacun d'eux et marquez-le comme traité une fois réglé.",
     "statusLabel": "Statut du signalement",
     "status": {

@@ -5164,6 +5164,11 @@
     "title": "Admin",
     "subtitle": "Plattform-Werkzeuge für das Team.",
     "entrySubtitle": "Karten, Nutzer, Tarife und mehr",
+    "groups": {
+      "content": "Karten und Sounds",
+      "accounts": "Konten",
+      "messages": "Nachrichten und Links"
+    },
     "sections": {
       "cards": {
         "title": "Karten & Spiele",

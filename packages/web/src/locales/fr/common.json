@@ -214,6 +214,15 @@
     "description": "Une erreur inattendue s'est produite. Essaie de recharger la page.",
     "reload": "Recharger la page"
   },
+  "appVersionInfo": {
+    "web": "Web v{{version}}",
+    "desktop": "Bureau v{{version}}",
+    "desktopUnknown": "Version de bureau inconnue",
+    "desktopUnknownHint": "Cette application de bureau est trop ancienne pour afficher sa version. Cliquez pour copier les informations connues.",
+    "copy": "Copier les informations de version",
+    "copied": "Informations de version copiées",
+    "copyFailed": "Impossible de copier les informations de version"
+  },
   "footer": {
     "donate": "Faire un don",
     "donateAriaLabel": "Soutenir Mault sur Buy Me a Coffee",

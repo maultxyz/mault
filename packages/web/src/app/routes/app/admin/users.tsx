@@ -1,5 +1,10 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import { AdminOrganizationsManager } from "@/features/admin/components/admin-organizations-manager";
 
 export default function AdminUsersPage() {
-  return <AdminOrganizationsManager />;
+  return (
+    <SettingsGroupCard>
+      <AdminOrganizationsManager />
+    </SettingsGroupCard>
+  );
 }

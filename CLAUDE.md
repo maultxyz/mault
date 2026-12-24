@@ -539,6 +539,7 @@ Structure and loading:
 Behaviour:
 
 - Nothing auto-saves: settings edit a draft saved through the page's single `SaveBar` with `UnsavedChangesGuard`. Draft forms take server data via `values` with `resetOptions: { keepDirtyValues: true }`; Discard passes `DISCARD_RESET_OPTIONS`.
+- Admin pages are `ADMIN_SECTIONS` entries with a `group` and an `introKey` (`admin:sectionIntros`), their sections in `SettingsGroupCard`; the Expo admin menu uses the same groups.
 - Settings sub-pages use `SETTINGS_PATHS`, `SettingsSection` panels and a `settings:sectionIntros` entry; moving a panel means updating `CALIBRATION_TOUR_STEPS`.
 - Hotkeys only through `useHotkeys`, declared in `HOTKEYS`. Toasts only through the root `Toaster`.
 - Sorters page (flag `sortersPage`): every sorter type (browser station, linked Pi) renders through `StationOverviewCard`; tiles are ordered by `SORTER_TILE_PRIORITY` (needs you, sorting, paused, ready) and unconnected sorters go to `OfflineSorterList`. Machines (mobile web, Expo) orders through shared `machinesPageEntriesNeedingYouFirst` only when its set of machines changes, so the pager never jumps under a swipe. "What to do" text per attention kind is `scanner:stations.attention.howToFix` (Expo `machines.attention.howToFix`).
@@ -620,6 +621,7 @@ Sign-in:
 ### Desktop (`packages/desktop`)
 
 - Loads the hosted web app, never a bundled copy. The web app talks to it only through the feature-detected `window.maultDesktop` bridge (`DesktopBridge` in `shared`, methods optional for older shells).
+- The footer shows web and desktop versions in the shell (`AppVersion`, flag `desktopVersionInfo`, bridge `getAppInfo`); shells without `getAppInfo` read as unknown.
 - The web `AppTopBar` is the drag region; its buttons, links and inputs stay `no-drag`.
 - Native vision (flags `desktopNativeInference`, `desktopLocalOcr`): `vision-worker.ts` runs in a `utilityProcess` and reuses server `lib/ocr.ts`, `paddle-ocr.ts` and `models/model-registry.ts` by relative import, so those stay free of `db`, route and env-dependent imports. Only `VISION_ALLOWED_MODELS` run, on the CPU provider (embeddings equal the catalog's). Every desktop session, OCR included (`setPaddleOcrSessionOptions`), uses `VISION_SESSION_OPTIONS`: 4 intra-op threads and no spinning, because ORT's default spinning pool keeps burning CPU between detector runs and starves the renderer. Any failure falls back to the browser runtime (or server OCR) for the page.
 - `onnxruntime-node` and `sharp` are devDependencies (a real `dependencies` entry makes electron-builder pack the whole workspace): `stage-vision-runtime.mjs` npm-installs them into `resources/node_modules`, which `app.asar/dist` resolves by walking up (utility processes ignore `NODE_PATH`).

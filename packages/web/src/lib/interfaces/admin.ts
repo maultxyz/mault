@@ -21,6 +21,8 @@ export type DeletedItemTypeFilter = DeletedItemType | "all";
 
 export type FeatureFlagRolloutFilter = FeatureFlagRollout | "all";
 
+export type FeatureFlagView = "flags" | "removal";
+
 export interface FeatureFlagRemovalReportProps {
   savedRolloutOf: (key: FeatureFlagKey) => FeatureFlagRollout;
   rolloutChangedAt: FeatureFlagRolloutChangedAt;

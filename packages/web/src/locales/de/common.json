@@ -214,6 +214,15 @@
     "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu.",
     "reload": "Seite neu laden"
   },
+  "appVersionInfo": {
+    "web": "Web v{{version}}",
+    "desktop": "Desktop v{{version}}",
+    "desktopUnknown": "Desktop-Version unbekannt",
+    "desktopUnknownHint": "Diese Desktop-App ist zu alt, um ihre Version anzuzeigen. Klicke, um die bekannten Angaben zu kopieren.",
+    "copy": "Versionsangaben kopieren",
+    "copied": "Versionsangaben kopiert",
+    "copyFailed": "Die Versionsangaben konnten nicht kopiert werden"
+  },
   "footer": {
     "donate": "Spenden",
     "donateAriaLabel": "Mault auf Buy Me a Coffee unterstützen",

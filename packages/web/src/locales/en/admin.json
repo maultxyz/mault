@@ -3,6 +3,35 @@
     "title": "Admin",
     "subtitle": "Manage games, sync card data, and the card image vector database"
   },
+  "groups": {
+    "content": "Cards and sounds",
+    "accounts": "Accounts",
+    "messages": "Messages and links",
+    "system": "System"
+  },
+  "sectionIntros": {
+    "cards": "Set up games, keep card data in sync and see scan activity.",
+    "users": "See an organization's users and restore what it deleted.",
+    "plans": "See subscriptions and choose what each plan includes.",
+    "discord": "Choose where Discord posts go and announce things in the app.",
+    "sounds": "Manage the sound clips every organization can use.",
+    "shortLinks": "Create short links that redirect anywhere.",
+    "appSettings": "Set link lengths, limits and what this server stores and runs.",
+    "hardware": "Test kit boards, servos and LED strips before they ship.",
+    "developer": "Watch API usage, clear caches and test error reporting.",
+    "whatsNew": "Write the highlights people see after they sign in.",
+    "featureFlags": "Choose who gets each new feature.",
+    "reports": "Review what shops report about their guests."
+  },
+  "pageGroups": {
+    "gamesAndActivity": "Games and activity",
+    "cardData": "Card data",
+    "automation": "Automation and cleanup",
+    "subscriptions": "Subscriptions and pricing",
+    "planContents": "What each plan includes",
+    "discordServer": "Discord server",
+    "inApp": "In the app"
+  },
   "sections": {
     "cards": "Games and cards",
     "users": "Organizations",
@@ -874,7 +903,7 @@
     }
   },
   "featureHighlights": {
-    "heading": "What's new",
+    "heading": "Feature highlights",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
     "add": "Add highlight",
     "loadFailed": "Couldn't load highlights.",
@@ -951,6 +980,12 @@
   },
   "featureFlags": {
     "heading": "Feature flags",
+    "listHeading": "All flags",
+    "views": {
+      "label": "Feature flag view",
+      "flags": "Flags",
+      "removal": "Ready to remove"
+    },
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
     "searchPlaceholder": "Search feature flags",
     "noMatches": "No feature flags match your search and filter.",
@@ -1238,6 +1273,10 @@
         "name": "Desktop local text reading",
         "description": "In the Mault desktop app, card text (name, set line, number) is read on the computer and sent with the text search, so the server skips its own text reading queue. The server still checks the readout and reads the text itself when it is missing or for another game."
       },
+      "desktopVersionInfo": {
+        "name": "Desktop version in the footer",
+        "description": "Shows the desktop app and web app versions in the footer of the desktop app. Clicking them copies the details for a bug report."
+      },
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
         "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
@@ -1469,7 +1508,7 @@
     }
   },
   "organizations": {
-    "heading": "Organizations",
+    "heading": "All organizations",
     "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
     "searchPlaceholder": "Search organizations or members...",
     "loadFailed": "Couldn't load organizations.",
@@ -1487,7 +1526,7 @@
     "platformDetail": "Items that belong to no organization, such as games and announcements"
   },
   "contentReports": {
-    "heading": "Reports",
+    "heading": "Guest reports",
     "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
     "statusLabel": "Report status",
     "status": {

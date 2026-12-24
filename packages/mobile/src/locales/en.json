@@ -5164,6 +5164,11 @@
     "title": "Admin",
     "subtitle": "Platform tools for staff.",
     "entrySubtitle": "Cards, users, plans and more",
+    "groups": {
+      "content": "Cards and sounds",
+      "accounts": "Accounts",
+      "messages": "Messages and links"
+    },
     "sections": {
       "cards": {
         "title": "Cards & games",
