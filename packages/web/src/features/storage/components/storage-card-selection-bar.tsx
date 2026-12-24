@@ -45,6 +45,7 @@ export function StorageCardSelectionBar({
   location,
   selectedReferences,
   onClear,
+  onDeselect,
 }: StorageCardSelectionBarProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
@@ -111,22 +112,34 @@ export function StorageCardSelectionBar({
 
   const exportListingPrompt = useExportListingPrompt(exportSelected, selectedCount);
 
-  const moveSelected = async (targetLocationGuid: string) => {
+  const referencesToMove = (scanIds: string[] | undefined) => {
+    if (!scanIds) return selectedReferences;
+    const scanIdSet = new Set(scanIds);
+    return selectedReferences.filter(({ scanId }) => scanIdSet.has(scanId));
+  };
+
+  const moveSelected = async (
+    targetLocationGuid: string,
+    scanIds?: string[],
+  ) => {
     const moved = await bulkActions.moveToLocation(
-      selectedReferences,
+      referencesToMove(scanIds),
       targetLocationGuid,
       location.guid,
     );
-    if (moved) onClear();
+    if (moved && !scanIds) onClear();
     return moved;
   };
 
-  const moveSelectedToCollection = async (targetCollectionGuid: string) => {
+  const moveSelectedToCollection = async (
+    targetCollectionGuid: string,
+    scanIds?: string[],
+  ) => {
     const moved = await bulkActions.moveToCollection(
-      selectedReferences,
+      referencesToMove(scanIds),
       targetCollectionGuid,
     );
-    if (moved) onClear();
+    if (moved && !scanIds) onClear();
     return moved;
   };
 
@@ -223,6 +236,7 @@ export function StorageCardSelectionBar({
       <MoveToLocationDialog
         open={moveOpen}
         count={selectedCount}
+        scanIds={selectedScanIds}
         excludedLocationGuid={location.guid}
         isMoving={bulkActions.isUpdating}
         showLocations={!storageLocked}
@@ -230,6 +244,7 @@ export function StorageCardSelectionBar({
         onOpenChange={setMoveOpen}
         onMove={moveSelected}
         onMoveToCollection={moveSelectedToCollection}
+        onMovedByRules={onDeselect}
       />
 
       <DeleteDialog

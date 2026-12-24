@@ -434,6 +434,8 @@
     "ledStepsTooLong": "Die Schritte dürfen insgesamt höchstens {{max}} Sekunden dauern.",
     "clipRequired": "Wähle einen Soundclip.",
     "conditionsRequired": "Füge mindestens eine Bedingung hinzu.",
+    "conditionValuesRequired": "Fülle jede Bedingung aus oder entferne sie.",
+    "moveTargetRequired": "Wähle, wohin diese Karten kommen.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "currentPasswordRequired": "Gib dein aktuelles Passwort ein.",
     "passwordTooShort": "Muss mindestens {{min}} Zeichen lang sein.",

@@ -17,6 +17,8 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "ledStepsTooLong",
   "ruleOutputRequired",
   "conditionsRequired",
+  "conditionValuesRequired",
+  "moveTargetRequired",
   "emailInvalid",
   "currentPasswordRequired",
   "passwordTooShort",

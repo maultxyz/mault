@@ -3,6 +3,7 @@ import type { ImageProps } from "expo-image";
 import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
+  BulkMove,
   CardCondition,
   CardSearchScope,
   CardTag,
@@ -380,6 +381,19 @@ export interface CardPriceHistoryProps {
 export interface CardSelectionReference {
   scanId: string;
   collectionGuid: string;
+}
+
+export interface BulkMoveSelection {
+  references: CardSelectionReference[];
+  storageLocationGuid?: string;
+  onFinished: () => void;
+}
+
+export interface BulkMoveRunResult {
+  remainingMoves: BulkMove[];
+  hasMoved: boolean;
+  isQueued: boolean;
+  error: unknown;
 }
 
 export interface CardSelectionState {

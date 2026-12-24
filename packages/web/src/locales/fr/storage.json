@@ -180,6 +180,28 @@
     "cancel": "Annuler",
     "confirm": "Déplacer"
   },
+  "moveRules": {
+    "useRules": "Utiliser des règles",
+    "useRulesDescription": "Envoyez les cartes à différents endroits selon leurs caractéristiques.",
+    "description": "Chaque carte suit la première règle qui lui correspond. Vous voyez combien de cartes vont où avant tout déplacement.",
+    "rule": "Règle {{number}}",
+    "conditions": "Conditions de la règle {{number}}",
+    "moveUp": "Monter la règle {{number}}",
+    "moveDown": "Descendre la règle {{number}}",
+    "remove": "Supprimer la règle {{number}}",
+    "add": "Ajouter une règle",
+    "everythingElse": "Tout le reste",
+    "stay": "Restent où elles sont",
+    "check": "Vérifier les cartes",
+    "checkFailed": "Impossible de vérifier les cartes avec vos règles. Réessayez.",
+    "planLabel": "Où vont les cartes",
+    "cardCount_one": "{{count}} carte",
+    "cardCount_other": "{{count}} cartes",
+    "nothingMoves": "Aucune carte ne serait déplacée avec ces règles.",
+    "back": "Retour aux règles",
+    "moveCount_one": "Déplacer {{count}} carte",
+    "moveCount_other": "Déplacer {{count}} cartes"
+  },
   "pickList": {
     "open": "Liste de collecte",
     "title": "Liste de collecte",

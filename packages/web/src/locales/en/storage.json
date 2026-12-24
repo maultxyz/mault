@@ -180,6 +180,28 @@
     "cancel": "Cancel",
     "confirm": "Move"
   },
+  "moveRules": {
+    "useRules": "Use rules",
+    "useRulesDescription": "Send cards to different places depending on what they are.",
+    "description": "Each card goes to the first rule it matches. You see how many cards go where before anything moves.",
+    "rule": "Rule {{number}}",
+    "conditions": "Conditions of rule {{number}}",
+    "moveUp": "Move rule {{number}} up",
+    "moveDown": "Move rule {{number}} down",
+    "remove": "Remove rule {{number}}",
+    "add": "Add rule",
+    "everythingElse": "Everything else",
+    "stay": "Stay where they are",
+    "check": "Check cards",
+    "checkFailed": "Couldn't check the cards against your rules. Try again.",
+    "planLabel": "Where the cards go",
+    "cardCount_one": "{{count}} card",
+    "cardCount_other": "{{count}} cards",
+    "nothingMoves": "No card would move with these rules.",
+    "back": "Back to rules",
+    "moveCount_one": "Move {{count}} card",
+    "moveCount_other": "Move {{count}} cards"
+  },
   "pickList": {
     "open": "Pick list",
     "title": "Pick list",

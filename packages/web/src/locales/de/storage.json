@@ -180,6 +180,28 @@
     "cancel": "Abbrechen",
     "confirm": "Verschieben"
   },
+  "moveRules": {
+    "useRules": "Regeln verwenden",
+    "useRulesDescription": "Verteile Karten je nach ihren Eigenschaften auf verschiedene Orte.",
+    "description": "Jede Karte folgt der ersten Regel, die auf sie zutrifft. Vor dem Verschieben siehst du, wie viele Karten wohin kommen.",
+    "rule": "Regel {{number}}",
+    "conditions": "Bedingungen von Regel {{number}}",
+    "moveUp": "Regel {{number}} nach oben",
+    "moveDown": "Regel {{number}} nach unten",
+    "remove": "Regel {{number}} entfernen",
+    "add": "Regel hinzufügen",
+    "everythingElse": "Alles andere",
+    "stay": "Bleiben, wo sie sind",
+    "check": "Karten prüfen",
+    "checkFailed": "Die Karten konnten nicht mit deinen Regeln geprüft werden. Versuche es erneut.",
+    "planLabel": "Wohin die Karten kommen",
+    "cardCount_one": "{{count}} Karte",
+    "cardCount_other": "{{count}} Karten",
+    "nothingMoves": "Mit diesen Regeln würde keine Karte verschoben.",
+    "back": "Zurück zu den Regeln",
+    "moveCount_one": "{{count}} Karte verschieben",
+    "moveCount_other": "{{count}} Karten verschieben"
+  },
   "pickList": {
     "open": "Pickliste",
     "title": "Pickliste",

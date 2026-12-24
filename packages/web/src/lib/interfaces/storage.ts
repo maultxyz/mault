@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { EmptyBinLocationFormValues } from "@/schemas/storage.schema";
 import type { UseFormReturn } from "react-hook-form";
@@ -110,13 +111,42 @@ export interface LocationMoveFieldsProps {
 export interface MoveToLocationDialogProps {
   open: boolean;
   count: number;
+  scanIds?: string[];
   excludedLocationGuid?: string;
   isMoving: boolean;
   showLocations?: boolean;
   sourceCollectionGuid?: string | string[];
   onOpenChange: (open: boolean) => void;
-  onMove: (locationGuid: string) => Promise<boolean>;
-  onMoveToCollection?: (collectionGuid: string) => Promise<boolean>;
+  onMove: (locationGuid: string, scanIds?: string[]) => Promise<boolean>;
+  onMoveToCollection?: (
+    collectionGuid: string,
+    scanIds?: string[],
+  ) => Promise<boolean>;
+  onMovedByRules?: (scanIds: string[]) => void;
+}
+
+export interface MoveByRulesFormProps
+  extends Pick<
+    MoveToLocationDialogProps,
+    "isMoving" | "onMove" | "onMoveToCollection" | "onMovedByRules"
+  > {
+  scanIds: string[];
+  scope: RuleFieldScope;
+  locations: StorageLocation[];
+  showLocations: boolean;
+  collections: Collection[];
+  onClose: () => void;
+}
+
+export interface MoveTargetSelectProps {
+  id: string;
+  value: string;
+  onValueChange: (target: string) => void;
+  locations: StorageLocation[];
+  showLocations?: boolean;
+  collections?: Collection[];
+  offersNewLocation?: boolean;
+  offersStay?: boolean;
 }
 
 export interface EmptyBinToLocationDialogProps {
@@ -298,6 +328,7 @@ export interface StorageCardSelectionBarProps {
   location: StorageLocation;
   selectedReferences: StorageLocationCardReference[];
   onClear: () => void;
+  onDeselect: (scanIds: string[]) => void;
 }
 
 export interface StoragePlanDeleteWarningProps {

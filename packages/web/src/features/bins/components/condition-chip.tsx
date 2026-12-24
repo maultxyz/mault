@@ -8,11 +8,13 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import {
+  useRuleCardLanguage,
+  useRuleFieldDefinitions,
+} from "@/features/bins/api/rule-field-scope";
 import { ConditionOperatorSelect } from "@/features/bins/components/condition-operator-select";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
 import { formatRuleConditionSentence } from "@/features/bins/lib/rule-format";
-import { useCollections } from "@/features/collections/api/use-collections";
 import type { ConditionChipProps } from "@/lib/interfaces/bins";
 import {
   isRuleConditionIncomplete,
@@ -30,8 +32,8 @@ export function ConditionChip({
   onRemove,
 }: ConditionChipProps) {
   const { t } = useTranslation("bins");
-  const { ruleFieldDefinitions } = useBinConfigs();
-  const { activeCollection } = useCollections();
+  const ruleFieldDefinitions = useRuleFieldDefinitions();
+  const cardLanguage = useRuleCardLanguage();
   const fieldMeta = ruleFieldDefinitions.find(
     (definition) => definition.field === condition.field,
   );
@@ -41,8 +43,8 @@ export function ConditionChip({
     t,
   );
   const isFreeformOptions =
-    !!activeCollection?.lang &&
-    activeCollection.lang !== "en" &&
+    !!cardLanguage &&
+    cardLanguage !== "en" &&
     !isScanRuleField(condition.field, ruleFieldDefinitions);
   const options = fieldMeta?.options ?? [];
   const selectedValues = Array.isArray(condition.value) ? condition.value : null;

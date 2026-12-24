@@ -146,6 +146,7 @@ export function useStoredCardBulkActions() {
       const grouped = [...scanIdsByCollection(references)].filter(
         ([collectionGuid]) => collectionGuid !== targetCollectionGuid,
       );
+      if (grouped.length === 0) return true;
       const targetName =
         queryClient
           .getQueryData(collectionsQueryOptions.queryKey)

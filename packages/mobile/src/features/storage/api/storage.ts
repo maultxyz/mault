@@ -3,6 +3,8 @@ import { infiniteQueryOptions, queryOptions, type InfiniteData, type QueryClient
 import type {
   CardStorageLocation,
   CollectionCardsQuery,
+  MoveRuleSplit,
+  MoveRuleSplitRequest,
   PagedList,
   PickListEntryInput,
   StoragePickList,
@@ -24,6 +26,7 @@ import type {
   StorageLocationSettingsInput,
 } from "@magic-vault/shared";
 import {
+  MOVE_RULE_SPLIT_PATH,
   STORAGE_LOCATION_SORT_PARAM,
   STORAGE_LOCATION_SORTS,
   STORAGE_LOCATION_SUMMARY_PARAM,
@@ -246,6 +249,10 @@ export async function deleteStorageLocation(guid: string): Promise<void> {
 
 export async function moveCardsToStorageLocation(guid: string, scanIds: string[]): Promise<void> {
   check(await withQueuedBulkJob(apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards`, { scanIds })));
+}
+
+export function splitCardsByMoveRules(request: MoveRuleSplitRequest): Promise<MoveRuleSplit> {
+  return unwrap(apiPost<Result<MoveRuleSplit>>(`/api/collections${MOVE_RULE_SPLIT_PATH}`, request));
 }
 
 export async function markStorageLocationCardsDownloaded(guid: string, scanIds: string[]): Promise<void> {

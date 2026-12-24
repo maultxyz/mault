@@ -942,36 +942,46 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
   );
 
   const [moveSelectedOpen, setMoveSelectedOpen] = useState(false);
+  const selectedScanIdsToMove = useMemo(
+    () => Array.from(selectedIds),
+    [selectedIds],
+  );
   const handleMoveSelected = useCallback(
-    (locationGuid: string) =>
+    (locationGuid: string, scanIds?: string[]) =>
       moveCards({
         guid: locationGuid,
-        scanIds: Array.from(selectedIds),
+        scanIds: scanIds ?? Array.from(selectedIds),
         collectionGuid,
       }),
     [moveCards, selectedIds, collectionGuid],
   );
   const handleMoveSelectedToCollection = useCallback(
-    async (targetCollectionGuid: string) => {
+    async (targetCollectionGuid: string, scanIds?: string[]) => {
       const moved = await moveToCollection(
-        Array.from(selectedIds),
+        scanIds ?? Array.from(selectedIds),
         targetCollectionGuid,
       );
-      if (moved) setSelectedIds(new Set());
+      if (moved && !scanIds) setSelectedIds(new Set());
       return moved;
     },
     [moveToCollection, selectedIds, setSelectedIds],
   );
 
+  const deselectCards = useCallback(
+    (scanIds: string[]) =>
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of scanIds) next.delete(id);
+        return next;
+      }),
+    [setSelectedIds],
+  );
+
   const handleDeleteExported = useCallback(() => {
     if (!exportedScanIds) return;
     deleteCards(exportedScanIds);
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      for (const id of exportedScanIds) next.delete(id);
-      return next;
-    });
-  }, [exportedScanIds, deleteCards, setSelectedIds]);
+    deselectCards(exportedScanIds);
+  }, [exportedScanIds, deleteCards, deselectCards]);
 
   const handleBulkDelete = useCallback(() => {
     deleteCards(Array.from(selectedIds));
@@ -1747,12 +1757,14 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       <MoveToLocationDialog
         open={moveSelectedOpen}
         count={selectedIds.size}
+        scanIds={selectedScanIdsToMove}
         isMoving={isMoving || isMovingToCollection}
         showLocations={!storageLocked}
         sourceCollectionGuid={collectionGuid}
         onOpenChange={setMoveSelectedOpen}
         onMove={handleMoveSelected}
         onMoveToCollection={handleMoveSelectedToCollection}
+        onMovedByRules={deselectCards}
       />
 
       <ExportListingDialog {...exportListingPrompt.dialog} />

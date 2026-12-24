@@ -434,6 +434,8 @@
     "ledStepsTooLong": "The steps can run for at most {{max}} seconds in total.",
     "clipRequired": "Choose a sound clip.",
     "conditionsRequired": "Add at least one condition.",
+    "conditionValuesRequired": "Fill in every condition or remove it.",
+    "moveTargetRequired": "Choose where these cards go.",
     "emailInvalid": "Enter a valid email address.",
     "currentPasswordRequired": "Enter your current password.",
     "passwordTooShort": "Must be at least {{min}} characters.",
