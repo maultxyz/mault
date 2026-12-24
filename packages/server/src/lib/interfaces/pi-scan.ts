@@ -78,6 +78,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   flipCamera: boolean;
   matchesNeeded: number;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
   ocrEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
   highAccuracyScans: boolean;

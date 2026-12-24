@@ -1,0 +1,1 @@
+ALTER TABLE "collections" ADD COLUMN "match_languages" text[] DEFAULT '{}'::text[] NOT NULL;

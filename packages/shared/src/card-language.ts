@@ -3,8 +3,12 @@ import {
   CARD_LANGUAGES,
   CARD_SEARCH_ALL_LANGUAGES,
   DEFAULT_CARD_LANGUAGE,
+  LANGUAGE_LABELS,
+  MATCH_LANGUAGES_SUMMARY_MAX_CODES,
 } from "./constants/card-language.constant";
-import type { Collection } from "./interfaces/collections.interface";
+import { defaultCatalogLangOf } from "./global-search";
+import type { Collection, CollectionMatchLanguageSettings } from "./interfaces/collections.interface";
+import type { EditCollectionFormValues } from "./schemas/forms.schema";
 import {
   OCR_REGIONS_BY_GAME_KEY,
   PRINTED_LANGUAGE_CODES_BY_GAME_KEY,
@@ -18,6 +22,104 @@ import type { CardSearchScope, PlayingCard } from "./interfaces/card.interface";
 
 export function isCardLanguage(value: unknown): value is CardLanguage {
   return CARD_LANGUAGES.includes(value as CardLanguage);
+}
+
+export function normalizeMatchLanguages(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return Object.keys(LANGUAGE_LABELS)
+    .filter((language) => value.includes(language))
+    .sort();
+}
+
+export function collectionMatchLanguages({
+  lang,
+  matchAllLanguages,
+  matchLanguages = [],
+}: CollectionMatchLanguageSettings): string[] | null {
+  if (!matchAllLanguages) return [lang];
+  return matchLanguages.length > 0 ? matchLanguages : null;
+}
+
+export function collectionLanguageForMatching(
+  { lang, matchAllLanguages, matchLanguages = [] }: CollectionMatchLanguageSettings,
+  gameKey: string | undefined,
+  gameLanguages: readonly string[] = [],
+): string {
+  if (!matchAllLanguages) return lang;
+  const languages = matchLanguages.length > 0 ? matchLanguages : gameLanguages;
+  if (languages.length === 0 || languages.includes(lang)) return lang;
+  const gameDefaultLanguage = gameKey ? defaultCatalogLangOf(gameKey) : DEFAULT_CARD_LANGUAGE;
+  return languages.includes(gameDefaultLanguage) ? gameDefaultLanguage : languages[0];
+}
+
+export function toggledMatchLanguages(
+  matchLanguages: readonly string[],
+  language: string,
+): string[] {
+  return matchLanguages.includes(language)
+    ? matchLanguages.filter((selected) => selected !== language)
+    : [...matchLanguages, language].sort();
+}
+
+export function matchLanguageOptionValues(settings: CollectionMatchLanguageSettings): string[] {
+  return collectionMatchLanguages(settings) ?? [CARD_SEARCH_ALL_LANGUAGES];
+}
+
+export function matchLanguageCodes(languages: readonly string[]): string {
+  const codes = languages
+    .slice(0, MATCH_LANGUAGES_SUMMARY_MAX_CODES)
+    .map((language) => language.toUpperCase())
+    .join(", ");
+  const hiddenCount = languages.length - MATCH_LANGUAGES_SUMMARY_MAX_CODES;
+  return hiddenCount > 0 ? `${codes} +${hiddenCount}` : codes;
+}
+
+export function matchLanguageNames(
+  settings: CollectionMatchLanguageSettings,
+  everyLanguageLabel: string,
+): string {
+  return (
+    collectionMatchLanguages(settings)
+      ?.map((language) => LANGUAGE_LABELS[language] ?? language)
+      .join(", ") ?? everyLanguageLabel
+  );
+}
+
+export function matchLanguagesSummary(
+  settings: CollectionMatchLanguageSettings,
+  everyLanguageLabel: string,
+): string {
+  const languages = collectionMatchLanguages(settings);
+  if (!languages) return everyLanguageLabel;
+  if (languages.length === 1) return LANGUAGE_LABELS[languages[0]] ?? languages[0];
+  return matchLanguageCodes(languages);
+}
+
+export function withMatchLanguageOptionToggled(
+  settings: CollectionMatchLanguageSettings,
+  option: string,
+): Required<Pick<Collection, "matchAllLanguages" | "matchLanguages">> {
+  const matchLanguages =
+    option === CARD_SEARCH_ALL_LANGUAGES
+      ? []
+      : toggledMatchLanguages(collectionMatchLanguages(settings) ?? [], option);
+  return { matchAllLanguages: true, matchLanguages };
+}
+
+export function collectionEditWithMatchLanguageToggled(
+  collection: Collection,
+  option: string,
+): EditCollectionFormValues {
+  const languageSettings = withMatchLanguageOptionToggled(collection, option);
+  return {
+    name: collection.name,
+    lang: collectionLanguageForMatching(
+      { lang: collection.lang, ...languageSettings },
+      collection.game?.key,
+    ),
+    isPrivate: collection.isPrivate === true,
+    ...languageSettings,
+  };
 }
 
 export function cardSearchLanguageOfCollection(

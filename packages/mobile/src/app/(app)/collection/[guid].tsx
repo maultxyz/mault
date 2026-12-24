@@ -14,6 +14,7 @@ import {
   EMPTY_CARD_FILTERS,
   formatScanTimelineBucketLabel,
   groupCardsByScanTime,
+  matchLanguagesSummary,
   cardFilterableFields,
   countActiveCardFilters,
   type CardFilters,
@@ -349,6 +350,9 @@ export default function CollectionScreen() {
   const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
   const headerSummary = [
     collection?.sortsByGame ? t("collections.gameSort.allGames") : collection?.game?.name,
+    featureFlags?.collectionMatchLanguages && collection?.game
+      ? matchLanguagesSummary(collection, t("collections.everyLanguage"))
+      : null,
     totalCards != null ? t("collection.cardsCount", { count: totalCards }) : null,
   ]
     .filter(Boolean)
