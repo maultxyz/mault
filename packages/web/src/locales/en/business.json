@@ -193,7 +193,8 @@
     "sales": "Sales",
     "catalogs": "Catalogs",
     "pricing": "Pricing",
-    "accuracy": "Spot checks"
+    "accuracy": "Spot checks",
+    "staff": "Staff"
   },
   "offerEditor": {
     "title": "Offer for {{name}}",
@@ -543,7 +544,8 @@
       "assign": "Assign ({{count}})",
       "assignToMe": "Assign to me ({{count}})",
       "assignSkipped_one": "{{count}} pick was skipped because it's assigned to someone else.",
-      "assignSkipped_other": "{{count}} picks were skipped because they're assigned to someone else or can't be assigned to that person."
+      "assignSkipped_other": "{{count}} picks were skipped because they're assigned to someone else or can't be assigned to that person.",
+      "more": "More"
     },
     "batch": {
       "title": "Pick together",
@@ -783,7 +785,9 @@
       "filterUser": "Filter by person",
       "filterAction": "Filter by activity",
       "noActivity": "No activity yet",
-      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business."
+      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business.",
+      "lastScan": "Last scan {{date}}",
+      "description": "Scans per person and the activity log."
     },
     "pricing": {
       "heading": "Price changes",

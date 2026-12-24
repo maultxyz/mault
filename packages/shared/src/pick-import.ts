@@ -1,10 +1,8 @@
-import type { PickImportRequestOptions } from "@/lib/interfaces/business";
-import {
-  combineOrdersIntoPick,
-  ORDER_NAME_MAX_LENGTH,
-  type ComposedCsvOrder,
-  type FulfilmentOrderInput,
-} from "@magic-vault/shared";
+import { ORDER_NAME_MAX_LENGTH } from "./constants/business.constant";
+import type { FulfilmentOrderInput } from "./interfaces/business.interface";
+import type { ComposedCsvOrder } from "./interfaces/csv-import.interface";
+import type { PickImportRequestOptions } from "./interfaces/pick-import.interface";
+import { combineOrdersIntoPick } from "./order-picking";
 
 export function applyPickImportOrderNames(
   orders: ComposedCsvOrder[],

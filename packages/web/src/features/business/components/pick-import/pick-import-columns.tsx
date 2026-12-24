@@ -21,16 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { columnSampleValues } from "@/features/business/lib/pick-import";
-import {
-  PICK_IMPORT_FIELDS,
-  PICK_IMPORT_NO_COLUMN,
-} from "@/lib/constants/business";
-import {
-  CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX,
-  CSV_IMPORT_PREVIEW_ROWS,
-  CSV_IMPORT_SAMPLE_VALUE_COUNT,
-} from "@/lib/constants/csv-import";
+import { CSV_IMPORT_PREVIEW_ROWS } from "@/lib/constants/csv-import";
 import type { PickImportColumnsProps } from "@/lib/interfaces/business";
 import {
   CSV_IMPORT_BUILT_IN_PRESETS,
@@ -38,6 +29,11 @@ import {
   CSV_IMPORT_NAME_MAX_LENGTH,
   CSV_IMPORT_REQUIRED_ONE_OF,
   type CsvImportField,
+  columnSampleValues,
+  PICK_IMPORT_FIELDS,
+  PICK_IMPORT_NO_COLUMN,
+  CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX,
+  CSV_IMPORT_SAMPLE_VALUE_COUNT,
 } from "@magic-vault/shared";
 import { IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";

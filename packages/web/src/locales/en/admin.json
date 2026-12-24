@@ -1506,6 +1506,10 @@
       "mobilePricing": {
         "name": "Phone pricing tools",
         "description": "Phone app and mobile web: create, edit, order and test pricing rules, review held price changes, set prices or cost for several cards at once, adjust prices per marketplace and see sell prices in card lists. Testing and reviewing also need the pricing workspace and price approval features."
+      },
+      "mobileSellingTools": {
+        "name": "Phone selling tools",
+        "description": "Phone app and mobile web: assign, print, re-allocate, cancel or delete several picks at once, edit a pick, share its pull sheet, see the staff report and activity log, search trades and pick all reservations together. The phone app also gets pick file import, picks sorted by order, buy receipts, sales export with custom dates and the stock value chart."
       }
     },
     "rolloutAge": {

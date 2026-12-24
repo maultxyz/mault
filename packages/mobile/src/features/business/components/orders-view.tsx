@@ -41,7 +41,7 @@ import {
 import { SPACING } from "@/lib/constants/theme";
 import type { OrdersViewProps } from "@/lib/interfaces/business";
 
-export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
+export function OrdersView({ canAct, initialFilter = null, selection }: OrdersViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
@@ -92,6 +92,15 @@ export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
   const openOrders = items.filter((order) => order.status === "open");
   const closedOrders = items.filter((order) => order.status !== "open");
   const openOrderPage = (guid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid } });
+  const isSelecting = selection?.isSelecting === true;
+  const selectedGuids = new Set(selection?.orders.map((order) => order.guid));
+  const rowPropsFor = (order: FulfilmentOrder) => ({
+    order,
+    onPress: () => (isSelecting ? selection.toggle(order) : openOrderPage(order.guid)),
+    onPressIn: () => prefetchOrder(order.guid),
+    onStartSelecting: selection && !isSelecting ? () => selection.start(order) : undefined,
+    isSelected: isSelecting ? selectedGuids.has(order.guid) : undefined,
+  });
   const { run: runAction } = useBusinessAction();
   const isManager = access.data?.canManageSettings ?? false;
   const canCancel = (order: FulfilmentOrder) =>
@@ -161,7 +170,7 @@ export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
           <EmptyState
           icon="checkAll"
           title={t("business.picks.emptyTitle")}
-          description={t("business.picks.emptyDescription")}
+          description={t(selection ? "business.picks.emptyDescriptionWithImport" : "business.picks.emptyDescription")}
           action={
             canAct ? <Button icon="plus" label={t("business.picks.new")} onPress={() => router.push("/business/pick-new")} /> : undefined
           }
@@ -172,9 +181,9 @@ export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
   return (
     <View style={{ gap: SPACING.lg }}>
       {searchInput}
-      {canAct && isCatchUpEnabled ? <ResumePickBatch /> : null}
-      {manapoolImportButton}
-      {canAct && pickableOrderGuids.length > 1 ? (
+      {canAct && isCatchUpEnabled && !isSelecting ? <ResumePickBatch /> : null}
+      {isSelecting ? null : manapoolImportButton}
+      {canAct && !isSelecting && pickableOrderGuids.length > 1 ? (
         <Button
           icon="checkAll"
           label={t("business.picks.pickAllOpen", { count: pickableOrderGuids.length })}
@@ -190,10 +199,8 @@ export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
             {openOrders.map((order) => (
               <OrderRow
                 key={order.guid}
-                order={order}
-                onPress={() => openOrderPage(order.guid)}
-                onPressIn={() => prefetchOrder(order.guid)}
-                onCancel={canCancel(order) ? () => confirmCancel(order) : undefined}
+                {...rowPropsFor(order)}
+                onCancel={!isSelecting && canCancel(order) ? () => confirmCancel(order) : undefined}
               />
             ))}
           </ListGroup>
@@ -204,12 +211,7 @@ export function OrdersView({ canAct, initialFilter = null }: OrdersViewProps) {
           <SectionHeader title={t("business.picks.closedSection")} />
           <ListGroup>
             {closedOrders.map((order) => (
-              <OrderRow
-                key={order.guid}
-                order={order}
-                onPress={() => openOrderPage(order.guid)}
-                onPressIn={() => prefetchOrder(order.guid)}
-              />
+              <OrderRow key={order.guid} {...rowPropsFor(order)} />
             ))}
           </ListGroup>
         </View>

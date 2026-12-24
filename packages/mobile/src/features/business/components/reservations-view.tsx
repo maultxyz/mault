@@ -8,6 +8,7 @@ import {
   MISSING_PRICE_TEXT,
   formatPrice,
   cardReservationGroupStage,
+  ORDER_PICK_LINK_MAX_ORDERS,
   cardReservationGroupStageCounts,
   cardReservationStage,
   groupCardReservationsByRequest,
@@ -38,6 +39,7 @@ import {
   createCardReservationPick,
   releaseCardReservations,
 } from "@/features/business/api/business";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
@@ -50,6 +52,7 @@ import {
   CARD_RESERVATION_ACTION_COLLECT,
   CARD_RESERVATION_ACTION_RELEASE,
   CARD_RESERVATION_STAGE_TONES,
+  PICK_WALK_ORDERS_SEPARATOR,
 } from "@/lib/constants/business";
 import {
   CARD_RESERVATION_SKELETON_CARDS_PER_GROUP,
@@ -246,8 +249,10 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
   const formatDateTime = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   const orgId = useActiveOrgId();
-  const { run } = useBusinessAction();
+  const { run, refresh, announce } = useBusinessAction();
   const [listView, setListView] = useState<CardReservationListView>(CARD_RESERVATION_LIST_VIEWS[0]);
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const [isPickingAll, setIsPickingAll] = useState(false);
   const [actionsFor, setActionsFor] = useState<CardReservationRequestGroup | null>(null);
   const [cardActionsFor, setCardActionsFor] = useState<CardReservationCardActionsTarget | null>(null);
   const [reportFor, setReportFor] = useState<CardReservationRequestGroup | null>(null);
@@ -349,6 +354,34 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
       t("business.reservations.pickCreated", { count: group.toPullCount, name: group.guestName }),
       (created) => router.push({ pathname: "/business/order/[guid]", params: { guid: created.orderGuid } }),
     );
+
+  const pickAllTogether = async () => {
+    setIsPickingAll(true);
+    const orderGuids: string[] = [];
+    let failure: string | null = null;
+    for (const group of pullGroups) {
+      if (group.pickOrders.length > 0) {
+        orderGuids.push(...group.pickOrders.map((order) => order.guid));
+        continue;
+      }
+      try {
+        const created = await createCardReservationPick(group.requestGuid, {
+          name: t("business.reservations.pickName", { name: group.guestName }),
+        });
+        orderGuids.push(created.orderGuid);
+      } catch (error) {
+        failure = error instanceof Error ? error.message : t("business.actionFailed");
+      }
+    }
+    await refresh();
+    setIsPickingAll(false);
+    if (failure) announce(failure, "destructive");
+    if (orderGuids.length === 0) return;
+    router.push({
+      pathname: "/business/pick",
+      params: { orders: orderGuids.slice(0, ORDER_PICK_LINK_MAX_ORDERS).join(PICK_WALK_ORDERS_SEPARATOR) },
+    });
+  };
 
   const groupActions: CardReservationGroupActions | undefined =
     canAct && listView === "active"
@@ -496,6 +529,14 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
           labelOf={(stage) => t(`business.reservations.stages.${stage}`)}
         />
       </View>
+      {isSellingToolsEnabled && canAct && listView === "active" && pullGroups.length > 1 ? (
+        <Button
+          icon="checkAll"
+          label={t("business.reservations.pickAllTogether", { count: pullGroups.length })}
+          loading={isPickingAll}
+          onPress={() => void pickAllTogether()}
+        />
+      ) : null}
       {content}
       <OptionSheet
         visible={!!actionsFor}

@@ -193,7 +193,8 @@
     "sales": "Verkäufe",
     "catalogs": "Kataloge",
     "pricing": "Preise",
-    "accuracy": "Stichproben"
+    "accuracy": "Stichproben",
+    "staff": "Team"
   },
   "offerEditor": {
     "title": "Angebot für {{name}}",
@@ -543,7 +544,8 @@
       "assign": "Zuweisen ({{count}})",
       "assignToMe": "Mir zuweisen ({{count}})",
       "assignSkipped_one": "{{count}} Pick wurde übersprungen, weil er jemand anderem zugewiesen ist.",
-      "assignSkipped_other": "{{count}} Picks wurden übersprungen, weil sie jemand anderem zugewiesen sind oder dieser Person nicht zugewiesen werden können."
+      "assignSkipped_other": "{{count}} Picks wurden übersprungen, weil sie jemand anderem zugewiesen sind oder dieser Person nicht zugewiesen werden können.",
+      "more": "Mehr"
     },
     "batch": {
       "title": "Zusammen picken",
@@ -783,7 +785,9 @@
       "filterUser": "Nach Person filtern",
       "filterAction": "Nach Aktivität filtern",
       "noActivity": "Noch keine Aktivität",
-      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben."
+      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "lastScan": "Letzter Scan {{date}}",
+      "description": "Scans pro Person und das Aktivitätsprotokoll."
     },
     "pricing": {
       "heading": "Preisänderungen",

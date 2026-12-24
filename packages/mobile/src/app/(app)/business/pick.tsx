@@ -1,7 +1,8 @@
+import { pickSortGroups } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -13,6 +14,9 @@ import { ListGroup } from "@/components/ui/list-group";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Screen } from "@/components/ui/screen";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
+import { PickSortGroups } from "@/features/business/components/pick-sort-groups";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
@@ -26,8 +30,9 @@ import { clearActivePickBatch, writeActivePickBatch } from "@/features/business/
 import { pickPlaceTitle } from "@/features/business/lib/pick-walk-labels";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
-import { ACTIVE_PICK_BATCH_MIN_ORDERS, PICK_WALK_ORDERS_SEPARATOR } from "@/lib/constants/business";
+import { ACTIVE_PICK_BATCH_MIN_ORDERS, PICK_WALK_ORDERS_SEPARATOR, PICK_WALK_VIEWS } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
+import type { PickWalkView } from "@/lib/interfaces/business";
 
 export default function PickWalkScreen() {
   useKeepAwake();
@@ -54,6 +59,10 @@ export default function PickWalkScreen() {
   const showOrderName = walk.openOrders.length > 1;
   const orderOf = (orderGuid: string) => walk.openOrders.find((order) => order.guid === orderGuid);
   const total = walk.entries.length;
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const [walkView, setWalkView] = useState<PickWalkView>("location");
+  const sortGroups = isSellingToolsEnabled ? pickSortGroups(walk.entries, walk.openOrders, walk.pickedScanIds) : [];
+  const showsSortGroups = walkView === "order" && sortGroups.length > 1;
   const title = walk.openOrders.length === 1 ? walk.openOrders[0].name : t("business.picks.walk.title");
   const progressText = t("business.picks.walk.progress", { picked: walk.pickedCount, total });
 
@@ -155,50 +164,63 @@ export default function PickWalkScreen() {
               }
             />
           ) : null}
-          {walk.nextEntry ? (
-            <PickWalkNextCard
-              entry={walk.nextEntry}
-              showOrderName={showOrderName}
-              canPick={canPick}
-              onPicked={() => walk.nextEntry && walk.setPicked([walk.nextEntry.scanId], true)}
-              onMissing={() => walk.nextEntry && markMissing(walk.nextEntry.scanId)}
+          {sortGroups.length > 1 ? (
+            <SegmentedControl<PickWalkView>
+              options={PICK_WALK_VIEWS.map((view) => ({ value: view, label: t(`business.picks.sort.views.${view}`) }))}
+              value={walkView}
+              onChange={setWalkView}
             />
+          ) : null}
+          {showsSortGroups ? (
+            <PickSortGroups groups={sortGroups} canPick={canPick} onUnpick={(scanId) => walk.setPicked([scanId], false)} />
           ) : (
-            <Callout tone="success" title={t("business.picks.walk.allPicked")} />
+            <>
+              {walk.nextEntry ? (
+                <PickWalkNextCard
+                  entry={walk.nextEntry}
+                  showOrderName={showOrderName}
+                  canPick={canPick}
+                  onPicked={() => walk.nextEntry && walk.setPicked([walk.nextEntry.scanId], true)}
+                  onMissing={() => walk.nextEntry && markMissing(walk.nextEntry.scanId)}
+                />
+              ) : (
+                <Callout tone="success" title={t("business.picks.walk.allPicked")} />
+              )}
+              {walk.stops.map((stop) => {
+                const pickedInStop = stop.entries.filter((entry) => walk.pickedScanIds.has(entry.scanId)).length;
+                const isDone = pickedInStop === stop.entries.length;
+                return (
+                  <View key={stop.stopKey} style={{ gap: SPACING.xs }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+                      <Icon name={isDone ? "success" : "storage"} size={18} color={isDone ? colors.successForeground : colors.foreground} />
+                      <AppText weight="semibold" numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>
+                        {pickPlaceTitle(stop, t)}
+                      </AppText>
+                      <AppText size="xs" tone="secondary">
+                        {t("business.picks.walk.stopProgress", { picked: pickedInStop, total: stop.entries.length })}
+                      </AppText>
+                    </View>
+                    <ListGroup>
+                      {stop.entries.map((entry) => {
+                        const isPicked = walk.pickedScanIds.has(entry.scanId);
+                        return (
+                          <PickWalkEntryRow
+                            key={entry.scanId}
+                            entry={entry}
+                            isPicked={isPicked}
+                            showOrderName={showOrderName}
+                            canPick={canPick}
+                            onToggle={() => walk.setPicked([entry.scanId], !isPicked)}
+                            onMissing={() => markMissing(entry.scanId)}
+                          />
+                        );
+                      })}
+                    </ListGroup>
+                  </View>
+                );
+              })}
+            </>
           )}
-          {walk.stops.map((stop) => {
-            const pickedInStop = stop.entries.filter((entry) => walk.pickedScanIds.has(entry.scanId)).length;
-            const isDone = pickedInStop === stop.entries.length;
-            return (
-              <View key={stop.stopKey} style={{ gap: SPACING.xs }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
-                  <Icon name={isDone ? "success" : "storage"} size={18} color={isDone ? colors.successForeground : colors.foreground} />
-                  <AppText weight="semibold" numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>
-                    {pickPlaceTitle(stop, t)}
-                  </AppText>
-                  <AppText size="xs" tone="secondary">
-                    {t("business.picks.walk.stopProgress", { picked: pickedInStop, total: stop.entries.length })}
-                  </AppText>
-                </View>
-                <ListGroup>
-                  {stop.entries.map((entry) => {
-                    const isPicked = walk.pickedScanIds.has(entry.scanId);
-                    return (
-                      <PickWalkEntryRow
-                        key={entry.scanId}
-                        entry={entry}
-                        isPicked={isPicked}
-                        showOrderName={showOrderName}
-                        canPick={canPick}
-                        onToggle={() => walk.setPicked([entry.scanId], !isPicked)}
-                        onMissing={() => markMissing(entry.scanId)}
-                      />
-                    );
-                  })}
-                </ListGroup>
-              </View>
-            );
-          })}
         </>
       )}
       <BusinessTipsSheet topic="picks" visible={tips.isOpen} onClose={tips.close} />

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
+import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Pill } from "@/components/ui/pill";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -12,10 +13,18 @@ import { LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { OrderRowProps } from "@/lib/interfaces/business";
 import { longPressProps } from "@/lib/long-press";
 
-export function OrderRow({ order, onPress, onPressIn, onCancel }: OrderRowProps) {
+export function OrderRow({
+  order,
+  onPress,
+  onPressIn,
+  onCancel,
+  onStartSelecting,
+  isSelected,
+}: OrderRowProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const { format } = usePricing();
+  const isSelecting = isSelected !== undefined;
   const isOpen = order.status === "open";
   const date = new Date(order.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" });
   const status = t(`business.status.${order.status}`);
@@ -38,12 +47,15 @@ export function OrderRow({ order, onPress, onPressIn, onCancel }: OrderRowProps)
       moreAction={onCancel ? { label: t("business.order.cancelConfirm"), onPress: onCancel } : undefined}
     >
       <Pressable
-        accessibilityRole="button"
+        accessibilityRole={isSelecting ? "checkbox" : "button"}
+        accessibilityState={isSelecting ? { checked: isSelected } : undefined}
         accessibilityLabel={[order.name, status, value, details, assignee].filter(Boolean).join(", ")}
-        accessibilityHint={t("business.picks.openHint")}
+        accessibilityHint={isSelecting ? undefined : t("business.picks.openHint")}
         onPress={onPress}
         onPressIn={onPressIn}
-        {...longPressProps(onCancel, t("business.order.cancelConfirm"))}
+        {...(onStartSelecting
+          ? longPressProps(onStartSelecting, t("business.picks.bulk.select"))
+          : longPressProps(onCancel, t("business.order.cancelConfirm")))}
         style={({ pressed }) => ({
           minHeight: LIST_ROW_MIN_HEIGHT,
           paddingHorizontal: SCREEN_GUTTER,
@@ -53,6 +65,7 @@ export function OrderRow({ order, onPress, onPressIn, onCancel }: OrderRowProps)
         })}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+          {isSelecting ? <CheckboxIndicator checked={isSelected} /> : null}
           <AppText weight="medium" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
             {order.name}
           </AppText>

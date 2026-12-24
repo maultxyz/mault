@@ -3,15 +3,9 @@ import {
   createImportTemplate,
   importTemplatesQueryOptions,
 } from "@/lib/api/import-templates";
-import { CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX } from "@/lib/constants/csv-import";
 import {
-  builtInPresetGuidForHeaders,
-  inferredMapping,
   lastUsedTemplateGuid,
-  mappingForTemplate,
-  presetMapping,
   rememberLastUsedTemplate,
-  templateMatchesHeaders,
 } from "@/lib/csv-import-templates";
 import type {
   UseCsvImportOptions,
@@ -25,6 +19,12 @@ import {
   type CsvImportField,
   type CsvImportMapping,
   type CsvImportPresetKey,
+  CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX,
+  builtInPresetGuidForHeaders,
+  inferredMapping,
+  mappingForTemplate,
+  presetMapping,
+  templateMatchesHeaders,
 } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";

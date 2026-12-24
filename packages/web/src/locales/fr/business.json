@@ -193,7 +193,8 @@
     "sales": "Ventes",
     "catalogs": "Catalogues",
     "pricing": "Prix",
-    "accuracy": "Contrôles"
+    "accuracy": "Contrôles",
+    "staff": "Équipe"
   },
   "offerEditor": {
     "title": "Offre pour {{name}}",
@@ -543,7 +544,8 @@
       "assign": "Attribuer ({{count}})",
       "assignToMe": "M'attribuer ({{count}})",
       "assignSkipped_one": "{{count}} préparation a été ignorée, car elle est attribuée à quelqu'un d'autre.",
-      "assignSkipped_other": "{{count}} préparations ont été ignorées, car elles sont attribuées à quelqu'un d'autre ou ne peuvent pas être attribuées à cette personne."
+      "assignSkipped_other": "{{count}} préparations ont été ignorées, car elles sont attribuées à quelqu'un d'autre ou ne peuvent pas être attribuées à cette personne.",
+      "more": "Plus"
     },
     "batch": {
       "title": "Préparer ensemble",
@@ -783,7 +785,9 @@
       "filterUser": "Filtrer par personne",
       "filterAction": "Filtrer par activité",
       "noActivity": "Aucune activité",
-      "noAccess": "Votre rôle ne permet pas de voir l'activité de l'équipe. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business."
+      "noAccess": "Votre rôle ne permet pas de voir l'activité de l'équipe. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business.",
+      "lastScan": "Dernier scan {{date}}",
+      "description": "Scans par personne et journal d'activité."
     },
     "pricing": {
       "heading": "Changements de prix",

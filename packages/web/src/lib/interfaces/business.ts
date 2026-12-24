@@ -1,4 +1,12 @@
-import type { MarketplaceKey, ValueChange } from "@magic-vault/shared";
+import type {
+  MarketplaceKey,
+  ValueChange,
+  PickImportFormValues,
+  PickImportStep,
+  PickSortGroup,
+  StaffReport,
+  ActivityPage,
+} from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
@@ -18,15 +26,12 @@ import type {
   BUSINESS_PAGE_VIEWS,
   BUSINESS_SALES_METRICS,
   BUSINESS_SECTION_VIEWS,
-  PICK_IMPORT_CREATE_MODES,
-  PICK_IMPORT_STEPS,
   BUSINESS_PRICING_TABS,
   PRICING_WORKSPACE_VIEWS,
 } from "@/lib/constants/business";
 import type { CardListFile } from "@/lib/interfaces/card-list-import";
 import type { UseCsvImportResult } from "@/lib/interfaces/csv-import";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
-import type { PickImportFormValues } from "@/schemas/business.schema";
 import type {
   BusinessOverview,
   BusinessSettingsDraftValues,
@@ -41,7 +46,6 @@ import type {
   SalesReport,
   ComposedCsvOrder,
   CsvOrderImportResult,
-  CsvImportComposition,
   CardSellPriceChange,
   CardPricing,
   CardSellRule,
@@ -50,7 +54,6 @@ import type {
   PricingRuleFormValues,
   RepriceScope,
   OrderLineInput,
-  OrderSource,
   PackingSlipData,
   PickWalkEntry,
   PickWalkStop,
@@ -466,16 +469,6 @@ export interface PickSorterPickDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export interface PickSortGroup {
-  key: string;
-  orderGuid: string;
-  orderName: string;
-  orderRef: string | null;
-  binNumber: number | null;
-  picked: PickWalkEntry[];
-  total: number;
-}
-
 export interface PickSortViewProps {
   groups: PickSortGroup[];
   canPick: boolean;
@@ -570,6 +563,14 @@ export type BusinessOverviewView = (typeof BUSINESS_OVERVIEW_VIEWS)[number];
 
 export type BusinessPageView = (typeof BUSINESS_PAGE_VIEWS)[number];
 export type BusinessMobilePageView = (typeof BUSINESS_MOBILE_PAGE_VIEWS)[number];
+
+export interface StaffPhoneListProps {
+  rows: StaffReport["rows"];
+}
+
+export interface ActivityPhoneListProps {
+  entries: ActivityPage["entries"];
+}
 
 export interface BusinessMobileSectionTabsProps {
   view: BusinessMobilePageView;
@@ -682,19 +683,6 @@ export interface IntakeCardDetailProps {
   onNavigate: (scanId: string) => void;
   onShowReviewGrid: () => void;
   onClose: () => void;
-}
-
-export type PickImportStep = (typeof PICK_IMPORT_STEPS)[number];
-export type PickImportCreateMode = (typeof PICK_IMPORT_CREATE_MODES)[number];
-
-export interface PickImportRequestOptions {
-  orders: ComposedCsvOrder[];
-  composition: CsvImportComposition;
-  createMode: PickImportCreateMode;
-  pickName: string;
-  source: OrderSource;
-  fallbackName: (index: number) => string;
-  batchName: (count: number) => string;
 }
 
 export interface PickImportStepsProps {

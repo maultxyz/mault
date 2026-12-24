@@ -1,3 +1,18 @@
+import type {
+  ComposedCsvOrder,
+  CsvImportComposition,
+  CsvImportField,
+  CsvImportMapping,
+  CsvImportTable,
+  CsvOrderImportResult,
+  ImportTemplateRow,
+  IntakeLotReceipt,
+  OrderLineInput,
+  PickImportFormValues,
+  PickSortGroup,
+  StaffReport,
+} from "@magic-vault/shared";
+import type { PICK_WALK_VIEWS, SALES_CUSTOM_RANGE } from "@/lib/constants/business";
 import type { BusinessOverviewSalesChannel } from "@magic-vault/shared";
 import type { ReactNode } from "react";
 import type { Control, FieldPath } from "react-hook-form";
@@ -52,10 +67,11 @@ import type { IconName, OptionItem } from "@/lib/interfaces/ui";
 
 export type BusinessView = (typeof BUSINESS_VIEWS)[number];
 
-export type SalesRange = (typeof SALES_RANGES)[number];
+export type SalesRange = (typeof SALES_RANGES)[number] | typeof SALES_CUSTOM_RANGE;
 
 export interface SalesReportFilter {
   fromDay: string | null;
+  toDay: string | null;
   buyGuid: string | null;
   search: string;
 }
@@ -116,7 +132,100 @@ export interface BusinessListViewProps {
   canAct: boolean;
 }
 
+export interface PickImportColumns {
+  table: CsvImportTable;
+  isTabular: boolean;
+  mapping: CsvImportMapping | null;
+  layoutId: string;
+  templates: ImportTemplateRow[];
+  missingFields: CsvImportField[];
+  missingFieldGroups: (readonly CsvImportField[])[];
+  chooseLayout: (layoutId: string) => void;
+  chooseColumn: (field: CsvImportField, columnIndex: number | null) => void;
+  chooseComposition: (composition: CsvImportComposition) => void;
+  saveLayout: (name: string) => Promise<boolean>;
+}
+
+export interface PickImportColumnsStepProps {
+  columns: PickImportColumns;
+}
+
+export interface PickImportReviewStepProps {
+  control: Control<PickImportFormValues>;
+  columns: PickImportColumns;
+  composed: CsvOrderImportResult | null;
+  plainListLines: OrderLineInput[];
+  asksForSalesChannel: boolean;
+}
+
+export interface PickImportOrderCardProps {
+  control: Control<PickImportFormValues>;
+  order: ComposedCsvOrder;
+  index: number;
+  isNameEditable: boolean;
+}
+
+export interface PickImportLinesProps {
+  lines: OrderLineInput[];
+}
+
+export interface StaffThroughputCardProps {
+  row: StaffReport["rows"][number];
+}
+
+export interface IntakeReceiptHtmlInput {
+  receipt: IntakeLotReceipt;
+  shopName: string;
+  showsMoney: boolean;
+  formatPrice: (value: number) => string;
+  formatDate: (value: string) => string;
+  language: string;
+  strings: IntakeReceiptHtmlStrings;
+}
+
+export interface IntakeReceiptHtmlStrings {
+  title: string;
+  customer: string;
+  date: string;
+  reference: string;
+  card: string;
+  set: string;
+  condition: string;
+  offer: string;
+  foil: string;
+  cards: string;
+  cardsTotal: string;
+  creditBonus: string;
+  paid: string;
+  cashOffer: string;
+  creditOffer: string;
+  customerSignature: string;
+  staffSignature: string;
+}
+
+export interface PickSelection {
+  isSelecting: boolean;
+  orders: FulfilmentOrder[];
+  start: (order?: FulfilmentOrder) => void;
+  stop: () => void;
+  toggle: (order: FulfilmentOrder) => void;
+}
+
+export type PickWalkView = (typeof PICK_WALK_VIEWS)[number];
+
+export interface PickSortGroupsProps {
+  groups: PickSortGroup[];
+  canPick: boolean;
+  onUnpick: (scanId: string) => void;
+}
+
+export interface PickSelectionBarProps {
+  selection: PickSelection;
+  canAct: boolean;
+}
+
 export interface OrdersViewProps extends BusinessListViewProps {
+  selection?: PickSelection;
   initialFilter?: FulfilmentOrderListFilter | null;
 }
 
@@ -220,6 +329,8 @@ export interface OrderRowProps {
   onPress: () => void;
   onPressIn: () => void;
   onCancel?: () => void;
+  onStartSelecting?: () => void;
+  isSelected?: boolean;
 }
 
 export interface OrderLineRowProps {

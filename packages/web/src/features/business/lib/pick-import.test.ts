@@ -1,4 +1,4 @@
-import { buildPickImportRequests } from "@/features/business/lib/pick-import";
+import { buildPickImportRequests } from "@magic-vault/shared";
 import type { ComposedCsvOrder } from "@magic-vault/shared";
 import { describe, expect, it } from "vitest";
 

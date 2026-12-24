@@ -1,5 +1,6 @@
 import { ViewTabs } from "@/components/view-tabs";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useStaffReportAvailable } from "@/features/business/api/use-staff-report-available";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import {
@@ -7,6 +8,7 @@ import {
   BUSINESS_LABELS_VIEW,
   BUSINESS_MOBILE_PAGE_VIEWS,
   BUSINESS_OVERVIEW_ACCURACY_VIEW,
+  BUSINESS_OVERVIEW_STAFF_VIEW,
   BUSINESS_PAGE_VIEW_PATHS,
   ORDERS_PATH,
 } from "@/lib/constants/business";
@@ -24,12 +26,14 @@ export function BusinessMobileSectionTabs({ view }: BusinessMobileSectionTabsPro
   const { planLockFor } = usePlanLockedPath();
   const { access } = useBusinessAccess();
   const hasMobileShopTools = useFeatureFlag("mobileShopTools");
+  const showsStaffReport = useStaffReportAvailable();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const views = BUSINESS_MOBILE_PAGE_VIEWS.filter(
     (candidate) =>
       (candidate !== BUSINESS_CATALOGS_VIEW || !!access?.canManageSettings) &&
       (candidate !== BUSINESS_LABELS_VIEW || hasMobileShopTools) &&
-      (candidate !== BUSINESS_OVERVIEW_ACCURACY_VIEW || hasMobileShopTools),
+      (candidate !== BUSINESS_OVERVIEW_ACCURACY_VIEW || hasMobileShopTools) &&
+      (candidate !== BUSINESS_OVERVIEW_STAFF_VIEW || showsStaffReport),
   );
 
   useEffect(() => {

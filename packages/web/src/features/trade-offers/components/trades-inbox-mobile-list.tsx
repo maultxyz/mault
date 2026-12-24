@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { ListSearchInput } from "@/components/list-search-input";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import {
   Dialog,
@@ -8,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ViewTabs } from "@/components/view-tabs";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 import { MyCardReservationRequest } from "@/features/card-reservations/components/my-card-reservation-request";
 import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { TradeOfferListSkeleton } from "@/features/trade-offers/components/trade-offer-list-skeleton";
@@ -15,6 +17,7 @@ import { TradesInboxRowContent } from "@/features/trade-offers/components/trades
 import {
   sentTradeOfferPath,
   tradeOfferPath,
+  TRADE_OFFER_LIST_SEARCH_MAX_LENGTH,
   TRADES_INBOX_KIND_ALL,
   TRADES_INBOX_MOBILE_ROW_CLASS,
 } from "@/lib/constants/trade-offers";
@@ -101,7 +104,10 @@ export function TradesInboxMobileList({ inbox }: TradesInboxViewProps) {
       (item): item is Extract<TradesInboxItem, { kind: "reservations" }> =>
         item.kind === "reservations" && item.key === openReservationKey,
     ) ?? null;
-  const kind = inbox.filters.kind;
+  const hasSellingTools = useSellingToolsEnabled();
+  const { kind, search } = inbox.filters;
+  const isNarrowed = !!kind || search.trim().length > 0;
+  const showsSearch = hasSellingTools && !inbox.isLoading && (isNarrowed || inbox.items.length > 0);
 
   return (
     <>
@@ -115,6 +121,14 @@ export function TradesInboxMobileList({ inbox }: TradesInboxViewProps) {
         label={t("tradeOffers.inbox.kindLabel")}
         fill
       />
+      {showsSearch && (
+        <ListSearchInput
+          value={search}
+          onChange={(next) => inbox.changeFilters({ search: next })}
+          placeholder={t("tradeOffers.inbox.searchPlaceholder")}
+          maxLength={TRADE_OFFER_LIST_SEARCH_MAX_LENGTH}
+        />
+      )}
       {kind === "sent" && <StatusMessagesSwitch kind="tradeOffers" />}
       {kind === "reservations" && <StatusMessagesSwitch kind="cardReservations" />}
       {inbox.failures.map((failure) => (
@@ -129,8 +143,8 @@ export function TradesInboxMobileList({ inbox }: TradesInboxViewProps) {
       ) : inbox.listedItems.length === 0 ? (
         <EmptyState
           icon={IconArrowsExchange}
-          title={kind ? t("tradeOffers.library.noMatchesTitle") : t("tradeOffers.inbox.emptyTitle")}
-          description={kind ? t("tradeOffers.library.noMatchesDescription") : t("tradeOffers.inbox.emptyDescription")}
+          title={isNarrowed ? t("tradeOffers.library.noMatchesTitle") : t("tradeOffers.inbox.emptyTitle")}
+          description={isNarrowed ? t("tradeOffers.library.noMatchesDescription") : t("tradeOffers.inbox.emptyDescription")}
         />
       ) : (
         <>

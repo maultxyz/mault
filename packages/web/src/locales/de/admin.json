@@ -1506,6 +1506,10 @@
       "mobilePricing": {
         "name": "Preis-Werkzeuge am Handy",
         "description": "Handy-App und mobile Website: Preisregeln erstellen, bearbeiten, sortieren und testen, zurückgehaltene Preisänderungen prüfen, Preise oder Kosten für mehrere Karten setzen, Preise pro Marktplatz anpassen und Verkaufspreise in Kartenlisten sehen. Testen und Prüfen brauchen außerdem den Preis-Arbeitsbereich und die Preisgenehmigung."
+      },
+      "mobileSellingTools": {
+        "name": "Verkaufswerkzeuge für Smartphones",
+        "description": "Smartphone-App und mobile Website: mehrere Picks auf einmal zuweisen, drucken, neu zuordnen, stornieren oder löschen, einen Pick bearbeiten, die Pickliste teilen, den Teambericht und das Aktivitätsprotokoll ansehen, Tauschangebote durchsuchen und alle Reservierungen zusammen picken. Die App erhält außerdem den Pick-Import aus Dateien, Picks nach Bestellung sortiert, Ankaufsbelege, den Verkaufsexport mit eigenem Zeitraum und das Diagramm zum Lagerwert."
       }
     },
     "rolloutAge": {

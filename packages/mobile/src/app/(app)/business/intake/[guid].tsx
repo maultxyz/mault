@@ -31,6 +31,7 @@ import { BusinessDetailSkeleton } from "@/features/business/components/business-
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
 import { useStartIntakeReview } from "@/features/business/api/use-start-intake-review";
@@ -74,6 +75,7 @@ export default function IntakeLotScreen() {
   const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
   const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const isCatchUpEnabled = useMobileCatchUpEnabled();
   const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
@@ -164,11 +166,17 @@ export default function IntakeLotScreen() {
     ...(lot && isMobileShopToolsEnabled && access.data && !access.data.isLocked
       ? [{ value: "priceLabels", label: t("business.priceLabels.printForLot") }]
       : []),
+    ...(lot && isSellingToolsEnabled && lot.cardCount > 0
+      ? [{ value: "receipt", label: t("business.receipt.open") }]
+      : []),
     ...(lot && !lot.collectionDeleted ? [{ value: "collection", label: t("business.intake.openCollection") }] : []),
   ];
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (action === "review") void startReview();
+    if (action === "receipt" && lot) {
+      router.push({ pathname: "/business/intake-receipt", params: { guid: lot.guid } });
+    }
     if (action === "addCard" && lot) {
       router.push({ pathname: "/add-card", params: { addToCollection: lot.collectionGuid } });
     }

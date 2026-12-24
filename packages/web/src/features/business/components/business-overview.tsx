@@ -12,7 +12,7 @@ import {
 } from "@/features/business/api/business";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useBusinessAccess } from "@/features/business/api/use-business";
-import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
+import { useStaffReportAvailable } from "@/features/business/api/use-staff-report-available";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { AccuracyReportView } from "@/features/business/components/accuracy-report";
 import {
@@ -39,6 +39,7 @@ import {
   BUSINESS_OVERVIEW_CHECK_PARAM,
   BUSINESS_OVERVIEW_COLLECTION_PARAM,
   BUSINESS_OVERVIEW_MAIN_VIEW,
+  BUSINESS_OVERVIEW_STAFF_VIEW,
   BUSINESS_OVERVIEW_RANGE_PARAM,
   BUSINESS_OVERVIEW_SECTION_HEADING_CLASS,
   BUSINESS_OVERVIEW_VIEW_PARAM,
@@ -292,22 +293,17 @@ export function BusinessOverviewDashboard() {
   const { orgId, access } = useBusinessAccess();
   const [params, setParams] = useSearchParams();
   const overview = useQuery(businessOverviewQueryOptions(orgId));
-  const showsChangeHistory = useDataSectionOn("changeHistory");
-  const showsScanStats = useDataSectionOn("scanStats");
-  const showsStaffReport = showsChangeHistory && showsScanStats;
+  const showsStaffReport = useStaffReportAvailable();
   const availableViews = BUSINESS_OVERVIEW_VIEWS.filter(
-    (value) => value !== "staff" || showsStaffReport,
+    (value) => value !== BUSINESS_OVERVIEW_STAFF_VIEW || showsStaffReport,
   );
   const hasMobileShopTools = useFeatureFlag("mobileShopTools");
-  const isMobileAccuracyView =
-    hasMobileShopTools && params.get(BUSINESS_OVERVIEW_VIEW_PARAM) === BUSINESS_OVERVIEW_ACCURACY_VIEW;
-  const view: BusinessOverviewView = isMobile
-    ? isMobileAccuracyView
-      ? BUSINESS_OVERVIEW_ACCURACY_VIEW
-      : BUSINESS_OVERVIEW_MAIN_VIEW
-    : (availableViews.find(
-        (value) => value === params.get(BUSINESS_OVERVIEW_VIEW_PARAM),
-      ) ?? BUSINESS_OVERVIEW_MAIN_VIEW);
+  const view: BusinessOverviewView =
+    availableViews.find(
+      (value) =>
+        value === params.get(BUSINESS_OVERVIEW_VIEW_PARAM) &&
+        (!isMobile || value !== BUSINESS_OVERVIEW_ACCURACY_VIEW || hasMobileShopTools),
+    ) ?? BUSINESS_OVERVIEW_MAIN_VIEW;
   const range =
     STATS_RANGES.find((value) => value === params.get(BUSINESS_OVERVIEW_RANGE_PARAM)) ??
     STATS_DEFAULT_RANGE;
@@ -351,7 +347,7 @@ export function BusinessOverviewDashboard() {
   );
 
   const body =
-    view === "staff" ? (
+    view === BUSINESS_OVERVIEW_STAFF_VIEW ? (
       <StaffReportView
         range={range}
         onRangeChange={(next) =>
@@ -380,17 +376,21 @@ export function BusinessOverviewDashboard() {
     <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
         <MobilePageHeader
-          title={view === BUSINESS_OVERVIEW_ACCURACY_VIEW ? t("views.accuracy") : title}
-          subtitle={view === BUSINESS_OVERVIEW_ACCURACY_VIEW ? t("accuracy.description") : description}
+          title={view === BUSINESS_OVERVIEW_MAIN_VIEW ? title : t(`views.${view}`)}
+          subtitle={
+            view === BUSINESS_OVERVIEW_ACCURACY_VIEW
+              ? t("accuracy.description")
+              : view === BUSINESS_OVERVIEW_STAFF_VIEW
+                ? t("reports.staff.description")
+                : description
+          }
           actions={
-            view === BUSINESS_OVERVIEW_ACCURACY_VIEW ? undefined : (
+            view !== BUSINESS_OVERVIEW_MAIN_VIEW ? undefined : (
               <BusinessTour tour={BUSINESS_OVERVIEW_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
             )
           }
         >
-          <BusinessMobileSectionTabs
-            view={view === BUSINESS_OVERVIEW_ACCURACY_VIEW ? BUSINESS_OVERVIEW_ACCURACY_VIEW : BUSINESS_OVERVIEW_MAIN_VIEW}
-          />
+          <BusinessMobileSectionTabs view={view} />
         </MobilePageHeader>
       ) : (
         <BusinessPageHeader

@@ -6203,7 +6203,8 @@
         "reservations": "Reservierungen"
       },
       "noMatchesTitle": "Nichts gefunden",
-      "noMatchesDescription": "Nichts passt zu diesem Filter."
+      "noMatchesDescription": "Nichts passt zu diesem Filter.",
+      "searchPlaceholder": "Tausche und Reservierungen durchsuchen"
     },
     "tradeLinks": {
       "button": "Tauschlinks",
@@ -6762,7 +6763,9 @@
       "stock": {
         "heading": "Dein Bestand",
         "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
-        "loadFailed": "Lagerwert konnte nicht geladen werden"
+        "loadFailed": "Lagerwert konnte nicht geladen werden",
+        "chartTitle": "Bestandswert im Zeitverlauf",
+        "value": "Bestandswert"
       },
       "todo": {
         "heading": "Zu erledigen"
@@ -6815,7 +6818,8 @@
       "sales": "Verkäufe",
       "catalogs": "Kataloge",
       "pricing": "Preise",
-      "accuracy": "Stichproben"
+      "accuracy": "Stichproben",
+      "staff": "Team"
     },
     "accuracy": {
       "description": "Vergleiche eine Auswahl von Scans mit ihren Treffern, um zu schätzen, wie genau eine Sammlung ist.",
@@ -7119,6 +7123,58 @@
         "resume_other": "Zusammen picken fortsetzen ({{count}} Picks)",
         "stop": "Zusammen picken beenden",
         "stopped": "Zusammen picken beendet. Abgehakte Karten bleiben in jedem Pick."
+      },
+      "emptyDescriptionWithImport": "Erstelle hier einen Pick, importiere Bestellungen aus einer Datei oder scanne den QR-Code eines Picks im Scan-Tab.",
+      "bulk": {
+        "select": "Picks auswählen",
+        "stop": "Auswahl beenden",
+        "selectHint": "Tippe auf Picks, um sie auszuwählen.",
+        "noneReady": "Keiner der ausgewählten Picks kann abgeschlossen werden.",
+        "selected_one": "{{count}} Pick ausgewählt",
+        "selected_other": "{{count}} Picks ausgewählt",
+        "allocate": "Neu zuweisen ({{count}})",
+        "cancel": "Abbrechen ({{count}})",
+        "delete": "Löschen ({{count}})",
+        "keep": "Picks behalten",
+        "cancelTitle_one": "{{count}} Pick abbrechen?",
+        "cancelTitle_other": "{{count}} Picks abbrechen?",
+        "cancelDescription_one": "Die Karten bleiben im Bestand und stehen anderen Picks zur Verfügung. Abgeschlossene Picks in der Auswahl bleiben unverändert.",
+        "cancelDescription_other": "Die Karten bleiben im Bestand und stehen anderen Picks zur Verfügung. Abgeschlossene Picks in der Auswahl bleiben unverändert.",
+        "cancelConfirm_one": "{{count}} Pick abbrechen",
+        "cancelConfirm_other": "{{count}} Picks abbrechen",
+        "deleteTitle_one": "{{count}} abgeschlossenen Pick löschen?",
+        "deleteTitle_other": "{{count}} abgeschlossene Picks löschen?",
+        "deleteDescription_one": "Der Eintrag wird entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt. Offene Picks in der Auswahl bleiben unverändert.",
+        "deleteDescription_other": "Die Einträge werden entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt. Offene Picks in der Auswahl bleiben unverändert.",
+        "done": {
+          "allocate_one": "{{count}} Pick neu zugewiesen",
+          "allocate_other": "{{count}} Picks neu zugewiesen",
+          "cancel_one": "{{count}} Pick abgebrochen",
+          "cancel_other": "{{count}} Picks abgebrochen",
+          "delete_one": "{{count}} Pick gelöscht",
+          "delete_other": "{{count}} Picks gelöscht",
+          "assigned_one": "{{count}} Pick zugewiesen.",
+          "assigned_other": "{{count}} Picks zugewiesen.",
+          "unassigned_one": "Zuweisung für {{count}} Pick aufgehoben.",
+          "unassigned_other": "Zuweisung für {{count}} Picks aufgehoben."
+        },
+        "pickTogether": "Zusammen picken ({{count}})",
+        "packingSlips": "Lieferscheine ({{count}})",
+        "complete": "Abschließen ({{count}})",
+        "assign": "Zuweisen ({{count}})",
+        "assignToMe": "Mir zuweisen ({{count}})",
+        "assignSkipped_one": "{{count}} Pick wurde übersprungen, weil er jemand anderem zugewiesen ist.",
+        "assignSkipped_other": "{{count}} Picks wurden übersprungen, weil sie jemand anderem zugewiesen sind oder dieser Person nicht zugewiesen werden können.",
+        "more": "Mehr"
+      },
+      "sort": {
+        "hint": "Teile die gezogenen Karten auf einen Stapel pro Bestellung auf. Jeder Block listet die Karten für den Stapel dieser Bestellung.",
+        "views": {
+          "location": "Nach Lagerort",
+          "order": "Nach Bestellung"
+        },
+        "stillToPick_one": "{{count}} Karte noch zu picken",
+        "stillToPick_other": "{{count}} Karten noch zu picken"
       }
     },
     "order": {
@@ -7172,7 +7228,23 @@
       "cancelled": "Pick abgebrochen",
       "deleteTitle": "Pick löschen?",
       "deleteDescription": "Der Eintrag wird entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt.",
-      "deleted": "Pick gelöscht"
+      "deleted": "Pick gelöscht",
+      "edit": "Bearbeiten",
+      "editTitle": "Pick bearbeiten",
+      "editDescription": "Ändere, wie viele Exemplare jeder Karte gezogen werden, entferne Karten oder füge weitere hinzu. Bereits zugewiesene Karten bleiben zugewiesen, solange ihre Zeile bleibt.",
+      "edited": "Pick aktualisiert",
+      "saveEdit": "Pick speichern",
+      "removeLine": "{{name}} entfernen",
+      "addCardsLabel": "Karten hinzufügen",
+      "addCardsPlaceholder": "2 Lightning Bolt\nSol Ring",
+      "addCardsHint": "Gib einen Kartennamen ein oder füge eine Liste oder CSV im gleichen Format wie bei einem neuen Pick ein. Alles hier wird beim Speichern hinzugefügt.",
+      "addCards": "Zum Pick hinzufügen",
+      "quantity": "Anzahl",
+      "sharePullSheet": "Pickliste teilen (CSV)",
+      "pullSheetFailed": "Die Pickliste konnte nicht geteilt werden.",
+      "copyList": "Pickliste kopieren",
+      "listCopied": "Pickliste kopiert",
+      "orderRef": "Bestellung"
     },
     "substitute": {
       "title": "Ersatz",
@@ -7280,7 +7352,9 @@
       "trayHeading": "Reservierungen",
       "trayToPull_one": "{{name}} hat {{count}} Karte reserviert, die bereitgelegt werden muss",
       "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
-      "trayReview": "Ansehen"
+      "trayReview": "Ansehen",
+      "pickAllTogether_one": "{{count}} Anfrage gemeinsam picken",
+      "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken"
     },
     "filters": {
       "status": "Status",
@@ -7376,7 +7450,8 @@
         "7": "7 Tage",
         "30": "30 Tage",
         "90": "90 Tage",
-        "all": "Alle"
+        "all": "Alle",
+        "custom": "Eigene"
       },
       "totals": {
         "sold": "Verkaufte Karten",
@@ -7388,7 +7463,12 @@
       "uncostedNote_one": "{{count}} Verkauf hat keinen Einkaufspreis und zählt nicht zu Gewinn und Marge.",
       "uncostedNote_other": "{{count}} Verkäufe haben keinen Einkaufspreis und zählen nicht zu Gewinn und Marge.",
       "emptyTitle": "Noch keine Verkäufe",
-      "emptyDescription": "Abgeschlossene Picks und abgeholte Reservierungen erscheinen hier."
+      "emptyDescription": "Abgeschlossene Picks und abgeholte Reservierungen erscheinen hier.",
+      "from": "Von",
+      "to": "Bis",
+      "export": "CSV exportieren",
+      "exportFailed": "Die Verkäufe konnten nicht exportiert werden.",
+      "emptyRangeTitle": "Keine Verkäufe in diesem Zeitraum"
     },
     "pricingRules": {
       "heading": "Preisregeln",
@@ -7880,6 +7960,273 @@
         "applied_other": "Einkaufspreis für {{count}} Karten festgelegt"
       },
       "failed": "Die Preise konnten nicht gespeichert werden. Versuche es erneut."
+    },
+    "pickImport": {
+      "title": "Pick importieren",
+      "openImport": "Aus Datei importieren",
+      "importedName": "Importierte Bestellung {{index}}",
+      "batchName_one": "{{count}} Bestellung",
+      "batchName_other": "{{count}} Bestellungen",
+      "stepHeading": "Schritt {{current}} von {{total}}: {{title}}",
+      "headings": {
+        "source": "Karten zum Ziehen hinzufügen",
+        "columns": "Spalten zuordnen",
+        "review": "Prüfen und erstellen"
+      },
+      "intros": {
+        "source": "Wähle eine CSV-Datei oder füge ihren Inhalt ein. Eine einfache Liste wie \"4 Lightning Bolt\" geht auch.",
+        "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht; lass alles, was deine Datei nicht hat, auf \"Nicht in dieser Datei\".",
+        "review": "Prüfe, wie die Zeilen zu Bestellungen werden, und erstelle dann den Pick."
+      },
+      "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "source": {
+        "pasteLabel": "Oder Inhalt einfügen",
+        "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\noder\n\n4 Lightning Bolt\n1 Sol Ring",
+        "formats": {
+          "tcgplayer": "TCGplayer-Export",
+          "shopify": "Shopify-Export",
+          "generic": "CSV-Datei"
+        },
+        "savedLayout": "Gespeichertes Layout \"{{name}}\" angewendet",
+        "rowCount_one": "{{count}} Zeile",
+        "rowCount_other": "{{count}} Zeilen",
+        "columnCount_one": "{{count}} Spalte",
+        "columnCount_other": "{{count}} Spalten",
+        "chooseFile": "CSV-Datei auswählen",
+        "readFailed": "Diese Datei konnte nicht gelesen werden."
+      },
+      "columns": {
+        "layout": "Spaltenlayout",
+        "layoutHint": "Ein gespeichertes Layout wird automatisch gewählt, wenn eine Datei dieselben Spalten hat.",
+        "automatic": "Automatisch",
+        "notInFile": "Nicht in dieser Datei",
+        "columnNumber": "Spalte {{index}}",
+        "samples": "Zum Beispiel: {{values}}",
+        "noSamples": "Diese Spalte ist leer",
+        "saveLayout": "Layout speichern",
+        "saveLayoutHint": "Dateien mit denselben Spalten verwenden diese Zuordnung beim nächsten Mal automatisch.",
+        "layoutName": "Name des Layouts",
+        "layoutNamePlaceholder": "z. B. Cardmarket-Bestellungen",
+        "save": "Layout speichern"
+      },
+      "fieldHints": {
+        "name": "Die zu ziehende Karte. Varianten wie \"- Foil\" werden mitgelesen.",
+        "quantity": "Wie viele Exemplare. Ohne diese Spalte zählt jede Zeile als 1.",
+        "orderRef": "Bestellnummer oder -name. Zeilen mit demselben Wert bilden eine Bestellung.",
+        "setCode": "Kurzer Set-Code wie MH3. Grenzt ein, welche Version gezogen wird.",
+        "setName": "Vollständiger Set-Name. Wird genutzt, wenn kein Set-Code da ist.",
+        "collectorNumber": "Sammlernummer der Version.",
+        "condition": "NM, LP, MP, HP oder DMG, oder Wörter wie Near Mint.",
+        "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
+        "language": "Kartensprache, etwa Englisch oder EN.",
+        "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+        "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+        "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
+      },
+      "review": {
+        "split": {
+          "legend": "Wie werden die Zeilen in Bestellungen aufgeteilt?",
+          "reference": "Eine Bestellung pro Bestellreferenz",
+          "referenceWithColumn": "Eine Bestellung pro Wert in \"{{column}}\"",
+          "referenceHint": "Zeilen mit derselben Bestellnummer gehören zusammen.",
+          "referenceDisabled": "Ordne im vorigen Schritt die Spalte für die Bestellreferenz zu, um das zu nutzen.",
+          "masterdetail": "Kopfzeilen beginnen jede Bestellung",
+          "masterdetailHint": "Eine Zeile mit Bestelldaten, aber ohne Karte beginnt eine neue Bestellung, und die Kartenzeilen darunter gehören dazu.",
+          "single": "Die ganze Datei ist eine Bestellung",
+          "singleHint": "Alle Zeilen kommen in eine einzige Bestellung."
+        },
+        "create": {
+          "legend": "Was soll erstellt werden?",
+          "together": "Ein Pick für alle Bestellungen",
+          "togetherHint": "Empfohlen. Zieh jede Karte einmal nach Lagerort und sortiere sie dann in Bestellungen.",
+          "separate": "Ein Pick pro Bestellung",
+          "separateHint": "Jede Bestellung bekommt einen eigenen Pick und eine eigene Pickliste."
+        },
+        "pickName": "Name des Picks",
+        "orders_one": "{{count}} Bestellung",
+        "orders_other": "{{count}} Bestellungen",
+        "ordersHint": "Wenn du eine Bestellung umbenennst, ändert sich ihre Bestellreferenz im Pick.",
+        "orderName": "Name der Bestellung {{name}}",
+        "noOrder": "Keine Bestellung",
+        "showCards": "Karten anzeigen",
+        "cards_one": "{{count}} Karte",
+        "cards_other": "{{count}} Karten",
+        "created_one": "Pick erstellt",
+        "created_other": "{{count}} Picks erstellt",
+        "creating": "Pick {{index}} von {{total}} wird erstellt…",
+        "skippedImportedOrders_one": "{{count}} bereits importierte Bestellung übersprungen.",
+        "skippedImportedOrders_other": "{{count}} bereits importierte Bestellungen übersprungen."
+      },
+      "actions": {
+        "next": "Weiter",
+        "create_one": "Pick erstellen",
+        "create_other": "{{count}} Picks erstellen"
+      },
+      "fields": {
+        "name": "Kartenname",
+        "quantity": "Anzahl",
+        "orderRef": "Bestellreferenz",
+        "setCode": "Set-Code",
+        "setName": "Set-Name",
+        "collectorNumber": "Sammlernummer",
+        "condition": "Zustand",
+        "foil": "Foil",
+        "language": "Sprache",
+        "tcgplayerId": "TCGplayer-ID",
+        "cardmarketId": "Cardmarket-ID",
+        "unitPrice": "Einzelpreis"
+      },
+      "validation": {
+        "missingFields": "Pflichtfelder ohne Spalte: {{fields}}",
+        "missingOneOf": "Wähle eine Spalte für {{fields}}, damit jede Zeile einer Karte zugeordnet werden kann."
+      },
+      "templates": {
+        "saved": "Vorlage gespeichert.",
+        "saveFailed": "Vorlage konnte nicht gespeichert werden.",
+        "builtin": {
+          "shopify": "Shopify (integriert)",
+          "tcgplayer": "TCGplayer (integriert)"
+        }
+      },
+      "fallback": {
+        "decklist_one": "Als Liste gelesen: {{count}} Kartenname.",
+        "decklist_other": "Als Liste gelesen: {{count}} verschiedene Karten.",
+        "unrecognized": "Keine Tabelle erkannt. Füge CSV-Text mit Kopfzeilen oder eine Deckliste ein."
+      },
+      "orders": {
+        "unrecognizedLanguages": "Diese Sprachen wurden nicht erkannt, daher können diese Zeilen eine Karte in jeder Sprache nehmen: {{values}}",
+        "lineCount_one": "{{count}} Position",
+        "lineCount_other": "{{count}} Positionen",
+        "quantity_one": "{{count}} Karte",
+        "quantity_other": "{{count}} Karten",
+        "skippedRows_one": "{{count}} Zeile übersprungen",
+        "skippedRows_other": "{{count}} Zeilen übersprungen",
+        "emptyOrders_one": "{{count}} Bestellung ohne Positionen verworfen",
+        "emptyOrders_other": "{{count}} Bestellungen ohne Positionen verworfen",
+        "conflicts_one": "{{count}} abweichender Wert, erster behalten",
+        "conflicts_other": "{{count}} abweichende Werte, erster behalten"
+      }
+    },
+    "receipt": {
+      "title": "Ankaufsbeleg",
+      "quoteTitle": "Angebot",
+      "print": "Drucken",
+      "customer": "Kunde",
+      "date": "Datum",
+      "reference": "Ref. {{reference}}",
+      "cards": "Karten",
+      "paid": "Bezahlt ({{method}})",
+      "customerSignature": "Unterschrift Kunde",
+      "staffSignature": "Unterschrift Mitarbeiter",
+      "cardsTotal": "Kartenwert",
+      "creditBonus": "Guthabenbonus",
+      "offer": "Angebot",
+      "open": "Beleg",
+      "printFailed": "Der Beleg konnte nicht gedruckt werden.",
+      "shareFailed": "Der Beleg konnte nicht geteilt werden."
+    },
+    "staff": {
+      "throughput": "Durchsatz",
+      "empty": "Keine Scans in diesem Zeitraum",
+      "activity": "Aktivitätsprotokoll",
+      "allPeople": "Alle",
+      "allActions": "Alle Aktivitäten",
+      "filterUser": "Nach Person filtern",
+      "filterAction": "Nach Aktivität filtern",
+      "noActivity": "Noch keine Aktivität",
+      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "lastScan": "Letzter Scan {{date}}",
+      "description": "Scans pro Person und das Aktivitätsprotokoll.",
+      "scans": "Scans",
+      "matched": "Erkannt",
+      "corrected": "Korrigiert",
+      "actions": "Aktionen",
+      "searchActions": "Aktivität suchen",
+      "shown": "{{shown}} von {{total}} angezeigt"
+    },
+    "activity": {
+      "labels": {
+        "cardCorrected": "Karte korrigiert",
+        "cardDeleted": "Karte gelöscht",
+        "cardsDeleted": "Karten gelöscht",
+        "cardsMoved": "Karten verschoben",
+        "cardsSellPriceSet": "Verkaufspreise festgelegt",
+        "cardsCleared": "Sammlung geleert",
+        "cardsCondition": "Zustand geändert",
+        "collectionDeleted": "Sammlung gelöscht",
+        "costSet": "Einkaufspreis festgelegt",
+        "intakeCreated": "Wareneingang gestartet",
+        "intakeAccepted": "Wareneingang abgeschlossen",
+        "intakeCancelled": "Wareneingang abgebrochen",
+        "orderCreated": "Pick erstellt",
+        "orderUpdated": "Pick bearbeitet",
+        "orderFulfilled": "Pick abgeschlossen",
+        "orderCancelled": "Pick abgebrochen",
+        "orderAssigned": "Pick zugewiesen",
+        "accuracyCompleted": "Stichprobe abgeschlossen",
+        "deviceServiced": "Sortierer gewartet",
+        "businessSettings": "Business-Einstellungen geändert",
+        "intakeTransferred": "Wareneingang verschoben",
+        "catalogCreated": "Shop-Katalog erstellt",
+        "catalogUpdated": "Shop-Katalog geändert",
+        "catalogDeleted": "Shop-Katalog gelöscht",
+        "lookingForListUpdated": "Suchliste geändert",
+        "orderSortPresetCreated": "Sortiervorlage erstellt",
+        "orderSortPresetReused": "Sortiervorlage wiederverwendet",
+        "orderSorterPickCreated": "Sorter-Sammelpick gestartet",
+        "orderSorterPickApplied": "Sorter-Sammelpick übernommen",
+        "orderSorterPickPresetsCleaned": "Verwendete Sorter-Vorlagen verworfen",
+        "tradeRecorded": "Tausch erfasst",
+        "reservationCollected": "Reservierung abgeholt",
+        "reservationReleased": "Reservierung freigegeben",
+        "cardsRepriced": "Karten neu bepreist",
+        "guestBlocked": "Absender blockiert",
+        "guestUnblocked": "Blockierung aufgehoben",
+        "guestReported": "Absender gemeldet"
+      },
+      "messages": {
+        "cardCorrected": "{{from}} zu {{to}} korrigiert",
+        "cardDeleted": "{{summary}} gelöscht",
+        "cardsDeleted_one": "{{count}} Karte gelöscht",
+        "cardsDeleted_other": "{{count}} Karten gelöscht",
+        "cardsMoved_one": "{{count}} Karte nach {{summary}} verschoben",
+        "cardsMoved_other": "{{count}} Karten nach {{summary}} verschoben",
+        "cardsCleared_one": "{{summary}} geleert ({{count}} Karte)",
+        "cardsCleared_other": "{{summary}} geleert ({{count}} Karten)",
+        "cardsCondition_one": "{{count}} Karte auf {{condition}} gesetzt",
+        "cardsCondition_other": "{{count}} Karten auf {{condition}} gesetzt",
+        "collectionDeleted": "Sammlung {{summary}} gelöscht",
+        "costSet": "Einkaufspreis für {{cards}} Karten in {{summary}} festgelegt",
+        "intakeCreated": "Wareneingang für {{summary}} gestartet",
+        "intakeAccepted": "Wareneingang von {{cards}} Karten aus {{summary}} abgeschlossen",
+        "intakeCancelled": "Wareneingang für {{summary}} abgebrochen",
+        "orderCreated": "Pick {{summary}} erstellt",
+        "orderUpdated": "Pick {{summary}} bearbeitet",
+        "orderFulfilled": "{{summary}} abgeschlossen ({{sold}} Karten)",
+        "orderCancelled": "Pick {{summary}} abgebrochen",
+        "orderAssigned": "Hat geändert, wer den Pick {{summary}} pickt",
+        "accuracyCompleted": "Stichprobe für {{summary}} abgeschlossen: {{incorrect}} falsch von {{checked}}",
+        "deviceServiced": "{{summary}} gewartet",
+        "businessSettings": "Business-Einstellungen geändert",
+        "intakeTransferred": "{{cards}} Karten aus dem Wareneingang für {{summary}} verschoben",
+        "catalogCreated": "Hat den Shop-Katalog {{summary}} erstellt",
+        "catalogUpdated": "Hat den Shop-Katalog {{summary}} geändert",
+        "catalogDeleted": "Hat den Shop-Katalog {{summary}} gelöscht",
+        "lookingForListUpdated": "Hat die Suchliste geändert ({{summary}} Karten)",
+        "orderSortPresetCreated": "Sortiervorlage für {{summary}} erstellt",
+        "orderSortPresetReused": "Hat die Sortiervorlage {{summary}} wiederverwendet",
+        "orderSorterPickCreated": "Hat einen Sorter-Sammelpick aus {{summary}} gestartet",
+        "orderSorterPickApplied": "Hat einen Sorter-Sammelpick für {{summary}} übernommen",
+        "orderSorterPickPresetsCleaned": "Hat {{summary}} verwendete Sorter-Vorlagen verworfen",
+        "tradeRecorded": "Hat einen Tausch vor Ort mit {{summary}} erfasst",
+        "reservationCollected": "Reservierung von {{summary}} als abgeholt markiert",
+        "reservationReleased": "Reservierung von {{summary}} freigegeben",
+        "cardsRepriced_one": "{{count}} Karte neu bepreist",
+        "cardsRepriced_other": "{{count}} Karten neu bepreist",
+        "guestBlocked": "{{summary}} blockiert",
+        "guestUnblocked": "Blockierung von {{summary}} aufgehoben",
+        "guestReported": "{{summary}} gemeldet"
+      }
     }
   },
   "machines": {
@@ -8690,5 +9037,9 @@
       "collectionHasCardsInPublicLocations": "Nimm die Karten dieser Sammlung aus öffentlichen Lagerorten, bevor du sie privat machst.",
       "locationHoldsPrivateCards": "An diesem Lagerort liegen Karten aus einer privaten Sammlung, daher muss er privat bleiben."
     }
+  },
+  "dayPicker": {
+    "choose": "Auswählen",
+    "cancel": "Abbrechen"
   }
 }

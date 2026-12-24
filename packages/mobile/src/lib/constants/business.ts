@@ -1,6 +1,6 @@
 import type { ValueChange } from "@magic-vault/shared";
 import type { TextTone } from "@/lib/interfaces/ui";
-import type { OrderDecklistFormValues } from "@magic-vault/shared";
+import type { OrderDecklistFormValues, OrderEditFormValues } from "@magic-vault/shared";
 import type { PricingRuleTemplateKey, RepriceScope } from "@magic-vault/shared";
 import type {
   AccuracyCheckStatus,
@@ -37,6 +37,11 @@ export const BUSINESS_TAB_PATHNAME = "/buy-and-sell";
 export const BUSINESS_PRICING_SECTION = "pricing";
 export const BUSINESS_LABELS_SECTION = "labels";
 export const BUSINESS_ACCURACY_SECTION = "accuracy";
+export const BUSINESS_STAFF_SECTION = "staff";
+export const BUSINESS_STAFF_PATH = "/business/staff";
+export const STOCK_VALUE_CHART_MIN_POINTS = 2;
+export const STAFF_ACTIVITY_ALL = "all";
+export const INTAKE_RECEIPT_FILE_NAME_PREFIX = "receipt";
 export const BUSINESS_ACCURACY_PATH = "/business/accuracy";
 export const BUSINESS_ACCURACY_START_PATH = "/business/accuracy-start";
 export const BUSINESS_ACCURACY_CHECK_PATH = "/business/accuracy-check/[guid]";
@@ -65,11 +70,21 @@ export const BUSINESS_HUB_SECTIONS = [
   BUSINESS_PRICING_SECTION,
   BUSINESS_LABELS_SECTION,
   BUSINESS_ACCURACY_SECTION,
+  BUSINESS_STAFF_SECTION,
   BUSINESS_CATALOGS_VIEW,
+] as const;
+export const BUSINESS_PAGE_SECTIONS = [
+  BUSINESS_PRICING_SECTION,
+  BUSINESS_LABELS_SECTION,
+  BUSINESS_ACCURACY_SECTION,
+  BUSINESS_STAFF_SECTION,
 ] as const;
 export const BUSINESS_SALES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "sales"] as const;
 export const BUSINESS_INVENTORY_MARGIN_QUERY_KEY = [...BUSINESS_QUERY_KEY, "inventory-margin"] as const;
 export const SALES_RANGES = ["7", "30", "90", "all"] as const;
+export const SALES_CUSTOM_RANGE = "custom";
+export const SALES_RANGES_WITH_CUSTOM = [...SALES_RANGES, SALES_CUSTOM_RANGE] as const;
+export const SALES_CUSTOM_RANGE_INITIAL_DAYS = 30;
 export const SALES_RANGE_DAYS: Record<(typeof SALES_RANGES)[number], number | null> = {
   "7": 7,
   "30": 30,
@@ -127,6 +142,27 @@ export const BUY_SOURCE_ICONS: Record<BuySourceType, IconName> = {
 export const ORDER_DECKLIST_DEFAULT_VALUES: OrderDecklistFormValues = { name: "", decklist: "", salesChannel: null };
 export const ORDER_ACTION_SALES_CHANNEL = "salesChannel";
 export const ORDER_ACTION_PACKING_SLIP = "packingSlip";
+export const ORDER_ACTION_EDIT = "edit";
+export const ORDER_ACTION_PULL_SHEET = "pullSheet";
+export const ORDER_ACTION_COPY_LIST = "copyList";
+export const ORDER_BULK_ACTION_COMPLETE = "complete";
+export const ORDER_BULK_ACTION_ASSIGN = "assign";
+export const ORDER_BULK_ACTION_PACKING_SLIPS = "packingSlips";
+export const ORDER_BULK_ACTION_ALLOCATE = "allocate";
+export const ORDER_BULK_ACTION_CANCEL = "cancel";
+export const ORDER_BULK_ACTION_DELETE = "delete";
+export const PICK_IMPORT_TEMPLATE_TYPE = "orders";
+export const PICK_IMPORT_AUTOMATIC_LAYOUT = "automatic";
+export const PICK_IMPORT_SHOWN_ORDERS_STEP = 20;
+export const PICK_IMPORT_COMPOSITION_KEYS = {
+  reference: "reference",
+  "master-detail": "masterdetail",
+  single: "single",
+} as const;
+export const PICK_ASSIGN_NOBODY = "nobody";
+export const PICK_WALK_VIEWS = ["location", "order"] as const;
+export const ORDER_EDIT_DEFAULT_VALUES: OrderEditFormValues = { name: "", salesChannel: null, lines: [], cardsToAdd: "" };
+export const FILE_NAME_UNSAFE_CHARACTERS = /[\\/:*?"<>|]+/g;
 export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStatus, NonNullable<PillProps["tone"]>> = {
   open: "info",
   accepted: "success",

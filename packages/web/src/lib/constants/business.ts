@@ -1,4 +1,6 @@
-import type { ValueChange } from "@magic-vault/shared";
+import type {
+  ValueChange,
+} from "@magic-vault/shared";
 import type { PageRequest } from "@/lib/interfaces/pagination";
 import type {
   SettingsSectionSkeletonProps,
@@ -9,7 +11,6 @@ import type {
   BusinessStatus,
   PricingWorkspaceView,
 } from "@/lib/interfaces/business";
-import type { PickImportFormValues } from "@/schemas/business.schema";
 import {
   type Icon,
   IconBookmark,
@@ -36,7 +37,6 @@ import {
   type BuyStartFormValues,
   type IntakeLotStatus,
   type SetPricesTab,
-  type CsvImportField,
   type PricingRuleTemplateKey,
   type RepriceScope,
   PRICING_ATTENTION_VIEWS,
@@ -112,8 +112,10 @@ export const BUSINESS_OVERVIEW_COLLECTION_PARAM = "collection";
 export const BUSINESS_OVERVIEW_CHECK_PARAM = "check";
 export const BUSINESS_OVERVIEW_MAIN_VIEW = "overview";
 export const BUSINESS_OVERVIEW_ACCURACY_VIEW = "accuracy";
-export const BUSINESS_OVERVIEW_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, "staff", BUSINESS_OVERVIEW_ACCURACY_VIEW] as const;
+export const BUSINESS_OVERVIEW_STAFF_VIEW = "staff";
+export const BUSINESS_OVERVIEW_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, BUSINESS_OVERVIEW_STAFF_VIEW, BUSINESS_OVERVIEW_ACCURACY_VIEW] as const;
 export const BUSINESS_ACCURACY_PATH = `${ORDERS_PATH}?${BUSINESS_OVERVIEW_VIEW_PARAM}=${BUSINESS_OVERVIEW_ACCURACY_VIEW}`;
+export const BUSINESS_STAFF_PATH = `${ORDERS_PATH}?${BUSINESS_OVERVIEW_VIEW_PARAM}=${BUSINESS_OVERVIEW_STAFF_VIEW}`;
 export const BUSINESS_SALES_METRICS = ["count", "revenue"] as const;
 export const BUSINESS_ATTENTION_ICONS = {
   readyForPickup: IconBookmark,
@@ -157,11 +159,13 @@ export const BUSINESS_MOBILE_PAGE_VIEWS = [
   BUSINESS_PRICING_VIEW,
   BUSINESS_LABELS_VIEW,
   BUSINESS_OVERVIEW_ACCURACY_VIEW,
+  BUSINESS_OVERVIEW_STAFF_VIEW,
   BUSINESS_CATALOGS_VIEW,
 ] as const;
 export const BUSINESS_PAGE_VIEW_PATHS = {
   [BUSINESS_OVERVIEW_MAIN_VIEW]: ORDERS_PATH,
   [BUSINESS_OVERVIEW_ACCURACY_VIEW]: BUSINESS_ACCURACY_PATH,
+  [BUSINESS_OVERVIEW_STAFF_VIEW]: BUSINESS_STAFF_PATH,
   ...BUSINESS_VIEW_PATHS,
 } as const;
 export const ORDER_PARAM = ORDER_PICK_SEARCH_PARAM;
@@ -172,51 +176,6 @@ export const SCANNER_BUY_RECENT_CARDS_PAGE = 1;
 export const FLEET_REFETCH_MS = 15_000;
 export const BUSINESS_LIST_SKELETON_COUNT = 5;
 export const ACTIVITY_ALL_FILTER = "all";
-
-export const ORDER_PULL_SHEET_HEADERS = [
-  "Location",
-  "Position",
-  "Collection",
-  "Bin",
-  "Card",
-  "Set",
-  "Number",
-  "Condition",
-  "Language",
-  "Foil",
-  "Order",
-  "Order bin",
-] as const;
-
-export const PICK_IMPORT_STEPS = ["source", "columns", "review"] as const;
-export const PICK_IMPORT_CREATE_MODES = ["together", "separate"] as const;
-export const PICK_IMPORT_COMPOSITIONS = [
-  "reference",
-  "master-detail",
-  "single",
-] as const;
-export const PICK_IMPORT_FIELDS = [
-  "name",
-  "tcgplayerId",
-  "cardmarketId",
-  "quantity",
-  "orderRef",
-  "setCode",
-  "setName",
-  "collectorNumber",
-  "condition",
-  "foil",
-  "language",
-  "unitPrice",
-] as const satisfies readonly CsvImportField[];
-export const PICK_IMPORT_NO_COLUMN = "none";
-export const PICK_IMPORT_DEFAULT_VALUES: PickImportFormValues = {
-  text: "",
-  createMode: "together",
-  salesChannel: null,
-  pickName: "",
-  orderNames: [],
-};
 
 export const SERVICE_INTERVAL_PRESETS = [2000, 5000, 10000] as const;
 export const COST_MODES = ["spread", "each"] as const;

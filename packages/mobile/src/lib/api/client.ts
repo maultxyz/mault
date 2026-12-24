@@ -91,14 +91,22 @@ export async function apiRequest<T>(
   }
 }
 
-export async function apiPostText(path: string, body: unknown): Promise<string> {
+export function apiPostText(path: string, body: unknown): Promise<string> {
+  return apiRequestText("POST", path, body);
+}
+
+export function apiGetText(path: string): Promise<string> {
+  return apiRequestText("GET", path);
+}
+
+async function apiRequestText(method: "GET" | "POST", path: string, body?: unknown): Promise<string> {
   const orgId = resolveRequestOrgId();
   const headers = await getAuthHeaders();
-  headers["Content-Type"] = "application/json";
+  if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
+    method,
     headers,
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   handleForbidden(res);
   await trackOrgAccessLock(res, orgId);

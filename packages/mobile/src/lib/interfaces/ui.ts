@@ -409,6 +409,14 @@ export interface OptionSheetProps {
   footer?: ReactNode;
 }
 
+export interface DayFieldProps {
+  label: string;
+  day: string;
+  onChange: (day: string) => void;
+  minimumDay?: string;
+  maximumDay?: string;
+}
+
 export interface SelectFieldProps {
   label?: string;
   value: string | null;

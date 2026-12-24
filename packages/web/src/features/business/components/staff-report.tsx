@@ -25,6 +25,8 @@ import {
   staffReportQueryOptions,
 } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { ActivityPhoneList, StaffPhoneList } from "@/features/business/components/staff-report-phone-lists";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { formatDateTime, formatPercent } from "@/features/business/lib/format";
 import {
   ACTIVITY_ALL_FILTER,
@@ -49,6 +51,7 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
   const { t } = useTranslation("business");
   const { t: tStats } = useTranslation("stats");
   const { orgId, access } = useBusinessAccess();
+  const isMobile = useIsMobile();
   const [page, setPage] = useState(1);
   const [user, setUser] = useState<string | null>(null);
   const [action, setAction] = useState<ActivityAction | null>(null);
@@ -114,6 +117,8 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
           icon={IconUsers}
           title={t("reports.staff.empty")}
         />
+      ) : isMobile ? (
+        <StaffPhoneList rows={staff.rows} />
       ) : (
         <div>
           <Table>
@@ -159,7 +164,7 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
         <h2 className="font-heading text-sm font-semibold">
           {t("reports.staff.activity")}
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-md:w-full">
           <Select
             value={user ?? ACTIVITY_ALL_FILTER}
             onValueChange={(value) => {
@@ -167,7 +172,7 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-44" aria-label={t("reports.staff.filterUser")}>
+            <SelectTrigger className="w-44 max-md:flex-1" aria-label={t("reports.staff.filterUser")}>
               <SelectValue>
                 {staff?.rows.find((row) => row.userId === user)?.userName ??
                   t("reports.staff.allPeople")}
@@ -195,7 +200,7 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-52" aria-label={t("reports.staff.filterAction")}>
+            <SelectTrigger className="w-52 max-md:flex-1" aria-label={t("reports.staff.filterAction")}>
               <SelectValue>
                 {action
                   ? t(`activity.labels.${ACTIVITY_ACTION_KEYS[action]}`)
@@ -246,35 +251,39 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
               setPage,
             }}
           />
-          <div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("table.date")}</TableHead>
-                  <TableHead>{t("table.person")}</TableHead>
-                  <TableHead>{t("table.event")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {activity.entries.map((entry) => (
-                  <TableRow key={entry.guid}>
-                    <TableCell className="text-foreground/70">
-                      {formatDateTime(entry.createdAt)}
-                    </TableCell>
-                    <TableCell className="max-w-40 truncate">
-                      {entry.userName ?? "-"}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {t(`activity.messages.${ACTIVITY_ACTION_KEYS[entry.action]}`, {
-                        ...entry.details,
-                        summary: entry.summary ?? "",
-                      })}
-                    </TableCell>
+          {isMobile ? (
+            <ActivityPhoneList entries={activity.entries} />
+          ) : (
+            <div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("table.date")}</TableHead>
+                    <TableHead>{t("table.person")}</TableHead>
+                    <TableHead>{t("table.event")}</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {activity.entries.map((entry) => (
+                    <TableRow key={entry.guid}>
+                      <TableCell className="text-foreground/70">
+                        {formatDateTime(entry.createdAt)}
+                      </TableCell>
+                      <TableCell className="max-w-40 truncate">
+                        {entry.userName ?? "-"}
+                      </TableCell>
+                      <TableCell className="whitespace-normal">
+                        {t(`activity.messages.${ACTIVITY_ACTION_KEYS[entry.action]}`, {
+                          ...entry.details,
+                          summary: entry.summary ?? "",
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
           <ListPagination
             alignsEnd
             pagination={{

@@ -1,3 +1,4 @@
+import { setStringAsync } from "expo-clipboard";
 import {
   isSalesChannel,
   orderLineLabel,
@@ -5,6 +6,9 @@ import {
   TRADE_SALES_CHANNEL,
   type OrderLine,
   type PullSheetEntry,
+  type FulfilmentOrderDetail,
+  buildPullSheetCsv,
+  formatDecklist,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -17,6 +21,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
+import { shareCsv } from "@/features/cards/lib/share-csv";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { QueryErrorState } from "@/components/ui/query-error-state";
@@ -49,6 +55,10 @@ import {
   ORDER_ACTION_CANCEL,
   ORDER_ACTION_DELETE,
   ORDER_ACTION_PACKING_SLIP,
+  FILE_NAME_UNSAFE_CHARACTERS,
+  ORDER_ACTION_COPY_LIST,
+  ORDER_ACTION_EDIT,
+  ORDER_ACTION_PULL_SHEET,
   ORDER_ACTION_REALLOCATE,
   ORDER_ACTION_SALES_CHANNEL,
   ORDER_LINE_ACTION_REMOVE,
@@ -67,7 +77,8 @@ export default function OrderScreen() {
   const access = useQuery(businessAccessQueryOptions(orgId));
   const tips = useBusinessTips("picks", !!access.data && !access.data.isLocked);
   const actions = usePickActions();
-  const { run: runAction } = useBusinessAction();
+  const { run: runAction, announce } = useBusinessAction();
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const [menuOpen, setMenuOpen] = useState(false);
   const editsSalesChannel = useSalesChannelsEnabled();
   const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
@@ -104,12 +115,29 @@ export default function OrderScreen() {
     );
   };
 
+  const sharePullSheet = async (pick: FulfilmentOrderDetail) => {
+    try {
+      const fileName = pick.name.replace(FILE_NAME_UNSAFE_CHARACTERS, "-");
+      await shareCsv(buildPullSheetCsv(pick.pullSheet, pick.orderBins), `${fileName}-pull-sheet.csv`);
+    } catch {
+      announce(t("business.order.pullSheetFailed"), "destructive");
+    }
+  };
+
+  const copyPickList = async (pick: FulfilmentOrderDetail) => {
+    await setStringAsync(formatDecklist(pick.lines.map(({ name, quantity }) => ({ name, quantity }))));
+    announce(t("business.order.listCopied"), "success");
+  };
+
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (!detail) return;
     if (action === ORDER_ACTION_PACKING_SLIP) {
       router.push({ pathname: PACKING_SLIP_PATHNAME, params: { guid: detail.guid } });
     }
+    if (action === ORDER_ACTION_EDIT) router.push({ pathname: "/business/order-edit", params: { guid: detail.guid } });
+    if (action === ORDER_ACTION_PULL_SHEET) void sharePullSheet(detail);
+    if (action === ORDER_ACTION_COPY_LIST) void copyPickList(detail);
     if (action === ORDER_ACTION_SALES_CHANNEL) setIsSalesChannelSheetOpen(true);
     if (action === ORDER_ACTION_REALLOCATE) {
       Alert.alert(t("business.order.reallocateTitle"), t("business.order.reallocateDescription"), [
@@ -188,10 +216,19 @@ export default function OrderScreen() {
   const packingSlipOptions = canPrintPackingSlip
     ? [{ value: ORDER_ACTION_PACKING_SLIP, label: t("business.packingSlips.print") }]
     : [];
+  const listOptions = isSellingToolsEnabled
+    ? [
+        ...(detail && detail.pullSheet.length > 0
+          ? [{ value: ORDER_ACTION_PULL_SHEET, label: t("business.order.sharePullSheet") }]
+          : []),
+        { value: ORDER_ACTION_COPY_LIST, label: t("business.order.copyList") },
+      ]
+    : [];
   const managementOptions = !canAct
     ? []
     : isOpen
       ? [
+          ...(isSellingToolsEnabled ? [{ value: ORDER_ACTION_EDIT, label: t("business.order.edit") }] : []),
           {
             value: ORDER_ACTION_REALLOCATE,
             label: t("business.order.reallocate"),
@@ -209,7 +246,7 @@ export default function OrderScreen() {
           { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
         ]
       : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
-  const menuOptions = [...packingSlipOptions, ...managementOptions];
+  const menuOptions = [...packingSlipOptions, ...listOptions, ...managementOptions];
 
   const lineMenuOptions = actionLine
     ? [

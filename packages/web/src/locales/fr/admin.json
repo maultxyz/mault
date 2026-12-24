@@ -1506,6 +1506,10 @@
       "mobilePricing": {
         "name": "Outils de prix sur téléphone",
         "description": "Application mobile et site mobile : créer, modifier, ordonner et tester les règles de prix, vérifier les changements de prix retenus, définir le prix ou le coût de plusieurs cartes, ajuster les prix par place de marché et voir les prix de vente dans les listes. Tester et vérifier demandent aussi l'espace de prix et l'approbation des prix."
+      },
+      "mobileSellingTools": {
+        "name": "Outils de vente sur téléphone",
+        "description": "Application et web mobile : attribuer, imprimer, réallouer, annuler ou supprimer plusieurs prélèvements à la fois, modifier un prélèvement, partager sa fiche de prélèvement, consulter le rapport d'équipe et le journal d'activité, rechercher dans les échanges et prélever toutes les réservations ensemble. L'application reçoit aussi l'import de prélèvements par fichier, le tri par commande, les reçus d'achat, l'export des ventes avec dates personnalisées et le graphique de valeur du stock."
       }
     },
     "rolloutAge": {

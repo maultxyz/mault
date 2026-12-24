@@ -6203,7 +6203,8 @@
         "reservations": "Réservations"
       },
       "noMatchesTitle": "Rien ici",
-      "noMatchesDescription": "Rien ne correspond à ce filtre."
+      "noMatchesDescription": "Rien ne correspond à ce filtre.",
+      "searchPlaceholder": "Rechercher des échanges et réservations"
     },
     "tradeLinks": {
       "button": "Liens d'échange",
@@ -6762,7 +6763,9 @@
       "stock": {
         "heading": "Votre stock",
         "profitIfSoldMargin": "Marge de {{percent}} % à vos prix de vente",
-        "loadFailed": "Impossible de charger la valeur de votre stock"
+        "loadFailed": "Impossible de charger la valeur de votre stock",
+        "chartTitle": "Valeur du stock dans le temps",
+        "value": "Valeur du stock"
       },
       "todo": {
         "heading": "À faire"
@@ -6815,7 +6818,8 @@
       "sales": "Ventes",
       "catalogs": "Catalogues",
       "pricing": "Tarifs",
-      "accuracy": "Contrôles"
+      "accuracy": "Contrôles",
+      "staff": "Équipe"
     },
     "accuracy": {
       "description": "Comparez un échantillon de scans à leurs correspondances pour estimer la précision d'une collection.",
@@ -7119,6 +7123,58 @@
         "resume_other": "Reprendre la préparation ({{count}} prélèvements)",
         "stop": "Arrêter de préparer ensemble",
         "stopped": "Préparation groupée arrêtée. Les cartes cochées restent dans chaque préparation."
+      },
+      "emptyDescriptionWithImport": "Créez une préparation ici, importez des commandes depuis un fichier ou scannez le code QR d'une préparation depuis l'onglet de scan.",
+      "bulk": {
+        "select": "Sélectionner des préparations",
+        "stop": "Arrêter la sélection",
+        "selectHint": "Touchez les préparations pour les sélectionner.",
+        "noneReady": "Aucune des préparations sélectionnées n'est prête à être terminée.",
+        "selected_one": "{{count}} préparation sélectionnée",
+        "selected_other": "{{count}} préparations sélectionnées",
+        "allocate": "Réattribuer ({{count}})",
+        "cancel": "Annuler ({{count}})",
+        "delete": "Supprimer ({{count}})",
+        "keep": "Garder les préparations",
+        "cancelTitle_one": "Annuler {{count}} préparation ?",
+        "cancelTitle_other": "Annuler {{count}} préparations ?",
+        "cancelDescription_one": "Ses cartes restent en stock et sont disponibles pour d'autres préparations. Les préparations clôturées de la sélection ne changent pas.",
+        "cancelDescription_other": "Leurs cartes restent en stock et sont disponibles pour d'autres préparations. Les préparations clôturées de la sélection ne changent pas.",
+        "cancelConfirm_one": "Annuler {{count}} préparation",
+        "cancelConfirm_other": "Annuler {{count}} préparations",
+        "deleteTitle_one": "Supprimer {{count}} préparation clôturée ?",
+        "deleteTitle_other": "Supprimer {{count}} préparations clôturées ?",
+        "deleteDescription_one": "La fiche est supprimée. Les cartes déjà sorties du stock le restent. Les préparations ouvertes de la sélection ne changent pas.",
+        "deleteDescription_other": "Les fiches sont supprimées. Les cartes déjà sorties du stock le restent. Les préparations ouvertes de la sélection ne changent pas.",
+        "done": {
+          "allocate_one": "{{count}} préparation réattribuée",
+          "allocate_other": "{{count}} préparations réattribuées",
+          "cancel_one": "{{count}} préparation annulée",
+          "cancel_other": "{{count}} préparations annulées",
+          "delete_one": "{{count}} préparation supprimée",
+          "delete_other": "{{count}} préparations supprimées",
+          "assigned_one": "{{count}} préparation attribuée.",
+          "assigned_other": "{{count}} préparations attribuées.",
+          "unassigned_one": "{{count}} préparation n'est plus attribuée.",
+          "unassigned_other": "{{count}} préparations ne sont plus attribuées."
+        },
+        "pickTogether": "Préparer ensemble ({{count}})",
+        "packingSlips": "Bons de livraison ({{count}})",
+        "complete": "Terminer ({{count}})",
+        "assign": "Attribuer ({{count}})",
+        "assignToMe": "M'attribuer ({{count}})",
+        "assignSkipped_one": "{{count}} préparation a été ignorée, car elle est attribuée à quelqu'un d'autre.",
+        "assignSkipped_other": "{{count}} préparations ont été ignorées, car elles sont attribuées à quelqu'un d'autre ou ne peuvent pas être attribuées à cette personne.",
+        "more": "Plus"
+      },
+      "sort": {
+        "hint": "Répartissez les cartes prélevées en une pile par commande. Chaque bloc liste les cartes de la pile de cette commande.",
+        "views": {
+          "location": "Par emplacement",
+          "order": "Par commande"
+        },
+        "stillToPick_one": "{{count}} carte restant à prélever",
+        "stillToPick_other": "{{count}} cartes restant à prélever"
       }
     },
     "order": {
@@ -7172,7 +7228,23 @@
       "cancelled": "Préparation annulée",
       "deleteTitle": "Supprimer cette préparation ?",
       "deleteDescription": "La fiche est supprimée. Les cartes déjà sorties du stock le restent.",
-      "deleted": "Préparation supprimée"
+      "deleted": "Préparation supprimée",
+      "edit": "Modifier",
+      "editTitle": "Modifier la préparation",
+      "editDescription": "Change le nombre d'exemplaires à sortir pour chaque carte, retire des cartes ou ajoutes-en. Les cartes déjà réservées le restent tant que leur ligne est conservée.",
+      "edited": "Préparation mise à jour",
+      "saveEdit": "Enregistrer la préparation",
+      "removeLine": "Retirer {{name}}",
+      "addCardsLabel": "Ajouter des cartes",
+      "addCardsPlaceholder": "2 Lightning Bolt\nSol Ring",
+      "addCardsHint": "Saisis un nom de carte, ou colle une liste ou un CSV dans les mêmes formats que pour une nouvelle préparation. Tout ce qui est ici est ajouté à l'enregistrement.",
+      "addCards": "Ajouter à la préparation",
+      "quantity": "Quantité",
+      "sharePullSheet": "Partager la liste (CSV)",
+      "pullSheetFailed": "Impossible de partager la liste.",
+      "copyList": "Copier la liste",
+      "listCopied": "Liste copiée",
+      "orderRef": "Commande"
     },
     "substitute": {
       "title": "Remplacements",
@@ -7280,7 +7352,9 @@
       "trayHeading": "Réservations",
       "trayToPull_one": "{{name}} a réservé {{count}} carte à sortir",
       "trayToPull_other": "{{name}} a réservé {{count}} cartes à sortir",
-      "trayReview": "Voir"
+      "trayReview": "Voir",
+      "pickAllTogether_one": "Préparer {{count}} demande ensemble",
+      "pickAllTogether_other": "Préparer les {{count}} demandes ensemble"
     },
     "filters": {
       "status": "Statut",
@@ -7376,7 +7450,8 @@
         "7": "7 jours",
         "30": "30 jours",
         "90": "90 jours",
-        "all": "Tout"
+        "all": "Tout",
+        "custom": "Perso."
       },
       "totals": {
         "sold": "Cartes vendues",
@@ -7388,7 +7463,12 @@
       "uncostedNote_one": "{{count}} vente n'a pas de coût et n'entre pas dans le bénéfice ni la marge.",
       "uncostedNote_other": "{{count}} ventes n'ont pas de coût et n'entrent pas dans le bénéfice ni la marge.",
       "emptyTitle": "Aucune vente",
-      "emptyDescription": "Les préparations terminées et les réservations retirées apparaissent ici."
+      "emptyDescription": "Les préparations terminées et les réservations retirées apparaissent ici.",
+      "from": "Du",
+      "to": "Au",
+      "export": "Exporter en CSV",
+      "exportFailed": "Impossible d'exporter les ventes.",
+      "emptyRangeTitle": "Aucune vente sur cette période"
     },
     "pricingRules": {
       "heading": "Règles de prix",
@@ -7880,6 +7960,273 @@
         "applied_other": "Coût fixé pour {{count}} cartes"
       },
       "failed": "Impossible d'enregistrer les prix. Réessayez."
+    },
+    "pickImport": {
+      "title": "Importer une préparation",
+      "openImport": "Importer depuis un fichier",
+      "importedName": "Commande importée {{index}}",
+      "batchName_one": "{{count}} commande",
+      "batchName_other": "{{count}} commandes",
+      "stepHeading": "Étape {{current}} sur {{total}} : {{title}}",
+      "headings": {
+        "source": "Ajoutez les cartes à prélever",
+        "columns": "Associez vos colonnes",
+        "review": "Vérifier et créer"
+      },
+      "intros": {
+        "source": "Choisissez un fichier CSV ou collez son contenu. Une simple liste comme \"4 Lightning Bolt\" fonctionne aussi.",
+        "columns": "Choisissez quelle colonne contient chaque information. Seul le nom de la carte est obligatoire ; laissez ce que votre fichier n'a pas sur \"Absent de ce fichier\".",
+        "review": "Vérifiez comment les lignes deviennent des commandes, puis créez la préparation."
+      },
+      "noAccess": "Votre rôle ne peut pas créer de préparations. Demandez à un propriétaire ou un admin de l'autoriser dans Paramètres > Business.",
+      "source": {
+        "pasteLabel": "Ou collez le contenu",
+        "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\nou\n\n4 Lightning Bolt\n1 Sol Ring",
+        "formats": {
+          "tcgplayer": "Export TCGplayer",
+          "shopify": "Export Shopify",
+          "generic": "Fichier CSV"
+        },
+        "savedLayout": "Disposition enregistrée \"{{name}}\" appliquée",
+        "rowCount_one": "{{count}} ligne",
+        "rowCount_other": "{{count}} lignes",
+        "columnCount_one": "{{count}} colonne",
+        "columnCount_other": "{{count}} colonnes",
+        "chooseFile": "Choisir un fichier CSV",
+        "readFailed": "Impossible de lire ce fichier."
+      },
+      "columns": {
+        "layout": "Disposition des colonnes",
+        "layoutHint": "Une disposition enregistrée est choisie automatiquement quand un fichier a les mêmes colonnes.",
+        "automatic": "Automatique",
+        "notInFile": "Absent de ce fichier",
+        "columnNumber": "Colonne {{index}}",
+        "samples": "Par exemple : {{values}}",
+        "noSamples": "Cette colonne est vide",
+        "saveLayout": "Enregistrer cette disposition",
+        "saveLayoutHint": "Les fichiers avec les mêmes colonnes utiliseront ces choix automatiquement la prochaine fois.",
+        "layoutName": "Nom de la disposition",
+        "layoutNamePlaceholder": "ex. Commandes Cardmarket",
+        "save": "Enregistrer la disposition"
+      },
+      "fieldHints": {
+        "name": "La carte à prélever. Les variantes comme \"- Foil\" sont aussi lues.",
+        "quantity": "Nombre d'exemplaires. Sans cette colonne, chaque ligne compte pour 1.",
+        "orderRef": "Numéro ou nom de commande. Les lignes avec la même valeur forment une commande.",
+        "setCode": "Code court de l'extension, comme MH3. Précise l'impression à prélever.",
+        "setName": "Nom complet de l'extension. Utilisé s'il n'y a pas de code.",
+        "collectorNumber": "Numéro de collection de l'impression.",
+        "condition": "NM, LP, MP, HP ou DMG, ou des mots comme Near Mint.",
+        "foil": "Foil ou non. Oui/Non, Foil/Normal et similaires fonctionnent.",
+        "language": "Langue de la carte, comme Anglais ou EN.",
+        "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version et complète le nom s'il manque.",
+        "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version et complète le nom s'il manque.",
+        "unitPrice": "Prix de vente par carte, pour le chiffre d'affaires."
+      },
+      "review": {
+        "split": {
+          "legend": "Comment les lignes sont-elles réparties en commandes ?",
+          "reference": "Une commande par référence de commande",
+          "referenceWithColumn": "Une commande par valeur de \"{{column}}\"",
+          "referenceHint": "Les lignes avec le même numéro de commande vont ensemble.",
+          "referenceDisabled": "Associez la colonne de référence de commande à l'étape précédente pour utiliser cette option.",
+          "masterdetail": "Des lignes d'en-tête commencent chaque commande",
+          "masterdetailHint": "Une ligne avec des infos de commande mais sans carte commence une nouvelle commande, et les lignes de cartes en dessous en font partie.",
+          "single": "Tout le fichier est une seule commande",
+          "singleHint": "Toutes les lignes vont dans une seule commande."
+        },
+        "create": {
+          "legend": "Que faut-il créer ?",
+          "together": "Une préparation pour toutes les commandes",
+          "togetherHint": "Recommandé. Prélevez chaque carte une seule fois par emplacement, puis triez-les par commande.",
+          "separate": "Une préparation par commande",
+          "separateHint": "Chaque commande a sa propre préparation et sa propre liste de prélèvement."
+        },
+        "pickName": "Nom de la préparation",
+        "orders_one": "{{count}} commande",
+        "orders_other": "{{count}} commandes",
+        "ordersHint": "Renommer une commande modifie sa référence dans la préparation.",
+        "orderName": "Nom de la commande {{name}}",
+        "noOrder": "Aucune commande",
+        "showCards": "Afficher les cartes",
+        "cards_one": "{{count}} carte",
+        "cards_other": "{{count}} cartes",
+        "created_one": "Préparation créée",
+        "created_other": "{{count}} préparations créées",
+        "creating": "Création de la préparation {{index}} sur {{total}}…",
+        "skippedImportedOrders_one": "{{count}} commande déjà importée ignorée.",
+        "skippedImportedOrders_other": "{{count}} commandes déjà importées ignorées."
+      },
+      "actions": {
+        "next": "Suivant",
+        "create_one": "Créer la préparation",
+        "create_other": "Créer {{count}} préparations"
+      },
+      "fields": {
+        "name": "Nom de la carte",
+        "quantity": "Quantité",
+        "orderRef": "Référence de commande",
+        "setCode": "Code d'extension",
+        "setName": "Nom d'extension",
+        "collectorNumber": "Numéro de collection",
+        "condition": "État",
+        "foil": "Foil",
+        "language": "Langue",
+        "tcgplayerId": "ID TCGplayer",
+        "cardmarketId": "ID Cardmarket",
+        "unitPrice": "Prix unitaire"
+      },
+      "validation": {
+        "missingFields": "Champs requis sans colonne : {{fields}}",
+        "missingOneOf": "Choisissez une colonne pour {{fields}} afin que chaque ligne corresponde à une carte."
+      },
+      "templates": {
+        "saved": "Modèle enregistré.",
+        "saveFailed": "Impossible d'enregistrer le modèle.",
+        "builtin": {
+          "shopify": "Shopify (intégré)",
+          "tcgplayer": "TCGplayer (intégré)"
+        }
+      },
+      "fallback": {
+        "decklist_one": "Lu comme une liste : {{count}} nom de carte.",
+        "decklist_other": "Lu comme une liste : {{count}} cartes différentes.",
+        "unrecognized": "Aucun tableau détecté. Collez du texte CSV avec en-têtes ou une liste de deck."
+      },
+      "orders": {
+        "unrecognizedLanguages": "Ces langues n'ont pas été reconnues, ces lignes peuvent donc prendre un exemplaire dans n'importe quelle langue : {{values}}",
+        "lineCount_one": "{{count}} ligne",
+        "lineCount_other": "{{count}} lignes",
+        "quantity_one": "{{count}} carte",
+        "quantity_other": "{{count}} cartes",
+        "skippedRows_one": "{{count}} ligne ignorée",
+        "skippedRows_other": "{{count}} lignes ignorées",
+        "emptyOrders_one": "{{count}} commande sans articles ignorée",
+        "emptyOrders_other": "{{count}} commandes sans articles ignorées",
+        "conflicts_one": "{{count}} valeur conflictuelle, la première conservée",
+        "conflicts_other": "{{count}} valeurs conflictuelles, la première conservée"
+      }
+    },
+    "receipt": {
+      "title": "Reçu d'achat",
+      "quoteTitle": "Offre",
+      "print": "Imprimer",
+      "customer": "Client",
+      "date": "Date",
+      "reference": "Réf. {{reference}}",
+      "cards": "Cartes",
+      "paid": "Payé ({{method}})",
+      "customerSignature": "Signature du client",
+      "staffSignature": "Signature du vendeur",
+      "cardsTotal": "Valeur des cartes",
+      "creditBonus": "Bonus d'avoir",
+      "offer": "Offre",
+      "open": "Reçu",
+      "printFailed": "Impossible d'imprimer le reçu.",
+      "shareFailed": "Impossible de partager le reçu."
+    },
+    "staff": {
+      "throughput": "Rendement",
+      "empty": "Aucun scan sur cette période",
+      "activity": "Journal d'activité",
+      "allPeople": "Tout le monde",
+      "allActions": "Toute l'activité",
+      "filterUser": "Filtrer par personne",
+      "filterAction": "Filtrer par activité",
+      "noActivity": "Aucune activité",
+      "noAccess": "Votre rôle ne permet pas de voir l'activité de l'équipe. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business.",
+      "lastScan": "Dernier scan {{date}}",
+      "description": "Scans par personne et journal d'activité.",
+      "scans": "Scans",
+      "matched": "Reconnues",
+      "corrected": "Corrigées",
+      "actions": "Actions",
+      "searchActions": "Rechercher une activité",
+      "shown": "{{shown}} sur {{total}} affichées"
+    },
+    "activity": {
+      "labels": {
+        "cardCorrected": "Carte corrigée",
+        "cardDeleted": "Carte supprimée",
+        "cardsDeleted": "Cartes supprimées",
+        "cardsMoved": "Cartes déplacées",
+        "cardsSellPriceSet": "Prix de vente définis",
+        "cardsCleared": "Collection vidée",
+        "cardsCondition": "État modifié",
+        "collectionDeleted": "Collection supprimée",
+        "costSet": "Coût fixé",
+        "intakeCreated": "Entrée de stock démarrée",
+        "intakeAccepted": "Entrée de stock terminée",
+        "intakeCancelled": "Entrée de stock annulée",
+        "orderCreated": "Préparation créée",
+        "orderUpdated": "Préparation modifiée",
+        "orderFulfilled": "Préparation terminée",
+        "orderCancelled": "Préparation annulée",
+        "orderAssigned": "Préparation attribuée",
+        "accuracyCompleted": "Contrôle terminé",
+        "deviceServiced": "Trieuse entretenue",
+        "businessSettings": "Réglages Business modifiés",
+        "intakeTransferred": "Entrée de stock déplacée",
+        "catalogCreated": "Catalogue boutique créé",
+        "catalogUpdated": "Catalogue boutique modifié",
+        "catalogDeleted": "Catalogue boutique supprimé",
+        "lookingForListUpdated": "Liste de recherche modifiée",
+        "orderSortPresetCreated": "Préréglage de tri créé",
+        "orderSortPresetReused": "Préréglage de tri réutilisé",
+        "orderSorterPickCreated": "Préparation groupée démarrée",
+        "orderSorterPickApplied": "Préparation groupée appliquée",
+        "orderSorterPickPresetsCleaned": "Préréglages de trieuse utilisés supprimés",
+        "tradeRecorded": "Échange enregistré",
+        "reservationCollected": "Réservation retirée",
+        "reservationReleased": "Réservation libérée",
+        "cardsRepriced": "Prix recalculés",
+        "guestBlocked": "Expéditeur bloqué",
+        "guestUnblocked": "Expéditeur débloqué",
+        "guestReported": "Expéditeur signalé"
+      },
+      "messages": {
+        "cardCorrected": "{{from}} corrigée en {{to}}",
+        "cardDeleted": "{{summary}} supprimée",
+        "cardsDeleted_one": "{{count}} carte supprimée",
+        "cardsDeleted_other": "{{count}} cartes supprimées",
+        "cardsMoved_one": "{{count}} carte déplacée vers {{summary}}",
+        "cardsMoved_other": "{{count}} cartes déplacées vers {{summary}}",
+        "cardsCleared_one": "{{summary}} vidée ({{count}} carte)",
+        "cardsCleared_other": "{{summary}} vidée ({{count}} cartes)",
+        "cardsCondition_one": "{{count}} carte passée en {{condition}}",
+        "cardsCondition_other": "{{count}} cartes passées en {{condition}}",
+        "collectionDeleted": "Collection {{summary}} supprimée",
+        "costSet": "Coût fixé pour {{cards}} cartes de {{summary}}",
+        "intakeCreated": "Entrée de stock démarrée pour {{summary}}",
+        "intakeAccepted": "Entrée de stock de {{cards}} cartes de {{summary}} terminée",
+        "intakeCancelled": "Entrée de stock annulée pour {{summary}}",
+        "orderCreated": "Préparation {{summary}} créée",
+        "orderUpdated": "Préparation {{summary}} modifiée",
+        "orderFulfilled": "{{summary}} terminée ({{sold}} cartes)",
+        "orderCancelled": "Préparation {{summary}} annulée",
+        "orderAssigned": "A changé qui prépare {{summary}}",
+        "accuracyCompleted": "Contrôle terminé sur {{summary}} : {{incorrect}} erreurs sur {{checked}}",
+        "deviceServiced": "{{summary}} entretenue",
+        "businessSettings": "Réglages Business modifiés",
+        "intakeTransferred": "{{cards}} cartes de l'entrée de stock pour {{summary}} déplacées",
+        "catalogCreated": "A créé le catalogue boutique {{summary}}",
+        "catalogUpdated": "A modifié le catalogue boutique {{summary}}",
+        "catalogDeleted": "A supprimé le catalogue boutique {{summary}}",
+        "lookingForListUpdated": "A modifié la liste de recherche ({{summary}} cartes)",
+        "orderSortPresetCreated": "Préréglage de tri créé pour {{summary}}",
+        "orderSortPresetReused": "A réutilisé le préréglage de tri {{summary}}",
+        "orderSorterPickCreated": "A démarré une préparation groupée depuis {{summary}}",
+        "orderSorterPickApplied": "A appliqué une préparation groupée pour {{summary}}",
+        "orderSorterPickPresetsCleaned": "A supprimé {{summary}} préréglages de trieuse utilisés",
+        "tradeRecorded": "A enregistré un échange en personne avec {{summary}}",
+        "reservationCollected": "A marqué la réservation de {{summary}} comme retirée",
+        "reservationReleased": "A libéré la réservation de {{summary}}",
+        "cardsRepriced_one": "Prix recalculé pour {{count}} carte",
+        "cardsRepriced_other": "Prix recalculés pour {{count}} cartes",
+        "guestBlocked": "{{summary}} bloqué",
+        "guestUnblocked": "{{summary}} débloqué",
+        "guestReported": "{{summary}} signalé"
+      }
     }
   },
   "machines": {
@@ -8690,5 +9037,9 @@
       "collectionHasCardsInPublicLocations": "Retirez les cartes de cette collection des emplacements publics avant de la rendre privée.",
       "locationHoldsPrivateCards": "Cet emplacement contient des cartes d'une collection privée, il doit donc rester privé."
     }
+  },
+  "dayPicker": {
+    "choose": "Choisir",
+    "cancel": "Annuler"
   }
 }

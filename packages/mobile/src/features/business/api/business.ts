@@ -46,6 +46,15 @@ import {
   type OrderLineSubstituteInput,
   type OrderPickedBatchInput,
   type OrderAssigneeInput,
+  type ActivityAction,
+  type ActivityPage,
+  type IntakeLotReceipt,
+  type StaffReport,
+  type StatsRange,
+  SALES_REPORT_TO_PARAM,
+  type OrderBulkActionInput,
+  type OrderBulkActionResult,
+  type OrderBulkAssigneeInput,
   type PickAssignee,
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
@@ -53,11 +62,12 @@ import {
   type Result,
 } from "@magic-vault/shared";
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { apiDelete, apiGet, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { apiDelete, apiGet, apiGetText, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import {
   BUSINESS_RESERVATIONS_QUERY_KEY,
   BUSINESS_INTAKE_QUERY_KEY,
   BUSINESS_INVENTORY_MARGIN_QUERY_KEY,
+  BUSINESS_QUERY_KEY,
   BUSINESS_SALES_QUERY_KEY,
   BUSINESS_OVERVIEW_QUERY_KEY,
   MARKETPLACE_PRICE_UPDATES_QUERY_KEY,
@@ -208,14 +218,61 @@ export const buyPerformanceQueryOptions = (guid: string | undefined, enabled: bo
     staleTime: QUERY_STALE_MS,
   });
 
-export const salesReportQueryOptions = (orgId: string | null, filter: SalesReportFilter) =>
+function salesReportParams(filter: SalesReportFilter): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filter.fromDay) params.set(SALES_REPORT_FROM_PARAM, filter.fromDay);
+  if (filter.toDay) params.set(SALES_REPORT_TO_PARAM, filter.toDay);
+  if (filter.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filter.buyGuid);
+  if (filter.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filter.search);
+  return params;
+}
+
+export function fetchSalesReportCsv(filter: SalesReportFilter): Promise<string> {
+  return apiGetText(`/api/business/sales/export?${salesReportParams(filter)}`);
+}
+
+export const intakeReceiptQueryOptions = (guid: string | undefined) =>
+  queryOptions({
+    queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "receipt", guid] as const,
+    queryFn: () => unwrap(apiGet<Result<IntakeLotReceipt>>(`/api/business/intake/${guid}/receipt`)),
+    enabled: !!guid,
+  });
+
+export const staffReportQueryOptions = (orgId: string | null, range: StatsRange, enabled: boolean) =>
+  queryOptions({
+    queryKey: [...BUSINESS_QUERY_KEY, "staff", orgId, range] as const,
+    queryFn: () => unwrap(apiGet<Result<StaffReport>>(`/api/business/staff?range=${range}`)),
+    placeholderData: keepPreviousData,
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const staffActivityQueryOptions = (
+  orgId: string | null,
+  userId: string | null,
+  action: ActivityAction | null,
+  enabled: boolean,
+) =>
   infiniteQueryOptions({
-    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.buyGuid, filter.search] as const,
+    queryKey: [...BUSINESS_QUERY_KEY, "activity", orgId, userId, action] as const,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ page: String(pageParam) });
-      if (filter.fromDay) params.set(SALES_REPORT_FROM_PARAM, filter.fromDay);
-      if (filter.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filter.buyGuid);
-      if (filter.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filter.search);
+      if (userId) params.set("user", userId);
+      if (action) params.set("action", action);
+      return unwrap(apiGet<Result<ActivityPage>>(`/api/business/activity?${params}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: ActivityPage) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export const salesReportQueryOptions = (orgId: string | null, filter: SalesReportFilter) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.toDay, filter.buyGuid, filter.search] as const,
+    queryFn: ({ pageParam }) => {
+      const params = salesReportParams(filter);
+      params.set("page", String(pageParam));
       return unwrap(apiGet<Result<SalesReport>>(`/api/business/sales?${params}`));
     },
     initialPageParam: 1,
@@ -350,6 +407,14 @@ export const pickAssigneesQueryOptions = (orgId: string | null, enabled: boolean
 
 export function assignOrder(guid: string, input: OrderAssigneeInput): Promise<null> {
   return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}/assignee`, input), null);
+}
+
+export function assignOrders(input: OrderBulkAssigneeInput): Promise<OrderBulkActionResult> {
+  return unwrap(apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk-assignee", input));
+}
+
+export function runOrderBulkAction(input: OrderBulkActionInput): Promise<OrderBulkActionResult> {
+  return unwrap(apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk", input));
 }
 
 export function setOrdersPicked(input: OrderPickedBatchInput): Promise<null> {

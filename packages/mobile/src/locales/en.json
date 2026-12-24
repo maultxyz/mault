@@ -6203,7 +6203,8 @@
         "reservations": "Reservations"
       },
       "noMatchesTitle": "Nothing here",
-      "noMatchesDescription": "Nothing matches this filter."
+      "noMatchesDescription": "Nothing matches this filter.",
+      "searchPlaceholder": "Search trades and reservations"
     },
     "tradeLinks": {
       "button": "Trade links",
@@ -6762,7 +6763,9 @@
       "stock": {
         "heading": "Your stock",
         "profitIfSoldMargin": "{{percent}}% margin at your sell prices",
-        "loadFailed": "Couldn't load your stock value"
+        "loadFailed": "Couldn't load your stock value",
+        "chartTitle": "Stock value over time",
+        "value": "Stock value"
       },
       "todo": {
         "heading": "To do"
@@ -6815,7 +6818,8 @@
       "sales": "Sales",
       "catalogs": "Catalogs",
       "pricing": "Pricing",
-      "accuracy": "Spot checks"
+      "accuracy": "Spot checks",
+      "staff": "Staff"
     },
     "accuracy": {
       "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
@@ -7119,6 +7123,58 @@
         "resume_other": "Resume pick together ({{count}} picks)",
         "stop": "Stop picking together",
         "stopped": "Stopped picking together. Ticked cards stay on each pick."
+      },
+      "emptyDescriptionWithImport": "Create a pick here, import orders from a file, or scan a pick's QR code from the scan tab.",
+      "bulk": {
+        "select": "Select picks",
+        "stop": "Stop selecting",
+        "selectHint": "Tap picks to select them.",
+        "noneReady": "None of the selected picks are ready to complete.",
+        "selected_one": "{{count}} pick selected",
+        "selected_other": "{{count}} picks selected",
+        "allocate": "Re-allocate ({{count}})",
+        "cancel": "Cancel ({{count}})",
+        "delete": "Delete ({{count}})",
+        "keep": "Keep picks",
+        "cancelTitle_one": "Cancel {{count}} pick?",
+        "cancelTitle_other": "Cancel {{count}} picks?",
+        "cancelDescription_one": "Its cards stay in inventory and are free for other picks. Closed picks in the selection are left as they are.",
+        "cancelDescription_other": "Their cards stay in inventory and are free for other picks. Closed picks in the selection are left as they are.",
+        "cancelConfirm_one": "Cancel {{count}} pick",
+        "cancelConfirm_other": "Cancel {{count}} picks",
+        "deleteTitle_one": "Delete {{count}} closed pick?",
+        "deleteTitle_other": "Delete {{count}} closed picks?",
+        "deleteDescription_one": "The pick's record is removed. Cards it already took out of inventory stay removed. Open picks in the selection are left as they are.",
+        "deleteDescription_other": "The picks' records are removed. Cards they already took out of inventory stay removed. Open picks in the selection are left as they are.",
+        "done": {
+          "allocate_one": "{{count}} pick re-allocated",
+          "allocate_other": "{{count}} picks re-allocated",
+          "cancel_one": "{{count}} pick cancelled",
+          "cancel_other": "{{count}} picks cancelled",
+          "delete_one": "{{count}} pick deleted",
+          "delete_other": "{{count}} picks deleted",
+          "assigned_one": "Assigned {{count}} pick.",
+          "assigned_other": "Assigned {{count}} picks.",
+          "unassigned_one": "Unassigned {{count}} pick.",
+          "unassigned_other": "Unassigned {{count}} picks."
+        },
+        "pickTogether": "Pick together ({{count}})",
+        "packingSlips": "Packing slips ({{count}})",
+        "complete": "Complete ({{count}})",
+        "assign": "Assign ({{count}})",
+        "assignToMe": "Assign to me ({{count}})",
+        "assignSkipped_one": "{{count}} pick was skipped because it's assigned to someone else.",
+        "assignSkipped_other": "{{count}} picks were skipped because they're assigned to someone else or can't be assigned to that person.",
+        "more": "More"
+      },
+      "sort": {
+        "hint": "Divide the cards you pulled into one pile per order. Each block lists the cards for that order's pile.",
+        "views": {
+          "location": "By location",
+          "order": "By order"
+        },
+        "stillToPick_one": "{{count}} card still to pick",
+        "stillToPick_other": "{{count}} cards still to pick"
       }
     },
     "order": {
@@ -7172,7 +7228,23 @@
       "cancelled": "Pick cancelled",
       "deleteTitle": "Delete this pick?",
       "deleteDescription": "The pick's record is removed. Cards already taken out of stock stay removed.",
-      "deleted": "Pick deleted"
+      "deleted": "Pick deleted",
+      "edit": "Edit",
+      "editTitle": "Edit pick",
+      "editDescription": "Change how many of each card to pull, remove cards or add more. Cards already set aside stay set aside when their line is kept.",
+      "edited": "Pick updated",
+      "saveEdit": "Save pick",
+      "removeLine": "Remove {{name}}",
+      "addCardsLabel": "Add cards",
+      "addCardsPlaceholder": "2 Lightning Bolt\nSol Ring",
+      "addCardsHint": "Type a card name, or paste a list or CSV in the same formats as a new pick. Anything here is added when you save.",
+      "addCards": "Add to pick",
+      "quantity": "Quantity",
+      "sharePullSheet": "Share pull sheet (CSV)",
+      "pullSheetFailed": "Couldn't share the pull sheet.",
+      "copyList": "Copy pick list",
+      "listCopied": "Pick list copied",
+      "orderRef": "Order"
     },
     "substitute": {
       "title": "Substitutes",
@@ -7280,7 +7352,9 @@
       "trayHeading": "Reservations",
       "trayToPull_one": "{{name}} reserved {{count}} card to pull",
       "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
-      "trayReview": "Review"
+      "trayReview": "Review",
+      "pickAllTogether_one": "Pick {{count}} request together",
+      "pickAllTogether_other": "Pick all {{count}} requests together"
     },
     "filters": {
       "status": "Status",
@@ -7376,7 +7450,8 @@
         "7": "7 days",
         "30": "30 days",
         "90": "90 days",
-        "all": "All"
+        "all": "All",
+        "custom": "Custom"
       },
       "totals": {
         "sold": "Cards sold",
@@ -7388,7 +7463,12 @@
       "uncostedNote_one": "{{count}} sale has no cost, so it isn't in profit or margin.",
       "uncostedNote_other": "{{count}} sales have no cost, so they aren't in profit or margin.",
       "emptyTitle": "No sales yet",
-      "emptyDescription": "Completed picks and reservation pickups show up here."
+      "emptyDescription": "Completed picks and reservation pickups show up here.",
+      "from": "From",
+      "to": "To",
+      "export": "Export CSV",
+      "exportFailed": "Couldn't export the sales.",
+      "emptyRangeTitle": "No sales in this range"
     },
     "pricingRules": {
       "heading": "Pricing rules",
@@ -7880,6 +7960,273 @@
         "applied_other": "Cost set on {{count}} cards"
       },
       "failed": "Couldn't save the prices. Try again."
+    },
+    "pickImport": {
+      "title": "Import a pick",
+      "openImport": "Import from a file",
+      "importedName": "Imported order {{index}}",
+      "batchName_one": "{{count}} order",
+      "batchName_other": "{{count}} orders",
+      "stepHeading": "Step {{current}} of {{total}}: {{title}}",
+      "headings": {
+        "source": "Add the cards to pull",
+        "columns": "Match your columns",
+        "review": "Review and create"
+      },
+      "intros": {
+        "source": "Choose a CSV file or paste its contents. A plain list like \"4 Lightning Bolt\" works too.",
+        "columns": "Choose which column holds each detail. Only the card name is required; leave anything your file doesn't have as \"Not in this file\".",
+        "review": "Check how the rows become orders, then create the pick."
+      },
+      "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Business.",
+      "source": {
+        "pasteLabel": "Or paste the contents",
+        "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\nor\n\n4 Lightning Bolt\n1 Sol Ring",
+        "formats": {
+          "tcgplayer": "TCGplayer export",
+          "shopify": "Shopify export",
+          "generic": "CSV file"
+        },
+        "savedLayout": "Saved layout \"{{name}}\" applied",
+        "rowCount_one": "{{count}} row",
+        "rowCount_other": "{{count}} rows",
+        "columnCount_one": "{{count}} column",
+        "columnCount_other": "{{count}} columns",
+        "chooseFile": "Choose a CSV file",
+        "readFailed": "Couldn't read that file."
+      },
+      "columns": {
+        "layout": "Column layout",
+        "layoutHint": "A saved layout is picked automatically when a file has the same columns.",
+        "automatic": "Automatic",
+        "notInFile": "Not in this file",
+        "columnNumber": "Column {{index}}",
+        "samples": "For example: {{values}}",
+        "noSamples": "This column is empty",
+        "saveLayout": "Save this layout",
+        "saveLayoutHint": "Files with the same columns will use these choices automatically next time.",
+        "layoutName": "Layout name",
+        "layoutNamePlaceholder": "e.g. Cardmarket orders",
+        "save": "Save layout"
+      },
+      "fieldHints": {
+        "name": "The card to pull. Variant text like \"- Foil\" is read too.",
+        "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing and fills in the name when it is missing.",
+        "cardmarketId": "Cardmarket product ID. Pulls exactly that printing and fills in the name when it is missing.",
+        "quantity": "How many copies. Each row counts as 1 without it.",
+        "orderRef": "Order number or name. Rows with the same value form one order.",
+        "setCode": "Short set code, such as MH3. Narrows which printing is pulled.",
+        "setName": "Full set name. Used when there is no set code.",
+        "collectorNumber": "Collector number of the printing.",
+        "condition": "NM, LP, MP, HP or DMG, or words like Near Mint.",
+        "foil": "Foil or non-foil. Yes/No, Foil/Normal and similar all work.",
+        "language": "Card language, such as English or EN.",
+        "unitPrice": "Sale price per card, used for revenue."
+      },
+      "review": {
+        "split": {
+          "legend": "How are the rows split into orders?",
+          "reference": "One order per order reference",
+          "referenceWithColumn": "One order per value in \"{{column}}\"",
+          "referenceHint": "Rows with the same order number go together.",
+          "referenceDisabled": "Match the order reference column in the previous step to use this.",
+          "masterdetail": "Header rows start each order",
+          "masterdetailHint": "A row with order details but no card starts a new order, and the card rows below it belong to it.",
+          "single": "The whole file is one order",
+          "singleHint": "Every row goes into a single order."
+        },
+        "create": {
+          "legend": "What should be created?",
+          "together": "One pick for all orders",
+          "togetherHint": "Recommended. Pull every card once by location, then sort them into orders.",
+          "separate": "One pick per order",
+          "separateHint": "Each order gets its own pick and pull sheet."
+        },
+        "pickName": "Pick name",
+        "orders_one": "{{count}} order",
+        "orders_other": "{{count}} orders",
+        "ordersHint": "Renaming an order changes its order reference on the pick.",
+        "orderName": "Name of order {{name}}",
+        "noOrder": "No order",
+        "showCards": "Show cards",
+        "cards_one": "{{count}} card",
+        "cards_other": "{{count}} cards",
+        "created_one": "Pick created",
+        "created_other": "{{count}} picks created",
+        "creating": "Creating pick {{index}} of {{total}}…",
+        "skippedImportedOrders_one": "Skipped {{count}} order you already imported.",
+        "skippedImportedOrders_other": "Skipped {{count}} orders you already imported."
+      },
+      "actions": {
+        "next": "Next",
+        "create_one": "Create pick",
+        "create_other": "Create {{count}} picks"
+      },
+      "fields": {
+        "name": "Card name",
+        "tcgplayerId": "TCGplayer ID",
+        "cardmarketId": "Cardmarket ID",
+        "quantity": "Quantity",
+        "orderRef": "Order reference",
+        "setCode": "Set code",
+        "setName": "Set name",
+        "collectorNumber": "Collector number",
+        "condition": "Condition",
+        "foil": "Foil",
+        "language": "Language",
+        "unitPrice": "Unit price"
+      },
+      "validation": {
+        "missingFields": "Required fields without a column: {{fields}}",
+        "missingOneOf": "Choose a column for {{fields}} so each row can be matched to a card."
+      },
+      "templates": {
+        "saved": "Template saved.",
+        "saveFailed": "Could not save the template.",
+        "builtin": {
+          "shopify": "Shopify (built-in)",
+          "tcgplayer": "TCGplayer (built-in)"
+        }
+      },
+      "fallback": {
+        "decklist_one": "Read as a list: {{count}} card name.",
+        "decklist_other": "Read as a list: {{count}} unique cards.",
+        "unrecognized": "No table detected. Paste CSV text with headers or a decklist."
+      },
+      "orders": {
+        "unrecognizedLanguages": "These languages weren't recognized, so those lines can take a copy in any language: {{values}}",
+        "lineCount_one": "{{count}} line",
+        "lineCount_other": "{{count}} lines",
+        "quantity_one": "{{count}} card",
+        "quantity_other": "{{count}} cards",
+        "skippedRows_one": "{{count}} row skipped",
+        "skippedRows_other": "{{count}} rows skipped",
+        "emptyOrders_one": "{{count}} order without items dropped",
+        "emptyOrders_other": "{{count}} orders without items dropped",
+        "conflicts_one": "{{count}} conflicting value kept first",
+        "conflicts_other": "{{count}} conflicting values kept first"
+      }
+    },
+    "receipt": {
+      "title": "Purchase receipt",
+      "quoteTitle": "Offer",
+      "print": "Print",
+      "customer": "Customer",
+      "date": "Date",
+      "reference": "Ref. {{reference}}",
+      "cards": "Cards",
+      "paid": "Paid ({{method}})",
+      "customerSignature": "Customer signature",
+      "staffSignature": "Staff signature",
+      "cardsTotal": "Card value",
+      "creditBonus": "Store credit bonus",
+      "offer": "Offer",
+      "open": "Receipt",
+      "printFailed": "Couldn't print the receipt.",
+      "shareFailed": "Couldn't share the receipt."
+    },
+    "staff": {
+      "throughput": "Throughput",
+      "empty": "No scans in this period",
+      "activity": "Activity log",
+      "allPeople": "Everyone",
+      "allActions": "All activity",
+      "filterUser": "Filter by person",
+      "filterAction": "Filter by activity",
+      "noActivity": "No activity yet",
+      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business.",
+      "lastScan": "Last scan {{date}}",
+      "description": "Scans per person and the activity log.",
+      "scans": "Scans",
+      "matched": "Matched",
+      "corrected": "Corrected",
+      "actions": "Actions",
+      "searchActions": "Search activity",
+      "shown": "Showing {{shown}} of {{total}}"
+    },
+    "activity": {
+      "labels": {
+        "cardCorrected": "Card corrected",
+        "cardDeleted": "Card deleted",
+        "cardsDeleted": "Cards deleted",
+        "cardsMoved": "Cards moved",
+        "cardsSellPriceSet": "Sell prices set",
+        "cardsCleared": "Collection emptied",
+        "cardsCondition": "Condition changed",
+        "collectionDeleted": "Collection deleted",
+        "costSet": "Cost set",
+        "intakeCreated": "Intake started",
+        "intakeAccepted": "Intake finished",
+        "intakeCancelled": "Intake cancelled",
+        "orderCreated": "Pick created",
+        "orderUpdated": "Pick edited",
+        "orderFulfilled": "Pick completed",
+        "orderCancelled": "Pick cancelled",
+        "orderAssigned": "Pick assigned",
+        "accuracyCompleted": "Spot check finished",
+        "deviceServiced": "Sorter serviced",
+        "businessSettings": "Business settings changed",
+        "intakeTransferred": "Intake moved",
+        "catalogCreated": "Shop catalog created",
+        "catalogUpdated": "Shop catalog changed",
+        "catalogDeleted": "Shop catalog deleted",
+        "lookingForListUpdated": "Looking for list changed",
+        "orderSortPresetCreated": "Sort preset created",
+        "orderSortPresetReused": "Sort preset reused",
+        "orderSorterPickCreated": "Sorter pick started",
+        "orderSorterPickApplied": "Sorter pick applied",
+        "orderSorterPickPresetsCleaned": "Used sorter presets discarded",
+        "tradeRecorded": "Trade recorded",
+        "reservationCollected": "Reservation picked up",
+        "reservationReleased": "Reservation released",
+        "cardsRepriced": "Cards repriced",
+        "guestBlocked": "Sender blocked",
+        "guestUnblocked": "Sender unblocked",
+        "guestReported": "Sender reported"
+      },
+      "messages": {
+        "cardCorrected": "Corrected {{from}} to {{to}}",
+        "cardDeleted": "Deleted {{summary}}",
+        "cardsDeleted_one": "Deleted {{count}} card",
+        "cardsDeleted_other": "Deleted {{count}} cards",
+        "cardsMoved_one": "Moved {{count}} card to {{summary}}",
+        "cardsMoved_other": "Moved {{count}} cards to {{summary}}",
+        "cardsCleared_one": "Emptied {{summary}} ({{count}} card)",
+        "cardsCleared_other": "Emptied {{summary}} ({{count}} cards)",
+        "cardsCondition_one": "Set {{count}} card to {{condition}}",
+        "cardsCondition_other": "Set {{count}} cards to {{condition}}",
+        "collectionDeleted": "Deleted the collection {{summary}}",
+        "costSet": "Set the cost of {{cards}} cards in {{summary}}",
+        "intakeCreated": "Started an intake for {{summary}}",
+        "intakeAccepted": "Finished the intake of {{cards}} cards from {{summary}}",
+        "intakeCancelled": "Cancelled the intake for {{summary}}",
+        "orderCreated": "Created the pick {{summary}}",
+        "orderUpdated": "Edited the pick {{summary}}",
+        "orderFulfilled": "Completed {{summary}} ({{sold}} cards)",
+        "orderCancelled": "Cancelled the pick {{summary}}",
+        "orderAssigned": "Changed who is picking {{summary}}",
+        "accuracyCompleted": "Finished a spot check on {{summary}}: {{incorrect}} wrong out of {{checked}}",
+        "deviceServiced": "Serviced {{summary}}",
+        "businessSettings": "Changed the business settings",
+        "intakeTransferred": "Moved {{cards}} cards from the intake for {{summary}}",
+        "catalogCreated": "Created the shop catalog {{summary}}",
+        "catalogUpdated": "Changed the shop catalog {{summary}}",
+        "catalogDeleted": "Deleted the shop catalog {{summary}}",
+        "lookingForListUpdated": "Changed the looking for list ({{summary}} cards)",
+        "orderSortPresetCreated": "Created a sort preset for {{summary}}",
+        "orderSortPresetReused": "Reused the sort preset {{summary}}",
+        "orderSorterPickCreated": "Started a sorter pick from {{summary}}",
+        "orderSorterPickApplied": "Applied a sorter pick for {{summary}}",
+        "orderSorterPickPresetsCleaned": "Discarded {{summary}} used sorter presets",
+        "tradeRecorded": "Recorded an in-person trade with {{summary}}",
+        "reservationCollected": "Marked the reservation of {{summary}} as picked up",
+        "reservationReleased": "Released the reservation of {{summary}}",
+        "cardsRepriced_one": "Repriced {{count}} card",
+        "cardsRepriced_other": "Repriced {{count}} cards",
+        "guestBlocked": "Blocked {{summary}}",
+        "guestUnblocked": "Unblocked {{summary}}",
+        "guestReported": "Reported {{summary}}"
+      }
     }
   },
   "machines": {
@@ -8690,5 +9037,9 @@
       "collectionHasCardsInPublicLocations": "Move this collection's cards out of public storage locations before making it private.",
       "locationHoldsPrivateCards": "This location holds cards from a private collection, so it has to stay private."
     }
+  },
+  "dayPicker": {
+    "choose": "Choose",
+    "cancel": "Cancel"
   }
 }
