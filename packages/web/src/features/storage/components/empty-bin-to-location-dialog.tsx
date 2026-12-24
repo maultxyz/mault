@@ -47,7 +47,7 @@ import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   collectionGuidFromMoveTarget,
   collectionMoveTarget,
-} from "@/features/storage/lib/move-target";
+} from "@magic-vault/shared";
 import { BIN_EMPTY_INTO_COLLECTION_FLAG } from "@/lib/constants/bins";
 
 export function EmptyBinToLocationDialog({

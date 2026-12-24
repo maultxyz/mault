@@ -135,6 +135,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
     foilOptions,
     exportAdapters,
     targetCollections,
+    ruleGameGuid: hasSingleGame ? selectedGameGuids[0] : null,
     exportCsv: (exportRun: CardExportRun) => exportCsv.mutate(exportRun),
     setFoilType: (foilType: string | null) =>
       run.mutate({

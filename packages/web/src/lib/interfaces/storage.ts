@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { EmptyBinLocationFormValues } from "@/schemas/storage.schema";
 import type { UseFormReturn } from "react-hook-form";
@@ -26,6 +27,7 @@ import type {
   StorageLocationCard,
   StorageLocationSearchResult,
   ScanCheckCard,
+  ScannedCard,
   StorageLocationNameFormValues,
   StorageLocationSeriesInput,
   StorageLocationSeriesResult,
@@ -110,6 +112,7 @@ export interface LocationMoveFieldsProps {
 export interface MoveToLocationDialogProps {
   open: boolean;
   count: number;
+  scanIds?: string[];
   excludedLocationGuid?: string;
   isMoving: boolean;
   showLocations?: boolean;
@@ -117,6 +120,43 @@ export interface MoveToLocationDialogProps {
   onOpenChange: (open: boolean) => void;
   onMove: (locationGuid: string) => Promise<boolean>;
   onMoveToCollection?: (collectionGuid: string) => Promise<boolean>;
+  onMovedByRules?: () => void;
+}
+
+export interface MoveByRulesSource {
+  scanIds: string[];
+  sourceCollectionGuids: string[];
+  sourceLocationGuid?: string;
+}
+
+export interface MoveRulesSample {
+  cards: ScannedCard[];
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface MoveRulePreviewProps extends MoveRulesSample {
+  total: number;
+}
+
+export interface MoveByRulesFormProps extends MoveByRulesSource {
+  scope: RuleFieldScope;
+  locations: StorageLocation[];
+  showLocations: boolean;
+  collections: Collection[];
+  onMoved?: () => void;
+  onClose: () => void;
+}
+
+export interface MoveTargetSelectProps {
+  id: string;
+  value: string;
+  onValueChange: (target: string) => void;
+  locations: StorageLocation[];
+  showLocations?: boolean;
+  collections?: Collection[];
+  offersNewLocation?: boolean;
+  offersStay?: boolean;
 }
 
 export interface EmptyBinToLocationDialogProps {

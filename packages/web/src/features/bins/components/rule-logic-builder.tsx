@@ -17,6 +17,7 @@ export function RuleLogicBuilder({
   openConditionId,
   onOpenConditionChange,
   onAddCondition,
+  emptyMessage,
 }: RuleLogicBuilderProps) {
   const { t } = useTranslation("bins");
   const change = (next: BinRuleGroup) => onChange(withoutEmptyRuleGroups(next));
@@ -39,7 +40,7 @@ export function RuleLogicBuilder({
     <>
       {group.conditions.length === 0 ? (
         <p className="text-xs text-foreground/70">
-          {t("ruleBuilder.flow.emptyQuestion")}
+          {emptyMessage ?? t("ruleBuilder.flow.emptyQuestion")}
         </p>
       ) : (
         <LogicDiagram

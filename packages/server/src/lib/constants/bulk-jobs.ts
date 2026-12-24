@@ -2,6 +2,7 @@ import type { BulkJobTotals } from "../interfaces/bulk-jobs";
 
 export const BULK_JOB_CHUNK_SIZE = 1000;
 export const BULK_JOB_FOIL_CHUNK_SIZE = 500;
+export const BULK_JOB_MOVE_BY_RULES_CHUNK_SIZE = 500;
 export const BULK_JOB_CSV_IMPORT_CHUNK_SIZE = 100;
 export const BULK_JOB_CSV_IMPORT_MAX_COPIES_PER_ITEM = 10;
 export const BULK_JOB_MAX_RUNNING_ORGS = 2;

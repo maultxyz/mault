@@ -8,11 +8,13 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { useOfferedRuleFieldDefinitions } from "@/features/bins/api/rule-field-scope";
+import {
+  useOfferedRuleFieldDefinitions,
+  useRuleCardLanguage,
+} from "@/features/bins/api/rule-field-scope";
 import { ConditionOperatorSelect } from "@/features/bins/components/condition-operator-select";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
 import { UnavailableRuleFieldLabel } from "@/features/bins/components/unavailable-rule-field-label";
-import { useCollections } from "@/features/collections/api/use-collections";
 import {
   CONDITION_FIELD_CLASS,
   CONDITION_SELECT_TRIGGER_CLASS,
@@ -39,7 +41,7 @@ export function SentenceConditionRow({
 }: ConditionRowProps) {
   const { t } = useTranslation("bins");
   const fieldDefinitions = useOfferedRuleFieldDefinitions();
-  const { activeCollection } = useCollections();
+  const cardLanguage = useRuleCardLanguage();
   const fieldMeta = fieldDefinitions.find(
     (definition) => definition.field === condition.field,
   );
@@ -56,8 +58,8 @@ export function SentenceConditionRow({
     [fields],
   );
   const isFreeformOptions =
-    !!activeCollection?.lang &&
-    activeCollection.lang !== "en" &&
+    !!cardLanguage &&
+    cardLanguage !== "en" &&
     !isScanRuleField(condition.field, fieldDefinitions);
   const changeField = (nextMeta: FieldMeta) => {
     const operator = defaultRuleOperator(nextMeta);

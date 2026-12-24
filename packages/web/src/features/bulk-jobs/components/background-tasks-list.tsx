@@ -8,7 +8,9 @@ import {
   BulkJobNoticeTrayRow,
   BulkJobTrayRow,
 } from "@/features/bulk-jobs/components/background-task-rows";
+import { BackgroundTasksTable } from "@/features/bulk-jobs/components/background-tasks-table";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useAuthSession } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -26,7 +28,9 @@ export function BackgroundTasksList() {
   const { t } = useTranslation("common");
   const { data: session } = useAuthSession();
   const userId = session?.user?.id ?? null;
-  const { jobs, notices, dismissNotice, dismissFailedJob } = useBackgroundTasks();
+  const isMobile = useIsMobile();
+  const tasks = useBackgroundTasks();
+  const { jobs, notices, dismissNotice, dismissFailedJob } = tasks;
   const { isLoading, isError, refetch } = useQuery({
     ...bulkJobsQueryOptions(useFeatureFlag("backgroundBulkActions")),
     refetchOnMount: "always",
@@ -58,6 +62,7 @@ export function BackgroundTasksList() {
       />
     );
   }
+  if (!isMobile) return <BackgroundTasksTable tasks={tasks} userId={userId} />;
   return (
     <SettingsSections>
       {BULK_JOB_STATUSES.map((status) => {

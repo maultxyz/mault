@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/server",
-  "version": "1.0.244",
+  "version": "1.0.245",
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file ../../.env src/index.ts",
@@ -21,6 +21,7 @@
     "backfill:collector-numbers": "tsx --env-file ../../.env scripts/backfill-collector-numbers.ts",
     "calibrate:ocr-regions": "tsx --env-file ../../.env scripts/calibrate-ocr-regions.ts",
     "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
+    "seed:bulk-collection": "tsx --env-file ../../.env scripts/seed-bulk-collection.ts",
     "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts",
     "assign-org-subdomains": "tsx --env-file ../../.env scripts/assign-org-subdomains.ts",
     "clean:dev-db": "tsx --env-file ../../.env scripts/clean-dev-database.ts"

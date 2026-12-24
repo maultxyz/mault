@@ -1494,6 +1494,10 @@
       "queuedOperations": {
         "name": "File d'attente et avis pour les grandes opérations",
         "description": "Les grands recalculs de prix (et leur annulation), les importations de cartes et la sortie de cartes du rangement rejoignent la même file d'attente que les actions groupées en arrière-plan. Chacun voit les tâches en arrière-plan dans ses notifications, et la personne qui les a lancées reçoit un avis et une notification push quand elles se terminent ou s'interrompent. Nécessite les actions groupées en arrière-plan."
+      },
+      "bulkMoveRules": {
+        "name": "Déplacer des cartes selon des règles",
+        "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
       }
     },
     "rolloutAge": {
