@@ -54,14 +54,12 @@ export interface PublicCardBrowserProps {
 
 export interface PublicCardGameSwitcherProps {
   games: PublicCardGame[];
-  cardCount: number;
-  selectedGameKey: string | null;
-  onChange: (gameKey: string | null) => void;
+  selectedGameKey: string;
+  onChange: (gameKey: string) => void;
 }
 
 export interface PublicCardResultsProps {
   info: PublicCardBrowseInfo;
-  showsGameNames: boolean;
   page: PublicCardPage | undefined;
   isPending: boolean;
   isError: boolean;
@@ -73,7 +71,6 @@ export interface PublicCardResultsProps {
 export interface PublicCardTileProps {
   entry: PublicCard;
   showsPrices: boolean;
-  gameName?: string;
   onOpen: (scanId: string) => void;
 }
 

@@ -201,6 +201,10 @@
       "add": "Add",
       "addCard": "Add {{name}} to the looking for list",
       "onList": "On the list"
+    },
+    "page": {
+      "open": "Open looking for",
+      "description": "Manage the cards you want on their own page. People see them on your trade links and shop catalogs."
     }
   }
 }

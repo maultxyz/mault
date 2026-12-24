@@ -35,14 +35,12 @@ import { toast } from "@/lib/toast";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  DEFAULT_CARD_CONDITION,
   TRADE_OFFER_OFFERED_CARDS_MAX,
   formatPrice,
   formatPriceInCurrency,
   parseTradeOfferCashInput,
   tradeOfferFormSchemaFor,
   tradeOfferGuestBalance,
-  type TradeOfferCardOption,
   type TradeOfferFormValues,
   type TradeOfferQuoteRequest,
 } from "@magic-vault/shared";
@@ -56,7 +54,7 @@ import {
   IconSend,
 } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type SetStateAction } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -69,6 +67,7 @@ export function TradeOfferPage({
   showsPrices,
   isVisible,
   onBack,
+  onOpenLookingFor,
 }: TradeOfferPageProps) {
   const { t } = useTranslation("cards");
   const queryClient = useQueryClient();
@@ -82,6 +81,8 @@ export function TradeOfferPage({
     if (isVisible) headingRef.current?.focus();
   }, [isVisible]);
   const wanted = useMemo(() => tradeOffer?.wanted ?? [], [tradeOffer?.wanted]);
+  const offered = useMemo(() => tradeOffer?.offered ?? [], [tradeOffer?.offered]);
+  const setOffered = (update: SetStateAction<OfferedCardDraft[]>) => tradeOffer?.setOffered(update);
   const formId = useId();
   const nameId = useId();
   const contactId = useId();
@@ -90,7 +91,6 @@ export function TradeOfferPage({
   const cashHintId = useId();
   const [restoredDraft] = useState(() => readTradeOfferDraft(link.draftKey));
   useEffect(() => clearTradeOfferDraft(link.draftKey), [link.draftKey]);
-  const [offered, setOffered] = useState<OfferedCardDraft[]>(restoredDraft?.offered ?? []);
   const form = useForm<TradeOfferFormValues>({
     resolver: zodResolver(tradeOfferFormSchemaFor(link.requiresGuestContact)),
     defaultValues: {
@@ -110,8 +110,6 @@ export function TradeOfferPage({
   const canAddOfferedCard = offered.length < TRADE_OFFER_OFFERED_CARDS_MAX;
   const addOfferedDraft = (draft: OfferedCardDraft) =>
     setOffered((current) => (current.length >= TRADE_OFFER_OFFERED_CARDS_MAX ? current : [...current, draft]));
-  const addOfferedCard = (option: TradeOfferCardOption) =>
-    addOfferedDraft({ option, quantity: 1, condition: DEFAULT_CARD_CONDITION, isFoil: false });
   const offeredCount = offered.reduce((sum, draft) => sum + draft.quantity, 0);
   const offeredCash = parseTradeOfferCashInput(form.watch("offeredCash") ?? "");
   const isReady = wanted.length > 0;
@@ -326,7 +324,8 @@ export function TradeOfferPage({
                 source={lookingForSource}
                 offeredCards={offered.map((draft) => draft.option)}
                 canAddMore={canAddOfferedCard}
-                onAdd={addOfferedCard}
+                onAdd={(option) => tradeOffer?.addOffered(option)}
+                onOpenFullList={onOpenLookingFor}
               />
               <TradeOfferAddCardDialog
                 link={link}

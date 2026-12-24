@@ -1179,6 +1179,10 @@
         "name": "Suchliste",
         "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
       },
+      "lookingForPage": {
+        "name": "Seite für die Suchliste",
+        "description": "Die Suchliste bekommt eine eigene Seite in der Bibliothek (Desktop-Web, mobiles Web und App) ohne Kartenlimit, mit bis zu 10 meistgesuchten Karten, Suche, Sortierung und Entfernen mehrerer Karten. Tauschlinks und Shop-Kataloge zeigen die meistgesuchten Karten groß und den Rest als durchsuchbare Liste. Benötigt die Suchliste. Öffentliche Seiten ändern sich erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter. Ausgeschaltet bleibt der alte Editor in den Einstellungen, der die ersten 60 Karten zeigt."
+      },
       "alphabetIgnoredWords": {
         "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
         "description": "Alphabetische Presets erhalten eine Liste von Wörtern, die am Anfang von Kartennamen übersprungen werden (etwa The), sodass The Ur-Dragon unter U einsortiert wird. Desktop- und Mobile-Web sowie die Mobile-App; Sortierer, Pi-Host und Regelvorschau sortieren alle mit der Liste."

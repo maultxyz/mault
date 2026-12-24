@@ -33,6 +33,7 @@ import {
   orgCustomDomains,
   orgProfiles,
   tradeOffers,
+  lookingForCards,
   shareLinks,
   intakeLots,
   bulkJobNotices,
@@ -155,6 +156,7 @@ export async function purgeOrgData(
   await tx.delete(cardSales).where(eq(cardSales.orgId, orgId));
   await tx.delete(fulfilmentOrders).where(eq(fulfilmentOrders.orgId, orgId));
   await tx.delete(tradeOffers).where(eq(tradeOffers.orgId, orgId));
+  await tx.delete(lookingForCards).where(eq(lookingForCards.orgId, orgId));
   await tx.delete(cardReservations).where(eq(cardReservations.orgId, orgId));
   await tx.delete(blockedGuests).where(eq(blockedGuests.orgId, orgId));
   await tx

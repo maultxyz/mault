@@ -1,4 +1,4 @@
-import type { PublicCardFacets, PublicCardFilters, PublicCardGame, PublicCardSort } from "@magic-vault/shared";
+import type { PublicCardFacets, PublicCardFilters, PublicCardSort } from "@magic-vault/shared";
 import type { ShareLinkKind, ShareLinkPurpose } from "@magic-vault/shared";
 import type { OrgShareLink } from "@magic-vault/shared";
 export type { ShareLinkKind };
@@ -63,9 +63,7 @@ export interface SubjectShareLinksProps {
 
 export interface SharedLinkFilterSheetProps {
   visible: boolean;
-  games: PublicCardGame[];
   gameKey: string | null;
-  onGameKeyChange: (gameKey: string | null) => void;
   facets: PublicCardFacets | undefined;
   showsPrices: boolean;
   sort: PublicCardSort;

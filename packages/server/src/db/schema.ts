@@ -411,6 +411,34 @@ export const heldCardPrices = pgTable(
   ],
 ).enableRLS();
 
+export const lookingForCards = pgTable(
+  "looking_for_cards",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    cardId: text("card_id").notNull(),
+    position: integer("position").notNull(),
+    mostWantedRank: smallint("most_wanted_rank"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("looking_for_cards_org_card_idx").on(
+      table.orgId,
+      table.gameKey,
+      table.lang,
+      table.cardId,
+    ),
+    index("looking_for_cards_org_added_idx").on(table.orgId, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {

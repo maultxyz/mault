@@ -25,7 +25,10 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { MultilineFieldSkeleton } from "@/components/ui/multiline-field-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { TabStrip } from "@/components/ui/tab-strip";
-import { tradeLinkLookingForQueryOptions } from "@/features/looking-for/api/looking-for-list";
+import {
+  tradeLinkLookingForOverviewQueryOptions,
+  tradeLinkLookingForQueryOptions,
+} from "@/features/looking-for/api/looking-for-list";
 import { NO_TRADE_LINK } from "@/lib/constants/looking-for";
 import type { TradeScreenTab } from "@/lib/interfaces/looking-for";
 import { QueryErrorState } from "@/components/ui/query-error-state";
@@ -153,11 +156,17 @@ export default function TradeScreen() {
     },
   });
 
-  const lookingForCards = useQuery({
-    ...tradeLinkLookingForQueryOptions(link ?? NO_TRADE_LINK),
+  const lookingForOverview = useQuery({
+    ...tradeLinkLookingForOverviewQueryOptions(link ?? NO_TRADE_LINK),
     enabled: !!link,
   });
-  const hasLookingForList = (lookingForCards.data?.length ?? 0) > 0;
+  const lookingForCards = useQuery({
+    ...tradeLinkLookingForQueryOptions(link ?? NO_TRADE_LINK),
+    enabled: !!link && (lookingForOverview.isError || lookingForOverview.data?.usesFullList === false),
+  });
+  const hasLookingForList = lookingForOverview.data?.usesFullList
+    ? lookingForOverview.data.mostWanted.length > 0 || lookingForOverview.data.games.length > 0
+    : (lookingForCards.data?.length ?? 0) > 0;
   const [selectedTradeTab, setSelectedTradeTab] = useState<TradeScreenTab>("offer");
   const tradeTab: TradeScreenTab = hasLookingForList ? selectedTradeTab : "offer";
 

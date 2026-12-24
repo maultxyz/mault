@@ -2,9 +2,14 @@ import { CountDot } from "@/components/count-dot";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { ViewTabs } from "@/components/view-tabs";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
-import { publicLookingForQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
+import {
+  publicLookingForOverviewQueryOptions,
+  publicLookingForQueryOptions,
+} from "@/features/looking-for-list/api/looking-for-list";
+import { PublicLookingForBoard } from "@/features/looking-for-list/components/public-looking-for-board";
 import { PublicLookingForPanel } from "@/features/looking-for-list/components/public-looking-for-panel";
 import {
+  NO_LOOKING_FOR_SOURCE,
   PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE,
   PUBLIC_BROWSE_VIEW_PARAM,
 } from "@/lib/constants/looking-for-list";
@@ -45,7 +50,6 @@ import {
   clearPublicCardPriceSearchParams,
   readPageNumberSearchParam,
   readPublicCardFiltersFromSearchParams,
-  readPublicCardGameKeyFromSearchParams,
   readPublicCardSortFromSearchParams,
   searchParamsSubsetKey,
   writePageNumberSearchParam,
@@ -55,7 +59,6 @@ import {
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import {
-  ALL_PUBLIC_CARD_GAMES,
   PUBLIC_CARD_GAME_PARAM,
   PUBLIC_CARD_MAX_PRICE_PARAM,
   PUBLIC_CARD_MIN_PRICE_PARAM,
@@ -82,7 +85,6 @@ import {
   PUBLIC_CARD_PRICE_SORTS,
   PUBLIC_CARDS_SEARCH_MAX_LENGTH,
   PUBLIC_CARD_SORTS,
-  withoutGameSpecificFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
@@ -139,19 +141,17 @@ export function PublicCardBrowser({
   );
   const sortInUrl = readPublicCardSortFromSearchParams(searchParams);
   const sort = sorts.includes(sortInUrl) ? sortInUrl : DEFAULT_PUBLIC_CARD_SORT;
-  const gameKeyInUrl = readPublicCardGameKeyFromSearchParams(searchParams);
-  const hasSeveralGames = info.games.length > 1;
-  const selectedGameKey = info.games.some((game) => game.key === gameKeyInUrl) ? gameKeyInUrl : null;
-  const showsAllGames = hasSeveralGames && selectedGameKey === null;
-  const shownGameKey = selectedGameKey ?? (info.games.length === 1 ? info.games[0].key : null);
+  const gameKeyInUrl = searchParams.get(PUBLIC_CARD_GAME_PARAM);
+  const shownGame = info.games.find((game) => game.key === gameKeyInUrl) ?? info.games[0];
+  const shownGameKey = shownGame?.key ?? null;
   const viewStateKey = searchParamsSubsetKey(
     searchParams,
     PUBLIC_CARD_VIEW_STATE_PARAM_NAMES,
   );
-  const filters = useMemo(() => {
-    const filtersInUrl = readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey));
-    return showsAllGames ? withoutGameSpecificFilters(filtersInUrl) : filtersInUrl;
-  }, [viewStateKey, showsAllGames]);
+  const filters = useMemo(
+    () => readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey)),
+    [viewStateKey],
+  );
   const requestedPage = readPageNumberSearchParam(
     searchParams,
     PUBLIC_CARD_PAGE_PARAM,
@@ -168,14 +168,14 @@ export function PublicCardBrowser({
     () => ({ ...filters, minPrice: debouncedMinPrice, maxPrice: debouncedMaxPrice }),
     [filters, debouncedMinPrice, debouncedMaxPrice],
   );
-  const facets = useQuery(publicCardsFacetsQueryOptions(source, selectedGameKey));
+  const facets = useQuery(publicCardsFacetsQueryOptions(source, shownGameKey));
   const cards = useQuery(
     publicCardsPageQueryOptions(source, {
       page: requestedPage,
       pageSize: PUBLIC_CARDS_PAGE_SIZE,
       sort,
       search: debouncedSearch,
-      gameKey: selectedGameKey,
+      gameKey: shownGameKey,
       filters: appliedFilters,
     }),
   );
@@ -270,11 +270,20 @@ export function PublicCardBrowser({
       return next;
     });
 
-  const { data: lookingForCards = [] } = useQuery({
-    ...publicLookingForQueryOptions(lookingForSource ?? { path: "", params: {} }),
+  const lookingForOverview = useQuery({
+    ...publicLookingForOverviewQueryOptions(lookingForSource ?? NO_LOOKING_FOR_SOURCE),
     enabled: !!lookingForSource,
   });
-  const hasLookingForList = lookingForCards.length > 0;
+  const { data: lookingForCards = [] } = useQuery({
+    ...publicLookingForQueryOptions(lookingForSource ?? NO_LOOKING_FOR_SOURCE),
+    enabled:
+      !!lookingForSource &&
+      (lookingForOverview.isError || lookingForOverview.data?.usesFullList === false),
+  });
+  const fullLookingForList = lookingForOverview.data?.usesFullList ? lookingForOverview.data : null;
+  const hasLookingForList = fullLookingForList
+    ? fullLookingForList.mostWanted.length > 0 || fullLookingForList.games.length > 0
+    : lookingForCards.length > 0;
   const browseView: PublicBrowseView =
     hasLookingForList &&
     searchParams.get(PUBLIC_BROWSE_VIEW_PARAM) === PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE
@@ -293,6 +302,14 @@ export function PublicCardBrowser({
       },
       { replace: true },
     );
+
+  const openLookingFor = () =>
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete(PUBLIC_TRADE_OFFER_PARAM);
+      next.set(PUBLIC_BROWSE_VIEW_PARAM, PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE);
+      return next;
+    });
 
   const leaveCardForResults = () => {
     lastOpenedScanId.current = null;
@@ -342,14 +359,10 @@ export function PublicCardBrowser({
     changeResultsViewState((nextSearchParams) =>
       writePublicCardFiltersToSearchParams(nextSearchParams, nextFilters),
     );
-  const changeGameKey = (nextGameKey: string | null) =>
+  const changeGameKey = (nextGameKey: string) =>
     changeResultsViewState((nextSearchParams) => {
-      writeTextSearchParam(
-        nextSearchParams,
-        PUBLIC_CARD_GAME_PARAM,
-        nextGameKey ?? ALL_PUBLIC_CARD_GAMES,
-        ALL_PUBLIC_CARD_GAMES,
-      );
+      nextSearchParams.set(PUBLIC_CARD_GAME_PARAM, nextGameKey);
+      nextSearchParams.delete(PUBLIC_BROWSE_VIEW_PARAM);
       writePublicCardFiltersToSearchParams(nextSearchParams, {
         ...EMPTY_PUBLIC_CARD_FILTERS,
         finish: filters.finish,
@@ -418,41 +431,50 @@ export function PublicCardBrowser({
             </p>
           </div>
         </div>
-        <div className="flex w-full min-w-0 items-center gap-1.5">
-          <DeferredSearchInput
-            value={search}
-            onValueChange={setSearch}
-            onDraftChange={() => {
-              if (openScanId || showsComposer) leaveCardForResults();
-              if (browseView === "lookingFor") changeBrowseView("cards");
-            }}
-            placeholder={t("publicBrowse.searchPlaceholder")}
-            maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
-            delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
-            isLoading={cards.isPlaceholderData}
-            variant="responsive"
-          />
-          {isMobile && (
-            <>
-              <TradeOfferHeaderButton isIconOnly />
-              <CardReservationsHeaderButton isIconOnly />
-              <PublicAccountHeaderButton isIconOnly />
-              <Button
-                variant={activeFilterCount > 0 ? "selected" : "outline"}
-                size="icon"
-                className="relative shrink-0"
-                aria-label={
-                  activeFilterCount > 0
-                    ? t("publicBrowse.filtersWithCount", { count: activeFilterCount })
-                    : t("publicBrowse.filtersHeading")
-                }
-                onClick={() => setShowsFilterDrawer(true)}
-              >
-                <IconAdjustmentsHorizontal />
-                <CountDot count={activeFilterCount} />
-              </Button>
-            </>
+        <div className="flex w-full min-w-0 flex-col gap-1.5 md:flex-row md:items-center">
+          {info.games.length > 1 && shownGameKey && (
+            <PublicCardGameSwitcher
+              games={info.games}
+              selectedGameKey={shownGameKey}
+              onChange={changeGameKey}
+            />
           )}
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <DeferredSearchInput
+              value={search}
+              onValueChange={setSearch}
+              onDraftChange={() => {
+                if (openScanId || showsComposer) leaveCardForResults();
+                if (browseView === "lookingFor") changeBrowseView("cards");
+              }}
+              placeholder={t("publicBrowse.searchPlaceholder")}
+              maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
+              delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+              isLoading={cards.isPlaceholderData}
+              variant="responsive"
+            />
+            {isMobile && (
+              <>
+                <TradeOfferHeaderButton isIconOnly />
+                <CardReservationsHeaderButton isIconOnly />
+                <PublicAccountHeaderButton isIconOnly />
+                <Button
+                  variant={activeFilterCount > 0 ? "selected" : "outline"}
+                  size="icon"
+                  className="relative shrink-0"
+                  aria-label={
+                    activeFilterCount > 0
+                      ? t("publicBrowse.filtersWithCount", { count: activeFilterCount })
+                      : t("publicBrowse.filtersHeading")
+                  }
+                  onClick={() => setShowsFilterDrawer(true)}
+                >
+                  <IconAdjustmentsHorizontal />
+                  <CountDot count={activeFilterCount} />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
         {!isMobile && (
           <div className="flex items-center gap-1.5 justify-end">
@@ -464,7 +486,7 @@ export function PublicCardBrowser({
       </header>
       <div className={cn("flex min-h-0 flex-1", (openScanId || showsComposer) && "hidden")}>
         {browseView === "cards" && (
-          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72">
+          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted/50 p-4 md:flex md:flex-col md:gap-5 lg:w-72">
             {sidebarTop}
             {filterPanel}
           </aside>
@@ -502,32 +524,23 @@ export function PublicCardBrowser({
               onChange={changeBrowseView}
             />
           )}
-          {browseView === "lookingFor" ? (
+          {browseView === "lookingFor" && lookingForSource && fullLookingForList ? (
+            <PublicLookingForBoard source={lookingForSource} overview={fullLookingForList} />
+          ) : browseView === "lookingFor" ? (
             <PublicLookingForPanel cards={lookingForCards} />
           ) : (
-            <>
-              {hasSeveralGames && (
-                <PublicCardGameSwitcher
-                  games={info.games}
-                  cardCount={info.cardCount}
-                  selectedGameKey={selectedGameKey}
-                  onChange={changeGameKey}
-                />
-              )}
-              <PublicCardResults
-                info={info}
-                showsGameNames={showsAllGames}
-                page={cards.data}
-                isPending={cards.isPending}
-                isError={cards.isError}
-                onRetry={() => void cards.refetch()}
-                onPageChange={(next) => {
-                  changePage(next);
-                  resultsRef.current?.scrollTo({ top: 0 });
-                }}
-                onOpenCard={openCard}
-              />
-            </>
+            <PublicCardResults
+              info={info}
+              page={cards.data}
+              isPending={cards.isPending}
+              isError={cards.isError}
+              onRetry={() => void cards.refetch()}
+              onPageChange={(next) => {
+                changePage(next);
+                resultsRef.current?.scrollTo({ top: 0 });
+              }}
+              onOpenCard={openCard}
+            />
           )}
         </div>
       </div>
@@ -536,12 +549,13 @@ export function PublicCardBrowser({
           <TradeOfferPage
             link={activeTradeOfferLink}
             sourceName={title}
-            defaultGameKey={shownGameKey ?? info.games[0]?.key ?? null}
+            defaultGameKey={shownGameKey}
             cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
             priceSource={info.priceSource}
             showsPrices={info.showsPrices}
             isVisible={showsTradeOffer}
             onBack={closeTradeOffer}
+            onOpenLookingFor={openLookingFor}
           />
         </div>
       )}

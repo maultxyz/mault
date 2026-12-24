@@ -33,6 +33,7 @@ import IconBoltOff from "@tabler/icons-react-native/IconBoltOff";
 import IconSun from "@tabler/icons-react-native/IconSun";
 import IconSunOff from "@tabler/icons-react-native/IconSunOff";
 import IconStar from "@tabler/icons-react-native/IconStar";
+import IconStarFilled from "@tabler/icons-react-native/IconStarFilled";
 import IconClock from "@tabler/icons-react-native/IconClock";
 import IconLock from "@tabler/icons-react-native/IconLock";
 import IconArrowsShuffle from "@tabler/icons-react-native/IconArrowsShuffle";
@@ -186,6 +187,8 @@ export const ICONS = {
   spray: IconSpray,
   gift: IconGift,
   stamp: IconStar,
+  star: IconStar,
+  starFilled: IconStarFilled,
   selfTest: IconChecks,
   sorter: IconCpu,
   stats: IconChartBar,

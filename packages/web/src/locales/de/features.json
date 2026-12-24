@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Shop-Kataloge und Reservierungen",
       "summary": "Zeig deinen Bestand auf einem Tablet im Laden oder auf deiner Website und lass Kunden Karten zur Abholung reservieren.",
-      "body": "Ein Shop-Katalog zeigt die Karten aus den gewählten Sammlungen und Lagerorten, mit oder ohne Preise. Kunden können eine Karte für die von dir festgelegte Haltezeit reservieren, und ist sie vergeben, stellen sie sich in eine Warteschlange. Schaltest du Tauschangebote annehmen ein, können Kunden auch Karten oder Geld für Karten aus dem Katalog anbieten. Deine Profilseite unter mault.xyz/@handle bündelt deine Links, Kataloge und Lieblingskarten. Enthält ein Katalog mehrere Spiele, können Kunden über den Karten zwischen ihnen wechseln.",
+      "body": "Ein Shop-Katalog zeigt die Karten aus den gewählten Sammlungen und Lagerorten, mit oder ohne Preise. Kunden können eine Karte für die von dir festgelegte Haltezeit reservieren, und ist sie vergeben, stellen sie sich in eine Warteschlange. Schaltest du Tauschangebote annehmen ein, können Kunden auch Karten oder Geld für Karten aus dem Katalog anbieten. Deine Profilseite unter mault.xyz/@handle bündelt deine Links, Kataloge und Lieblingskarten. Enthält ein Katalog mehrere Spiele, wählen Kunden neben der Suche aus, welches sie ansehen.",
       "steps": [
         "Öffne An- & Verkauf, dann Kataloge, und wähle Neuer Katalog.",
         "Wähle seine Sammlungen und Lagerorte und ob Preise angezeigt werden.",

@@ -1179,6 +1179,10 @@
         "name": "Looking for list",
         "description": "Owners and admins build a list of cards they want under Settings, Looking for (up to 60 catalog cards, in their own order). Trade links and shop catalogs show it to visitors, and someone making a trade offer can add a wanted card to their offer in one tap. Desktop and mobile web and the mobile app. Public pages only show the list once the flag is on for that organization, not for staff alone."
       },
+      "lookingForPage": {
+        "name": "Looking for page",
+        "description": "Looking for gets its own page in the Library (desktop web, mobile web and the app) with no card limit, up to 10 most wanted cards, search, sorting and bulk removal. Trade links and shop catalogs show the most wanted cards large and the rest as a searchable list. Needs Looking for list. Public pages only change once the flag is on for that organization, not for staff alone. Off keeps the old editor in Settings, which shows the first 60 cards."
+      },
       "alphabetIgnoredWords": {
         "name": "Ignore leading words in alphabetical sort",
         "description": "Alphabetical presets get a list of words to skip at the start of card names (such as The), so The Ur-Dragon sorts under U. Desktop and mobile web and the mobile app; the sorter, Pi host and rule preview all route with the list."

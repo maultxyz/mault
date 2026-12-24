@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Catalogues et réservations",
       "summary": "Affichez votre stock sur une tablette en boutique ou sur votre site, et laissez les clients réserver des cartes à retirer.",
-      "body": "Un catalogue montre les cartes des collections et emplacements choisis, avec ou sans prix. Les clients peuvent réserver une carte pendant la durée que vous fixez, et si elle est prise, ils rejoignent une file d'attente. Activez Accepter les offres d'échange et les clients peuvent aussi proposer des cartes ou de l'argent pour les cartes du catalogue. Votre page de profil sur mault.xyz/@handle réunit vos liens, catalogues et cartes favorites. Si un catalogue contient plusieurs jeux, les clients peuvent passer de l'un à l'autre au-dessus des cartes.",
+      "body": "Un catalogue montre les cartes des collections et emplacements choisis, avec ou sans prix. Les clients peuvent réserver une carte pendant la durée que vous fixez, et si elle est prise, ils rejoignent une file d'attente. Activez Accepter les offres d'échange et les clients peuvent aussi proposer des cartes ou de l'argent pour les cartes du catalogue. Votre page de profil sur mault.xyz/@handle réunit vos liens, catalogues et cartes favorites. Si un catalogue contient plusieurs jeux, les clients choisissent celui à consulter à côté de la recherche.",
       "steps": [
         "Ouvrez Achat & vente, puis Catalogues, et choisissez Nouveau catalogue.",
         "Choisissez ses collections et emplacements, et s'il faut Afficher les prix.",

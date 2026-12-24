@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Shop catalogs and holds",
       "summary": "Put your stock on a store tablet or your website, and let customers reserve cards to pick up.",
-      "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Switch on Accept trade offers and customers can also offer cards or cash for cards in the catalog. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together. If a catalog holds more than one game, customers can switch between them above the cards.",
+      "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Switch on Accept trade offers and customers can also offer cards or cash for cards in the catalog. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together. If a catalog holds more than one game, customers can choose which one to look at next to the search.",
       "steps": [
         "Open Buy and sell, then Catalogs, and choose New catalog.",
         "Pick its collections and storage locations, and choose whether to Show prices.",

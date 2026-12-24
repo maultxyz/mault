@@ -201,6 +201,10 @@
       "add": "Hinzufügen",
       "addCard": "{{name}} zur Suchliste hinzufügen",
       "onList": "Auf der Liste"
+    },
+    "page": {
+      "open": "Suchliste öffnen",
+      "description": "Verwalte die Karten, die du suchst, auf einer eigenen Seite. Andere sehen sie auf deinen Tauschlinks und Shop-Katalogen."
     }
   }
 }

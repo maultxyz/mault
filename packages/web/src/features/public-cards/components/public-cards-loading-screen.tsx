@@ -35,7 +35,7 @@ export function PublicCardsLoadingScreen() {
       <div className="flex min-h-0 flex-1">
         <aside
           aria-hidden
-          className="hidden w-64 shrink-0 border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72"
+          className="hidden w-64 shrink-0 border-r bg-muted/50 p-4 md:flex md:flex-col md:gap-5 lg:w-72"
         >
           {Array.from({ length: PUBLIC_CARDS_LOADING_FILTER_GROUP_COUNT }, (_, groupIndex) => (
             <div key={groupIndex} className="flex flex-col gap-2">

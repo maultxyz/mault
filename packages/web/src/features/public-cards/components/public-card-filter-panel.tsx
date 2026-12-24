@@ -52,7 +52,6 @@ export function PublicCardFilterPanel({
   const minPriceId = useId();
   const maxPriceId = useId();
   const activeCount = countActivePublicCardFilters(filters);
-  const needsGameChoice = info.games.length > 1 && gameKey === null;
   const conditions = [...(facets?.conditions ?? [])].sort(
     (left, right) =>
       CARD_CONDITIONS.indexOf(left.key as (typeof CARD_CONDITIONS)[number]) -
@@ -131,7 +130,7 @@ export function PublicCardFilterPanel({
         onChange={(finish) => onFiltersChange({ ...filters, finish })}
         options={finishOptions}
       />
-      {!needsGameChoice && (facets?.foilTypes.length ?? 0) > 1 && (
+      {(facets?.foilTypes.length ?? 0) > 1 && (
         <CardFilterCheckboxGroup
           legend={t("publicBrowse.foilTypeFilter")}
           options={(facets?.foilTypes ?? []).map(({ key, count }) => ({ key, label: key, count }))}
@@ -163,47 +162,41 @@ export function PublicCardFilterPanel({
           onChange={(languages) => onFiltersChange({ ...filters, languages })}
         />
       )}
-      {needsGameChoice ? (
-        <p className="text-xs text-foreground/70">{t("publicBrowse.chooseGameForFilters")}</p>
-      ) : (
-        <>
-          <CardFilterCheckboxGroup
-            legend={t("publicBrowse.rarityFilter")}
-            options={sortRarities(facets?.rarities ?? []).map(({ key, count }) => ({
-              key,
-              label: rarityLabel(key),
-              count,
-            }))}
-            selected={filters.rarities}
-            onChange={(rarities) => onFiltersChange({ ...filters, rarities })}
-          />
-          <CardFilterCheckboxGroup
-            legend={t("publicBrowse.colorFilter")}
-            options={(facets?.colors ?? []).map(({ key, count }) => ({
-              key,
-              label: colorSwatch(key, gameKey).label,
-              count,
-            }))}
-            selected={filters.colors}
-            onChange={(colors) => onFiltersChange({ ...filters, colors })}
-          />
-          <CardFilterCheckboxGroup
-            legend={t("publicBrowse.setFilter")}
-            searchPlaceholder={
-              (facets?.sets.length ?? 0) > PUBLIC_CARD_FILTER_SEARCHABLE_MIN_OPTIONS
-                ? t("publicBrowse.findSet")
-                : undefined
-            }
-            options={(facets?.sets ?? []).map(({ code, name, count }) => ({
-              key: code,
-              label: name || code,
-              count,
-            }))}
-            selected={filters.sets}
-            onChange={(sets) => onFiltersChange({ ...filters, sets })}
-          />
-        </>
-      )}
+      <CardFilterCheckboxGroup
+        legend={t("publicBrowse.rarityFilter")}
+        options={sortRarities(facets?.rarities ?? []).map(({ key, count }) => ({
+          key,
+          label: rarityLabel(key),
+          count,
+        }))}
+        selected={filters.rarities}
+        onChange={(rarities) => onFiltersChange({ ...filters, rarities })}
+      />
+      <CardFilterCheckboxGroup
+        legend={t("publicBrowse.colorFilter")}
+        options={(facets?.colors ?? []).map(({ key, count }) => ({
+          key,
+          label: colorSwatch(key, gameKey).label,
+          count,
+        }))}
+        selected={filters.colors}
+        onChange={(colors) => onFiltersChange({ ...filters, colors })}
+      />
+      <CardFilterCheckboxGroup
+        legend={t("publicBrowse.setFilter")}
+        searchPlaceholder={
+          (facets?.sets.length ?? 0) > PUBLIC_CARD_FILTER_SEARCHABLE_MIN_OPTIONS
+            ? t("publicBrowse.findSet")
+            : undefined
+        }
+        options={(facets?.sets ?? []).map(({ code, name, count }) => ({
+          key: code,
+          label: name || code,
+          count,
+        }))}
+        selected={filters.sets}
+        onChange={(sets) => onFiltersChange({ ...filters, sets })}
+      />
     </div>
   );
 }
