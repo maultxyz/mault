@@ -557,6 +557,7 @@ Behaviour:
 - Global search is a command palette (`GlobalSearchCommand`, opened through `openGlobalSearch()`), not a page.
 - Card actions belong in `useCardActions`. Bulk-selectable items spread `modifierClickSelectHandlers` (Ctrl/Cmd-click toggles selection).
 - Every `ui/dialog` `Dialog` is a vaul drawer below `md`: a dialog containing a combobox or popover passes `drawerOnMobile={false}`.
+- `DrawerContent` and `DialogContent` fit themselves above the on-screen keyboard (`useKeyboardAwareOverlay`, from `visualViewport`, since `dvh`/`vh` ignore the keyboard). A popup portaled into a drawer adds no keyboard inset of its own, and a drawer with a fixed height sets a `data-keyboard-open:h-*` too.
 - The app stream (`lib/app-stream.tsx`) is one shared EventSource: subscribe with `addEventListener`, never `onerror`/`onopen`.
 - localStorage access can throw: always guard it.
 - A new tour or first-run prompt's "seen" key also goes in tutorials `TUTORIAL_PRESEEDED_LOCAL_STORAGE`.
@@ -601,6 +602,7 @@ UI:
 - `PageHeader` `options` must stay referentially stable (a new object loops `setOptions`).
 - Toasts through `useToast` are hidden under an open native sheet: close the sheet first. Reversible actions use an Undo toast; irreversible ones keep their alert.
 - Bottom sheets go through `Sheet`; iOS can't present a sheet while another animates away (`useQueuedSheetPresentation`). Drawer-like routes are native `formSheet`s (`SHEET_ROUTE_PATTERN`); Android form sheets can't host a pushed page.
+- `SheetContent` caps its height above the keyboard (`useKeyboardHeight`), or iOS pushes the top of a tall sheet off screen. Sheets with their own scroll view around inputs use `InputRevealingScrollView`.
 - iOS form sheets: `sheetOptions` adds `bottom: 0`, sheet screens keep their root `View` `collapsable={false}`, actions go in `PinnedActionsLayout`'s bottom bar, never a `KeyboardAvoidingView` root.
 - iOS widgets (`expo-widgets`): the `"widget"` layout runs in the extension and can reference only `@expo/ui` components, modifiers and `PlatformColor`, with pre-translated strings; shared layouts are imported by relative path. Keep system margins and flexible frames, never fixed heights.
 - iOS widgets get data only from the app (the extension never fetches): `useHomeWidgetSync` pushes while the app runs and once more as it goes to the background, and the `expo-background-task` task (`background-widget-refresh.ios.ts`, a `BGProcessingTask` the system schedules, 15 minutes at the soonest) refreshes them while it is closed through shared `buildHomeWidgetSnapshots`. The background task has no stream, so it never writes the scanner widget (`liveScanners: null`). Card of the day in the large size shows only its scope's first card, from the `normal` image (`WidgetCard.largeImageUri`); every other widget image is the `small` one.

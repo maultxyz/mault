@@ -615,6 +615,7 @@ export interface SheetContentProps {
 
 export interface SheetContentLayoutProps {
   topPadding: number;
+  dragHandleHeight?: number;
   contentWidth?: number;
 }
 

@@ -1,3 +1,20 @@
+import type { KeyboardViewport } from "@/lib/interfaces/keyboard-viewport";
+
+export const KEYBOARD_MIN_HEIGHT_PX = 100;
+export const PINCH_ZOOM_MIN_SCALE = 1.05;
+export const CLOSED_KEYBOARD_VIEWPORT: KeyboardViewport = {
+  isKeyboardOpen: false,
+  top: 0,
+  height: 0,
+  bottomInset: 0,
+};
+export const KEYBOARD_AWARE_OVERLAY_SELECTOR =
+  "[data-slot=drawer-content],[data-slot=dialog-content]";
+export const KEYBOARD_AWARE_DRAWER_CLASS =
+  "data-keyboard-open:h-auto! data-keyboard-open:max-h-[calc(var(--keyboard-viewport-height)-0.5rem)]! data-keyboard-open:data-[vaul-drawer-direction=bottom]:bottom-(--keyboard-inset)! data-keyboard-open:data-[vaul-drawer-direction=left]:top-(--keyboard-viewport-top)! data-keyboard-open:data-[vaul-drawer-direction=left]:bottom-(--keyboard-inset)! data-keyboard-open:data-[vaul-drawer-direction=right]:top-(--keyboard-viewport-top)! data-keyboard-open:data-[vaul-drawer-direction=right]:bottom-(--keyboard-inset)!";
+export const KEYBOARD_AWARE_DIALOG_CLASS =
+  "data-keyboard-open:top-[calc(var(--keyboard-viewport-top)+var(--keyboard-viewport-height)/2)]! data-keyboard-open:bottom-auto! data-keyboard-open:-translate-y-1/2! data-keyboard-open:max-h-[calc(var(--keyboard-viewport-height)-1rem)]! data-keyboard-open:overflow-y-auto!";
+
 export const MOBILE_SHEET_POSITIONER_CLASS =
   "max-md:fixed! max-md:inset-x-0! max-md:top-auto! max-md:bottom-0! max-md:left-0! max-md:w-full! max-md:transform-none!";
 
@@ -16,7 +33,7 @@ export const MOBILE_COMBOBOX_TRIGGER_CLASS =
 export const MOBILE_COMBOBOX_POSITIONER_CLASS = "max-md:bottom-(--keyboard-inset)!";
 
 export const MOBILE_COMBOBOX_POPUP_CLASS =
-  "max-md:flex max-md:max-h-[calc((100dvh-var(--keyboard-inset))*0.75)]! max-md:flex-col max-md:gap-1 max-md:*:data-[slot=input-group]:h-11 max-md:*:data-[slot=input-group]:w-auto max-md:*:data-[slot=input-group]:shrink-0 max-md:*:data-[slot=combobox-list]:max-h-none max-md:*:data-[slot=combobox-list]:min-h-0 max-md:*:data-[slot=combobox-list]:flex-1 max-md:**:data-[slot=combobox-item]:min-h-12 max-md:**:data-[slot=combobox-item]:px-3 max-md:**:data-[slot=combobox-item]:text-base";
+  "max-md:flex max-md:max-h-[calc(var(--visible-viewport-height)*0.75)]! max-md:flex-col max-md:gap-1 max-md:*:data-[slot=input-group]:h-11 max-md:*:data-[slot=input-group]:w-auto max-md:*:data-[slot=input-group]:shrink-0 max-md:*:data-[slot=combobox-list]:max-h-none max-md:*:data-[slot=combobox-list]:min-h-0 max-md:*:data-[slot=combobox-list]:flex-1 max-md:**:data-[slot=combobox-item]:min-h-12 max-md:**:data-[slot=combobox-item]:px-3 max-md:**:data-[slot=combobox-item]:text-base";
 
 export const SHELL_GRADIENT_CLASS =
   "pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-primary/10 via-primary/4 via-35% to-transparent to-60% dark:from-primary/25 dark:via-primary/8";

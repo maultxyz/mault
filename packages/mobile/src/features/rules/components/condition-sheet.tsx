@@ -21,6 +21,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { InputRevealingScrollView } from "@/components/ui/input-revealing-scroll-view";
 import { ListRow } from "@/components/ui/list-row";
 import { SearchInput } from "@/components/ui/search-input";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -293,8 +294,7 @@ export function ConditionSheet({
         </ScrollView>
       ) : draft ? (
         <>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
+          <InputRevealingScrollView
             style={{ flexShrink: 1 }}
             contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.lg, paddingBottom: SPACING.lg }}
           >
@@ -378,7 +378,7 @@ export function ConditionSheet({
                 {renderValue()}
               </View>
             ) : null}
-          </ScrollView>
+          </InputRevealingScrollView>
           <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.sm, gap: SPACING.sm }}>
             {hasInvalidDate && typeof draft.value === "string" && draft.value.trim() !== "" ? (
               <AppText size="xs" tone="destructive" accessibilityRole="alert">
