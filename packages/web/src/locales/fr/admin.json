@@ -1018,6 +1018,27 @@
       "description": "Un identifiant d'organisation par ligne.",
       "none": "Aucune organisation ajoutée."
     },
+    "removalReport": {
+      "heading": "Prêts à supprimer",
+      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
+      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
+      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
+      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
+    },
+    "columns": {
+      "feature": "Fonctionnalité",
+      "rollout": "Qui y a accès",
+      "unchangedFor": "Inchangé depuis"
+    },
+    "unchangedFor": {
+      "today": "Aujourd'hui",
+      "untracked": "Non suivi",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Scanner de documents plus rapide",
@@ -1507,22 +1528,6 @@
         "name": "Déplacer des cartes selon des règles",
         "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} depuis {{count}} jour",
-      "days_other": "{{rollout}} depuis {{count}} jours",
-      "today": "{{rollout}} depuis aujourd'hui",
-      "untracked": "{{rollout}} depuis avant le début du suivi des changements"
-    },
-    "removalReport": {
-      "heading": "Prêts à supprimer",
-      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
-      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
-      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
-      "days_one": "{{count}} jour",
-      "days_other": "{{count}} jours",
-      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
-      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
     }
   },
   "organizations": {

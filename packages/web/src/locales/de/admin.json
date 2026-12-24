@@ -1018,6 +1018,27 @@
       "description": "Eine Organisations-ID pro Zeile.",
       "none": "Keine Organisationen hinzugefügt."
     },
+    "removalReport": {
+      "heading": "Bereit zum Entfernen",
+      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
+      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
+    },
+    "columns": {
+      "feature": "Funktion",
+      "rollout": "Wer sie bekommt",
+      "unchangedFor": "Unverändert seit"
+    },
+    "unchangedFor": {
+      "today": "Heute",
+      "untracked": "Nicht erfasst",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tagen"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
@@ -1507,22 +1528,6 @@
         "name": "Karten nach Regeln verschieben",
         "description": "Beim Verschieben mehrerer ausgewählter Karten lässt sich Regeln verwenden einschalten. Die Regeln entstehen im selben Editor wie die Sortierregeln, jede mit eigenem Lagerort oder eigener Sammlung. Vor dem Verschieben ist zu sehen, wie viele Karten wohin kommen."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} seit {{count}} Tag",
-      "days_other": "{{rollout}} seit {{count}} Tagen",
-      "today": "{{rollout}} seit heute",
-      "untracked": "{{rollout}} seit vor Beginn der Änderungsverfolgung"
-    },
-    "removalReport": {
-      "heading": "Bereit zum Entfernen",
-      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
-      "days_one": "{{count}} Tag",
-      "days_other": "{{count}} Tage",
-      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
-      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
     }
   },
   "organizations": {

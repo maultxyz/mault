@@ -1018,6 +1018,27 @@
       "description": "One organization ID per line.",
       "none": "No organizations added."
     },
+    "removalReport": {
+      "heading": "Ready to remove",
+      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "empty": "No flags have been on for everyone long enough to remove yet.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
+      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
+    },
+    "columns": {
+      "feature": "Feature",
+      "rollout": "Who gets it",
+      "unchangedFor": "Unchanged for"
+    },
+    "unchangedFor": {
+      "today": "Changed today",
+      "untracked": "Not tracked",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Faster document scanner",
@@ -1507,22 +1528,6 @@
         "name": "Move cards by rules",
         "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} for {{count}} day",
-      "days_other": "{{rollout}} for {{count}} days",
-      "today": "{{rollout}} since today",
-      "untracked": "{{rollout}} since before change tracking started"
-    },
-    "removalReport": {
-      "heading": "Ready to remove",
-      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
-      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
-      "empty": "No flags have been on for everyone long enough to remove yet.",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
-      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
     }
   },
   "organizations": {
