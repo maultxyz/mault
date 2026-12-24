@@ -10,13 +10,14 @@ import {
   type ScanRegion,
 } from "@magic-vault/shared";
 import { saveDevice } from "@/features/calibration/api/calibration-configs";
-import { useSorter } from "@/features/sorter/api/use-sorter";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
+import { useDiscardOnTargetChange } from "@/features/calibration/api/use-discard-on-target-change";
 import type { DevicePatch, ScanSettingsDraft } from "@/lib/interfaces/calibration";
 
 export function useScanSettingsDraft(): ScanSettingsDraft {
-  const sorter = useSorter();
+  const target = useCalibrationTarget();
   const queryClient = useQueryClient();
-  const device = sorter.device;
+  const device = target.device;
   const [regionDraft, setRegionDraft] = useState<ScanRegion | null>(null);
   const [settleDraft, setSettleDraft] = useState<number | null>(null);
   const [matchesDraft, setMatchesDraft] = useState<number | null>(null);
@@ -46,6 +47,8 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     setSaveError(false);
   }, []);
 
+  useDiscardOnTargetChange(device?.guid ?? null, discard);
+
   const save = useCallback(async () => {
     if (!device) return;
     setIsSaving(true);
@@ -59,7 +62,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
         ...(ledBrightnessDraft !== null ? { ledBrightness } : {}),
       };
       const saved = await saveDevice(device.guid, patch);
-      sorter.updateDevice(saved);
+      target.updateDevice(saved);
       await queryClient.invalidateQueries({ queryKey: ["devices"] });
       discard();
     } catch {
@@ -79,7 +82,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     matchesNeeded,
     checkBothOrientations,
     ledBrightness,
-    sorter,
+    target,
     queryClient,
     discard,
   ]);

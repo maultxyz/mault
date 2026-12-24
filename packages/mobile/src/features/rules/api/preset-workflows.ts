@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type {
+  PresetPassInput,
   PresetWorkflow,
   PresetWorkflowStageInput,
   PresetWorkflowsAndPresets,
@@ -46,4 +47,8 @@ export function deletePresetWorkflow(guid: string): Promise<PresetWorkflow[]> {
 
 export function savePresetWorkflowStages(guid: string, stages: PresetWorkflowStageInput[]): Promise<PresetWorkflow[]> {
   return unwrap(apiPut<Result<PresetWorkflow[]>>(`/api/preset-workflows/${guid}/steps`, { stages }));
+}
+
+export function addPresetPass(pass: PresetPassInput): Promise<PresetWorkflowsAndPresets> {
+  return unwrap(apiPost<Result<PresetWorkflowsAndPresets>>("/api/preset-workflows/passes", pass));
 }

@@ -6,6 +6,7 @@ import {
   presetMatchedGameOptions,
   withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
+  type Collection,
 } from "@magic-vault/shared";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
@@ -19,10 +20,11 @@ import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collec
 import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
 
-export function useRulesData(): RulesData {
+export function useRulesData(chosenCollection?: Collection): RulesData {
   const orgId = useActiveOrgId();
   const sorter = useSorter();
-  const { collection, collectionsQuery: collections } = useScanTarget();
+  const { collection: scanTarget, collectionsQuery: collections } = useScanTarget();
+  const collection = chosenCollection ?? scanTarget;
   const binSets = useQuery(binSetsQueryOptions(orgId));
   const gameGuid = collection?.game?.guid ?? undefined;
 

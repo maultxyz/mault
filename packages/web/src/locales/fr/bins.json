@@ -40,11 +40,8 @@
   "binConfigPanel": {
     "overflowLabel": "Une fois plein, déborder dans",
     "overflowNone": "Pas de débordement",
-
     "emptyIntoCollectionLabel": "Au vidage, déplacer les cartes vers",
-
     "emptyIntoCollectionDescription": "Les cartes restent dans la collection scannée tant qu'elles sont dans ce bac, pour que le nombre d'exemplaires reste juste. Quand vous videz le bac, elles sont déplacées vers cette collection.",
-
     "emptyIntoCollectionNone": "Garder dans la collection",
     "overflowDescription": "Quand ce bac est plein ou a atteint sa limite de copies, les cartes qui lui correspondent vont dans le bac choisi au lieu de mettre le scan en pause. Seuls les bacs sans règles propres peuvent être choisis, et un bac de débordement ne peut pas avoir ses propres règles.",
     "overflowNoOptions": "Aucun bac libre. Efface les règles d'un bac pour l'utiliser comme débordement.",
@@ -197,9 +194,7 @@
       "resortModeFailed": "Impossible de mettre à jour le retri",
       "cardsStored_one": "{{count}} carte rangée",
       "cardsStored_other": "{{count}} cartes rangées",
-
       "cardsMovedToCollection_one": "{{count}} carte déplacée vers la collection",
-
       "cardsMovedToCollection_other": "{{count}} cartes déplacées vers la collection",
       "matchGamesFailed": "Impossible de mettre à jour les jeux",
       "fillLocationsFailed": "Impossible de mettre à jour les emplacements",
@@ -672,7 +667,13 @@
       "positionLabel": "Ordre parmi les bacs vérifiés en premier",
       "position": "{{position}} sur {{count}}",
       "earlier": "Vérifier plus tôt",
-      "later": "Vérifier plus tard"
+      "later": "Vérifier plus tard",
+      "orderTitle": "Bacs vérifiés en premier",
+      "orderHint": "Une carte qui correspond à plusieurs de ces bacs va dans celui placé le plus haut.",
+      "orderEntry": "Ordre des bacs vérifiés en premier",
+      "moved": "{{bin}} est maintenant {{position}} sur {{count}}",
+      "earlierBin": "Vérifier {{bin}} plus tôt",
+      "laterBin": "Vérifier {{bin}} plus tard"
     },
     "preview": {
       "title": "Vos cartes récentes",
@@ -777,7 +778,8 @@
     "removeDeleteRules": "Supprimer aussi les règles de cette passe",
     "removeDeleteRulesHelp": "Désactivé, elles sont conservées dans le préréglage « {{name}} ».",
     "removeUsedElsewhere": "Ses règles sont conservées, car le préréglage « {{name}} » est utilisé ailleurs.",
-    "removeConfirm": "Retirer la passe"
+    "removeConfirm": "Retirer la passe",
+    "addHint": "Ajoutez une passe pour trier les cartes une seconde fois avec d'autres règles."
   },
   "orderSortPanel": {
     "heading": "Ordre de RI TCGplayer",

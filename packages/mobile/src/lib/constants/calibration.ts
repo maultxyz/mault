@@ -1,5 +1,6 @@
 import { type FirmwareFeature, SERVO_PULSE_MAX, SERVO_PULSE_MIN, type SystemBenchmarkRating } from "@magic-vault/shared";
 import type {
+  CalibrationHistoryKind,
   CalibrationSectionLink,
   DeviceToggleKey,
   ModuleDelayField,
@@ -81,6 +82,7 @@ export const SERVO_TEST_GATE_HOLD_MS = 600;
 export const SERVO_TEST_PUSHER_HOLD_MS = 1000;
 export const FEEDER_PREVIEW_STOP_MS = 3000;
 
+export const CALIBRATION_TEST_PATH = "/calibrate/test";
 export const CALIBRATION_SECTION_LINKS: CalibrationSectionLink[] = [
   { path: "/calibrate/servos", titleKey: "calibration.sections.servos.title", descriptionKey: "calibration.sections.servos.description", icon: "adjust" },
   { path: "/calibrate/layout", titleKey: "calibration.sections.layout.title", descriptionKey: "calibration.sections.layout.description", icon: "layout" },
@@ -110,3 +112,7 @@ export const SYSTEM_BENCHMARK_RATING_PILL_TONES: Record<SystemBenchmarkRating, "
 };
 
 export const SORTER_LED_PREVIEW_DEBOUNCE_MS = 150;
+
+export const CALIBRATION_FILE_MIME_TYPES = ["application/json", "text/json", "text/plain"];
+export const CALIBRATION_QUERY_KEYS = [["modules"], ["feeder"], ["bin-routes"], ["bin-heights"], ["bin-sets"], ["devices"], ["module-history"], ["feeder-history"]];
+export const CALIBRATION_HISTORY_KINDS: CalibrationHistoryKind[] = ["modules", "feeder"];

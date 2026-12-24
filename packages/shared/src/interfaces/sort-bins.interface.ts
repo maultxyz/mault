@@ -167,6 +167,13 @@ export interface PresetWorkflow {
 
 export type PresetPassSource = (typeof PRESET_PASS_SOURCES)[number];
 
+export interface PresetPassInput {
+  presetGuid: string;
+  source: PresetPassSource;
+  name: string;
+  existingPresetGuid?: string;
+}
+
 export interface PresetWorkflowsAndPresets {
   workflows: PresetWorkflow[];
   presets: BinSet[];

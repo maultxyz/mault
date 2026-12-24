@@ -17,35 +17,33 @@ import {
   ControlCardSelectField,
   ControlCardSetField,
 } from "@/features/control-cards/components/control-card-fields";
-import { toScannerControlCommand } from "@/features/control-cards/lib/control-card-command";
-import { pickControlCardIllustration } from "@/features/control-cards/lib/control-card-illustration";
 import { describeScannerControlCommand } from "@/features/control-cards/lib/describe-control-command";
 import { renderControlCard } from "@/features/control-cards/lib/render-control-card";
 import {
-  CONTROL_CARD_ANY_SET,
   CONTROL_CARDS_COLLECTION_PARAM,
   CONTROL_CARDS_PRESET_PARAM,
+} from "@/lib/constants/control-cards";
+import type {
+  ControlCardBuilderProps,
+  ControlCardOption,
+} from "@/lib/interfaces/control-cards";
+import {
+  CARD_CONDITIONS,
+  CONTROL_CARD_ANY_SET,
   CONTROL_CARD_DEFAULT_VALUES,
   CONTROL_CARD_NOT_FOIL,
   CONTROL_CARD_STYLES,
   CONTROL_CARD_TOGGLE_VALUES,
   CONTROL_CARD_UNCHANGED,
-} from "@/lib/constants/control-cards";
-import type {
-  ControlCardBuilderProps,
-  ControlCardFace,
-  ControlCardOption,
-} from "@/lib/interfaces/control-cards";
-import {
   controlCardSchema,
-  type ControlCardFormValues,
-} from "@/schemas/control-cards.schema";
-import {
-  CARD_CONDITIONS,
   encodeScannerControlCode,
   formValidationMessage,
   hasScannerControlChanges,
   listScannerControlActions,
+  pickControlCardIllustration,
+  toScannerControlCommand,
+  type ControlCardFace,
+  type ControlCardFormValues,
   type ScannerControlCommandNames,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -186,7 +184,7 @@ export function ControlCardBuilder({ onAdd }: ControlCardBuilderProps) {
             command,
             listScannerControlActions(command, names),
             values.title,
-            t,
+            (key, options) => t(`controlCards.${key}`, options),
           )
         : {
             kind: "plain",

@@ -9,12 +9,14 @@ import { Screen } from "@/components/ui/screen";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useDeviceTogglesDraft } from "@/features/calibration/api/use-device-toggles-draft";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 
 export default function CalibrationConnectionScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const sorter = useSorter();
+  const target = useCalibrationTarget();
   const draft = useDeviceTogglesDraft();
   const overlappingRoutesSupported = isFirmwareFeatureSupported(sorter.firmwareVersion, "overlappingRoutes");
   const pipelinedSupported = isFirmwareFeatureSupported(sorter.firmwareVersion, "pipelinedFeed");
@@ -49,7 +51,7 @@ export default function CalibrationConnectionScreen() {
     <View style={{ flex: 1 }}>
       <Screen
         header={
-          <PageHeader title={t("calibration.sections.connection.title")} subtitle={sorter.device?.name} onBack={() => router.back()} />
+          <PageHeader title={t("calibration.sections.connection.title")} subtitle={target.device?.name} onBack={() => router.back()} />
         }
       >
         <SettingsSection title={t("calibration.connection.title")}>
@@ -81,7 +83,7 @@ export default function CalibrationConnectionScreen() {
             disabled={!pipelinedSupported}
             onValueChange={(value) => draft.set("pipelinedFeed", value)}
           />
-          {sorter.device?.overlappingRoutes !== undefined ? (
+          {target.device?.overlappingRoutes !== undefined ? (
             <SwitchRow
               title={t("calibration.connection.overlappingRoutesLabel")}
               description={

@@ -115,5 +115,46 @@
       "conditionLabel": "Condition",
       "autoFeedLabel": "Feed the next card automatically"
     }
+  },
+  "overview": {
+    "title": "All sorters",
+    "statsHeading": "Overview",
+    "loading": "Loading sorters",
+    "stats": {
+      "connected": "Connected",
+      "sorting": "Sorting now",
+      "attention": "Needs attention",
+      "offline": "Offline"
+    },
+    "pauseAll": "Pause all",
+    "resumeAll": "Resume all",
+    "resumeAllHint": "Resume all skips sorters that need attention. Open those to see what to do.",
+    "commandSent": "Sent to every sorter",
+    "commandFailed": "No answer from {{names}}",
+    "searchPlaceholder": "Search sorters",
+    "connectedHeading": "Connected ({{count}})",
+    "offlineHeading": "Not connected ({{count}})",
+    "connectedElsewhere": "Connected on another device",
+    "notConnected": "Not connected",
+    "cardsSorted_one": "{{formattedCount}} card sorted",
+    "cardsSorted_other": "{{formattedCount}} cards sorted",
+    "lastSeen": "last seen {{date}}",
+    "noResultsTitle": "No matching sorters",
+    "noResultsDescription": "Try a different search term",
+    "emptyTitle": "No sorters yet",
+    "emptyDescription": "Connect a sorter once and it stays listed here.",
+    "loadFailed": "Couldn't load the sorters",
+    "alerts": "Recent alerts",
+    "noAlerts": "No alerts",
+    "noAlertsDescription": "Jams, errors, restarts and lost connections show up here.",
+    "alertsLoadFailed": "Couldn't load the alerts",
+    "alertTypes": {
+      "jam": "Jam",
+      "error": "Error",
+      "timeout": "Timeout",
+      "restart": "Restart",
+      "feeder_empty": "Feeder empty",
+      "offline": "Offline"
+    }
   }
 }

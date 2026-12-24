@@ -1514,6 +1514,10 @@
       "mobileScanTools": {
         "name": "Scan- und Karten-Werkzeuge fürs Handy",
         "description": "Handy-App und mobile Webseite: Live-Sitzungsstatistik mit Sitzungsübersicht, Fach-Füllstände beim Scannen und Schnelles Hinzufügen. Die Handy-App bekommt außerdem eine Warnung bei vielen nicht erkannten Karten, Fotoauswahl beim Stapelscan, einen nächsten Schritt nach dem Export, Korrektur von Importzeilen, Vor und Zurück in den Kartendetails, mehr Aktionen beim langen Drücken und Lagerort-Etiketten. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
+      },
+      "mobileSorterTools": {
+        "name": "Sortierer-Werkzeuge fürs Handy",
+        "description": "Handy-App und mobile Webseite: Sortierregeln mit einer Karte testen, die Reihenfolge der zuerst geprüften Fächer ändern, mit einem weiteren Durchgang erneut sortieren sowie alle Maschinen durchsuchen, zählen und auf einmal pausieren, mit Hinweisen zum Zustand der Sortierer. Die Handy-App bekommt außerdem Beispielkarten für ein Fach, den Fortschritt pro Karte in Picklisten, den Kalibrierungsverlauf, Kopieren und Importieren der Kalibrierung, Bearbeiten der Kalibrierung ohne verbundenen Sortierer, Hinweise zu Firmware und Kanalbelegung, die Kamerakalibrierung für Raspberry Pis und das Drucken von Steuerkarten. Die Kamerakalibrierung für Raspberry Pis braucht zusätzlich ihren eigenen Schalter. Erneutes Sortieren braucht zusätzlich die Funktion für Durchgänge."
       }
     },
     "rolloutAge": {

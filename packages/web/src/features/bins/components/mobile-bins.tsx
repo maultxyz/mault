@@ -8,6 +8,10 @@ import { BinConfigPanel } from "@/features/bins/components/bin-config-panel";
 import { BinList } from "@/features/bins/components/bin-list";
 import { BinRulesMenu } from "@/features/bins/components/bin-rules-menu";
 import { GameSortBinsPanel } from "@/features/bins/components/game-sort-bins-panel";
+import { AddPassDialog } from "@/features/bins/components/add-pass-dialog";
+import { MobileCheckFirstOrder } from "@/features/bins/components/mobile-check-first-order";
+import { SortTestButton } from "@/features/bins/components/sort-test-button";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { MobilePresetSelector } from "@/features/bins/components/mobile-preset-selector";
 import { MobileStoragePlan } from "@/features/bins/components/mobile-storage-plan";
 import { PresetDescriptionNote } from "@/features/bins/components/preset-description-note";
@@ -18,6 +22,8 @@ import {
   MOBILE_BINS_BIN_PARAM,
   MOBILE_BINS_SCREEN_PARAM,
   presetWorkflowPath,
+  SORTING_PASSES_FLAG,
+  SORTING_RULES_PRESET_PARAM,
 } from "@/lib/constants/bins";
 import {
   MOBILE_LIST_CLASS,
@@ -26,12 +32,14 @@ import {
 } from "@/lib/constants/nav";
 import type { MobileBinsScreen } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
-import { binSetMode } from "@magic-vault/shared";
+import { binSetMode, checkedFirstBins } from "@magic-vault/shared";
 import { useActivePresetWorkflow } from "@/features/bins/api/use-active-preset-workflow";
 import {
   IconAdjustmentsHorizontal,
   IconListNumbers,
   IconPackages,
+  IconPlus,
+  IconSortAscending,
 } from "@tabler/icons-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -51,6 +59,9 @@ export function MobileBins() {
     sortsByGame,
   } = useBinConfigs();
   const activeWorkflow = useActivePresetWorkflow();
+  const hasSorterTools = useFeatureFlag("mobileSorterTools");
+  const hasSortingPasses = useFeatureFlag(SORTING_PASSES_FLAG);
+  const [isAddingPass, setIsAddingPass] = useState(false);
   const [isStoragePlanOpen, setIsStoragePlanOpen] = useState(false);
 
   const binParam = Number(searchParams.get(MOBILE_BINS_BIN_PARAM));
@@ -65,7 +76,9 @@ export function MobileBins() {
         ? "mode"
         : screenParam === "repack" && selectedSet?.isRepackMode
           ? "repack"
-          : "overview";
+          : screenParam === "order" && hasSorterTools
+            ? "order"
+            : "overview";
 
   useEffect(() => {
     if (openBinNumber != null && openBinNumber !== selectedBin) {
@@ -73,15 +86,20 @@ export function MobileBins() {
     }
   }, [openBinNumber, selectedBin, setSelectedBin]);
 
+  const editedPresetGuid = searchParams.get(SORTING_RULES_PRESET_PARAM);
+  const presetParams: Record<string, string> = editedPresetGuid
+    ? { [SORTING_RULES_PRESET_PARAM]: editedPresetGuid }
+    : {};
+
   const openScreen = (params: Record<string, string>) => {
     setIsStoragePlanOpen(false);
-    setSearchParams(params);
+    setSearchParams({ ...presetParams, ...params });
   };
 
   const goBack = useCallback(() => {
     if (location.key !== "default") navigate(-1);
-    else setSearchParams({}, { replace: true });
-  }, [location.key, navigate, setSearchParams]);
+    else setSearchParams(editedPresetGuid ? { [SORTING_RULES_PRESET_PARAM]: editedPresetGuid } : {}, { replace: true });
+  }, [editedPresetGuid, location.key, navigate, setSearchParams]);
 
   const savedMode = binSetMode(selectedSet);
   const modeLabel =
@@ -139,6 +157,19 @@ export function MobileBins() {
         {screenBody(
           <AutoAssignPanel onOpenStoragePlan={() => setIsStoragePlanOpen(true)} />,
         )}
+      </div>
+    );
+  }
+
+  if (screen === "order") {
+    return (
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <MobilePageHeader
+          title={t("ruleBuilder.checkFirst.orderTitle")}
+          subtitle={selectedSet?.name}
+          onBack={goBack}
+        />
+        {screenBody(<MobileCheckFirstOrder />)}
       </div>
     );
   }
@@ -208,8 +239,29 @@ export function MobileBins() {
                   }
                 />
               )}
+              {hasSorterTools && showsRuleList && checkedFirstBins(configs).length > 1 && (
+                <MobileListRow
+                  icon={<IconSortAscending />}
+                  label={t("ruleBuilder.checkFirst.orderEntry")}
+                  onClick={() =>
+                    openScreen({ [MOBILE_BINS_SCREEN_PARAM]: "order" })
+                  }
+                />
+              )}
+              {hasSorterTools && hasSortingPasses && (
+                <MobileListRow
+                  icon={<IconPlus />}
+                  label={t("passes.add")}
+                  description={t("passes.addHint")}
+                  onClick={() => setIsAddingPass(true)}
+                />
+              )}
             </div>
           )}
+          {hasSorterTools && showsRuleList && selectedSet && (
+            <SortTestButton disabled={isModeDirty} />
+          )}
+          <AddPassDialog open={isAddingPass} onClose={() => setIsAddingPass(false)} />
           <AlphabetPanel />
           <OrderSortPanel />
           <section className="flex flex-col gap-2">

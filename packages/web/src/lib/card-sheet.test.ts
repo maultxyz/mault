@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTROL_CARD_SHEET_LAYOUT } from "@/lib/constants/control-cards";
-import { BATCH_DIVIDER_SHEET_LAYOUT } from "@magic-vault/shared";
+import { BATCH_DIVIDER_SHEET_LAYOUT, CONTROL_CARD_SHEET_LAYOUT } from "@magic-vault/shared";
 import { cardCornerMarksPath, cardSheetGeometry } from "@magic-vault/shared";
 
 describe("cardSheetGeometry", () => {

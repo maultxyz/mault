@@ -1,9 +1,4 @@
-import {
-  DEFAULT_CALIBRATION,
-  DEFAULT_FEEDER_CALIBRATION,
-  FEED_RETRY_COUNT_MAX,
-  FEED_RETRY_COUNT_MIN,
-} from "@magic-vault/shared";
+import { DEFAULT_CALIBRATION, DEFAULT_FEEDER_CALIBRATION, FEED_RETRY_COUNT_MAX, FEED_RETRY_COUNT_MIN } from "../constants/module-configs.constant";
 import { z } from "zod";
 
 const servoCalibrationSchema = z.object({

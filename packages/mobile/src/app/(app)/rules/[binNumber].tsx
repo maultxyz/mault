@@ -28,6 +28,8 @@ import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { useBinEmptyIntoCollection } from "@/features/rules/api/use-bin-empty-into-collection";
 import { privateTitleIcon } from "@/lib/private-title-icon";
 import { RuleGroupEditor } from "@/features/rules/components/rule-group-editor";
+import { PickListEntries } from "@/features/rules/components/pick-list-entries";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
 import { BinLandingPreview } from "@/features/rules/components/bin-landing-preview";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { RuleGroupSkeleton } from "@/features/rules/components/rule-group-skeleton";
@@ -35,6 +37,7 @@ import { binSchema } from "@/features/rules/lib/bin-schema";
 import { emptyRules, modeLocksBinRules, overflowSourcesFor, overflowTargetsFor } from "@/features/rules/lib/rules";
 import {
   binSetMode,
+  checkedFirstBins,
   formatDecklist,
   getPickListTotals,
   parseDecklist,
@@ -129,6 +132,7 @@ export default function BinEditorScreen() {
   const draftRules = form.watch("rules");
   const draftOverridePriority = form.watch("overridePriority");
   const usesBuilder = useRulesBuilderEnabled();
+  const hasSorterTools = useMobileSorterToolsEnabled();
   const previewBins = useMemo(
     () =>
       bins.map((config) =>
@@ -175,6 +179,9 @@ export default function BinEditorScreen() {
     !modeLocksRules &&
     !isScanOnly &&
     ((isCatchAll && (draftRules?.conditions.length ?? 0) > 0) || (canOverride && isOverride));
+  const ordersOnOwnPage = hasSorterTools && usesBuilder && mode === "rules";
+  const savedCheckOrder = checkedFirstBins(savedBins);
+  const savedCheckPosition = savedCheckOrder.findIndex((candidate) => candidate.binNumber === binNumber) + 1;
   const showsCopies =
     !isCatchAll &&
     !isAutoAssign &&
@@ -431,6 +438,9 @@ export default function BinEditorScreen() {
                     />
                   </ListGroup>
                 ) : null}
+                {hasSorterTools && bin?.pickList && bin.guid ? (
+                  <PickListEntries binGuid={bin.guid} pickList={bin.pickList} disabled={readOnly || isDirty} />
+                ) : null}
                 {resetPickList.isError ? (
                   <Callout tone="destructive" title={t("rules.pickListBin.resetFailed")} error={resetPickList.error} />
                 ) : null}
@@ -539,7 +549,19 @@ export default function BinEditorScreen() {
                 />
               ) : null}
               <ListGroup>
-                {showsPriority ? (
+                {showsPriority && ordersOnOwnPage && savedCheckPosition > 0 && savedCheckOrder.length > 1 ? (
+                  <ListRow
+                    title={t("rules.checkOrder.entry")}
+                    subtitle={isDirty ? t("rules.saveChangesFirst") : undefined}
+                    value={t("rules.checkOrder.position", {
+                      position: savedCheckPosition,
+                      count: savedCheckOrder.length,
+                    })}
+                    disabled={isDirty}
+                    onPress={() => router.push("/rules/check-order")}
+                  />
+                ) : null}
+                {showsPriority && !ordersOnOwnPage ? (
                   <Controller
                     control={form.control}
                     name="overridePriority"

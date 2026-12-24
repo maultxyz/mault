@@ -47,6 +47,8 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { CardSortTestRow } from "@/features/rules/components/card-sort-test-row";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
 import { useAvailableCardTags, useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
@@ -352,6 +354,7 @@ export default function CardDetailScreen() {
     resetOptions: { keepDirtyValues: true },
   });
   const { isDirty, errors } = form.formState;
+  const hasSorterTools = useMobileSorterToolsEnabled();
   const draftFoil = form.watch("foilType");
   const draftStamp = form.watch("stamp");
   const draftCondition = form.watch("condition") as CardCondition;
@@ -1303,6 +1306,18 @@ export default function CardDetailScreen() {
               </CollapsibleSection>
             ) : null}
 
+            {hasSorterTools && !reviewMode && entry && card && collection?.game ? (
+              <CardSortTestRow
+                collection={collection}
+                subject={{
+                  card,
+                  isFoil: draftFoil != null,
+                  foilType: draftFoil,
+                  stamp: draftStamp,
+                  scannedBinNumber: entry.binNumber ?? undefined,
+                }}
+              />
+            ) : null}
           </>
         )}
       </PinnedActionsLayout>

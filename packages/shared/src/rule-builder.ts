@@ -277,7 +277,7 @@ export function binCheckOrder(configs: BinConfig[]): BinCheckStep[] {
   return steps;
 }
 
-function checkedFirstBins(configs: BinConfig[]): BinConfig[] {
+export function checkedFirstBins(configs: BinConfig[]): BinConfig[] {
   return sortOverrideBins(configs).filter(
     (config) =>
       (config.isCatchAll || !config.isDisabled) &&
@@ -298,6 +298,27 @@ export function moveCheckedFirstBin(
   if (index === -1 || targetIndex < 0 || targetIndex >= order.length) return null;
   [order[index], order[targetIndex]] = [order[targetIndex], order[index]];
   return new Map(order.map((orderedBinNumber, position) => [orderedBinNumber, position + 1]));
+}
+
+export function binsWithCheckedFirstMove(
+  configs: BinConfig[],
+  binNumber: number,
+  direction: CheckFirstMoveDirection,
+): BinConfig[] {
+  const priorities = moveCheckedFirstBin(configs, binNumber, direction);
+  if (!priorities) return configs;
+  return configs.map((config) =>
+    priorities.has(config.binNumber)
+      ? { ...config, overridePriority: priorities.get(config.binNumber) ?? null }
+      : config,
+  );
+}
+
+export function binsWithChangedPriority(saved: BinConfig[], draft: BinConfig[]): BinConfig[] {
+  return draft.filter((bin) => {
+    const savedBin = saved.find((candidate) => candidate.binNumber === bin.binNumber);
+    return !!savedBin && (savedBin.overridePriority ?? null) !== (bin.overridePriority ?? null);
+  });
 }
 
 export function previewBinDestinations(

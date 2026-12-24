@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { GradientBurst } from "@/components/ui/gradient-burst";
+import { CalibrationTargetProvider } from "@/features/calibration/api/use-calibration-target";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { PushNotificationSync } from "@/features/push-notifications/components/push-notification-sync";
 import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift-reveal-announcer";
@@ -49,6 +50,7 @@ export default function AppLayout() {
         </View>
       ) : null}
       <View style={{ flex: 1, display: accessLock ? "none" : "flex" }}>
+        <CalibrationTargetProvider>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
           screenLayout={({ route, children }) =>
@@ -77,8 +79,12 @@ export default function AppLayout() {
           <Stack.Screen name="rules/stages" />
           <Stack.Screen name="rules/history" />
           <Stack.Screen name="rules/fill" />
+          <Stack.Screen name="rules/test" />
+          <Stack.Screen name="rules/check-order" />
+          <Stack.Screen name="rules/add-pass" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
+          <Stack.Screen name="machines-overview" />
           <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />
           <Stack.Screen name="whats-new" />
           <Stack.Screen name="background-tasks" />
@@ -150,6 +156,7 @@ export default function AppLayout() {
           <Stack.Screen name="add-card" />
           <Stack.Screen name="quick-add" />
           <Stack.Screen name="storage-labels" />
+          <Stack.Screen name="control-cards" />
           <Stack.Screen name="in-person-trade" />
           <Stack.Screen name="trade-offer-counter/[guid]" />
           <Stack.Screen name="trade/index" />
@@ -164,6 +171,7 @@ export default function AppLayout() {
             options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.background } }}
           />
         </Stack>
+        </CalibrationTargetProvider>
       </View>
       <ScanGiftRevealAnnouncer />
       <StoredCalibrationPrompt />

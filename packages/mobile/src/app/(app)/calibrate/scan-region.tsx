@@ -8,6 +8,7 @@ import {
 import { CAPTURE_TIMING_TYPED_MAX_MS, MATCHES_NEEDED_TYPED_MAX, SCAN_REGION_COVERAGE_MIN } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useNavigation, usePreventRemove } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Linking, ScrollView, View } from "react-native";
 import { useCameraPermission } from "react-native-vision-camera";
@@ -23,10 +24,14 @@ import { useScanSettingsDraft } from "@/features/calibration/api/use-scan-settin
 import { useSorterLedPreview } from "@/features/calibration/api/use-sorter-led-preview";
 import { useSorterLedsEnabled } from "@/features/sorter/api/use-sorter-leds-enabled";
 import { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
+import { useCalibrationLinkedPi } from "@/features/calibration/api/use-calibration-linked-pi";
+import { useLinkedPiCamera } from "@/features/calibration/api/use-linked-pi-camera";
+import { LinkedPiCameraSection } from "@/features/calibration/components/linked-pi-camera-section";
 import { ScanRegionEditor } from "@/features/calibration/components/scan-region-editor";
 import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -42,8 +47,28 @@ export default function CalibrationScanRegionScreen() {
   const colors = useTheme();
   const navigation = useNavigation();
   const sorter = useSorter();
+  const target = useCalibrationTarget();
   const permission = useCameraPermission();
   const draft = useScanSettingsDraft();
+  const linkedPi = useCalibrationLinkedPi();
+  const linkedPiCamera = useLinkedPiCamera(linkedPi);
+  const [focusSaveFailed, setFocusSaveFailed] = useState(false);
+  const isDirty = draft.isDirty || linkedPiCamera.isFocusDirty;
+  const save = async () => {
+    setFocusSaveFailed(false);
+    try {
+      await linkedPiCamera.saveFocus();
+    } catch {
+      setFocusSaveFailed(true);
+      return;
+    }
+    if (draft.isDirty) await draft.save();
+  };
+  const discard = () => {
+    setFocusSaveFailed(false);
+    linkedPiCamera.discardFocus();
+    draft.discard();
+  };
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isSystemBenchmarkEnabled = billing.data?.featureFlags?.systemBenchmark === true;
   const systemBenchmark = useSystemBenchmark();
@@ -52,7 +77,7 @@ export default function CalibrationScanRegionScreen() {
   const pct = (value: number) => Math.round(value * 100);
   const percentLabel = (value: number) => t("calibration.scanRegion.percent", { value: pct(value) });
 
-  usePreventRemove(draft.isDirty && !draft.isSaving, ({ data }) => {
+  usePreventRemove(isDirty && !draft.isSaving, ({ data }) => {
     Alert.alert(t("common.discardTitle"), t("common.discardDescription"), [
       { text: t("common.keepEditing"), style: "cancel" },
       { text: t("common.discard"), style: "destructive", onPress: () => navigation.dispatch(data.action) },
@@ -61,11 +86,18 @@ export default function CalibrationScanRegionScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("calibration.sections.scanRegion.title")} subtitle={sorter.device?.name} onBack={() => router.back()} />
+      <PageHeader title={t("calibration.sections.scanRegion.title")} subtitle={target.device?.name} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}>
         <SettingsSection title={t("calibration.scanRegion.heading")} description={t("calibration.scanRegion.instructions")}>
           <Surface style={{ gap: SPACING.md }}>
-            {permission.hasPermission ? (
+            {linkedPi ? (
+              <LinkedPiCameraSection
+                host={linkedPi}
+                camera={linkedPiCamera}
+                region={draft.region}
+                onRegionChange={draft.setRegion}
+              />
+            ) : permission.hasPermission ? (
               <ScanRegionEditor
                 region={draft.region}
                 onChange={draft.setRegion}
@@ -91,9 +123,11 @@ export default function CalibrationScanRegionScreen() {
                 />
               </>
             )}
-            <AppText size="xs" tone="secondary">
-              {t("calibration.scanRegion.liveDetectionHint")}
-            </AppText>
+            {linkedPi ? null : (
+              <AppText size="xs" tone="secondary">
+                {t("calibration.scanRegion.liveDetectionHint")}
+              </AppText>
+            )}
             <SliderField
               label={t("calibration.scanRegion.size")}
               valueLabel={percentLabel(draft.region.coverage)}
@@ -202,11 +236,11 @@ export default function CalibrationScanRegionScreen() {
         {isSystemBenchmarkEnabled ? <SystemBenchmarkSection benchmark={systemBenchmark} /> : null}
       </ScrollView>
       <SaveBar
-        visible={draft.isDirty}
+        visible={isDirty}
         saving={draft.isSaving}
-        onSave={() => void draft.save()}
-        onDiscard={draft.discard}
-        errorMessage={draft.saveError ? t("calibration.saveFailed") : undefined}
+        onSave={() => void save()}
+        onDiscard={discard}
+        errorMessage={draft.saveError || focusSaveFailed ? t("calibration.saveFailed") : undefined}
       />
     </View>
   );

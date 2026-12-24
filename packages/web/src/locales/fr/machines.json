@@ -115,5 +115,46 @@
       "conditionLabel": "État",
       "autoFeedLabel": "Charger automatiquement la carte suivante"
     }
+  },
+  "overview": {
+    "title": "Toutes les trieuses",
+    "statsHeading": "Aperçu",
+    "loading": "Chargement des trieuses",
+    "stats": {
+      "connected": "Connectées",
+      "sorting": "En tri",
+      "attention": "À vérifier",
+      "offline": "Hors ligne"
+    },
+    "pauseAll": "Tout mettre en pause",
+    "resumeAll": "Tout reprendre",
+    "resumeAllHint": "Tout reprendre ignore les trieuses à vérifier. Ouvre-les pour voir quoi faire.",
+    "commandSent": "Envoyé à toutes les trieuses",
+    "commandFailed": "Pas de réponse de {{names}}",
+    "searchPlaceholder": "Rechercher des trieuses",
+    "connectedHeading": "Connectées ({{count}})",
+    "offlineHeading": "Non connectées ({{count}})",
+    "connectedElsewhere": "Connectée sur un autre appareil",
+    "notConnected": "Non connectée",
+    "cardsSorted_one": "{{formattedCount}} carte triée",
+    "cardsSorted_other": "{{formattedCount}} cartes triées",
+    "lastSeen": "vue le {{date}}",
+    "noResultsTitle": "Aucune trieuse correspondante",
+    "noResultsDescription": "Essaie un autre terme de recherche",
+    "emptyTitle": "Aucune trieuse pour l'instant",
+    "emptyDescription": "Connecte une trieuse une fois et elle reste listée ici.",
+    "loadFailed": "Impossible de charger les trieuses",
+    "alerts": "Alertes récentes",
+    "noAlerts": "Aucune alerte",
+    "noAlertsDescription": "Bourrages, erreurs, redémarrages et pertes de connexion apparaissent ici.",
+    "alertsLoadFailed": "Impossible de charger les alertes",
+    "alertTypes": {
+      "jam": "Bourrage",
+      "error": "Erreur",
+      "timeout": "Délai dépassé",
+      "restart": "Redémarrage",
+      "feeder_empty": "Chargeur vide",
+      "offline": "Hors ligne"
+    }
   }
 }

@@ -7,11 +7,13 @@ import type {
   ModuleConfig,
   ScanRegion,
   ServoCalibration,
+  Device,
   FeederTestFormValues,
   FeederTestResult,
   SystemBenchmarkReport,
   SystemBenchmarkStageKey,
 } from "@magic-vault/shared";
+import type { ReactNode } from "react";
 import type { IconName } from "@/lib/interfaces/ui";
 import type { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
 
@@ -132,6 +134,7 @@ export interface CalibrationState {
   configs: ModuleConfig[];
   isLoading: boolean;
   canCalibrate: boolean;
+  isOffline: boolean;
   isReady: boolean;
   active: ActivePositions;
   sliderValues: Partial<Record<SliderKey, number>>;
@@ -163,6 +166,36 @@ export interface CalibrationState {
   discard: () => void;
 }
 
+export interface CalibrationTarget {
+  device: Device | null;
+  isOffline: boolean;
+  startOffline: (deviceGuid: string) => void;
+  stopOffline: () => void;
+  updateDevice: (device: Device) => void;
+}
+
+export interface CalibrationTargetProviderProps {
+  children: ReactNode;
+}
+
+export type CalibrationHistoryKind = "modules" | "feeder";
+
+export interface CalibrationHistoryDetail {
+  label: string;
+  value: string;
+}
+
+export interface CalibrationHistoryCard {
+  guid: string;
+  title: string;
+  createdAt: string;
+  details: CalibrationHistoryDetail[];
+}
+
+export interface SavedCalibrationSectionProps {
+  device: Device;
+}
+
 export interface FeederSpeedAnchor {
   center: number;
   speed: number;
@@ -176,6 +209,7 @@ export interface ServoControlProps {
   activePosition: string | null | undefined;
   calibration: ServoCalibration | undefined;
   canCalibrate: boolean;
+  canTest: boolean;
   isTesting: boolean;
   showRaw: boolean;
   onControl: (module: number, servo: ServoName, position: string) => void;
@@ -241,6 +275,18 @@ export interface BinSizePickerProps {
   height: number | undefined;
   onChange: (binNumber: number, height: number) => void;
   onValidityChange: (binNumber: number, isValid: boolean) => void;
+}
+
+export interface LatestValueSender<T> {
+  schedule: (value: T) => void;
+  sendNow: (value: T) => Promise<void>;
+}
+
+export interface ScanRegionDragSurfaceProps {
+  region: ScanRegion;
+  onChange: (region: ScanRegion) => void;
+  aspectRatio: number;
+  children: ReactNode;
 }
 
 export interface ScanRegionEditorProps {

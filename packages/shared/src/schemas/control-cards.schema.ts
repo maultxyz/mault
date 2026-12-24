@@ -1,10 +1,10 @@
-import { formValidationMessage } from "@magic-vault/shared";
 import { z } from "zod";
 import {
   CONTROL_CARD_STYLES,
   CONTROL_CARD_TITLE_MAX_LENGTH,
   CONTROL_CARD_TOGGLE_VALUES,
-} from "@/lib/constants/control-cards";
+} from "../constants/control-cards.constant";
+import { formValidationMessage } from "../form-validation";
 
 export const controlCardSchema = z.object({
   style: z.enum(CONTROL_CARD_STYLES),

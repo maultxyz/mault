@@ -40,11 +40,8 @@
   "binConfigPanel": {
     "overflowLabel": "When full, overflow to",
     "overflowNone": "Don't overflow",
-
     "emptyIntoCollectionLabel": "When emptied, move cards to",
-
     "emptyIntoCollectionDescription": "Cards stay in the scanned collection while they sit in this bin, so copy counts keep working. When you empty the bin they move to this collection.",
-
     "emptyIntoCollectionNone": "Keep in collection",
     "overflowDescription": "When this bin is full or at its copy limit, cards that match it go to the bin you pick instead of pausing the scan. Only bins without rules of their own can be picked, and a bin can't have its own rules while it's an overflow.",
     "overflowNoOptions": "No free bins. Clear a bin's rules to use it as an overflow.",
@@ -197,9 +194,7 @@
       "resortModeFailed": "Failed to update re-sort",
       "cardsStored_one": "Stored {{count}} card",
       "cardsStored_other": "Stored {{count}} cards",
-
       "cardsMovedToCollection_one": "Moved {{count}} card to the collection",
-
       "cardsMovedToCollection_other": "Moved {{count}} cards to the collection",
       "matchGamesFailed": "Failed to update games",
       "fillLocationsFailed": "Failed to update storage locations",
@@ -672,7 +667,13 @@
       "positionLabel": "Order among bins checked first",
       "position": "{{position}} of {{count}}",
       "earlier": "Check earlier",
-      "later": "Check later"
+      "later": "Check later",
+      "orderTitle": "Bins checked first",
+      "orderHint": "A card that matches more than one of these bins goes to the one highest in the list.",
+      "orderEntry": "Order of bins checked first",
+      "moved": "{{bin}} is now {{position}} of {{count}}",
+      "earlierBin": "Check {{bin}} earlier",
+      "laterBin": "Check {{bin}} later"
     },
     "preview": {
       "title": "Your recent cards",
@@ -777,7 +778,8 @@
     "removeDeleteRules": "Also delete this pass's rules",
     "removeDeleteRulesHelp": "Off keeps them as the preset \"{{name}}\".",
     "removeUsedElsewhere": "Its rules are kept, because the preset \"{{name}}\" is used elsewhere.",
-    "removeConfirm": "Remove pass"
+    "removeConfirm": "Remove pass",
+    "addHint": "Add a pass to run the cards through a second time with different rules."
   },
   "orderSortPanel": {
     "heading": "TCGplayer RI order",

@@ -934,7 +934,21 @@
       "inUse": "In use on another device"
     },
     "showCommLog": "Show communication log",
-    "hideCommLog": "Hide communication log"
+    "hideCommLog": "Hide communication log",
+    "firmwareOutdated": {
+      "title": "Firmware update available",
+      "description": "This sorter runs firmware v{{version}}. The latest is v{{latest}}. To update it, plug the sorter into a computer with USB and open Mault there."
+    },
+    "channelLayout": {
+      "title": "This sorter uses the old wiring layout",
+      "description": "The old layout stops at 3 modules. Rewire module 1 to start at channel 0, then switch to the standard layout.",
+      "action": "Switch layout",
+      "confirmTitle": "Switch to the standard layout?",
+      "confirmDescription": "Only do this after rewiring module 1 to start at PCA9685 channel 0 (module 2 at 3, module 3 at 6, the feeder right after the last module). Until then the servos move on the wrong channels. You can't go back to the old layout.",
+      "confirm": "I've rewired it, switch",
+      "done": "Switched to the standard layout",
+      "failed": "Couldn't switch the layout"
+    }
   },
   "retractCard": {
     "failedTitle": "Couldn't retract the card",
@@ -2010,7 +2024,11 @@
       "foundAll_one": "{{count}} copy pulled",
       "foundAll_other": "{{count}} copies pulled",
       "resetFailed": "Couldn't reset the progress",
-      "reset": "Reset progress"
+      "reset": "Reset progress",
+      "entryCount": "{{found}}/{{total}}",
+      "increase": "Mark another {{name}} as found",
+      "decrease": "Mark one less {{name}} as found",
+      "adjustFailed": "Couldn't update the pick list. Try again."
     },
     "fill": {
       "title": "Bin contents",
@@ -2512,7 +2530,9 @@
         "description": "Cards matching this bin go here even when an earlier bin also matches. Use it to pull out special cards before the rest is sorted."
       },
       "preview_one": "{{count}} of your last {{total}} cards would land here",
-      "preview_other": "{{count}} of your last {{total}} cards would land here"
+      "preview_other": "{{count}} of your last {{total}} cards would land here",
+      "previewNone": "None of your last {{total}} cards would land here.",
+      "previewMore": "and {{count}} more"
     },
     "gameBins": {
       "title": "Game bins",
@@ -2525,6 +2545,90 @@
       "noGames": "Assign a game to at least one bin to start sorting.",
       "noCatchAll": "Pick a bin for every other game, or cards from unassigned games have nowhere to go.",
       "saveFailed": "Couldn't save the game bins."
+    },
+    "sortTest": {
+      "open": "Test a card",
+      "openHint": "See which bin a card goes to and why.",
+      "choose": "Choose a card to test",
+      "exampleHint": "Shows why this card lands here",
+      "title": "Test sort",
+      "cardButton": "Test sorting rules",
+      "cardDescription": "This card runs through {{name}}, the same way the scanner would sort it now. Nothing is saved and the sorter doesn't move.",
+      "searchDescription": "Search for a card or pick a random one, and it runs through {{name}} the same way the scanner would sort it. Nothing is saved and the sorter doesn't move.",
+      "randomCard": "Random card",
+      "searchAgain": "Search for a card",
+      "noBin": "No bin",
+      "catchAllBin": "Bin {{number}} (catch-all)",
+      "loadFailed": "Couldn't load a random card",
+      "noCardsTitle": "No cards synced",
+      "noCardsDescription": "This game has no cards in the database yet.",
+      "rulesChecked": "Rules checked",
+      "matched": "Matches",
+      "notMatched": "No match",
+      "override": "Override",
+      "allMustMatch": "All of these",
+      "anyMustMatch": "Any of these",
+      "cardValue": "This card: {{value}}",
+      "noValue": "nothing",
+      "resultAnnouncement": "{{name}} goes to {{bin}}",
+      "scannedTo": "When it was scanned, this card also went to {{bin}}.",
+      "scannedElsewhere": "When it was scanned, this card went to {{scanned}}, not {{tested}}. The preset may have changed since then, or a full bin, overflow or pick list sent it elsewhere. This test doesn't look at how full the bins are.",
+      "reasons": {
+        "rules": "Bin {{bin}}'s rules match this card, and it's the first bin that does.",
+        "override": "Bin {{bin}} is an override bin and its rules match, so it wins over other matching bins.",
+        "catchAllRules": "The catch-all's own rules match this card.",
+        "noRuleMatched": "No bin's rules match this card, so it goes to the catch-all.",
+        "overflow": "Bin {{matched}} matches, and its cards overflow into bin {{bin}}.",
+        "pickList": "{{name}} is on bin {{bin}}'s pick list.",
+        "autoAssign": "Auto-detect sorting gives this card's value its own bin: bin {{bin}}.",
+        "scanOnly": "Scan only sends every identified card to bin {{bin}}.",
+        "chaos": "Chaos sort fills bins in turn, so this card goes to bin {{bin}}.",
+        "alphabet": "Names starting with {{letter}} go to bin {{bin}} in this pass.",
+        "alphabetCatchAll": "This name isn't in the current letters, so it goes to the catch-all.",
+        "repack": "Build repacks puts this card in a pack in bin {{bin}}.",
+        "noBin": "No bin takes this card. Add a catch-all so cards like this have somewhere to go.",
+        "orderSort": "RI order sends this card to bin {{bin}} in this pass."
+      }
+    },
+    "passes": {
+      "add": "Sort again",
+      "addTitle": "Add pass {{number}}",
+      "addDescription": "After the previous pass, empty the bins, put cards back in the feeder and sort them again with the rules of pass {{number}}.",
+      "addConfirm": "Add pass {{number}}",
+      "presetName": "{{name}}, pass {{number}}",
+      "sourceLabel": "Rules for the new pass",
+      "sources": {
+        "empty": {
+          "label": "Start empty",
+          "description": "Begin with no rules and build them for this pass."
+        },
+        "copy": {
+          "label": "Copy this pass",
+          "description": "Start from a copy of the rules you are looking at, then change them."
+        },
+        "existing": {
+          "label": "Use a preset",
+          "description": "Use the rules of a preset you already have. Changes to it apply everywhere it is used."
+        }
+      },
+      "existingLabel": "Preset",
+      "existingRequired": "Choose a preset.",
+      "hint": "Add a pass to run the cards through a second time with different rules.",
+      "added": "Pass {{number}} added. Switch to it on this page when the bins are empty, then set up its rules.",
+      "failed": "Couldn't add the pass."
+    },
+    "checkOrder": {
+      "title": "Bins checked first",
+      "hint": "A card that matches more than one of these bins goes to the one highest in the list.",
+      "entry": "Order of bins checked first",
+      "empty": "Fewer than two bins are checked first, so there is no order to change.",
+      "position": "{{position}} of {{count}}",
+      "saved": "Order saved",
+      "failed": "Couldn't save the order. Some bins may have changed already.",
+      "moved": "{{bin}} is now {{position}} of {{count}}",
+      "earlier": "Check {{bin}} earlier",
+      "later": "Check {{bin}} later",
+      "catchAllRules": "Bin {{number}} (catch-all rules)"
     }
   },
   "calibration": {
@@ -3050,6 +3154,83 @@
       "pushTestUnsupported": "This firmware doesn't support push tests. Update the sorter firmware.",
       "noResponse": "No response from sorter.",
       "saveFailed": "Couldn't save this step. Check that you're online, then try again."
+    },
+    "offline": {
+      "start": "Calibrate without a sorter",
+      "startDescription": "Edit a sorter's saved calibration while it isn't connected",
+      "activeTitle": "Calibrating without a sorter",
+      "activeDescription": "Nothing moves while you adjust, so you can't check these positions. Saved values are sent to the sorter the next time it connects.",
+      "changeSorter": "Choose another sorter",
+      "chooseSorter": "Which sorter?",
+      "stop": "Stop calibrating without a sorter",
+      "warningTitle": "Calibrate without a sorter?",
+      "warningDescription": "The servos don't move while you adjust, so you can't see whether a position is right. A wrong position can drive a servo into its end stop the next time the sorter runs, which can strip the servo and jam cards. Saved values are sent to the sorter the next time it connects.",
+      "accept": "I understand, continue"
+    },
+    "saved": {
+      "title": "Saved calibration",
+      "history": "Calibration history",
+      "historyDescription": "Go back to earlier servo and feeder values",
+      "copy": "Copy as text",
+      "copyDescription": "Paste it into a message when you ask for help",
+      "copied": "Calibration copied",
+      "copyFailed": "Couldn't copy the calibration",
+      "export": "Export to a file",
+      "exportDescription": "Keep a backup or move it to another sorter",
+      "exportFailed": "Couldn't export the calibration",
+      "import": "Import from a file",
+      "importRowDescription": "Replaces this sorter's calibration",
+      "importing": "Importing…",
+      "importInvalid": "That file isn't a valid calibration export",
+      "importTitle": "Replace this calibration?",
+      "importDescription_one": "The servo positions, feeder settings and bin layout of {{name}} are replaced by the file, which is for {{count}} module. If the sorter has more modules now, their rules and calibration are removed.",
+      "importDescription_other": "The servo positions, feeder settings and bin layout of {{name}} are replaced by the file, which is for {{count}} modules. If the sorter has more modules now, their rules and calibration are removed.",
+      "importConfirm": "Replace",
+      "imported": "Calibration imported",
+      "importFailed": "Couldn't import the whole calibration"
+    },
+    "history": {
+      "kinds": {
+        "modules": "Modules",
+        "feeder": "Feeder"
+      },
+      "paddleOpenDelay": "Paddle open delay",
+      "pusherHoldDuration": "Pusher hold time",
+      "paddleCloseDelay": "Paddle close delay",
+      "duration": "Timeout",
+      "pulse": "Pulse",
+      "pause": "Pause",
+      "settle": "Final detection delay",
+      "rollBack": "Roll back",
+      "emptyTitle": "No earlier values",
+      "emptyDescription": "A version is saved each time the calibration changes.",
+      "loadFailed": "Couldn't load the history",
+      "revert": "Restore these values",
+      "revertLabel": "Restore {{part}} from {{date}}",
+      "revertTitle": "Restore these values?",
+      "revertDescription": "{{part}} goes back to how it was saved on {{date}}. A connected sorter gets the values right away.",
+      "reverted": "Calibration restored",
+      "revertFailed": "Couldn't restore those values"
+    },
+    "linkedPi": {
+      "heading": "Raspberry Pi camera",
+      "description": "This sorter's camera is on {{name}}. Drag the box onto the card and set the camera so the text is sharp.",
+      "imageLabel": "Live view from {{name}}",
+      "loading": "Connecting to the camera",
+      "updateRequiredTitle": "{{name}} needs an update",
+      "updateRequired": "Update it on the Raspberry Pis settings page to calibrate its camera here.",
+      "offlineTitle": "{{name}} is offline",
+      "offline": "Turn it on and connect it to calibrate its camera.",
+      "openRaspberryPis": "Open Raspberry Pis",
+      "unavailable": "The camera on {{name}} didn't answer.",
+      "camera": "Camera",
+      "zoom": "Zoom",
+      "zoomHint": "Zoom is saved as soon as you change it.",
+      "autoFocus": "Autofocus",
+      "autoFocusHint": "Turn it off to set the focus yourself. A fixed focus is steadier for scanning.",
+      "focus": "Focus",
+      "controlFailed": "The camera didn't accept that change",
+      "scanRunning": "Zoom and focus are locked while {{name}} is scanning."
     }
   },
   "storage": {
@@ -8499,6 +8680,47 @@
         "conditionLabel": "Condition",
         "autoFeedLabel": "Feed the next card automatically"
       }
+    },
+    "overview": {
+      "title": "All sorters",
+      "stats": {
+        "connected": "Connected",
+        "sorting": "Sorting now",
+        "attention": "Needs attention",
+        "offline": "Offline"
+      },
+      "pauseAll": "Pause all",
+      "resumeAll": "Resume all",
+      "resumeAllHint": "Resume all skips sorters that need attention. Open those to see what to do.",
+      "commandSent": "Sent to every sorter",
+      "commandFailed": "No answer from {{names}}",
+      "searchPlaceholder": "Search sorters",
+      "connectedHeading": "Connected ({{count}})",
+      "offlineHeading": "Not connected ({{count}})",
+      "connectedToThisPhone": "Connected to this phone",
+      "connectedElsewhere": "Connected on another device",
+      "notConnected": "Not connected",
+      "cardsSorted_one": "{{formattedCount}} card sorted",
+      "cardsSorted_other": "{{formattedCount}} cards sorted",
+      "lastSeen": "last seen {{date}}",
+      "noResultsTitle": "No matching sorters",
+      "noResultsDescription": "Try a different search term",
+      "emptyTitle": "No sorters yet",
+      "emptyDescription": "Connect a sorter once and it stays listed here.",
+      "loadFailed": "Couldn't load the sorters",
+      "alerts": "Recent alerts",
+      "noAlerts": "No alerts",
+      "noAlertsDescription": "Jams, errors, restarts and lost connections show up here.",
+      "alertsLoadFailed": "Couldn't load the alerts",
+      "showMoreAlerts": "Show more alerts",
+      "alertTypes": {
+        "jam": "Jam",
+        "error": "Error",
+        "timeout": "Timeout",
+        "restart": "Restart",
+        "feeder_empty": "Feeder empty",
+        "offline": "Offline"
+      }
     }
   },
   "featureHighlights": {
@@ -9204,5 +9426,94 @@
     "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
     "failedAnnouncement": "Couldn't add {{name}}",
     "undoneAnnouncement": "Removed {{name}} again"
+  },
+  "controlCards": {
+    "openPage": "Print control cards",
+    "added": "Card added to the sheet",
+    "form": {
+      "style": "Card style",
+      "styles": {
+        "illustrated": "Illustrated",
+        "plain": "Plain"
+      },
+      "title": "New control card",
+      "description": "Pick what the card changes. Anything left on No change stays as it is.",
+      "cardTitle": "Label",
+      "cardTitlePlaceholder": "For example: Trade binder, LP",
+      "collection": "Collection",
+      "preset": "Rule preset",
+      "foil": "Foil type",
+      "set": "Set",
+      "condition": "Condition",
+      "autoFeed": "Auto-feed",
+      "allowDuplicates": "Allow duplicates",
+      "pauseScanner": "Pause scanning after this card",
+      "endBatch": "Batch separator: goes into the last card's bin",
+      "add": "Add to sheet",
+      "unchanged": "No change",
+      "toggle": {
+        "unchanged": "No change",
+        "on": "On",
+        "off": "Off"
+      },
+      "anyFoil": "Foil",
+      "searchSets": "Search sets"
+    },
+    "sheet": {
+      "title_one": "Print sheet ({{count}} card)",
+      "title_other": "Print sheet ({{count}} cards)",
+      "emptyTitle": "No control cards yet",
+      "emptyDescription": "Cards you add are listed here, ready to print."
+    },
+    "tile": {
+      "defaultTitle": "Control card",
+      "remove": "Remove {{name}}"
+    },
+    "page": {
+      "title": "Control cards",
+      "subtitle": "Cards that change settings mid-run",
+      "description": "Feed one of these through the sorter to switch settings mid-run. It goes where unmatched cards go and is never saved to a collection. A batch separator goes into the same bin as the last sorted card instead, so you can see where each batch ends.",
+      "printTipTitle": "Before you print",
+      "printTip": "Print on Letter cardstock at 100% scale (Actual size) with margins set to None. Each page holds 9 cards. Cut along the corner marks and keep the QR code flat and free of glare."
+    },
+    "illustrated": {
+      "typeLines": {
+        "sorcery": "Sorcery",
+        "instant": "Instant",
+        "enchantment": "Enchantment",
+        "artifact": "Artifact",
+        "creature": "Creature"
+      },
+      "names": {
+        "collection": "Portal to {{name}}",
+        "preset": "Rite of {{name}}",
+        "foil": "{{type}} Shimmer",
+        "notFoil": "Not Foil",
+        "set": "Seeker of {{name}}",
+        "anySet": "Wanderer of Every Set",
+        "condition": "Appraiser of {{condition}}",
+        "autoFeedOn": "Auto Feed the Swarm",
+        "autoFeedOff": "Autofeed Blocker",
+        "duplicatesOn": "Angelic Duplicates",
+        "duplicatesOff": "Duplicate Blocker",
+        "endBatch": "Line in the Sand",
+        "pause": "Sorter's Respite"
+      },
+      "rules": {
+        "collection": "Target Mault instance now sorts into the {{name}} collection.",
+        "preset": "Target Mault instance now follows the {{name}} rule preset.",
+        "foil": "Change target Foil Setting in target Mault instance to “{{type}}”.",
+        "notFoil": "Change target Foil Setting in target Mault instance to “Not Foil”.",
+        "set": "Target Mault instance only searches {{name}} for matches.",
+        "anySet": "Target Mault instance searches every set for matches.",
+        "condition": "Set the condition of target Mault instance to {{condition}}.",
+        "autoFeedOn": "Set your Auto Feed to true.",
+        "autoFeedOff": "Turn auto feed off on target Mault instance.",
+        "duplicatesOn": "Target Mault instance allows duplicates.",
+        "duplicatesOff": "Target Mault instance loses the ability to scan duplicates.",
+        "endBatch": "Mark the end of a batch. This card follows the last sorted card into its bin.",
+        "pause": "Tap target Mault instance. It doesn't untap until you resume scanning."
+      }
+    }
   }
 }

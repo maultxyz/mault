@@ -4,6 +4,7 @@ import {
   cardSearchScopeParams,
   type CardSearchPage,
   type CardSearchScope,
+  type PlayingCard,
   type Result,
 } from "@magic-vault/shared";
 import { apiGet, unwrap } from "@/lib/api/client";
@@ -22,3 +23,8 @@ export const cardSearchQueryOptions = (query: string, scope: CardSearchScope, la
     enabled: query.trim().length >= CATALOG_SEARCH_MIN_QUERY_LENGTH,
     staleTime: 60_000,
   });
+
+export function randomSampleCards(gameKey: string, lang: string, count: number): Promise<PlayingCard[]> {
+  const params = new URLSearchParams({ gameKey, lang, count: String(count) });
+  return unwrap(apiGet<Result<PlayingCard[]>>(`/api/cards/random-sample?${params}`));
+}

@@ -13,6 +13,7 @@ import type {
   SortTestGroupCheck,
   SortTestInput,
   SortTestReason,
+  SortTestReasonMessage,
 } from "./interfaces/sort-test.interface";
 
 export function checkRuleGroup(
@@ -99,4 +100,26 @@ export function explainSortTest({
     pickListEntryName: pickListMatch?.entry.name ?? null,
     binChecks,
   };
+}
+
+export function sortTestReasonMessage(explanation: SortTestExplanation): SortTestReasonMessage {
+  const bin = explanation.binNumber ?? 0;
+  switch (explanation.reason) {
+    case "overflow":
+      return { key: "overflow", values: { matched: explanation.matchedBinNumber ?? 0, bin } };
+    case "pickList":
+      return { key: "pickList", values: { name: explanation.pickListEntryName ?? "", bin } };
+    case "alphabet":
+      return explanation.alphabetLetter
+        ? { key: "alphabet", values: { letter: explanation.alphabetLetter, bin } }
+        : { key: "alphabetCatchAll", values: { bin } };
+    default:
+      return { key: explanation.reason, values: { bin } };
+  }
+}
+
+export function sortTestCardValueText(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  if (Array.isArray(value)) return value.length > 0 ? value.join(", ") : null;
+  return String(value);
 }

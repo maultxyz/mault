@@ -64,6 +64,7 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
               activePosition={state.active[key]}
               calibration={calibration}
               canCalibrate={state.canCalibrate}
+              canTest={state.canCalibrate && !state.isOffline}
               isTesting={state.testingServos[key] ?? false}
               showRaw={showRaw}
               onControl={state.handleControl}

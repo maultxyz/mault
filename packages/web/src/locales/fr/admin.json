@@ -1514,6 +1514,10 @@
       "mobileScanTools": {
         "name": "Outils de scan et de cartes sur téléphone",
         "description": "Application mobile et web mobile : statistiques de session en direct avec un résumé, niveaux des bacs pendant le scan et ajout rapide. L'application mobile reçoit aussi un avertissement quand beaucoup de cartes ne sont pas reconnues, le choix de photos pour le scan par lot, une étape après l'export, la correction des lignes d'import, les boutons précédent et suivant sur les détails d'une carte, plus d'actions à l'appui long et l'impression d'étiquettes de rangement. Marquer le dernier scan demande aussi cette fonctionnalité."
+      },
+      "mobileSorterTools": {
+        "name": "Outils de trieuse sur téléphone",
+        "description": "Application mobile et web mobile : tester les règles de tri avec une carte, ordonner les bacs vérifiés en premier, trier à nouveau avec une autre passe, et rechercher, compter et mettre en pause toutes les machines à la fois avec des alertes sur l'état des trieuses. L'application mobile reçoit aussi des cartes d'exemple pour un bac, la progression par carte des listes de prélèvement, l'historique de calibration, la copie et l'import de la calibration, la modification de la calibration sans trieuse connectée, les avis de firmware et de disposition des canaux, la calibration de la caméra des Raspberry Pi et l'impression des cartes de contrôle. La calibration de la caméra des Raspberry Pi demande aussi sa propre option. Trier à nouveau demande aussi la fonctionnalité des passes."
       }
     },
     "rolloutAge": {

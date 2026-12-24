@@ -1,4 +1,5 @@
-import type { MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus } from "@magic-vault/shared";
+import type {
+  DeviceAlert, MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus } from "@magic-vault/shared";
 
 export interface MachinePanelProps {
   machine: MachineStatus;
@@ -7,6 +8,27 @@ export interface MachinePanelProps {
 export interface MachineCameraFrameState {
   imageUrl: string | null;
   isConnecting: boolean;
+}
+
+export interface MachinesCommandVariables {
+  targets: MachinesPageEntry[];
+  command: MachineCommand;
+}
+
+export interface FleetAlertListProps {
+  alerts: DeviceAlert[];
+}
+
+export interface MachinesOverviewRow {
+  id: string;
+  name: string;
+  detail: string;
+  to: string | null;
+}
+
+export interface MachinesOverviewSectionProps {
+  heading: string;
+  rows: MachinesOverviewRow[];
 }
 
 export interface MachineCommandVariables {

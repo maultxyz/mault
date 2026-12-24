@@ -1514,6 +1514,10 @@
       "mobileScanTools": {
         "name": "Phone scan and card tools",
         "description": "Phone app and mobile web: live session stats with a session summary, bin levels while scanning and quick add. The phone app also gets a warning when many cards don't match, choosing photos in batch scan, a next step after exporting, fixing import rows, previous and next on card details, more long-press actions and storage label printing. Marking the last scan also needs that feature on."
+      },
+      "mobileSorterTools": {
+        "name": "Phone sorter tools",
+        "description": "Phone app and mobile web: testing sorting rules with a card, ordering the bins checked first, sorting again with another pass, and searching, counting and pausing every machine at once with sorter health alerts. The phone app also gets example cards for a bin, pick list progress per card, calibration history, copying and importing calibration, editing calibration without a connected sorter, firmware and channel layout notices, Raspberry Pi camera calibration and printing control cards. Raspberry Pi camera calibration also needs its own flag. Sorting again also needs Sorting passes on."
       }
     },
     "rolloutAge": {

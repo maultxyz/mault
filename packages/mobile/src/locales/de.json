@@ -934,7 +934,21 @@
       "inUse": "Auf einem anderen Gerät in Verwendung"
     },
     "showCommLog": "Kommunikationsprotokoll anzeigen",
-    "hideCommLog": "Kommunikationsprotokoll ausblenden"
+    "hideCommLog": "Kommunikationsprotokoll ausblenden",
+    "firmwareOutdated": {
+      "title": "Firmware-Update verfügbar",
+      "description": "Dieser Sortierer läuft mit Firmware v{{version}}. Die neueste ist v{{latest}}. Schließ den Sortierer zum Aktualisieren per USB an einen Computer an und öffne dort Mault."
+    },
+    "channelLayout": {
+      "title": "Dieser Sortierer nutzt die alte Verkabelung",
+      "description": "Die alte Anordnung endet bei 3 Modulen. Verkable Modul 1 ab Kanal 0 neu und wechsle dann zur Standardanordnung.",
+      "action": "Anordnung wechseln",
+      "confirmTitle": "Zur Standardanordnung wechseln?",
+      "confirmDescription": "Mach das erst, wenn Modul 1 am PCA9685 bei Kanal 0 beginnt (Modul 2 bei 3, Modul 3 bei 6, die Zuführung direkt nach dem letzten Modul). Bis dahin bewegen sich die Servos auf den falschen Kanälen. Zur alten Anordnung kannst du nicht zurück.",
+      "confirm": "Neu verkabelt, wechseln",
+      "done": "Zur Standardanordnung gewechselt",
+      "failed": "Die Anordnung konnte nicht gewechselt werden"
+    }
   },
   "retractCard": {
     "failedTitle": "Karte konnte nicht zurückgezogen werden",
@@ -2010,7 +2024,11 @@
       "foundAll_one": "{{count}} Kopie gezogen",
       "foundAll_other": "{{count}} Kopien gezogen",
       "resetFailed": "Der Fortschritt konnte nicht zurückgesetzt werden",
-      "reset": "Fortschritt zurücksetzen"
+      "reset": "Fortschritt zurücksetzen",
+      "entryCount": "{{found}}/{{total}}",
+      "increase": "Eine weitere {{name}} als gefunden markieren",
+      "decrease": "Eine {{name}} weniger als gefunden markieren",
+      "adjustFailed": "Die Pickliste konnte nicht aktualisiert werden. Versuche es noch einmal."
     },
     "fill": {
       "title": "Fachinhalt",
@@ -2512,7 +2530,9 @@
         "description": "Karten, die zu diesem Fach passen, landen hier, auch wenn ein früheres Fach ebenfalls passt. So ziehst du besondere Karten heraus, bevor der Rest sortiert wird."
       },
       "preview_one": "{{count}} deiner letzten {{total}} Karten würde hier landen",
-      "preview_other": "{{count}} deiner letzten {{total}} Karten würden hier landen"
+      "preview_other": "{{count}} deiner letzten {{total}} Karten würden hier landen",
+      "previewNone": "Keine deiner letzten {{total}} Karten würde hier landen.",
+      "previewMore": "und {{count}} weitere"
     },
     "gameBins": {
       "title": "Spielfächer",
@@ -2525,6 +2545,90 @@
       "noGames": "Weise mindestens einem Fach ein Spiel zu, um mit dem Sortieren zu beginnen.",
       "noCatchAll": "Wähle ein Fach für alle anderen Spiele, sonst haben Karten aus nicht zugewiesenen Spielen kein Ziel.",
       "saveFailed": "Die Spielfächer konnten nicht gespeichert werden."
+    },
+    "sortTest": {
+      "open": "Karte testen",
+      "openHint": "Sieh, in welches Fach eine Karte kommt und warum.",
+      "choose": "Karte zum Testen wählen",
+      "exampleHint": "Zeigt, warum diese Karte hier landet",
+      "title": "Sortierung testen",
+      "cardButton": "Sortierregeln testen",
+      "cardDescription": "Diese Karte durchläuft {{name}} so, wie der Scanner sie jetzt sortieren würde. Es wird nichts gespeichert und der Sortierer bewegt sich nicht.",
+      "searchDescription": "Suche eine Karte oder nimm eine zufällige. Sie läuft durch {{name}}, so wie der Scanner sie sortieren würde. Nichts wird gespeichert und der Sortierer bewegt sich nicht.",
+      "randomCard": "Zufällige Karte",
+      "searchAgain": "Karte suchen",
+      "noBin": "Kein Fach",
+      "catchAllBin": "Fach {{number}} (Auffangfach)",
+      "loadFailed": "Zufällige Karte konnte nicht geladen werden",
+      "noCardsTitle": "Keine Karten synchronisiert",
+      "noCardsDescription": "Für dieses Spiel sind noch keine Karten in der Datenbank.",
+      "rulesChecked": "Geprüfte Regeln",
+      "matched": "Passt",
+      "notMatched": "Passt nicht",
+      "override": "Vorrang",
+      "allMustMatch": "Alle davon",
+      "anyMustMatch": "Eine davon",
+      "cardValue": "Diese Karte: {{value}}",
+      "noValue": "nichts",
+      "resultAnnouncement": "{{name}} kommt in {{bin}}",
+      "scannedTo": "Beim Scannen kam diese Karte ebenfalls in {{bin}}.",
+      "scannedElsewhere": "Beim Scannen kam diese Karte in {{scanned}}, nicht in {{tested}}. Die Vorlage hat sich seitdem vielleicht geändert, oder ein volles Fach, ein Überlauf oder eine Suchliste hat sie umgeleitet. Dieser Test berücksichtigt nicht, wie voll die Fächer sind.",
+      "reasons": {
+        "rules": "Die Regeln von Fach {{bin}} passen auf diese Karte, und es ist das erste Fach, das passt.",
+        "override": "Fach {{bin}} hat Vorrang und seine Regeln passen, daher gewinnt es gegen andere passende Fächer.",
+        "catchAllRules": "Die eigenen Regeln des Auffangfachs passen auf diese Karte.",
+        "noRuleMatched": "Keine Fachregeln passen auf diese Karte, daher kommt sie ins Auffangfach.",
+        "overflow": "Fach {{matched}} passt, und seine Karten laufen in Fach {{bin}} über.",
+        "pickList": "{{name}} steht auf der Pickliste von Fach {{bin}}.",
+        "autoAssign": "Die automatische Erkennung gibt dem Wert dieser Karte ein eigenes Fach: Fach {{bin}}.",
+        "scanOnly": "Bei „Nur Scannen“ kommt jede erkannte Karte in Fach {{bin}}.",
+        "chaos": "Die Chaos-Sortierung füllt die Fächer der Reihe nach, daher kommt diese Karte in Fach {{bin}}.",
+        "alphabet": "Namen, die mit {{letter}} beginnen, kommen in diesem Durchgang in Fach {{bin}}.",
+        "alphabetCatchAll": "Dieser Name gehört nicht zu den aktuellen Buchstaben, daher kommt er ins Auffangfach.",
+        "repack": "Repacks erstellen legt diese Karte in ein Pack in Fach {{bin}}.",
+        "noBin": "Kein Fach nimmt diese Karte. Lege ein Auffangfach an, damit solche Karten einen Platz haben.",
+        "orderSort": "Die RI-Reihenfolge legt diese Karte in diesem Durchgang in Fach {{bin}}."
+      }
+    },
+    "passes": {
+      "add": "Erneut sortieren",
+      "addTitle": "Durchgang {{number}} hinzufügen",
+      "addDescription": "Leere nach dem vorherigen Durchgang die Fächer, lege Karten zurück in den Einzug und sortiere sie erneut mit den Regeln von Durchgang {{number}}.",
+      "addConfirm": "Durchgang {{number}} hinzufügen",
+      "presetName": "{{name}}, Durchgang {{number}}",
+      "sourceLabel": "Regeln für den neuen Durchgang",
+      "sources": {
+        "empty": {
+          "label": "Leer beginnen",
+          "description": "Beginne ohne Regeln und lege sie für diesen Durchgang an."
+        },
+        "copy": {
+          "label": "Diesen Durchgang kopieren",
+          "description": "Beginne mit einer Kopie der angezeigten Regeln und passe sie an."
+        },
+        "existing": {
+          "label": "Vorlage nutzen",
+          "description": "Nutze die Regeln einer vorhandenen Vorlage. Änderungen daran gelten überall, wo sie verwendet wird."
+        }
+      },
+      "existingLabel": "Vorlage",
+      "existingRequired": "Wähle eine Vorlage.",
+      "hint": "Füge einen Durchgang hinzu, um die Karten ein zweites Mal mit anderen Regeln zu sortieren.",
+      "added": "Durchgang {{number}} hinzugefügt. Stelle auf dieser Seite darauf um, sobald die Fächer leer sind, und lege dann seine Regeln fest.",
+      "failed": "Der Durchgang konnte nicht hinzugefügt werden."
+    },
+    "checkOrder": {
+      "title": "Zuerst geprüfte Fächer",
+      "hint": "Eine Karte, die zu mehreren dieser Fächer passt, kommt in das oberste davon.",
+      "entry": "Reihenfolge der zuerst geprüften Fächer",
+      "empty": "Weniger als zwei Fächer werden zuerst geprüft, daher gibt es keine Reihenfolge zu ändern.",
+      "position": "{{position}} von {{count}}",
+      "saved": "Reihenfolge gespeichert",
+      "failed": "Die Reihenfolge konnte nicht gespeichert werden. Einige Fächer wurden vielleicht schon geändert.",
+      "moved": "{{bin}} ist jetzt {{position}} von {{count}}",
+      "earlier": "{{bin}} früher prüfen",
+      "later": "{{bin}} später prüfen",
+      "catchAllRules": "Fach {{number}} (Regeln des Auffangfachs)"
     }
   },
   "calibration": {
@@ -3050,6 +3154,83 @@
       "pushTestUnsupported": "Diese Firmware unterstützt keine Schiebetests. Aktualisiere die Sortierer-Firmware.",
       "noResponse": "Keine Antwort vom Sortierer.",
       "saveFailed": "Dieser Schritt konnte nicht gespeichert werden. Prüfe, ob du online bist, und versuch es noch einmal."
+    },
+    "offline": {
+      "start": "Ohne Sortierer kalibrieren",
+      "startDescription": "Bearbeite die gespeicherte Kalibrierung eines Sortierers, der nicht verbunden ist",
+      "activeTitle": "Kalibrierung ohne Sortierer",
+      "activeDescription": "Beim Einstellen bewegt sich nichts, du kannst die Positionen also nicht prüfen. Gespeicherte Werte werden bei der nächsten Verbindung an den Sortierer gesendet.",
+      "changeSorter": "Anderen Sortierer wählen",
+      "chooseSorter": "Welcher Sortierer?",
+      "stop": "Kalibrierung ohne Sortierer beenden",
+      "warningTitle": "Ohne Sortierer kalibrieren?",
+      "warningDescription": "Die Servos bewegen sich beim Einstellen nicht, du siehst also nicht, ob eine Position stimmt. Eine falsche Position kann einen Servo beim nächsten Lauf gegen den Anschlag fahren, was ihn beschädigen und Karten verklemmen kann. Gespeicherte Werte werden bei der nächsten Verbindung an den Sortierer gesendet.",
+      "accept": "Verstanden, fortfahren"
+    },
+    "saved": {
+      "title": "Gespeicherte Kalibrierung",
+      "history": "Kalibrierungsverlauf",
+      "historyDescription": "Zu früheren Servo- und Zuführungswerten zurückkehren",
+      "copy": "Als Text kopieren",
+      "copyDescription": "Zum Einfügen in eine Nachricht, wenn du Hilfe brauchst",
+      "copied": "Kalibrierung kopiert",
+      "copyFailed": "Die Kalibrierung konnte nicht kopiert werden",
+      "export": "In eine Datei exportieren",
+      "exportDescription": "Als Sicherung oder für einen anderen Sortierer",
+      "exportFailed": "Die Kalibrierung konnte nicht exportiert werden",
+      "import": "Aus einer Datei importieren",
+      "importRowDescription": "Ersetzt die Kalibrierung dieses Sortierers",
+      "importing": "Wird importiert…",
+      "importInvalid": "Diese Datei ist kein gültiger Kalibrierungsexport",
+      "importTitle": "Diese Kalibrierung ersetzen?",
+      "importDescription_one": "Die Servopositionen, Zuführungseinstellungen und die Fachanordnung von {{name}} werden durch die Datei für {{count}} Modul ersetzt. Hat der Sortierer jetzt mehr Module, werden deren Regeln und Kalibrierung entfernt.",
+      "importDescription_other": "Die Servopositionen, Zuführungseinstellungen und die Fachanordnung von {{name}} werden durch die Datei für {{count}} Module ersetzt. Hat der Sortierer jetzt mehr Module, werden deren Regeln und Kalibrierung entfernt.",
+      "importConfirm": "Ersetzen",
+      "imported": "Kalibrierung importiert",
+      "importFailed": "Die Kalibrierung konnte nicht vollständig importiert werden"
+    },
+    "history": {
+      "kinds": {
+        "modules": "Module",
+        "feeder": "Zuführung"
+      },
+      "paddleOpenDelay": "Paddel-Öffnungsverzögerung",
+      "pusherHoldDuration": "Schieber-Haltezeit",
+      "paddleCloseDelay": "Paddel-Schließverzögerung",
+      "duration": "Zeitlimit",
+      "pulse": "Impuls",
+      "pause": "Pause",
+      "settle": "Verzögerung (letzte Karte)",
+      "rollBack": "Zurückrollen",
+      "emptyTitle": "Keine früheren Werte",
+      "emptyDescription": "Bei jeder Änderung der Kalibrierung wird eine Version gespeichert.",
+      "loadFailed": "Der Verlauf konnte nicht geladen werden",
+      "revert": "Diese Werte wiederherstellen",
+      "revertLabel": "{{part}} vom {{date}} wiederherstellen",
+      "revertTitle": "Diese Werte wiederherstellen?",
+      "revertDescription": "{{part}} wird auf den Stand vom {{date}} zurückgesetzt. Ein verbundener Sortierer erhält die Werte sofort.",
+      "reverted": "Kalibrierung wiederhergestellt",
+      "revertFailed": "Diese Werte konnten nicht wiederhergestellt werden"
+    },
+    "linkedPi": {
+      "heading": "Raspberry-Pi-Kamera",
+      "description": "Die Kamera dieses Sortierers hängt an {{name}}. Zieh den Rahmen auf die Karte und stell die Kamera so ein, dass der Text scharf ist.",
+      "imageLabel": "Livebild von {{name}}",
+      "loading": "Verbindung zur Kamera wird hergestellt",
+      "updateRequiredTitle": "{{name}} braucht ein Update",
+      "updateRequired": "Aktualisiere ihn auf der Einstellungsseite Raspberry Pis, um seine Kamera hier zu kalibrieren.",
+      "offlineTitle": "{{name}} ist offline",
+      "offline": "Schalte ihn ein und verbinde ihn, um seine Kamera zu kalibrieren.",
+      "openRaspberryPis": "Raspberry Pis öffnen",
+      "unavailable": "Die Kamera an {{name}} hat nicht geantwortet.",
+      "camera": "Kamera",
+      "zoom": "Zoom",
+      "zoomHint": "Der Zoom wird sofort gespeichert, wenn du ihn änderst.",
+      "autoFocus": "Autofokus",
+      "autoFocusHint": "Schalte ihn aus, um den Fokus selbst einzustellen. Ein fester Fokus ist beim Scannen ruhiger.",
+      "focus": "Fokus",
+      "controlFailed": "Die Kamera hat die Änderung nicht angenommen",
+      "scanRunning": "Zoom und Fokus sind gesperrt, während {{name}} scannt."
     }
   },
   "storage": {
@@ -8499,6 +8680,47 @@
         "conditionLabel": "Zustand",
         "autoFeedLabel": "Nächste Karte automatisch einziehen"
       }
+    },
+    "overview": {
+      "title": "Alle Sortierer",
+      "stats": {
+        "connected": "Verbunden",
+        "sorting": "Sortiert gerade",
+        "attention": "Braucht Hilfe",
+        "offline": "Offline"
+      },
+      "pauseAll": "Alle pausieren",
+      "resumeAll": "Alle fortsetzen",
+      "resumeAllHint": "Alle fortsetzen überspringt Sortierer, die Hilfe brauchen. Öffne sie, um zu sehen, was zu tun ist.",
+      "commandSent": "An alle Sortierer gesendet",
+      "commandFailed": "Keine Antwort von {{names}}",
+      "searchPlaceholder": "Sortierer durchsuchen",
+      "connectedHeading": "Verbunden ({{count}})",
+      "offlineHeading": "Nicht verbunden ({{count}})",
+      "connectedToThisPhone": "Mit diesem Handy verbunden",
+      "connectedElsewhere": "Mit einem anderen Gerät verbunden",
+      "notConnected": "Nicht verbunden",
+      "cardsSorted_one": "{{formattedCount}} Karte sortiert",
+      "cardsSorted_other": "{{formattedCount}} Karten sortiert",
+      "lastSeen": "zuletzt gesehen {{date}}",
+      "noResultsTitle": "Keine passenden Sortierer",
+      "noResultsDescription": "Versuche einen anderen Suchbegriff",
+      "emptyTitle": "Noch keine Sortierer",
+      "emptyDescription": "Verbinde einen Sortierer einmal, dann bleibt er hier gelistet.",
+      "loadFailed": "Die Sortierer konnten nicht geladen werden",
+      "alerts": "Letzte Warnungen",
+      "noAlerts": "Keine Warnungen",
+      "noAlertsDescription": "Staus, Fehler, Neustarts und Verbindungsabbrüche erscheinen hier.",
+      "alertsLoadFailed": "Die Warnungen konnten nicht geladen werden",
+      "showMoreAlerts": "Mehr Warnungen anzeigen",
+      "alertTypes": {
+        "jam": "Stau",
+        "error": "Fehler",
+        "timeout": "Zeitüberschreitung",
+        "restart": "Neustart",
+        "feeder_empty": "Einzug leer",
+        "offline": "Offline"
+      }
     }
   },
   "featureHighlights": {
@@ -9204,5 +9426,94 @@
     "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
     "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
     "undoneAnnouncement": "{{name}} wieder entfernt"
+  },
+  "controlCards": {
+    "openPage": "Steuerkarten drucken",
+    "added": "Karte zum Bogen hinzugefügt",
+    "form": {
+      "style": "Kartenstil",
+      "styles": {
+        "illustrated": "Illustriert",
+        "plain": "Schlicht"
+      },
+      "title": "Neue Steuerkarte",
+      "description": "Wähle, was die Karte ändert. Alles auf Keine Änderung bleibt, wie es ist.",
+      "cardTitle": "Beschriftung",
+      "cardTitlePlaceholder": "Zum Beispiel: Tauschordner, LP",
+      "collection": "Sammlung",
+      "preset": "Regelvorlage",
+      "foil": "Foil-Art",
+      "set": "Set",
+      "condition": "Zustand",
+      "autoFeed": "Automatischer Einzug",
+      "allowDuplicates": "Duplikate erlauben",
+      "pauseScanner": "Scan nach dieser Karte pausieren",
+      "endBatch": "Stapeltrenner: landet im Fach der letzten Karte",
+      "add": "Zum Bogen hinzufügen",
+      "unchanged": "Keine Änderung",
+      "toggle": {
+        "unchanged": "Keine Änderung",
+        "on": "An",
+        "off": "Aus"
+      },
+      "anyFoil": "Foil",
+      "searchSets": "Sets durchsuchen"
+    },
+    "sheet": {
+      "title_one": "Druckbogen ({{count}} Karte)",
+      "title_other": "Druckbogen ({{count}} Karten)",
+      "emptyTitle": "Noch keine Steuerkarten",
+      "emptyDescription": "Hinzugefügte Karten werden hier aufgelistet und sind bereit zum Drucken."
+    },
+    "tile": {
+      "defaultTitle": "Steuerkarte",
+      "remove": "{{name}} entfernen"
+    },
+    "page": {
+      "title": "Steuerkarten",
+      "subtitle": "Karten, die Einstellungen im Lauf ändern",
+      "description": "Lass eine dieser Karten durch den Sortierer laufen, um Einstellungen während des Laufs zu ändern. Sie landet dort, wo nicht erkannte Karten landen, und wird nie in einer Sammlung gespeichert. Ein Stapeltrenner landet stattdessen im selben Fach wie die zuletzt sortierte Karte, damit du siehst, wo jeder Stapel endet.",
+      "printTipTitle": "Vor dem Drucken",
+      "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (Tatsächliche Größe) und Rändern auf Keine. Auf jede Seite passen 9 Karten. Schneide entlang der Eckmarken und halte den QR-Code flach und frei von Spiegelungen."
+    },
+    "illustrated": {
+      "typeLines": {
+        "sorcery": "Hexerei",
+        "instant": "Spontanzauber",
+        "enchantment": "Verzauberung",
+        "artifact": "Artefakt",
+        "creature": "Kreatur"
+      },
+      "names": {
+        "collection": "Portal nach {{name}}",
+        "preset": "Ritus von {{name}}",
+        "foil": "{{type}}-Schimmer",
+        "notFoil": "Kein Foil",
+        "set": "Sucher von {{name}}",
+        "anySet": "Wanderer aller Sets",
+        "condition": "Gutachter für {{condition}}",
+        "autoFeedOn": "Füttere den Schwarm",
+        "autoFeedOff": "Einzugsblocker",
+        "duplicatesOn": "Engelhafte Duplikate",
+        "duplicatesOff": "Duplikatblocker",
+        "endBatch": "Strich im Sand",
+        "pause": "Rast des Sortierers"
+      },
+      "rules": {
+        "collection": "Die Ziel-Mault-Instanz sortiert ab jetzt in die Sammlung {{name}}.",
+        "preset": "Die Ziel-Mault-Instanz folgt ab jetzt der Regelvorlage {{name}}.",
+        "foil": "Ändere die Foil-Einstellung der Ziel-Mault-Instanz auf „{{type}}“.",
+        "notFoil": "Ändere die Foil-Einstellung der Ziel-Mault-Instanz auf „Kein Foil“.",
+        "set": "Die Ziel-Mault-Instanz sucht Treffer nur in {{name}}.",
+        "anySet": "Die Ziel-Mault-Instanz sucht Treffer in allen Sets.",
+        "condition": "Setze den Zustand der Ziel-Mault-Instanz auf {{condition}}.",
+        "autoFeedOn": "Schalte deinen automatischen Einzug an.",
+        "autoFeedOff": "Schalte den automatischen Einzug der Ziel-Mault-Instanz aus.",
+        "duplicatesOn": "Die Ziel-Mault-Instanz erlaubt Duplikate.",
+        "duplicatesOff": "Die Ziel-Mault-Instanz verliert die Fähigkeit, Duplikate zu scannen.",
+        "endBatch": "Markiere das Ende eines Stapels. Diese Karte folgt der zuletzt sortierten Karte in ihr Fach.",
+        "pause": "Tappe die Ziel-Mault-Instanz. Sie enttappt erst, wenn du das Scannen fortsetzt."
+      }
+    }
   }
 }

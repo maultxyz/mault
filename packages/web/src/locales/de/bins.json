@@ -40,11 +40,8 @@
   "binConfigPanel": {
     "overflowLabel": "Wenn voll, überlaufen in",
     "overflowNone": "Kein Überlauf",
-
     "emptyIntoCollectionLabel": "Beim Leeren Karten verschieben nach",
-
     "emptyIntoCollectionDescription": "Solange die Karten in diesem Fach liegen, bleiben sie in der gescannten Sammlung, damit die Kopienzahlen stimmen. Beim Leeren des Fachs werden sie in diese Sammlung verschoben.",
-
     "emptyIntoCollectionNone": "In der Sammlung lassen",
     "overflowDescription": "Wenn dieses Fach voll ist oder sein Kopienlimit erreicht hat, gehen passende Karten in das gewählte Fach, statt den Scan anzuhalten. Nur Fächer ohne eigene Regeln stehen zur Auswahl, und ein Überlauffach kann keine eigenen Regeln haben.",
     "overflowNoOptions": "Keine freien Fächer. Lösche die Regeln eines Fachs, um es als Überlauf zu nutzen.",
@@ -197,9 +194,7 @@
       "resortModeFailed": "Neusortierung konnte nicht aktualisiert werden",
       "cardsStored_one": "{{count}} Karte eingelagert",
       "cardsStored_other": "{{count}} Karten eingelagert",
-
       "cardsMovedToCollection_one": "{{count}} Karte in die Sammlung verschoben",
-
       "cardsMovedToCollection_other": "{{count}} Karten in die Sammlung verschoben",
       "matchGamesFailed": "Spiele konnten nicht aktualisiert werden",
       "fillLocationsFailed": "Lagerorte konnten nicht aktualisiert werden",
@@ -672,7 +667,13 @@
       "positionLabel": "Reihenfolge unter den zuerst geprüften Fächern",
       "position": "{{position}} von {{count}}",
       "earlier": "Früher prüfen",
-      "later": "Später prüfen"
+      "later": "Später prüfen",
+      "orderTitle": "Zuerst geprüfte Fächer",
+      "orderHint": "Eine Karte, die zu mehreren dieser Fächer passt, kommt in das oberste davon.",
+      "orderEntry": "Reihenfolge der zuerst geprüften Fächer",
+      "moved": "{{bin}} ist jetzt {{position}} von {{count}}",
+      "earlierBin": "{{bin}} früher prüfen",
+      "laterBin": "{{bin}} später prüfen"
     },
     "preview": {
       "title": "Deine letzten Karten",
@@ -777,7 +778,8 @@
     "removeDeleteRules": "Auch die Regeln dieses Durchgangs löschen",
     "removeDeleteRulesHelp": "Aus behält sie als Vorlage „{{name}}“.",
     "removeUsedElsewhere": "Die Regeln bleiben erhalten, weil die Vorlage „{{name}}“ noch anderswo verwendet wird.",
-    "removeConfirm": "Durchgang entfernen"
+    "removeConfirm": "Durchgang entfernen",
+    "addHint": "Füge einen Durchgang hinzu, um die Karten ein zweites Mal mit anderen Regeln zu sortieren."
   },
   "orderSortPanel": {
     "heading": "TCGplayer-RI-Reihenfolge",

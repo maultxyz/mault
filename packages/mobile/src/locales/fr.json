@@ -934,7 +934,21 @@
       "inUse": "Utilisé sur un autre appareil"
     },
     "showCommLog": "Afficher le journal de communication",
-    "hideCommLog": "Masquer le journal de communication"
+    "hideCommLog": "Masquer le journal de communication",
+    "firmwareOutdated": {
+      "title": "Mise à jour du firmware disponible",
+      "description": "Cette trieuse utilise le firmware v{{version}}. Le plus récent est v{{latest}}. Pour la mettre à jour, branche la trieuse à un ordinateur en USB et ouvre Mault dessus."
+    },
+    "channelLayout": {
+      "title": "Cette trieuse utilise l'ancien câblage",
+      "description": "L'ancienne disposition s'arrête à 3 modules. Recâble le module 1 à partir du canal 0, puis passe à la disposition standard.",
+      "action": "Changer de disposition",
+      "confirmTitle": "Passer à la disposition standard ?",
+      "confirmDescription": "Fais-le seulement après avoir recâblé le module 1 à partir du canal 0 du PCA9685 (module 2 à 3, module 3 à 6, chargeur juste après le dernier module). D'ici là, les servos bougent sur les mauvais canaux. Tu ne pourras pas revenir à l'ancienne disposition.",
+      "confirm": "C'est recâblé, changer",
+      "done": "Disposition standard activée",
+      "failed": "Impossible de changer la disposition"
+    }
   },
   "retractCard": {
     "failedTitle": "Impossible de retirer la carte",
@@ -2010,7 +2024,11 @@
       "foundAll_one": "{{count}} copie sortie",
       "foundAll_other": "{{count}} copies sorties",
       "resetFailed": "Impossible de réinitialiser la progression",
-      "reset": "Réinitialiser la progression"
+      "reset": "Réinitialiser la progression",
+      "entryCount": "{{found}}/{{total}}",
+      "increase": "Marquer un autre {{name}} comme trouvé",
+      "decrease": "Marquer un {{name}} de moins comme trouvé",
+      "adjustFailed": "Impossible de mettre à jour la liste de prélèvement. Réessayez."
     },
     "fill": {
       "title": "Contenu des bacs",
@@ -2512,7 +2530,9 @@
         "description": "Les cartes qui correspondent à ce bac y vont même si un bac précédent correspond aussi. Utile pour sortir des cartes spéciales avant de trier le reste."
       },
       "preview_one": "{{count}} de vos {{total}} dernières cartes irait ici",
-      "preview_other": "{{count}} de vos {{total}} dernières cartes iraient ici"
+      "preview_other": "{{count}} de vos {{total}} dernières cartes iraient ici",
+      "previewNone": "Aucune de vos {{total}} dernières cartes n'irait ici.",
+      "previewMore": "et {{count}} de plus"
     },
     "gameBins": {
       "title": "Bacs par jeu",
@@ -2525,6 +2545,90 @@
       "noGames": "Attribue un jeu à au moins un bac pour commencer le tri.",
       "noCatchAll": "Choisis un bac pour tous les autres jeux, sinon les cartes des jeux non attribués n'ont nulle part où aller.",
       "saveFailed": "Impossible d'enregistrer les bacs par jeu."
+    },
+    "sortTest": {
+      "open": "Tester une carte",
+      "openHint": "Voyez dans quel bac va une carte et pourquoi.",
+      "choose": "Choisissez une carte à tester",
+      "exampleHint": "Montre pourquoi cette carte arrive ici",
+      "title": "Tester le tri",
+      "cardButton": "Tester les règles de tri",
+      "cardDescription": "Cette carte passe par {{name}}, comme le scanner la trierait maintenant. Rien n'est enregistré et le trieur ne bouge pas.",
+      "searchDescription": "Cherchez une carte ou prenez-en une au hasard : elle passe par {{name}}, comme le scanner la trierait. Rien n'est enregistré et la trieuse ne bouge pas.",
+      "randomCard": "Carte aléatoire",
+      "searchAgain": "Chercher une carte",
+      "noBin": "Aucun bac",
+      "catchAllBin": "Bac {{number}} (fourre-tout)",
+      "loadFailed": "Impossible de charger une carte aléatoire",
+      "noCardsTitle": "Aucune carte synchronisée",
+      "noCardsDescription": "Ce jeu n'a pas encore de cartes dans la base.",
+      "rulesChecked": "Règles vérifiées",
+      "matched": "Correspond",
+      "notMatched": "Ne correspond pas",
+      "override": "Prioritaire",
+      "allMustMatch": "Toutes ces conditions",
+      "anyMustMatch": "Une de ces conditions",
+      "cardValue": "Cette carte : {{value}}",
+      "noValue": "rien",
+      "resultAnnouncement": "{{name}} va dans {{bin}}",
+      "scannedTo": "Lors du scan, cette carte est aussi allée dans {{bin}}.",
+      "scannedElsewhere": "Lors du scan, cette carte est allée dans {{scanned}}, pas dans {{tested}}. Le préréglage a peut-être changé depuis, ou un bac plein, un débordement ou une liste de recherche l'a envoyée ailleurs. Ce test ne tient pas compte du remplissage des bacs.",
+      "reasons": {
+        "rules": "Les règles du bac {{bin}} correspondent à cette carte, et c'est le premier bac qui correspond.",
+        "override": "Le bac {{bin}} est prioritaire et ses règles correspondent, il l'emporte donc sur les autres bacs.",
+        "catchAllRules": "Les règles propres au bac fourre-tout correspondent à cette carte.",
+        "noRuleMatched": "Aucune règle de bac ne correspond à cette carte, elle va donc dans le bac fourre-tout.",
+        "overflow": "Le bac {{matched}} correspond, et ses cartes débordent dans le bac {{bin}}.",
+        "pickList": "{{name}} est sur la liste de prélèvement du bac {{bin}}.",
+        "autoAssign": "La détection automatique donne à la valeur de cette carte son propre bac : le bac {{bin}}.",
+        "scanOnly": "Le mode Scan uniquement envoie chaque carte identifiée dans le bac {{bin}}.",
+        "chaos": "Le tri chaos remplit les bacs à tour de rôle, cette carte va donc dans le bac {{bin}}.",
+        "alphabet": "Les noms commençant par {{letter}} vont dans le bac {{bin}} pour ce passage.",
+        "alphabetCatchAll": "Ce nom ne fait pas partie des lettres en cours, il va donc dans le bac fourre-tout.",
+        "repack": "Créer des repacks place cette carte dans un pack du bac {{bin}}.",
+        "noBin": "Aucun bac ne prend cette carte. Ajoutez un bac fourre-tout pour que ces cartes aient une place.",
+        "orderSort": "L’ordre de la RI envoie cette carte dans le bac {{bin}} pour ce passage."
+      }
+    },
+    "passes": {
+      "add": "Trier à nouveau",
+      "addTitle": "Ajouter la passe {{number}}",
+      "addDescription": "Après la passe précédente, videz les bacs, remettez des cartes dans le chargeur et triez-les à nouveau avec les règles de la passe {{number}}.",
+      "addConfirm": "Ajouter la passe {{number}}",
+      "presetName": "{{name}}, passe {{number}}",
+      "sourceLabel": "Règles de la nouvelle passe",
+      "sources": {
+        "empty": {
+          "label": "Partir de zéro",
+          "description": "Commencez sans règle et créez-les pour cette passe."
+        },
+        "copy": {
+          "label": "Copier cette passe",
+          "description": "Partez d'une copie des règles affichées, puis modifiez-les."
+        },
+        "existing": {
+          "label": "Utiliser un préréglage",
+          "description": "Utilisez les règles d'un préréglage existant. Ses modifications s'appliquent partout où il est utilisé."
+        }
+      },
+      "existingLabel": "Préréglage",
+      "existingRequired": "Choisissez un préréglage.",
+      "hint": "Ajoutez une passe pour trier les cartes une seconde fois avec d'autres règles.",
+      "added": "Passe {{number}} ajoutée. Passez-y depuis cette page quand les bacs sont vides, puis définissez ses règles.",
+      "failed": "Impossible d'ajouter la passe."
+    },
+    "checkOrder": {
+      "title": "Bacs vérifiés en premier",
+      "hint": "Une carte qui correspond à plusieurs de ces bacs va dans celui placé le plus haut.",
+      "entry": "Ordre des bacs vérifiés en premier",
+      "empty": "Moins de deux bacs sont vérifiés en premier, il n'y a donc pas d'ordre à changer.",
+      "position": "{{position}} sur {{count}}",
+      "saved": "Ordre enregistré",
+      "failed": "Impossible d'enregistrer l'ordre. Certains bacs ont peut-être déjà changé.",
+      "moved": "{{bin}} est maintenant {{position}} sur {{count}}",
+      "earlier": "Vérifier {{bin}} plus tôt",
+      "later": "Vérifier {{bin}} plus tard",
+      "catchAllRules": "Bac {{number}} (règles du fourre-tout)"
     }
   },
   "calibration": {
@@ -3050,6 +3154,83 @@
       "pushTestUnsupported": "Ce firmware ne prend pas en charge les tests de poussée. Mettez à jour le firmware du trieur.",
       "noResponse": "Aucune réponse du trieur.",
       "saveFailed": "Impossible d'enregistrer cette étape. Vérifiez que vous êtes en ligne, puis réessayez."
+    },
+    "offline": {
+      "start": "Calibrer sans trieuse",
+      "startDescription": "Modifie la calibration enregistrée d'une trieuse non connectée",
+      "activeTitle": "Calibration sans trieuse",
+      "activeDescription": "Rien ne bouge pendant les réglages, tu ne peux donc pas vérifier ces positions. Les valeurs enregistrées sont envoyées à la trieuse à sa prochaine connexion.",
+      "changeSorter": "Choisir une autre trieuse",
+      "chooseSorter": "Quelle trieuse ?",
+      "stop": "Arrêter la calibration sans trieuse",
+      "warningTitle": "Calibrer sans trieuse ?",
+      "warningDescription": "Les servos ne bougent pas pendant les réglages, tu ne vois donc pas si une position est correcte. Une mauvaise position peut pousser un servo contre sa butée au prochain démarrage, ce qui peut l'abîmer et bloquer des cartes. Les valeurs enregistrées sont envoyées à la trieuse à sa prochaine connexion.",
+      "accept": "J'ai compris, continuer"
+    },
+    "saved": {
+      "title": "Calibration enregistrée",
+      "history": "Historique de calibration",
+      "historyDescription": "Revenir à d'anciennes valeurs des servos et du chargeur",
+      "copy": "Copier en texte",
+      "copyDescription": "À coller dans un message pour demander de l'aide",
+      "copied": "Calibration copiée",
+      "copyFailed": "Impossible de copier la calibration",
+      "export": "Exporter dans un fichier",
+      "exportDescription": "Pour une sauvegarde ou une autre trieuse",
+      "exportFailed": "Impossible d'exporter la calibration",
+      "import": "Importer depuis un fichier",
+      "importRowDescription": "Remplace la calibration de cette trieuse",
+      "importing": "Importation…",
+      "importInvalid": "Ce fichier n'est pas un export de calibration valide",
+      "importTitle": "Remplacer cette calibration ?",
+      "importDescription_one": "Les positions des servos, les réglages du chargeur et la disposition des bacs de {{name}} sont remplacés par le fichier, prévu pour {{count}} module. Si la trieuse a plus de modules, leurs règles et leur calibration sont supprimées.",
+      "importDescription_other": "Les positions des servos, les réglages du chargeur et la disposition des bacs de {{name}} sont remplacés par le fichier, prévu pour {{count}} modules. Si la trieuse a plus de modules, leurs règles et leur calibration sont supprimées.",
+      "importConfirm": "Remplacer",
+      "imported": "Calibration importée",
+      "importFailed": "Impossible d'importer toute la calibration"
+    },
+    "history": {
+      "kinds": {
+        "modules": "Modules",
+        "feeder": "Chargeur"
+      },
+      "paddleOpenDelay": "Délai d'ouverture de la palette",
+      "pusherHoldDuration": "Maintien du poussoir",
+      "paddleCloseDelay": "Délai de fermeture de la palette",
+      "duration": "Délai maximal",
+      "pulse": "Impulsion",
+      "pause": "Pause",
+      "settle": "Délai de détection finale",
+      "rollBack": "Recul",
+      "emptyTitle": "Aucune ancienne valeur",
+      "emptyDescription": "Une version est enregistrée à chaque modification de la calibration.",
+      "loadFailed": "Impossible de charger l'historique",
+      "revert": "Rétablir ces valeurs",
+      "revertLabel": "Rétablir {{part}} du {{date}}",
+      "revertTitle": "Rétablir ces valeurs ?",
+      "revertDescription": "{{part}} revient à la version enregistrée le {{date}}. Une trieuse connectée reçoit les valeurs tout de suite.",
+      "reverted": "Calibration rétablie",
+      "revertFailed": "Impossible de rétablir ces valeurs"
+    },
+    "linkedPi": {
+      "heading": "Caméra du Raspberry Pi",
+      "description": "La caméra de cette trieuse est sur {{name}}. Fais glisser le cadre sur la carte et règle la caméra pour que le texte soit net.",
+      "imageLabel": "Vue en direct de {{name}}",
+      "loading": "Connexion à la caméra",
+      "updateRequiredTitle": "{{name}} doit être mis à jour",
+      "updateRequired": "Mets-le à jour depuis la page de réglages Raspberry Pis pour calibrer sa caméra ici.",
+      "offlineTitle": "{{name}} est hors ligne",
+      "offline": "Allume-le et connecte-le pour calibrer sa caméra.",
+      "openRaspberryPis": "Ouvrir Raspberry Pis",
+      "unavailable": "La caméra de {{name}} n'a pas répondu.",
+      "camera": "Caméra",
+      "zoom": "Zoom",
+      "zoomHint": "Le zoom est enregistré dès que tu le modifies.",
+      "autoFocus": "Mise au point automatique",
+      "autoFocusHint": "Désactive-la pour régler la mise au point toi-même. Une mise au point fixe est plus stable pour scanner.",
+      "focus": "Mise au point",
+      "controlFailed": "La caméra n'a pas accepté ce changement",
+      "scanRunning": "Le zoom et la mise au point sont verrouillés pendant que {{name}} scanne."
     }
   },
   "storage": {
@@ -8499,6 +8680,47 @@
         "conditionLabel": "État",
         "autoFeedLabel": "Charger automatiquement la carte suivante"
       }
+    },
+    "overview": {
+      "title": "Toutes les trieuses",
+      "stats": {
+        "connected": "Connectées",
+        "sorting": "En tri",
+        "attention": "À vérifier",
+        "offline": "Hors ligne"
+      },
+      "pauseAll": "Tout mettre en pause",
+      "resumeAll": "Tout reprendre",
+      "resumeAllHint": "Tout reprendre ignore les trieuses à vérifier. Ouvre-les pour voir quoi faire.",
+      "commandSent": "Envoyé à toutes les trieuses",
+      "commandFailed": "Pas de réponse de {{names}}",
+      "searchPlaceholder": "Rechercher des trieuses",
+      "connectedHeading": "Connectées ({{count}})",
+      "offlineHeading": "Non connectées ({{count}})",
+      "connectedToThisPhone": "Connectée à ce téléphone",
+      "connectedElsewhere": "Connectée sur un autre appareil",
+      "notConnected": "Non connectée",
+      "cardsSorted_one": "{{formattedCount}} carte triée",
+      "cardsSorted_other": "{{formattedCount}} cartes triées",
+      "lastSeen": "vue le {{date}}",
+      "noResultsTitle": "Aucune trieuse correspondante",
+      "noResultsDescription": "Essaie un autre terme de recherche",
+      "emptyTitle": "Aucune trieuse pour l'instant",
+      "emptyDescription": "Connecte une trieuse une fois et elle reste listée ici.",
+      "loadFailed": "Impossible de charger les trieuses",
+      "alerts": "Alertes récentes",
+      "noAlerts": "Aucune alerte",
+      "noAlertsDescription": "Bourrages, erreurs, redémarrages et pertes de connexion apparaissent ici.",
+      "alertsLoadFailed": "Impossible de charger les alertes",
+      "showMoreAlerts": "Afficher plus d'alertes",
+      "alertTypes": {
+        "jam": "Bourrage",
+        "error": "Erreur",
+        "timeout": "Délai dépassé",
+        "restart": "Redémarrage",
+        "feeder_empty": "Chargeur vide",
+        "offline": "Hors ligne"
+      }
     }
   },
   "featureHighlights": {
@@ -9204,5 +9426,94 @@
     "addedAnnouncement_other": "{{count}} exemplaires de {{name}} ajoutés",
     "failedAnnouncement": "Impossible d'ajouter {{name}}",
     "undoneAnnouncement": "{{name}} retirée"
+  },
+  "controlCards": {
+    "openPage": "Imprimer des cartes de contrôle",
+    "added": "Carte ajoutée à la planche",
+    "form": {
+      "style": "Style de carte",
+      "styles": {
+        "illustrated": "Illustrée",
+        "plain": "Sobre"
+      },
+      "title": "Nouvelle carte de contrôle",
+      "description": "Choisis ce que la carte modifie. Tout ce qui reste sur Aucun changement ne bouge pas.",
+      "cardTitle": "Libellé",
+      "cardTitlePlaceholder": "Par exemple : Classeur d'échange, LP",
+      "collection": "Collection",
+      "preset": "Préréglage de règles",
+      "foil": "Type de foil",
+      "set": "Extension",
+      "condition": "État",
+      "autoFeed": "Alimentation auto",
+      "allowDuplicates": "Autoriser les doublons",
+      "pauseScanner": "Mettre le scan en pause après cette carte",
+      "endBatch": "Séparateur de lot : va dans le bac de la dernière carte",
+      "add": "Ajouter à la planche",
+      "unchanged": "Aucun changement",
+      "toggle": {
+        "unchanged": "Aucun changement",
+        "on": "Activé",
+        "off": "Désactivé"
+      },
+      "anyFoil": "Foil",
+      "searchSets": "Rechercher des extensions"
+    },
+    "sheet": {
+      "title_one": "Planche ({{count}} carte)",
+      "title_other": "Planche ({{count}} cartes)",
+      "emptyTitle": "Aucune carte de contrôle",
+      "emptyDescription": "Les cartes ajoutées sont listées ici, prêtes à imprimer."
+    },
+    "tile": {
+      "defaultTitle": "Carte de contrôle",
+      "remove": "Retirer {{name}}"
+    },
+    "page": {
+      "title": "Cartes de contrôle",
+      "subtitle": "Des cartes qui changent les réglages en cours de tri",
+      "description": "Fais passer l'une de ces cartes dans le trieur pour changer de réglages en cours de session. Elle va là où vont les cartes non reconnues et n'est jamais enregistrée dans une collection. Un séparateur de lot va plutôt dans le même bac que la dernière carte triée, pour voir où chaque lot se termine.",
+      "printTipTitle": "Avant d'imprimer",
+      "printTip": "Imprime sur du papier cartonné au format Letter à l'échelle 100 % (Taille réelle) avec les marges sur Aucune. Chaque page contient 9 cartes. Découpe le long des repères de coupe et garde le QR code bien à plat et sans reflets."
+    },
+    "illustrated": {
+      "typeLines": {
+        "sorcery": "Rituel",
+        "instant": "Éphémère",
+        "enchantment": "Enchantement",
+        "artifact": "Artefact",
+        "creature": "Créature"
+      },
+      "names": {
+        "collection": "Portail vers {{name}}",
+        "preset": "Rite de {{name}}",
+        "foil": "Miroitement {{type}}",
+        "notFoil": "Non foil",
+        "set": "Chercheur de {{name}}",
+        "anySet": "Vagabond de toutes les extensions",
+        "condition": "Expert en {{condition}}",
+        "autoFeedOn": "Nourrir l'essaim",
+        "autoFeedOff": "Bloqueur d'alimentation",
+        "duplicatesOn": "Doublons angéliques",
+        "duplicatesOff": "Bloqueur de doublons",
+        "endBatch": "Trait dans le sable",
+        "pause": "Répit du trieur"
+      },
+      "rules": {
+        "collection": "L'instance Mault ciblée trie désormais dans la collection {{name}}.",
+        "preset": "L'instance Mault ciblée suit désormais le préréglage de règles {{name}}.",
+        "foil": "Règle le paramètre foil de l'instance Mault ciblée sur « {{type}} ».",
+        "notFoil": "Règle le paramètre foil de l'instance Mault ciblée sur « Non foil ».",
+        "set": "L'instance Mault ciblée cherche uniquement dans {{name}}.",
+        "anySet": "L'instance Mault ciblée cherche dans toutes les extensions.",
+        "condition": "Règle l'état de l'instance Mault ciblée sur {{condition}}.",
+        "autoFeedOn": "Active ton alimentation auto.",
+        "autoFeedOff": "Désactive l'alimentation auto de l'instance Mault ciblée.",
+        "duplicatesOn": "L'instance Mault ciblée autorise les doublons.",
+        "duplicatesOff": "L'instance Mault ciblée perd la capacité de scanner les doublons.",
+        "endBatch": "Marque la fin d'un lot. Cette carte suit la dernière carte triée dans son bac.",
+        "pause": "Engage l'instance Mault ciblée. Elle ne se dégage pas tant que tu ne reprends pas le scan."
+      }
+    }
   }
 }

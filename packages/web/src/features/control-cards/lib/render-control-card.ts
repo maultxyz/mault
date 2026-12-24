@@ -1,12 +1,16 @@
 import QRCode from "qrcode";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
-import { CONTROL_CARD_RENDER_LAYOUT } from "@/lib/constants/control-cards";
-import type {
-  ControlCardFace,
-  ControlCardFrameText,
-  ControlCardTextBlockLayout,
-  ControlCardTextLineLayout,
-} from "@/lib/interfaces/control-cards";
+import {
+  CONTROL_CARD_OUTPUT_MIME_TYPE,
+  CONTROL_CARD_OUTPUT_QUALITY,
+} from "@/lib/constants/control-cards";
+import {
+  CONTROL_CARD_RENDER_LAYOUT,
+  type ControlCardFace,
+  type ControlCardFrameText,
+  type ControlCardTextBlockLayout,
+  type ControlCardTextLineLayout,
+} from "@magic-vault/shared";
 
 const layout = CONTROL_CARD_RENDER_LAYOUT;
 
@@ -220,7 +224,7 @@ export async function renderControlCard(
   await drawCardFace(context, face, controlCodeText);
   context.restore();
   drawCornerMarks(context);
-  const dataUrl = canvas.toDataURL(layout.outputMimeType, layout.outputQuality);
+  const dataUrl = canvas.toDataURL(CONTROL_CARD_OUTPUT_MIME_TYPE, CONTROL_CARD_OUTPUT_QUALITY);
   releaseCanvases([canvas]);
   return dataUrl;
 }
