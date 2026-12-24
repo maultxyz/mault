@@ -45,6 +45,7 @@ export const BATCH_DIVIDER_SHEET_LAYOUT: BatchDividerSheetLayout = {
   lineGap: 1.6,
   cutLineWidth: 0.27,
   cutLineColor: "#000000",
+  cornerMark: { length: 6.5, width: 0.31, color: "#3ddc3d" },
   cardTopLineColor: "#9ca3af",
   cardTopLineDash: "1.5 1",
 };

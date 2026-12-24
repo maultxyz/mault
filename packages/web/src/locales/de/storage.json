@@ -313,7 +313,7 @@
     },
     "dividers": {
       "formDescription": "Trenner in Kartenbreite, einer pro Stapel, die höher als deine Karten sind, sodass der Stapel darüber sichtbar ist.",
-      "printTip": "Drucke in 100 % Größe (tatsächliche Größe) auf Karton und schneide entlang der durchgezogenen Linien. Die gestrichelte Linie markiert die Oberkante deiner Karten.",
+      "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (tatsächliche Größe) und Rändern auf Keine. Schneide entlang der Eckmarken. Die gestrichelte Linie markiert die Oberkante deiner Karten.",
       "slotRange": "Plätze {{first}} bis {{last}}",
       "emptyTitle": "Keine Stapeltrenner",
       "emptyDescription": "Gib eigenen Trennertext ein oder wähle einen Lagerort mit Kapazität und Stapelgröße.",

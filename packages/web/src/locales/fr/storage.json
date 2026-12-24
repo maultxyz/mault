@@ -313,7 +313,7 @@
     },
     "dividers": {
       "formDescription": "Intercalaires de la largeur d'une carte, un par lot, plus hauts que vos cartes pour que le lot se voie au-dessus.",
-      "printTip": "Imprimez à 100 % (taille réelle) sur du papier cartonné, puis découpez le long des traits pleins. La ligne pointillée indique le haut de vos cartes.",
+      "printTip": "Imprimez sur du papier cartonné au format Letter à 100 % (taille réelle), avec les marges sur Aucune. Découpez le long des repères de coupe. La ligne pointillée indique le haut de vos cartes.",
       "slotRange": "Emplacements {{first}} à {{last}}",
       "emptyTitle": "Aucun intercalaire",
       "emptyDescription": "Saisissez un texte d'intercalaire personnalisé ou sélectionnez un emplacement avec une capacité et une taille de lot.",
