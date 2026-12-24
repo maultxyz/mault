@@ -50,7 +50,7 @@ DECLARE
     'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'org_custom_domains', 'blocked_guests', 'bulk_jobs', 'org_marketplaces', 'marketplace_stock_removals'
   ];
   read_write_tables_without_sequence text[] := ARRAY['card_price_watches', 'held_card_prices'];
-  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views'];
+  user_scoped_tables text[] := ARRAY['feature_highlight_views', 'push_devices', 'auto_reprice_alert_views', 'bulk_job_notices'];
   tbl text;
 BEGIN
   -- Global read-only tables (crudPolicy read: true, modify: false) - written

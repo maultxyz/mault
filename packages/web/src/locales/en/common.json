@@ -1192,7 +1192,7 @@
     "failed": "{{processed}} of {{total}} cards were done before it stopped. Try again to finish the rest. Cards already done stay done.",
     "retry": "Try again",
     "retryFailed": "Couldn't start it again. Try once more.",
-    "started": "Running in the background",
+    "started": "Added to the queue",
     "startedDescription_one": "{{count}} card. You'll get a notice when it's finished.",
     "startedDescription_other": "{{count}} cards. You'll get a notice when it's finished.",
     "finishedDescription_one": "{{count}} card done.",
@@ -1213,7 +1213,11 @@
       "acceptReview": "Accepting reviews in {{name}}",
       "remove": "Removing cards from {{name}}",
       "collectionToLocation": "Storing {{target}} in {{name}}",
-      "cardsToLocation": "Moving cards to {{name}}"
+      "cardsToLocation": "Moving cards to {{name}}",
+      "cardsFromLocation": "Taking cards out of storage",
+      "csvImport": "Importing cards into {{name}}",
+      "reprice": "Repricing your cards",
+      "repriceUndo": "Undoing a reprice"
     },
     "running": {
       "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
@@ -1226,7 +1230,11 @@
       "acceptReview": "Accepting reviews in {{name}}: {{percent}}%",
       "remove": "Removing cards from {{name}}: {{percent}}%",
       "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
-      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%"
+      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
+      "cardsFromLocation": "Taking cards out {{percent}}%",
+      "csvImport": "Importing {{percent}}%",
+      "reprice": "Repricing {{percent}}%",
+      "repriceUndo": "Undoing the reprice {{percent}}%"
     },
     "status": {
       "intakeAccept": "Finishing {{percent}}%",
@@ -1239,7 +1247,11 @@
       "acceptReview": "Updating {{percent}}%",
       "remove": "Removing {{percent}}%",
       "collectionToLocation": "Storing {{percent}}%",
-      "cardsToLocation": "Storing {{percent}}%"
+      "cardsToLocation": "Storing {{percent}}%",
+      "cardsFromLocation": "Removing {{percent}}%",
+      "csvImport": "Importing {{percent}}%",
+      "reprice": "Repricing {{percent}}%",
+      "repriceUndo": "Undoing {{percent}}%"
     },
     "steps": {
       "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
@@ -1252,7 +1264,11 @@
       "acceptReview": "Marking the selected cards as reviewed.",
       "remove": "Removing the selected cards.",
       "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
-      "cardsToLocation": "Putting the selected cards into {{name}} in scan order."
+      "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
+      "cardsFromLocation": "Taking the selected cards out of their storage locations.",
+      "csvImport": "Adding the cards from your import.",
+      "reprice": "Applying your price rules to each card.",
+      "repriceUndo": "Putting back the prices from before the reprice."
     },
     "finished": {
       "intakeAccept": "Intake for {{name}} finished",
@@ -1265,7 +1281,27 @@
       "acceptReview": "Reviews accepted in {{name}}",
       "remove": "Cards removed from {{name}}",
       "collectionToLocation": "{{target}} stored in {{name}}",
-      "cardsToLocation": "Cards stored in {{name}}"
+      "cardsToLocation": "Cards stored in {{name}}",
+      "cardsFromLocation": "Cards taken out of storage",
+      "csvImport": "Cards imported into {{name}}",
+      "reprice": "Repricing finished",
+      "repriceUndo": "Reprice undone"
+    },
+    "tray": {
+      "heading": "In the background",
+      "waiting": "Waiting for its turn",
+      "waitingFor": "Waiting: {{task}}",
+      "dismiss": "Dismiss",
+      "dismissFor": "Dismiss: {{task}}",
+      "dismissFailed": "Couldn't dismiss it. Try again.",
+      "retryFor": "Try again: {{task}}",
+      "openFor": "Open: {{task}}",
+      "undo": "Undo reprice",
+      "undone_one": "Reprice undone. {{count}} price is back to what it was.",
+      "undone_other": "Reprice undone. {{count}} prices are back to what they were.",
+      "undoFailed": "Couldn't undo the reprice. Try again.",
+      "pricesChanged_one": "{{count}} price changed.",
+      "pricesChanged_other": "{{count}} prices changed."
     }
   },
   "sorterModelVisibility": {

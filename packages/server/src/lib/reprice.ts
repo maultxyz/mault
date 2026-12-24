@@ -52,6 +52,8 @@ import type {
 import type {
   AutoRepriceProgress,
   HeldPrice,
+  QueuedRepriceCards,
+  RepriceCardScope,
   RepriceCardRow,
   RepriceMarginConversion,
   RepriceOptions,
@@ -59,6 +61,7 @@ import type {
   RepriceRuleUpdate,
   TcgplayerCopyPrices,
 } from "./interfaces/reprice";
+import type { AuditRecorder } from "./interfaces/audit";
 import { isFeatureEnabled } from "./feature-flags";
 import { replaceHeldPrices } from "./held-prices";
 import { PRICE_SYNC_FOLLOW_UP_PAGE_PAUSE_MS } from "./constants/price-sync-follow-up";
@@ -67,7 +70,7 @@ import { orgHasFeature } from "./plan-config";
 import { acceptRepricedSellPrices } from "./price-warnings";
 import { loadOrgPricing } from "./price-source";
 import { notifyAutoRepriced } from "./push-notifications/notify";
-import { uuidArraySql } from "./sql-arrays";
+import { integerArraySql, uuidArraySql } from "./sql-arrays";
 
 type Runner = Transaction | typeof db;
 
@@ -86,18 +89,41 @@ function trendPercent(current: number | null, past: number | null): number | nul
   return ((current - past) / past) * 100;
 }
 
-function scopeFilterSql(scope: RepriceScope): SQL {
+function scopeFilterSql(scope: RepriceCardScope): SQL {
   const filters: SQL[] = [];
   if (scope.collectionGuid) filters.push(sql`c.guid = ${scope.collectionGuid}::uuid`);
   if (scope.scanIds) filters.push(sql`cc.guid = ANY(${uuidArraySql(scope.scanIds)})`);
+  if (scope.cardIds) filters.push(sql`cc.id = ANY(${integerArraySql(scope.cardIds)})`);
   return filters.length === 0 ? sql`true` : sql.join(filters, sql` AND `);
+}
+
+function repriceableCardSql(orgId: string, scope: RepriceCardScope, onlyUnpriced: boolean): SQL {
+  return sql`cc.org_id = ${orgId}
+      AND ${onlyUnpriced ? sql`cc.rule_priced_at IS NULL` : inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
+      AND ${scopeFilterSql(scope)}`;
+}
+
+export async function loadRepriceCardIds(
+  runner: Runner,
+  orgId: string,
+  scope: RepriceScope,
+): Promise<number[]> {
+  const result = await runner.execute<{ id: number }>(sql`
+    SELECT cc.id
+    FROM ${collectionCards} cc
+    JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
+    WHERE ${repriceableCardSql(orgId, scope, false)}
+    ORDER BY cc.id
+  `);
+  return result.rows.map((row) => row.id);
 }
 
 export async function loadRepricePage(
   runner: Runner,
   orgId: string,
   pricing: OrgPricing,
-  scope: RepriceScope,
+  scope: RepriceCardScope,
   options: RepriceOptions,
   afterId: number,
   trendDays: ReadonlySet<number>,
@@ -133,11 +159,8 @@ export async function loadRepricePage(
     JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
     JOIN games g ON g.id = c.game_id
     ${cardPricesJoinSql("cp", { gameKey: sql`g.key`, lang: sql`c.lang` }, CC_ALIAS_SQL_COLUMNS)}
-    WHERE cc.org_id = ${orgId}
+    WHERE ${repriceableCardSql(orgId, scope, options.onlyUnpriced)}
       AND cc.id > ${afterId}
-      AND ${options.onlyUnpriced ? sql`cc.rule_priced_at IS NULL` : inventoryCardSql(sql`cc.intake_lot_id`)}
-      AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
-      AND ${scopeFilterSql(scope)}
     ORDER BY cc.id
     LIMIT ${REPRICE_PAGE_SIZE}
   `);
@@ -401,12 +424,36 @@ export async function runReprice(
   return summary;
 }
 
+export function repriceQueuedCards(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  { cardIds, pricing, config, keepScanIds, runId, pricedAt }: QueuedRepriceCards,
+): Promise<RepriceSummary> {
+  return repricePages(
+    (work) => work(tx, audit),
+    orgId,
+    pricing,
+    config,
+    { cardIds },
+    {
+      apply: true,
+      onlyUnpriced: false,
+      changeSource: "reprice",
+      audit,
+      keptScanIds: new Set(keepScanIds),
+      ...(runId ? { runId } : {}),
+    },
+    pricedAt,
+  );
+}
+
 async function repricePages(
   runPage: RepricePageRunner,
   orgId: string,
   pricing: OrgPricing,
   config: SellPriceConfig,
-  scope: RepriceScope,
+  scope: RepriceCardScope,
   options: RepriceOptions,
   pricedAt: Date,
 ): Promise<RepriceSummary> {

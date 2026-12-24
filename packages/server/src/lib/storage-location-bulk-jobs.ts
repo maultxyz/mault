@@ -1,8 +1,10 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { collectionCards, storageLocations } from "../db/schema";
 import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
+import { removeCardsFromLocations } from "../routes/storage-locations/shared";
 import type {
   BulkJobHandler,
+  CardsFromLocationJobPlan,
   CardsToLocationJobPlan,
   CollectionToLocationJobPlan,
 } from "./interfaces/bulk-jobs";
@@ -69,4 +71,14 @@ export const cardsToLocationJobHandler: BulkJobHandler<CardsToLocationJobPlan> =
       .where(eq(storageLocations.id, job.plan.locationId));
     return () => emitToOrg(job.orgId, "collections_changed", {});
   },
+};
+
+export const cardsFromLocationJobHandler: BulkJobHandler<CardsFromLocationJobPlan> = {
+  chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: false,
+  async runChunk(tx, audit, { job, items }) {
+    await removeCardsFromLocations(tx, audit, job.orgId, items);
+    return () => {};
+  },
+  finish: async (_tx, _audit, job) => () => emitToOrg(job.orgId, "collections_changed", {}),
 };

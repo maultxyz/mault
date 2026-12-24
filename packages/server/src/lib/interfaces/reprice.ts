@@ -9,6 +9,7 @@ import type {
   PlayingCard,
   PriceWarningSettings,
   PricingRuleLimit,
+  RepriceScope,
   SellPriceConfig,
 } from "@magic-vault/shared";
 
@@ -104,6 +105,19 @@ export interface HeldPrice {
   nextPrice: number;
   ruleId: string;
   limit: PricingRuleLimit | null;
+}
+
+export interface RepriceCardScope extends RepriceScope {
+  cardIds?: number[];
+}
+
+export interface QueuedRepriceCards {
+  cardIds: number[];
+  pricing: OrgPricing;
+  config: SellPriceConfig;
+  keepScanIds: string[];
+  runId: string | null;
+  pricedAt: Date;
 }
 
 export interface RepriceOptions {

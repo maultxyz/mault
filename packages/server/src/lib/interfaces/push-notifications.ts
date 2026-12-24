@@ -1,4 +1,5 @@
 import type {
+  BulkJobLabel,
   PushNotificationData,
   PushNotificationKind,
   PushNotificationLocale,
@@ -12,7 +13,9 @@ export type PushNotificationEvent =
   | { type: "marketplaceSale"; orderName: string }
   | { type: "sorterAlert"; alertTitle: string; sorterName: string | null }
   | { type: "autoRepriced"; cardCount: number }
-  | { type: "priceWarnings"; cardCount: number };
+  | { type: "priceWarnings"; cardCount: number }
+  | { type: "bulkJobFinished"; label: BulkJobLabel; cardCount: number }
+  | { type: "bulkJobFailed"; label: BulkJobLabel };
 
 export type PushNotificationEventType = PushNotificationEvent["type"];
 

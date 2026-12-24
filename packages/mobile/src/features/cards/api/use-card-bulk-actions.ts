@@ -8,6 +8,7 @@ import {
   type CardTag,
 } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
+import { subscribeToQueuedBulkJobs } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { shareCsv } from "@/features/cards/lib/share-csv";
 import {
   downloadCollectionCsv,
@@ -84,10 +85,21 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
   };
 
   const run = useMutation({
-    mutationFn: ({ work }: CardBulkActionRun) => work(),
-    onSuccess: (_result, { successMessage }) => {
+    mutationFn: async ({ work }: CardBulkActionRun) => {
+      let isQueued = false;
+      const unsubscribe = subscribeToQueuedBulkJobs(() => {
+        isQueued = true;
+      });
+      try {
+        await work();
+      } finally {
+        unsubscribe();
+      }
+      return { isQueued };
+    },
+    onSuccess: ({ isQueued }, { successMessage }) => {
       onFinished();
-      showToast({ message: successMessage, tone: "success" });
+      if (!isQueued) showToast({ message: successMessage, tone: "success" });
     },
     onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,

@@ -1,7 +1,8 @@
 import type { CardReservationRequestGroup, MyCardReservation } from "@magic-vault/shared";
 import type { ScanLockInfo } from "@magic-vault/shared";
 import type { OutgoingTradeOffer, TradeOffer } from "@magic-vault/shared";
-import type { AnnouncementSeverity, AutoRepriceRun } from "@magic-vault/shared";
+import type { AnnouncementSeverity, AutoRepriceRun, BulkJob } from "@magic-vault/shared";
+import type { BackgroundTasks } from "@/lib/interfaces/bulk-jobs";
 
 export type { ScanLockInfo };
 
@@ -14,6 +15,8 @@ export interface AppAlert {
 
 export interface AlertsSheetProps {
   visible: boolean;
+  backgroundTasks: BackgroundTasks;
+  onOpenBackgroundTask: (job: BulkJob) => void;
   alerts: AppAlert[];
   tradeOffers: TradeOffer[];
   reservationAlerts: MyCardReservation[];

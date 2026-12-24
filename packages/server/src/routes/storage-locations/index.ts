@@ -44,7 +44,9 @@ import {
   BulkJobStarter,
   isLargeBulkAction,
   runsLargeBulkActionsInBackground,
+  runsQueuedOperations,
 } from "../../lib/bulk-jobs/queue";
+import { randomUUID } from "node:crypto";
 import { storageLocationLimitReachedResult } from "../../lib/storage-location-limit";
 import {
   ensureStorageLabelLinks,
@@ -262,21 +264,37 @@ const router = new Hono<AppEnv>()
   })
   .post("/remove-cards", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
-    const scanIds = parseScanIds(
-      await c.req.json<{ scanIds?: unknown }>().catch(() => ({})),
-    );
+    const body = await c.req
+      .json<{ scanIds?: unknown; canRunInBackground?: boolean }>()
+      .catch((): { scanIds?: unknown; canRunInBackground?: boolean } => ({}));
+    const scanIds = parseScanIds(body);
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
+    const inBackground =
+      isLargeBulkAction(scanIds.length) && (await runsQueuedOperations(c, body.canRunInBackground));
+    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
+      }
+      if (inBackground) {
+        const queued: StorageRemoveCardsResult = {
+          removed: 0,
+          queuedJob: await jobs.queue(tx, c, {
+            subjectGuid: randomUUID(),
+            subjectName: "",
+            plan: { kind: "cardsFromLocation", items: scanIds },
+          }),
+        };
+        return { success: true, data: queued };
       }
       const data: StorageRemoveCardsResult = {
         removed: await removeCardsFromLocations(tx, audit, orgId, scanIds),
       };
       return { success: true, data };
     });
+    jobs.startAfterCommit();
     return c.json(result);
   })
   .get("/:guid", requireAuth, requireOrg, async (c) => {

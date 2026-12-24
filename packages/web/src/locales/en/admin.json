@@ -1488,6 +1488,10 @@
       "exportListingChoice": {
         "name": "Mark cards as listed when exporting",
         "description": "On every CSV export of cards, whatever the format, ask whether it's going to a marketplace and mark the cards as listed on the one picked (web, mobile web and mobile app). Adds Cardmarket as a marketplace. Needs the marketplace listings flag. While off, the TCGplayer format marks cards without asking."
+      },
+      "queuedOperations": {
+        "name": "Queue and notices for large operations",
+        "description": "Large repricing (and undoing it), card imports and taking cards out of storage join the same queue as background bulk actions. Everyone gets a list of background work in their notifications, and the person who started it gets a notice and a push notification when it finishes or stops. Needs Background bulk actions."
       }
     },
     "rolloutAge": {

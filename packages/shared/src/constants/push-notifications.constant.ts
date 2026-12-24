@@ -9,11 +9,13 @@ export const PUSH_NOTIFICATION_KINDS = [
   "sorterAlerts",
   "autoReprice",
   "priceWarnings",
+  "backgroundTasks",
 ] as const;
 
 export const PUSH_NOTIFICATION_KIND_RELEASE_FLAGS: Partial<Record<PushNotificationKind, FeatureFlagKey>> = {
   autoReprice: "autoRepriceAlerts",
   priceWarnings: "priceWarnings",
+  backgroundTasks: "queuedOperations",
 };
 
 export const PUSH_NOTIFICATION_PLATFORMS = ["ios", "android"] as const;

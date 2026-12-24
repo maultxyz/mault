@@ -1,10 +1,11 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
-import type { BulkJobPlan } from "../lib/interfaces/bulk-jobs";
+import type { BulkJobPlan, BulkJobTotals } from "../lib/interfaces/bulk-jobs";
 import type { AuditActor } from "../lib/interfaces/audit";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
+  type BulkJob,
   type CardMarketplaceListings,
   type MarketplaceActivities,
   type MarketplaceKey,
@@ -1007,6 +1008,8 @@ export const bulkJobs = pgTable(
     actor: jsonb("actor").$type<AuditActor>().notNull(),
     processedCount: integer("processed_count").notNull().default(0),
     totalCount: integer("total_count").notNull(),
+    totals: jsonb("totals").$type<BulkJobTotals>(),
+    serverUrl: text("server_url"),
     status: text("status").notNull().default("running"),
     failedAt: timestamp("failed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1020,6 +1023,25 @@ export const bulkJobs = pgTable(
       role: authenticatedRole,
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const bulkJobNotices = pgTable(
+  "bulk_job_notices",
+  {
+    jobGuid: uuid("job_guid").primaryKey(),
+    orgId: text("org_id").notNull(),
+    userId: text("user_id").notNull(),
+    job: jsonb("job").$type<BulkJob>().notNull(),
+    finishedAt: timestamp("finished_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("bulk_job_notices_user_org_idx").on(table.userId, table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
     }),
   ],
 ).enableRLS();

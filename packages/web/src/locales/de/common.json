@@ -1192,7 +1192,7 @@
     "failed": "{{processed}} von {{total}} Karten waren fertig, bevor es angehalten wurde. Versuche es erneut, um den Rest abzuschließen. Fertige Karten bleiben fertig.",
     "retry": "Erneut versuchen",
     "retryFailed": "Konnte nicht neu gestartet werden. Versuche es noch einmal.",
-    "started": "Läuft im Hintergrund",
+    "started": "In die Warteschlange aufgenommen",
     "startedDescription_one": "{{count}} Karte. Du bekommst eine Nachricht, wenn es fertig ist.",
     "startedDescription_other": "{{count}} Karten. Du bekommst eine Nachricht, wenn es fertig ist.",
     "finishedDescription_one": "{{count}} Karte fertig.",
@@ -1213,7 +1213,11 @@
       "acceptReview": "Prüfungen in {{name}} werden übernommen",
       "remove": "Karten werden aus {{name}} entfernt",
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert",
-      "cardsToLocation": "Karten werden in {{name}} eingelagert"
+      "cardsToLocation": "Karten werden in {{name}} eingelagert",
+      "cardsFromLocation": "Karten werden ausgelagert",
+      "csvImport": "Karten werden in {{name}} importiert",
+      "reprice": "Karten werden neu bepreist",
+      "repriceUndo": "Neubepreisung wird rückgängig gemacht"
     },
     "running": {
       "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
@@ -1226,7 +1230,11 @@
       "acceptReview": "Prüfungen in {{name}} werden übernommen: {{percent}} %",
       "remove": "Karten werden aus {{name}} entfernt: {{percent}} %",
       "collectionToLocation": "{{target}} wird in {{name}} eingelagert: {{percent}} %",
-      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %"
+      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %",
+      "cardsFromLocation": "Karten werden ausgelagert: {{percent}} %",
+      "csvImport": "Wird importiert: {{percent}} %",
+      "reprice": "Neubepreisung: {{percent}} %",
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
     },
     "status": {
       "intakeAccept": "Wird abgeschlossen: {{percent}} %",
@@ -1239,7 +1247,11 @@
       "acceptReview": "Wird aktualisiert: {{percent}} %",
       "remove": "Wird entfernt: {{percent}} %",
       "collectionToLocation": "Wird eingelagert: {{percent}} %",
-      "cardsToLocation": "Wird eingelagert: {{percent}} %"
+      "cardsToLocation": "Wird eingelagert: {{percent}} %",
+      "cardsFromLocation": "Wird entfernt: {{percent}} %",
+      "csvImport": "Wird importiert: {{percent}} %",
+      "reprice": "Neubepreisung: {{percent}} %",
+      "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
@@ -1252,7 +1264,11 @@
       "acceptReview": "Die ausgewählten Karten werden als geprüft markiert.",
       "remove": "Die ausgewählten Karten werden entfernt.",
       "collectionToLocation": "Alle Karten aus {{target}} kommen in Scan-Reihenfolge nach {{name}}.",
-      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}."
+      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}.",
+      "cardsFromLocation": "Die ausgewählten Karten werden aus ihren Lagerorten genommen.",
+      "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
+      "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
+      "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
     },
     "finished": {
       "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
@@ -1265,7 +1281,27 @@
       "acceptReview": "Prüfungen in {{name}} übernommen",
       "remove": "Karten aus {{name}} entfernt",
       "collectionToLocation": "{{target}} in {{name}} eingelagert",
-      "cardsToLocation": "Karten in {{name}} eingelagert"
+      "cardsToLocation": "Karten in {{name}} eingelagert",
+      "cardsFromLocation": "Karten ausgelagert",
+      "csvImport": "Karten in {{name}} importiert",
+      "reprice": "Neubepreisung fertig",
+      "repriceUndo": "Neubepreisung rückgängig gemacht"
+    },
+    "tray": {
+      "heading": "Im Hintergrund",
+      "waiting": "Wartet, bis es an der Reihe ist",
+      "waitingFor": "Wartet: {{task}}",
+      "dismiss": "Ausblenden",
+      "dismissFor": "Ausblenden: {{task}}",
+      "dismissFailed": "Konnte nicht ausgeblendet werden. Versuche es erneut.",
+      "retryFor": "Erneut versuchen: {{task}}",
+      "openFor": "Öffnen: {{task}}",
+      "undo": "Neubepreisung rückgängig machen",
+      "undone_one": "Neubepreisung rückgängig gemacht. {{count}} Preis ist wieder wie vorher.",
+      "undone_other": "Neubepreisung rückgängig gemacht. {{count}} Preise sind wieder wie vorher.",
+      "undoFailed": "Die Neubepreisung konnte nicht rückgängig gemacht werden. Versuche es erneut.",
+      "pricesChanged_one": "{{count}} Preis geändert.",
+      "pricesChanged_other": "{{count}} Preise geändert."
     }
   },
   "sorterModelVisibility": {

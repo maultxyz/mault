@@ -1,3 +1,4 @@
+import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type {
   PRICING_INPUTS,
   PRICING_RULE_FINISHES,
@@ -106,7 +107,7 @@ export interface RepriceRuleCount extends PricingRuleCardCount {
   changedCount: number;
 }
 
-export interface RepriceSummary {
+export interface RepriceSummary extends BulkJobQueued {
   currency: string;
   cardCount: number;
   changedCount: number;
@@ -131,6 +132,6 @@ export interface PricingRuleDescription {
   limits: string[];
 }
 
-export interface RevertedReprice {
+export interface RevertedReprice extends BulkJobQueued {
   revertedCount: number;
 }

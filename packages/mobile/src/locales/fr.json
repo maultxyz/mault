@@ -3203,6 +3203,10 @@
         "priceWarnings": {
           "title": "Alertes de prix",
           "description": "Le prix de cartes varie au-delà de la limite fixée pour votre boutique."
+        },
+        "backgroundTasks": {
+          "title": "Tâches en arrière-plan",
+          "description": "Une grande opération que vous avez lancée, comme un recalcul des prix ou une importation, se termine ou s'interrompt."
         }
       }
     },
@@ -8036,7 +8040,7 @@
     "failed": "{{processed}} cartes sur {{total}} étaient traitées avant l'interruption. Réessayez pour terminer le reste. Les cartes déjà traitées le restent.",
     "retry": "Réessayer",
     "retryFailed": "Impossible de relancer. Réessayez.",
-    "started": "En cours en arrière-plan",
+    "started": "Ajouté à la file d'attente",
     "startedDescription_one": "{{count}} carte. Vous serez prévenu à la fin.",
     "startedDescription_other": "{{count}} cartes. Vous serez prévenu à la fin.",
     "finishedDescription_one": "{{count}} carte traitée.",
@@ -8057,7 +8061,11 @@
       "acceptReview": "Acceptation des vérifications dans {{name}}",
       "remove": "Retrait des cartes de {{name}}",
       "collectionToLocation": "Rangement de {{target}} dans {{name}}",
-      "cardsToLocation": "Rangement des cartes dans {{name}}"
+      "cardsToLocation": "Rangement des cartes dans {{name}}",
+      "cardsFromLocation": "Sortie des cartes du rangement",
+      "csvImport": "Importation de cartes dans {{name}}",
+      "reprice": "Recalcul de vos prix",
+      "repriceUndo": "Annulation d'un recalcul des prix"
     },
     "running": {
       "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
@@ -8070,7 +8078,11 @@
       "acceptReview": "Acceptation des vérifications dans {{name}} : {{percent}} %",
       "remove": "Retrait des cartes de {{name}} : {{percent}} %",
       "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
-      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %"
+      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
+      "cardsFromLocation": "Sortie des cartes : {{percent}} %",
+      "csvImport": "Importation : {{percent}} %",
+      "reprice": "Recalcul des prix : {{percent}} %",
+      "repriceUndo": "Annulation du recalcul : {{percent}} %"
     },
     "status": {
       "intakeAccept": "Finalisation : {{percent}} %",
@@ -8083,7 +8095,11 @@
       "acceptReview": "Mise à jour : {{percent}} %",
       "remove": "Retrait : {{percent}} %",
       "collectionToLocation": "Rangement : {{percent}} %",
-      "cardsToLocation": "Rangement : {{percent}} %"
+      "cardsToLocation": "Rangement : {{percent}} %",
+      "cardsFromLocation": "Retrait : {{percent}} %",
+      "csvImport": "Importation : {{percent}} %",
+      "reprice": "Recalcul : {{percent}} %",
+      "repriceUndo": "Annulation : {{percent}} %"
     },
     "steps": {
       "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
@@ -8096,7 +8112,11 @@
       "acceptReview": "Marquage des cartes sélectionnées comme vérifiées.",
       "remove": "Retrait des cartes sélectionnées.",
       "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
-      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan."
+      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
+      "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
+      "csvImport": "Ajout des cartes de votre importation.",
+      "reprice": "Application de vos règles de prix à chaque carte.",
+      "repriceUndo": "Rétablissement des prix d'avant le recalcul."
     },
     "finished": {
       "intakeAccept": "Entrée de stock pour {{name}} terminée",
@@ -8109,7 +8129,27 @@
       "acceptReview": "Vérifications acceptées dans {{name}}",
       "remove": "Cartes retirées de {{name}}",
       "collectionToLocation": "{{target}} rangée dans {{name}}",
-      "cardsToLocation": "Cartes rangées dans {{name}}"
+      "cardsToLocation": "Cartes rangées dans {{name}}",
+      "cardsFromLocation": "Cartes sorties du rangement",
+      "csvImport": "Cartes importées dans {{name}}",
+      "reprice": "Recalcul des prix terminé",
+      "repriceUndo": "Recalcul des prix annulé"
+    },
+    "tray": {
+      "heading": "En arrière-plan",
+      "waiting": "En attente de son tour",
+      "waitingFor": "En attente : {{task}}",
+      "dismiss": "Masquer",
+      "dismissFor": "Masquer : {{task}}",
+      "dismissFailed": "Impossible de masquer. Réessayez.",
+      "retryFor": "Réessayer : {{task}}",
+      "openFor": "Ouvrir : {{task}}",
+      "undo": "Annuler le recalcul",
+      "undone_one": "Recalcul annulé. {{count}} prix est redevenu comme avant.",
+      "undone_other": "Recalcul annulé. {{count}} prix sont redevenus comme avant.",
+      "undoFailed": "Impossible d'annuler le recalcul. Réessayez.",
+      "pricesChanged_one": "{{count}} prix modifié.",
+      "pricesChanged_other": "{{count}} prix modifiés."
     }
   },
   "lookingFor": {

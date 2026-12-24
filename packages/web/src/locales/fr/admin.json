@@ -1488,6 +1488,10 @@
       "exportListingChoice": {
         "name": "Marquer les cartes en vente à l'export",
         "description": "À chaque export CSV de cartes, quel que soit le format, demander s'il est destiné à une place de marché et marquer les cartes comme en vente sur celle choisie (web, web mobile et application mobile). Ajoute Cardmarket comme place de marché. Nécessite l'option des annonces sur les places de marché. Tant qu'elle est désactivée, le format TCGplayer marque les cartes sans demander."
+      },
+      "queuedOperations": {
+        "name": "File d'attente et avis pour les grandes opérations",
+        "description": "Les grands recalculs de prix (et leur annulation), les importations de cartes et la sortie de cartes du rangement rejoignent la même file d'attente que les actions groupées en arrière-plan. Chacun voit les tâches en arrière-plan dans ses notifications, et la personne qui les a lancées reçoit un avis et une notification push quand elles se terminent ou s'interrompent. Nécessite les actions groupées en arrière-plan."
       }
     },
     "rolloutAge": {

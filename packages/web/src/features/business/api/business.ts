@@ -339,12 +339,22 @@ export const repricePreviewQueryOptions = (orgId: string | undefined, scope: Rep
     gcTime: 0,
   });
 
-export function applyReprice(request: RepriceRequest) {
-  return apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request);
+export async function applyReprice(request: RepriceRequest) {
+  return announceQueuedBulkJob(
+    await apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", {
+      ...request,
+      canRunInBackground: true,
+    }),
+  );
 }
 
-export function revertReprice(runId: string) {
-  return apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId });
+export async function revertReprice(runId: string) {
+  return announceQueuedBulkJob(
+    await apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", {
+      runId,
+      canRunInBackground: true,
+    }),
+  );
 }
 
 export function savePricingRule(rule: PricingRule) {

@@ -131,7 +131,14 @@ export const storageVerifyCardsQueryOptions = (guid: string | undefined) =>
   });
 
 export function removeCardsFromStorageLocations(scanIds: string[]): Promise<StorageRemoveCardsResult> {
-  return unwrap(apiPost<Result<StorageRemoveCardsResult>>("/api/storage-locations/remove-cards", { scanIds }));
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<StorageRemoveCardsResult>>("/api/storage-locations/remove-cards", {
+        scanIds,
+        canRunInBackground: true,
+      }),
+    ),
+  );
 }
 
 export const storageLocationCardsSummaryQueryOptions = (guid: string) =>
