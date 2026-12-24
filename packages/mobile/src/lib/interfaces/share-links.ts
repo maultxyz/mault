@@ -12,6 +12,7 @@ export interface ShareLinkCreateOptions {
   requireGuestContact: boolean;
   requireGuestAccount: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   isPublic: boolean;
   label: string;
 }

@@ -777,8 +777,6 @@
     "selectBlock": "Sélectionner les cartes scannées le {{period}}"
   },
   "publicBrowse": {
-    "cardCount_one": "{{count}} carte",
-    "cardCount_other": "{{count}} cartes",
     "resultCount_one": "{{count}} carte trouvée",
     "resultCount_other": "{{count}} cartes trouvées",
     "empty": "Aucune carte pour l'instant",

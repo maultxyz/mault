@@ -1055,6 +1055,10 @@
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
       },
+      "shareLinkStatsVisibility": {
+        "name": "Statistiken auf Freigabelinks",
+        "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
+      },
       "cardActivity": {
         "name": "Kartenaktivität",
         "description": "Fügt den Kartendetails einen Bereich Aktivität hinzu, der zeigt, wann die Karte hinzugefügt, bearbeitet, verschoben, bepreist, eingestellt, reserviert oder durch einen Tausch erhalten wurde."

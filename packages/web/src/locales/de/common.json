@@ -599,6 +599,8 @@
     "qrHint": "Zum Öffnen scannen",
     "showPrices": "Preise anzeigen",
     "showPricesDescription": "Ausschalten, um Kartenpreise und Summen für alle mit diesem Link auszublenden.",
+    "showStats": "Statistiken zeigen",
+    "showStatsDescription": "Ausschalten, um Kartenanzahl, Wert und Seltenheiten neben den Karten auszublenden. Die Preise der einzelnen Karten richten sich nach der Preiseinstellung.",
     "requireGuestContact": "Kontaktdaten verlangen",
     "requireGuestContactDescription": "Ausschalten, damit man ein Tauschangebot ohne E-Mail, Telefon oder Benutzername senden kann.",
     "typeLabel": "Link-Typ",

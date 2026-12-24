@@ -1,4 +1,5 @@
 import { CountDot } from "@/components/count-dot";
+import { BrandIcon } from "@/components/brand-icon";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { ViewTabs } from "@/components/view-tabs";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
@@ -57,7 +58,6 @@ import {
   writeTextSearchParam,
 } from "@/lib/card-search-params";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import {
   PUBLIC_CARD_GAME_PARAM,
   PUBLIC_CARD_MAX_PRICE_PARAM,
@@ -78,6 +78,8 @@ import { applyPrimaryColorName } from "@/lib/primary-color";
 import { cn } from "@/lib/utils";
 import type { PublicCardBrowserProps, PublicCatalogMode } from "@/lib/interfaces/public-cards";
 import {
+  BRAND_ICON_TIGHT_ASPECT_RATIO,
+  BRAND_ICON_TIGHT_VIEW_BOX,
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_PUBLIC_CARD_FILTERS,
   PRICE_SOURCE_FIELDS,
@@ -99,8 +101,7 @@ export function PublicCardBrowser({
   source,
   title,
   info,
-  titleBadge,
-  headerNote,
+  resultsNote,
   sidebarTop,
   lookingForSource,
   tradeOfferLink,
@@ -420,16 +421,25 @@ export function PublicCardBrowser({
     >
       <header className="grid shrink-0 grid-cols-1 items-center gap-3 border-b px-4 py-3 md:px-3 md:py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 items-center gap-3">
-          <ShopPhoto src={info.shopPhotoUrl} className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24" />
-          <div className="flex min-w-0 flex-col">
-            <div className="flex min-w-0 items-center gap-2">
-              <h1 className={cn(PAGE_TITLE_CLASS, "truncate")}>{title}</h1>
-              {titleBadge}
-            </div>
-            <p className="truncate text-xs text-foreground/70">
-              {headerNote ?? t("publicBrowse.cardCount", { count: info.cardCount })}
-            </p>
-          </div>
+          <ShopPhoto
+            src={info.shopPhotoUrl}
+            className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24"
+            fallback={
+              <span
+                aria-hidden
+                className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-card text-foreground md:size-14"
+              >
+                <BrandIcon
+                  viewBox={BRAND_ICON_TIGHT_VIEW_BOX}
+                  className="h-5 shrink-0 md:h-6"
+                  style={{ aspectRatio: BRAND_ICON_TIGHT_ASPECT_RATIO }}
+                />
+              </span>
+            }
+          />
+          <h1 className="min-w-0 truncate font-heading text-base font-semibold md:text-sm">
+            {title}
+          </h1>
         </div>
         <div className="flex w-full min-w-0 flex-col gap-1.5 md:flex-row md:items-center">
           {info.games.length > 1 && shownGameKey && (
@@ -513,34 +523,40 @@ export function PublicCardBrowser({
             </div>
           )}
           {hasLookingForList && (
-            <ViewTabs<PublicBrowseView>
-              label={t("lookingFor.tabsLabel")}
-              className="mb-4 md:mb-2"
-              items={[
-                { key: "cards", label: t("lookingFor.cardsTab") },
-                { key: "lookingFor", label: t("lookingFor.heading") },
-              ]}
-              value={browseView}
-              onChange={changeBrowseView}
-            />
+            <div className="sticky top-0 z-40 -mx-4 -mt-4 mb-4 bg-background px-4 pt-4 md:-mx-3 md:-mt-2 md:mb-2 md:px-3 md:pt-2">
+              <ViewTabs<PublicBrowseView>
+                label={t("lookingFor.tabsLabel")}
+                items={[
+                  { key: "cards", label: t("lookingFor.cardsTab") },
+                  { key: "lookingFor", label: t("lookingFor.heading") },
+                ]}
+                value={browseView}
+                onChange={changeBrowseView}
+              />
+            </div>
           )}
           {browseView === "lookingFor" && lookingForSource && fullLookingForList ? (
             <PublicLookingForBoard source={lookingForSource} overview={fullLookingForList} />
           ) : browseView === "lookingFor" ? (
             <PublicLookingForPanel cards={lookingForCards} />
           ) : (
-            <PublicCardResults
-              info={info}
-              page={cards.data}
-              isPending={cards.isPending}
-              isError={cards.isError}
-              onRetry={() => void cards.refetch()}
-              onPageChange={(next) => {
-                changePage(next);
-                resultsRef.current?.scrollTo({ top: 0 });
-              }}
-              onOpenCard={openCard}
-            />
+            <>
+              {resultsNote && (
+                <p className="mb-3 text-sm text-foreground/70 md:mb-2">{resultsNote}</p>
+              )}
+              <PublicCardResults
+                info={info}
+                page={cards.data}
+                isPending={cards.isPending}
+                isError={cards.isError}
+                onRetry={() => void cards.refetch()}
+                onPageChange={(next) => {
+                  changePage(next);
+                  resultsRef.current?.scrollTo({ top: 0 });
+                }}
+                onOpenCard={openCard}
+              />
+            </>
           )}
         </div>
       </div>

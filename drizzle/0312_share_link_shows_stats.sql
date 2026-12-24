@@ -1,0 +1,1 @@
+ALTER TABLE "share_links" ADD COLUMN "shows_stats" boolean DEFAULT true NOT NULL;

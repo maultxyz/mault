@@ -23,6 +23,7 @@ export interface ShareLinkOptions {
   expiresInHours: number;
   showPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
   requireGuestContact: boolean;
   requireGuestAccount: boolean;
   label: string;
@@ -41,6 +42,7 @@ export interface ShareLinkDialogProps {
   revokeLinks: () => Promise<void>;
   sharedCardsCollectionGuid?: string;
   startsWithNewTradeLink?: boolean;
+  canHideStats?: boolean;
 }
 
 export interface ShareStorageLinkDialogProps {
@@ -119,6 +121,7 @@ export interface ShareLinkDetailsData {
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
 }
 
 export interface ShareLinkDetailsProps {
@@ -129,6 +132,7 @@ export interface ShareLinkFormProps {
   formId: string;
   form: UseFormReturn<MonitorLinkFormValues>;
   onSubmit: (values: MonitorLinkFormValues) => Promise<void>;
+  canHideStats: boolean;
 }
 
 export type ShareLinkDialogView = "links" | "new" | "link";

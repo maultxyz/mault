@@ -42,8 +42,7 @@ export interface PublicCardBrowserProps {
   source: PublicCardsSource;
   title: string;
   info: PublicCardBrowseInfo;
-  titleBadge?: ReactNode;
-  headerNote?: ReactNode;
+  resultsNote?: ReactNode;
   sidebarTop?: ReactNode;
   lookingForSource?: PublicLookingForSource;
   tradeOfferLink?: TradeOfferLink;
@@ -120,6 +119,7 @@ export interface WatchCardBrowserProps {
   purpose: ShareLinkPurpose;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
+  showsStats: boolean;
   session: SessionMonitorState;
 }
 
@@ -127,6 +127,7 @@ export interface WatchLiveSidebarProps {
   session: SessionMonitorState;
   stats: ScanStats | null;
   cardCount: number;
+  showsStats: boolean;
 }
 
 export interface StorageCardBrowserProps {
@@ -173,4 +174,5 @@ export interface GuestDetailsFormValues {
 export interface ShopPhotoProps {
   src: string | null | undefined;
   className?: string;
+  fallback?: ReactNode;
 }

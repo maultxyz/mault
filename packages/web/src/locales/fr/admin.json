@@ -1055,6 +1055,10 @@
         "name": "Visibilité des photos scannées dans les liens de partage",
         "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de collection, de stockage et d'échange ainsi qu'aux catalogues."
       },
+      "shareLinkStatsVisibility": {
+        "name": "Statistiques sur les liens de partage",
+        "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
+      },
       "cardActivity": {
         "name": "Activité des cartes",
         "description": "Ajoute aux détails des cartes une section Activité indiquant quand la carte a été ajoutée, modifiée, déplacée, tarifée, mise en vente, réservée ou reçue lors d'un échange."

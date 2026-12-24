@@ -1055,6 +1055,10 @@
         "name": "Scanned photo visibility on share links",
         "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
       },
+      "shareLinkStatsVisibility": {
+        "name": "Stats visibility on share links",
+        "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
+      },
       "cardActivity": {
         "name": "Card activity",
         "description": "Adds an Activity section to card details listing when the card was added, edited, moved, priced, listed, reserved or received in a trade."

@@ -9,6 +9,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  DEFAULT_SHARE_LINK_SHOWS_STATS,
   chosenShareLinkHours,
   defaultMonitorLinkExpiryDays,
   HOURS_PER_DAY,
@@ -32,6 +33,7 @@ import { TextField } from "@/components/ui/text-field";
 import { usePublicShareLinksEnabled } from "@/features/share-links/api/use-public-share-links-enabled";
 import { useShareLinkLabelsEnabled } from "@/features/share-links/api/use-share-link-labels-enabled";
 import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
+import { useShareLinkStatsVisibilityEnabled } from "@/features/share-links/api/use-share-link-stats-visibility-enabled";
 import { createMonitorLink } from "@/features/collections/api/collection-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { invalidateShareLinks, shareLinksQueryOptions } from "@/features/share-links/api/share-links";
@@ -49,6 +51,8 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
   const [showsPrices, setShowsPrices] = useState(DEFAULT_SHARE_LINK_SHOWS_PRICES);
   const [showsScans, setShowsScans] = useState(DEFAULT_SHARE_LINK_SHOWS_SCANS);
   const canChooseScanVisibility = useShareLinkScanVisibilityEnabled();
+  const [showsStats, setShowsStats] = useState(DEFAULT_SHARE_LINK_SHOWS_STATS);
+  const canChooseStatsVisibility = useShareLinkStatsVisibilityEnabled() && kind === "collection";
   const canCreatePublicLinks = usePublicShareLinksEnabled();
   const [isPublic, setIsPublic] = useState(false);
   const showsLabelField = useShareLinkLabelsEnabled();
@@ -81,6 +85,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
         requireGuestContact: requiresGuestContact,
         requireGuestAccount: requiresGuestAccount,
         showsScans,
+        ...(canChooseStatsVisibility && !showsStats ? { showsStats } : {}),
         isPublic,
         label: showsLabelField ? label : "",
       };
@@ -195,6 +200,14 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
         value={showsPrices}
         onValueChange={setShowsPrices}
       />
+      {canChooseStatsVisibility ? (
+        <SwitchRow
+          title={t("shareLink.showStats")}
+          description={t("shareLink.showStatsDescription")}
+          value={showsStats}
+          onValueChange={setShowsStats}
+        />
+      ) : null}
       {canChooseScanVisibility ? (
         <SwitchRow
           title={t("shareLink.showScans")}

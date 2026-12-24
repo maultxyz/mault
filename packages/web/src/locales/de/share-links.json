@@ -3,6 +3,7 @@
   "dialogEmpty": "Noch keine aktiven Links. Erstelle einen, um dies zu teilen.",
   "loadFailed": "Deine Freigabelinks konnten nicht geladen werden.",
   "pricesHidden": "Preise ausgeblendet",
+  "statsHidden": "Statistiken ausgeblendet",
   "created": "Erstellt am {{date}}",
   "expires": "Läuft ab am {{date}}",
   "clicks_one": "{{count}} Klick",

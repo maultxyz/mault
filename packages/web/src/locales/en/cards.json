@@ -777,8 +777,6 @@
     "selectBlock": "Select cards scanned {{period}}"
   },
   "publicBrowse": {
-    "cardCount_one": "{{count}} card",
-    "cardCount_other": "{{count}} cards",
     "resultCount_one": "{{count}} card found",
     "resultCount_other": "{{count}} cards found",
     "empty": "No cards here yet",

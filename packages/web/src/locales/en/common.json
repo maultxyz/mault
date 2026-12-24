@@ -599,6 +599,8 @@
     "qrHint": "Scan to open",
     "showPrices": "Show prices",
     "showPricesDescription": "Turn off to hide card prices and totals from anyone using this link.",
+    "showStats": "Show stats",
+    "showStatsDescription": "Turn off to hide the card totals, value and rarity counts beside the cards. Prices on each card follow Show prices.",
     "requireGuestContact": "Require contact info",
     "requireGuestContactDescription": "Turn off to let people send a trade offer without leaving an email, phone or username.",
     "typeLabel": "Link type",

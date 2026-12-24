@@ -1,3 +1,4 @@
+import type { CardStatsAggregate, CollectionCardsSummary } from "@magic-vault/shared";
 import { MONITOR_LINK_GUEST_HIDDEN_KEYS } from "./constants/auth";
 import { SHARE_LINK_HIDDEN_PRICE_KEYS, SHARE_LINK_HIDDEN_SCAN_KEYS } from "./constants/card-prices";
 
@@ -52,6 +53,32 @@ export function withoutScans<T>(value: T): T {
     stripped[key] = withoutScans(entry);
   }
   return stripped as T;
+}
+
+function onlyTotalCount({ totalCount }: CardStatsAggregate): CardStatsAggregate {
+  return {
+    totalCount,
+    uniqueCount: 0,
+    totalValue: 0,
+    priceableCount: 0,
+    mostValuable: null,
+    sets: [],
+    rarities: [],
+    colors: [],
+    foilTypes: [],
+  };
+}
+
+export function statsForShareLink(
+  summary: CollectionCardsSummary,
+  showsStats: boolean,
+): CollectionCardsSummary {
+  if (showsStats) return summary;
+  return {
+    ...summary,
+    all: onlyTotalCount(summary.all),
+    filtered: onlyTotalCount(summary.filtered),
+  };
 }
 
 export function scansForShareLink<T>(value: T, showsScans: boolean): T {

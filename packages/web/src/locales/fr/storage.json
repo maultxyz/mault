@@ -258,7 +258,6 @@
     "revoked": "Tous les liens partagés de cet emplacement ne fonctionnent plus."
   },
   "sharedPage": {
-    "readOnly": "Lecture seule",
     "invalidTitle": "Ce lien ne fonctionne plus",
     "invalidDescription": "Il a peut-être expiré ou été révoqué. Demande un nouveau lien à la personne qui l'a partagé.",
     "empty": "Cet emplacement ne contient encore aucune carte."

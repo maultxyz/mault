@@ -438,7 +438,7 @@ Install, updates and privileges:
 
 - Collection (`/watch`) and storage location (`/shared/storage`) share links are HS256 JWTs (`lib/share-tokens.ts`), each a `share_links` row whose guid is the `jti`. Revoke via the row or by bumping `monitor_link_version`/`share_link_version`. Tokens are signed deterministically from the row, so lists re-sign instead of storing tokens.
 - Public share links (`share_links.is_public`, flag `publicShareLinks`, request `isPublic`; missing means private, so store app versions keep creating private links) open at `/watch/<link guid>` or `/shared/storage/<link guid>` with no token: pages without `?t=` resolve the link through `GET /public/share-link?guid=` (`findPublicShareLinkTarget`, live rows only, so revoking or expiry ends it) and keep the token in memory; previews and `GET /public/short-link` (signed path for store apps) resolve them the same way. Private links keep the signed `?t=` URL.
-- Missing claims mean defaults: `prices` shown, `purpose` `view`, `contact` required, `account` not required.
+- Missing claims mean defaults: `prices` shown, `stats` shown (flag `shareLinkStatsVisibility`, collection links only; hidden stats leave only `totalCount` in the summary, through `statsForShareLink`), `purpose` `view`, `contact` required, `account` not required.
 - When prices are off, every public read and guest SSE goes through `pricesForShareLink`; never hide prices only in the UI.
 - Lengths are admin platform settings enforced at verify time from `iat`, so shortening cuts live links; requested day counts are clamped, not rejected.
 - Card share links (`/shared/card/<scan guid>`) never expire and are keyed by `collection_card_id` (survives the re-sort guid rewrite).

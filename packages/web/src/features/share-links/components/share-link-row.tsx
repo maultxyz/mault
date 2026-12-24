@@ -45,6 +45,7 @@ export function ShareLinkRow({
           {!link.showsPrices && (
             <Badge variant="outline">{t("pricesHidden")}</Badge>
           )}
+          {link.showsStats === false && <Badge variant="outline">{t("statsHidden")}</Badge>}
           {!link.showsScans && <Badge variant="outline">{t("scansHidden")}</Badge>}
           {link.isPublic && <Badge variant="outline">{t("publicLink")}</Badge>}
         </div>

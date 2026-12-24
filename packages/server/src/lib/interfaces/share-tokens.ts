@@ -9,6 +9,7 @@ export interface ShareTokenSignInput {
   expiresAt: Date;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -23,6 +24,7 @@ export interface IssueShareLinkInput {
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats?: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   isPublic?: boolean;
@@ -49,6 +51,7 @@ export interface ShareLinkSigningRow {
   purpose: string;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   issuedAt: Date;
@@ -68,6 +71,7 @@ export interface VerifiedShareToken {
   issuedAt: Date;
   showsPrices: boolean;
   showsScans: boolean;
+  showsStats: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   purpose: ShareLinkPurpose;
@@ -102,6 +106,7 @@ export interface ShareLinkRequestBody {
   expiresInHours?: number;
   showPrices?: unknown;
   showsScans?: unknown;
+  showsStats?: unknown;
   requireGuestContact?: unknown;
   requireGuestAccount?: unknown;
   isPublic?: unknown;

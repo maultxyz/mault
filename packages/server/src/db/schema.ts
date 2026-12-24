@@ -1554,6 +1554,7 @@ export const shareLinks = pgTable(
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
     showsScans: boolean("shows_scans").notNull().default(true),
+    showsStats: boolean("shows_stats").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(false),

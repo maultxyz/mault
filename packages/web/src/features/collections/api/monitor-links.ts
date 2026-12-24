@@ -4,6 +4,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  DEFAULT_SHARE_LINK_SHOWS_STATS,
 } from "@magic-vault/shared";
 import { apiPost } from "@/lib/api/client";
 import type {
@@ -26,6 +27,7 @@ export function createMonitorLink(
   label = "",
   expiresInHours: number | null = null,
   isPublic = false,
+  showsStats = DEFAULT_SHARE_LINK_SHOWS_STATS,
 ): Promise<ShareLinkCreateResult<MonitorLink>> {
   return apiPost<ShareLinkCreateResult<MonitorLink>>(
     `/api/collections/${collectionGuid}/monitor-link`,
@@ -39,6 +41,7 @@ export function createMonitorLink(
       requireGuestAccount,
       ...(label ? { label } : {}),
       ...(isPublic ? { isPublic } : {}),
+      ...(showsStats ? {} : { showsStats }),
     },
   );
 }

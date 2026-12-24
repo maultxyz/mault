@@ -777,8 +777,6 @@
     "selectBlock": "Karten auswählen, gescannt am {{period}}"
   },
   "publicBrowse": {
-    "cardCount_one": "{{count}} Karte",
-    "cardCount_other": "{{count}} Karten",
     "resultCount_one": "{{count}} Karte gefunden",
     "resultCount_other": "{{count}} Karten gefunden",
     "empty": "Hier gibt es noch keine Karten",

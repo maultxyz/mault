@@ -80,6 +80,7 @@ async function loadMonitorLinkClaims(
     expiresAt: lifetime.expiresAt,
     showsPrices: verified.showsPrices,
     showsScans: verified.showsScans,
+    showsStats: verified.showsStats,
     requiresGuestContact: verified.requiresGuestContact,
     requiresGuestAccount: verified.requiresGuestAccount,
     purpose: verified.purpose,
