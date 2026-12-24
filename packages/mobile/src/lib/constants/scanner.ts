@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import type { ScanSaveState, ScanSecondAttemptReason } from "@magic-vault/shared";
 import type { IconName } from "@/lib/interfaces/ui";
-import type { ScannerPauseReason, ScannerPhase, ScannerTip, ScanRemovalNoticeKind } from "@/lib/interfaces/scanner";
+import type { SavedCameraTuning, ScannerPauseReason, ScannerPhase, ScannerTip, ScanRemovalNoticeKind } from "@/lib/interfaces/scanner";
 import type { CardScanNoticeKind } from "@/lib/interfaces/storage";
 
 export const BIN_DATA_RETRY_MS = 5000;
@@ -169,3 +169,12 @@ export const SESSION_STORY_SLIDE_ICONS = {
 } as const;
 export const FILE_URI_SCHEME_PATTERN = /^file:\/\//;
 export const BATCH_SCAN_PHOTO_MIME_TYPE = "image/*";
+
+export const CAMERA_ZOOM_NEUTRAL = 1;
+export const CAMERA_ZOOM_MAX = 5;
+export const CAMERA_ZOOM_STEP = 0.1;
+export const CAMERA_LENS_POSITION_STEP = 0.01;
+export const CAMERA_FOCUS_POINT_CENTER = 0.5;
+export const PRINTING_CHECK_MATCHES_NEEDED = 1;
+export const PRINTING_CHECK_VISIBLE_OPTIONS_MAX = 60;
+export const DEFAULT_CAMERA_TUNING: SavedCameraTuning = { zoom: null, isFocusLocked: false, lensPosition: null };

@@ -251,6 +251,8 @@ export * from "./unmatched-retry";
 export * from "./card-grid-tiles";
 export * from "./card-review-status";
 export * from "./card-settle";
+export * from "./printing-match-score";
+export * from "./schemas/printing-score.schema";
 export * from "./card-fingerprint";
 export * from "./hand-scan";
 export * from "./interfaces/hand-scan.interface";

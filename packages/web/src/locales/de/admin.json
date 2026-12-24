@@ -1518,6 +1518,14 @@
       "mobileSorterTools": {
         "name": "Sortierer-Werkzeuge fürs Handy",
         "description": "Handy-App und mobile Webseite: Sortierregeln mit einer Karte testen, die Reihenfolge der zuerst geprüften Fächer ändern, mit einem weiteren Durchgang erneut sortieren sowie alle Maschinen durchsuchen, zählen und auf einmal pausieren, mit Hinweisen zum Zustand der Sortierer. Die Handy-App bekommt außerdem Beispielkarten für ein Fach, den Fortschritt pro Karte in Picklisten, den Kalibrierungsverlauf, Kopieren und Importieren der Kalibrierung, Bearbeiten der Kalibrierung ohne verbundenen Sortierer, Hinweise zu Firmware und Kanalbelegung, die Kamerakalibrierung für Raspberry Pis und das Drucken von Steuerkarten. Die Kamerakalibrierung für Raspberry Pis braucht zusätzlich ihren eigenen Schalter. Erneutes Sortieren braucht zusätzlich die Funktion für Durchgänge."
+      },
+      "mobileCameraTools": {
+        "name": "Kamera-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Zoom und Fokus der Scan-Kamera einstellen und ein Bild mit einer bekannten Ausgabe vergleichen."
+      },
+      "phoneSorterScanSpeedups": {
+        "name": "Schnellere Sortierer-Scans am Handy",
+        "description": "Handy-App mit Sortierer: aufnehmen, sobald die Karte still liegt, und eine Karte schon vor dem Lesen des Textes sortieren, wenn alle ähnlichen Treffer in dasselbe Fach gehören."
       }
     },
     "rolloutAge": {

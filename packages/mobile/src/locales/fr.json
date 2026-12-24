@@ -1531,6 +1531,19 @@
         "slow": "Lent et minutieux",
         "unknown": "Pas encore assez de scans"
       }
+    },
+    "cameraTuning": {
+      "title": "Zoom et mise au point",
+      "zoom": "Zoom",
+      "zoomValue": "{{value}}×",
+      "lockFocus": "Verrouiller la mise au point",
+      "lockFocusDescription": "La caméra ne refait pas la mise au point entre les cartes. Idéal sur un trieur ou un support, où chaque carte est à la même distance.",
+      "focus": "Mise au point",
+      "percent": "{{value}} %",
+      "focusAgain": "Refaire la mise au point",
+      "focusing": "Mise au point en cours",
+      "focusFailed": "La caméra n'a pas pu régler la mise au point. Réessayez.",
+      "checkPrinting": "Vérifier une impression"
     }
   },
   "home": {
@@ -2828,7 +2841,9 @@
       "matchesNeededDescription": "Nombre d'images consécutives devant s'accorder sur la même carte avant qu'un scan soit accepté. 1 est le plus rapide ; des valeurs plus élevées sont plus fiables mais plus lentes.",
       "checkBothOrientationsLabel": "Vérifier les deux sens",
       "checkBothOrientationsDescription": "Compare aussi la carte tournée de 180°, afin que les cartes insérées à l'envers soient quand même identifiées. Désactivez cette option si toutes vos cartes sont insérées dans le même sens pour accélérer chaque scan.",
-      "percent": "{{value}} %"
+      "percent": "{{value}} %",
+      "stillCardTimeoutLabel": "Délai max. carte immobile",
+      "stillCardTimeoutDescription": "Après le délai avant capture, durée pendant laquelle on attend encore que la carte soit immobile avant de capturer quand même. L'image est prise dès que la carte est immobile."
     },
     "connection": {
       "title": "Connexion",
@@ -9514,6 +9529,38 @@
         "endBatch": "Marque la fin d'un lot. Cette carte suit la dernière carte triée dans son bac.",
         "pause": "Engage l'instance Mault ciblée. Elle ne se dégage pas tant que tu ne reprends pas le scan."
       }
+    }
+  },
+  "printingCheck": {
+    "title": "Vérifier une impression",
+    "linkDescription": "Voir si cette caméra reconnaît bien une carte connue",
+    "description": "Placez une carte connue dans le cadre, choisissez son impression et vérifiez-la. Rien n'est enregistré.",
+    "set": "Extension",
+    "card": "Carte",
+    "chooseSet": "Choisir une extension",
+    "chooseCard": "Choisir une carte",
+    "searchSets": "Rechercher une extension",
+    "searchCards": "Rechercher par nom ou numéro",
+    "noSets": "Aucune extension correspondante.",
+    "noCards": "Aucune carte correspondante.",
+    "choiceRequired": "Choisissez une extension et une carte.",
+    "noCollection": "Choisissez d'abord une collection avec un jeu dans l'onglet Scanner.",
+    "check": "Vérifier",
+    "checking": "Vérification",
+    "failed": "Impossible de vérifier cette image.",
+    "notSynced": "Cette impression n'est pas encore dans la base de cartes.",
+    "score": "Score de correspondance",
+    "scoreValue": "{{score}} / 100",
+    "scoreHelp": "La plupart des bons scans obtiennent 50 ou plus. En dessous de 20, vérifiez le zoom, la mise au point et les reflets.",
+    "scanned": "Scannée",
+    "catalog": "Catalogue",
+    "scannedImage": "La carte telle que le scan l'a recadrée",
+    "nearest": "La carte la plus proche dans la base est {{name}} ({{set}} {{number}}).",
+    "verdict": {
+      "acceptByText": "Un scan accepterait cette carte, reconnue par son texte.",
+      "acceptByImage": "Un scan accepterait cette carte, reconnue par son image.",
+      "otherCard": "Un scan reconnaîtrait plutôt {{name}} ({{set}} {{number}}).",
+      "noMatch": "Un scan ne trouverait aucune correspondance pour cette image."
     }
   }
 }

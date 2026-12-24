@@ -1518,6 +1518,14 @@
       "mobileSorterTools": {
         "name": "Outils de trieuse sur téléphone",
         "description": "Application mobile et web mobile : tester les règles de tri avec une carte, ordonner les bacs vérifiés en premier, trier à nouveau avec une autre passe, et rechercher, compter et mettre en pause toutes les machines à la fois avec des alertes sur l'état des trieuses. L'application mobile reçoit aussi des cartes d'exemple pour un bac, la progression par carte des listes de prélèvement, l'historique de calibration, la copie et l'import de la calibration, la modification de la calibration sans trieuse connectée, les avis de firmware et de disposition des canaux, la calibration de la caméra des Raspberry Pi et l'impression des cartes de contrôle. La calibration de la caméra des Raspberry Pi demande aussi sa propre option. Trier à nouveau demande aussi la fonctionnalité des passes."
+      },
+      "mobileCameraTools": {
+        "name": "Outils caméra sur téléphone",
+        "description": "Application mobile et site mobile : régler le zoom et la mise au point de la caméra de scan, et comparer une image à une impression connue."
+      },
+      "phoneSorterScanSpeedups": {
+        "name": "Scans au trieur plus rapides sur téléphone",
+        "description": "Application mobile avec un trieur : capturer dès que la carte est immobile, et trier une carte avant la lecture de son texte quand toutes les correspondances proches vont dans le même bac."
       }
     },
     "rolloutAge": {

@@ -1,4 +1,5 @@
 import {
+  closeCardSearchMatches,
   CARD_DETECTION_RETRY_INTERVAL_MS,
   CARD_DETECTION_RETRY_TIMEOUT_MS,
   DEWARP_OUTPUT_SIZE,
@@ -159,7 +160,68 @@ async function attemptOnce(
       ),
     );
   };
-  const identified = await identifyScanImage({
+  const attemptFor = async (
+    pick: OrientedPick,
+    { ocr, matchedBy, lowConfidenceMatch }: Pick<ScanAttempt, "ocr" | "matchedBy" | "lowConfidenceMatch">,
+    savesFullResolution: boolean,
+  ): Promise<ScanAttempt> => {
+    const resolved = await resolveCardSearchMatches(pick.result, (match) =>
+      getCardById(
+        match.cardId,
+        options.scope.collectionGuid,
+        match.lang,
+        match.gameKey ?? options.scope.pileScope?.gameKey,
+      ),
+      options.scope.preferredFoilType ?? null,
+    );
+    return {
+      ...resolved,
+      detection,
+      contour: corners.contour,
+      orientation: pick.orientation,
+      embedding: pick.embedding,
+      pixels: pick.pixels,
+      encodingCapturedImageUrl: pick.orientation === "upright" ? uprightCapturedImageUrl : null,
+      fullResolutionPixels:
+        savesFullResolution && cardContour
+          ? fullResolutionScanPhoto(frame.pixels, cardContour, pick.orientation)
+          : null,
+      search: pick.result.diagnostics ?? null,
+      topDistance:
+        pick.result.data?.[0]?.distance ?? pick.result.nearestDistance ?? null,
+      ocr,
+      matchedBy,
+      lowConfidenceMatch,
+      printingMarks: pick.result.printingMarks ?? null,
+      stampDetection:
+        corners.contour && resolved.card?.stamps?.length
+          ? detectCardStampRgba(pick.pixels, resolved.card)
+          : null,
+      printedFoilMarker:
+        cardContour &&
+        options.gameKey &&
+        PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[options.gameKey]
+          ? detectPrintedFoilMarkerRgba(
+              pick.orientation === "rotated"
+                ? rotateRgba180(ocrCrop(cardContour))
+                : ocrCrop(cardContour),
+              options.gameKey,
+            )
+          : null,
+    };
+  };
+  const { onImageMatchBeforeText } = options;
+  const identified = await identifyScanImage<OrientedPick>({
+    routesEarlyBeforeEveryScanText: options.routesEarlyBeforeEveryScanText,
+    onImageMatchBeforeText: onImageMatchBeforeText
+      ? (image) => {
+          if (closeCardSearchMatches(image.result).some((match) => !match.card)) return;
+          void attemptFor(image, { ocr: null, matchedBy: "embedding", lowConfidenceMatch: false }, false)
+            .then((attempt) => toOutcome(attempt, [attempt], 1))
+            .then(onImageMatchBeforeText)
+            .catch((error: unknown) => console.warn("Early route check failed", error));
+        }
+      : undefined,
     checkBothOrientations: options.checkBothOrientations,
     preferredOrientation: options.preferredOrientation ?? null,
     ocrMode: cardContour ? options.ocrMode : "off",
@@ -171,14 +233,14 @@ async function attemptOnce(
         measureScanTiming(timing, "imageSearch", () =>
           searchByVector(embedding, options.scope, printingMarksFor(orientation)),
         ).then((imageResult) => {
-          reportImageResult(imageResult);
+          reportImageResult(imageResult, { pixels, orientation, embedding, result: imageResult, alternate: null });
           return imageResult;
         }),
         options.ocrMode === "every-scan" && cardContour
           ? readText(orientation, embedding)
           : undefined,
       );
-      return { pixels, orientation, embedding, result, textResult };
+      return { pixels, orientation, embedding, result, textResult, alternate: null };
     },
     readText: async (candidate) => {
       const result = await readText(
@@ -189,53 +251,7 @@ async function attemptOnce(
       return result ? { ...candidate, result, ocr: result.ocr ?? null } : null;
     },
   });
-  const pick = identified.pick;
-  const matchedBy = identified.matchedBy;
-  const resolved = await resolveCardSearchMatches(pick.result, (match) =>
-    getCardById(
-      match.cardId,
-      options.scope.collectionGuid,
-      match.lang,
-      match.gameKey ?? options.scope.pileScope?.gameKey,
-    ),
-    options.scope.preferredFoilType ?? null,
-  );
-
-  return {
-    ...resolved,
-    detection,
-    contour: corners.contour,
-    orientation: pick.orientation,
-    embedding: pick.embedding,
-    pixels: pick.pixels,
-    encodingCapturedImageUrl: pick.orientation === "upright" ? uprightCapturedImageUrl : null,
-    fullResolutionPixels:
-      savesFullResolutionPhoto && cardContour
-        ? fullResolutionScanPhoto(frame.pixels, cardContour, pick.orientation)
-        : null,
-    search: pick.result.diagnostics ?? null,
-    topDistance:
-      pick.result.data?.[0]?.distance ?? pick.result.nearestDistance ?? null,
-    ocr: identified.ocr,
-    matchedBy,
-    lowConfidenceMatch: identified.lowConfidenceMatch,
-    printingMarks: pick.result.printingMarks ?? null,
-    stampDetection:
-      corners.contour && resolved.card?.stamps?.length
-        ? detectCardStampRgba(pick.pixels, resolved.card)
-        : null,
-    printedFoilMarker:
-      cardContour &&
-      options.gameKey &&
-      PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[options.gameKey]
-        ? detectPrintedFoilMarkerRgba(
-            pick.orientation === "rotated"
-              ? rotateRgba180(ocrCrop(cardContour))
-              : ocrCrop(cardContour),
-            options.gameKey,
-          )
-        : null,
-  };
+  return attemptFor(identified.pick, identified, savesFullResolutionPhoto);
 }
 
 async function toOutcome(

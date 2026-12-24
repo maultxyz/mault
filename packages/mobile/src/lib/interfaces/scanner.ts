@@ -1,6 +1,6 @@
 import type { BinFillLevel, ScanSessionRecap, WrappedSlide, WrappedStorySlide } from "@magic-vault/shared";
 import type { ReactNode, RefObject } from "react";
-import type { CameraDevice, CameraFrameOutput, CameraOutput } from "react-native-vision-camera";
+import type { CameraDevice, CameraFrameOutput, CameraOutput, CameraPhotoOutput } from "react-native-vision-camera";
 import type {
   PixelSprite,
   ScanDestination,
@@ -38,6 +38,7 @@ import type {
   ScanSaveState,
   ScanSessionSummary,
   ScanTiming,
+  PrintingScoreResult,
   SerialCommand,
   SerialEventReport,
   UnmatchedCard,
@@ -90,6 +91,15 @@ export interface IdentifyOptions {
   minSharpness?: number;
   savesFullResolutionPhoto?: boolean;
   timing?: ScanTiming;
+  onImageMatchBeforeText?: (provisional: IdentifyOutcome) => Promise<void>;
+  routesEarlyBeforeEveryScanText?: boolean;
+}
+
+export interface EarlyRoutedScan {
+  scanId: string;
+  scannedAt: number;
+  bin: BinConfig;
+  routing: Promise<boolean>;
 }
 
 export interface IdentifyOutcome {
@@ -270,6 +280,7 @@ export interface PendingSavesContextValue {
 
 export interface ScanSessionInputs {
   capture: () => Promise<CapturedFrame>;
+  grabLiveFrame: () => Promise<Image>;
 }
 
 export interface ScanSessionValue extends ScanSessionState {
@@ -624,6 +635,68 @@ export interface CameraTorch {
   toggle: () => void;
   setStrengthPercent: (percent: number) => void;
   onCameraStarted: () => void;
+}
+
+export interface SavedCameraTuning {
+  zoom: number | null;
+  isFocusLocked: boolean;
+  lensPosition: number | null;
+}
+
+export type SavedCameraTuningByDeviceId = Record<string, SavedCameraTuning>;
+
+export interface CameraTuning {
+  isAvailable: boolean;
+  appliedZoom: number | undefined;
+  zoom: number;
+  minimumZoom: number;
+  maximumZoom: number;
+  canZoom: boolean;
+  canLockFocus: boolean;
+  isFocusLocked: boolean;
+  isFocusing: boolean;
+  hasFocusFailed: boolean;
+  lensPosition: number | null;
+  setZoom: (zoom: number) => void;
+  setFocusLocked: (isLocked: boolean) => void;
+  setLensPosition: (lensPosition: number) => void;
+  focusAgain: () => void;
+  onCameraStarted: () => void;
+}
+
+export interface CameraTuningControlsProps {
+  tuning: CameraTuning;
+}
+
+export interface CameraTuningPanelProps extends CameraTuningControlsProps {
+  onCheckPrinting?: () => void;
+}
+
+export interface CameraTuningToggleProps extends CameraTuningControlsProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export interface ScanCaptureSource extends LiveFrameSource {
+  photoOutput: CameraPhotoOutput;
+  capture: () => Promise<CapturedFrame>;
+}
+
+export interface PrintingCheckInput {
+  capture: () => Promise<CapturedFrame>;
+  cardId: string;
+  collectionGuid: string;
+  region: ScanRegion;
+  options: Omit<IdentifyOptions, "scope" | "matchesNeeded">;
+}
+
+export interface PrintingCheckOutcome {
+  score: PrintingScoreResult;
+  scan: IdentifyOutcome;
+}
+
+export interface PrintingCheckResultProps {
+  outcome: PrintingCheckOutcome;
 }
 
 export interface TorchControlProps {

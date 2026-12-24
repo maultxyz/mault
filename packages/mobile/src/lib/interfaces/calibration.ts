@@ -330,6 +330,7 @@ export interface LayoutDraft {
 export interface ScanSettingsDraft {
   region: ScanRegion;
   captureSettleDelayMs: number;
+  captureStillCardTimeoutMs: number;
   matchesNeeded: number;
   checkBothOrientations: boolean;
   ledBrightness: number;
@@ -339,6 +340,7 @@ export interface ScanSettingsDraft {
   setRegion: (region: ScanRegion) => void;
   resetRegion: () => void;
   setCaptureSettleDelayMs: (value: number) => void;
+  setCaptureStillCardTimeoutMs: (value: number) => void;
   setMatchesNeeded: (value: number) => void;
   setCheckBothOrientations: (value: boolean) => void;
   setLedBrightness: (value: number) => void;

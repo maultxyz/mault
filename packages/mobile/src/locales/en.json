@@ -1531,6 +1531,19 @@
         "slow": "Slow and steady",
         "unknown": "Not enough scans yet"
       }
+    },
+    "cameraTuning": {
+      "title": "Zoom and focus",
+      "zoom": "Zoom",
+      "zoomValue": "{{value}}×",
+      "lockFocus": "Lock focus",
+      "lockFocusDescription": "Keeps the camera from refocusing between cards. Best on a sorter or stand, where every card sits at the same distance.",
+      "focus": "Focus",
+      "percent": "{{value}}%",
+      "focusAgain": "Focus again",
+      "focusing": "Focusing",
+      "focusFailed": "The camera couldn't set the focus. Try again.",
+      "checkPrinting": "Check a printing"
     }
   },
   "home": {
@@ -2828,7 +2841,9 @@
       "matchesNeededDescription": "How many consecutive frames must agree on the same card before a scan is accepted. 1 is fastest; higher values are more reliable but slower.",
       "checkBothOrientationsLabel": "Check both directions",
       "checkBothOrientationsDescription": "Also match the card rotated 180°, so cards fed upside down are still identified. Turn off if all your cards are fed the same way up to make each scan faster.",
-      "percent": "{{value}}%"
+      "percent": "{{value}}%",
+      "stillCardTimeoutLabel": "Still card timeout",
+      "stillCardTimeoutDescription": "After the settle delay, how long to keep waiting for the card to hold still before capturing anyway. The scan is taken as soon as the card is still."
     },
     "connection": {
       "title": "Connection",
@@ -9514,6 +9529,38 @@
         "endBatch": "Mark the end of a batch. This card follows the last sorted card into its bin.",
         "pause": "Tap target Mault instance. It doesn't untap until you resume scanning."
       }
+    }
+  },
+  "printingCheck": {
+    "title": "Check a printing",
+    "linkDescription": "See how well this camera matches a card you know",
+    "description": "Put a card you know in the box, choose its printing and check it. Nothing is saved.",
+    "set": "Set",
+    "card": "Card",
+    "chooseSet": "Choose a set",
+    "chooseCard": "Choose a card",
+    "searchSets": "Search sets",
+    "searchCards": "Search by name or number",
+    "noSets": "No matching sets.",
+    "noCards": "No matching cards.",
+    "choiceRequired": "Choose a set and a card.",
+    "noCollection": "Choose a collection with a game on the Scan tab first.",
+    "check": "Check",
+    "checking": "Checking",
+    "failed": "Couldn't check that frame.",
+    "notSynced": "That printing isn't in the card database yet.",
+    "score": "Match score",
+    "scoreValue": "{{score}} / 100",
+    "scoreHelp": "Most good camera scans score 50 or higher. Below 20, check zoom, focus and glare.",
+    "scanned": "Scanned",
+    "catalog": "Catalog",
+    "scannedImage": "The card as the scan cropped it",
+    "nearest": "The closest card in the database is {{name}} ({{set}} {{number}}).",
+    "verdict": {
+      "acceptByText": "A scan would accept this card, matched by its text.",
+      "acceptByImage": "A scan would accept this card, matched by its image.",
+      "otherCard": "A scan would match {{name}} ({{set}} {{number}}) instead.",
+      "noMatch": "A scan would not find a match for this frame."
     }
   }
 }

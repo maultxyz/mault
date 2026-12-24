@@ -1,4 +1,4 @@
-import { PRINTING_MATCH_SCORE_ANCHORS } from "@/lib/constants/calibration";
+import { PRINTING_MATCH_SCORE_ANCHORS } from "./constants/printing-score.constant";
 
 export function printingMatchScore(
   distance: number,

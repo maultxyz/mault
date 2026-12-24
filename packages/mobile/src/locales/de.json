@@ -1531,6 +1531,19 @@
         "slow": "Langsam und gründlich",
         "unknown": "Noch nicht genug Scans"
       }
+    },
+    "cameraTuning": {
+      "title": "Zoom und Fokus",
+      "zoom": "Zoom",
+      "zoomValue": "{{value}}×",
+      "lockFocus": "Fokus sperren",
+      "lockFocusDescription": "Die Kamera stellt zwischen den Karten nicht neu scharf. Am besten am Sortierer oder Stativ, wo jede Karte im selben Abstand liegt.",
+      "focus": "Fokus",
+      "percent": "{{value}} %",
+      "focusAgain": "Neu fokussieren",
+      "focusing": "Fokussiert",
+      "focusFailed": "Die Kamera konnte den Fokus nicht einstellen. Versuche es erneut.",
+      "checkPrinting": "Ausgabe prüfen"
     }
   },
   "home": {
@@ -2828,7 +2841,9 @@
       "matchesNeededDescription": "Wie viele aufeinanderfolgende Bilder dieselbe Karte bestätigen müssen, bevor ein Scan akzeptiert wird. 1 ist am schnellsten; höhere Werte sind zuverlässiger, aber langsamer.",
       "checkBothOrientationsLabel": "Beide Richtungen prüfen",
       "checkBothOrientationsDescription": "Gleicht die Karte zusätzlich um 180° gedreht ab, damit auch verkehrt herum eingezogene Karten erkannt werden. Deaktivieren, wenn alle Karten gleich ausgerichtet eingezogen werden, um jeden Scan zu beschleunigen.",
-      "percent": "{{value}} %"
+      "percent": "{{value}} %",
+      "stillCardTimeoutLabel": "Zeitlimit für ruhige Karte",
+      "stillCardTimeoutDescription": "Wie lange nach der Aufnahme-Verzögerung noch gewartet wird, bis die Karte still liegt, bevor trotzdem aufgenommen wird. Das Bild wird aufgenommen, sobald die Karte still liegt."
     },
     "connection": {
       "title": "Verbindung",
@@ -9514,6 +9529,38 @@
         "endBatch": "Markiere das Ende eines Stapels. Diese Karte folgt der zuletzt sortierten Karte in ihr Fach.",
         "pause": "Tappe die Ziel-Mault-Instanz. Sie enttappt erst, wenn du das Scannen fortsetzt."
       }
+    }
+  },
+  "printingCheck": {
+    "title": "Ausgabe prüfen",
+    "linkDescription": "Sieh, wie gut diese Kamera eine bekannte Karte erkennt",
+    "description": "Lege eine bekannte Karte in den Rahmen, wähle ihre Ausgabe und prüfe sie. Es wird nichts gespeichert.",
+    "set": "Set",
+    "card": "Karte",
+    "chooseSet": "Set wählen",
+    "chooseCard": "Karte wählen",
+    "searchSets": "Sets suchen",
+    "searchCards": "Nach Name oder Nummer suchen",
+    "noSets": "Keine passenden Sets.",
+    "noCards": "Keine passenden Karten.",
+    "choiceRequired": "Wähle ein Set und eine Karte.",
+    "noCollection": "Wähle zuerst im Tab Scannen eine Sammlung mit einem Spiel.",
+    "check": "Prüfen",
+    "checking": "Wird geprüft",
+    "failed": "Dieses Bild konnte nicht geprüft werden.",
+    "notSynced": "Diese Ausgabe ist noch nicht in der Kartendatenbank.",
+    "score": "Übereinstimmungswert",
+    "scoreValue": "{{score}} / 100",
+    "scoreHelp": "Die meisten guten Kamerascans erreichen 50 oder mehr. Unter 20 prüfe Zoom, Fokus und Spiegelungen.",
+    "scanned": "Gescannt",
+    "catalog": "Katalog",
+    "scannedImage": "Die Karte, wie der Scan sie zugeschnitten hat",
+    "nearest": "Die nächste Karte in der Datenbank ist {{name}} ({{set}} {{number}}).",
+    "verdict": {
+      "acceptByText": "Ein Scan würde diese Karte übernehmen, erkannt an ihrem Text.",
+      "acceptByImage": "Ein Scan würde diese Karte übernehmen, erkannt an ihrem Bild.",
+      "otherCard": "Ein Scan würde stattdessen {{name}} ({{set}} {{number}}) erkennen.",
+      "noMatch": "Ein Scan würde für dieses Bild keinen Treffer finden."
     }
   }
 }

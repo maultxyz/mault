@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, Pressable, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
@@ -33,7 +33,6 @@ import {
   Camera,
   type CameraRef,
   useCameraPermission,
-  usePhotoOutput,
 } from "react-native-vision-camera";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,6 @@ import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { usePresetPicker } from "@/features/rules/api/use-preset-picker";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
-import { useLiveFrameSource } from "@/features/scanner/api/use-live-frame-source";
 import { useScannerQrWatcher } from "@/features/scanner/api/use-scanner-qr-watcher";
 import { useOpenOrderPick } from "@/features/business/api/use-open-order-pick";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
@@ -77,6 +75,10 @@ import { ScanSessionBar } from "@/features/scanner/components/scan-session-bar";
 import { ScanTargetSheet } from "@/features/scanner/components/scan-target-sheet";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
 import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
+import { CameraTuningPanel } from "@/features/scanner/components/camera-tuning-panel";
+import { CameraTuningToggle } from "@/features/scanner/components/camera-tuning-toggle";
+import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
+import { useScanCapture } from "@/features/scanner/api/use-scan-capture";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
@@ -88,7 +90,6 @@ import { ScannerControlsSheet } from "@/features/scanner/components/scanner-cont
 import { SessionScansSheet } from "@/features/scanner/components/session-scans-sheet";
 import { OrderSortProgressSheet } from "@/features/scanner/components/order-sort-progress-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
-import { captureFrame, liveImageToCapturedFrame } from "@/features/scanner/lib/frame";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useAppState } from "@/hooks/use-app-state";
@@ -99,17 +100,14 @@ import {
   ANY_SET_OPTION,
   CAMERA_CONTROL_SIZE,
   CAMERA_STATUS_MIN_WIDTH,
-  CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   IDENTIFYING_PHASES,
   HAND_SCAN_LIVE_DETECTION_PAUSED_PHASES,
   LIVE_DETECTION_PAUSED_PHASES,
-  LIVE_FRAME_TARGET_RESOLUTION,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
   SECOND_ATTEMPT_PAUSE_REASON_VALUES,
   RUNNING_PHASES,
-  SCAN_FRAME_TARGET_RESOLUTION,
   SCAN_REMOVAL_NOTICE_TONES,
   SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
@@ -204,25 +202,12 @@ export default function ScanScreen() {
   const permission = useCameraPermission();
   const camera = useCameraChoice();
   const device = camera.device;
-  const photoOutput = usePhotoOutput({
-    targetResolution: CAPTURE_TARGET_RESOLUTION,
-    qualityPrioritization: "speed",
-  });
   const { data: billing } = useQuery(billingQueryOptions(orgId));
-  const capturesVideoFrames = billing?.featureFlags?.phoneVideoFrameCapture === true;
   const cameraRef = useRef<CameraRef>(null);
-  const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(
-    cameraRef,
-    capturesVideoFrames ? SCAN_FRAME_TARGET_RESOLUTION : LIVE_FRAME_TARGET_RESOLUTION,
-  );
-  const capture = useCallback(
-    async () =>
-      capturesVideoFrames
-        ? liveImageToCapturedFrame(await grabLiveFrame(), null)
-        : captureFrame(photoOutput),
-    [capturesVideoFrames, grabLiveFrame, photoOutput],
-  );
-  const session = useScanSession({ capture });
+  const { photoOutput, liveFrameOutput, grabLiveFrame, capture } = useScanCapture(cameraRef);
+  const cameraTuning = useCameraTuning(device, cameraRef);
+  const [isCameraTuningOpen, setIsCameraTuningOpen] = useState(false);
+  const session = useScanSession({ capture, grabLiveFrame });
   const scanPile = useScanPile();
   const inPile = session.scansIntoPile;
   const foilTypes = (inPile ? scanPile.game : collection?.game)?.foilTypes ?? [];
@@ -1038,8 +1023,12 @@ export default function ScanScreen() {
             isActive={cameraMounted && appState === "active"}
             outputs={[photoOutput, ...(liveFrameOutput ? [liveFrameOutput] : []), ...scannerQr.outputs]}
             resizeMode="cover"
-            enableNativeTapToFocusGesture
-            onStarted={torch.onCameraStarted}
+            zoom={cameraTuning.appliedZoom}
+            enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
+            onStarted={() => {
+              torch.onCameraStarted();
+              cameraTuning.onCameraStarted();
+            }}
           />
         ) : null
       ) : (
@@ -1109,6 +1098,11 @@ export default function ScanScreen() {
                 }
               />
             </View>
+            <CameraTuningToggle
+              tuning={cameraTuning}
+              isOpen={isCameraTuningOpen}
+              onToggle={() => setIsCameraTuningOpen((isOpen) => !isOpen)}
+            />
             <TorchToggle torch={torch} />
             <SorterLedToggle leds={session.leds} />
             <IconButton
@@ -1184,6 +1178,14 @@ export default function ScanScreen() {
             />
           ) : null}
           <TorchBrightness torch={torch} />
+          {isCameraTuningOpen ? (
+            <CameraTuningPanel
+              tuning={cameraTuning}
+              onCheckPrinting={
+                isSorterSessionRunning ? undefined : () => router.push("/printing-check")
+              }
+            />
+          ) : null}
           <CameraNoticeStack notices={notices} />
         </View>
 

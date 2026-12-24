@@ -32,7 +32,7 @@ import type {
   UnmatchedScanDiagnostics,
 } from "@magic-vault/shared";
 import type { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
-import type { PrintingScoreFormValues } from "@/schemas/printing-score.schema";
+import type { PrintingScoreFormValues } from "@magic-vault/shared";
 
 export type SystemBenchmarkStep = SystemBenchmarkStageKey | "server";
 

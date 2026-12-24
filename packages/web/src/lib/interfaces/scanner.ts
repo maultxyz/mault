@@ -1930,6 +1930,13 @@ export interface MobileScanOptionsSheetProps {
   onChooseCollection: () => void;
   onChoosePreset: () => void;
   onChooseCamera: () => void;
+  onTuneCamera: (() => void) | null;
+}
+
+export interface MobileCameraTuningSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  canCheckPrinting: boolean;
 }
 
 export interface MobileCameraSheetProps {

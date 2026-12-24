@@ -1232,7 +1232,9 @@
     "bins": {
       "fullest": "Le bac {{bin}} est plein à {{percent}} %",
       "description": "Touche un bac pour le vider."
-    }
+    },
+    "cameraTuning": "Zoom et mise au point",
+    "checkPrinting": "Vérifier une impression"
   },
   "mobileSorter": {
     "title": "Trieuse",

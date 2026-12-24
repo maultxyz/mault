@@ -2,6 +2,7 @@ import { clampRegion } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import {
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
@@ -20,6 +21,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   const device = target.device;
   const [regionDraft, setRegionDraft] = useState<ScanRegion | null>(null);
   const [settleDraft, setSettleDraft] = useState<number | null>(null);
+  const [stillCardTimeoutDraft, setStillCardTimeoutDraft] = useState<number | null>(null);
   const [matchesDraft, setMatchesDraft] = useState<number | null>(null);
   const [bothDraft, setBothDraft] = useState<boolean | null>(null);
   const [ledBrightnessDraft, setLedBrightnessDraft] = useState<number | null>(null);
@@ -28,12 +30,15 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
 
   const region = regionDraft ?? device?.scanRegion ?? DEFAULT_SCAN_REGION;
   const captureSettleDelayMs = settleDraft ?? device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS;
+  const captureStillCardTimeoutMs =
+    stillCardTimeoutDraft ?? device?.captureStillCardTimeoutMs ?? DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS;
   const matchesNeeded = matchesDraft ?? device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const checkBothOrientations = bothDraft ?? device?.checkBothOrientations ?? DEFAULT_CHECK_BOTH_ORIENTATIONS;
   const ledBrightness = ledBrightnessDraft ?? device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;
   const isDirty =
     regionDraft !== null ||
     settleDraft !== null ||
+    stillCardTimeoutDraft !== null ||
     matchesDraft !== null ||
     bothDraft !== null ||
     ledBrightnessDraft !== null;
@@ -41,6 +46,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   const discard = useCallback(() => {
     setRegionDraft(null);
     setSettleDraft(null);
+    setStillCardTimeoutDraft(null);
     setMatchesDraft(null);
     setBothDraft(null);
     setLedBrightnessDraft(null);
@@ -57,6 +63,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
       const patch: DevicePatch = {
         ...(regionDraft ? { scanRegion: region } : {}),
         ...(settleDraft !== null ? { captureSettleDelayMs } : {}),
+        ...(stillCardTimeoutDraft !== null ? { captureStillCardTimeoutMs } : {}),
         ...(matchesDraft !== null ? { matchesNeeded } : {}),
         ...(bothDraft !== null ? { checkBothOrientations } : {}),
         ...(ledBrightnessDraft !== null ? { ledBrightness } : {}),
@@ -74,11 +81,13 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     device,
     regionDraft,
     settleDraft,
+    stillCardTimeoutDraft,
     matchesDraft,
     bothDraft,
     ledBrightnessDraft,
     region,
     captureSettleDelayMs,
+    captureStillCardTimeoutMs,
     matchesNeeded,
     checkBothOrientations,
     ledBrightness,
@@ -90,6 +99,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   return {
     region,
     captureSettleDelayMs,
+    captureStillCardTimeoutMs,
     matchesNeeded,
     checkBothOrientations,
     ledBrightness,
@@ -99,6 +109,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     setRegion: (next) => setRegionDraft(clampRegion(next)),
     resetRegion: () => setRegionDraft({ ...DEFAULT_SCAN_REGION }),
     setCaptureSettleDelayMs: setSettleDraft,
+    setCaptureStillCardTimeoutMs: setStillCardTimeoutDraft,
     setMatchesNeeded: setMatchesDraft,
     setCheckBothOrientations: setBothDraft,
     setLedBrightness: setLedBrightnessDraft,

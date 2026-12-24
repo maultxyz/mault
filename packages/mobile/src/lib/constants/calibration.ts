@@ -97,6 +97,7 @@ export const BIN_SLOTS_PHYSICAL_ORDER = [
 ] as const;
 
 export const CAPTURE_SETTLE_DELAY_SLIDER_MAX = 2_000;
+export const CAPTURE_STILL_CARD_TIMEOUT_SLIDER_MAX = 3_000;
 export const MATCHES_NEEDED_MIN = 1;
 export const MATCHES_NEEDED_SLIDER_MAX = 5;
 

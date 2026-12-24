@@ -1232,7 +1232,9 @@
     "bins": {
       "fullest": "Fach {{bin}} ist zu {{percent}} % voll",
       "description": "Tippe auf ein Fach, um es zu leeren."
-    }
+    },
+    "cameraTuning": "Zoom und Fokus",
+    "checkPrinting": "Ausgabe prüfen"
   },
   "mobileSorter": {
     "title": "Sortierer",

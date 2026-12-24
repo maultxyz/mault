@@ -16,6 +16,8 @@ import { MobileScanPileTargetSheet } from "@/features/scanner/components/mobile-
 import { toast } from "@/lib/toast";
 import { MobileScanBuyChip } from "@/features/business/components/mobile-scan-buy-chip";
 import { MobileScanRemovalSheet } from "@/features/scanner/components/mobile-scan-removal-sheet";
+import { useCameraContext } from "@/features/scanner/api/use-camera";
+import { MobileCameraTuningSheet } from "@/features/scanner/components/mobile-camera-tuning-sheet";
 import { MobileCameraSheet } from "@/features/scanner/components/mobile-camera-sheet";
 import { MobileCollectionSheet } from "@/features/scanner/components/mobile-collection-sheet";
 import { MobilePresetSheet } from "@/features/scanner/components/mobile-preset-sheet";
@@ -108,6 +110,10 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const [targetOpen, setTargetOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [camerasOpen, setCamerasOpen] = useState(false);
+  const [cameraTuningOpen, setCameraTuningOpen] = useState(false);
+  const { zoomRange, focusRange } = useCameraContext();
+  const canTuneCamera =
+    useFeatureFlag("mobileCameraTools") && chrome.isCameraActive && (!!zoomRange || !!focusRange);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const [removalQueueOpen, setRemovalQueueOpen] = useState(false);
@@ -730,6 +736,19 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           setOptionsOpen(false);
           setCamerasOpen(true);
         }}
+        onTuneCamera={
+          canTuneCamera
+            ? () => {
+                setOptionsOpen(false);
+                setCameraTuningOpen(true);
+              }
+            : null
+        }
+      />
+      <MobileCameraTuningSheet
+        open={cameraTuningOpen}
+        onOpenChange={returnToOptionsAfter(setCameraTuningOpen)}
+        canCheckPrinting={!running}
       />
       <MobilePresetSheet open={presetsOpen} onOpenChange={returnToOptionsAfter(setPresetsOpen)} />
       <MobileCameraSheet

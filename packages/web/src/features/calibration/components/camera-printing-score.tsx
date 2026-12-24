@@ -15,7 +15,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { printingMatchScore } from "@/features/calibration/lib/printing-match-score";
 import { scorePrintingFrame } from "@/features/calibration/lib/score-printing-frame";
 import {
   cardSetsQueryOptions,
@@ -49,12 +48,13 @@ import type {
 import {
   printingScoreSchema,
   type PrintingScoreFormValues,
-} from "@/schemas/printing-score.schema";
+} from "@magic-vault/shared";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   DISTANCE_THRESHOLD,
   OCR_REGIONS_BY_GAME_KEY,
+  printingMatchScore,
   readsPrintedLanguageEveryScan,
   scanOcrMode,
   type CardSetOption,

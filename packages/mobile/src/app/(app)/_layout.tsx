@@ -157,6 +157,7 @@ export default function AppLayout() {
           <Stack.Screen name="quick-add" />
           <Stack.Screen name="storage-labels" />
           <Stack.Screen name="control-cards" />
+          <Stack.Screen name="printing-check" />
           <Stack.Screen name="in-person-trade" />
           <Stack.Screen name="trade-offer-counter/[guid]" />
           <Stack.Screen name="trade/index" />

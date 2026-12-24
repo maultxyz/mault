@@ -14,6 +14,8 @@ import { Alert, Linking, ScrollView, View } from "react-native";
 import { useCameraPermission } from "react-native-vision-camera";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SliderField } from "@/components/ui/slider-field";
@@ -21,6 +23,7 @@ import { Surface } from "@/components/ui/surface";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useScanSettingsDraft } from "@/features/calibration/api/use-scan-settings-draft";
+import { useCameraToolsEnabled } from "@/features/scanner/api/use-camera-tools-enabled";
 import { useSorterLedPreview } from "@/features/calibration/api/use-sorter-led-preview";
 import { useSorterLedsEnabled } from "@/features/sorter/api/use-sorter-leds-enabled";
 import { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
@@ -36,6 +39,7 @@ import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CAPTURE_SETTLE_DELAY_SLIDER_MAX,
+  CAPTURE_STILL_CARD_TIMEOUT_SLIDER_MAX,
   MATCHES_NEEDED_MIN,
   MATCHES_NEEDED_SLIDER_MAX,
   sliderMax,
@@ -71,6 +75,11 @@ export default function CalibrationScanRegionScreen() {
   };
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isSystemBenchmarkEnabled = billing.data?.featureFlags?.systemBenchmark === true;
+  const showsStillCardTimeout =
+    !linkedPi &&
+    billing.data?.featureFlags?.captureStillCardTimeout === true &&
+    billing.data?.featureFlags?.phoneSorterScanSpeedups === true;
+  const showsPrintingCheck = useCameraToolsEnabled() && !linkedPi;
   const systemBenchmark = useSystemBenchmark();
   const isSorterLedsEnabled = useSorterLedsEnabled();
   const ledPreview = useSorterLedPreview(draft.ledBrightness, isSorterLedsEnabled);
@@ -175,6 +184,20 @@ export default function CalibrationScanRegionScreen() {
             value={draft.captureSettleDelayMs}
             onValueChange={draft.setCaptureSettleDelayMs}
           />
+          {showsStillCardTimeout ? (
+            <SliderField
+              label={t("calibration.scanRegion.stillCardTimeoutLabel")}
+              description={t("calibration.scanRegion.stillCardTimeoutDescription")}
+              valueLabel={t("calibration.msValue", { value: draft.captureStillCardTimeoutMs })}
+              numberInput={{ unit: t("units.milliseconds"), max: CAPTURE_TIMING_TYPED_MAX_MS }}
+              accessibilityLabel={t("calibration.scanRegion.stillCardTimeoutLabel")}
+              min={0}
+              max={sliderMax(draft.captureStillCardTimeoutMs, CAPTURE_STILL_CARD_TIMEOUT_SLIDER_MAX)}
+              step={10}
+              value={draft.captureStillCardTimeoutMs}
+              onValueChange={draft.setCaptureStillCardTimeoutMs}
+            />
+          ) : null}
           <SliderField
             label={t("calibration.scanRegion.matchesNeededLabel")}
             description={t("calibration.scanRegion.matchesNeededDescription")}
@@ -231,6 +254,17 @@ export default function CalibrationScanRegionScreen() {
               </AppText>
             </Surface>
           </SettingsSection>
+        ) : null}
+
+        {showsPrintingCheck ? (
+          <ListGroup>
+            <ListRow
+              icon="test"
+              title={t("printingCheck.title")}
+              subtitle={t("printingCheck.linkDescription")}
+              onPress={() => router.push("/printing-check")}
+            />
+          </ListGroup>
         ) : null}
 
         {isSystemBenchmarkEnabled ? <SystemBenchmarkSection benchmark={systemBenchmark} /> : null}

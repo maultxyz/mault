@@ -1518,6 +1518,14 @@
       "mobileSorterTools": {
         "name": "Phone sorter tools",
         "description": "Phone app and mobile web: testing sorting rules with a card, ordering the bins checked first, sorting again with another pass, and searching, counting and pausing every machine at once with sorter health alerts. The phone app also gets example cards for a bin, pick list progress per card, calibration history, copying and importing calibration, editing calibration without a connected sorter, firmware and channel layout notices, Raspberry Pi camera calibration and printing control cards. Raspberry Pi camera calibration also needs its own flag. Sorting again also needs Sorting passes on."
+      },
+      "mobileCameraTools": {
+        "name": "Phone camera tools",
+        "description": "Phone app and mobile web: set the scan camera's zoom and focus, and score a frame against a known printing."
+      },
+      "phoneSorterScanSpeedups": {
+        "name": "Faster phone sorter scans",
+        "description": "Phone app with a sorter: capture as soon as the card holds still, and route a card before its text is read when every close match goes to the same bin."
       }
     },
     "rolloutAge": {
