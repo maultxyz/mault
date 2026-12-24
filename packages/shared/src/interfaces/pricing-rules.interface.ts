@@ -1,3 +1,4 @@
+import type { BulkJobQueued } from "./bulk-jobs.interface";
 import type {
   PRICING_INPUTS,
   PRICING_RULE_FINISHES,
@@ -63,9 +64,21 @@ export interface RepriceCardInputs {
   cost: number | null;
 }
 
+export type PricingRuleLimit = "floorInput" | "minPrice" | "maxPrice" | "cost";
+
+export interface PricingRulePriceSteps {
+  input: PricingInput;
+  startPrice: number;
+  adjustedPrice: number;
+  limit: PricingRuleLimit | null;
+  limitedPrice: number;
+  finalPrice: number;
+}
+
 export interface PricingRuleResult {
   price: number;
   ruleId: string;
+  limit: PricingRuleLimit | null;
 }
 
 export interface RepriceScope {
@@ -85,12 +98,16 @@ export interface RepriceChange {
   ruleId: string | null;
 }
 
-export interface RepriceRuleCount {
+export interface PricingRuleCardCount {
   ruleId: string;
   count: number;
 }
 
-export interface RepriceSummary {
+export interface RepriceRuleCount extends PricingRuleCardCount {
+  changedCount: number;
+}
+
+export interface RepriceSummary extends BulkJobQueued {
   currency: string;
   cardCount: number;
   changedCount: number;
@@ -115,6 +132,6 @@ export interface PricingRuleDescription {
   limits: string[];
 }
 
-export interface RevertedReprice {
+export interface RevertedReprice extends BulkJobQueued {
   revertedCount: number;
 }

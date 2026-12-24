@@ -3,6 +3,7 @@ import { useHasBusinessTools } from "@/features/business/api/use-has-business-to
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   cardTagsFor,
+  exportMarketplaceChoices,
   releasedMarketplaces,
   type CardTag,
   type Marketplace,
@@ -23,6 +24,12 @@ export function useAvailableCardTags(): readonly CardTag[] {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const { billing } = useBilling();
   return cardTagsFor(canListOnMarketplaces, billing?.featureFlags);
+}
+
+export function useExportMarketplaces(): Marketplace[] {
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const { billing } = useBilling();
+  return exportMarketplaceChoices({}, canListOnMarketplaces, billing?.featureFlags);
 }
 
 export function useReleasedMarketplaces(): Marketplace[] {

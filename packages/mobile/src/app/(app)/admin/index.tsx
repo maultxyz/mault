@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { View } from "react-native";
 import { PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { ListGroup } from "@/components/ui/list-group";
@@ -17,7 +18,8 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useRole } from "@/hooks/use-role";
 import { useSeasonalTheme } from "@/hooks/use-seasonal-theme";
 import { SCAN_GIFT_REVEAL_DEBUG_SAMPLE } from "@/lib/constants/scan-gift-reveal";
-import { ADMIN_SECTIONS } from "@/lib/constants/admin";
+import { ADMIN_SECTION_GROUPS, ADMIN_SECTIONS } from "@/lib/constants/admin";
+import { SPACING } from "@/lib/constants/theme";
 
 export default function AdminScreen() {
   const { t } = useTranslation();
@@ -47,17 +49,24 @@ export default function AdminScreen() {
   return (
     <AdminGate>
       <Screen header={<PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} onBack={() => router.back()} />}>
-        <ListGroup>
-          {ADMIN_SECTIONS.filter((section) => isAdmin || !section.requiresPlatformAdmin).map((section) => (
-            <ListRow
-              key={section.key}
-              icon={section.icon}
-              title={t(`admin.sections.${section.key}.title`)}
-              subtitle={t(`admin.sections.${section.key}.subtitle`)}
-              onPress={() => router.push(section.route)}
-            />
-          ))}
-        </ListGroup>
+        {ADMIN_SECTION_GROUPS.map((group) => (
+          <View key={group} style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t(`admin.groups.${group}`)} />
+            <ListGroup>
+              {ADMIN_SECTIONS.filter(
+                (section) => section.group === group && (isAdmin || !section.requiresPlatformAdmin),
+              ).map((section) => (
+                <ListRow
+                  key={section.key}
+                  icon={section.icon}
+                  title={t(`admin.sections.${section.key}.title`)}
+                  subtitle={t(`admin.sections.${section.key}.subtitle`)}
+                  onPress={() => router.push(section.route)}
+                />
+              ))}
+            </ListGroup>
+          </View>
+        ))}
         <SectionHeader title={t("admin.debug.title")} />
         <ListGroup>
           <ListRow

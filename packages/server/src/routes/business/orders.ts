@@ -34,7 +34,6 @@ import {
   type OrderBulkAssigneeInput,
   type PickAssignee,
   isSalesChannel,
-  marketplaceByKey,
   salesChannelForOrderSource,
   type SaleChannel,
 } from "@magic-vault/shared";
@@ -112,7 +111,7 @@ import {
   withPickAssignee,
 } from "../../lib/pick-assignment";
 import { isSalesChannelsEnabled, withSalesChannel } from "../../lib/sales-channels";
-import { isMarketplaceSyncEnabled } from "../../lib/marketplace-sync/feature";
+import { syncedSalesMarketplace } from "../../lib/marketplace-sync/feature";
 import { importedMarketplaceOrderRefs } from "../../lib/marketplace-sync/order-refs";
 import { recordMarketplaceActivity } from "../../lib/marketplace-sync/org-marketplaces";
 import { setAsideHeldListedCopies } from "../../lib/marketplace-sync/stock-sync";
@@ -316,7 +315,7 @@ export const ordersRoute = new Hono<AppEnv>()
       : "generic";
     const choseSalesChannel = (await isSalesChannelsEnabled(c)) && isSalesChannel(body.salesChannel);
     const salesChannel = choseSalesChannel ? body.salesChannel! : salesChannelForOrderSource(source);
-    const salesMarketplace = choseSalesChannel && (await isMarketplaceSyncEnabled(c)) ? marketplaceByKey(salesChannel)?.key ?? null : null;
+    const salesMarketplace = choseSalesChannel ? await syncedSalesMarketplace(c, salesChannel) : null;
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }

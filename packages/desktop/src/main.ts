@@ -1,5 +1,6 @@
 import { app, BrowserWindow, nativeTheme, session } from "electron";
 import path from "path";
+import { registerAppInfoIpc } from "./lib/app-info";
 import { appIconPath, applyTaskbarIcon } from "./lib/app-icon";
 import { getStartUrl } from "./lib/app-url";
 import { APP_USER_MODEL_ID } from "./lib/channel";
@@ -103,6 +104,7 @@ if (!app.requestSingleInstanceLock()) {
     registerVisionIpc();
     registerDesktopNotifications();
     registerWindowStateIpc();
+    registerAppInfoIpc();
     registerDocumentScanIpc();
     createMainWindow();
     startAutoUpdates();

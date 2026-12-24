@@ -24,6 +24,7 @@ import {
   MY_CARD_RESERVATIONS_CHANGED_EVENT,
   MY_TRADE_OFFERS_CHANGED_EVENT,
   ORG_CARD_STATS_REFRESHED_EVENT,
+  PRICES_CHANGED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
   isUnknownPiHostStatusEvent,
@@ -35,6 +36,7 @@ import {
   BULK_JOB_PROGRESS_EVENT,
   bulkJobsWithEvent,
   isIntakeBulkJob,
+  isPricingBulkJob,
   lotsWithBulkJobEvent,
   overviewWithBulkJobEvent,
   type BulkJob,
@@ -54,7 +56,7 @@ import {
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
-import { BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
+import { BULK_JOB_NOTICES_QUERY_KEY, BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
 import { WIDGET_SUMMARY_QUERY_KEY } from "@/lib/constants/widgets";
 import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
@@ -91,7 +93,8 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 
 export function AppStreamProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const { status, activeOrgId } = useSession();
+  const { status, activeOrgId, user } = useSession();
+  const userId = user?.id ?? null;
   const [locks, setLocks] = useState<Record<string, ScanLockInfo>>({});
   const [deployNotice, setDeployNotice] = useState<DeployNotice | null>(null);
   const [machines, setMachines] = useState<MachineStatus[]>([]);
@@ -119,6 +122,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [RASPBERRY_PIS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: BULK_JOBS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: BULK_JOB_NOTICES_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY });
     };
 
@@ -161,6 +165,10 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         }
         refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
       });
+      on(PRICES_CHANGED_EVENT, () => {
+        void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+        void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
+      });
       on(ORG_CARD_STATS_REFRESHED_EVENT, () => {
         void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
         void queryClient.invalidateQueries({ queryKey: [WIDGET_SUMMARY_QUERY_KEY] });
@@ -192,9 +200,13 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         if (outcome === "finished") {
           void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
           void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
-          if (isIntakeBulkJob(job)) void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: BULK_JOB_NOTICES_QUERY_KEY });
+          if (isIntakeBulkJob(job) || isPricingBulkJob(job)) {
+            void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+          }
         }
-        if (outcome !== "progress" && wasBulkJobStartedHere(job.guid)) setBulkJobNotice(event);
+        const isStartedByUser = userId !== null && job.startedByUserId === userId;
+        if (outcome !== "progress" && (isStartedByUser || wasBulkJobStartedHere(job.guid))) setBulkJobNotice(event);
       });
       on(PICK_LIST_CHANGED_EVENT, (data) => {
         const changed = parse<PickListChangedEvent>(data);
@@ -278,7 +290,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       closeSource();
     };
-  }, [status, activeOrgId, queryClient]);
+  }, [status, activeOrgId, queryClient, userId]);
 
   return (
     <ScanLocksContext.Provider value={locks}>

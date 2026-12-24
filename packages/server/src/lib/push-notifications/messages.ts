@@ -5,7 +5,7 @@ import {
   type PushNotificationKind,
   type PushNotificationLocale,
 } from "@magic-vault/shared";
-import { PUSH_NOTIFICATION_MESSAGES } from "../constants/push-notifications";
+import { BULK_JOB_PUSH_TASKS, PUSH_NOTIFICATION_MESSAGES } from "../constants/push-notifications";
 import type {
   PushNotificationEvent,
   PushNotificationText,
@@ -37,7 +37,10 @@ export function isUnchangedPushDeviceRegistration(
   );
 }
 
-function eventPlaceholders(event: PushNotificationEvent): Record<string, string> {
+function eventPlaceholders(
+  event: PushNotificationEvent,
+  locale: PushNotificationLocale,
+): Record<string, string> {
   switch (event.type) {
     case "tradeOfferReceived":
       return { guestName: event.guestName };
@@ -53,7 +56,12 @@ function eventPlaceholders(event: PushNotificationEvent): Record<string, string>
         details: event.sorterName ? `${event.sorterName}: ${event.alertTitle}` : event.alertTitle,
       };
     case "autoRepriced":
+    case "priceWarnings":
       return { cardCount: String(event.cardCount) };
+    case "bulkJobFinished":
+      return { task: BULK_JOB_PUSH_TASKS[locale][event.label], cardCount: String(event.cardCount) };
+    case "bulkJobFailed":
+      return { task: BULK_JOB_PUSH_TASKS[locale][event.label] };
   }
 }
 
@@ -65,13 +73,14 @@ export function buildPushNotificationText(
   event: PushNotificationEvent,
   locale: string,
 ): PushNotificationText {
-  const template = PUSH_NOTIFICATION_MESSAGES[toPushNotificationLocale(locale)][event.type];
+  const textLocale = toPushNotificationLocale(locale);
+  const template = PUSH_NOTIFICATION_MESSAGES[textLocale][event.type];
   const body =
     "cardCount" in event && event.cardCount === 1 && template.bodyForOne
       ? template.bodyForOne
       : template.body;
   return {
     title: template.title,
-    body: fillTemplate(body, eventPlaceholders(event)),
+    body: fillTemplate(body, eventPlaceholders(event, textLocale)),
   };
 }

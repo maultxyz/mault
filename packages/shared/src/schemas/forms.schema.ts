@@ -372,12 +372,24 @@ export const webhookFormSchema = z.object({
     .min(1, formValidationMessage("eventsRequired")),
 });
 
+export const priceSourceSchema = z.custom<PriceSource>((value) =>
+  PRICE_SOURCES.includes(value as PriceSource),
+);
+
+export const conditionMultipliersSchema = z.custom<ConditionMultipliers>(
+  (value) =>
+    !!value &&
+    typeof value === "object" &&
+    CARD_CONDITIONS.every((condition) =>
+      isConditionMultiplier((value as Record<string, unknown>)[condition]),
+    ),
+  formValidationMessage("conditionMultipliersInvalid"),
+);
+
 export const orgSettingsDraftFormSchema = z.object({
   primaryColor: z.string().nullable(),
   scannerLayout: z.enum(["horizontal", "vertical"]),
-  priceSource: z.custom<PriceSource>((value) =>
-    PRICE_SOURCES.includes(value as PriceSource),
-  ),
+  priceSource: priceSourceSchema,
   sessionWrappedEnabled: z.boolean(),
   ocrEnabled: z.boolean(),
   highAccuracyScans: z.boolean(),
@@ -393,15 +405,7 @@ export const orgSettingsDraftFormSchema = z.object({
   pauseOnAmbiguousScans: z.boolean(),
   leaderboardOptIn: z.boolean(),
   correctionAutoCloseSeconds: z.number().int().positive().nullable(),
-  conditionMultipliers: z.custom<ConditionMultipliers>(
-    (value) =>
-      !!value &&
-      typeof value === "object" &&
-      CARD_CONDITIONS.every((condition) =>
-        isConditionMultiplier((value as Record<string, unknown>)[condition]),
-      ),
-    formValidationMessage("conditionMultipliersInvalid"),
-  ),
+  conditionMultipliers: conditionMultipliersSchema,
 });
 
 export const soundRulesDraftFormSchema = z.object({

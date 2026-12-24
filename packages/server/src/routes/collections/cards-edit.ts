@@ -12,6 +12,7 @@ import { auditedQuery } from "../../lib/audit/audited-query";
 import { withCardAudit } from "../../lib/audit/card-changes";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
+import { priceUnpricedCardsSoon } from "../../lib/new-card-pricing";
 import { markScanCorrected } from "../../lib/scan-stats";
 import { emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -197,6 +198,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
       if (result.success) {
         if (card !== undefined) void markScanCorrected(scanId);
         emitToSession(orgId, guid, "card_updated", result.data);
+        priceUnpricedCardsSoon(orgId);
       }
       return c.json(result);
     } catch (err) {

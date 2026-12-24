@@ -11,7 +11,6 @@ import {
   exportFilename,
   countActiveCardFilters,
   type CardFilters,
-  type ExportAdapter,
   formatStorageSlot,
   priceChangeSinceScan,
 } from "@magic-vault/shared";
@@ -70,6 +69,8 @@ import {
   SEARCH_DEBOUNCE_MS,
   STORAGE_CARD_VIEW_MODE_KEY,
 } from "@/lib/constants/collections";
+import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
+import type { CardExportRun } from "@/lib/interfaces/cards";
 import type { CardViewMode } from "@/lib/interfaces/collections";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { STORAGE_LOCATION_TABS } from "@/lib/constants/storage";
@@ -158,17 +159,22 @@ export default function StorageLocationScreen() {
   const adapters = useExportAdapters(exportGameKeys);
 
   const runExport = useMutation({
-    mutationFn: async (adapter: ExportAdapter) => {
+    mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
       const scanIds = exportSummary.data?.scanIds ?? [];
       if (scanIds.length === 0) return;
-      const csv = await downloadStorageLocationCsv(guid, { format: adapter.key, combineDuplicates });
+      const csv = await downloadStorageLocationCsv(guid, { format: adapter.key, combineDuplicates, listedOn });
       const slug = (location?.name ?? "storage").replace(/\s+/g, "-").toLowerCase();
       await shareCsv(csv, exportFilename(adapter, slug));
       markStorageLocationCardsDownloaded(guid, scanIds)
         .catch((err) => console.error("Failed to mark cards downloaded:", err))
         .finally(() => void queryClient.invalidateQueries({ queryKey: ["collection-cards"] }));
     },
-    onSuccess: () => setExportOpen(false),
+    onSuccess: (_result, { listedOn }) => {
+      setExportOpen(false);
+      if (!listedOn) return;
+      void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+      void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+    },
   });
 
   const startReview = async () => {
@@ -475,7 +481,8 @@ export default function StorageLocationScreen() {
         failed={runExport.isError || exportSummary.isError}
         combineDuplicates={combineDuplicates}
         onCombineDuplicatesChange={setCombineDuplicates}
-        onExport={(adapter) => runExport.mutate(adapter)}
+        cardCount={exportSummary.data?.scanIds.length ?? 0}
+        onExport={(run) => runExport.mutate(run)}
         onClose={() => setExportOpen(false)}
       />
       <CardViewOptionsSheet

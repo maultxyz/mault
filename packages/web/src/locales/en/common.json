@@ -64,6 +64,11 @@
       "refresh": "Refresh notifications",
       "refreshed": "Notifications refreshed",
       "refreshFailed": "Couldn't refresh notifications"
+    },
+    "priceWarnings": {
+      "message_one": "{{count}} card changed in price by more than your limit.",
+      "message_other": "{{count}} cards changed in price by more than your limit.",
+      "view": "Show cards"
     }
   },
   "breadcrumb": {
@@ -208,6 +213,15 @@
     "title": "Something went wrong",
     "description": "An unexpected error occurred. Try reloading the page.",
     "reload": "Reload page"
+  },
+  "appVersionInfo": {
+    "web": "Web v{{version}}",
+    "desktop": "Desktop v{{version}}",
+    "desktopUnknown": "Desktop version unknown",
+    "desktopUnknownHint": "This desktop app is too old to show its version. Click to copy what is known.",
+    "copy": "Copy version details",
+    "copied": "Version details copied",
+    "copyFailed": "Couldn't copy the version details"
   },
   "footer": {
     "donate": "Donate",
@@ -478,7 +492,8 @@
     "pricingInputsRequired": "Pick a price to start from.",
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
-    "ruleOutputRequired": "Pick a sound or turn on the lights."
+    "ruleOutputRequired": "Pick a sound or turn on the lights.",
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",
@@ -1177,7 +1192,7 @@
     "failed": "{{processed}} of {{total}} cards were done before it stopped. Try again to finish the rest. Cards already done stay done.",
     "retry": "Try again",
     "retryFailed": "Couldn't start it again. Try once more.",
-    "started": "Running in the background",
+    "started": "Added to the queue",
     "startedDescription_one": "{{count}} card. You'll get a notice when it's finished.",
     "startedDescription_other": "{{count}} cards. You'll get a notice when it's finished.",
     "finishedDescription_one": "{{count}} card done.",
@@ -1198,7 +1213,11 @@
       "acceptReview": "Accepting reviews in {{name}}",
       "remove": "Removing cards from {{name}}",
       "collectionToLocation": "Storing {{target}} in {{name}}",
-      "cardsToLocation": "Moving cards to {{name}}"
+      "cardsToLocation": "Moving cards to {{name}}",
+      "cardsFromLocation": "Taking cards out of storage",
+      "csvImport": "Importing cards into {{name}}",
+      "reprice": "Repricing your cards",
+      "repriceUndo": "Undoing a reprice"
     },
     "running": {
       "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
@@ -1211,7 +1230,11 @@
       "acceptReview": "Accepting reviews in {{name}}: {{percent}}%",
       "remove": "Removing cards from {{name}}: {{percent}}%",
       "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
-      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%"
+      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
+      "cardsFromLocation": "Taking cards out {{percent}}%",
+      "csvImport": "Importing {{percent}}%",
+      "reprice": "Repricing {{percent}}%",
+      "repriceUndo": "Undoing the reprice {{percent}}%"
     },
     "status": {
       "intakeAccept": "Finishing {{percent}}%",
@@ -1224,7 +1247,11 @@
       "acceptReview": "Updating {{percent}}%",
       "remove": "Removing {{percent}}%",
       "collectionToLocation": "Storing {{percent}}%",
-      "cardsToLocation": "Storing {{percent}}%"
+      "cardsToLocation": "Storing {{percent}}%",
+      "cardsFromLocation": "Removing {{percent}}%",
+      "csvImport": "Importing {{percent}}%",
+      "reprice": "Repricing {{percent}}%",
+      "repriceUndo": "Undoing {{percent}}%"
     },
     "steps": {
       "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
@@ -1237,7 +1264,11 @@
       "acceptReview": "Marking the selected cards as reviewed.",
       "remove": "Removing the selected cards.",
       "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
-      "cardsToLocation": "Putting the selected cards into {{name}} in scan order."
+      "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
+      "cardsFromLocation": "Taking the selected cards out of their storage locations.",
+      "csvImport": "Adding the cards from your import.",
+      "reprice": "Applying your price rules to each card.",
+      "repriceUndo": "Putting back the prices from before the reprice."
     },
     "finished": {
       "intakeAccept": "Intake for {{name}} finished",
@@ -1250,7 +1281,27 @@
       "acceptReview": "Reviews accepted in {{name}}",
       "remove": "Cards removed from {{name}}",
       "collectionToLocation": "{{target}} stored in {{name}}",
-      "cardsToLocation": "Cards stored in {{name}}"
+      "cardsToLocation": "Cards stored in {{name}}",
+      "cardsFromLocation": "Cards taken out of storage",
+      "csvImport": "Cards imported into {{name}}",
+      "reprice": "Repricing finished",
+      "repriceUndo": "Reprice undone"
+    },
+    "tray": {
+      "heading": "In the background",
+      "waiting": "Waiting for its turn",
+      "waitingFor": "Waiting: {{task}}",
+      "dismiss": "Dismiss",
+      "dismissFor": "Dismiss: {{task}}",
+      "dismissFailed": "Couldn't dismiss it. Try again.",
+      "retryFor": "Try again: {{task}}",
+      "openFor": "Open: {{task}}",
+      "undo": "Undo reprice",
+      "undone_one": "Reprice undone. {{count}} price is back to what it was.",
+      "undone_other": "Reprice undone. {{count}} prices are back to what they were.",
+      "undoFailed": "Couldn't undo the reprice. Try again.",
+      "pricesChanged_one": "{{count}} price changed.",
+      "pricesChanged_other": "{{count}} prices changed."
     }
   },
   "sorterModelVisibility": {
@@ -1274,6 +1325,13 @@
     "alertMessage_one": "{{count}} listed card needs a new price. Send the new prices to keep your listings current.",
     "alertMessage_other": "{{count}} listed cards need a new price. Send the new prices to keep your listings current.",
     "alertAction": "Review prices"
+  },
+  "exportListing": {
+    "title": "Is this export going to a marketplace?",
+    "description_one": "Pick the marketplace and this card gets marked as listed there. You can remove the tag later.",
+    "description_other": "Pick the marketplace and these {{count}} cards get marked as listed there. You can remove the tag later.",
+    "yes": "Yes, {{marketplace}}",
+    "no": "No, just export"
   },
   "exportFormats": {
     "builtIn": "Built in",

@@ -7,10 +7,21 @@ import { requestAuditActor } from "../audit/audited-query";
 import { isFeatureEnabled } from "../feature-flags";
 import type { BulkJobPlan, BulkJobRow } from "../interfaces/bulk-jobs";
 import { createBulkJob, markBulkJobRunning, toBulkJob } from "./jobs";
-import { startBulkJob } from "./runner";
+import { announceAndStartBulkJob } from "./runner";
 
 export async function runsLargeBulkActionsInBackground(c: Context<AppEnv>): Promise<boolean> {
   return isFeatureEnabled("backgroundBulkActions", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+export async function runsQueuedOperations(
+  c: Context<AppEnv>,
+  canRunInBackground: boolean | undefined,
+): Promise<boolean> {
+  if (canRunInBackground !== true || !(await runsLargeBulkActionsInBackground(c))) return false;
+  return isFeatureEnabled("queuedOperations", {
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   });
@@ -21,7 +32,7 @@ export function isLargeBulkAction(itemCount: number): boolean {
 }
 
 export class BulkJobStarter {
-  private readonly jobIds: number[] = [];
+  private readonly rows: BulkJobRow[] = [];
 
   async queue(
     tx: Transaction,
@@ -39,17 +50,18 @@ export class BulkJobStarter {
       orgId: c.get("orgId"),
       actor: requestAuditActor(c),
     });
-    this.jobIds.push(row.id);
+    this.rows.push(row);
     return toBulkJob(row);
   }
 
   async retry(tx: Transaction, row: BulkJobRow): Promise<BulkJob> {
     if (row.status === "failed") await markBulkJobRunning(tx, row.id);
-    this.jobIds.push(row.id);
-    return toBulkJob({ ...row, status: "running" });
+    const runningRow: BulkJobRow = { ...row, status: "running" };
+    this.rows.push(runningRow);
+    return toBulkJob(runningRow);
   }
 
   startAfterCommit(): void {
-    for (const jobId of this.jobIds) startBulkJob(jobId);
+    for (const row of this.rows) announceAndStartBulkJob(row);
   }
 }

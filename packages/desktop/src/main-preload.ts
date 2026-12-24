@@ -6,6 +6,7 @@ import type {
 } from "@magic-vault/shared";
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import {
+  APP_INFO_CHANNEL,
   DOCUMENT_SCAN_CHANNELS,
   NOTIFICATION_CHANNEL,
   SCANNER_CHANNELS,
@@ -65,6 +66,7 @@ const bridge: DesktopBridge = {
   runVisionModel: (request) => ipcRenderer.invoke(VISION_CHANNELS.runModel, request),
   readCardText: (request) => ipcRenderer.invoke(VISION_CHANNELS.readText, request),
   setCloseToTray: (enabled) => ipcRenderer.send(TRAY_CHANNELS.closeToTray, enabled),
+  getAppInfo: () => ipcRenderer.invoke(APP_INFO_CHANNEL),
 };
 
 contextBridge.exposeInMainWorld("maultDesktop", bridge);

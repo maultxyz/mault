@@ -14,8 +14,10 @@ import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
 import { MyCardReservationAlerts } from "@/features/card-reservations/components/my-card-reservation-alerts";
 import { DeclinedTradeOfferAlerts } from "@/features/trade-offers/components/declined-trade-offer-alerts";
+import { BackgroundTasksAlerts } from "@/features/bulk-jobs/components/background-tasks-alerts";
 import { AutoRepriceAlert } from "@/features/business/components/auto-reprice-alert";
 import { PriceUpdatesAlert } from "@/features/business/components/price-updates-alert";
+import { PriceWarningsAlert } from "@/features/business/components/price-warnings-alert";
 import { ReservationRequestsAlerts } from "@/features/business/components/reservation-requests-alerts";
 import { useAlertsRefresh } from "@/features/stream/api/use-alerts-refresh";
 import { useTheme } from "@/hooks/use-theme";
@@ -24,6 +26,8 @@ import type { AlertsSheetProps } from "@/lib/interfaces/stream";
 
 export function AlertsSheet({
   visible,
+  backgroundTasks,
+  onOpenBackgroundTask,
   alerts,
   tradeOffers,
   reservationAlerts,
@@ -33,6 +37,8 @@ export function AlertsSheet({
   onOpenPriceUpdates,
   autoRepriceAlert,
   onOpenPriceChanges,
+  priceWarningCount,
+  onOpenPriceWarnings,
   onOpenTradeOffer,
   onOpenSentTradeOffer,
   onOpenReservations,
@@ -40,8 +46,11 @@ export function AlertsSheet({
   onClose,
 }: AlertsSheetProps) {
   const itemCount =
+    backgroundTasks.jobs.length +
+    backgroundTasks.notices.length +
     (priceUpdateCardCount > 0 ? 1 : 0) +
     (autoRepriceAlert ? 1 : 0) +
+    (priceWarningCount > 0 ? 1 : 0) +
     alerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -78,6 +87,7 @@ export function AlertsSheet({
         />
       }
     >
+      <BackgroundTasksAlerts tasks={backgroundTasks} onOpenJob={onOpenBackgroundTask} />
       {tradeOffers.length > 0 ? (
         <View style={{ gap: SPACING.sm }}>
           <AppText size="sm" weight="semibold" accessibilityRole="header">
@@ -118,6 +128,7 @@ export function AlertsSheet({
         groups={reservationRequestsToPull}
         onOpenReservations={onOpenReservationRequests}
       />
+      <PriceWarningsAlert cardCount={priceWarningCount} onOpenPriceWarnings={onOpenPriceWarnings} />
       <PriceUpdatesAlert cardCount={priceUpdateCardCount} onOpenPriceUpdates={onOpenPriceUpdates} />
       <AutoRepriceAlert alert={autoRepriceAlert} onOpenPriceChanges={onOpenPriceChanges} />
       <DeclinedTradeOfferAlerts offers={declinedTradeOffers} onOpenSentTradeOffer={onOpenSentTradeOffer} />

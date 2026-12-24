@@ -15,6 +15,7 @@ import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
 import { businessCardSql, inventoryCardSql } from "./inventory-sql";
 import type { ListedCopyRow } from "./interfaces/marketplace-price-updates";
 import { MARKETPLACE_LISTING_PRICES } from "./marketplace-price-updaters";
+import { adjustedSellPrices, marketplaceAdjustPercent } from "./marketplace-pricing";
 import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "./marketplace-listings";
 import { notHeldForPickingSql } from "./order-reservations";
 import { loadOrgPricing } from "./price-source";
@@ -84,10 +85,12 @@ export async function loadMarketplacePriceUpdates(
     cards.map((card) => card.scanId),
     pricing,
   );
+  const adjustPercents: number[] = [];
+  for (const marketplace of checked) adjustPercents.push(await marketplaceAdjustPercent(tx, orgId, marketplace));
   const listingPrices = checked.map((marketplace, index) =>
     MARKETPLACE_LISTING_PRICES[marketplace](
       cards.filter((card) => rowsByGuid.get(card.scanId)?.[`listed_${index}`] === true),
-      sellPrices,
+      adjustedSellPrices(sellPrices, adjustPercents[index]!),
     ),
   );
   const counts = checked.map((marketplace) => ({ marketplace, copyCount: 0 }));

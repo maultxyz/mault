@@ -25,8 +25,11 @@ import type {
   CollectionCsvParseResult,
   DeckLinkImport,
   DeckLinkSource,
+  ExportAdapter,
   FieldMeta,
   GroupedScannedCard,
+  Marketplace,
+  MarketplaceKey,
   OcrOverlayRegion,
   OcrRegion,
   PlayingCard,
@@ -492,6 +495,23 @@ export interface StorageDeleteWarningProps {
   total: number;
   location?: CardStorageLocation;
   className?: string;
+}
+
+export type RunCardExport = (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => Promise<void>;
+
+export interface ExportListingDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  marketplaces: Marketplace[];
+  suggestedMarketplace: MarketplaceKey | null;
+  cardCount: number;
+  onExport: (listedOn: MarketplaceKey | null) => void;
+  drawerOnMobile?: boolean;
+}
+
+export interface ExportListingPrompt {
+  startExport: (adapter: ExportAdapter) => void;
+  dialog: ExportListingDialogProps;
 }
 
 export interface ExportedCardsDialogProps {
