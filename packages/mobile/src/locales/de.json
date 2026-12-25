@@ -264,6 +264,8 @@
     "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
     "showScans": "Gescannte Fotos zeigen",
     "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
+    "shortDomainLabel": "Kurzlink-Domain",
+    "shortDomainDescription": "Die Domain, die der Kurzlink verwendet. Jede Domain öffnet dieselbe Seite.",
     "publicLink": "Öffentlicher Link",
     "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt.",
     "labelLabel": "Bezeichnung (optional)",
@@ -311,7 +313,13 @@
     "tradeLinkTitle": "Tausch-Link",
     "copy": "Link kopieren",
     "copied": "Kopiert",
-    "tvDisplay": "TV-Anzeige"
+    "tvDisplay": "TV-Anzeige",
+    "edit": "Bearbeiten",
+    "editTitle": "Link bearbeiten",
+    "editDescription": "Auch wer den Link schon hat, sieht die Änderungen. Typ und Ablauf bleiben gleich.",
+    "save": "Änderungen speichern",
+    "updateFailed": "Der Link konnte nicht aktualisiert werden.",
+    "updated": "Link aktualisiert."
   },
   "cards": {
     "foil": "Foil",

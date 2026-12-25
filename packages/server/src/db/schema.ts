@@ -1563,6 +1563,7 @@ export const shareLinks = pgTable(
     createdByUserId: text("created_by_user_id").notNull(),
     revokedAt: timestamp("revoked_at"),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     label: text("label"),
   },
   (table) => [
@@ -1600,6 +1601,7 @@ export const shopCatalogs = pgTable(
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -2714,6 +2716,9 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   tradeLinkHourOptions: integer("trade_link_hour_options").array(),
   restrictedShareLinkHourOptions: integer("restricted_share_link_hour_options").array(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
+  shareShortDomain: text("share_short_domain"),
+  catalogShortDomain: text("catalog_short_domain"),
+  tradeShortDomain: text("trade_short_domain"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

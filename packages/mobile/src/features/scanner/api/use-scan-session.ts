@@ -148,7 +148,7 @@ import {
 } from "@/lib/constants/scanner";
 import { HAND_SCAN_BINS_KEY, HAND_SCAN_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
-import { shortLinkBaseUrl } from "@/lib/short-link-base-url";
+import { shortLinkBaseUrls } from "@/lib/short-link-base-urls";
 import type {
   CapturedFrame,
   CardSaveResult,
@@ -1540,7 +1540,7 @@ export function useScanSession({
           const shareLink = parseShareLinkUrl(text);
           const publicShareLink = shareLink ? null : parsePublicShareLinkUrl(text);
           const shortCode =
-            shareLink || publicShareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
+            shareLink || publicShareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrls());
           if (!shareLink && !publicShareLink && !shortCode) return false;
           pause("user");
           router.push({

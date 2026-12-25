@@ -763,6 +763,7 @@
     "loadError": "Die API-Nutzung konnte nicht geladen werden."
   },
   "shortLinks": {
+    "domainLabel": "Links anzeigen mit",
     "heading": "Eigene Kurzlinks",
     "description": "Kurzlinks auf deiner Kurzlink-Domain, die überallhin weiterleiten, etwa zu einer Discord-Einladung oder einer Aktionsseite.",
     "create": "Kurzlink hinzufügen",
@@ -798,6 +799,24 @@
       "disabled": "Kurzlinks sind auf diesem Server aus.",
       "codeTaken": "Dieser Code wird schon verwendet. Wähle einen anderen.",
       "notFound": "Diesen Kurzlink gibt es nicht mehr."
+    }
+  },
+  "shortLinkDomains": {
+    "heading": "Kurzlink-Domains",
+    "description": "Die Domain, die jede Linkart verwendet, solange niemand eine andere wählt. Bereits geteilte Links funktionieren weiterhin auf jeder Domain. Die Liste kommt aus SHORT_LINK_BASE_URL in der API.",
+    "uses": {
+      "share": {
+        "label": "Geteilte Sammlungen, Lagerorte und Karten",
+        "description": "Ansichtslinks zu Sammlungen und Lagerorten sowie Links zu einzelnen Karten."
+      },
+      "catalog": {
+        "label": "Shop-Kataloge",
+        "description": "Links zu deinen Shop-Katalogen."
+      },
+      "trade": {
+        "label": "Tausch-Links",
+        "description": "Links, über die andere Tauschangebote senden können."
+      }
     }
   },
   "shareLinkLengths": {
@@ -1076,9 +1095,17 @@
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
       },
+      "shortLinkDomainChoice": {
+        "name": "Auswahl der Kurzlink-Domain",
+        "description": "Fügt Freigabelinks, Tausch-Links und Shop-Katalogen eine Auswahl der Kurzlink-Domain hinzu, dazu Standard-Domains je Linkart in den App-Einstellungen. Erscheint nur, wenn SHORT_LINK_BASE_URL mehr als eine Domain enthält."
+      },
       "shareLinkStatsVisibility": {
         "name": "Statistiken auf Freigabelinks",
         "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
+      },
+      "shareLinkEditing": {
+        "name": "Freigabelinks bearbeiten",
+        "description": "Ergänzt Bearbeiten bei Freigabe- und Tausch-Links im Web und in der App, um Bezeichnung, Kurzlink-Domain und das zu ändern, was Besucher sehen oder ausfüllen müssen. Wer den Link schon hat, bekommt die neuen Einstellungen."
       },
       "cardActivity": {
         "name": "Kartenaktivität",

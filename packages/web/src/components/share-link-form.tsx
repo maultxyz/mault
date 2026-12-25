@@ -1,8 +1,8 @@
-import { Callout } from "@/components/callout";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
+import { ShareLinkOptionSwitch } from "@/components/share-link-option-switch";
+import { ShortLinkDomainField } from "@/components/short-link-domain-field";
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldLabel,
 } from "@/components/ui/field";
@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShareLinkLengths } from "@/features/share-links/api/use-share-link-lengths";
@@ -26,33 +25,30 @@ import {
   SHARE_LINK_LABEL_MAX_LENGTH,
   shareLinkDurationOfHours,
   shareLinkHourOptions,
+  shortLinkDomainUseOf,
 } from "@magic-vault/shared";
 import { useId } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-export function ShareLinkForm({ formId, form, onSubmit, canHideStats }: ShareLinkFormProps) {
+export function ShareLinkForm({
+  formId,
+  form,
+  onSubmit,
+  canHideStats,
+  isEditing = false,
+}: ShareLinkFormProps) {
   const { t } = useTranslation("common");
   const expirySelectId = useId();
   const expiryHoursSelectId = useId();
-  const showPricesId = useId();
-  const showPricesDescriptionId = useId();
-  const showsScansId = useId();
-  const showsScansDescriptionId = useId();
   const canChooseScanVisibility = useFeatureFlag("shareLinkScanVisibility");
-  const showsStatsId = useId();
-  const showsStatsDescriptionId = useId();
   const canChooseStatsVisibility = useFeatureFlag("shareLinkStatsVisibility") && canHideStats;
-  const requireGuestContactId = useId();
-  const requireGuestContactDescriptionId = useId();
-  const requireGuestAccountId = useId();
-  const requireGuestAccountDescriptionId = useId();
   const purpose = useWatch({ control: form.control, name: "purpose" });
   const labelId = useId();
+  const labelDescriptionId = useId();
+  const optionsHeadingId = useId();
   const showsLabelField = useFeatureFlag("shareLinkLabels");
-  const canCreatePublicLinks = useFeatureFlag("publicShareLinks");
-  const isPublicId = useId();
-  const isPublicDescriptionId = useId();
+  const canCreatePublicLinks = useFeatureFlag("publicShareLinks") && !isEditing;
   const { lengths, allowsLongShareLinks } = useShareLinkLengths();
   const isFixedLengthLink = purpose === "trade" || !allowsLongShareLinks;
   const hourOptions = shareLinkHourOptions(lengths, purpose);
@@ -66,108 +62,53 @@ export function ShareLinkForm({ formId, form, onSubmit, canHideStats }: ShareLin
       : t("shareLink.durationHours", { count: duration.count });
   };
 
+  const lengthNote =
+    isFixedLengthLink && (purpose !== "trade" || !hasHourChoices)
+      ? purpose === "trade"
+        ? t("shareLink.tradeLengthNote", { duration: durationLabel(hourOptions[0]) })
+        : t(
+            hasHourChoices
+              ? "shareLink.monitorShortLengthChoicesNote"
+              : "shareLink.monitorShortLengthNote",
+            {
+              duration: durationLabel(longestShareLinkHours(hourOptions)),
+              longestDuration: durationLabel(
+                longestMonitorLinkExpiryDays(lengths.monitorLinkExpiryDays) * HOURS_PER_DAY,
+              ),
+            },
+          )
+      : null;
+
   return (
     <form
       id={formId}
       onSubmit={form.handleSubmit(onSubmit)}
-      className="flex flex-col gap-4 md:gap-2"
+      className="flex flex-col gap-4"
     >
-      <Controller
-        name="purpose"
-        control={form.control}
-        render={({ field }) => (
-          <Field>
-            <p className="text-control font-medium" aria-hidden>
-              {t("shareLink.typeLabel")}
-            </p>
-            <ResponsiveSegmented
-              label={t("shareLink.typeLabel")}
-              value={field.value}
-              onChange={field.onChange}
-              items={[
-                { key: "view", label: t("shareLink.monitorType") },
-                { key: "trade", label: t("shareLink.tradeType") },
-              ]}
-            />
-            <FieldDescription>
-              {field.value === "trade"
-                ? t("shareLink.tradeTypeDescription")
-                : t("shareLink.monitorTypeDescription")}
-            </FieldDescription>
-          </Field>
-        )}
-      />
-      {isFixedLengthLink && (purpose !== "trade" || !hasHourChoices) && (
-        <Callout variant="info">
-          {purpose === "trade"
-            ? t("shareLink.tradeLengthNote", {
-                duration: durationLabel(hourOptions[0]),
-              })
-            : t(
-                hasHourChoices
-                  ? "shareLink.monitorShortLengthChoicesNote"
-                  : "shareLink.monitorShortLengthNote",
-                {
-                  duration: durationLabel(longestShareLinkHours(hourOptions)),
-                  longestDuration: durationLabel(
-                    longestMonitorLinkExpiryDays(lengths.monitorLinkExpiryDays) * HOURS_PER_DAY,
-                  ),
-                },
-              )}
-        </Callout>
-      )}
-      {isFixedLengthLink && hasHourChoices && (
+      {!isEditing && (
         <Controller
-          name="expiresInHours"
-          control={form.control}
-          render={({ field }) => {
-            const chosenHours = chosenShareLinkHours(
-              hourOptions,
-              field.value ? Number(field.value) : null,
-            );
-            return (
-              <Field>
-                <FieldLabel htmlFor={expiryHoursSelectId}>
-                  {t("shareLink.expiryLabel")}
-                </FieldLabel>
-                <Select value={String(chosenHours)} onValueChange={field.onChange}>
-                  <SelectTrigger id={expiryHoursSelectId}>
-                    <SelectValue>{durationLabel(chosenHours)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {hourOptions.map((hours) => (
-                      <SelectItem key={hours} value={String(hours)}>
-                        {durationLabel(hours)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            );
-          }}
-        />
-      )}
-      {!isFixedLengthLink && (
-        <Controller
-          name="expiresInDays"
+          name="purpose"
           control={form.control}
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor={expirySelectId}>
-                {t("shareLink.expiryLabel")}
-              </FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id={expirySelectId}>
-                  <SelectValue>{expiryLabel(Number(field.value))}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {lengths.monitorLinkExpiryDays.map((days) => (
-                    <SelectItem key={days} value={String(days)}>
-                      {expiryLabel(days)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <p className="text-control font-medium" aria-hidden>
+                {t("shareLink.typeLabel")}
+              </p>
+              <ResponsiveSegmented
+                label={t("shareLink.typeLabel")}
+                className="w-full *:flex-1"
+                value={field.value}
+                onChange={field.onChange}
+                items={[
+                  { key: "view", label: t("shareLink.monitorType") },
+                  { key: "trade", label: t("shareLink.tradeType") },
+                ]}
+              />
+              <FieldDescription className="text-foreground/70">
+                {field.value === "trade"
+                  ? t("shareLink.tradeTypeDescription")
+                  : t("shareLink.monitorTypeDescription")}
+              </FieldDescription>
             </Field>
           )}
         />
@@ -177,149 +118,139 @@ export function ShareLinkForm({ formId, form, onSubmit, canHideStats }: ShareLin
           <FieldLabel htmlFor={labelId}>{t("shareLink.labelLabel")}</FieldLabel>
           <Input
             id={labelId}
+            aria-describedby={labelDescriptionId}
             placeholder={t("shareLink.labelPlaceholder")}
             maxLength={SHARE_LINK_LABEL_MAX_LENGTH}
             {...form.register("label")}
           />
-          <FieldDescription>{t("shareLink.labelDescription")}</FieldDescription>
+          <FieldDescription id={labelDescriptionId} className="text-foreground/70">
+            {t("shareLink.labelDescription")}
+          </FieldDescription>
         </Field>
       )}
-      <Controller
-        name="showPrices"
-        control={form.control}
-        render={({ field }) => (
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor={showPricesId}>
-                {t("shareLink.showPrices")}
-              </FieldLabel>
-              <FieldDescription id={showPricesDescriptionId}>
-                {t("shareLink.showPricesDescription")}
-              </FieldDescription>
-            </FieldContent>
-            <Switch
-              id={showPricesId}
-              aria-describedby={showPricesDescriptionId}
-              checked={field.value}
-              onCheckedChange={field.onChange}
-            />
-          </Field>
+      <div className="flex flex-col gap-4 empty:hidden md:flex-row md:gap-3">
+        {!isEditing && isFixedLengthLink && hasHourChoices && (
+          <Controller
+            name="expiresInHours"
+            control={form.control}
+            render={({ field }) => {
+              const chosenHours = chosenShareLinkHours(
+                hourOptions,
+                field.value ? Number(field.value) : null,
+              );
+              return (
+                <Field>
+                  <FieldLabel htmlFor={expiryHoursSelectId}>
+                    {t("shareLink.expiryLabel")}
+                  </FieldLabel>
+                  <Select value={String(chosenHours)} onValueChange={field.onChange}>
+                    <SelectTrigger id={expiryHoursSelectId}>
+                      <SelectValue>{durationLabel(chosenHours)}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hourOptions.map((hours) => (
+                        <SelectItem key={hours} value={String(hours)}>
+                          {durationLabel(hours)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              );
+            }}
+          />
         )}
-      />
-      {canChooseStatsVisibility && (
-        <Controller
-          name="showsStats"
-          control={form.control}
-          render={({ field }) => (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor={showsStatsId}>{t("shareLink.showStats")}</FieldLabel>
-                <FieldDescription id={showsStatsDescriptionId}>
-                  {t("shareLink.showStatsDescription")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id={showsStatsId}
-                aria-describedby={showsStatsDescriptionId}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </Field>
-          )}
-        />
-      )}
-      {canChooseScanVisibility && (
-        <Controller
-          name="showsScans"
-          control={form.control}
-          render={({ field }) => (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor={showsScansId}>{t("shareLink.showScans")}</FieldLabel>
-                <FieldDescription id={showsScansDescriptionId}>
-                  {t("shareLink.showScansDescription")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id={showsScansId}
-                aria-describedby={showsScansDescriptionId}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </Field>
-          )}
-        />
-      )}
-      {canCreatePublicLinks && (
-        <Controller
-          name="isPublic"
-          control={form.control}
-          render={({ field }) => (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor={isPublicId}>{t("shareLink.publicLink")}</FieldLabel>
-                <FieldDescription id={isPublicDescriptionId}>
-                  {t("shareLink.publicLinkDescription")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id={isPublicId}
-                aria-describedby={isPublicDescriptionId}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </Field>
-          )}
-        />
-      )}
-      {purpose === "trade" && (
-        <Controller
-          name="requireGuestContact"
-          control={form.control}
-          render={({ field }) => (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor={requireGuestContactId}>
-                  {t("shareLink.requireGuestContact")}
+        {!isEditing && !isFixedLengthLink && (
+          <Controller
+            name="expiresInDays"
+            control={form.control}
+            render={({ field }) => (
+              <Field>
+                <FieldLabel htmlFor={expirySelectId}>
+                  {t("shareLink.expiryLabel")}
                 </FieldLabel>
-                <FieldDescription id={requireGuestContactDescriptionId}>
-                  {t("shareLink.requireGuestContactDescription")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id={requireGuestContactId}
-                aria-describedby={requireGuestContactDescriptionId}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </Field>
-          )}
-        />
-      )}
-      {purpose === "trade" && (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id={expirySelectId}>
+                    <SelectValue>{expiryLabel(Number(field.value))}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {lengths.monitorLinkExpiryDays.map((days) => (
+                      <SelectItem key={days} value={String(days)}>
+                        {expiryLabel(days)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+          />
+        )}
         <Controller
-          name="requireGuestAccount"
+          name="shortDomain"
           control={form.control}
           render={({ field }) => (
-            <Field orientation="horizontal">
-              <FieldContent>
-                <FieldLabel htmlFor={requireGuestAccountId}>
-                  {t("shareLink.requireGuestAccount")}
-                </FieldLabel>
-                <FieldDescription id={requireGuestAccountDescriptionId}>
-                  {t("shareLink.requireGuestAccountDescription")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id={requireGuestAccountId}
-                aria-describedby={requireGuestAccountDescriptionId}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </Field>
+            <ShortLinkDomainField
+              use={shortLinkDomainUseOf(purpose)}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
-      )}
+      </div>
+      {!isEditing && lengthNote && <p className="text-xs text-foreground/70">{lengthNote}</p>}
+      <section aria-labelledby={optionsHeadingId} className="flex flex-col gap-1.5">
+        <h3 id={optionsHeadingId} className="text-control font-medium">
+          {t("shareLink.optionsLabel")}
+        </h3>
+        <div className="flex flex-col divide-y divide-border rounded-lg bg-foreground/6">
+          <ShareLinkOptionSwitch
+            control={form.control}
+            name="showPrices"
+            label={t("shareLink.showPrices")}
+            description={t("shareLink.showPricesDescription")}
+          />
+          {canChooseStatsVisibility && (
+            <ShareLinkOptionSwitch
+              control={form.control}
+              name="showsStats"
+              label={t("shareLink.showStats")}
+              description={t("shareLink.showStatsDescription")}
+            />
+          )}
+          {canChooseScanVisibility && (
+            <ShareLinkOptionSwitch
+              control={form.control}
+              name="showsScans"
+              label={t("shareLink.showScans")}
+              description={t("shareLink.showScansDescription")}
+            />
+          )}
+          {purpose === "trade" && (
+            <ShareLinkOptionSwitch
+              control={form.control}
+              name="requireGuestContact"
+              label={t("shareLink.requireGuestContact")}
+              description={t("shareLink.requireGuestContactDescription")}
+            />
+          )}
+          {purpose === "trade" && (
+            <ShareLinkOptionSwitch
+              control={form.control}
+              name="requireGuestAccount"
+              label={t("shareLink.requireGuestAccount")}
+              description={t("shareLink.requireGuestAccountDescription")}
+            />
+          )}
+          {canCreatePublicLinks && (
+            <ShareLinkOptionSwitch
+              control={form.control}
+              name="isPublic"
+              label={t("shareLink.publicLink")}
+              description={t("shareLink.publicLinkDescription")}
+            />
+          )}
+        </div>
+      </section>
     </form>
   );
 }

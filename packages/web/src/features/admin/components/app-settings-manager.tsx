@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft";
+import { ShortLinkDomainDefaultsFields } from "@/features/admin/components/short-link-domain-defaults-fields";
 import { DataSectionSwitches } from "@/features/admin/components/data-section-switches";
 import { VisionWorkLocationFields } from "@/features/admin/components/vision-work-location-fields";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
@@ -26,8 +27,18 @@ import { useTranslation } from "react-i18next";
 export function AppSettingsManager() {
   const { t } = useTranslation("admin");
   const idPrefix = useId();
-  const { form, isLoading, isError, refetch, save, restoreDefaults, savedDataSections } =
-    useAppSettingsDraft();
+  const {
+    form,
+    isLoading,
+    isError,
+    refetch,
+    save,
+    restoreDefaults,
+    shortLinkBaseUrls,
+    savedDataSections,
+  } = useAppSettingsDraft();
+  const showsShortLinkDomains =
+    useFeatureFlag("shortLinkDomainChoice") && shortLinkBaseUrls.length > 1;
   const showsDataSectionSwitches = useFeatureFlag("dataSectionSwitches");
   const showsVisionWorkLocations = useFeatureFlag("clientVisionWork");
   const { isDirty, isSubmitting, errors } = form.formState;
@@ -107,6 +118,13 @@ export function AppSettingsManager() {
           );
         })}
       </SettingsSection>
+      {showsShortLinkDomains && (
+        <ShortLinkDomainDefaultsFields
+          form={form}
+          shortLinkBaseUrls={shortLinkBaseUrls}
+          onRestoreDefaults={() => restoreDefaults("shortLinkDomains")}
+        />
+      )}
       <SettingsSection
         heading={t("appLimits.heading")}
         description={t("appLimits.description")}

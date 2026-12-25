@@ -264,6 +264,8 @@
     "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée.",
     "showScans": "Afficher les photos scannées",
     "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
+    "shortDomainLabel": "Domaine du lien court",
+    "shortDomainDescription": "Le domaine utilisé par le lien court. Tous les domaines ouvrent la même page.",
     "publicLink": "Lien public",
     "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse.",
     "labelLabel": "Libellé (facultatif)",
@@ -311,7 +313,13 @@
     "tradeLinkTitle": "Lien d'échange",
     "copy": "Copier le lien",
     "copied": "Copié",
-    "tvDisplay": "Affichage TV"
+    "tvDisplay": "Affichage TV",
+    "edit": "Modifier",
+    "editTitle": "Modifier le lien",
+    "editDescription": "Les personnes qui ont déjà le lien voient aussi les changements. Son type et son expiration restent les mêmes.",
+    "save": "Enregistrer",
+    "updateFailed": "Impossible de mettre à jour le lien.",
+    "updated": "Lien mis à jour."
   },
   "cards": {
     "foil": "Foil",

@@ -35,6 +35,7 @@ async function catalogUrlOf(
       catalog.id,
       catalog.shortCode,
       shopCatalogPath(catalog.guid, catalog.isPublic ? null : linkToken),
+      catalog.shortDomain,
     ),
   });
 }

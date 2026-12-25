@@ -4,7 +4,6 @@ import {
   createMonitorLink,
   revokeMonitorLinks,
 } from "@/features/collections/api/monitor-links";
-import { shareLinkDisplayUrl, shareLinkUrl } from "@/features/share-links/lib/share-link-paths";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { ShareMonitorLinkDialogProps } from "@/lib/interfaces/collections";
 import { MOBILE_ICON_BUTTON_CLASS } from "@/lib/constants/nav";
@@ -35,6 +34,7 @@ export function ShareMonitorLinkDialog({
       requireGuestAccount,
       label,
       isPublic,
+      shortDomain,
     }: ShareLinkOptions) => {
       const result = await createMonitorLink(
         collectionGuid,
@@ -48,20 +48,11 @@ export function ShareMonitorLinkDialog({
         expiresInHours,
         isPublic,
         showsStats,
+        shortDomain,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) throw new Error(result.message);
-      const link = {
-        ...result.data,
-        kind: "collection" as const,
-        subjectGuid: collectionGuid,
-      };
-      return {
-        guid: result.data.guid,
-        url: shareLinkUrl(link),
-        displayUrl: shareLinkDisplayUrl(link),
-        expiresAt: result.data.expiresAt,
-      };
+      return { ...result.data, kind: "collection" as const, subjectGuid: collectionGuid };
     },
     [collectionGuid],
   );

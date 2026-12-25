@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { PageHeader } from "@/components/page-header";
+import { ShortLinkDomainField } from "@/components/short-link-domain-field";
 import { SettingsSection, SettingsSections } from "@/components/settings-section";
 import { SettingsSectionsSkeleton } from "@/components/settings-section-skeleton";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
@@ -172,6 +173,13 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
                   onCheckedChange={field.onChange}
                 />
               </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="shortDomain"
+            render={({ field }) => (
+              <ShortLinkDomainField use="catalog" value={field.value} onChange={field.onChange} />
             )}
           />
         </SettingsSection>

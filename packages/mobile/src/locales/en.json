@@ -264,6 +264,8 @@
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "showScans": "Show scanned photos",
     "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+    "shortDomainLabel": "Short link domain",
+    "shortDomainDescription": "The domain the short link uses. Every domain opens the same page.",
     "publicLink": "Public link",
     "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address.",
     "labelLabel": "Label (optional)",
@@ -311,7 +313,13 @@
     "tradeLinkTitle": "Trade link",
     "copy": "Copy link",
     "copied": "Copied",
-    "tvDisplay": "TV display"
+    "tvDisplay": "TV display",
+    "edit": "Edit",
+    "editTitle": "Edit link",
+    "editDescription": "People who already have the link see the changes too. Its type and expiry stay the same.",
+    "save": "Save changes",
+    "updateFailed": "Couldn't update the link.",
+    "updated": "Link updated."
   },
   "cards": {
     "foil": "Foil",

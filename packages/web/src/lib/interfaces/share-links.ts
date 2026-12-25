@@ -1,21 +1,18 @@
 import type {
+  MonitorLink,
   OrgShareLink,
   ShareLinkPurpose,
+  ShortLinkDomainUse,
   StorageShareLinkInfo,
   CardShareLinkInfo,
   SharedCardLink,
 } from "@magic-vault/shared";
 import type { MonitorLinkFormValues } from "@/schemas/monitor-link.schema";
 import type { Button } from "@/components/ui/button";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
-import type { UseFormReturn } from "react-hook-form";
+import type { ComponentProps, ReactElement } from "react";
+import type { Control, UseFormReturn } from "react-hook-form";
 
-export interface CreatedShareLink {
-  guid: string;
-  url: string;
-  displayUrl: string | null;
-  expiresAt: string;
-}
+export type CreatedShareLink = MonitorLink & Pick<OrgShareLink, "kind" | "subjectGuid">;
 
 export interface ShareLinkOptions {
   purpose: ShareLinkPurpose;
@@ -28,6 +25,13 @@ export interface ShareLinkOptions {
   requireGuestAccount: boolean;
   label: string;
   isPublic: boolean;
+  shortDomain: string | null;
+}
+
+export interface ShortLinkDomainFieldProps {
+  use: ShortLinkDomainUse;
+  value: string | null;
+  onChange: (shortLinkBaseUrl: string | null) => void;
 }
 
 export interface ShareLinkDialogProps {
@@ -95,16 +99,10 @@ export interface ShareLinkStatusScreenProps {
 
 
 
-export interface ShareLinkQrProps {
-  url: string;
-  expiresAt: string;
-}
-
 export interface ShareLinkRowProps {
   link: OrgShareLink;
-  isRevoking: boolean;
-  onShowQr: (link: OrgShareLink) => void;
-  onRevoke: (link: OrgShareLink) => void;
+  onOpen: (link: OrgShareLink) => void;
+  onEdit?: (link: OrgShareLink) => void;
   showsSubject?: boolean;
 }
 
@@ -113,19 +111,43 @@ export interface TradeLinksDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export interface ShareLinkDetailsData {
-  guid: string;
-  url: string;
-  displayUrl: string | null;
-  expiresAt: string;
-  purpose: ShareLinkPurpose;
-  showsPrices: boolean;
-  showsScans: boolean;
-  showsStats: boolean;
+export interface ShareLinkDetailsProps {
+  link: OrgShareLink;
 }
 
-export interface ShareLinkDetailsProps {
-  details: ShareLinkDetailsData;
+export interface ShareLinkDetailsFooterProps {
+  isRevoking: boolean;
+  onRevoke: () => void;
+  onEdit?: () => void;
+}
+
+export interface ShareLinkEditFooterProps {
+  formId: string;
+  form: UseFormReturn<MonitorLinkFormValues>;
+  onCancel: () => void;
+}
+
+export interface ShareLinkBackButtonProps {
+  onBack: () => void;
+}
+
+export interface ShareLinkEditor {
+  form: UseFormReturn<MonitorLinkFormValues>;
+  load: (link: OrgShareLink) => void;
+  save: (values: MonitorLinkFormValues) => Promise<void>;
+}
+
+export interface ShareLinkOptionSwitchProps {
+  control: Control<MonitorLinkFormValues>;
+  name:
+    | "showPrices"
+    | "showsStats"
+    | "showsScans"
+    | "requireGuestContact"
+    | "requireGuestAccount"
+    | "isPublic";
+  label: string;
+  description: string;
 }
 
 export interface ShareLinkFormProps {
@@ -133,14 +155,22 @@ export interface ShareLinkFormProps {
   form: UseFormReturn<MonitorLinkFormValues>;
   onSubmit: (values: MonitorLinkFormValues) => Promise<void>;
   canHideStats: boolean;
+  isEditing?: boolean;
 }
 
-export type ShareLinkDialogView = "links" | "new" | "link";
+export type TradeLinksDialogView =
+  | { name: "links" }
+  | { name: "link"; guid: string }
+  | { name: "edit"; guid: string; returnsTo: "links" | "link" };
+
+export type ShareLinkDialogView = TradeLinksDialogView | { name: "new" };
 
 export interface ShareLinkListProps {
-  subjectGuid: string;
-  onShowQr: (link: OrgShareLink) => void;
-  emptyAction?: ReactNode;
+  links: OrgShareLink[];
+  label: string;
+  onOpen: (link: OrgShareLink) => void;
+  onEdit?: (link: OrgShareLink) => void;
+  showsSubject?: boolean;
 }
 
 export type PublicShareLinkCredentialsState =

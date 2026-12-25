@@ -58,6 +58,7 @@ import {
 import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { canChooseShortLinkDomain, configuredShortLinkBaseUrl } from "../../lib/short-link-domains";
 import {
   isPlatformStaff,
   rejectAccountChangesWhileImpersonating,
@@ -89,13 +90,17 @@ async function catalogFeatureSwitches(c: Context<AppEnv>): Promise<ShopCatalogFe
     kioskCatalogsEnabled(c),
     catalogTradeOffersEnabled(c),
   ]);
-  return { includesKiosk, includesTradeOffers };
+  const includesShortDomain = canChooseShortLinkDomain({
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+  return { includesKiosk, includesTradeOffers, includesShortDomain };
 }
 
 async function toShopCatalog(
   tx: Transaction,
   row: ShopCatalogRow,
-  { includesKiosk, includesTradeOffers }: ShopCatalogFeatureSwitches,
+  { includesKiosk, includesTradeOffers, includesShortDomain }: ShopCatalogFeatureSwitches,
 ): Promise<ShopCatalog> {
   const sources = await loadShopCatalogSources(
     tx,
@@ -124,7 +129,9 @@ async function toShopCatalog(
       row.id,
       row.shortCode,
       shopCatalogPath(row.guid, row.isPublic ? null : linkToken),
+      row.shortDomain,
     ),
+    ...(includesShortDomain ? { shortDomain: configuredShortLinkBaseUrl(row.shortDomain) } : {}),
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -305,6 +312,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           reservationHoldDays: input.data.reservationHoldDays,
           ...sourceIds,
           shortCode: generateShortLinkCode(),
+          shortDomain: switches.includesShortDomain
+            ? configuredShortLinkBaseUrl(input.data.shortDomain)
+            : null,
         })
         .returning();
       await registerShortLinks([
@@ -350,6 +360,10 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
             : existing.acceptsTradeOffers,
           isKiosk: switches.includesKiosk ? (input.data.isKiosk ?? existing.isKiosk) : existing.isKiosk,
           reservationHoldDays: input.data.reservationHoldDays ?? existing.reservationHoldDays,
+          shortDomain:
+            switches.includesShortDomain && input.data.shortDomain !== undefined
+              ? configuredShortLinkBaseUrl(input.data.shortDomain)
+              : existing.shortDomain,
           ...sourceIds,
           updatedAt: new Date(),
         })

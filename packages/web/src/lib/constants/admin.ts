@@ -6,6 +6,7 @@ import {
   DEFAULT_DATA_SECTIONS,
   DEFAULT_VISION_WORK_LOCATIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
+  DEFAULT_SHORT_LINK_DOMAIN_CHOICES,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
   MONITOR_LINK_EXPIRY_OPTIONS_MAX,
   SHARE_LINK_HOUR_OPTIONS_MAX,
@@ -111,6 +112,7 @@ export const FEATURE_FLAG_ROLLOUT_FILTERS: FeatureFlagRolloutFilter[] = [
 export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
 export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
+  shortLinkDomains: DEFAULT_SHORT_LINK_DOMAIN_CHOICES,
   limits: DEFAULT_APP_LIMITS,
   dataSections: DEFAULT_DATA_SECTIONS,
   visionWork: DEFAULT_VISION_WORK_LOCATIONS,
@@ -140,6 +142,7 @@ export const APP_SETTINGS_SECTION_FIELDS: Record<
   readonly (keyof AppSettingsFormValues)[]
 > = {
   shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
+  shortLinkDomains: ["shortLinkDomains"],
   limits: ["storageLocationsPerOrg"],
   dataSections: ["dataSections"],
   visionWork: ["visionWork"],
