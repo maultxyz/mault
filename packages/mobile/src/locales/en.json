@@ -4727,6 +4727,8 @@
     "avg7": "7-day avg",
     "tcgplayerMarket": "TCGplayer market",
     "tcgplayerMarketCondition": "TCGplayer market ({{condition}})",
+    "tcgplayerLowestListing": "TCGplayer lowest listing",
+    "tcgplayerLowestListingNote": "This is the cheapest current listing. TCGplayer has no market price for this card.",
     "cardmarketAvg": "Cardmarket average",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "At scan {{price}}",

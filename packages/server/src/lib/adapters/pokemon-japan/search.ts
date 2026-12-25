@@ -97,6 +97,7 @@ export const pokemonJapanAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: POKEMON_JAPAN_CARDMARKET_GAME_ID,
     siteGamePath: "Pokemon",
+    listsFoilOnlyCardsAsRegular: "always",
     productIdFromRaw: (card) => rawEntry(card).product.cardmarket_id,
     productIdSql: TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   },

@@ -11,6 +11,8 @@ export const CARD_PRICE_COLUMNS = {
   priceCardKingdomFoil: "price_card_kingdom_foil",
 } as const;
 
+export const CARD_PRICE_KEYS = Object.keys(CARD_PRICE_COLUMNS) as (keyof typeof CARD_PRICE_COLUMNS)[];
+
 export const CARD_PRICE_DETAIL_KEYS = [
   "priceRange",
   "priceRangeFoil",
@@ -30,11 +32,11 @@ export const CARD_PRICE_DETAIL_KEYS = [
 ] as const;
 
 export const SAVED_CARD_PRICE_KEYS = [
-  ...(Object.keys(CARD_PRICE_COLUMNS) as (keyof typeof CARD_PRICE_COLUMNS)[]),
+  ...CARD_PRICE_KEYS,
   ...CARD_PRICE_DETAIL_KEYS.filter((key) => key !== "foilOnlyFoilType"),
 ] as const;
 
-export const CARD_PRICE_RULES_VERSION = 2;
+export const CARD_PRICE_RULES_VERSION = 3;
 
 export const SHARE_LINK_HIDDEN_PRICE_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(CARD_PRICE_COLUMNS),
@@ -70,6 +72,7 @@ export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
     priceCardKingdomFoil: collectionCards.cardSavedPriceCardKingdomFoil,
   },
   cardLang: collectionCards.cardLang,
+  language: collectionCards.language,
   isFoil: collectionCards.isFoil,
   foilType: collectionCards.foilType,
   stamp: collectionCards.stamp,
@@ -90,6 +93,7 @@ function scannedCardSqlColumnsOfAlias(alias: string): ScannedCardSqlColumns {
       priceCardKingdomFoil: column("card_saved_price_card_kingdom_foil"),
     },
     cardLang: column("card_lang"),
+    language: column("language"),
     isFoil: column("is_foil"),
     foilType: column("foil_type"),
     stamp: column("stamp"),
@@ -126,4 +130,5 @@ export const INVENTORY_GROUP_KEY_COLUMNS = [
   "foil_type",
   "stamp",
   "condition",
+  "language",
 ] as const;

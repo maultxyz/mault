@@ -79,6 +79,7 @@ function PriceTable({
 
 function PriceHeadline({
   label,
+  note,
   price,
   foilPrice,
   priceAtScan,
@@ -106,6 +107,7 @@ function PriceHeadline({
       <span className="font-heading text-sm font-semibold tabular-nums">
         {headline != null ? format(headline) : <MissingPrice />}
       </span>
+      {note && <span className="max-w-56 text-2xs text-foreground/70">{note}</span>}
       {secondary != null && (
         <span className="text-2xs tabular-nums text-foreground/70">
           {t(secondaryKey, { price: format(secondary) })}
@@ -145,20 +147,21 @@ export function CardPriceDetails({
   const toggleTables = () => setTablesOpen((open) => !open);
   const cardmarketReference = cardReferencePricesFor(card, foilType, "cardmarket", stamp);
   const cardkingdomReference = cardReferencePricesFor(card, foilType, "cardkingdom", stamp);
-  const { isConditionPrice, ...tcgplayerHeadline } = tcgplayerHeadlinePrices(
-    card,
-    foilType,
-    condition,
-    stamp,
-  );
+  const { isConditionPrice, isLowestListing, isFoilLowestListing, ...tcgplayerHeadline } =
+    tcgplayerHeadlinePrices(card, foilType, condition, stamp);
+  const showsLowestListing =
+    isFoil && tcgplayerHeadline.foilPrice != null ? isFoilLowestListing : isLowestListing;
 
   const sections: PriceSourceSection[] = [
     {
       source: "tcgplayer",
       headline: {
-        label: isConditionPrice
-          ? t("priceTable.tcgplayerMarketCondition", { condition })
-          : t("priceTable.tcgplayerMarket"),
+        label: showsLowestListing
+          ? t("priceTable.tcgplayerLowestListing")
+          : isConditionPrice
+            ? t("priceTable.tcgplayerMarketCondition", { condition })
+            : t("priceTable.tcgplayerMarket"),
+        note: showsLowestListing ? t("priceTable.tcgplayerLowestListingNote") : undefined,
         ...tcgplayerHeadline,
         format: formatUsd,
       },

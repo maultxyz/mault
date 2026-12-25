@@ -1,3 +1,4 @@
+import type { TcgplayerEditionSubTypes } from "../interfaces/card-search";
 export const POKEMON_STANDARD_VARIANT_SIZE = "standard";
 
 export const POKEMON_FINISH_BASE_LABELS: Record<string, string> = {
@@ -52,6 +53,14 @@ export const POKEMON_FIRST_EDITION_STAMP_KEY = "1st-edition";
 export const POKEMON_FIRST_EDITION_SUBTYPES: Record<string, string[]> = {
   normal: ["1st Edition", "1st Edition Normal"],
   holo: ["1st Edition Holofoil"],
+};
+
+export const POKEMON_EDITION_SUBTYPES: TcgplayerEditionSubTypes = {
+  firstEdition: {
+    price: POKEMON_FIRST_EDITION_SUBTYPES.normal,
+    priceFoil: POKEMON_FIRST_EDITION_SUBTYPES.holo,
+  },
+  unlimited: { price: ["Unlimited"], priceFoil: ["Unlimited Holofoil"] },
 };
 
 export const POKEMON_STAMP_LABELS: Record<string, string> = {

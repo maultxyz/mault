@@ -122,5 +122,6 @@ export const yugiohAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 3,
     siteGamePath: "YuGiOh",
+    listsFoilOnlyCardsAsRegular: "whenSoleFinish",
   },
 };

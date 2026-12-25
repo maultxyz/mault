@@ -9,7 +9,12 @@ import { eq, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { cardPriceWatches } from "../db/schema";
 import { loadCardSellPrices, loadSellPriceConfig } from "./card-pricing";
-import { cardPricesJoinSql, conditionFactorSql, joinedScannedCardPriceSql } from "./card-price-sql";
+import {
+  cardPricesJoinSql,
+  conditionFactorSql,
+  joinedScannedCardPriceSql,
+  priceRulesKeySql,
+} from "./card-price-sql";
 import { CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
 import { PRICE_WATCH_PAGE_SIZE } from "./constants/price-warnings";
 import { isFeatureEnabled } from "./feature-flags";
@@ -56,7 +61,8 @@ async function checkPriceWatchPage(
           THEN ROUND(cc.rule_sell_price::numeric, 2) END AS sell_price,
         concat_ws('|', ${pricing.source}::text, cc.card_id, COALESCE(cc.card_lang, c.lang), cc.is_foil,
           COALESCE(cc.foil_type, ''), COALESCE(cc.stamp, ''), cc.condition,
-          ${conditionFactorSql(sql`cc.condition`, pricing.conditionMultipliers)}) AS priced_as
+          ${conditionFactorSql(sql`cc.condition`, pricing.conditionMultipliers)},
+          lower(cc.language), ${priceRulesKeySql("cp")}) AS priced_as
       FROM collection_cards cc
       JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
       JOIN games g ON g.id = c.game_id

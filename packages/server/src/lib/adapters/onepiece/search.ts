@@ -228,6 +228,7 @@ export const onePieceAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 18,
     siteGamePath: "OnePiece",
+    listsFoilOnlyCardsAsRegular: "whenSoleFinish",
     productNames: (card) => {
       const raw = card.raw as OptcgCard;
       const imageId = raw.card_image_id || raw.card_set_id;

@@ -60,6 +60,13 @@ export async function loadStoredCardPrices(
   return new Map(rows.map(({ cardId, ...prices }) => [cardId, prices]));
 }
 
+function stampsWithPrices(
+  stamps: string[] | undefined,
+  stampPrices: PlayingCard["stampPrices"],
+): string[] | undefined {
+  return stampPrices ? [...new Set([...(stamps ?? []), ...Object.keys(stampPrices)])] : stamps;
+}
+
 function withStoredPrices<T extends PlayingCard>(
   card: T,
   { details, ...prices }: StoredCardPrices,
@@ -107,6 +114,7 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
         : card;
     return {
       ...pricedCard,
+      stamps: stampsWithPrices(pricedCard.stamps, pricedCard.stampPrices),
       foilOnlyFoilType: adapter.sourceListsNonFoilPrinting?.(pricedCard)
         ? undefined
         : pricedCard.foilOnlyFoilType,
@@ -185,7 +193,18 @@ export async function loadStoredScanPrices(
   );
 }
 
-export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card">>(
+function isInPricedLanguage(
+  { card, language }: Pick<ScannedCard, "card" | "language">,
+  collectionLang: string,
+): boolean {
+  return !language || language.toLowerCase() === scanPriceLang(card, collectionLang).toLowerCase();
+}
+
+function withoutCurrentPrices<T extends PlayingCard>(card: T): T {
+  return { ...withoutSavedPrices(card), pricesAtScan: undefined };
+}
+
+export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
   { gameKey, lang }: { gameKey: string | null | undefined; lang: string },
   scans: T[],
   stored: Map<string, StoredCardPrices> | null,
@@ -203,10 +222,13 @@ export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card
     stored,
     (card) => storedScanPriceKey(scanPriceLang(card, lang), card.id),
   );
-  return scans.map((scan, i) => ({ ...scan, card: cards[i] }));
+  return scans.map((scan, i) => ({
+    ...scan,
+    card: isInPricedLanguage(scan, lang) ? cards[i] : withoutCurrentPrices(cards[i]),
+  }));
 }
 
-export async function applyCardPricesToScans<T extends Pick<ScannedCard, "card">>(
+export async function applyCardPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],

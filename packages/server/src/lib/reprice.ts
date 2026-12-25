@@ -39,9 +39,13 @@ import { loadSellPriceConfig, toSellRule } from "./card-pricing";
 import {
   cardPricesJoinSql,
   cardSourcePriceDaysAgoSql,
+  isInPricedLanguageSql,
+  hasNewPriceRulesSql,
   joinedScannedCardPriceSql,
   mainPriceAppliesSql,
 } from "./card-price-sql";
+import { foilOnlyCardmarketPrice } from "./card-search/cardmarket-prices";
+import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import { CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
 import {
   REPRICE_CHANGES_TRIM_FACTOR,
@@ -137,7 +141,7 @@ export async function loadRepricePage(
     lang: sql`cp.lang`,
     cardId: sql`cc.card_id`,
     isFoil: sql`cc.is_foil`,
-    mainPriceApplies: mainPriceAppliesSql(sql`cp.details`, CC_ALIAS_SQL_COLUMNS),
+    mainPriceApplies: mainPriceAppliesSql("cp", CC_ALIAS_SQL_COLUMNS),
   };
   const currentSourcePrice = sql`(CASE WHEN NOT ${historyCard.mainPriceApplies} THEN NULL
     WHEN cc.is_foil
@@ -159,7 +163,9 @@ export async function loadRepricePage(
       ${sourcePriceDaysAgo(30)} AS source_price_30_days_ago,
       cp.price AS tcg_price, cp.price_foil AS tcg_price_foil,
       cp.price_card_kingdom AS ck_price, cp.price_card_kingdom_foil AS ck_price_foil,
-      cp.details
+      cp.details,
+      ${isInPricedLanguageSql("cp", CC_ALIAS_SQL_COLUMNS)} AS is_in_priced_language,
+      ${options.holdLimits ? hasNewPriceRulesSql(sql`cc.id`, "cp") : sql`false`} AS has_new_price_rules
     FROM ${collectionCards} cc
     JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
     JOIN games g ON g.id = c.game_id
@@ -224,21 +230,40 @@ function cardmarketCopyPrices(
   row: RepriceCardRow,
   isFoil: boolean,
 ): PlayingCardCardmarketPrice | null | undefined {
-  const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType, hasSeveralFoilTypes } =
-    row.details ?? {};
+  const details = row.details ?? {};
+  const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType } = details;
   if (row.stamp || (!isFoil && foilOnlyFoilType)) return null;
   if (isFoil && foilOnlyFoilType && row.foil_type?.trim() === foilOnlyFoilType) {
-    return hasSeveralFoilTypes ? cardmarketPrice : (cardmarketPriceFoil ?? cardmarketPrice);
+    return foilOnlyCardmarketPrice(
+      ADAPTERS_BY_GAME_KEY[row.game_key]?.cardmarket,
+      details,
+      cardmarketPrice,
+      cardmarketPriceFoil,
+    );
   }
   if (!mainPriceAppliesToRow(row, isFoil)) return null;
   return isFoil ? cardmarketPriceFoil : cardmarketPrice;
 }
 
+function withoutMarketPrices(row: RepriceCardRow): RepriceCardRow {
+  return {
+    ...row,
+    org_market: null,
+    current_source_price: null,
+    tcg_price: null,
+    tcg_price_foil: null,
+    ck_price: null,
+    ck_price_foil: null,
+    details: null,
+  };
+}
+
 export function repriceInputsFromRow(
-  row: RepriceCardRow,
+  loadedRow: RepriceCardRow,
   pricing: OrgPricing,
   currency: string,
 ): RepriceCardInputs {
+  const row = loadedRow.is_in_priced_language === false ? withoutMarketPrices(loadedRow) : loadedRow;
   const isFoil = row.is_foil === true;
   const condition: CardCondition | null = row.condition ? toCardCondition(row.condition) : null;
   const factor = conditionFactor(condition, pricing.conditionMultipliers);
@@ -299,7 +324,7 @@ export function repricedSellRule(
 export function heldPriceOf(
   row: Pick<
     RepriceCardRow,
-    "id" | "rule_priced_at" | "rule_sell_price" | "rule_sell_currency" | "sell_price_fixed" | "sell_price_currency"
+    "id" | "has_new_price_rules" | "rule_priced_at" | "rule_sell_price" | "rule_sell_currency" | "sell_price_fixed" | "sell_price_currency"
   >,
   result: PricingRuleResult | null,
   previousPrice: number | null,
@@ -307,7 +332,7 @@ export function heldPriceOf(
   currency: string,
   limits: PriceWarningSettings | null | undefined,
 ): HeldPrice | null {
-  if (!limits || !result || previousPrice == null || nextPrice == null) return null;
+  if (row.has_new_price_rules || !limits || !result || previousPrice == null || nextPrice == null) return null;
   const isPricedByRule =
     row.rule_priced_at != null && row.rule_sell_price != null && row.rule_sell_currency === currency;
   const hasFixedPrice = row.sell_price_fixed != null && row.sell_price_currency === currency;

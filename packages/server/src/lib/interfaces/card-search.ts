@@ -63,6 +63,11 @@ export interface TcgplayerStampProduct {
   subTypes: string[];
 }
 
+export interface TcgplayerEditionSubTypes {
+  firstEdition: TcgplayerSubTypes;
+  unlimited: TcgplayerSubTypes;
+}
+
 export interface TcgplayerPricing {
   categoryId: number;
   foilTypeOfVariant?(variantWithoutEdition: string): string;
@@ -73,6 +78,7 @@ export interface TcgplayerPricing {
   hasNoFoilVariants?: boolean;
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
   stampSubTypes?: Record<string, string[]>;
+  editionSubTypes?: TcgplayerEditionSubTypes;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productMatch?(card: PlayingCard): TcgplayerProductMatch | null;
@@ -81,6 +87,9 @@ export interface TcgplayerPricing {
 export interface CardmarketPricing {
   gameId: number;
   siteGamePath?: string;
+  listsFoilOnlyCardsAsRegular?: "always" | "whenSoleFinish";
+  hasOneProductForAllEditions?: boolean;
+  pricedProductIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productNames?(card: PlayingCard): string[];

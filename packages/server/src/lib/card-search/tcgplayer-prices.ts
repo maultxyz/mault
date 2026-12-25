@@ -1,5 +1,8 @@
 import {
   CARD_CONDITIONS,
+  FIRST_EDITION_STAMP,
+  UNLIMITED_EDITION_STAMP,
+  DEFAULT_CARD_CONDITION,
   type CardConditionListingCounts,
   type CardConditionPrices,
   type CardFinishPrices,
@@ -11,6 +14,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
 import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../../db/schema";
 import {
+  TCGPLAYER_DEFAULT_LANGUAGE_CODE,
   TCGPLAYER_EDITION_WORDS_PATTERN,
   TCGPLAYER_SKU_CONDITION_LISTING_COUNT_COLUMNS,
   TCGPLAYER_SKU_CONDITION_PRICE_COLUMNS,
@@ -18,6 +22,7 @@ import {
 } from "../constants/tcgtracking";
 import type {
   CardSearchAdapter,
+  TcgplayerEditionSubTypes,
   TcgplayerFinishProduct,
   TcgplayerPricing,
   TcgplayerStampProduct,
@@ -119,6 +124,7 @@ function finishPricesFor(
     const prices: CardFinishPrices = {
       priceFoil,
       lowPriceFoil: range?.low ?? null,
+      ...(range?.market == null ? { isLowestListingFoil: true } : {}),
       ...(priceFoilByCondition ? { priceFoilByCondition } : {}),
       ...(listingCountFoilByCondition ? { listingCountFoilByCondition } : {}),
     };
@@ -147,11 +153,13 @@ function stampPricesFor(
     if (stampProduct.isFoil) {
       prices.priceFoil = marketPrice;
       prices.lowPriceFoil = range?.low ?? null;
+      if (range?.market == null) prices.isLowestListingFoil = true;
       if (conditionPrices) prices.priceFoilByCondition = conditionPrices;
       if (listingCounts) prices.listingCountFoilByCondition = listingCounts;
     } else {
       prices.price = marketPrice;
       prices.lowPrice = range?.low ?? null;
+      if (range?.market == null) prices.isLowestListing = true;
       if (conditionPrices) prices.priceByCondition = conditionPrices;
       if (listingCounts) prices.listingCountByCondition = listingCounts;
     }
@@ -218,6 +226,36 @@ function mainFoilTypesOf(
   if (pricing.mainFoilTypes) return pricing.mainFoilTypes(card);
   if (mainFoilVariants.length === 1) return [foilTypeOfVariant(pricing, mainFoilVariants[0])];
   return mainFoilVariants.length === 0 && foilOnlyFoilType ? [foilOnlyFoilType] : [];
+}
+
+export function hasSeveralEditions(
+  editions: TcgplayerEditionSubTypes | undefined,
+  variants: ReadonlySet<string>,
+): editions is TcgplayerEditionSubTypes {
+  const isListed = ({ price, priceFoil }: TcgplayerSubTypes) =>
+    [...price, ...priceFoil].some((subType) => variants.has(subType));
+  return !!editions && isListed(editions.firstEdition) && isListed(editions.unlimited);
+}
+
+function editionStampProducts(
+  editions: TcgplayerEditionSubTypes,
+  productId: number,
+): TcgplayerStampProduct[] {
+  return [
+    { stamp: FIRST_EDITION_STAMP, subTypes: editions.firstEdition },
+    { stamp: UNLIMITED_EDITION_STAMP, subTypes: editions.unlimited },
+  ].flatMap(({ stamp, subTypes }) => [
+    { stamp, isFoil: false, productId, subTypes: subTypes.price },
+    { stamp, isFoil: true, productId, subTypes: subTypes.priceFoil },
+  ]);
+}
+
+export function withoutUnlimited(
+  subTypes: string[],
+  { unlimited }: TcgplayerEditionSubTypes,
+): string[] {
+  const unlimitedSubTypes = new Set([...unlimited.price, ...unlimited.priceFoil]);
+  return subTypes.filter((subType) => !unlimitedSubTypes.has(subType));
 }
 
 export async function applyTcgplayerPrices<T extends PlayingCard>(
@@ -321,7 +359,14 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       const variants = variantsOf(productId);
       return onlyPriceRecord([...new Set(subTypes)].filter((subType) => variants.has(subType)));
     };
-    const rangeOf = (productId: number, subTypes: string[]) => {
+    const isSoldInDefaultLanguageToo = (productId: number) =>
+      languageCode !== TCGPLAYER_DEFAULT_LANGUAGE_CODE &&
+      skuVariantsByProductLanguage.has(`${productId}:${TCGPLAYER_DEFAULT_LANGUAGE_CODE}`);
+    const rangeOf = (productId: number, subTypes: string[]): PlayingCardPriceRange | undefined => {
+      if (isSoldInDefaultLanguageToo(productId)) {
+        const market = conditionPricesOf(productId, subTypes)?.[DEFAULT_CARD_CONDITION];
+        return market == null ? undefined : { low: null, market };
+      }
       const range = ranges.get(`${productId}:${exactSubTypeOf(productId, subTypes)}`);
       return range?.market != null || range?.low != null ? range : undefined;
     };
@@ -335,16 +380,33 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       );
 
     const mainProductId = onlyPriceRecord(cardProductIds) ?? null;
-    const subTypes = pricing.subTypes(card);
+    const mainVariants = mainProductId === null ? new Set<string>() : variantsOf(mainProductId);
+    const editions = pricing.editionSubTypes;
+    const editionProducts =
+      mainProductId !== null && hasSeveralEditions(editions, mainVariants)
+        ? editionStampProducts(editions, mainProductId)
+        : [];
+    const listedSubTypes = pricing.subTypes(card);
+    const subTypes: TcgplayerSubTypes =
+      editions && editionProducts.length > 0
+        ? {
+            price: withoutUnlimited(listedSubTypes.price, editions),
+            priceFoil: withoutUnlimited(listedSubTypes.priceFoil, editions),
+          }
+        : listedSubTypes;
     const regularSubTypes = pricing.hasNoFoilVariants
       ? subTypes.price
       : subTypes.price.filter((subType) => !subTypes.priceFoil.includes(subType));
     const foilSubTypes = pricing.hasNoFoilVariants ? subTypes.price : subTypes.priceFoil;
-    const mainVariants = mainProductId === null ? new Set<string>() : variantsOf(mainProductId);
     const mainFoilVariants = pricing.hasNoFoilVariants
       ? []
       : [...new Set(foilSubTypes)].filter((subType) => mainVariants.has(subType));
-    const separateFoils = finishProductsByCard[i].filter(
+    const finishProducts = finishProductsByCard[i].map((finish) =>
+      hasSeveralEditions(editions, variantsOf(finish.productId))
+        ? { ...finish, subTypes: withoutUnlimited(finish.subTypes, editions) }
+        : finish,
+    );
+    const separateFoils = finishProducts.filter(
       (finish) => finish.productId !== mainProductId,
     );
     const soleSeparateFoil =
@@ -352,7 +414,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
         ? cardProductIds.length === 0
           ? onlyPriceRecord(separateFoils)
           : undefined
-        : soleSeparateFoilProduct(finishProductsByCard[i], mainProductId, subTypes, mainVariants);
+        : soleSeparateFoilProduct(finishProducts, mainProductId, subTypes, mainVariants);
     const foilProduct: Pick<TcgplayerFinishProduct, "productId" | "subTypes"> | null =
       soleSeparateFoil ??
       (mainProductId === null ? null : { productId: mainProductId, subTypes: foilSubTypes });
@@ -360,7 +422,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
     const finishPrices = finishPricesFor(
       [
         ...separateFoils,
-        ...finishProductsByCard[i].filter((finish) => finish.productId === mainProductId),
+        ...finishProducts.filter((finish) => finish.productId === mainProductId),
         ...(mainProductId !== null && mainFoilVariants.length > 1
           ? mainFoilTypeProducts(pricing, mainProductId, mainFoilVariants)
           : []),
@@ -379,6 +441,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
               productId: mainProductId,
               subTypes: stampSubTypes,
             }))),
+        ...editionProducts,
         ...stampProductsByCard[i],
       ],
       rangeOf,
@@ -395,7 +458,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
             ...(skuVariantsByProductLanguage.get(`${productId}:${languageCode}`) ?? []),
           ]),
         ),
-        subTypes,
+        listedSubTypes,
       );
     const foilOnlyFoilType = listsNonFoilPrinting ? undefined : catalogedFoilOnlyFoilType;
     const range = mainProductId === null ? undefined : rangeOf(mainProductId, regularSubTypes);

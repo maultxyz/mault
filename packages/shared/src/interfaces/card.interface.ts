@@ -58,7 +58,7 @@ export type CardFinishPrices = Partial<
     | "priceFoilByCondition"
     | "listingCountFoilByCondition"
   >
-> & { lowPriceFoil?: number | null };
+> & { lowPriceFoil?: number | null; isLowestListingFoil?: boolean };
 
 export type CardFoilTypeCoverage = Partial<
   Pick<PlayingCard, "mainFoilTypes" | "hasSeveralFoilTypes">
@@ -74,7 +74,12 @@ export type CardStampPrices = Partial<
     | "listingCountByCondition"
     | "listingCountFoilByCondition"
   >
-> & { lowPrice?: number | null; lowPriceFoil?: number | null };
+> & {
+  lowPrice?: number | null;
+  lowPriceFoil?: number | null;
+  isLowestListing?: boolean;
+  isLowestListingFoil?: boolean;
+};
 
 export interface CardFinish {
   isFoil?: boolean | null;

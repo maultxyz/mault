@@ -1,7 +1,7 @@
 import { cardPriceFor, toCardCondition, type ApiScannedCard } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
-import { cardPricesJoinSql } from "../card-price-sql";
+import { cardPricesJoinSql, isInPricedLanguageSql } from "../card-price-sql";
 import { ADAPTERS_BY_GAME_KEY } from "../card-search/resolve";
 import { purchaseLinksForProduct } from "../card-search/purchase-links";
 import { cardCatalogJoinSql } from "../card-catalog-sql";
@@ -65,6 +65,7 @@ async function selectCards(
         cc.card -> 'raw' ->> 'tcgplayer_id',
         cc.card -> 'raw' -> 'printing' ->> 'tcgplayer_product_id'
       ) AS tcgplayer_product_id,
+      ${isInPricedLanguageSql("cp", CC_ALIAS_SQL_COLUMNS)} AS is_in_priced_language,
       cp.price AS price_usd,
       cp.price_foil AS price_usd_foil,
       cp.price_eur AS price_eur,
@@ -134,6 +135,9 @@ function marketplaceProducts(row: PublicApiCardRow): MarketplaceProducts {
 }
 
 function copyPrices(row: PublicApiCardRow): ApiScannedCard["prices"] {
+  if (row.is_in_priced_language === false) {
+    return { usd: null, usd_foil: null, eur: null, eur_foil: null };
+  }
   const card = {
     ...row.stored_price_details,
     price: toNumberOrNull(row.price_usd),

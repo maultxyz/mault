@@ -1,6 +1,8 @@
-import type {
-  PlayingCard,
-  PlayingCardCardmarketPrice,
+import {
+  FIRST_EDITION_STAMP,
+  UNLIMITED_EDITION_STAMP,
+  type PlayingCard,
+  type PlayingCardCardmarketPrice,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
@@ -21,7 +23,7 @@ function directProductId(
   pricing: CardmarketPricing,
   card: PlayingCard,
 ): number | null {
-  const id = Number(pricing.productIdFromRaw?.(card));
+  const id = Number((pricing.pricedProductIdFromRaw ?? pricing.productIdFromRaw)?.(card));
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
@@ -72,6 +74,27 @@ function hasPrice(price: PlayingCardCardmarketPrice): boolean {
   return price.avg != null || price.trend != null || price.low != null;
 }
 
+function cardmarketMarketPrice(
+  price: PlayingCardCardmarketPrice | null | undefined,
+): number | null {
+  return price?.avg ?? price?.trend ?? null;
+}
+
+export function foilOnlyCardmarketPrice(
+  pricing: Pick<CardmarketPricing, "listsFoilOnlyCardsAsRegular"> | undefined,
+  { hasSeveralFoilTypes }: Pick<PlayingCard, "hasSeveralFoilTypes">,
+  regular: PlayingCardCardmarketPrice | undefined,
+  foil: PlayingCardCardmarketPrice | undefined,
+): PlayingCardCardmarketPrice | undefined {
+  if (pricing?.listsFoilOnlyCardsAsRegular === "always") return regular;
+  if (hasSeveralFoilTypes) return undefined;
+  return pricing?.listsFoilOnlyCardsAsRegular === "whenSoleFinish" ? regular : foil;
+}
+
+function isPricedByEdition(card: PlayingCard): boolean {
+  return !!card.stampPrices?.[FIRST_EDITION_STAMP] && !!card.stampPrices[UNLIMITED_EDITION_STAMP];
+}
+
 export async function applyCardmarketPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -95,6 +118,7 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
       return row ? [row] : [];
     });
     if (products.length === 0) return card;
+    if (pricing.hasOneProductForAllEditions && isPricedByEdition(card)) return card;
 
     const regular = onlyPriceRecord(
       products
@@ -120,14 +144,15 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
         }))
         .filter(hasPrice),
     );
-    const priceEur = regular?.avg ?? regular?.trend ?? null;
-    const priceEurFoil = foil?.avg ?? foil?.trend ?? null;
+    const priceEur = cardmarketMarketPrice(regular);
+    const priceEurFoil = cardmarketMarketPrice(foil);
     if (card.foilOnlyFoilType) {
-      const onlyFinishPrice = card.hasSeveralFoilTypes ? priceEur : (priceEurFoil ?? priceEur);
+      const onlyFinish = foilOnlyCardmarketPrice(pricing, card, regular, foil);
+      const onlyFinishPrice = cardmarketMarketPrice(onlyFinish);
       return {
         ...card,
         priceEur: null,
-        priceEurFoil: card.hasSeveralFoilTypes ? priceEurFoil : onlyFinishPrice,
+        priceEurFoil,
         finishPrices:
           onlyFinishPrice == null
             ? card.finishPrices

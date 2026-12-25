@@ -63,8 +63,31 @@ function isFoilTypeUnspecifiedSql(cols: CardFinishSqlColumns): SQL {
   return sql`(COALESCE(btrim(${cols.foilType}), '') = '' OR lower(btrim(${cols.foilType})) = ${FOIL_FINISH_LABEL.toLowerCase()}::text)`;
 }
 
-export function mainPriceAppliesSql(details: SQL, cols: CardFinishSqlColumns): SQL<boolean> {
-  return sql<boolean>`(${cols.stamp} IS NULL AND (
+export function isInPricedLanguageSql(
+  cardPricesAlias: string,
+  { language }: Pick<ScannedCardSqlColumns, "language">,
+): SQL<boolean> {
+  return sql<boolean>`(${language} IS NULL OR lower(${language}) = lower(${sql.raw(cardPricesAlias)}.lang))`;
+}
+
+export function priceRulesKeySql(cardPricesAlias: string): SQL<string | null> {
+  return sql<string | null>`('rules' || ${sql.raw(cardPricesAlias)}.rules_version)`;
+}
+
+export function hasNewPriceRulesSql(collectionCardId: SQL, cardPricesAlias: string): SQL<boolean> {
+  return sql<boolean>`COALESCE((
+    SELECT w.priced_as NOT LIKE ('%|' || ${priceRulesKeySql(cardPricesAlias)})
+    FROM card_price_watches w
+    WHERE w.collection_card_id = ${collectionCardId}
+  ), false)`;
+}
+
+export function mainPriceAppliesSql(
+  cardPricesAlias: string,
+  cols: CardFinishSqlColumns,
+): SQL<boolean> {
+  const details = sql.raw(`${cardPricesAlias}.details`);
+  return sql<boolean>`(${isInPricedLanguageSql(cardPricesAlias, cols)} AND ${cols.stamp} IS NULL AND (
     ${cols.isFoil} IS NOT TRUE
     OR CASE WHEN ${isFoilTypeUnspecifiedSql(cols)}
       THEN COALESCE(${details} ->> 'hasSeveralFoilTypes', 'false') <> 'true'
@@ -76,18 +99,20 @@ export function mainPriceAppliesSql(details: SQL, cols: CardFinishSqlColumns): S
 function scannedPriceFrom(
   pricing: OrgPricing,
   cols: ScannedCardSqlColumns,
-  details: SQL,
+  cardPricesAlias: string,
   value: (key: CardPriceKey) => SQL,
   { includesFinishAndStampPrices }: { includesFinishAndStampPrices: boolean },
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
-  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(details, cols)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
+  const details = sql.raw(`${cardPricesAlias}.details`);
+  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
   const stampPrice =
     pricing.source === "tcgplayer"
       ? sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`
       : sql`NULL::float8`;
   const exactPrice = includesFinishAndStampPrices
-    ? sql`CASE WHEN ${cols.stamp} IS NOT NULL THEN ${stampPrice}
+    ? sql`CASE WHEN NOT ${isInPricedLanguageSql(cardPricesAlias, cols)} THEN NULL
+        WHEN ${cols.stamp} IS NOT NULL THEN ${stampPrice}
         WHEN ${cols.isFoil} THEN COALESCE(${finishPriceSql(details, cols, fields.priceFoil)}, ${mainPrice})
         ELSE ${mainPrice} END`
     : mainPrice;
@@ -104,7 +129,7 @@ function currentMainPriceSql(
   return scannedPriceFrom(
     pricing,
     cols,
-    sql.raw(`${cardPricesAlias}.details`),
+    cardPricesAlias,
     (key) => sql.raw(`${cardPricesAlias}.${CARD_PRICE_COLUMNS[key]}`),
     { includesFinishAndStampPrices: false },
   );
@@ -118,7 +143,7 @@ function priceAtScanSql(
   return scannedPriceFrom(
     pricing,
     cols,
-    sql.raw(`${cardPricesAlias}.details`),
+    cardPricesAlias,
     (key) => sql`${cols.savedPrices[key]}`,
     { includesFinishAndStampPrices: false },
   );
@@ -157,7 +182,7 @@ export function joinedScannedCardPriceSql(
   return scannedPriceFrom(
     pricing,
     cols,
-    sql.raw(`${cardPricesAlias}.details`),
+    cardPricesAlias,
     (key) => sql.raw(`${cardPricesAlias}.${CARD_PRICE_COLUMNS[key]}`),
     { includesFinishAndStampPrices: true },
   );
@@ -215,8 +240,14 @@ export function cardWithStoredPricesSql(
   card: SQL,
   cols: ScannedCardSqlColumns = COLLECTION_CARD_SQL_COLUMNS,
 ): SQL {
-  const prices = storedCardPriceSelect(cols, joinedCardPricesJsonSql());
-  return sql`(${cardWithoutSavedPricesSql(card)} || ${cardPricesAtScanJsonSql(card)} || COALESCE(${prices}, '{}'::jsonb))`;
+  const prices = storedCardPriceSelect(
+    cols,
+    sql`CASE WHEN ${isInPricedLanguageSql("cp", cols)}
+      THEN ${cardPricesAtScanJsonSql(card)} || ${joinedCardPricesJsonSql()}
+      ELSE jsonb_strip_nulls(jsonb_build_object('foilOnlyFoilType', cp.details -> 'foilOnlyFoilType'))
+    END`,
+  );
+  return sql`(${cardWithoutSavedPricesSql(card)} || COALESCE(${prices}, ${cardPricesAtScanJsonSql(card)}))`;
 }
 
 export function joinedScannedCardPriceRiseSql(
@@ -269,13 +300,26 @@ function cardPriceHistoryValueSql(
   )`;
 }
 
+function latestPriceBasisDaySql(
+  card: Pick<CardPriceMoveColumns, "gameKey" | "lang" | "cardId">,
+): SQL {
+  return sql`COALESCE((
+    SELECT max(basis.day)
+    FROM card_price_history basis
+    WHERE basis.game_key = ${card.gameKey}
+      AND basis.lang = ${card.lang}
+      AND basis.card_id = ${card.cardId}
+      AND basis.starts_new_price_basis
+  ), '-infinity'::date)`;
+}
+
 export function cardSourcePriceDaysAgoSql(
   pricing: OrgPricing,
   card: Pick<CardPriceMoveColumns, "gameKey" | "lang" | "cardId" | "isFoil" | "mainPriceApplies">,
   days: number,
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
-  const dayCondition = sql`h.day <= current_date - ${days}::int`;
+  const dayCondition = sql`h.day <= current_date - ${days}::int AND h.day >= ${latestPriceBasisDaySql(card)}`;
   return sql<number | null>`(CASE WHEN NOT ${card.mainPriceApplies} THEN NULL
     WHEN ${card.isFoil}
     THEN ${cardPriceHistoryValueSql(card, fields.priceFoil, dayCondition)}
@@ -290,7 +334,7 @@ export function collectionCardPriceMoveColumns(): CardPriceMoveColumns {
     cardId: sql`card_prices.card_id`,
     isFoil: sql`${collectionCards.isFoil}`,
     condition: sql`${collectionCards.condition}`,
-    mainPriceApplies: mainPriceAppliesSql(sql`card_prices.details`, COLLECTION_CARD_SQL_COLUMNS),
+    mainPriceApplies: mainPriceAppliesSql("card_prices", COLLECTION_CARD_SQL_COLUMNS),
   };
 }
 
@@ -302,7 +346,10 @@ export function recentCardPriceHistorySql(
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const centsColumn = (key: CardPriceKey) => sql.raw(`recent_days.${CARD_PRICE_COLUMNS[key]}_cents`);
   const valueOnRecentDay = (key: CardPriceKey, position: 1 | 2) =>
-    sql`((array_agg(${centsColumn(key)} ORDER BY recent_days.day DESC))[${sql.raw(String(position))}])::float8 / 100`;
+    position === 1
+      ? sql`((array_agg(${centsColumn(key)} ORDER BY recent_days.day DESC))[1])::float8 / 100`
+      : sql`(CASE WHEN (array_agg(recent_days.starts_new_price_basis ORDER BY recent_days.day DESC))[1] THEN NULL
+          ELSE (array_agg(${centsColumn(key)} ORDER BY recent_days.day DESC))[2] END)::float8 / 100`;
   return sql`(
     SELECT max(recent_days.day) AS last_price_day,
       ${valueOnRecentDay(fields.price, 1)} AS price_on_last_day,
@@ -344,7 +391,7 @@ export function cardPriceMoveOnDaySql(
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const moveOf = (key: CardPriceKey) =>
-    sql`(${cardPriceHistoryValueSql(card, key, sql`h.day = ${day}`)} - ${cardPriceHistoryValueSql(card, key, sql`h.day < ${day}`)})`;
+    sql`(${cardPriceHistoryValueSql(card, key, sql`h.day = ${day} AND NOT h.starts_new_price_basis`)} - ${cardPriceHistoryValueSql(card, key, sql`h.day < ${day}`)})`;
   return sql<number | null>`(
     CASE WHEN NOT ${card.mainPriceApplies} THEN NULL
       WHEN ${card.isFoil}

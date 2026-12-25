@@ -193,6 +193,8 @@ export const TCGPLAYER_SKU_CONDITION_LISTING_COUNT_COLUMNS = {
   HP: "heavilyPlayedListingCount",
   DMG: "damagedListingCount",
 } as const satisfies Record<CardCondition, string>;
+export const TCGPLAYER_DEFAULT_LANGUAGE_CODE = "EN";
+
 export const TCGTRACKING_SKU_LANGUAGE_CODES: Record<string, string> = {
   ja: "JP",
   zhs: "CS",

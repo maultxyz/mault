@@ -344,6 +344,7 @@ export interface PriceTableProps {
 
 export interface PriceHeadlineProps {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;

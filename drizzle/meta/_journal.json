@@ -2192,6 +2192,13 @@
       "when": 1798132870618,
       "tag": "0312_share_link_shows_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 313,
+      "version": "7",
+      "when": 1798179188748,
+      "tag": "0313_price_rules_basis",
+      "breakpoints": true
     }
   ]
 }

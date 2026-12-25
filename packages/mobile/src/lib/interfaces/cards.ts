@@ -119,6 +119,7 @@ export interface CardPriceDetailsProps {
 
 export interface PriceHeadline {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;

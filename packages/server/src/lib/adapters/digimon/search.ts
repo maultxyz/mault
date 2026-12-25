@@ -114,6 +114,7 @@ export const digimonAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: DIGIMON_CARDMARKET_GAME_ID,
     siteGamePath: "Digimon",
+    listsFoilOnlyCardsAsRegular: "whenSoleFinish",
     productIdFromRaw: (card) => rawEntry(card).product.cardmarket_id,
     productIdSql: TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   },

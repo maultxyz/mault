@@ -1,6 +1,8 @@
 import {
   DEFAULT_CARD_CONDITION,
+  FIRST_EDITION_STAMP,
   FOIL_FINISH_LABEL,
+  UNLIMITED_EDITION_STAMP,
   type GroupedEntry,
   type PlayingCard,
   type TcgplayerSkuMatch,
@@ -9,7 +11,12 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../db/schema";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
-import { skuLanguageCode, tcgplayerProductIdOf } from "./card-search/tcgplayer-prices";
+import {
+  hasSeveralEditions,
+  skuLanguageCode,
+  tcgplayerProductIdOf,
+  withoutUnlimited,
+} from "./card-search/tcgplayer-prices";
 import {
   TCGPLAYER_EDITION_WORDS_PATTERN,
   TCGPLAYER_SKU_CONDITION_COLUMNS,
@@ -44,6 +51,17 @@ function mainProductFoilVariants(
   return priceFoil.filter((variant) => variantFoilType(pricing, variant) === wantedFoilType);
 }
 
+function editionVariants(pricing: TcgplayerPricing, stamp: string, isFoil: boolean): string[] {
+  const editions = pricing.editionSubTypes;
+  const subTypes =
+    stamp === FIRST_EDITION_STAMP
+      ? editions?.firstEdition
+      : stamp === UNLIMITED_EDITION_STAMP
+        ? editions?.unlimited
+        : undefined;
+  return (isFoil ? subTypes?.priceFoil : subTypes?.price) ?? [];
+}
+
 export function skuTargetsFor(
   pricing: TcgplayerPricing,
   entry: GroupedEntry,
@@ -55,6 +73,7 @@ export function skuTargetsFor(
     variants,
     condition,
     languageCode,
+    ...(!stamp && pricing.editionSubTypes ? { editions: pricing.editionSubTypes } : {}),
   });
   const mainProductId = tcgplayerProductIdOf(pricing, card);
   const mainTargets = (variants: string[]) =>
@@ -66,7 +85,7 @@ export function skuTargetsFor(
       .find((product) => product.stamp === stamp && product.isFoil === isFoil);
     return stamped
       ? [targetOf(stamped.productId, stamped.subTypes)]
-      : mainTargets(pricing.stampSubTypes?.[stamp] ?? []);
+      : mainTargets(pricing.stampSubTypes?.[stamp] ?? editionVariants(pricing, stamp, isFoil));
   }
   if (!isFoil) {
     const { price, priceFoil } = pricing.subTypes(card);
@@ -96,7 +115,15 @@ export function exactSkuRow(
   target: TcgplayerSkuTarget,
   productRows: TcgplayerSkuRow[],
 ): TcgplayerSkuRow | null {
-  const row = onlyPriceRecord(productRows.filter((row) => target.variants.includes(row.variant)));
+  const isEditionUnknown = hasSeveralEditions(
+    target.editions,
+    new Set(productRows.map((row) => row.variant)),
+  );
+  const variants =
+    isEditionUnknown && target.editions
+      ? withoutUnlimited(target.variants, target.editions)
+      : target.variants;
+  const row = onlyPriceRecord(productRows.filter((row) => variants.includes(row.variant)));
   return row && row[TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition]] != null ? row : null;
 }
 

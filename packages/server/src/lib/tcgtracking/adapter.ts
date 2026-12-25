@@ -63,6 +63,12 @@ export function withTcgtracking(
     cardmarket: adapter.cardmarket && {
       ...adapter.cardmarket,
       productIdSql: sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL} ELSE ${adapter.cardmarket.productIdSql ?? sql`NULL`} END`,
+      pricedProductIdFromRaw: adapter.cardmarket.pricedProductIdFromRaw
+        ? (card) =>
+            isTcgtrackingFallbackData(card.raw)
+              ? card.raw.product.cardmarket_id
+              : adapter.cardmarket?.pricedProductIdFromRaw?.(card)
+        : undefined,
       productIdFromRaw(card) {
         if (isTcgtrackingFallbackData(card.raw)) {
           return card.raw.product.cardmarket_id;

@@ -14,6 +14,7 @@ import type {
   CardPricesAtScan,
   CardStampPrices,
   PlayingCard,
+  PlayingCardPriceRange,
 } from "./interfaces/card.interface";
 import type {
   CardCondition,
@@ -120,6 +121,20 @@ export function cardReferencePricesFor(
   };
 }
 
+function isRangeLowestListing(range: PlayingCardPriceRange | null | undefined): boolean {
+  return !!range && range.market == null && range.low != null;
+}
+
+function isTcgplayerLowestListing(card: PlayingCard, finish: CardFinish): boolean {
+  if (finish.stamp) {
+    const stampPrices = stampPricesFor(card, finish.stamp);
+    return !!(finish.isFoil ? stampPrices?.isLowestListingFoil : stampPrices?.isLowestListing);
+  }
+  const finishPrices = finishPricesOf(card, finish);
+  if (finishPrices?.priceFoil != null) return !!finishPrices.isLowestListingFoil;
+  return isRangeLowestListing(finish.isFoil ? card.priceRangeFoil : card.priceRange);
+}
+
 export function tcgplayerHeadlinePrices(
   card: PlayingCard,
   foilType: string | null | undefined,
@@ -147,6 +162,14 @@ export function tcgplayerHeadlinePrices(
         ? (card.pricesAtScan?.priceFoil ?? null)
         : null,
     isConditionPrice: conditionPrice != null || conditionFoilPrice != null,
+    isLowestListing:
+      conditionPrice == null &&
+      reference.regular != null &&
+      isTcgplayerLowestListing(card, { isFoil: false, stamp }),
+    isFoilLowestListing:
+      conditionFoilPrice == null &&
+      reference.foil != null &&
+      isTcgplayerLowestListing(card, { isFoil: true, foilType, stamp }),
   };
 }
 

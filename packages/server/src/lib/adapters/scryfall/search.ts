@@ -148,6 +148,7 @@ export const scryfallAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 1,
     siteGamePath: "Magic",
+    pricedProductIdFromRaw: (card) => (card.raw as ScryfallApiCard).cardmarket_id,
     productIdFromRaw: (card) => {
       const raw = card.raw as ScryfallApiCard;
       return raw.cardmarket_id ?? raw.englishPrintingCardmarketId;

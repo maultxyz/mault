@@ -18,20 +18,21 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
   const [open, setOpen] = useState(false);
   const cardmarketReference = cardReferencePricesFor(card, foilType, "cardmarket", stamp);
   const cardkingdomReference = cardReferencePricesFor(card, foilType, "cardkingdom", stamp);
-  const { isConditionPrice, ...tcgplayerHeadline } = tcgplayerHeadlinePrices(
-    card,
-    foilType,
-    condition,
-    stamp,
-  );
+  const { isConditionPrice, isLowestListing, isFoilLowestListing, ...tcgplayerHeadline } =
+    tcgplayerHeadlinePrices(card, foilType, condition, stamp);
+  const showsLowestListing =
+    isFoil && tcgplayerHeadline.foilPrice != null ? isFoilLowestListing : isLowestListing;
 
   const sections: PriceSourceSection[] = [
     {
       source: "tcgplayer",
       headline: {
-        label: isConditionPrice
-          ? t("priceTable.tcgplayerMarketCondition", { condition })
-          : t("priceTable.tcgplayerMarket"),
+        label: showsLowestListing
+          ? t("priceTable.tcgplayerLowestListing")
+          : isConditionPrice
+            ? t("priceTable.tcgplayerMarketCondition", { condition })
+            : t("priceTable.tcgplayerMarket"),
+        note: showsLowestListing ? t("priceTable.tcgplayerLowestListingNote") : undefined,
         ...tcgplayerHeadline,
         format: formatUsd,
       },
@@ -198,6 +199,11 @@ export function CardPriceDetails({ card, isFoil, foilType, stamp, condition }: C
                 <AppText size="sm" weight="medium">
                   {headline.label}
                 </AppText>
+                {headline.note ? (
+                  <AppText size="xs" tone="secondary">
+                    {headline.note}
+                  </AppText>
+                ) : null}
                 {secondary != null ? (
                   <AppText size="xs" tone="secondary">
                     {t(showFoil ? "priceTable.nonFoilPrice" : "priceTable.foilPrice", {

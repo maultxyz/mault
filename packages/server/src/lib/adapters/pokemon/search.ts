@@ -14,6 +14,7 @@ import {
 } from "./finishes";
 import { CARD_API_HEADERS } from "../../constants/card-search";
 import {
+  POKEMON_EDITION_SUBTYPES,
   POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
   POKEMON_PLAY_POKEMON_STAMP_PRODUCT_NAME_SQL_PATTERN,
   POKEMON_PLAY_POKEMON_STAMP_SET_NAME,
@@ -125,6 +126,7 @@ export const pokemonAdapter: CardSearchAdapter = {
       resolveTcgplayerId((card.raw as PokemonCardDetail).pricing),
     productIdSql: sql`coalesce(data->'pricing'->'tcgplayer'->'normal'->>'productId', data->'pricing'->'tcgplayer'->'holofoil'->>'productId', data->'pricing'->'tcgplayer'->'reverse-holofoil'->>'productId')`,
     finishProducts: pokemonFinishProducts,
+    editionSubTypes: POKEMON_EDITION_SUBTYPES,
     stampProducts: (card) => pokemonStampProducts(card.raw as PokemonCardDetail),
     subTypes: () => ({
       price: [
@@ -143,6 +145,8 @@ export const pokemonAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 6,
     siteGamePath: "Pokemon",
+    listsFoilOnlyCardsAsRegular: "always",
+    hasOneProductForAllEditions: true,
     productIdFromRaw: (card) =>
       (card.raw as PokemonCardDetail).pricing?.cardmarket?.idProduct,
     productIdSql: sql`(data->'pricing'->'cardmarket'->>'idProduct')`,

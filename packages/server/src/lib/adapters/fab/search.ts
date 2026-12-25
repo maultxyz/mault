@@ -126,5 +126,6 @@ export const fabAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 16,
     siteGamePath: "FleshAndBlood",
+    listsFoilOnlyCardsAsRegular: "whenSoleFinish",
   },
 };

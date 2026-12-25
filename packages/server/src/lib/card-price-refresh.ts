@@ -2,7 +2,11 @@ import type { PlayingCard } from "@magic-vault/shared";
 import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardImageVectors, cardPrices } from "../db/schema";
-import { recordCardPriceHistory } from "./card-price-history";
+import {
+  cardPriceHistoryChanges,
+  cardPriceHistoryKey,
+  recordCardPriceHistory,
+} from "./card-price-history";
 import { dataSectionIsOn } from "./data-sections";
 import { resolveLiveCardPrices } from "./card-search/card-prices";
 import { adapterEntriesForGameKeys } from "./card-search/resolve";
@@ -10,6 +14,7 @@ import {
   CARD_PRICE_DETAIL_KEYS,
   CARD_PRICE_REFRESH_BATCH_SIZE,
   CARD_PRICE_REFRESH_PROGRESS_LOG_EVERY_BATCHES,
+  CARD_PRICE_RULES_VERSION,
 } from "./constants/card-prices";
 import type {
   CardPriceDetails,
@@ -33,11 +38,11 @@ const MISSING_PRICE_ROW = sql`NOT EXISTS (
 const PRICES_CHANGED = sql`(
   ${cardPrices.price}, ${cardPrices.priceFoil}, ${cardPrices.priceEur},
   ${cardPrices.priceEurFoil}, ${cardPrices.priceCardKingdom},
-  ${cardPrices.priceCardKingdomFoil}, ${cardPrices.details}
+  ${cardPrices.priceCardKingdomFoil}, ${cardPrices.details}, ${cardPrices.rulesVersion}
 ) IS DISTINCT FROM (
   excluded.price, excluded.price_foil, excluded.price_eur,
   excluded.price_eur_foil, excluded.price_card_kingdom,
-  excluded.price_card_kingdom_foil, excluded.details
+  excluded.price_card_kingdom_foil, excluded.details, excluded.rules_version
 )`;
 
 export async function refreshCardPrices({
@@ -64,8 +69,26 @@ export async function refreshCardPrices({
           data: adapter.priceRefreshDataSql
             ? sql<unknown>`${adapter.priceRefreshDataSql}`
             : cardImageVectors.data,
+          previousPrices: {
+            price: cardPrices.price,
+            priceFoil: cardPrices.priceFoil,
+            priceEur: cardPrices.priceEur,
+            priceEurFoil: cardPrices.priceEurFoil,
+            priceCardKingdom: cardPrices.priceCardKingdom,
+            priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+            rulesVersion: cardPrices.rulesVersion,
+          },
+          pricedCardId: cardPrices.cardId,
         })
         .from(cardImageVectors)
+        .leftJoin(
+          cardPrices,
+          and(
+            eq(cardPrices.gameKey, cardImageVectors.gameKey),
+            eq(cardPrices.lang, cardImageVectors.lang),
+            eq(cardPrices.cardId, cardImageVectors.cardId),
+          ),
+        )
         .where(
           and(
             eq(cardImageVectors.gameKey, gameKey),
@@ -100,7 +123,15 @@ export async function refreshCardPrices({
         priceCardKingdom: priced[i].priceCardKingdom ?? null,
         priceCardKingdomFoil: priced[i].priceCardKingdomFoil ?? null,
         details: detailsOf(priced[i]),
+        rulesVersion: CARD_PRICE_RULES_VERSION,
       }));
+      const previousPrices = new Map(
+        rows.flatMap(({ lang, cardId, pricedCardId, previousPrices: previous }) =>
+          pricedCardId && previous
+            ? [[cardPriceHistoryKey({ gameKey, lang, cardId }), previous] as const]
+            : [],
+        ),
+      );
 
       const changed = await db.transaction(async (tx) => {
         const changedPrices = await tx
@@ -116,6 +147,7 @@ export async function refreshCardPrices({
               priceCardKingdom: sql`excluded.price_card_kingdom`,
               priceCardKingdomFoil: sql`excluded.price_card_kingdom_foil`,
               details: sql`excluded.details`,
+              rulesVersion: sql`excluded.rules_version`,
               updatedAt: new Date(),
             },
             setWhere: PRICES_CHANGED,
@@ -131,7 +163,9 @@ export async function refreshCardPrices({
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
           });
-        if (dataSectionIsOn("priceHistory")) await recordCardPriceHistory(tx, changedPrices);
+        if (dataSectionIsOn("priceHistory")) {
+          await recordCardPriceHistory(tx, cardPriceHistoryChanges(changedPrices, previousPrices));
+        }
         return changedPrices;
       });
       written += changed.length;

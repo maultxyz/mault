@@ -35,9 +35,14 @@ export interface CardPriceMoveColumns {
   mainPriceApplies: SQL;
 }
 
+export interface StoredPriceBasis extends Omit<StoredCardPrices, "details"> {
+  rulesVersion: number | null;
+}
+
 export interface ScannedCardSqlColumns {
   savedPrices: Record<CardPriceKey, SQL | AnyColumn>;
   cardLang: SQL | AnyColumn;
+  language: SQL | AnyColumn;
   isFoil: SQL | AnyColumn;
   foilType: SQL | AnyColumn;
   stamp: SQL | AnyColumn;
@@ -46,7 +51,7 @@ export interface ScannedCardSqlColumns {
   collectionId: SQL | AnyColumn;
 }
 
-export type CardFinishSqlColumns = Pick<ScannedCardSqlColumns, "isFoil" | "foilType" | "stamp">;
+export type CardFinishSqlColumns = Pick<ScannedCardSqlColumns, "isFoil" | "foilType" | "stamp" | "language">;
 
 export interface CardPriceRefreshOptions {
   log: (msg: string) => void;
