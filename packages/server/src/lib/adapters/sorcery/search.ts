@@ -10,7 +10,7 @@ import {
 import { SORCERY_DEFAULT_URL } from "../../constants/urls";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import type { SorceryCard } from "../../interfaces/sorcery";
-import type { TcgtrackingFinishProduct } from "../../interfaces/tcgtracking";
+import { tcgtrackingFinishProductsOf } from "../../tcgtracking/finish-products";
 import { sorceryArtworkId } from "./sync";
 
 function sorceryFoilTypes(raw: SorceryCard): string[] {
@@ -52,14 +52,6 @@ export function normalizeSorceryCard(raw: SorceryCard): PlayingCard {
       !hasStandardPrinting && foilTypes.length === 1 ? foilTypes[0] : undefined,
     raw,
   };
-}
-
-function tcgtrackingFinishProductsOf(card: PlayingCard): TcgtrackingFinishProduct[] {
-  const finishProducts = (card.raw as { tcgtrackingFinishProducts?: unknown })
-    .tcgtrackingFinishProducts;
-  return Array.isArray(finishProducts)
-    ? (finishProducts as TcgtrackingFinishProduct[])
-    : [];
 }
 
 export const sorceryAdapter: CardSearchAdapter = {

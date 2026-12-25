@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { CATALOG_SEARCH_MIN_QUERY_LENGTH, syncedOcrRegionGames, type PlayingCard } from "@magic-vault/shared";
+import { CATALOG_SEARCH_MIN_QUERY_LENGTH, savedCardFinish, syncedOcrRegionGames, type PlayingCard } from "@magic-vault/shared";
 import { CardTile } from "@/components/cards/card-tile";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export default function HealthScreen() {
   const data = health.data;
   const cardLookupCaption = (card: PlayingCard) => {
     const printing = `${card.set.toUpperCase()} #${card.collectorNumber}`;
-    const price = pricing.priceOf(card, false);
+    const price = pricing.priceOf(card, savedCardFinish(card));
     return price != null ? `${printing} · ${pricing.format(price)}` : printing;
   };
 

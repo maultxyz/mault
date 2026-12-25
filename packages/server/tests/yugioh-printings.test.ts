@@ -147,12 +147,12 @@ test("Yu-Gi-Oh sync lists one card per printing and links each to its TCGplayer 
   assert.equal(revelation?.collectorNumber, "EN131");
   assert.equal(revelation?.price, null);
   assert.equal(revelation?.image?.normal, "https://images.test/33184167.jpg");
-  assert.equal(normalize("33184167_SD4-EN007_common")?.price, 8.56);
+  assert.equal(normalize("33184167_SD4-EN007_common")?.price, null);
 
   const alternateArtworkPrinting = normalize("46986414_LOB-EN005_ultra-rare");
   assert.match(alternateArtworkPrinting?.image?.normal ?? "", /1005_1000w/);
 
-  assert.equal(normalize("111")?.price, 1.5);
+  assert.equal(normalize("111")?.price, null);
 });
 
 test("Yu-Gi-Oh rows stored before printings keep resolving by artwork id", () => {
@@ -160,7 +160,7 @@ test("Yu-Gi-Oh rows stored before printings keep resolving by artwork id", () =>
   const legacy = adapter.normalizeStored(tribeInfectingVirus, "33184167", "en");
   assert.equal(legacy?.set, "DR1");
   assert.equal(legacy?.collectorNumber, "EN131");
-  assert.equal(legacy?.price, 0.25);
+  assert.equal(legacy?.price, null);
 
   const migrated = adapter.normalizeStored(tribeInfectingVirus, "33184167_DR1-EN131_rare", "en");
   assert.equal(migrated?.set, "DR1");

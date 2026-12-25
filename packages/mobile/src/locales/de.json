@@ -4740,6 +4740,8 @@
     "avg7": "7-Tage-Schnitt",
     "tcgplayerMarket": "TCGplayer Marktpreis",
     "tcgplayerMarketCondition": "TCGplayer Marktpreis ({{condition}})",
+    "tcgplayerLowestListing": "TCGplayer niedrigstes Angebot",
+    "tcgplayerLowestListingNote": "Das ist das günstigste aktuelle Angebot. TCGplayer hat keinen Marktpreis für diese Karte.",
     "cardmarketAvg": "Cardmarket Durchschnitt",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Beim Scan {{price}}",

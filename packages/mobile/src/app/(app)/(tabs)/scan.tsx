@@ -249,7 +249,7 @@ export default function ScanScreen() {
       summarizeScanSession(
         scanPile.cards.map((card) => ({ card, isMatched: true, saveState: "inPile" as const })),
         ({ card }) =>
-          pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition),
+          pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition),
       ),
     [scanPile.cards, pricing],
   );
@@ -437,7 +437,7 @@ export default function ScanScreen() {
       summarizeScanSession(
         session.feed.map((entry) => ({ entry, isMatched: entry.card !== null, saveState: entry.saveState })),
         ({ entry }) =>
-          entry.card ? priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType }, entry.condition) : null,
+          entry.card ? priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition) : null,
       ),
     [session.feed, priceOf],
   );

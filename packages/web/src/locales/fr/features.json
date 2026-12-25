@@ -193,6 +193,7 @@
       "steps": [
         "Ouvrez Paramètres, puis Prix, et choisissez votre source de prix. Avec Business, elle se trouve dans Achat & vente, puis Prix.",
         "Les cartes jouées valent plus ou moins pour vous ? Ajustez Prix selon l'état.",
+        "Un tiret indique qu'il n'y a pas de prix pour cette carte exacte. Vérifiez sa langue, sa finition et son édition.",
         "Avec Business, ajoutez-y des règles pour fixer vos prix de vente.",
         "Appuyez sur Recalculer les prix du stock, vérifiez l'aperçu et appliquez."
       ]

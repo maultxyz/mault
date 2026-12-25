@@ -16,7 +16,7 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
   onToggleSelected,
 }: CollectionCardListRowProps) {
   const { t } = useTranslation();
-  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType }, item.condition);
+  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType, stamp: item.stamp }, item.condition);
   const needsReview =
     cardReviewStatus({
       hasAlternatives: hasAlternativeMatches(item),

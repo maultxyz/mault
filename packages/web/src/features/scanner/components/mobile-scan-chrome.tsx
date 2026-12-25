@@ -135,6 +135,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       condition: scan.condition,
       isFoil: scan.isFoil,
       foilType: scan.foilType,
+      stamp: scan.stamp,
       alternatives: [],
       saveState: "saved",
     }));
@@ -149,7 +150,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         entry.card
           ? priceOf(
               entry.card,
-              { isFoil: entry.isFoil, foilType: entry.foilType },
+              { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
               entry.condition,
             )
           : null,

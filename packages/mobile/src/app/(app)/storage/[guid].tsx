@@ -393,11 +393,11 @@ export default function StorageLocationScreen() {
           renderItem={({ item: entry, index }) => {
             const value = pricing.priceOf(
               entry.card,
-              { isFoil: entry.isFoil, foilType: entry.foilType },
+              { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
               entry.condition,
             );
             const valueAtScan = showsPriceChangeSinceScan
-              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType }, entry.condition)
+              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
               : null;
             const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
             const isEntrySelected = selection.isSelected([entry.scanId]);

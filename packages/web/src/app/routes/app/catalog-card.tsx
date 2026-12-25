@@ -36,7 +36,7 @@ import {
 } from "@/lib/constants/search";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { type Collection, type PlayingCard } from "@magic-vault/shared";
+import { savedCardFinish, type Collection, type PlayingCard } from "@magic-vault/shared";
 import { IconArrowLeft, IconInfoCircle, IconPlus } from "@tabler/icons-react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -75,7 +75,7 @@ export default function CatalogCardPage() {
     <CardDetailTopBarTitle
       card={card}
       name={card.name}
-      price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+      price={priceOf(card, { ...savedCardFinish(card), stamp: null })}
     />
   );
   const searchButton = <CatalogCardSearchButton query={searchQuery} compact={isTitleScrolledPast} />;
@@ -159,7 +159,7 @@ export default function CatalogCardPage() {
               <CardDetailTitle
                 name={card.name}
                 titleTag={isMobile ? "p" : "h1"}
-                price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+                price={priceOf(card, { ...savedCardFinish(card), stamp: null })}
                 typeLine={card.typeLine}
               />
             </div>

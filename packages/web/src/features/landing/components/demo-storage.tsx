@@ -57,9 +57,7 @@ function DemoStorageTable({
         </TableHeader>
         <TableBody>
           {entries.map((entry) => {
-            const price =
-              (entry.isFoil ? entry.card.priceFoil : entry.card.price) ??
-              entry.card.price;
+            const price = entry.isFoil ? entry.card.priceFoil : entry.card.price;
             return (
               <TableRow
                 key={`${entry.locationGuid}-${entry.position}`}

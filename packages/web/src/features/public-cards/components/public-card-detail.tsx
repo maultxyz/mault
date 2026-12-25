@@ -108,7 +108,7 @@ export function PublicCardDetailView({
   const price =
     detail.sellPrice !== undefined
       ? detail.sellPrice
-      : priceOf(card, { isFoil: detail.isFoil, foilType: detail.foilType ?? undefined }, detail.condition);
+      : priceOf(card, { isFoil: detail.isFoil, foilType: detail.foilType ?? undefined, stamp: detail.stamp }, detail.condition);
   const language = scanLanguage(detail);
   const conditionName = isCardCondition(detail.condition)
     ? tCards(`condition.names.${detail.condition}`)

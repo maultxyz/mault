@@ -13,8 +13,9 @@ import type {
   GroupedEntry,
 } from "../interfaces/card-export.interface";
 import type { CardCondition } from "../interfaces/card-condition.interface";
-import type { PlayingCardWithDistance } from "../interfaces/card.interface";
 import type { CardStorageLocation } from "../interfaces/storage-locations.interface";
+import { cardPriceFor } from "../price-source";
+import type { PlayingCard } from "../interfaces/card.interface";
 import { storageSlotParts } from "../storage-slot";
 
 export function supportsGame(
@@ -43,8 +44,8 @@ export function finishLabel(
   return foilType?.trim() || FOIL_FINISH_LABEL;
 }
 
-export function purchasePrice(card: PlayingCardWithDistance, isFoil: boolean) {
-  const price = (isFoil ? card.priceFoil : card.price) ?? card.price;
+export function purchasePrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const price = cardPriceFor(card, { isFoil, foilType, stamp }, "tcgplayer");
   return price != null ? price.toFixed(2) : "";
 }
 
@@ -63,7 +64,7 @@ export function storageStackLabel(
 
 export function exportEntryKey(
   entry: Pick<GroupedEntry, "isFoil" | "foilType" | "stamp" | "condition" | "language"> & {
-    card: Pick<PlayingCardWithDistance, "id">;
+    card: Pick<PlayingCard, "id">;
   },
 ): string {
   return `${entry.card.id}:${entry.isFoil}:${entry.foilType ?? ""}:${entry.stamp ?? ""}:${entry.condition}:${entry.language}`;

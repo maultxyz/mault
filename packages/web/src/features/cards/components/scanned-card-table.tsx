@@ -108,7 +108,7 @@ export function ScannedCardTable({
             card.distance != null ? getMatchPercent(card) : 0;
           const displayPrice = priceOf(
             card,
-            { isFoil: row.isFoil, foilType: row.foilType },
+            { isFoil: row.isFoil, foilType: row.foilType, stamp: row.stamp },
             row.condition,
           );
           const rarityText = rarityLabel(card.rarity);

@@ -1,3 +1,4 @@
+import type { PriceSource } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { collectionCards } from "../../db/schema";
 import type { ScannedCardSqlColumns } from "../interfaces/card-prices";
@@ -11,6 +12,8 @@ export const CARD_PRICE_COLUMNS = {
   priceCardKingdomFoil: "price_card_kingdom_foil",
 } as const;
 
+export const CARD_PRICE_KEYS = Object.keys(CARD_PRICE_COLUMNS) as (keyof typeof CARD_PRICE_COLUMNS)[];
+
 export const CARD_PRICE_DETAIL_KEYS = [
   "priceRange",
   "priceRangeFoil",
@@ -19,6 +22,8 @@ export const CARD_PRICE_DETAIL_KEYS = [
   "cardKingdomPrice",
   "cardKingdomPriceFoil",
   "finishPrices",
+  "mainFoilTypes",
+  "hasSeveralFoilTypes",
   "stampPrices",
   "priceByCondition",
   "priceFoilByCondition",
@@ -26,6 +31,25 @@ export const CARD_PRICE_DETAIL_KEYS = [
   "listingCountFoilByCondition",
   "foilOnlyFoilType",
 ] as const;
+
+export const PRICE_SOURCE_FOR_ALL_LANGUAGES: PriceSource = "cardmarket";
+
+export const ALL_LANGUAGES_PRICE_KEYS = ["priceEur", "priceEurFoil"] as const;
+
+export const ALL_LANGUAGES_PRICE_DETAIL_KEYS = [
+  "cardmarketPrice",
+  "cardmarketPriceFoil",
+  "mainFoilTypes",
+  "hasSeveralFoilTypes",
+  "foilOnlyFoilType",
+] as const;
+
+export const SAVED_CARD_PRICE_KEYS = [
+  ...CARD_PRICE_KEYS,
+  ...CARD_PRICE_DETAIL_KEYS.filter((key) => key !== "foilOnlyFoilType"),
+] as const;
+
+export const CARD_PRICE_RULES_VERSION = 5;
 
 export const SHARE_LINK_HIDDEN_PRICE_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(CARD_PRICE_COLUMNS),
@@ -61,6 +85,7 @@ export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
     priceCardKingdomFoil: collectionCards.cardSavedPriceCardKingdomFoil,
   },
   cardLang: collectionCards.cardLang,
+  language: collectionCards.language,
   isFoil: collectionCards.isFoil,
   foilType: collectionCards.foilType,
   stamp: collectionCards.stamp,
@@ -81,6 +106,7 @@ function scannedCardSqlColumnsOfAlias(alias: string): ScannedCardSqlColumns {
       priceCardKingdomFoil: column("card_saved_price_card_kingdom_foil"),
     },
     cardLang: column("card_lang"),
+    language: column("language"),
     isFoil: column("is_foil"),
     foilType: column("foil_type"),
     stamp: column("stamp"),
@@ -96,7 +122,12 @@ export const STORED_SCANNED_PRICE_ALIAS = "stored_scanned_price";
 
 export const INVENTORY_GROUP_ALIAS = "ig";
 
-export const INVENTORY_PRICE_DETAIL_KEYS = ["finishPrices", "stampPrices"] as const;
+export const INVENTORY_PRICE_DETAIL_KEYS = [
+  "finishPrices",
+  "mainFoilTypes",
+  "hasSeveralFoilTypes",
+  "stampPrices",
+] as const;
 
 export const INVENTORY_GROUP_SQL_COLUMNS = scannedCardSqlColumnsOfAlias(INVENTORY_GROUP_ALIAS);
 
@@ -112,10 +143,5 @@ export const INVENTORY_GROUP_KEY_COLUMNS = [
   "foil_type",
   "stamp",
   "condition",
-  "card_saved_price",
-  "card_saved_price_foil",
-  "card_saved_price_eur",
-  "card_saved_price_eur_foil",
-  "card_saved_price_card_kingdom",
-  "card_saved_price_card_kingdom_foil",
+  "language",
 ] as const;

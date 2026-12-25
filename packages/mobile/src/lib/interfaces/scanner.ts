@@ -194,6 +194,7 @@ export interface ScanFeedEntry {
   condition?: CardCondition;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   alternatives: PlayingCardWithDistance[];
   saveState: ScanSaveState;
 }

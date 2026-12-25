@@ -18,7 +18,7 @@ export const MobileCardTile = memo(function MobileCardTile({
   const { handlers, consumeLongPress } = useLongPress(onLongPress);
   const { priceOf, priceAtScanOf, format } = usePriceSource();
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
-  const finish = { isFoil: entry.isFoil, foilType: entry.foilType };
+  const finish = { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp };
   const price = priceOf(entry.card, finish, entry.condition);
   const priceAtScan = showsPriceChangeSinceScan
     ? priceAtScanOf(entry.card, finish, entry.condition)

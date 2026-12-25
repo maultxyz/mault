@@ -35,13 +35,12 @@ export function cardPriceHistorySeries(
   { source, isFoil, rangeDays, today }: CardPriceHistorySeriesOptions,
 ): CardPriceHistorySeries {
   const fields = PRICE_SOURCE_FIELDS[source];
-  const isFoilPrice = isFoil && points.some((point) => point[fields.priceFoil] != null);
-  const priceKey = isFoilPrice ? fields.priceFoil : fields.price;
+  const priceKey = isFoil ? fields.priceFoil : fields.price;
   const ordered = points
     .filter((point) => point.day <= today)
     .sort((left, right) => left.day.localeCompare(right.day));
   const firstPriced = ordered.find((point) => point[priceKey] != null);
-  if (!firstPriced) return { days: [], isFoilPrice, currentPriceSinceDay: null };
+  if (!firstPriced) return { days: [], isFoilPrice: isFoil, currentPriceSinceDay: null };
 
   const rangeStart = addDaysToUtcDay(today, -(rangeDays - 1));
   const firstDay = firstPriced.day > rangeStart ? firstPriced.day : rangeStart;
@@ -58,7 +57,7 @@ export function cardPriceHistorySeries(
   const priceChangedInRange = days.some((entry) => entry.value !== days[0].value);
   return {
     days: priceChangedInRange ? days : days.slice(-1),
-    isFoilPrice,
+    isFoilPrice: isFoil,
     currentPriceSinceDay: currentPriceSinceDayOf(ordered, priceKey),
   };
 }

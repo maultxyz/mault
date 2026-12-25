@@ -1,4 +1,4 @@
-import { ownedCardSearchPlacementOf } from "@magic-vault/shared";
+import { ownedCardSearchPlacementOf, savedCardFinish } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { Command, CommandDialog, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
@@ -180,7 +180,7 @@ export function GlobalSearchCommand() {
                     {!collapsedSections.includes("catalog") && (
                       <>
                         {results.catalogResults.map(({ game, card, printingCount }) => {
-                          const price = priceOf(card, false);
+                          const price = priceOf(card, savedCardFinish(card));
                           return (
                             <GlobalSearchResultItem
                               key={`${game.gameKey}-${card.id}`}

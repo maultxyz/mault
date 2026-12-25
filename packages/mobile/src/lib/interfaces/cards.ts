@@ -119,6 +119,7 @@ export interface CardPriceDetailsProps {
 
 export interface PriceHeadline {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;
@@ -375,6 +376,8 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface CardSelectionReference {

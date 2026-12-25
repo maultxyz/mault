@@ -43,6 +43,7 @@ import {
   isGlobalSearchGameSelected,
   selectedGlobalSearchGameKey,
   ownedCardSearchPlacementOf,
+  savedCardFinish,
   toggledGlobalSearchSections,
   type GlobalSearchSectionKey,
 } from "@magic-vault/shared";
@@ -290,7 +291,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                     <ListGroup>
                       {catalogResults.map(({ game, card, printingCount }) => {
                         const artSources = cardTileArtSources(card.image);
-                        const price = pricing.priceOf(card);
+                        const price = pricing.priceOf(card, savedCardFinish(card));
                         return (
                           <ListRow
                             key={`${game.gameKey}-${card.id}`}

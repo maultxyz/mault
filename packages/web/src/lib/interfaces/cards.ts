@@ -344,6 +344,7 @@ export interface PriceTableProps {
 
 export interface PriceHeadlineProps {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;
@@ -570,6 +571,7 @@ export interface ScannedCardTableRow {
   quantity: number;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   condition?: CardCondition;
   isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
@@ -1307,6 +1309,8 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface QuickAddDialogProps {

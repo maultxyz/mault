@@ -7,6 +7,8 @@ import {
 import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardPriceHistory } from "../db/schema";
+import { CARD_PRICE_KEYS, CARD_PRICE_RULES_VERSION } from "./constants/card-prices";
+import type { StoredPriceBasis } from "./interfaces/card-prices";
 import type {
   CardPriceHistoryKey,
   CardPriceHistoryRow,
@@ -31,6 +33,37 @@ function toPoint(row: CardPriceHistoryRow): CardPriceHistoryPoint {
   };
 }
 
+export function cardPriceHistoryChanges(
+  changedPrices: ChangedCardPrices[],
+  previousPrices: ReadonlyMap<string, StoredPriceBasis>,
+): ChangedCardPrices[] {
+  return changedPrices.flatMap((prices) => {
+    const previous = previousPrices.get(cardPriceHistoryKey(prices));
+    if (!previous) return [prices];
+    const hasNewPrice = CARD_PRICE_KEYS.some((key) => prices[key] !== previous[key]);
+    if (!hasNewPrice) return [];
+    const startsNewPriceBasis =
+      previous.rulesVersion !== CARD_PRICE_RULES_VERSION ||
+      movedToAnotherCardmarketProduct(previous, prices);
+    return [{ ...prices, startsNewPriceBasis }];
+  });
+}
+
+function movedToAnotherCardmarketProduct(
+  previous: StoredPriceBasis,
+  { cardmarketProductId }: ChangedCardPrices,
+): boolean {
+  return (
+    previous.cardmarketProductId != null &&
+    cardmarketProductId != null &&
+    previous.cardmarketProductId !== cardmarketProductId
+  );
+}
+
+export function cardPriceHistoryKey({ gameKey, lang, cardId }: CardPriceHistoryKey): string {
+  return `${gameKey}\u0000${lang}\u0000${cardId}`;
+}
+
 export async function recordCardPriceHistory(
   writer: CardPriceHistoryWriter,
   changedPrices: ChangedCardPrices[],
@@ -52,6 +85,7 @@ export async function recordCardPriceHistory(
         priceEurFoilCents: toCents(prices.priceEurFoil),
         priceCardKingdomCents: toCents(prices.priceCardKingdom),
         priceCardKingdomFoilCents: toCents(prices.priceCardKingdomFoil),
+        startsNewPriceBasis: prices.startsNewPriceBasis ?? false,
       })),
     )
     .onConflictDoUpdate({
@@ -68,6 +102,7 @@ export async function recordCardPriceHistory(
         priceEurFoilCents: sql`excluded.price_eur_foil_cents`,
         priceCardKingdomCents: sql`excluded.price_card_kingdom_cents`,
         priceCardKingdomFoilCents: sql`excluded.price_card_kingdom_foil_cents`,
+        startsNewPriceBasis: sql`${cardPriceHistory.startsNewPriceBasis} OR excluded.starts_new_price_basis`,
       },
     });
 }

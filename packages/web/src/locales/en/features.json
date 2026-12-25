@@ -193,6 +193,7 @@
       "steps": [
         "Open Settings, then Pricing, and choose your price source. On Business, it's under Buy and sell, then Pricing.",
         "Value played cards differently? Adjust Condition pricing.",
+        "A dash means there's no price for that exact card. Check its language, finish and edition.",
         "On Business, add rules there to set your sell prices.",
         "Press Reprice inventory, check the preview and apply."
       ]

@@ -64,7 +64,8 @@ export const gundamAdapter: CardSearchAdapter = {
     gameId: 24,
     productNames: (card) => {
       const raw = card.raw as GundamCard;
-      return [`${raw.name} (${raw.card_number})`];
+      const isParallel = raw.product_id !== raw.card_number;
+      return isParallel ? [] : [`${raw.name} (${raw.card_number})`];
     },
   },
 };

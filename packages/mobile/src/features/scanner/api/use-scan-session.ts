@@ -969,6 +969,7 @@ export function useScanSession({
           condition: record.condition,
           isFoil: record.isFoil,
           foilType: record.foilType,
+          stamp: record.stamp,
           alternatives: scanPanelAlternatives(card, record.alternativeMatches),
           saveState: "inPile",
         });
@@ -1153,6 +1154,7 @@ export function useScanSession({
             condition: record.condition,
             isFoil: record.isFoil,
             foilType: record.foilType,
+            stamp: record.stamp,
             alternatives: scanPanelAlternatives(card, record.alternativeMatches),
             saveState:
               plan.persistence.kind === "cards" ? "saving" : "notSaved",

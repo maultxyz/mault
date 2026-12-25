@@ -1276,6 +1276,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     quantity: entry.quantity,
     isFoil: entry.isFoil,
     foilType: entry.foilType,
+    stamp: entry.stamp,
     condition: entry.condition,
     isDownloaded: entry.isDownloaded,
     marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,

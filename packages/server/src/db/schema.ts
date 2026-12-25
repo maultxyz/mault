@@ -1247,6 +1247,7 @@ export const collectionCards = pgTable(
       table.foilType,
       table.stamp,
       table.condition,
+      table.language,
       table.cardSavedPrice,
       table.cardSavedPriceFoil,
       table.cardSavedPriceEur,
@@ -2952,6 +2953,7 @@ export const cardPrices = pgTable(
     priceCardKingdom: doublePrecision("price_card_kingdom"),
     priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
     details: jsonb("details").$type<CardPriceDetails>(),
+    rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
@@ -2978,6 +2980,7 @@ export const cardPriceHistory = pgTable(
     priceEurFoilCents: integer("price_eur_foil_cents"),
     priceCardKingdomCents: integer("price_card_kingdom_cents"),
     priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
+    startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [
     primaryKey({
