@@ -86,11 +86,15 @@ test("reads short links on the shortener's own domain only when it is configured
   const url = buildShortenerUrl("https://mlt.example/", "Ab3dE6gH9k");
   assert.equal(url, "https://mlt.example/Ab3dE6gH9k");
   assert.equal(parseShortLinkUrl(url), null);
-  assert.equal(parseShortLinkUrl(url, "https://mlt.example"), "Ab3dE6gH9k");
-  assert.equal(parseShortLinkUrl(` ${url}/ `, "https://mlt.example/"), "Ab3dE6gH9k");
-  assert.equal(parseShortLinkUrl("https://mault.xyz/s/Ab3dE6gH9k", "https://mlt.example"), "Ab3dE6gH9k");
-  assert.equal(parseShortLinkUrl("https://other.example/Ab3dE6gH9k", "https://mlt.example"), null);
-  assert.equal(parseShortLinkUrl("https://mlt.example/Ab3dE6gH9k/extra", "https://mlt.example"), null);
+  assert.equal(parseShortLinkUrl(url, ["https://mlt.example"]), "Ab3dE6gH9k");
+  assert.equal(parseShortLinkUrl(` ${url}/ `, ["https://mlt.example/"]), "Ab3dE6gH9k");
+  assert.equal(parseShortLinkUrl("https://mault.xyz/s/Ab3dE6gH9k", ["https://mlt.example"]), "Ab3dE6gH9k");
+  assert.equal(parseShortLinkUrl("https://other.example/Ab3dE6gH9k", ["https://mlt.example"]), null);
+  assert.equal(parseShortLinkUrl("https://mlt.example/Ab3dE6gH9k/extra", ["https://mlt.example"]), null);
+  assert.equal(
+    parseShortLinkUrl("https://trade.example/Ab3dE6gH9k", ["https://mlt.example", "https://trade.example"]),
+    "Ab3dE6gH9k",
+  );
 });
 
 test("shares the server's short URL, else the long tokenized link", () => {

@@ -31,6 +31,7 @@ export interface IssueShareLinkInput {
   expiresInMinutes: number;
   createdByUserId: string;
   label?: string | null;
+  shortDomain?: string | null;
 }
 
 export interface IssuedShareLink {
@@ -56,6 +57,21 @@ export interface ShareLinkSigningRow {
   requiresGuestAccount: boolean;
   issuedAt: Date;
   expiresAt: Date;
+}
+
+export type ShareLinkSettings = Pick<
+  VerifiedShareToken,
+  "showsPrices" | "showsScans" | "showsStats" | "requiresGuestContact" | "requiresGuestAccount"
+>;
+
+export type ShareLinkSettingsChange = Partial<
+  ShareLinkSettings & { label: string | null; shortDomain: string | null }
+>;
+
+export interface ShareLinkSettingSwitches {
+  allowsLabels: boolean;
+  allowsStatsVisibility: boolean;
+  allowsShortDomain: boolean;
 }
 
 export interface RevokedShareLink {
@@ -112,6 +128,7 @@ export interface ShareLinkRequestBody {
   isPublic?: unknown;
   purpose?: unknown;
   label?: unknown;
+  shortDomain?: unknown;
 }
 
 export interface ShareLinkRequestedLength {

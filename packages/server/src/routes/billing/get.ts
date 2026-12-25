@@ -17,6 +17,7 @@ import {
 import { currentPreviewPlan } from "../../lib/plan-preview";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
+import { billingShortLinkDomains } from "../../lib/short-link-domains";
 import { featureFlagsWithDataSections, getDataSections } from "../../lib/data-sections";
 import { getVisionWork, visionWorkSettingsAreReleased } from "../../lib/vision-work";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
@@ -44,6 +45,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         loadBillingReads(c.get("jwtClaims"), c.get("userId"), orgId),
       ]);
     const { billing } = overview;
+    const shortLinkDomains = billingShortLinkDomains({ orgId, isStaff });
     const previewPlan = currentPreviewPlan();
     const plan = previewPlan ?? toPlanKey(billing?.plan);
     return c.json({
@@ -107,6 +109,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
           ? { customCsvExports: planHasFeature(plan, "customCsvExports") }
           : {}),
         shareLinkLengths: billingShareLinkLengths(getShareLinkLengths()),
+        ...(shortLinkDomains ? { shortLinkDomains } : {}),
         featureFlags: featureFlagsWithDataSections(resolvedFeatureFlags({ orgId, isStaff })),
         dataSections: getDataSections(),
         ...(visionWorkSettingsAreReleased()

@@ -1,4 +1,8 @@
-import { BROWSER_SYNC_IMAGE_PROXY_HOSTS, SORTER_LINK_DEVICE_PATH } from "@magic-vault/shared";
+import {
+  BROWSER_SYNC_IMAGE_PROXY_HOSTS,
+  SORTER_LINK_DEVICE_PATH,
+  parseShortLinkBaseUrls,
+} from "@magic-vault/shared";
 
 export function getWebUrl(): string {
   return process.env.WEB_URL ?? "http://localhost:5173";
@@ -89,6 +93,10 @@ export function getShortenerUrl(): string {
   return (process.env.SHORTENER_URL || DEFAULT_SHORTENER_URL).replace(/\/$/, "");
 }
 
+export function getShortLinkBaseUrls(): string[] {
+  return parseShortLinkBaseUrls(process.env.SHORT_LINK_BASE_URL);
+}
+
 export function getShortLinkBaseUrl(): string | null {
-  return process.env.SHORT_LINK_BASE_URL?.trim() || null;
+  return getShortLinkBaseUrls()[0] ?? null;
 }

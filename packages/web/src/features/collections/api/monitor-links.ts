@@ -28,6 +28,7 @@ export function createMonitorLink(
   expiresInHours: number | null = null,
   isPublic = false,
   showsStats = DEFAULT_SHARE_LINK_SHOWS_STATS,
+  shortDomain: string | null = null,
 ): Promise<ShareLinkCreateResult<MonitorLink>> {
   return apiPost<ShareLinkCreateResult<MonitorLink>>(
     `/api/collections/${collectionGuid}/monitor-link`,
@@ -42,6 +43,7 @@ export function createMonitorLink(
       ...(label ? { label } : {}),
       ...(isPublic ? { isPublic } : {}),
       ...(showsStats ? {} : { showsStats }),
+      ...(shortDomain ? { shortDomain } : {}),
     },
   );
 }

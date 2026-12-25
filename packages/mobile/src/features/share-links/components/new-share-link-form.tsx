@@ -5,19 +5,14 @@ import { View } from "react-native";
 import {
   DEFAULT_SHARE_LINK_LENGTHS,
   DEFAULT_SHARE_LINK_PURPOSE,
-  DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
-  DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
-  DEFAULT_SHARE_LINK_SHOWS_PRICES,
-  DEFAULT_SHARE_LINK_SHOWS_SCANS,
-  DEFAULT_SHARE_LINK_SHOWS_STATS,
   chosenShareLinkHours,
   defaultMonitorLinkExpiryDays,
   HOURS_PER_DAY,
-  SHARE_LINK_LABEL_MAX_LENGTH,
   longestMonitorLinkExpiryDays,
   longestShareLinkHours,
   shareLinkDurationOfHours,
   shareLinkHourOptions,
+  shortLinkDomainUseOf,
   ShareLinkCreationRateLimitedError,
   ShareLinkLimitReachedError,
   type ShareLinkPurpose,
@@ -29,18 +24,20 @@ import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { TextField } from "@/components/ui/text-field";
 import { usePublicShareLinksEnabled } from "@/features/share-links/api/use-public-share-links-enabled";
 import { useShareLinkLabelsEnabled } from "@/features/share-links/api/use-share-link-labels-enabled";
-import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
 import { useShareLinkStatsVisibilityEnabled } from "@/features/share-links/api/use-share-link-stats-visibility-enabled";
+import { ShareLinkLabelField } from "@/features/share-links/components/share-link-label-field";
+import { ShareLinkOptionSwitches } from "@/features/share-links/components/share-link-option-switches";
+import { ShortLinkDomainField } from "@/features/share-links/components/short-link-domain-field";
 import { createMonitorLink } from "@/features/collections/api/collection-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { invalidateShareLinks, shareLinksQueryOptions } from "@/features/share-links/api/share-links";
 import { createStorageShareLink } from "@/features/storage/api/storage-share-links";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
-import type { NewShareLinkFormProps } from "@/lib/interfaces/share-links";
+import { DEFAULT_SHARE_LINK_OPTIONS } from "@/lib/constants/share-links";
+import type { NewShareLinkFormProps, ShareLinkEditableOptions } from "@/lib/interfaces/share-links";
 
 export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated, onBack }: NewShareLinkFormProps) {
   const { t } = useTranslation();
@@ -48,17 +45,13 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
   const orgId = useActiveOrgId();
   const [chosenExpiryDays, setChosenExpiryDays] = useState<number | null>(null);
   const [chosenExpiryHours, setChosenExpiryHours] = useState<number | null>(null);
-  const [showsPrices, setShowsPrices] = useState(DEFAULT_SHARE_LINK_SHOWS_PRICES);
-  const [showsScans, setShowsScans] = useState(DEFAULT_SHARE_LINK_SHOWS_SCANS);
-  const canChooseScanVisibility = useShareLinkScanVisibilityEnabled();
-  const [showsStats, setShowsStats] = useState(DEFAULT_SHARE_LINK_SHOWS_STATS);
+  const [options, setOptions] = useState<ShareLinkEditableOptions>(DEFAULT_SHARE_LINK_OPTIONS);
+  const changeOptions = (change: Partial<ShareLinkEditableOptions>) =>
+    setOptions((current) => ({ ...current, ...change }));
   const canChooseStatsVisibility = useShareLinkStatsVisibilityEnabled() && kind === "collection";
   const canCreatePublicLinks = usePublicShareLinksEnabled();
   const [isPublic, setIsPublic] = useState(false);
   const showsLabelField = useShareLinkLabelsEnabled();
-  const [label, setLabel] = useState("");
-  const [requiresGuestContact, setRequiresGuestContact] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT);
-  const [requiresGuestAccount, setRequiresGuestAccount] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT);
   const [purpose, setPurpose] = useState<ShareLinkPurpose>(initialPurpose ?? DEFAULT_SHARE_LINK_PURPOSE);
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const lengths = billing?.shareLinkLengths ?? DEFAULT_SHARE_LINK_LENGTHS;
@@ -77,22 +70,23 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
 
   const create = useMutation({
     mutationFn: async () => {
-      const options = {
+      const request = {
         expiresInDays,
         expiresInHours,
-        showPrices: showsPrices,
+        showPrices: options.showsPrices,
         purpose,
-        requireGuestContact: requiresGuestContact,
-        requireGuestAccount: requiresGuestAccount,
-        showsScans,
-        ...(canChooseStatsVisibility && !showsStats ? { showsStats } : {}),
+        requireGuestContact: options.requiresGuestContact,
+        requireGuestAccount: options.requiresGuestAccount,
+        showsScans: options.showsScans,
+        ...(canChooseStatsVisibility && !options.showsStats ? { showsStats: false } : {}),
         isPublic,
-        label: showsLabelField ? label : "",
+        label: showsLabelField ? options.label : "",
+        ...(options.shortDomain ? { shortDomain: options.shortDomain } : {}),
       };
       const created =
         kind === "storage"
-          ? await createStorageShareLink(subjectGuid, options)
-          : await createMonitorLink(subjectGuid, options);
+          ? await createStorageShareLink(subjectGuid, request)
+          : await createMonitorLink(subjectGuid, request);
       invalidateShareLinks(queryClient);
       const links = await queryClient.fetchQuery({ ...shareLinksQueryOptions(orgId, subjectGuid), staleTime: 0 });
       return links.some((link) => link.guid === created.guid) ? created.guid : null;
@@ -137,22 +131,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           {purpose === "trade" ? t("shareLink.tradeTypeDescription") : t("shareLink.monitorTypeDescription")}
         </AppText>
       </View>
-      {showsLabelField ? (
-        <View style={{ gap: SPACING.xs }}>
-          <TextField
-            label={t("shareLink.labelLabel")}
-            value={label}
-            onChangeText={setLabel}
-            placeholder={t("shareLink.labelPlaceholder")}
-            maxLength={SHARE_LINK_LABEL_MAX_LENGTH}
-            autoCapitalize="sentences"
-            returnKeyType="done"
-          />
-          <AppText size="xs" tone="secondary">
-            {t("shareLink.labelDescription")}
-          </AppText>
-        </View>
-      ) : null}
+      <ShareLinkLabelField value={options.label} onChange={(label) => changeOptions({ label })} />
       {isFixedLengthLink && (purpose !== "trade" || !hasHourChoices) ? (
         <Callout
           tone="info"
@@ -194,50 +173,14 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           />
         </View>
       )}
-      <SwitchRow
-        title={t("shareLink.showPrices")}
-        description={t("shareLink.showPricesDescription")}
-        value={showsPrices}
-        onValueChange={setShowsPrices}
-      />
-      {canChooseStatsVisibility ? (
-        <SwitchRow
-          title={t("shareLink.showStats")}
-          description={t("shareLink.showStatsDescription")}
-          value={showsStats}
-          onValueChange={setShowsStats}
-        />
-      ) : null}
-      {canChooseScanVisibility ? (
-        <SwitchRow
-          title={t("shareLink.showScans")}
-          description={t("shareLink.showScansDescription")}
-          value={showsScans}
-          onValueChange={setShowsScans}
-        />
-      ) : null}
+      <ShortLinkDomainField use={shortLinkDomainUseOf(purpose)} value={options.shortDomain} onChange={(shortDomain) => changeOptions({ shortDomain })} />
+      <ShareLinkOptionSwitches kind={kind} purpose={purpose} options={options} onChange={changeOptions} />
       {canCreatePublicLinks ? (
         <SwitchRow
           title={t("shareLink.publicLink")}
           description={t("shareLink.publicLinkDescription")}
           value={isPublic}
           onValueChange={setIsPublic}
-        />
-      ) : null}
-      {purpose === "trade" ? (
-        <SwitchRow
-          title={t("shareLink.requireGuestContact")}
-          description={t("shareLink.requireGuestContactDescription")}
-          value={requiresGuestContact}
-          onValueChange={setRequiresGuestContact}
-        />
-      ) : null}
-      {purpose === "trade" ? (
-        <SwitchRow
-          title={t("shareLink.requireGuestAccount")}
-          description={t("shareLink.requireGuestAccountDescription")}
-          value={requiresGuestAccount}
-          onValueChange={setRequiresGuestAccount}
         />
       ) : null}
     </PinnedActionsLayout>

@@ -38,6 +38,7 @@ export const AUDIT_ACTIONS_READ_BY_OTHER_FEATURES: readonly string[] = [
 
 export const SHARE_LINK_AUDIT_ACTIONS = {
   created: "shareLink.created",
+  updated: "shareLink.updated",
   revoked: "shareLink.revoked",
 } as const;
 

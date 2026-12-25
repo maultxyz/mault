@@ -6,6 +6,7 @@ import {
   SHARE_LINKS_PER_SUBJECT_MAX,
   publicShareLinkPath,
   shareLinkPath,
+  shortLinkDomainUseOf,
   type PublicShareLinkTarget,
   type OrgShareLink,
   type ShareLinkCreateResult,
@@ -15,8 +16,9 @@ import {
 } from "@magic-vault/shared";
 import { and, desc, eq, gt, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
-import { shareLinkAuditEntry } from "./audit/share-link-audit";
+import { shareLinkAuditEntry, shareLinkSettingsAuditEntry } from "./audit/share-link-audit";
 import type { AuditRecorder } from "./interfaces/audit";
+import type { ShortLinkDomainRequest } from "./interfaces/short-link-domains";
 import { collections, shareLinks, storageLocations } from "../db/schema";
 import {
   CARD_SHARE_LINK_ISSUER,
@@ -28,6 +30,8 @@ import type {
   IssueShareLinkInput,
   IssuedShareLink,
   RevokedShareLink,
+  ShareLinkSettings,
+  ShareLinkSettingsChange,
   ShareLinkSigningRow,
 } from "./interfaces/share-tokens";
 import {
@@ -91,6 +95,15 @@ export async function shareLinkShortTarget(
   };
 }
 
+export function shareLinkShortDomain(
+  row: Pick<typeof shareLinks.$inferSelect, "purpose" | "shortDomain">,
+): ShortLinkDomainRequest {
+  return {
+    use: shortLinkDomainUseOf(row.purpose as ShareLinkPurpose),
+    chosenBaseUrl: row.shortDomain,
+  };
+}
+
 const liveShareLinkConditions = and(isNull(shareLinks.revokedAt), gt(shareLinks.expiresAt, sql`now()`));
 
 export async function findPublicShareLinkTarget(linkGuid: string): Promise<PublicShareLinkTarget | null> {
@@ -151,6 +164,7 @@ export async function issueShareLink(
       expiresAt,
       createdByUserId: input.createdByUserId,
       shortCode: generateShortLinkCode(),
+      shortDomain: input.shortDomain ?? null,
       label: input.label ?? null,
     })
     .returning();
@@ -177,19 +191,29 @@ export async function issueShareLink(
       publicOrigin,
       row.shortCode,
       await sharedShareLinkPath(row),
+      shareLinkShortDomain(row),
     ),
     isPublic: row.isPublic,
     expiresAt,
   };
 }
 
-export async function isShareLinkActive(orgId: string, linkGuid: string): Promise<boolean> {
+export async function findActiveShareLinkSettings(
+  orgId: string,
+  linkGuid: string,
+): Promise<ShareLinkSettings | null> {
   const row = await db.query.shareLinks.findFirst({
     where: (t, { and, eq, isNull }) =>
       and(eq(t.guid, linkGuid), eq(t.orgId, orgId), isNull(t.revokedAt)),
-    columns: { id: true },
+    columns: {
+      showsPrices: true,
+      showsScans: true,
+      showsStats: true,
+      requiresGuestContact: true,
+      requiresGuestAccount: true,
+    },
   });
-  return !!row;
+  return row ?? null;
 }
 
 export function listSubjectShareLinks(
@@ -264,16 +288,58 @@ async function listOrgShareLinks(
       showsPrices: link.showsPrices,
       showsScans: link.showsScans,
       ...(link.showsStats ? {} : { showsStats: false }),
+      requiresGuestContact: link.requiresGuestContact,
+      requiresGuestAccount: link.requiresGuestAccount,
+      shortDomain: link.shortDomain,
       createdAt: link.issuedAt.toISOString(),
       expiresAt: expiresAt.toISOString(),
       token,
       shortCode: link.shortCode,
-      shortUrl: orgPublicLinkUrl(publicOrigin, link.shortCode, await sharedShareLinkPath(link)),
+      shortUrl: orgPublicLinkUrl(
+        publicOrigin,
+        link.shortCode,
+        await sharedShareLinkPath(link),
+        shareLinkShortDomain(link),
+      ),
       ...(link.isPublic ? { isPublic: true } : {}),
       ...(link.label ? { label: link.label } : {}),
     });
   }
   return links;
+}
+
+export async function updateShareLinkSettings(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  linkGuid: string,
+  change: ShareLinkSettingsChange,
+): Promise<RevokedShareLink | null> {
+  const isEditableLink = and(
+    eq(shareLinks.guid, linkGuid),
+    eq(shareLinks.orgId, orgId),
+    inArray(shareLinks.linkKind, ["collection", "storage"]),
+    liveShareLinkConditions,
+  );
+  const [existing] = await tx.select().from(shareLinks).where(isEditableLink).for("update");
+  if (!existing) return null;
+  const updated = {
+    kind: existing.linkKind as ShareLinkKind,
+    subjectGuid: existing.subjectGuid,
+  };
+  const changedKeys = (Object.keys(change) as (keyof ShareLinkSettingsChange)[]).filter(
+    (key) => change[key] !== existing[key],
+  );
+  if (changedKeys.length === 0) return updated;
+  await tx.update(shareLinks).set(change).where(isEditableLink);
+  const changedValuesOf = (values: ShareLinkSettingsChange) => ({
+    linkGuid,
+    ...Object.fromEntries(changedKeys.map((key) => [key, values[key]])),
+  });
+  await audit.record(
+    shareLinkSettingsAuditEntry(existing, changedValuesOf(existing), changedValuesOf(change)),
+  );
+  return updated;
 }
 
 const revokedShareLinkColumns = {

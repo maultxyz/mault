@@ -14,7 +14,7 @@ import { Hono, type Context } from "hono";
 import { db } from "../../db";
 import { shareLinks, shopCatalogs } from "../../db/schema";
 import { CUSTOM_SHORT_LINK_FAILURE_MESSAGES } from "../../lib/constants/short-links";
-import { getShortLinkBaseUrl } from "../../lib/constants/urls";
+import { getShortLinkBaseUrl, getShortLinkBaseUrls } from "../../lib/constants/urls";
 import { isHandleUsedByAnyOrgProfile } from "../../lib/org-profiles";
 import {
   createCustomShortLink,
@@ -60,6 +60,7 @@ export const shortLinksRoute = new Hono<AppEnv>()
     const data: CustomShortLinksOverview = {
       enabled: !!baseUrl,
       shortLinkBaseUrl: baseUrl,
+      shortLinkBaseUrls: getShortLinkBaseUrls(),
       links: baseUrl ? links.map((link) => toCustomShortLink(baseUrl, link)) : [],
     };
     return c.json({ success: true, data });

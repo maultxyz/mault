@@ -3,7 +3,7 @@
   "version": "1.0.245",
   "private": true,
   "scripts": {
-    "dev": "turbo dev --filter=!@magic-vault/bot --filter=!@magic-vault/shortener",
+    "dev": "turbo dev --filter=!@magic-vault/bot --filter=!@magic-vault/shortener --filter=!@maultxyz/mault",
     "dev:bot": "turbo dev --filter=@magic-vault/bot",
     "dev:shortener": "turbo dev --filter=@magic-vault/shortener",
     "build": "turbo build",

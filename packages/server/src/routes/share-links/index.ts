@@ -1,3 +1,4 @@
+import { shareLinkUpdateRequestSchema, type ShareLinkKind } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { auditedQuery } from "../../lib/audit/audited-query";
@@ -11,7 +12,14 @@ import { UUID_PATTERN } from "../../lib/constants/validation";
 import { closeMonitorLinkStreams, forgetVerifiedMonitorLinks } from "../../lib/monitor-links";
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
 import { isFeatureEnabled } from "../../lib/feature-flags";
-import { listOrgTradeShareLinks, listSubjectShareLinks, revokeShareLink } from "../../lib/share-links";
+import {
+  listOrgTradeShareLinks,
+  listSubjectShareLinks,
+  revokeShareLink,
+  updateShareLinkSettings,
+} from "../../lib/share-links";
+import { shareLinkSettingsChange } from "../../lib/share-link-settings";
+import { canChooseShortLinkDomain } from "../../lib/short-link-domains";
 import { withShortLinkClickCounts } from "../../lib/short-link-clicks";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
@@ -22,6 +30,18 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+
+function forgetShareLinkReads(link: { kind: ShareLinkKind; subjectGuid: string }, linkGuid: string) {
+  if (link.kind === "collection") {
+    closeMonitorLinkStreams(link.subjectGuid);
+    forgetVerifiedMonitorLinks(link.subjectGuid);
+  } else if (link.kind === "card") {
+    forgetVerifiedCardShareLinks(linkGuid);
+  } else {
+    forgetVerifiedStorageShareLinks(link.subjectGuid);
+    forgetSharedStorageReads(link.subjectGuid);
+  }
+}
 
 export const shareLinksRouter = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
@@ -77,6 +97,31 @@ export const shareLinksRouter = new Hono<AppEnv>()
     }
     return c.json({ success: true, message: "Card share link ready.", data });
   })
+  .put("/:guid", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
+    const orgId = c.get("orgId");
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const linkGuid = c.req.param("guid");
+    if (!isFeatureEnabled("shareLinkEditing", { orgId, isStaff }) || !UUID_PATTERN.test(linkGuid)) {
+      return c.json({ success: false, message: "Share link not found." }, 404);
+    }
+    const request = shareLinkUpdateRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!request.success) {
+      return c.json({ success: false, message: "Invalid link settings." }, 400);
+    }
+    const change = shareLinkSettingsChange(request.data, {
+      allowsLabels: isFeatureEnabled("shareLinkLabels", { orgId, isStaff }),
+      allowsStatsVisibility: isFeatureEnabled("shareLinkStatsVisibility", { orgId, isStaff }),
+      allowsShortDomain: canChooseShortLinkDomain({ orgId, isStaff }),
+    });
+    const updated = await auditedQuery(c, (tx, audit) =>
+      updateShareLinkSettings(tx, audit, orgId, linkGuid, change),
+    );
+    if (!updated) {
+      return c.json({ success: false, message: "Share link not found." }, 404);
+    }
+    forgetShareLinkReads(updated, linkGuid);
+    return c.json({ success: true, message: "Updated share link." });
+  })
   .post("/:guid/revoke", requireAuth, requireOrg, async (c) => {
     const linkGuid = c.req.param("guid");
     const revoked = UUID_PATTERN.test(linkGuid)
@@ -87,14 +132,6 @@ export const shareLinksRouter = new Hono<AppEnv>()
     if (!revoked) {
       return c.json({ success: false, message: "Share link not found." }, 404);
     }
-    if (revoked.kind === "collection") {
-      closeMonitorLinkStreams(revoked.subjectGuid);
-      forgetVerifiedMonitorLinks(revoked.subjectGuid);
-    } else if (revoked.kind === "card") {
-      forgetVerifiedCardShareLinks(linkGuid);
-    } else {
-      forgetVerifiedStorageShareLinks(revoked.subjectGuid);
-      forgetSharedStorageReads(revoked.subjectGuid);
-    }
+    forgetShareLinkReads(revoked, linkGuid);
     return c.json({ success: true, message: "Revoked share link." });
   });

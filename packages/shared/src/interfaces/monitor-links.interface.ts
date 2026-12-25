@@ -139,6 +139,9 @@ export interface OrgShareLink {
   shortCode: string;
   shortUrl?: string | null;
   isPublic?: boolean;
+  requiresGuestContact?: boolean;
+  requiresGuestAccount?: boolean;
+  shortDomain?: string | null;
   label?: string | null;
   clickCount?: number;
 }
@@ -166,5 +169,6 @@ export interface CustomShortLinkResult<T> {
 export interface CustomShortLinksOverview {
   enabled: boolean;
   shortLinkBaseUrl: string | null;
+  shortLinkBaseUrls?: string[];
   links: CustomShortLink[];
 }
