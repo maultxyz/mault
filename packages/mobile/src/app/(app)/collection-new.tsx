@@ -1,4 +1,4 @@
-import { LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
+import { collectionLanguageForMatching, LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
@@ -21,6 +21,7 @@ import { checkCollectionName, collectionsQueryOptions, createCollection } from "
 import { usePrivateInventoryEnabled } from "@/features/business/api/use-private-inventory-enabled";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { rememberScanPileCollection } from "@/features/scanner/lib/scan-pile-store";
+import { MatchLanguagesField } from "@/features/collections/components/match-languages-field";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -45,14 +46,17 @@ export default function NewCollectionScreen() {
   const collectionLimitReached = collectionLimit != null && (billing?.collectionCount ?? 0) >= collectionLimit;
   const activeGames = useMemo(() => games.filter((g) => g.isActive), [games]);
   const canSortByGame = billing?.featureFlags?.gameSortCollections === true;
+  const canChooseMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
   const canMarkPrivate = usePrivateInventoryEnabled();
   const form = useForm<NewCollectionFormValues>({
     resolver: zodResolver(newCollectionFormSchema),
-    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, sortsByGame: false, isPrivate: false },
+    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, matchLanguages: [], sortsByGame: false, isPrivate: false },
   });
   const sortsByGame = form.watch("sortsByGame");
   const gameGuid = form.watch("gameGuid");
   const lang = form.watch("lang");
+  const matchesAllLanguages = form.watch("matchAllLanguages");
+  const gameKey = games.find((game) => game.guid === gameGuid)?.key;
   const name = form.watch("name");
   const { data: languages = [] } = useQuery(gameLanguagesQueryOptions(gameGuid || null));
   const debouncedName = useDebouncedValue(name.trim(), SEARCH_DEBOUNCE_MS);
@@ -100,7 +104,11 @@ export default function NewCollectionScreen() {
 
   const onSubmit = form.handleSubmit((values) => {
     if (!nameAvailable || collectionLimitReached) return;
-    create.mutate({ ...values, name: values.name.trim() });
+    create.mutate({
+      ...values,
+      name: values.name.trim(),
+      lang: collectionLanguageForMatching(values, gameKey, languages),
+    });
   });
 
   const errors = form.formState.errors;
@@ -192,20 +200,6 @@ export default function NewCollectionScreen() {
         />
         {sortsByGame ? null : (
           <>
-            <View style={{ gap: SPACING.xs }}>
-              <SelectField
-                label={t("collections.langLabel")}
-                value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
-                placeholder={t("collections.langPlaceholder")}
-                disabled={languages.length <= 1}
-                onPress={() => setSheet("lang")}
-              />
-              {errors.lang ? (
-                <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
-                  {translateFormErrorMessage(t, errors.lang.message)}
-                </AppText>
-              ) : null}
-            </View>
             <Controller
               control={form.control}
               name="matchAllLanguages"
@@ -217,11 +211,49 @@ export default function NewCollectionScreen() {
                     description={t("collections.matchAllLanguagesDescription")}
                     value={field.value}
                     disabled={languages.length <= 1}
-                    onValueChange={field.onChange}
+                    onValueChange={(matchAllLanguages) => {
+                      field.onChange(matchAllLanguages);
+                      if (matchAllLanguages && !form.getValues("lang")) {
+                        form.setValue(
+                          "lang",
+                          collectionLanguageForMatching({ lang: "", matchAllLanguages }, gameKey, languages),
+                          { shouldValidate: true },
+                        );
+                      }
+                    }}
                   />
+                  {canChooseMatchLanguages && field.value && languages.length > 1 ? (
+                    <Controller
+                      control={form.control}
+                      name="matchLanguages"
+                      render={({ field: languagesField }) => (
+                        <MatchLanguagesField
+                          languages={languages}
+                          value={languagesField.value}
+                          onChange={languagesField.onChange}
+                        />
+                      )}
+                    />
+                  ) : null}
                 </View>
               )}
             />
+            {matchesAllLanguages ? null : (
+              <View style={{ gap: SPACING.xs }}>
+                <SelectField
+                  label={t("collections.langLabel")}
+                  value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
+                  placeholder={t("collections.langPlaceholder")}
+                  disabled={languages.length <= 1}
+                  onPress={() => setSheet("lang")}
+                />
+                {errors.lang ? (
+                  <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
+                    {translateFormErrorMessage(t, errors.lang.message)}
+                  </AppText>
+                ) : null}
+              </View>
+            )}
           </>
         )}
         {canMarkPrivate ? (
@@ -249,6 +281,7 @@ export default function NewCollectionScreen() {
           form.setValue("gameGuid", value, { shouldValidate: true });
           form.setValue("lang", "");
           form.setValue("matchAllLanguages", false);
+          form.setValue("matchLanguages", []);
           if (!nameEdited) form.setValue("name", activeGames.find((g) => g.guid === value)?.name ?? "");
         }}
         onClose={() => setSheet(null)}

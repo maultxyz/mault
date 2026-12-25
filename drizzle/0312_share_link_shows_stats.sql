@@ -1,1 +1,1 @@
-ALTER TABLE "share_links" ADD COLUMN "shows_stats" boolean DEFAULT true NOT NULL;
+ALTER TABLE "share_links" ADD COLUMN IF NOT EXISTS "shows_stats" boolean DEFAULT true NOT NULL;

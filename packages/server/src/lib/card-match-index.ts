@@ -41,6 +41,7 @@ import {
   CARD_MATCH_INDEX_WARMUP_CONCURRENCY,
   MILO_EMBEDDING_DIM,
 } from "./constants/card-search";
+import { collectionMatchLanguages } from "@magic-vault/shared";
 import type {
   CardMatchEmbeddingTransferFormat,
   CardMatchIndexPageRow,
@@ -444,10 +445,14 @@ export async function gameHasCardsInLanguage(
 }
 
 async function segmentsForScope(
-  { gameKey, lang, matchAllLanguages }: CollectionMatchScope,
+  scope: CollectionMatchScope,
   isWarmup: boolean,
 ): Promise<CardMatchSegment[]> {
-  const langs = matchAllLanguages ? await langsOfGame(gameKey) : [lang];
+  const { gameKey } = scope;
+  const matchedLanguages = collectionMatchLanguages(scope);
+  const langs = scope.matchAllLanguages
+    ? (await langsOfGame(gameKey)).filter((lang) => matchedLanguages?.includes(lang) ?? true)
+    : [scope.lang];
   return Promise.all(
     langs.map((segmentLang) =>
       cardMatchSegment(gameKey, segmentLang, isWarmup),
@@ -517,6 +522,7 @@ async function warmCardMatchIndex(): Promise<void> {
       gameKey: games.key,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
+      matchLanguages: collections.matchLanguages,
     })
     .from(collections)
     .innerJoin(games, eq(games.id, collections.gameId))

@@ -191,6 +191,7 @@ export interface CollectionMatchScope {
   gameKey: string;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
 }
 
 export interface CollectionMatchTarget {
@@ -287,6 +288,7 @@ export interface CardTextMatchParams {
   gameKey: string;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
   embeddings: CardSearchEmbeddings;
   readout: OcrReadout;
   preferredSetCodes?: string[];

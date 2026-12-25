@@ -1527,6 +1527,10 @@
       "bulkMoveRules": {
         "name": "Karten nach Regeln verschieben",
         "description": "Beim Verschieben mehrerer ausgewählter Karten lässt sich Regeln verwenden einschalten. Die Regeln entstehen im selben Editor wie die Sortierregeln, jede mit eigenem Lagerort oder eigener Sammlung. Vor dem Verschieben ist zu sehen, wie viele Karten wohin kommen."
+      },
+      "collectionMatchLanguages": {
+        "name": "Sprachen für die Erkennung wählen",
+        "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."
       }
     }
   },

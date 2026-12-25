@@ -1,5 +1,5 @@
 {
-  "id": "aa06f8d8-2a9a-4977-8948-f10f4a7b4f10",
+  "id": "f55aa70c-f9bf-4bb3-9c33-100c27d6d46e",
   "prevId": "91b3bbd1-3dfe-412a-98df-4b7578dbaaee",
   "version": "7",
   "dialect": "postgresql",
@@ -2792,13 +2792,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
-        },
-        "starts_new_price_basis": {
-          "name": "starts_new_price_basis",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {},
@@ -3059,12 +3052,6 @@
         "details": {
           "name": "details",
           "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "rules_version": {
-          "name": "rules_version",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -4810,12 +4797,6 @@
               "nulls": "last"
             },
             {
-              "expression": "language",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
               "expression": "card_saved_price",
               "isExpression": false,
               "asc": true,
@@ -5534,6 +5515,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "match_languages": {
+          "name": "match_languages",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
         }
       },
       "indexes": {
