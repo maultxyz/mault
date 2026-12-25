@@ -149,6 +149,7 @@ export const grandArchiveAdapter: CardSearchAdapter = {
         accepts: (product) =>
           matchName(product.name) === name &&
           (anyRarity || !product.rarity || product.rarity === rarity),
+        requiredGroupNames: [edition.set.name],
       };
     },
   },

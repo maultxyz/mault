@@ -378,12 +378,13 @@ export interface SessionScanEntry {
   condition?: CardCondition;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   alternatives: PlayingCardWithDistance[];
   saveState: ScanSaveState;
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType" | "stamp">
 >;
 
 export interface ScanCardMark {

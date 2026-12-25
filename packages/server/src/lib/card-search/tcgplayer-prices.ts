@@ -11,6 +11,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
 import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../../db/schema";
 import {
+  TCGPLAYER_EDITION_WORDS_PATTERN,
   TCGPLAYER_SKU_CONDITION_LISTING_COUNT_COLUMNS,
   TCGPLAYER_SKU_CONDITION_PRICE_COLUMNS,
   TCGTRACKING_SKU_LANGUAGE_CODES,
@@ -81,25 +82,24 @@ async function resolveProductIds(
     const accepted = match.numbers
       .flatMap((number) => byNumber.get(number) ?? [])
       .filter((product) => match.accepts(product));
-    const ids = productsInPreferredGroups(accepted, match.preferredGroupNames).map(
+    const ids = productsInRequiredGroups(accepted, match.requiredGroupNames).map(
       (product) => product.productId,
     );
     return [...new Set(ids)];
   });
 }
 
-function productsInPreferredGroups<T extends { groupName: string | null }>(
+function productsInRequiredGroups<T extends { groupName: string | null }>(
   products: T[],
-  preferredGroupNames: string[] | undefined,
+  requiredGroupNames: string[] | undefined,
 ): T[] {
-  const preferred = new Set(
-    (preferredGroupNames ?? []).map((name) => name.trim().toLowerCase()).filter(Boolean),
-  );
-  if (preferred.size === 0) return products;
-  const inPreferredGroup = products.filter((product) =>
-    preferred.has((product.groupName ?? "").trim().toLowerCase()),
-  );
-  return inPreferredGroup.length > 0 ? inPreferredGroup : products;
+  if (!requiredGroupNames) return products;
+  const required = new Set(requiredGroupNames.map(comparableGroupName).filter(Boolean));
+  return products.filter((product) => required.has(comparableGroupName(product.groupName ?? "")));
+}
+
+function comparableGroupName(name: string): string {
+  return name.trim().toLowerCase();
 }
 
 function finishPricesFor(
@@ -108,10 +108,12 @@ function finishPricesFor(
   conditionPricesOf: (productId: number, subTypes: string[]) => CardConditionPrices | undefined,
   listingCountsOf: (productId: number, subTypes: string[]) => CardConditionListingCounts | undefined,
 ): Record<string, CardFinishPrices> | undefined {
-  const entries = finishes.flatMap((finish) => {
+  const pricesByFoilType: Record<string, CardFinishPrices> = {};
+  for (const finish of finishes) {
+    if (pricesByFoilType[finish.foilType]) continue;
     const range = rangeOf(finish.productId, finish.subTypes);
     const priceFoil = range?.market ?? range?.low ?? null;
-    if (priceFoil == null) return [];
+    if (priceFoil == null) continue;
     const priceFoilByCondition = conditionPricesOf(finish.productId, finish.subTypes);
     const listingCountFoilByCondition = listingCountsOf(finish.productId, finish.subTypes);
     const prices: CardFinishPrices = {
@@ -120,9 +122,9 @@ function finishPricesFor(
       ...(priceFoilByCondition ? { priceFoilByCondition } : {}),
       ...(listingCountFoilByCondition ? { listingCountFoilByCondition } : {}),
     };
-    return [[finish.foilType, prices] as const];
-  });
-  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+    pricesByFoilType[finish.foilType] = prices;
+  }
+  return Object.keys(pricesByFoilType).length > 0 ? pricesByFoilType : undefined;
 }
 
 function stampPricesFor(
@@ -176,6 +178,48 @@ export function foilOnlyFoilTypeOf(
   return pricing.foilTypeOfVariant?.(foilSubType) ?? foilSubType;
 }
 
+export function soleSeparateFoilProduct(
+  finishProducts: TcgplayerFinishProduct[],
+  mainProductId: number,
+  subTypes: TcgplayerSubTypes,
+  mainSkuVariants: ReadonlySet<string> | undefined,
+): TcgplayerFinishProduct | undefined {
+  if (!mainSkuVariants || subTypes.priceFoil.some((subType) => mainSkuVariants.has(subType))) {
+    return undefined;
+  }
+  const separateProducts = finishProducts.filter((finish) => finish.productId !== mainProductId);
+  return separateProducts.length === 1 ? separateProducts[0] : undefined;
+}
+
+function foilTypeOfVariant(pricing: TcgplayerPricing, variant: string): string {
+  const name = variant.trim().replace(TCGPLAYER_EDITION_WORDS_PATTERN, "");
+  return pricing.foilTypeOfVariant?.(name) ?? name;
+}
+
+function mainFoilTypeProducts(
+  pricing: TcgplayerPricing,
+  productId: number,
+  foilVariants: string[],
+): TcgplayerFinishProduct[] {
+  const variantsByFoilType = new Map<string, string[]>();
+  for (const variant of foilVariants) {
+    const foilType = foilTypeOfVariant(pricing, variant);
+    variantsByFoilType.set(foilType, [...(variantsByFoilType.get(foilType) ?? []), variant]);
+  }
+  return [...variantsByFoilType].map(([foilType, subTypes]) => ({ foilType, productId, subTypes }));
+}
+
+function mainFoilTypesOf(
+  pricing: TcgplayerPricing,
+  card: PlayingCard,
+  mainFoilVariants: string[],
+  foilOnlyFoilType: string | undefined,
+): string[] {
+  if (pricing.mainFoilTypes) return pricing.mainFoilTypes(card);
+  if (mainFoilVariants.length === 1) return [foilTypeOfVariant(pricing, mainFoilVariants[0])];
+  return mainFoilVariants.length === 0 && foilOnlyFoilType ? [foilOnlyFoilType] : [];
+}
+
 export async function applyTcgplayerPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -197,8 +241,6 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       ...stampProductsByCard.flat().map((stamp) => stamp.productId),
     ]),
   ];
-  if (productIds.length === 0) return cards;
-
   const rows = await db
     .select({
       productId: tcgplayerPrices.productId,
@@ -220,10 +262,13 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
     ]),
   );
 
-  const rangeOf = (productId: number, subTypes: string[]) =>
-    subTypes
-      .map((subType) => ranges.get(`${productId}:${subType}`))
-      .find((r) => r?.market != null || r?.low != null);
+  const pricedSubTypesByProduct = new Map<number, string[]>();
+  for (const { productId, subType } of rows) {
+    pricedSubTypesByProduct.set(productId, [
+      ...(pricedSubTypesByProduct.get(productId) ?? []),
+      subType,
+    ]);
+  }
 
   const skuRows = await db
     .select()
@@ -267,77 +312,124 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
   return cards.map((card, i) => {
     const cardProductIds = productIdsByCard[i];
     const languageCode = skuLanguageCode(card.lang ?? "en");
+    const variantsOf = (productId: number) =>
+      new Set([
+        ...(pricedSubTypesByProduct.get(productId) ?? []),
+        ...(skuVariantsByProductLanguage.get(`${productId}:${languageCode}`) ?? []),
+      ]);
+    const exactSubTypeOf = (productId: number, subTypes: string[]) => {
+      const variants = variantsOf(productId);
+      return onlyPriceRecord([...new Set(subTypes)].filter((subType) => variants.has(subType)));
+    };
+    const rangeOf = (productId: number, subTypes: string[]) => {
+      const range = ranges.get(`${productId}:${exactSubTypeOf(productId, subTypes)}`);
+      return range?.market != null || range?.low != null ? range : undefined;
+    };
     const conditionPricesOf = (productId: number, subTypes: string[]) =>
-      subTypes
-        .map((subType) => conditionPricesByKey.get(`${productId}:${subType}:${languageCode}`))
-        .find((prices) => prices != null);
+      conditionPricesByKey.get(
+        `${productId}:${exactSubTypeOf(productId, subTypes)}:${languageCode}`,
+      );
     const listingCountsOf = (productId: number, subTypes: string[]) =>
-      subTypes
-        .map((subType) => listingCountsByKey.get(`${productId}:${subType}:${languageCode}`))
-        .find((listingCounts) => listingCounts != null);
-    const finishPrices = finishPricesFor(
-      finishProductsByCard[i],
-      rangeOf,
-      conditionPricesOf,
-      listingCountsOf,
-    );
-    const singleProductId =
-      cardProductIds.length === 1 ? cardProductIds[0] : null;
-    const stampSubTypeProducts: TcgplayerStampProduct[] =
-      singleProductId === null
-        ? []
-        : Object.entries(pricing.stampSubTypes ?? {}).map(([stamp, subTypes]) => ({
-            stamp,
-            isFoil: false,
-            productId: singleProductId,
-            subTypes,
-          }));
-    const stampPrices = stampPricesFor(
-      [...stampSubTypeProducts, ...stampProductsByCard[i]],
-      rangeOf,
-      conditionPricesOf,
-      listingCountsOf,
-    );
-    if (cardProductIds.length === 0 && !finishPrices && !stampPrices) return card;
+      listingCountsByKey.get(
+        `${productId}:${exactSubTypeOf(productId, subTypes)}:${languageCode}`,
+      );
 
-    const rangeFor = (subTypes: string[]) =>
-      singleProductId === null ? undefined : rangeOf(singleProductId, subTypes);
-    const conditionPricesFor = (subTypes: string[]) =>
-      singleProductId === null
-        ? undefined
-        : conditionPricesOf(singleProductId, subTypes);
-    const listingCountsFor = (subTypes: string[]) =>
-      singleProductId === null ? undefined : listingCountsOf(singleProductId, subTypes);
-
+    const mainProductId = onlyPriceRecord(cardProductIds) ?? null;
     const subTypes = pricing.subTypes(card);
-    const range = rangeFor(subTypes.price);
-    const rangeFoil = rangeFor(subTypes.priceFoil);
+    const regularSubTypes = pricing.hasNoFoilVariants
+      ? subTypes.price
+      : subTypes.price.filter((subType) => !subTypes.priceFoil.includes(subType));
+    const foilSubTypes = pricing.hasNoFoilVariants ? subTypes.price : subTypes.priceFoil;
+    const mainVariants = mainProductId === null ? new Set<string>() : variantsOf(mainProductId);
+    const mainFoilVariants = pricing.hasNoFoilVariants
+      ? []
+      : [...new Set(foilSubTypes)].filter((subType) => mainVariants.has(subType));
+    const separateFoils = finishProductsByCard[i].filter(
+      (finish) => finish.productId !== mainProductId,
+    );
+    const soleSeparateFoil =
+      mainProductId === null
+        ? cardProductIds.length === 0
+          ? onlyPriceRecord(separateFoils)
+          : undefined
+        : soleSeparateFoilProduct(finishProductsByCard[i], mainProductId, subTypes, mainVariants);
+    const foilProduct: Pick<TcgplayerFinishProduct, "productId" | "subTypes"> | null =
+      soleSeparateFoil ??
+      (mainProductId === null ? null : { productId: mainProductId, subTypes: foilSubTypes });
+
+    const finishPrices = finishPricesFor(
+      [
+        ...separateFoils,
+        ...finishProductsByCard[i].filter((finish) => finish.productId === mainProductId),
+        ...(mainProductId !== null && mainFoilVariants.length > 1
+          ? mainFoilTypeProducts(pricing, mainProductId, mainFoilVariants)
+          : []),
+      ],
+      rangeOf,
+      conditionPricesOf,
+      listingCountsOf,
+    );
+    const stampPrices = stampPricesFor(
+      [
+        ...(mainProductId === null
+          ? []
+          : Object.entries(pricing.stampSubTypes ?? {}).map(([stamp, stampSubTypes]) => ({
+              stamp,
+              isFoil: false,
+              productId: mainProductId,
+              subTypes: stampSubTypes,
+            }))),
+        ...stampProductsByCard[i],
+      ],
+      rangeOf,
+      conditionPricesOf,
+      listingCountsOf,
+    );
+    const listsNonFoilPrinting = adapter.sourceListsNonFoilPrinting?.(card) ?? false;
+    const catalogedFoilOnlyFoilType =
+      card.foilOnlyFoilType ??
+      foilOnlyFoilTypeOf(
+        pricing,
+        new Set(
+          cardProductIds.flatMap((productId) => [
+            ...(skuVariantsByProductLanguage.get(`${productId}:${languageCode}`) ?? []),
+          ]),
+        ),
+        subTypes,
+      );
+    const foilOnlyFoilType = listsNonFoilPrinting ? undefined : catalogedFoilOnlyFoilType;
+    const range = mainProductId === null ? undefined : rangeOf(mainProductId, regularSubTypes);
+    const rangeFoil = foilProduct
+      ? rangeOf(foilProduct.productId, foilProduct.subTypes)
+      : undefined;
+    const mainFoilTypes = soleSeparateFoil
+      ? [soleSeparateFoil.foilType]
+      : mainFoilTypesOf(pricing, card, mainFoilVariants, foilOnlyFoilType);
+    const isPricedAsFoil = !!foilOnlyFoilType && !pricing.hasNoFoilVariants;
     return {
       ...card,
-      price: range?.market ?? range?.low ?? card.price,
-      priceFoil: rangeFoil?.market ?? rangeFoil?.low ?? card.priceFoil,
-      priceRange: range ?? card.priceRange,
-      priceRangeFoil: rangeFoil ?? card.priceRangeFoil,
-      finishPrices: finishPrices ?? card.finishPrices,
-      stampPrices: stampPrices ?? card.stampPrices,
-      priceByCondition: conditionPricesFor(subTypes.price) ?? card.priceByCondition,
+      price: isPricedAsFoil ? null : (range?.market ?? range?.low ?? null),
+      priceFoil: rangeFoil?.market ?? rangeFoil?.low ?? null,
+      priceRange: isPricedAsFoil ? undefined : range,
+      priceRangeFoil: rangeFoil,
+      finishPrices,
+      mainFoilTypes: mainFoilTypes.length > 0 ? mainFoilTypes : undefined,
+      hasSeveralFoilTypes:
+        mainFoilVariants.length + separateFoils.length > 1 ? true : undefined,
+      stampPrices,
+      priceByCondition:
+        mainProductId === null || isPricedAsFoil
+          ? undefined
+          : conditionPricesOf(mainProductId, regularSubTypes),
       priceFoilByCondition:
-        conditionPricesFor(subTypes.priceFoil) ?? card.priceFoilByCondition,
+        foilProduct ? conditionPricesOf(foilProduct.productId, foilProduct.subTypes) : undefined,
       listingCountByCondition:
-        listingCountsFor(subTypes.price) ?? card.listingCountByCondition,
+        mainProductId === null || isPricedAsFoil
+          ? undefined
+          : listingCountsOf(mainProductId, regularSubTypes),
       listingCountFoilByCondition:
-        listingCountsFor(subTypes.priceFoil) ?? card.listingCountFoilByCondition,
-      foilOnlyFoilType:
-        card.foilOnlyFoilType ??
-        foilOnlyFoilTypeOf(
-          pricing,
-          new Set(
-            cardProductIds.flatMap((productId) => [
-              ...(skuVariantsByProductLanguage.get(`${productId}:${languageCode}`) ?? []),
-            ]),
-          ),
-          subTypes,
-        ),
+        foilProduct ? listingCountsOf(foilProduct.productId, foilProduct.subTypes) : undefined,
+      foilOnlyFoilType,
     };
   });
 }

@@ -184,8 +184,10 @@ test("stamped and special finish copies use their own TCGplayer prices", () => {
   assert.deepEqual([stamped.tcgMarket, stamped.tcgLow], [900, 700]);
   const reverseHolo = inputsOf({ is_foil: true, foil_type: "Reverse Holo" });
   assert.deepEqual([reverseHolo.tcgMarket, reverseHolo.tcgLow], [3, 2]);
+  const unlistedFinish = inputsOf({ is_foil: true, foil_type: "Cosmos" });
+  assert.deepEqual([unlistedFinish.tcgMarket, unlistedFinish.tcgLow], [null, null]);
   const storedBeforeLowPrices = inputsOf({ is_foil: true, foil_type: "Older" });
-  assert.deepEqual([storedBeforeLowPrices.tcgMarket, storedBeforeLowPrices.tcgLow], [4, 15]);
+  assert.deepEqual([storedBeforeLowPrices.tcgMarket, storedBeforeLowPrices.tcgLow], [4, null]);
 });
 
 test("match conditions cover finish, condition, price band, listings and trend", () => {

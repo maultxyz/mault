@@ -89,7 +89,7 @@ test("Yu-Gi-Oh editions are offered only while the flag is on", () => {
   assert.deepEqual(cardStampOptionsFor(firstEditionCard, null, false), firstEditionCard.stamps);
 });
 
-test("a stamped copy is priced from its stamp on TCGplayer and from the regular printing elsewhere", () => {
+test("a stamped copy is priced only from its own stamp", () => {
   const card = {
     id: "base1-4",
     name: "Charizard",
@@ -100,8 +100,8 @@ test("a stamped copy is priced from its stamp on TCGplayer and from the regular 
   } as unknown as PlayingCard;
   assert.equal(cardPriceFor(card, { isFoil: true, stamp: FIRST_EDITION_STAMP }, "tcgplayer"), 12000);
   assert.equal(cardPriceFor(card, { isFoil: false, stamp: FIRST_EDITION_STAMP }, "tcgplayer"), 9000);
-  assert.equal(cardPriceFor(card, { isFoil: true, stamp: "Staff" }, "tcgplayer"), 400);
-  assert.equal(cardPriceFor(card, { isFoil: false, stamp: FIRST_EDITION_STAMP }, "cardmarket"), 250);
+  assert.equal(cardPriceFor(card, { isFoil: true, stamp: "Staff" }, "tcgplayer"), null);
+  assert.equal(cardPriceFor(card, { isFoil: false, stamp: FIRST_EDITION_STAMP }, "cardmarket"), null);
 });
 
 test("Pokémon stamped variants become labelled stamps priced from their own products", () => {

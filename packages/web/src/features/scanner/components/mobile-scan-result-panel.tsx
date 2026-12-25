@@ -42,7 +42,7 @@ export function MobileScanResultPanel({
   const isUnsure = !!card && entry.lowConfidence;
   const canEdit = canChange && !isSwapping;
   const price = card
-    ? priceOf(card, { isFoil: entry.isFoil, foilType: entry.foilType }, entry.condition)
+    ? priceOf(card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
     : null;
   const printingText = card
     ? [

@@ -128,6 +128,24 @@ if (process.env.MAULT_MERGE_HEAP_FIXTURE === "1") {
     assert.deepEqual(JSON.parse(result[0].data).tcgtrackingFinishProducts, [{ foilType: "Foil", productId: 32 }]);
   });
 
+  test("MTG keeps Scryfall's product over a foil product sharing its Scryfall id and never guesses a token's back", async (context) => {
+    const cards = [mtg("foot", "1", { tcgplayer_id: 21 }), mtg("bird", "2"), mtg("clue", "3")];
+    const result = await merge(context, "mtg", cards, [
+      entry(21, "Card 1", "1", { scryfall_id: "foot" }),
+      entry(22, "Card 1 (Surge Foil)", "1", { scryfall_id: "foot" }),
+      entry(23, "Card 2 // Food Double-Sided Token", "2", { scryfall_id: "bird" }),
+      entry(24, "Card 2 // Rat Double-Sided Token", "2", { scryfall_id: "bird" }),
+      entry(25, "Clue // Treasure Double-Sided Token (Surge Foil)", "3", { scryfall_id: "clue" }),
+      entry(26, "Clue // Treasure Double-Sided Token", "3", { scryfall_id: "clue" }),
+    ]);
+    const [foot, bird, clue] = result.map(({ data }) => JSON.parse(data));
+    assert.equal(foot.tcgtrackingProductId, 21);
+    assert.deepEqual(foot.tcgtrackingFinishProducts, [{ foilType: "Surge", productId: 22 }]);
+    assert.equal(bird.tcgtrackingProductId, undefined);
+    assert.equal(clue.tcgtrackingProductId, 26);
+    assert.deepEqual(clue.tcgtrackingFinishProducts, [{ foilType: "Surge", productId: 25 }]);
+  });
+
   test("catalog merge does not retain every parsed raw card under a constrained heap", () => {
     const child = spawnSync(process.execPath, ["--max-old-space-size=256", "--require", "tsx/cjs", fileURLToPath(import.meta.url)], {
       env: { ...process.env, NODE_TEST_CONTEXT: "", MAULT_MERGE_HEAP_FIXTURE: "1" }, encoding: "utf8", timeout: 60000,

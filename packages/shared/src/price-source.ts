@@ -5,9 +5,12 @@ import {
   PRICE_SOURCE_FIELDS,
   PRICE_SOURCES,
 } from "./constants/price-source.constant";
+import { FOIL_FINISH_LABEL } from "./constants/card-export.constant";
 import { conditionFactor } from "./card-condition";
 import type {
   CardFinish,
+  CardFinishPrices,
+  CardFoilTypeCoverage,
   CardPricesAtScan,
   CardStampPrices,
   PlayingCard,
@@ -43,31 +46,78 @@ function stampPricesFor(
   return stamp ? (card.stampPrices?.[stamp] ?? null) : null;
 }
 
+function specifiedFoilTypeOf(foilType: string | null | undefined): string | null {
+  const name = foilType?.trim();
+  return !name || name.toLowerCase() === FOIL_FINISH_LABEL.toLowerCase() ? null : name;
+}
+
+export function mainPriceAppliesToFinish(
+  card: CardFoilTypeCoverage,
+  finish: boolean | CardFinish | null | undefined,
+): boolean {
+  const { isFoil, foilType, stamp } = toCardFinish(finish);
+  if (stamp) return false;
+  if (!isFoil) return true;
+  const specifiedFoilType = specifiedFoilTypeOf(foilType);
+  return specifiedFoilType
+    ? !!card.mainFoilTypes?.includes(specifiedFoilType)
+    : !card.hasSeveralFoilTypes;
+}
+
+function finishPricesOf(
+  card: Partial<Pick<PlayingCard, "finishPrices">>,
+  { isFoil, foilType, stamp }: CardFinish,
+): CardFinishPrices | undefined {
+  const specifiedFoilType = isFoil && !stamp ? specifiedFoilTypeOf(foilType) : null;
+  return specifiedFoilType ? card.finishPrices?.[specifiedFoilType] : undefined;
+}
+
 export function tcgplayerConditionPriceFor(
   card: Partial<
     Pick<
       PlayingCard,
-      "priceByCondition" | "priceFoilByCondition" | "finishPrices" | "stampPrices"
+      | "priceByCondition"
+      | "priceFoilByCondition"
+      | "finishPrices"
+      | "stampPrices"
+      | "mainFoilTypes"
+      | "hasSeveralFoilTypes"
     >
   >,
   finish: boolean | CardFinish | null | undefined,
   condition: CardCondition | null | undefined,
 ): number | null {
   if (!condition || condition === DEFAULT_CARD_CONDITION) return null;
-  const { isFoil, foilType, stamp } = toCardFinish(finish);
-  const stampPrices = stampPricesFor(card, stamp);
-  if (stampPrices) {
-    const conditionPrices = isFoil
-      ? stampPrices.priceFoilByCondition
-      : stampPrices.priceByCondition;
+  const cardFinish = toCardFinish(finish);
+  if (cardFinish.stamp) {
+    const stampPrices = stampPricesFor(card, cardFinish.stamp);
+    const conditionPrices = cardFinish.isFoil
+      ? stampPrices?.priceFoilByCondition
+      : stampPrices?.priceByCondition;
     return conditionPrices?.[condition] ?? null;
   }
-  if (!isFoil) return card.priceByCondition?.[condition] ?? null;
-  const finishPrices = foilType ? card.finishPrices?.[foilType] : undefined;
-  const conditionPrices = finishPrices
-    ? finishPrices.priceFoilByCondition
-    : card.priceFoilByCondition;
+  const finishPrices = finishPricesOf(card, cardFinish);
+  if (finishPrices?.priceFoil != null) {
+    return finishPrices.priceFoilByCondition?.[condition] ?? null;
+  }
+  if (!mainPriceAppliesToFinish(card, cardFinish)) return null;
+  const conditionPrices = cardFinish.isFoil ? card.priceFoilByCondition : card.priceByCondition;
   return conditionPrices?.[condition] ?? null;
+}
+
+export function cardReferencePricesFor(
+  card: PlayingCard,
+  foilType: string | null | undefined,
+  source: PriceSource,
+  stamp?: string | null,
+): CardRegularAndFoilPrices {
+  return {
+    regular: cardPriceFor(card, { isFoil: false, stamp }, source),
+    foil:
+      foilType || stamp
+        ? cardPriceFor(card, { isFoil: true, foilType, stamp }, source)
+        : (card[PRICE_SOURCE_FIELDS[source].priceFoil] ?? null),
+  };
 }
 
 export function tcgplayerHeadlinePrices(
@@ -76,7 +126,6 @@ export function tcgplayerHeadlinePrices(
   condition: CardCondition | null | undefined,
   stamp?: string | null,
 ): TcgplayerHeadlinePrices {
-  const stampPrices = stampPricesFor(card, stamp);
   const conditionPrice = tcgplayerConditionPriceFor(
     card,
     { isFoil: false, stamp },
@@ -87,16 +136,16 @@ export function tcgplayerHeadlinePrices(
     { isFoil: true, foilType, stamp },
     condition,
   );
+  const reference = cardReferencePricesFor(card, foilType, "tcgplayer", stamp);
   return {
-    price: conditionPrice ?? stampPrices?.price ?? card.price,
-    foilPrice:
-      conditionFoilPrice ??
-      stampPrices?.priceFoil ??
-      (foilType ? card.finishPrices?.[foilType]?.priceFoil : null) ??
-      card.priceFoil,
-    priceAtScan: conditionPrice == null ? (card.pricesAtScan?.price ?? null) : null,
+    price: conditionPrice ?? reference.regular,
+    foilPrice: conditionFoilPrice ?? reference.foil,
+    priceAtScan:
+      conditionPrice == null && !stamp ? (card.pricesAtScan?.price ?? null) : null,
     foilPriceAtScan:
-      conditionFoilPrice == null ? (card.pricesAtScan?.priceFoil ?? null) : null,
+      conditionFoilPrice == null && mainPriceAppliesToFinish(card, { isFoil: true, foilType, stamp })
+        ? (card.pricesAtScan?.priceFoil ?? null)
+        : null,
     isConditionPrice: conditionPrice != null || conditionFoilPrice != null,
   };
 }
@@ -106,7 +155,12 @@ export function cardPriceFor(
     Partial<
       Pick<
         PlayingCard,
-        "finishPrices" | "priceByCondition" | "priceFoilByCondition" | "stampPrices"
+        | "finishPrices"
+        | "priceByCondition"
+        | "priceFoilByCondition"
+        | "stampPrices"
+        | "mainFoilTypes"
+        | "hasSeveralFoilTypes"
       >
     >,
   finish: boolean | CardFinish | null | undefined,
@@ -118,20 +172,25 @@ export function cardPriceFor(
     const conditionPrice = tcgplayerConditionPriceFor(card, finish, condition);
     if (conditionPrice != null) return conditionPrice;
   }
-  const { isFoil, foilType, stamp } = toCardFinish(finish);
-  const stampPrices = source === "tcgplayer" ? stampPricesFor(card, stamp) : null;
-  const stampPrice = stampPrices
-    ? (isFoil ? stampPrices.priceFoil : stampPrices.price)
-    : null;
-  if (stampPrice != null) {
-    return stampPrice * conditionFactor(condition, multipliers);
-  }
-  const fields = PRICE_SOURCE_FIELDS[source];
-  const regular = card[fields.price] ?? null;
-  const finishPrice =
-    isFoil && foilType ? card.finishPrices?.[foilType]?.[fields.priceFoil] : null;
-  const price = (isFoil ? (finishPrice ?? card[fields.priceFoil]) : regular) ?? regular;
+  const price = exactFinishPrice(card, toCardFinish(finish), source);
   return price == null ? null : price * conditionFactor(condition, multipliers);
+}
+
+function exactFinishPrice(
+  card: Parameters<typeof cardPriceFor>[0],
+  finish: CardFinish,
+  source: PriceSource,
+): number | null {
+  const fields = PRICE_SOURCE_FIELDS[source];
+  if (finish.stamp) {
+    if (source !== "tcgplayer") return null;
+    const stampPrices = stampPricesFor(card, finish.stamp);
+    return (finish.isFoil ? stampPrices?.priceFoil : stampPrices?.price) ?? null;
+  }
+  const finishPrice = finishPricesOf(card, finish)?.[fields.priceFoil];
+  if (finishPrice != null) return finishPrice;
+  if (!mainPriceAppliesToFinish(card, finish)) return null;
+  return card[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
 }
 
 export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardRegularAndFoilPrices {
@@ -142,7 +201,7 @@ export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): Car
   const foil =
     foilType === null
       ? null
-      : (card.finishPrices?.[foilType]?.[fields.priceFoil] ?? card[fields.priceFoil] ?? null);
+      : cardPriceFor(card, { isFoil: true, foilType }, source);
   return {
     regular: card.foilOnlyFoilType ? null : (card[fields.price] ?? null),
     foil,
@@ -157,7 +216,17 @@ export function cardPriceAtScanFor(
   multipliers?: ConditionMultipliers,
 ): number | null {
   return card.pricesAtScan
-    ? cardPriceFor(card.pricesAtScan, finish, source, condition, multipliers)
+    ? cardPriceFor(
+        {
+          ...card.pricesAtScan,
+          mainFoilTypes: card.mainFoilTypes,
+          hasSeveralFoilTypes: card.hasSeveralFoilTypes,
+        },
+        finish,
+        source,
+        condition,
+        multipliers,
+      )
     : null;
 }
 

@@ -9,6 +9,10 @@ import {
   sorceryPrimaryArtworkKey,
   sorceryProductArtworkKey,
 } from "../adapters/sorcery/tcgplayer-products";
+import {
+  scryfallMainProduct,
+  scryfallSeparateFoilProducts,
+} from "../adapters/scryfall/tcgplayer-products";
 import { onePiecePrintedName } from "../adapters/onepiece/printed-id";
 import {
   POKEMON_NON_CARD_PRODUCT_NAME_PATTERN,
@@ -40,6 +44,9 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     numbering: "per-set",
     fallbacks: false,
     primaryCardIdOf: (product) => product.scryfall_id ?? null,
+    mainProductOf: scryfallMainProduct,
+    finishProductsOf: scryfallSeparateFoilProducts,
+    prefersPrimaryProductId: true,
     colorIdentityOf: (colors) =>
       colors.flatMap((color) => {
         const letter = TCGTRACKING_MTG_COLOR_LETTERS[color];
@@ -136,3 +143,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     comparableProductName: sorceryComparableProductName,
   },
 };
+
+export const GAME_KEYS_PREFERRING_PRIMARY_PRODUCT_ID = Object.entries(TCGTRACKING_GAMES).flatMap(
+  ([gameKey, config]) => (config.prefersPrimaryProductId ? [gameKey] : []),
+);

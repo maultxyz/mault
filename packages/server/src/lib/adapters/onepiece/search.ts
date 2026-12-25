@@ -132,7 +132,7 @@ export function normalizeOnePieceCard(
     colorIdentity: raw.card_color
       ? raw.card_color.split(" ").filter((c) => ONE_PIECE_COLORS.has(c))
       : [],
-    price: raw.market_price ?? null,
+    price: null,
     priceFoil: null,
     cmc: Number.isFinite(cost) ? cost : undefined,
     raw,
@@ -230,8 +230,9 @@ export const onePieceAdapter: CardSearchAdapter = {
     siteGamePath: "OnePiece",
     productNames: (card) => {
       const raw = card.raw as OptcgCard;
-      const printedId = onePiecePrintedId(raw.card_image_id || raw.card_set_id);
-      return [`${raw.card_name} (${printedId})`];
+      const imageId = raw.card_image_id || raw.card_set_id;
+      const printedId = onePiecePrintedId(imageId);
+      return imageId === printedId ? [`${raw.card_name} (${printedId})`] : [];
     },
   },
 };

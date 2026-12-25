@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   CARD_CONDITIONS,
   priceChangeSinceScan,
+  cardReferencePricesFor,
   tcgplayerHeadlinePrices,
 } from "@magic-vault/shared";
 import { MissingPrice } from "@/components/missing-price";
@@ -142,6 +143,8 @@ export function CardPriceDetails({
   const [tablesOpen, setTablesOpen] = useState(false);
 
   const toggleTables = () => setTablesOpen((open) => !open);
+  const cardmarketReference = cardReferencePricesFor(card, foilType, "cardmarket", stamp);
+  const cardkingdomReference = cardReferencePricesFor(card, foilType, "cardkingdom", stamp);
   const { isConditionPrice, ...tcgplayerHeadline } = tcgplayerHeadlinePrices(
     card,
     foilType,
@@ -211,10 +214,10 @@ export function CardPriceDetails({
       source: "cardmarket",
       headline: {
         label: t("priceTable.cardmarketAvg"),
-        price: card.priceEur ?? null,
-        foilPrice: card.priceEurFoil ?? null,
-        priceAtScan: card.pricesAtScan?.priceEur,
-        foilPriceAtScan: card.pricesAtScan?.priceEurFoil,
+        price: cardmarketReference.regular,
+        foilPrice: cardmarketReference.foil,
+        priceAtScan: stamp ? null : card.pricesAtScan?.priceEur,
+        foilPriceAtScan: cardmarketReference.foil === null ? null : card.pricesAtScan?.priceEurFoil,
         format: formatEur,
       },
       table: {
@@ -260,10 +263,10 @@ export function CardPriceDetails({
       source: "cardkingdom",
       headline: {
         label: t("priceTable.cardKingdomRetail"),
-        price: card.priceCardKingdom ?? null,
-        foilPrice: card.priceCardKingdomFoil ?? null,
-        priceAtScan: card.pricesAtScan?.priceCardKingdom,
-        foilPriceAtScan: card.pricesAtScan?.priceCardKingdomFoil,
+        price: cardkingdomReference.regular,
+        foilPrice: cardkingdomReference.foil,
+        priceAtScan: stamp ? null : card.pricesAtScan?.priceCardKingdom,
+        foilPriceAtScan: cardkingdomReference.foil === null ? null : card.pricesAtScan?.priceCardKingdomFoil,
         format: formatUsd,
       },
       table: {

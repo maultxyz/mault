@@ -1,4 +1,4 @@
-import { toCardCondition, type ApiScannedCard } from "@magic-vault/shared";
+import { cardPriceFor, toCardCondition, type ApiScannedCard } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { cardPricesJoinSql } from "../card-price-sql";
@@ -7,6 +7,8 @@ import { purchaseLinksForProduct } from "../card-search/purchase-links";
 import { cardCatalogJoinSql } from "../card-catalog-sql";
 import { CC_ALIAS_SQL_COLUMNS } from "../constants/card-prices";
 import { CATALOG_CC_ALIAS_COLUMNS } from "../constants/saved-cards";
+import { textArraySql } from "../sql-arrays";
+import { GAME_KEYS_PREFERRING_PRIMARY_PRODUCT_ID } from "../tcgtracking/games";
 import type {
   PublicApiCardCursor,
   PublicApiCardFilters,
@@ -55,6 +57,7 @@ async function selectCards(
       cc.card_collector_number AS collector_number,
       ${CATALOG_CC_ALIAS_COLUMNS.rarity} AS rarity,
       COALESCE(
+        CASE WHEN g.key = ANY(${textArraySql(GAME_KEYS_PREFERRING_PRIMARY_PRODUCT_ID)}) THEN ${CATALOG_CC_ALIAS_COLUMNS.data} ->> 'tcgplayer_id' END,
         ${CATALOG_CC_ALIAS_COLUMNS.data} ->> 'tcgtrackingProductId',
         cc.card ->> 'tcgplayerId',
         ${CATALOG_CC_ALIAS_COLUMNS.data} ->> 'tcgplayer_id',
@@ -62,10 +65,10 @@ async function selectCards(
         cc.card -> 'raw' ->> 'tcgplayer_id',
         cc.card -> 'raw' -> 'printing' ->> 'tcgplayer_product_id'
       ) AS tcgplayer_product_id,
-      COALESCE(cp.price, cc.card_saved_price) AS price_usd,
-      COALESCE(cp.price_foil, cc.card_saved_price_foil) AS price_usd_foil,
-      COALESCE(cp.price_eur, cc.card_saved_price_eur) AS price_eur,
-      COALESCE(cp.price_eur_foil, cc.card_saved_price_eur_foil) AS price_eur_foil,
+      cp.price AS price_usd,
+      cp.price_foil AS price_usd_foil,
+      cp.price_eur AS price_eur,
+      cp.price_eur_foil AS price_eur_foil,
       cp.details AS stored_price_details,
       jsonb_build_object(
         'cardmarketPrice', cc.card -> 'cardmarketPrice',
@@ -100,6 +103,10 @@ function toProductId(value: string | null): number | null {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function toNumberOrNull(value: number | string | null): number | null {
+  return value === null ? null : Number(value);
+}
+
 function formatPrice(value: number | string | null): string | null {
   if (value === null) return null;
   const price = Number(value);
@@ -111,12 +118,7 @@ function marketplaceProducts(row: PublicApiCardRow): MarketplaceProducts {
     ...row.saved_price_details,
     ...row.stored_price_details,
   };
-  const cardKingdomFinishes = row.is_foil
-    ? [details.cardKingdomPriceFoil, details.cardKingdomPrice]
-    : [details.cardKingdomPrice, details.cardKingdomPriceFoil];
-  const cardKingdom = cardKingdomFinishes.find(
-    (price) => price?.productId != null,
-  );
+  const cardKingdom = row.is_foil ? details.cardKingdomPriceFoil : details.cardKingdomPrice;
   const cardmarketProductId =
     details.cardmarketPrice?.productId ??
     details.cardmarketPriceFoil?.productId;
@@ -127,10 +129,26 @@ function marketplaceProducts(row: PublicApiCardRow): MarketplaceProducts {
     cardkingdomProductId: toProductId(
       cardKingdom?.productId != null ? String(cardKingdom.productId) : null,
     ),
-    cardKingdomUrl:
-      cardKingdom?.url ??
-      cardKingdomFinishes.find((price) => price?.url)?.url ??
-      null,
+    cardKingdomUrl: cardKingdom?.url ?? null,
+  };
+}
+
+function copyPrices(row: PublicApiCardRow): ApiScannedCard["prices"] {
+  const card = {
+    ...row.stored_price_details,
+    price: toNumberOrNull(row.price_usd),
+    priceFoil: toNumberOrNull(row.price_usd_foil),
+    priceEur: toNumberOrNull(row.price_eur),
+    priceEurFoil: toNumberOrNull(row.price_eur_foil),
+  };
+  const finish = { isFoil: row.is_foil === true, foilType: row.foil_type, stamp: row.stamp };
+  const usd = cardPriceFor(card, finish, "tcgplayer");
+  const eur = cardPriceFor(card, finish, "cardmarket");
+  return {
+    usd: formatPrice(finish.isFoil ? card.price : usd),
+    usd_foil: formatPrice(finish.isFoil ? usd : card.priceFoil),
+    eur: formatPrice(finish.isFoil ? card.priceEur : eur),
+    eur_foil: formatPrice(finish.isFoil ? eur : card.priceEurFoil),
   };
 }
 
@@ -175,12 +193,7 @@ export function toApiScannedCard(row: PublicApiCardRow): ApiScannedCard {
     foil_type: row.is_foil ? row.foil_type : null,
     stamp: row.stamp,
     condition: toCardCondition(row.condition),
-    prices: {
-      usd: formatPrice(row.price_usd),
-      usd_foil: formatPrice(row.price_usd_foil),
-      eur: formatPrice(row.price_eur),
-      eur_foil: formatPrice(row.price_eur_foil),
-    },
+    prices: copyPrices(row),
     purchase_uris: toApiPurchaseUris(
       row,
       tcgplayerProductId,

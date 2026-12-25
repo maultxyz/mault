@@ -11,8 +11,8 @@ import type {
   GroupedEntry,
 } from "../interfaces/card-export.interface";
 
-function euPrice({ card, isFoil, foilType }: GroupedEntry): string {
-  const price = cardPriceFor(card, { isFoil, foilType }, "cardmarket");
+function euPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const price = cardPriceFor(card, { isFoil, foilType, stamp }, "cardmarket");
   return price != null ? price.toFixed(2) : "";
 }
 

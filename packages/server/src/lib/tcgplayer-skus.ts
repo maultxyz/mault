@@ -1,7 +1,9 @@
-import type {
-  GroupedEntry,
-  PlayingCard,
-  TcgplayerSkuMatch,
+import {
+  DEFAULT_CARD_CONDITION,
+  FOIL_FINISH_LABEL,
+  type GroupedEntry,
+  type PlayingCard,
+  type TcgplayerSkuMatch,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
@@ -9,51 +11,93 @@ import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../db/schema"
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import { skuLanguageCode, tcgplayerProductIdOf } from "./card-search/tcgplayer-prices";
 import {
+  TCGPLAYER_EDITION_WORDS_PATTERN,
   TCGPLAYER_SKU_CONDITION_COLUMNS,
   TCGPLAYER_SKU_CONDITION_PRICE_COLUMNS,
 } from "./constants/tcgtracking";
+import { onlyPriceRecord } from "./card-search/only-price-record";
 import type { TcgplayerPricing } from "./interfaces/card-search";
-import type { TcgplayerSkuTarget } from "./interfaces/tcgplayer-skus";
+import type { TcgplayerSkuRow, TcgplayerSkuTarget } from "./interfaces/tcgplayer-skus";
 
-function skuTargetFor(
+function variantFoilType(pricing: TcgplayerPricing, variant: string): string {
+  const name = variant.trim().replace(TCGPLAYER_EDITION_WORDS_PATTERN, "");
+  return (pricing.foilTypeOfVariant?.(name) ?? name).toLowerCase();
+}
+
+function specifiedFoilType(entry: GroupedEntry): string | null {
+  const foilType = entry.foilType?.trim();
+  return !foilType || foilType.toLowerCase() === FOIL_FINISH_LABEL.toLowerCase() ? null : foilType;
+}
+
+function mainProductFoilVariants(
+  pricing: TcgplayerPricing,
+  card: PlayingCard,
+  foilType: string | null,
+): string[] {
+  const { price, priceFoil } = pricing.subTypes(card);
+  if (pricing.hasNoFoilVariants) return price;
+  if (!foilType) return priceFoil;
+  if (pricing.mainProductHasFoilType) {
+    return pricing.mainProductHasFoilType(card, foilType) ? priceFoil : [];
+  }
+  const wantedFoilType = variantFoilType(pricing, foilType);
+  return priceFoil.filter((variant) => variantFoilType(pricing, variant) === wantedFoilType);
+}
+
+export function skuTargetsFor(
   pricing: TcgplayerPricing,
   entry: GroupedEntry,
-): TcgplayerSkuTarget | null {
-  const card: PlayingCard = entry.card;
-  const condition = entry.condition;
+): TcgplayerSkuTarget[] {
+  const { card, condition, isFoil, stamp } = entry;
   const languageCode = skuLanguageCode(entry.language);
-  if (entry.stamp) {
+  const targetOf = (productId: number, variants: string[]): TcgplayerSkuTarget => ({
+    productId,
+    variants,
+    condition,
+    languageCode,
+  });
+  const mainProductId = tcgplayerProductIdOf(pricing, card);
+  const mainTargets = (variants: string[]) =>
+    mainProductId === null ? [] : [targetOf(mainProductId, variants)];
+
+  if (stamp) {
     const stamped = pricing
       .stampProducts?.(card)
-      .find(
-        (product) =>
-          product.stamp === entry.stamp && product.isFoil === entry.isFoil,
-      );
-    if (stamped) {
-      return {
-        productId: stamped.productId,
-        variants: stamped.subTypes,
-        condition,
-        languageCode,
-      };
-    }
+      .find((product) => product.stamp === stamp && product.isFoil === isFoil);
+    return stamped
+      ? [targetOf(stamped.productId, stamped.subTypes)]
+      : mainTargets(pricing.stampSubTypes?.[stamp] ?? []);
   }
-  if (entry.isFoil && entry.foilType) {
-    const finish = pricing
-      .finishProducts?.(card)
-      .find((product) => product.foilType === entry.foilType);
-    if (finish) {
-      return { productId: finish.productId, variants: finish.subTypes, condition, languageCode };
-    }
+  if (!isFoil) {
+    const { price, priceFoil } = pricing.subTypes(card);
+    return mainTargets(price.filter((variant) => !priceFoil.includes(variant)));
   }
-  const productId = tcgplayerProductIdOf(pricing, card);
-  if (productId === null) return null;
-  const subTypes = pricing.subTypes(card);
-  const variants =
-    entry.isFoil && subTypes.priceFoil.length > 0
-      ? subTypes.priceFoil
-      : subTypes.price;
-  return { productId, variants, condition, languageCode };
+
+  const foilType = specifiedFoilType(entry);
+  const separateProducts = (pricing.finishProducts?.(card) ?? []).filter(
+    (product) => product.productId !== mainProductId,
+  );
+  const mainFoilTargets = mainTargets(mainProductFoilVariants(pricing, card, foilType));
+  if (!foilType) {
+    return [
+      ...mainFoilTargets,
+      ...separateProducts.map((product) => targetOf(product.productId, product.subTypes)),
+    ];
+  }
+  const separateProduct = separateProducts.find(
+    (product) => product.foilType.toLowerCase() === foilType.toLowerCase(),
+  );
+  return separateProduct
+    ? [targetOf(separateProduct.productId, separateProduct.subTypes)]
+    : mainFoilTargets;
+}
+
+export function exactSkuRow(
+  target: TcgplayerSkuTarget,
+  productRows: TcgplayerSkuRow[],
+): TcgplayerSkuRow | null {
+  const row = onlyPriceRecord(productRows.filter((row) => target.variants.includes(row.variant)));
+  return row && row[TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition]] != null ? row : null;
 }
 
 export async function resolveTcgplayerSkus(
@@ -63,9 +107,9 @@ export async function resolveTcgplayerSkus(
   const pricing = gameKey ? ADAPTERS_BY_GAME_KEY[gameKey]?.tcgplayer : undefined;
   if (!pricing) return entries.map(() => null);
 
-  const targets = entries.map((entry) => skuTargetFor(pricing, entry));
+  const targetsByEntry = entries.map((entry) => skuTargetsFor(pricing, entry));
   const productIds = [
-    ...new Set(targets.flatMap((target) => (target ? [target.productId] : []))),
+    ...new Set(targetsByEntry.flat().map((target) => target.productId)),
   ];
   if (productIds.length === 0) return entries.map(() => null);
 
@@ -121,18 +165,19 @@ export async function resolveTcgplayerSkus(
     ]),
   );
 
-  return targets.map((target) => {
-    if (!target) return null;
+  return targetsByEntry.map((targets) => {
+    if (targets.length === 0) return null;
+    const rowOf = (target: TcgplayerSkuTarget) =>
+      exactSkuRow(
+        target,
+        rowsByProductLanguage.get(`${target.productId}:${target.languageCode}`) ?? [],
+      );
+    const matchingTargets = targets.filter(rowOf);
+    if (matchingTargets.length > 1) return null;
+    const target = matchingTargets[0] ?? targets[0];
+    const matchedRow = rowOf(target);
     const productId = String(target.productId);
     const product = productsById.get(target.productId) ?? null;
-    const conditionColumn = TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition];
-    const productRows = rowsByProductLanguage.get(`${target.productId}:${target.languageCode}`) ?? [];
-    const matchedRow = [
-      ...target.variants.flatMap((variant) =>
-        productRows.filter((row) => row.variant === variant),
-      ),
-      ...productRows,
-    ].find((row) => row[conditionColumn] != null);
     if (!matchedRow) {
       return {
         productId,
@@ -145,10 +190,12 @@ export async function resolveTcgplayerSkus(
     return {
       productId,
       variant: matchedRow.variant,
-      skuId: String(matchedRow[conditionColumn]),
+      skuId: String(matchedRow[TCGPLAYER_SKU_CONDITION_COLUMNS[target.condition]]),
       marketPrice:
         matchedRow[TCGPLAYER_SKU_CONDITION_PRICE_COLUMNS[target.condition]] ??
-        marketPricesByVariant.get(`${target.productId}:${matchedRow.variant}`) ??
+        (target.condition === DEFAULT_CARD_CONDITION
+          ? marketPricesByVariant.get(`${target.productId}:${matchedRow.variant}`)
+          : null) ??
         null,
       product,
     };

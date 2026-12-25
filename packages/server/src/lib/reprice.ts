@@ -2,6 +2,8 @@ import { setTimeout } from "node:timers/promises";
 import {
   cardSellPrice,
   conditionFactor,
+  mainPriceAppliesToFinish,
+  type PlayingCardCardmarketPrice,
   evaluatePricingRules,
   reachesPriceChangeLimit,
   PRICE_SOURCE_FIELDS,
@@ -38,6 +40,7 @@ import {
   cardPricesJoinSql,
   cardSourcePriceDaysAgoSql,
   joinedScannedCardPriceSql,
+  mainPriceAppliesSql,
 } from "./card-price-sql";
 import { CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
 import {
@@ -134,8 +137,10 @@ export async function loadRepricePage(
     lang: sql`cp.lang`,
     cardId: sql`cc.card_id`,
     isFoil: sql`cc.is_foil`,
+    mainPriceApplies: mainPriceAppliesSql(sql`cp.details`, CC_ALIAS_SQL_COLUMNS),
   };
-  const currentSourcePrice = sql`(CASE WHEN cc.is_foil
+  const currentSourcePrice = sql`(CASE WHEN NOT ${historyCard.mainPriceApplies} THEN NULL
+    WHEN cc.is_foil
     THEN ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.priceFoil]}`)}
     ELSE ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.price]}`)}
   END)`;
@@ -169,35 +174,64 @@ export async function loadRepricePage(
 
 function tcgplayerCopyPrices(row: RepriceCardRow, isFoil: boolean): TcgplayerCopyPrices {
   const details = row.details ?? {};
+  if (row.stamp) {
+    const stampPrices = details.stampPrices?.[row.stamp];
+    return isFoil
+      ? {
+          market: stampPrices?.priceFoil ?? null,
+          low: stampPrices?.lowPriceFoil ?? null,
+          byCondition: stampPrices?.priceFoilByCondition,
+          listingCounts: stampPrices?.listingCountFoilByCondition,
+        }
+      : {
+          market: stampPrices?.price ?? null,
+          low: stampPrices?.lowPrice ?? null,
+          byCondition: stampPrices?.priceByCondition,
+          listingCounts: stampPrices?.listingCountByCondition,
+        };
+  }
+  const finishPrices =
+    isFoil && row.foil_type ? details.finishPrices?.[row.foil_type.trim()] : undefined;
+  if (finishPrices?.priceFoil != null) {
+    return {
+      market: finishPrices.priceFoil,
+      low: finishPrices.lowPriceFoil ?? null,
+      byCondition: finishPrices.priceFoilByCondition,
+      listingCounts: finishPrices.listingCountFoilByCondition,
+    };
+  }
+  if (!mainPriceAppliesToRow(row, isFoil)) {
+    return { market: null, low: null, byCondition: undefined, listingCounts: undefined };
+  }
   const range = isFoil ? details.priceRangeFoil : details.priceRange;
-  const listed: TcgplayerCopyPrices = {
+  return {
     market: range?.market ?? toNumberOrNull(isFoil ? row.tcg_price_foil : row.tcg_price),
     low: range?.low ?? null,
     byCondition: isFoil ? details.priceFoilByCondition : details.priceByCondition,
     listingCounts: isFoil ? details.listingCountFoilByCondition : details.listingCountByCondition,
   };
-  const stampPrices = row.stamp ? details.stampPrices?.[row.stamp] : undefined;
-  const stampMarket = isFoil ? stampPrices?.priceFoil : stampPrices?.price;
-  if (stampPrices && stampMarket != null) {
-    const low = isFoil ? stampPrices.lowPriceFoil : stampPrices.lowPrice;
-    return {
-      market: stampMarket,
-      low: low ?? null,
-      byCondition: isFoil ? stampPrices.priceFoilByCondition : stampPrices.priceByCondition,
-      listingCounts: isFoil ? stampPrices.listingCountFoilByCondition : stampPrices.listingCountByCondition,
-    };
+}
+
+function mainPriceAppliesToRow(row: RepriceCardRow, isFoil: boolean): boolean {
+  return mainPriceAppliesToFinish(row.details ?? {}, {
+    isFoil,
+    foilType: row.foil_type,
+    stamp: row.stamp,
+  });
+}
+
+function cardmarketCopyPrices(
+  row: RepriceCardRow,
+  isFoil: boolean,
+): PlayingCardCardmarketPrice | null | undefined {
+  const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType, hasSeveralFoilTypes } =
+    row.details ?? {};
+  if (row.stamp || (!isFoil && foilOnlyFoilType)) return null;
+  if (isFoil && foilOnlyFoilType && row.foil_type?.trim() === foilOnlyFoilType) {
+    return hasSeveralFoilTypes ? cardmarketPrice : (cardmarketPriceFoil ?? cardmarketPrice);
   }
-  const finishPrices = isFoil && row.foil_type ? details.finishPrices?.[row.foil_type] : undefined;
-  if (finishPrices?.priceFoil == null) return listed;
-  return {
-    market: finishPrices.priceFoil,
-    low: finishPrices.lowPriceFoil === undefined ? listed.low : finishPrices.lowPriceFoil,
-    byCondition: finishPrices.priceFoilByCondition,
-    listingCounts:
-      finishPrices.lowPriceFoil === undefined
-        ? listed.listingCounts
-        : finishPrices.listingCountFoilByCondition,
-  };
+  if (!mainPriceAppliesToRow(row, isFoil)) return null;
+  return isFoil ? cardmarketPriceFoil : cardmarketPrice;
 }
 
 export function repriceInputsFromRow(
@@ -208,9 +242,11 @@ export function repriceInputsFromRow(
   const isFoil = row.is_foil === true;
   const condition: CardCondition | null = row.condition ? toCardCondition(row.condition) : null;
   const factor = conditionFactor(condition, pricing.conditionMultipliers);
-  const details = row.details ?? {};
   const tcgplayer = tcgplayerCopyPrices(row, isFoil);
-  const cardmarket = isFoil ? details.cardmarketPriceFoil : details.cardmarketPrice;
+  const cardmarket = cardmarketCopyPrices(row, isFoil);
+  const cardKingdomPrice = mainPriceAppliesToRow(row, isFoil)
+    ? toNumberOrNull(isFoil ? row.ck_price_foil : row.ck_price)
+    : null;
   const prices: PricingInputValues = {
     orgMarket: toNumberOrNull(row.org_market),
     tcgMarket: scaled(tcgplayer.market, factor),
@@ -220,7 +256,7 @@ export function repriceInputsFromRow(
     cmTrend: scaled(cardmarket?.trend, factor),
     cmAvg7: scaled(cardmarket?.avg7, factor),
     cmAvg30: scaled(cardmarket?.avg30, factor),
-    ckRetail: scaled(toNumberOrNull(isFoil ? row.ck_price_foil : row.ck_price), factor),
+    ckRetail: scaled(cardKingdomPrice, factor),
   };
   const currentSourcePrice = toNumberOrNull(row.current_source_price);
   return {

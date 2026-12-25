@@ -375,6 +375,8 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface CardSelectionReference {

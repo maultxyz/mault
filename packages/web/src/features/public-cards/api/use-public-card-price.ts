@@ -8,7 +8,7 @@ export function usePublicCardPrice(entry: PublicCard) {
       ? entry.sellPrice
       : priceOf(
           entry.card,
-          { isFoil: entry.isFoil, foilType: entry.foilType ?? undefined },
+          { isFoil: entry.isFoil, foilType: entry.foilType ?? undefined, stamp: entry.stamp },
           entry.condition,
         );
   return { price, formattedPrice: price != null ? format(price) : null };

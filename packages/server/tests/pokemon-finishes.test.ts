@@ -35,8 +35,8 @@ test("patterned reverse holos with their own product become separate finishes", 
   assert.deepEqual(
     products.map((product) => [product.foilType, product.productId, product.subTypes.at(-1)]),
     [
-      ["Reverse Holo (Friend Ball)", 676942, "Normal"],
-      ["Reverse Holo (Energy Symbol)", 677082, "Normal"],
+      ["Reverse Holo (Friend Ball)", 676942, "Reverse Holofoil"],
+      ["Reverse Holo (Energy Symbol)", 677082, "Reverse Holofoil"],
     ],
   );
 });
@@ -58,18 +58,23 @@ test("patterns sharing the main product, stamps and jumbo sizes collapse or drop
   assert.deepEqual(pokemonFinishes(aerodactyl).map((finish) => finish.foilType), ["Holo"]);
 });
 
-test("the price follows the card's finish and falls back to the generic foil price", () => {
+test("the price follows the card's exact finish and never another one", () => {
   const card = {
     price: 0.15,
     priceFoil: 0.245,
+    mainFoilTypes: ["Holo"],
+    hasSeveralFoilTypes: true,
     finishPrices: {
       "Reverse Holo (Friend Ball)": { priceFoil: 0.21 },
       "Reverse Holo (Energy Symbol)": { priceFoil: 0.28 },
     },
   } as unknown as PlayingCard;
   assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Reverse Holo (Energy Symbol)" }, "tcgplayer"), 0.28);
-  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Reverse Holo" }, "tcgplayer"), 0.245);
-  assert.equal(cardPriceFor(card, true, "tcgplayer"), 0.245);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Reverse Holo" }, "tcgplayer"), null);
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Holo" }, "tcgplayer"), 0.245);
+  assert.equal(cardPriceFor(card, true, "tcgplayer"), null);
+  assert.equal(cardPriceFor({ price: 0.15 }, true, "tcgplayer"), null);
+  assert.equal(cardPriceFor({ priceFoil: 0.245 }, false, "tcgplayer"), null);
   assert.equal(cardPriceFor(card, false, "tcgplayer"), 0.15);
 });
 

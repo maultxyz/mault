@@ -22,6 +22,11 @@ export function withTcgtracking(
   const categoryId = adapter.tcgplayer?.categoryId;
   if (!config || !categoryId) return adapter;
   const superseded = sql`(data->>'supersededByCardId') IS NOT NULL`;
+  const linkedProductId = sql`data->>'tcgtrackingProductId'`;
+  const primaryProductId = adapter.tcgplayer?.productIdSql ?? sql`NULL`;
+  const productId = config.prefersPrimaryProductId
+    ? sql`coalesce(${primaryProductId}, ${linkedProductId})`
+    : sql`coalesce(${linkedProductId}, ${primaryProductId})`;
   const isFallback = sql`(data->>'source') = ${TCGTRACKING_FALLBACK_SOURCE}`;
 
   return {
@@ -46,13 +51,14 @@ export function withTcgtracking(
             image: card.image?.normal
               ? card.image
               : tcgtrackingCardImage(productId),
-            tcgplayerId: String(productId),
+            tcgplayerId:
+              (config.prefersPrimaryProductId && card.tcgplayerId) || String(productId),
           }
         : card;
     },
     tcgplayer: adapter.tcgplayer && {
       ...adapter.tcgplayer,
-      productIdSql: sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_ID_SQL} ELSE coalesce(data->>'tcgtrackingProductId', ${adapter.tcgplayer.productIdSql ?? sql`NULL`}) END`,
+      productIdSql: sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_ID_SQL} ELSE ${productId} END`,
     },
     cardmarket: adapter.cardmarket && {
       ...adapter.cardmarket,

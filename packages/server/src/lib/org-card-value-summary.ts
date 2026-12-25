@@ -10,8 +10,8 @@ import {
 import { sql, type SQL } from "drizzle-orm";
 import { authQuery, storedSnapshotAuthQuery, type Transaction } from "../db";
 import {
-  hasCurrentFoilPriceSql,
   joinedScannedCardPriceSql,
+  mainPriceAppliesSql,
   recentCardPriceHistorySql,
   recentCardPriceMoveSql,
   storedPricesOfCardKeysSql,
@@ -120,7 +120,7 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
     priced_groups AS MATERIALIZED (
       SELECT ${groupAlias}.*, (${price})::float8 AS price,
         cp.game_key AS price_game_key, cp.lang AS price_lang, cp.card_id AS price_card_id,
-        ${hasCurrentFoilPriceSql(pricing, "cp")} AS has_current_foil_price
+        ${mainPriceAppliesSql(sql`cp.details`, INVENTORY_GROUP_SQL_COLUMNS)} AS main_price_applies
       FROM inventory_groups ${groupAlias}
       JOIN live ON live.id = ${groupAlias}.collection_id
       LEFT JOIN inventory_card_prices cp
@@ -201,7 +201,7 @@ async function loadOrgHomeSnapshotRow(
     {
       isFoil: sql`priced_groups.is_foil`,
       condition: sql`priced_groups.condition`,
-      hasCurrentFoilPrice: sql`priced_groups.has_current_foil_price`,
+      mainPriceApplies: sql`priced_groups.main_price_applies`,
     },
     "card_moves",
   );

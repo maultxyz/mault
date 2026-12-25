@@ -50,7 +50,7 @@ interface MergeContext {
   adapter: CardSearchAdapter;
   catalog: TcgtrackingCatalogEntry[];
   productsById: Map<number, TcgtrackingCatalogEntry>;
-  productsByPrimaryCardId: Map<string, TcgtrackingCatalogEntry>;
+  productsByPrimaryCardId: Map<string, TcgtrackingProduct[]>;
   productsBySetId: Map<number, TcgtrackingProduct[]>;
   productNumberKeys: Map<number, string | null>;
 }
@@ -66,7 +66,7 @@ function toPrimaryCard(
   } catch {
     return null;
   }
-  if (!card) return null;
+  if (!card?.name) return null;
   const number =
     context.config.numberKeyOf?.(card) ??
     (card.collectorNumber ? collectorNumberKey(card.collectorNumber) : null);
@@ -266,6 +266,15 @@ function existingProductId(
     : null;
 }
 
+function productOfPrimaryCardId(
+  context: MergeContext,
+  primaryCardId: string,
+): TcgtrackingProduct | null {
+  const products = context.productsByPrimaryCardId.get(primaryCardId) ?? [];
+  if (products.length <= 1) return products[0] ?? null;
+  return context.config.mainProductOf?.(products) ?? null;
+}
+
 function pickByKey(
   primary: TcgtrackingPrimaryCard,
   candidates: TcgtrackingCatalogEntry[],
@@ -396,10 +405,13 @@ async function loadContext(
   const categoryId = adapter?.tcgplayer?.categoryId;
   if (!config || !adapter || !categoryId) return null;
   const catalog = await loadTcgtrackingCatalog(categoryId, addLog, signal);
-  const productsByPrimaryCardId = new Map<string, TcgtrackingCatalogEntry>();
-  for (const entry of catalog) {
-    const primaryId = config.primaryCardIdOf?.(entry.product);
-    if (primaryId) productsByPrimaryCardId.set(primaryId, entry);
+  const productsByPrimaryCardId = new Map<string, TcgtrackingProduct[]>();
+  for (const { product } of catalog) {
+    const primaryId = config.primaryCardIdOf?.(product);
+    if (!primaryId) continue;
+    const products = productsByPrimaryCardId.get(primaryId);
+    if (products) products.push(product);
+    else productsByPrimaryCardId.set(primaryId, [product]);
   }
   const productsBySetId = productsBySetIdOf(catalog);
   return {
@@ -500,10 +512,10 @@ export async function mergeTcgtrackingCatalog(
     if (!primary) continue;
     const key = primaryKey(config, primary);
     const product =
-      context.productsByPrimaryCardId.get(primary.id)?.product ??
       context.productsById.get(existingProductId(context, primary) ?? -1)
         ?.product ??
-      (key
+      productOfPrimaryCardId(context, primary.id) ??
+      (key && !context.productsByPrimaryCardId.has(primary.id)
         ? pickByKey(
             primary,
             productsByKey.get(key) ?? [],
@@ -669,9 +681,11 @@ export async function fetchOneWithTcgtracking(
     const primary = toPrimaryCard({ ...result.card, id }, context, lang);
     const linked =
       (primary &&
-        (context.productsByPrimaryCardId.get(id)?.product.id ??
-          existingProductId(context, primary))) ||
-      (await loadStoredProductId(gameKey, lang, id));
+        (existingProductId(context, primary) ??
+          productOfPrimaryCardId(context, id)?.id)) ||
+      (context.productsByPrimaryCardId.has(id)
+        ? null
+        : await loadStoredProductId(gameKey, lang, id));
     if (!linked) return result;
     const { id: _id, ...card } = stampProductId({ ...result.card, id }, linked, context);
     return { ...result, card };

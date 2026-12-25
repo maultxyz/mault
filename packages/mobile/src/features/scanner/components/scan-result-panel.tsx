@@ -51,7 +51,7 @@ export function ScanResultPanel({
   const card = entry.card;
   const isUnsure = !!card && !!entry.lowConfidence;
   const canChange = canFixScanInPlace(entry.saveState) && !isSwapping;
-  const price = card ? pricing.priceOf(card, { isFoil: !!entry.isFoil, foilType: entry.foilType }, entry.condition) : null;
+  const price = card ? pricing.priceOf(card, { isFoil: !!entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition) : null;
   const priceText = price != null ? pricing.format(price) : MISSING_PRICE_TEXT;
   const finishText = entry.isFoil ? (entry.foilType ?? t("cardDetail.foil")) : t("scan.options.notFoil");
   const printingText = card

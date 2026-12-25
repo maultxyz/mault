@@ -26,6 +26,9 @@ export type RepriceCardPriceDetails = Partial<
     | "listingCountFoilByCondition"
     | "finishPrices"
     | "stampPrices"
+    | "mainFoilTypes"
+    | "hasSeveralFoilTypes"
+    | "foilOnlyFoilType"
   >
 >;
 

@@ -84,6 +84,8 @@ import {
 } from "../../lib/constants/card-prices";
 import {
   cardPricesJoinSql,
+  cardWithoutSavedPricesSql,
+  cardWithStoredPricesSql,
   joinedCardPricesJsonSql,
   joinedScannedCardPriceChangeAmountSql,
   joinedScannedCardPriceChangeRatioSql,
@@ -290,10 +292,10 @@ function fieldValueSql(path: string): SQL {
   const segments = path.split(".");
   const saved = sql`COALESCE(${CATALOG_CC_ALIAS_COLUMNS.data} #> ${pgTextArray(segments)}::text[], cc.card #> ${pgTextArray(["raw", ...segments])}::text[], cc.card #> ${pgTextArray(segments)}::text[])`;
   if (isCardPriceKey(path)) {
-    return sql`COALESCE(to_jsonb(${sql.raw(`cp.${CARD_PRICE_COLUMNS[path]}`)}), ${saved})`;
+    return sql`to_jsonb(${sql.raw(`cp.${CARD_PRICE_COLUMNS[path]}`)})`;
   }
   if (isCardPriceDetailKey(segments[0])) {
-    return sql`COALESCE(cp.details #> ${pgTextArray(segments)}::text[], ${saved})`;
+    return sql`(cp.details #> ${pgTextArray(segments)}::text[])`;
   }
   return saved;
 }
@@ -1073,7 +1075,7 @@ export async function loadAllCards(
   { includesAlternativeMatches = true }: LoadAllCardsOptions = {},
 ) {
   const result = await tx.execute(sql`
-    SELECT cc.guid, (cc.card || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
+    SELECT cc.guid, (${cardWithoutSavedPricesSql(sql`cc.card`)} || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
       cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
@@ -1407,7 +1409,8 @@ export async function loadBinContents(
   if (bins.length === 0) return [];
   const collectionId = collection.id;
   const result = await tx.execute(sql`
-    SELECT cc.guid::text AS guid, cc.bin_number, cc.card, cc.is_foil, cc.foil_type,
+    SELECT cc.guid::text AS guid, cc.bin_number,
+      ${cardWithStoredPricesSql(sql`cc.card`, CC_ALIAS_SQL_COLUMNS)} AS card, cc.is_foil, cc.foil_type,
       ${SCANNED_AT_MS} AS scanned_at_ms
     ${binWindowsJoin(collectionId, bins)}
     ORDER BY cc.scanned_at DESC, cc.id DESC

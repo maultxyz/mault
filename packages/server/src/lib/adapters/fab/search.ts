@@ -67,7 +67,6 @@ export function normalizeFabPrinting(
 ): PlayingCard {
   const card = toFabCard(source);
   const printing = toFabPrinting(sourcePrinting);
-  const marketPrice = printing.tcgplayer_price?.marketPrice ?? null;
   const isFoil = printing.foiling !== FAB_STANDARD_FOILING;
 
   return {
@@ -86,8 +85,8 @@ export function normalizeFabPrinting(
     toughness: card.defense || card.health || undefined,
     colorIdentity: card.color ? [card.color] : [],
     artist: printing.artists?.length ? printing.artists.join(", ") : undefined,
-    price: marketPrice,
-    priceFoil: isFoil ? marketPrice : null,
+    price: null,
+    priceFoil: null,
     sourceUrl: printing.tcgplayer_url ?? undefined,
     tcgplayerId: printing.tcgplayer_product_id ?? undefined,
     cmc: card.cost ? Number(card.cost) : undefined,
@@ -127,11 +126,5 @@ export const fabAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 16,
     siteGamePath: "FleshAndBlood",
-    productNames: (card) => {
-      const { card: fabCard } = card.raw as { card: FabCard };
-      return fabCard.color
-        ? [`${fabCard.name} (${fabCard.color})`, fabCard.name]
-        : [fabCard.name];
-    },
   },
 };

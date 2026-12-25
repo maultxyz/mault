@@ -27,8 +27,8 @@ function cardmarketId({ card, isFoil }: GroupedEntry): string {
   return id != null ? String(id) : "";
 }
 
-function cardmarketPrice({ card, isFoil, foilType }: GroupedEntry): string {
-  const price = cardPriceFor(card, { isFoil, foilType }, "cardmarket");
+function cardmarketPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const price = cardPriceFor(card, { isFoil, foilType, stamp }, "cardmarket");
   return price != null ? price.toFixed(2) : "";
 }
 

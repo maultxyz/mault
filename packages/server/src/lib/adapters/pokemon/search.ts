@@ -34,18 +34,6 @@ function urlForLang(lang: string): string {
   return POKEMON_DEFAULT_URL.replace(/\/v2\/[^/]+\//, `/v2/${lang}/`);
 }
 
-function resolvePrice(pricing: PokemonPricing | undefined): number | null {
-  return pricing?.tcgplayer?.normal?.marketPrice ?? null;
-}
-
-function resolveFoilPrice(pricing: PokemonPricing | undefined): number | null {
-  return (
-    pricing?.tcgplayer?.holofoil?.marketPrice ??
-    pricing?.tcgplayer?.["reverse-holofoil"]?.marketPrice ??
-    null
-  );
-}
-
 function resolveTcgplayerId(
   pricing: PokemonPricing | undefined,
 ): string | undefined {
@@ -92,8 +80,8 @@ function normalizePokemonCard(raw: PokemonCardDetail): PlayingCard {
     toughness: raw.hp != null ? String(raw.hp) : undefined,
     colorIdentity: raw.types ?? [],
     artist: raw.illustrator ?? undefined,
-    price: resolvePrice(raw.pricing),
-    priceFoil: resolveFoilPrice(raw.pricing),
+    price: null,
+    priceFoil: null,
     sourceUrl: `https://tcgdex.dev/cards/${raw.id}`,
     tcgplayerId: resolveTcgplayerId(raw.pricing),
     foilTypes: foilTypes.length > 0 ? foilTypes : undefined,
@@ -144,14 +132,11 @@ export const pokemonAdapter: CardSearchAdapter = {
         "Unlimited",
         "Holofoil",
         "Unlimited Holofoil",
-        "1st Edition",
-        "1st Edition Holofoil",
       ],
       priceFoil: [
         "Holofoil",
         "Reverse Holofoil",
         "Unlimited Holofoil",
-        "1st Edition Holofoil",
       ],
     }),
   },

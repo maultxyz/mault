@@ -129,7 +129,7 @@ export function StorageCardList({
           </TableHeader>
           <TableBody>
             {entries.map((entry) => {
-              const finish = { isFoil: entry.isFoil, foilType: entry.foilType };
+              const finish = { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp };
               const price = priceOf(entry.card, finish, entry.condition);
               const priceAtScan = priceAtScanOf(
                 entry.card,

@@ -60,6 +60,10 @@ export type CardFinishPrices = Partial<
   >
 > & { lowPriceFoil?: number | null };
 
+export type CardFoilTypeCoverage = Partial<
+  Pick<PlayingCard, "mainFoilTypes" | "hasSeveralFoilTypes">
+>;
+
 export type CardStampPrices = Partial<
   Pick<
     PlayingCard,
@@ -120,6 +124,8 @@ export interface PlayingCard {
   foilOnlyFoilType?: string;
   hasNoFoilPrinting?: boolean;
   finishPrices?: Record<string, CardFinishPrices>;
+  mainFoilTypes?: string[];
+  hasSeveralFoilTypes?: boolean;
   stamps?: string[];
   stampPrices?: Record<string, CardStampPrices>;
   purchaseLinks?: CardPurchaseLinks;

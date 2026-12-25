@@ -4,7 +4,6 @@ import { YUGIOH_DEFAULT_URL } from "../../constants/urls";
 import { YUGIOH_EDITION_STAMP_SUB_TYPES } from "../../constants/yugioh";
 import type {
   YgoCardImage,
-  YgoCardPrice,
   YgoCardSet,
   YgoCard,
 } from "../../interfaces/yugioh";
@@ -19,17 +18,6 @@ export function splitSetCode(setCode: string): { set: string; number: string } {
   const idx = setCode.lastIndexOf("-");
   if (idx <= 0) return { set: setCode, number: "" };
   return { set: setCode.slice(0, idx), number: setCode.slice(idx + 1) };
-}
-
-function positivePrice(value: string | undefined): number | null {
-  const price = Number(value);
-  return Number.isFinite(price) && price > 0 ? price : null;
-}
-
-function resolveCardPrice(prices: YgoCardPrice[] | undefined): number | null {
-  const p = prices?.[0];
-  if (!p) return null;
-  return positivePrice(p.tcgplayer_price ?? p.cardmarket_price);
 }
 
 function isLinkedToTcgplayerProduct(raw: YgoCard): boolean {
@@ -48,7 +36,6 @@ function normalizeCard(
   id: string,
   printing: YgoCardSet | undefined,
   image: YgoCardImage | undefined,
-  price: number | null,
 ): PlayingCard {
   const { set, number } = printing
     ? splitSetCode(printing.set_code)
@@ -70,7 +57,7 @@ function normalizeCard(
     toughness: raw.def != null ? String(raw.def) : undefined,
     colorIdentity: raw.attribute ? [raw.attribute] : [],
     artist: undefined,
-    price,
+    price: null,
     priceFoil: null,
     sourceUrl: raw.ygoprodeck_url,
     cmc: raw.level ?? raw.linkval ?? raw.scale,
@@ -88,24 +75,15 @@ export function normalizeYugiohStored(raw: YgoCard, id: string): PlayingCard | n
       id,
       printing,
       printingArtworkOf(raw),
-      positivePrice(printing.set_price),
     );
   }
   const firstPrinting = raw.card_sets?.[0];
   const artwork = raw.card_images?.find((image) => String(image.id) === id);
   if (artwork) {
-    return normalizeCard(raw, id, firstPrinting, artwork, resolveCardPrice(raw.card_prices));
+    return normalizeCard(raw, id, firstPrinting, artwork);
   }
   if (raw.card_images?.length) return null;
-  return normalizeCard(
-    raw,
-    id,
-    firstPrinting,
-    undefined,
-    firstPrinting
-      ? positivePrice(firstPrinting.set_price)
-      : resolveCardPrice(raw.card_prices),
-  );
+  return normalizeCard(raw, id, firstPrinting, undefined);
 }
 
 function printingOfCard(card: PlayingCard): YgoCardSet | undefined {
@@ -128,6 +106,7 @@ export const yugiohAdapter: CardSearchAdapter = {
       price: ["1st Edition", "Unlimited", "Limited", "Normal"],
       priceFoil: [],
     }),
+    hasNoFoilVariants: true,
     stampSubTypes: YUGIOH_EDITION_STAMP_SUB_TYPES,
     productMatch: (card) => {
       const printing = printingOfCard(card);
@@ -143,6 +122,5 @@ export const yugiohAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 3,
     siteGamePath: "YuGiOh",
-    productNames: (card) => [card.name],
   },
 };

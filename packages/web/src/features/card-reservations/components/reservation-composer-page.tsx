@@ -85,7 +85,7 @@ export function ReservationComposerPage({
     price: showsPrices
       ? entry.sellPrice !== undefined
         ? entry.sellPrice
-        : priceOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType ?? undefined }, entry.condition)
+        : priceOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType ?? undefined, stamp: entry.stamp }, entry.condition)
       : null,
   }));
   const heldCount = rows.filter((row) => row.queueLength === 0).length;

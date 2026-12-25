@@ -201,4 +201,6 @@ export const TCGTRACKING_SKU_LANGUAGE_CODES: Record<string, string> = {
 
 export const TCGPLAYER_FOIL_VARIANT_PATTERN = /foil/i;
 
+export const TCGPLAYER_EDITION_WORDS_PATTERN = /^(1st Edition|Unlimited Edition|Unlimited|Edition) /;
+
 export const TCGPLAYER_EDITION_VARIANT_PREFIX_PATTERN = /^(1st Edition|Unlimited) /;

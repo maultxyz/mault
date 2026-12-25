@@ -103,6 +103,8 @@ export interface TcgtrackingGameConfig {
     product: TcgtrackingProduct,
   ): boolean;
   primaryCardIdOf?(product: TcgtrackingProduct): string | null;
+  mainProductOf?(products: TcgtrackingProduct[]): TcgtrackingProduct | null;
+  prefersPrimaryProductId?: boolean;
   comparableProductName?(name: string): string;
   storedNameOf?(productName: string): string;
   colorIdentityOf?(colors: string[]): string[];

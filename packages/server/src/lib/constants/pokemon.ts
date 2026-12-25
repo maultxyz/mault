@@ -28,13 +28,19 @@ export const POKEMON_FINISH_PATTERN_LABELS: Record<string, string> = {
 };
 
 export const POKEMON_FINISH_SUBTYPES: Record<string, string[]> = {
-  holo: ["Holofoil", "Unlimited Holofoil", "1st Edition Holofoil"],
-  reverse: ["Reverse Holofoil", "Holofoil"],
+  holo: ["Holofoil", "Unlimited Holofoil"],
+  reverse: ["Reverse Holofoil"],
 };
 
 export const POKEMON_NON_HOLO_PRODUCT_NAME_PATTERN = /\(Non-Holo\)/i;
 
-export const POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES = ["Normal"];
+export const POKEMON_NON_FOIL_SUBTYPE = "Normal";
+
+export const POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES = [
+  POKEMON_NON_FOIL_SUBTYPE,
+  "Holofoil",
+  "Reverse Holofoil",
+];
 
 export const POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = {
   Holofoil: "Holo",

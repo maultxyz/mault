@@ -20,6 +20,7 @@ import { authQuery, type Transaction } from "../db";
 import { cardPrices, collectionCards, collections, games, orgDailyScanUsage } from "../db/schema";
 import {
   cardPriceMoveOnDaySql,
+  cardWithoutSavedPricesSql,
   collectionCardPriceMoveColumns,
   collectionCardPriceRiseSql,
   collectionCardPriceSql,
@@ -85,13 +86,13 @@ export async function loadOrgOverviewCards(
       scanId: collectionCards.guid,
       collectionGuid: collections.guid,
       collectionName: collections.name,
-      card: sql<PlayingCard>`${collectionCards.card} - 'raw'`,
+      card: sql<PlayingCard>`${cardWithoutSavedPricesSql(sql`${collectionCards.card} - 'raw'`)}`,
       isFoil: collectionCards.isFoil,
       scannedAt: collectionCards.scannedAt,
       price: cardPrice,
       priceChangeSinceScan: collectionCardPriceRiseSql(pricing),
       priceChangeInLatestUpdate: latestPriceUpdateDay
-        ? cardPriceMoveOnDaySql(pricing, collectionCardPriceMoveColumns(pricing), sql`${latestPriceUpdateDay}::date`)
+        ? cardPriceMoveOnDaySql(pricing, collectionCardPriceMoveColumns(), sql`${latestPriceUpdateDay}::date`)
         : sql<number | null>`NULL::float8`,
       collectionLang: collections.lang,
       gameKey: games.key,

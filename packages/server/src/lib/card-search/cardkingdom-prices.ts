@@ -5,6 +5,7 @@ import type {
 import { inArray, or, sql } from "drizzle-orm";
 import { db } from "../../db";
 import { cardKingdomPrices } from "../../db/schema";
+import { onlyPriceRecord } from "./only-price-record";
 import type { CardSearchAdapter } from "../interfaces/card-search";
 import type { CardKingdomPriceRow } from "../interfaces/cardkingdom";
 
@@ -39,7 +40,8 @@ function pickRow(
       row.isFoil === isFoil && (row.retail != null || row.buylist != null),
   );
   const setCode = card.set.toLowerCase();
-  return candidates.find((row) => row.setCode === setCode) ?? candidates[0];
+  const inSameSet = candidates.filter((row) => row.setCode === setCode);
+  return onlyPriceRecord(inSameSet.length > 0 ? inSameSet : candidates);
 }
 
 export async function applyCardKingdomPrices<T extends PlayingCard>(
@@ -100,8 +102,8 @@ export async function applyCardKingdomPrices<T extends PlayingCard>(
     if (!regular && !foil) return card;
     return {
       ...card,
-      priceCardKingdom: regular?.retail ?? card.priceCardKingdom,
-      priceCardKingdomFoil: foil?.retail ?? card.priceCardKingdomFoil,
+      priceCardKingdom: regular?.retail ?? null,
+      priceCardKingdomFoil: foil?.retail ?? null,
       cardKingdomPrice: regular ? toPrice(regular) : card.cardKingdomPrice,
       cardKingdomPriceFoil: foil ? toPrice(foil) : card.cardKingdomPriceFoil,
     };

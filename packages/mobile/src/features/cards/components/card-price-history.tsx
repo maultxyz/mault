@@ -1,6 +1,7 @@
 import {
   cardPriceHistorySeries,
   CARD_PRICE_HISTORY_SHOWN_DAYS,
+  mainPriceAppliesToFinish,
   PRICE_SOURCE_FIELDS,
   PRICE_SOURCE_STORE_NAME_KEYS,
   utcDayOf,
@@ -21,13 +22,15 @@ import { CARD_PRICE_HISTORY_SPARKLINE } from "@/lib/constants/cards";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CardPriceHistoryProps } from "@/lib/interfaces/cards";
 
-export function CardPriceHistory({ card, gameKey, lang, isFoil }: CardPriceHistoryProps) {
+export function CardPriceHistory({ card, gameKey, lang, isFoil, foilType, stamp }: CardPriceHistoryProps) {
   const { t, i18n } = useTranslation();
   const { source, format } = usePricing();
   const colors = useTheme();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const fields = PRICE_SOURCE_FIELDS[source];
-  const hasCurrentPrice = card[fields.price] != null || card[fields.priceFoil] != null;
+  const hasCurrentPrice =
+    mainPriceAppliesToFinish(card, { isFoil, foilType, stamp }) &&
+    card[isFoil ? fields.priceFoil : fields.price] != null;
   const history = useQuery({
     ...cardPriceHistoryQueryOptions({ gameKey, lang, cardId: card.id }),
     enabled: hasCurrentPrice,

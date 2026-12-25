@@ -47,7 +47,7 @@ export interface TcgplayerProductCandidate {
 export interface TcgplayerProductMatch {
   numbers: string[];
   accepts(product: TcgplayerProductCandidate): boolean;
-  preferredGroupNames?: string[];
+  requiredGroupNames?: string[];
 }
 
 export interface TcgplayerFinishProduct {
@@ -68,6 +68,9 @@ export interface TcgplayerPricing {
   foilTypeOfVariant?(variantWithoutEdition: string): string;
   subTypes(card: PlayingCard): TcgplayerSubTypes;
   finishProducts?(card: PlayingCard): TcgplayerFinishProduct[];
+  mainFoilTypes?(card: PlayingCard): string[];
+  mainProductHasFoilType?(card: PlayingCard, foilType: string): boolean;
+  hasNoFoilVariants?: boolean;
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
   stampSubTypes?: Record<string, string[]>;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;

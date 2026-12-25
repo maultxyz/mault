@@ -32,7 +32,7 @@ export interface CardPriceMoveColumns {
   cardId: SQL;
   isFoil: SQL;
   condition: SQL;
-  hasCurrentFoilPrice: SQL;
+  mainPriceApplies: SQL;
 }
 
 export interface ScannedCardSqlColumns {
@@ -45,6 +45,8 @@ export interface ScannedCardSqlColumns {
   cardId: SQL | AnyColumn;
   collectionId: SQL | AnyColumn;
 }
+
+export type CardFinishSqlColumns = Pick<ScannedCardSqlColumns, "isFoil" | "foilType" | "stamp">;
 
 export interface CardPriceRefreshOptions {
   log: (msg: string) => void;

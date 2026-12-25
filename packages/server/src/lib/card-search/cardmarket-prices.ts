@@ -120,10 +120,32 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
         }))
         .filter(hasPrice),
     );
+    const priceEur = regular?.avg ?? regular?.trend ?? null;
+    const priceEurFoil = foil?.avg ?? foil?.trend ?? null;
+    if (card.foilOnlyFoilType) {
+      const onlyFinishPrice = card.hasSeveralFoilTypes ? priceEur : (priceEurFoil ?? priceEur);
+      return {
+        ...card,
+        priceEur: null,
+        priceEurFoil: card.hasSeveralFoilTypes ? priceEurFoil : onlyFinishPrice,
+        finishPrices:
+          onlyFinishPrice == null
+            ? card.finishPrices
+            : {
+                ...card.finishPrices,
+                [card.foilOnlyFoilType]: {
+                  ...card.finishPrices?.[card.foilOnlyFoilType],
+                  priceEurFoil: onlyFinishPrice,
+                },
+              },
+        cardmarketPrice: regular ?? card.cardmarketPrice,
+        cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+      };
+    }
     return {
       ...card,
-      priceEur: regular?.avg ?? regular?.trend ?? card.priceEur,
-      priceEurFoil: foil?.avg ?? foil?.trend ?? card.priceEurFoil,
+      priceEur,
+      priceEurFoil,
       cardmarketPrice: regular ?? card.cardmarketPrice,
       cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
     };
