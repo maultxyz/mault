@@ -4,7 +4,7 @@ import { apiDelete, apiGet, apiPost, apiPut, apiRequest, unwrap } from "@/lib/ap
 import { neonAuthRequest } from "@/lib/auth/neon-backend";
 import { getSessionToken } from "@/lib/auth/session";
 import { AUTH_PROVIDER } from "@/lib/constants/config";
-import type { NeonFullOrganization, OrgDetails, OrgInvitation, OrgRole } from "@/lib/interfaces/settings";
+import type { NeonFullOrganization, OrgDetails, OrgInvitation, OrgInviteLink, OrgRole } from "@/lib/interfaces/settings";
 
 const isLocal = AUTH_PROVIDER === "local";
 
@@ -75,12 +75,10 @@ export async function renameOrganization(orgId: string, name: string): Promise<v
   await neonAuthRequest("/organization/update", token(), { organizationId: orgId, data: { name } });
 }
 
-export async function inviteMember(orgId: string, email: string, role: OrgRole): Promise<void> {
-  if (isLocal) {
-    await unwrap(apiPost<Result<unknown>>("/api/local-auth/invites", { email, role }));
-    return;
-  }
+export async function inviteMember(orgId: string, email: string, role: OrgRole): Promise<OrgInviteLink | null> {
+  if (isLocal) return unwrap(apiPost<Result<OrgInviteLink>>("/api/local-auth/invites", { email, role }));
   await neonAuthRequest("/organization/invite-member", token(), { organizationId: orgId, email, role });
+  return null;
 }
 
 export async function cancelInvitation(invitationId: string): Promise<void> {

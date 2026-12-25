@@ -11,6 +11,8 @@ import type {
   organizationNameFormSchema,
   organizationInviteFormSchema,
   orgApiKeyFormSchema,
+  personalApiKeyFormSchema,
+  verifyEmailFormSchema,
   syncApiKeyFormSchema,
   emptyBinLocationSchema,
   storageLocationNameFormSchema,
@@ -45,6 +47,10 @@ export type EditCollectionFormValues = z.infer<typeof editCollectionFormSchema>;
 export type OrganizationNameFormValues = z.infer<typeof organizationNameFormSchema>;
 export type OrganizationInviteFormValues = z.infer<typeof organizationInviteFormSchema>;
 export type OrgApiKeyFormValues = z.infer<typeof orgApiKeyFormSchema>;
+
+export type PersonalApiKeyFormValues = z.infer<typeof personalApiKeyFormSchema>;
+
+export type VerifyEmailFormValues = z.infer<typeof verifyEmailFormSchema>;
 export type SyncApiKeyFormValues = z.infer<typeof syncApiKeyFormSchema>;
 export type EmptyBinLocationFormValues = z.infer<typeof emptyBinLocationSchema>;
 export type StorageLocationNameFormValues = z.infer<typeof storageLocationNameFormSchema>;

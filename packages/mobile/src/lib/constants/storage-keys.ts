@@ -37,3 +37,5 @@ export const STORAGE_LOCATION_SORT_KEY = "mault.storage-location-sort";
 export const COLLECTION_CARD_VIEW_MODE_KEY = "mault.collection-card-view-mode";
 export const NOTIFIED_PRICE_UPDATE_COUNT_KEY_PREFIX = "mault.notified-price-update-count.";
 export const CAMERA_TUNING_KEY = "mault.camera-tuning";
+export const DISMISSED_ALERT_IDS_KEY = "mault.dismissed-alert-ids";
+export const EMAIL_VERIFICATION_DISMISSED_KEY_PREFIX = "mault.email-verification-dismissed.";

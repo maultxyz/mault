@@ -733,7 +733,43 @@
     "manageSection": "Verwalten",
     "privacyPolicy": "Datenschutzerklärung",
     "termsOfUse": "Nutzungsbedingungen",
-    "opensInBrowser": "Wird im Browser geöffnet"
+    "opensInBrowser": "Wird im Browser geöffnet",
+    "verifyEmail": {
+      "title": "E-Mail-Adresse bestätigen",
+      "description": "Fordere einen 6-stelligen Code für {{email}} an und gib ihn hier ein.",
+      "banner": "Deine E-Mail-Adresse ({{email}}) ist noch nicht bestätigt.",
+      "notVerified": "Noch nicht bestätigt. Lass dir einen Code per E-Mail schicken.",
+      "send": "Code per E-Mail senden",
+      "resend": "Code erneut senden",
+      "sent": "Code an {{email}} gesendet",
+      "sendFailed": "Bestätigungscode konnte nicht gesendet werden",
+      "codeLabel": "Bestätigungscode",
+      "submit": "E-Mail bestätigen",
+      "verified": "E-Mail-Adresse bestätigt",
+      "invalidCode": "Ungültiger oder abgelaufener Code"
+    },
+    "personalApiKeys": {
+      "heading": "API-Schlüssel",
+      "description": "Persönliche Schlüssel, um per Skript oder automatisiert auf die API von Mault zuzugreifen.",
+      "create": "Neuer Schlüssel",
+      "createTitle": "API-Schlüssel erstellen",
+      "createDescription": "Gib ihm einen Namen, damit du ihn später wiedererkennst.",
+      "createFailed": "Schlüssel konnte nicht erstellt werden",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Import-Skript",
+      "revealTitle": "Kopiere deinen neuen Schlüssel",
+      "revealDescription": "Nur jetzt siehst du den vollständigen Schlüssel. Bewahre ihn sicher auf.",
+      "revealDone": "Fertig",
+      "copied": "In die Zwischenablage kopiert",
+      "copyFailed": "Konnte nicht in die Zwischenablage kopiert werden",
+      "revoke": "Widerrufen",
+      "revokeConfirmTitle": "Diesen Schlüssel widerrufen?",
+      "revokeConfirmDescription": "Alles, was diesen Schlüssel nutzt, verliert sofort den Zugriff.",
+      "revokeFailed": "Schlüssel konnte nicht widerrufen werden",
+      "loadFailed": "API-Schlüssel konnten nicht geladen werden",
+      "expires": "läuft am {{date}} ab",
+      "noExpiry": "läuft nicht ab"
+    }
   },
   "sorterWifi": {
     "title": "WLAN-Fernzugriff",
@@ -1628,7 +1664,8 @@
       "description": "Das ist deine Organisation: das Zuhause für deine Sammlungen, Sortierer und Einstellungen. Nimm deinen eigenen Namen oder den deines Ladens. Andere kannst du später einladen.",
       "nameLabel": "Name",
       "submit": "Weiter",
-      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal."
+      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal.",
+      "startsLocked": "Du bist schon in einer Organisation, die nicht im Business-Tarif ist. Eine neue Organisation startet im Free-Tarif, und du kannst nur eine Organisation ohne Business nutzen. Die neue ist deshalb für dich gesperrt."
     },
     "priceUpdates": {
       "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
@@ -3642,6 +3679,10 @@
       "sorter": {
         "title": "Sortierer",
         "description": "Beleuchtung, Update-Pausen und Raspberry Pis"
+      },
+      "exports": {
+        "title": "CSV-Exporte",
+        "description": "CSV-Vorlagen mit deinen eigenen Spalten"
       }
     },
     "appearance": {
@@ -3826,6 +3867,21 @@
         "membershipLimitDescription_other": "Du kannst in {{count}} Organisationen außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deinen anderen Organisationen beigetreten, deshalb bleibt sie für dich gesperrt. Wenn du eine deiner anderen Organisationen verlässt, wird sie ebenfalls entsperrt.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
+      },
+      "inviteLink": {
+        "title": "Teile diesen Einladungslink",
+        "description": "Er wurde nicht automatisch per E-Mail verschickt. Schick ihn selbst weiter. Nach dem Schließen siehst du ihn nicht mehr.",
+        "descriptionEmailed": "Wir haben ihn auch per E-Mail verschickt, aber hier ist der Link zur Sicherheit. Nach dem Schließen siehst du ihn nicht mehr.",
+        "copy": "Link kopieren",
+        "copied": "Link kopiert",
+        "copyFailed": "Der Link konnte nicht kopiert werden",
+        "share": "Link teilen"
+      },
+      "inviteExpires": "Läuft am {{date}} ab",
+      "activityLog": {
+        "title": "Aktivitätsprotokoll",
+        "description": "Letzte Aktivitäten in dieser Organisation: Anmeldungen, Mitgliederänderungen, Nutzung von API-Schlüsseln.",
+        "empty": "Noch keine Aktivität."
       }
     },
     "billing": {
@@ -3907,7 +3963,8 @@
       "copy": "Schlüssel kopieren",
       "copied": "API-Schlüssel kopiert.",
       "copyFailed": "Der API-Schlüssel konnte nicht kopiert werden.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "docs": "API-Dokumentation"
     },
     "webhooks": {
       "heading": "Webhooks",
@@ -5014,6 +5071,68 @@
       "lookingFor": "Suchliste",
       "domains": "Domains und Shopfoto",
       "guests": "Gäste"
+    },
+    "csvExports": {
+      "list": {
+        "description": "Jede Vorlage gehört zu einem Spiel und erscheint in den Exportmenüs der Sammlungen und Lagerorte dieses Spiels, im Web und in der mobilen App.",
+        "add": "Neue Vorlage",
+        "emptyTitle": "Noch keine Exportvorlagen",
+        "emptyDescription": "Erstelle eine, um genau die Spalten zu exportieren, die deine Tabelle oder dein Shop braucht.",
+        "delete": "{{name}} löschen",
+        "deleteTitle": "Diese Exportvorlage löschen?",
+        "deleteDescription": "{{name}} erscheint nicht mehr in den Exportmenüs.",
+        "deleteFailed": "Die Exportvorlage konnte nicht gelöscht werden.",
+        "planLocked": "Eigene CSV-Exporte sind in deinem Tarif nicht enthalten. Bereits erstellte Vorlagen funktionieren weiter.",
+        "moreColumns_one": "und {{count}} weitere",
+        "moreColumns_other": "und {{count}} weitere",
+        "deleteButton": "Entfernen"
+      },
+      "dialog": {
+        "addTitle": "Neue Exportvorlage",
+        "editTitle": "Exportvorlage bearbeiten",
+        "description": "Wähle die Spalten der CSV-Datei in der Reihenfolge, in der sie erscheinen sollen. Lass eine Überschrift leer, um die angezeigte zu verwenden.",
+        "name": "Name",
+        "game": "Spiel",
+        "gameLocked": "Das Spiel einer Vorlage lässt sich nicht ändern.",
+        "marketplace": "Marktplatz",
+        "marketplaceNone": "Keiner",
+        "marketplaceDescription": "Wenn du mit dieser Vorlage exportierst, wird dieser Marktplatz vorgeschlagen, um die Karten als eingestellt zu markieren.",
+        "columnsHeading": "Spalten",
+        "headerFor": "Überschrift für {{column}}",
+        "moveUp": "{{column}} nach oben verschieben",
+        "moveDown": "{{column}} nach unten verschieben",
+        "remove": "{{column}} entfernen",
+        "addColumn": "Spalte hinzufügen",
+        "columnsFull": "Es können keine weiteren Spalten hinzugefügt werden",
+        "copyColumnsGroup": "Karte und Exemplar",
+        "fieldColumnsGroup": "Felder von {{game}}",
+        "saveFailed": "Die Exportvorlage konnte nicht gespeichert werden."
+      },
+      "editor": {
+        "columnsDescription": "Die erste Spalte steht oben. Tippe auf eine Spalte, um ihre Überschrift zu ändern oder sie zu entfernen.",
+        "headerValue": "Spaltenüberschrift: {{header}}",
+        "editColumn": "Öffnet das Feld für die Überschrift und die Schaltfläche zum Entfernen",
+        "closeColumn": "Schließt diese Spalte",
+        "moved": "{{column}} an Position {{position}} von {{count}} verschoben",
+        "searchColumns": "Spalten suchen"
+      },
+      "copyColumns": {
+        "quantity": "Anzahl",
+        "name": "Kartenname",
+        "setCode": "Set-Code",
+        "setName": "Set-Name",
+        "collectorNumber": "Sammlernummer",
+        "rarity": "Seltenheit",
+        "finish": "Finish",
+        "foil": "Foil (True oder False)",
+        "condition": "Zustand",
+        "language": "Sprache",
+        "stamp": "Stempel",
+        "price": "Marktpreis (deine Preisquelle)",
+        "storageLocation": "Lagerort",
+        "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
+        "cardId": "Karten-ID"
+      }
     }
   },
   "binCorrection": {
@@ -5223,7 +5342,9 @@
     "firmwareMissing": "Die Firmware deines Sortierers meldet keine Version und kann nicht zum Scannen verwendet werden. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",
     "refresh": "Benachrichtigungen aktualisieren",
     "refreshed": "Benachrichtigungen aktualisiert",
-    "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden"
+    "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden",
+    "dismissAlert": "Ausblenden: {{message}}",
+    "dismissed": "Hinweis ausgeblendet"
   },
   "phoneCamera": {
     "title": "Telefon als Kamera verwenden",
@@ -5547,7 +5668,8 @@
     "groups": {
       "content": "Karten und Sounds",
       "accounts": "Konten",
-      "messages": "Nachrichten und Links"
+      "messages": "Nachrichten und Links",
+      "system": "System"
     },
     "sections": {
       "cards": {
@@ -5573,6 +5695,14 @@
       "deleted": {
         "title": "Gelöschte Elemente",
         "subtitle": "Gelöschte Elemente wiederherstellen"
+      },
+      "reports": {
+        "title": "Gastmeldungen",
+        "subtitle": "Meldungen über Gäste bei Tausch und Reservierung prüfen"
+      },
+      "appSettings": {
+        "title": "App-Einstellungen",
+        "subtitle": "Laufzeiten von Freigabelinks, Limits und gespeicherte Daten"
       }
     },
     "deleted": {
@@ -5613,7 +5743,8 @@
       "restoreItem": "{{name}} wiederherstellen",
       "loadError": "Gelöschte Elemente konnten nicht geladen werden",
       "noMatches": "Keine gelöschten Elemente gefunden",
-      "loadingMore": "Weitere gelöschte Elemente werden geladen"
+      "loadingMore": "Weitere gelöschte Elemente werden geladen",
+      "organizationDescription": "In {{name}} gelöschte Elemente. Beim Wiederherstellen ist ein Element genau wie vorher."
     },
     "users": {
       "subtitle": "Konten nachschlagen und Imitationssitzungen prüfen.",
@@ -5627,6 +5758,7 @@
       "adminBadge": "Admin",
       "moderatorBadge": "Moderator",
       "tabs": {
+        "organizations": "Organisationen",
         "search": "Nutzer",
         "audit": "Protokoll"
       },
@@ -5968,7 +6100,29 @@
         "deleteFailed": "Spiel konnte nicht gelöscht werden",
         "deleteTitle": "Spiel löschen",
         "deleteDescription": "„{{name}}“ löschen? Sammlungen, die dieses Spiel verwenden, behalten ihre gescannten Karten, aber es können keine neuen Karten mehr damit abgeglichen werden.",
-        "deleteButton": "Löschen"
+        "deleteButton": "Löschen",
+        "searchPlaceholder": "Spiele suchen",
+        "noSearchMatches": "Keine Spiele passen zu „{{search}}“",
+        "transfer": {
+          "import": "Aus Datei importieren",
+          "importing": "Wird importiert…",
+          "exportAll": "Alle Spiele exportieren",
+          "exportOne": "{{name}} exportieren",
+          "exportFailed": "Die Spiele konnten nicht exportiert werden",
+          "confirmTitle": "Vorhandene Spiele überschreiben?",
+          "invalid": "Das ist keine gültige Spieledatei",
+          "importFailed": "Die Spiele konnten nicht importiert werden",
+          "confirmDescription_one": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
+          "confirmCreates_one": "Außerdem wird {{names}} hinzugefügt.",
+          "confirm_one": "Spiel importieren",
+          "imported_one": "{{count}} Spiel importiert",
+          "partiallyImported_one": "{{count}} Spiel importiert, {{failed}} fehlgeschlagen",
+          "confirmDescription_other": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{count}} Spielen: {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
+          "confirmCreates_other": "Außerdem werden {{count}} neue Spiele hinzugefügt: {{names}}.",
+          "confirm_other": "{{count}} Spiele importieren",
+          "imported_other": "{{count}} Spiele importiert",
+          "partiallyImported_other": "{{count}} Spiele importiert, {{failed}} fehlgeschlagen"
+        }
       },
       "gameForm": {
         "newTitle": "Neues Spiel",
@@ -6191,6 +6345,166 @@
         "wrapped": "Dein letzter Scan ist verpackt. Öffne den Tab „Scannen“, um ihn auszupacken.",
         "scanFirst": "Scanne zuerst eine neue Karte im Tab „Scannen“.",
         "noHoliday": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonales Thema im Konto einen Feiertag, um seine Enthüllung anzusehen."
+      }
+    },
+    "reports": {
+      "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben. Prüfe jede Meldung und markiere sie als erledigt, sobald sie bearbeitet ist.",
+      "status": {
+        "open": "Offen",
+        "resolved": "Erledigt"
+      },
+      "empty": {
+        "open": "Keine offenen Meldungen",
+        "resolved": "Keine erledigten Meldungen"
+      },
+      "loadFailed": "Meldungen konnten nicht geladen werden",
+      "organization": "Organisation",
+      "contact": "Kontakt",
+      "note": "Ihre Notiz",
+      "details": "Details der Meldung",
+      "reportedOn": "Gemeldet",
+      "resolvedOn": "Erledigt",
+      "resolve": "Als erledigt markieren",
+      "resolveFor": "Meldung über {{name}} als erledigt markieren",
+      "resolved": "Meldung als erledigt markiert",
+      "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Belästigung oder Drohungen",
+        "offensive": "Anstößig oder unangemessen",
+        "scam": "Betrug",
+        "other": "Etwas anderes"
+      },
+      "sources": {
+        "tradeOffer": "Tauschangebot",
+        "cardReservationRequest": "Reservierung"
+      }
+    },
+    "scanSessions": {
+      "title": "Aktive Scan-Sitzungen",
+      "empty": "Gerade scannt niemand",
+      "emptyDescription": "Sitzungen erscheinen hier, solange eine Sammlung zum Scannen gesperrt ist.",
+      "scans_one": "{{count}} Scan",
+      "scans_other": "{{count}} Scans",
+      "collectionWithGame": "{{collection}} · {{game}}",
+      "unknownCollection": "Unbekannte Sammlung",
+      "timing": "Gestartet {{started}}, letzte Aktivität {{lastActivity}}",
+      "loadFailed": "Aktive Scan-Sitzungen konnten nicht geladen werden.",
+      "entrySubtitle": "Wer gerade scannt"
+    },
+    "organizations": {
+      "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder etwas Gelöschtes wiederherzustellen. Die Suche findet Organisationsnamen sowie Namen und E-Mail-Adressen von Mitgliedern.",
+      "searchPlaceholder": "Organisationen oder Mitglieder suchen...",
+      "loadFailed": "Die Organisationen konnten nicht geladen werden.",
+      "empty": "Keine Organisationen gefunden",
+      "memberCount_one": "{{count}} Mitglied",
+      "memberCount_other": "{{count}} Mitglieder",
+      "limitNote": "Es werden die ersten {{count}} Organisationen angezeigt. Suche, um die Liste einzugrenzen.",
+      "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
+      "platform": "Plattform",
+      "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
+      "users": "Nutzer"
+    },
+    "appSettings": {
+      "restoreDefaults": "Standardwerte wiederherstellen",
+      "restoreDefaultsFor": "Standardwerte wiederherstellen für {{section}}",
+      "saveFailed": "Die App-Einstellungen konnten nicht gespeichert werden.",
+      "shareLinkLengths": {
+        "heading": "Laufzeit von Freigabelinks",
+        "description": "Wie lange neue Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links. Eine längere gilt für Links, die nach dem Speichern erstellt werden.",
+        "fields": {
+          "tradeLinkHours": {
+            "label": "Auswahl für Tausch-Links (Stunden)",
+            "description": "Die Laufzeiten, aus denen bei Tausch-Links gewählt werden kann, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+          },
+          "restrictedShareLinkHours": {
+            "label": "Auswahl für kurze Ansichtslinks (Stunden)",
+            "description": "Die Laufzeiten, aus denen Tarife ohne längere Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+          },
+          "monitorLinkExpiryDays": {
+            "label": "Auswahl für Ansichtslinks (Tage)",
+            "description": "Die Laufzeiten, aus denen Tarife mit längeren Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+          }
+        }
+      },
+      "limits": {
+        "heading": "Grenzen",
+        "description": "Obergrenzen für jede Organisation. Eine niedrigere Grenze entfernt nie etwas: Organisationen darüber können nur nichts mehr hinzufügen.",
+        "fields": {
+          "storageLocationsPerOrg": {
+            "label": "Lagerorte pro Organisation",
+            "description": "Wie viele Lagerorte eine Organisation haben kann. Bis zu {{max}}."
+          }
+        }
+      },
+      "dataSections": {
+        "heading": "Daten und Speicher",
+        "description": "Schalte Teile der App aus, die dieser Server nicht braucht, damit weniger in der Datenbank gespeichert wird. Hilfreich bei kleinen Datenbanktarifen wie dem kostenlosen Neon-Tarif. Ein ausgeschalteter Bereich speichert keine neuen Daten mehr und wird im Web und in der Mobile-App ausgeblendet. Bereits gespeicherte Daten bleiben, bis du sie löschst.",
+        "clearStarted": "Die gespeicherten Daten werden gelöscht. Das läuft im Hintergrund und kann einige Minuten dauern.",
+        "clearFailed": "Das Löschen der gespeicherten Daten konnte nicht gestartet werden.",
+        "clearConfirmLabel": "Löschen",
+        "sections": {
+          "scanPhotos": {
+            "label": "Scanfotos",
+            "description": "Speichert das Kamerafoto jeder gescannten Karte, Vorder- und Rückseite, zum Prüfen von Scans. Ohne Objektspeicher liegen diese Fotos in der Datenbank und belegen den meisten Platz. Wenn aus, zeigen Karten ihr Katalogbild und nicht erkannte Scans haben kein Foto.",
+            "clear": "Gespeicherte Scanfotos löschen",
+            "clearConfirm": "Alle gespeicherten Scanfotos werden gelöscht, auch die von nicht erkannten Scans. Das lässt sich nicht rückgängig machen."
+          },
+          "scanDiagnostics": {
+            "label": "Scandiagnosen",
+            "description": "Speichert die technischen Details, wie jede Karte erkannt wurde, zur Fehlersuche bei der Erkennung. Wenn aus, haben neue Scans keine Diagnosen.",
+            "clear": "Gespeicherte Scandiagnosen löschen",
+            "clearConfirm": "Die Diagnosen werden aus allen gespeicherten Scans entfernt. Das lässt sich nicht rückgängig machen."
+          },
+          "changeHistory": {
+            "label": "Änderungsverlauf",
+            "description": "Protokolliert Änderungen an Karten, Presets, Kalibrierung und Geschäftsaktivitäten, mit Verlaufsansichten und Wiederherstellung. Wenn aus, sind Verlaufsansichten, Kartenaktivität und der Mitarbeiterbericht ausgeblendet. Preisänderungen durch Neubepreisung bleiben gespeichert, damit sich eine Neubepreisung rückgängig machen lässt.",
+            "clear": "Gespeicherten Änderungsverlauf löschen",
+            "clearConfirm": "Der Änderungsverlauf aller Organisationen wird gelöscht, außer Preisänderungen durch Neubepreisung. Das lässt sich nicht rückgängig machen."
+          },
+          "priceHistory": {
+            "label": "Preisverlauf",
+            "description": "Speichert täglich den Marktpreis jeder Karte für Preisdiagramme und Preisbewegungen. Wenn aus, sind Preisdiagramme ausgeblendet und aktuelle Preise werden weiter aktualisiert.",
+            "clear": "Gespeicherten Preisverlauf löschen",
+            "clearConfirm": "Alle gespeicherten Tagespreise werden gelöscht. Aktuelle Preise bleiben erhalten. Das lässt sich nicht rückgängig machen."
+          },
+          "scanStats": {
+            "label": "Scanstatistiken",
+            "description": "Speichert einen Eintrag pro Scan für den Mitarbeiterbericht, Bestenlisten und Admin-Kennzahlen. Wenn aus, ist der Mitarbeiterbericht ausgeblendet. Scanlimits funktionieren weiter.",
+            "clear": "Gespeicherte Scanstatistiken löschen",
+            "clearConfirm": "Alle Einträge pro Scan werden gelöscht, Bestenlisten und Admin-Kennzahlen beginnen von vorn. Das lässt sich nicht rückgängig machen."
+          },
+          "restorableDeletes": {
+            "label": "Wiederherstellbares Löschen",
+            "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
+            "clear": "Gelöschte Elemente jetzt entfernen",
+            "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
+          },
+          "matchValidation": {
+            "label": "Treffer prüfen",
+            "description": "Angemeldete Nutzer können prüfen, ob Scans der richtigen Karte zugeordnet wurden. Ihre Antworten werden gespeichert, um die Erkennung zu verbessern. Ausgeschaltet sind die Seite „Treffer prüfen“ und ihre Schaltfläche in der oberen Leiste ausgeblendet, und neue Antworten werden nicht gespeichert.",
+            "clear": "Gespeicherte Trefferprüfungen löschen",
+            "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      },
+      "visionWork": {
+        "heading": "Kartenerkennung",
+        "description": "Lege fest, wo die aufwendige Kartenerkennung läuft. Client nimmt die Last von diesem Server und verlagert sie auf den Computer, der Karten prüft oder scannt. Smartphones und die mobile App überlassen diese Arbeit immer dem Server.",
+        "locations": {
+          "client": "Client",
+          "server": "Server"
+        },
+        "kinds": {
+          "embedding": {
+            "label": "Bild-Embeddings",
+            "description": "Wo die automatische Prüfung das Bild-Embedding für jedes gespeicherte Scanfoto erzeugt. Client nutzt den Browser oder die Desktop-App auf einem Computer. Beim Scannen entstehen Embeddings immer auf dem scannenden Gerät."
+          },
+          "ocr": {
+            "label": "Kartentext lesen (OCR)",
+            "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client liest ihn im Browser oder in der Desktop-App auf einem Computer (die Desktop-App ist schneller); auf Telefonen liest immer der Server. Die ersten Scans nach dem Laden der Seite gehen noch an den Server, während die Textmodelle geladen werden."
+          }
+        }
       }
     }
   },

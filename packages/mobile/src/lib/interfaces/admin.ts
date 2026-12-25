@@ -8,14 +8,15 @@ export interface PlatformRole {
   isStaff: boolean;
 }
 
-export type AdminSectionGroup = "content" | "accounts" | "messages";
+export type AdminSectionGroup = "content" | "accounts" | "messages" | "system";
 
 export interface AdminSection {
-  key: "cards" | "users" | "plans" | "discord" | "sounds" | "deleted";
-  route: "/admin/cards" | "/admin/users" | "/admin/plans" | "/admin/discord" | "/admin/sounds" | "/admin/deleted";
+  key: "cards" | "users" | "plans" | "discord" | "sounds" | "deleted" | "reports" | "appSettings";
+  route: "/admin/cards" | "/admin/users" | "/admin/plans" | "/admin/discord" | "/admin/sounds" | "/admin/deleted" | "/admin/reports" | "/admin/app-settings";
   icon: IconName;
   group: AdminSectionGroup;
   requiresPlatformAdmin: boolean;
+  isStaffTool?: boolean;
 }
 
 export interface AdminGateProps {

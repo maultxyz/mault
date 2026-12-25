@@ -7,3 +7,4 @@ export const ANNOUNCEMENTS_STALE_MS = 60_000;
 export const ANNOUNCEMENTS_REFETCH_MS = 5 * 60_000;
 
 export const ALERT_BADGE_MAX = 9;
+export const DISMISSED_ALERT_IDS_MAX = 100;

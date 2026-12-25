@@ -29,6 +29,8 @@ import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabl
 import { useSettingsRegroupEnabled } from "@/features/settings/api/use-settings-regroup-enabled";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
+import { useCsvExportTemplatesEnabled } from "@/features/csv-export-templates/api/use-csv-export-templates-enabled";
+import { EXPORTS_SETTINGS_KEY } from "@/lib/constants/csv-export-templates";
 import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
 import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
@@ -98,16 +100,19 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const cards = useInfiniteQuery(ownedCardSearchQueryOptions(orgId, debouncedQuery, selectedGameKey, searchesCards));
   const isLedRulesEnabled = useLedRulesEnabled();
   const isSettingsRegroupEnabled = useSettingsRegroupEnabled();
+  const isExportsEnabled = useCsvExportTemplatesEnabled();
   const localResults = useMemo(
     () =>
       searchLocally(
         query,
         searchableCollections,
         locations.data ?? [],
-        settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled),
+        settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled).filter(
+          (section) => isExportsEnabled || section.key !== EXPORTS_SETTINGS_KEY,
+        ),
         (section) => t(`settings.sections.${section.key}.title`),
       ),
-    [query, searchableCollections, locations.data, t, isLedRulesEnabled, isSettingsRegroupEnabled],
+    [query, searchableCollections, locations.data, t, isLedRulesEnabled, isSettingsRegroupEnabled, isExportsEnabled],
   );
   const cardResults = searchesCards ? (cards.data?.pages.flatMap((page) => page.results) ?? []) : [];
   const catalogResults = searchesCatalog ? catalog.results : [];

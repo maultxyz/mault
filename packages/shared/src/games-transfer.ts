@@ -1,13 +1,8 @@
-import { downloadBlob } from "@/lib/download";
-import { buildFieldDefinition } from "@magic-vault/shared";
-import { GAMES_EXPORT_FORMAT_VERSION } from "@/lib/constants/games";
-import type { GamesImportPlan } from "@/lib/interfaces/games";
-import {
-  gamesExportSchema,
-  type ExportedGame,
-  type GamesExport,
-} from "@/schemas/games-export.schema";
-import type { Game, GameInput } from "@magic-vault/shared";
+import { GAMES_EXPORT_FORMAT_VERSION } from "./constants/games-transfer.constant";
+import { buildFieldDefinition } from "./game-field-definitions";
+import type { Game, GameInput } from "./interfaces/games.interface";
+import type { ExportedGame, GamesExport, GamesImportPlan } from "./interfaces/games-transfer.interface";
+import { gamesExportSchema } from "./schemas/games-transfer.schema";
 
 export function buildGamesExport(games: Game[]): GamesExport {
   return {
@@ -35,7 +30,7 @@ export function parseGamesExport(text: string): GamesExport {
   return gamesExportSchema.parse(JSON.parse(text));
 }
 
-export function toGameInput(game: ExportedGame): GameInput {
+export function gameInputFromExport(game: ExportedGame): GameInput {
   return {
     key: game.key,
     name: game.name,
@@ -60,9 +55,20 @@ export function planGamesImport(
   };
 }
 
-export function downloadGamesExport(data: GamesExport, fileSlug: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json",
-  });
-  downloadBlob(blob, `magic-vault-games-${fileSlug}.json`);
+export function serializeGamesExport(data: GamesExport): string {
+  return JSON.stringify(data, null, 2);
+}
+
+export function gamesExportFilename(fileSlug: string): string {
+  return `magic-vault-games-${fileSlug}.json`;
+}
+
+export function gamesMatchingSearch(games: Game[], search: string): Game[] {
+  const query = search.trim().toLowerCase();
+  if (!query) return games;
+  return games.filter(
+    (game) =>
+      game.name.toLowerCase().includes(query) ||
+      game.key.toLowerCase().includes(query),
+  );
 }

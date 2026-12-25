@@ -1526,6 +1526,14 @@
       "phoneSorterScanSpeedups": {
         "name": "Schnellere Sortierer-Scans am Handy",
         "description": "Handy-App mit Sortierer: aufnehmen, sobald die Karte still liegt, und eine Karte schon vor dem Lesen des Textes sortieren, wenn alle ähnlichen Treffer in dasselbe Fach gehören."
+      },
+      "mobileAccountTools": {
+        "name": "Konto- und Export-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: eigene CSV-Exportvorlagen erstellen und über den Organisationswechsler eine weitere Organisation anlegen. Die Handy-App bekommt außerdem die E-Mail-Bestätigung, das Ausblenden von Hinweisen in der Glocke und auf selbst gehosteten Servern Einladungslinks, das Aktivitätsprotokoll und persönliche API-Schlüssel. Exportvorlagen brauchen zusätzlich die Funktion für eigene CSV-Exporte."
+      },
+      "mobileStaffTools": {
+        "name": "Mitarbeiter-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Gastmeldungen und App-Einstellungen für Mitarbeiter. Die Handy-App zeigt außerdem Organisationen mit ihren Nutzern und gelöschten Elementen, aktive Scan-Sitzungen und kann Spiele suchen, importieren und exportieren."
       }
     },
     "rolloutAge": {

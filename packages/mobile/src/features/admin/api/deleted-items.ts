@@ -10,6 +10,7 @@ export const deletedItemsQueryOptions = (request: DeletedItemsRequest) =>
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ page: String(pageParam), limit: String(DELETED_ITEMS_PAGE_SIZE) });
       if (request.search) params.set("q", request.search);
+      if (request.orgId) params.set("orgId", request.orgId);
       if (request.type) params.set("type", request.type);
       return unwrap(apiGet<Result<PagedList<DeletedItem>>>(`/api/admin/deleted?${params}`));
     },

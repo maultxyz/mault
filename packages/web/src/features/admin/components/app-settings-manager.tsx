@@ -15,9 +15,8 @@ import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft
 import { DataSectionSwitches } from "@/features/admin/components/data-section-switches";
 import { VisionWorkLocationFields } from "@/features/admin/components/vision-work-location-fields";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { SHARE_LINK_LENGTH_OPTION_FIELDS } from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
-import { STORAGE_LOCATIONS_PER_ORG_MAX } from "@magic-vault/shared";
+import { SHARE_LINK_LENGTH_OPTION_FIELDS, STORAGE_LOCATIONS_PER_ORG_MAX } from "@magic-vault/shared";
 import { IconRestore } from "@tabler/icons-react";
 import { useId } from "react";
 import { Controller } from "react-hook-form";

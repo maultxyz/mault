@@ -21,6 +21,8 @@ import {
   updateName,
 } from "@/features/account/api/account";
 import { accountDeletionPlanQueryOptions } from "@/features/account/api/account-deletion";
+import { useNeedsEmailVerification } from "@/features/account/api/use-needs-email-verification";
+import { PersonalApiKeysSection } from "@/features/account/components/personal-api-keys-section";
 import { SignInMethodsSection } from "@/features/account/components/sign-in-methods-section";
 import { DiscordAccountSection } from "@/features/account/components/discord-account-section";
 import { describeUserAgent } from "@/features/account/lib/user-agent";
@@ -29,6 +31,7 @@ import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { signOutAndForgetPushDevice } from "@/features/push-notifications/lib/sign-out";
 import { getSessionToken, refreshOrganizations, useSession } from "@/lib/auth/session";
+import { VERIFY_EMAIL_PATHNAME } from "@/lib/constants/auth";
 import { AUTH_PROVIDER } from "@/lib/constants/config";
 import { formatShortDate } from "@/lib/dates";
 import type { AuthSessionRow } from "@/lib/interfaces/auth";
@@ -42,6 +45,7 @@ export default function ProfileScreen() {
   const queryClient = useQueryClient();
   const { user } = useSession();
   const isLocal = AUTH_PROVIDER === "local";
+  const needsEmailVerification = useNeedsEmailVerification();
   const { showToast } = useToast();
   const [hasNameSaveFailed, setHasNameSaveFailed] = useState(false);
   const setMessage = useCallback(
@@ -163,6 +167,14 @@ export default function ProfileScreen() {
           <SettingsSection title={t("account.profile.signInHeading")}>
             <ListGroup>
               <ListRow title={t("account.profile.email.heading")} value={user?.email ?? ""} />
+              {needsEmailVerification ? (
+                <ListRow
+                  icon="warning"
+                  title={t("account.verifyEmail.title")}
+                  subtitle={t("account.verifyEmail.notVerified")}
+                  onPress={() => router.push(VERIFY_EMAIL_PATHNAME)}
+                />
+              ) : null}
               <ListRow
                 icon="send"
                 title={t("account.profile.email.change")}
@@ -225,6 +237,8 @@ export default function ProfileScreen() {
           </SettingsSection>
         </>
       )}
+
+      <PersonalApiKeysSection />
 
       <DiscordAccountSection onMessage={setMessage} />
 

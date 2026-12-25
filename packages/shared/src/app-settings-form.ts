@@ -1,11 +1,15 @@
 import {
   MONITOR_LINK_EXPIRY_DAYS_MAX,
-  parseShareLinkLengthOptionsText,
   SHARE_LINK_HOURS_MAX,
   SHARE_LINK_LENGTH_OPTIONS_TEXT_JOINER,
-  type ShareLinkLengths,
-} from "@magic-vault/shared";
-import type { ShareLinkLengthsFormValues } from "@/schemas/share-link-lengths.schema";
+} from "./constants/share-link-lengths.constant";
+import type {
+  AdminAppSettings,
+  AppSettingsFormValues,
+  ShareLinkLengthsFormValues,
+} from "./interfaces/app-settings.interface";
+import type { ShareLinkLengths } from "./interfaces/share-link-lengths.interface";
+import { parseShareLinkLengthOptionsText } from "./share-link-lengths";
 
 export function shareLinkLengthsToFormValues(
   lengths: ShareLinkLengths,
@@ -35,5 +39,23 @@ export function shareLinkLengthsFromFormValues(
         values.monitorLinkExpiryDaysText,
         MONITOR_LINK_EXPIRY_DAYS_MAX,
       ) ?? [],
+  };
+}
+
+export function appSettingsToFormValues(settings: AdminAppSettings): AppSettingsFormValues {
+  return {
+    ...shareLinkLengthsToFormValues(settings.shareLinkLengths),
+    storageLocationsPerOrg: settings.limits.storageLocationsPerOrg,
+    dataSections: settings.dataSections,
+    visionWork: settings.visionWork,
+  };
+}
+
+export function appSettingsFromFormValues(values: AppSettingsFormValues): AdminAppSettings {
+  return {
+    shareLinkLengths: shareLinkLengthsFromFormValues(values),
+    limits: { storageLocationsPerOrg: values.storageLocationsPerOrg },
+    dataSections: values.dataSections,
+    visionWork: values.visionWork,
   };
 }

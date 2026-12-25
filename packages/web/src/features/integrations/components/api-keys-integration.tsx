@@ -28,7 +28,8 @@ import { StatsSyncConnectionSection } from "@/features/integrations/components/s
 import { StatsSyncKeySection } from "@/features/integrations/components/stats-sync-key-section";
 import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
-import { API_REFERENCE_URL, PUBLIC_API_DOCS_URL } from "@/lib/constants/links";
+import { API_REFERENCE_URL } from "@/lib/constants/links";
+import { PUBLIC_API_DOCS_URL } from "@magic-vault/shared";
 import {
   type OrgApiKey,
   orgApiKeyFormSchema,

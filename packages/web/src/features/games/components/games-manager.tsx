@@ -5,11 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { deleteGame, gamesQueryOptions } from "@/features/games/api/games";
-import type { Game } from "@magic-vault/shared";
-import {
-  buildGamesExport,
-  downloadGamesExport,
-} from "@/features/games/lib/games-export";
+import { downloadGamesExport } from "@/features/games/lib/download-games-export";
+import { gamesMatchingSearch, type Game } from "@magic-vault/shared";
 import {
   IconDownload,
   IconPencil,
@@ -27,7 +24,6 @@ import {
 } from "@/lib/constants/games";
 import { ListPagination } from "@/components/list-pagination";
 import { ListSearchInput } from "@/components/list-search-input";
-import { gamesMatchingSearch } from "@/features/games/lib/games-search";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { Link } from "react-router-dom";
 import { GamesTransferMenu } from "./games-transfer-menu";
@@ -119,7 +115,7 @@ export function GamesManager() {
                 size="icon"
                 variant="outline"
                 onClick={() =>
-                  downloadGamesExport(buildGamesExport([game]), game.key)
+                  downloadGamesExport([game], game.key)
                 }
                 aria-label={t("gamesManager.exportTitle")}
                 title={t("gamesManager.exportTitle")}

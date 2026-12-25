@@ -1,17 +1,16 @@
 import { appSettingsQueryOptions, saveAppSettings } from "@/features/admin/api/app-settings";
+import { billingKeys } from "@/features/billing/api/billing";
+import { requestWithToasts } from "@/lib/request-with-toasts";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  APP_SETTINGS_SECTION_FIELDS,
+  appSettingsFormSchema,
   appSettingsFromFormValues,
   appSettingsToFormValues,
-} from "@/features/admin/lib/app-settings-form";
-import { billingKeys } from "@/features/billing/api/billing";
-import { APP_SETTINGS_SECTION_FIELDS, EMPTY_APP_SETTINGS_FORM } from "@/lib/constants/admin";
-import type { AppSettingsSection } from "@/lib/interfaces/admin";
-import { requestWithToasts } from "@/lib/request-with-toasts";
-import {
-  appSettingsFormSchema,
+  EMPTY_APP_SETTINGS_FORM,
   type AppSettingsFormValues,
-} from "@/schemas/app-settings.schema";
-import { zodResolver } from "@hookform/resolvers/zod";
+  type AppSettingsSection,
+} from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";

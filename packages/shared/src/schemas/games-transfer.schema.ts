@@ -1,5 +1,6 @@
-import { GAME_FIELD_TYPES, GAME_KEY_PATTERN } from "@magic-vault/shared";
 import { z } from "zod";
+import { GAMES_EXPORT_FORMAT_VERSION } from "../constants/games-transfer.constant";
+import { GAME_FIELD_TYPES, GAME_KEY_PATTERN } from "../constants/games.constant";
 
 const exportedFieldSchema = z.object({
   field: z.string().trim().min(1),
@@ -28,7 +29,7 @@ const exportedGameSchema = z.object({
 });
 
 export const gamesExportSchema = z.object({
-  formatVersion: z.literal(1),
+  formatVersion: z.literal(GAMES_EXPORT_FORMAT_VERSION),
   games: z
     .array(exportedGameSchema)
     .min(1)
@@ -36,6 +37,3 @@ export const gamesExportSchema = z.object({
       (games) => new Set(games.map((g) => g.key)).size === games.length,
     ),
 });
-
-export type GamesExport = z.infer<typeof gamesExportSchema>;
-export type ExportedGame = GamesExport["games"][number];

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { organizationInviteFormSchema, type OrganizationInviteFormValues } from "@magic-vault/shared";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -12,8 +12,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
+import { SecretReveal } from "@/features/integrations/components/secret-reveal";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { inviteMember } from "@/features/org/api/organization";
+import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
 import { useDiscardChangesGuard } from "@/features/settings/lib/use-leave-guard";
 import { useActiveOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
@@ -34,15 +36,38 @@ export default function InviteMemberScreen() {
     defaultValues: { email: "", role: "member" },
   });
   const role = form.watch("role");
-  const { leaveWithoutGuard } = useDiscardChangesGuard(form.formState.isDirty);
+  const showsInviteLink = useMobileAccountToolsEnabled();
+  const [hasInviteLink, setHasInviteLink] = useState(false);
+  const { leaveWithoutGuard } = useDiscardChangesGuard(form.formState.isDirty && !hasInviteLink);
   const invite = useMutation({
     mutationFn: (values: OrganizationInviteFormValues) => inviteMember(orgId ?? "", values.email.trim(), values.role),
-    onSuccess: async () => {
+    onSuccess: async (inviteLink) => {
       await queryClient.invalidateQueries({ queryKey: ["organization", orgId] });
       await queryClient.invalidateQueries({ queryKey: billingQueryOptions(orgId).queryKey });
+      if (inviteLink && showsInviteLink) {
+        setHasInviteLink(true);
+        AccessibilityInfo.announceForAccessibility(t("settings.org.inviteLink.title"));
+        return;
+      }
       leaveWithoutGuard();
     },
   });
+
+  if (hasInviteLink && invite.data) {
+    return (
+      <SecretReveal
+        title={t("settings.org.inviteLink.title")}
+        subtitle={org?.name}
+        description={t(invite.data.emailSent ? "settings.org.inviteLink.descriptionEmailed" : "settings.org.inviteLink.description")}
+        secret={invite.data.inviteUrl}
+        copyLabel={t("settings.org.inviteLink.copy")}
+        copiedLabel={t("settings.org.inviteLink.copied")}
+        copyFailedLabel={t("settings.org.inviteLink.copyFailed")}
+        shareLabel={t("settings.org.inviteLink.share")}
+        doneLabel={t("common.done")}
+      />
+    );
+  }
 
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>

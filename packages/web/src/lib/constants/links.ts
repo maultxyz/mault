@@ -23,4 +23,3 @@ export const LOCAL_API_DOCS_URL = "http://localhost:5174";
 export const API_REFERENCE_URL: string | undefined =
   runtimeEnv("VITE_API_DOCS_URL") ||
   (import.meta.env.DEV ? LOCAL_API_DOCS_URL : undefined);
-export const PUBLIC_API_DOCS_URL = "https://mault.xyz/features#api";

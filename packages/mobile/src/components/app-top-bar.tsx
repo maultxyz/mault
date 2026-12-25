@@ -5,10 +5,12 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { getInitials } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
 import { InitialBadge } from "@/components/ui/initial-badge";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/ui/brand-icon";
+import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
 import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
@@ -61,7 +63,8 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const { user, organizations } = useSession();
   const userId = user?.id ?? null;
   const switchOrg = useSwitchOrg();
-  const canSwitchOrganization = organizations.length > 1;
+  const canCreateOrganization = useMobileAccountToolsEnabled();
+  const canSwitchOrganization = organizations.length > 1 || canCreateOrganization;
   const { data: myReservations = [] } = useQuery(myCardReservationsQueryOptions(userId));
   const reservationAlerts = myReservations.filter((reservation) => reservation.guestAlert !== null);
   const { data: outgoingTradeOffers = [] } = useQuery(outgoingTradeOffersQueryOptions(userId));
@@ -205,9 +208,22 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         selected={org ? [org.id] : []}
         onSelect={(organizationId) => {
           closeSheet();
-          switchOrg(organizationId);
+          if (organizationId !== org?.id) switchOrg(organizationId);
         }}
         onClose={closeSheet}
+        footer={
+          canCreateOrganization ? (
+            <Button
+              variant="secondary"
+              icon="plus"
+              label={t("home.organizationNew.title")}
+              onPress={() => {
+                closeSheet();
+                router.push("/organization-new");
+              }}
+            />
+          ) : undefined
+        }
       />
       <AlertsSheet
         visible={openSheet === "alerts"}

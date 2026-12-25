@@ -2,29 +2,17 @@ import {
   BROWSER_SYNC_PARALLEL,
   DELETED_ITEM_TYPES,
   SYNC_VECTORIZE_CONCURRENCY_MAX,
-  DEFAULT_APP_LIMITS,
-  DEFAULT_DATA_SECTIONS,
-  DEFAULT_VISION_WORK_LOCATIONS,
-  DEFAULT_SHARE_LINK_LENGTHS,
-  MONITOR_LINK_EXPIRY_DAYS_MAX,
-  MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  SHARE_LINK_HOUR_OPTIONS_MAX,
-  SHARE_LINK_HOURS_MAX,
   type AdminCacheOrgFormValues,
   type CustomShortLinkFormValues,
   type SyncState,
 } from "@magic-vault/shared";
-import { appSettingsToFormValues } from "@/features/admin/lib/app-settings-form";
 import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import { defaultFeatureFlagSettings, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
-import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type {
-  AppSettingsSection,
   DeletedItemTypeFilter,
   FeatureFlagRolloutFilter,
   FeatureFlagView,
-  ShareLinkLengthOptionField,
 } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
@@ -109,42 +97,6 @@ export const FEATURE_FLAG_ROLLOUT_FILTERS: FeatureFlagRolloutFilter[] = [
   ...FEATURE_FLAG_ROLLOUTS,
 ];
 export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
-export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
-  shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
-  limits: DEFAULT_APP_LIMITS,
-  dataSections: DEFAULT_DATA_SECTIONS,
-  visionWork: DEFAULT_VISION_WORK_LOCATIONS,
-});
-export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
-  {
-    name: "tradeLinkHoursText",
-    copyKey: "tradeLinkHours",
-    maxValue: SHARE_LINK_HOURS_MAX,
-    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
-  },
-  {
-    name: "restrictedShareLinkHoursText",
-    copyKey: "restrictedShareLinkHours",
-    maxValue: SHARE_LINK_HOURS_MAX,
-    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
-  },
-  {
-    name: "monitorLinkExpiryDaysText",
-    copyKey: "monitorLinkExpiryDays",
-    maxValue: MONITOR_LINK_EXPIRY_DAYS_MAX,
-    maxOptions: MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  },
-];
-export const APP_SETTINGS_SECTION_FIELDS: Record<
-  AppSettingsSection,
-  readonly (keyof AppSettingsFormValues)[]
-> = {
-  shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
-  limits: ["storageLocationsPerOrg"],
-  dataSections: ["dataSections"],
-  visionWork: ["visionWork"],
-};
-
 export const ADMIN_SECTION_GROUPS = ["content", "accounts", "messages", "system"] as const;
 
 export const ADMIN_CARDS_GROUP_IDS = {
@@ -210,6 +162,7 @@ export const ADMIN_SECTIONS = [
     group: "accounts",
     adminOnly: false,
     showsOnMobile: false,
+    mobileFeatureFlag: "mobileStaffTools",
   },
   {
     path: "discord",
@@ -264,6 +217,7 @@ export const ADMIN_SECTIONS = [
     group: "system",
     adminOnly: true,
     showsOnMobile: false,
+    mobileFeatureFlag: "mobileStaffTools",
   },
   {
     path: "hardware",

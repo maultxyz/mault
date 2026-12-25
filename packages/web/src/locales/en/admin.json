@@ -1526,6 +1526,14 @@
       "phoneSorterScanSpeedups": {
         "name": "Faster phone sorter scans",
         "description": "Phone app with a sorter: capture as soon as the card holds still, and route a card before its text is read when every close match goes to the same bin."
+      },
+      "mobileAccountTools": {
+        "name": "Phone account and export tools",
+        "description": "Phone app and mobile web: build custom CSV export templates and create another organization from the organization switcher. The phone app also gets email verification, dismissing notices in the bell, and, on self-hosted servers, invite links, the activity log and personal API keys. Export templates also need Custom CSV exports on."
+      },
+      "mobileStaffTools": {
+        "name": "Phone staff tools",
+        "description": "Phone app and mobile web: guest reports and app settings for staff. The phone app also gets browsing organizations with their users and deleted items, active scan sessions, and searching, importing and exporting games."
       }
     },
     "rolloutAge": {

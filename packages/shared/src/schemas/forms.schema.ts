@@ -7,6 +7,7 @@ import {
   FEEDER_TEST_MIN_CARD_COUNT,
 } from "../constants/feeder-test.constant";
 import {
+  EMAIL_VERIFICATION_CODE_LENGTH,
   ORGANIZATION_NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   WEBHOOK_FORM_URL_PATTERN,
@@ -582,3 +583,18 @@ export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
       ? z.string().min(1, formValidationMessage("currentPasswordRequired"))
       : z.string(),
   });
+
+export const personalApiKeyFormSchema = z.object({
+  name: z.string().trim().min(1, formValidationMessage("nameRequired")),
+});
+
+export const verifyEmailFormSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .length(
+      EMAIL_VERIFICATION_CODE_LENGTH,
+      formValidationMessage("verificationCodeLength", { length: EMAIL_VERIFICATION_CODE_LENGTH }),
+    )
+    .regex(/^\d+$/, formValidationMessage("verificationCodeNumeric")),
+});

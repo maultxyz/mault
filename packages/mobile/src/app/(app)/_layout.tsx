@@ -107,6 +107,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/invite-member" options={sheetOptions} />
           <Stack.Screen name="settings/webhook-edit" options={sheetOptions} />
           <Stack.Screen name="settings/api-key-new" options={sheetOptions} />
+          <Stack.Screen name="settings/personal-api-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-link" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-setup" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-rename" options={sheetOptions} />
@@ -122,6 +123,7 @@ export default function AppLayout() {
           <Stack.Screen name="sent-trade-offer/[guid]" options={sheetOptions} />
           <Stack.Screen name="settings/delete-account" />
           <Stack.Screen name="organization-new" />
+          <Stack.Screen name="verify-email" />
           <Stack.Screen name="setup-guide" options={{ gestureEnabled: false }} />
           <Stack.Screen name="storage-pick-list" />
           <Stack.Screen name="business/index" />

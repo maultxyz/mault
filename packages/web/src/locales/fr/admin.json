@@ -1526,6 +1526,14 @@
       "phoneSorterScanSpeedups": {
         "name": "Scans au trieur plus rapides sur téléphone",
         "description": "Application mobile avec un trieur : capturer dès que la carte est immobile, et trier une carte avant la lecture de son texte quand toutes les correspondances proches vont dans le même bac."
+      },
+      "mobileAccountTools": {
+        "name": "Outils de compte et d'export sur téléphone",
+        "description": "Application et web mobile : créer des modèles d'export CSV et une nouvelle organisation depuis le sélecteur d'organisation. L'application permet aussi de vérifier l'adresse e-mail, de masquer les avis de la cloche et, sur les serveurs auto-hébergés, d'utiliser les liens d'invitation, le journal d'activité et les clés API personnelles. Les modèles d'export demandent aussi la fonction d'exports CSV personnalisés."
+      },
+      "mobileStaffTools": {
+        "name": "Outils de l'équipe sur téléphone",
+        "description": "Application et web mobile : signalements d'invités et réglages de l'application pour l'équipe. L'application permet aussi de parcourir les organisations avec leurs utilisateurs et éléments supprimés, de voir les sessions de scan actives, et de rechercher, importer et exporter des jeux."
       }
     },
     "rolloutAge": {

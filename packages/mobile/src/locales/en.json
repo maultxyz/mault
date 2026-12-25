@@ -733,7 +733,43 @@
     "manageSection": "Manage",
     "privacyPolicy": "Privacy policy",
     "termsOfUse": "Terms of use",
-    "opensInBrowser": "Opens in your browser"
+    "opensInBrowser": "Opens in your browser",
+    "verifyEmail": {
+      "title": "Verify your email",
+      "description": "Request a 6-digit code for {{email}}, then enter it here.",
+      "banner": "Your email address ({{email}}) isn't verified yet.",
+      "notVerified": "Not verified yet. Get a code by email.",
+      "send": "Email me a code",
+      "resend": "Resend code",
+      "sent": "Code sent to {{email}}",
+      "sendFailed": "Couldn't send verification code",
+      "codeLabel": "Verification code",
+      "submit": "Verify email",
+      "verified": "Email verified",
+      "invalidCode": "Invalid or expired code"
+    },
+    "personalApiKeys": {
+      "heading": "API keys",
+      "description": "Personal keys for scripting or automating access to Mault's API.",
+      "create": "New key",
+      "createTitle": "Create API key",
+      "createDescription": "Give it a name so you can recognize it later.",
+      "createFailed": "Couldn't create key",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. import script",
+      "revealTitle": "Copy your new key",
+      "revealDescription": "This is the only time you'll see the full key. Store it somewhere safe.",
+      "revealDone": "Done",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Couldn't copy to clipboard",
+      "revoke": "Revoke",
+      "revokeConfirmTitle": "Revoke this key?",
+      "revokeConfirmDescription": "Anything using this key will immediately lose access.",
+      "revokeFailed": "Couldn't revoke key",
+      "loadFailed": "Couldn't load API keys",
+      "expires": "expires {{date}}",
+      "noExpiry": "no expiry"
+    }
   },
   "sorterWifi": {
     "title": "Wi-Fi remote access",
@@ -1628,7 +1664,8 @@
       "description": "This is your organization: the home for your collections, sorters and settings. Use your own name or your shop's. You can invite others later.",
       "nameLabel": "Name",
       "submit": "Continue",
-      "failed": "Couldn't create the organization. Try again."
+      "failed": "Couldn't create the organization. Try again.",
+      "startsLocked": "You're already in an organization that isn't on the Business plan. A new organization starts on the Free plan, and you can use only one organization that isn't on Business, so the new one will be locked for you."
     },
     "priceUpdates": {
       "title_one": "{{count}} listed card needs a new price",
@@ -3642,6 +3679,10 @@
       "sorter": {
         "title": "Sorter",
         "description": "Lights, update pauses and Raspberry Pis"
+      },
+      "exports": {
+        "title": "CSV exports",
+        "description": "CSV templates for your own columns"
       }
     },
     "appearance": {
@@ -3826,6 +3867,21 @@
         "membershipLimitDescription_other": "You can be in {{count}} organizations outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organizations, so it stays locked for you. Leaving one of your other organizations also unlocks it.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
+      },
+      "inviteLink": {
+        "title": "Share this invite link",
+        "description": "This wasn't emailed automatically. Send it to them yourself. You won't see it again after closing this.",
+        "descriptionEmailed": "We've also emailed this to them, but here's the link too just in case. You won't see it again after closing this.",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "copyFailed": "Couldn't copy the link",
+        "share": "Share link"
+      },
+      "inviteExpires": "Expires {{date}}",
+      "activityLog": {
+        "title": "Activity log",
+        "description": "Recent activity for this organization: sign-ins, membership changes, API key use.",
+        "empty": "No activity yet."
       }
     },
     "billing": {
@@ -3907,7 +3963,8 @@
       "copy": "Copy key",
       "copied": "API key copied.",
       "copyFailed": "Couldn't copy the API key.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "docs": "API documentation"
     },
     "webhooks": {
       "heading": "Webhooks",
@@ -5014,6 +5071,68 @@
       "lookingFor": "Looking for",
       "domains": "Domains and shop photo",
       "guests": "Guests"
+    },
+    "csvExports": {
+      "list": {
+        "description": "Each template belongs to one game and shows up in the export menus of that game's collections and storage locations, on the web and in the mobile app.",
+        "add": "New template",
+        "emptyTitle": "No export templates yet",
+        "emptyDescription": "Create one to export exactly the columns your spreadsheet or store needs.",
+        "delete": "Delete {{name}}",
+        "deleteTitle": "Delete this export template?",
+        "deleteDescription": "{{name}} will no longer show up in export menus.",
+        "deleteFailed": "Couldn't delete the export template.",
+        "planLocked": "Custom CSV exports aren't included in your plan. Templates you already made keep working.",
+        "moreColumns_one": "and {{count}} more",
+        "moreColumns_other": "and {{count}} more",
+        "deleteButton": "Remove"
+      },
+      "dialog": {
+        "addTitle": "New export template",
+        "editTitle": "Edit export template",
+        "description": "Choose the columns of the CSV file in the order they should appear. Leave a header empty to use the one shown.",
+        "name": "Name",
+        "game": "Game",
+        "gameLocked": "A template's game can't be changed.",
+        "marketplace": "Marketplace",
+        "marketplaceNone": "None",
+        "marketplaceDescription": "When you export with this template, this marketplace is suggested for marking the cards as listed.",
+        "columnsHeading": "Columns",
+        "headerFor": "Header for {{column}}",
+        "moveUp": "Move {{column}} up",
+        "moveDown": "Move {{column}} down",
+        "remove": "Remove {{column}}",
+        "addColumn": "Add a column",
+        "columnsFull": "No more columns can be added",
+        "copyColumnsGroup": "Card and copy",
+        "fieldColumnsGroup": "{{game}} fields",
+        "saveFailed": "Couldn't save the export template."
+      },
+      "editor": {
+        "columnsDescription": "The first column is at the top. Tap a column to change its header or remove it.",
+        "headerValue": "Column header: {{header}}",
+        "editColumn": "Opens the header field and the remove button",
+        "closeColumn": "Closes this column",
+        "moved": "{{column}} moved to position {{position}} of {{count}}",
+        "searchColumns": "Search columns"
+      },
+      "copyColumns": {
+        "quantity": "Quantity",
+        "name": "Card name",
+        "setCode": "Set code",
+        "setName": "Set name",
+        "collectorNumber": "Collector number",
+        "rarity": "Rarity",
+        "finish": "Finish",
+        "foil": "Foil (True or False)",
+        "condition": "Condition",
+        "language": "Language",
+        "stamp": "Stamp",
+        "price": "Market price (your price source)",
+        "storageLocation": "Storage location",
+        "binNumber": "Bin number (only when copies aren't combined)",
+        "cardId": "Card ID"
+      }
     }
   },
   "binCorrection": {
@@ -5223,7 +5342,9 @@
     "firmwareMissing": "Your sorter's firmware doesn't report a version and can't be used to scan. Re-upload the latest firmware/main/main.ino to enable scanning.",
     "refresh": "Refresh notifications",
     "refreshed": "Notifications refreshed",
-    "refreshFailed": "Couldn't refresh notifications"
+    "refreshFailed": "Couldn't refresh notifications",
+    "dismissAlert": "Dismiss: {{message}}",
+    "dismissed": "Notice dismissed"
   },
   "phoneCamera": {
     "title": "Use Phone as Camera",
@@ -5547,7 +5668,8 @@
     "groups": {
       "content": "Cards and sounds",
       "accounts": "Accounts",
-      "messages": "Messages and links"
+      "messages": "Messages and links",
+      "system": "System"
     },
     "sections": {
       "cards": {
@@ -5573,6 +5695,14 @@
       "deleted": {
         "title": "Deleted items",
         "subtitle": "Restore deleted items"
+      },
+      "reports": {
+        "title": "Guest reports",
+        "subtitle": "Review reports about trade and reservation guests"
+      },
+      "appSettings": {
+        "title": "App settings",
+        "subtitle": "Share link lengths, limits and stored data"
       }
     },
     "deleted": {
@@ -5613,7 +5743,8 @@
       "restoreItem": "Restore {{name}}",
       "loadError": "Couldn't load deleted items",
       "noMatches": "No deleted items match",
-      "loadingMore": "Loading more deleted items"
+      "loadingMore": "Loading more deleted items",
+      "organizationDescription": "Items deleted in {{name}}. Restoring puts an item back exactly as it was."
     },
     "users": {
       "subtitle": "Look up accounts and review impersonation sessions.",
@@ -5627,6 +5758,7 @@
       "adminBadge": "Admin",
       "moderatorBadge": "Moderator",
       "tabs": {
+        "organizations": "Organizations",
         "search": "Users",
         "audit": "Audit log"
       },
@@ -5968,7 +6100,29 @@
         "deleteFailed": "Failed to delete game",
         "deleteTitle": "Delete game",
         "deleteDescription": "Delete \"{{name}}\"? Collections using this game will keep their scanned cards, but no new cards can be matched against it.",
-        "deleteButton": "Delete"
+        "deleteButton": "Delete",
+        "searchPlaceholder": "Search games",
+        "noSearchMatches": "No games match \"{{search}}\"",
+        "transfer": {
+          "import": "Import from file",
+          "importing": "Importing…",
+          "exportAll": "Export all games",
+          "exportOne": "Export {{name}}",
+          "exportFailed": "Couldn't export the games",
+          "confirmTitle": "Overwrite existing games?",
+          "invalid": "That isn't a valid games file",
+          "importFailed": "Couldn't import the games",
+          "confirmDescription_one": "This file replaces the settings and field definitions of {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
+          "confirmCreates_one": "It also adds {{names}}.",
+          "confirm_one": "Import game",
+          "imported_one": "Imported {{count}} game",
+          "partiallyImported_one": "Imported {{count}} game, {{failed}} failed",
+          "confirmDescription_other": "This file replaces the settings and field definitions of {{count}} games: {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
+          "confirmCreates_other": "It also adds {{count}} new games: {{names}}.",
+          "confirm_other": "Import {{count}} games",
+          "imported_other": "Imported {{count}} games",
+          "partiallyImported_other": "Imported {{count}} games, {{failed}} failed"
+        }
       },
       "gameForm": {
         "newTitle": "New game",
@@ -6191,6 +6345,166 @@
         "wrapped": "Wrapped your last scan. Open the Scan tab to unwrap it.",
         "scanFirst": "Scan a new card on the Scan tab first.",
         "noHoliday": "No holiday reveal is active. Pick a holiday under Seasonal theme in Account to preview its reveal."
+      }
+    },
+    "reports": {
+      "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
+      "status": {
+        "open": "Open",
+        "resolved": "Resolved"
+      },
+      "empty": {
+        "open": "No open reports",
+        "resolved": "No resolved reports"
+      },
+      "loadFailed": "Couldn't load reports",
+      "organization": "Organization",
+      "contact": "Contact",
+      "note": "Their note",
+      "details": "Report details",
+      "reportedOn": "Reported",
+      "resolvedOn": "Resolved",
+      "resolve": "Mark resolved",
+      "resolveFor": "Mark the report about {{name}} resolved",
+      "resolved": "Report marked resolved",
+      "resolveFailed": "Couldn't mark the report resolved",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Harassment or threats",
+        "offensive": "Offensive or inappropriate",
+        "scam": "Scam or fraud",
+        "other": "Something else"
+      },
+      "sources": {
+        "tradeOffer": "Trade offer",
+        "cardReservationRequest": "Reservation"
+      }
+    },
+    "scanSessions": {
+      "title": "Active scan sessions",
+      "empty": "Nobody is scanning right now",
+      "emptyDescription": "Sessions appear here while a collection is locked for scanning.",
+      "scans_one": "{{count}} scan",
+      "scans_other": "{{count}} scans",
+      "collectionWithGame": "{{collection}} · {{game}}",
+      "unknownCollection": "Unknown collection",
+      "timing": "Started {{started}}, last activity {{lastActivity}}",
+      "loadFailed": "Couldn't load active scan sessions.",
+      "entrySubtitle": "Who is scanning right now"
+    },
+    "organizations": {
+      "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
+      "searchPlaceholder": "Search organizations or members...",
+      "loadFailed": "Couldn't load organizations.",
+      "empty": "No organizations found",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "limitNote": "Showing the first {{count}} organizations. Search to narrow the list.",
+      "usersLoadFailed": "Couldn't load this organization's users.",
+      "platform": "Platform",
+      "platformDetail": "Items that belong to no organization, such as games and announcements",
+      "users": "Users"
+    },
+    "appSettings": {
+      "restoreDefaults": "Restore defaults",
+      "restoreDefaultsFor": "Restore defaults for {{section}}",
+      "saveFailed": "Couldn't save the app settings.",
+      "shareLinkLengths": {
+        "heading": "Share link lengths",
+        "description": "How long new monitor and trade links last. A shorter length also cuts links that are already shared. A longer one applies to links made after you save.",
+        "fields": {
+          "tradeLinkHours": {
+            "label": "Trade link choices (hours)",
+            "description": "The lengths people can pick for trade links, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+          },
+          "restrictedShareLinkHours": {
+            "label": "Short view link choices (hours)",
+            "description": "The lengths plans without longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+          },
+          "monitorLinkExpiryDays": {
+            "label": "View link choices (days)",
+            "description": "The lengths plans with longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
+          }
+        }
+      },
+      "limits": {
+        "heading": "Limits",
+        "description": "Caps that apply to every organization. Lowering a limit never removes anything: organizations already over it just can't add more.",
+        "fields": {
+          "storageLocationsPerOrg": {
+            "label": "Storage locations per organization",
+            "description": "How many storage locations one organization can have. Up to {{max}}."
+          }
+        }
+      },
+      "dataSections": {
+        "heading": "Data and storage",
+        "description": "Turn off parts of the app this server doesn't need, so less is saved to the database. Useful on small database plans such as the Neon free tier. Turning a section off stops it saving new data and hides it on the web and in the mobile app. Data already saved stays until you delete it.",
+        "clearStarted": "Deleting the stored data. This runs in the background and can take a few minutes.",
+        "clearFailed": "Couldn't start deleting the stored data.",
+        "clearConfirmLabel": "Delete",
+        "sections": {
+          "scanPhotos": {
+            "label": "Scan photos",
+            "description": "Keeps the camera photo of every scanned card, front and back, for reviewing scans. Without object storage these photos are saved in the database and take up the most space. When off, cards show their catalog image and unmatched scans have no photo.",
+            "clear": "Delete stored scan photos",
+            "clearConfirm": "Every saved scan photo is deleted, including photos of unmatched scans. This can't be undone."
+          },
+          "scanDiagnostics": {
+            "label": "Scan diagnostics",
+            "description": "Keeps the technical details of how each card was identified, used to troubleshoot matching. When off, new scans have no diagnostics.",
+            "clear": "Delete stored scan diagnostics",
+            "clearConfirm": "Diagnostics are removed from every saved scan. This can't be undone."
+          },
+          "changeHistory": {
+            "label": "Change history",
+            "description": "Keeps a log of changes to cards, presets, calibration and business activity, with history views and rollbacks. When off, history views, card activity and the staff report are hidden. Price changes from repricing are still kept so a reprice can be undone.",
+            "clear": "Delete stored change history",
+            "clearConfirm": "The change history of every organization is deleted, except price changes from repricing. This can't be undone."
+          },
+          "priceHistory": {
+            "label": "Price history",
+            "description": "Records each card's market price every day for price charts and price movement. When off, price charts are hidden and current prices still update.",
+            "clear": "Delete stored price history",
+            "clearConfirm": "Every recorded daily price is deleted. Current prices are kept. This can't be undone."
+          },
+          "scanStats": {
+            "label": "Scan statistics",
+            "description": "Keeps one record per scan for the staff report, leaderboards and admin metrics. When off, the staff report is hidden. Scan limits keep working.",
+            "clear": "Delete stored scan statistics",
+            "clearConfirm": "Every per-scan record is deleted, so leaderboards and admin metrics start over. This can't be undone."
+          },
+          "restorableDeletes": {
+            "label": "Restorable deletes",
+            "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
+            "clear": "Remove deleted items now",
+            "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
+          },
+          "matchValidation": {
+            "label": "Match validation",
+            "description": "Lets signed-in users check whether scans were matched to the right card, and keeps their answers to improve matching. When off, the Validate matches page and its top bar button are hidden and no new answers are saved.",
+            "clear": "Delete stored match checks",
+            "clearConfirm": "Every saved match check is deleted, and scan photos kept only for match checks are removed. This can't be undone."
+          }
+        }
+      },
+      "visionWork": {
+        "heading": "Card recognition",
+        "description": "Choose where the heavy card recognition work runs. Client moves the load off this server and onto the computer that is checking or scanning cards. Phones and the mobile app always leave this work to the server.",
+        "locations": {
+          "client": "Client",
+          "server": "Server"
+        },
+        "kinds": {
+          "embedding": {
+            "label": "Image embeddings",
+            "description": "Where auto-check makes the image embedding for each stored scan photo. Client uses the browser or desktop app on a computer. Scanning always makes embeddings on the scanning device."
+          },
+          "ocr": {
+            "label": "Card text reading (OCR)",
+            "description": "Where card text is read during scanning and auto-check. Client reads it in the browser or desktop app on a computer (the desktop app is faster); phones always leave it to the server. The first scans after a page load still go to the server while the text models download."
+          }
+        }
       }
     }
   },

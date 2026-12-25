@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Alert } from "react-native";
+import { Alert, Linking } from "react-native";
 import type { OrgApiKey } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,11 @@ import { ListRow } from "@/components/ui/list-row";
 import { apiKeysQueryOptions, revokeApiKey } from "@/features/integrations/api/api-keys";
 import { ManapoolSettingsSection } from "@/features/integrations/components/manapool-settings-section";
 import { StatsSyncSettingsSection } from "@/features/integrations/components/stats-sync-settings-section";
+import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { useActiveOrg } from "@/hooks/use-org";
+import { PUBLIC_API_DOCS_URL } from "@magic-vault/shared";
 import { formatShortDate } from "@/lib/dates";
 
 export default function ApiKeysSettingsScreen() {
@@ -24,6 +26,7 @@ export default function ApiKeysSettingsScreen() {
   const orgId = org?.id ?? null;
   const keys = useQuery(apiKeysQueryOptions(orgId));
   const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const hasAccountTools = useMobileAccountToolsEnabled();
   const locked = billing?.apiAccess === false;
   const canManage = keys.data?.canManage ?? false;
   const canCreate = canManage && !locked;
@@ -89,6 +92,16 @@ export default function ApiKeysSettingsScreen() {
           {canCreate ? (
             <ListRow icon="plus" title={t("settings.apiKeys.create")} onPress={() => router.push("/settings/api-key-new")} />
           ) : null}
+        </ListGroup>
+      ) : null}
+      {hasAccountTools ? (
+        <ListGroup>
+          <ListRow
+            icon="external"
+            title={t("settings.apiKeys.docs")}
+            accessibilityHint={t("account.opensInBrowser")}
+            onPress={() => void Linking.openURL(PUBLIC_API_DOCS_URL)}
+          />
         </ListGroup>
       ) : null}
       <ManapoolSettingsSection />

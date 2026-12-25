@@ -1,5 +1,4 @@
 import type {
-  CsvExportColumnSource,
   CsvExportTemplate,
   CsvExportTemplateFormValues,
   ExportAdapter,
@@ -12,13 +11,6 @@ export interface CsvExportTemplateDialogProps {
   onOpenChange: (open: boolean) => void;
   template: CsvExportTemplate | null;
   games: Game[];
-}
-
-export interface CsvExportColumnOption {
-  source: CsvExportColumnSource;
-  key: string;
-  label: string;
-  defaultHeader: string;
 }
 
 export interface CsvExportColumnEditorProps {

@@ -14,17 +14,15 @@ import {
   gamesQueryOptions,
   updateGame,
 } from "@/features/games/api/games";
+import { downloadGamesExport } from "@/features/games/lib/download-games-export";
+import type { GamesTransferMenuProps } from "@/lib/interfaces/games";
 import {
-  buildGamesExport,
-  downloadGamesExport,
+  ALL_GAMES_EXPORT_FILE_SLUG,
+  gameInputFromExport,
   parseGamesExport,
   planGamesImport,
-  toGameInput,
-} from "@/features/games/lib/games-export";
-import type {
-  GamesImportPlan,
-  GamesTransferMenuProps,
-} from "@/lib/interfaces/games";
+  type GamesImportPlan,
+} from "@magic-vault/shared";
 import { toast } from "@/lib/toast";
 import {
   IconChevronDown,
@@ -49,11 +47,11 @@ export function GamesTransferMenu({ games }: GamesTransferMenuProps) {
     let failed = 0;
     try {
       for (const game of plan.creates) {
-        const result = await createGame(toGameInput(game)).catch(() => null);
+        const result = await createGame(gameInputFromExport(game)).catch(() => null);
         if (!result?.success) failed++;
       }
       for (const { guid, game } of plan.updates) {
-        const result = await updateGame(guid, toGameInput(game)).catch(
+        const result = await updateGame(guid, gameInputFromExport(game)).catch(
           () => null,
         );
         if (!result?.success) failed++;
@@ -120,7 +118,7 @@ export function GamesTransferMenu({ games }: GamesTransferMenuProps) {
         <DropdownMenuContent align="end">
           <DropdownMenuItem
             disabled={games.length === 0}
-            onClick={() => downloadGamesExport(buildGamesExport(games), "all")}
+            onClick={() => downloadGamesExport(games, ALL_GAMES_EXPORT_FILE_SLUG)}
           >
             <IconDownload />
             {t("gamesTransfer.exportAll")}
