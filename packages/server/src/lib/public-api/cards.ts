@@ -1,7 +1,8 @@
-import { cardPriceFor, toCardCondition, type ApiScannedCard } from "@magic-vault/shared";
+import { cardPriceFor, toCardCondition, type ApiScannedCard, type PlayingCard } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { cardPricesJoinSql, isInPricedLanguageSql } from "../card-price-sql";
+import { allLanguagesPricesOf } from "../card-search/all-languages-prices";
 import { ADAPTERS_BY_GAME_KEY } from "../card-search/resolve";
 import { purchaseLinksForProduct } from "../card-search/purchase-links";
 import { cardCatalogJoinSql } from "../card-catalog-sql";
@@ -108,8 +109,8 @@ function toNumberOrNull(value: number | string | null): number | null {
   return value === null ? null : Number(value);
 }
 
-function formatPrice(value: number | string | null): string | null {
-  if (value === null) return null;
+function formatPrice(value: number | string | null | undefined): string | null {
+  if (value == null) return null;
   const price = Number(value);
   return Number.isFinite(price) ? price.toFixed(2) : null;
 }
@@ -135,16 +136,15 @@ function marketplaceProducts(row: PublicApiCardRow): MarketplaceProducts {
 }
 
 function copyPrices(row: PublicApiCardRow): ApiScannedCard["prices"] {
-  if (row.is_in_priced_language === false) {
-    return { usd: null, usd_foil: null, eur: null, eur_foil: null };
-  }
-  const card = {
+  const storedCard = {
     ...row.stored_price_details,
     price: toNumberOrNull(row.price_usd),
     priceFoil: toNumberOrNull(row.price_usd_foil),
     priceEur: toNumberOrNull(row.price_eur),
     priceEurFoil: toNumberOrNull(row.price_eur_foil),
   };
+  const card: Partial<PlayingCard> =
+    row.is_in_priced_language === false ? allLanguagesPricesOf(storedCard) : storedCard;
   const finish = { isFoil: row.is_foil === true, foilType: row.foil_type, stamp: row.stamp };
   const usd = cardPriceFor(card, finish, "tcgplayer");
   const eur = cardPriceFor(card, finish, "cardmarket");

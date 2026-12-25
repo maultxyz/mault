@@ -6,6 +6,7 @@ import {
   PRICE_SOURCE_FIELDS,
   type ConditionMultipliers,
   type OrgPricing,
+  type PriceSource,
 } from "@magic-vault/shared";
 import { sql, type AnyColumn, type SQL } from "drizzle-orm";
 import {
@@ -15,9 +16,12 @@ import {
   games,
 } from "../db/schema";
 import {
+  ALL_LANGUAGES_PRICE_DETAIL_KEYS,
+  ALL_LANGUAGES_PRICE_KEYS,
   CARD_PRICE_COLUMNS,
   COLLECTION_CARD_SQL_COLUMNS,
   INVENTORY_PRICE_DETAIL_KEYS,
+  PRICE_SOURCE_FOR_ALL_LANGUAGES,
   SAVED_CARD_PRICE_KEYS,
   STORED_SCANNED_PRICE_ALIAS,
 } from "./constants/card-prices";
@@ -70,6 +74,16 @@ export function isInPricedLanguageSql(
   return sql<boolean>`(${language} IS NULL OR lower(${language}) = lower(${sql.raw(cardPricesAlias)}.lang))`;
 }
 
+function appliesToCopyLanguageSql(
+  source: PriceSource,
+  cardPricesAlias: string,
+  cols: Pick<ScannedCardSqlColumns, "language">,
+): SQL<boolean> {
+  return source === PRICE_SOURCE_FOR_ALL_LANGUAGES
+    ? sql<boolean>`true`
+    : isInPricedLanguageSql(cardPricesAlias, cols);
+}
+
 export function priceRulesKeySql(cardPricesAlias: string): SQL<string | null> {
   return sql<string | null>`('rules' || ${sql.raw(cardPricesAlias)}.rules_version)`;
 }
@@ -85,9 +99,10 @@ export function hasNewPriceRulesSql(collectionCardId: SQL, cardPricesAlias: stri
 export function mainPriceAppliesSql(
   cardPricesAlias: string,
   cols: CardFinishSqlColumns,
+  source: PriceSource,
 ): SQL<boolean> {
   const details = sql.raw(`${cardPricesAlias}.details`);
-  return sql<boolean>`(${isInPricedLanguageSql(cardPricesAlias, cols)} AND ${cols.stamp} IS NULL AND (
+  return sql<boolean>`(${appliesToCopyLanguageSql(source, cardPricesAlias, cols)} AND ${cols.stamp} IS NULL AND (
     ${cols.isFoil} IS NOT TRUE
     OR CASE WHEN ${isFoilTypeUnspecifiedSql(cols)}
       THEN COALESCE(${details} ->> 'hasSeveralFoilTypes', 'false') <> 'true'
@@ -105,13 +120,13 @@ function scannedPriceFrom(
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const details = sql.raw(`${cardPricesAlias}.details`);
-  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
+  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols, pricing.source)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
   const stampPrice =
     pricing.source === "tcgplayer"
       ? sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`
       : sql`NULL::float8`;
   const exactPrice = includesFinishAndStampPrices
-    ? sql`CASE WHEN NOT ${isInPricedLanguageSql(cardPricesAlias, cols)} THEN NULL
+    ? sql`CASE WHEN NOT ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)} THEN NULL
         WHEN ${cols.stamp} IS NOT NULL THEN ${stampPrice}
         WHEN ${cols.isFoil} THEN COALESCE(${finishPriceSql(details, cols, fields.priceFoil)}, ${mainPrice})
         ELSE ${mainPrice} END`
@@ -224,8 +239,26 @@ export function joinedCardPricesJsonSql(cardPricesAlias = "cp"): SQL {
     ) || COALESCE(${cp}.details, '{}'::jsonb))`;
 }
 
-function cardPricesAtScanJsonSql(savedCard: SQL): SQL {
-  const pairs = CARD_PRICE_AT_SCAN_KEYS.map(
+function allLanguagesPricesJsonSql(cardPricesAlias: string): SQL {
+  const cp = sql.raw(cardPricesAlias);
+  const pairs = [
+    ...ALL_LANGUAGES_PRICE_KEYS.map(
+      (key) => sql`${key}::text, ${cp}.${sql.raw(CARD_PRICE_COLUMNS[key])}`,
+    ),
+    ...ALL_LANGUAGES_PRICE_DETAIL_KEYS.map((key) => sql`${key}::text, ${cp}.details -> ${key}::text`),
+  ];
+  return sql`jsonb_strip_nulls(jsonb_build_object(${sql.join(pairs, sql`, `)}, 'finishPrices', (
+      SELECT jsonb_object_agg(finish.key, jsonb_build_object('priceEurFoil', finish.value -> 'priceEurFoil'))
+      FROM jsonb_each(${cp}.details -> 'finishPrices') finish
+      WHERE finish.value -> 'priceEurFoil' IS NOT NULL
+    )))`;
+}
+
+function cardPricesAtScanJsonSql(
+  savedCard: SQL,
+  priceKeys: readonly CardPriceKey[] = CARD_PRICE_AT_SCAN_KEYS,
+): SQL {
+  const pairs = priceKeys.map(
     (key) =>
       sql`${key}::text, CASE WHEN jsonb_typeof(${savedCard} -> ${key}::text) = 'number' THEN ${savedCard} -> ${key}::text END`,
   );
@@ -244,7 +277,7 @@ export function cardWithStoredPricesSql(
     cols,
     sql`CASE WHEN ${isInPricedLanguageSql("cp", cols)}
       THEN ${cardPricesAtScanJsonSql(card)} || ${joinedCardPricesJsonSql()}
-      ELSE jsonb_strip_nulls(jsonb_build_object('foilOnlyFoilType', cp.details -> 'foilOnlyFoilType'))
+      ELSE ${cardPricesAtScanJsonSql(card, ALL_LANGUAGES_PRICE_KEYS)} || ${allLanguagesPricesJsonSql("cp")}
     END`,
   );
   return sql`(${cardWithoutSavedPricesSql(card)} || COALESCE(${prices}, ${cardPricesAtScanJsonSql(card)}))`;
@@ -327,14 +360,14 @@ export function cardSourcePriceDaysAgoSql(
   END)`;
 }
 
-export function collectionCardPriceMoveColumns(): CardPriceMoveColumns {
+export function collectionCardPriceMoveColumns({ source }: OrgPricing): CardPriceMoveColumns {
   return {
     gameKey: sql`card_prices.game_key`,
     lang: sql`card_prices.lang`,
     cardId: sql`card_prices.card_id`,
     isFoil: sql`${collectionCards.isFoil}`,
     condition: sql`${collectionCards.condition}`,
-    mainPriceApplies: mainPriceAppliesSql("card_prices", COLLECTION_CARD_SQL_COLUMNS),
+    mainPriceApplies: mainPriceAppliesSql("card_prices", COLLECTION_CARD_SQL_COLUMNS, source),
   };
 }
 

@@ -92,7 +92,7 @@ export async function loadOrgOverviewCards(
       price: cardPrice,
       priceChangeSinceScan: collectionCardPriceRiseSql(pricing),
       priceChangeInLatestUpdate: latestPriceUpdateDay
-        ? cardPriceMoveOnDaySql(pricing, collectionCardPriceMoveColumns(), sql`${latestPriceUpdateDay}::date`)
+        ? cardPriceMoveOnDaySql(pricing, collectionCardPriceMoveColumns(pricing), sql`${latestPriceUpdateDay}::date`)
         : sql<number | null>`NULL::float8`,
       collectionLang: collections.lang,
       gameKey: games.key,

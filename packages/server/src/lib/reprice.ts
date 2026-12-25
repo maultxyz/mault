@@ -45,6 +45,7 @@ import {
   mainPriceAppliesSql,
 } from "./card-price-sql";
 import { foilOnlyCardmarketPrice } from "./card-search/cardmarket-prices";
+import { allLanguagesPricesOf } from "./card-search/all-languages-prices";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import { CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
 import {
@@ -141,7 +142,7 @@ export async function loadRepricePage(
     lang: sql`cp.lang`,
     cardId: sql`cc.card_id`,
     isFoil: sql`cc.is_foil`,
-    mainPriceApplies: mainPriceAppliesSql("cp", CC_ALIAS_SQL_COLUMNS),
+    mainPriceApplies: mainPriceAppliesSql("cp", CC_ALIAS_SQL_COLUMNS, pricing.source),
   };
   const currentSourcePrice = sql`(CASE WHEN NOT ${historyCard.mainPriceApplies} THEN NULL
     WHEN cc.is_foil
@@ -245,16 +246,14 @@ function cardmarketCopyPrices(
   return isFoil ? cardmarketPriceFoil : cardmarketPrice;
 }
 
-function withoutMarketPrices(row: RepriceCardRow): RepriceCardRow {
+function withAllLanguagesPricesOnly(row: RepriceCardRow): RepriceCardRow {
   return {
     ...row,
-    org_market: null,
-    current_source_price: null,
     tcg_price: null,
     tcg_price_foil: null,
     ck_price: null,
     ck_price_foil: null,
-    details: null,
+    details: row.details && allLanguagesPricesOf(row.details),
   };
 }
 
@@ -263,7 +262,8 @@ export function repriceInputsFromRow(
   pricing: OrgPricing,
   currency: string,
 ): RepriceCardInputs {
-  const row = loadedRow.is_in_priced_language === false ? withoutMarketPrices(loadedRow) : loadedRow;
+  const row =
+    loadedRow.is_in_priced_language === false ? withAllLanguagesPricesOnly(loadedRow) : loadedRow;
   const isFoil = row.is_foil === true;
   const condition: CardCondition | null = row.condition ? toCardCondition(row.condition) : null;
   const factor = conditionFactor(condition, pricing.conditionMultipliers);

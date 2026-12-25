@@ -23,7 +23,7 @@ function directProductId(
   pricing: CardmarketPricing,
   card: PlayingCard,
 ): number | null {
-  const id = Number((pricing.pricedProductIdFromRaw ?? pricing.productIdFromRaw)?.(card));
+  const id = Number(pricing.productIdFromRaw?.(card));
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 

@@ -7,12 +7,15 @@ import { drizzle } from "drizzle-orm/pglite";
 import { cardPriceHistoryChanges, cardPriceHistoryKey } from "../src/lib/card-price-history";
 import {
   cardSourcePriceDaysAgoSql,
+  cardWithStoredPricesSql,
   hasNewPriceRulesSql,
   isInPricedLanguageSql,
+  scannedCardPriceSql,
 } from "../src/lib/card-price-sql";
 import { foilOnlyCardmarketPrice } from "../src/lib/card-search/cardmarket-prices";
 import { ADAPTERS_BY_GAME_KEY } from "../src/lib/card-search/resolve";
-import { CARD_PRICE_RULES_VERSION } from "../src/lib/constants/card-prices";
+import { allLanguagesPricesOf } from "../src/lib/card-search/all-languages-prices";
+import { CARD_PRICE_RULES_VERSION, CC_ALIAS_SQL_COLUMNS } from "../src/lib/constants/card-prices";
 import { POKEMON_EDITION_SUBTYPES } from "../src/lib/constants/pokemon";
 import type { ChangedCardPrices } from "../src/lib/interfaces/card-price-history";
 import type { TcgplayerSkuRow } from "../src/lib/interfaces/tcgplayer-skus";
@@ -44,6 +47,45 @@ test("a copy is priced only in the language of its price record", async () => {
   ]);
 });
 
+test("a copy in another language keeps only its Cardmarket prices", async () => {
+  await database.execute(sql`CREATE TABLE games (id int, key text)`);
+  await database.execute(sql`CREATE TABLE collections (id int, game_id int, lang text)`);
+  await database.execute(sql`CREATE TABLE card_prices (game_key text, lang text, card_id text,
+    price float8, price_foil float8, price_eur float8, price_eur_foil float8,
+    price_card_kingdom float8, price_card_kingdom_foil float8, details jsonb)`);
+  await database.execute(sql`INSERT INTO games VALUES (1, 'mtg')`);
+  await database.execute(sql`INSERT INTO collections VALUES (1, 1, 'en')`);
+  const details = {
+    mainFoilTypes: ["Etched"],
+    priceRange: { low: 1, market: 10 },
+    finishPrices: { Surge: { priceFoil: 50, priceEurFoil: 40 }, Halo: { priceFoil: 60 } },
+  };
+  await database.execute(sql`INSERT INTO card_prices VALUES
+    ('mtg', 'en', 'bolt', 10, 20, 9, 18, 8, 16, ${JSON.stringify(details)}::jsonb)`);
+  const cardmarketPricing = { ...DEFAULT_ORG_PRICING, source: "cardmarket" as const };
+  const { rows } = await database.execute<{ card: PlayingCard; usd: number | null; eur: number | null }>(sql`
+    SELECT ${cardWithStoredPricesSql(sql`cc.card`, CC_ALIAS_SQL_COLUMNS)} AS card,
+      ${scannedCardPriceSql(DEFAULT_ORG_PRICING, CC_ALIAS_SQL_COLUMNS)} AS usd,
+      ${scannedCardPriceSql(cardmarketPricing, CC_ALIAS_SQL_COLUMNS)} AS eur
+    FROM (SELECT 1 AS collection_id, 'bolt' AS card_id, NULL AS card_lang, 'de' AS language, 'NM' AS condition,
+      false AS is_foil, NULL AS foil_type, NULL AS stamp,
+      '{"id":"bolt","price":7,"priceEur":6}'::jsonb AS card) cc`);
+  const [row] = rows;
+  const expectedPrices = {
+    priceEur: 9,
+    priceEurFoil: 18,
+    mainFoilTypes: ["Etched"],
+    finishPrices: { Surge: { priceEurFoil: 40 } },
+  };
+  assert.deepEqual(row?.card, { id: "bolt", pricesAtScan: { priceEur: 6 }, ...expectedPrices });
+  assert.equal(row?.usd, null);
+  assert.equal(row?.eur, 9);
+  assert.deepEqual(
+    allLanguagesPricesOf({ ...details, price: 10, priceEur: 9, priceEurFoil: 18, priceCardKingdom: 8 }),
+    expectedPrices,
+  );
+});
+
 test("a foil-only card takes Cardmarket's regular price only where that column is its finish", () => {
   const regular = cardmarketPrice(5);
   const foil = cardmarketPrice(9);
@@ -61,11 +103,10 @@ test("a foil-only card takes Cardmarket's regular price only where that column i
   assert.equal(priceIn("pokemon", true), regular);
 });
 
-test("a Magic printing never takes the English printing's Cardmarket price", () => {
+test("a Magic printing without its own Cardmarket product takes the English printing's", () => {
   const pricing = ADAPTERS_BY_GAME_KEY.mtg?.cardmarket;
   const card = { raw: { id: "de-bolt", englishPrintingCardmarketId: 664300 } } as unknown as PlayingCard;
   assert.equal(pricing?.productIdFromRaw?.(card), 664300);
-  assert.equal(pricing?.pricedProductIdFromRaw?.(card), undefined);
 });
 
 test("a copy with an unknown edition gets no SKU when both editions are sold", () => {

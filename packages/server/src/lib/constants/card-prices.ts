@@ -1,3 +1,4 @@
+import type { PriceSource } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { collectionCards } from "../../db/schema";
 import type { ScannedCardSqlColumns } from "../interfaces/card-prices";
@@ -31,12 +32,24 @@ export const CARD_PRICE_DETAIL_KEYS = [
   "foilOnlyFoilType",
 ] as const;
 
+export const PRICE_SOURCE_FOR_ALL_LANGUAGES: PriceSource = "cardmarket";
+
+export const ALL_LANGUAGES_PRICE_KEYS = ["priceEur", "priceEurFoil"] as const;
+
+export const ALL_LANGUAGES_PRICE_DETAIL_KEYS = [
+  "cardmarketPrice",
+  "cardmarketPriceFoil",
+  "mainFoilTypes",
+  "hasSeveralFoilTypes",
+  "foilOnlyFoilType",
+] as const;
+
 export const SAVED_CARD_PRICE_KEYS = [
   ...CARD_PRICE_KEYS,
   ...CARD_PRICE_DETAIL_KEYS.filter((key) => key !== "foilOnlyFoilType"),
 ] as const;
 
-export const CARD_PRICE_RULES_VERSION = 3;
+export const CARD_PRICE_RULES_VERSION = 4;
 
 export const SHARE_LINK_HIDDEN_PRICE_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(CARD_PRICE_COLUMNS),

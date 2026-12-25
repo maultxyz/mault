@@ -120,7 +120,7 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
     priced_groups AS MATERIALIZED (
       SELECT ${groupAlias}.*, (${price})::float8 AS price,
         cp.game_key AS price_game_key, cp.lang AS price_lang, cp.card_id AS price_card_id,
-        ${mainPriceAppliesSql("cp", INVENTORY_GROUP_SQL_COLUMNS)} AS main_price_applies
+        ${mainPriceAppliesSql("cp", INVENTORY_GROUP_SQL_COLUMNS, pricing.source)} AS main_price_applies
       FROM inventory_groups ${groupAlias}
       JOIN live ON live.id = ${groupAlias}.collection_id
       LEFT JOIN inventory_card_prices cp

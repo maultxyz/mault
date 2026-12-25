@@ -7,6 +7,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { db, type Transaction } from "../../db";
 import { cardPrices } from "../../db/schema";
 import { SAVED_CARD_PRICE_KEYS } from "../constants/card-prices";
+import { allLanguagesPricesOf } from "./all-languages-prices";
 import type {
   CardPriceScope,
   StoredCardPrices,
@@ -200,8 +201,15 @@ function isInPricedLanguage(
   return !language || language.toLowerCase() === scanPriceLang(card, collectionLang).toLowerCase();
 }
 
-function withoutCurrentPrices<T extends PlayingCard>(card: T): T {
-  return { ...withoutSavedPrices(card), pricesAtScan: undefined };
+function withAllLanguagesPricesOnly<T extends PlayingCard>(card: T): T {
+  return {
+    ...withoutSavedPrices(card),
+    ...allLanguagesPricesOf(card),
+    pricesAtScan: card.pricesAtScan && {
+      priceEur: card.pricesAtScan.priceEur,
+      priceEurFoil: card.pricesAtScan.priceEurFoil,
+    },
+  };
 }
 
 export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
@@ -224,7 +232,7 @@ export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card
   );
   return scans.map((scan, i) => ({
     ...scan,
-    card: isInPricedLanguage(scan, lang) ? cards[i] : withoutCurrentPrices(cards[i]),
+    card: isInPricedLanguage(scan, lang) ? cards[i] : withAllLanguagesPricesOnly(cards[i]),
   }));
 }
 
