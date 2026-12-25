@@ -8,7 +8,7 @@ import {
 } from "./constants/card-language.constant";
 import { defaultCatalogLangOf } from "./global-search";
 import type { Collection, CollectionMatchLanguageSettings } from "./interfaces/collections.interface";
-import type { EditCollectionFormValues } from "./schemas/forms.schema";
+import type { EditCollectionFormValues } from "./interfaces/form-schemas.interface";
 import {
   OCR_REGIONS_BY_GAME_KEY,
   PRINTED_LANGUAGE_CODES_BY_GAME_KEY,

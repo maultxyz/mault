@@ -23,6 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { checkCollectionName } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { MatchLanguagesField } from "@/features/collections/components/match-languages-field";
 import { useOrg } from "@/features/companies/api/use-organization";
 import {
   gameLanguagesQueryOptions,
