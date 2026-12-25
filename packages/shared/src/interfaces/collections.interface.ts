@@ -9,11 +9,17 @@ export interface Collection {
   game: Game | null;
   lang: string;
   matchAllLanguages: boolean;
+  matchLanguages?: string[];
   sortsByGame: boolean;
   isPrivate?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type CollectionMatchLanguageSettings = Pick<
+  Collection,
+  "lang" | "matchAllLanguages" | "matchLanguages"
+>;
 
 export interface CollectionsChangedEvent {
   guid?: string;

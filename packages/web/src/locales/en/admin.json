@@ -1527,6 +1527,10 @@
       "bulkMoveRules": {
         "name": "Move cards by rules",
         "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
+      },
+      "collectionMatchLanguages": {
+        "name": "Choose which languages to match",
+        "description": "A collection with Match cards in every language on can be limited to the languages picked, for example English and Japanese. The choice is in the collection's settings and in the scan options, and scans never match a printing in another language."
       }
     }
   },

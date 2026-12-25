@@ -916,6 +916,7 @@ export const collections = pgTable(
     gameId: integer("game_id").references(() => games.id),
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
+    matchLanguages: text("match_languages").array().notNull().default(sql`'{}'::text[]`),
     sortsByGame: boolean("sorts_by_game").notNull().default(false),
     isPrivate: boolean("is_private").notNull().default(false),
     orgId: text("org_id").notNull(),
