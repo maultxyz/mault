@@ -324,7 +324,7 @@
         "Open a collection and press Share.",
         "Choose View link, how long it lasts and whether to show prices.",
         "Press Create link, then copy it or scan the QR code.",
-        "Changed your mind? Revoke all links cuts them all off at once."
+        "Changed your mind? Open the link from the list and press Revoke link."
       ]
     },
     "discord": {

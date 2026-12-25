@@ -12,6 +12,7 @@ import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { tradeShareLinksQueryOptions } from "@/features/share-links/api/share-links";
 import { useRevokeShareLink } from "@/features/share-links/api/use-revoke-share-link";
+import { EditShareLinkForm } from "@/features/share-links/components/edit-share-link-form";
 import { ExistingShareLink } from "@/features/share-links/components/existing-share-link";
 import { ShareLinkList } from "@/features/share-links/components/share-link-list";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -27,6 +28,8 @@ export default function TradeLinksScreen() {
   const revoke = useRevokeShareLink();
   const [shownLink, setShownLink] = useState<OrgShareLink | null>(null);
 
+  const [editedLink, setEditedLink] = useState<OrgShareLink | null>(null);
+
   const showList = () => {
     setShownLink(null);
     AccessibilityInfo.announceForAccessibility(t("tradeOffers.tradeLinks.title"));
@@ -35,11 +38,22 @@ export default function TradeLinksScreen() {
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
-        title={shownLink ? t("shareLinks.linkTitle") : t("tradeOffers.tradeLinks.title")}
-        subtitle={shownLink ? shownLink.subjectName : t("tradeOffers.tradeLinks.description")}
+        title={editedLink ? t("shareLinks.editTitle") : shownLink ? t("shareLinks.linkTitle") : t("tradeOffers.tradeLinks.title")}
+        subtitle={editedLink ? t("shareLinks.editDescription") : shownLink ? shownLink.subjectName : t("tradeOffers.tradeLinks.description")}
       />
-      {shownLink ? (
-        <ExistingShareLink linkGuid={shownLink.guid} subjectGuid={shownLink.subjectGuid} onClose={showList} />
+      {editedLink ? (
+        <EditShareLinkForm
+          link={editedLink}
+          onClose={() => {
+            setEditedLink(null);
+            AccessibilityInfo.announceForAccessibility(t("shareLinks.viewAnnouncements.link"));
+          }}
+        />
+      ) : shownLink ? (
+        <ExistingShareLink linkGuid={shownLink.guid} subjectGuid={shownLink.subjectGuid} onClose={showList} onEdit={(link) => {
+          setEditedLink(link);
+          AccessibilityInfo.announceForAccessibility(t("shareLinks.editTitle"));
+        }} />
       ) : (
         <PinnedActionsLayout>
           {links.isError ? (

@@ -1,6 +1,6 @@
-import { apiGet, apiPost } from "@/lib/api/client";
+import { apiGet, apiPost, apiPut } from "@/lib/api/client";
 import { SHARE_LINKS_QUERY_KEY } from "@/lib/constants/share-links";
-import type { OrgShareLink, Result } from "@magic-vault/shared";
+import type { OrgShareLink, Result, ShareLinkUpdateRequest } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 
 export const shareLinksQueryOptions = (
@@ -23,6 +23,13 @@ export const tradeShareLinksQueryOptions = (orgId: string | undefined) =>
       apiGet<Result<OrgShareLink[]>>("/api/share-links/trade").then((result) => result.data ?? []),
     enabled: !!orgId,
   });
+
+export function updateShareLink(
+  guid: string,
+  settings: ShareLinkUpdateRequest,
+): Promise<Result<null>> {
+  return apiPut<Result<null>>(`/api/share-links/${guid}`, settings);
+}
 
 export function revokeShareLink(guid: string): Promise<Result<null>> {
   return apiPost<Result<null>>(`/api/share-links/${guid}/revoke`);

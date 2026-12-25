@@ -54,6 +54,7 @@ export function useAppSettingsDraft() {
     refetch,
     save: form.handleSubmit(save),
     restoreDefaults,
+    shortLinkBaseUrls: data?.shortLinkBaseUrls ?? [],
     savedDataSections: data?.settings.dataSections ?? null,
   };
 }

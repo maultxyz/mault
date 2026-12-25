@@ -236,6 +236,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
+    shortDomain: z.string().nullable(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 
@@ -247,6 +248,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
+    shortDomain: z.string().nullable().optional(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 

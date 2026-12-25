@@ -227,7 +227,13 @@ async function loadPublicProfileShopCatalogs(
       guid: row.guid,
       isPublic: row.isPublic,
       linkToken,
-      shortUrl: orgShopCatalogPublicUrl(publicSite, row.id, row.shortCode, catalogPath),
+      shortUrl: orgShopCatalogPublicUrl(
+        publicSite,
+        row.id,
+        row.shortCode,
+        catalogPath,
+        row.shortDomain,
+      ),
     });
     if (!url) continue;
     const sources = await loadShopCatalogSources(

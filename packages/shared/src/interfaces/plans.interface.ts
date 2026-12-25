@@ -1,5 +1,6 @@
 import type { DataSections, VisionWorkLocations } from "./app-settings.interface";
 import type { BillingShareLinkLengths } from "./share-link-lengths.interface";
+import type { BillingShortLinkDomains } from "./short-link-domains.interface";
 import type { FeatureFlagKey, ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
   BILLING_INTERVALS,
@@ -109,6 +110,7 @@ export interface BillingStatus {
   fullResolutionScanPhotos?: boolean;
   customCsvExports?: boolean;
   shareLinkLengths?: BillingShareLinkLengths;
+  shortLinkDomains?: BillingShortLinkDomains;
   featureFlags?: ResolvedFeatureFlags;
   dataSections?: DataSections;
   visionWork?: VisionWorkLocations;

@@ -1,5 +1,5 @@
 {
-  "id": "1b25afc3-fe0c-4c30-81f8-56de4ddba7b8",
+  "id": "2eef6e06-86fc-4b0c-9534-1b02079d73bf",
   "prevId": "f55aa70c-f9bf-4bb3-9c33-100c27d6d46e",
   "version": "7",
   "dialect": "postgresql",
@@ -2792,13 +2792,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
-        },
-        "starts_new_price_basis": {
-          "name": "starts_new_price_basis",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {},
@@ -3059,12 +3052,6 @@
         "details": {
           "name": "details",
           "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "rules_version": {
-          "name": "rules_version",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -4805,12 +4792,6 @@
             },
             {
               "expression": "condition",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "language",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -11820,6 +11801,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "share_short_domain": {
+          "name": "share_short_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "catalog_short_domain": {
+          "name": "catalog_short_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trade_short_domain": {
+          "name": "trade_short_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp",
@@ -13154,6 +13153,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "short_domain": {
+          "name": "short_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "label": {
           "name": "label",
           "type": "text",
@@ -13370,6 +13375,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "short_domain": {
+          "name": "short_domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "is_deleted": {
           "name": "is_deleted",

@@ -38,6 +38,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { canChooseShortLinkDomain, configuredShortLinkBaseUrl } from "../../lib/short-link-domains";
 
 export const monitorLinkRoute = new Hono<AppEnv>()
   .post("/:guid/monitor-link", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
@@ -90,7 +91,13 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (body.isPublic !== undefined && typeof body.isPublic !== "boolean") {
       return c.json({ success: false, message: "Invalid link visibility." }, 400);
     }
+    if (body.shortDomain !== undefined && typeof body.shortDomain !== "string") {
+      return c.json({ success: false, message: "Invalid short link domain." }, 400);
+    }
     const isStaff = await isPlatformStaff(c.get("userId"));
+    const shortDomain = canChooseShortLinkDomain({ orgId, isStaff })
+      ? configuredShortLinkBaseUrl(body.shortDomain)
+      : null;
     const label = isFeatureEnabled("shareLinkLabels", { orgId, isStaff }) ? requestedLabel : null;
     const isPublic = body.isPublic === true && isFeatureEnabled("publicShareLinks", { orgId, isStaff });
     const showsStats = isFeatureEnabled("shareLinkStatsVisibility", { orgId, isStaff })
@@ -133,6 +140,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         createdByUserId: c.get("userId"),
         label,
         isPublic,
+        shortDomain,
       });
     });
     if (!link) {

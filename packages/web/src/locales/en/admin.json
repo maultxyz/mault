@@ -763,6 +763,7 @@
     "loadError": "Couldn't load API usage."
   },
   "shortLinks": {
+    "domainLabel": "Show links on",
     "heading": "Custom short links",
     "description": "Short links on your short link domain that redirect anywhere, such as a Discord invite or a promo page.",
     "create": "Add short link",
@@ -798,6 +799,24 @@
       "disabled": "Short links are off on this server.",
       "codeTaken": "That code is already in use. Pick another.",
       "notFound": "That short link no longer exists."
+    }
+  },
+  "shortLinkDomains": {
+    "heading": "Short link domains",
+    "description": "The domain each kind of link uses unless someone picks another. Links already shared keep working on every domain. The list comes from SHORT_LINK_BASE_URL on the API.",
+    "uses": {
+      "share": {
+        "label": "Shared collections, storage and cards",
+        "description": "View links to collections and storage locations, and links to single cards."
+      },
+      "catalog": {
+        "label": "Shop catalogs",
+        "description": "Links to your shop catalogs."
+      },
+      "trade": {
+        "label": "Trade links",
+        "description": "Links that let people send trade offers."
+      }
     }
   },
   "shareLinkLengths": {
@@ -1076,9 +1095,17 @@
         "name": "Scanned photo visibility on share links",
         "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
       },
+      "shortLinkDomainChoice": {
+        "name": "Short link domain choice",
+        "description": "Adds a short link domain picker to share links, trade links and shop catalogs, and default domains per link type in App settings. Only shows when SHORT_LINK_BASE_URL lists more than one domain."
+      },
       "shareLinkStatsVisibility": {
         "name": "Stats visibility on share links",
         "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
+      },
+      "shareLinkEditing": {
+        "name": "Edit share links",
+        "description": "Adds Edit to share and trade links on the web and in the app, to change the label, short link domain and what visitors can see or must fill in. People who already have the link get the new settings."
       },
       "cardActivity": {
         "name": "Card activity",

@@ -7,6 +7,7 @@ import type {
 } from "../constants/app-settings.constant";
 import type { Result } from "./result.interface";
 import type { ShareLinkLengths } from "./share-link-lengths.interface";
+import type { ShortLinkDomainChoices } from "./short-link-domains.interface";
 
 export interface AppLimits {
   storageLocationsPerOrg: number;
@@ -24,6 +25,7 @@ export type VisionWorkLocations = Record<VisionWorkKind, VisionWorkLocation>;
 
 export interface AdminAppSettings {
   shareLinkLengths: ShareLinkLengths;
+  shortLinkDomains: ShortLinkDomainChoices;
   limits: AppLimits;
   dataSections: DataSections;
   visionWork: VisionWorkLocations;
@@ -32,6 +34,7 @@ export interface AdminAppSettings {
 export interface AdminAppSettingsResponse {
   settings: AdminAppSettings;
   defaults: AdminAppSettings;
+  shortLinkBaseUrls: string[];
 }
 
 export interface StorageLocationCreateResult<T> extends Result<T> {

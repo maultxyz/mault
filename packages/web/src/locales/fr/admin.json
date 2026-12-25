@@ -763,6 +763,7 @@
     "loadError": "Impossible de charger l'utilisation de l'API."
   },
   "shortLinks": {
+    "domainLabel": "Afficher les liens sur",
     "heading": "Liens courts personnalisés",
     "description": "Des liens courts sur votre domaine de liens courts qui redirigent où vous voulez, comme une invitation Discord ou une page promotionnelle.",
     "create": "Ajouter un lien court",
@@ -798,6 +799,24 @@
       "disabled": "Les liens courts sont désactivés sur ce serveur.",
       "codeTaken": "Ce code est déjà utilisé. Choisissez-en un autre.",
       "notFound": "Ce lien court n'existe plus."
+    }
+  },
+  "shortLinkDomains": {
+    "heading": "Domaines des liens courts",
+    "description": "Le domaine utilisé par chaque type de lien, sauf si quelqu'un en choisit un autre. Les liens déjà partagés fonctionnent toujours sur tous les domaines. La liste vient de SHORT_LINK_BASE_URL sur l'API.",
+    "uses": {
+      "share": {
+        "label": "Collections, rangements et cartes partagés",
+        "description": "Les liens de consultation vers les collections et les emplacements de rangement, et les liens vers une seule carte."
+      },
+      "catalog": {
+        "label": "Catalogues de boutique",
+        "description": "Les liens vers vos catalogues de boutique."
+      },
+      "trade": {
+        "label": "Liens d'échange",
+        "description": "Les liens qui permettent d'envoyer des offres d'échange."
+      }
     }
   },
   "shareLinkLengths": {
@@ -1076,9 +1095,17 @@
         "name": "Visibilité des photos scannées dans les liens de partage",
         "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de collection, de stockage et d'échange ainsi qu'aux catalogues."
       },
+      "shortLinkDomainChoice": {
+        "name": "Choix du domaine des liens courts",
+        "description": "Ajoute un choix du domaine de lien court aux liens de partage, aux liens d'échange et aux catalogues de boutique, ainsi que des domaines par défaut par type de lien dans les réglages de l'application. N'apparaît que si SHORT_LINK_BASE_URL contient plusieurs domaines."
+      },
       "shareLinkStatsVisibility": {
         "name": "Statistiques sur les liens de partage",
         "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
+      },
+      "shareLinkEditing": {
+        "name": "Modifier les liens de partage",
+        "description": "Ajoute Modifier aux liens de partage et d'échange sur le web et dans l'application, pour changer le libellé, le domaine du lien court et ce que les visiteurs voient ou doivent remplir. Les personnes qui ont déjà le lien reçoivent les nouveaux réglages."
       },
       "cardActivity": {
         "name": "Activité des cartes",

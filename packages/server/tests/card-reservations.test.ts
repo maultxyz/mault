@@ -167,6 +167,7 @@ test("catalog saves from app versions without reservation settings still parse",
       acceptsTradeOffers: false,
       isKiosk: false,
       reservationHoldDays: 7,
+      shortDomain: null,
     }).success,
     true,
   );

@@ -7,7 +7,7 @@ import {
   SHARE_LINK_CLAIMS_CACHE_TTL_MS,
 } from "./constants/api-keys";
 import { shareLinkLifetime } from "./share-link-policy";
-import { isShareLinkActive } from "./share-links";
+import { findActiveShareLinkSettings } from "./share-links";
 import { verifyShareToken } from "./share-tokens";
 import { createTtlCache } from "./ttl-cache";
 
@@ -62,9 +62,10 @@ async function loadMonitorLinkClaims(
   if (!collection || collection.monitorLinkVersion !== verified.version) {
     return null;
   }
-  if (verified.linkGuid && !(await isShareLinkActive(verified.orgId, verified.linkGuid))) {
-    return null;
-  }
+  const settings = verified.linkGuid
+    ? await findActiveShareLinkSettings(verified.orgId, verified.linkGuid)
+    : verified;
+  if (!settings) return null;
   const lifetime = await shareLinkLifetime(
     verified.orgId,
     verified.purpose,
@@ -78,11 +79,11 @@ async function loadMonitorLinkClaims(
     orgId: verified.orgId,
     collectionName: collection.name,
     expiresAt: lifetime.expiresAt,
-    showsPrices: verified.showsPrices,
-    showsScans: verified.showsScans,
-    showsStats: verified.showsStats,
-    requiresGuestContact: verified.requiresGuestContact,
-    requiresGuestAccount: verified.requiresGuestAccount,
+    showsPrices: settings.showsPrices,
+    showsScans: settings.showsScans,
+    showsStats: settings.showsStats,
+    requiresGuestContact: settings.requiresGuestContact,
+    requiresGuestAccount: settings.requiresGuestAccount,
     purpose: verified.purpose,
   };
 }
