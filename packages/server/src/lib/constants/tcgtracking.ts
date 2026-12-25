@@ -4,7 +4,16 @@ import { sql } from "drizzle-orm";
 export const TCGTRACKING_FALLBACK_ID_PREFIX = "tcgp-";
 export const TCGTRACKING_FALLBACK_SOURCE = "tcgtracking";
 export const TCGTRACKING_PRODUCT_ID_SQL = sql`(data->'product'->>'id')`;
+export const TCGTRACKING_LINK_DATA_KEYS = [
+  "tcgtrackingProductId",
+  "tcgtrackingFinishProducts",
+  "tcgtrackingRefusedProductIds",
+  "tcgtrackingCardmarketId",
+] as const;
+export const TCGTRACKING_NO_CARDMARKET_PRODUCT_ID = 0;
+export const TCGTRACKING_MISSPELLED_WORD_MIN_LENGTH = 7;
 export const TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL = sql`(data->'product'->>'cardmarket_id')`;
+export const TCGTRACKING_LINKED_CARDMARKET_ID_SQL = sql`(data->>'tcgtrackingCardmarketId')`;
 export const TCGTRACKING_PRODUCT_PRINTED_SET_TOTAL_SQL = sql`(substring(data->'product'->>'number' from '/\\s*([0-9]+)\\s*$'))::int`;
 export const TCGTRACKING_REQUEST_DELAY_MS = 150;
 export const TCGTRACKING_CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
@@ -167,6 +176,23 @@ export const TCGTRACKING_PRODUCT_NUMBER_SUFFIX_PATTERN =
   /\s+-\s+[A-Za-z]*\d+[A-Za-z]?(?:\/\d+)?(?=\s*(?:\(|$))/;
 
 export const GUNDAM_PRODUCT_CARD_NUMBER_TAG_PATTERN = /\s*\([A-Z]+\d*-\d+\)/g;
+
+export const POKEMON_ENERGY_TYPE_LETTERS: Record<string, string> = {
+  grass: "g",
+  fire: "r",
+  water: "w",
+  lightning: "l",
+  psychic: "p",
+  fighting: "f",
+  darkness: "d",
+  metal: "m",
+  fairy: "y",
+  dragon: "o",
+};
+export const POKEMON_ENERGY_TYPE_PATTERN = new RegExp(
+  Object.keys(POKEMON_ENERGY_TYPE_LETTERS).join("|"),
+  "g",
+);
 
 export const POKEMON_BASIC_ENERGY_PREFIX_PATTERN = /^Basic\s+(?=.*\bEnergy\b)/i;
 

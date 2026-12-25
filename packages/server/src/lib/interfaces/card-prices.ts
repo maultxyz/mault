@@ -37,6 +37,7 @@ export interface CardPriceMoveColumns {
 
 export interface StoredPriceBasis extends Omit<StoredCardPrices, "details"> {
   rulesVersion: number | null;
+  cardmarketProductId?: number | null;
 }
 
 export interface ScannedCardSqlColumns {

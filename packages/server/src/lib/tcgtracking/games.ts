@@ -26,7 +26,7 @@ import {
 import type { GundamCard } from "../interfaces/gundam";
 import type { SorceryCard } from "../interfaces/sorcery";
 import type { TcgtrackingGameConfig } from "../interfaces/tcgtracking";
-import { collectorNumberKey } from "./keys";
+import { collectorNumberKey, pokemonAbbreviatedNameKey } from "./keys";
 import {
   gundamPrimaryShape,
   onePiecePrimaryShape,
@@ -47,6 +47,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     mainProductOf: scryfallMainProduct,
     finishProductsOf: scryfallSeparateFoilProducts,
     prefersPrimaryProductId: true,
+    severalCardsShareOneProduct: true,
     colorIdentityOf: (colors) =>
       colors.flatMap((color) => {
         const letter = TCGTRACKING_MTG_COLOR_LETTERS[color];
@@ -55,6 +56,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   onepiece: {
     numbering: "global",
+    linksCardmarketProducts: true,
     isBasePrinting: (card) => card.id === card.collectorNumber,
     primaryShapedFieldsOf: onePiecePrimaryShape,
     storedNameOf: onePiecePrintedName,
@@ -62,6 +64,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   gundam: {
     numbering: "global",
+    linksCardmarketProducts: true,
     numberKeyOf: (card) => {
       const raw = card.raw as GundamCard;
       return raw.card_number ? collectorNumberKey(raw.card_number) : null;
@@ -81,10 +84,13 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   fab: {
     numbering: "global",
+    severalCardsShareOneProduct: true,
     primaryShapedFieldsOf: ({ name }) => ({ card: { name } }),
   },
   pokemon: {
     numbering: "per-set",
+    linksCardmarketProducts: true,
+    abbreviatedNameKeyOf: pokemonAbbreviatedNameKey,
     comparableProductName: (name) =>
       name.replace(POKEMON_BASIC_ENERGY_PREFIX_PATTERN, ""),
     primaryShapedFieldsOf: pokemonPrimaryShape,

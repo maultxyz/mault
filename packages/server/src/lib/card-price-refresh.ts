@@ -35,6 +35,11 @@ const MISSING_PRICE_ROW = sql`NOT EXISTS (
     AND ${cardPrices.cardId} = ${cardImageVectors.cardId}
 )`;
 
+const CARDMARKET_PRODUCT_ID = sql<number | null>`coalesce(
+  ${cardPrices.details} -> 'cardmarketPrice' ->> 'productId',
+  ${cardPrices.details} -> 'cardmarketPriceFoil' ->> 'productId'
+)::int`;
+
 const PRICES_CHANGED = sql`(
   ${cardPrices.price}, ${cardPrices.priceFoil}, ${cardPrices.priceEur},
   ${cardPrices.priceEurFoil}, ${cardPrices.priceCardKingdom},
@@ -77,6 +82,7 @@ export async function refreshCardPrices({
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
             rulesVersion: cardPrices.rulesVersion,
+            cardmarketProductId: CARDMARKET_PRODUCT_ID,
           },
           pricedCardId: cardPrices.cardId,
         })
@@ -162,6 +168,7 @@ export async function refreshCardPrices({
             priceEurFoil: cardPrices.priceEurFoil,
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+            cardmarketProductId: CARDMARKET_PRODUCT_ID,
           });
         if (dataSectionIsOn("priceHistory")) {
           await recordCardPriceHistory(tx, cardPriceHistoryChanges(changedPrices, previousPrices));

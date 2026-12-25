@@ -18,5 +18,6 @@ export interface ChangedCardPrices extends CardPriceHistoryKey {
   priceEurFoil: number | null;
   priceCardKingdom: number | null;
   priceCardKingdomFoil: number | null;
+  cardmarketProductId?: number | null;
   startsNewPriceBasis?: boolean;
 }

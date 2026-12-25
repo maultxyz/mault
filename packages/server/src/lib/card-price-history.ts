@@ -42,8 +42,22 @@ export function cardPriceHistoryChanges(
     if (!previous) return [prices];
     const hasNewPrice = CARD_PRICE_KEYS.some((key) => prices[key] !== previous[key]);
     if (!hasNewPrice) return [];
-    return [{ ...prices, startsNewPriceBasis: previous.rulesVersion !== CARD_PRICE_RULES_VERSION }];
+    const startsNewPriceBasis =
+      previous.rulesVersion !== CARD_PRICE_RULES_VERSION ||
+      movedToAnotherCardmarketProduct(previous, prices);
+    return [{ ...prices, startsNewPriceBasis }];
   });
+}
+
+function movedToAnotherCardmarketProduct(
+  previous: StoredPriceBasis,
+  { cardmarketProductId }: ChangedCardPrices,
+): boolean {
+  return (
+    previous.cardmarketProductId != null &&
+    cardmarketProductId != null &&
+    previous.cardmarketProductId !== cardmarketProductId
+  );
 }
 
 export function cardPriceHistoryKey({ gameKey, lang, cardId }: CardPriceHistoryKey): string {

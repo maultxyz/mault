@@ -5,7 +5,9 @@ import { cardImageVectors } from "../../db/schema";
 import { ADAPTERS_BY_GAME_KEY } from "../card-search/resolve";
 import {
   TCGTRACKING_FALLBACK_ID_PREFIX,
+  TCGTRACKING_LINK_DATA_KEYS,
   TCGTRACKING_NEW_SET_WINDOW_MS,
+  TCGTRACKING_NO_CARDMARKET_PRODUCT_ID,
   TCGTRACKING_SET_ALIGNMENT_MIN_FRACTION,
   TCGTRACKING_SET_ALIGNMENT_MIN_SHARED,
 } from "../constants/tcgtracking";
@@ -21,11 +23,13 @@ import type {
   TcgtrackingFallbackData,
   TcgtrackingGameConfig,
   TcgtrackingGroupAlignment,
+  TcgtrackingLinkData,
   TcgtrackingPrimaryCard,
   TcgtrackingPrimarySet,
   TcgtrackingProduct,
   TcgtrackingSameNamePrimaryCard,
   TcgtrackingSetAlignment,
+  TcgtrackingStoredLink,
 } from "../interfaces/tcgtracking";
 import {
   loadTcgtrackingCatalog,
@@ -40,10 +44,13 @@ import { TCGTRACKING_GAMES } from "./games";
 import {
   baseCardNameKey,
   cardNameKey,
+  cardNameKeysAgree,
   comparableProductName,
   collectorNumberKey,
+  isMisspellingOfCardName,
   setCodeKey,
 } from "./keys";
+import { refusedProductIdsOf } from "./refused-products";
 
 interface MergeContext {
   config: TcgtrackingGameConfig;
@@ -53,6 +60,13 @@ interface MergeContext {
   productsByPrimaryCardId: Map<string, TcgtrackingProduct[]>;
   productsBySetId: Map<number, TcgtrackingProduct[]>;
   productNumberKeys: Map<number, string | null>;
+}
+
+function withoutLinkData(card: SyncSourceCard): SyncSourceCard {
+  if (!TCGTRACKING_LINK_DATA_KEYS.some((key) => card.data.includes(`"${key}"`))) return card;
+  const data = JSON.parse(card.data) as Record<string, unknown>;
+  for (const key of TCGTRACKING_LINK_DATA_KEYS) delete data[key];
+  return { ...card, data: JSON.stringify(data) };
 }
 
 function toPrimaryCard(
@@ -83,6 +97,8 @@ function toPrimaryCard(
       ...(context.adapter.tcgplayer?.finishProducts?.(card) ?? []),
       ...(context.adapter.tcgplayer?.stampProducts?.(card) ?? []),
     ].map((product) => product.productId),
+    sourceCardmarketProductId:
+      Number(context.adapter.cardmarket?.productIdFromRaw?.(card)) || null,
   };
 }
 
@@ -275,6 +291,75 @@ function productOfPrimaryCardId(
   return context.config.mainProductOf?.(products) ?? null;
 }
 
+function productNameAgreesWithCard(
+  config: TcgtrackingGameConfig,
+  primary: TcgtrackingPrimaryCard,
+  product: TcgtrackingProduct,
+): boolean {
+  const productName = comparableProductName(config, product);
+  const productBaseNameKey = baseCardNameKey(productName);
+  const abbreviated = config.abbreviatedNameKeyOf;
+  return (
+    cardNameKeysAgree(primary.nameKey, cardNameKey(productName)) ||
+    cardNameKeysAgree(primary.baseNameKey, productBaseNameKey) ||
+    isMisspellingOfCardName(primary.baseNameKey, productBaseNameKey) ||
+    (!!abbreviated && abbreviated(primary.baseNameKey) === abbreviated(productBaseNameKey))
+  );
+}
+
+function productAgreesWithCard(
+  context: MergeContext,
+  alignedSets: Map<number, string>,
+  primary: TcgtrackingPrimaryCard,
+  entry: TcgtrackingCatalogEntry,
+): boolean {
+  if (productNameAgreesWithCard(context.config, primary, entry.product)) return true;
+  const hasSameNumber =
+    !!primary.numberKey &&
+    context.productNumberKeys.get(entry.product.id) === primary.numberKey;
+  return (
+    hasSameNumber &&
+    (context.config.numbering !== "per-set" ||
+      alignedSets.get(entry.set.id) === primary.card.set)
+  );
+}
+
+function soleBestFittingClaimant(
+  context: MergeContext,
+  alignedSets: Map<number, string>,
+  entry: TcgtrackingCatalogEntry,
+  claimants: TcgtrackingPrimaryCard[],
+): TcgtrackingPrimaryCard | null {
+  if (claimants.length <= 1) return claimants[0] ?? null;
+  const productNumberKey = context.productNumberKeys.get(entry.product.id);
+  const alignedSet = alignedSets.get(entry.set.id);
+  const fitOf = (primary: TcgtrackingPrimaryCard) =>
+    (primary.numberKey && primary.numberKey === productNumberKey ? 2 : 0) +
+    (alignedSet !== undefined && alignedSet === primary.card.set ? 1 : 0);
+  const bestFit = Math.max(...claimants.map(fitOf));
+  const best = claimants.filter((primary) => fitOf(primary) === bestFit);
+  return bestFit > 0 && best.length === 1 ? best[0] : null;
+}
+
+function isGroupOfCardSet(
+  entry: TcgtrackingCatalogEntry,
+  primary: TcgtrackingPrimaryCard,
+): boolean {
+  const setNameKey = cardNameKey(primary.card.setName);
+  return !!setNameKey && ` ${cardNameKey(entry.set.name)}`.endsWith(` ${setNameKey}`);
+}
+
+function productsInRequiredGroups(
+  entries: TcgtrackingCatalogEntry[],
+  requiredGroupNames: string[] | undefined,
+): TcgtrackingCatalogEntry[] {
+  if (!requiredGroupNames) return entries;
+  const required = new Set(
+    requiredGroupNames.map((name) => name.trim().toLowerCase()).filter(Boolean),
+  );
+  return entries.filter((entry) => required.has(entry.set.name.trim().toLowerCase()));
+}
+
 function pickByKey(
   primary: TcgtrackingPrimaryCard,
   candidates: TcgtrackingCatalogEntry[],
@@ -305,16 +390,65 @@ function pickByKey(
     );
     return inSameSet.length === 1 ? inSameSet[0].product : null;
   }
-  return candidates.length === 1 && primariesWithKey === 1
+  return candidates.length === 1 &&
+    primariesWithKey === 1 &&
+    productNameAgreesWithCard(config, primary, candidates[0].product)
     ? candidates[0].product
     : null;
 }
 
-function stampProductId<T extends SyncSourceCardDetail>(
+function cardmarketProductIdResolver(
+  context: MergeContext,
+  primaries: TcgtrackingPrimaryCard[],
+): (primary: TcgtrackingPrimaryCard, linkedProductId: number | null) => number | undefined {
+  if (!context.config.linksCardmarketProducts) return () => undefined;
+  const productCountByCardmarketId = new Map<number, number>();
+  for (const { product } of context.catalog) {
+    if (!product.cardmarket_id) continue;
+    productCountByCardmarketId.set(
+      product.cardmarket_id,
+      (productCountByCardmarketId.get(product.cardmarket_id) ?? 0) + 1,
+    );
+  }
+  const cardCountBySourceId = new Map<number, number>();
+  for (const { sourceCardmarketProductId: sourceId } of primaries) {
+    if (sourceId) cardCountBySourceId.set(sourceId, (cardCountBySourceId.get(sourceId) ?? 0) + 1);
+  }
+  return (primary, linkedProductId) => {
+    const linkedCardmarketId = context.productsById.get(linkedProductId ?? -1)?.product
+      .cardmarket_id;
+    if (linkedCardmarketId) {
+      return productCountByCardmarketId.get(linkedCardmarketId) === 1
+        ? linkedCardmarketId
+        : TCGTRACKING_NO_CARDMARKET_PRODUCT_ID;
+    }
+    const sourceId = primary.sourceCardmarketProductId;
+    if (!sourceId) return undefined;
+    const belongsToAnotherCard =
+      productCountByCardmarketId.has(sourceId) || (cardCountBySourceId.get(sourceId) ?? 0) > 1;
+    return belongsToAnotherCard ? TCGTRACKING_NO_CARDMARKET_PRODUCT_ID : undefined;
+  };
+}
+
+function stampLink<T extends SyncSourceCardDetail>(
   card: T,
-  productId: number,
+  link: TcgtrackingStoredLink,
   context: MergeContext,
 ): T {
+  const { productId, refusedProductIds, cardmarketProductId } = link;
+  const unlinkedData: TcgtrackingLinkData = {
+    ...(refusedProductIds.length
+      ? { tcgtrackingRefusedProductIds: [...refusedProductIds].sort((a, b) => a - b) }
+      : {}),
+    ...(cardmarketProductId === undefined
+      ? {}
+      : { tcgtrackingCardmarketId: cardmarketProductId }),
+  };
+  if (productId === null) {
+    return Object.keys(unlinkedData).length > 0
+      ? { ...card, data: JSON.stringify({ ...JSON.parse(card.data), ...unlinkedData }) }
+      : card;
+  }
   const productImageUrl = tcgtrackingCardImage(productId).normal;
   const usesProductImage = card.prefersLinkedProductImage || !card.imageUrl;
   const imageUrl = usesProductImage ? productImageUrl : card.imageUrl;
@@ -328,15 +462,16 @@ function stampProductId<T extends SyncSourceCardDetail>(
         context.productsBySetId.get(entry.set.id) ?? [],
       ) ?? [])
     : [];
+  const linked: TcgtrackingLinkData = {
+    tcgtrackingProductId: productId,
+    ...(finishProducts.length ? { tcgtrackingFinishProducts: finishProducts } : {}),
+    ...unlinkedData,
+  };
   return {
     ...card,
     imageUrl,
     fallbackImageUrl,
-    data: JSON.stringify({
-      ...JSON.parse(card.data),
-      tcgtrackingProductId: productId,
-      ...(finishProducts.length ? { tcgtrackingFinishProducts: finishProducts } : {}),
-    }),
+    data: JSON.stringify({ ...JSON.parse(card.data), ...linked }),
   };
 }
 
@@ -372,11 +507,11 @@ async function loadStoredFallbacks(
   );
 }
 
-async function loadStoredProductId(
+async function loadStoredLink(
   gameKey: string,
   lang: string,
   cardId: string,
-): Promise<number | null> {
+): Promise<TcgtrackingStoredLink> {
   const [row] = await db
     .select({ data: cardImageVectors.data })
     .from(cardImageVectors)
@@ -388,11 +523,13 @@ async function loadStoredProductId(
       ),
     )
     .limit(1);
-  const id = Number(
-    (row?.data as { tcgtrackingProductId?: unknown } | null)
-      ?.tcgtrackingProductId,
-  );
-  return Number.isInteger(id) && id > 0 ? id : null;
+  const data = row?.data as TcgtrackingLinkData | null | undefined;
+  const id = Number(data?.tcgtrackingProductId);
+  return {
+    productId: Number.isInteger(id) && id > 0 ? id : null,
+    refusedProductIds: refusedProductIdsOf(data),
+    cardmarketProductId: data?.tcgtrackingCardmarketId,
+  };
 }
 
 async function loadContext(
@@ -437,6 +574,9 @@ export async function mergeTcgtrackingCatalog(
   if (!context || signal?.aborted) return primaryCards;
   const { config, catalog } = context;
 
+  for (let index = 0; index < primaryCards.length; index++) {
+    primaryCards[index] = withoutLinkData(primaryCards[index]);
+  }
   const primaries = primaryCards.map((card) =>
     toPrimaryCard(card, context, lang),
   );
@@ -504,16 +644,90 @@ export async function mergeTcgtrackingCatalog(
   }
 
   const cardIdByProductId = new Map<number, string>();
+  const linkedProductIdByIndex = new Map<number, number>();
+  const refusedProductIdsByIndex = new Map<number, Set<number>>();
   const linkedPrimaryCountByKey = new Map<string, number>();
   const sameNumberLinkedPrimaryCountByKey = new Map<string, number>();
+  const refuse = (index: number, productId: number) => {
+    refusedProductIdsByIndex.set(
+      index,
+      (refusedProductIdsByIndex.get(index) ?? new Set()).add(productId),
+    );
+  };
+  const link = (index: number, primary: TcgtrackingPrimaryCard, productId: number) => {
+    cardIdByProductId.set(productId, primary.id);
+    linkedProductIdByIndex.set(index, productId);
+    const key = primaryKey(config, primary);
+    if (!key) return;
+    linkedPrimaryCountByKey.set(key, (linkedPrimaryCountByKey.get(key) ?? 0) + 1);
+    if (context.productNumberKeys.get(productId) === primary.numberKey) {
+      sameNumberLinkedPrimaryCountByKey.set(
+        key,
+        (sameNumberLinkedPrimaryCountByKey.get(key) ?? 0) + 1,
+      );
+    }
+  };
+  const normalizedCardAt = (index: number) =>
+    context.adapter.normalizeStored(
+      JSON.parse(primaryCards[index].data),
+      primaryCards[index].id,
+      lang,
+    );
+
+  const sharesProductsBetweenCards = !!config.severalCardsShareOneProduct;
+  const sourceProductIdByIndex = new Map<number, number>();
+  const sourceClaimIndexesByProductId = new Map<number, number[]>();
+  primaries.forEach((primary, index) => {
+    if (!primary) return;
+    const productId = existingProductId(context, primary);
+    if (productId === null) return;
+    if (sharesProductsBetweenCards) {
+      sourceProductIdByIndex.set(index, productId);
+      return;
+    }
+    const entry = context.productsById.get(productId);
+    if (!entry || !productAgreesWithCard(context, alignedSets, primary, entry)) {
+      refuse(index, productId);
+      return;
+    }
+    sourceClaimIndexesByProductId.set(productId, [
+      ...(sourceClaimIndexesByProductId.get(productId) ?? []),
+      index,
+    ]);
+  });
+  for (const [productId, indexes] of sourceClaimIndexesByProductId) {
+    const entry = context.productsById.get(productId);
+    if (!entry) continue;
+    const claimants = indexes.flatMap((index) => primaries[index] ?? []);
+    const owner = soleBestFittingClaimant(context, alignedSets, entry, claimants);
+    for (const index of indexes) {
+      const primary = primaries[index];
+      if (primary && primary === owner) {
+        sourceProductIdByIndex.set(index, productId);
+        link(index, primary, productId);
+      } else {
+        refuse(index, productId);
+      }
+    }
+  }
+  if (!sharesProductsBetweenCards) {
+    primaries.forEach((primary, index) => {
+      if (!primary) return;
+      for (const productId of primary.variantProductIds) {
+        const entry = context.productsById.get(productId);
+        if (entry && !productAgreesWithCard(context, alignedSets, primary, entry)) {
+          refuse(index, productId);
+        }
+      }
+    });
+  }
+
   for (let index = 0; index < primaryCards.length; index++) {
-    const card = primaryCards[index];
     const primary = primaries[index];
-    if (!primary) continue;
+    if (!primary || linkedProductIdByIndex.has(index)) continue;
     const key = primaryKey(config, primary);
     const product =
-      context.productsById.get(existingProductId(context, primary) ?? -1)
-        ?.product ??
+      context.productsById.get(sourceProductIdByIndex.get(index) ?? -1)?.product ??
       productOfPrimaryCardId(context, primary.id) ??
       (key && !context.productsByPrimaryCardId.has(primary.id)
         ? pickByKey(
@@ -521,27 +735,92 @@ export async function mergeTcgtrackingCatalog(
             productsByKey.get(key) ?? [],
             primaryCountByKey.get(key) ?? 0,
             config,
-            () =>
-              context.adapter.normalizeStored(JSON.parse(card.data), card.id, lang),
+            () => normalizedCardAt(index),
           )
         : null);
-    if (!product || cardIdByProductId.has(product.id)) continue;
-    cardIdByProductId.set(product.id, primary.id);
-    if (key) {
-      linkedPrimaryCountByKey.set(key, (linkedPrimaryCountByKey.get(key) ?? 0) + 1);
-      if (context.productNumberKeys.get(product.id) === primary.numberKey) {
-        sameNumberLinkedPrimaryCountByKey.set(
-          key,
-          (sameNumberLinkedPrimaryCountByKey.get(key) ?? 0) + 1,
-        );
-      }
+    if (
+      !product ||
+      cardIdByProductId.has(product.id) ||
+      refusedProductIdsByIndex.get(index)?.has(product.id)
+    ) {
+      continue;
     }
-    primaryCards[index] = stampProductId(card, product.id, context);
+    link(index, primary, product.id);
   }
 
   const variantProductIds = new Set(
-    knownPrimaries.flatMap((primary) => primary.variantProductIds),
+    primaries.flatMap((primary, index) =>
+      (primary?.variantProductIds ?? []).filter(
+        (productId) => !refusedProductIdsByIndex.get(index)?.has(productId),
+      ),
+    ),
   );
+
+  const productMatch = sharesProductsBetweenCards
+    ? undefined
+    : context.adapter.tcgplayer?.productMatch;
+  if (productMatch) {
+    const entriesByNumber = new Map<string, TcgtrackingCatalogEntry[]>();
+    for (const entry of catalog) {
+      const number = entry.product.number ?? "";
+      entriesByNumber.set(number, [...(entriesByNumber.get(number) ?? []), entry]);
+    }
+    const matchIndexesByProductId = new Map<number, number[]>();
+    primaries.forEach((primary, index) => {
+      if (!primary || linkedProductIdByIndex.has(index)) return;
+      const card = normalizedCardAt(index);
+      const match = card ? productMatch(card) : null;
+      if (!match) return;
+      const accepted = productsInRequiredGroups(
+        match.numbers
+          .flatMap((number) => entriesByNumber.get(number) ?? [])
+          .filter(({ product, set }) =>
+            match.accepts({ name: product.name, rarity: product.rarity, groupName: set.name }),
+          ),
+        match.requiredGroupNames,
+      );
+      const productIds = [...new Set(accepted.map((entry) => entry.product.id))];
+      if (productIds.length !== 1) return;
+      matchIndexesByProductId.set(productIds[0], [
+        ...(matchIndexesByProductId.get(productIds[0]) ?? []),
+        index,
+      ]);
+    });
+    for (const [productId, indexes] of matchIndexesByProductId) {
+      const entry = context.productsById.get(productId);
+      const inProductSet = indexes.filter((index) => {
+        const primary = primaries[index];
+        return !!primary && !!entry && isGroupOfCardSet(entry, primary);
+      });
+      const owners = indexes.length === 1 ? indexes : inProductSet;
+      const primary = owners.length === 1 ? primaries[owners[0]] : null;
+      if (
+        !primary ||
+        cardIdByProductId.has(productId) ||
+        variantProductIds.has(productId) ||
+        refusedProductIdsByIndex.get(owners[0])?.has(productId)
+      ) {
+        continue;
+      }
+      link(owners[0], primary, productId);
+    }
+  }
+
+  const cardmarketProductIdOf = cardmarketProductIdResolver(context, knownPrimaries);
+  for (let index = 0; index < primaryCards.length; index++) {
+    const primary = primaries[index];
+    const linkedProductId = linkedProductIdByIndex.get(index) ?? null;
+    primaryCards[index] = stampLink(
+      primaryCards[index],
+      {
+        productId: linkedProductId,
+        refusedProductIds: [...(refusedProductIdsByIndex.get(index) ?? [])],
+        cardmarketProductId: primary ? cardmarketProductIdOf(primary, linkedProductId) : undefined,
+      },
+      context,
+    );
+  }
+
   const groupIdsWithLinkedProducts = new Set(
     [...cardIdByProductId.keys()].flatMap((productId) => {
       const entry = context.productsById.get(productId);
@@ -678,16 +957,31 @@ export async function fetchOneWithTcgtracking(
     if (!result.card || lang !== "en") return result;
     const context = await loadContext(gameKey, () => {});
     if (!context) return result;
-    const primary = toPrimaryCard({ ...result.card, id }, context, lang);
-    const linked =
-      (primary &&
-        (existingProductId(context, primary) ??
-          productOfPrimaryCardId(context, id)?.id)) ||
-      (context.productsByPrimaryCardId.has(id)
-        ? null
-        : await loadStoredProductId(gameKey, lang, id));
-    if (!linked) return result;
-    const { id: _id, ...card } = stampProductId({ ...result.card, id }, linked, context);
+    const sourceCard = withoutLinkData({ ...result.card, id });
+    const primary = toPrimaryCard(sourceCard, context, lang);
+    const stored = await loadStoredLink(gameKey, lang, id);
+    const sourceProductId = primary ? existingProductId(context, primary) : null;
+    const sourceEntry = context.productsById.get(sourceProductId ?? -1);
+    const acceptsSourceProduct =
+      !!primary &&
+      !!sourceEntry &&
+      !stored.refusedProductIds.includes(sourceEntry.product.id) &&
+      (!!context.config.severalCardsShareOneProduct ||
+        (stored.productId === null &&
+          productNameAgreesWithCard(context.config, primary, sourceEntry.product)));
+    const linked = context.config.severalCardsShareOneProduct
+      ? ((acceptsSourceProduct ? sourceProductId : null) ??
+        productOfPrimaryCardId(context, id)?.id ??
+        (context.productsByPrimaryCardId.has(id) ? null : stored.productId))
+      : (stored.productId ??
+        (acceptsSourceProduct ? sourceProductId : null) ??
+        productOfPrimaryCardId(context, id)?.id ??
+        null);
+    const { id: _id, ...card } = stampLink(
+      sourceCard,
+      { ...stored, productId: linked },
+      context,
+    );
     return { ...result, card };
   }
 

@@ -105,6 +105,9 @@ export interface TcgtrackingGameConfig {
   primaryCardIdOf?(product: TcgtrackingProduct): string | null;
   mainProductOf?(products: TcgtrackingProduct[]): TcgtrackingProduct | null;
   prefersPrimaryProductId?: boolean;
+  severalCardsShareOneProduct?: boolean;
+  linksCardmarketProducts?: boolean;
+  abbreviatedNameKeyOf?(nameKey: string): string;
   comparableProductName?(name: string): string;
   storedNameOf?(productName: string): string;
   colorIdentityOf?(colors: string[]): string[];
@@ -136,6 +139,20 @@ export interface TcgtrackingPrimaryCard {
   nameKey: string;
   baseNameKey: string;
   variantProductIds: number[];
+  sourceCardmarketProductId: number | null;
+}
+
+export interface TcgtrackingLinkData {
+  tcgtrackingProductId?: number;
+  tcgtrackingFinishProducts?: TcgtrackingFinishProduct[];
+  tcgtrackingRefusedProductIds?: number[];
+  tcgtrackingCardmarketId?: number;
+}
+
+export interface TcgtrackingStoredLink {
+  productId: number | null;
+  refusedProductIds: number[];
+  cardmarketProductId?: number;
 }
 
 export interface TcgtrackingSkuEntry {

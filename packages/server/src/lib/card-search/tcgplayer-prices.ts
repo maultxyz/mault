@@ -12,7 +12,7 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
-import { tcgplayerPrices, tcgplayerProducts, tcgplayerSkus } from "../../db/schema";
+import { tcgplayerPrices, tcgplayerSkus } from "../../db/schema";
 import {
   TCGPLAYER_DEFAULT_LANGUAGE_CODE,
   TCGPLAYER_EDITION_WORDS_PATTERN,
@@ -41,70 +41,6 @@ export function tcgplayerProductIdOf(
 export function skuLanguageCode(language: string): string {
   const normalized = language.toLowerCase();
   return TCGTRACKING_SKU_LANGUAGE_CODES[normalized] ?? normalized.toUpperCase();
-}
-
-async function resolveProductIds(
-  pricing: TcgplayerPricing,
-  cards: PlayingCard[],
-): Promise<number[][]> {
-  const direct = cards.map((card) => tcgplayerProductIdOf(pricing, card));
-  const matches = cards.map((card, i) =>
-    direct[i] === null ? (pricing.productMatch?.(card) ?? null) : null,
-  );
-
-  const numbers = [...new Set(matches.flatMap((m) => m?.numbers ?? []))];
-  const candidates =
-    numbers.length === 0
-      ? []
-      : await db
-          .select({
-            productId: tcgplayerProducts.productId,
-            number: tcgplayerProducts.number,
-            name: tcgplayerProducts.name,
-            rarity: tcgplayerProducts.rarity,
-            groupName: tcgplayerProducts.groupName,
-          })
-          .from(tcgplayerProducts)
-          .where(
-            and(
-              eq(tcgplayerProducts.categoryId, pricing.categoryId),
-              inArray(tcgplayerProducts.number, numbers),
-            ),
-          );
-  const byNumber = new Map<string, typeof candidates>();
-  for (const candidate of candidates) {
-    const key = candidate.number ?? "";
-    const existingEntries = byNumber.get(key);
-    if (existingEntries) existingEntries.push(candidate);
-    else byNumber.set(key, [candidate]);
-  }
-
-  return cards.map((_, i) => {
-    const id = direct[i];
-    if (id !== null) return [id];
-    const match = matches[i];
-    if (!match) return [];
-    const accepted = match.numbers
-      .flatMap((number) => byNumber.get(number) ?? [])
-      .filter((product) => match.accepts(product));
-    const ids = productsInRequiredGroups(accepted, match.requiredGroupNames).map(
-      (product) => product.productId,
-    );
-    return [...new Set(ids)];
-  });
-}
-
-function productsInRequiredGroups<T extends { groupName: string | null }>(
-  products: T[],
-  requiredGroupNames: string[] | undefined,
-): T[] {
-  if (!requiredGroupNames) return products;
-  const required = new Set(requiredGroupNames.map(comparableGroupName).filter(Boolean));
-  return products.filter((product) => required.has(comparableGroupName(product.groupName ?? "")));
-}
-
-function comparableGroupName(name: string): string {
-  return name.trim().toLowerCase();
 }
 
 function finishPricesFor(
@@ -265,7 +201,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
   const pricing = adapter.tcgplayer;
   if (!pricing) return cards;
 
-  const productIdsByCard = await resolveProductIds(pricing, cards);
+  const mainProductIdByCard = cards.map((card) => tcgplayerProductIdOf(pricing, card));
   const finishProductsByCard = cards.map(
     (card) => pricing.finishProducts?.(card) ?? [],
   );
@@ -274,7 +210,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
   );
   const productIds = [
     ...new Set([
-      ...productIdsByCard.flat(),
+      ...mainProductIdByCard.flatMap((productId) => productId ?? []),
       ...finishProductsByCard.flat().map((finish) => finish.productId),
       ...stampProductsByCard.flat().map((stamp) => stamp.productId),
     ]),
@@ -348,7 +284,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
   }
 
   return cards.map((card, i) => {
-    const cardProductIds = productIdsByCard[i];
+    const mainProductId = mainProductIdByCard[i];
     const languageCode = skuLanguageCode(card.lang ?? "en");
     const variantsOf = (productId: number) =>
       new Set([
@@ -379,7 +315,6 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
         `${productId}:${exactSubTypeOf(productId, subTypes)}:${languageCode}`,
       );
 
-    const mainProductId = onlyPriceRecord(cardProductIds) ?? null;
     const mainVariants = mainProductId === null ? new Set<string>() : variantsOf(mainProductId);
     const editions = pricing.editionSubTypes;
     const editionProducts =
@@ -411,9 +346,7 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
     );
     const soleSeparateFoil =
       mainProductId === null
-        ? cardProductIds.length === 0
-          ? onlyPriceRecord(separateFoils)
-          : undefined
+        ? onlyPriceRecord(separateFoils)
         : soleSeparateFoilProduct(finishProducts, mainProductId, subTypes, mainVariants);
     const foilProduct: Pick<TcgplayerFinishProduct, "productId" | "subTypes"> | null =
       soleSeparateFoil ??
@@ -454,9 +387,9 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
       foilOnlyFoilTypeOf(
         pricing,
         new Set(
-          cardProductIds.flatMap((productId) => [
-            ...(skuVariantsByProductLanguage.get(`${productId}:${languageCode}`) ?? []),
-          ]),
+          mainProductId === null
+            ? []
+            : skuVariantsByProductLanguage.get(`${mainProductId}:${languageCode}`),
         ),
         listedSubTypes,
       );
