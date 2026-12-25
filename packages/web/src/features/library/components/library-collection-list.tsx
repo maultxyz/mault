@@ -14,6 +14,7 @@ import { CreateCollectionDialog } from "@/features/collections/components/create
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
 import { useCollectionBulkActions } from "@/features/collections/api/use-collection-bulk-actions";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { CollectionSelectionIsland } from "@/features/collections/components/collection-selection-island";
 import { EmptyCollectionDialog } from "@/features/collections/components/empty-collection-dialog";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -252,6 +253,7 @@ export function LibraryCollectionList() {
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
+                  <CollectionLanguages collection={collection} />
                   {!lock && (
                     <span className="block truncate text-xs font-normal text-foreground/70">
                       {t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })}

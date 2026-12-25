@@ -1,5 +1,5 @@
 {
-  "id": "d0c62abe-3f65-4f31-b26b-68bacc61892c",
+  "id": "f55aa70c-f9bf-4bb3-9c33-100c27d6d46e",
   "prevId": "91b3bbd1-3dfe-412a-98df-4b7578dbaaee",
   "version": "7",
   "dialect": "postgresql",
@@ -5515,6 +5515,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "match_languages": {
+          "name": "match_languages",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
         }
       },
       "indexes": {
@@ -11794,24 +11801,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "share_short_domain": {
-          "name": "share_short_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "catalog_short_domain": {
-          "name": "catalog_short_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "trade_short_domain": {
-          "name": "trade_short_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp",
@@ -13146,12 +13135,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "short_domain": {
-          "name": "short_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "label": {
           "name": "label",
           "type": "text",
@@ -13368,12 +13351,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "short_domain": {
-          "name": "short_domain",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "is_deleted": {
           "name": "is_deleted",

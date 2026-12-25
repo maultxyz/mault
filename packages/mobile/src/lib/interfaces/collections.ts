@@ -212,6 +212,23 @@ export interface CollectionCsvImportFile {
   parsed: CollectionCsvParseResult;
 }
 
+export interface MatchLanguagesFieldProps {
+  languages: readonly string[];
+  value: string[];
+  onChange: (languages: string[]) => void;
+}
+
+export interface MatchLanguagesSheetProps {
+  visible: boolean;
+  title: string;
+  description: string;
+  everyLanguageValue?: string;
+  languages: readonly string[];
+  selected: string[];
+  onToggle: (language: string) => void;
+  onClose: () => void;
+}
+
 export interface CardPriceRangeFieldsProps {
   minPrice: number | null;
   maxPrice: number | null;

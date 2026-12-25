@@ -19,10 +19,11 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
-import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
+import { isPreviousDayYesterday, matchLanguagesSummary, valueChangeOf } from "@magic-vault/shared";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
 import { LibrarySummary } from "@/features/collections/components/library-summary";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 import { relativeTimeLabel } from "@/lib/relative-time-label";
 import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
@@ -50,6 +51,8 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const orgId = useActiveOrgId();
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const showsMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
   const prefetchCollectionFirstPage = usePrefetchCollectionFirstPage();
   const { user } = useSession();
   const [search, setSearch] = useState("");
@@ -357,6 +360,9 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   subtitle={[
                     statusLabel,
                     collection.game?.name,
+                    showsMatchLanguages && collection.game
+                      ? matchLanguagesSummary(collection, t("collections.everyLanguage"))
+                      : null,
                     t("collection.cardsCount", { count: collection.cardCount }),
                     change.addedToday > 0 ? t("library.addedToday", { count: change.addedToday }) : null,
                   ]

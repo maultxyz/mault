@@ -1388,6 +1388,17 @@ export interface ScanOptionsMenuProps {
   duplicatesSetting?: ScanDuplicatesSetting;
 }
 
+export interface ScanLanguageChoice {
+  languages: string[];
+  selected: string[];
+  summary: string;
+  toggle: (option: string) => void;
+}
+
+export interface ScanLanguageMenuItemsProps {
+  choice: ScanLanguageChoice;
+}
+
 export interface ScanOptionsSubmenuTriggerProps {
   icon: ReactNode;
   label: string;

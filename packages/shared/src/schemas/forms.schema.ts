@@ -126,6 +126,7 @@ export const createCollectionFormSchema = z.object({
   gameGuid: z.string().min(1, formValidationMessage("gameRequired")),
   lang: z.string().min(1, formValidationMessage("languageRequired")),
   matchAllLanguages: z.boolean(),
+  matchLanguages: z.array(z.string()),
   isPrivate: z.boolean(),
 });
 
@@ -136,6 +137,7 @@ export const newCollectionFormSchema = z.discriminatedUnion("sortsByGame", [
     gameGuid: z.string(),
     lang: z.string(),
     matchAllLanguages: z.boolean(),
+    matchLanguages: z.array(z.string()),
   }),
 ]);
 

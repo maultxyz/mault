@@ -11,6 +11,8 @@ import {
   CARD_SEARCH_ALL_LANGUAGES,
   defaultCatalogLangOf,
   LANGUAGE_LABELS,
+  matchLanguageOptionValues,
+  matchLanguagesSummary,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
   bulkJobLabel,
@@ -37,6 +39,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast-provider";
 import { Screen } from "@/components/ui/screen";
 import { cardSetsQueryOptions } from "@/features/cards/api/card-sets";
+import { useToggleMatchLanguage } from "@/features/collections/api/use-toggle-match-language";
+import { MatchLanguagesSheet } from "@/features/collections/components/match-languages-sheet";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { usePresetPicker } from "@/features/rules/api/use-preset-picker";
@@ -189,6 +193,7 @@ export default function ScanScreen() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [conditionPickerOpen, setConditionPickerOpen] = useState(false);
   const [foilPickerOpen, setFoilPickerOpen] = useState(false);
+  const [matchLanguagePickerOpen, setMatchLanguagePickerOpen] = useState(false);
   const closePickerAndReturnToOptions = (setIsPickerOpen: (isOpen: boolean) => void) => {
     setIsPickerOpen(false);
     setOptionsOpen(true);
@@ -224,6 +229,16 @@ export default function ScanScreen() {
   const [pileGamePickerOpen, setPileGamePickerOpen] = useState(false);
   const [pileLanguagePickerOpen, setPileLanguagePickerOpen] = useState(false);
   const { data: pileGameLanguages = [] } = useQuery(gameLanguagesQueryOptions(scanPile.game?.guid ?? null));
+  const canChooseMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true && !inPile;
+  const { data: collectionGameLanguages = [] } = useQuery(
+    gameLanguagesQueryOptions(canChooseMatchLanguages ? (collection?.game?.guid ?? null) : null),
+  );
+  const toggleMatchLanguage = useToggleMatchLanguage(collection, () => setMatchLanguagePickerOpen(false));
+  const matchLanguageCollection =
+    canChooseMatchLanguages && collection && collectionGameLanguages.length > 1 ? collection : null;
+  const matchLanguageLabel = matchLanguageCollection
+    ? matchLanguagesSummary(matchLanguageCollection, t("collections.everyLanguage"))
+    : "";
   const languageName = (lang: string) =>
     lang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[lang] ?? lang);
   const pileLabel = scanPile.scope
@@ -488,6 +503,7 @@ export default function ScanScreen() {
     optionsOpen ||
     conditionPickerOpen ||
     foilPickerOpen ||
+    matchLanguagePickerOpen ||
     buySheetOpen ||
     sessionOpen ||
     controlsOpen ||
@@ -1073,6 +1089,13 @@ export default function ScanScreen() {
                 onPress={() => setFoilPickerOpen(true)}
               />
             ) : null}
+            {matchLanguageCollection && !session.removal.isEnabled ? (
+              <CameraSessionChip
+                label={matchLanguageLabel}
+                accessibilityLabel={`${t("scan.options.cardLanguages")}: ${matchLanguageLabel}`}
+                onPress={() => setMatchLanguagePickerOpen(true)}
+              />
+            ) : null}
             <View
               pointerEvents="box-none"
               accessibilityLiveRegion="polite"
@@ -1289,6 +1312,18 @@ export default function ScanScreen() {
         }}
         onClose={() => setFoilPickerOpen(false)}
       />
+      {matchLanguageCollection ? (
+        <MatchLanguagesSheet
+          visible={matchLanguagePickerOpen}
+          title={t("scan.options.cardLanguages")}
+          description={t("scan.options.cardLanguagesHint")}
+          everyLanguageValue={CARD_SEARCH_ALL_LANGUAGES}
+          languages={collectionGameLanguages}
+          selected={matchLanguageOptionValues(matchLanguageCollection)}
+          onToggle={toggleMatchLanguage}
+          onClose={() => setMatchLanguagePickerOpen(false)}
+        />
+      ) : null}
       <ScannerControlsSheet
         visible={controlsOpen}
         running={session.isRunning}
@@ -1314,7 +1349,7 @@ export default function ScanScreen() {
       <OptionSheet
         visible={collectionPickerOpen}
         title={t("scan.chooseCollection")}
-        options={collections.map((c) => ({ value: c.guid, label: c.name, badge: collectionGameLabel(c) }))}
+        options={collections.map((c) => ({ value: c.guid, label: c.name, badge: collectionGameLabel(c, t("collections.everyLanguage")) }))}
         selected={collection ? [collection.guid] : []}
         onSelect={(guid) => {
           setCollectionPickerOpen(false);

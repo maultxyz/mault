@@ -1554,6 +1554,10 @@
       "bulkMoveRules": {
         "name": "Déplacer des cartes selon des règles",
         "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
+      },
+      "collectionMatchLanguages": {
+        "name": "Choisir les langues à reconnaître",
+        "description": "Une collection avec Reconnaître les cartes dans toutes les langues activé peut être limitée aux langues choisies, par exemple l'anglais et le japonais. Le choix se trouve dans les paramètres de la collection et dans les options de scan, et les scans ne reconnaissent jamais une impression dans une autre langue."
       }
     }
   },

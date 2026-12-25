@@ -22,6 +22,7 @@ import { MobileScanNoticeStack } from "@/features/scanner/components/mobile-scan
 import { MobileScanControlsSheet } from "@/features/scanner/components/mobile-scan-controls-sheet";
 import { MobileScanResultPanel } from "@/features/scanner/components/mobile-scan-result-panel";
 import { MobileScanSessionBar } from "@/features/scanner/components/mobile-scan-session-bar";
+import { MobileScanLanguageChip } from "@/features/scanner/components/mobile-scan-language-chip";
 import { MobileScanSessionChips } from "@/features/scanner/components/mobile-scan-session-chips";
 import { MobileScanOptionsSheet } from "@/features/scanner/components/mobile-scan-options-sheet";
 import { MobileScanTargetSheet } from "@/features/scanner/components/mobile-scan-target-sheet";
@@ -508,6 +509,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {hasScanTarget && !isRemoveModeActive && <MobileScanSessionChips gameFoilTypes={inPile ? (scanPile.game?.foilTypes ?? null) : undefined} />}
+            {hasScanTarget && !isRemoveModeActive && !inPile && <MobileScanLanguageChip />}
             <span
               role="status"
               aria-live="polite"
