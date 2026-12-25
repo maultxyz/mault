@@ -183,5 +183,12 @@
       "create_one": "Create pick",
       "create_other": "Create {{count}} picks"
     }
+  },
+  "lookingForFieldHints": {
+    "name": "The card you want.",
+    "setCode": "Short set code, such as MH3. Picks the printing.",
+    "setName": "Full set name. Used when there is no set code.",
+    "collectorNumber": "Collector number of the printing.",
+    "language": "Card language, such as English or EN."
   }
 }

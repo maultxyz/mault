@@ -1,3 +1,4 @@
+import { CardCornerMarks } from "@/components/card-corner-marks";
 import { CardSheetCutLines } from "@/components/card-sheet-cut-lines";
 import { cardSheetGeometry } from "@/lib/card-sheet";
 import {
@@ -18,6 +19,7 @@ export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }:
   const layout = BATCH_DIVIDER_SHEET_LAYOUT;
   const geometry = cardSheetGeometry(layout);
   const dividerWidth = layout.tileWidth - layout.bleed * 2;
+  const dividerHeight = layout.tileHeight - layout.bleed * 2;
   const textWidth = dividerWidth - layout.padding * 2;
   const textLines = (divider: BatchDivider): BatchDividerTextLine[] => {
     const title =
@@ -114,6 +116,11 @@ export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }:
                     {line.text}
                   </text>
                 ))}
+                <CardCornerMarks
+                  cardWidth={dividerWidth}
+                  cardHeight={dividerHeight}
+                  mark={layout.cornerMark}
+                />
               </g>
             );
           })}

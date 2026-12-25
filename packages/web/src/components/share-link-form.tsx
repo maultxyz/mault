@@ -31,7 +31,7 @@ import { useId } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
+export function ShareLinkForm({ formId, form, onSubmit, canHideStats }: ShareLinkFormProps) {
   const { t } = useTranslation("common");
   const expirySelectId = useId();
   const expiryHoursSelectId = useId();
@@ -40,6 +40,9 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
   const showsScansId = useId();
   const showsScansDescriptionId = useId();
   const canChooseScanVisibility = useFeatureFlag("shareLinkScanVisibility");
+  const showsStatsId = useId();
+  const showsStatsDescriptionId = useId();
+  const canChooseStatsVisibility = useFeatureFlag("shareLinkStatsVisibility") && canHideStats;
   const requireGuestContactId = useId();
   const requireGuestContactDescriptionId = useId();
   const requireGuestAccountId = useId();
@@ -203,6 +206,28 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
           </Field>
         )}
       />
+      {canChooseStatsVisibility && (
+        <Controller
+          name="showsStats"
+          control={form.control}
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={showsStatsId}>{t("shareLink.showStats")}</FieldLabel>
+                <FieldDescription id={showsStatsDescriptionId}>
+                  {t("shareLink.showStatsDescription")}
+                </FieldDescription>
+              </FieldContent>
+              <Switch
+                id={showsStatsId}
+                aria-describedby={showsStatsDescriptionId}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </Field>
+          )}
+        />
+      )}
       {canChooseScanVisibility && (
         <Controller
           name="showsScans"

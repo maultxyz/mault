@@ -22,10 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { columnSampleValues } from "@/features/business/lib/pick-import";
-import {
-  PICK_IMPORT_FIELDS,
-  PICK_IMPORT_NO_COLUMN,
-} from "@/lib/constants/business";
+import { PICK_IMPORT_NO_COLUMN } from "@/lib/constants/business";
 import {
   CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX,
   CSV_IMPORT_PREVIEW_ROWS,
@@ -42,7 +39,12 @@ import {
 import { IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
+export function PickImportColumns({
+  csvImport,
+  type,
+  fields,
+  fieldHintsKey,
+}: PickImportColumnsProps) {
   const { t, i18n } = useTranslation("csvImport");
   const { table, mapping } = csvImport;
   if (!mapping) return null;
@@ -51,14 +53,14 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
     table.headers[index]?.trim() ||
     t("pickImport.columns.columnNumber", { index: index + 1 });
   const isRequired = (field: string) =>
-    CSV_IMPORT_FIELDS.orders.some(
+    CSV_IMPORT_FIELDS[type].some(
       (spec) => spec.key === field && spec.required,
     );
   const isOneOfRequired = (field: CsvImportField) =>
-    CSV_IMPORT_REQUIRED_ONE_OF.orders.some((fields) => fields.includes(field));
-  const fieldList = (fields: readonly CsvImportField[]) =>
+    CSV_IMPORT_REQUIRED_ONE_OF[type].some((group) => group.includes(field));
+  const fieldList = (group: readonly CsvImportField[]) =>
     new Intl.ListFormat(i18n.language, { type: "disjunction" }).format(
-      fields.map((field) => t(`fields.${field}`)),
+      group.map((field) => t(`fields.${field}`)),
     );
   const templateLabel = (guid: string) => {
     if (guid === "") return t("pickImport.columns.automatic");
@@ -85,7 +87,7 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="">{t("pickImport.columns.automatic")}</SelectItem>
-            {CSV_IMPORT_BUILT_IN_PRESETS.orders.map((preset) => (
+            {CSV_IMPORT_BUILT_IN_PRESETS[type].map((preset) => (
               <SelectItem
                 key={preset}
                 value={`${CSV_IMPORT_BUILT_IN_TEMPLATE_PREFIX}${preset}`}
@@ -104,7 +106,7 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
       </Field>
 
       <ul className="flex flex-col divide-y divide-border rounded-card bg-card">
-        {PICK_IMPORT_FIELDS.map((field) => {
+        {fields.map((field) => {
           const columnIndex = mapping.columns[field];
           const selectId = `pick-import-field-${field}`;
           const hintId = `${selectId}-hint`;
@@ -136,7 +138,7 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
                   )}
                 </label>
                 <p id={hintId} className="text-xs text-foreground/70">
-                  {t(`pickImport.fieldHints.${field}`)}
+                  {t(`${fieldHintsKey}.${field}`)}
                 </p>
               </div>
               <div className="flex min-w-0 flex-col gap-1">
@@ -203,9 +205,9 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
               })}
             </Callout>
           )}
-          {csvImport.missingFieldGroups.map((fields) => (
-            <Callout key={fields.join()} variant="warning">
-              {t("validation.missingOneOf", { fields: fieldList(fields) })}
+          {csvImport.missingFieldGroups.map((group) => (
+            <Callout key={group.join()} variant="warning">
+              {t("validation.missingOneOf", { fields: fieldList(group) })}
             </Callout>
           ))}
         </div>

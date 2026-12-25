@@ -1,10 +1,17 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { CountDot } from "@/components/count-dot";
+import { BrandIcon } from "@/components/brand-icon";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { ViewTabs } from "@/components/view-tabs";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
-import { publicLookingForQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
+import {
+  publicLookingForOverviewQueryOptions,
+  publicLookingForQueryOptions,
+} from "@/features/looking-for-list/api/looking-for-list";
+import { PublicLookingForBoard } from "@/features/looking-for-list/components/public-looking-for-board";
 import { PublicLookingForPanel } from "@/features/looking-for-list/components/public-looking-for-panel";
 import {
+  NO_LOOKING_FOR_SOURCE,
   PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE,
   PUBLIC_BROWSE_VIEW_PARAM,
 } from "@/lib/constants/looking-for-list";
@@ -45,7 +52,6 @@ import {
   clearPublicCardPriceSearchParams,
   readPageNumberSearchParam,
   readPublicCardFiltersFromSearchParams,
-  readPublicCardGameKeyFromSearchParams,
   readPublicCardSortFromSearchParams,
   searchParamsSubsetKey,
   writePageNumberSearchParam,
@@ -53,9 +59,7 @@ import {
   writeTextSearchParam,
 } from "@/lib/card-search-params";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import {
-  ALL_PUBLIC_CARD_GAMES,
   PUBLIC_CARD_GAME_PARAM,
   PUBLIC_CARD_MAX_PRICE_PARAM,
   PUBLIC_CARD_MIN_PRICE_PARAM,
@@ -75,6 +79,8 @@ import { applyPrimaryColorName } from "@/lib/primary-color";
 import { cn } from "@/lib/utils";
 import type { PublicCardBrowserProps, PublicCatalogMode } from "@/lib/interfaces/public-cards";
 import {
+  BRAND_ICON_TIGHT_ASPECT_RATIO,
+  BRAND_ICON_TIGHT_VIEW_BOX,
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_PUBLIC_CARD_FILTERS,
   PRICE_SOURCE_FIELDS,
@@ -82,7 +88,6 @@ import {
   PUBLIC_CARD_PRICE_SORTS,
   PUBLIC_CARDS_SEARCH_MAX_LENGTH,
   PUBLIC_CARD_SORTS,
-  withoutGameSpecificFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
@@ -97,8 +102,7 @@ export function PublicCardBrowser({
   source,
   title,
   info,
-  titleBadge,
-  headerNote,
+  resultsNote,
   sidebarTop,
   lookingForSource,
   tradeOfferLink,
@@ -139,19 +143,17 @@ export function PublicCardBrowser({
   );
   const sortInUrl = readPublicCardSortFromSearchParams(searchParams);
   const sort = sorts.includes(sortInUrl) ? sortInUrl : DEFAULT_PUBLIC_CARD_SORT;
-  const gameKeyInUrl = readPublicCardGameKeyFromSearchParams(searchParams);
-  const hasSeveralGames = info.games.length > 1;
-  const selectedGameKey = info.games.some((game) => game.key === gameKeyInUrl) ? gameKeyInUrl : null;
-  const showsAllGames = hasSeveralGames && selectedGameKey === null;
-  const shownGameKey = selectedGameKey ?? (info.games.length === 1 ? info.games[0].key : null);
+  const gameKeyInUrl = searchParams.get(PUBLIC_CARD_GAME_PARAM);
+  const shownGame = info.games.find((game) => game.key === gameKeyInUrl) ?? info.games[0];
+  const shownGameKey = shownGame?.key ?? null;
   const viewStateKey = searchParamsSubsetKey(
     searchParams,
     PUBLIC_CARD_VIEW_STATE_PARAM_NAMES,
   );
-  const filters = useMemo(() => {
-    const filtersInUrl = readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey));
-    return showsAllGames ? withoutGameSpecificFilters(filtersInUrl) : filtersInUrl;
-  }, [viewStateKey, showsAllGames]);
+  const filters = useMemo(
+    () => readPublicCardFiltersFromSearchParams(new URLSearchParams(viewStateKey)),
+    [viewStateKey],
+  );
   const requestedPage = readPageNumberSearchParam(
     searchParams,
     PUBLIC_CARD_PAGE_PARAM,
@@ -168,14 +170,14 @@ export function PublicCardBrowser({
     () => ({ ...filters, minPrice: debouncedMinPrice, maxPrice: debouncedMaxPrice }),
     [filters, debouncedMinPrice, debouncedMaxPrice],
   );
-  const facets = useQuery(publicCardsFacetsQueryOptions(source, selectedGameKey));
+  const facets = useQuery(publicCardsFacetsQueryOptions(source, shownGameKey));
   const cards = useQuery(
     publicCardsPageQueryOptions(source, {
       page: requestedPage,
       pageSize: PUBLIC_CARDS_PAGE_SIZE,
       sort,
       search: debouncedSearch,
-      gameKey: selectedGameKey,
+      gameKey: shownGameKey,
       filters: appliedFilters,
     }),
   );
@@ -270,11 +272,20 @@ export function PublicCardBrowser({
       return next;
     });
 
-  const { data: lookingForCards = [] } = useQuery({
-    ...publicLookingForQueryOptions(lookingForSource ?? { path: "", params: {} }),
+  const lookingForOverview = useQuery({
+    ...publicLookingForOverviewQueryOptions(lookingForSource ?? NO_LOOKING_FOR_SOURCE),
     enabled: !!lookingForSource,
   });
-  const hasLookingForList = lookingForCards.length > 0;
+  const { data: lookingForCards = [] } = useQuery({
+    ...publicLookingForQueryOptions(lookingForSource ?? NO_LOOKING_FOR_SOURCE),
+    enabled:
+      !!lookingForSource &&
+      (lookingForOverview.isError || lookingForOverview.data?.usesFullList === false),
+  });
+  const fullLookingForList = lookingForOverview.data?.usesFullList ? lookingForOverview.data : null;
+  const hasLookingForList = fullLookingForList
+    ? fullLookingForList.mostWanted.length > 0 || fullLookingForList.games.length > 0
+    : lookingForCards.length > 0;
   const browseView: PublicBrowseView =
     hasLookingForList &&
     searchParams.get(PUBLIC_BROWSE_VIEW_PARAM) === PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE
@@ -293,6 +304,14 @@ export function PublicCardBrowser({
       },
       { replace: true },
     );
+
+  const openLookingFor = () =>
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete(PUBLIC_TRADE_OFFER_PARAM);
+      next.set(PUBLIC_BROWSE_VIEW_PARAM, PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE);
+      return next;
+    });
 
   const leaveCardForResults = () => {
     lastOpenedScanId.current = null;
@@ -342,14 +361,10 @@ export function PublicCardBrowser({
     changeResultsViewState((nextSearchParams) =>
       writePublicCardFiltersToSearchParams(nextSearchParams, nextFilters),
     );
-  const changeGameKey = (nextGameKey: string | null) =>
+  const changeGameKey = (nextGameKey: string) =>
     changeResultsViewState((nextSearchParams) => {
-      writeTextSearchParam(
-        nextSearchParams,
-        PUBLIC_CARD_GAME_PARAM,
-        nextGameKey ?? ALL_PUBLIC_CARD_GAMES,
-        ALL_PUBLIC_CARD_GAMES,
-      );
+      nextSearchParams.set(PUBLIC_CARD_GAME_PARAM, nextGameKey);
+      nextSearchParams.delete(PUBLIC_BROWSE_VIEW_PARAM);
       writePublicCardFiltersToSearchParams(nextSearchParams, {
         ...EMPTY_PUBLIC_CARD_FILTERS,
         finish: filters.finish,
@@ -407,52 +422,70 @@ export function PublicCardBrowser({
     >
       <header className="grid shrink-0 grid-cols-1 items-center gap-3 border-b px-4 py-3 md:px-3 md:py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 items-center gap-3">
-          <ShopPhoto src={info.shopPhotoUrl} className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24" />
-          <div className="flex min-w-0 flex-col">
-            <div className="flex min-w-0 items-center gap-2">
-              <h1 className={cn(PAGE_TITLE_CLASS, "truncate")}>{title}</h1>
-              {titleBadge}
-            </div>
-            <p className="truncate text-xs text-foreground/70">
-              {headerNote ?? t("publicBrowse.cardCount", { count: info.cardCount })}
-            </p>
-          </div>
-        </div>
-        <div className="flex w-full min-w-0 items-center gap-1.5">
-          <DeferredSearchInput
-            value={search}
-            onValueChange={setSearch}
-            onDraftChange={() => {
-              if (openScanId || showsComposer) leaveCardForResults();
-              if (browseView === "lookingFor") changeBrowseView("cards");
-            }}
-            placeholder={t("publicBrowse.searchPlaceholder")}
-            maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
-            delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
-            isLoading={cards.isPlaceholderData}
-            variant="responsive"
-          />
-          {isMobile && (
-            <>
-              <TradeOfferHeaderButton isIconOnly />
-              <CardReservationsHeaderButton isIconOnly />
-              <PublicAccountHeaderButton isIconOnly />
-              <Button
-                variant={activeFilterCount > 0 ? "selected" : "outline"}
-                size="icon"
-                className="relative shrink-0"
-                aria-label={
-                  activeFilterCount > 0
-                    ? t("publicBrowse.filtersWithCount", { count: activeFilterCount })
-                    : t("publicBrowse.filtersHeading")
-                }
-                onClick={() => setShowsFilterDrawer(true)}
+          <ShopPhoto
+            src={info.shopPhotoUrl}
+            className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24"
+            fallback={
+              <span
+                aria-hidden
+                className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-card text-foreground md:size-14"
               >
-                <IconAdjustmentsHorizontal />
-                <CountDot count={activeFilterCount} />
-              </Button>
-            </>
+                <BrandIcon
+                  viewBox={BRAND_ICON_TIGHT_VIEW_BOX}
+                  className="h-5 shrink-0 md:h-6"
+                  style={{ aspectRatio: BRAND_ICON_TIGHT_ASPECT_RATIO }}
+                />
+              </span>
+            }
+          />
+          <h1 className="min-w-0 truncate font-heading text-base font-semibold md:text-sm">
+            {title}
+          </h1>
+        </div>
+        <div className="flex w-full min-w-0 flex-col gap-1.5 md:flex-row md:items-center">
+          {info.games.length > 1 && shownGameKey && (
+            <PublicCardGameSwitcher
+              games={info.games}
+              selectedGameKey={shownGameKey}
+              onChange={changeGameKey}
+            />
           )}
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <DeferredSearchInput
+              value={search}
+              onValueChange={setSearch}
+              onDraftChange={() => {
+                if (openScanId || showsComposer) leaveCardForResults();
+                if (browseView === "lookingFor") changeBrowseView("cards");
+              }}
+              placeholder={t("publicBrowse.searchPlaceholder")}
+              maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
+              delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+              isLoading={cards.isPlaceholderData}
+              variant="responsive"
+            />
+            {isMobile && (
+              <>
+                <TradeOfferHeaderButton isIconOnly />
+                <CardReservationsHeaderButton isIconOnly />
+                <PublicAccountHeaderButton isIconOnly />
+                <Button
+                  variant={activeFilterCount > 0 ? "selected" : "outline"}
+                  size="icon"
+                  className="relative shrink-0"
+                  aria-label={
+                    activeFilterCount > 0
+                      ? t("publicBrowse.filtersWithCount", { count: activeFilterCount })
+                      : t("publicBrowse.filtersHeading")
+                  }
+                  onClick={() => setShowsFilterDrawer(true)}
+                >
+                  <IconAdjustmentsHorizontal />
+                  <CountDot count={activeFilterCount} />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
         {!isMobile && (
           <div className="flex items-center gap-1.5 justify-end">
@@ -464,7 +497,7 @@ export function PublicCardBrowser({
       </header>
       <div className={cn("flex min-h-0 flex-1", (openScanId || showsComposer) && "hidden")}>
         {browseView === "cards" && (
-          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72">
+          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted/50 p-4 md:flex md:flex-col md:gap-5 lg:w-72">
             {sidebarTop}
             {filterPanel}
           </aside>
@@ -491,32 +524,29 @@ export function PublicCardBrowser({
             </div>
           )}
           {hasLookingForList && (
-            <ViewTabs<PublicBrowseView>
-              label={t("lookingFor.tabsLabel")}
-              className="mb-4 md:mb-2"
-              items={[
-                { key: "cards", label: t("lookingFor.cardsTab") },
-                { key: "lookingFor", label: t("lookingFor.heading") },
-              ]}
-              value={browseView}
-              onChange={changeBrowseView}
-            />
+            <div className="sticky top-0 z-40 -mx-4 -mt-4 mb-4 bg-background px-4 pt-4 md:-mx-3 md:-mt-2 md:mb-2 md:px-3 md:pt-2">
+              <ViewTabs<PublicBrowseView>
+                label={t("lookingFor.tabsLabel")}
+                items={[
+                  { key: "cards", label: t("lookingFor.cardsTab") },
+                  { key: "lookingFor", label: t("lookingFor.heading") },
+                ]}
+                value={browseView}
+                onChange={changeBrowseView}
+              />
+            </div>
           )}
-          {browseView === "lookingFor" ? (
+          {browseView === "lookingFor" && lookingForSource && fullLookingForList ? (
+            <PublicLookingForBoard source={lookingForSource} overview={fullLookingForList} />
+          ) : browseView === "lookingFor" ? (
             <PublicLookingForPanel cards={lookingForCards} />
           ) : (
             <>
-              {hasSeveralGames && (
-                <PublicCardGameSwitcher
-                  games={info.games}
-                  cardCount={info.cardCount}
-                  selectedGameKey={selectedGameKey}
-                  onChange={changeGameKey}
-                />
+              {resultsNote && (
+                <p className="mb-3 text-sm text-foreground/70 md:mb-2">{resultsNote}</p>
               )}
               <PublicCardResults
                 info={info}
-                showsGameNames={showsAllGames}
                 page={cards.data}
                 isPending={cards.isPending}
                 isError={cards.isError}
@@ -529,6 +559,7 @@ export function PublicCardBrowser({
               />
             </>
           )}
+          <CardRightsNotice className="mt-8" />
         </div>
       </div>
       {activeTradeOfferLink && (
@@ -536,13 +567,15 @@ export function PublicCardBrowser({
           <TradeOfferPage
             link={activeTradeOfferLink}
             sourceName={title}
-            defaultGameKey={shownGameKey ?? info.games[0]?.key ?? null}
+            defaultGameKey={shownGameKey}
             cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
             priceSource={info.priceSource}
             showsPrices={info.showsPrices}
             isVisible={showsTradeOffer}
             onBack={closeTradeOffer}
+            onOpenLookingFor={openLookingFor}
           />
+          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
         </div>
       )}
       {takesReservations && (
@@ -555,6 +588,7 @@ export function PublicCardBrowser({
             onBack={closeReservationComposer}
             onOpenCard={openCard}
           />
+          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
         </div>
       )}
       {openScanId && !showsComposer && (
@@ -566,6 +600,7 @@ export function PublicCardBrowser({
               games={info.games}
               onClose={closeCard}
             />
+            <CardRightsNotice className="p-4 md:px-3" />
           </div>
         </div>
       )}

@@ -953,7 +953,6 @@
   },
   "watchPage": {
     "liveBadge": "Live",
-    "readOnly": "Nur ansehen",
     "invalidTitle": "Dieser Link funktioniert nicht",
     "invalidDescription": "Er ist möglicherweise abgelaufen oder wurde widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen Link."
   },

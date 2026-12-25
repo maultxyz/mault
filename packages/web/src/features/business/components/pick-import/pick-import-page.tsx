@@ -22,6 +22,7 @@ import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   PICK_IMPORT_DEFAULT_VALUES,
+  PICK_IMPORT_FIELDS,
   PICK_IMPORT_STEPS,
   PICKS_PATH,
   picksPath,
@@ -30,7 +31,6 @@ import {
   MOBILE_NAV_SCROLL_PADDING_CLASS,
   MOBILE_PAGE_BODY_CLASS,
 } from "@/lib/constants/nav";
-import type { CardListFile } from "@/lib/interfaces/card-list-import";
 import type { PickImportStep } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -170,8 +170,8 @@ export function PickImportPage() {
     (access?.canFulfilOrders ?? false);
   const canGoNext = step === "source" ? canLeaveSource : canLeaveColumns;
 
-  const readFile = ({ text: fileText }: CardListFile) =>
-    form.setValue("text", fileText, { shouldDirty: true });
+  const changeText = (nextText: string) =>
+    form.setValue("text", nextText, { shouldDirty: true });
 
   const submit = form.handleSubmit(async () => {
     if (requiresSalesChannel && !salesChannel) {
@@ -286,12 +286,19 @@ export function PickImportPage() {
 
         {step === "source" && (
           <PickImportSource
-            control={form.control}
-            onFileRead={readFile}
+            text={text}
+            onTextChange={changeText}
+            onFileRead={(file) => changeText(file.text)}
+            placeholder={t("pickImport.source.pastePlaceholder")}
             summary={sourceSummary}
           />
         )}
-        {step === "columns" && <PickImportColumns csvImport={csvImport} />}
+        {step === "columns" && <PickImportColumns
+            csvImport={csvImport}
+            type="orders"
+            fields={PICK_IMPORT_FIELDS}
+            fieldHintsKey="pickImport.fieldHints"
+          />}
         {step === "review" && (
           <PickImportReview
             control={form.control}

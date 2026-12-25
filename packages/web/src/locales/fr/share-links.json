@@ -3,6 +3,7 @@
   "dialogEmpty": "Aucun lien actif pour le moment. Créez-en un pour partager.",
   "loadFailed": "Impossible de charger vos liens de partage.",
   "pricesHidden": "Prix masqués",
+  "statsHidden": "Statistiques masquées",
   "created": "Créé le {{date}}",
   "expires": "Expire le {{date}}",
   "clicks_one": "{{count}} clic",

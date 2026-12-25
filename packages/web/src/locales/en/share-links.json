@@ -3,6 +3,7 @@
   "dialogEmpty": "No active links yet. Create one to share this.",
   "loadFailed": "Couldn't load your share links.",
   "pricesHidden": "Prices hidden",
+  "statsHidden": "Stats hidden",
   "created": "Created {{date}}",
   "expires": "Expires {{date}}",
   "clicks_one": "{{count}} click",

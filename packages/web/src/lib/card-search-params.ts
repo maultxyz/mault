@@ -19,10 +19,8 @@ import {
   CARD_REVIEW_SEARCH_PARAM,
 } from "@/lib/constants/cards";
 import {
-  ALL_PUBLIC_CARD_GAMES,
   PUBLIC_CARD_FILTER_LIST_SEARCH_PARAMS,
   PUBLIC_CARD_FINISH_PARAM,
-  PUBLIC_CARD_GAME_PARAM,
   PUBLIC_CARD_MAX_PRICE_PARAM,
   PUBLIC_CARD_MIN_PRICE_PARAM,
   PUBLIC_CARD_SORT_PARAM,
@@ -326,12 +324,6 @@ export function readPublicCardSortFromSearchParams(
     PUBLIC_CARD_SORTS.find((option) => option === sort) ??
     DEFAULT_PUBLIC_CARD_SORT
   );
-}
-
-export function readPublicCardGameKeyFromSearchParams(
-  searchParams: URLSearchParams,
-): string {
-  return searchParams.get(PUBLIC_CARD_GAME_PARAM) ?? ALL_PUBLIC_CARD_GAMES;
 }
 
 export function readPublicCardFiltersFromSearchParams(

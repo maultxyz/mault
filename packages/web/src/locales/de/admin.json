@@ -1018,6 +1018,27 @@
       "description": "Eine Organisations-ID pro Zeile.",
       "none": "Keine Organisationen hinzugefügt."
     },
+    "removalReport": {
+      "heading": "Bereit zum Entfernen",
+      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
+      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
+    },
+    "columns": {
+      "feature": "Funktion",
+      "rollout": "Wer sie bekommt",
+      "unchangedFor": "Unverändert seit"
+    },
+    "unchangedFor": {
+      "today": "Heute",
+      "untracked": "Nicht erfasst",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tagen"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
@@ -1054,6 +1075,10 @@
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
+      },
+      "shareLinkStatsVisibility": {
+        "name": "Statistiken auf Freigabelinks",
+        "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
       },
       "cardActivity": {
         "name": "Kartenaktivität",
@@ -1178,6 +1203,10 @@
       "lookingForList": {
         "name": "Suchliste",
         "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
+      },
+      "lookingForPage": {
+        "name": "Seite für die Suchliste",
+        "description": "Die Suchliste bekommt eine eigene Seite in der Bibliothek (Desktop-Web, mobiles Web und App) ohne Kartenlimit, mit bis zu 10 meistgesuchten Karten, Suche, Sortierung und Entfernen mehrerer Karten. Tauschlinks und Shop-Kataloge zeigen die meistgesuchten Karten groß und den Rest als durchsuchbare Liste. Benötigt die Suchliste. Öffentliche Seiten ändern sich erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter. Ausgeschaltet bleibt der alte Editor in den Einstellungen, der die ersten 60 Karten zeigt."
       },
       "alphabetIgnoredWords": {
         "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
@@ -1503,22 +1532,6 @@
         "name": "Sprachen für die Erkennung wählen",
         "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} seit {{count}} Tag",
-      "days_other": "{{rollout}} seit {{count}} Tagen",
-      "today": "{{rollout}} seit heute",
-      "untracked": "{{rollout}} seit vor Beginn der Änderungsverfolgung"
-    },
-    "removalReport": {
-      "heading": "Bereit zum Entfernen",
-      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
-      "days_one": "{{count}} Tag",
-      "days_other": "{{count}} Tage",
-      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
-      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
     }
   },
   "organizations": {

@@ -5,7 +5,7 @@ import type {
   PickListEntryInput,
 } from "@magic-vault/shared";
 
-export type CsvImportDialogType = "orders" | "picks";
+export type CsvImportDialogType = "orders" | "picks" | "inventory";
 
 export interface CsvImportDialogProps {
   open: boolean;

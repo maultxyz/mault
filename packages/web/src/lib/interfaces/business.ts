@@ -1,4 +1,4 @@
-import type { ValueChange } from "@magic-vault/shared";
+import type { MarketplaceKey, ValueChange } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
   BusinessOverviewSalesChannel,
@@ -42,6 +42,8 @@ import type {
   SaleRow,
   SalesReport,
   ComposedCsvOrder,
+  CsvImportField,
+  CsvImportType,
   CsvOrderImportResult,
   CsvImportComposition,
   CardSellPriceChange,
@@ -705,13 +707,18 @@ export interface PickImportStepsProps {
 }
 
 export interface PickImportSourceProps {
-  control: Control<PickImportFormValues>;
+  text: string;
+  onTextChange: (text: string) => void;
   onFileRead: (file: CardListFile) => void;
+  placeholder: string;
   summary: ReactNode;
 }
 
 export interface PickImportColumnsProps {
   csvImport: UseCsvImportResult;
+  type: CsvImportType;
+  fields: readonly CsvImportField[];
+  fieldHintsKey: string;
 }
 
 export interface PickImportReviewProps {
@@ -751,6 +758,13 @@ export interface PricingRulesSettingsProps {
 
 export interface PricingAutoRepriceSwitchProps {
   control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+}
+
+export interface MarketplaceSendPricesSwitchProps {
+  control: Control<BusinessSettingsDraftValues>;
+  marketplaceKey: MarketplaceKey;
+  marketplaceName: string;
   disabled: boolean;
 }
 

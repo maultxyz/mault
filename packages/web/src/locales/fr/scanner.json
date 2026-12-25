@@ -953,7 +953,6 @@
   },
   "watchPage": {
     "liveBadge": "En direct",
-    "readOnly": "Lecture seule",
     "invalidTitle": "Ce lien ne fonctionne pas",
     "invalidDescription": "Il a peut-être expiré ou été révoqué. Demande un nouveau lien à la personne qui l'a partagé."
   },

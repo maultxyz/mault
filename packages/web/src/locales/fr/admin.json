@@ -1018,6 +1018,27 @@
       "description": "Un identifiant d'organisation par ligne.",
       "none": "Aucune organisation ajoutée."
     },
+    "removalReport": {
+      "heading": "Prêts à supprimer",
+      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
+      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
+      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
+      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
+    },
+    "columns": {
+      "feature": "Fonctionnalité",
+      "rollout": "Qui y a accès",
+      "unchangedFor": "Inchangé depuis"
+    },
+    "unchangedFor": {
+      "today": "Aujourd'hui",
+      "untracked": "Non suivi",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Scanner de documents plus rapide",
@@ -1054,6 +1075,10 @@
       "shareLinkScanVisibility": {
         "name": "Visibilité des photos scannées dans les liens de partage",
         "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de collection, de stockage et d'échange ainsi qu'aux catalogues."
+      },
+      "shareLinkStatsVisibility": {
+        "name": "Statistiques sur les liens de partage",
+        "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
       },
       "cardActivity": {
         "name": "Activité des cartes",
@@ -1178,6 +1203,10 @@
       "lookingForList": {
         "name": "Liste de recherche",
         "description": "Les propriétaires et admins composent une liste de cartes recherchées dans Paramètres, Recherché (jusqu'à 60 cartes du catalogue, dans leur ordre). Les liens d'échange et les catalogues boutique la montrent aux visiteurs, et une personne qui fait une offre d'échange peut ajouter une carte recherchée à son offre en un geste. Web de bureau et mobile, et application mobile. Les pages publiques n'affichent la liste que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe."
+      },
+      "lookingForPage": {
+        "name": "Page de la liste de recherche",
+        "description": "La liste de recherche a sa propre page dans la Bibliothèque (web de bureau, web mobile et application), sans limite de cartes, avec jusqu'à 10 cartes les plus recherchées, recherche, tri et retrait groupé. Les liens d'échange et les catalogues boutique affichent en grand les cartes les plus recherchées et le reste dans une liste avec recherche. Nécessite la liste de recherche. Les pages publiques ne changent que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe. Désactivé, l'ancien éditeur des Paramètres reste en place et affiche les 60 premières cartes."
       },
       "alphabetIgnoredWords": {
         "name": "Ignorer les mots initiaux dans le tri alphabétique",
@@ -1503,22 +1532,6 @@
         "name": "Choisir les langues à reconnaître",
         "description": "Une collection avec Reconnaître les cartes dans toutes les langues activé peut être limitée aux langues choisies, par exemple l'anglais et le japonais. Le choix se trouve dans les paramètres de la collection et dans les options de scan, et les scans ne reconnaissent jamais une impression dans une autre langue."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} depuis {{count}} jour",
-      "days_other": "{{rollout}} depuis {{count}} jours",
-      "today": "{{rollout}} depuis aujourd'hui",
-      "untracked": "{{rollout}} depuis avant le début du suivi des changements"
-    },
-    "removalReport": {
-      "heading": "Prêts à supprimer",
-      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
-      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
-      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
-      "days_one": "{{count}} jour",
-      "days_other": "{{count}} jours",
-      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
-      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
     }
   },
   "organizations": {

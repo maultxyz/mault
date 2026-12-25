@@ -30,6 +30,7 @@ export function ShareMonitorLinkDialog({
       expiresInHours,
       showPrices,
       showsScans,
+      showsStats,
       requireGuestContact,
       requireGuestAccount,
       label,
@@ -46,6 +47,7 @@ export function ShareMonitorLinkDialog({
         label,
         expiresInHours,
         isPublic,
+        showsStats,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) throw new Error(result.message);
@@ -78,6 +80,7 @@ export function ShareMonitorLinkDialog({
       createLink={createLink}
       revokeLinks={revokeLinks}
       sharedCardsCollectionGuid={collectionGuid}
+      canHideStats
       open={open}
       onOpenChange={onOpenChange}
       startsWithNewTradeLink={startsWithNewTradeLink}

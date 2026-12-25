@@ -77,6 +77,8 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   condition: "checkmark.shield",
   sparkles: "sparkles",
   stamp: "star.circle",
+  star: "star",
+  starFilled: "star.fill",
   selfTest: "checklist",
   sorter: "cpu",
   stats: "chart.bar",

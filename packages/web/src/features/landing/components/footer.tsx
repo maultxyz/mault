@@ -1,4 +1,5 @@
 import { DONATE_URL } from "@magic-vault/shared";
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { MarketingFooter } from "@/components/marketing-footer";
 import {
   DISCORD_URL,
@@ -14,6 +15,7 @@ export function LandingFooter() {
 
   return (
     <MarketingFooter
+      notice={<CardRightsNotice className="text-sm" />}
       links={[
         { label: t("nav.features"), href: "#features" },
         { label: t("nav.openSource"), href: "#open-source" },

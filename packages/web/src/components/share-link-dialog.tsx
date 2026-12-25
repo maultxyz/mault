@@ -28,6 +28,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  DEFAULT_SHARE_LINK_SHOWS_STATS,
   chosenShareLinkHours,
   shareLinkHourOptions,
   ShareLinkCreationRateLimitedError,
@@ -48,6 +49,7 @@ function formDefaultValues(expiresInDays: number): MonitorLinkFormValues {
     expiresInHours: "",
     showPrices: DEFAULT_SHARE_LINK_SHOWS_PRICES,
     showsScans: DEFAULT_SHARE_LINK_SHOWS_SCANS,
+    showsStats: DEFAULT_SHARE_LINK_SHOWS_STATS,
     requireGuestContact: DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
     requireGuestAccount: DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
     label: "",
@@ -64,6 +66,7 @@ function detailsOf(link: OrgShareLink): ShareLinkDetailsData {
     purpose: link.purpose,
     showsPrices: link.showsPrices,
     showsScans: link.showsScans,
+    showsStats: link.showsStats !== false,
   };
 }
 
@@ -79,6 +82,7 @@ export function ShareLinkDialog({
   revokeLinks,
   sharedCardsCollectionGuid,
   startsWithNewTradeLink = false,
+  canHideStats = false,
 }: ShareLinkDialogProps) {
   const { t } = useTranslation("common");
   const { t: tShareLinks } = useTranslation("share-links");
@@ -170,6 +174,7 @@ export function ShareLinkDialog({
         ),
         showPrices: values.showPrices,
         showsScans: values.showsScans,
+        showsStats: values.showsStats,
         requireGuestContact: values.requireGuestContact,
         requireGuestAccount: values.requireGuestAccount,
         label: values.label,
@@ -184,6 +189,7 @@ export function ShareLinkDialog({
         purpose: values.purpose,
         showsPrices: values.showPrices,
         showsScans: values.showsScans,
+        showsStats: values.showsStats,
       });
       showView("link");
     } catch (error) {
@@ -334,7 +340,12 @@ export function ShareLinkDialog({
             />
           )}
           {view === "new" && (
-            <ShareLinkForm formId={formId} form={form} onSubmit={handleCreate} />
+            <ShareLinkForm
+              formId={formId}
+              form={form}
+              onSubmit={handleCreate}
+              canHideStats={canHideStats}
+            />
           )}
           {view === "link" && details && isReusingTradeLink && (
             <Callout

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONTROL_CARD_SHEET_LAYOUT } from "@/lib/constants/control-cards";
 import { BATCH_DIVIDER_SHEET_LAYOUT } from "@/lib/constants/storage-labels";
-import { cardSheetGeometry } from "@/lib/card-sheet";
+import { cardCornerMarksPath, cardSheetGeometry } from "@/lib/card-sheet";
 
 describe("cardSheetGeometry", () => {
   it("centers a 3 by 3 grid of bled cards on a Letter page with cut lines on each trim edge", () => {
@@ -13,6 +13,14 @@ describe("cardSheetGeometry", () => {
     ]);
     expect(geometry.trimYs).toHaveLength(6);
     expect(geometry.trimYs[1] - geometry.trimYs[0]).toBeCloseTo(88);
+  });
+});
+
+describe("cardCornerMarksPath", () => {
+  it("draws an inward corner on each corner of the trimmed card", () => {
+    expect(cardCornerMarksPath(63, 108, 6)).toBe(
+      "M0 6V0H6M63 6V0H57M0 102V108H6M63 102V108H57",
+    );
   });
 });
 

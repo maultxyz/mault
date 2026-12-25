@@ -1,3 +1,4 @@
+import { CardRightsNotice } from "@/components/card-rights-notice";
 import { EmptyState } from "@/components/empty-state";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
@@ -138,10 +139,11 @@ export function WatchDisplay({
         </div>
       )}
 
-      <footer className="flex shrink-0 items-center justify-between gap-4">
-        <PoweredByMault className="2xl:text-lg" />
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-4 md:flex-nowrap">
+        <PoweredByMault className="shrink-0 2xl:text-lg" />
+        <CardRightsNotice className="order-last basis-full md:order-none md:min-w-0 md:flex-1 md:basis-0" />
         {browseQrCodeDataUrl && (
-          <div className="flex items-center gap-3 2xl:gap-4">
+          <div className="flex shrink-0 items-center gap-3 2xl:gap-4">
             <p className="max-w-48 text-right text-sm font-semibold 2xl:max-w-72 2xl:text-2xl">
               {t("watchDisplay.scanToBrowse")}
             </p>
