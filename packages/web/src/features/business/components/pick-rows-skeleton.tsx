@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function PickRowsSkeleton({ rows = PICK_SKELETON_ROWS, hasSpotLine = false }: PickRowsSkeletonProps) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border">
+    <div className="flex flex-col overflow-hidden divide-y divide-border rounded-card border bg-card">
       {Array.from({ length: rows }).map((_, index) => (
         <div key={index} className="flex items-center gap-2.5 p-2 max-md:min-h-14 max-md:gap-3 max-md:p-3">
           <Skeleton className="size-4 shrink-0 rounded-full" />

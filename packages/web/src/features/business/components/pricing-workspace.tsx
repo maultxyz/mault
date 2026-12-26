@@ -6,33 +6,40 @@ import {
   pricingInventorySummaryQueryOptions,
   pricingTestCardsQueryOptions,
 } from "@/features/business/api/business";
-import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { usePriceWarningSummary } from "@/features/business/api/use-price-warnings";
 import { usePricingPreview } from "@/features/business/api/use-pricing-preview";
+import { usePricingReviewWork } from "@/features/business/api/use-pricing-review-work";
 import { usePricingWorkspaceViews } from "@/features/business/api/use-pricing-workspace-views";
 import { useSellRuleDrafts } from "@/features/business/api/use-sell-rule-drafts";
+import { BusinessPageHeader } from "@/features/business/components/business-page-header";
+import { BusinessSplitView } from "@/features/business/components/business-split-view";
 import { PricingBasePanel } from "@/features/business/components/pricing-base-panel";
 import { PricingBuyPanel } from "@/features/business/components/pricing-buy-panel";
 import { PricingCardTester } from "@/features/business/components/pricing-card-tester";
+import { PricingHeaderActions } from "@/features/business/components/pricing-header-actions";
 import { PricingMarketplacesPanel } from "@/features/business/components/pricing-marketplaces-panel";
 import { PricingNewRulePanel } from "@/features/business/components/pricing-new-rule-panel";
+import { PricingNextStep } from "@/features/business/components/pricing-next-step";
 import { PricingRepriceStatus } from "@/features/business/components/pricing-reprice-status";
-import { PricingReviewAttention } from "@/features/business/components/pricing-review-attention";
 import { PricingReviewHistory } from "@/features/business/components/pricing-review-history";
-import { PricingReviewUpdates } from "@/features/business/components/pricing-review-updates";
-import { PricingReviewWarnings } from "@/features/business/components/pricing-review-warnings";
+import { PricingReviewPanel } from "@/features/business/components/pricing-review-panel";
 import { PricingRulePanel } from "@/features/business/components/pricing-rule-panel";
 import { PricingSchedulePanel } from "@/features/business/components/pricing-schedule-panel";
 import { PricingWorkspaceRail } from "@/features/business/components/pricing-workspace-rail";
 import { useFocusInvalidPricingField } from "@/features/business/api/use-focus-invalid-pricing-field";
 import {
+  pricingLandingView,
   pricingRuleIdOfInvalidField,
   pricingViewOfInvalidField,
   pricingWorkspaceLocation,
   pricingWorkspacePath,
+  requestedPricingView,
 } from "@/features/business/lib/pricing-workspace";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { PRICING_WORKSPACE_TESTER_VIEWS } from "@/lib/constants/business";
+import {
+  PRICING_WORKSPACE_REVIEW_VIEWS,
+  PRICING_WORKSPACE_SKELETON_ROWS,
+  PRICING_WORKSPACE_TESTER_VIEWS,
+} from "@/lib/constants/business";
 import type {
   PricingDraftsProps,
   PricingTesterCard,
@@ -43,9 +50,11 @@ import { PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 export function PricingWorkspace({ drafts }: PricingDraftsProps) {
+  const { t } = useTranslation("business");
   const { orgDraft, businessDraft } = drafts;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -55,10 +64,20 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
   const ruleDrafts = useSellRuleDrafts(businessDraft);
   const priceSource = useWatch({ control: orgDraft.control, name: "priceSource" });
   const marketplacePricing = useWatch({ control: businessDraft.control, name: "sell.marketplaces" });
-  const location = pricingWorkspaceLocation(searchParams, views, ruleDrafts.rules);
+  const reviewWork = usePricingReviewWork(views);
+  const [landingView, setLandingView] = useState<PricingWorkspaceView | null>(null);
+  if (!landingView && !!orgId && !reviewWork.isLoading) {
+    setLandingView(pricingLandingView(views, reviewWork.counts));
+  }
+  const isLanding = !requestedPricingView(searchParams);
+  const location = pricingWorkspaceLocation(
+    searchParams,
+    views,
+    ruleDrafts.rules,
+    landingView ?? undefined,
+  );
   const { view, ruleId } = location;
-  const warnings = usePriceWarningSummary();
-  const updateCount = usePriceUpdateCardCount();
+  const isReviewing = PRICING_WORKSPACE_REVIEW_VIEWS.some((key) => key === view);
   const [pickedCard, setPickedCard] = useState<PricingTesterCard | null>(null);
   const [failedRuleId, setFailedRuleId] = useState<string | null>(null);
   const showsTester = PRICING_WORKSPACE_TESTER_VIEWS.includes(view);
@@ -109,12 +128,12 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
   };
 
   const panels: Record<PricingWorkspaceView, () => ReactNode> = {
-    review: () => <PricingReviewWarnings />,
-    held: () => <PricingReviewAttention key="held" view="held" rules={ruleDrafts.rules} />,
-    atLimit: () => <PricingReviewAttention key="atLimit" view="atLimit" rules={ruleDrafts.rules} />,
-    noPrice: () => <PricingReviewAttention key="noPrice" view="noPrice" rules={ruleDrafts.rules} />,
+    review: () => <PricingReviewPanel view="review" rules={ruleDrafts.rules} />,
+    held: () => <PricingReviewPanel view="held" rules={ruleDrafts.rules} />,
+    atLimit: () => <PricingReviewPanel view="atLimit" rules={ruleDrafts.rules} />,
+    noPrice: () => <PricingReviewPanel view="noPrice" rules={ruleDrafts.rules} />,
+    updates: () => <PricingReviewPanel view="updates" rules={ruleDrafts.rules} />,
     marketplaces: () => <PricingMarketplacesPanel drafts={drafts} />,
-    updates: () => <PricingReviewUpdates />,
     history: () => <PricingReviewHistory />,
     base: () => <PricingBasePanel drafts={drafts} />,
     rule: () => (
@@ -139,58 +158,73 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
     schedule: () => <PricingSchedulePanel drafts={drafts} />,
   };
 
-  if (orgDraft.isLoading || businessDraft.isLoading) {
-    return (
-      <SkeletonStatus className="flex min-h-0 flex-1">
-        <div className="flex w-52 shrink-0 flex-col gap-2 border-r bg-muted/50 p-3 lg:w-60">
-          {Array.from({ length: 8 }, (_, index) => (
-            <Skeleton key={index} className="h-6 w-full rounded-lg" />
-          ))}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-3">
-          <Skeleton className="h-14 w-full rounded-card" />
-          <Skeleton className="h-80 w-full rounded-card" />
-        </div>
-      </SkeletonStatus>
-    );
-  }
+  const isLoading = orgDraft.isLoading || businessDraft.isLoading || (isLanding && !landingView);
+  const showsNextStep =
+    !reviewWork.isLoading &&
+    reviewWork.waitingCount === 0 &&
+    (isLanding || (isReviewing && view !== "updates"));
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <PricingWorkspaceRail
-        location={location}
-        views={views}
-        reviewCounts={{ review: warnings?.count ?? 0, updates: updateCount, ...summary?.attention }}
-        ruleDrafts={ruleDrafts}
-        cardCountByRuleId={cardCountByRuleId}
-      >
-        <PricingRepriceStatus preview={preview} isDirty={isDirty} />
-      </PricingWorkspaceRail>
-      <div ref={containerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3">
-        <div
-          className={cn(
-            "grid items-start gap-3",
-            showsTester && "xl:grid-cols-[minmax(0,1fr)_20rem]",
-          )}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <BusinessPageHeader
+        view="pricing"
+        description={t("pricingPage.description")}
+        actions={<PricingHeaderActions canReprice isDirty={isDirty} isLoading={isLoading} />}
+      />
+      {isLoading ? (
+        <BusinessSplitView
+          list={
+            <SkeletonStatus className="flex flex-col gap-1.5">
+              {Array.from({ length: PRICING_WORKSPACE_SKELETON_ROWS }, (_, index) => (
+                <Skeleton key={index} className="h-6 w-full rounded-lg" />
+              ))}
+            </SkeletonStatus>
+          }
         >
-          {panels[view]()}
-          {showsTester && (
-            <div className="min-w-0 xl:sticky xl:top-0">
-              <PricingCardTester
-                preview={preview}
-                rules={ruleDrafts.rules}
-                fallbackRule={ruleDrafts.fallbackRule}
-                viewedRuleId={ruleId}
-                marketplacePricing={views.includes("marketplaces") ? marketplacePricing : null}
-                cardCount={ruleId && summary ? (cardCountByRuleId.get(ruleId) ?? 0) : null}
-                selectedScanId={selectedScanId}
-                isLoadingCards={suggestedCards.isLoading}
-                onSelectCard={(scanId) => setPickedCard({ ruleId, scanId })}
-              />
-            </div>
-          )}
-        </div>
-      </div>
+          <Skeleton className="h-10 w-1/2 shrink-0 rounded-lg" />
+          <Skeleton className="h-80 w-full shrink-0 rounded-card" />
+        </BusinessSplitView>
+      ) : (
+        <BusinessSplitView
+          list={
+            <PricingWorkspaceRail
+              location={location}
+              views={views}
+              reviewCounts={reviewWork.counts}
+              ruleDrafts={ruleDrafts}
+              cardCountByRuleId={cardCountByRuleId}
+            >
+              <PricingRepriceStatus preview={preview} isDirty={isDirty} />
+            </PricingWorkspaceRail>
+          }
+        >
+          {showsNextStep && <PricingNextStep updateCount={reviewWork.counts.updates ?? 0} />}
+          <div
+            ref={containerRef}
+            className={cn(
+              "grid items-start gap-3",
+              showsTester && "xl:grid-cols-[minmax(0,1fr)_18rem]",
+            )}
+          >
+            {panels[view]()}
+            {showsTester && (
+              <div className="min-w-0 xl:sticky xl:top-0">
+                <PricingCardTester
+                  preview={preview}
+                  rules={ruleDrafts.rules}
+                  fallbackRule={ruleDrafts.fallbackRule}
+                  viewedRuleId={ruleId}
+                  marketplacePricing={views.includes("marketplaces") ? marketplacePricing : null}
+                  cardCount={ruleId && summary ? (cardCountByRuleId.get(ruleId) ?? 0) : null}
+                  selectedScanId={selectedScanId}
+                  isLoadingCards={suggestedCards.isLoading}
+                  onSelectCard={(scanId) => setPickedCard({ ruleId, scanId })}
+                />
+              </div>
+            )}
+          </div>
+        </BusinessSplitView>
+      )}
       <SaveBar show={isDirty} isSaving={drafts.isSaving} onSave={() => void save()} onDiscard={discard} />
       <UnsavedChangesGuard isDirty={isDirty} onDiscard={discard} allowsSearchParamChanges />
     </div>

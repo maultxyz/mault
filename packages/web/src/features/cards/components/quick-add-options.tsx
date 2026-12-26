@@ -23,6 +23,7 @@ export function QuickAddOptions({
   onCollectionChange,
   locationGuid,
   onLocationChange,
+  showsCollections,
   showsLocations,
   condition,
   onConditionChange,
@@ -45,32 +46,34 @@ export function QuickAddOptions({
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <div className="flex min-w-48 flex-1 flex-col gap-1.5">
-        <Label htmlFor={collectionSelectId}>{t("quickAdd.collection")}</Label>
-        <Select
-          value={collectionGuid ?? null}
-          onValueChange={(value) => {
-            if (value) onCollectionChange(value as string);
-          }}
-        >
-          <SelectTrigger id={collectionSelectId} className="w-full">
-            <SelectValue>
-              <PrivateName
-                name={collections.find((c) => c.guid === collectionGuid)?.name ?? ""}
-                isPrivate={collections.find((c) => c.guid === collectionGuid)?.isPrivate}
-              />
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {collections.map((collection) => (
-              <SelectItem key={collection.guid} value={collection.guid}>
-                {collection.name}
-                <PrivateLockIcon isPrivate={collection.isPrivate} />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {showsCollections && (
+        <div className="flex min-w-48 flex-1 flex-col gap-1.5">
+          <Label htmlFor={collectionSelectId}>{t("quickAdd.collection")}</Label>
+          <Select
+            value={collectionGuid ?? null}
+            onValueChange={(value) => {
+              if (value) onCollectionChange(value as string);
+            }}
+          >
+            <SelectTrigger id={collectionSelectId} className="w-full">
+              <SelectValue>
+                <PrivateName
+                  name={collections.find((c) => c.guid === collectionGuid)?.name ?? ""}
+                  isPrivate={collections.find((c) => c.guid === collectionGuid)?.isPrivate}
+                />
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {collections.map((collection) => (
+                <SelectItem key={collection.guid} value={collection.guid}>
+                  {collection.name}
+                  <PrivateLockIcon isPrivate={collection.isPrivate} />
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       {showsLocations && (
         <div className="flex min-w-48 flex-1 flex-col gap-1.5">
           <Label htmlFor={locationSelectId}>{t("quickAdd.location")}</Label>

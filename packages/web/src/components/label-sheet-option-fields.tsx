@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 
 export function LabelSheetOptionFields({
   idPrefix,
+  isStacked = false,
   templateId,
   onTemplateIdChange,
   startPositionField,
@@ -30,7 +31,7 @@ export function LabelSheetOptionFields({
     <div
       className={cn(
         "grid grid-cols-1 gap-3 md:gap-x-2 md:gap-y-1",
-        !isRoll && "md:grid-cols-[minmax(0,1fr)_7rem]",
+        !isRoll && !isStacked && "md:grid-cols-[minmax(0,1fr)_7rem]",
       )}
     >
       <Field>
@@ -75,7 +76,7 @@ export function LabelSheetOptionFields({
         </Field>
       )}
       {!isRoll && (
-        <div className="flex flex-col gap-1 md:col-span-2">
+        <div className={cn("flex flex-col gap-1", !isStacked && "md:col-span-2")}>
           {startPositionError && <FieldError errors={[startPositionError]} />}
           <p id={startPositionHintId} className="text-xs text-foreground/70">
             {t("labelSheets.startPositionHint")}

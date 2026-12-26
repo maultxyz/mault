@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import {
   accuracyChecks,
@@ -29,6 +29,7 @@ import {
   tradeOffers,
   unmatchedCards,
 } from "../db/schema";
+import { automaticAuditRecorder } from "./audit/audit-log";
 import { OBJECT_STORAGE_ENABLED } from "./constants/object-storage";
 import type {
   DeletedItemsPurgeCounts,
@@ -37,6 +38,7 @@ import type {
   PurgedParentRows,
 } from "./interfaces/deleted-items-purge";
 import { deleteObjectsAndWait } from "./object-storage";
+import { keepCardsLeavingIntakes } from "./removed-cards";
 import { deleteShortLinks } from "./shortener-client";
 
 export const TABLES_PURGED_WITHOUT_CHILD_ROWS = [
@@ -176,6 +178,19 @@ async function purgeCollectionChildRows(
     WHERE ${shareLinks.collectionId} = ${collectionId}
     RETURNING ${shareLinks.shortCode} AS short_code
   `);
+  const [purgedCollection] = await tx
+    .select({ orgId: collections.orgId })
+    .from(collections)
+    .where(eq(collections.id, collectionId));
+  if (purgedCollection) {
+    await keepCardsLeavingIntakes(
+      tx,
+      automaticAuditRecorder(tx, purgedCollection.orgId),
+      sql`cc.collection_id = ${collectionId} AND cc.intake_lot_id NOT IN (
+        SELECT purged_lot.id FROM intake_lots purged_lot WHERE purged_lot.collection_id = ${collectionId}
+      )`,
+    );
+  }
   const purgedCards = await tx.execute<{ image_key: string | null; back_image_key: string | null }>(sql`
     DELETE FROM ${collectionCards}
     WHERE ${collectionCards.collectionId} = ${collectionId}

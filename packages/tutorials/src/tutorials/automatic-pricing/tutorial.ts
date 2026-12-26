@@ -14,7 +14,7 @@ export default defineTutorial({
     const menu = page.getByRole("menu");
 
     await tutorial.step("openSelling", async () => {
-      await tutorial.click(page.getByRole("tab", { name: ui("business:views.pricing"), exact: true }).first());
+      await tutorial.click(page.getByRole("link", { name: ui("business:stages.pricing"), exact: true }).first());
       await tutorial.click(page.getByRole("button", { name: ui("business:pricingPage.tabs.selling"), exact: true }));
     });
 

@@ -1,0 +1,1 @@
+export const CARD_IMAGE_PREVIEW_DELAY_MS = 150;

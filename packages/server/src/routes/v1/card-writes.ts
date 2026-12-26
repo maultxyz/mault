@@ -1,6 +1,5 @@
 import { apiIdParamsSchema, apiMoveCardBodySchema } from "@magic-vault/shared";
 import type { Context, Handler } from "hono";
-import { apiKeyQuery } from "../../db";
 import { auditedApiKeyQuery } from "../../lib/audit/audited-query";
 import {
   PUBLIC_API_CARD_NOT_FOUND,
@@ -63,8 +62,8 @@ export const deleteCardHandler: Handler<ApiKeyEnv> = async (c) => {
   const params = apiIdParamsSchema.safeParse(c.req.param());
   if (!params.success)
     return apiError(c, 404, "not_found", PUBLIC_API_CARD_NOT_FOUND);
-  const deleted = await apiKeyQuery(orgId, (tx) =>
-    deletePublicApiCard(tx, orgId, params.data.id),
+  const deleted = await auditedApiKeyQuery(c, (tx, audit) =>
+    deletePublicApiCard(tx, audit, orgId, params.data.id),
   );
   if (!deleted)
     return apiError(c, 404, "not_found", PUBLIC_API_CARD_NOT_FOUND);

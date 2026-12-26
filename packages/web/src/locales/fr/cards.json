@@ -636,7 +636,8 @@
     "addedAnnouncement_one": "{{name}} ajoutée",
     "addedAnnouncement_other": "{{count}} exemplaires de {{name}} ajoutés",
     "failedAnnouncement": "Impossible d'ajouter {{name}}",
-    "undoneAnnouncement": "{{name}} retirée"
+    "undoneAnnouncement": "{{name}} retirée",
+    "intakeDescription": "Saisissez une carte et appuyez sur Entrée pour l'ajouter à cette entrée de stock. Le champ se vide aussitôt pour que vous puissiez saisir la carte suivante."
   },
   "externalCardDrop": {
     "overlayTitle": "Déposez pour ajouter des cartes",

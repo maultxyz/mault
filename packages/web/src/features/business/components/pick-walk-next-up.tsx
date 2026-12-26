@@ -1,19 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { CardThumbnail } from "@/components/card-thumbnail";
+import { HotkeyHint } from "@/components/hotkey-hint";
 import {
   pickWalkOrderLabel,
   pickWalkPlaceTitle,
   pickWalkPrintingLabel,
   pickWalkSpotLabel,
 } from "@/features/business/lib/pick-walk-labels";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { PickWalkNextUpProps } from "@/lib/interfaces/business";
-import { cn } from "@/lib/utils";
-import {
-  IconArrowsMaximize,
-  IconCheck,
-  IconEyeOff,
-  IconLayoutNavbarCollapse,
-} from "@tabler/icons-react";
+import { IconCheck, IconEyeOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function PickWalkNextUp({
@@ -21,85 +17,54 @@ export function PickWalkNextUp({
   showOrderName,
   canPick,
   isReleasing = false,
+  isCurrent = false,
   onPicked,
   onMissing,
-  onExpand,
-  onCollapse,
 }: PickWalkNextUpProps) {
   const { t } = useTranslation("business");
-  const spot = pickWalkSpotLabel(entry, t);
+  const isMobile = useIsMobile();
   const orderLabel = pickWalkOrderLabel(entry, showOrderName, t);
+  const showsHotkeys = isCurrent && !isMobile;
 
   return (
-    <section className="relative rounded-lg bg-card p-3 ring-1 ring-border max-md:p-4">
-      {(onExpand || onCollapse) && (
-        <div className="absolute top-1.5 right-1.5 flex gap-0.5">
-          {onExpand && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("orders.pickWalk.expand")}
-              title={t("orders.pickWalk.expand")}
-              onClick={onExpand}
-            >
-              <IconArrowsMaximize />
-            </Button>
-          )}
-          {onCollapse && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("orders.pickWalk.collapse")}
-              title={t("orders.pickWalk.collapse")}
-              onClick={onCollapse}
-            >
-              <IconLayoutNavbarCollapse />
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="flex items-start gap-3 max-md:gap-4">
-        <CardThumbnail
-          image={entry.card.image}
-          className="w-16 shrink-0 md:w-24"
-        />
-        <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", (onExpand || onCollapse) && "pe-16")}>
-          <p className="text-2xs font-medium uppercase tracking-wide text-foreground/60">
-            {t("orders.pickWalk.nextUp")}
-          </p>
-          <p className="truncate font-heading text-lg font-semibold leading-tight">
+    <section
+      aria-label={t("orders.pickWalk.nextUp")}
+      data-pick-row={isCurrent ? "active" : undefined}
+      className="flex flex-col gap-3 rounded-card border bg-card p-4 max-md:scroll-mb-28 md:flex-row md:items-center md:p-3"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-4 md:gap-3">
+        <CardThumbnail image={entry.card.image} previewName={entry.card.name} className="w-20 shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="truncate font-heading text-lg leading-tight font-semibold">
             {pickWalkPlaceTitle(entry, t)}
           </p>
-          <p className="text-base font-semibold text-primary tabular-nums">
-            {spot}
+          <p className="text-lg leading-tight font-semibold text-primary tabular-nums">
+            {pickWalkSpotLabel(entry, t)}
           </p>
-          <p className="truncate text-sm font-medium">{entry.card.name}</p>
+          <p className="mt-1 truncate text-sm font-medium">{entry.card.name}</p>
           <p className="truncate text-xs text-foreground/70">
-            {pickWalkPrintingLabel(entry, t)}
+            {[pickWalkPrintingLabel(entry, t), orderLabel].filter(Boolean).join(" · ")}
           </p>
-          {orderLabel && (
-            <p className="truncate text-xs text-foreground/70">{orderLabel}</p>
-          )}
         </div>
       </div>
       {canPick && (
-        <div className="mt-3 flex gap-1.5 max-md:flex-col">
+        <div className="flex shrink-0 gap-1.5">
           <Button
             variant="outline"
             size="lg"
-            className="flex-1"
+            className="max-md:flex-1"
             disabled={isReleasing}
-            aria-label={t("orders.pickWalk.cantFindCard", {
-              name: entry.card.name,
-            })}
+            aria-label={t("orders.pickWalk.cantFindCard", { name: entry.card.name })}
             onClick={onMissing}
           >
             <IconEyeOff />
             {t("orders.pickWalk.cantFind")}
+            {showsHotkeys && <HotkeyHint id="pickMissing" />}
           </Button>
           <Button
             size="lg"
-            className="flex-1"
+            data-next-up-pick
+            className="max-md:flex-2 md:min-w-36"
             aria-label={
               entry.orderRef == null
                 ? t("orders.pickCopy", { name: entry.card.name })
@@ -112,6 +77,7 @@ export function PickWalkNextUp({
           >
             <IconCheck />
             {t("orders.markPicked")}
+            {showsHotkeys && <HotkeyHint id="pickToggle" />}
           </Button>
         </div>
       )}

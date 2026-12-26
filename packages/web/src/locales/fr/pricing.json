@@ -352,6 +352,10 @@
       "webhooks": {
         "title": "Webhooks",
         "description": "Soyez prévenu quand des cartes sont scannées ou rangées, ou quand une trieuse a besoin de vous."
+      },
+      "marketplaceOverview": {
+        "title": "Page Places de marché",
+        "description": "Voyez ce qui est prêt, en vente et encore à retirer sur chaque place de marché."
       }
     }
   },

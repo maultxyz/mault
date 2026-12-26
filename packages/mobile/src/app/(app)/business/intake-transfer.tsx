@@ -24,6 +24,7 @@ import { TextField } from "@/components/ui/text-field";
 import { intakeLotQueryOptions, transferIntakeLot } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
+import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
@@ -36,19 +37,25 @@ export default function TransferIntakeLotScreen() {
   const colors = useTheme();
   const orgId = useActiveOrgId();
   const { refresh, announce } = useBusinessAction();
+  const { setScanTargetGuid } = useScanTarget();
   const [targetSheetOpen, setTargetSheetOpen] = useState(false);
   const lotQuery = useQuery(intakeLotQueryOptions(guid));
   const lot = lotQuery.data;
   const { data: collections = [], isFetched: hasLoadedCollections } = useQuery(collectionsQueryOptions(orgId));
+  const isOpenIntake = lot?.status === "open";
+  const canChooseOtherGame = isOpenIntake && lot.cardCount === 0;
   const targets = useMemo(
     () =>
       lot
         ? collections.filter(
             (collection) =>
-              collection.guid !== lot.collectionGuid && (collection.game?.guid ?? null) === lot.collectionGameGuid,
+              collection.guid !== lot.collectionGuid &&
+              (canChooseOtherGame
+                ? collection.game !== null
+                : (collection.game?.guid ?? null) === lot.collectionGameGuid),
           )
         : [],
-    [collections, lot],
+    [canChooseOtherGame, collections, lot],
   );
   const form = useForm<IntakeTransferFormValues>({
     resolver: zodResolver(intakeTransferSchema),
@@ -76,10 +83,19 @@ export default function TransferIntakeLotScreen() {
         newCollectionName: isNew ? values.newCollectionName : null,
         deleteSource: values.deleteSource,
       }),
-    onSuccess: (result) => {
+    onSuccess: (result, values) => {
+      if (isOpenIntake) setScanTargetGuid(result.collectionGuid);
       router.back();
       announce(
-        result.queuedJob ? t("bulkJobs.started") : t("business.transfer.moved", { count: result.moved }),
+        result.queuedJob
+          ? t("bulkJobs.started")
+          : isOpenIntake
+            ? t("business.transfer.change.done", {
+                name: isNew
+                  ? values.newCollectionName
+                  : (targets.find(({ guid: targetGuid }) => targetGuid === result.collectionGuid)?.name ?? ""),
+              })
+            : t("business.transfer.moved", { count: result.moved }),
         "success",
       );
     },
@@ -90,13 +106,15 @@ export default function TransferIntakeLotScreen() {
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
-        title={t("business.transfer.title")}
+        title={t(isOpenIntake ? "business.transfer.change.title" : "business.transfer.title")}
         subtitle={
-          lot
-            ? t(opensAfterFinish ? "business.transfer.afterFinishDescription" : "business.transfer.description", {
-                name: lot.collectionName,
-              })
-            : null
+          isOpenIntake
+            ? t("business.transfer.change.description")
+            : lot
+              ? t(opensAfterFinish ? "business.transfer.afterFinishDescription" : "business.transfer.description", {
+                  name: lot.collectionName,
+                })
+              : null
         }
       />
       <PinnedActionsLayout
@@ -104,7 +122,7 @@ export default function TransferIntakeLotScreen() {
           <>
             <Button
               size="lg"
-              label={t("business.transfer.move")}
+              label={t(isOpenIntake ? "business.transfer.change.button" : "business.transfer.move")}
               loading={transfer.isPending}
               disabled={!lot}
               onPress={() => void submit()}
@@ -166,18 +184,26 @@ export default function TransferIntakeLotScreen() {
             )}
           />
         ) : null}
-        <Controller
-          control={form.control}
-          name="deleteSource"
-          render={({ field }) => (
-            <SwitchRow
-              title={t("business.transfer.deleteSource", { name: lot?.collectionName ?? "" })}
-              description={t("business.transfer.deleteSourceHint")}
-              value={field.value}
-              onValueChange={field.onChange}
-            />
-          )}
-        />
+        {isOpenIntake ? (
+          lot.ownsCollection ? (
+            <AppText size="xs" tone="secondary">
+              {t("business.transfer.change.ownedHint", { name: lot.collectionName })}
+            </AppText>
+          ) : null
+        ) : (
+          <Controller
+            control={form.control}
+            name="deleteSource"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("business.transfer.deleteSource", { name: lot.collectionName })}
+                description={t("business.transfer.deleteSourceHint")}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        )}
           </>
         )}
       </PinnedActionsLayout>

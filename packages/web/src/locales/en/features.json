@@ -204,7 +204,7 @@
       "steps": [
         "Open Stats for charts of your collections.",
         "Check each collection's value and how it's changed in the Library.",
-        "On Business, open Buy and sell, then Overview, for stock value and profit if sold.",
+        "On Business, open Buy and sell for stock value and profit if sold. Under Reports you'll find every sale, staff activity and spot checks.",
         "Bought cards elsewhere? Add what you paid with Set prices, then Cost."
       ]
     },
@@ -258,7 +258,7 @@
         "Set up your tiers under Buy and sell, then Pricing.",
         "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and where they go.",
         "Scan the cards. The offer updates live, and you can change any card's offer.",
-        "Press Finish, choose cash or store credit and print the receipt."
+        "Press Finish, choose cash or store credit and print the receipt. Search intakes for the receipt's reference to find it again, with every card you sold since."
       ]
     },
     "picks": {
@@ -266,7 +266,7 @@
       "summary": "Bring in TCGplayer or Shopify orders, or a plain list, and see which box and position every card is in.",
       "body": "A pick is a pull sheet for one or more orders. Tick cards off as you pull them. Completing it takes them out of stock and records the sale. Missing a card? Scan more and re-allocate, or swap in another printing, condition, finish or language. If your import has a language column, only copies in that language are used.",
       "steps": [
-        "Open Buy and sell, then Picks, and press New pick.",
+        "Open Buy and sell, then Orders, and press New pick.",
         "Add a TCGplayer or Shopify export, a CSV or a pasted list, and check the columns.",
         "Make one pick for everything or one per order.",
         "Pull the cards from the boxes shown, then press Complete pick."
@@ -277,10 +277,10 @@
       "summary": "Show your stock on a store tablet or your website, and let customers reserve cards for pickup.",
       "body": "Pick which collections and locations to show, with or without prices. If a card is already reserved, customers can join the line. Turn on Accept trade offers to let them offer cards or cash too. Got several games in one catalog? Customers can switch between them. Your profile page at mault.xyz/@handle ties it all together.",
       "steps": [
-        "Open Buy and sell, then Catalogs, and choose New catalog.",
+        "Open Buy and sell, then Listings, then Catalogs, and choose New catalog.",
         "Pick its collections and storage locations, and whether to Show prices.",
         "Switch on Let customers reserve cards and set how long you'll hold them.",
-        "Handle pickups under Reservations, and set up your page under Settings, then Profile page."
+        "Handle pickups under Orders, then Reservations, and set up your page under Settings, then Profile page."
       ]
     },
     "api": {

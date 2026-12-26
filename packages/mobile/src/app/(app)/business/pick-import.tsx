@@ -5,6 +5,8 @@ import {
   composeCsvOrders,
   detectSource,
   formValidationMessage,
+  isSalesChannel,
+  MANAPOOL_MARKETPLACE_KEY,
   parseDecklist,
   PICK_IMPORT_DEFAULT_VALUES,
   PICK_IMPORT_STEPS,
@@ -18,7 +20,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -44,6 +46,8 @@ import { SPACING } from "@/lib/constants/theme";
 export default function PickImportScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
+  const { channel } = useLocalSearchParams<{ channel?: string }>();
+  const presetChannel = isSalesChannel(channel) ? channel : null;
   const access = useQuery(businessAccessQueryOptions(useActiveOrgId()));
   const { announce, refresh } = useBusinessAction();
   const asksForSalesChannel = useSalesChannelsEnabled();
@@ -85,8 +89,8 @@ export default function PickImportScreen() {
 
   useEffect(() => {
     if (form.getFieldState("salesChannel").isDirty) return;
-    form.setValue("salesChannel", salesChannelForOrderSource(source));
-  }, [source, form]);
+    form.setValue("salesChannel", presetChannel ?? salesChannelForOrderSource(source));
+  }, [source, form, presetChannel]);
 
   useEffect(() => {
     form.setValue("orderNames", []);
@@ -157,7 +161,7 @@ export default function PickImportScreen() {
     for (const [index, request] of requests.entries()) {
       setProgress({ index: index + 1, total: requests.length });
       try {
-        const created = await createOrder({ ...request, ...(asksForSalesChannel ? { salesChannel } : {}) });
+        const created = await createOrder({ ...request, ...(asksForSalesChannel || presetChannel ? { salesChannel } : {}) });
         skippedCount += created.skippedImportedOrderCount ?? 0;
         if (!created.guid) continue;
         lastGuid = created.guid;
@@ -241,6 +245,9 @@ export default function PickImportScreen() {
         ) : null}
         {step === "source" ? (
           <>
+            {presetChannel === MANAPOOL_MARKETPLACE_KEY ? (
+              <Callout tone="info" title={t("business.pickImport.manapoolHint")} />
+            ) : null}
             <Button
               size="lg"
               variant="secondary"

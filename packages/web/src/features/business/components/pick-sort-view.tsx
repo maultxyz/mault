@@ -49,14 +49,15 @@ export function PickSortView({ groups, canPick, onUnpick }: PickSortViewProps) {
             </span>
           </h3>
           {group.picked.length > 0 && (
-            <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border">
+            <div className="flex flex-col overflow-hidden divide-y divide-border rounded-card border bg-card">
               {group.picked.map((entry) => (
                 <div
                   key={entry.scanId}
-                  className="flex items-center gap-2.5 border-b p-2 last:border-b-0 max-md:gap-3 max-md:p-3"
+                  className="flex items-center gap-2.5 p-2 max-md:gap-3 max-md:p-3"
                 >
                   <CardThumbnail
                     image={entry.card.image}
+                    previewName={entry.card.name}
                     className="w-10 shrink-0 max-md:w-12"
                   />
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">

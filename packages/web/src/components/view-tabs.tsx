@@ -44,7 +44,7 @@ export function ViewTabs<T extends string>({
             onKeyDown={onKeyDown}
             onClick={() => onChange(item.key)}
             className={cn(
-              "relative -mb-px flex h-7 max-md:h-11 min-w-0 items-center justify-center gap-1.5 border-b-2 px-0.5 text-control font-medium whitespace-nowrap transition-colors rounded-t-sm outline-none focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+              "relative -mb-px flex h-7 max-md:h-11 min-w-0 max-md:shrink-0 items-center justify-center gap-1.5 border-b-2 px-0.5 text-control font-medium whitespace-nowrap transition-colors rounded-t-sm outline-none focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
               fill && "flex-1",
               active
                 ? "border-transparent text-foreground"

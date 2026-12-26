@@ -185,7 +185,22 @@ export const buyStartSchema = z
       .trim()
       .max(INTAKE_NOTES_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_NOTES_MAX_LENGTH })),
     collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
+    newCollectionName: z
+      .string()
+      .trim()
+      .max(SET_NAME_MAX_LENGTH, formValidationMessage("nameTooLong", { max: SET_NAME_MAX_LENGTH })),
+    newCollectionGameGuid: z.string(),
+    newCollectionLang: z.string(),
     storageLocationGuid: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.collectionGuid !== INTAKE_TRANSFER_NEW_COLLECTION_OPTION) return;
+    if (!values.newCollectionGameGuid) {
+      ctx.addIssue({ code: "custom", message: formValidationMessage("gameRequired"), path: ["newCollectionGameGuid"] });
+    }
+    if (!values.newCollectionLang) {
+      ctx.addIssue({ code: "custom", message: formValidationMessage("languageRequired"), path: ["newCollectionLang"] });
+    }
   });
 
 export type BuyStartFormValues = z.infer<typeof buyStartSchema>;

@@ -24,9 +24,10 @@ import {
   BUSINESS_PRICING_PATH,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_TAB_PATHNAME,
-  PRICE_WARNINGS_PARAM_VALUE,
+  PRICE_REVIEW_ROUTE,
+  PRICE_UPDATES_REVIEW_VIEW,
+  PRICE_WARNINGS_REVIEW_VIEW,
   PRICING_CHANGES_TAB,
-  PRICING_UPDATES_TAB,
 } from "@/lib/constants/business";
 import { BACKGROUND_TASKS_PATHNAME } from "@/lib/constants/bulk-jobs";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
@@ -245,7 +246,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         priceUpdateCardCount={priceUpdateCardCount}
         onOpenPriceUpdates={() => {
           closeSheet();
-          router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } });
+          router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } });
         }}
         autoRepriceAlert={autoRepriceAlert}
         onOpenPriceChanges={() => {
@@ -255,10 +256,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         priceWarningCount={priceWarningCount}
         onOpenPriceWarnings={() => {
           closeSheet();
-          router.push({
-            pathname: BUSINESS_PRICING_PATH,
-            params: { tab: PRICING_CHANGES_TAB, attention: PRICE_WARNINGS_PARAM_VALUE },
-          });
+          router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_WARNINGS_REVIEW_VIEW } });
         }}
         onOpenReservationRequests={() => {
           closeSheet();

@@ -16,6 +16,7 @@ import {
 } from "@magic-vault/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +34,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>
       values ? `${key} ${JSON.stringify(values)}` : key,
+    i18n: { language: "en" },
   }),
 }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({
@@ -52,13 +54,18 @@ vi.mock("@/features/business/api/use-business", () => ({
   }),
 }));
 vi.mock("@/features/business/api/use-price-update-card-count", () => ({ usePriceUpdateCardCount: () => 0 }));
+vi.mock("@/features/business/api/use-business-stages", () => ({
+  useBusinessWorkflowEnabled: () => true,
+  useBusinessStages: () => [{ stage: "listings", views: ["listings"], path: "/app/orders/listings" }],
+}));
+vi.mock("@/features/business/components/business-page-header", () => ({
+  BusinessPageHeader: ({ actions }: { actions: ReactNode }) => <header>{actions}</header>,
+}));
+vi.mock("@/features/business/components/business-tour", () => ({ BusinessTour: () => null }));
 vi.mock("@/features/business/api/use-pricing-workspace-views", () => ({
   usePricingWorkspaceViews: () => ["held", "base", "rule", "newRule", "buy", "marketplaces", "schedule"],
 }));
-vi.mock("@/features/business/api/use-price-warnings", () => ({
-  usePriceWarningsEnabled: () => false,
-  usePriceWarningSummary: () => null,
-}));
+vi.mock("@/features/business/api/use-price-warnings", () => ({ usePriceWarningsEnabled: () => false }));
 vi.mock("@/components/unsaved-changes-guard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("@/features/business/api/use-marketplace-listings-enabled", () => ({
   useMarketplacePriceUpdatesEnabled: () => true,
@@ -241,6 +248,32 @@ describe("pricing workspace", () => {
         heldUpTo: "2026-12-23T08:00:00.000Z",
       }),
     );
+  });
+
+  it("opens on the prices that wait for a decision", async () => {
+    apiGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        success: true,
+        data: path.includes("/summary")
+          ? { ruleCounts: [], attention: { held: 3, atLimit: 0, noPrice: 0 } }
+          : { entries: [], total: 0, page: 1, pageSize: 50, latestHeldAt: null },
+      }),
+    );
+    renderWorkspace();
+    expect(await screen.findByRole("heading", { name: "pricingWorkspace.views.held" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "pricingWorkspace.next.openListings" })).not.toBeInTheDocument();
+  });
+
+  it("opens on the first rule and leads to Listings when no price needs a decision", async () => {
+    renderWorkspace();
+    expect(await screen.findByRole("heading", { name: "Chase cards" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "pricingWorkspace.next.openListings" })).toHaveAttribute(
+      "href",
+      "/app/orders/listings",
+    );
+    fireEvent.click(within(rail()).getByRole("link", { name: /Cheap cards/ }));
+    expect(await screen.findByRole("heading", { name: "Cheap cards" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "pricingWorkspace.next.openListings" })).not.toBeInTheDocument();
   });
 
   it("shows the price a card gets on a marketplace with its own adjustment", async () => {

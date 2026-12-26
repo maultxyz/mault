@@ -197,19 +197,19 @@
       },
       "sales": {
         "title": "30 derniers jours",
-        "content": "Ce que vous avez vendu, le chiffre d’affaires et le bénéfice, avec un graphique par jour."
+        "content": "Ce que vous avez vendu, le chiffre d’affaires et le bénéfice comparés aux 30 jours précédents, avec un graphique par jour, vos canaux de vente et vos dernières ventes."
       },
       "stock": {
         "title": "Votre stock",
-        "content": "Ce que valent vos cartes aujourd’hui, le bénéfice que vous feriez en les vendant à vos prix, et combien sont prêtes à mettre en vente ou déjà en vente."
-      },
-      "views": {
-        "title": "Équipe et précision",
-        "content": "Changez d'onglet pour voir ce que chaque membre de l'équipe a fait et la précision de vos scans."
+        "content": "Ce que valent vos cartes aujourd’hui, le bénéfice que vous feriez en les vendant à vos prix, celles qui attendent depuis longtemps et où elles sont en vente."
       },
       "nav": {
         "title": "Toujours à un clic",
         "content": "Les pages Achat & vente sont aussi dans la barre latérale, pour passer de l'une à l'autre depuis n'importe où."
+      },
+      "flow": {
+        "title": "Les cinq étapes",
+        "content": "Chaque carte passe des entrées de stock aux prix, à la mise en vente, aux commandes puis aux rapports. Chaque étape montre ce qui y attend. Cliquez dessus pour l’ouvrir."
       }
     },
     "buys": {
@@ -241,6 +241,10 @@
       "performance": {
         "title": "Les résultats de l'entrée de stock",
         "content": "Pour les entrées de stock terminées, voyez ce que les cartes ont rapporté jusqu'ici par rapport à ce que vous avez payé."
+      },
+      "nextStep": {
+        "title": "La suite",
+        "content": "Cette ligne indique toujours la prochaine étape : scanner les cartes, les vérifier et terminer, puis fixer les prix, étiqueter et mettre en vente ce que vous avez acheté."
       }
     },
     "picks": {
@@ -259,7 +263,7 @@
       },
       "views": {
         "title": "Choisir comment préparer",
-        "content": "Le guide affiche la prochaine carte à prendre. Agrandissez-le pour avancer carte par carte, ou masquez-le pour ne voir que la liste. Ouvrez une boîte depuis son titre pour voir tout son contenu, puis répartissez les cartes par commande à la fin."
+        "content": "La prochaine carte à prendre est toujours en haut, avec son emplacement. Les boutons au-dessus permettent d'avancer carte par carte ou de ne voir que la liste. Ouvrez une boîte depuis son titre pour voir tout son contenu, puis répartissez les cartes par commande à la fin."
       },
       "phone": {
         "title": "Préparer sur le téléphone",
@@ -320,11 +324,11 @@
       "triggerTooltip": "Comment fonctionne le rapport des ventes",
       "welcome": {
         "title": "Vos ventes",
-        "content": "Chaque carte vendue via une préparation ou une réservation apparaît ici."
+        "content": "Chaque carte vendue via une préparation, une réservation ou un échange apparaît ici. Équipe et Contrôles sont les deux autres rapports."
       },
       "filters": {
         "title": "Choisir une période",
-        "content": "Choisissez les dates du rapport. Si vous ouvrez les ventes depuis une entrée de stock, le rapport ne montre que les cartes de cette entrée de stock."
+        "content": "Choisissez les 7, 30 ou 90 derniers jours, toutes les ventes, ou Perso. pour vos propres dates. Si vous ouvrez les ventes depuis une entrée de stock, le rapport ne montre que les cartes de cette entrée de stock."
       },
       "totals": {
         "title": "Totaux",
@@ -332,7 +336,7 @@
       },
       "table": {
         "title": "Chaque vente",
-        "content": "Chaque ligne est une carte vendue, avec son prix et, s'il est connu, son coût."
+        "content": "Chaque ligne est une carte vendue, avec son prix et, s'il est connu, son coût. Des liens mènent à l'entrée de stock d'où elle vient et à la préparation avec laquelle elle est partie."
       },
       "export": {
         "title": "Exporter",
@@ -371,7 +375,7 @@
       }
     },
     "pricingRules": {
-      "triggerTooltip": "Comment fonctionnent les règles de prix",
+      "triggerTooltip": "Comment fonctionnent les prix",
       "welcome": {
         "title": "Les règles de prix fixent vos prix",
         "content": "Chaque règle choisit certaines cartes et indique comment les tarifer. Mault s'en sert pour fixer le prix de vente de chaque carte de votre stock."
@@ -382,7 +386,7 @@
       },
       "controls": {
         "title": "Activer, réordonner et modifier",
-        "content": "Utilisez l'interrupteur pour activer ou désactiver une règle, les flèches pour la monter ou la descendre, et le crayon pour l'ouvrir dans l'éditeur."
+        "content": "Utilisez l'interrupteur pour activer ou désactiver une règle et les flèches pour la monter ou la descendre. Ouvrez une règle pour changer sa façon de fixer les prix."
       },
       "everythingElse": {
         "title": "Tout le reste",
@@ -394,11 +398,15 @@
       },
       "autoReprice": {
         "title": "Recalculer automatiquement",
-        "content": "Quand cette option est activée, vos règles s'appliquent à tout le stock après la mise à jour nocturne des prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix."
+        "content": "Quand cette option est activée, vos règles s'appliquent à tout le stock après la mise à jour nocturne des prix. Chaque changement figure dans Changements de prix."
       },
       "reprice": {
         "title": "Recalculer maintenant",
         "content": "Appliquez vos règles à tout le stock tout de suite. Vous voyez ce qui change avant toute mise à jour. Enregistrez d'abord vos modifications."
+      },
+      "review": {
+        "title": "Décidez d'abord ici",
+        "content": "Les cartes à regarder : grosses variations de prix, changements à approuver, cartes sans prix et prix à envoyer à une place de marché."
       }
     },
     "pricingRuleEditor": {

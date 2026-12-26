@@ -1,8 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
+import { keepCardsLeavingIntakes } from "../../lib/removed-cards";
 import {
   collectionScanImagePrefix,
   deleteScanImagePrefix,
@@ -26,6 +27,7 @@ export const clearCollectionCardsRoute = new Hono<AppEnv>().delete(
       if (!collection)
         return { success: false, message: "Collection not found." };
 
+      await keepCardsLeavingIntakes(tx, audit, sql`cc.collection_id = ${collection.id}`);
       const cleared = await tx
         .delete(collectionCards)
         .where(eq(collectionCards.collectionId, collection.id))

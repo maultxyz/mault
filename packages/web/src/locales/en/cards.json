@@ -636,7 +636,8 @@
     "addedAnnouncement_one": "Added {{name}}",
     "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
     "failedAnnouncement": "Couldn't add {{name}}",
-    "undoneAnnouncement": "Removed {{name}} again"
+    "undoneAnnouncement": "Removed {{name}} again",
+    "intakeDescription": "Type a card and press Enter to add it to this intake. The field clears right away, so you can keep typing the next card."
   },
   "externalCardDrop": {
     "overlayTitle": "Drop to add cards",

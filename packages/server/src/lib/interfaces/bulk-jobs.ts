@@ -41,6 +41,7 @@ export interface IntakeTransferJobPlan {
   targetCollectionGuid: string;
   ownsCollection: boolean;
   deleteSource: boolean;
+  changesOpenIntake?: boolean;
   items: number[];
 }
 

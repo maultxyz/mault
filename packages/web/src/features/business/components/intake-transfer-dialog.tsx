@@ -19,12 +19,14 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { transferIntakeLot } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
+import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
 import type { IntakeTransferDialogProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useOnOpen } from "@/hooks/use-on-open";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -42,16 +44,21 @@ export function IntakeTransferDialog({
   onOpenChange,
 }: IntakeTransferDialogProps) {
   const { t } = useTranslation("business");
-  const { collections } = useCollections();
+  const { collections, activeCollection, activateCollection } = useCollections();
   const run = useBusinessAction();
+  const queryClient = useQueryClient();
+  const isOpenIntake = lot.status === "open";
+  const canChooseOtherGame = isOpenIntake && lot.cardCount === 0;
   const targets = useMemo(
     () =>
       collections.filter(
         (collection) =>
           collection.guid !== lot.collectionGuid &&
-          (collection.game?.guid ?? null) === lot.collectionGameGuid,
+          (canChooseOtherGame
+            ? collection.game !== null
+            : (collection.game?.guid ?? null) === lot.collectionGameGuid),
       ),
-    [collections, lot.collectionGuid, lot.collectionGameGuid],
+    [canChooseOtherGame, collections, lot.collectionGuid, lot.collectionGameGuid],
   );
   const form = useForm<IntakeTransferFormValues>({
     resolver: zodResolver(intakeTransferSchema),
@@ -74,6 +81,7 @@ export function IntakeTransferDialog({
 
   const target = useWatch({ control: form.control, name: "targetCollectionGuid" });
   const isNew = target === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
+  const targetCollection = targets.find((collection) => collection.guid === target);
 
   const submit = async (values: IntakeTransferFormValues) => {
     const result = await run(() =>
@@ -83,19 +91,33 @@ export function IntakeTransferDialog({
         deleteSource: values.deleteSource,
       }),
     );
-    if (result?.data) {
-      if (!result.data.queuedJob) toast.success(t("transfer.moved", { count: result.data.moved }));
-      onOpenChange(false);
+    if (!result?.data) return;
+    const { moved, queuedJob, collectionGuid } = result.data;
+    if (isOpenIntake) {
+      await queryClient.invalidateQueries({ queryKey: collectionsQueryOptions.queryKey });
+      if (activeCollection?.guid === lot.collectionGuid) await activateCollection(collectionGuid);
     }
+    if (!queuedJob) {
+      toast.success(
+        isOpenIntake
+          ? t("transfer.change.done", {
+              name: isNew ? values.newCollectionName : (targetCollection?.name ?? ""),
+            })
+          : t("transfer.moved", { count: moved }),
+      );
+    }
+    onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("transfer.title")}</DialogTitle>
+          <DialogTitle>{t(isOpenIntake ? "transfer.change.title" : "transfer.title")}</DialogTitle>
           <DialogDescription>
-            {t("transfer.description", { name: lot.collectionName })}
+            {isOpenIntake
+              ? t("transfer.change.description")
+              : t("transfer.description", { name: lot.collectionName })}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -121,8 +143,8 @@ export function IntakeTransferDialog({
                         t("transfer.newCollection")
                       ) : (
                         <PrivateName
-                          name={targets.find((c) => c.guid === field.value)?.name ?? t("intake.chooseCollection")}
-                          isPrivate={targets.find((c) => c.guid === field.value)?.isPrivate}
+                          name={targetCollection?.name ?? t("intake.chooseCollection")}
+                          isPrivate={targetCollection?.isPrivate}
                         />
                       )}
                     </SelectValue>
@@ -169,7 +191,7 @@ export function IntakeTransferDialog({
               )}
             />
           )}
-          {lot.ownsCollection && (
+          {lot.ownsCollection && !isOpenIntake && (
             <Controller
               control={form.control}
               name="deleteSource"
@@ -194,10 +216,15 @@ export function IntakeTransferDialog({
               )}
             />
           )}
+          {lot.ownsCollection && isOpenIntake && (
+            <p className="text-xs text-foreground/70">
+              {t("transfer.change.ownedHint", { name: lot.collectionName })}
+            </p>
+          )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("transfer.later")}
+            {t(isOpenIntake ? "actions.cancel" : "transfer.later")}
           </Button>
           <Button
             type="submit"
@@ -205,7 +232,7 @@ export function IntakeTransferDialog({
             disabled={!form.formState.isValid || form.formState.isSubmitting}
           >
             {form.formState.isSubmitting && <IconLoader2 className="animate-spin" />}
-            {t("transfer.move")}
+            {t(isOpenIntake ? "transfer.change.button" : "transfer.move")}
           </Button>
         </DialogFooter>
       </DialogContent>

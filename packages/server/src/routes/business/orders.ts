@@ -3,6 +3,7 @@ import {
   FULFILMENT_ORDER_LIST_FILTERS,
   FULFILMENT_ORDER_READY_FILTER,
   type OrderFulfilResult,
+  type OrderReopenResult,
   computeBinCount,
   ORDER_NAME_MAX_LENGTH,
   ORDER_SOURCES,
@@ -62,6 +63,9 @@ import {
 } from "../../lib/card-reservations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { deleteSoldCards, soldCardSaleValues } from "../../lib/card-sales";
+import { isBusinessWorkflowEnabled } from "../../lib/business-workflow-flag";
+import { announceRestoredCards, keepRemovedCards } from "../../lib/removed-cards";
+import { loadOrderReopenPreview, reopenOrder } from "../../lib/order-reopen";
 import { isTradeOfferPick } from "../../lib/trade-offer-picks";
 import {
   allocateOrderLines,
@@ -376,6 +380,7 @@ export const ordersRoute = new Hono<AppEnv>()
   .get("/orders/:guid", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
     const salesChannelsEnabled = await isSalesChannelsEnabled(c);
+    const canReopenPicks = await isBusinessWorkflowEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -414,6 +419,9 @@ export const ordersRoute = new Hono<AppEnv>()
           row.status === "open" ? await reservationRequestGuidsOfPick(tx, orgId, row.id) : [],
         orderBins: toOrderBins(row.orderBins, lines),
         binCount: computeBinCount(await getModuleCount(tx, orgId)),
+        ...(canReopenPicks && row.status !== "open" && access.canFulfilOrders
+          ? { reopen: await loadOrderReopenPreview(tx, orgId, row) }
+          : {}),
       };
       return { success: true, data };
     });
@@ -567,9 +575,16 @@ export const ordersRoute = new Hono<AppEnv>()
       );
       const sellPriceByScanId = await loadCardSellPrices(tx, orgId, ids);
       if (ids.length > 0) await setAsideHeldListedCopies(tx, audit, orgId);
-      const sold = ids.length
-        ? await deleteSoldCards(tx, orgId, sql`cc.guid = ANY(${uuidArraySql(ids)})`)
-        : [];
+      const soldCardFilter = sql`cc.guid = ANY(${uuidArraySql(ids)})`;
+      if (ids.length > 0) {
+        await keepRemovedCards(
+          tx,
+          audit,
+          { entityType: "fulfilmentOrder", entityId: sql`${String(row.id)}` },
+          soldCardFilter,
+        );
+      }
+      const sold = ids.length ? await deleteSoldCards(tx, orgId, soldCardFilter) : [];
       if (sold.length > 0) {
         const soldThrough: SaleChannel = (await isTradeOfferPick(tx, orgId, row.id)) ? "trade" : "pick";
         const lineUnitPriceOf = (scanId: string) =>
@@ -743,6 +758,24 @@ export const ordersRoute = new Hono<AppEnv>()
         managePickFailure(row, c.get("userId"), access, assignmentEnabled) ??
         (await cancelOrderRow(tx, audit, orgId, c.get("userId"), row));
       return failure ? { success: false, message: failure } : { success: true, data: null };
+    });
+  })
+  .post("/orders/:guid/reopen", requireAuth, requireOrg, async (c) => {
+    if (!(await isBusinessWorkflowEnabled(c))) return c.json(notFound(PICK_NOT_FOUND_MESSAGE));
+    const assignmentEnabled = await isPickAssignmentEnabled(c);
+    return businessQuery(c, async (tx, access, audit) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      const orgId = c.get("orgId");
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
+      if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
+      const assignmentFailure = managePickFailure(row, c.get("userId"), access, assignmentEnabled);
+      if (assignmentFailure) return { success: false, message: assignmentFailure };
+      const result = await reopenOrder(tx, audit, row);
+      if (result.status === "failed") return { success: false, message: result.message };
+      announceRestoredCards(tx, orgId, result.restoredCards);
+      const data: OrderReopenResult = result.reopened;
+      return { success: true, data };
     });
   })
   .delete("/orders/:guid", requireAuth, requireOrg, async (c) => {

@@ -34,7 +34,7 @@ export function PageHeader({
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 basis-60 items-center gap-2">
             {backTo && (
               <Button
                 variant="ghost"

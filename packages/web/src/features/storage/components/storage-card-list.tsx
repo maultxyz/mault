@@ -200,7 +200,7 @@ export function StorageCardList({
                     </TableCell>
                   )}
                   <TableCell>
-                    <CardThumbnail image={entry.card.image} />
+                    <CardThumbnail image={entry.card.image} previewName={entry.card.name} />
                   </TableCell>
                   <TableCell className="max-w-48 font-medium">
                     <div className="flex min-w-0 items-center gap-1.5">

@@ -12,6 +12,7 @@ import {
   cardReservationGroupStageCounts,
   cardReservationStage,
   groupCardReservationsByRequest,
+  reopenableReservationsOf,
   isActiveCardReservationStatus,
   type CardReservationListView,
   type CardReservationRequestGroup,
@@ -38,6 +39,7 @@ import {
   collectCardReservations,
   createCardReservationPick,
   releaseCardReservations,
+  reopenCardReservations,
 } from "@/features/business/api/business";
 import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
@@ -51,6 +53,7 @@ import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   CARD_RESERVATION_ACTION_COLLECT,
   CARD_RESERVATION_ACTION_RELEASE,
+  CARD_RESERVATION_ACTION_REOPEN,
   CARD_RESERVATION_STAGE_TONES,
   PICK_WALK_ORDERS_SEPARATOR,
 } from "@/lib/constants/business";
@@ -61,7 +64,7 @@ import {
 import { LIST_ROW_ICON_SIZE } from "@/lib/constants/ui";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type {
-  BusinessListViewProps,
+  ReservationsViewProps,
   CardReservationCardActionsTarget,
   CardReservationGroupActions,
   CardReservationGroupProps,
@@ -108,6 +111,8 @@ function CardReservationGroup({ group, actions }: CardReservationGroupProps) {
     .join(" · ");
   const canOpenMore = !!actions && actions.hasMoreActions(group);
   const showsCardActions = !!actions && activeCount > 1;
+  const reopenableCount = reopenableReservationsOf(group).length;
+  const showsCardReopen = group.reservations.length > 1;
   const requestTarget: MobileCardReservationTarget = { kind: "request", requestGuid: group.requestGuid };
 
   return (
@@ -147,7 +152,8 @@ function CardReservationGroup({ group, actions }: CardReservationGroupProps) {
           reservation.price == null
             ? t("tradeOffers.cardList.noPrice")
             : formatPrice(reservation.price, reservation.priceSource);
-        const opensCardActions = showsCardActions && isActive;
+        const opensCardActions =
+          (showsCardActions && isActive) || (showsCardReopen && reservation.canReopen === true);
         return (
           <ListRow
             key={reservation.guid}
@@ -180,6 +186,17 @@ function CardReservationGroup({ group, actions }: CardReservationGroupProps) {
           />
         );
       })}
+      {actions && activeCount === 0 && reopenableCount > 0 ? (
+        <View style={{ flexDirection: "row", paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.sm, paddingBottom: SPACING.md }}>
+          <Button
+            variant="secondary"
+            icon="restore"
+            label={t("business.reservations.reopen.group", { count: reopenableCount })}
+            accessibilityLabel={t("business.reservations.reopen.groupFor", { count: reopenableCount, name: group.guestName })}
+            onPress={() => actions.onReopen(group, requestTarget)}
+          />
+        </View>
+      ) : null}
       {actions && activeCount > 0 ? (
         <View
           style={{
@@ -244,7 +261,7 @@ function CardReservationRequestSection({ title, groups, actions }: CardReservati
   );
 }
 
-export function ReservationsView({ canAct }: BusinessListViewProps) {
+export function ReservationsView({ canAct, onOpenCatalogs }: ReservationsViewProps) {
   const { t, i18n } = useTranslation();
   const formatDateTime = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
@@ -345,6 +362,44 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
     ]);
   };
 
+  const confirmReopen = (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => {
+    const reopened =
+      target.kind === "reservation"
+        ? group.reservations.filter(({ guid }) => guid === target.reservationGuid)
+        : reopenableReservationsOf(group);
+    const description = [
+      t("business.reservations.reopen.confirmDescription"),
+      reopened.some(({ status }) => status === "collected") ? t("business.reservations.reopen.removesSales") : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    Alert.alert(
+      t("business.reservations.reopen.confirmTitle", { count: reopened.length, name: group.guestName }),
+      description,
+      [
+        { text: t("business.back"), style: "cancel" },
+        {
+          text: t("business.reservations.reopen.button"),
+          onPress: () =>
+            void run(
+              () => reopenCardReservations(target),
+              ({ reopenedCount, skippedCount }) =>
+                [
+                  t("business.reservations.reopen.done", { count: reopenedCount, name: group.guestName }),
+                  skippedCount > 0 ? t("business.reservations.reopen.skipped", { count: skippedCount }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              () => {
+                setListView("active");
+                setStageFilter(null);
+              },
+            ),
+        },
+      ],
+    );
+  };
+
   const createPick = (group: CardReservationRequestGroup) =>
     void run(
       () =>
@@ -384,16 +439,18 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
   };
 
   const groupActions: CardReservationGroupActions | undefined =
-    canAct && listView === "active"
+    canAct
       ? {
           hasMoreActions: (group) =>
-            group.isGuestBlocked !== undefined || !!group.guestContact || !!group.guestNote,
+            listView === "active" &&
+            (group.isGuestBlocked !== undefined || !!group.guestContact || !!group.guestNote),
           onOpenMore: setActionsFor,
           onOpenCard: (group, reservationGuid) => setCardActionsFor({ group, reservationGuid }),
           onCreatePick: createPick,
           onOpenPick: (orderGuid) => router.push({ pathname: "/business/order/[guid]", params: { guid: orderGuid } }),
           onCollect: confirmCollect,
           onRelease: confirmRelease,
+          onReopen: confirmReopen,
         }
       : undefined;
 
@@ -411,14 +468,16 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
   const cardActionReservation = cardActionsFor
     ? cardActionsFor.group.reservations.find((reservation) => reservation.guid === cardActionsFor.reservationGuid)
     : undefined;
-  const cardOptions = cardActionReservation
-    ? [
-        ...(cardActionReservation.status === "ready"
-          ? [{ value: CARD_RESERVATION_ACTION_COLLECT, label: t("business.reservations.pickedUp") }]
-          : []),
-        { value: CARD_RESERVATION_ACTION_RELEASE, label: t("business.reservations.release") },
-      ]
-    : [];
+  const cardOptions = cardActionReservation?.canReopen
+    ? [{ value: CARD_RESERVATION_ACTION_REOPEN, label: t("business.reservations.reopen.button") }]
+    : cardActionReservation
+      ? [
+          ...(cardActionReservation.status === "ready"
+            ? [{ value: CARD_RESERVATION_ACTION_COLLECT, label: t("business.reservations.pickedUp") }]
+            : []),
+          { value: CARD_RESERVATION_ACTION_RELEASE, label: t("business.reservations.release") },
+        ]
+      : [];
 
   const runGroupAction = (option: string) => {
     const group = actionsFor;
@@ -444,6 +503,7 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
     const reservationTarget: MobileCardReservationTarget = { kind: "reservation", reservationGuid: target.reservationGuid };
     if (option === CARD_RESERVATION_ACTION_COLLECT) confirmCollect(target.group, reservationTarget);
     if (option === CARD_RESERVATION_ACTION_RELEASE) confirmRelease(target.group, reservationTarget);
+    if (option === CARD_RESERVATION_ACTION_REOPEN) confirmReopen(target.group, reservationTarget);
   };
 
   const content = reservations.isPending ? (
@@ -480,6 +540,16 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
             ? t("business.filters.noMatchesDescription")
             : t(`business.reservations.empty.${listView}Description`)
       }
+      action={
+        onOpenCatalogs && listView === "active" && !debouncedSearch && !stageFilter ? (
+          <Button
+            variant="secondary"
+            icon="store"
+            label={t("business.reservations.empty.openCatalogs")}
+            onPress={onOpenCatalogs}
+          />
+        ) : undefined
+      }
     />
   ) : listView === "active" ? (
     <>
@@ -500,7 +570,7 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
       />
     </>
   ) : (
-    <CardReservationRequestSection title={t("business.reservations.lists.closed")} groups={groups} />
+    <CardReservationRequestSection title={t("business.reservations.lists.closed")} groups={groups} actions={groupActions} />
   );
 
   return (

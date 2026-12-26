@@ -13,6 +13,7 @@ export function CardReservationRequestList({
   title,
   groups,
   selectedRequestGuid,
+  showsStage = false,
   onSelect,
 }: CardReservationRequestListProps) {
   const { t } = useTranslation("business");
@@ -41,9 +42,11 @@ export function CardReservationRequestList({
                     {group.guestName}
                   </span>
                   <GuestKindBadge isFromAccount={group.isFromAccount} />
-                  <Badge variant={stage ? CARD_RESERVATION_STAGE_BADGE_VARIANTS[stage] : "secondary"}>
-                    {stage ? t(`reservations.stages.${stage}`) : t("reservations.groupClosed")}
-                  </Badge>
+                  {showsStage && (
+                    <Badge variant={stage ? CARD_RESERVATION_STAGE_BADGE_VARIANTS[stage] : "secondary"}>
+                      {stage ? t(`reservations.stages.${stage}`) : t("reservations.groupClosed")}
+                    </Badge>
+                  )}
                 </span>
                 <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
                   <span className="min-w-0 truncate">{summary(group)}</span>

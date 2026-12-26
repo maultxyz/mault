@@ -4836,7 +4836,9 @@
       "removed_other": "Removed {{formattedCount}} copies from Mana Pool.",
       "nothingRemoved": "None of the selected copies are listed on Mana Pool.",
       "notListed_one": "{{formattedCount}} selected copy wasn't listed on Mana Pool by Mault, so it was left as it is.",
-      "notListed_other": "{{formattedCount}} selected copies weren't listed on Mana Pool by Mault, so they were left as they are."
+      "notListed_other": "{{formattedCount}} selected copies weren't listed on Mana Pool by Mault, so they were left as they are.",
+      "csvHint": "Don't want to link? Import a CSV of your Mana Pool orders to pick them here.",
+      "importCsv": "Import orders CSV"
     },
     "raspberryPis": {
       "heading": "Linked Raspberry Pis",
@@ -7393,7 +7395,20 @@
         "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
         "readyToList": "Ready to list",
         "notReadyToList": "{{count}} not marked ready",
-        "soldCount": "{{cards}} sold"
+        "soldCount": "{{cards}} sold",
+        "profitNoCosts": "Record what you paid to see this",
+        "margin": "Margin",
+        "marginCards": "On {{costed}} of {{sold}} cards with a cost",
+        "before": "{{value}} before",
+        "up": "up {{percent}}",
+        "down": "down {{percent}}",
+        "flat": "no change",
+        "sellThrough": "Sell-through",
+        "sellThroughDetail": "Of the cards you had",
+        "averageDaysToSell": "Time to sell",
+        "averageDaysToSellDetail": "Average from intake to sale",
+        "days_one": "{{value}} day",
+        "days_other": "{{value}} days"
       },
       "sales": {
         "heading": "Last {{days}} days",
@@ -7403,37 +7418,6 @@
           "revenue": "Revenue"
         },
         "today": "Today"
-      },
-      "attention": {
-        "readyForPickup": {
-          "title_one": "{{count}} reservation ready for pickup",
-          "title_other": "{{count}} reservations ready for pickup",
-          "detail": "Let the customer know, or mark it picked up when they collect."
-        },
-        "readyToComplete": {
-          "title_one": "{{count}} pick ready to complete",
-          "title_other": "{{count}} picks ready to complete",
-          "detail": "Every card is picked. Complete it to record the sale."
-        },
-        "toPull": {
-          "title_one": "{{count}} reservation to pull",
-          "title_other": "{{count}} reservations to pull",
-          "detail": "Create a pick to pull the held cards."
-        },
-        "openIntake": {
-          "title_one": "{{count}} open intake",
-          "title_other": "{{count}} open intakes",
-          "detail": "Review the cards, then finish the intake."
-        },
-        "allClear": {
-          "title": "All caught up",
-          "detail": "Nothing needs your attention right now."
-        },
-        "priceUpdates": {
-          "title_one": "{{count}} card needs a new price",
-          "title_other": "{{count}} cards need a new price",
-          "detail": "Their sell price changed since it was last sent to a marketplace. Review and send the new prices under Pricing."
-        }
       },
       "picks": {
         "progress": "{{picked}} of {{total}} picked"
@@ -7458,16 +7442,45 @@
         "profitIfSoldMargin": "{{percent}}% margin at your sell prices",
         "loadFailed": "Couldn't load your stock value",
         "chartTitle": "Stock value over time",
-        "value": "Stock value"
+        "value": "Stock value",
+        "inStock": "Cards in stock",
+        "inStockIntake_one": "{{count}} more in open intakes",
+        "inStockIntake_other": "{{count}} more in open intakes",
+        "aging": "Aging cards",
+        "agingDetail": "Unsold for {{days}}+ days",
+        "bought": "Bought in {{days}} days",
+        "boughtPaid": "{{paid}} paid",
+        "boughtIntakes_one": "{{count}} intake",
+        "boughtIntakes_other": "{{count}} intakes"
       },
       "todo": {
-        "heading": "To do"
+        "heading": "To do",
+        "allClear": "Nothing is waiting for you.",
+        "tasks": {
+          "readyForPickup_one": "{{formattedCount}} reservation ready for pickup",
+          "readyForPickup_other": "{{formattedCount}} reservations ready for pickup",
+          "readyToComplete_one": "{{formattedCount}} pick ready to complete",
+          "readyToComplete_other": "{{formattedCount}} picks ready to complete",
+          "toPull_one": "{{formattedCount}} reservation to pull",
+          "toPull_other": "{{formattedCount}} reservations to pull",
+          "takeDown_one": "{{formattedCount}} card to take down from marketplaces",
+          "takeDown_other": "{{formattedCount}} cards to take down from marketplaces",
+          "heldPrices_one": "{{formattedCount}} new price to approve",
+          "heldPrices_other": "{{formattedCount}} new prices to approve",
+          "priceWarnings_one": "{{formattedCount}} card changed in price past your limit",
+          "priceWarnings_other": "{{formattedCount}} cards changed in price past your limit",
+          "noPrice_one": "{{formattedCount}} card without a price",
+          "noPrice_other": "{{formattedCount}} cards without a price",
+          "priceUpdates_one": "{{formattedCount}} new price to send to marketplaces",
+          "priceUpdates_other": "{{formattedCount}} new prices to send to marketplaces",
+          "readyToList_one": "{{formattedCount}} card ready to list",
+          "readyToList_other": "{{formattedCount}} cards ready to list"
+        }
       },
       "setup": {
         "heading": "Setup"
       },
       "priceUpdates": {
-        "heading": "Price updates",
         "marketplaceCount_one": "{{marketplace}}: {{count}} copy needs a new price",
         "marketplaceCount_other": "{{marketplace}}: {{count}} copies need a new price",
         "update": "Update prices",
@@ -7500,6 +7513,52 @@
           "down": "down to",
           "flat": "now"
         }
+      },
+      "flow": {
+        "nothingWaiting": "Nothing waiting",
+        "about": {
+          "intake": "Buy cards in",
+          "pricing": "Set your sell prices",
+          "listings": "Put cards up for sale",
+          "orders": "Pick and hand over",
+          "reports": "See what sold"
+        },
+        "facts": {
+          "openIntakes_one": "open",
+          "openIntakes_other": "open",
+          "openIntakeCards_one": "card",
+          "openIntakeCards_other": "cards",
+          "noPrice_one": "no price",
+          "noPrice_other": "no price",
+          "heldPrices_one": "to approve",
+          "heldPrices_other": "to approve",
+          "priceWarnings_one": "changed",
+          "priceWarnings_other": "changed",
+          "priceUpdates_one": "price to send",
+          "priceUpdates_other": "prices to send",
+          "readyToList_one": "ready to list",
+          "readyToList_other": "ready to list",
+          "takeDown_one": "to take down",
+          "takeDown_other": "to take down",
+          "toPick_one": "to pick",
+          "toPick_other": "to pick",
+          "readyToComplete_one": "to complete",
+          "readyToComplete_other": "to complete",
+          "toPull_one": "to pull",
+          "toPull_other": "to pull",
+          "readyForPickup_one": "ready for pickup",
+          "readyForPickup_other": "ready for pickup",
+          "sold_one": "sold in {{days}} days",
+          "sold_other": "sold in {{days}} days",
+          "waiting_one": "waiting",
+          "waiting_other": "waiting"
+        },
+        "heading": "Stages"
+      },
+      "recentSales": {
+        "title": "Recent sales",
+        "all": "All sales",
+        "empty": "Cards you sell show up here."
       }
     },
     "views": {
@@ -7512,7 +7571,8 @@
       "catalogs": "Catalogs",
       "pricing": "Pricing",
       "accuracy": "Spot checks",
-      "staff": "Staff"
+      "staff": "Staff",
+      "listings": "Marketplaces"
     },
     "accuracy": {
       "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
@@ -7689,7 +7749,40 @@
       "review": {
         "start": "Review cards",
         "nothingLeft": "Nothing left to review. Every card in this intake has already been reviewed."
-      }
+      },
+      "newCollection": {
+        "nameHint": "Leave it empty to name it after the intake.",
+        "namePlaceholder": "Name of the intake",
+        "game": "Game",
+        "chooseGame": "Choose a game",
+        "language": "Language",
+        "chooseLanguage": "Choose a language"
+      },
+      "reopen": {
+        "button": "Reopen intake",
+        "title": "Reopen this intake?",
+        "description_one": "{{count}} card comes back into it, with its offer. Scan photos aren't restored.",
+        "description_other": "{{count}} cards come back into it, with their offers. Scan photos aren't restored.",
+        "emptyDescription": "It opens without cards, because none of its cards can be brought back.",
+        "done": "Intake reopened",
+        "doneWithCards_one": "Intake reopened with {{count}} card",
+        "doneWithCards_other": "Intake reopened with {{count}} cards"
+      },
+      "gone": {
+        "heading_one": "{{count}} card no longer in stock",
+        "heading_other": "{{count}} cards no longer in stock",
+        "unrecorded_one": "{{count}} card left before Mault kept a list, so it can't be shown here.",
+        "unrecorded_other": "{{count}} cards left before Mault kept a list, so they can't be shown here.",
+        "loadFailed": "Couldn't load the cards no longer in stock.",
+        "whatHappened": "What happened",
+        "reasons": {
+          "sold": "Sold",
+          "removed": "Removed",
+          "collectionDeleted": "Collection deleted"
+        }
+      },
+      "reference": "Reference",
+      "noCardsLeft": "None of these cards are left in stock."
     },
     "transfer": {
       "title": "Move the intake's cards",
@@ -7705,7 +7798,14 @@
       "deleteSourceHint": "Only once it has no cards left.",
       "move": "Move cards",
       "moved_one": "Moved {{count}} card",
-      "moved_other": "Moved {{count}} cards"
+      "moved_other": "Moved {{count}} cards",
+      "change": {
+        "button": "Change collection",
+        "title": "Change the intake's collection",
+        "description": "The intake's cards move to the collection you pick, and new scans go there too.",
+        "ownedHint": "{{name}} was created for this intake and is deleted once its cards have moved.",
+        "done": "The intake now goes into {{name}}"
+      }
     },
     "picks": {
       "entrySubtitle": "Pull sold cards from storage, slot by slot",
@@ -7975,7 +8075,8 @@
         "activeTitle": "No open reservations",
         "activeDescription": "Reservations show up here when a customer reserves a card from a shop catalog that takes them.",
         "closedTitle": "No past reservations",
-        "closedDescription": "Reservations that were picked up, released or ran out are listed here."
+        "closedDescription": "Reservations that were picked up, released or ran out are listed here.",
+        "openCatalogs": "Open catalogs"
       },
       "pickedUpGroup_one": "Picked up",
       "pickedUpGroup_other": "Picked up ({{count}})",
@@ -8047,7 +8148,23 @@
       "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
       "trayReview": "Review",
       "pickAllTogether_one": "Pick {{count}} request together",
-      "pickAllTogether_other": "Pick all {{count}} requests together"
+      "pickAllTogether_other": "Pick all {{count}} requests together",
+      "reopen": {
+        "button": "Reopen",
+        "group_one": "Reopen",
+        "group_other": "Reopen all ({{count}})",
+        "groupFor_one": "Reopen the reservation of {{name}}",
+        "groupFor_other": "Reopen all {{count}} reservations of {{name}}",
+        "card": "Reopen the reservation of {{card}}",
+        "confirmTitle_one": "Reopen the reservation of {{name}}?",
+        "confirmTitle_other": "Reopen {{count}} reservations of {{name}}?",
+        "confirmDescription": "They get their old place in line back. A card nobody else holds is held for them again.",
+        "removesSales": "Cards that were picked up go back into your stock and their sales are removed from your reports.",
+        "done_one": "Reopened {{count}} reservation of {{name}}.",
+        "done_other": "Reopened {{count}} reservations of {{name}}.",
+        "skipped_one": "{{count}} card isn't available anymore.",
+        "skipped_other": "{{count}} cards aren't available anymore."
+      }
     },
     "filters": {
       "status": "Status",
@@ -8057,7 +8174,7 @@
     "search": {
       "noResultsTitle": "No matches",
       "noResultsDescription": "Nothing matches \"{{query}}\". Try another name or word.",
-      "intakePlaceholder": "Search intakes by name or note",
+      "intakePlaceholder": "Search by name, note or reference",
       "picksPlaceholder": "Search picks by name, card or order",
       "reservationsPlaceholder": "Search by customer, card or catalog",
       "salesPlaceholder": "Search sales by card, set or number",
@@ -8120,8 +8237,7 @@
         "paidBack": "Paid back",
         "notAvailable": "Not available",
         "cardsLeft": "Cards left",
-        "cardsLeftHint": "Cost {{cost}}, sells for {{value}}",
-        "seeSales": "See sales"
+        "cardsLeftHint": "Cost {{cost}}, sells for {{value}}"
       },
       "unmoved": {
         "title_one": "{{count}} finished intake is still in its own collection",
@@ -8161,7 +8277,16 @@
       "to": "To",
       "export": "Export CSV",
       "exportFailed": "Couldn't export the sales.",
-      "emptyRangeTitle": "No sales in this range"
+      "emptyRangeTitle": "No sales in this range",
+      "openPicks": "Open picks",
+      "openCard": "See the card",
+      "openIntake": "Open the intake",
+      "openPick": "Open pick",
+      "channels": {
+        "pick": "Pick",
+        "reservation": "Reservation",
+        "trade": "Trade"
+      }
     },
     "pricingRules": {
       "heading": "Pricing rules",
@@ -8492,7 +8617,6 @@
       "callout_one": "{{count}} card changed in price by more than your limit.",
       "callout_other": "{{count}} cards changed in price by more than your limit.",
       "showCards": "Show cards",
-      "showAllChanges": "All price changes",
       "markReviewed": "Mark reviewed",
       "markCardReviewed": "Mark {{name}} as reviewed",
       "markAllReviewed": "Mark all reviewed",
@@ -8521,7 +8645,9 @@
         "held": "To approve",
         "atLimit": "At a limit",
         "noPrice": "No price",
-        "marketplaces": "Marketplaces"
+        "marketplaces": "Marketplaces",
+        "review": "Needs review",
+        "updates": "To send"
       },
       "status": {
         "invalid": "Finish the field you are editing to see the result."
@@ -8671,7 +8797,7 @@
         "columns": "Choose which column holds each detail. Only the card name is required; leave anything your file doesn't have as \"Not in this file\".",
         "review": "Check how the rows become orders, then create the pick."
       },
-      "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Business.",
+      "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Buy and sell.",
       "source": {
         "pasteLabel": "Or paste the contents",
         "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\nor\n\n4 Lightning Bolt\n1 Sol Ring",
@@ -8798,7 +8924,8 @@
         "emptyOrders_other": "{{count}} orders without items dropped",
         "conflicts_one": "{{count}} conflicting value kept first",
         "conflicts_other": "{{count}} conflicting values kept first"
-      }
+      },
+      "manapoolHint": "Export your orders from Mana Pool as a CSV and add the file here. Check the columns once, then save the layout so the next file matches by itself."
     },
     "receipt": {
       "title": "Purchase receipt",
@@ -8827,7 +8954,7 @@
       "filterUser": "Filter by person",
       "filterAction": "Filter by activity",
       "noActivity": "No activity yet",
-      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business.",
+      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Buy and sell.",
       "lastScan": "Last scan {{date}}",
       "description": "Scans per person and the activity log.",
       "scans": "Scans",
@@ -8875,7 +9002,11 @@
         "cardsRepriced": "Cards repriced",
         "guestBlocked": "Sender blocked",
         "guestUnblocked": "Sender unblocked",
-        "guestReported": "Sender reported"
+        "guestReported": "Sender reported",
+        "intakeCollectionChanged": "Intake collection changed",
+        "intakeReopened": "Intake reopened",
+        "orderReopened": "Pick reopened",
+        "reservationReopened": "Reservation reopened"
       },
       "messages": {
         "cardCorrected": "Corrected {{from}} to {{to}}",
@@ -8918,8 +9049,178 @@
         "cardsRepriced_other": "Repriced {{count}} cards",
         "guestBlocked": "Blocked {{summary}}",
         "guestUnblocked": "Unblocked {{summary}}",
-        "guestReported": "Reported {{summary}}"
+        "guestReported": "Reported {{summary}}",
+        "intakeCollectionChanged": "Changed the collection of the intake for {{summary}}",
+        "intakeReopened": "Reopened the intake for {{summary}}",
+        "orderReopened": "Reopened the pick {{summary}}",
+        "reservationReopened": "Reopened the reservation of {{summary}}"
       }
+    },
+    "stages": {
+      "intake": "Intake",
+      "pricing": "Pricing",
+      "listings": "Listings",
+      "orders": "Orders",
+      "reports": "Reports"
+    },
+    "listings": {
+      "figures": {
+        "heading": "Listing status",
+        "notReady": "Not offered to any marketplace",
+        "ready": "Waiting to be listed",
+        "listed": "{{formattedCount}} listed in the last {{hours}} hours",
+        "pricesToSend": "Listed at an old price",
+        "takeDown": "Sold or set aside, still listed"
+      },
+      "notLinked": "Not linked",
+      "how": {
+        "automatic": "Select cards in a collection and upload them from there.",
+        "chromeExtension": "The Chrome extension lists your Ready to list cards.",
+        "csvExport": "Export a CSV from a collection and upload it to {{marketplace}}."
+      },
+      "marketplaces": {
+        "heading": "By marketplace",
+        "settings": "Marketplace settings"
+      },
+      "collections": {
+        "heading": "By collection"
+      },
+      "partialLoadFailed": "Couldn't load prices to send and marketplace activity.",
+      "nextStep": {
+        "title": "Choose what goes on sale",
+        "description": "Select cards in a collection and add the Ready to list tag. Marketplaces are only offered cards with that tag.",
+        "action": "Open {{collection}}"
+      },
+      "empty": {
+        "title": "Nothing in stock to list",
+        "description": "Buy cards in or scan them into a collection. They show up here so you can put them on sale.",
+        "action": "Go to Intake"
+      },
+      "columns": {
+        "notReady": "Not marked ready",
+        "ready": "Ready to list",
+        "listed": "Listed",
+        "pricesToSend": "Prices to send",
+        "takeDown": "To take down"
+      },
+      "counts": {
+        "listed_one": "{{formattedCount}} listed",
+        "listed_other": "{{formattedCount}} listed",
+        "pricesToSend_one": "{{formattedCount}} price to send",
+        "pricesToSend_other": "{{formattedCount}} prices to send",
+        "takeDown_one": "{{formattedCount}} to take down",
+        "takeDown_other": "{{formattedCount}} to take down"
+      },
+      "actions": {
+        "link": "Link"
+      }
+    },
+    "nextSteps": {
+      "heading": "Next steps",
+      "prices": {
+        "title": "Check prices",
+        "description": "Your price rules set a sell price for each one."
+      },
+      "list": {
+        "title": "List cards",
+        "description": "See what is on sale on each marketplace, what is ready to go up and what needs an update."
+      },
+      "labels": {
+        "title": "Print labels",
+        "description": "Print a price label for each card from this intake."
+      },
+      "sales": {
+        "title": "See sales",
+        "intakeDescription": "See what the cards from this intake sold for.",
+        "pickDescription": "The cards that left your stock are recorded in Sales."
+      },
+      "reservation": {
+        "title_one": "Open reservation",
+        "title_other": "Open reservations",
+        "description": "This pick is for cards a customer reserved."
+      },
+      "reopenIntake": {
+        "description_one": "Brings back {{count}} card so you can carry on.",
+        "description_other": "Brings back {{count}} cards so you can carry on.",
+        "emptyDescription": "It opens without cards. They can't be brought back."
+      },
+      "reopenPick": {
+        "description": "Do this if the order is on again."
+      }
+    },
+    "orders": {
+      "reopen": {
+        "button": "Reopen pick",
+        "title": "Reopen this pick?",
+        "completedDescription_one": "{{count}} sold card goes back into your stock and its sale is removed from your reports.",
+        "completedDescription_other": "{{count}} sold cards go back into your stock and their sales are removed from your reports.",
+        "completedEmptyDescription": "It moves back to your open picks. No cards were sold with it.",
+        "cancelledDescription": "Its cards are looked up in your stock again. Cards on another pick or held for someone are skipped.",
+        "lost": "Scan photos and marketplace listings don't come back. List the cards again if you still want to sell them online.",
+        "blocked": "This pick can't be reopened. It was completed before Mault kept sold cards, so they can't be brought back.",
+        "done": "Pick reopened",
+        "doneWithCards_one": "Pick reopened, {{count}} card is back in stock",
+        "doneWithCards_other": "Pick reopened, {{count}} cards are back in stock",
+        "doneWithMissing_one": "Pick reopened, but {{count}} card isn't in stock anymore",
+        "doneWithMissing_other": "Pick reopened, but {{count}} cards aren't in stock anymore"
+      }
+    },
+    "priceFile": {
+      "title": "Export a price file",
+      "inFile_one": "The file has the price of {{formattedCount}} listed copy.",
+      "inFile_other": "The file has the prices of {{formattedCount}} listed copies.",
+      "nothingInFile_one": "There is nothing to put in a file for {{marketplace}}.",
+      "nothingInFile_other": "There is nothing to put in a file for {{marketplace}}.",
+      "how": {
+        "tcgplayer": "Import it under Pricing in TCGplayer's seller portal. It only changes prices, because every quantity to add is 0. TCGplayer offers CSV import from seller level 4.",
+        "manapool": "Import it on Mana Pool as a TCGplayer CSV and choose to add to your inventory. Every quantity in it is 0, so replacing your inventory with it would take these cards off sale.",
+        "cardmarket": "Import it with TCG Powertools. The file lists each of these copies with its new price, so take their old listings down first if your import adds copies."
+      },
+      "download": "Create file",
+      "downloadedTitle": "Import the file on {{marketplace}}",
+      "downloadedDescription": "Come back once it is imported, so Mault stops showing these prices as not sent.",
+      "confirm": "I imported the file",
+      "notYet": "Not yet",
+      "confirmed_one": "Marked {{formattedCount}} price as sent to {{marketplace}}.",
+      "confirmed_other": "Marked {{formattedCount}} prices as sent to {{marketplace}}.",
+      "unmatched_one": "{{formattedCount}} copy is not in the file, because Mault found no product for it on {{marketplace}}.",
+      "unmatched_other": "{{formattedCount}} copies are not in the file, because Mault found no product for them on {{marketplace}}.",
+      "downloadUnmatched": "Share list",
+      "failed": "Couldn't create the price file.",
+      "confirmFailed": "Couldn't mark these prices as sent.",
+      "hint": "Export a price file to update {{marketplace}}.",
+      "pricingToolHint": "Update {{marketplace}} with the Mault Pricing Tool, or export a price file.",
+      "forMarketplace": "Export a {{marketplace}} price file",
+      "cancel": "Cancel",
+      "continue": "Continue"
+    },
+    "listedCards": {
+      "title": "Listed cards",
+      "description": "Every card you have on sale, whichever collection it is in.",
+      "searchPlaceholder": "Search listed cards",
+      "total_one": "{{formattedCount}} listed card",
+      "total_other": "{{formattedCount}} listed cards",
+      "filters": {
+        "marketplace": "Marketplace",
+        "allMarketplaces": "All marketplaces",
+        "collection": "Collection",
+        "allCollections": "All collections"
+      },
+      "sort": {
+        "label": "Sort by",
+        "newest": "Newest listing",
+        "oldest": "Oldest listing",
+        "name": "Name",
+        "priceHigh": "Highest price",
+        "priceLow": "Lowest price"
+      },
+      "empty": {
+        "title": "No cards listed yet",
+        "description": "Cards show up here once they are listed on a marketplace.",
+        "filtered": "No listed card matches this search and these filters.",
+        "clearFilters": "Clear filters"
+      },
+      "open": "See all listed cards"
     }
   },
   "machines": {
@@ -9198,11 +9499,11 @@
         "description": "Bring cards in from customers, vendors or bulk lots, pull sold cards from storage and track what you earn, all from your own stock."
       },
       "rightNow": {
-        "title": "Right now",
-        "description": "These tiles show open intakes, picks and sales. Tap a tile to open that section."
+        "title": "Stages",
+        "description": "Each stage shows how much is waiting. Tap one to open it."
       },
       "attention": {
-        "title": "Needs attention",
+        "title": "To do",
         "description": "This list tells you what to do next, like a pick ready to complete or a reservation to pull."
       },
       "sales": {
@@ -9211,7 +9512,7 @@
       },
       "sections": {
         "title": "Every section",
-        "description": "Switch to Intake, Picks, Reservations, Sales, Pricing or Catalogs with the buttons at the top."
+        "description": "The tabs at the top follow your work: Intake, Pricing, Listings, Orders and Reports. Pages of the same stage sit right below them."
       }
     },
     "buys": {
@@ -9871,7 +10172,8 @@
     "addedAnnouncement_one": "Added {{name}}",
     "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
     "failedAnnouncement": "Couldn't add {{name}}",
-    "undoneAnnouncement": "Removed {{name}} again"
+    "undoneAnnouncement": "Removed {{name}} again",
+    "intakeDescription": "Type a card and press Return to add it to this intake."
   },
   "controlCards": {
     "openPage": "Print control cards",

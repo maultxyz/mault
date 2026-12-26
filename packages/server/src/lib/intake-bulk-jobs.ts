@@ -10,6 +10,7 @@ import type {
   IntakeCancelJobPlan,
   IntakeTransferJobPlan,
 } from "./interfaces/bulk-jobs";
+import { keepRemovedCards } from "./removed-cards";
 import { deleteScanImages } from "./scan-images";
 import { emitToOrg, emitToSession } from "./session-stream";
 import { integerArraySql } from "./sql-arrays";
@@ -60,7 +61,7 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
       await retireIntakeCollection(tx, job.orgId, plan.sourceCollectionId);
     }
     await logActivity(audit, {
-      action: "intake.transferred",
+      action: plan.changesOpenIntake ? "intake.collectionChanged" : "intake.transferred",
       summary: job.subjectName,
       details: {
         lotGuid: job.subjectGuid,
@@ -75,7 +76,13 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
 export const intakeCancelJobHandler: BulkJobHandler<IntakeCancelJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
   finishChangesNonCardData: true,
-  async runChunk(tx, _audit, { job, items }) {
+  async runChunk(tx, audit, { job, items }) {
+    await keepRemovedCards(
+      tx,
+      audit,
+      { entityType: "intakeLot", entityId: sql`${String(job.plan.lotId)}` },
+      sql`cc.id = ANY(${integerArraySql(items)}) AND cc.intake_lot_id = ${job.plan.lotId}`,
+    );
     const deleted = await tx
       .delete(collectionCards)
       .where(

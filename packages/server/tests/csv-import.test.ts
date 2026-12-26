@@ -43,6 +43,15 @@ describe("inferCsvMapping", () => {
     assert.equal(mapping.columns.orderRef, 3);
   });
 
+  it("matches snake case headers and order labels", () => {
+    const headers = ["order_label", "product_name", "set_code", "collector_number", "quantity", "unit_price"];
+    const { columns } = inferCsvMapping("orders", headers);
+    assert.deepEqual(
+      [columns.orderRef, columns.name, columns.setCode, columns.collectorNumber, columns.quantity, columns.unitPrice],
+      [0, 1, 2, 3, 4, 5],
+    );
+  });
+
   it("maps Shopify lineitem headers and resolves the name column to orderRef", () => {
     const headers = ["Name", "Lineitem name", "Lineitem quantity", "Lineitem price"];
     const mapping = inferCsvMapping("orders", headers);

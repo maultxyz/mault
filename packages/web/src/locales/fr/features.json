@@ -204,7 +204,7 @@
       "steps": [
         "Ouvrez Statistiques pour les graphiques de vos collections.",
         "Dans la Bibliothèque, voyez ce que vaut chaque collection et comment sa valeur a changé.",
-        "Avec Business, ouvrez Achat & vente, puis Vue d’ensemble, pour la valeur du stock et le bénéfice si vendu.",
+        "Avec Business, ouvrez Achat & vente pour la valeur du stock et le bénéfice si vendu. Sous Rapports, vous trouvez chaque vente, l'activité de l'équipe et les contrôles.",
         "Des cartes achetées ailleurs ? Ajoutez ce que vous avez payé avec Définir les prix, puis Coût."
       ]
     },
@@ -258,7 +258,7 @@
         "Configurez vos paliers dans Achat & vente, puis Prix.",
         "Ouvrez Achat & vente, puis Entrées de stock, et appuyez sur Nouvelle entrée de stock. Choisissez d'où viennent les cartes et où elles vont.",
         "Scannez les cartes. L'offre se met à jour en direct, et vous pouvez la modifier pour chaque carte.",
-        "Appuyez sur Terminer, choisissez espèces ou avoir et imprimez le reçu."
+        "Appuyez sur Terminer, choisissez espèces ou avoir et imprimez le reçu. Cherchez la référence du reçu dans les entrées de stock pour la retrouver, avec toutes les cartes vendues depuis."
       ]
     },
     "picks": {
@@ -266,7 +266,7 @@
       "summary": "Importez des commandes TCGplayer ou Shopify, ou une simple liste, et voyez la boîte et la position de chaque carte.",
       "body": "Une préparation est une liste de collecte pour une ou plusieurs commandes. Cochez les cartes au fur et à mesure. La terminer les retire du stock et enregistre la vente. Il manque une carte ? Scannez-en d'autres et réattribuez, ou prenez une autre impression, un autre état, une autre finition ou une autre langue. Si votre import a une colonne de langue, seuls les exemplaires dans cette langue sont utilisés.",
       "steps": [
-        "Ouvrez Achat & vente, puis Préparations, et appuyez sur Nouvelle préparation.",
+        "Ouvrez Achat & vente, puis Commandes, et appuyez sur Nouvelle préparation.",
         "Ajoutez un export TCGplayer ou Shopify, un CSV ou une liste collée, et vérifiez les colonnes.",
         "Faites une préparation pour tout ou une par commande.",
         "Sortez les cartes des boîtes indiquées, puis appuyez sur Terminer la préparation."
@@ -277,10 +277,10 @@
       "summary": "Montrez votre stock sur une tablette en boutique ou sur votre site, et laissez les clients réserver des cartes à retirer.",
       "body": "Choisissez les collections et emplacements à montrer, avec ou sans prix. Si une carte est déjà réservée, les clients peuvent rejoindre la file d'attente. Avec Accepter les offres d'échange, ils peuvent aussi proposer des cartes ou de l'argent. Plusieurs jeux dans un catalogue ? Les clients passent de l'un à l'autre. Votre page de profil sur mault.xyz/@handle réunit le tout.",
       "steps": [
-        "Ouvrez Achat & vente, puis Catalogues, et choisissez Nouveau catalogue.",
+        "Ouvrez Achat & vente, puis Mise en vente, puis Catalogues, et choisissez Nouveau catalogue.",
         "Choisissez ses collections et emplacements, et s'il faut Afficher les prix.",
         "Activez Laisser les clients réserver des cartes et fixez la durée de réservation.",
-        "Gérez les retraits sous Réservations, et configurez votre page sous Paramètres, puis Page de profil."
+        "Gérez les retraits sous Commandes, puis Réservations, et configurez votre page sous Paramètres, puis Page de profil."
       ]
     },
     "api": {

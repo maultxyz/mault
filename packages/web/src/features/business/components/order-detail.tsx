@@ -1,13 +1,13 @@
 import { CompactPrice } from "@/components/compact-value";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
-import { Callout } from "@/components/callout";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { DeleteDialog } from "@/components/delete-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
-import { PickWalkSkeleton } from "@/features/business/components/pick-walk-skeleton";
+import { BusinessDetailHeader } from "@/features/business/components/business-detail-header";
+import { OrderDetailSkeleton } from "@/features/business/components/order-detail-skeleton";
+import { OrderReopenDialog } from "@/features/business/components/order-reopen-dialog";
+import { OrderNextStep } from "@/features/business/components/order-next-step";
+import { ReportFigures } from "@/features/business/components/report-figures";
 import { LoadErrorCallout } from "@/components/load-error-callout";
-import { StatGroup } from "@/components/stat-group";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -44,7 +44,7 @@ import { OrderBinsDialog } from "@/features/business/components/order-bins-dialo
 import { OrderEditDialog } from "@/features/business/components/order-edit-dialog";
 import { PickSortPresetDialog } from "@/features/business/components/pick-sort-preset-dialog";
 import { PickReservationPrompt } from "@/features/business/components/pick-reservation-prompt";
-import { PickAssignmentBar } from "@/features/business/components/pick-assignment-bar";
+import { PickAssigneeSelect } from "@/features/business/components/pick-assignee-select";
 import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
 import { PickWalkWorkspace } from "@/features/business/components/pick-walk-workspace";
 import { OrderLineCards } from "@/features/business/components/order-line-cards";
@@ -58,9 +58,10 @@ import {
 import { usePriceSource } from "@/hooks/use-price-source";
 import { copyTextFromPromise } from "@/lib/clipboard";
 import {
-  ORDER_SHORT_LINE_SUBSTITUTE_BUTTONS,
   packingSlipsPath,
+  reservationRequestsPath,
 } from "@/lib/constants/business";
+import { TRADES_PATH } from "@/lib/constants/trade-offers";
 import type { OrderDetailProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
@@ -73,12 +74,12 @@ import {
   orderSortRefsOf,
   pickOrderGroups,
   toOrderLineInput,
+  TRADE_SALES_CHANNEL,
   type PullSheetEntry,
   type Result,
   buildPullSheetCsv,
 } from "@magic-vault/shared";
 import {
-  IconAlertTriangle,
   IconClipboardList,
   IconDots,
   IconDeviceMobile,
@@ -90,7 +91,9 @@ import {
   IconPrinter,
   IconRefresh,
   IconReplace,
+  IconRotateClockwise,
   IconTrash,
+  IconUserMinus,
   IconX,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -98,7 +101,7 @@ import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 
 export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
@@ -117,8 +120,10 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     refetch,
   } = useQuery(orderQueryOptions(guid));
   const [fulfilOpen, setFulfilOpen] = useState(false);
-  const [fulfilledRequestGuids, setFulfilledRequestGuids] = useState<string[]>([]);
+  const [completedRequestGuids, setCompletedRequestGuids] = useState<string[]>([]);
+  const [isReservationPromptOpen, setIsReservationPromptOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [reopenOpen, setReopenOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [orderBinsOpen, setOrderBinsOpen] = useState(false);
@@ -132,22 +137,10 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const assignment = usePickAssignment(order);
 
   if (isLoading || !order) {
-    return (
-      <>
-        {isError ? (
-          <LoadErrorCallout
-            message={t("errors.loadFailed")}
-            onRetry={() => void refetch()}
-          />
-        ) : (
-          <BusinessDetailSkeleton statTiles={5} statGridClassName="grid-cols-2 sm:grid-cols-5">
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-3.5 w-20" />
-              <PickWalkSkeleton />
-            </div>
-          </BusinessDetailSkeleton>
-        )}
-      </>
+    return isError ? (
+      <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void refetch()} />
+    ) : (
+      <OrderDetailSkeleton />
     );
   }
 
@@ -160,6 +153,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     allScanIds.length > 0 && allScanIds.every((id) => pickedSet.has(id));
   const changePicked = pickProgress.changePicked;
 
+  const { isManager } = assignment;
   const isOpen = order.status === "open";
   const canAct = isOpen && (access?.canFulfilOrders ?? false) && assignment.canManage;
   const canPick = canAct && assignment.canPick;
@@ -172,9 +166,6 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
       entry,
     ]);
   }
-  const shortLines = order.lines.filter(
-    (line) => line.allocations.length < line.quantity,
-  );
   const orderRefs = orderRefsOf(order.lines);
   const orderGroups = pickOrderGroups(
     order.lines,
@@ -184,6 +175,15 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const showOrderGroups = orderRefs.length > 0;
   const splitsIntoSeveralPiles =
     pickWalkPileCount(order.pullSheet.map((entry) => ({ ...entry, orderGuid: order.guid }))) > 1;
+  const canDelete = !isOpen && (access?.canFulfilOrders ?? false);
+  const canPrintPackingSlip = (!isMobile || hasMobileShopTools) && order.status !== "cancelled";
+  const hasMoreActions = hasSellingTools || canAct || canPrintPackingSlip || canDelete;
+  const reservationRequestGuids = order.reservationRequestGuids ?? [];
+  const showsRevenue = access?.canViewCosts !== false;
+  const sourceLabel =
+    order.salesChannel === undefined
+      ? t(`orders.sources.${order.source}`)
+      : t(`salesChannels.names.${order.salesChannel ?? "notSet"}`);
   const columnCount = (showPullSheet ? 1 : 0) + 5 + (canAct ? 1 : 0);
 
   const act = async <T,>(
@@ -222,6 +222,22 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
       t("orders.copyRemoved"),
     );
   };
+
+  const reallocate = () =>
+    void act(() => allocateOrder(order.guid), t("orders.reallocated"));
+
+  const printPackingSlip = () => {
+    const path = packingSlipsPath([order.guid]);
+    if (isMobile) void navigate(path);
+    else window.open(path, "_blank");
+  };
+
+  const startReopening = order.reopen
+    ? () => {
+        if (order.reopen?.isBlockedByMissingCards) toast.info(t("orders.reopen.blocked"));
+        else setReopenOpen(true);
+      }
+    : undefined;
 
   const copyDecklist = async () => {
     const text = formatDecklist(
@@ -449,6 +465,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                             <div className="flex items-center gap-2.5">
                               <CardThumbnail
                                 image={entry.card.image}
+                                previewName={entry.card.name}
                                 className="w-10"
                               />
                               <div className="min-w-0">
@@ -541,120 +558,129 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     linesTable
   );
 
-  return (
-    <div className="flex flex-col gap-4 md:gap-2">
-      <div className="sticky -top-4 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-1.5 border-b bg-background/80 p-2 pl-4 backdrop-blur-2xl md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
-        <div className="mr-auto min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate font-heading text-lg font-semibold">
-              {order.name}
-            </h2>
-            <StatusBadge status={order.status} />
-          </div>
-          <p className="text-xs text-foreground/70">
-            {t("orders.subtitle", {
-              source:
-                order.salesChannel === undefined
-                  ? t(`orders.sources.${order.source}`)
-                  : t(`salesChannels.names.${order.salesChannel ?? "notSet"}`),
-              date: formatDateTime(order.createdAt),
-            })}
-          </p>
-        </div>
-        {(hasSellingTools || canAct || (hasMobileShopTools && order.status !== "cancelled")) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("orders.moreActions")}
-                  title={t("orders.moreActions")}
-                />
-              }
-            >
-              <IconDots />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {hasSellingTools && (
-                <DropdownMenuItem onClick={() => void copyDecklist()}>
-                  <IconClipboardList />
-                  {t("orders.copyDecklist")}
-                </DropdownMenuItem>
-              )}
-              {(!isMobile || hasMobileShopTools) && order.status !== "cancelled" && (
-                <DropdownMenuItem
-                  onClick={() =>
-                    isMobile
-                      ? navigate(packingSlipsPath([order.guid]))
-                      : window.open(packingSlipsPath([order.guid]), "_blank")
-                  }
-                >
-                  <IconPrinter />
-                  {t("orders.packingSlips.print")}
-                </DropdownMenuItem>
-              )}
-              {hasSellingTools && order.pullSheet.length > 0 && (
-                <DropdownMenuItem
-                  onClick={() =>
-                    downloadTextFile(
-                      `${order.name}-pull-sheet.csv`,
-                      buildPullSheetCsv(order.pullSheet, order.orderBins),
-                    )
-                  }
-                >
-                  <IconDownload />
-                  {t("orders.downloadPullSheet")}
-                </DropdownMenuItem>
-              )}
-              {canAct && (
-                <>
-                  {hasSellingTools && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => setEditOpen(true)}>
-                        <IconPencil />
-                        {t("orders.edit")}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  <DropdownMenuItem
-                    disabled={pending}
-                    onClick={() =>
-                      void act(
-                        () => allocateOrder(order.guid),
-                        t("orders.reallocated"),
-                      )
-                    }
-                  >
-                    <IconRefresh />
-                    {t("orders.reallocate")}
-                  </DropdownMenuItem>
-                  {!isMobile && orderSortRefsOf(order.lines).length > 0 && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => setOrderBinsOpen(true)}>
-                        <IconBox />
-                        {t("orders.assignOrderBins")}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => setCancelOpen(true)}
-                  >
-                    <IconX />
-                    {t("orders.cancel")}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+  const moreActionsMenu = hasMoreActions && (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t("orders.moreActions")}
+            title={t("orders.moreActions")}
+          />
+        }
+      >
+        <IconDots />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {hasSellingTools && (
+          <DropdownMenuItem onClick={() => void copyDecklist()}>
+            <IconClipboardList />
+            {t("orders.copyDecklist")}
+          </DropdownMenuItem>
+        )}
+        {canPrintPackingSlip && (
+          <DropdownMenuItem onClick={printPackingSlip}>
+            <IconPrinter />
+            {t("orders.packingSlips.print")}
+          </DropdownMenuItem>
+        )}
+        {hasSellingTools && order.pullSheet.length > 0 && (
+          <DropdownMenuItem
+            onClick={() =>
+              downloadTextFile(
+                `${order.name}-pull-sheet.csv`,
+                buildPullSheetCsv(order.pullSheet, order.orderBins),
+              )
+            }
+          >
+            <IconDownload />
+            {t("orders.downloadPullSheet")}
+          </DropdownMenuItem>
         )}
         {canAct && (
           <>
-            {!isMobile && splitsIntoSeveralPiles && (
+            {hasSellingTools && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                  <IconPencil />
+                  {t("orders.edit")}
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem disabled={pending} onClick={reallocate}>
+              <IconRefresh />
+              {t("orders.reallocate")}
+            </DropdownMenuItem>
+            {!isMobile && orderSortRefsOf(order.lines).length > 0 && (
+              <DropdownMenuItem onClick={() => setOrderBinsOpen(true)}>
+                <IconBox />
+                {t("orders.assignOrderBins")}
+              </DropdownMenuItem>
+            )}
+            {!isManager && assignment.state === "mine" && (
+              <DropdownMenuItem onClick={() => void assignment.assign(null)}>
+                <IconUserMinus />
+                {t("orders.assignment.unassign")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
+              <IconX />
+              {t("orders.cancel")}
+            </DropdownMenuItem>
+          </>
+        )}
+        {order.status === "fulfilled" && startReopening && (
+          <DropdownMenuItem onClick={startReopening}>
+            <IconRotateClockwise />
+            {t("orders.reopen.button")}
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+            <IconTrash />
+            {t("actions.delete")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-3">
+      <BusinessDetailHeader
+        title={order.name}
+        badges={<StatusBadge status={order.status} />}
+        meta={
+          <>
+            {order.salesChannel === TRADE_SALES_CHANNEL ? (
+              <Link className="underline underline-offset-2" to={TRADES_PATH}>
+                {sourceLabel}
+              </Link>
+            ) : (
+              sourceLabel
+            )}
+            {` · ${t("orders.createdOn", { date: formatDateTime(order.createdAt) })}`}
+            {!isManager && isOpen && assignment.state === "mine" && ` · ${t("orders.assignment.mineTitle")}`}
+            {reservationRequestGuids.length > 0 && (
+              <>
+                {" · "}
+                <Link
+                  className="underline underline-offset-2"
+                  to={reservationRequestsPath(reservationRequestGuids)}
+                >
+                  {t("orders.forReservation", { count: reservationRequestGuids.length })}
+                </Link>
+              </>
+            )}
+          </>
+        }
+        actions={
+          <>
+            <PickAssigneeSelect order={order} />
+            {canAct && !isMobile && splitsIntoSeveralPiles && (
               <Button
                 variant="outline"
                 disabled={!showPullSheet || !canPick}
@@ -665,7 +691,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                 {t("orders.batch.sortPresetButton")}
               </Button>
             )}
-            {!isMobile && (
+            {canAct && !isMobile && (
               <Button
                 variant="outline"
                 data-tour="pick-phone"
@@ -676,9 +702,11 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                 {t("orders.phonePick.button")}
               </Button>
             )}
-            {!isMobile && (
+            {moreActionsMenu}
+            {canAct && !isMobile && (
               <Button
                 data-tour="pick-complete"
+                variant={allPicked ? "default" : "outline"}
                 disabled={!allPicked || !canPick}
                 title={allPicked ? undefined : t("orders.pickFirst")}
                 onClick={() => setFulfilOpen(true)}
@@ -688,99 +716,43 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
               </Button>
             )}
           </>
-        )}
-        {!isOpen && access?.canFulfilOrders && (
-          <Button
-            variant="destructive"
-            size="icon"
-            aria-label={t("actions.delete")}
-            title={t("actions.delete")}
-            onClick={() => setDeleteOpen(true)}
-          >
-            <IconTrash />
-          </Button>
-        )}
-      </div>
+        }
+      />
 
-      <PickAssignmentBar order={order} />
+      <OrderNextStep
+        order={order}
+        canAct={canAct}
+        isEveryCardPicked={allPicked}
+        isPending={pending}
+        completedReservationRequestGuids={completedRequestGuids}
+        onReallocate={reallocate}
+        onFindSubstitute={setSubstituteLineIndex}
+        onPrintPackingSlip={canPrintPackingSlip ? printPackingSlip : undefined}
+        onReopen={startReopening}
+      />
 
-      <StatGroup
+      <ReportFigures
         heading={t("orders.summary")}
-        gridClassName="grid-cols-2 sm:grid-cols-5"
         tiles={[
-          {
-            key: "lines",
-            label: t("orders.stats.lines"),
-            value: order.lineCount,
-          },
-          {
-            key: "quantity",
-            label: t("orders.stats.quantity"),
-            value: order.quantity,
-          },
-          {
-            key: "allocated",
-            label: t("orders.stats.allocated"),
-            value: order.allocated,
-          },
-          {
-            key: "picked",
-            label: t("orders.stats.picked"),
-            value: isOpen ? livePicked.length : order.picked,
-          },
-          {
-            key: "revenue",
-            label: t("orders.stats.revenue"),
-            value:
-              order.revenue == null ? null : (
-                <CompactPrice value={order.revenue} />
-              ),
-          },
+          { key: "lines", label: t("orders.stats.lines"), value: order.lineCount },
+          { key: "quantity", label: t("orders.stats.quantity"), value: order.quantity },
+          isOpen
+            ? { key: "allocated", label: t("orders.stats.allocated"), value: order.allocated }
+            : { key: "picked", label: t("orders.stats.picked"), value: order.picked },
+          ...(showsRevenue
+            ? [
+                {
+                  key: "revenue",
+                  label: t("orders.stats.revenue"),
+                  value: order.revenue == null ? null : <CompactPrice value={order.revenue} />,
+                },
+              ]
+            : []),
         ]}
       />
 
-      {isOpen && shortLines.length > 0 && (
-        <Callout variant="warning" icon={IconAlertTriangle}>
-          <div className="flex flex-col gap-2">
-            <span>{t("orders.shortLinesSummary", { count: shortLines.length })}</span>
-            {canAct && (
-            <div className="flex flex-wrap gap-1.5">
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={() =>
-                  void act(
-                    () => allocateOrder(order.guid),
-                    t("orders.reallocated"),
-                  )
-                }
-              >
-                <IconRefresh />
-                {t("orders.reallocate")}
-              </Button>
-              {order.lines.map((line, index) =>
-                line.allocations.length < line.quantity &&
-                shortLines.indexOf(line) < ORDER_SHORT_LINE_SUBSTITUTE_BUTTONS ? (
-                  <Button
-                    key={index}
-                    variant="outline"
-                    onClick={() => setSubstituteLineIndex(index)}
-                  >
-                    <IconReplace />
-                    {t("orders.substitutes.findFor", { name: line.name })}
-                  </Button>
-                ) : null,
-              )}
-            </div>
-            )}
-          </div>
-        </Callout>
-      )}
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-heading text-sm font-semibold">
-          {t("orders.lines")}
-        </h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="sr-only">{t("orders.lines")}</h2>
         {showPullSheet ? (
           <PickWalkWorkspace
             orders={[order]}
@@ -794,7 +766,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             headingLevel="h3"
             isProgressSticky={false}
             linesView={{ label: t("orders.views.lines"), content: linesContent }}
-            showsCompleteBelowCards={false}
+            showsAllPickedNote={false}
           />
         ) : (
           linesContent
@@ -906,20 +878,21 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
         cancelLabel={t("actions.back")}
         isPending={pending}
         onConfirm={async () => {
-          const requestGuids = order.reservationRequestGuids ?? [];
+          const requestGuids = reservationRequestGuids;
           const result = await act(
             () => fulfilOrder(order.guid, { scanIds: livePicked }),
             t("orders.fulfilled"),
           );
           if (result) {
             setFulfilOpen(false);
-            setFulfilledRequestGuids(requestGuids);
+            setCompletedRequestGuids(requestGuids);
+            setIsReservationPromptOpen(requestGuids.length > 0);
           }
         }}
       />
       <PickReservationPrompt
-        requestGuids={fulfilledRequestGuids}
-        onClose={() => setFulfilledRequestGuids([])}
+        requestGuids={isReservationPromptOpen ? completedRequestGuids : []}
+        onClose={() => setIsReservationPromptOpen(false)}
       />
       <ConfirmDialog
         open={cancelOpen}
@@ -936,6 +909,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
           }
         }}
       />
+      <OrderReopenDialog order={order} open={reopenOpen} onOpenChange={setReopenOpen} />
       <DeleteDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

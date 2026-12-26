@@ -47,6 +47,7 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
 
 export function StatGroup({
   heading,
+  isHeadingHidden = false,
   description,
   tiles,
   live,
@@ -57,7 +58,7 @@ export function StatGroup({
   const { t } = useTranslation("common");
   return (
     <section data-tour={dataTour} className="flex flex-col gap-2">
-      <div className="flex items-center gap-1.5">
+      <div className={cn("flex items-center gap-1.5", isHeadingHidden && "sr-only")}>
         <h2 className="font-heading text-base font-semibold text-foreground md:text-sm">
           {heading}
         </h2>

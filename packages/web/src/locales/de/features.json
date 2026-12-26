@@ -204,7 +204,7 @@
       "steps": [
         "Öffne Statistiken für Diagramme zu deinen Sammlungen.",
         "Sieh in der Bibliothek, was jede Sammlung wert ist und wie sich das verändert hat.",
-        "Öffne mit Business An- & Verkauf und dann Übersicht für Bestandswert und Gewinn bei Verkauf.",
+        "Öffne mit Business An- & Verkauf für Bestandswert und Gewinn bei Verkauf. Unter Berichte findest du alle Verkäufe, die Teamaktivität und Stichproben.",
         "Karten anderswo gekauft? Trag deine Kosten über Preise festlegen, dann Einkaufspreis ein."
       ]
     },
@@ -258,7 +258,7 @@
         "Richte deine Stufen unter An- & Verkauf, dann Preise ein.",
         "Öffne An- & Verkauf, dann Wareneingang, und klick auf Neuer Wareneingang. Wähle, woher die Karten kommen und wohin sie gehen.",
         "Scanne die Karten. Das Angebot aktualisiert sich live, und du kannst es für jede Karte ändern.",
-        "Klick auf Abschließen, wähle Bar oder Guthaben und druck den Beleg."
+        "Klick auf Abschließen, wähle Bar oder Guthaben und druck den Beleg. Such im Wareneingang nach der Referenz auf dem Beleg, um ihn wiederzufinden, samt aller seitdem verkauften Karten."
       ]
     },
     "picks": {
@@ -266,7 +266,7 @@
       "summary": "Hol dir Bestellungen von TCGplayer oder Shopify oder eine einfache Liste und sieh, in welcher Box und an welcher Position jede Karte liegt.",
       "body": "Ein Pick ist eine Entnahmeliste für eine oder mehrere Bestellungen. Hak Karten ab, während du sie ziehst. Beim Abschließen verlassen sie den Bestand, und der Verkauf wird erfasst. Fehlt eine Karte? Scanne mehr und ordne neu zu, oder nimm einen anderen Druck, Zustand, eine andere Ausführung oder Sprache. Hat dein Import eine Sprachspalte, werden nur Exemplare in dieser Sprache genommen.",
       "steps": [
-        "Öffne An- & Verkauf, dann Picks, und klicke auf Neuer Pick.",
+        "Öffne An- & Verkauf, dann Bestellungen, und klicke auf Neuer Pick.",
         "Füge einen TCGplayer- oder Shopify-Export, eine CSV oder eine Liste hinzu und prüf die Spalten.",
         "Mach einen Pick für alles oder einen pro Bestellung.",
         "Zieh die Karten aus den angezeigten Boxen und klick auf Pick abschließen."
@@ -277,10 +277,10 @@
       "summary": "Zeig deinen Bestand auf einem Tablet im Laden oder auf deiner Website und lass Kunden Karten zur Abholung reservieren.",
       "body": "Wähle, welche Sammlungen und Lagerorte zu sehen sind, mit oder ohne Preise. Ist eine Karte schon reserviert, können sich Kunden anstellen. Mit Tauschangebote annehmen können sie auch Karten oder Geld anbieten. Mehrere Spiele im Katalog? Kunden können zwischen ihnen wechseln. Deine Profilseite unter mault.xyz/@handle bringt alles zusammen.",
       "steps": [
-        "Öffne An- & Verkauf, dann Kataloge, und wähle Neuer Katalog.",
+        "Öffne An- & Verkauf, dann Angebote, dann Kataloge, und wähle Neuer Katalog.",
         "Wähle Sammlungen und Lagerorte und ob Preise angezeigt werden.",
         "Schalte Kunden Karten reservieren lassen ein und leg fest, wie lange du sie zurücklegst.",
-        "Bearbeite Abholungen unter Reservierungen und richte deine Seite unter Einstellungen, dann Profilseite, ein."
+        "Bearbeite Abholungen unter Bestellungen, dann Reservierungen, und richte deine Seite unter Einstellungen, dann Profilseite, ein."
       ]
     },
     "api": {

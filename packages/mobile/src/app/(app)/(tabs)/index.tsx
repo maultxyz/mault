@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { BUSINESS_PRICING_PATH, PRICING_UPDATES_TAB } from "@/lib/constants/business";
+import { PRICE_REVIEW_ROUTE, PRICE_UPDATES_REVIEW_VIEW } from "@/lib/constants/business";
 import {
   cardPriceChangeInLatestUpdateOf,
   linkedPiMachineId,
@@ -290,7 +290,7 @@ export default function HomeScreen() {
                   title={t("home.priceUpdates.title", { count: priceUpdateCardCount })}
                   description={t("home.priceUpdates.description")}
                   actionLabel={t("home.priceUpdates.open")}
-                  onPress={() => router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })}
+                  onPress={() => router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } })}
                 />
               ) : null}
             </View>

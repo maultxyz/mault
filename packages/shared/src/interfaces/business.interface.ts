@@ -18,12 +18,14 @@ import type {
 import type {
   ACTIVITY_ACTIONS,
   BUSINESS_PERMISSION_KEYS,
+  BUSINESS_STAGES,
   CARD_PRICE_CHANGE_SOURCES,
   DEVICE_ALERT_TYPES,
 } from "../constants/business.constant";
 import type { PlayingCard, PlayingCardWithDistance } from "./card.interface";
 import type { CardCondition } from "./card-condition.interface";
 import type { PickList } from "./pick-list.interface";
+import type { PagedList } from "./result.interface";
 import type { PriceSource } from "./price-source.interface";
 import type { StatsRange } from "./stats.interface";
 
@@ -144,16 +146,70 @@ export interface IntakeLotCard {
 export interface IntakeLotDetail extends IntakeLot {
   cardsInSource: number;
   belowMinimumScanIds: string[];
+  reopen?: IntakeReopenPreview;
+}
+
+export interface IntakeReopenPreview {
+  returningCardCount: number;
+}
+
+export interface IntakeReopenResult {
+  restoredCardCount: number;
+}
+
+export interface IntakeCreated {
+  guid: string;
+  collectionGuid?: string;
+}
+
+export type IntakeGoneCardReason = "sold" | "removed" | "collectionDeleted";
+
+export interface IntakeGoneCard {
+  key: string;
+  reason: IntakeGoneCardReason;
+  goneAt: string | null;
+  cardId: string;
+  gameKey: string | null;
+  cardName: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: string;
+  language: string | null;
+  imageUrl: string | null;
+  acquisitionCost: number | null;
+  costCurrency: string | null;
+  salePrice: number | null;
+  saleCurrency: string | null;
+  soldThrough: SaleChannel | null;
+  orderGuid: string | null;
+}
+
+export interface IntakeGoneCardPage extends PagedList<IntakeGoneCard> {
+  unrecordedCount: number;
+}
+
+export interface IntakeReceiptLine {
+  key: string;
+  name: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: string;
+  offer: number | null;
+  acquisitionCost: number | null;
 }
 
 export interface IntakeLotReceipt extends IntakeLotDetail {
   cards: IntakeLotCard[];
+  goneCards?: IntakeGoneCard[];
 }
 
 
 export interface IntakeNewCollectionInput {
   gameGuid: string;
   lang: string;
+  name?: string | null;
 }
 
 export interface IntakeReviewCard {
@@ -256,6 +312,17 @@ export interface OrderLine extends OrderLineInput {
 export interface OrderFulfilResult {
   sold: number;
   readyForPickup: number;
+}
+
+export interface OrderReopenPreview {
+  returningCardCount: number;
+  isBlockedByMissingCards: boolean;
+}
+
+export interface OrderReopenResult {
+  restoredCardCount: number;
+  removedSaleCount: number;
+  unfilledCardCount: number;
 }
 
 export interface FulfilmentOrderInput {
@@ -377,6 +444,7 @@ export interface FulfilmentOrderDetail extends FulfilmentOrder {
   reservationRequestGuids?: string[];
   orderBins: OrderBins;
   binCount: number;
+  reopen?: OrderReopenPreview;
 }
 
 export interface OrderBinsInput {
@@ -803,22 +871,55 @@ export interface BusinessOverview {
   marketplaceListings?: BusinessOverviewMarketplaceListings[];
   listingReadiness?: BusinessOverviewListingReadiness;
   salesChannels?: BusinessOverviewSalesChannel[];
+  workflow?: BusinessOverviewWorkflow;
 }
 
-export type BusinessOverviewAttentionKey =
-  | "readyForPickup"
-  | "readyToComplete"
-  | "toPull"
-  | "openIntake"
-  | "priceUpdates";
-
-export type BusinessOverviewSection = "intake" | "picks" | "reservations" | "pricing";
-
-export interface BusinessOverviewAttentionItem {
-  key: BusinessOverviewAttentionKey;
-  count: number;
-  section: BusinessOverviewSection;
+export interface BusinessOverviewPricingWork {
+  noPriceCardCount: number;
+  heldPriceCardCount: number;
+  priceWarningCardCount: number;
 }
+
+export interface BusinessOverviewBought {
+  intakeCount: number;
+  cardCount: number;
+  paidTotal: number | null;
+}
+
+export interface BusinessOverviewPreviousSales {
+  cardCount: number;
+  total: number | null;
+  profit: number | null;
+}
+
+export interface BusinessOverviewRecentSale {
+  guid: string;
+  cardName: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: string;
+  salePrice: number | null;
+  currency: string;
+  salesChannel: SoldSalesChannel | null;
+  soldAt: string;
+}
+
+export interface BusinessOverviewWorkflow {
+  stockCardCount: number;
+  agingCardCount: number;
+  pricing: BusinessOverviewPricingWork | null;
+  takeDownCardCount: number;
+  bought: BusinessOverviewBought;
+  previousSales: BusinessOverviewPreviousSales;
+  sellThroughPercent: number | null;
+  averageDaysToSell: number | null;
+  recentSales: BusinessOverviewRecentSale[];
+}
+
+export type BusinessStage = (typeof BUSINESS_STAGES)[number];
+
+export type BusinessStageWork = Record<BusinessStage, number>;
 
 export type SellPriceMode = (typeof SELL_PRICE_MODES)[number];
 
@@ -911,6 +1012,7 @@ export interface SaleRow {
   currency: string;
   collectionName: string | null;
   channel: SaleChannel;
+  orderGuid?: string | null;
   buyGuid: string | null;
   buyName: string | null;
 }
@@ -924,6 +1026,12 @@ export interface SalesReportTotals {
   costedCount: number;
 }
 
+export interface SalesReportDay {
+  day: string;
+  cardCount: number;
+  revenue: number;
+}
+
 export interface SalesReport {
   currency: string;
   items: SaleRow[];
@@ -931,6 +1039,7 @@ export interface SalesReport {
   page: number;
   pageSize: number;
   totals: SalesReportTotals;
+  salesByDay?: SalesReportDay[];
 }
 
 export interface InventoryMargin {

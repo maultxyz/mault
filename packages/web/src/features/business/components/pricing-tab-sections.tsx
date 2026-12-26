@@ -4,9 +4,9 @@ import { SettingsSection, SettingsSections } from "@/components/settings-section
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
-import { BusinessTour } from "@/features/business/components/business-tour";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
+import { PricingAutoRepriceSwitch } from "@/features/business/components/pricing-auto-reprice-switch";
 import { PricingHoldSwitch } from "@/features/business/components/pricing-hold-switch";
 import { PricingMarketplacesPanel } from "@/features/business/components/pricing-marketplaces-panel";
 import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
@@ -14,15 +14,12 @@ import {
   BuylistSettingsSkeleton,
   PricingRulesSettingsSkeleton,
 } from "@/features/business/components/pricing-settings-skeletons";
-import { PRICING_RULES_TOUR } from "@/features/business/lib/business-tours";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { PricingTabSectionsProps } from "@/lib/interfaces/business";
 import { useTranslation } from "react-i18next";
 
 export function PricingTabSections({ tab, drafts }: PricingTabSectionsProps) {
   const { orgDraft, businessDraft } = drafts;
   const { t } = useTranslation("business");
-  const isMobile = useIsMobile();
   const phonePricing = usePhonePricing();
   const isPriceWarningsEnabled = usePriceWarningsEnabled();
   const businessDisabled =
@@ -38,7 +35,6 @@ export function PricingTabSections({ tab, drafts }: PricingTabSectionsProps) {
         <SettingsSection
           heading={t("pricingRules.heading")}
           description={t("pricingRules.description")}
-          action={isMobile ? undefined : <BusinessTour tour={PRICING_RULES_TOUR} />}
         >
           {businessDraft.isLoading ? (
             <SkeletonStatus>
@@ -51,6 +47,11 @@ export function PricingTabSections({ tab, drafts }: PricingTabSectionsProps) {
               hasUnsavedChanges={businessDraft.isDirty}
             />
           )}
+        </SettingsSection>
+      )}
+      {tab === "selling" && !businessDraft.isLoading && (
+        <SettingsSection heading={t("pricingWorkspace.schedule.nightly")}>
+          <PricingAutoRepriceSwitch control={businessDraft.control} disabled={businessDisabled} />
         </SettingsSection>
       )}
       {tab === "selling" && isPriceWarningsEnabled && !businessDraft.isLoading && (

@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { SettingsSection } from "@/components/settings-section";
+import { formatShortDay } from "@/features/business/lib/business-overview";
 import { AreaChart } from "@/features/stats/components/area-chart";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { BUSINESS_SALES_METRICS } from "@/lib/constants/business";
@@ -13,14 +14,6 @@ import { formatCompactNumber } from "@magic-vault/shared";
 import { IconChartLine } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-function formatChartDay(day: string, locale: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
   const { t, i18n } = useTranslation("business");
@@ -53,7 +46,7 @@ export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
         ariaLabel={t(`overview.sales.metrics.${shownMetric}`)}
         data={sales.history.map((day) => ({
           key: day.day,
-          label: formatChartDay(day.day, locale),
+          label: formatShortDay(new Date(`${day.day}T00:00:00Z`), locale, "UTC"),
           value: shownMetric === "revenue" ? (day.revenue ?? 0) : day.cardCount,
         }))}
         formatValue={(value) =>
@@ -91,7 +84,7 @@ export function BusinessInventoryValueChart({ report }: BusinessInventoryValueCh
           formatAxisValue={formatCompact}
           data={history.map((point) => ({
             key: point.day,
-            label: formatChartDay(point.day, i18n.language),
+            label: formatShortDay(new Date(`${point.day}T00:00:00Z`), i18n.language, "UTC"),
             value: point.marketValue,
           }))}
         />

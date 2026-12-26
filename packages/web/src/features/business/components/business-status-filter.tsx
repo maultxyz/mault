@@ -26,7 +26,7 @@ export function BusinessStatusFilter<T extends string>({
         onChange(statuses.find((status) => status === next) ?? null)
       }
     >
-      <SelectTrigger className="w-32 shrink-0" aria-label={t("filters.status")}>
+      <SelectTrigger className="w-32 shrink-0 max-md:w-36" aria-label={t("filters.status")}>
         <SelectValue>{value ? labelOf(value) : t("filters.allStatuses")}</SelectValue>
       </SelectTrigger>
       <SelectContent>

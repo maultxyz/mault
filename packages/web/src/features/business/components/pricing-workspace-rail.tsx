@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { pricingWorkspacePath } from "@/features/business/lib/pricing-workspace";
 import {
   PRICING_WORKSPACE_REVIEW_VIEWS,
@@ -8,7 +9,6 @@ import type {
   PricingWorkspaceRailItemProps,
   PricingWorkspaceRailProps,
 } from "@/lib/interfaces/business";
-import { sidebarItemClassName } from "@/lib/sidebar-item";
 import { cn } from "@/lib/utils";
 import { FALLBACK_PRICING_RULE_ID, formatCompactNumber, PRICING_RULES_MAX } from "@magic-vault/shared";
 import { IconAlertCircle, IconPlus } from "@tabler/icons-react";
@@ -23,41 +23,48 @@ function RailItem({
   count,
   countLabel,
   isMuted = false,
+  isWork = false,
   needsAttention = false,
   note,
+  dataTour,
 }: PricingWorkspaceRailItemProps) {
+  const { i18n } = useTranslation("business");
+  const countText = count != null && (
+    <>
+      <span aria-hidden="true">{formatCompactNumber(count, i18n.language)}</span>
+      <span className="sr-only">{countLabel}</span>
+    </>
+  );
   return (
-    <li>
+    <li data-tour={dataTour}>
       <Link
         to={to}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          sidebarItemClassName({ isActive }),
-          "w-full justify-start gap-2 border-0 px-2",
+          buttonVariants({ variant: isActive ? "selected" : "ghost" }),
+          "w-full justify-start gap-2 px-2",
         )}
       >
         {leading}
-        <span className={cn("min-w-0 flex-1 truncate text-left", isMuted && "text-foreground/70")}>
+        <span className={cn("min-w-0 flex-1 truncate text-left", isMuted && !isActive && "text-foreground/70")}>
           {label}
         </span>
         {note && (
-          <span className="flex shrink-0 items-center gap-1 text-xs text-foreground/70">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-foreground/70">
             {needsAttention && (
               <IconAlertCircle aria-hidden="true" className="size-3.5 text-destructive" />
             )}
             {note}
           </span>
         )}
-        {count != null &&
-          (needsAttention && !note ? (
-            <Badge variant="warning" className="tabular-nums">
-              <span aria-hidden="true">{formatCompactNumber(count)}</span>
-              <span className="sr-only">{countLabel}</span>
+        {countText &&
+          (isWork ? (
+            <Badge variant="secondary" className="tabular-nums">
+              {countText}
             </Badge>
           ) : (
-            <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
-              <span aria-hidden="true">{formatCompactNumber(count)}</span>
-              <span className="sr-only">{countLabel}</span>
+            <span className="shrink-0 text-xs font-normal text-foreground/70 tabular-nums">
+              {countText}
             </span>
           ))}
       </Link>
@@ -75,20 +82,20 @@ export function PricingWorkspaceRail({
 }: PricingWorkspaceRailProps) {
   const { t } = useTranslation("business");
   const reviewViews = PRICING_WORKSPACE_REVIEW_VIEWS.filter((view) => views.includes(view));
-  const groupHeadingClass = "px-2 pb-1 text-xs font-semibold text-foreground/70";
+  const groupHeadingClass = "px-[9px] pt-1 pb-1 text-xs font-semibold text-foreground/70";
   const cardCountProps = (ruleId: string) => {
     const count = cardCountByRuleId.get(ruleId) ?? 0;
     return { count, countLabel: t("pricingWorkspace.rail.cardCount", { count }) };
   };
 
   return (
-    <div className="flex w-52 shrink-0 flex-col border-r bg-muted/50 lg:w-60">
+    <>
       <nav
         aria-label={t("pricingWorkspace.rail.label")}
-        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-2"
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
       >
         {reviewViews.length > 0 && (
-          <div>
+          <div data-tour="pricing-review">
             <h2 className={groupHeadingClass}>{t("pricingWorkspace.rail.review")}</h2>
             <ul className="flex flex-col gap-0.5">
               {reviewViews.map((view) => {
@@ -101,7 +108,7 @@ export function PricingWorkspaceRail({
                     label={t(`pricingWorkspace.views.${view}`)}
                     count={count && count > 0 ? count : undefined}
                     countLabel={t("pricingWorkspace.rail.cardCount", { count: count ?? 0 })}
-                    needsAttention={view !== "atLimit"}
+                    isWork
                   />
                 );
               })}
@@ -117,7 +124,11 @@ export function PricingWorkspaceRail({
               label={t("pricingWorkspace.views.base")}
             />
           </ul>
-          <ol className="flex flex-col gap-0.5 pt-0.5" aria-label={t("pricingWorkspace.rail.rulesInOrder")}>
+          <ol
+            className="flex flex-col gap-0.5 pt-0.5"
+            aria-label={t("pricingWorkspace.rail.rulesInOrder")}
+            data-tour="pricing-rules-list"
+          >
             {ruleDrafts.rules.map((rule, index) => {
               const isUnfinished = ruleDrafts.unfinishedValuesByRuleId.has(rule.id);
               return (
@@ -153,6 +164,7 @@ export function PricingWorkspaceRail({
                 </span>
               }
               label={t("pricingRules.everythingElse")}
+              dataTour="pricing-rules-everything-else"
               {...cardCountProps(FALLBACK_PRICING_RULE_ID)}
             />
           </ol>
@@ -163,6 +175,7 @@ export function PricingWorkspaceRail({
                 isActive={location.view === "newRule"}
                 leading={<IconPlus aria-hidden="true" className="size-3 shrink-0" />}
                 label={t("pricingRules.add")}
+                dataTour="pricing-rules-add"
               />
             </ul>
           )}
@@ -182,6 +195,6 @@ export function PricingWorkspaceRail({
         </div>
       </nav>
       {children}
-    </div>
+    </>
   );
 }

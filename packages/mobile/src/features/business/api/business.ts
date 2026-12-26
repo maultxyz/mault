@@ -8,6 +8,11 @@ import {
   type UnmovedBuy,
   BUSINESS_LIST_STATUS_PARAM,
   type BusinessOverview,
+  type ListedCardsPage,
+  type ListedCardsQuery,
+  type MarketplaceKey,
+  type MarketplacePriceFile,
+  type MarketplacePriceFileSent,
   type MarketplacePriceUpdates,
   type MarketplacePriceUpdateResult,
   type AutoRepriceAlertSeenInput,
@@ -34,7 +39,13 @@ import {
   type IntakeAcceptInput,
   type BulkJobQueued,
   type IntakeCancelInput,
+  type IntakeCreated,
+  type IntakeReopenResult,
+  type OrderReopenResult,
+  type ReopenedCardReservations,
   type IntakeLot,
+  type IntakeGoneCard,
+  type IntakeGoneCardPage,
   type IntakeLotCard,
   type IntakeLotDetail,
   type IntakeLotInput,
@@ -116,6 +127,42 @@ export const marketplacePriceUpdatesQueryOptions = (orgId: string | null, isEnab
     queryKey: [...MARKETPLACE_PRICE_UPDATES_QUERY_KEY, orgId] as const,
     queryFn: () => unwrap(apiGet<Result<MarketplacePriceUpdates>>("/api/business/marketplace-price-updates")),
     enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function createMarketplacePriceFile(marketplace: MarketplaceKey): Promise<MarketplacePriceFile> {
+  return unwrap(
+    apiPost<Result<MarketplacePriceFile>>("/api/business/marketplace-price-updates/file", { marketplace }),
+  );
+}
+
+export function confirmMarketplacePriceFileSent({
+  marketplace,
+  sentPrices,
+}: MarketplacePriceFile): Promise<MarketplacePriceFileSent> {
+  return unwrap(
+    apiPost<Result<MarketplacePriceFileSent>>("/api/business/marketplace-price-updates/file/sent", {
+      marketplace,
+      sentPrices,
+    }),
+  );
+}
+
+export const listedCardsQueryOptions = (orgId: string | null, query: Omit<ListedCardsQuery, "page">) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_QUERY_KEY, "listed-cards", orgId, query] as const,
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ sort: query.sort, page: String(pageParam) });
+      if (query.search) params.set("search", query.search);
+      if (query.marketplace) params.set("marketplace", query.marketplace);
+      if (query.collectionGuid) params.set("collection", query.collectionGuid);
+      return unwrap(apiGet<Result<ListedCardsPage>>(`/api/business/listed-cards?${params}`));
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: ListedCardsPage) =>
+      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
+    placeholderData: keepPreviousData,
+    enabled: !!orgId,
     staleTime: QUERY_STALE_MS,
   });
 
@@ -311,8 +358,21 @@ export const intakeLotCardsQueryOptions = (guid: string | undefined) =>
     enabled: !!guid,
   });
 
-export function createIntakeLot(input: IntakeLotInput): Promise<{ guid: string }> {
-  return unwrap(apiPost<Result<{ guid: string }>>("/api/business/intake", input));
+export const intakeGoneCardsQueryOptions = (guid: string) =>
+  infiniteQueryOptions({
+    queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "gone-cards", guid] as const,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        apiGet<Result<IntakeGoneCardPage>>(
+          `/api/business/intake/${guid}/gone-cards?page=${pageParam}&limit=${INTAKE_LOT_CARDS_PAGE_SIZE}`,
+        ),
+      ),
+    initialPageParam: 1,
+    getNextPageParam: nextPageOf<IntakeGoneCard>,
+  });
+
+export function createIntakeLot(input: IntakeLotInput): Promise<IntakeCreated> {
+  return unwrap(apiPost<Result<IntakeCreated>>("/api/business/intake", input));
 }
 
 export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<BulkJobQueued | null> {
@@ -338,6 +398,10 @@ export function cancelIntakeLot(guid: string, input: IntakeCancelInput): Promise
     withQueuedBulkJob(apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/cancel`, input)),
     null,
   );
+}
+
+export function reopenIntakeLot(guid: string): Promise<IntakeReopenResult> {
+  return unwrap(apiPost<Result<IntakeReopenResult>>(`/api/business/intake/${guid}/reopen`));
 }
 
 export function deleteIntakeLot(guid: string): Promise<null> {
@@ -391,6 +455,10 @@ export function createOrder(input: FulfilmentOrderInput): Promise<FulfilmentOrde
 
 export function updateOrder(guid: string, input: FulfilmentOrderUpdateInput): Promise<null> {
   return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}`, input), null);
+}
+
+export function reopenOrder(guid: string): Promise<OrderReopenResult> {
+  return unwrap(apiPost<Result<OrderReopenResult>>(`/api/business/orders/${guid}/reopen`));
 }
 
 export function allocateOrder(guid: string): Promise<null> {
@@ -467,6 +535,10 @@ export function collectCardReservations(target: MobileCardReservationTarget): Pr
 
 export function releaseCardReservations(target: MobileCardReservationTarget): Promise<ReleasedCardReservations> {
   return unwrap(apiPost<Result<ReleasedCardReservations>>(`${cardReservationTargetPath(target)}/release`));
+}
+
+export function reopenCardReservations(target: MobileCardReservationTarget): Promise<ReopenedCardReservations> {
+  return unwrap(apiPost<Result<ReopenedCardReservations>>(`${cardReservationTargetPath(target)}/reopen`));
 }
 
 export function createCardReservationPick(

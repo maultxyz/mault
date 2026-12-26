@@ -87,7 +87,7 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
   foil: ["foil", "printing", "finish"],
   quantity: ["quantity", "qty", "count", "order quantity"],
   unitPrice: ["price", "unit price", "price each", "sold price", "sale price"],
-  orderRef: ["order #", "order number", "order", "order id"],
+  orderRef: ["order #", "order number", "order", "order label", "order id"],
   language: ["language", "lang", "card language", "sprache", "langue"],
   tcgplayerId: [
     "tcgplayer id",
@@ -156,10 +156,13 @@ export const ACTIVITY_ACTIONS = [
   "intake.accepted",
   "intake.cancelled",
   "intake.transferred",
+  "intake.collectionChanged",
+  "intake.reopened",
   "order.created",
   "order.updated",
   "order.fulfilled",
   "order.cancelled",
+  "order.reopened",
   "order.assigned",
   "order.sortPresetCreated",
   "order.sortPresetReused",
@@ -176,6 +179,7 @@ export const ACTIVITY_ACTIONS = [
   "trade.recorded",
   "reservation.collected",
   "reservation.released",
+  "reservation.reopened",
   "guest.blocked",
   "guest.unblocked",
   "guest.reported",
@@ -221,10 +225,13 @@ export const ACTIVITY_ACTION_KEYS: Record<ActivityAction, string> = {
   "intake.accepted": "intakeAccepted",
   "intake.cancelled": "intakeCancelled",
   "intake.transferred": "intakeTransferred",
+  "intake.collectionChanged": "intakeCollectionChanged",
+  "intake.reopened": "intakeReopened",
   "order.created": "orderCreated",
   "order.updated": "orderUpdated",
   "order.fulfilled": "orderFulfilled",
   "order.cancelled": "orderCancelled",
+  "order.reopened": "orderReopened",
   "order.assigned": "orderAssigned",
   "order.sortPresetCreated": "orderSortPresetCreated",
   "order.sortPresetReused": "orderSortPresetReused",
@@ -241,6 +248,7 @@ export const ACTIVITY_ACTION_KEYS: Record<ActivityAction, string> = {
   "trade.recorded": "tradeRecorded",
   "reservation.collected": "reservationCollected",
   "reservation.released": "reservationReleased",
+  "reservation.reopened": "reservationReopened",
   "guest.blocked": "guestBlocked",
   "guest.unblocked": "guestUnblocked",
   "guest.reported": "guestReported",
@@ -331,3 +339,9 @@ export const SALES_REPORT_EXPORT_MAX_ROWS = 50_000;
 export const SALES_REPORT_FROM_PARAM = "from";
 export const SALES_REPORT_TO_PARAM = "to";
 export const SALES_REPORT_BUY_PARAM = "buy";
+
+export const BUSINESS_STAGES = ["intake", "pricing", "listings", "orders", "reports"] as const;
+
+export const BUSINESS_AGING_STOCK_DAYS = 90;
+
+export const BUSINESS_OVERVIEW_RECENT_SALES = 5;

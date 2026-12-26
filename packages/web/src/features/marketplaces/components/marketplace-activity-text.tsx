@@ -9,7 +9,7 @@ export function MarketplaceActivityText({ activity }: MarketplaceActivityTextPro
     !!activity?.lastFailedAt && (!activity.lastSucceededAt || activity.lastFailedAt > activity.lastSucceededAt);
   if (failedLast && activity?.lastFailedAt) {
     return (
-      <span className="inline-flex items-center gap-1 text-warning-foreground">
+      <span className="inline-flex items-center gap-1 align-middle text-warning-foreground">
         <IconAlertTriangle aria-hidden className="size-4 shrink-0" />
         {t("marketplaces.lastFailed", { date: formatShortDateTime(activity.lastFailedAt) })}
       </span>

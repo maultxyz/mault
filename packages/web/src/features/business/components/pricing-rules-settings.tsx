@@ -3,29 +3,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
-import { PricingAutoRepriceSwitch } from "@/features/business/components/pricing-auto-reprice-switch";
+import { PricingRepriceButton } from "@/features/business/components/pricing-reprice-button";
 import { PricingRuleEditLink } from "@/features/business/components/pricing-rule-edit-link";
 import { PricingRuleRowControls } from "@/features/business/components/pricing-rule-row-controls";
 import { PricingRulesHowItWorks } from "@/features/business/components/pricing-rules-how-it-works";
 import { PricingRuleSummaryText } from "@/features/business/components/pricing-rule-summary";
-import { RepriceDialog } from "@/features/business/components/reprice-dialog";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   PRICING_RULE_NEW_ID,
   pricingRulePath,
-  REPRICE_ALL_INVENTORY_SCOPE,
 } from "@/lib/constants/business";
+import { formatShortDate } from "@/lib/format";
 import type { PricingRulesSettingsProps } from "@/lib/interfaces/business";
 import {
   FALLBACK_PRICING_RULE_ID,
   hasRulesChangedSinceReprice,
   PRICING_RULES_MAX,
 } from "@magic-vault/shared";
-import {
-  IconPlus,
-  IconWand,
-} from "@tabler/icons-react";
-import { useState } from "react";
+import { IconPlus } from "@tabler/icons-react";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -40,36 +35,17 @@ export function PricingRulesSettings({
   const { settings, access } = useBusinessAccess();
   const { fields, move } = useFieldArray({ control, name: "sell.rules", keyName: "fieldKey" });
   const rules = useWatch({ control, name: "sell.rules" });
-  const [isRepriceOpen, setIsRepriceOpen] = useState(false);
   const canEditOnThisScreen = useOffersPhonePricing({ onDesktop: true });
   const canEdit = !disabled && canEditOnThisScreen;
   const canOpenRules = !isMobile || !hasUnsavedChanges;
+  const lastRepricedAt = settings?.sell.lastRepricedAt ?? null;
   const rulesChanged =
-    !!settings &&
-    hasRulesChangedSinceReprice(
-      settings?.sell.rulesUpdatedAt ?? null,
-      settings?.sell.lastRepricedAt ?? null,
-    );
+    !!settings && hasRulesChangedSinceReprice(settings.sell.rulesUpdatedAt ?? null, lastRepricedAt);
   const fallbackRule = useWatch({ control, name: "sell.fallbackRule" });
 
   return (
     <div className="flex flex-col gap-4 md:gap-3">
-      <PricingRulesHowItWorks />
-      {rulesChanged && !hasUnsavedChanges && (
-        <Callout
-          variant="warning"
-          action={
-            access?.canManageSettings ? (
-              <Button variant="outline" onClick={() => setIsRepriceOpen(true)}>
-                <IconWand />
-                {t("pricingRules.reprice")}
-              </Button>
-            ) : undefined
-          }
-        >
-          {t("pricingRules.changedSinceReprice")}
-        </Callout>
-      )}
+      {!isMobile && <PricingRulesHowItWorks />}
       {!canEditOnThisScreen && <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>}
       <ol className="flex flex-col divide-y rounded-lg bg-foreground/6" data-tour="pricing-rules-list">
         {fields.map((field, index) => {
@@ -143,29 +119,22 @@ export function PricingRulesSettings({
           )}
         </div>
       )}
-      <PricingAutoRepriceSwitch control={control} disabled={disabled} />
-      {access?.canManageSettings && (
-        <div className="flex flex-col gap-1">
-          <div>
-            <Button
-              data-tour="pricing-rules-reprice"
-              disabled={hasUnsavedChanges}
-              onClick={() => setIsRepriceOpen(true)}
-            >
-              <IconWand />
-              {t("pricingRules.reprice")}
-            </Button>
-          </div>
+      {rulesChanged && !hasUnsavedChanges && (
+        <Callout variant="warning">{t("pricingRules.changedSinceReprice")}</Callout>
+      )}
+      {isMobile && access?.canManageSettings && (
+        <div className="flex flex-col items-start gap-1">
+          <PricingRepriceButton isDirty={hasUnsavedChanges} />
           <p className="text-xs text-foreground/70">
-            {hasUnsavedChanges ? t("pricingRules.saveFirst") : t("pricingRules.repriceHint")}
+            {hasUnsavedChanges
+              ? t("pricingRules.saveFirst")
+              : lastRepricedAt
+                ? t("pricingWorkspace.status.lastRepriced", { date: formatShortDate(lastRepricedAt) })
+                : t("pricingRules.repriceHint")}
           </p>
         </div>
       )}
-      <RepriceDialog
-        open={isRepriceOpen}
-        onOpenChange={setIsRepriceOpen}
-        scope={REPRICE_ALL_INVENTORY_SCOPE}
-      />
+      {isMobile && <PricingRulesHowItWorks />}
     </div>
   );
 }

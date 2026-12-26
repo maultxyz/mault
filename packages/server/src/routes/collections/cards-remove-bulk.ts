@@ -34,7 +34,7 @@ export const removeBulkCollectionCardsRoute = new Hono<AppEnv>().post(
         const queuedJob = await queueCollectionCardsJob(tx, c, jobs, { collectionGuid: guid, scanIds, action });
         if (queuedJob) return { queuedJob, afterCommit: () => {} };
       }
-      const removed = await removeCards(tx, { orgId, collectionGuid: guid, scanIds });
+      const removed = await removeCards(tx, audit, { orgId, collectionGuid: guid, scanIds });
       await logBulkCardsActivity(audit, {
         action,
         collectionGuid: guid,

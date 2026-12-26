@@ -1,4 +1,3 @@
-import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
@@ -13,18 +12,9 @@ import { ListPagination } from "@/components/list-pagination";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
-import { StatGroup } from "@/components/stat-group";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { removeCollectionCards } from "@/features/collections/api/collections";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -39,7 +29,6 @@ import {
   intakeLotCardsQueryOptions,
   intakeLotQueryOptions,
 } from "@/features/business/api/business";
-import { HotkeyHint } from "@/components/hotkey-hint";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -49,27 +38,27 @@ import {
 } from "@/features/business/api/use-business";
 import { BuyFinishDialog } from "@/features/business/components/buy-finish-dialog";
 import { BuyPerformanceSection } from "@/features/business/components/buy-performance-section";
+import { QuickAddDialog } from "@/features/cards/components/quick-add-dialog";
+import { IntakeReopenDialog } from "@/features/business/components/intake-reopen-dialog";
 import { IntakeCancelDialog } from "@/features/business/components/intake-cancel-dialog";
 import { BulkJobCallout } from "@/features/bulk-jobs/components/bulk-job-callout";
+import { IntakeGoneCards } from "@/features/business/components/intake-gone-cards";
+import { IntakeLotHeader } from "@/features/business/components/intake-lot-header";
+import { IntakeNextStep } from "@/features/business/components/intake-next-step";
 import { IntakeOfferEditor } from "@/features/business/components/intake-offer-editor";
 import { IntakeOfferFigures } from "@/features/business/components/intake-offer-figures";
-import { IntakeStatusBadge } from "@/features/business/components/intake-status-badge";
 import { MobileIntakeCardRow } from "@/features/business/components/mobile-intake-card-row";
 import { useSaveIntakeOffer } from "@/features/business/api/use-save-intake-offer";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { IntakeTransferDialog } from "@/features/business/components/intake-transfer-dialog";
-import { StatusBadge } from "@/features/business/components/status-badge";
-import { formatDateTime } from "@/features/business/lib/format";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useReviewLayout } from "@/features/cards/api/use-card-view-preferences";
 import {
   BUSINESS_DETAIL_SKELETON_ROWS,
+  BUSINESS_STAGE_ICONS,
   INTAKE_CARDS_SKELETON_COLUMNS,
-  intakeReceiptPath,
 } from "@/lib/constants/business";
-import { priceLabelsPath } from "@/lib/constants/price-labels";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { MOBILE_SCAN_PATH } from "@/lib/constants/nav";
 import { toServerPagination } from "@/lib/pagination";
 import type {
@@ -78,17 +67,9 @@ import type {
 } from "@/lib/interfaces/business";
 import {
   IconAlertTriangle,
-  IconArrowsTransferUp,
-  IconCameraSpark,
-  IconPlus,
   IconCheck,
   IconCircleCheck,
-  IconDots,
-  IconListCheck,
-  IconPrinter,
   IconScan,
-  IconTag,
-  IconTrash,
   IconX,
 } from "@tabler/icons-react";
 import { buylistOfferFor } from "@magic-vault/shared";
@@ -109,7 +90,6 @@ export function IntakeLotDetail({
   const isMobile = useIsMobile();
   const { format } = usePriceSource();
   const navigate = useNavigate();
-  const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const { access, settings } = useBusinessAccess();
   const { activateCollection } = useCollections();
   const run = useBusinessAction();
@@ -136,6 +116,8 @@ export function IntakeLotDetail({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [addCardOpen, setAddCardOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [reopenOpen, setReopenOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   useHotkeys({
     clearSelection: selected.size > 0 ? () => setSelected(new Set()) : undefined,
@@ -173,8 +155,16 @@ export function IntakeLotDetail({
     reviewStart:
       lot && lot.cardCount > 0 ? () => void startReview() : undefined,
     intakeOpenScanner:
-      lot?.status === "open" && !isAcceptingNow
+      lot?.status === "open" && !isAcceptingNow && !lot.collectionDeleted
         ? () => void openScanner(lot.collectionGuid)
+        : undefined,
+    quickAddCards:
+      lot?.status === "open" &&
+      !isAcceptingNow &&
+      !lot.collectionDeleted &&
+      !isMobile &&
+      !access?.isLocked
+        ? () => setQuickAddOpen(true)
         : undefined,
   });
 
@@ -233,27 +223,18 @@ export function IntakeLotDetail({
   const showMoney = access?.canViewCosts ?? false;
   const money = (value: number | null) =>
     value == null ? null : format(value);
-  const canTransfer =
-    lot.status === "accepted" &&
-    !lot.bulkJob &&
-    lot.ownsCollection &&
-    !lot.collectionDeleted &&
-    lot.cardsInSource > 0 &&
-    !!access?.canAcceptIntake;
-  const canEditOnPhone = canChangeLot && !lot.collectionDeleted;
+  const canScan = canChangeLot && !lot.collectionDeleted;
   const isSelectingCards = isMobile ? isSelectingOnPhone && canRemove : canRemove;
   const phoneAmountMode: IntakeCardAmountMode = !showMoney
     ? "none"
     : isOpen
       ? usesOffers
-        ? canEditOnPhone
+        ? canScan
           ? "editOffer"
           : "showOffer"
         : "none"
       : "showCost";
-  const goToTransfer = () => setTransferOpen(true);
-  const phoneActionBar = isMobile && !isSelectingOnPhone && (
-    canEditOnPhone ? (
+  const phoneActionBar = isMobile && !isSelectingOnPhone && canScan && (
       <div className="sticky bottom-[calc(var(--mobile-nav-space,0px)+0.75rem)] z-20 mt-auto flex gap-1.5">
         {access?.canAcceptIntake && lot.cardCount > 0 ? (
           <>
@@ -283,249 +264,22 @@ export function IntakeLotDetail({
           </Button>
         )}
       </div>
-    ) : canTransfer ? (
-      <div className="sticky bottom-[calc(var(--mobile-nav-space,0px)+0.75rem)] z-20 mt-auto flex">
-        <Button className="flex-1 shadow-popover" onClick={goToTransfer}>
-          <IconArrowsTransferUp />
-          {t("transfer.button")}
-        </Button>
-      </div>
-    ) : null
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 md:gap-2">
-      {isMobile ? (
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate font-heading text-lg font-semibold">
-              {lot.customerName}
-            </h2>
-            <p className="truncate text-xs text-foreground/70">
-              {lot.destinationLocationName
-                ? t("intake.subtitleWithLocation", {
-                    collection: lot.collectionName,
-                    location: lot.destinationLocationName,
-                    date: formatDateTime(lot.createdAt),
-                  })
-                : t("intake.subtitle", {
-                    collection: lot.collectionName,
-                    date: formatDateTime(lot.createdAt),
-                  })}
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              {lot.bulkJob?.hasFailed ? (
-                <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
-              ) : lot.bulkJob ? (
-                <Badge variant="info">
-                  {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
-                    percent: bulkJobPercent(lot.bulkJob),
-                  })}
-                </Badge>
-              ) : (
-                <IntakeStatusBadge status={lot.status} />
-              )}
-              <Badge variant="outline">{t(`intake.sourceTypes.${lot.sourceType}`)}</Badge>
-            </div>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("intake.moreActions")}
-                />
-              }
-            >
-              <IconDots />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {lot.cardCount > 0 && (
-                <DropdownMenuItem onClick={() => void startReview()}>
-                  <IconListCheck />
-                  {t("intake.review.start")}
-                </DropdownMenuItem>
-              )}
-              {canEditOnPhone && (
-                <DropdownMenuItem
-                  disabled={access?.isLocked}
-                  onClick={() => setAddCardOpen(true)}
-                >
-                  <IconPlus />
-                  {t("intake.addCard")}
-                </DropdownMenuItem>
-              )}
-              {hasMobileShopTools && !access?.isLocked && (
-                <DropdownMenuItem onClick={() => navigate(priceLabelsPath("lot", lot.guid))}>
-                  <IconTag />
-                  {t("priceLabels.printForLot")}
-                </DropdownMenuItem>
-              )}
-              {access?.canAcceptIntake && !isAccepting && (
-                <>
-                  <DropdownMenuSeparator />
-                  {isOpen ? (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => setCancelOpen(true)}
-                    >
-                      <IconX />
-                      {t("intake.cancelLot")}
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => setDeleteOpen(true)}
-                    >
-                      <IconTrash />
-                      {t("actions.delete")}
-                    </DropdownMenuItem>
-                  )}
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ) : (
-      <div className="sticky -top-4 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-1.5 border-b bg-background/80 p-2 pl-4 backdrop-blur-2xl md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
-        <div className="mr-auto min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate font-heading text-lg font-semibold">
-              {lot.customerName}
-            </h2>
-            {lot.bulkJob?.hasFailed ? (
-              <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
-            ) : lot.bulkJob ? (
-              <Badge variant="info">
-                {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
-                  percent: bulkJobPercent(lot.bulkJob),
-                })}
-              </Badge>
-            ) : (
-              <StatusBadge status={lot.status} />
-            )}
-            <Badge variant="outline">{t(`intake.sourceTypes.${lot.sourceType}`)}</Badge>
-            {lot.collectionGameName && (
-              <Badge variant="outline">{lot.collectionGameName}</Badge>
-            )}
-          </div>
-          <p className="text-xs text-foreground/70">
-            {lot.destinationLocationName
-              ? t("intake.subtitleWithLocation", {
-                  collection: lot.collectionName,
-                  location: lot.destinationLocationName,
-                  date: formatDateTime(lot.createdAt),
-                })
-              : t("intake.subtitle", {
-                  collection: lot.collectionName,
-                  date: formatDateTime(lot.createdAt),
-                })}
-          </p>
-        </div>
-        {lot.cardCount > 0 && (
-          <Button
-            variant="outline"
-            title={t("intake.review.startTitle")}
-            onClick={() => void startReview()}
-          >
-            <IconListCheck />
-            {t("intake.review.start")}
-            <HotkeyHint id="reviewStart" />
-          </Button>
-        )}
-        {canChangeLot && !lot.collectionDeleted && (
-          <Button
-            variant="outline"
-            disabled={access?.isLocked}
-            onClick={() => setAddCardOpen(true)}
-          >
-            <IconPlus />
-            {t("intake.addCard")}
-          </Button>
-        )}
-        {canChangeLot && (
-          <Button
-            variant="outline"
-            onClick={() => void openScanner(lot.collectionGuid)}
-          >
-            <IconCameraSpark />
-            {t("intake.openScanner")}
-            <HotkeyHint id="intakeOpenScanner" />
-          </Button>
-        )}
-        <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("intake.moreActions")}
-                  title={t("intake.moreActions")}
-                />
-              }
-            >
-              <IconDots />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => window.open(intakeReceiptPath(lot.guid), "_blank")}
-              >
-                <IconPrinter />
-                {t("intake.printReceipt")}
-              </DropdownMenuItem>
-              {!access?.isLocked && (
-                <DropdownMenuItem onClick={() => navigate(priceLabelsPath("lot", lot.guid))}>
-                  <IconTag />
-                  {t("priceLabels.printForLot")}
-                </DropdownMenuItem>
-              )}
-              {access?.canAcceptIntake && !isAccepting && (
-                <>
-                  <DropdownMenuSeparator />
-                  {isOpen ? (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => setCancelOpen(true)}
-                    >
-                      <IconX />
-                      {t("intake.cancelLot")}
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onClick={() => setDeleteOpen(true)}
-                    >
-                      <IconTrash />
-                      {t("actions.delete")}
-                    </DropdownMenuItem>
-                  )}
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        {canChangeLot && access?.canAcceptIntake && (
-          <Button
-            data-tour="intake-finish"
-            disabled={lot.cardCount === 0}
-            onClick={() => setAcceptOpen(true)}
-          >
-            <IconCheck />
-            {t("intake.accept")}
-          </Button>
-        )}
-        {canTransfer && (
-          <Button onClick={goToTransfer}>
-            <IconArrowsTransferUp />
-            {t("transfer.button")}
-          </Button>
-        )}
-      </div>
-      )}
-
-      {isMobile && (
-        <IntakeOfferFigures lot={lot} showsMoney={showMoney} isLive={isOpen} />
-      )}
+    <div className="flex flex-1 flex-col gap-4 md:gap-3">
+      <IntakeLotHeader
+        lot={lot}
+        isAccepting={isAccepting}
+        onReview={() => void startReview()}
+        onScan={() => void openScanner(lot.collectionGuid)}
+        onAddCard={() => setAddCardOpen(true)}
+        onQuickAdd={() => setQuickAddOpen(true)}
+        onChangeCollection={() => setTransferOpen(true)}
+        onFinish={() => setAcceptOpen(true)}
+        onCancel={() => setCancelOpen(true)}
+        onDelete={() => setDeleteOpen(true)}
+      />
 
       {lot.bulkJob && <BulkJobCallout job={lot.bulkJob} />}
 
@@ -540,79 +294,41 @@ export function IntakeLotDetail({
       )}
 
       {(lot.customerContact || lot.notes) && (
-        <div className="flex flex-col gap-1 text-sm">
-          {lot.customerContact && <p>{lot.customerContact}</p>}
+        <div className="flex flex-col gap-0.5 text-xs">
+          {lot.customerContact && <p className="wrap-anywhere">{lot.customerContact}</p>}
           {lot.notes && (
-            <p className="whitespace-pre-wrap text-foreground/70">
-              {lot.notes}
-            </p>
+            <p className="max-w-prose whitespace-pre-wrap text-foreground/70">{lot.notes}</p>
           )}
         </div>
       )}
 
-      {!isMobile && (
-        <StatGroup
-          heading={t(isOpen && usesOffers ? "intake.liveOffer" : "intake.summary")}
-          live={isOpen ? true : undefined}
-          dataTour="intake-stats"
-          gridClassName="grid-cols-2 sm:grid-cols-4"
-          tiles={[
-            {
-              key: "cards",
-              label: t("intake.stats.cards"),
-              value: lot.cardCount,
-            },
-            ...(showMoney
-              ? [
-                  {
-                    key: "market",
-                    label: t("intake.stats.market"),
-                    value: money(lot.marketTotal),
-                  },
-                  ...(usesOffers
-                    ? [
-                        {
-                          key: "cash",
-                          label: t("intake.stats.cash"),
-                          value: money(lot.cashOffer),
-                        },
-                      ]
-                    : []),
-                  ...(!usesOffers && lot.status !== "accepted"
-                    ? []
-                    : [
-                  lot.status === "accepted"
-                    ? {
-                        key: "paid",
-                        label: t("intake.stats.paid"),
-                        value: money(lot.paidTotal),
-                        detail:
-                          usesOffers && lot.payoutMethod
-                            ? t(`intake.payout.${lot.payoutMethod}`)
-                            : null,
-                      }
-                    : {
-                        key: "credit",
-                        label: t("intake.stats.credit"),
-                        value: money(lot.creditOffer),
-                      },
-                      ]),
-                ]
-              : []),
-          ]}
+      <div data-tour="intake-next-step" className="flex flex-col empty:hidden">
+        <IntakeNextStep
+          lot={lot}
+          onReview={() => void startReview()}
+          onAddCard={() => setAddCardOpen(true)}
+          onQuickAdd={() => setQuickAddOpen(true)}
+          onTransfer={() => setTransferOpen(true)}
+          onReopen={() => setReopenOpen(true)}
         />
-      )}
+      </div>
 
-      <BuyPerformanceSection lot={lot} />
+      {showMoney &&
+        (lot.status === "accepted" ? (
+          <BuyPerformanceSection lot={lot} />
+        ) : (
+          (isOpen || lot.cardCount > 0) && <IntakeOfferFigures lot={lot} isLive={isOpen} />
+        ))}
 
       {lot.cardCount === 0 ? (
-        <EmptyState
-          icon={IconScan}
-          title={t("intake.noCardsTitle")}
-          description={t(
-            isOpen ? "intake.noCardsOpen" : "intake.noCardsClosed",
-          )}
-        />
+        lot.status !== "accepted" &&
+        !canScan && (
+          <EmptyState
+            icon={BUSINESS_STAGE_ICONS.intake}
+            title={t("intake.noCardsTitle")}
+            description={isOpen ? undefined : t("intake.noCardsClosed")}
+          />
+        )
       ) : (
         <div className="flex flex-col gap-2">
           {isOpen && belowMinimum.length > 0 && (
@@ -851,6 +567,8 @@ export function IntakeLotDetail({
         </div>
       )}
 
+      {!isOpen && !isAccepting && <IntakeGoneCards key={lot.guid} lotGuid={lot.guid} showsCosts={showMoney} />}
+
       {isSelectingCards && liveSelected.length > 0 && (
         <SelectionActionBar
           className={cn(
@@ -894,6 +612,16 @@ export function IntakeLotDetail({
         collectionGuid={lot.collectionGuid}
         addsToIntakeLot
       />
+      {canScan && (
+        <QuickAddDialog
+          key={lot.collectionGuid}
+          open={quickAddOpen}
+          onOpenChange={setQuickAddOpen}
+          collectionGuid={lot.collectionGuid}
+          addsToIntakeLot
+        />
+      )}
+      <IntakeReopenDialog lot={lot} open={reopenOpen} onOpenChange={setReopenOpen} />
       <BuyFinishDialog
         lot={lot}
         open={acceptOpen}

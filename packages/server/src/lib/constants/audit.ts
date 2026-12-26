@@ -12,6 +12,9 @@ export const AUDIT_ENTITY_TYPES = [
   "csvExportTemplate",
   "foilColorShiftCalibration",
   "orgProfile",
+  "fulfilmentOrder",
+  "cardReservation",
+  "intakeLot",
 ] as const;
 
 export const ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS = {
@@ -29,11 +32,19 @@ export const AUDIT_LOG_INSERT_CHUNK_SIZE = 1000;
 
 export const CARD_SELL_PRICE_CHANGED_ACTION = "card.sellPriceChanged";
 
+export const REMOVED_CARD_AUDIT_ACTIONS = {
+  removed: "removedCard.kept",
+  leftIntake: "removedCard.leftIntake",
+  detached: "removedCard.detached",
+  restored: "removedCard.restored",
+} as const;
+
 export const AUDIT_ACTIONS_READ_BY_OTHER_FEATURES: readonly string[] = [
   CARD_SELL_PRICE_CHANGED_ACTION,
   "catalog.updated",
   "order.sortPresetCreated",
   "order.sorterPickCreated",
+  ...Object.values(REMOVED_CARD_AUDIT_ACTIONS),
 ];
 
 export const SHARE_LINK_AUDIT_ACTIONS = {

@@ -1,6 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { withCardAudit } from "../audit/card-changes";
+import { keepCardsLeavingIntakes } from "../removed-cards";
 import { assertPrivateCardsFitLocation } from "../private-inventory";
 import type { AuditRecorder } from "../interfaces/audit";
 import type {
@@ -82,9 +83,11 @@ export async function movePublicApiCard(
 
 export async function deletePublicApiCard(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   scanId: string,
 ): Promise<PublicApiDeletedCard | null> {
+  await keepCardsLeavingIntakes(tx, audit, sql`cc.guid = ${scanId}::uuid`);
   const result = await tx.execute(sql`
     DELETE FROM collection_cards cc
     USING collections col

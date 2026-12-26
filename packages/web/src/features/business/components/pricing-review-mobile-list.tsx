@@ -31,10 +31,11 @@ export function PricingReviewMobileList({
               details={
                 <span className="flex flex-col text-xs font-normal text-foreground/70">
                   {!hidesPrices && (
-                    <span className="tabular-nums">
-                      {previousLabel} <PriceChangePrice price={row.previousPrice} currency={row.currency} />
-                      {" · "}
-                      <span className="font-medium text-foreground">
+                    <span className="flex flex-wrap gap-x-2 tabular-nums">
+                      <span className="whitespace-nowrap">
+                        {previousLabel} <PriceChangePrice price={row.previousPrice} currency={row.currency} />
+                      </span>
+                      <span className="font-medium whitespace-nowrap text-foreground">
                         {nextLabel} <PriceChangePrice price={row.nextPrice} currency={row.currency} />
                       </span>
                     </span>

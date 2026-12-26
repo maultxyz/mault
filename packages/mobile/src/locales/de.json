@@ -4836,7 +4836,9 @@
       "removed_other": "{{formattedCount}} Exemplare von Mana Pool entfernt.",
       "nothingRemoved": "Keines der ausgewählten Exemplare ist auf Mana Pool eingestellt.",
       "notListed_one": "{{formattedCount}} ausgewähltes Exemplar wurde nicht von Mault auf Mana Pool eingestellt und bleibt unverändert.",
-      "notListed_other": "{{formattedCount}} ausgewählte Exemplare wurden nicht von Mault auf Mana Pool eingestellt und bleiben unverändert."
+      "notListed_other": "{{formattedCount}} ausgewählte Exemplare wurden nicht von Mault auf Mana Pool eingestellt und bleiben unverändert.",
+      "csvHint": "Du möchtest nicht verknüpfen? Importiere eine CSV deiner Mana Pool-Bestellungen, um sie hier zu picken.",
+      "importCsv": "Bestell-CSV importieren"
     },
     "raspberryPis": {
       "heading": "Verbundene Raspberry Pis",
@@ -7393,7 +7395,20 @@
         "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
         "readyToList": "Bereit zum Einstellen",
         "notReadyToList": "{{count}} nicht als bereit markiert",
-        "soldCount": "{{cards}} verkauft"
+        "soldCount": "{{cards}} verkauft",
+        "profitNoCosts": "Erfasse Einkaufspreise, um das zu sehen",
+        "margin": "Marge",
+        "marginCards": "Für {{costed}} von {{sold}} Karten mit Einkaufspreis",
+        "before": "vorher {{value}}",
+        "up": "{{percent}} mehr",
+        "down": "{{percent}} weniger",
+        "flat": "unverändert",
+        "sellThrough": "Abverkaufsquote",
+        "sellThroughDetail": "Von den Karten im Bestand",
+        "averageDaysToSell": "Zeit bis Verkauf",
+        "averageDaysToSellDetail": "Schnitt ab Wareneingang",
+        "days_one": "{{value}} Tag",
+        "days_other": "{{value}} Tage"
       },
       "sales": {
         "heading": "Letzte {{days}} Tage",
@@ -7403,37 +7418,6 @@
           "revenue": "Umsatz"
         },
         "today": "Heute"
-      },
-      "attention": {
-        "readyForPickup": {
-          "title_one": "{{count}} Reservierung abholbereit",
-          "title_other": "{{count}} Reservierungen abholbereit",
-          "detail": "Gib dem Kunden Bescheid oder markiere sie bei der Abholung als abgeholt."
-        },
-        "readyToComplete": {
-          "title_one": "{{count}} Pick abschlussbereit",
-          "title_other": "{{count}} Picks abschlussbereit",
-          "detail": "Alle Karten sind gepickt. Schließe ab, um den Verkauf zu erfassen."
-        },
-        "toPull": {
-          "title_one": "{{count}} Reservierung zu ziehen",
-          "title_other": "{{count}} Reservierungen zu ziehen",
-          "detail": "Erstelle einen Pick, um die zurückgelegten Karten zu ziehen."
-        },
-        "openIntake": {
-          "title_one": "{{count}} offener Wareneingang",
-          "title_other": "{{count}} offene Wareneingänge",
-          "detail": "Karten prüfen, dann den Wareneingang abschließen."
-        },
-        "allClear": {
-          "title": "Alles erledigt",
-          "detail": "Gerade gibt es nichts zu tun."
-        },
-        "priceUpdates": {
-          "title_one": "{{count}} Karte braucht einen neuen Preis",
-          "title_other": "{{count}} Karten brauchen einen neuen Preis",
-          "detail": "Ihr Verkaufspreis hat sich seit dem letzten Senden an einen Marktplatz geändert. Prüfe und sende die neuen Preise unter Preise."
-        }
       },
       "picks": {
         "progress": "{{picked}} von {{total}} gepickt"
@@ -7458,16 +7442,45 @@
         "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
         "loadFailed": "Lagerwert konnte nicht geladen werden",
         "chartTitle": "Bestandswert im Zeitverlauf",
-        "value": "Bestandswert"
+        "value": "Bestandswert",
+        "inStock": "Karten im Bestand",
+        "inStockIntake_one": "{{count}} weitere in offenen Wareneingängen",
+        "inStockIntake_other": "{{count}} weitere in offenen Wareneingängen",
+        "aging": "Ladenhüter",
+        "agingDetail": "Seit über {{days}} Tagen unverkauft",
+        "bought": "In {{days}} Tagen angekauft",
+        "boughtPaid": "{{paid}} bezahlt",
+        "boughtIntakes_one": "{{count}} Wareneingang",
+        "boughtIntakes_other": "{{count}} Wareneingänge"
       },
       "todo": {
-        "heading": "Zu erledigen"
+        "heading": "Zu erledigen",
+        "allClear": "Gerade wartet nichts auf dich.",
+        "tasks": {
+          "readyForPickup_one": "{{formattedCount}} Reservierung abholbereit",
+          "readyForPickup_other": "{{formattedCount}} Reservierungen abholbereit",
+          "readyToComplete_one": "{{formattedCount}} Pick abschlussbereit",
+          "readyToComplete_other": "{{formattedCount}} Picks abschlussbereit",
+          "toPull_one": "{{formattedCount}} Reservierung zu ziehen",
+          "toPull_other": "{{formattedCount}} Reservierungen zu ziehen",
+          "takeDown_one": "{{formattedCount}} Karte von Marktplätzen zu entfernen",
+          "takeDown_other": "{{formattedCount}} Karten von Marktplätzen zu entfernen",
+          "heldPrices_one": "{{formattedCount}} neuer Preis freizugeben",
+          "heldPrices_other": "{{formattedCount}} neue Preise freizugeben",
+          "priceWarnings_one": "Preis von {{formattedCount}} Karte über deinem Limit geändert",
+          "priceWarnings_other": "Preise von {{formattedCount}} Karten über deinem Limit geändert",
+          "noPrice_one": "{{formattedCount}} Karte ohne Preis",
+          "noPrice_other": "{{formattedCount}} Karten ohne Preis",
+          "priceUpdates_one": "{{formattedCount}} neuer Preis an Marktplätze zu senden",
+          "priceUpdates_other": "{{formattedCount}} neue Preise an Marktplätze zu senden",
+          "readyToList_one": "{{formattedCount}} Karte bereit zum Einstellen",
+          "readyToList_other": "{{formattedCount}} Karten bereit zum Einstellen"
+        }
       },
       "setup": {
         "heading": "Einrichtung"
       },
       "priceUpdates": {
-        "heading": "Preisaktualisierungen",
         "marketplaceCount_one": "{{marketplace}}: {{count}} Exemplar braucht einen neuen Preis",
         "marketplaceCount_other": "{{marketplace}}: {{count}} Exemplare brauchen einen neuen Preis",
         "update": "Preise aktualisieren",
@@ -7500,6 +7513,52 @@
           "down": "gesunken auf",
           "flat": "jetzt"
         }
+      },
+      "flow": {
+        "nothingWaiting": "Nichts offen",
+        "about": {
+          "intake": "Karten ankaufen",
+          "pricing": "Verkaufspreise festlegen",
+          "listings": "Karten zum Verkauf anbieten",
+          "orders": "Picken und übergeben",
+          "reports": "Verkäufe auswerten"
+        },
+        "facts": {
+          "openIntakes_one": "offen",
+          "openIntakes_other": "offen",
+          "openIntakeCards_one": "Karte",
+          "openIntakeCards_other": "Karten",
+          "noPrice_one": "ohne Preis",
+          "noPrice_other": "ohne Preis",
+          "heldPrices_one": "freizugeben",
+          "heldPrices_other": "freizugeben",
+          "priceWarnings_one": "geändert",
+          "priceWarnings_other": "geändert",
+          "priceUpdates_one": "Preis zu senden",
+          "priceUpdates_other": "Preise zu senden",
+          "readyToList_one": "einstellbereit",
+          "readyToList_other": "einstellbereit",
+          "takeDown_one": "zu entfernen",
+          "takeDown_other": "zu entfernen",
+          "toPick_one": "zu picken",
+          "toPick_other": "zu picken",
+          "readyToComplete_one": "abzuschließen",
+          "readyToComplete_other": "abzuschließen",
+          "toPull_one": "zu ziehen",
+          "toPull_other": "zu ziehen",
+          "readyForPickup_one": "abholbereit",
+          "readyForPickup_other": "abholbereit",
+          "sold_one": "in {{days}} Tagen verkauft",
+          "sold_other": "in {{days}} Tagen verkauft",
+          "waiting_one": "offen",
+          "waiting_other": "offen"
+        },
+        "heading": "Schritte"
+      },
+      "recentSales": {
+        "title": "Letzte Verkäufe",
+        "all": "Alle Verkäufe",
+        "empty": "Hier erscheinen Karten, die du verkaufst."
       }
     },
     "views": {
@@ -7512,7 +7571,8 @@
       "catalogs": "Kataloge",
       "pricing": "Preise",
       "accuracy": "Stichproben",
-      "staff": "Team"
+      "staff": "Team",
+      "listings": "Marktplätze"
     },
     "accuracy": {
       "description": "Vergleiche eine Auswahl von Scans mit ihren Treffern, um zu schätzen, wie genau eine Sammlung ist.",
@@ -7689,7 +7749,40 @@
       "review": {
         "start": "Karten prüfen",
         "nothingLeft": "Nichts mehr zu prüfen. Jede Karte in diesem Wareneingang wurde bereits geprüft."
-      }
+      },
+      "newCollection": {
+        "nameHint": "Lass das Feld leer, um sie nach dem Wareneingang zu benennen.",
+        "namePlaceholder": "Name des Wareneingangs",
+        "game": "Spiel",
+        "chooseGame": "Spiel auswählen",
+        "language": "Sprache",
+        "chooseLanguage": "Sprache auswählen"
+      },
+      "reopen": {
+        "button": "Wareneingang wieder öffnen",
+        "title": "Diesen Wareneingang wieder öffnen?",
+        "description_one": "{{count}} Karte kommt mit ihrem Angebot zurück. Scanfotos werden nicht wiederhergestellt.",
+        "description_other": "{{count}} Karten kommen mit ihren Angeboten zurück. Scanfotos werden nicht wiederhergestellt.",
+        "emptyDescription": "Er wird ohne Karten geöffnet, weil keine seiner Karten zurückgeholt werden kann.",
+        "done": "Wareneingang wieder geöffnet",
+        "doneWithCards_one": "Wareneingang mit {{count}} Karte wieder geöffnet",
+        "doneWithCards_other": "Wareneingang mit {{count}} Karten wieder geöffnet"
+      },
+      "gone": {
+        "heading_one": "{{count}} Karte nicht mehr im Bestand",
+        "heading_other": "{{count}} Karten nicht mehr im Bestand",
+        "unrecorded_one": "{{count}} Karte wurde entfernt, bevor Mault eine Liste geführt hat, und kann hier nicht angezeigt werden.",
+        "unrecorded_other": "{{count}} Karten wurden entfernt, bevor Mault eine Liste geführt hat, und können hier nicht angezeigt werden.",
+        "loadFailed": "Die Karten, die nicht mehr im Bestand sind, konnten nicht geladen werden.",
+        "whatHappened": "Was passiert ist",
+        "reasons": {
+          "sold": "Verkauft",
+          "removed": "Entfernt",
+          "collectionDeleted": "Sammlung gelöscht"
+        }
+      },
+      "reference": "Referenz",
+      "noCardsLeft": "Keine dieser Karten ist noch im Bestand."
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -7705,7 +7798,14 @@
       "deleteSourceHint": "Nur wenn keine Karten mehr darin sind.",
       "move": "Karten verschieben",
       "moved_one": "{{count}} Karte verschoben",
-      "moved_other": "{{count}} Karten verschoben"
+      "moved_other": "{{count}} Karten verschoben",
+      "change": {
+        "button": "Sammlung ändern",
+        "title": "Sammlung des Wareneingangs ändern",
+        "description": "Die Karten des Wareneingangs ziehen in die gewählte Sammlung um, und neue Scans landen ebenfalls dort.",
+        "ownedHint": "{{name}} wurde für diesen Wareneingang erstellt und wird gelöscht, sobald die Karten umgezogen sind.",
+        "done": "Der Wareneingang geht jetzt in {{name}}"
+      }
     },
     "picks": {
       "entrySubtitle": "Verkaufte Karten Fach für Fach aus dem Lager ziehen",
@@ -7975,7 +8075,8 @@
         "activeTitle": "Keine offenen Reservierungen",
         "activeDescription": "Reservierungen erscheinen hier, sobald ein Kunde eine Karte aus einem Shop-Katalog reserviert, der sie annimmt.",
         "closedTitle": "Keine früheren Reservierungen",
-        "closedDescription": "Abgeholte, freigegebene und abgelaufene Reservierungen stehen hier."
+        "closedDescription": "Abgeholte, freigegebene und abgelaufene Reservierungen stehen hier.",
+        "openCatalogs": "Kataloge öffnen"
       },
       "pickedUpGroup_one": "Abgeholt",
       "pickedUpGroup_other": "Abgeholt ({{count}})",
@@ -8047,7 +8148,23 @@
       "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
       "trayReview": "Ansehen",
       "pickAllTogether_one": "{{count}} Anfrage gemeinsam picken",
-      "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken"
+      "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken",
+      "reopen": {
+        "button": "Wieder öffnen",
+        "group_one": "Wieder öffnen",
+        "group_other": "Alle wieder öffnen ({{count}})",
+        "groupFor_one": "Die Reservierung von {{name}} wieder öffnen",
+        "groupFor_other": "Alle {{count}} Reservierungen von {{name}} wieder öffnen",
+        "card": "Die Reservierung von {{card}} wieder öffnen",
+        "confirmTitle_one": "Die Reservierung von {{name}} wieder öffnen?",
+        "confirmTitle_other": "{{count}} Reservierungen von {{name}} wieder öffnen?",
+        "confirmDescription": "Der alte Platz in der Reihe gilt wieder. Eine Karte, die niemand sonst hält, wird erneut zurückgelegt.",
+        "removesSales": "Abgeholte Karten kommen zurück in deinen Bestand und ihre Verkäufe werden aus deinen Berichten entfernt.",
+        "done_one": "{{count}} Reservierung von {{name}} wieder geöffnet.",
+        "done_other": "{{count}} Reservierungen von {{name}} wieder geöffnet.",
+        "skipped_one": "{{count}} Karte ist nicht mehr verfügbar.",
+        "skipped_other": "{{count}} Karten sind nicht mehr verfügbar."
+      }
     },
     "filters": {
       "status": "Status",
@@ -8057,7 +8174,7 @@
     "search": {
       "noResultsTitle": "Keine Treffer",
       "noResultsDescription": "Nichts passt zu \"{{query}}\". Versuche einen anderen Namen oder Begriff.",
-      "intakePlaceholder": "Wareneingänge nach Name oder Notiz durchsuchen",
+      "intakePlaceholder": "Nach Name, Notiz oder Referenz suchen",
       "picksPlaceholder": "Picklisten nach Name, Karte oder Bestellung durchsuchen",
       "reservationsPlaceholder": "Nach Kunde, Karte oder Katalog suchen",
       "salesPlaceholder": "Verkäufe nach Karte, Set oder Nummer suchen",
@@ -8120,8 +8237,7 @@
         "paidBack": "Zurückverdient",
         "notAvailable": "Nicht verfügbar",
         "cardsLeft": "Übrige Karten",
-        "cardsLeftHint": "Einkauf {{cost}}, Verkaufswert {{value}}",
-        "seeSales": "Verkäufe ansehen"
+        "cardsLeftHint": "Einkauf {{cost}}, Verkaufswert {{value}}"
       },
       "unmoved": {
         "title_one": "{{count}} abgeschlossener Wareneingang liegt noch in eigener Sammlung",
@@ -8161,7 +8277,16 @@
       "to": "Bis",
       "export": "CSV exportieren",
       "exportFailed": "Die Verkäufe konnten nicht exportiert werden.",
-      "emptyRangeTitle": "Keine Verkäufe in diesem Zeitraum"
+      "emptyRangeTitle": "Keine Verkäufe in diesem Zeitraum",
+      "openPicks": "Picks öffnen",
+      "openCard": "Karte ansehen",
+      "openIntake": "Wareneingang öffnen",
+      "openPick": "Pickliste öffnen",
+      "channels": {
+        "pick": "Pick",
+        "reservation": "Reservierung",
+        "trade": "Tausch"
+      }
     },
     "pricingRules": {
       "heading": "Preisregeln",
@@ -8492,7 +8617,6 @@
       "callout_one": "Der Preis von {{count}} Karte hat sich stärker geändert als dein Grenzwert.",
       "callout_other": "Der Preis von {{count}} Karten hat sich stärker geändert als dein Grenzwert.",
       "showCards": "Karten anzeigen",
-      "showAllChanges": "Alle Preisänderungen",
       "markReviewed": "Als geprüft markieren",
       "markCardReviewed": "{{name}} als geprüft markieren",
       "markAllReviewed": "Alle als geprüft markieren",
@@ -8521,7 +8645,9 @@
         "held": "Zu genehmigen",
         "atLimit": "An einer Grenze",
         "noPrice": "Ohne Preis",
-        "marketplaces": "Marktplätze"
+        "marketplaces": "Marktplätze",
+        "review": "Zu prüfen",
+        "updates": "Zu senden"
       },
       "status": {
         "invalid": "Fülle das Feld fertig aus, um das Ergebnis zu sehen."
@@ -8671,7 +8797,7 @@
         "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht; lass alles, was deine Datei nicht hat, auf \"Nicht in dieser Datei\".",
         "review": "Prüfe, wie die Zeilen zu Bestellungen werden, und erstelle dann den Pick."
       },
-      "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > An- & Verkauf zu erlauben.",
       "source": {
         "pasteLabel": "Oder Inhalt einfügen",
         "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\noder\n\n4 Lightning Bolt\n1 Sol Ring",
@@ -8798,7 +8924,8 @@
         "emptyOrders_other": "{{count}} Bestellungen ohne Positionen verworfen",
         "conflicts_one": "{{count}} abweichender Wert, erster behalten",
         "conflicts_other": "{{count}} abweichende Werte, erster behalten"
-      }
+      },
+      "manapoolHint": "Exportiere deine Bestellungen von Mana Pool als CSV und füge die Datei hier hinzu. Prüfe die Spalten einmal und speichere das Layout, damit die nächste Datei von selbst passt."
     },
     "receipt": {
       "title": "Ankaufsbeleg",
@@ -8827,7 +8954,7 @@
       "filterUser": "Nach Person filtern",
       "filterAction": "Nach Aktivität filtern",
       "noActivity": "Noch keine Aktivität",
-      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > An- & Verkauf zu erlauben.",
       "lastScan": "Letzter Scan {{date}}",
       "description": "Scans pro Person und das Aktivitätsprotokoll.",
       "scans": "Scans",
@@ -8875,7 +9002,11 @@
         "cardsRepriced": "Karten neu bepreist",
         "guestBlocked": "Absender blockiert",
         "guestUnblocked": "Blockierung aufgehoben",
-        "guestReported": "Absender gemeldet"
+        "guestReported": "Absender gemeldet",
+        "intakeCollectionChanged": "Sammlung des Wareneingangs geändert",
+        "intakeReopened": "Wareneingang wieder geöffnet",
+        "orderReopened": "Pick wieder geöffnet",
+        "reservationReopened": "Reservierung wieder geöffnet"
       },
       "messages": {
         "cardCorrected": "{{from}} zu {{to}} korrigiert",
@@ -8918,8 +9049,178 @@
         "cardsRepriced_other": "{{count}} Karten neu bepreist",
         "guestBlocked": "{{summary}} blockiert",
         "guestUnblocked": "Blockierung von {{summary}} aufgehoben",
-        "guestReported": "{{summary}} gemeldet"
+        "guestReported": "{{summary}} gemeldet",
+        "intakeCollectionChanged": "Sammlung des Wareneingangs für {{summary}} geändert",
+        "intakeReopened": "Wareneingang für {{summary}} wieder geöffnet",
+        "orderReopened": "Pick {{summary}} wieder geöffnet",
+        "reservationReopened": "Reservierung von {{summary}} wieder geöffnet"
       }
+    },
+    "stages": {
+      "intake": "Wareneingang",
+      "pricing": "Preise",
+      "listings": "Angebote",
+      "orders": "Bestellungen",
+      "reports": "Berichte"
+    },
+    "listings": {
+      "figures": {
+        "heading": "Angebotsstatus",
+        "notReady": "Wird keinem Marktplatz angeboten",
+        "ready": "Warten auf das Einstellen",
+        "listed": "{{formattedCount}} in den letzten {{hours}} Stunden eingestellt",
+        "pricesToSend": "Zu einem alten Preis eingestellt",
+        "takeDown": "Verkauft oder zurückgelegt, noch eingestellt"
+      },
+      "notLinked": "Nicht verknüpft",
+      "how": {
+        "automatic": "Wähle Karten in einer Sammlung aus und lade sie von dort hoch.",
+        "chromeExtension": "Die Chrome-Erweiterung stellt deine als bereit markierten Karten ein.",
+        "csvExport": "Exportiere eine CSV aus einer Sammlung und lade sie bei {{marketplace}} hoch."
+      },
+      "marketplaces": {
+        "heading": "Nach Marktplatz",
+        "settings": "Marktplatz-Einstellungen"
+      },
+      "collections": {
+        "heading": "Nach Sammlung"
+      },
+      "partialLoadFailed": "Zu sendende Preise und Marktplatz-Aktivitäten konnten nicht geladen werden.",
+      "nextStep": {
+        "title": "Wähle aus, was verkauft wird",
+        "description": "Wähle Karten in einer Sammlung aus und füge die Markierung Bereit zum Einstellen hinzu. Marktplätzen werden nur Karten mit dieser Markierung angeboten.",
+        "action": "{{collection}} öffnen"
+      },
+      "empty": {
+        "title": "Nichts auf Lager zum Einstellen",
+        "description": "Kaufe Karten an oder scanne sie in eine Sammlung. Sie erscheinen dann hier, damit du sie anbieten kannst.",
+        "action": "Zum Wareneingang"
+      },
+      "columns": {
+        "notReady": "Nicht als bereit markiert",
+        "ready": "Bereit zum Einstellen",
+        "listed": "Eingestellt",
+        "pricesToSend": "Zu sendende Preise",
+        "takeDown": "Zu entfernen"
+      },
+      "counts": {
+        "listed_one": "{{formattedCount}} eingestellt",
+        "listed_other": "{{formattedCount}} eingestellt",
+        "pricesToSend_one": "{{formattedCount}} Preis zu senden",
+        "pricesToSend_other": "{{formattedCount}} Preise zu senden",
+        "takeDown_one": "{{formattedCount}} zu entfernen",
+        "takeDown_other": "{{formattedCount}} zu entfernen"
+      },
+      "actions": {
+        "link": "Verknüpfen"
+      }
+    },
+    "nextSteps": {
+      "heading": "Nächste Schritte",
+      "prices": {
+        "title": "Preise prüfen",
+        "description": "Deine Preisregeln setzen für jede einen Verkaufspreis."
+      },
+      "list": {
+        "title": "Karten anbieten",
+        "description": "Sieh, was auf jedem Marktplatz angeboten wird, was bereit ist und was aktualisiert werden muss."
+      },
+      "labels": {
+        "title": "Etiketten drucken",
+        "description": "Drucke für jede Karte aus diesem Wareneingang ein Preisetikett."
+      },
+      "sales": {
+        "title": "Verkäufe ansehen",
+        "intakeDescription": "Sieh dir an, für wie viel die Karten aus diesem Wareneingang verkauft wurden.",
+        "pickDescription": "Die Karten, die deinen Bestand verlassen haben, stehen unter Verkäufe."
+      },
+      "reservation": {
+        "title_one": "Reservierung öffnen",
+        "title_other": "Reservierungen öffnen",
+        "description": "Dieser Pick ist für Karten, die reserviert wurden."
+      },
+      "reopenIntake": {
+        "description_one": "Holt {{count}} Karte zurück, damit du weitermachen kannst.",
+        "description_other": "Holt {{count}} Karten zurück, damit du weitermachen kannst.",
+        "emptyDescription": "Er wird ohne Karten geöffnet. Sie können nicht zurückgeholt werden."
+      },
+      "reopenPick": {
+        "description": "Mach das, wenn die Bestellung doch gilt."
+      }
+    },
+    "orders": {
+      "reopen": {
+        "button": "Pick wieder öffnen",
+        "title": "Diesen Pick wieder öffnen?",
+        "completedDescription_one": "{{count}} verkaufte Karte kommt zurück in deinen Bestand und ihr Verkauf wird aus deinen Berichten entfernt.",
+        "completedDescription_other": "{{count}} verkaufte Karten kommen zurück in deinen Bestand und ihre Verkäufe werden aus deinen Berichten entfernt.",
+        "completedEmptyDescription": "Er kommt zurück zu deinen offenen Picks. Damit wurden keine Karten verkauft.",
+        "cancelledDescription": "Seine Karten werden erneut in deinem Bestand gesucht. Karten auf einem anderen Pick oder für jemanden zurückgelegte Karten werden übersprungen.",
+        "lost": "Scanfotos und Marktplatzangebote kommen nicht zurück. Biete die Karten erneut an, wenn du sie weiterhin online verkaufen willst.",
+        "blocked": "Dieser Pick kann nicht wieder geöffnet werden. Er wurde abgeschlossen, bevor Mault verkaufte Karten aufbewahrt hat, daher können sie nicht zurückgeholt werden.",
+        "done": "Pick wieder geöffnet",
+        "doneWithCards_one": "Pick wieder geöffnet, {{count}} Karte ist zurück im Bestand",
+        "doneWithCards_other": "Pick wieder geöffnet, {{count}} Karten sind zurück im Bestand",
+        "doneWithMissing_one": "Pick wieder geöffnet, aber {{count}} Karte ist nicht mehr im Bestand",
+        "doneWithMissing_other": "Pick wieder geöffnet, aber {{count}} Karten sind nicht mehr im Bestand"
+      }
+    },
+    "priceFile": {
+      "title": "Preisdatei exportieren",
+      "inFile_one": "Die Datei enthält den Preis von {{formattedCount}} angebotenen Exemplar.",
+      "inFile_other": "Die Datei enthält die Preise von {{formattedCount}} angebotenen Exemplaren.",
+      "nothingInFile_one": "Für {{marketplace}} gibt es nichts zu exportieren.",
+      "nothingInFile_other": "Für {{marketplace}} gibt es nichts zu exportieren.",
+      "how": {
+        "tcgplayer": "Importiere sie im Verkäuferportal von TCGplayer unter Pricing. Sie ändert nur Preise, da jede hinzuzufügende Menge 0 ist. TCGplayer bietet den CSV-Import ab Verkäuferstufe 4 an.",
+        "manapool": "Importiere sie auf Mana Pool als TCGplayer-CSV und wähle, dass sie zum Bestand hinzugefügt wird. Jede Menge ist 0, daher würde das Ersetzen deines Bestands diese Karten aus dem Verkauf nehmen.",
+        "cardmarket": "Importiere sie mit TCG Powertools. Die Datei enthält jedes dieser Exemplare mit neuem Preis. Nimm daher die alten Angebote zuerst herunter, falls dein Import Exemplare hinzufügt."
+      },
+      "download": "Datei erstellen",
+      "downloadedTitle": "Datei auf {{marketplace}} importieren",
+      "downloadedDescription": "Komm nach dem Import zurück, damit Mault diese Preise nicht mehr als ungesendet anzeigt.",
+      "confirm": "Ich habe die Datei importiert",
+      "notYet": "Noch nicht",
+      "confirmed_one": "{{formattedCount}} Preis als an {{marketplace}} gesendet markiert.",
+      "confirmed_other": "{{formattedCount}} Preise als an {{marketplace}} gesendet markiert.",
+      "unmatched_one": "{{formattedCount}} Exemplar fehlt in der Datei, weil Mault auf {{marketplace}} kein Produkt dafür gefunden hat.",
+      "unmatched_other": "{{formattedCount}} Exemplare fehlen in der Datei, weil Mault auf {{marketplace}} keine Produkte dafür gefunden hat.",
+      "downloadUnmatched": "Liste teilen",
+      "failed": "Die Preisdatei konnte nicht erstellt werden.",
+      "confirmFailed": "Diese Preise konnten nicht als gesendet markiert werden.",
+      "hint": "Exportiere eine Preisdatei, um {{marketplace}} zu aktualisieren.",
+      "pricingToolHint": "Aktualisiere {{marketplace}} mit dem Mault Pricing Tool oder exportiere eine Preisdatei.",
+      "forMarketplace": "{{marketplace}}-Preisdatei exportieren",
+      "cancel": "Abbrechen",
+      "continue": "Weiter"
+    },
+    "listedCards": {
+      "title": "Angebotene Karten",
+      "description": "Alle Karten, die du zum Verkauf anbietest, egal in welcher Sammlung.",
+      "searchPlaceholder": "Angebotene Karten suchen",
+      "total_one": "{{formattedCount}} angebotene Karte",
+      "total_other": "{{formattedCount}} angebotene Karten",
+      "filters": {
+        "marketplace": "Marktplatz",
+        "allMarketplaces": "Alle Marktplätze",
+        "collection": "Sammlung",
+        "allCollections": "Alle Sammlungen"
+      },
+      "sort": {
+        "label": "Sortieren nach",
+        "newest": "Zuletzt angeboten",
+        "oldest": "Am längsten angeboten",
+        "name": "Name",
+        "priceHigh": "Höchster Preis",
+        "priceLow": "Niedrigster Preis"
+      },
+      "empty": {
+        "title": "Noch keine Karten angeboten",
+        "description": "Karten erscheinen hier, sobald sie auf einem Marktplatz angeboten werden.",
+        "filtered": "Keine angebotene Karte passt zu dieser Suche und diesen Filtern.",
+        "clearFilters": "Filter zurücksetzen"
+      },
+      "open": "Alle angebotenen Karten ansehen"
     }
   },
   "machines": {
@@ -9198,8 +9499,8 @@
         "description": "Nimm Karten von Kundschaft, Händlern oder Bulk-Posten auf, ziehe verkaufte Karten aus dem Lager und behalte deine Einnahmen im Blick, alles aus deinem eigenen Bestand."
       },
       "rightNow": {
-        "title": "Aktuell",
-        "description": "Diese Kacheln zeigen offene Wareneingänge, Picks und Verkäufe. Tippe auf eine Kachel, um den Bereich zu öffnen."
+        "title": "Schritte",
+        "description": "Jeder Schritt zeigt, wie viel offen ist. Tippe darauf, um ihn zu öffnen."
       },
       "attention": {
         "title": "Zu erledigen",
@@ -9211,7 +9512,7 @@
       },
       "sections": {
         "title": "Alle Bereiche",
-        "description": "Wechsle oben zu Wareneingang, Picks, Reservierungen, Verkäufe, Preise oder Kataloge."
+        "description": "Die Tabs oben folgen deiner Arbeit: Wareneingang, Preise, Angebote, Bestellungen und Berichte. Die Seiten eines Schritts stehen direkt darunter."
       }
     },
     "buys": {
@@ -9871,7 +10172,8 @@
     "addedAnnouncement_one": "{{name}} hinzugefügt",
     "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
     "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
-    "undoneAnnouncement": "{{name}} wieder entfernt"
+    "undoneAnnouncement": "{{name}} wieder entfernt",
+    "intakeDescription": "Gib eine Karte ein und drücke Enter, um sie diesem Wareneingang hinzuzufügen."
   },
   "controlCards": {
     "openPage": "Steuerkarten drucken",

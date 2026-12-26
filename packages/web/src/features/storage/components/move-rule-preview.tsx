@@ -41,7 +41,7 @@ export function MoveRulePreview({
         <ul className="flex flex-wrap items-center gap-1.5">
           {examples.map(({ scanId, card }) => (
             <li key={scanId} title={card.name}>
-              <CardThumbnail image={card.image} />
+              <CardThumbnail image={card.image} previewName={card.name} />
               <span className="sr-only">{card.name}</span>
             </li>
           ))}

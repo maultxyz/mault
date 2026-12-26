@@ -8,6 +8,7 @@ import { MobilePageHeader } from "@/components/mobile-page-header";
 import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
+import { BusinessSplitView } from "@/features/business/components/business-split-view";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
@@ -16,15 +17,18 @@ import {
   collectCardReservations,
   createCardReservationPick,
   releaseCardReservations,
+  reopenCardReservations,
 } from "@/features/card-reservations/api/card-reservations";
 import {
   BusinessListFilters,
   BusinessStatusFilter,
 } from "@/features/business/components/business-status-filter";
 import { CardReservationRequestCard } from "@/features/card-reservations/components/card-reservation-request-card";
+import { CardReservationRequestDetail } from "@/features/card-reservations/components/card-reservation-request-detail";
 import { CardReservationRequestList } from "@/features/card-reservations/components/card-reservation-request-list";
 import { CardReservationRequestSkeleton } from "@/features/card-reservations/components/card-reservation-request-skeleton";
 import { cardReservationBusyKey } from "@/features/card-reservations/lib/card-reservation-busy-key";
+import { useCanOpenShopCatalogs } from "@/features/card-reservations/lib/use-can-open-shop-catalogs";
 import { useCardReservationConfirmText } from "@/features/card-reservations/lib/use-card-reservation-confirm-text";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
@@ -35,6 +39,7 @@ import {
   PICK_ALL_RESERVATIONS_BUSY_KEY,
   pickBatchPath,
   picksPath,
+  SHOP_CATALOGS_PATH,
 } from "@/lib/constants/business";
 import { ListSearchInput } from "@/components/list-search-input";
 import {
@@ -46,6 +51,7 @@ import type {
   CardReservationConfirmation,
   CardReservationRequestSectionProps,
 } from "@/lib/interfaces/card-reservations";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
@@ -63,7 +69,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 function CardReservationRequestSection({
   title,
@@ -97,6 +103,7 @@ export function ReservationsWorkspace() {
   const { orgId, access } = useBusinessAccess();
   const runBusinessAction = useBusinessAction();
   const navigate = useNavigate();
+  const canOpenShopCatalogs = useCanOpenShopCatalogs();
   const confirmText = useCardReservationConfirmText();
   const [view, setView] = useState<CardReservationListView>(CARD_RESERVATION_LIST_VIEWS[0]);
   const [confirmation, setConfirmation] = useState<CardReservationConfirmation>(null);
@@ -127,16 +134,37 @@ export function ReservationsWorkspace() {
       }
     />
   );
-  const emptyTitle = debouncedListSearch || stageFilter
-    ? t("search.noResultsTitle")
-    : t(`reservations.empty.${view}Title`);
-  const emptyDescription = debouncedListSearch
-    ? t("search.noResultsDescription", { query: debouncedListSearch })
-    : stageFilter
-    ? t("filters.noMatchesDescription")
-    : t(`reservations.empty.${view}Description`);
   const groups = groupCardReservationsByRequest(list.data ?? []).filter(
     (group) => !stageFilter || cardReservationGroupStage(group) === stageFilter,
+  );
+  const isFiltered = debouncedListSearch !== "" || stageFilter !== null;
+  const hasNoRequests = !list.isPending && !list.isError && groups.length === 0 && !isFiltered;
+  const noRequestsState = (
+    <EmptyState
+      icon={IconBookmark}
+      title={t(`reservations.empty.${view}Title`)}
+      description={t(`reservations.empty.${view}Description`)}
+      action={
+        view === "active" &&
+        canOpenShopCatalogs && (
+          <Button variant="outline" nativeButton={false} render={<Link to={SHOP_CATALOGS_PATH} />}>
+            {t("reservations.empty.openCatalogs")}
+          </Button>
+        )
+      }
+    />
+  );
+  const noMatchesState = (
+    <EmptyState
+      size="compact"
+      icon={IconBookmark}
+      title={t("search.noResultsTitle")}
+      description={
+        debouncedListSearch
+          ? t("search.noResultsDescription", { query: debouncedListSearch })
+          : t("filters.noMatchesDescription")
+      }
+    />
   );
   const readyGroups = groups.filter((group) => cardReservationGroupStage(group) === "readyForPickup");
   const pullGroups = groups.filter((group) => {
@@ -166,6 +194,10 @@ export function ReservationsWorkspace() {
     onRelease: (target: CardReservationActionTarget) =>
       setConfirmation({ action: "release", target }),
     onCreatePick: (group: CardReservationRequestGroup) => void createPick(group),
+    onReopen:
+      canAct && view === "closed"
+        ? (target: CardReservationActionTarget) => setConfirmation({ action: "reopen", target })
+        : undefined,
   };
 
   async function createPick(group: CardReservationRequestGroup) {
@@ -204,6 +236,25 @@ export function ReservationsWorkspace() {
     if (!confirmation) return;
     const { action, target } = confirmation;
     setBusyKey(cardReservationBusyKey(target));
+    if (action === "reopen") {
+      const reopened = await runBusinessAction(() => reopenCardReservations(target));
+      setBusyKey(null);
+      setConfirmation(null);
+      if (!reopened?.data) return;
+      const { reopenedCount, skippedCount } = reopened.data;
+      const { guestName, requestGuid } = target.group;
+      toast.success(
+        [
+          t("reservations.reopen.done", { count: reopenedCount, name: guestName }),
+          skippedCount > 0 ? t("reservations.reopen.skipped", { count: skippedCount }) : null,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      changeView("active");
+      selectRequest(requestGuid);
+      return;
+    }
     const text = confirmText(confirmation);
     await runBusinessAction<unknown>(
       () =>
@@ -232,8 +283,10 @@ export function ReservationsWorkspace() {
     <CardReservationRequestSkeleton />
   ) : list.isError ? (
     <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void list.refetch()} />
+  ) : hasNoRequests ? (
+    noRequestsState
   ) : groups.length === 0 ? (
-    <EmptyState icon={IconBookmark} title={emptyTitle} description={emptyDescription} />
+    noMatchesState
   ) : view === "active" ? (
     <>
       <CardReservationRequestSection
@@ -328,8 +381,8 @@ export function ReservationsWorkspace() {
 
   const sidebarList = list.isPending ? (
     <SidebarListSkeleton rows={CARD_RESERVATION_LIST_SKELETON_COUNT} />
-  ) : list.isError ? null : groups.length === 0 ? (
-    <EmptyState size="compact" icon={IconBookmark} title={emptyTitle} description={emptyDescription} />
+  ) : list.isError || hasNoRequests ? null : groups.length === 0 ? (
+    noMatchesState
   ) : (
     <div data-tour="reservations-requests" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
       {view === "active" ? (
@@ -358,6 +411,7 @@ export function ReservationsWorkspace() {
           title={t("reservations.lists.closed")}
           groups={groups}
           selectedRequestGuid={selectedGroup?.requestGuid ?? null}
+          showsStage
           onSelect={selectRequest}
         />
       )}
@@ -371,43 +425,32 @@ export function ReservationsWorkspace() {
         description={t("reservations.description")}
         actions={<BusinessTour tour={BUSINESS_RESERVATIONS_TOUR} />}
       />
-      <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
-          {viewSwitch}
-          {listSearchInput}
-          {pickAllButton}
-          {sidebarList}
-        </section>
-        <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
-          <div className="flex flex-col gap-2 px-3 py-2">
-            {access?.isLocked && <BusinessUpgradeCallout />}
-            {list.isError ? (
-              <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void list.refetch()} />
-            ) : selectedGroup ? (
-              <CardReservationRequestCard
-                key={selectedGroup.requestGuid}
-                group={selectedGroup}
-                {...handlers}
-                canAct={handlers.canAct && view === "active"}
-              />
-            ) : (
-              !list.isPending && (
-                <EmptyState
-                  icon={IconBookmark}
-                  title={emptyTitle}
-                  description={
-                    debouncedListSearch
-                      ? emptyDescription
-                      : view === "active"
-                        ? t("reservations.howItWorks")
-                        : t("reservations.empty.closedDescription")
-                  }
-                />
-              )
-            )}
-          </div>
-        </section>
-      </div>
+      <BusinessSplitView
+        list={
+          <>
+            {viewSwitch}
+            {listSearchInput}
+            {pickAllButton}
+            {sidebarList}
+          </>
+        }
+      >
+        {access?.isLocked && <BusinessUpgradeCallout />}
+        {list.isPending ? (
+          <CardReservationRequestSkeleton requests={1} />
+        ) : list.isError ? (
+          <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void list.refetch()} />
+        ) : selectedGroup ? (
+          <CardReservationRequestDetail
+            key={selectedGroup.requestGuid}
+            group={selectedGroup}
+            {...handlers}
+            canAct={handlers.canAct && view === "active"}
+          />
+        ) : hasNoRequests ? (
+          noRequestsState
+        ) : null}
+      </BusinessSplitView>
       {confirmDialog}
     </div>
   );

@@ -1,5 +1,6 @@
 import {
   creditOfferFor,
+  intakeReferenceSearch,
   isBelowBuylistMinimum,
   INTAKE_LOTS_LIST_LIMIT,
   INTAKE_NOTES_MAX_LENGTH,
@@ -14,11 +15,15 @@ import {
   type IntakeCancelInput,
   type IntakeTransferInput,
   type IntakeTransferResult,
+  type BusinessAccess,
+  type IntakeGoneCardPage,
   type IntakeLot,
   type PagedList,
   type IntakeLotCard,
   type IntakeLotDetail,
   type IntakeLotReceipt,
+  type IntakeCreated,
+  type IntakeReopenResult,
   type IntakeLotInput,
   type IntakePayoutMethod,
   INTAKE_LOT_STATUSES,
@@ -99,12 +104,39 @@ import {
   toMoney,
 } from "./shared";
 import { withCardAudit } from "../../lib/audit/card-changes";
+import { afterTransactionCommit } from "../../db/after-commit";
+import { isBusinessWorkflowEnabled } from "../../lib/business-workflow-flag";
+import {
+  intakeHasNothingToMove,
+  openIntakeMoveFailure,
+  openIntakeTargetFailure,
+  pointOpenIntakeAt,
+} from "../../lib/intake-collection-change";
+import {
+  countIntakeGoneCards,
+  loadIntakeGoneCards,
+  unrecordedIntakeCardCount,
+} from "../../lib/intake-gone-cards";
+import type { IntakeGoneCardAccess } from "../../lib/interfaces/intake-gone-cards";
+import { loadIntakeReopenPreview, reopenIntake } from "../../lib/intake-reopen";
+import {
+  announceRestoredCards,
+  keepRemovedCards,
+  rememberDetachedCards,
+} from "../../lib/removed-cards";
 import { takeCardsOutOfPublicLocationsForCollection } from "../../lib/private-inventory";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
   INTAKE_LOT_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/business";
+
+function intakeGoneCardAccess(access: BusinessAccess): IntakeGoneCardAccess {
+  return {
+    canViewCosts: access.canViewCosts,
+    canViewSales: !access.isLocked && (access.canViewCosts || access.canFulfilOrders),
+  };
+}
 
 async function loadIntakeLotDetail(
   tx: Transaction,
@@ -176,6 +208,7 @@ export const intakeRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const pattern = search ? containsLikePattern(search) : null;
+      const reference = search ? intakeReferenceSearch(search) : null;
       const live = and(
         eq(intakeLots.isDeleted, false),
         status ? eq(intakeLots.status, status) : undefined,
@@ -184,6 +217,7 @@ export const intakeRoute = new Hono<AppEnv>()
               ilike(intakeLots.customerName, pattern),
               ilike(intakeLots.customerContact, pattern),
               ilike(intakeLots.notes, pattern),
+              reference ? sql`${intakeLots.guid}::text LIKE ${`${reference}%`}` : undefined,
             )
           : undefined,
       );
@@ -245,8 +279,14 @@ export const intakeRoute = new Hono<AppEnv>()
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       const orgId = c.get("orgId");
+      const creationLimitMessage = validNew ? await collectionCreationLimitMessage(tx, orgId) : null;
+      if (creationLimitMessage) return { success: false, message: creationLimitMessage };
       const collection = validNew
-        ? await createIntakeCollection(tx, orgId, customerName, newCollection!)
+        ? await createIntakeCollection(tx, orgId, customerName, {
+            gameGuid: newCollection!.gameGuid,
+            lang: newCollection!.lang,
+            name: cleanText(newCollection!.name, SET_NAME_MAX_LENGTH),
+          })
         : await tx.query.collections.findFirst({
             where: (t, { eq, and }) =>
               and(
@@ -254,7 +294,7 @@ export const intakeRoute = new Hono<AppEnv>()
                 eq(t.orgId, orgId),
                 eq(t.isDeleted, false),
               ),
-            columns: { id: true, name: true },
+            columns: { id: true, guid: true, name: true },
           });
       if (!collection) {
         return notFound(validNew ? "Game not found." : "Collection not found.");
@@ -307,27 +347,29 @@ export const intakeRoute = new Hono<AppEnv>()
         details: { lotGuid: created.guid, collectionName: collection.name },
       });
       createdCollection = validNew;
-      return { success: true, data: { guid: created.guid } };
+      const data: IntakeCreated = { guid: created.guid!, collectionGuid: collection.guid! };
+      return { success: true, data };
     });
     if (createdCollection && response.status === 200) {
       emitToOrg(c.get("orgId"), "collections_changed", {});
     }
     return response;
   })
-  .get("/intake/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access, audit) => {
+  .get("/intake/:guid", requireAuth, requireOrg, async (c) => {
+    const canReopenIntakes = await isBusinessWorkflowEnabled(c);
+    return businessQuery(c, async (tx, access) => {
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
-      const data: IntakeLotDetail = await loadIntakeLotDetail(
-        tx,
-        orgId,
-        row,
-        access.canViewCosts,
-      );
+      const data: IntakeLotDetail = {
+        ...(await loadIntakeLotDetail(tx, orgId, row, access.canViewCosts)),
+        ...(canReopenIntakes && row.status === "cancelled" && access.canAcceptIntake
+          ? { reopen: await loadIntakeReopenPreview(tx, orgId, row) }
+          : {}),
+      };
       return { success: true, data };
-    }),
-  )
+    });
+  })
   .get("/intake/:guid/cards", requireAuth, requireOrg, (c) => {
     const params = parsePageParams(c);
     return businessQuery(c, async (tx, access, audit) => {
@@ -359,6 +401,32 @@ export const intakeRoute = new Hono<AppEnv>()
       return { success: true, data };
     });
   })
+  .get("/intake/:guid/gone-cards", requireAuth, requireOrg, (c) => {
+    const params = parsePageParams(c);
+    return businessQuery(c, async (tx, access) => {
+      const orgId = c.get("orgId");
+      const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
+      if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
+      const total = await countIntakeGoneCards(tx, orgId, row.id);
+      const { cardCount } = await loadIntakeLotCardCounts(tx, row);
+      const pageCount = Math.max(Math.ceil(total / params.pageSize), 1);
+      const page = Math.min(params.page ?? 1, pageCount);
+      const data: IntakeGoneCardPage = {
+        items:
+          total === 0
+            ? []
+            : await loadIntakeGoneCards(tx, orgId, row.id, intakeGoneCardAccess(access), {
+                limit: params.pageSize,
+                offset: (page - 1) * params.pageSize,
+              }),
+        total,
+        page,
+        pageSize: params.pageSize,
+        unrecordedCount: unrecordedIntakeCardCount(row, cardCount, total),
+      };
+      return { success: true, data };
+    });
+  })
   .get("/intake/:guid/receipt", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
@@ -375,6 +443,9 @@ export const intakeRoute = new Hono<AppEnv>()
       const data: IntakeLotReceipt = {
         ...(await loadIntakeLotDetail(tx, orgId, row, access.canViewCosts)),
         cards: access.canViewCosts ? shownCards : shownCards.map(hideIntakeCardCosts),
+        ...(row.status === "accepted"
+          ? { goneCards: await loadIntakeGoneCards(tx, orgId, row.id, intakeGoneCardAccess(access)) }
+          : {}),
       };
       return { success: true, data };
     }),
@@ -529,6 +600,7 @@ export const intakeRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Choose a collection." }, 400);
     }
     const transfersInBackground = await runsLargeBulkActionsInBackground(c);
+    const canChangeOpenIntakes = await isBusinessWorkflowEnabled(c);
     const jobs = new BulkJobStarter();
     let committed = false;
     let sourceGuid: string | null = null;
@@ -538,9 +610,13 @@ export const intakeRoute = new Hono<AppEnv>()
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
-      if (row.status !== "accepted") {
+      const isOpenIntake = row.status === "open" && canChangeOpenIntakes;
+      if (row.status !== "accepted" && !isOpenIntake) {
         return { success: false, message: "Finish the intake before moving its cards." };
       }
+      if (isOpenIntake && access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      const openIntakeFailure = isOpenIntake ? await openIntakeMoveFailure(tx, orgId, row) : null;
+      if (openIntakeFailure) return { success: false, message: openIntakeFailure };
       const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, ["intakeTransfer"]);
       if (runningJob) {
         if (runningJob.plan.kind !== "intakeTransfer") return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -586,12 +662,15 @@ export const intakeRoute = new Hono<AppEnv>()
             eq(collections.orgId, orgId),
             eq(collections.isDeleted, false),
           ),
-          columns: { id: true, guid: true, gameId: true, name: true },
+          columns: { id: true, guid: true, gameId: true, name: true, sortsByGame: true },
         });
         if (!found || found.id === source.id) {
           return notFound("Collection not found.");
         }
-        if (found.gameId !== source.gameId) {
+        const targetFailure = isOpenIntake ? await openIntakeTargetFailure(tx, row, found) : null;
+        if (targetFailure) return { success: false, message: targetFailure };
+        const canChangeGame = isOpenIntake && (await intakeHasNothingToMove(tx, row));
+        if (found.gameId !== source.gameId && !canChangeGame) {
           return {
             success: false,
             message: "Choose a collection for the same game.",
@@ -604,7 +683,7 @@ export const intakeRoute = new Hono<AppEnv>()
         eq(collectionCards.collectionId, source.id),
         eq(collectionCards.orgId, orgId),
       )!;
-      const deleteSource = body.deleteSource === true && row.ownsCollection;
+      const deleteSource = (isOpenIntake || body.deleteSource === true) && row.ownsCollection;
       if (transfersInBackground) {
         const cardIds = await tx
           .select({ id: collectionCards.id })
@@ -612,6 +691,9 @@ export const intakeRoute = new Hono<AppEnv>()
           .where(transferredCardsWhere)
           .orderBy(collectionCards.id);
         if (isLargeBulkAction(cardIds.length)) {
+          if (isOpenIntake) {
+            await pointOpenIntakeAt(tx, orgId, row, { id: target.id, guid: target.guid!, isNew: !!newName });
+          }
           const queuedJob = await jobs.queue(tx, c, {
             subjectGuid: row.guid!,
             subjectName: row.customerName,
@@ -626,6 +708,7 @@ export const intakeRoute = new Hono<AppEnv>()
               targetCollectionGuid: target.guid!,
               ownsCollection: row.ownsCollection,
               deleteSource,
+              ...(isOpenIntake ? { changesOpenIntake: true } : {}),
               items: cardIds.map((card) => card.id),
             },
           });
@@ -664,6 +747,9 @@ export const intakeRoute = new Hono<AppEnv>()
             ),
           );
       }
+      if (isOpenIntake) {
+        await pointOpenIntakeAt(tx, orgId, row, { id: target!.id, guid: target!.guid!, isNew: !!newName });
+      }
       if (deleteSource) {
         await retireIntakeCollection(tx, orgId, source.id);
       }
@@ -672,7 +758,7 @@ export const intakeRoute = new Hono<AppEnv>()
         columns: { isDeleted: true },
       });
       await logActivity(audit, {
-        action: "intake.transferred",
+        action: isOpenIntake ? "intake.collectionChanged" : "intake.transferred",
         summary: row.customerName,
         details: {
           lotGuid: row.guid,
@@ -755,6 +841,12 @@ export const intakeRoute = new Hono<AppEnv>()
       const now = new Date();
       let removedCount = 0;
       if (removeCards) {
+        await keepRemovedCards(
+          tx,
+          audit,
+          { entityType: "intakeLot", entityId: sql`${String(row.id)}` },
+          sql`cc.intake_lot_id = ${row.id}`,
+        );
         const deleted = await tx
           .delete(collectionCards)
           .where(lotCardsWhere)
@@ -770,10 +862,16 @@ export const intakeRoute = new Hono<AppEnv>()
           scanIds: deleted.map((d) => d.guid!),
         };
       } else {
-        await tx
+        const detached = await tx
           .update(collectionCards)
           .set({ intakeLotId: null, updatedAt: now })
-          .where(lotCardsWhere);
+          .where(lotCardsWhere)
+          .returning({ id: collectionCards.id });
+        await rememberDetachedCards(
+          audit,
+          { entityType: "intakeLot", entityId: row.id },
+          detached.map((card) => card.id),
+        );
       }
       if (row.ownsCollection) {
         await retireIntakeCollection(tx, orgId, row.collectionId);
@@ -810,6 +908,22 @@ export const intakeRoute = new Hono<AppEnv>()
       });
     }
     return response;
+  })
+  .post("/intake/:guid/reopen", requireAuth, requireOrg, async (c) => {
+    if (!(await isBusinessWorkflowEnabled(c))) return c.json(notFound(INTAKE_LOT_NOT_FOUND_MESSAGE));
+    return businessQuery(c, async (tx, access, audit) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
+      const orgId = c.get("orgId");
+      const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
+      if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
+      const result = await reopenIntake(tx, audit, row);
+      if (result.status === "failed") return { success: false, message: result.message };
+      announceRestoredCards(tx, orgId, result.restoredCards);
+      afterTransactionCommit(tx, () => emitToOrg(orgId, "collections_changed", {}));
+      const data: IntakeReopenResult = { restoredCardCount: result.restoredCardCount };
+      return { success: true, data };
+    });
   })
   .delete("/intake/:guid", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {

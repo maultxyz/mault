@@ -1606,6 +1606,10 @@
       "collectionMatchLanguages": {
         "name": "Sprachen für die Erkennung wählen",
         "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."
+      },
+      "businessWorkflow": {
+        "name": "Ablauf für An- und Verkauf",
+        "description": "Fügt die Seite Angebote hinzu, die zeigt, was auf jedem Marktplatz bereit, angeboten oder zu entfernen ist, dazu die zusätzlichen Zahlen in der Übersicht von An- und Verkauf und die Anzahl wartender Karten je Schritt. Außerdem lassen sich stornierte Wareneingänge sowie abgeschlossene Picks und Reservierungen wieder öffnen, die Sammlung eines offenen Wareneingangs ändern, alle gelisteten Karten an einem Ort sehen und Dateien für Preisänderungen herunterladen."
       }
     }
   },

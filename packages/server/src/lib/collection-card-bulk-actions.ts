@@ -32,6 +32,7 @@ import { marketplaceListedTagsSql } from "./marketplace-listings";
 import { priceUnpricedCardsSoon } from "./new-card-pricing";
 import { takeCardsOutOfPublicLocationsForCollection } from "./private-inventory";
 import { hydrateSavedCards, savedCardCatalogKeys, slimSavedCardSnapshots } from "./saved-cards";
+import { keepCardsLeavingIntakes } from "./removed-cards";
 import { deleteScanImages } from "./scan-images";
 import { setScansCorrected } from "./scan-stats";
 import { emitCollectionCardsChanged, emitToSession } from "./session-stream";
@@ -272,8 +273,10 @@ export async function acceptCardsReview(
 
 export async function removeCards(
   tx: Transaction,
+  audit: AuditRecorder,
   input: { orgId: string; collectionGuid: string; scanIds: string[] },
 ): Promise<{ removedCount: number; afterCommit: AfterBulkJobCommit }> {
+  await keepCardsLeavingIntakes(tx, audit, sql`cc.guid = ANY(${uuidArraySql(input.scanIds)})`);
   const deleted = await tx
     .delete(collectionCards)
     .where(scanIdsWhere(input.orgId, input.scanIds))
@@ -376,7 +379,7 @@ async function runCollectionCardsChunk(
       ).afterCommit;
     }
     case "remove":
-      return (await removeCards(tx, { orgId, collectionGuid, scanIds })).afterCommit;
+      return (await removeCards(tx, audit, { orgId, collectionGuid, scanIds })).afterCommit;
   }
 }
 

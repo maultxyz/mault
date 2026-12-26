@@ -23,6 +23,7 @@ import { IntakeLotList } from "@/features/business/components/intake-lot-list";
 import { UnmovedBuysCallout } from "@/features/business/components/unmoved-buys-callout";
 import { ListSearchInput } from "@/components/list-search-input";
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
+import { BusinessSplitView } from "@/features/business/components/business-split-view";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useServerPagedList } from "@/hooks/use-server-paged-list";
@@ -154,8 +155,15 @@ export default function IntakePage() {
   }, [selectedGuid, setSearchParams]);
 
   const createDialog = (
-    <BuyStartDialog open={createOpen} onOpenChange={setCreateOpen} />
+    <BuyStartDialog open={createOpen} onOpenChange={setCreateOpen} onStarted={select} />
   );
+  const newIntakeButton = (
+    <Button disabled={access?.isLocked} onClick={() => setCreateOpen(true)}>
+      <IconPlus />
+      {t("intake.new")}
+    </Button>
+  );
+  const hasNoIntakes = lots.length === 0 && !debouncedListSearch && statusFilter === null;
 
   if (isMobile) {
     if (isGridReviewing) {
@@ -193,7 +201,7 @@ export default function IntakePage() {
               MOBILE_NAV_SCROLL_PADDING_CLASS,
             )}
           >
-            <div className="flex flex-1 flex-col gap-4 md:gap-2">
+            <div className="flex flex-1 flex-col gap-4">
               {access?.isLocked && <BusinessUpgradeCallout />}
               <IntakeLotDetail
                 key={selectedGuid}
@@ -255,8 +263,8 @@ export default function IntakePage() {
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
             {access?.isLocked && <BusinessUpgradeCallout />}
-            <UnmovedBuysCallout />
             {listSearchInput}
+            <UnmovedBuysCallout />
             <IntakeLotList
               lots={lots}
               pagination={pagination}
@@ -265,6 +273,7 @@ export default function IntakePage() {
               onSelect={select}
               search={debouncedListSearch}
               isFiltered={statusFilter !== null}
+              emptyAction={newIntakeButton}
             />
           </div>
         </div>
@@ -284,6 +293,7 @@ export default function IntakePage() {
         onClose={closeCard}
       />
     ) : null;
+  const showsCardPage = !!intakeCardDetail && detailViewMode === "page";
 
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
@@ -304,41 +314,41 @@ export default function IntakePage() {
           </>
         }
       />
-      <div className="grid flex-1 min-h-0 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
-          <UnmovedBuysCallout />
-          {listSearchInput}
-          <IntakeLotList
-            lots={lots}
-            pagination={pagination}
-            selectedGuid={selectedGuid}
-            isLoading={isLoading}
-            onSelect={select}
-            search={debouncedListSearch}
-            isFiltered={statusFilter !== null}
-          />
-        </section>
-        {intakeCardDetail && detailViewMode === "page" ? (
-          <section className="col-span-8 flex min-h-0 flex-col overflow-hidden lg:col-span-9">
-            {intakeCardDetail}
-          </section>
-        ) : isGridReviewing ? (
-          <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
-            <ReviewGrid
-              cards={reviewGridPage.data?.cards ?? []}
-              total={reviewGridPage.data?.total ?? 0}
-              loadReviewCardPage={loadIntakeReviewCardPage}
-              isLoading={reviewGridPage.isPending}
-              isError={reviewGridPage.isError}
-              onOpenOneByOne={(card) => {
-                setReviewLayout("single");
-                openCard(card.scanId, true);
-              }}
-              onClose={closeCard}
+      <BusinessSplitView
+        detailClassName={showsCardPage || isGridReviewing ? "gap-0 p-0" : undefined}
+        list={
+          <>
+            {listSearchInput}
+            <UnmovedBuysCallout />
+            <IntakeLotList
+              lots={lots}
+              pagination={pagination}
+              selectedGuid={selectedGuid}
+              isLoading={isLoading}
+              onSelect={select}
+              search={debouncedListSearch}
+              isFiltered={statusFilter !== null}
             />
-          </section>
+          </>
+        }
+      >
+        {showsCardPage ? (
+          intakeCardDetail
+        ) : isGridReviewing ? (
+          <ReviewGrid
+            cards={reviewGridPage.data?.cards ?? []}
+            total={reviewGridPage.data?.total ?? 0}
+            loadReviewCardPage={loadIntakeReviewCardPage}
+            isLoading={reviewGridPage.isPending}
+            isError={reviewGridPage.isError}
+            onOpenOneByOne={(card) => {
+              setReviewLayout("single");
+              openCard(card.scanId, true);
+            }}
+            onClose={closeCard}
+          />
         ) : (
-          <section className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9">
+          <>
             {access?.isLocked && <BusinessUpgradeCallout />}
             {selectedGuid ? (
               <IntakeLotDetail
@@ -355,6 +365,13 @@ export default function IntakePage() {
                   message={t("errors.loadFailed")}
                   onRetry={refetch}
                 />
+              ) : hasNoIntakes ? (
+                <EmptyState
+                  icon={IconCash}
+                  title={t("intake.emptyTitle")}
+                  description={t("intake.emptyDescription")}
+                  action={newIntakeButton}
+                />
               ) : (
                 <EmptyState
                   icon={IconCash}
@@ -363,9 +380,9 @@ export default function IntakePage() {
                 />
               ))
             )}
-          </section>
+          </>
         )}
-      </div>
+      </BusinessSplitView>
       {detailViewMode !== "page" && (
         <CardDetailOverlay
           mode={detailViewMode}

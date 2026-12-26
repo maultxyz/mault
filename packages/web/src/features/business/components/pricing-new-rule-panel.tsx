@@ -8,10 +8,11 @@ export function PricingNewRulePanel({ ruleDrafts, onAdded }: PricingNewRulePanel
   const { t } = useTranslation("business");
   return (
     <PricingPanel
+      isBoxed={false}
       heading={t("pricingRules.editor.newTitle")}
       description={t("pricingRules.editor.templatesDescription")}
     >
-      <ul className="grid gap-2 border-t pt-4 lg:grid-cols-2">
+      <ul className="grid gap-2 lg:grid-cols-2">
         {PRICING_RULE_TEMPLATES.map((template) => {
           const TemplateIcon = PRICING_RULE_TEMPLATE_ICONS[template.key];
           const isScratch = template.key === "scratch";

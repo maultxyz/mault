@@ -197,19 +197,19 @@
       },
       "sales": {
         "title": "Letzte 30 Tage",
-        "content": "Was du verkauft hast, mit Umsatz und Gewinn und einem Diagramm pro Tag."
+        "content": "Was du verkauft hast, mit Umsatz und Gewinn im Vergleich zu den 30 Tagen davor, einem Diagramm pro Tag, deinen Verkaufskanälen und den letzten Verkäufen."
       },
       "stock": {
         "title": "Dein Bestand",
-        "content": "Was deine Karten jetzt wert sind, welchen Gewinn du zu deinen Preisen machen würdest und wie viele bereit zum Einstellen oder schon eingestellt sind."
-      },
-      "views": {
-        "title": "Team und Genauigkeit",
-        "content": "Wechsle den Tab, um zu sehen, was jedes Teammitglied erledigt hat und wie genau deine Scans sind."
+        "content": "Was deine Karten jetzt wert sind, welchen Gewinn du zu deinen Preisen machen würdest, welche Karten schon lange liegen und wo sie eingestellt sind."
       },
       "nav": {
         "title": "Immer nur einen Klick entfernt",
         "content": "Die Seiten von An- & Verkauf findest du auch in der Seitenleiste, so kannst du von überall zwischen ihnen wechseln."
+      },
+      "flow": {
+        "title": "Die fünf Schritte",
+        "content": "Jede Karte geht vom Wareneingang über Preise, Angebote und Bestellungen bis zu den Berichten. Jeder Schritt zeigt, was dort wartet. Klicke darauf, um ihn zu öffnen."
       }
     },
     "buys": {
@@ -241,6 +241,10 @@
       "performance": {
         "title": "Wie sich der Wareneingang lohnt",
         "content": "Bei abgeschlossenen Wareneingängen siehst du, was die Karten bisher eingebracht haben, verglichen mit dem, was du bezahlt hast."
+      },
+      "nextStep": {
+        "title": "Wie es weitergeht",
+        "content": "Hier steht immer der nächste Schritt: Karten scannen, prüfen und abschließen, danach das Gekaufte bepreisen, etikettieren und anbieten."
       }
     },
     "picks": {
@@ -259,7 +263,7 @@
       },
       "views": {
         "title": "So pickst du",
-        "content": "Die Anleitung zeigt die nächste Karte. Vergrößere sie, um einzeln vorzugehen, oder blende sie aus, um nur die Liste zu sehen. Öffne eine Box über ihre Überschrift, um alles darin zu sehen, und teile die Karten am Ende nach Bestellung auf."
+        "content": "Die nächste Karte steht immer oben, mit ihrem Platz. Über die Schaltflächen darüber gehst du Karte für Karte vor oder siehst nur die Liste. Öffne eine Box über ihre Überschrift, um alles darin zu sehen, und teile die Karten am Ende nach Bestellung auf."
       },
       "phone": {
         "title": "Auf dem Handy picken",
@@ -282,11 +286,11 @@
       },
       "stages": {
         "title": "Wo jede Anfrage steht",
-        "content": "Anfragen sind nach Stand gruppiert: abholbereit, zu holen, wird kommissioniert und in der Reihe hinter einem anderen Kunden."
+        "content": "Anfragen sind nach Stand gruppiert: abholbereit, zu holen, wird gepickt und in der Reihe hinter einem anderen Kunden."
       },
       "createPick": {
         "title": "Karten holen",
-        "content": "Erstelle eine Pickliste, um reservierte Karten aus deinem Bestand zu holen. Wenn der Pick abgeschlossen ist, sind die Karten abholbereit."
+        "content": "Erstelle einen Pick, um reservierte Karten aus deinem Bestand zu holen. Wenn der Pick abgeschlossen ist, sind die Karten abholbereit."
       },
       "actions": {
         "title": "Übergeben oder freigeben",
@@ -320,11 +324,11 @@
       "triggerTooltip": "So funktioniert der Verkaufsbericht",
       "welcome": {
         "title": "Deine Verkäufe",
-        "content": "Jede Karte, die du über einen Pick oder eine Reservierung verkaufst, erscheint hier."
+        "content": "Jede Karte, die du über einen Pick, eine Reservierung oder einen Tausch verkaufst, erscheint hier. Team und Stichproben sind die anderen beiden Berichte."
       },
       "filters": {
         "title": "Zeitraum wählen",
-        "content": "Wähle die Tage für den Bericht. Öffnest du die Verkäufe aus einem Wareneingang, zeigt der Bericht nur Karten aus diesem Wareneingang."
+        "content": "Wähle die letzten 7, 30 oder 90 Tage, alle Verkäufe oder Eigene für deine eigenen Daten. Öffnest du die Verkäufe aus einem Wareneingang, zeigt der Bericht nur Karten aus diesem Wareneingang."
       },
       "totals": {
         "title": "Summen",
@@ -332,7 +336,7 @@
       },
       "table": {
         "title": "Jeder Verkauf",
-        "content": "Jede Zeile ist eine verkaufte Karte mit ihrem Preis und, falls bekannt, ihrem Einkaufspreis."
+        "content": "Jede Zeile ist eine verkaufte Karte mit ihrem Preis und, falls bekannt, ihrem Einkaufspreis. Links führen dich zum Wareneingang, aus dem sie kam, und zum Pick, mit dem sie rausging."
       },
       "export": {
         "title": "Exportieren",
@@ -371,7 +375,7 @@
       }
     },
     "pricingRules": {
-      "triggerTooltip": "So funktionieren Preisregeln",
+      "triggerTooltip": "So funktionieren die Preise",
       "welcome": {
         "title": "Preisregeln bestimmen deine Preise",
         "content": "Jede Regel wählt bestimmte Karten aus und legt fest, wie sie bepreist werden. Mault setzt damit den Verkaufspreis jeder Karte in deinem Bestand."
@@ -382,7 +386,7 @@
       },
       "controls": {
         "title": "Schalten, sortieren und bearbeiten",
-        "content": "Mit dem Schalter aktivierst oder deaktivierst du eine Regel, mit den Pfeilen verschiebst du sie nach oben oder unten, und mit dem Stift öffnest du sie im Editor."
+        "content": "Mit dem Schalter aktivierst oder deaktivierst du eine Regel, mit den Pfeilen verschiebst du sie nach oben oder unten. Öffne eine Regel, um zu ändern, wie sie Karten bepreist."
       },
       "everythingElse": {
         "title": "Alles andere",
@@ -394,11 +398,15 @@
       },
       "autoReprice": {
         "title": "Automatisch neu bepreisen",
-        "content": "Wenn das aktiv ist, laufen deine Regeln nach dem nächtlichen Preisupdate über den ganzen Bestand. Jede Preisänderung erscheint unter An- & Verkauf im Tab Preise."
+        "content": "Wenn das aktiv ist, laufen deine Regeln nach dem nächtlichen Preisupdate über den ganzen Bestand. Jede Änderung steht unter Preisänderungen."
       },
       "reprice": {
         "title": "Jetzt neu bepreisen",
         "content": "Wende deine Regeln sofort auf den ganzen Bestand an. Du siehst die Änderungen, bevor etwas aktualisiert wird. Speichere vorher deine Änderungen."
+      },
+      "review": {
+        "title": "Hier entscheidest du zuerst",
+        "content": "Karten, die du dir ansehen solltest: große Preissprünge, Änderungen, die auf Genehmigung warten, Karten ohne Preis und Preise, die an einen Marktplatz gesendet werden müssen."
       }
     },
     "pricingRuleEditor": {

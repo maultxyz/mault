@@ -1606,6 +1606,10 @@
       "collectionMatchLanguages": {
         "name": "Choisir les langues à reconnaître",
         "description": "Une collection avec Reconnaître les cartes dans toutes les langues activé peut être limitée aux langues choisies, par exemple l'anglais et le japonais. Le choix se trouve dans les paramètres de la collection et dans les options de scan, et les scans ne reconnaissent jamais une impression dans une autre langue."
+      },
+      "businessWorkflow": {
+        "name": "Parcours d'achat et de vente",
+        "description": "Ajoute la page Mise en vente, qui montre ce qui est prêt, en vente ou à retirer sur chaque place de marché, ainsi que les chiffres supplémentaires de l'aperçu Achats et ventes et le nombre de cartes en attente à chaque étape. Permet aussi de rouvrir les entrées de stock annulées et les prélèvements et réservations clôturés, de changer la collection d'une entrée ouverte, de voir toutes les cartes en vente au même endroit et de télécharger des fichiers de mise à jour des prix."
       }
     }
   },

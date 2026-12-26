@@ -93,16 +93,19 @@ function attentionSql(
   };
 }
 
-export async function loadPricingAttentionCounts(tx: Transaction, orgId: string): Promise<PricingAttentionCounts> {
+export async function loadPricingAttentionCounts<View extends PricingAttentionView>(
+  tx: Transaction,
+  orgId: string,
+  views: readonly View[],
+): Promise<Pick<PricingAttentionCounts, View>> {
   const pricing = await loadOrgPricing(tx, orgId);
   const config = await loadSellPriceConfig(tx, orgId);
-  const countSql = (view: PricingAttentionView) =>
-    sql`(SELECT count(*)::int ${attentionSql(view, orgId, pricing, config).from})`;
-  const result = await tx.execute<{ held: number; at_limit: number; no_price: number }>(sql`
-    SELECT ${countSql("held")} AS held, ${countSql("atLimit")} AS at_limit, ${countSql("noPrice")} AS no_price
-  `);
-  const row = result.rows[0]!;
-  return { held: row.held, atLimit: row.at_limit, noPrice: row.no_price };
+  const counts = views.map(
+    (view) =>
+      sql`(SELECT count(*)::int ${attentionSql(view, orgId, pricing, config).from}) AS ${sql.identifier(view)}`,
+  );
+  const result = await tx.execute<PricingAttentionCounts>(sql`SELECT ${sql.join(counts, sql`, `)}`);
+  return result.rows[0]!;
 }
 
 export async function loadPricingAttentionPage(

@@ -1,4 +1,4 @@
-import { ListSearchInput } from "@/components/list-search-input";
+import { Callout } from "@/components/callout";
 import {
   Select,
   SelectContent,
@@ -14,32 +14,40 @@ import { formatDateTime } from "@/features/business/lib/format";
 import { pricingReviewPagination } from "@/features/business/lib/pricing-review-pagination";
 import { ACTIVITY_ALL_FILTER } from "@/lib/constants/business";
 import {
-  BUSINESS_LIST_SEARCH_MAX_LENGTH,
   CARD_PRICE_CHANGE_SOURCES,
   FALLBACK_PRICING_RULE_ID,
   type CardPriceChangeSource,
   type CardSellPriceChange,
 } from "@magic-vault/shared";
-import { IconHistory } from "@tabler/icons-react";
+import { IconHistory, IconLock } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function PricingReviewHistory() {
   const { t } = useTranslation("business");
-  const { orgId } = useBusinessAccess();
+  const { orgId, access } = useBusinessAccess();
+  const canView = access?.canViewActivity ?? false;
   const [page, setPage] = useState(1);
   const [source, setSource] = useState<CardPriceChangeSource | null>(null);
   const [search, setSearch] = useState("");
   const { alert: unseenAutoReprice, markSeen } = useAutoRepriceAlert();
   const { data, isError, refetch } = useQuery({
     ...priceChangesQueryOptions(orgId, page, source, search.trim()),
-    enabled: !!orgId,
+    enabled: !!orgId && canView,
   });
 
   useEffect(() => {
     if (unseenAutoReprice) markSeen(unseenAutoReprice);
   }, [unseenAutoReprice, markSeen]);
+
+  if (access && !canView) {
+    return (
+      <Callout variant="info" icon={IconLock}>
+        {t("reports.staff.noAccess")}
+      </Callout>
+    );
+  }
 
   const reasonOf = (change: CardSellPriceChange) =>
     [
@@ -53,39 +61,35 @@ export function PricingReviewHistory() {
     <PricingReviewList
       heading={t("pricingWorkspace.views.history")}
       description={t("reports.pricing.description")}
-      toolbar={
-        <>
-          <ListSearchInput
-            value={search}
-            onChange={(value) => {
-              setSearch(value);
-              setPage(1);
-            }}
-            placeholder={t("reports.pricing.searchPlaceholder")}
-            maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
-          />
-          <Select
-            value={source ?? ACTIVITY_ALL_FILTER}
-            onValueChange={(value) => {
-              setSource(CARD_PRICE_CHANGE_SOURCES.find((option) => option === value) ?? null);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="w-52" aria-label={t("reports.pricing.filterSource")}>
-              <SelectValue>
-                {source ? t(`reports.pricing.sources.${source}`) : t("reports.pricing.allSources")}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ACTIVITY_ALL_FILTER}>{t("reports.pricing.allSources")}</SelectItem>
-              {CARD_PRICE_CHANGE_SOURCES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {t(`reports.pricing.sources.${option}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </>
+      count={data?.total}
+      search={search}
+      onSearch={(value) => {
+        setSearch(value);
+        setPage(1);
+      }}
+      isFiltered={source !== null}
+      filter={
+        <Select
+          value={source ?? ACTIVITY_ALL_FILTER}
+          onValueChange={(value) => {
+            setSource(CARD_PRICE_CHANGE_SOURCES.find((option) => option === value) ?? null);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="w-52 max-md:w-full" aria-label={t("reports.pricing.filterSource")}>
+            <SelectValue>
+              {source ? t(`reports.pricing.sources.${source}`) : t("reports.pricing.allSources")}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ACTIVITY_ALL_FILTER}>{t("reports.pricing.allSources")}</SelectItem>
+            {CARD_PRICE_CHANGE_SOURCES.map((option) => (
+              <SelectItem key={option} value={option}>
+                {t(`reports.pricing.sources.${option}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       }
       previousLabel={t("reports.pricing.columns.oldPrice")}
       nextLabel={t("reports.pricing.columns.newPrice")}

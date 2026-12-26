@@ -94,7 +94,7 @@
       "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht; lass alles, was deine Datei nicht hat, auf \"Nicht in dieser Datei\".",
       "review": "Prüfe, wie die Zeilen zu Bestellungen werden, und erstelle dann den Pick."
     },
-    "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+    "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > An- & Verkauf zu erlauben.",
     "source": {
       "dropTitle": "CSV-Datei hier ablegen",
       "dropHint": "oder klicken, um eine Datei auszuwählen",
@@ -182,7 +182,9 @@
       "next": "Weiter",
       "create_one": "Pick erstellen",
       "create_other": "{{count}} Picks erstellen"
-    }
+    },
+    "descriptionWithManapool": "Mach aus einem Export von TCGplayer, Shopify oder Mana Pool, einer beliebigen CSV mit einer Spalte für Kartennamen oder einer einfachen Kartenliste einen Pick.",
+    "manapoolHint": "Exportiere deine Bestellungen von Mana Pool als CSV und füge die Datei hier hinzu. Prüfe die Spalten einmal und speichere das Layout, damit die nächste Datei von selbst passt."
   },
   "lookingForFieldHints": {
     "name": "Die Karte, die du suchst.",

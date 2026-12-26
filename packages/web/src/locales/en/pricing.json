@@ -352,6 +352,10 @@
       "webhooks": {
         "title": "Webhooks",
         "description": "Get notified when cards are scanned or stored, or a sorter needs attention."
+      },
+      "marketplaceOverview": {
+        "title": "Marketplaces page",
+        "description": "See what is ready to list, listed and still to take down on every marketplace."
       }
     }
   },

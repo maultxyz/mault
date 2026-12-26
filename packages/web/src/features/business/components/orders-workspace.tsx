@@ -1,5 +1,7 @@
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
+import { BusinessSplitView } from "@/features/business/components/business-split-view";
+import { OrderDetailSkeleton } from "@/features/business/components/order-detail-skeleton";
 import { ManapoolOrderImportButton } from "@/features/integrations/components/manapool-order-import-button";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -29,7 +31,7 @@ import {
   type FulfilmentOrderListFilter,
   type FulfilmentOrder,
 } from "@magic-vault/shared";
-import { BusinessListFilters, BusinessStatusFilter } from "@/features/business/components/business-status-filter";
+import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
 import { useRef, useState } from "react";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import {
@@ -84,30 +86,45 @@ export function OrdersWorkspace() {
     statusFilter ?? "",
     showsOnlyMine ? FULFILMENT_ORDER_ASSIGNED_TO_ME : "",
   );
-  const listSearchInput = (
-    <>
-      <BusinessListFilters
-        search={
-          <ListSearchInput
-            value={listSearch}
-            onChange={setListSearch}
-            placeholder={t("search.picksPlaceholder")}
-            maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
-          />
-        }
-        filter={
-          <BusinessStatusFilter<FulfilmentOrderListFilter>
-            statuses={FULFILMENT_ORDER_LIST_FILTERS}
-            value={statusFilter}
-            onChange={setStatusFilter}
-            labelOf={(status) => t(`status.${status}`)}
-          />
-        }
+  const isFiltered = statusFilter !== null || showsOnlyMine;
+  const hasNoPicks =
+    !isLoading && !isError && orders.length === 0 && !debouncedListSearch && !isFiltered;
+  const canCreatePick = !access?.isLocked && !!access?.canFulfilOrders;
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <div className="min-w-26 flex-1">
+        <ListSearchInput
+          value={listSearch}
+          onChange={setListSearch}
+          placeholder={t("search.picksPlaceholder")}
+          maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
+        />
+      </div>
+      <BusinessStatusFilter<FulfilmentOrderListFilter>
+        statuses={FULFILMENT_ORDER_LIST_FILTERS}
+        value={statusFilter}
+        onChange={setStatusFilter}
+        labelOf={(status) => t(`status.${status}`)}
       />
       {tracksPickAssignment && (
         <AssignedToMeToggle checked={onlyAssignedToMe} onCheckedChange={setOnlyAssignedToMe} />
       )}
-    </>
+    </div>
+  );
+  const emptyState = (
+    <EmptyState
+      icon={IconTruckDelivery}
+      title={t("orders.emptyTitle")}
+      description={t("orders.emptyDescription")}
+      action={
+        canCreatePick && (
+          <Button variant="outline" nativeButton={false} render={<Link to={PICK_IMPORT_PATH} />}>
+            <IconFileImport />
+            {t("orders.importButton")}
+          </Button>
+        )
+      }
+    />
   );
   const selectedGuid = isMobile
     ? (selectedParam ?? undefined)
@@ -202,7 +219,7 @@ export function OrdersWorkspace() {
               MOBILE_NAV_SCROLL_PADDING_CLASS,
             )}
           >
-            <div className="flex flex-col gap-4 md:gap-2">
+            <div className="flex flex-col gap-4">
               {access?.isLocked && <BusinessUpgradeCallout />}
               <OrderDetail
                 key={selectedGuid}
@@ -227,7 +244,7 @@ export function OrdersWorkspace() {
                 className={MOBILE_CIRCLE_BUTTON_CLASS}
                 aria-label={t("orders.importButton")}
                 data-tour="picks-import"
-                disabled={access?.isLocked || !access?.canFulfilOrders}
+                disabled={!canCreatePick}
                 render={<Link to={PICK_IMPORT_PATH} />}
                 nativeButton={false}
               >
@@ -248,7 +265,7 @@ export function OrdersWorkspace() {
             {resumeBatch}
             {access?.isLocked && <BusinessUpgradeCallout />}
             <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-4">
-              {listSearchInput}
+              {toolbar}
               <OrderList
                 orders={orders}
                 pagination={pagination}
@@ -258,8 +275,12 @@ export function OrdersWorkspace() {
                 checkedOrderGuids={checkedOrderGuids}
                 onToggleOrderChecked={toggleOrderChecked}
                 search={debouncedListSearch}
-                isFiltered={statusFilter !== null || showsOnlyMine}
+                isFiltered={isFiltered}
               />
+              {hasNoPicks && emptyState}
+              {isError && (
+                <LoadErrorCallout message={t("errors.loadFailed")} onRetry={refetch} />
+              )}
             </div>
             {selectionBar()}
           </div>
@@ -279,7 +300,7 @@ export function OrdersWorkspace() {
             <ManapoolOrderImportButton isCompact={false} />
             <Button
               data-tour="picks-import"
-              disabled={access?.isLocked || !access?.canFulfilOrders}
+              disabled={!canCreatePick}
               render={<Link to={PICK_IMPORT_PATH} />}
               nativeButton={false}
             >
@@ -289,49 +310,43 @@ export function OrdersWorkspace() {
           </>
         }
       />
-      <div className="grid flex-1 min-h-0 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
-          {resumeBatch}
-          <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-2">
-            {listSearchInput}
-            <OrderList
-              orders={orders}
-              pagination={pagination}
-              selectedGuid={selectedGuid}
-              isLoading={isLoading}
-              onSelect={select}
-              checkedOrderGuids={checkedOrderGuids}
-              onToggleOrderChecked={toggleOrderChecked}
-              search={debouncedListSearch}
-              isFiltered={statusFilter !== null || showsOnlyMine}
-            />
-          </div>
-        </section>
-        <section className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9">
-          {access?.isLocked && <BusinessUpgradeCallout />}
-          {selectedGuid && (
-            <OrderDetail
-              key={selectedGuid}
-              guid={selectedGuid}
-              onDeleted={() => select(null)}
-            />
-          )}
-          {!selectedGuid && isError && (
-            <LoadErrorCallout
-              message={t("errors.loadFailed")}
-              onRetry={refetch}
-            />
-          )}
-          {!selectedGuid && !isLoading && !isError && (
-            <EmptyState
-              icon={IconTruckDelivery}
-              title={t("orders.pickTitle")}
-              description={t("orders.pickDescription")}
-            />
-          )}
-          {selectionBar("mt-auto mb-0")}
-        </section>
-      </div>
+      <BusinessSplitView
+        list={
+          <>
+            {resumeBatch}
+            <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-2">
+              {toolbar}
+              <OrderList
+                orders={orders}
+                pagination={pagination}
+                selectedGuid={selectedGuid}
+                isLoading={isLoading}
+                onSelect={select}
+                checkedOrderGuids={checkedOrderGuids}
+                onToggleOrderChecked={toggleOrderChecked}
+                search={debouncedListSearch}
+                isFiltered={isFiltered}
+              />
+            </div>
+          </>
+        }
+      >
+        {access?.isLocked && <BusinessUpgradeCallout />}
+        {selectedGuid ? (
+          <OrderDetail
+            key={selectedGuid}
+            guid={selectedGuid}
+            onDeleted={() => select(null)}
+          />
+        ) : isLoading ? (
+          <OrderDetailSkeleton />
+        ) : isError ? (
+          <LoadErrorCallout message={t("errors.loadFailed")} onRetry={refetch} />
+        ) : hasNoPicks ? (
+          emptyState
+        ) : null}
+        {selectionBar("mt-auto mb-0")}
+      </BusinessSplitView>
     </div>
   );
 }

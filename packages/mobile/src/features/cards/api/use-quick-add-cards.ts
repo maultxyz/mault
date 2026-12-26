@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { invalidateCollectionCards, removeCollectionCards } from "@/features/collections/api/collection-cards";
 import { apiPost } from "@/lib/api/client";
 import { errorMessageWithReason } from "@/lib/error-reason";
+import { BUSINESS_INTAKE_QUERY_KEY } from "@/lib/constants/business";
 import type { QuickAddLogEntry, QuickAddRequest } from "@/lib/interfaces/cards";
 
 export function useQuickAddCards() {
@@ -24,6 +25,7 @@ export function useQuickAddCards() {
     void queryClient.invalidateQueries({ queryKey: ["collections"] });
     void queryClient.invalidateQueries({ queryKey: ["owned-card-search"] });
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+    void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY });
   };
 
   const addCards = async ({ collectionGuid, ...request }: QuickAddRequest) => {

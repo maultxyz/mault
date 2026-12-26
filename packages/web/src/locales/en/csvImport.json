@@ -94,7 +94,7 @@
       "columns": "Choose which column holds each detail. Only the card name is required; leave anything your file doesn't have as \"Not in this file\".",
       "review": "Check how the rows become orders, then create the pick."
     },
-    "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Business.",
+    "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Buy and sell.",
     "source": {
       "dropTitle": "Drop a CSV file here",
       "dropHint": "or click to choose a file",
@@ -182,7 +182,9 @@
       "next": "Next",
       "create_one": "Create pick",
       "create_other": "Create {{count}} picks"
-    }
+    },
+    "descriptionWithManapool": "Turn a TCGplayer, Shopify or Mana Pool export, any CSV with a card name column, or a plain card list into a pick.",
+    "manapoolHint": "Export your orders from Mana Pool as a CSV and add the file here. Check the columns once, then save the layout so the next file matches by itself."
   },
   "lookingForFieldHints": {
     "name": "The card you want.",

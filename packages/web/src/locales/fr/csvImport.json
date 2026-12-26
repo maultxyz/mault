@@ -94,7 +94,7 @@
       "columns": "Choisissez quelle colonne contient chaque information. Seul le nom de la carte est obligatoire ; laissez ce que votre fichier n'a pas sur \"Absent de ce fichier\".",
       "review": "Vérifiez comment les lignes deviennent des commandes, puis créez la préparation."
     },
-    "noAccess": "Votre rôle ne peut pas créer de préparations. Demandez à un propriétaire ou un admin de l'autoriser dans Paramètres > Business.",
+    "noAccess": "Votre rôle ne peut pas créer de préparations. Demandez à un propriétaire ou un admin de l'autoriser dans Paramètres > Achat & vente.",
     "source": {
       "dropTitle": "Déposez un fichier CSV ici",
       "dropHint": "ou cliquez pour choisir un fichier",
@@ -182,7 +182,9 @@
       "next": "Suivant",
       "create_one": "Créer la préparation",
       "create_other": "Créer {{count}} préparations"
-    }
+    },
+    "descriptionWithManapool": "Transformez un export TCGplayer, Shopify ou Mana Pool, un CSV avec une colonne de noms de cartes ou une simple liste de cartes en préparation.",
+    "manapoolHint": "Exportez vos commandes de Mana Pool en CSV et ajoutez le fichier ici. Vérifiez les colonnes une fois, puis enregistrez la mise en page pour que le prochain fichier corresponde tout seul."
   },
   "lookingForFieldHints": {
     "name": "La carte que vous recherchez.",

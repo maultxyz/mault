@@ -32,12 +32,13 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
-import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions, updateOrder } from "@/features/business/api/business";
+import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions, reopenOrder, updateOrder } from "@/features/business/api/business";
 import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
 import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
+import { BusinessNextSteps } from "@/features/business/components/business-next-steps";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
@@ -51,7 +52,11 @@ import { ApiResultError } from "@/lib/api/api-result-error";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { usePricing } from "@/hooks/use-pricing";
 import {
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_SALES_VIEW,
+  BUSINESS_STAGE_ICONS,
   BUSINESS_STATUS_TONES,
+  BUSINESS_TAB_PATHNAME,
   ORDER_ACTION_CANCEL,
   ORDER_ACTION_DELETE,
   ORDER_ACTION_PACKING_SLIP,
@@ -60,12 +65,14 @@ import {
   ORDER_ACTION_EDIT,
   ORDER_ACTION_PULL_SHEET,
   ORDER_ACTION_REALLOCATE,
+  ORDER_ACTION_REOPEN,
   ORDER_ACTION_SALES_CHANNEL,
   ORDER_LINE_ACTION_REMOVE,
   ORDER_LINE_ACTION_SUBSTITUTE,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 import { PACKING_SLIP_PATHNAME } from "@/lib/constants/packing-slips";
+import type { BusinessNextStep, BusinessView } from "@/lib/interfaces/business";
 
 export default function OrderScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -129,6 +136,37 @@ export default function OrderScreen() {
     announce(t("business.order.listCopied"), "success");
   };
 
+  const reopen = (pick: FulfilmentOrderDetail) => {
+    if (!pick.reopen) return;
+    if (pick.reopen.isBlockedByMissingCards) {
+      Alert.alert(t("business.orders.reopen.button"), t("business.orders.reopen.blocked"));
+      return;
+    }
+    const { returningCardCount } = pick.reopen;
+    const description =
+      pick.status === "cancelled"
+        ? t("business.orders.reopen.cancelledDescription")
+        : returningCardCount > 0
+          ? `${t("business.orders.reopen.completedDescription", { count: returningCardCount })} ${t("business.orders.reopen.lost")}`
+          : t("business.orders.reopen.completedEmptyDescription");
+    Alert.alert(t("business.orders.reopen.title"), description, [
+      { text: t("business.back"), style: "cancel" },
+      {
+        text: t("business.orders.reopen.button"),
+        onPress: () =>
+          void runAction(
+            () => reopenOrder(pick.guid),
+            ({ restoredCardCount, unfilledCardCount }) =>
+              unfilledCardCount > 0
+                ? t("business.orders.reopen.doneWithMissing", { count: unfilledCardCount })
+                : restoredCardCount > 0
+                  ? t("business.orders.reopen.doneWithCards", { count: restoredCardCount })
+                  : t("business.orders.reopen.done"),
+          ),
+      },
+    ]);
+  };
+
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (!detail) return;
@@ -158,6 +196,7 @@ export default function OrderScreen() {
         },
       ]);
     }
+    if (action === ORDER_ACTION_REOPEN) reopen(detail);
     if (action === ORDER_ACTION_DELETE) {
       Alert.alert(t("business.order.deleteTitle"), t("business.order.deleteDescription"), [
         { text: t("business.back"), style: "cancel" },
@@ -245,7 +284,12 @@ export default function OrderScreen() {
             : []),
           { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
         ]
-      : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
+      : [
+          ...(detail?.status === "fulfilled" && detail.reopen
+            ? [{ value: ORDER_ACTION_REOPEN, label: t("business.orders.reopen.button") }]
+            : []),
+          { value: ORDER_ACTION_DELETE, label: t("business.delete") },
+        ];
   const menuOptions = [...packingSlipOptions, ...listOptions, ...managementOptions];
 
   const lineMenuOptions = actionLine
@@ -260,6 +304,57 @@ export default function OrderScreen() {
             ]
           : []),
         { value: ORDER_LINE_ACTION_REMOVE, label: t("business.order.removeFromPick") },
+      ]
+    : [];
+
+  const isFulfilled = detail?.status === "fulfilled";
+  const reservationCount = detail?.reservationRequestGuids?.length ?? 0;
+  const openHubView = (view: BusinessView) => router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view } });
+  const nextSteps: BusinessNextStep[] = detail
+    ? [
+        ...(detail.status === "cancelled" && detail.reopen
+          ? [
+              {
+                key: "reopen",
+                icon: "restore" as const,
+                title: t("business.orders.reopen.button"),
+                description: t("business.nextSteps.reopenPick.description"),
+                onPress: () => reopen(detail),
+              },
+            ]
+          : []),
+        ...(reservationCount > 0 && detail.status !== "cancelled"
+          ? [
+              {
+                key: "reservation",
+                icon: "bookmark" as const,
+                title: t("business.nextSteps.reservation.title", { count: reservationCount }),
+                description: t("business.nextSteps.reservation.description"),
+                onPress: () => openHubView(BUSINESS_RESERVATIONS_VIEW),
+              },
+            ]
+          : []),
+        ...(isFulfilled
+          ? [
+              {
+                key: "sales",
+                icon: BUSINESS_STAGE_ICONS.reports,
+                title: t("business.nextSteps.sales.title"),
+                description: t("business.nextSteps.sales.pickDescription"),
+                onPress: () => openHubView(BUSINESS_SALES_VIEW),
+              },
+            ]
+          : []),
+        ...(isFulfilled && canPrintPackingSlip
+          ? [
+              {
+                key: "packingSlip",
+                icon: "printer" as const,
+                title: t("business.packingSlips.print"),
+                onPress: () => router.push({ pathname: PACKING_SLIP_PATHNAME, params: { guid: detail.guid } }),
+              },
+            ]
+          : []),
       ]
     : [];
 
@@ -343,6 +438,7 @@ export default function OrderScreen() {
           {shortLineCount > 0 ? (
             <Callout tone="warning" title={t("business.order.shortLines", { count: shortLineCount })} />
           ) : null}
+          <BusinessNextSteps steps={nextSteps} />
           <PickAssignmentSection order={detail} canFulfilOrders={canFulfilOrders} />
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title={t("business.order.lines")} />

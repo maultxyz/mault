@@ -4,9 +4,11 @@ import type {
   CardReservationsChangedEvent,
   CollectedCardReservations,
   CreatedCardReservations,
+  ReopenedCardReservations,
 } from "@magic-vault/shared";
 import type { cardReservations } from "../../db/schema";
 import type { PublicCardBrowseScope } from "./public-cards";
+import type { RestoredCard } from "./removed-cards";
 import type { ShopCatalogClaims } from "./share-tokens";
 
 export type CardReservationRow = typeof cardReservations.$inferSelect;
@@ -87,3 +89,9 @@ export type CollectCardReservationsResult =
   | { status: "not-found" }
   | { status: "not-holder" }
   | { status: "card-gone" };
+
+export type ReopenCardReservationsResult =
+  | { status: "reopened"; reopened: ReopenedCardReservations; restoredCards: RestoredCard[] }
+  | { status: "not-found" }
+  | { status: "collection-gone" }
+  | { status: "cards-unavailable" };

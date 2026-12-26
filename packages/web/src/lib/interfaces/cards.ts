@@ -1108,6 +1108,7 @@ export interface DebouncedSearchParamTextOptions {
 
 export interface CardThumbnailProps {
   image: PlayingCardImage | null | undefined;
+  previewName?: string;
   className?: string;
   loading?: "lazy" | "eager";
 }
@@ -1323,12 +1324,18 @@ export interface QuickAddDialogProps {
   onOpenChange: (open: boolean) => void;
   collectionGuid?: string;
   locationGuid?: string;
+  addsToIntakeLot?: boolean;
 }
 
 export interface QuickAddPanelProps {
   initialCollectionGuid?: string;
   initialLocationGuid?: string;
+  addsToIntakeLot?: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
+}
+
+export interface QuickAddCardsOptions {
+  addsToIntakeLot: boolean;
 }
 
 export interface QuickAddRequest {
@@ -1360,6 +1367,7 @@ export interface QuickAddOptionsProps {
   onCollectionChange: (collectionGuid: string) => void;
   locationGuid: string;
   onLocationChange: (locationGuid: string) => void;
+  showsCollections: boolean;
   showsLocations: boolean;
   condition: CardCondition;
   onConditionChange: (condition: CardCondition) => void;

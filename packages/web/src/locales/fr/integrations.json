@@ -276,8 +276,8 @@
       "missingScope": "Mana Pool n'a pas autorisé Mault à modifier ton stock, donc rien n'a été associé.",
       "unavailable": "Mana Pool est injoignable. Réessaie dans un instant."
     },
-    "ordersAutomatic": "Les nouvelles ventes Mana Pool deviennent automatiquement des préparations. Importer les commandes, sur la page Préparations, rattrape celles qui ont été manquées.",
-    "ordersManual": "Mana Pool ne peut pas envoyer les nouvelles ventes à ce serveur. Utilise Importer les commandes sur la page Préparations pour les récupérer.",
+    "ordersAutomatic": "Les nouvelles ventes Mana Pool deviennent automatiquement des préparations. Importer les commandes, sous Commandes > Préparations, rattrape celles qui ont été manquées.",
+    "ordersManual": "Mana Pool ne peut pas envoyer les nouvelles ventes à ce serveur. Utilisez Importer les commandes sous Commandes > Préparations pour les récupérer.",
     "ordersNeedRelink": "Dissocie, puis associe Mana Pool à nouveau pour transformer ses ventes en préparations.",
     "lastOrderImported": "Dernière commande importée {{date}}",
     "noOrdersImported": "Aucune commande importée pour l'instant",
@@ -285,6 +285,8 @@
     "importedOrderCount_other": "{{formattedCount}} commandes importées jusqu'ici",
     "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées.",
     "linkExpiry": "Mana Pool met fin à cette association le {{date}} si Mault ne l'utilise pas d'ici là. Envoyer des cartes, importer des commandes ou recevoir une nouvelle vente la prolonge chaque fois de 90 jours. Ensuite, associe Mana Pool à nouveau.",
-    "linkLifetime": "Mana Pool met fin à une association que Mault n'utilise pas pendant 90 jours : envoie des cartes ou importe des commandes au moins aussi souvent."
+    "linkLifetime": "Mana Pool met fin à une association que Mault n'utilise pas pendant 90 jours : envoie des cartes ou importe des commandes au moins aussi souvent.",
+    "csvHint": "Vous ne voulez pas associer votre compte ? Importez un CSV de vos commandes Mana Pool pour les préparer ici.",
+    "importCsv": "Importer un CSV de commandes"
   }
 }

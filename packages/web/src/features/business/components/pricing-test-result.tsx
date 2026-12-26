@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { MissingPrice } from "@/components/missing-price";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useReleasedMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
@@ -70,9 +71,11 @@ export function PricingTestResult({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="aspect-[5/7] w-12 shrink-0 overflow-hidden rounded-sm">
-          <CardImage src={example.imageUrl ?? undefined} alt="" />
-        </span>
+        <CardImagePreview image={{ small: example.imageUrl }} name={example.cardName} side="left">
+          <span className="block aspect-[5/7] w-12 overflow-hidden rounded-sm">
+            <CardImage src={example.imageUrl ?? undefined} alt="" />
+          </span>
+        </CardImagePreview>
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-sm font-semibold text-pretty">{example.cardName}</p>
           <p className="flex flex-wrap items-center gap-1 text-xs text-foreground/70">

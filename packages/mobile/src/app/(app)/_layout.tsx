@@ -133,6 +133,7 @@ export default function AppLayout() {
           <Stack.Screen name="business/set-prices" options={sheetOptions} />
           <Stack.Screen name="business/pricing-rule" />
           <Stack.Screen name="business/price-review" />
+          <Stack.Screen name="business/listed-cards" />
           <Stack.Screen name="business/intake/[guid]" />
           <Stack.Screen name="business/order/[guid]" />
           <Stack.Screen name="business/order-edit" />

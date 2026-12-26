@@ -11,6 +11,7 @@ import {
   type CreatedCardReservationPick,
   type CollectedCardReservations,
   type ReleasedCardReservations,
+  type ReopenedCardReservations,
   type Result,
 } from "@magic-vault/shared";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
@@ -55,6 +56,12 @@ export function releaseCardReservations(
   target: CardReservationActionTarget,
 ): Promise<Result<ReleasedCardReservations>> {
   return apiPost<Result<ReleasedCardReservations>>(`${reservationTargetPath(target)}/release`, {});
+}
+
+export function reopenCardReservations(
+  target: CardReservationActionTarget,
+): Promise<Result<ReopenedCardReservations>> {
+  return apiPost<Result<ReopenedCardReservations>>(`${reservationTargetPath(target)}/reopen`, {});
 }
 
 export function createCardReservationPick(

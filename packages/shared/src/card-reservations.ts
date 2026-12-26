@@ -134,6 +134,12 @@ export function groupCardReservationsByRequest(
   return [...groups.values()];
 }
 
+export function reopenableReservationsOf(
+  group: Pick<CardReservationRequestGroup, "reservations">,
+): CardReservation[] {
+  return group.reservations.filter((reservation) => reservation.canReopen === true);
+}
+
 export function groupReservationsByRequestGuid<T extends { requestGuid: string }>(
   reservations: T[],
 ): { requestGuid: string; reservations: T[] }[] {

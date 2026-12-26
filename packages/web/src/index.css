@@ -405,6 +405,12 @@ code {
   }
 }
 
+@media print {
+  :root {
+    --card-radius: 0.25rem;
+  }
+}
+
 @media (width >= 48rem) {
   .marketing-type {
     --text-base: 0.9375rem;

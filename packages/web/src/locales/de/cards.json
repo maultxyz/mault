@@ -636,7 +636,8 @@
     "addedAnnouncement_one": "{{name}} hinzugefügt",
     "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
     "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
-    "undoneAnnouncement": "{{name}} wieder entfernt"
+    "undoneAnnouncement": "{{name}} wieder entfernt",
+    "intakeDescription": "Gib eine Karte ein und drücke Enter, um sie diesem Wareneingang hinzuzufügen. Das Feld wird sofort geleert, damit du die nächste Karte tippen kannst."
   },
   "externalCardDrop": {
     "overlayTitle": "Ablegen, um Karten hinzuzufügen",

@@ -2,7 +2,7 @@ import type {
   CardReservationConfirmation,
   CardReservationConfirmText,
 } from "@/lib/interfaces/card-reservations";
-import { formatPrice } from "@magic-vault/shared";
+import { formatPrice, reopenableReservationsOf } from "@magic-vault/shared";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +12,23 @@ export function useCardReservationConfirmText() {
     (confirmation: NonNullable<CardReservationConfirmation>): CardReservationConfirmText => {
       const { action, target } = confirmation;
       const { group } = target;
+      if (action === "reopen") {
+        const reservations =
+          target.kind === "reservation" ? [target.reservation] : reopenableReservationsOf(group);
+        const count = reservations.length;
+        const removesSales = reservations.some(({ status }) => status === "collected");
+        return {
+          title: t("reservations.reopen.confirmTitle", { count, name: group.guestName }),
+          description: [
+            t("reservations.reopen.confirmDescription"),
+            removesSales ? t("reservations.reopen.removesSales") : null,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          confirmLabel: t("reservations.reopen.button"),
+          success: t("reservations.reopen.done", { count, name: group.guestName }),
+        };
+      }
       if (target.kind === "reservation") {
         const { reservation } = target;
         const card = reservation.card.name;

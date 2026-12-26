@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BUY_SOURCE_TYPES, buyStartSchema, type BuySourceType, type BuyStartFormValues } from "@magic-vault/shared";
+import { BUY_SOURCE_TYPES, buyStartSchema, INTAKE_TRANSFER_NEW_COLLECTION_OPTION, type BuySourceType, type BuyStartFormValues } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -16,6 +16,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { createIntakeLot } from "@/features/business/api/business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
+import { BuyNewCollectionFields } from "@/features/business/components/buy-new-collection-fields";
 import { readBuyStartDefaults, saveBuyStartDefaults } from "@/features/business/lib/buy-start-defaults";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -37,7 +39,7 @@ export default function StartBuyScreen() {
   const colors = useTheme();
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
-  const { collection: scanTargetCollection, collections, setScanTargetGuid } = useScanTarget();
+  const { collection: scanTargetCollection, collections, collectionsQuery, setScanTargetGuid } = useScanTarget();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const canStore = !!billing && billing.storage !== false;
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(orgId, canStore));
@@ -49,7 +51,16 @@ export default function StartBuyScreen() {
   const sourceType = form.watch("sourceType");
   const collectionGuid = form.watch("collectionGuid");
   const storageLocationGuid = form.watch("storageLocationGuid");
+  const canCreateCollection = useBusinessWorkflowEnabled();
+  const createsCollection = collectionGuid === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
   const collectionError = form.formState.errors.collectionGuid?.message;
+
+  const hasNoCollections = !!orgId && collectionsQuery.isSuccess && collections.length === 0;
+  useEffect(() => {
+    if (hasNoCollections && canCreateCollection && !form.getValues("collectionGuid")) {
+      form.setValue("collectionGuid", INTAKE_TRANSFER_NEW_COLLECTION_OPTION);
+    }
+  }, [hasNoCollections, canCreateCollection, form]);
 
   useEffect(() => {
     if (!orgId || collections.length === 0 || form.getValues("collectionGuid")) return;
@@ -78,20 +89,36 @@ export default function StartBuyScreen() {
         customerName: values.name,
         customerContact: values.sourceType === "customer" ? values.contact || null : null,
         notes: values.notes || null,
-        collectionGuid: values.collectionGuid,
+        ...(values.collectionGuid === INTAKE_TRANSFER_NEW_COLLECTION_OPTION
+          ? {
+              newCollection: {
+                name: values.newCollectionName || null,
+                gameGuid: values.newCollectionGameGuid,
+                lang: values.newCollectionLang,
+              },
+            }
+          : { collectionGuid: values.collectionGuid }),
         destinationStorageLocationGuid: canStore && values.storageLocationGuid ? values.storageLocationGuid : null,
       }),
-    onSuccess: (_created, values) => {
+    onSuccess: async (created, values) => {
+      const startedCollectionGuid = created.collectionGuid ?? values.collectionGuid;
       if (orgId) {
         saveBuyStartDefaults(orgId, {
           sourceType: values.sourceType,
-          collectionGuid: values.collectionGuid,
+          collectionGuid: createsCollection
+            ? (readBuyStartDefaults(orgId)?.collectionGuid ?? "")
+            : startedCollectionGuid,
           storageLocationGuid: values.storageLocationGuid,
         });
       }
       void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: ["collections"] });
-      setScanTargetGuid(values.collectionGuid);
+      if (createsCollection) {
+        void queryClient.invalidateQueries({ queryKey: billingQueryOptions(orgId).queryKey });
+        await queryClient.invalidateQueries({ queryKey: ["collections"] });
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ["collections"] });
+      }
+      setScanTargetGuid(startedCollectionGuid);
       router.back();
       router.navigate("/scan");
     },
@@ -168,7 +195,7 @@ export default function StartBuyScreen() {
         <View style={{ gap: SPACING.xs }}>
           <SelectField
             label={t("business.buy.collection")}
-            value={selectedCollection?.name ?? null}
+            value={createsCollection ? t("business.transfer.newCollection") : (selectedCollection?.name ?? null)}
             placeholder={t("business.intake.collectionPlaceholder")}
             onPress={() => setSheet("collection")}
           />
@@ -181,6 +208,7 @@ export default function StartBuyScreen() {
             {t("business.buy.collectionHint")}
           </AppText>
         </View>
+        {createsCollection ? <BuyNewCollectionFields form={form} /> : null}
         {canStore ? (
           <View style={{ gap: SPACING.xs }}>
             <SelectField
@@ -212,10 +240,18 @@ export default function StartBuyScreen() {
       <OptionSheet
         visible={sheet === "collection"}
         title={t("business.buy.collection")}
-        options={collections.map((candidate) => ({ value: candidate.guid, label: candidate.name }))}
+        options={[
+          ...collections.map((candidate) => ({ value: candidate.guid, label: candidate.name })),
+          ...(canCreateCollection
+            ? [{ value: INTAKE_TRANSFER_NEW_COLLECTION_OPTION, label: t("business.transfer.newCollection") }]
+            : []),
+        ]}
         selected={[collectionGuid]}
         onSelect={(value) => {
           setSheet(null);
+          if (value === INTAKE_TRANSFER_NEW_COLLECTION_OPTION && !form.getValues("newCollectionGameGuid")) {
+            form.setValue("newCollectionGameGuid", scanTargetCollection?.game?.guid ?? "");
+          }
           form.setValue("collectionGuid", value, { shouldValidate: true });
         }}
         onClose={() => setSheet(null)}

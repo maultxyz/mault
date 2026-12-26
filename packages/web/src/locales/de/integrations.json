@@ -276,8 +276,8 @@
       "missingScope": "Mana Pool hat Mault nicht erlaubt, deinen Bestand zu ändern, daher wurde nichts verknüpft.",
       "unavailable": "Mana Pool ist nicht erreichbar. Versuche es gleich noch einmal."
     },
-    "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren auf der Seite Picks holt verpasste nach.",
-    "ordersManual": "Mana Pool kann neue Verkäufe nicht an diesen Server senden. Hole sie mit Bestellungen importieren auf der Seite Picks.",
+    "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren unter Bestellungen > Picks holt verpasste nach.",
+    "ordersManual": "Mana Pool kann neue Verkäufe nicht an diesen Server senden. Hole sie mit Bestellungen importieren unter Bestellungen > Picks.",
     "ordersNeedRelink": "Löse die Verknüpfung und verknüpfe Mana Pool erneut, um Verkäufe in Picks umzuwandeln.",
     "lastOrderImported": "Letzte Bestellung importiert {{date}}",
     "noOrdersImported": "Noch keine Bestellungen importiert",
@@ -285,6 +285,8 @@
     "importedOrderCount_other": "{{formattedCount}} Bestellungen bisher importiert",
     "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden.",
     "linkExpiry": "Mana Pool beendet diese Verknüpfung am {{date}}, wenn Mault sie bis dahin nicht nutzt. Karten hochladen, Bestellungen importieren oder ein neu eingehender Verkauf verlängern sie jeweils um 90 Tage. Danach verknüpfe Mana Pool erneut.",
-    "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen."
+    "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen.",
+    "csvHint": "Du möchtest nicht verknüpfen? Importiere eine CSV deiner Mana Pool-Bestellungen, um sie hier zu picken.",
+    "importCsv": "Bestell-CSV importieren"
   }
 }

@@ -150,7 +150,7 @@ export function MarketplaceStockChanges({ status, canManage }: MarketplaceStockC
               <span className="text-sm tabular-nums">
                 {t("marketplaces.removals.quantity", { count: removal.quantity })}
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {removal.sellerListingUrl && (
                   <Button
                     variant="ghost"

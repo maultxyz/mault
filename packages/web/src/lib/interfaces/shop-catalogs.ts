@@ -6,6 +6,23 @@ export interface ShopCatalogEditorFormProps {
   onSubmit: (input: ShopCatalogInput, onSaved: (savedGuid: string) => void) => void;
 }
 
+export interface ShopCatalogRowProps {
+  catalog: ShopCatalog;
+}
+
+export interface ShopCatalogListProps {
+  catalogs: ShopCatalog[];
+  isLocked: boolean;
+  onShowLink: (catalog: ShopCatalog) => void;
+}
+
+export interface ShopCatalogActionsProps extends ShopCatalogRowProps {
+  isLocked: boolean;
+  isEditing?: boolean;
+  onShowLink: (catalog: ShopCatalog) => void;
+  onDeleted?: () => void;
+}
+
 export interface ShopCatalogLinkDialogProps {
   catalog: ShopCatalog | null;
   onOpenChange: (open: boolean) => void;

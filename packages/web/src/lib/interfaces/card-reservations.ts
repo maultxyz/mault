@@ -79,6 +79,7 @@ export interface CardReservationActionHandlers {
   onCollect: (target: CardReservationActionTarget) => void;
   onRelease: (target: CardReservationActionTarget) => void;
   onCreatePick: (group: CardReservationRequestGroup) => void;
+  onReopen?: (target: CardReservationActionTarget) => void;
 }
 
 export interface CardReservationRowProps extends CardReservationActionHandlers {
@@ -91,6 +92,25 @@ export interface CardReservationRequestCardProps extends CardReservationActionHa
   group: CardReservationRequestGroup;
 }
 
+export interface CardReservationRequestDetailProps extends CardReservationActionHandlers {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationRequestActionsProps
+  extends Omit<CardReservationActionHandlers, "canAct" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationNextStepProps
+  extends Pick<CardReservationActionHandlers, "busyKey" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationReopenButtonProps
+  extends Pick<CardReservationActionHandlers, "busyKey" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
 export interface CardReservationRequestSectionProps extends CardReservationActionHandlers {
   title: string;
   description?: string;
@@ -98,7 +118,7 @@ export interface CardReservationRequestSectionProps extends CardReservationActio
 }
 
 export type CardReservationConfirmation = {
-  action: "collect" | "release";
+  action: "collect" | "release" | "reopen";
   target: CardReservationActionTarget;
 } | null;
 
@@ -113,6 +133,7 @@ export interface CardReservationRequestListProps {
   title: string;
   groups: CardReservationRequestGroup[];
   selectedRequestGuid: string | null;
+  showsStage?: boolean;
   onSelect: (requestGuid: string) => void;
 }
 

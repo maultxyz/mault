@@ -1,6 +1,7 @@
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
   heldPricesRequestSchema,
+  PRICING_ATTENTION_VIEWS,
   pricingAttentionViewSchema,
   pricingPipelineRequestSchema,
   type PricingInventorySummary,
@@ -70,7 +71,9 @@ export const pricingPipelineRoute = new Hono<AppEnv>()
     const showsAttention = await arePriceApprovalsEnabled(c);
     return answerForManagers(c, async (tx): Promise<PricingInventorySummary> => ({
       ...(await loadPricingInventorySummary(tx, c.get("orgId"))),
-      ...(showsAttention ? { attention: await loadPricingAttentionCounts(tx, c.get("orgId")) } : {}),
+      ...(showsAttention
+        ? { attention: await loadPricingAttentionCounts(tx, c.get("orgId"), PRICING_ATTENTION_VIEWS) }
+        : {}),
     }));
   })
   .get("/pricing-pipeline/attention", requireAuth, requireOrg, async (c) => {

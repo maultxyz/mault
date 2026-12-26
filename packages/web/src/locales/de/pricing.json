@@ -352,6 +352,10 @@
       "webhooks": {
         "title": "Webhooks",
         "description": "Werde benachrichtigt, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Hilfe braucht."
+      },
+      "marketplaceOverview": {
+        "title": "Marktplatz-Seite",
+        "description": "Sieh auf einen Blick, was auf jedem Marktplatz bereit, angeboten und noch zu entfernen ist."
       }
     }
   },

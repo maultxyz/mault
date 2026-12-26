@@ -1,5 +1,7 @@
 import type { CardCondition } from "./card-condition.interface";
+import type { UnmatchedExportCard } from "./card-export.interface";
 import type {
+  LISTED_CARD_SORTS,
   MARKETPLACES,
   MARKETPLACE_ACTIVITY_KINDS,
   MARKETPLACE_INTEGRATION_METHODS,
@@ -124,4 +126,66 @@ export interface MarketplaceStockRemovedResult {
 export interface MarketplaceStockSyncResult {
   removedCount: number;
   errorCode: string | null;
+}
+
+export type ListedCardSort = (typeof LISTED_CARD_SORTS)[number];
+
+export interface ListedCardsQuery {
+  search: string;
+  marketplace: MarketplaceKey | null;
+  collectionGuid: string | null;
+  sort: ListedCardSort;
+  page: number;
+}
+
+export interface ListedCardListing {
+  marketplace: MarketplaceKey;
+  listedAt: string;
+  sentPrice: number | null;
+}
+
+export interface ListedCard {
+  scanId: string;
+  collectionGuid: string;
+  collectionName: string;
+  name: string;
+  setName: string;
+  collectorNumber: string;
+  imageUrl: string | null;
+  largeImageUrl: string | null;
+  isFoil: boolean;
+  foilType: string | null;
+  stamp: string | null;
+  condition: CardCondition | null;
+  language: string | null;
+  locationGuid: string | null;
+  locationName: string | null;
+  sellPrice: number | null;
+  listings: ListedCardListing[];
+}
+
+export interface ListedCardsPage {
+  currency: string;
+  cards: ListedCard[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface MarketplaceSentPriceGroup {
+  scanIds: string[];
+  price: number;
+}
+
+export interface MarketplacePriceFile {
+  marketplace: MarketplaceKey;
+  csv: string;
+  filename: string;
+  copyCount: number;
+  sentPrices: MarketplaceSentPriceGroup[];
+  unmatchedCards: UnmatchedExportCard[];
+}
+
+export interface MarketplacePriceFileSent {
+  updatedCopyCount: number;
 }

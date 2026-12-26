@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { RarityBadge } from "@/components/rarity-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -43,9 +44,15 @@ export function LookingForCardTable<Card extends LookingForListCard>({
       />
     );
   const thumbnail = (card: Card) => (
-    <span className="relative block aspect-[2.5/3.5] h-14 shrink-0 overflow-hidden rounded-sm md:h-12">
-      <CardImage src={card.imageUrl ?? undefined} alt="" />
-    </span>
+    <CardImagePreview
+      image={{ small: card.imageUrl, normal: card.largeImageUrl }}
+      name={card.name}
+      className="w-fit"
+    >
+      <span className="relative block aspect-[2.5/3.5] h-14 overflow-hidden rounded-sm md:h-12">
+        <CardImage src={card.imageUrl ?? undefined} alt="" />
+      </span>
+    </CardImagePreview>
   );
 
   if (isMobile) {

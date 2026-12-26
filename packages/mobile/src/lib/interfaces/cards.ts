@@ -518,6 +518,7 @@ export type QuickAddPicker = "collection" | "location" | "condition" | "language
 export type QuickAddScreenParams = {
   collectionGuid?: string;
   locationGuid?: string;
+  addsToIntakeLot?: string;
 };
 
 export interface CardBulkUnmatchedActions {

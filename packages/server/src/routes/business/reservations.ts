@@ -8,6 +8,7 @@ import {
   type CardReservationsChangedEvent,
   type CollectedCardReservations,
   type ReleasedCardReservations,
+  type ReopenedCardReservations,
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import {
@@ -19,12 +20,15 @@ import {
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
+  REOPEN_COLLECTION_GONE_MESSAGE,
 } from "../../lib/constants/business";
 import {
   CARD_RESERVATION_CARD_GONE_MESSAGE,
+  CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE,
   CARD_RESERVATION_INVALID_VIEW_MESSAGE,
   CARD_RESERVATION_NOT_FOUND_MESSAGE,
   CARD_RESERVATION_NOT_HOLDER_MESSAGE,
+  CARD_RESERVATION_NOT_REOPENABLE_MESSAGE,
   CARD_RESERVATION_NOTHING_TO_PULL_MESSAGE,
   CARD_RESERVATION_PICK_INVALID_MESSAGE,
 } from "../../lib/constants/card-reservations";
@@ -32,6 +36,10 @@ import type {
   CardReservationSelection,
   CollectCardReservationsResult,
 } from "../../lib/interfaces/card-reservations";
+import { afterTransactionCommit } from "../../db/after-commit";
+import { isBusinessWorkflowEnabled } from "../../lib/business-workflow-flag";
+import { reopenCardReservations } from "../../lib/card-reservation-reopen";
+import { announceRestoredCards } from "../../lib/removed-cards";
 import { deleteScanImages } from "../../lib/scan-images";
 import { loadBusinessAccess } from "../../lib/business-access";
 import { withoutGuestBlockedField } from "../../lib/guest-moderation";
@@ -113,6 +121,36 @@ async function collectSelected(c: Context<AppEnv>) {
   return response;
 }
 
+async function reopenSelected(c: Context<AppEnv>) {
+  if (!(await isBusinessWorkflowEnabled(c))) {
+    return c.json(notFound(CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE));
+  }
+  const orgId = c.get("orgId");
+  const selection = reservationSelection(c);
+  return businessQuery(c, async (tx, access, audit) => {
+    if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+    if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+    if (!selection) return notFound(CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE);
+    const result = await reopenCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection });
+    switch (result.status) {
+      case "not-found":
+        return notFound(CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE);
+      case "collection-gone":
+        return { success: false, message: REOPEN_COLLECTION_GONE_MESSAGE };
+      case "cards-unavailable":
+        return { success: false, message: CARD_RESERVATION_NOT_REOPENABLE_MESSAGE };
+      case "reopened": {
+        announceRestoredCards(tx, orgId, result.restoredCards);
+        afterTransactionCommit(tx, () =>
+          emitToOrg(orgId, CARD_RESERVATIONS_CHANGED_EVENT, { createdReservation: null }),
+        );
+        const data: ReopenedCardReservations = result.reopened;
+        return { success: true, data };
+      }
+    }
+  });
+}
+
 function moderateReservationGuest(c: Context<AppEnv>, action: GuestModerationAction) {
   const changed: CardReservationsChangedEvent = { createdReservation: null };
   return moderateGuest(c, {
@@ -135,9 +173,10 @@ export const reservationsRoute = new Hono<AppEnv>()
     }
     const search = parseBusinessListSearch(c);
     const isGuestModerationOn = await isGuestModerationEnabled(c);
+    const showsReopenable = await isBusinessWorkflowEnabled(c);
     return businessQuery(c, async (tx, access) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
-      const reservations = await listOwnerCardReservations(tx, c.get("orgId"), view, search);
+      const reservations = await listOwnerCardReservations(tx, c.get("orgId"), view, search, showsReopenable);
       return {
         success: true,
         data: isGuestModerationOn ? reservations : withoutGuestBlockedField(reservations),
@@ -182,5 +221,7 @@ export const reservationsRoute = new Hono<AppEnv>()
   })
   .post("/reservations/requests/:requestGuid/release", requireAuth, requireOrg, releaseSelected)
   .post("/reservations/requests/:requestGuid/collect", requireAuth, requireOrg, collectSelected)
+  .post("/reservations/requests/:requestGuid/reopen", requireAuth, requireOrg, reopenSelected)
+  .post("/reservations/:guid/reopen", requireAuth, requireOrg, reopenSelected)
   .post("/reservations/:guid/release", requireAuth, requireOrg, releaseSelected)
   .post("/reservations/:guid/collect", requireAuth, requireOrg, collectSelected);

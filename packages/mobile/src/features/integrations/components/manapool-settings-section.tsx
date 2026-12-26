@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
 import { Alert, Linking } from "react-native";
 import {
   MANAPOOL_APP_CALLBACK_URL,
   MANAPOOL_CONNECT_RESULT_PARAM,
+  MANAPOOL_MARKETPLACE_KEY,
   MANAPOOL_SELLER_INVENTORY_URL,
   toManapoolConnectResult,
 } from "@magic-vault/shared";
@@ -13,6 +15,8 @@ import { Callout } from "@/components/ui/callout";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { useToast } from "@/components/ui/toast-provider";
+import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
 import { useIsManapoolReleased } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   disconnectManapool,
@@ -21,6 +25,7 @@ import {
 } from "@/features/integrations/api/manapool";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useActiveOrg } from "@/hooks/use-org";
+import { PICK_IMPORT_ROUTE } from "@/lib/constants/business";
 import { formatShortDate } from "@/lib/dates";
 import { errorMessageWithReason } from "@/lib/error-reason";
 import { readQueryParam } from "@/lib/url";
@@ -33,6 +38,8 @@ export function ManapoolSettingsSection() {
   const isReleased = useIsManapoolReleased();
   const connectionOptions = manapoolConnectionQueryOptions(orgId, isReleased);
   const status = useQuery(connectionOptions);
+  const access = useQuery(businessAccessQueryOptions(orgId));
+  const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const formatCount = (count: number) => ({ count, formattedCount: count.toLocaleString(i18n.language) });
   const connect = useMutation({
     mutationFn: async () => {
@@ -96,6 +103,19 @@ export function ManapoolSettingsSection() {
         <AppText size="sm" tone="secondary">
           {t("settings.manapool.notConnected")}
         </AppText>
+      ) : null}
+      {status.data && !connection && isWorkflowEnabled && access.data?.canFulfilOrders ? (
+        <ListGroup>
+          <ListRow
+            icon="upload"
+            title={t("settings.manapool.importCsv")}
+            subtitle={t("settings.manapool.csvHint")}
+            subtitleNumberOfLines={3}
+            onPress={() =>
+              router.push({ pathname: PICK_IMPORT_ROUTE, params: { channel: MANAPOOL_MARKETPLACE_KEY } })
+            }
+          />
+        </ListGroup>
       ) : null}
       {status.data && (connection || (canManage && status.data.isConfigured)) ? (
         <ListGroup>

@@ -73,6 +73,7 @@ export interface CardReservation extends PublicCardReservation {
   placement: TradeOfferWantedPlacement | null;
   pickOrderGuid: string | null;
   pickOrderName: string | null;
+  canReopen?: boolean;
 }
 
 export interface CardReservationPickOrder {
@@ -93,6 +94,11 @@ export interface CollectedCardReservations {
 
 export interface ReleasedCardReservations {
   releasedCount: number;
+}
+
+export interface ReopenedCardReservations {
+  reopenedCount: number;
+  skippedCount: number;
 }
 
 export interface CardReservationRequestGroup {
