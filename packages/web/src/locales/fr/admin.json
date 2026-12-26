@@ -1563,6 +1563,10 @@
         "name": "Déplacer des cartes selon des règles",
         "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
       },
+      "apiCollectionCreation": {
+        "name": "Créer des collections via l'API",
+        "description": "Les clés API avec accès en écriture peuvent créer une collection vide avec POST /v1/collections. La collection dans laquelle on scanne reste sélectionnée. Les fenêtres de clé API (web et application mobile) le mentionnent aussi."
+      },
       "mobileCatchUp": {
         "name": "Outils d'inventaire et de préparation sur téléphone",
         "description": "Application mobile : vider des collections vers le rangement, vérifier les cartes d'une entrée de stock, retirer les cartes sous le minimum, afficher les préparations prêtes à terminer et reprendre une préparation groupée."

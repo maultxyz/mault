@@ -939,6 +939,7 @@ export const collections = pgTable(
       modify: orgRls(table.orgId),
     }),
     apiServiceOrgRead(table.orgId),
+    apiServiceOrgInsert(table.orgId),
   ],
 ).enableRLS();
 

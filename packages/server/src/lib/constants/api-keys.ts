@@ -35,8 +35,12 @@ export const SHARE_LINK_CACHE_MAX_ENTRIES = 2000;
 export const SHARE_LINK_RATE_LIMITED_MESSAGE = "Too many requests for this link. Slow down and retry.";
 export const PUBLIC_API_CARD_NOT_FOUND = "No card found with that id.";
 export const PUBLIC_API_LOCATION_NOT_FOUND = "No location found with that id.";
+export const PUBLIC_API_COLLECTION_CREATION_UNAVAILABLE =
+  "Creating collections through the API isn't available yet.";
+export const PUBLIC_API_MATCH_LANGUAGES_UNAVAILABLE =
+  "match_languages: Choosing which languages to match isn't available yet.";
 export const PUBLIC_API_READ_ONLY_KEY =
-  "This API key is read-only. Create a key with write access to change cards.";
+  "This API key is read-only. Create a key with write access to make changes.";
 export const PUBLIC_API_TIMESTAMP_FORMAT = 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"';
 
 export const ORG_API_KEY_COLUMNS = {

@@ -15,6 +15,7 @@ import {
   removeCardFromLocationHandler,
 } from "./card-writes";
 import { getCardHandler, listCardsHandler } from "./cards";
+import { createCollectionHandler } from "./collection-writes";
 import { listMarketplaceStockRemovalsHandler, markMarketplaceStockRemovedHandler } from "./marketplaces";
 import {
   getTcgplayerRecentlyListedHandler,
@@ -30,6 +31,7 @@ import {
 
 const handlers: Record<PublicApiOperationId, Handler<ApiKeyEnv>> = {
   listCollections: listCollectionsHandler,
+  createCollection: createCollectionHandler,
   listLocations: listLocationsHandler,
   listLocationCards: listLocationCardsHandler,
   listCards: listCardsHandler,
