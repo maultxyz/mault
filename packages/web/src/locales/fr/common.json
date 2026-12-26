@@ -1383,6 +1383,15 @@
     "yes": "Oui, {{marketplace}}",
     "no": "Non, exporter seulement"
   },
+  "unmatchedExportCards": {
+    "title_one": "{{count}} carte sans correspondance {{source}}",
+    "title_other": "{{count}} cartes sans correspondance {{source}}",
+    "description": "L'export est terminé, mais Mault n'a pas pu associer ces cartes à un produit {{source}} avec les informations enregistrées. {{source}} risque de les ignorer ou de choisir la mauvaise carte. Vérifie chaque carte et ajoute-la à la main.",
+    "listLabel": "Cartes sans correspondance",
+    "quantity": "{{quantity}}×",
+    "downloadList": "Télécharger la liste",
+    "done": "Terminé"
+  },
   "exportFormats": {
     "builtIn": "Intégrés",
     "custom": "Personnalisés"

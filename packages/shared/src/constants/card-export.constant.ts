@@ -144,3 +144,15 @@ export const PRICE_SOURCE_EXPORT_LABELS: Record<PriceSource, string> = {
 };
 
 export const GENERIC_CSV_PRIMARY_PRICE_COLUMN = "primary-price";
+
+export const UNMATCHED_EXPORT_CARDS_HEADERS = [
+  "Name",
+  "Set Name",
+  "Number",
+  "Condition",
+  "Finish",
+  "Language",
+  "Quantity",
+];
+
+export const UNMATCHED_EXPORT_CARDS_FILENAME_SLUG = "unmatched-cards";

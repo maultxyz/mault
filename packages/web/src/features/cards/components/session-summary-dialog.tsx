@@ -17,6 +17,10 @@ import {
   type ExportAdapter,
 } from "@/features/cards/lib/export";
 import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
 import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
@@ -504,17 +508,21 @@ export function SessionSummaryDialog({
     return () => document.removeEventListener("keydown", handler);
   }, [open, goPrev, goNext]);
 
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
+
   async function handleDownload(adapter: ExportAdapter, listedOn?: MarketplaceKey | null) {
     if (!collectionGuid) return;
     setDownloading(true);
     try {
       const scanIds = await loadCollectionCardIds(collectionGuid, exportQuery);
-      await downloadCollectionCsv(collectionGuid, adapter, collectionName, {
+      const unmatchedCards = await downloadCollectionCsv(collectionGuid, adapter, collectionName, {
         scanIds,
         combineDuplicates,
         listedOn,
+        includesUnmatchedCards,
       });
       onOpenChange(false);
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, collectionName);
       onExported(scanIds);
     } catch (err) {
       console.error("Failed to download export:", err);

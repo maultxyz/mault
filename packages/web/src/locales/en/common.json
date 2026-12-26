@@ -1383,6 +1383,15 @@
     "yes": "Yes, {{marketplace}}",
     "no": "No, just export"
   },
+  "unmatchedExportCards": {
+    "title_one": "{{count}} card has no {{source}} match",
+    "title_other": "{{count}} cards have no {{source}} match",
+    "description": "The export is done, but Mault couldn't match these cards to a {{source}} product with the details saved in Mault, so {{source}} may skip them or pick the wrong card. Check each one and add it by hand.",
+    "listLabel": "Cards without a match",
+    "quantity": "{{quantity}}×",
+    "downloadList": "Download list",
+    "done": "Done"
+  },
   "exportFormats": {
     "builtIn": "Built in",
     "custom": "Custom"

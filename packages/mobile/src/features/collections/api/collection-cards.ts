@@ -22,6 +22,7 @@ import {
   throwIfShareLinkLimitReached,
   type SetCardTagsRequest,
   type CardCondition,
+  type CardExportFile,
   type CollectionCsvExportRequest,
   type CardScanOrigin,
   type CardLanguagePrintingAvailability,
@@ -38,7 +39,8 @@ import {
   COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
   COLLECTION_CARDS_ALTERNATIVES_PARAM,
 } from "@magic-vault/shared";
-import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { downloadCardCsv } from "@/features/cards/lib/download-card-csv";
+import { apiDelete, apiGet, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { UNFILTERED_CARDS_QUERY } from "@/lib/constants/collections";
 import { CARD_EDIT_REFRESH_DELAY_MS, SCAN_IMAGE_STALE_MS } from "@/lib/constants/query";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
@@ -190,8 +192,8 @@ export function markCollectionCardsDownloaded(guid: string, scanIds: string[]): 
   return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/mark-downloaded`, { scanIds }));
 }
 
-export function downloadCollectionCsv(guid: string, request: CollectionCsvExportRequest): Promise<string> {
-  return apiPostText(`/api/collections/${guid}/cards/csv-export`, request);
+export function downloadCollectionCsv(guid: string, request: CollectionCsvExportRequest): Promise<CardExportFile> {
+  return downloadCardCsv(`/api/collections/${guid}/cards/csv-export`, request);
 }
 
 export function loadCollectionCardIds(guid: string, query: CollectionCardsQuery): Promise<string[]> {

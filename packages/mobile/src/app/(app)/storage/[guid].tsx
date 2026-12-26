@@ -55,6 +55,7 @@ import { StorageLocationVerify } from "@/features/storage/components/storage-loc
 import { StorageLocationPlanUses } from "@/features/storage/components/storage-location-plan-uses";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { shareCsv } from "@/features/cards/lib/share-csv";
+import { warnAboutUnmatchedExportCards } from "@/features/cards/lib/warn-about-unmatched-export-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePanelWidth } from "@/hooks/use-panel-width";
@@ -162,12 +163,18 @@ export default function StorageLocationScreen() {
     mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
       const scanIds = exportSummary.data?.scanIds ?? [];
       if (scanIds.length === 0) return;
-      const csv = await downloadStorageLocationCsv(guid, { format: adapter.key, combineDuplicates, listedOn });
+      const { csv, unmatchedCards } = await downloadStorageLocationCsv(guid, {
+        format: adapter.key,
+        combineDuplicates,
+        listedOn,
+        includesUnmatchedCards: billing?.featureFlags?.unmatchedExportCardsWarning === true,
+      });
       const slug = (location?.name ?? "storage").replace(/\s+/g, "-").toLowerCase();
       await shareCsv(csv, exportFilename(adapter, slug));
       markStorageLocationCardsDownloaded(guid, scanIds)
         .catch((err) => console.error("Failed to mark cards downloaded:", err))
         .finally(() => void queryClient.invalidateQueries({ queryKey: ["collection-cards"] }));
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, slug, t);
     },
     onSuccess: (_result, { listedOn }) => {
       setExportOpen(false);

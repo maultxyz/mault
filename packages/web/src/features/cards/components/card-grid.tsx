@@ -66,6 +66,10 @@ import {
   type ExportAdapter,
 } from "@/features/cards/lib/export";
 import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
 import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
@@ -898,19 +902,22 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     confirmDeleteExported || (storageLocked && !!exportedScanIds),
   );
 
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
   const handleExportSelected = useCallback(
     async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
       if (!collectionGuid) return;
       setExportingSelected(true);
       try {
         const exportedIds = [...selectedIds];
-        await downloadCollectionCsv(
+        const exportName = viewedCollection?.name ?? "collection";
+        const unmatchedCards = await downloadCollectionCsv(
           collectionGuid,
           adapter,
-          viewedCollection?.name ?? "collection",
-          { scanIds: exportedIds, combineDuplicates: true, listedOn },
+          exportName,
+          { scanIds: exportedIds, combineDuplicates: true, listedOn, includesUnmatchedCards },
         );
         markCardsDownloaded(exportedIds);
+        await warnAboutUnmatchedExportCards(adapter, unmatchedCards, exportName);
         if (!readOnly) setExportedScanIds(exportedIds);
       } catch (err) {
         console.error("Failed to export selected cards:", err);
@@ -925,6 +932,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       viewedCollection?.name,
       readOnly,
       markCardsDownloaded,
+      includesUnmatchedCards,
       t,
     ],
   );

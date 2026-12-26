@@ -1,7 +1,7 @@
 import { collectionCsvExportRequestSchema, customExportTemplateGuid } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
-import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { buildCardExport, cardExportResponse } from "../../lib/card-export";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -67,6 +67,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
         format: input.data.format,
         customTemplate,
         combineDuplicates: input.data.combineDuplicates,
+        includesUnmatchedCards: input.data.includesUnmatchedCards,
         cards,
         gameKeys: [collection.gameKey],
         game: collection.gameKey
@@ -91,7 +92,7 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Collection not found." }, 404);
     }
     if (!result.success) return c.json(result, 400);
-    return csvResponse(c, result.csv, result.filename);
+    return cardExportResponse(c, result);
   })
   .post("/:guid/cards/stored-count", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
     const scanIds = parseScanIds(await c.req.json().catch(() => ({})));

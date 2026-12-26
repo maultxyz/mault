@@ -4891,6 +4891,16 @@
       "yes": "Ja, {{marketplace}}",
       "no": "Nein, nur exportieren",
       "back": "Anderes Format wählen"
+    },
+    "unmatchedCards": {
+      "title_one": "{{count}} Karte ohne Treffer bei {{source}}",
+      "title_other": "{{count}} Karten ohne Treffer bei {{source}}",
+      "description": "Der Export ist fertig, aber Mault konnte diese Karten mit den gespeicherten Angaben keinem Produkt bei {{source}} zuordnen. {{source}} überspringt sie vielleicht oder nimmt die falsche Karte. Prüfe jede Karte und trage sie von Hand ein.",
+      "card": "{{quantity}}× {{card}}",
+      "more_one": "und {{count}} weitere",
+      "more_other": "und {{count}} weitere",
+      "shareList": "Liste teilen",
+      "done": "Fertig"
     }
   },
   "alerts": {

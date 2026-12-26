@@ -172,6 +172,6 @@ export function buildExportCsv(
   ].join("\n");
 }
 
-export function exportFilename(adapter: ExportAdapter, slug: string): string {
+export function exportFilename(adapter: Pick<ExportAdapter, "filenameSlug">, slug: string): string {
   return `magic-vault-${adapter.filenameSlug}-${dateSuffix()}-${slug}.csv`;
 }

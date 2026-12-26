@@ -42,6 +42,7 @@ import type {
   ScannedCard,
   ScanTimelineBlock,
   ScanTimelineGrouping,
+  UnmatchedExportCard,
   PrintingMarkRegion,
   MatchedScanDiagnostics,
 } from "@magic-vault/shared";
@@ -513,6 +514,17 @@ export interface ExportListingDialogProps {
 export interface ExportListingPrompt {
   startExport: (adapter: ExportAdapter) => void;
   dialog: ExportListingDialogProps;
+}
+
+export interface UnmatchedExportCardsRequest {
+  cards: UnmatchedExportCard[];
+  source: PriceSource;
+  exportName: string;
+}
+
+export interface PendingUnmatchedExportCards extends UnmatchedExportCardsRequest {
+  isOpen: boolean;
+  resolve: () => void;
 }
 
 export interface ExportedCardsDialogProps {

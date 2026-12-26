@@ -10,6 +10,7 @@ import {
 import { useToast } from "@/components/ui/toast-provider";
 import { subscribeToQueuedBulkJobs } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { shareCsv } from "@/features/cards/lib/share-csv";
+import { warnAboutUnmatchedExportCards } from "@/features/cards/lib/warn-about-unmatched-export-cards";
 import {
   downloadCollectionCsv,
   invalidateCollectionCards,
@@ -29,6 +30,7 @@ import {
   removeCardsFromStorageLocations,
 } from "@/features/storage/api/storage";
 import { usePrivateMoveConfirmation } from "@/features/storage/api/use-private-move-confirmation";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
 import type { CardBulkActionRun, CardBulkActionsOptions, CardExportRun } from "@/lib/interfaces/cards";
@@ -39,6 +41,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const orgId = useActiveOrgId();
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
   const { confirmMoveToLocation, confirmMoveToCollection } = usePrivateMoveConfirmation();
   const collections = useQuery(collectionsQueryOptions(orgId));
   const count = references.length;
@@ -113,17 +116,20 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
 
   const exportCsv = useMutation({
     mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
-      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn };
+      const includesUnmatchedCards = billing?.featureFlags?.unmatchedExportCardsWarning === true;
+      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn, includesUnmatchedCards };
       const [onlyCollectionGuid] = scanIdsByCollection.keys();
-      const csv = storageLocationGuid
+      const { csv, unmatchedCards } = storageLocationGuid
         ? await downloadStorageLocationCsv(storageLocationGuid, request)
         : await downloadCollectionCsv(onlyCollectionGuid, request);
-      await shareCsv(csv, exportFilename(adapter, exportName.replace(/\s+/g, "-").toLowerCase()));
+      const slug = exportName.replace(/\s+/g, "-").toLowerCase();
+      await shareCsv(csv, exportFilename(adapter, slug));
       await (
         storageLocationGuid
           ? markStorageLocationCardsDownloaded(storageLocationGuid, scanIds)
           : markCollectionCardsDownloaded(onlyCollectionGuid, scanIds)
       ).catch((error) => console.error("Failed to mark cards downloaded:", error));
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, slug, t);
     },
     onSuccess: onFinished,
     onError: (error) => showToast({ message: errorMessageWithReason(t("export.failed"), error, t), tone: "destructive" }),
