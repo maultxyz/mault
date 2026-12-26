@@ -1,11 +1,14 @@
-import { finishFamily, type PlayingCard } from "@magic-vault/shared";
 import {
+  finishFamily,
   POKEMON_FINISH_BASE_LABELS,
-  POKEMON_FINISH_PATTERN_LABELS,
+  POKEMON_STANDARD_VARIANT_SIZE,
+  pokemonFinishPatternLabel,
+  type PlayingCard,
+} from "@magic-vault/shared";
+import {
   POKEMON_FINISH_SUBTYPES,
   POKEMON_NON_HOLO_PRODUCT_NAME_PATTERN,
   POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES,
-  POKEMON_STANDARD_VARIANT_SIZE,
 } from "../../constants/pokemon";
 import { TCGTRACKING_FALLBACK_SOURCE } from "../../constants/tcgtracking";
 import type { TcgplayerFinishProduct } from "../../interfaces/card-search";
@@ -15,16 +18,6 @@ import type {
   PokemonPricing,
 } from "../../interfaces/pokemon";
 import type { TcgtrackingFallbackData } from "../../interfaces/tcgtracking";
-
-function patternLabel(pattern: string): string {
-  return (
-    POKEMON_FINISH_PATTERN_LABELS[pattern] ??
-    pattern
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ")
-  );
-}
 
 export function pokemonTcgplayerProductId(
   pricing: PokemonPricing | undefined,
@@ -65,7 +58,7 @@ export function pokemonFinishes(raw: PokemonCardDetail): PokemonFinish[] {
     const productId = variant.thirdParty?.tcgplayer ?? null;
     const isOwnProduct = productId != null && productId !== mainProduct;
     const foilType =
-      variant.foil && isOwnProduct ? `${base} (${patternLabel(variant.foil)})` : base;
+      variant.foil && isOwnProduct ? `${base} (${pokemonFinishPatternLabel(variant.foil)})` : base;
     if (finishes.has(foilType)) continue;
     finishes.set(foilType, {
       foilType,

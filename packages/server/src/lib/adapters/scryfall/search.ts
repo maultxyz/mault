@@ -8,6 +8,7 @@ import {
   SCRYFALL_FOIL_TYPES_BY_FINISH,
   SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
+  MTG_CARDMARKET_GAME_ID,
   SCRYFALL_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN,
   SCRYFALL_LIST_SET_CODES,
@@ -146,7 +147,7 @@ export const scryfallAdapter: CardSearchAdapter = {
     productIdSql: sql`(data->>'tcgplayer_id')`,
   },
   cardmarket: {
-    gameId: 1,
+    gameId: MTG_CARDMARKET_GAME_ID,
     siteGamePath: "Magic",
     productIdFromRaw: (card) => {
       const raw = card.raw as ScryfallApiCard;

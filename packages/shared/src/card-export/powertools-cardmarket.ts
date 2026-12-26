@@ -6,25 +6,13 @@ import {
 import type { ExportAdapter, GroupedEntry } from "../interfaces/card-export.interface";
 import { cardPriceFor } from "../price-source";
 import { csvEscape, listingPriceOr } from "./base";
+import { cardmarketProductIdOf } from "./cardmarket-product";
 
 const FOIL_FINISH_TYPE = "Foil";
 const REGULAR_FINISH_TYPE = "Regular";
 
-interface CardWithRawCardmarketId {
-  cardmarket_id?: number | null;
-  englishPrintingCardmarketId?: number | null;
-}
-
 function cardmarketId({ card, isFoil }: GroupedEntry): string {
-  const finishPrice = isFoil ? card.cardmarketPriceFoil : card.cardmarketPrice;
-  const otherFinishPrice = isFoil ? card.cardmarketPrice : card.cardmarketPriceFoil;
-  const raw = card.raw as CardWithRawCardmarketId | undefined;
-  const id =
-    finishPrice?.productId ??
-    otherFinishPrice?.productId ??
-    raw?.cardmarket_id ??
-    raw?.englishPrintingCardmarketId;
-  return id != null ? String(id) : "";
+  return String(cardmarketProductIdOf(card, isFoil) ?? "");
 }
 
 function cardmarketPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {

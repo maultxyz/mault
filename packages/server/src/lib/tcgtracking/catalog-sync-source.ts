@@ -11,6 +11,7 @@ import {
   loadTcgtrackingCatalog,
   tcgtrackingCardImage,
 } from "./catalog";
+import { correctCardmarketProducts } from "./cardmarket-products";
 
 export function createTcgtrackingCatalogSyncSource(
   options: TcgtrackingCatalogSyncSourceOptions,
@@ -41,7 +42,16 @@ export function createTcgtrackingCatalogSyncSource(
       if (signal?.aborted) {
         throw new Error(`${options.gameName} catalog fetch aborted`);
       }
-      return entries.map(toSyncCard);
+      const cards = entries.map(toSyncCard);
+      if (options.cardmarketGameIdForNameChecks !== undefined) {
+        await correctCardmarketProducts(
+          cards,
+          options.cardmarketGameIdForNameChecks,
+          addLog,
+          signal,
+        );
+      }
+      return cards;
     },
     async fetchOne(id) {
       const productId = Number(id);

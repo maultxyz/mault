@@ -27,6 +27,9 @@ test("non-English Scryfall cards borrow the English printing's Cardmarket produc
     if (path.endsWith("/sets")) {
       return Response.json({ data: [{ code: "2x2", icon_svg_uri: "https://svgs.test/sets/2x2.svg" }] });
     }
+    if (path.includes("/productList/")) {
+      return Response.json({ products: [] });
+    }
     throw new Error(`Unexpected network request: ${path}`);
   });
 

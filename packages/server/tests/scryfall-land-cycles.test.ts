@@ -47,6 +47,9 @@ function mockScryfall(
       const names = liveNamesByCycle[cycle] ?? [];
       return Response.json({ data: names.map((name) => ({ name })), has_more: false });
     }
+    if (path.includes("/productList/")) {
+      return Response.json({ products: [] });
+    }
     throw new Error(`Unexpected network request: ${path}`);
   });
 }

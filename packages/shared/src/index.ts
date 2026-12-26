@@ -205,6 +205,8 @@ export * from "./card-finishes";
 export * from "./foil-detection";
 export * from "./card-stamps";
 export * from "./constants/card-stamps.constant";
+export * from "./pokemon-variants";
+export * from "./constants/pokemon-variants.constant";
 export * from "./constants/printing-regions.constant";
 export * from "./constants/printed-foil-marker.constant";
 export * from "./constants/printed-language-code.constant";
