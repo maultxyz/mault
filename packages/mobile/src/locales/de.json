@@ -6458,6 +6458,24 @@
           }
         }
       },
+      "shortLinkDomains": {
+        "heading": "Kurzlink-Domains",
+        "description": "Die Domain, die jede Linkart verwendet, solange niemand eine andere wählt. Bereits geteilte Links funktionieren weiterhin auf jeder Domain. Die Liste kommt aus SHORT_LINK_BASE_URL in der API.",
+        "uses": {
+          "share": {
+            "label": "Geteilte Sammlungen, Lagerorte und Karten",
+            "description": "Ansichtslinks zu Sammlungen und Lagerorten sowie Links zu einzelnen Karten."
+          },
+          "catalog": {
+            "label": "Shop-Kataloge",
+            "description": "Links zu deinen Shop-Katalogen."
+          },
+          "trade": {
+            "label": "Tausch-Links",
+            "description": "Links, über die andere Tauschangebote senden können."
+          }
+        }
+      },
       "limits": {
         "heading": "Grenzen",
         "description": "Obergrenzen für jede Organisation. Eine niedrigere Grenze entfernt nie etwas: Organisationen darüber können nur nichts mehr hinzufügen.",

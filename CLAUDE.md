@@ -44,7 +44,7 @@ The four surfaces:
 For every change (feature, fix, copy, setting, API):
 
 1. Work out how it affects each surface, including the mobile app when the request names only one.
-2. Make it on every surface it applies to in the same task, or say which was left out and why.
+2. Make it on every surface it applies to in the same task, or say which was left out and why. The phone surfaces stay up to date with desktop web: when a merge or earlier change brought a web change without its mobile web and Expo counterpart, add it in the same task.
 3. Put logic both apps need in `shared`.
 4. Add every new string to all locales with identical keys: web `locales/{en,de,fr}/*.json`, mobile `locales/{en,de,fr}.json`.
 5. Keep server and API changes compatible with mobile app versions already in the stores: missing new request fields keep old behavior; old endpoints stay.

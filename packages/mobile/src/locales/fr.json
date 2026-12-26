@@ -6458,6 +6458,24 @@
           }
         }
       },
+      "shortLinkDomains": {
+        "heading": "Domaines des liens courts",
+        "description": "Le domaine utilisé par chaque type de lien, sauf si quelqu'un en choisit un autre. Les liens déjà partagés fonctionnent toujours sur tous les domaines. La liste vient de SHORT_LINK_BASE_URL sur l'API.",
+        "uses": {
+          "share": {
+            "label": "Collections, rangements et cartes partagés",
+            "description": "Les liens de consultation vers les collections et les emplacements de rangement, et les liens vers une seule carte."
+          },
+          "catalog": {
+            "label": "Catalogues de boutique",
+            "description": "Les liens vers vos catalogues de boutique."
+          },
+          "trade": {
+            "label": "Liens d'échange",
+            "description": "Les liens qui permettent d'envoyer des offres d'échange."
+          }
+        }
+      },
       "limits": {
         "heading": "Limites",
         "description": "Plafonds appliqués à chaque organisation. Baisser une limite ne supprime jamais rien : les organisations au-dessus ne peuvent simplement plus en ajouter.",

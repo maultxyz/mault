@@ -21,6 +21,7 @@ import { NumberTextField } from "@/components/ui/number-text-field";
 import { TextField } from "@/components/ui/text-field";
 import { appSettingsQueryOptions, saveAppSettings } from "@/features/admin/api/staff";
 import { DataSectionSettings } from "@/features/admin/components/data-section-settings";
+import { ShortLinkDomainSettings } from "@/features/admin/components/short-link-domain-settings";
 import { StaffToolsGate } from "@/features/admin/components/staff-tools-gate";
 import { VisionWorkSettings } from "@/features/admin/components/vision-work-settings";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -122,6 +123,13 @@ function AppSettingsScreen() {
           onPress={() => restoreDefaults("shareLinks")}
         />
       </SettingsSection>
+      {billing?.featureFlags?.shortLinkDomainChoice && settings.data && settings.data.shortLinkBaseUrls.length > 1 ? (
+        <ShortLinkDomainSettings
+          control={control}
+          shortLinkBaseUrls={settings.data.shortLinkBaseUrls}
+          onRestoreDefaults={() => restoreDefaults("shortLinkDomains")}
+        />
+      ) : null}
       <SettingsSection title={t("admin.appSettings.limits.heading")} description={t("admin.appSettings.limits.description")}>
         <Controller
           control={control}

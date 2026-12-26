@@ -23,6 +23,12 @@ export interface DataSectionSettingsProps {
   onRestoreDefaults: () => void;
 }
 
+export interface ShortLinkDomainSettingsProps {
+  control: Control<AppSettingsFormValues>;
+  shortLinkBaseUrls: string[];
+  onRestoreDefaults: () => void;
+}
+
 export interface VisionWorkSettingsProps {
   control: Control<AppSettingsFormValues>;
   onRestoreDefaults: () => void;
