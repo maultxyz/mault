@@ -12,7 +12,7 @@ export function BusinessOverviewSkeleton() {
     <SkeletonStatus className="flex flex-col gap-6 md:gap-4">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-4 w-24 md:h-3.5" />
-        <div className="flex flex-col rounded-card bg-card p-3 md:p-2">
+        <div className="flex flex-col rounded-card border bg-card p-3 md:p-2">
           {Array.from({ length: BUSINESS_OVERVIEW_TODO_SKELETON_ROWS }).map((_, index) => (
             <div key={index} className="flex items-center gap-3 px-2 py-1.5 md:gap-2">
               <Skeleton className="size-8 shrink-0 rounded-full md:size-7" />
@@ -32,7 +32,7 @@ export function BusinessOverviewSkeleton() {
             hasDetails
             prominent
           />
-          <div className="flex flex-col gap-4 rounded-card bg-card p-5 md:gap-2 md:p-2.5">
+          <div className="flex flex-col gap-4 rounded-card border bg-card p-5 md:gap-2 md:p-2.5">
             <Skeleton className="h-3.5 w-28" />
             <Skeleton className="h-44 w-full rounded-md md:h-36" />
           </div>

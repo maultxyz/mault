@@ -26,6 +26,8 @@ export function PriceWarningsAlert({ cardCount, onOpenPriceWarnings }: PriceWarn
           borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
           backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
         }}
       >
         <Icon name="warning" size={18} color={colors.warningForeground} />

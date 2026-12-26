@@ -57,7 +57,7 @@ export function OrderLineCards({
               <OrderRefLabel orderRef={group.orderRef} binNumber={group.binNumber} />
             </h3>
           )}
-          <ul className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+          <ul className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
             {group.lineIndexes.map((index) => {
               const line = order.lines[index];
               const copies = copiesByLine.get(index) ?? [];

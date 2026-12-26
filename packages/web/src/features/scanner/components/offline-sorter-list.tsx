@@ -184,7 +184,7 @@ export function OfflineSorterList({ devices, linkedPis }: OfflineSorterListProps
       <h2 id="offline-sorters-heading" className="font-heading text-sm font-semibold">
         {t("stations.overview.offlineHeading", { count: devices.length + linkedPis.length })}
       </h2>
-      <ul className="divide-y divide-border rounded-card bg-card">
+      <ul className="divide-y divide-border rounded-card border bg-card">
         {linkedPis.map((entry) => (
           <OfflinePiRow key={entry.host.guid} host={entry.host} health={healthOf(entry.host.sorterDeviceGuid)} />
         ))}

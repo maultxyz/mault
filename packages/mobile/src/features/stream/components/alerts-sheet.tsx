@@ -112,6 +112,8 @@ export function AlertsSheet({
                 borderRadius: SURFACE_RADIUS,
                 borderCurve: "continuous",
                 backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.border,
               }}
             >
               <Icon name="transfer" size={18} color={colors.infoForeground} />
@@ -151,6 +153,8 @@ export function AlertsSheet({
               borderRadius: SURFACE_RADIUS,
               borderCurve: "continuous",
               backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor: colors.border,
             }}
           >
             <Pressable

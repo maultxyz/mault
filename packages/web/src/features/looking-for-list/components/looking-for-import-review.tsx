@@ -60,7 +60,7 @@ export function LookingForImportReview({ preview }: LookingForImportReviewProps)
       {newCards.length > 0 && (
         <ul
           aria-label={t("lookingFor.import.newCards")}
-          className="flex flex-col divide-y divide-border rounded-card bg-card px-3"
+          className="flex flex-col divide-y divide-border rounded-card border bg-card px-3"
         >
           {newCards.map((card) => (
             <li key={lookingForCardKey(card)} className="flex items-center gap-2.5 py-1.5 text-sm">

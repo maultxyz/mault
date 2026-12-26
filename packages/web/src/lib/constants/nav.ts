@@ -13,7 +13,7 @@ export const LIBRARY_NAV_ITEMS_PER_GROUP = 2;
 export const SIDEBAR_IDLE_ITEM_CLASS =
   "text-sidebar-foreground hover:bg-sidebar-accent dark:hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent";
 export const PAGE_TITLE_CLASS =
-  "font-heading text-lg font-semibold tracking-tight text-foreground";
+  "font-heading text-lg font-bold tracking-tight text-foreground";
 export const SIDEBAR_SELECTED_ITEM_CLASS =
   "sidebar-selected relative isolate text-primary before:absolute before:inset-0 before:-z-10 before:origin-top-left before:rounded-[inherit] before:bg-sidebar-selected hover:bg-transparent hover:text-primary dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-primary";
 export const SIDEBAR_SELECTED_ITEM_SELECTOR = ".sidebar-selected";
@@ -41,17 +41,17 @@ export const MOBILE_NAV_TAB_ICON_ACTIVE_CLASS = "bg-sidebar-selected";
 export const MOBILE_NAV_TAB_ICON_SIZE = 18;
 export const MOBILE_FRAMED_SHELL_CLASS = "pb-[var(--mobile-nav-space,0px)]";
 export const MOBILE_FRAMED_PANEL_CLASS =
-  "mx-1.5 rounded-card bg-background [--mobile-nav-space:0px]";
+  "border-t bg-background [--mobile-nav-space:0px]";
 export const MOBILE_PLAIN_HEADER_CLASS =
   "flex shrink-0 flex-col gap-2.5 border-b px-4 pt-2.5 pb-2.5 text-foreground";
 export const SCROLL_COLLAPSE_AT = 48;
 export const SCROLL_EXPAND_AT = 4;
 export const SCROLL_COLLAPSE_MIN_OVERFLOW = 160;
 export const MOBILE_PAGE_TITLE_CLASS =
-  "font-heading text-lg font-semibold leading-tight tracking-tight text-foreground";
+  "font-heading text-lg font-bold leading-tight tracking-tight text-foreground";
 export const MOBILE_PAGE_BODY_CLASS = "flex w-full flex-col gap-5 px-4 pt-4 pb-6";
 export const MOBILE_LIST_CLASS =
-  "flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card bg-card px-4";
+  "flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card border bg-card px-4";
 export const MOBILE_LIST_ROW_CLASS =
   "flex min-h-12 w-full items-center gap-3 py-2 text-left text-sm font-medium text-foreground transition-colors active:bg-foreground/6";
 export const MOBILE_ICON_TILE_CLASS =
@@ -85,7 +85,7 @@ export const MOBILE_FILTER_CHIP_ACTIVE_CLASS =
   "border-primary/40 bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary dark:bg-primary/20 dark:hover:bg-primary/20";
 export const MOBILE_FILTER_CHIP_IDLE_CLASS =
   "border-border bg-card text-foreground hover:bg-foreground/6 active:bg-foreground/6 dark:bg-border/30 dark:hover:bg-border/30";
-export const MOBILE_CARD_CLASS = "overflow-hidden rounded-card bg-card";
+export const MOBILE_CARD_CLASS = "overflow-hidden rounded-card border bg-card";
 export const MOBILE_HERO_LABEL_CLASS = "text-xs font-medium text-foreground/70";
 export const MOBILE_HERO_VALUE_CLASS =
   "truncate text-3xl leading-tight font-bold tracking-tight tabular-nums text-foreground";

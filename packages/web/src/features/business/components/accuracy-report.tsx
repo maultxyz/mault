@@ -174,7 +174,7 @@ export function AccuracyReportView({
               description={t("accuracy.noChecksDescription")}
             />
           ) : isMobile ? (
-            <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+            <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
               {report.checks.map((check) => (
                 <MobileListRow
                   key={check.guid}

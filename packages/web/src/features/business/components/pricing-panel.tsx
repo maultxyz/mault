@@ -4,7 +4,7 @@ import { useId } from "react";
 export function PricingPanel({ heading, description, action, children }: PricingPanelProps) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-4">
+    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 rounded-card border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 id={headingId} className="font-heading text-base font-semibold">

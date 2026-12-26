@@ -103,7 +103,7 @@ export function PickImportColumns({
         <FieldDescription>{t("pickImport.columns.layoutHint")}</FieldDescription>
       </Field>
 
-      <ul className="flex flex-col divide-y divide-border rounded-card bg-card">
+      <ul className="flex flex-col divide-y divide-border rounded-card border bg-card">
         {fields.map((field) => {
           const columnIndex = mapping.columns[field];
           const selectId = `pick-import-field-${field}`;
@@ -213,7 +213,7 @@ export function PickImportColumns({
 
       <section
         aria-labelledby="pick-import-save-layout"
-        className="flex flex-col gap-2 rounded-card bg-card p-3"
+        className="flex flex-col gap-2 rounded-card border bg-card p-3"
       >
         <h3 id="pick-import-save-layout" className="text-sm font-medium">
           {t("pickImport.columns.saveLayout")}
@@ -248,7 +248,7 @@ export function PickImportColumns({
         </div>
       </section>
 
-      <details className="rounded-card bg-card">
+      <details className="rounded-card border bg-card">
         <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium">
           {t("pickImport.columns.preview", {
             count: Math.min(CSV_IMPORT_PREVIEW_ROWS, table.rows.length),

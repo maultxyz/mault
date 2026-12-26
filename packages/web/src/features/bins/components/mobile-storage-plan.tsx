@@ -61,7 +61,7 @@ export function MobileStoragePlan() {
               icon={IconBox}
               title={t("storagePlan.empty.title")}
               description={t("storagePlan.empty.description")}
-              className="rounded-card bg-card"
+              className="rounded-card border bg-card"
             />
           ) : (
             <ol className={MOBILE_LIST_CLASS} aria-label={t("storagePlan.heading")}>

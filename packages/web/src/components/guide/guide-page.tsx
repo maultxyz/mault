@@ -2,7 +2,6 @@ import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { PublicAnnouncementBanner } from "@/components/public-announcement-banner";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
 import type { GuidePageProps } from "@/lib/interfaces/guide";
 
@@ -11,7 +10,6 @@ export function GuidePage({
   sidebarLabel,
   children,
 }: GuidePageProps) {
-  usePublicPageRootClass();
   useScrollToHash();
 
   return (

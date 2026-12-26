@@ -61,7 +61,7 @@ export function PickListProgress({
       {untilFound && (
         <Progress decorative value={percent} />
       )}
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {pickList.entries.map((entry) => {
           const complete = isPickListEntryComplete(entry, pickList);
           return (

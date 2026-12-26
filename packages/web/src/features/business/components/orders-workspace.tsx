@@ -290,7 +290,7 @@ export function OrdersWorkspace() {
         }
       />
       <div className="grid flex-1 min-h-0 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
+        <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
           {resumeBatch}
           <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-2">
             {listSearchInput}

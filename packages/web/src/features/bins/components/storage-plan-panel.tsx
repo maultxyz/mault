@@ -129,7 +129,7 @@ export function StoragePlanPanel() {
               icon={IconBox}
               title={t("storagePlan.empty.title")}
               description={t("storagePlan.empty.description")}
-              className="rounded-card bg-card"
+              className="rounded-card border bg-card"
             />
           ) : (
             <Table aria-label={t("storagePlan.heading")}>

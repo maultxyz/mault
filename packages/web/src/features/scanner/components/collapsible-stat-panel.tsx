@@ -15,7 +15,7 @@ export function CollapsibleStatPanel({
   const [expanded, setExpanded] = usePersistedFlag(expandedStorageKey);
 
   return (
-    <div className="overflow-hidden rounded-card bg-card">
+    <div className="overflow-hidden rounded-card border bg-card">
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}

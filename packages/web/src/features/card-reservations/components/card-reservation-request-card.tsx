@@ -33,7 +33,7 @@ export function CardReservationRequestCard({
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5"
+      className="flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5"
     >
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 flex-col">

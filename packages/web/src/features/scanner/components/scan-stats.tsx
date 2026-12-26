@@ -124,7 +124,7 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
           {SCAN_STATS_SKELETON_TILE_KEYS.map((key) => (
             <div
               key={key}
-              className="flex items-center gap-2 rounded-card bg-card p-3"
+              className="flex items-center gap-2 rounded-card border bg-card p-3"
             >
               <Skeleton className="h-3 w-16 shrink-0 rounded-sm" />
               <Skeleton className="h-3 w-1/3 rounded-sm" />
@@ -139,10 +139,10 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
   if (!stats) {
     return (
       <div data-tour="scan-stats" className="flex flex-col gap-2">
-        <div className="rounded-card bg-card p-3 md:p-2.5 text-xs font-semibold text-foreground/70">
+        <div className="rounded-card border bg-card p-3 md:p-2.5 text-xs font-semibold text-foreground/70">
           {t("scanStats.emptyState")}
         </div>
-        <div className="rounded-card bg-card empty:hidden">
+        <div className="rounded-card border bg-card empty:hidden">
           <ScanStatsUnmatchedRow />
         </div>
       </div>

@@ -303,7 +303,7 @@ function DesktopStoragePage() {
             />
           </section>
         ) : (
-          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
+          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
             {!isLoading && hasLocations && (
               <DeferredSearchInput
                 value={searchQuery}

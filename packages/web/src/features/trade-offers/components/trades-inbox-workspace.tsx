@@ -47,7 +47,7 @@ export function TradesInboxWorkspace({ inbox }: TradesInboxViewProps) {
     <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
       <section
         aria-label={t("tradeOffers.inbox.listLabel")}
-        className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3"
+        className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3"
       >
         <TradesInboxFilters inbox={inbox} />
         {inbox.failures.map((failure) => (

@@ -5,7 +5,7 @@ import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 
 export function LookingForMostWantedTile({ card, children }: LookingForMostWantedTileProps) {
   return (
-    <li className="flex min-w-0 flex-col gap-1.5 rounded-card bg-card p-1.5">
+    <li className="flex min-w-0 flex-col gap-1.5 rounded-card border bg-card p-1.5">
       <span className="relative block aspect-[2.5/3.5] overflow-hidden rounded-lg">
         <CardImage
           src={card.largeImageUrl ?? undefined}

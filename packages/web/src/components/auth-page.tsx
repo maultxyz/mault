@@ -2,7 +2,6 @@ import { BrandMark } from "@/components/brand-mark";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { useClientValue } from "@/hooks/use-client-value";
-import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { AUTH_PAGE_CONTROL_SIZE_CLASS } from "@/lib/constants/auth-page";
 import { TWO_SORTERS_IMAGE } from "@/lib/constants/landing";
@@ -23,7 +22,6 @@ export function AuthPage({
   footer,
   children,
 }: AuthPageProps) {
-  usePublicPageRootClass();
   const isDesktopApp = useClientValue(() => !!window.maultDesktop, false);
   const showsWebsiteNavigation =
     !SERVED_FROM_PI_BUNDLE && !MARKETING_PAGES_HIDDEN && !isDesktopApp;

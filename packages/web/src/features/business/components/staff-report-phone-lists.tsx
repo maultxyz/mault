@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 export function StaffPhoneList({ rows }: StaffPhoneListProps) {
   const { t } = useTranslation("business");
   return (
-    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
       {rows.map((row) => (
         <li key={row.userId} className="flex flex-col gap-2 p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -38,7 +38,7 @@ export function StaffPhoneList({ rows }: StaffPhoneListProps) {
 export function ActivityPhoneList({ entries }: ActivityPhoneListProps) {
   const { t } = useTranslation("business");
   return (
-    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
       {entries.map((entry) => (
         <li key={entry.guid} className="flex flex-col gap-0.5 p-3">
           <p className="text-sm">

@@ -155,7 +155,7 @@ function PackingSlips() {
             {Array.from({
               length: Math.min(orderQueries.length, PACKING_SLIPS_SKELETON_COUNT),
             }).map((_, index) => (
-              <div key={index} className="flex flex-col gap-4 rounded-card bg-card p-6">
+              <div key={index} className="flex flex-col gap-4 rounded-card border bg-card p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-2.5">
                     <Skeleton className="size-8 shrink-0 rounded-md" />

@@ -659,7 +659,7 @@ export function IntakeLotDetail({
                   </Button>
                 )}
               </div>
-              <ul data-tour="intake-cards" className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+              <ul data-tour="intake-cards" className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
                 {pageCards.map((entry) => (
                   <MobileIntakeCardRow
                     key={entry.scanId}

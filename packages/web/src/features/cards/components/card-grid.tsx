@@ -1015,7 +1015,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         </div>
         <div className="p-2 flex-1">
           {viewMode === "list" ? (
-            <div className="overflow-hidden rounded-card bg-card px-2 py-1">
+            <div className="overflow-hidden rounded-card border bg-card px-2 py-1">
               <ListSkeleton rows={10} leading="thumbnail" hasSubtitle hasTrailing />
             </div>
           ) : (
@@ -1367,7 +1367,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     entries: GroupedScannedCard[],
     stickyHeaderTop?: string,
   ) => (
-    <div className="rounded-card bg-card">
+    <div className="rounded-card border bg-card">
       <ScannedCardTable
         rows={entries.map(toCardTableRow)}
         stickyHeaderTop={stickyHeaderTop}

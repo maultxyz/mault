@@ -32,7 +32,7 @@ export function PricingRuleStep({
   const layout = useContext(PricingRuleStepLayoutContext);
   if (layout === "stages") return <PricingPanelStage heading={stageTitle}>{children}</PricingPanelStage>;
   return (
-    <section aria-labelledby={headingId} data-tour={dataTour} className="flex flex-col gap-4 rounded-card bg-card p-4">
+    <section aria-labelledby={headingId} data-tour={dataTour} className="flex flex-col gap-4 rounded-card border bg-card p-4">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"

@@ -28,6 +28,8 @@ export function MyCardReservationAlerts({ alerts, onOpenReservations }: MyCardRe
             borderRadius: SURFACE_RADIUS,
             borderCurve: "continuous",
             backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
           }}
         >
           <Icon name="bookmark" size={18} color={colors.infoForeground} />

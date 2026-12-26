@@ -12,7 +12,7 @@ export function SpotCheckSkeleton() {
         <Skeleton className="h-7 w-20 rounded-lg max-md:h-10" />
       </div>
       <StatGroupSkeleton tiles={4} gridClassName="grid-cols-2 sm:grid-cols-4" />
-      <div className="flex flex-col gap-3 rounded-card bg-card p-4 md:gap-2 md:p-2.5">
+      <div className="flex flex-col gap-3 rounded-card border bg-card p-4 md:gap-2 md:p-2.5">
         <div className="flex items-center justify-between gap-1.5">
           <Skeleton className="size-7 rounded-lg max-md:size-10" />
           <Skeleton className="h-3 w-16" />

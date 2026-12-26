@@ -47,7 +47,7 @@ export function PassTabs() {
   return (
     <section
       aria-label={t("passes.label")}
-      className="flex flex-col gap-1.5 rounded-card bg-card p-2"
+      className="flex flex-col gap-1.5 rounded-card border bg-card p-2"
       data-tour="pass-tabs"
     >
       <div className="flex flex-wrap items-center gap-1.5">

@@ -24,7 +24,7 @@ export function FleetAlertList({ alerts }: FleetAlertListProps) {
         />
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-card bg-card">
+          <ul className="divide-y divide-border rounded-card border bg-card">
             {pagination.pageItems.map((alert) => (
               <li key={alert.guid} className="flex flex-col gap-0.5 px-4 py-3">
                 <p className="text-sm font-medium">{alert.title}</p>

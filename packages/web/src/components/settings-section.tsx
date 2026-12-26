@@ -66,7 +66,7 @@ export function SettingsSection({
         "flex flex-col gap-4 md:gap-2",
         layout === "flat" && cn("md:gap-3", SETTINGS_FLAT_ITEM_CLASS_NAME),
         layout === "grouped" && SETTINGS_GROUPED_ITEM_CLASS_NAME,
-        layout === "card" && "rounded-card bg-card p-5 md:p-2.5",
+        layout === "card" && "rounded-card border bg-card p-5 md:p-2.5",
         className,
       )}
     >

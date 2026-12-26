@@ -28,6 +28,8 @@ export function DeclinedTradeOfferAlerts({ offers, onOpenSentTradeOffer }: Decli
             borderRadius: SURFACE_RADIUS,
             borderCurve: "continuous",
             backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
           }}
         >
           <Icon name="transfer" size={18} color={colors.warningForeground} />

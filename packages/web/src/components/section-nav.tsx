@@ -20,7 +20,7 @@ export function SectionNav({
       ref={navRef}
       aria-label={title}
       className={cn(
-        "flex items-center gap-1 p-2 border-b bg-sidebar/70 overflow-x-auto shrink-0",
+        "flex items-center gap-1 p-2 border-b bg-muted/50 overflow-x-auto shrink-0",
         "lg:flex-col lg:gap-0.5 lg:items-stretch lg:min-h-0 lg:h-full lg:overflow-x-visible lg:overflow-y-auto lg:border-b-0 lg:border-r",
         className,
       )}

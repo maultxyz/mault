@@ -2,6 +2,7 @@ import { Callout } from "@/components/callout";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WorkingGlow } from "@/components/working-glow";
 import { useFoilLightingCalibration } from "@/features/calibration/api/use-foil-lighting-calibration";
 import { useMirroredCanvas } from "@/features/calibration/api/use-mirrored-canvas";
 import { FoilCalibrationWizard } from "@/features/calibration/components/foil-calibration-wizard";
@@ -126,6 +127,7 @@ export function FoilLightingCalibration({
 
   return (
     <>
+      <WorkingGlow isActive={isRunning} coversScrollArea className="-mb-4" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-x-6">
         <div className="flex flex-col gap-4 md:gap-3 lg:sticky lg:top-14">
           <div className="relative mx-auto aspect-[2.5/3.5] w-[min(100%,calc(50dvh*5/7))] overflow-hidden rounded-lg bg-muted lg:w-[min(100%,calc(40dvh*5/7))]">

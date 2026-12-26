@@ -26,6 +26,8 @@ export function PriceUpdatesAlert({ cardCount, onOpenPriceUpdates }: PriceUpdate
           borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
           backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
         }}
       >
         <Icon name="refresh" size={18} color={colors.warningForeground} />

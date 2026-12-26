@@ -22,7 +22,7 @@ export function BusinessOverviewOpenWork({ overview }: BusinessOverviewOpenWorkP
           <h2 id="business-open-intake-heading" className={BUSINESS_OVERVIEW_SECTION_HEADING_CLASS}>
             {t("views.intake")}
           </h2>
-          <ul className="flex flex-col rounded-card bg-card p-3">
+          <ul className="flex flex-col rounded-card border bg-card p-3">
             {latestOpenLots.map((lot) => (
               <BusinessOverviewRow
                 key={lot.guid}
@@ -48,7 +48,7 @@ export function BusinessOverviewOpenWork({ overview }: BusinessOverviewOpenWorkP
           <h2 id="business-open-picks-heading" className={BUSINESS_OVERVIEW_SECTION_HEADING_CLASS}>
             {t("views.picks")}
           </h2>
-          <ul className="flex flex-col rounded-card bg-card p-3">
+          <ul className="flex flex-col rounded-card border bg-card p-3">
             {latestOpenPicks.map((pick) => (
               <BusinessOverviewRow
                 key={pick.guid}

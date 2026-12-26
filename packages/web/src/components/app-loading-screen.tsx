@@ -74,7 +74,7 @@ export function AppLoadingScreen({
     <div
       className={cn(
         "h-dvh w-dvw flex items-center justify-center relative overflow-hidden",
-        showsShellSkeleton ? "bg-sidebar" : "bg-muted dark:bg-black",
+        showsShellSkeleton ? "bg-sidebar" : "bg-background",
         className,
       )}
       onTransitionEnd={(event) => {

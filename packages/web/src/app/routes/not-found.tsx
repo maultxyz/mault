@@ -4,7 +4,6 @@ import { SERVED_FROM_PI_BUNDLE } from "@/lib/constants/pi-bundle";
 import { buttonVariants } from "@/components/ui/button";
 import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { SITE_NAME } from "@/lib/constants/seo";
 import { cn } from "@/lib/utils";
@@ -15,7 +14,6 @@ import { Link, useLocation } from "react-router-dom";
 export default function NotFoundPage() {
   const { t } = useTranslation("common");
   const { pathname } = useLocation();
-  usePublicPageRootClass();
   usePageMeta({
     title: `${t("notFound.title")} | ${SITE_NAME}`,
     description: t("notFound.description"),

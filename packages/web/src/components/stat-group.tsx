@@ -4,14 +4,18 @@ import type { StatGroupProps, StatTileContentProps } from "@/lib/interfaces/stat
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { STAT_TILE_LINK_CLASS } from "@/lib/constants/ui";
+import {
+  STAT_TILE_CLASS,
+  STAT_TILE_GRID_CLASS,
+  STAT_TILE_LINK_CLASS,
+} from "@/lib/constants/ui";
 
 function StatTileContent({ tile, prominent }: StatTileContentProps) {
   const TileIcon = tile.icon;
   return (
     <>
       {TileIcon && (
-        <IconBadge aria-hidden size="compact" className="mb-2 md:mb-1.5">
+        <IconBadge aria-hidden size="compact" className="mb-2 md:hidden">
           <TileIcon className="size-4" />
         </IconBadge>
       )}
@@ -75,10 +79,10 @@ export function StatGroup({
         )}
       </div>
       {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
-      <div className={cn("grid gap-2", gridClassName)}>
+      <div className={cn(STAT_TILE_GRID_CLASS, gridClassName)}>
         {tiles.map((tile) =>
           tile.to ? (
-            <Link key={tile.key} to={tile.to} className={STAT_TILE_LINK_CLASS}>
+            <Link key={tile.key} to={tile.to} className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}>
               <StatTileContent tile={tile} prominent={prominent} />
             </Link>
           ) : tile.onClick ? (
@@ -86,12 +90,12 @@ export function StatGroup({
               key={tile.key}
               type="button"
               onClick={tile.onClick}
-              className={STAT_TILE_LINK_CLASS}
+              className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}
             >
               <StatTileContent tile={tile} prominent={prominent} />
             </button>
           ) : (
-            <div key={tile.key} className="flex flex-col items-start rounded-card bg-card p-3 md:p-2">
+            <div key={tile.key} className={STAT_TILE_CLASS}>
               <StatTileContent tile={tile} prominent={prominent} />
               {tile.action}
             </div>

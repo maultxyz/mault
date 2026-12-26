@@ -176,7 +176,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
             <section
               aria-labelledby={`${formId}-templates`}
               data-tour="pricing-rule-templates"
-              className="flex flex-col gap-3 rounded-card bg-card p-4"
+              className="flex flex-col gap-3 rounded-card border bg-card p-4"
             >
               <div className="flex flex-col gap-0.5">
                 <h2 id={`${formId}-templates`} className="text-base font-semibold">
@@ -205,7 +205,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
           {isFallback ? (
             <Callout variant="info">{t("pricingRules.editor.fallbackNote")}</Callout>
           ) : (
-            <section className="flex flex-col gap-4 rounded-card bg-card p-4">
+            <section className="flex flex-col gap-4 rounded-card border bg-card p-4">
               <Controller
                 control={control}
                 name="name"

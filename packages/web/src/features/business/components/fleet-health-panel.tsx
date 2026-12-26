@@ -13,7 +13,8 @@ import { FLEET_ALERTS_PAGE_SIZE } from "@/lib/constants/pagination";
 import type { FleetHealthPanelProps } from "@/lib/interfaces/business";
 import { IconBellRinging } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+
 import { appLocale } from "@/lib/format";
 
 export function FleetHealthPanel({ showsDevices }: FleetHealthPanelProps) {
@@ -66,7 +67,7 @@ export function FleetHealthPanel({ showsDevices }: FleetHealthPanelProps) {
           {fleet.devices.map((device) => {
             const recentAlerts = device.recentAlerts.filter((alert) => alert.type !== "maintenance");
             return (
-              <div key={device.guid} className="flex flex-col gap-3 md:gap-2 rounded-card bg-card p-4 md:p-2.5">
+              <div key={device.guid} className="flex flex-col gap-3 md:gap-2 rounded-card border bg-card p-4 md:p-2.5">
                 <div className="flex items-center gap-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">
                     {device.name}
@@ -119,7 +120,7 @@ export function FleetHealthPanel({ showsDevices }: FleetHealthPanelProps) {
           />
         ) : (
           <>
-            <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+            <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
               {alertsPagination.pageItems.map((alert) => (
                 <div key={alert.guid} className="flex flex-col gap-0.5 px-3 py-2">
                   <div className="flex items-center gap-2">

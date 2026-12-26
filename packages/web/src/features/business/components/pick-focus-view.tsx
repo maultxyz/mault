@@ -117,7 +117,7 @@ export function PickFocusView({
   const swiping = swipeDelta !== 0;
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-card bg-card">
+    <div className="relative flex flex-col overflow-hidden rounded-card border bg-card">
       {onClose && (
         <Button
           variant="ghost"

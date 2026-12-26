@@ -146,7 +146,7 @@ export function BinList({ onOpenBin }: BinListProps) {
   return (
     <div className="flex min-h-0 flex-col gap-2 overflow-y-auto" data-tour="bin-list">
       <SortTestButton disabled={isModeDirty} />
-      <div className="grid shrink-0 grid-cols-2 overflow-hidden rounded-card bg-card">
+      <div className="grid shrink-0 grid-cols-2 overflow-hidden rounded-card border bg-card">
         {slots.map(({ key, config, cellClassName }) =>
           config ? (
             <div key={key} className={cn("flex min-w-0", cellClassName)}>

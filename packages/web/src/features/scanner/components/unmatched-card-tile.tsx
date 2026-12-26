@@ -4,7 +4,8 @@ import type { UnmatchedCardTileProps } from "@/lib/interfaces/scanner";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+
 import { appLocale } from "@/lib/format";
 
 export function UnmatchedCardTile({
@@ -22,7 +23,7 @@ export function UnmatchedCardTile({
     <div
       {...modifierClickSelectHandlers(onToggleSelect)}
       className={cn(
-        "relative rounded-card bg-card p-1.5",
+        "relative rounded-card border bg-card p-1.5",
         isSelected && "ring-2 ring-primary ring-offset-1",
         className,
       )}

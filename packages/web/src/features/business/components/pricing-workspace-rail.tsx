@@ -82,7 +82,7 @@ export function PricingWorkspaceRail({
   };
 
   return (
-    <div className="flex w-52 shrink-0 flex-col border-r bg-sidebar/70 lg:w-60">
+    <div className="flex w-52 shrink-0 flex-col border-r bg-muted/50 lg:w-60">
       <nav
         aria-label={t("pricingWorkspace.rail.label")}
         className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-2"

@@ -52,7 +52,7 @@ export function PricingReviewList({
         </SkeletonStatus>
       ) : rows.length === 0 ? (
         <EmptyState
-          className="rounded-card bg-card"
+          className="rounded-card border bg-card"
           icon={emptyIcon}
           title={emptyTitle}
           description={emptyDescription}

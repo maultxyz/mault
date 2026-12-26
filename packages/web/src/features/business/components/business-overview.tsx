@@ -210,7 +210,7 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
           <h2 id="business-todo-heading" className={BUSINESS_OVERVIEW_SECTION_HEADING_CLASS}>
             {t("overview.todo.heading")}
           </h2>
-          <div className="rounded-card bg-card p-3 md:p-2">
+          <div className="rounded-card border bg-card p-3 md:p-2">
             {attention.length > 0 ? (
               <ul className="flex flex-col">
                 {attention.map((item) => (

@@ -51,7 +51,7 @@ export function MatchValidationScanGridSkeleton() {
       <Skeleton className="h-10 w-56 self-end rounded-lg md:h-7" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {Array.from({ length: MATCH_VALIDATION_SCAN_GRID_SKELETON_TILES }).map((_, index) => (
-          <div key={index} className="flex flex-col gap-2 rounded-card bg-card p-2">
+          <div key={index} className="flex flex-col gap-2 rounded-card border bg-card p-2">
             <div className="grid grid-cols-2 gap-1.5">
               <Skeleton className="aspect-[2.5/3.5] w-full rounded-md" />
               <Skeleton className="aspect-[2.5/3.5] w-full rounded-md" />

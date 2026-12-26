@@ -5,14 +5,12 @@ import { OrgProfilePageContent } from "@/features/org-profile/components/org-pro
 import { PublicOrgProfileSkeleton } from "@/features/org-profile/components/public-org-profile-skeleton";
 import { isPublicCardsUnavailableError } from "@/features/public-cards/api/public-cards";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
-import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import { publicQueryClient } from "@/lib/query-client";
 import { normalizeHostname } from "@magic-vault/shared";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 function OrgStorefrontContent() {
-  usePublicPageRootClass();
   const { t } = useTranslation("org-profile");
   const { data, isPending, error, refetch } = useQuery(
     orgStorefrontQueryOptions(normalizeHostname(window.location.hostname)),

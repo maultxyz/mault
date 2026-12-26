@@ -46,7 +46,7 @@ export function BinStatusMeter() {
   const toggleCollapsed = () => setExpanded(!expanded);
 
   return (
-    <div className="flex-none overflow-hidden rounded-card bg-card">
+    <div className="flex-none overflow-hidden rounded-card border bg-card">
       <div className="flex items-center">
         <button
           type="button"

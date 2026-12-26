@@ -140,7 +140,7 @@ export function LibraryCollectionList() {
   }
   if (sorted.length === 0) {
     return (
-      <div className="rounded-card bg-card">
+      <div className="rounded-card border bg-card">
         <EmptyState
           icon={IconAlbum}
           title={tCollections("noCollectionsYet")}
@@ -208,7 +208,7 @@ export function LibraryCollectionList() {
         </div>
       </div>
       {filtered.length === 0 ? (
-        <div className="rounded-card bg-card">
+        <div className="rounded-card border bg-card">
           <EmptyState
             icon={IconAlbum}
             title={t("library.noSearchResultsTitle")}

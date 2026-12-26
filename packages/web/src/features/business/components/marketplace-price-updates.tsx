@@ -132,7 +132,7 @@ export function MarketplacePriceUpdates() {
               )}
             </Callout>
           ))}
-          <div className="rounded-card bg-card p-3 md:p-2">
+          <div className="rounded-card border bg-card p-3 md:p-2">
             <ul className="flex flex-col">
               {data.updates.map((update) => (
                 <MarketplacePriceUpdateRow key={update.scanIds[0]} update={update} currency={data.currency} />

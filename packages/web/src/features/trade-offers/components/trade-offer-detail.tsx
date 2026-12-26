@@ -200,7 +200,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
 
   const sideClassName = (side: TradeOfferSide) =>
     cn(
-      "p-3 max-md:rounded-card max-md:bg-card md:p-2.5",
+      "p-3 max-md:rounded-card max-md:border max-md:bg-card md:p-2.5",
       visibleSide !== side && "max-md:hidden",
     );
 
@@ -339,7 +339,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
   const body = (
     <>
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 rounded-card bg-card p-3">
+        <div className="flex flex-col gap-2 rounded-card border bg-card p-3">
           {senderDetails}
           {statusDetails}
         </div>

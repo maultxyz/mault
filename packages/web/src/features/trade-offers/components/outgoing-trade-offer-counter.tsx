@@ -55,7 +55,7 @@ export function OutgoingTradeOfferCounter({ offer, counter }: OutgoingTradeOffer
   };
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-card bg-card p-3 ring-2 ring-primary md:gap-2 md:p-2.5">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-card border bg-card p-3 ring-2 ring-primary md:gap-2 md:p-2.5">
       <div className="flex flex-wrap items-start gap-2">
         <IconArrowBackUp aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

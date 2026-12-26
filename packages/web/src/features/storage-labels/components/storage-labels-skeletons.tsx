@@ -10,7 +10,7 @@ export function StorageLabelSelectionSkeleton() {
         </div>
         <Skeleton className="h-11 w-full rounded-lg md:h-7 md:w-56" />
       </div>
-      <div className="flex flex-col gap-1 rounded-card bg-card p-2">
+      <div className="flex flex-col gap-1 rounded-card border bg-card p-2">
         <div className="flex items-center justify-between gap-1.5 pl-2">
           <Skeleton className="h-3.5 w-32" />
           <Skeleton className="h-10 w-20 rounded-lg md:h-7" />

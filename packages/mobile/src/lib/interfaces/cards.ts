@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ImageProps } from "expo-image";
-import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
+import type { SharedValue } from "react-native-reanimated";
+import type { AUTO_CHECK_GLOW_LAYERS, CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
@@ -50,6 +51,19 @@ export interface ReviewAutoCheckOptions {
 }
 
 export type ReviewGridAttributeField = keyof ReviewGridAttributes;
+
+export interface ReviewAutoCheckGlowProps {
+  isActive: boolean;
+}
+
+export interface ReviewAutoCheckGlowLayerProps {
+  layer: (typeof AUTO_CHECK_GLOW_LAYERS)[number];
+  index: number;
+  width: number;
+  height: number;
+  bottomCornerRadius: number;
+  cycleProgress: SharedValue<number>;
+}
 
 export interface ReviewGridAttributePicker {
   card: ReviewGridCard;

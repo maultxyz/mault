@@ -40,7 +40,7 @@ export function HomeSetupChecklist({ cardCount }: HomeSetupChecklistProps) {
   return (
     <section
       aria-labelledby="home-setup-checklist-heading"
-      className="flex flex-col gap-2 rounded-card bg-card p-3"
+      className="flex flex-col gap-2 rounded-card border bg-card p-3"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">

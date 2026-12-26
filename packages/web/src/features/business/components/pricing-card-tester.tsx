@@ -75,7 +75,7 @@ export function PricingCardTester({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-4"
     >
       <div className="flex flex-col gap-0.5">
         <h2 id={headingId} className="font-heading text-base font-semibold">

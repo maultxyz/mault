@@ -50,7 +50,7 @@ export function LookingForCardTable<Card extends LookingForListCard>({
 
   if (isMobile) {
     return (
-      <ul className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+      <ul className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
         {cards.map((card) => (
           <li key={lookingForCardKey(card)} className="flex items-center gap-3 py-2">
             {rowCheckbox(card)}

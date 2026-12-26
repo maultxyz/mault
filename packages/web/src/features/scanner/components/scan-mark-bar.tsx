@@ -108,7 +108,7 @@ export function ScanMarkBar() {
   return (
     <section
       aria-label={t("scanMark.label")}
-      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card bg-card p-2.5"
+      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card border bg-card p-2.5"
     >
       <div className="min-w-32 flex-1">
         <p className="truncate text-sm font-medium">{markedScan.card.name}</p>

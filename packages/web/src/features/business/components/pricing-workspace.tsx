@@ -142,7 +142,7 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
   if (orgDraft.isLoading || businessDraft.isLoading) {
     return (
       <SkeletonStatus className="flex min-h-0 flex-1">
-        <div className="flex w-52 shrink-0 flex-col gap-2 border-r bg-sidebar/70 p-3 lg:w-60">
+        <div className="flex w-52 shrink-0 flex-col gap-2 border-r bg-muted/50 p-3 lg:w-60">
           {Array.from({ length: 8 }, (_, index) => (
             <Skeleton key={index} className="h-6 w-full rounded-lg" />
           ))}

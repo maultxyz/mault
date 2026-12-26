@@ -25,7 +25,7 @@ export function FeatureHighlightTimelineEntry({
       aria-labelledby={titleId}
       tabIndex={-1}
       className={cn(
-        "flex scroll-mt-4 flex-col gap-4 rounded-card bg-card p-4 outline-none transition-shadow motion-reduce:transition-none md:gap-3 md:p-2.5",
+        "flex scroll-mt-4 flex-col gap-4 rounded-card border bg-card p-4 outline-none transition-shadow motion-reduce:transition-none md:gap-3 md:p-2.5",
         isEmphasized && "ring-2 ring-primary",
       )}
     >

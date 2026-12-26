@@ -345,7 +345,7 @@ export function InPersonTradeForm() {
           </TradeOfferPanel>
         </div>
 
-        <section aria-labelledby={`${formId}-cash`} className="flex flex-col gap-2 rounded-card bg-card p-4 md:p-2.5">
+        <section aria-labelledby={`${formId}-cash`} className="flex flex-col gap-2 rounded-card border bg-card p-4 md:p-2.5">
           <h3 id={`${formId}-cash`} className="font-heading text-sm font-semibold">
             {t("tradeOffers.inPerson.cashTitle")}
           </h3>

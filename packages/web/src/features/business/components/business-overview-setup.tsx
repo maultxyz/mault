@@ -49,7 +49,7 @@ export function BusinessOverviewSetup({ listingReadiness }: BusinessOverviewSetu
         {t("overview.setup.heading")}
       </h2>
       {(listingCollections.length > 0 || catalogs.length > 0) && (
-        <ul className="flex flex-col rounded-card bg-card p-3">
+        <ul className="flex flex-col rounded-card border bg-card p-3">
           {listingCollections.length > 0 && (
             <li>
               <button

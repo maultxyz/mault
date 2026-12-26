@@ -32,7 +32,7 @@ export function ScanRemovalList({ className }: ScanRemovalListProps) {
           {Array.from({ length: pendingLookupCount }).map((_, index) => (
             <div
               key={index}
-              className="flex items-center gap-3 rounded-card bg-card p-2"
+              className="flex items-center gap-3 rounded-card border bg-card p-2"
             >
               <Skeleton className="aspect-[2.5/3.5] w-10 shrink-0 rounded-sm" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">

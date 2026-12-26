@@ -96,7 +96,7 @@ export default function MePage() {
           <Link
             to="/app/account/settings"
             aria-label={t("breadcrumb.account")}
-            className="flex items-center gap-3 rounded-card bg-card p-4 md:p-2.5"
+            className="flex items-center gap-3 rounded-card border bg-card p-4 md:p-2.5"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
               {getInitials(name)}

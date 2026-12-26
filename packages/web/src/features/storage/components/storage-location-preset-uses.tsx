@@ -22,7 +22,7 @@ export function StorageLocationPresetUses({
   return (
     <section
       aria-labelledby={STORAGE_PRESET_USES_HEADING_ID}
-      className="flex flex-col gap-1.5 rounded-card bg-card p-3 md:gap-1 md:p-2.5"
+      className="flex flex-col gap-1.5 rounded-card border bg-card p-3 md:gap-1 md:p-2.5"
     >
       <h2
         id={STORAGE_PRESET_USES_HEADING_ID}
