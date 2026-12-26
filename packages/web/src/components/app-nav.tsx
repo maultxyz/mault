@@ -45,7 +45,6 @@ import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers"
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {
@@ -76,7 +75,6 @@ import {
   IconSettings,
   IconExternalLink,
   IconShoppingCart,
-  IconStack2,
   IconStarFilled,
 } from "@tabler/icons-react";
 import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
@@ -395,7 +393,6 @@ export function AppNav() {
       : t("nav.githubAriaLabel");
   const { isStaff } = useRole();
   const isSortersPageEnabled = useIsSortersPageEnabled();
-  const showsBackgroundTasks = useFeatureFlag("queuedOperations");
   const { planLockFor } = usePlanLockedPath();
   const planGated = (path: string) => {
     const lock = planLockFor(path);
@@ -541,15 +538,6 @@ export function AppNav() {
       icon: <IconAdjustments size={16} />,
       label: t("nav.calibrate"),
     },
-    ...(showsBackgroundTasks
-      ? [
-          {
-            to: BACKGROUND_TASKS_PATH,
-            icon: <IconStack2 size={16} />,
-            label: t("bulkJobs.page.title"),
-          },
-        ]
-      : []),
     {
       to: SETTINGS_PATHS.root,
       icon: <IconSettings size={16} />,
