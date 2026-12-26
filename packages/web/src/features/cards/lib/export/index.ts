@@ -1,6 +1,9 @@
 import { downloadBlob } from "@/lib/download";
 import {
+  CARDS_WITHOUT_TCGPLAYER_ID_FILENAME_SLUG,
+  cardsWithoutTcgplayerIdCsv,
   exportFilename,
+  type CardWithoutTcgplayerId,
   type CollectionCsvExportRequest,
   type ExportAdapter,
   type StorageLocationCsvExportRequest,
@@ -22,12 +25,13 @@ export async function downloadCollectionCsv(
   adapter: ExportAdapter,
   exportName: string,
   request: Omit<CollectionCsvExportRequest, "format">,
-): Promise<void> {
+): Promise<Blob> {
   const csv = await apiPostBlob(`/api/collections/${collectionGuid}/cards/csv-export`, {
     ...request,
     format: adapter.key,
   });
   downloadBlob(csv, exportFilename(adapter, exportSlug(exportName)));
+  return csv;
 }
 
 export async function downloadStorageLocationCsv(
@@ -35,10 +39,24 @@ export async function downloadStorageLocationCsv(
   adapter: ExportAdapter,
   exportName: string,
   request: Omit<StorageLocationCsvExportRequest, "format">,
-): Promise<void> {
+): Promise<Blob> {
   const csv = await apiPostBlob(`/api/storage-locations/${locationGuid}/cards/csv-export`, {
     ...request,
     format: adapter.key,
   });
   downloadBlob(csv, exportFilename(adapter, exportSlug(exportName)));
+  return csv;
+}
+
+export function downloadCardsWithoutTcgplayerId(
+  cards: CardWithoutTcgplayerId[],
+  exportName: string,
+): void {
+  downloadBlob(
+    new Blob([cardsWithoutTcgplayerIdCsv(cards)], { type: "text/csv;charset=utf-8" }),
+    exportFilename(
+      { filenameSlug: CARDS_WITHOUT_TCGPLAYER_ID_FILENAME_SLUG },
+      exportSlug(exportName),
+    ),
+  );
 }

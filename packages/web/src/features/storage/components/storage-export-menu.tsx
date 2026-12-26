@@ -13,6 +13,7 @@ import {
 } from "@/features/cards/lib/export";
 import type { MarketplaceKey } from "@magic-vault/shared";
 import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
+import { useMissingTcgplayerIdWarning } from "@/features/cards/api/use-missing-tcgplayer-id-warning";
 import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
@@ -41,15 +42,18 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
   const exportGameKeys = useMemo(() => summary?.gameKeys ?? [], [summary?.gameKeys]);
   const adapters = useExportAdapters(exportGameKeys);
 
+  const warnAboutMissingTcgplayerIds = useMissingTcgplayerIdWarning();
+
   const handleExport = async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
     if (!summary) return;
     setExporting(true);
     try {
-      await downloadStorageLocationCsv(location.guid, adapter, location.name, {
+      const csv = await downloadStorageLocationCsv(location.guid, adapter, location.name, {
         combineDuplicates,
         listedOn,
       });
       markCardsDownloaded(summary.scanIds);
+      await warnAboutMissingTcgplayerIds(adapter, csv, location.name);
     } catch (err) {
       console.error("Failed to export storage location:", err);
       toast.error(t("export.failed"));

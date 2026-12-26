@@ -1103,6 +1103,10 @@
         "name": "Statistiques sur les liens de partage",
         "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
       },
+      "missingTcgplayerIdWarning": {
+        "name": "Avertissement d'ID TCGplayer manquant",
+        "description": "Après un export TCGplayer, TCG Quick Ship ou Sort Swift, liste les cartes exportées sans ID TCGplayer et propose cette liste en CSV (web, web mobile et application mobile). L'export lui-même ne change pas."
+      },
       "shareLinkEditing": {
         "name": "Modifier les liens de partage",
         "description": "Ajoute Modifier aux liens de partage et d'échange sur le web et dans l'application, pour changer le libellé, le domaine du lien court et ce que les visiteurs voient ou doivent remplir. Les personnes qui ont déjà le lien reçoivent les nouveaux réglages."

@@ -1,3 +1,4 @@
+import type { TcgplayerIdExportColumns } from "../interfaces/card-export.interface";
 import type { CardCondition } from "../interfaces/card-condition.interface";
 import type { PriceSource } from "../interfaces/price-source.interface";
 
@@ -144,3 +145,43 @@ export const PRICE_SOURCE_EXPORT_LABELS: Record<PriceSource, string> = {
 };
 
 export const GENERIC_CSV_PRIMARY_PRICE_COLUMN = "primary-price";
+
+export const TCGPLAYER_ID_EXPORT_COLUMNS: Record<string, TcgplayerIdExportColumns> = {
+  tcgplayer: {
+    tcgplayerId: "TCGplayer Id",
+    name: "Product Name",
+    setName: "Set Name",
+    number: "Number",
+    condition: "Condition",
+    quantity: "Add to Quantity",
+  },
+  "tcg-quick-ship": {
+    tcgplayerId: "TCGplayer ID",
+    name: "Card Name",
+    setName: "Set Name",
+    number: "Card #",
+    condition: "Condition",
+    printing: "Printing",
+    quantity: "Qty",
+  },
+  sortswift: {
+    tcgplayerId: "TCGplayer Id",
+    name: "Name",
+    setName: "Set",
+    number: "Card Number",
+    condition: "Condition",
+    printing: "Printing",
+    quantity: "Quantity",
+  },
+};
+
+export const CARDS_WITHOUT_TCGPLAYER_ID_HEADERS = [
+  "Product Name",
+  "Set Name",
+  "Number",
+  "Condition",
+  "Printing",
+  "Quantity",
+];
+
+export const CARDS_WITHOUT_TCGPLAYER_ID_FILENAME_SLUG = "missing-tcgplayer-ids";

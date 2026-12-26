@@ -55,6 +55,7 @@ import { StorageLocationVerify } from "@/features/storage/components/storage-loc
 import { StorageLocationPlanUses } from "@/features/storage/components/storage-location-plan-uses";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { shareCsv } from "@/features/cards/lib/share-csv";
+import { warnAboutMissingTcgplayerIds } from "@/features/cards/lib/warn-about-missing-tcgplayer-ids";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePanelWidth } from "@/hooks/use-panel-width";
@@ -168,6 +169,9 @@ export default function StorageLocationScreen() {
       markStorageLocationCardsDownloaded(guid, scanIds)
         .catch((err) => console.error("Failed to mark cards downloaded:", err))
         .finally(() => void queryClient.invalidateQueries({ queryKey: ["collection-cards"] }));
+      if (billing?.featureFlags?.missingTcgplayerIdWarning === true) {
+        await warnAboutMissingTcgplayerIds(adapter, csv, slug, t);
+      }
     },
     onSuccess: (_result, { listedOn }) => {
       setExportOpen(false);

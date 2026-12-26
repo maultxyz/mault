@@ -18,6 +18,7 @@ import type {
   CardFilters,
   CardStorageLocation,
   CardSetOption,
+  CardWithoutTcgplayerId,
   Collection,
   CollectionCardsQuery,
   CollectionCsvImportRow,
@@ -514,6 +515,22 @@ export interface ExportListingPrompt {
   startExport: (adapter: ExportAdapter) => void;
   dialog: ExportListingDialogProps;
 }
+
+export interface MissingTcgplayerIdWarningRequest {
+  cards: CardWithoutTcgplayerId[];
+  exportName: string;
+}
+
+export interface PendingMissingTcgplayerIdWarning extends MissingTcgplayerIdWarningRequest {
+  isOpen: boolean;
+  resolve: () => void;
+}
+
+export type WarnAboutMissingTcgplayerIds = (
+  adapter: ExportAdapter,
+  csv: Blob,
+  exportName: string,
+) => Promise<void>;
 
 export interface ExportedCardsDialogProps {
   open: boolean;

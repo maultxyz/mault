@@ -41,6 +41,25 @@ export interface GroupedEntry {
   storageStack?: string;
 }
 
+export interface TcgplayerIdExportColumns {
+  tcgplayerId: string;
+  name: string;
+  setName: string;
+  number: string;
+  condition: string;
+  printing?: string;
+  quantity: string;
+}
+
+export interface CardWithoutTcgplayerId {
+  name: string;
+  setName: string;
+  number: string;
+  condition: string;
+  printing: string;
+  quantity: number;
+}
+
 export type GroupBy = "card" | "card-foil";
 
 export type ExportableCard = Pick<ScannedCard, "card" | "isFoil" | "foilType" | "stamp" | "condition" | "language"> &

@@ -1383,6 +1383,15 @@
     "yes": "Ja, {{marketplace}}",
     "no": "Nein, nur exportieren"
   },
+  "missingTcgplayerIds": {
+    "title_one": "{{count}} Karte hat keine TCGplayer-ID",
+    "title_other": "{{count}} Karten haben keine TCGplayer-ID",
+    "description": "Der Export ist fertig, aber bei diesen Karten ist die ID leer. TCGplayer hat keinen genauen Treffer für Druck, Finish, Zustand und Sprache, die in Mault gespeichert sind. Prüfe jede Karte und trage ihre ID dann von Hand ein.",
+    "listLabel": "Karten ohne TCGplayer-ID",
+    "quantity": "{{quantity}}×",
+    "downloadList": "Liste herunterladen",
+    "done": "Fertig"
+  },
   "exportFormats": {
     "builtIn": "Integriert",
     "custom": "Eigene"

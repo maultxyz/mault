@@ -1103,6 +1103,10 @@
         "name": "Stats visibility on share links",
         "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
       },
+      "missingTcgplayerIdWarning": {
+        "name": "Missing TCGplayer ID warning",
+        "description": "After a TCGplayer, TCG Quick Ship or Sort Swift export, lists the cards that went out without a TCGplayer ID and offers that list as a CSV (web, mobile web and mobile app). The export itself doesn't change."
+      },
       "shareLinkEditing": {
         "name": "Edit share links",
         "description": "Adds Edit to share and trade links on the web and in the app, to change the label, short link domain and what visitors can see or must fill in. People who already have the link get the new settings."
