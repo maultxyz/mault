@@ -21,3 +21,14 @@ export function formatMonthYear(value: string | number | Date, locale?: string):
 export function formatShortDate(value: string | number | Date, locale?: string): string {
   return new Date(value).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
+
+export function isoDayFromDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function localDateFromIsoDay(isoDay: string): Date {
+  const [year, month, day] = isoDay.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}

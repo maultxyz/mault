@@ -202,7 +202,9 @@
       "failed": "Die Karten konnten nicht importiert werden.",
       "chooseFile": "Datei auswählen",
       "chooseAnother": "Andere Datei auswählen",
-      "readFailed": "Die Datei konnte nicht gelesen werden."
+      "readFailed": "Die Datei konnte nicht gelesen werden.",
+      "fixHint": "Tippe auf eine Zeile, um die richtige Karte zu suchen.",
+      "fixTitle": "Richtige Karte suchen"
     },
     "gameSort": {
       "oneGame": "Ein Spiel",
@@ -217,7 +219,24 @@
     "releaseFailed": "Sitzung konnte nicht freigegeben werden",
     "private": "Privat",
     "privateLabel": "Private Sammlung",
-    "privateDescription": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
+    "privateDescription": "Diese Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt.",
+    "emptyChoice": {
+      "title": "{{name}} leeren",
+      "description": "Wähle einen Lagerort, in den die Karten verschoben werden. Sie bleiben in der Sammlung und erscheinen an diesem Lagerort. Karten, die schon an einem Lagerort liegen, bleiben, wo sie sind.",
+      "lockedDescription": "Lager ist in deinem Tarif nicht verfügbar, daher werden die Karten beim Leeren gelöscht.",
+      "locationLabel": "Karten verschieben nach",
+      "placeholder": "Lagerort wählen",
+      "newBoxName": "Name des Lagerorts",
+      "delete": "Karten dauerhaft löschen",
+      "confirm": "Karten verschieben",
+      "modes": {
+        "move": "Ins Lager verschieben",
+        "delete": "Karten löschen"
+      },
+      "typeToConfirm": "Gib „{{text}}“ ein, um zu bestätigen",
+      "moved_one": "{{count}} Karte ins Lager verschoben",
+      "moved_other": "{{count}} Karten ins Lager verschoben"
+    }
   },
   "shareLink": {
     "collectionTitle": "Ansichtslink teilen",
@@ -357,7 +376,8 @@
     "listedOnMarketplace": "Auf {{marketplace}} eingestellt",
     "openMarketplaceListing": "Angebot auf {{marketplace}} öffnen",
     "readyToList": "Bereit zum Einstellen",
-    "readyToListShort": "Bereit"
+    "readyToListShort": "Bereit",
+    "sellPrice": "Verkauf {{price}}"
   },
   "monitor": {
     "scanError": "Scanfehler"
@@ -728,7 +748,43 @@
     "manageSection": "Verwalten",
     "privacyPolicy": "Datenschutzerklärung",
     "termsOfUse": "Nutzungsbedingungen",
-    "opensInBrowser": "Wird im Browser geöffnet"
+    "opensInBrowser": "Wird im Browser geöffnet",
+    "verifyEmail": {
+      "title": "E-Mail-Adresse bestätigen",
+      "description": "Fordere einen 6-stelligen Code für {{email}} an und gib ihn hier ein.",
+      "banner": "Deine E-Mail-Adresse ({{email}}) ist noch nicht bestätigt.",
+      "notVerified": "Noch nicht bestätigt. Lass dir einen Code per E-Mail schicken.",
+      "send": "Code per E-Mail senden",
+      "resend": "Code erneut senden",
+      "sent": "Code an {{email}} gesendet",
+      "sendFailed": "Bestätigungscode konnte nicht gesendet werden",
+      "codeLabel": "Bestätigungscode",
+      "submit": "E-Mail bestätigen",
+      "verified": "E-Mail-Adresse bestätigt",
+      "invalidCode": "Ungültiger oder abgelaufener Code"
+    },
+    "personalApiKeys": {
+      "heading": "API-Schlüssel",
+      "description": "Persönliche Schlüssel, um per Skript oder automatisiert auf die API von Mault zuzugreifen.",
+      "create": "Neuer Schlüssel",
+      "createTitle": "API-Schlüssel erstellen",
+      "createDescription": "Gib ihm einen Namen, damit du ihn später wiedererkennst.",
+      "createFailed": "Schlüssel konnte nicht erstellt werden",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Import-Skript",
+      "revealTitle": "Kopiere deinen neuen Schlüssel",
+      "revealDescription": "Nur jetzt siehst du den vollständigen Schlüssel. Bewahre ihn sicher auf.",
+      "revealDone": "Fertig",
+      "copied": "In die Zwischenablage kopiert",
+      "copyFailed": "Konnte nicht in die Zwischenablage kopiert werden",
+      "revoke": "Widerrufen",
+      "revokeConfirmTitle": "Diesen Schlüssel widerrufen?",
+      "revokeConfirmDescription": "Alles, was diesen Schlüssel nutzt, verliert sofort den Zugriff.",
+      "revokeFailed": "Schlüssel konnte nicht widerrufen werden",
+      "loadFailed": "API-Schlüssel konnten nicht geladen werden",
+      "expires": "läuft am {{date}} ab",
+      "noExpiry": "läuft nicht ab"
+    }
   },
   "sorterWifi": {
     "title": "WLAN-Fernzugriff",
@@ -929,7 +985,21 @@
       "inUse": "Auf einem anderen Gerät in Verwendung"
     },
     "showCommLog": "Kommunikationsprotokoll anzeigen",
-    "hideCommLog": "Kommunikationsprotokoll ausblenden"
+    "hideCommLog": "Kommunikationsprotokoll ausblenden",
+    "firmwareOutdated": {
+      "title": "Firmware-Update verfügbar",
+      "description": "Dieser Sortierer läuft mit Firmware v{{version}}. Die neueste ist v{{latest}}. Schließ den Sortierer zum Aktualisieren per USB an einen Computer an und öffne dort Mault."
+    },
+    "channelLayout": {
+      "title": "Dieser Sortierer nutzt die alte Verkabelung",
+      "description": "Die alte Anordnung endet bei 3 Modulen. Verkable Modul 1 ab Kanal 0 neu und wechsle dann zur Standardanordnung.",
+      "action": "Anordnung wechseln",
+      "confirmTitle": "Zur Standardanordnung wechseln?",
+      "confirmDescription": "Mach das erst, wenn Modul 1 am PCA9685 bei Kanal 0 beginnt (Modul 2 bei 3, Modul 3 bei 6, die Zuführung direkt nach dem letzten Modul). Bis dahin bewegen sich die Servos auf den falschen Kanälen. Zur alten Anordnung kannst du nicht zurück.",
+      "confirm": "Neu verkabelt, wechseln",
+      "done": "Zur Standardanordnung gewechselt",
+      "failed": "Die Anordnung konnte nicht gewechselt werden"
+    }
   },
   "retractCard": {
     "failedTitle": "Karte konnte nicht zurückgezogen werden",
@@ -1137,7 +1207,11 @@
         "notSaved": "Nicht gespeichert",
         "removed": "Entfernt",
         "inPile": "Im Stapel"
-      }
+      },
+      "mark": "Markieren",
+      "markHint": "Zustand und Ausführung dieser Karte festlegen",
+      "marked": "{{name}} als {{value}} markiert",
+      "markFailed": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut."
     },
     "sessionBar": {
       "cards_one": "{{count}} Karte",
@@ -1432,6 +1506,97 @@
       "description": "Tippe auf die Kamera, um ein weiteres Exemplar hinzuzufügen, oder zeige die nächste Karte.",
       "action": "Exemplar hinzufügen",
       "tapArea": "Weiteres Exemplar von {{name}} hinzufügen"
+    },
+    "stats": {
+      "value": "Wert",
+      "pace": "Karten / Std.",
+      "unique": "Verschiedene",
+      "unmatched": "Nicht erkannt",
+      "topCards": "Am wertvollsten",
+      "openSummary": "Sitzungsübersicht",
+      "backToScans": "Zurück zu den Scans",
+      "slidePosition": "{{current}} von {{total}}"
+    },
+    "bins": {
+      "title": "Fach-Füllstände",
+      "description": "Karten seit dem letzten Leeren jedes Fachs.",
+      "fullest": "Fach {{number}} ist zu {{percent}} % voll",
+      "total_one": "{{count}} Karte in den Fächern",
+      "total_other": "{{count}} Karten in den Fächern",
+      "count_one": "{{count}} Karte",
+      "count_other": "{{count}} Karten",
+      "countOfCapacity": "{{count}} von {{capacity}} Karten",
+      "full": "Voll",
+      "warning": "Fast voll",
+      "needsEmptying_one": "{{count}} Fach muss geleert werden",
+      "needsEmptying_other": "{{count}} Fächer müssen geleert werden",
+      "empty": "Leeren",
+      "emptyBin": "Fach {{number}} leeren",
+      "emptied": "Fach {{number}} als leer markiert"
+    },
+    "unmatchedRate": {
+      "title": "Viele Karten werden nicht erkannt",
+      "description": "Halte die ganze Karte im Bild, vermeide Spiegelungen und sorge für gleichmäßiges Licht.",
+      "descriptionWithOcr": "Halte die ganze Karte im Bild, vermeide Spiegelungen und sorge für gleichmäßiges Licht. Auch die Texterkennung unter Einstellungen, Scannen kann helfen.",
+      "tips": "Tipps"
+    },
+    "wrapped": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "skipAll": "Alles überspringen",
+      "pause": "Diashow anhalten",
+      "play": "Diashow abspielen",
+      "intro": {
+        "eyebrow": "Deine Sitzung",
+        "title": "{{collectionName}} Rückblick",
+        "subtitle": "Tippe auf Weiter für deinen Rückblick"
+      },
+      "total": {
+        "title": "Karten sortiert"
+      },
+      "unique": {
+        "title": "einzigartige Karten",
+        "subtitle": "{{percent}}% deiner Ausbeute war neu"
+      },
+      "set": {
+        "eyebrow": "Deine Top-Edition",
+        "subtitle": "{{count}} Karten"
+      },
+      "rarity": {
+        "eyebrow": "Deine Seltenheitsverteilung"
+      },
+      "color": {
+        "eyebrow": "Deine dominante Farbe",
+        "subtitle": "{{count}} von {{total}} Karten"
+      },
+      "mvp": {
+        "eyebrow": "Deine wertvollste Karte"
+      },
+      "value": {
+        "eyebrow": "Gesamtausbeute",
+        "avgLabel": "Durchschnitt pro Karte:"
+      },
+      "speed": {
+        "eyebrow": "Dein Tempo",
+        "unit": "Karten / Stunde",
+        "fast": "Blitzschnell",
+        "medium": "Solides Tempo",
+        "slow": "Langsam und gründlich",
+        "unknown": "Noch nicht genug Scans"
+      }
+    },
+    "cameraTuning": {
+      "title": "Zoom und Fokus",
+      "zoom": "Zoom",
+      "zoomValue": "{{value}}×",
+      "lockFocus": "Fokus sperren",
+      "lockFocusDescription": "Die Kamera stellt zwischen den Karten nicht neu scharf. Am besten am Sortierer oder Stativ, wo jede Karte im selben Abstand liegt.",
+      "focus": "Fokus",
+      "percent": "{{value}} %",
+      "focusAgain": "Neu fokussieren",
+      "focusing": "Fokussiert",
+      "focusFailed": "Die Kamera konnte den Fokus nicht einstellen. Versuche es erneut.",
+      "checkPrinting": "Ausgabe prüfen"
     }
   },
   "home": {
@@ -1516,7 +1681,8 @@
       "description": "Das ist deine Organisation: das Zuhause für deine Sammlungen, Sortierer und Einstellungen. Nimm deinen eigenen Namen oder den deines Ladens. Andere kannst du später einladen.",
       "nameLabel": "Name",
       "submit": "Weiter",
-      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal."
+      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal.",
+      "startsLocked": "Du bist schon in einer Organisation, die nicht im Business-Tarif ist. Eine neue Organisation startet im Free-Tarif, und du kannst nur eine Organisation ohne Business nutzen. Die neue ist deshalb für dich gesperrt."
     },
     "priceUpdates": {
       "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
@@ -1651,7 +1817,12 @@
       "copies_one": "{{count}} Exemplar",
       "copies_other": "{{count}} Exemplare",
       "removeTitle_one": "Diese Karte entfernen?",
-      "removeTitle_other": "{{count}} Exemplare entfernen?"
+      "removeTitle_other": "{{count}} Exemplare entfernen?",
+      "copyName": "Namen kopieren",
+      "nameCopied": "{{name}} kopiert",
+      "shareScanPhoto": "Scanfoto teilen",
+      "select": "Auswählen",
+      "tagsDescription": "Wähle ein Tag, um es hinzuzufügen oder zu entfernen."
     },
     "viewOptions": "Ansichtsoptionen",
     "display": "Anzeige",
@@ -1818,7 +1989,9 @@
       "sellPriceSaved": "Verkaufspreis gespeichert.",
       "sellPriceSaveFailed": "Der Verkaufspreis konnte nicht gespeichert werden. Versuch es noch einmal.",
       "rulesModeHint": "Die Karte folgt deinen Preisregeln unter Ankauf und Verkauf > Preise."
-    }
+    },
+    "previousCard": "Vorherige",
+    "nextCard": "Nächste"
   },
   "reviewGrid": {
     "title": "Karten prüfen",
@@ -1920,7 +2093,11 @@
       "foundAll_one": "{{count}} Kopie gezogen",
       "foundAll_other": "{{count}} Kopien gezogen",
       "resetFailed": "Der Fortschritt konnte nicht zurückgesetzt werden",
-      "reset": "Fortschritt zurücksetzen"
+      "reset": "Fortschritt zurücksetzen",
+      "entryCount": "{{found}}/{{total}}",
+      "increase": "Eine weitere {{name}} als gefunden markieren",
+      "decrease": "Eine {{name}} weniger als gefunden markieren",
+      "adjustFailed": "Die Pickliste konnte nicht aktualisiert werden. Versuche es noch einmal."
     },
     "fill": {
       "title": "Fachinhalt",
@@ -2422,7 +2599,9 @@
         "description": "Karten, die zu diesem Fach passen, landen hier, auch wenn ein früheres Fach ebenfalls passt. So ziehst du besondere Karten heraus, bevor der Rest sortiert wird."
       },
       "preview_one": "{{count}} deiner letzten {{total}} Karten würde hier landen",
-      "preview_other": "{{count}} deiner letzten {{total}} Karten würden hier landen"
+      "preview_other": "{{count}} deiner letzten {{total}} Karten würden hier landen",
+      "previewNone": "Keine deiner letzten {{total}} Karten würde hier landen.",
+      "previewMore": "und {{count}} weitere"
     },
     "gameBins": {
       "title": "Spielfächer",
@@ -2435,6 +2614,90 @@
       "noGames": "Weise mindestens einem Fach ein Spiel zu, um mit dem Sortieren zu beginnen.",
       "noCatchAll": "Wähle ein Fach für alle anderen Spiele, sonst haben Karten aus nicht zugewiesenen Spielen kein Ziel.",
       "saveFailed": "Die Spielfächer konnten nicht gespeichert werden."
+    },
+    "sortTest": {
+      "open": "Karte testen",
+      "openHint": "Sieh, in welches Fach eine Karte kommt und warum.",
+      "choose": "Karte zum Testen wählen",
+      "exampleHint": "Zeigt, warum diese Karte hier landet",
+      "title": "Sortierung testen",
+      "cardButton": "Sortierregeln testen",
+      "cardDescription": "Diese Karte durchläuft {{name}} so, wie der Scanner sie jetzt sortieren würde. Es wird nichts gespeichert und der Sortierer bewegt sich nicht.",
+      "searchDescription": "Suche eine Karte oder nimm eine zufällige. Sie läuft durch {{name}}, so wie der Scanner sie sortieren würde. Nichts wird gespeichert und der Sortierer bewegt sich nicht.",
+      "randomCard": "Zufällige Karte",
+      "searchAgain": "Karte suchen",
+      "noBin": "Kein Fach",
+      "catchAllBin": "Fach {{number}} (Auffangfach)",
+      "loadFailed": "Zufällige Karte konnte nicht geladen werden",
+      "noCardsTitle": "Keine Karten synchronisiert",
+      "noCardsDescription": "Für dieses Spiel sind noch keine Karten in der Datenbank.",
+      "rulesChecked": "Geprüfte Regeln",
+      "matched": "Passt",
+      "notMatched": "Passt nicht",
+      "override": "Vorrang",
+      "allMustMatch": "Alle davon",
+      "anyMustMatch": "Eine davon",
+      "cardValue": "Diese Karte: {{value}}",
+      "noValue": "nichts",
+      "resultAnnouncement": "{{name}} kommt in {{bin}}",
+      "scannedTo": "Beim Scannen kam diese Karte ebenfalls in {{bin}}.",
+      "scannedElsewhere": "Beim Scannen kam diese Karte in {{scanned}}, nicht in {{tested}}. Die Vorlage hat sich seitdem vielleicht geändert, oder ein volles Fach, ein Überlauf oder eine Suchliste hat sie umgeleitet. Dieser Test berücksichtigt nicht, wie voll die Fächer sind.",
+      "reasons": {
+        "rules": "Die Regeln von Fach {{bin}} passen auf diese Karte, und es ist das erste Fach, das passt.",
+        "override": "Fach {{bin}} hat Vorrang und seine Regeln passen, daher gewinnt es gegen andere passende Fächer.",
+        "catchAllRules": "Die eigenen Regeln des Auffangfachs passen auf diese Karte.",
+        "noRuleMatched": "Keine Fachregeln passen auf diese Karte, daher kommt sie ins Auffangfach.",
+        "overflow": "Fach {{matched}} passt, und seine Karten laufen in Fach {{bin}} über.",
+        "pickList": "{{name}} steht auf der Pickliste von Fach {{bin}}.",
+        "autoAssign": "Die automatische Erkennung gibt dem Wert dieser Karte ein eigenes Fach: Fach {{bin}}.",
+        "scanOnly": "Bei „Nur Scannen“ kommt jede erkannte Karte in Fach {{bin}}.",
+        "chaos": "Die Chaos-Sortierung füllt die Fächer der Reihe nach, daher kommt diese Karte in Fach {{bin}}.",
+        "alphabet": "Namen, die mit {{letter}} beginnen, kommen in diesem Durchgang in Fach {{bin}}.",
+        "alphabetCatchAll": "Dieser Name gehört nicht zu den aktuellen Buchstaben, daher kommt er ins Auffangfach.",
+        "repack": "Repacks erstellen legt diese Karte in ein Pack in Fach {{bin}}.",
+        "noBin": "Kein Fach nimmt diese Karte. Lege ein Auffangfach an, damit solche Karten einen Platz haben.",
+        "orderSort": "Die RI-Reihenfolge legt diese Karte in diesem Durchgang in Fach {{bin}}."
+      }
+    },
+    "passes": {
+      "add": "Erneut sortieren",
+      "addTitle": "Durchgang {{number}} hinzufügen",
+      "addDescription": "Leere nach dem vorherigen Durchgang die Fächer, lege Karten zurück in den Einzug und sortiere sie erneut mit den Regeln von Durchgang {{number}}.",
+      "addConfirm": "Durchgang {{number}} hinzufügen",
+      "presetName": "{{name}}, Durchgang {{number}}",
+      "sourceLabel": "Regeln für den neuen Durchgang",
+      "sources": {
+        "empty": {
+          "label": "Leer beginnen",
+          "description": "Beginne ohne Regeln und lege sie für diesen Durchgang an."
+        },
+        "copy": {
+          "label": "Diesen Durchgang kopieren",
+          "description": "Beginne mit einer Kopie der angezeigten Regeln und passe sie an."
+        },
+        "existing": {
+          "label": "Vorlage nutzen",
+          "description": "Nutze die Regeln einer vorhandenen Vorlage. Änderungen daran gelten überall, wo sie verwendet wird."
+        }
+      },
+      "existingLabel": "Vorlage",
+      "existingRequired": "Wähle eine Vorlage.",
+      "hint": "Füge einen Durchgang hinzu, um die Karten ein zweites Mal mit anderen Regeln zu sortieren.",
+      "added": "Durchgang {{number}} hinzugefügt. Stelle auf dieser Seite darauf um, sobald die Fächer leer sind, und lege dann seine Regeln fest.",
+      "failed": "Der Durchgang konnte nicht hinzugefügt werden."
+    },
+    "checkOrder": {
+      "title": "Zuerst geprüfte Fächer",
+      "hint": "Eine Karte, die zu mehreren dieser Fächer passt, kommt in das oberste davon.",
+      "entry": "Reihenfolge der zuerst geprüften Fächer",
+      "empty": "Weniger als zwei Fächer werden zuerst geprüft, daher gibt es keine Reihenfolge zu ändern.",
+      "position": "{{position}} von {{count}}",
+      "saved": "Reihenfolge gespeichert",
+      "failed": "Die Reihenfolge konnte nicht gespeichert werden. Einige Fächer wurden vielleicht schon geändert.",
+      "moved": "{{bin}} ist jetzt {{position}} von {{count}}",
+      "earlier": "{{bin}} früher prüfen",
+      "later": "{{bin}} später prüfen",
+      "catchAllRules": "Fach {{number}} (Regeln des Auffangfachs)"
     }
   },
   "calibration": {
@@ -2634,7 +2897,9 @@
       "matchesNeededDescription": "Wie viele aufeinanderfolgende Bilder dieselbe Karte bestätigen müssen, bevor ein Scan akzeptiert wird. 1 ist am schnellsten; höhere Werte sind zuverlässiger, aber langsamer.",
       "checkBothOrientationsLabel": "Beide Richtungen prüfen",
       "checkBothOrientationsDescription": "Gleicht die Karte zusätzlich um 180° gedreht ab, damit auch verkehrt herum eingezogene Karten erkannt werden. Deaktivieren, wenn alle Karten gleich ausgerichtet eingezogen werden, um jeden Scan zu beschleunigen.",
-      "percent": "{{value}} %"
+      "percent": "{{value}} %",
+      "stillCardTimeoutLabel": "Zeitlimit für ruhige Karte",
+      "stillCardTimeoutDescription": "Wie lange nach der Aufnahme-Verzögerung noch gewartet wird, bis die Karte still liegt, bevor trotzdem aufgenommen wird. Das Bild wird aufgenommen, sobald die Karte still liegt."
     },
     "connection": {
       "title": "Verbindung",
@@ -2960,6 +3225,83 @@
       "pushTestUnsupported": "Diese Firmware unterstützt keine Schiebetests. Aktualisiere die Sortierer-Firmware.",
       "noResponse": "Keine Antwort vom Sortierer.",
       "saveFailed": "Dieser Schritt konnte nicht gespeichert werden. Prüfe, ob du online bist, und versuch es noch einmal."
+    },
+    "offline": {
+      "start": "Ohne Sortierer kalibrieren",
+      "startDescription": "Bearbeite die gespeicherte Kalibrierung eines Sortierers, der nicht verbunden ist",
+      "activeTitle": "Kalibrierung ohne Sortierer",
+      "activeDescription": "Beim Einstellen bewegt sich nichts, du kannst die Positionen also nicht prüfen. Gespeicherte Werte werden bei der nächsten Verbindung an den Sortierer gesendet.",
+      "changeSorter": "Anderen Sortierer wählen",
+      "chooseSorter": "Welcher Sortierer?",
+      "stop": "Kalibrierung ohne Sortierer beenden",
+      "warningTitle": "Ohne Sortierer kalibrieren?",
+      "warningDescription": "Die Servos bewegen sich beim Einstellen nicht, du siehst also nicht, ob eine Position stimmt. Eine falsche Position kann einen Servo beim nächsten Lauf gegen den Anschlag fahren, was ihn beschädigen und Karten verklemmen kann. Gespeicherte Werte werden bei der nächsten Verbindung an den Sortierer gesendet.",
+      "accept": "Verstanden, fortfahren"
+    },
+    "saved": {
+      "title": "Gespeicherte Kalibrierung",
+      "history": "Kalibrierungsverlauf",
+      "historyDescription": "Zu früheren Servo- und Zuführungswerten zurückkehren",
+      "copy": "Als Text kopieren",
+      "copyDescription": "Zum Einfügen in eine Nachricht, wenn du Hilfe brauchst",
+      "copied": "Kalibrierung kopiert",
+      "copyFailed": "Die Kalibrierung konnte nicht kopiert werden",
+      "export": "In eine Datei exportieren",
+      "exportDescription": "Als Sicherung oder für einen anderen Sortierer",
+      "exportFailed": "Die Kalibrierung konnte nicht exportiert werden",
+      "import": "Aus einer Datei importieren",
+      "importRowDescription": "Ersetzt die Kalibrierung dieses Sortierers",
+      "importing": "Wird importiert…",
+      "importInvalid": "Diese Datei ist kein gültiger Kalibrierungsexport",
+      "importTitle": "Diese Kalibrierung ersetzen?",
+      "importDescription_one": "Die Servopositionen, Zuführungseinstellungen und die Fachanordnung von {{name}} werden durch die Datei für {{count}} Modul ersetzt. Hat der Sortierer jetzt mehr Module, werden deren Regeln und Kalibrierung entfernt.",
+      "importDescription_other": "Die Servopositionen, Zuführungseinstellungen und die Fachanordnung von {{name}} werden durch die Datei für {{count}} Module ersetzt. Hat der Sortierer jetzt mehr Module, werden deren Regeln und Kalibrierung entfernt.",
+      "importConfirm": "Ersetzen",
+      "imported": "Kalibrierung importiert",
+      "importFailed": "Die Kalibrierung konnte nicht vollständig importiert werden"
+    },
+    "history": {
+      "kinds": {
+        "modules": "Module",
+        "feeder": "Zuführung"
+      },
+      "paddleOpenDelay": "Paddel-Öffnungsverzögerung",
+      "pusherHoldDuration": "Schieber-Haltezeit",
+      "paddleCloseDelay": "Paddel-Schließverzögerung",
+      "duration": "Zeitlimit",
+      "pulse": "Impuls",
+      "pause": "Pause",
+      "settle": "Verzögerung (letzte Karte)",
+      "rollBack": "Zurückrollen",
+      "emptyTitle": "Keine früheren Werte",
+      "emptyDescription": "Bei jeder Änderung der Kalibrierung wird eine Version gespeichert.",
+      "loadFailed": "Der Verlauf konnte nicht geladen werden",
+      "revert": "Diese Werte wiederherstellen",
+      "revertLabel": "{{part}} vom {{date}} wiederherstellen",
+      "revertTitle": "Diese Werte wiederherstellen?",
+      "revertDescription": "{{part}} wird auf den Stand vom {{date}} zurückgesetzt. Ein verbundener Sortierer erhält die Werte sofort.",
+      "reverted": "Kalibrierung wiederhergestellt",
+      "revertFailed": "Diese Werte konnten nicht wiederhergestellt werden"
+    },
+    "linkedPi": {
+      "heading": "Raspberry-Pi-Kamera",
+      "description": "Die Kamera dieses Sortierers hängt an {{name}}. Zieh den Rahmen auf die Karte und stell die Kamera so ein, dass der Text scharf ist.",
+      "imageLabel": "Livebild von {{name}}",
+      "loading": "Verbindung zur Kamera wird hergestellt",
+      "updateRequiredTitle": "{{name}} braucht ein Update",
+      "updateRequired": "Aktualisiere ihn auf der Einstellungsseite Raspberry Pis, um seine Kamera hier zu kalibrieren.",
+      "offlineTitle": "{{name}} ist offline",
+      "offline": "Schalte ihn ein und verbinde ihn, um seine Kamera zu kalibrieren.",
+      "openRaspberryPis": "Raspberry Pis öffnen",
+      "unavailable": "Die Kamera an {{name}} hat nicht geantwortet.",
+      "camera": "Kamera",
+      "zoom": "Zoom",
+      "zoomHint": "Der Zoom wird sofort gespeichert, wenn du ihn änderst.",
+      "autoFocus": "Autofokus",
+      "autoFocusHint": "Schalte ihn aus, um den Fokus selbst einzustellen. Ein fester Fokus ist beim Scannen ruhiger.",
+      "focus": "Fokus",
+      "controlFailed": "Die Kamera hat die Änderung nicht angenommen",
+      "scanRunning": "Zoom und Fokus sind gesperrt, während {{name}} scannt."
     }
   },
   "storage": {
@@ -3178,7 +3520,34 @@
     "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt.",
     "private": "Privat",
     "privateLabel": "Privater Lagerort",
-    "privateDescription": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
+    "privateDescription": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt.",
+    "labels": {
+      "title": "Lagerort-Etiketten",
+      "description": "Drucke QR-Etiketten für deine Boxen und Ordner. Scanne eines mit der MAULT-App, um die Karten dieses Lagerorts zu öffnen.",
+      "print": "Etiketten drucken",
+      "kindLabel": "Was drucken",
+      "kinds": {
+        "labels": "Etiketten",
+        "batchDividers": "Stapeltrenner"
+      },
+      "locations_one": "{{count}} Lagerort ausgewählt",
+      "locations_other": "{{count}} Lagerorte ausgewählt",
+      "selectAll": "Alle auswählen",
+      "selectNone": "Keine auswählen",
+      "dividers": {
+        "formDescription": "Trenner in Kartenbreite, einer pro Stapel, die höher als deine Karten sind, sodass der Stapel darüber sichtbar ist.",
+        "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (tatsächliche Größe) und Rändern auf Keine. Schneide entlang der Eckmarken. Die gestrichelte Linie markiert die Oberkante deiner Karten.",
+        "slotRange": "Plätze {{first}} bis {{last}}",
+        "skipped_one": "{{names}} hat keine Kapazität oder Stapelgröße und bekommt daher keine Stapeltrenner.",
+        "skipped_other": "{{count}} Lagerorte haben keine Kapazität oder Stapelgröße und bekommen daher keine Stapeltrenner: {{names}}",
+        "truncated": "Die ersten {{shown}} von {{total}} Trennern werden angezeigt. Wähle weniger Lagerorte, um den Rest zu drucken.",
+        "customLabel": "Eigene Trenner",
+        "customPlaceholder": "Häufige\nSeltene\nTauschordner",
+        "customDescription": "Ein Trenner pro Zeile. Jeder wird für jeden ausgewählten Lagerort vor dessen Stapeltrennern gedruckt, oder einzeln, wenn kein Lagerort ausgewählt ist.",
+        "batchTitle": "Stapel {{batch}}",
+        "showLocationName": "Lagerortnamen unter der Beschriftung anzeigen"
+      }
+    }
   },
   "settings": {
     "pushNotifications": {
@@ -3329,6 +3698,10 @@
       "sorter": {
         "title": "Sortierer",
         "description": "Beleuchtung, Update-Pausen und Raspberry Pis"
+      },
+      "exports": {
+        "title": "CSV-Exporte",
+        "description": "CSV-Vorlagen mit deinen eigenen Spalten"
       }
     },
     "appearance": {
@@ -3513,6 +3886,21 @@
         "membershipLimitDescription_other": "Du kannst in {{count}} Organisationen außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deinen anderen Organisationen beigetreten, deshalb bleibt sie für dich gesperrt. Wenn du eine deiner anderen Organisationen verlässt, wird sie ebenfalls entsperrt.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
+      },
+      "inviteLink": {
+        "title": "Teile diesen Einladungslink",
+        "description": "Er wurde nicht automatisch per E-Mail verschickt. Schick ihn selbst weiter. Nach dem Schließen siehst du ihn nicht mehr.",
+        "descriptionEmailed": "Wir haben ihn auch per E-Mail verschickt, aber hier ist der Link zur Sicherheit. Nach dem Schließen siehst du ihn nicht mehr.",
+        "copy": "Link kopieren",
+        "copied": "Link kopiert",
+        "copyFailed": "Der Link konnte nicht kopiert werden",
+        "share": "Link teilen"
+      },
+      "inviteExpires": "Läuft am {{date}} ab",
+      "activityLog": {
+        "title": "Aktivitätsprotokoll",
+        "description": "Letzte Aktivitäten in dieser Organisation: Anmeldungen, Mitgliederänderungen, Nutzung von API-Schlüsseln.",
+        "empty": "Noch keine Aktivität."
       }
     },
     "billing": {
@@ -3594,7 +3982,8 @@
       "copy": "Schlüssel kopieren",
       "copied": "API-Schlüssel kopiert.",
       "copyFailed": "Der API-Schlüssel konnte nicht kopiert werden.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "docs": "API-Dokumentation"
     },
     "webhooks": {
       "heading": "Webhooks",
@@ -4701,6 +5090,68 @@
       "lookingFor": "Suchliste",
       "domains": "Domains und Shopfoto",
       "guests": "Gäste"
+    },
+    "csvExports": {
+      "list": {
+        "description": "Jede Vorlage gehört zu einem Spiel und erscheint in den Exportmenüs der Sammlungen und Lagerorte dieses Spiels, im Web und in der mobilen App.",
+        "add": "Neue Vorlage",
+        "emptyTitle": "Noch keine Exportvorlagen",
+        "emptyDescription": "Erstelle eine, um genau die Spalten zu exportieren, die deine Tabelle oder dein Shop braucht.",
+        "delete": "{{name}} löschen",
+        "deleteTitle": "Diese Exportvorlage löschen?",
+        "deleteDescription": "{{name}} erscheint nicht mehr in den Exportmenüs.",
+        "deleteFailed": "Die Exportvorlage konnte nicht gelöscht werden.",
+        "planLocked": "Eigene CSV-Exporte sind in deinem Tarif nicht enthalten. Bereits erstellte Vorlagen funktionieren weiter.",
+        "moreColumns_one": "und {{count}} weitere",
+        "moreColumns_other": "und {{count}} weitere",
+        "deleteButton": "Entfernen"
+      },
+      "dialog": {
+        "addTitle": "Neue Exportvorlage",
+        "editTitle": "Exportvorlage bearbeiten",
+        "description": "Wähle die Spalten der CSV-Datei in der Reihenfolge, in der sie erscheinen sollen. Lass eine Überschrift leer, um die angezeigte zu verwenden.",
+        "name": "Name",
+        "game": "Spiel",
+        "gameLocked": "Das Spiel einer Vorlage lässt sich nicht ändern.",
+        "marketplace": "Marktplatz",
+        "marketplaceNone": "Keiner",
+        "marketplaceDescription": "Wenn du mit dieser Vorlage exportierst, wird dieser Marktplatz vorgeschlagen, um die Karten als eingestellt zu markieren.",
+        "columnsHeading": "Spalten",
+        "headerFor": "Überschrift für {{column}}",
+        "moveUp": "{{column}} nach oben verschieben",
+        "moveDown": "{{column}} nach unten verschieben",
+        "remove": "{{column}} entfernen",
+        "addColumn": "Spalte hinzufügen",
+        "columnsFull": "Es können keine weiteren Spalten hinzugefügt werden",
+        "copyColumnsGroup": "Karte und Exemplar",
+        "fieldColumnsGroup": "Felder von {{game}}",
+        "saveFailed": "Die Exportvorlage konnte nicht gespeichert werden."
+      },
+      "editor": {
+        "columnsDescription": "Die erste Spalte steht oben. Tippe auf eine Spalte, um ihre Überschrift zu ändern oder sie zu entfernen.",
+        "headerValue": "Spaltenüberschrift: {{header}}",
+        "editColumn": "Öffnet das Feld für die Überschrift und die Schaltfläche zum Entfernen",
+        "closeColumn": "Schließt diese Spalte",
+        "moved": "{{column}} an Position {{position}} von {{count}} verschoben",
+        "searchColumns": "Spalten suchen"
+      },
+      "copyColumns": {
+        "quantity": "Anzahl",
+        "name": "Kartenname",
+        "setCode": "Set-Code",
+        "setName": "Set-Name",
+        "collectorNumber": "Sammlernummer",
+        "rarity": "Seltenheit",
+        "finish": "Finish",
+        "foil": "Foil (True oder False)",
+        "condition": "Zustand",
+        "language": "Sprache",
+        "stamp": "Stempel",
+        "price": "Marktpreis (deine Preisquelle)",
+        "storageLocation": "Lagerort",
+        "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
+        "cardId": "Karten-ID"
+      }
     }
   },
   "binCorrection": {
@@ -4894,6 +5345,16 @@
       "no": "Nein, nur exportieren",
       "back": "Anderes Format wählen"
     },
+    "done": {
+      "title_one": "{{count}} Karte exportiert",
+      "title_other": "{{count}} Karten exportiert",
+      "description_one": "Lege die Karte in einen Lagerort, damit du sie später wiederfindest, lösche sie aus der Sammlung oder lass sie, wo sie ist.",
+      "description_other": "Lege die {{count}} Karten in einen Lagerort, damit du sie später wiederfindest, lösche sie aus der Sammlung oder lass sie, wo sie sind.",
+      "keep_one": "Dort lassen",
+      "keep_other": "Dort lassen",
+      "delete_one": "Karte löschen",
+      "delete_other": "{{count}} Karten löschen"
+    },
     "unmatchedCards": {
       "title_one": "{{count}} Karte ohne Treffer bei {{source}}",
       "title_other": "{{count}} Karten ohne Treffer bei {{source}}",
@@ -4912,7 +5373,9 @@
     "firmwareMissing": "Die Firmware deines Sortierers meldet keine Version und kann nicht zum Scannen verwendet werden. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",
     "refresh": "Benachrichtigungen aktualisieren",
     "refreshed": "Benachrichtigungen aktualisiert",
-    "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden"
+    "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden",
+    "dismissAlert": "Ausblenden: {{message}}",
+    "dismissed": "Hinweis ausgeblendet"
   },
   "phoneCamera": {
     "title": "Telefon als Kamera verwenden",
@@ -5222,7 +5685,12 @@
       "match": "Treffer",
       "otherMatches": "Weitere Treffer",
       "searchForCard": "Nach der richtigen Karte suchen"
-    }
+    },
+    "choosePhotos": "Fotos auswählen",
+    "openPhotoFailed": "Das Foto konnte nicht geöffnet werden. Versuche es erneut.",
+    "skipPhoto": "Nächstes Foto",
+    "photosLeft_one": "Noch {{count}} Foto",
+    "photosLeft_other": "Noch {{count}} Fotos"
   },
   "admin": {
     "title": "Admin",
@@ -5231,7 +5699,8 @@
     "groups": {
       "content": "Karten und Sounds",
       "accounts": "Konten",
-      "messages": "Nachrichten und Links"
+      "messages": "Nachrichten und Links",
+      "system": "System"
     },
     "sections": {
       "cards": {
@@ -5257,6 +5726,14 @@
       "deleted": {
         "title": "Gelöschte Elemente",
         "subtitle": "Gelöschte Elemente wiederherstellen"
+      },
+      "reports": {
+        "title": "Gastmeldungen",
+        "subtitle": "Meldungen über Gäste bei Tausch und Reservierung prüfen"
+      },
+      "appSettings": {
+        "title": "App-Einstellungen",
+        "subtitle": "Laufzeiten von Freigabelinks, Limits und gespeicherte Daten"
       }
     },
     "deleted": {
@@ -5297,7 +5774,8 @@
       "restoreItem": "{{name}} wiederherstellen",
       "loadError": "Gelöschte Elemente konnten nicht geladen werden",
       "noMatches": "Keine gelöschten Elemente gefunden",
-      "loadingMore": "Weitere gelöschte Elemente werden geladen"
+      "loadingMore": "Weitere gelöschte Elemente werden geladen",
+      "organizationDescription": "In {{name}} gelöschte Elemente. Beim Wiederherstellen ist ein Element genau wie vorher."
     },
     "users": {
       "subtitle": "Konten nachschlagen und Imitationssitzungen prüfen.",
@@ -5311,6 +5789,7 @@
       "adminBadge": "Admin",
       "moderatorBadge": "Moderator",
       "tabs": {
+        "organizations": "Organisationen",
         "search": "Nutzer",
         "audit": "Protokoll"
       },
@@ -5652,7 +6131,29 @@
         "deleteFailed": "Spiel konnte nicht gelöscht werden",
         "deleteTitle": "Spiel löschen",
         "deleteDescription": "„{{name}}“ löschen? Sammlungen, die dieses Spiel verwenden, behalten ihre gescannten Karten, aber es können keine neuen Karten mehr damit abgeglichen werden.",
-        "deleteButton": "Löschen"
+        "deleteButton": "Löschen",
+        "searchPlaceholder": "Spiele suchen",
+        "noSearchMatches": "Keine Spiele passen zu „{{search}}“",
+        "transfer": {
+          "import": "Aus Datei importieren",
+          "importing": "Wird importiert…",
+          "exportAll": "Alle Spiele exportieren",
+          "exportOne": "{{name}} exportieren",
+          "exportFailed": "Die Spiele konnten nicht exportiert werden",
+          "confirmTitle": "Vorhandene Spiele überschreiben?",
+          "invalid": "Das ist keine gültige Spieledatei",
+          "importFailed": "Die Spiele konnten nicht importiert werden",
+          "confirmDescription_one": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
+          "confirmCreates_one": "Außerdem wird {{names}} hinzugefügt.",
+          "confirm_one": "Spiel importieren",
+          "imported_one": "{{count}} Spiel importiert",
+          "partiallyImported_one": "{{count}} Spiel importiert, {{failed}} fehlgeschlagen",
+          "confirmDescription_other": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{count}} Spielen: {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
+          "confirmCreates_other": "Außerdem werden {{count}} neue Spiele hinzugefügt: {{names}}.",
+          "confirm_other": "{{count}} Spiele importieren",
+          "imported_other": "{{count}} Spiele importiert",
+          "partiallyImported_other": "{{count}} Spiele importiert, {{failed}} fehlgeschlagen"
+        }
       },
       "gameForm": {
         "newTitle": "Neues Spiel",
@@ -5875,6 +6376,184 @@
         "wrapped": "Dein letzter Scan ist verpackt. Öffne den Tab „Scannen“, um ihn auszupacken.",
         "scanFirst": "Scanne zuerst eine neue Karte im Tab „Scannen“.",
         "noHoliday": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonales Thema im Konto einen Feiertag, um seine Enthüllung anzusehen."
+      }
+    },
+    "reports": {
+      "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben. Prüfe jede Meldung und markiere sie als erledigt, sobald sie bearbeitet ist.",
+      "status": {
+        "open": "Offen",
+        "resolved": "Erledigt"
+      },
+      "empty": {
+        "open": "Keine offenen Meldungen",
+        "resolved": "Keine erledigten Meldungen"
+      },
+      "loadFailed": "Meldungen konnten nicht geladen werden",
+      "organization": "Organisation",
+      "contact": "Kontakt",
+      "note": "Ihre Notiz",
+      "details": "Details der Meldung",
+      "reportedOn": "Gemeldet",
+      "resolvedOn": "Erledigt",
+      "resolve": "Als erledigt markieren",
+      "resolveFor": "Meldung über {{name}} als erledigt markieren",
+      "resolved": "Meldung als erledigt markiert",
+      "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Belästigung oder Drohungen",
+        "offensive": "Anstößig oder unangemessen",
+        "scam": "Betrug",
+        "other": "Etwas anderes"
+      },
+      "sources": {
+        "tradeOffer": "Tauschangebot",
+        "cardReservationRequest": "Reservierung"
+      }
+    },
+    "scanSessions": {
+      "title": "Aktive Scan-Sitzungen",
+      "empty": "Gerade scannt niemand",
+      "emptyDescription": "Sitzungen erscheinen hier, solange eine Sammlung zum Scannen gesperrt ist.",
+      "scans_one": "{{count}} Scan",
+      "scans_other": "{{count}} Scans",
+      "collectionWithGame": "{{collection}} · {{game}}",
+      "unknownCollection": "Unbekannte Sammlung",
+      "timing": "Gestartet {{started}}, letzte Aktivität {{lastActivity}}",
+      "loadFailed": "Aktive Scan-Sitzungen konnten nicht geladen werden.",
+      "entrySubtitle": "Wer gerade scannt"
+    },
+    "organizations": {
+      "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder etwas Gelöschtes wiederherzustellen. Die Suche findet Organisationsnamen sowie Namen und E-Mail-Adressen von Mitgliedern.",
+      "searchPlaceholder": "Organisationen oder Mitglieder suchen...",
+      "loadFailed": "Die Organisationen konnten nicht geladen werden.",
+      "empty": "Keine Organisationen gefunden",
+      "memberCount_one": "{{count}} Mitglied",
+      "memberCount_other": "{{count}} Mitglieder",
+      "limitNote": "Es werden die ersten {{count}} Organisationen angezeigt. Suche, um die Liste einzugrenzen.",
+      "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
+      "platform": "Plattform",
+      "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
+      "users": "Nutzer"
+    },
+    "appSettings": {
+      "restoreDefaults": "Standardwerte wiederherstellen",
+      "restoreDefaultsFor": "Standardwerte wiederherstellen für {{section}}",
+      "saveFailed": "Die App-Einstellungen konnten nicht gespeichert werden.",
+      "shareLinkLengths": {
+        "heading": "Laufzeit von Freigabelinks",
+        "description": "Wie lange neue Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links. Eine längere gilt für Links, die nach dem Speichern erstellt werden.",
+        "fields": {
+          "tradeLinkHours": {
+            "label": "Auswahl für Tausch-Links (Stunden)",
+            "description": "Die Laufzeiten, aus denen bei Tausch-Links gewählt werden kann, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+          },
+          "restrictedShareLinkHours": {
+            "label": "Auswahl für kurze Ansichtslinks (Stunden)",
+            "description": "Die Laufzeiten, aus denen Tarife ohne längere Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+          },
+          "monitorLinkExpiryDays": {
+            "label": "Auswahl für Ansichtslinks (Tage)",
+            "description": "Die Laufzeiten, aus denen Tarife mit längeren Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+          }
+        }
+      },
+      "shortLinkDomains": {
+        "heading": "Kurzlink-Domains",
+        "description": "Die Domain, die jede Linkart verwendet, solange niemand eine andere wählt. Bereits geteilte Links funktionieren weiterhin auf jeder Domain. Die Liste kommt aus SHORT_LINK_BASE_URL in der API.",
+        "uses": {
+          "share": {
+            "label": "Geteilte Sammlungen, Lagerorte und Karten",
+            "description": "Ansichtslinks zu Sammlungen und Lagerorten sowie Links zu einzelnen Karten."
+          },
+          "catalog": {
+            "label": "Shop-Kataloge",
+            "description": "Links zu deinen Shop-Katalogen."
+          },
+          "trade": {
+            "label": "Tausch-Links",
+            "description": "Links, über die andere Tauschangebote senden können."
+          }
+        }
+      },
+      "limits": {
+        "heading": "Grenzen",
+        "description": "Obergrenzen für jede Organisation. Eine niedrigere Grenze entfernt nie etwas: Organisationen darüber können nur nichts mehr hinzufügen.",
+        "fields": {
+          "storageLocationsPerOrg": {
+            "label": "Lagerorte pro Organisation",
+            "description": "Wie viele Lagerorte eine Organisation haben kann. Bis zu {{max}}."
+          }
+        }
+      },
+      "dataSections": {
+        "heading": "Daten und Speicher",
+        "description": "Schalte Teile der App aus, die dieser Server nicht braucht, damit weniger in der Datenbank gespeichert wird. Hilfreich bei kleinen Datenbanktarifen wie dem kostenlosen Neon-Tarif. Ein ausgeschalteter Bereich speichert keine neuen Daten mehr und wird im Web und in der Mobile-App ausgeblendet. Bereits gespeicherte Daten bleiben, bis du sie löschst.",
+        "clearStarted": "Die gespeicherten Daten werden gelöscht. Das läuft im Hintergrund und kann einige Minuten dauern.",
+        "clearFailed": "Das Löschen der gespeicherten Daten konnte nicht gestartet werden.",
+        "clearConfirmLabel": "Löschen",
+        "sections": {
+          "scanPhotos": {
+            "label": "Scanfotos",
+            "description": "Speichert das Kamerafoto jeder gescannten Karte, Vorder- und Rückseite, zum Prüfen von Scans. Ohne Objektspeicher liegen diese Fotos in der Datenbank und belegen den meisten Platz. Wenn aus, zeigen Karten ihr Katalogbild und nicht erkannte Scans haben kein Foto.",
+            "clear": "Gespeicherte Scanfotos löschen",
+            "clearConfirm": "Alle gespeicherten Scanfotos werden gelöscht, auch die von nicht erkannten Scans. Das lässt sich nicht rückgängig machen."
+          },
+          "scanDiagnostics": {
+            "label": "Scandiagnosen",
+            "description": "Speichert die technischen Details, wie jede Karte erkannt wurde, zur Fehlersuche bei der Erkennung. Wenn aus, haben neue Scans keine Diagnosen.",
+            "clear": "Gespeicherte Scandiagnosen löschen",
+            "clearConfirm": "Die Diagnosen werden aus allen gespeicherten Scans entfernt. Das lässt sich nicht rückgängig machen."
+          },
+          "changeHistory": {
+            "label": "Änderungsverlauf",
+            "description": "Protokolliert Änderungen an Karten, Presets, Kalibrierung und Geschäftsaktivitäten, mit Verlaufsansichten und Wiederherstellung. Wenn aus, sind Verlaufsansichten, Kartenaktivität und der Mitarbeiterbericht ausgeblendet. Preisänderungen durch Neubepreisung bleiben gespeichert, damit sich eine Neubepreisung rückgängig machen lässt.",
+            "clear": "Gespeicherten Änderungsverlauf löschen",
+            "clearConfirm": "Der Änderungsverlauf aller Organisationen wird gelöscht, außer Preisänderungen durch Neubepreisung. Das lässt sich nicht rückgängig machen."
+          },
+          "priceHistory": {
+            "label": "Preisverlauf",
+            "description": "Speichert täglich den Marktpreis jeder Karte für Preisdiagramme und Preisbewegungen. Wenn aus, sind Preisdiagramme ausgeblendet und aktuelle Preise werden weiter aktualisiert.",
+            "clear": "Gespeicherten Preisverlauf löschen",
+            "clearConfirm": "Alle gespeicherten Tagespreise werden gelöscht. Aktuelle Preise bleiben erhalten. Das lässt sich nicht rückgängig machen."
+          },
+          "scanStats": {
+            "label": "Scanstatistiken",
+            "description": "Speichert einen Eintrag pro Scan für den Mitarbeiterbericht, Bestenlisten und Admin-Kennzahlen. Wenn aus, ist der Mitarbeiterbericht ausgeblendet. Scanlimits funktionieren weiter.",
+            "clear": "Gespeicherte Scanstatistiken löschen",
+            "clearConfirm": "Alle Einträge pro Scan werden gelöscht, Bestenlisten und Admin-Kennzahlen beginnen von vorn. Das lässt sich nicht rückgängig machen."
+          },
+          "restorableDeletes": {
+            "label": "Wiederherstellbares Löschen",
+            "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
+            "clear": "Gelöschte Elemente jetzt entfernen",
+            "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
+          },
+          "matchValidation": {
+            "label": "Treffer prüfen",
+            "description": "Angemeldete Nutzer können prüfen, ob Scans der richtigen Karte zugeordnet wurden. Ihre Antworten werden gespeichert, um die Erkennung zu verbessern. Ausgeschaltet sind die Seite „Treffer prüfen“ und ihre Schaltfläche in der oberen Leiste ausgeblendet, und neue Antworten werden nicht gespeichert.",
+            "clear": "Gespeicherte Trefferprüfungen löschen",
+            "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      },
+      "visionWork": {
+        "heading": "Kartenerkennung",
+        "description": "Lege fest, wo die aufwendige Kartenerkennung läuft. Client nimmt die Last von diesem Server und verlagert sie auf den Computer, der Karten prüft oder scannt. Smartphones und die mobile App überlassen diese Arbeit immer dem Server.",
+        "locations": {
+          "client": "Client",
+          "server": "Server"
+        },
+        "kinds": {
+          "embedding": {
+            "label": "Bild-Embeddings",
+            "description": "Wo die automatische Prüfung das Bild-Embedding für jedes gespeicherte Scanfoto erzeugt. Client nutzt den Browser oder die Desktop-App auf einem Computer. Beim Scannen entstehen Embeddings immer auf dem scannenden Gerät."
+          },
+          "ocr": {
+            "label": "Kartentext lesen (OCR)",
+            "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client liest ihn im Browser oder in der Desktop-App auf einem Computer (die Desktop-App ist schneller); auf Telefonen liest immer der Server. Die ersten Scans nach dem Laden der Seite gehen noch an den Server, während die Textmodelle geladen werden."
+          }
+        }
       }
     }
   },
@@ -6216,7 +6895,8 @@
         "reservations": "Reservierungen"
       },
       "noMatchesTitle": "Nichts gefunden",
-      "noMatchesDescription": "Nichts passt zu diesem Filter."
+      "noMatchesDescription": "Nichts passt zu diesem Filter.",
+      "searchPlaceholder": "Tausche und Reservierungen durchsuchen"
     },
     "tradeLinks": {
       "button": "Tauschlinks",
@@ -6225,6 +6905,18 @@
       "loadFailed": "Tauschlinks konnten nicht geladen werden.",
       "emptyTitle": "Keine aktiven Tauschlinks",
       "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
+    },
+    "received": {
+      "title_one": "Erhaltene Karte hinzufügen",
+      "title_other": "Die {{count}} erhaltenen Karten hinzufügen",
+      "description": "Lege die Karten aus diesem Tausch in eine Sammlung, damit sie zum Bestand zählen. Das geht nur einmal.",
+      "collection": "Sammlung",
+      "add_one": "{{count}} Karte hinzufügen",
+      "add_other": "{{count}} Karten hinzufügen",
+      "added_one": "{{count}} Karte hinzugefügt",
+      "added_other": "{{count}} Karten hinzugefügt",
+      "failed": "Karten konnten nicht hinzugefügt werden",
+      "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
     }
   },
   "trade": {
@@ -6761,7 +7453,9 @@
       "stock": {
         "heading": "Dein Bestand",
         "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
-        "loadFailed": "Lagerwert konnte nicht geladen werden"
+        "loadFailed": "Lagerwert konnte nicht geladen werden",
+        "chartTitle": "Bestandswert im Zeitverlauf",
+        "value": "Bestandswert"
       },
       "todo": {
         "heading": "Zu erledigen"
@@ -6814,7 +7508,8 @@
       "sales": "Verkäufe",
       "catalogs": "Kataloge",
       "pricing": "Preise",
-      "accuracy": "Stichproben"
+      "accuracy": "Stichproben",
+      "staff": "Team"
     },
     "accuracy": {
       "description": "Vergleiche eine Auswahl von Scans mit ihren Treffern, um zu schätzen, wie genau eine Sammlung ist.",
@@ -6876,7 +7571,8 @@
       "open": "Offen",
       "accepted": "Abgeschlossen",
       "fulfilled": "Abgeschlossen",
-      "cancelled": "Abgebrochen"
+      "cancelled": "Abgebrochen",
+      "ready": "Bereit zum Abschließen"
     },
     "intake": {
       "title": "Wareneingang",
@@ -6986,7 +7682,11 @@
       "saveOffer": "Angebot speichern",
       "useBuylist": "Ankaufspreis verwenden",
       "offerSaved": "Angebot für {{name}} ist jetzt {{amount}}",
-      "offerSaveFailed": "Das Angebot konnte nicht gespeichert werden"
+      "offerSaveFailed": "Das Angebot konnte nicht gespeichert werden",
+      "review": {
+        "start": "Karten prüfen",
+        "nothingLeft": "Nichts mehr zu prüfen. Jede Karte in diesem Wareneingang wurde bereits geprüft."
+      }
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -7107,6 +7807,64 @@
         "rowUnassigned": "Nicht zugewiesen",
         "claimedForBatch_one": "{{count}} Pick dir zugewiesen.",
         "claimedForBatch_other": "{{count}} Picks dir zugewiesen."
+      },
+      "batch": {
+        "resume_one": "Zusammen picken fortsetzen ({{count}} Pick)",
+        "resume_other": "Zusammen picken fortsetzen ({{count}} Picks)",
+        "stop": "Zusammen picken beenden",
+        "stopped": "Zusammen picken beendet. Abgehakte Karten bleiben in jedem Pick."
+      },
+      "emptyDescriptionWithImport": "Erstelle hier einen Pick, importiere Bestellungen aus einer Datei oder scanne den QR-Code eines Picks im Scan-Tab.",
+      "bulk": {
+        "select": "Picks auswählen",
+        "stop": "Auswahl beenden",
+        "selectHint": "Tippe auf Picks, um sie auszuwählen.",
+        "noneReady": "Keiner der ausgewählten Picks kann abgeschlossen werden.",
+        "selected_one": "{{count}} Pick ausgewählt",
+        "selected_other": "{{count}} Picks ausgewählt",
+        "allocate": "Neu zuweisen ({{count}})",
+        "cancel": "Abbrechen ({{count}})",
+        "delete": "Löschen ({{count}})",
+        "keep": "Picks behalten",
+        "cancelTitle_one": "{{count}} Pick abbrechen?",
+        "cancelTitle_other": "{{count}} Picks abbrechen?",
+        "cancelDescription_one": "Die Karten bleiben im Bestand und stehen anderen Picks zur Verfügung. Abgeschlossene Picks in der Auswahl bleiben unverändert.",
+        "cancelDescription_other": "Die Karten bleiben im Bestand und stehen anderen Picks zur Verfügung. Abgeschlossene Picks in der Auswahl bleiben unverändert.",
+        "cancelConfirm_one": "{{count}} Pick abbrechen",
+        "cancelConfirm_other": "{{count}} Picks abbrechen",
+        "deleteTitle_one": "{{count}} abgeschlossenen Pick löschen?",
+        "deleteTitle_other": "{{count}} abgeschlossene Picks löschen?",
+        "deleteDescription_one": "Der Eintrag wird entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt. Offene Picks in der Auswahl bleiben unverändert.",
+        "deleteDescription_other": "Die Einträge werden entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt. Offene Picks in der Auswahl bleiben unverändert.",
+        "done": {
+          "allocate_one": "{{count}} Pick neu zugewiesen",
+          "allocate_other": "{{count}} Picks neu zugewiesen",
+          "cancel_one": "{{count}} Pick abgebrochen",
+          "cancel_other": "{{count}} Picks abgebrochen",
+          "delete_one": "{{count}} Pick gelöscht",
+          "delete_other": "{{count}} Picks gelöscht",
+          "assigned_one": "{{count}} Pick zugewiesen.",
+          "assigned_other": "{{count}} Picks zugewiesen.",
+          "unassigned_one": "Zuweisung für {{count}} Pick aufgehoben.",
+          "unassigned_other": "Zuweisung für {{count}} Picks aufgehoben."
+        },
+        "pickTogether": "Zusammen picken ({{count}})",
+        "packingSlips": "Lieferscheine ({{count}})",
+        "complete": "Abschließen ({{count}})",
+        "assign": "Zuweisen ({{count}})",
+        "assignToMe": "Mir zuweisen ({{count}})",
+        "assignSkipped_one": "{{count}} Pick wurde übersprungen, weil er jemand anderem zugewiesen ist.",
+        "assignSkipped_other": "{{count}} Picks wurden übersprungen, weil sie jemand anderem zugewiesen sind oder dieser Person nicht zugewiesen werden können.",
+        "more": "Mehr"
+      },
+      "sort": {
+        "hint": "Teile die gezogenen Karten auf einen Stapel pro Bestellung auf. Jeder Block listet die Karten für den Stapel dieser Bestellung.",
+        "views": {
+          "location": "Nach Lagerort",
+          "order": "Nach Bestellung"
+        },
+        "stillToPick_one": "{{count}} Karte noch zu picken",
+        "stillToPick_other": "{{count}} Karten noch zu picken"
       }
     },
     "order": {
@@ -7160,7 +7918,23 @@
       "cancelled": "Pick abgebrochen",
       "deleteTitle": "Pick löschen?",
       "deleteDescription": "Der Eintrag wird entfernt. Bereits aus dem Bestand genommene Karten bleiben entfernt.",
-      "deleted": "Pick gelöscht"
+      "deleted": "Pick gelöscht",
+      "edit": "Bearbeiten",
+      "editTitle": "Pick bearbeiten",
+      "editDescription": "Ändere, wie viele Exemplare jeder Karte gezogen werden, entferne Karten oder füge weitere hinzu. Bereits zugewiesene Karten bleiben zugewiesen, solange ihre Zeile bleibt.",
+      "edited": "Pick aktualisiert",
+      "saveEdit": "Pick speichern",
+      "removeLine": "{{name}} entfernen",
+      "addCardsLabel": "Karten hinzufügen",
+      "addCardsPlaceholder": "2 Lightning Bolt\nSol Ring",
+      "addCardsHint": "Gib einen Kartennamen ein oder füge eine Liste oder CSV im gleichen Format wie bei einem neuen Pick ein. Alles hier wird beim Speichern hinzugefügt.",
+      "addCards": "Zum Pick hinzufügen",
+      "quantity": "Anzahl",
+      "sharePullSheet": "Pickliste teilen (CSV)",
+      "pullSheetFailed": "Die Pickliste konnte nicht geteilt werden.",
+      "copyList": "Pickliste kopieren",
+      "listCopied": "Pickliste kopiert",
+      "orderRef": "Bestellung"
     },
     "substitute": {
       "title": "Ersatz",
@@ -7268,7 +8042,9 @@
       "trayHeading": "Reservierungen",
       "trayToPull_one": "{{name}} hat {{count}} Karte reserviert, die bereitgelegt werden muss",
       "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
-      "trayReview": "Ansehen"
+      "trayReview": "Ansehen",
+      "pickAllTogether_one": "{{count}} Anfrage gemeinsam picken",
+      "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken"
     },
     "filters": {
       "status": "Status",
@@ -7364,7 +8140,8 @@
         "7": "7 Tage",
         "30": "30 Tage",
         "90": "90 Tage",
-        "all": "Alle"
+        "all": "Alle",
+        "custom": "Eigene"
       },
       "totals": {
         "sold": "Verkaufte Karten",
@@ -7376,7 +8153,12 @@
       "uncostedNote_one": "{{count}} Verkauf hat keinen Einkaufspreis und zählt nicht zu Gewinn und Marge.",
       "uncostedNote_other": "{{count}} Verkäufe haben keinen Einkaufspreis und zählen nicht zu Gewinn und Marge.",
       "emptyTitle": "Noch keine Verkäufe",
-      "emptyDescription": "Abgeschlossene Picks und abgeholte Reservierungen erscheinen hier."
+      "emptyDescription": "Abgeschlossene Picks und abgeholte Reservierungen erscheinen hier.",
+      "from": "Von",
+      "to": "Bis",
+      "export": "CSV exportieren",
+      "exportFailed": "Die Verkäufe konnten nicht exportiert werden.",
+      "emptyRangeTitle": "Keine Verkäufe in diesem Zeitraum"
     },
     "pricingRules": {
       "heading": "Preisregeln",
@@ -7445,7 +8227,170 @@
         "whole": "Auf einen ganzen Betrag aufgerundet"
       },
       "everythingElse": "Alles andere",
-      "alwaysLast": "Immer zuletzt"
+      "alwaysLast": "Immer zuletzt",
+      "add": "Regel hinzufügen",
+      "addHint": "Füge Regeln hinzu, um manche Karten anders zu bepreisen, zum Beispiel Foils oder günstige Karten. Sie werden vor Alles andere geprüft.",
+      "enable": "{{name}} verwenden",
+      "edit": "{{name}} bearbeiten",
+      "inputHelp": {
+        "orgMarket": "Der Preis, den du überall in der App siehst, aus der Preisquelle unter Marktpreise.",
+        "tcgMarket": "Wofür Karten zuletzt auf TCGplayer verkauft wurden.",
+        "tcgLow": "Das günstigste Angebot auf TCGplayer. Gut zum Unterbieten.",
+        "tcgConditionMarket": "Wofür Karten im selben Zustand zuletzt auf TCGplayer verkauft wurden.",
+        "cmLow": "Das günstigste Angebot auf Cardmarket. Gut zum Unterbieten.",
+        "cmTrend": "Die Schätzung von Cardmarket für den aktuellen Preis.",
+        "cmAvg7": "Durchschnittlicher Verkaufspreis auf Cardmarket in der letzten Woche.",
+        "cmAvg30": "Durchschnittlicher Verkaufspreis auf Cardmarket im letzten Monat. Stabiler als der Trend.",
+        "ckRetail": "Wofür Card Kingdom die Karte verkauft."
+      },
+      "roundingOptions": {
+        "none": "Nicht runden",
+        "quarter": "Auf die nächsten 0,25",
+        "ninetyNine": "Auf die nächsten ,99",
+        "whole": "Auf den nächsten ganzen Betrag"
+      },
+      "conditions": {
+        "NM": "Near Mint",
+        "LP": "Leicht bespielt",
+        "MP": "Mäßig bespielt",
+        "HP": "Stark bespielt",
+        "DMG": "Beschädigt"
+      },
+      "finishes": {
+        "any": "Alle",
+        "nonfoil": "Nicht-Foil",
+        "foil": "Foil"
+      },
+      "trendDays": {
+        "7": "7 Tage",
+        "30": "30 Tage"
+      },
+      "templates": {
+        "undercut": {
+          "name": "Markt unterbieten",
+          "description": "Etwas unter dem Marktpreis verkaufen, damit deine Karten zuerst weggehen."
+        },
+        "bulkMinimum": {
+          "name": "Mindestpreis für günstige Karten",
+          "description": "Günstige Karten nie unter einem festen Betrag verkaufen."
+        },
+        "protectMargin": {
+          "name": "Gewinn sichern",
+          "description": "Eine Karte nie unter deinem Einkaufspreis plus Marge verkaufen."
+        },
+        "premiumFoils": {
+          "name": "Mehr für Foils verlangen",
+          "description": "Auf Foil-Karten etwas aufschlagen."
+        },
+        "scratch": {
+          "name": "Ohne Vorlage beginnen",
+          "description": "Alle Schritte selbst ausfüllen."
+        }
+      },
+      "editor": {
+        "newTitle": "Neue Preisregel",
+        "editTitle": "Preisregel bearbeiten",
+        "description": "Beantworte drei Fragen, um festzulegen, wie diese Karten bepreist werden.",
+        "save": "Regel speichern",
+        "delete": "Regel löschen",
+        "saved": "{{name}} gespeichert",
+        "deleted": "{{name}} gelöscht",
+        "deleteTitle": "{{name}} löschen?",
+        "deleteDescription": "Damit bepreiste Karten behalten ihren aktuellen Preis bis zur nächsten Neubepreisung.",
+        "fixErrors": "Einige Angaben brauchen eine Korrektur. Prüfe die markierten Felder.",
+        "notFound": "Regel nicht gefunden",
+        "notFoundDescription": "Sie wurde vielleicht gelöscht. Geh zurück zu den Preisen, um deine Regeln zu sehen.",
+        "defaultName": "Meine Preisregel",
+        "templatesTitle": "Mit einem Beispiel beginnen",
+        "templatesDescription": "Wähle das passendste Beispiel. Du kannst danach alles ändern.",
+        "name": "Name der Regel",
+        "enabled": "Regel ist aktiv",
+        "enabledHint": "Schalte sie aus, um sie zu behalten, ohne sie zu verwenden.",
+        "noLimit": "Keine Grenze",
+        "cards": {
+          "title": "Welche Karten soll die Regel bepreisen?",
+          "description": "Nimm alle Karten oder grenze sie mit Filtern ein.",
+          "all": "Alle meine Karten",
+          "allDescription": "Jede Karte in deinem Bestand.",
+          "some": "Nur bestimmte Karten",
+          "someDescription": "Nach Spiel, Ausführung, Wert, Zustand und mehr auswählen.",
+          "game": "Spiel",
+          "anyGame": "Jedes Spiel",
+          "finish": "Ausführung",
+          "minValue": "Wert mindestens ({{currency}})",
+          "maxValue": "Wert höchstens ({{currency}})",
+          "conditions": "Zustand",
+          "conditionsHint": "Nichts ankreuzen, um alle Zustände einzuschließen.",
+          "languages": "Sprache",
+          "languagesHint": "Nichts ankreuzen, um alle Sprachen einzuschließen. Zählt die Sprache jeder einzelnen Karte.",
+          "sets": "Set-Codes",
+          "setsPlaceholder": "zum Beispiel MKM, OTJ",
+          "setsHint": "Mit Kommas trennen. Leer lassen für alle Sets.",
+          "rarities": "Seltenheiten",
+          "raritiesPlaceholder": "zum Beispiel rare, mythic",
+          "raritiesHint": "Mit Kommas trennen. Leer lassen für alle Seltenheiten.",
+          "moreFilters": "Weitere Filter",
+          "listingsTitle": "Wie viele Verkäufer sie haben",
+          "listingsHint": "Basiert auf TCGplayer-Angeboten. Wenige Angebote bedeuten meist, dass du mehr verlangen kannst.",
+          "minListings": "Mindestens (Angebote)",
+          "maxListings": "Höchstens (Angebote)",
+          "trendTitle": "Wie sich der Preis entwickelt",
+          "trendHint": "Zum Beispiel nur Karten, deren Preis um 10 % oder mehr gestiegen ist. Negative Zahlen für fallende Preise.",
+          "trendDays": "In den letzten",
+          "minTrend": "Änderung mindestens (%)",
+          "maxTrend": "Änderung höchstens (%)"
+        },
+        "price": {
+          "title": "Welchen Preis sollen sie bekommen?",
+          "description": "Wähle einen Ausgangspreis und passe ihn bei Bedarf an.",
+          "startFrom": "Ausgehend von",
+          "adjust": "Dann",
+          "directions": {
+            "none": "So lassen",
+            "lower": "Senken",
+            "raise": "Erhöhen"
+          },
+          "amountLabels": {
+            "lower": "Senken um",
+            "raise": "Erhöhen um"
+          },
+          "unit": "Um einen",
+          "units": {
+            "percent": "Prozentsatz",
+            "amount": "Festen Betrag ({{currency}})"
+          },
+          "fallbacksTitle": "Ersatzpreise (optional)",
+          "fallbacksHint": "Manche Karten haben bei einer Quelle keinen Preis. Wähle, was stattdessen verwendet wird.",
+          "fallbackSlots": {
+            "0": "Falls fehlend",
+            "1": "Falls auch das fehlt"
+          },
+          "noFallback": "Kein Ersatz"
+        },
+        "limits": {
+          "title": "Grenzen? (optional)",
+          "description": "Sicherheitsnetze, damit ein Preis nie zu niedrig oder zu hoch wird.",
+          "floorInput": "Nie verkaufen unter",
+          "noFloor": "Keine Mindestpreisquelle",
+          "floorInputHint": "Zum Beispiel TCGplayers Tiefstpreis um 5 % senken, aber nie unter den Cardmarket-Trend.",
+          "minPrice": "Niedrigster Preis ({{currency}})",
+          "maxPrice": "Höchster Preis ({{currency}})",
+          "margin": "Gewinn über Einkaufspreis (%)",
+          "marginHint": "Gilt nur für Karten, bei denen du den Einkaufspreis eingetragen hast. Hat Vorrang vor dem höchsten Preis.",
+          "rounding": "Preise runden",
+          "floorCost": "Einkaufspreis",
+          "floorCostHint": "Was du für die Karte bezahlt hast. Karten ohne Einkaufspreis werden nicht begrenzt."
+        },
+        "fallbackTitle": "Alles andere bearbeiten",
+        "fallbackDescription": "Diese Regel bepreist jede Karte, zu der keine andere Regel passt.",
+        "fallbackNote": "Alles andere kommt immer zuletzt und deckt jede Karte ab, zu der keine andere Regel passt, damit jede Karte einen Preis hat. Sie kann nicht ausgeschaltet oder gelöscht werden."
+      },
+      "moved": "{{name}} ist jetzt Nummer {{position}}",
+      "actions": "Reihenfolge von {{name}} ändern",
+      "moveUpAction": "Nach oben",
+      "moveDownAction": "Nach unten",
+      "onlyRule": "Das ist deine einzige Regel, es gibt also keine Reihenfolge zu ändern.",
+      "openAfterSave": "Speichere oder verwirf deine Änderungen, bevor du eine Regel öffnest oder hinzufügst."
     },
     "reprice": {
       "title": "Mit deinen Regeln neu bepreisen",
@@ -7567,6 +8512,411 @@
       },
       "marketLine": "Markt {{price}}",
       "loadFailed": "Preiswarnungen konnten nicht geladen werden"
+    },
+    "pricingWorkspace": {
+      "views": {
+        "held": "Zu genehmigen",
+        "atLimit": "An einer Grenze",
+        "noPrice": "Ohne Preis",
+        "marketplaces": "Marktplätze"
+      },
+      "status": {
+        "invalid": "Fülle das Feld fertig aus, um das Ergebnis zu sehen."
+      },
+      "schedule": {
+        "hold": "Große Änderungen zur Genehmigung zurückhalten",
+        "holdHint": "Die nächtliche Neuberechnung lässt den Preis einer Karte stehen, wenn die Änderung eine Warngrenze oben überschreitet. Du findest sie unter Preise prüfen.",
+        "holdNeeds": "Schalte dafür die nächtliche Neuberechnung und Preiswarnungen ein."
+      },
+      "tester": {
+        "heading": "Karte testen",
+        "description": "Sieh, wie eine deiner Karten ihren Preis bekommt. Ungespeicherte Änderungen zählen mit.",
+        "search": "Deine Karten durchsuchen",
+        "noResults": "Keine deiner Karten passt.",
+        "noCards": "Scanne oder importiere Karten, um deine Preise daran zu testen.",
+        "loadFailed": "Der Preis dieser Karte konnte nicht berechnet werden.",
+        "nearMint": "Marktpreis in Near Mint",
+        "condition": "{{condition}}, {{percent}} %",
+        "raised": "Um {{amount}} erhöht",
+        "lowered": "Um {{amount}} gesenkt",
+        "limits": {
+          "floorInput": "Auf deine Mindestpreisquelle angehoben",
+          "minPrice": "Auf deinen niedrigsten Preis angehoben",
+          "maxPrice": "Bei deinem höchsten Preis begrenzt",
+          "cost": "Angehoben, um deinen Einkaufspreis zu decken"
+        },
+        "sell": "Verkaufspreis",
+        "was": "vorher {{price}}",
+        "noChange": "Keine Änderung",
+        "newPrice": "Neuer Preis",
+        "up": "Preis steigt",
+        "down": "Preis sinkt",
+        "buy": "Ankaufspreis, {{percent}} % vom Marktpreis",
+        "notBuying": "Ankaufspreis, kein Ankauf",
+        "fixedPrice": "Diese Karte hat einen eigenen Festpreis, deshalb ändern Regeln sie nicht.",
+        "noRule": "Keine Regel kann diese Karte bepreisen, weil sie keinen Marktpreis hat.",
+        "otherRule": "Diese Regel gilt nicht für diese Karte. Es gilt {{name}}.",
+        "listedAt": "Preis auf {{marketplace}}"
+      },
+      "held": {
+        "description": "Änderungen, die die nächtliche Neuberechnung zurückgehalten hat, weil sie deine Warngrenze überschreiten. Der alte Preis bleibt, bis du entscheidest.",
+        "empty": "Keine Preisänderungen warten auf dich.",
+        "approve": "Genehmigen",
+        "approveCard": "Neuen Preis von {{name}} genehmigen",
+        "approveAll_one": "{{count}} genehmigen",
+        "approveAll_other": "Alle {{count}} genehmigen",
+        "keep": "Preis behalten",
+        "keepCard": "Aktuellen Preis von {{name}} als Festpreis behalten",
+        "done": {
+          "approve_one": "{{count}} neuer Preis genehmigt",
+          "approve_other": "{{count}} neue Preise genehmigt",
+          "keep_one": "{{count}} Karte behält ihren Preis als Festpreis",
+          "keep_other": "{{count}} Karten behalten ihren Preis als Festpreis"
+        },
+        "failed": "Deine Entscheidung konnte nicht gespeichert werden."
+      },
+      "atLimit": {
+        "description": "Karten, deren Preis eine deiner Grenzen bestimmt und nicht die Rechnung der Regel. Größter Unterschied zum Marktpreis zuerst.",
+        "empty": "Keine Karte hat ihren Preis von einer Grenze."
+      },
+      "noPrice": {
+        "description": "Karten ohne Ausgangspreis. Öffne eine Karte, um ihr einen Festpreis zu geben.",
+        "empty": "Jede Karte hat einen Preis.",
+        "reason": "Kein Marktpreis"
+      },
+      "marketplaces": {
+        "description": "Verlange auf einem Marktplatz mehr oder weniger, zum Beispiel um Gebühren zu decken. Dein eigener Verkaufspreis bleibt gleich.",
+        "adjust": "Erhöhen oder senken um (%)",
+        "adjustHint": "Mit Minus wird es günstiger. 0 nimmt deinen Verkaufspreis.",
+        "send": "Neue Preise senden, wenn du neu berechnest",
+        "sendHint": "Eingestellte Karten bekommen ihren neuen Preis auf {{marketplace}}, wenn du hier Preise neu berechnest oder genehmigst. Die nächtliche Neuberechnung sendet keine Preise, sende diese unter Preisaktualisierungen.",
+        "liability": {
+          "title": "Preise automatisch an {{marketplace}} senden?",
+          "description": "Mault ändert die Preise deiner Angebote auf {{marketplace}}, ohne jedes Mal nachzufragen. Du bist für die Preise deiner Angebote verantwortlich, prüfe sie also regelmäßig. Soweit gesetzlich zulässig, übernimmt Mault LLC keine Haftung für falsche, verspätete oder fehlende Preisaktualisierungen oder für dadurch entstehende entgangene Verkäufe, Gebühren oder andere Verluste.",
+          "confirm": "Verstanden, einschalten",
+          "cancel": "Abbrechen"
+        },
+        "pricingToolHint": "Sende {{marketplace}}-Preise mit Geänderte Preise aktualisieren im Mault Pricing Tool."
+      }
+    },
+    "pricingReview": {
+      "title": "Preise prüfen",
+      "allClear": "Kein Preis muss geprüft werden.",
+      "heldLine": "Jetzt {{before}}, neu {{after}}",
+      "limitLine": "Markt {{before}}, Verkauf für {{after}}",
+      "approveAllTitle_one": "{{count}} neuen Preis genehmigen?",
+      "approveAllTitle_other": "{{count}} neue Preise genehmigen?",
+      "approveAllDescription": "Die Karten bekommen sofort ihren neuen Preis. Das lässt sich nicht rückgängig machen."
+    },
+    "setPrices": {
+      "button": "Preise festlegen",
+      "title_one": "Preise für {{count}} Karte festlegen",
+      "title_other": "Preise für {{count}} Karten festlegen",
+      "description": "Lege fest, wofür diese Karten verkauft werden und was du dafür bezahlt hast.",
+      "tabs": {
+        "sell": "Verkaufspreis",
+        "cost": "Einkaufspreis",
+        "reprice": "Regeln"
+      },
+      "sell": {
+        "modes": {
+          "default": "Preisregeln verwenden",
+          "fixed": "Festpreis"
+        },
+        "fixedLabel": "Preis pro Karte",
+        "apply_one": "Verkaufspreis für {{count}} Karte festlegen",
+        "apply_other": "Verkaufspreis für {{count}} Karten festlegen",
+        "applied_one": "Verkaufspreis für {{count}} Karte festgelegt",
+        "applied_other": "Verkaufspreis für {{count}} Karten festgelegt",
+        "rulesHint": "Die Karte folgt deinen Preisregeln unter Ankauf und Verkauf > Preise."
+      },
+      "cost": {
+        "modes": {
+          "each": "Betrag pro Karte",
+          "spread": "Gesamtbetrag nach Wert verteilen"
+        },
+        "modeHints": {
+          "each": "Jede Karte bekommt denselben Einkaufspreis.",
+          "spread": "Wird nach Marktwert auf die Karten verteilt, wertvolle Karten tragen also mehr."
+        },
+        "amountLabels": {
+          "each": "Einkaufspreis pro Karte",
+          "spread": "Gesamtbetrag"
+        },
+        "intakeNote": "Karten in einem offenen oder abgebrochenen Wareneingang werden übersprungen. Lege ihr Angebot stattdessen im Wareneingang fest.",
+        "apply_one": "Einkaufspreis für {{count}} Karte festlegen",
+        "apply_other": "Einkaufspreis für {{count}} Karten festlegen",
+        "applied_one": "Einkaufspreis für {{count}} Karte festgelegt",
+        "applied_other": "Einkaufspreis für {{count}} Karten festgelegt"
+      },
+      "failed": "Die Preise konnten nicht gespeichert werden. Versuche es erneut."
+    },
+    "pickImport": {
+      "title": "Pick importieren",
+      "openImport": "Aus Datei importieren",
+      "importedName": "Importierte Bestellung {{index}}",
+      "batchName_one": "{{count}} Bestellung",
+      "batchName_other": "{{count}} Bestellungen",
+      "stepHeading": "Schritt {{current}} von {{total}}: {{title}}",
+      "headings": {
+        "source": "Karten zum Ziehen hinzufügen",
+        "columns": "Spalten zuordnen",
+        "review": "Prüfen und erstellen"
+      },
+      "intros": {
+        "source": "Wähle eine CSV-Datei oder füge ihren Inhalt ein. Eine einfache Liste wie \"4 Lightning Bolt\" geht auch.",
+        "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist Pflicht; lass alles, was deine Datei nicht hat, auf \"Nicht in dieser Datei\".",
+        "review": "Prüfe, wie die Zeilen zu Bestellungen werden, und erstelle dann den Pick."
+      },
+      "noAccess": "Deine Rolle darf keine Picks erstellen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "source": {
+        "pasteLabel": "Oder Inhalt einfügen",
+        "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\noder\n\n4 Lightning Bolt\n1 Sol Ring",
+        "formats": {
+          "tcgplayer": "TCGplayer-Export",
+          "shopify": "Shopify-Export",
+          "generic": "CSV-Datei"
+        },
+        "savedLayout": "Gespeichertes Layout \"{{name}}\" angewendet",
+        "rowCount_one": "{{count}} Zeile",
+        "rowCount_other": "{{count}} Zeilen",
+        "columnCount_one": "{{count}} Spalte",
+        "columnCount_other": "{{count}} Spalten",
+        "chooseFile": "CSV-Datei auswählen",
+        "readFailed": "Diese Datei konnte nicht gelesen werden."
+      },
+      "columns": {
+        "layout": "Spaltenlayout",
+        "layoutHint": "Ein gespeichertes Layout wird automatisch gewählt, wenn eine Datei dieselben Spalten hat.",
+        "automatic": "Automatisch",
+        "notInFile": "Nicht in dieser Datei",
+        "columnNumber": "Spalte {{index}}",
+        "samples": "Zum Beispiel: {{values}}",
+        "noSamples": "Diese Spalte ist leer",
+        "saveLayout": "Layout speichern",
+        "saveLayoutHint": "Dateien mit denselben Spalten verwenden diese Zuordnung beim nächsten Mal automatisch.",
+        "layoutName": "Name des Layouts",
+        "layoutNamePlaceholder": "z. B. Cardmarket-Bestellungen",
+        "save": "Layout speichern"
+      },
+      "fieldHints": {
+        "name": "Die zu ziehende Karte. Varianten wie \"- Foil\" werden mitgelesen.",
+        "quantity": "Wie viele Exemplare. Ohne diese Spalte zählt jede Zeile als 1.",
+        "orderRef": "Bestellnummer oder -name. Zeilen mit demselben Wert bilden eine Bestellung.",
+        "setCode": "Kurzer Set-Code wie MH3. Grenzt ein, welche Version gezogen wird.",
+        "setName": "Vollständiger Set-Name. Wird genutzt, wenn kein Set-Code da ist.",
+        "collectorNumber": "Sammlernummer der Version.",
+        "condition": "NM, LP, MP, HP oder DMG, oder Wörter wie Near Mint.",
+        "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
+        "language": "Kartensprache, etwa Englisch oder EN.",
+        "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+        "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+        "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
+      },
+      "review": {
+        "split": {
+          "legend": "Wie werden die Zeilen in Bestellungen aufgeteilt?",
+          "reference": "Eine Bestellung pro Bestellreferenz",
+          "referenceWithColumn": "Eine Bestellung pro Wert in \"{{column}}\"",
+          "referenceHint": "Zeilen mit derselben Bestellnummer gehören zusammen.",
+          "referenceDisabled": "Ordne im vorigen Schritt die Spalte für die Bestellreferenz zu, um das zu nutzen.",
+          "masterdetail": "Kopfzeilen beginnen jede Bestellung",
+          "masterdetailHint": "Eine Zeile mit Bestelldaten, aber ohne Karte beginnt eine neue Bestellung, und die Kartenzeilen darunter gehören dazu.",
+          "single": "Die ganze Datei ist eine Bestellung",
+          "singleHint": "Alle Zeilen kommen in eine einzige Bestellung."
+        },
+        "create": {
+          "legend": "Was soll erstellt werden?",
+          "together": "Ein Pick für alle Bestellungen",
+          "togetherHint": "Empfohlen. Zieh jede Karte einmal nach Lagerort und sortiere sie dann in Bestellungen.",
+          "separate": "Ein Pick pro Bestellung",
+          "separateHint": "Jede Bestellung bekommt einen eigenen Pick und eine eigene Pickliste."
+        },
+        "pickName": "Name des Picks",
+        "orders_one": "{{count}} Bestellung",
+        "orders_other": "{{count}} Bestellungen",
+        "ordersHint": "Wenn du eine Bestellung umbenennst, ändert sich ihre Bestellreferenz im Pick.",
+        "orderName": "Name der Bestellung {{name}}",
+        "noOrder": "Keine Bestellung",
+        "showCards": "Karten anzeigen",
+        "cards_one": "{{count}} Karte",
+        "cards_other": "{{count}} Karten",
+        "created_one": "Pick erstellt",
+        "created_other": "{{count}} Picks erstellt",
+        "creating": "Pick {{index}} von {{total}} wird erstellt…",
+        "skippedImportedOrders_one": "{{count}} bereits importierte Bestellung übersprungen.",
+        "skippedImportedOrders_other": "{{count}} bereits importierte Bestellungen übersprungen."
+      },
+      "actions": {
+        "next": "Weiter",
+        "create_one": "Pick erstellen",
+        "create_other": "{{count}} Picks erstellen"
+      },
+      "fields": {
+        "name": "Kartenname",
+        "quantity": "Anzahl",
+        "orderRef": "Bestellreferenz",
+        "setCode": "Set-Code",
+        "setName": "Set-Name",
+        "collectorNumber": "Sammlernummer",
+        "condition": "Zustand",
+        "foil": "Foil",
+        "language": "Sprache",
+        "tcgplayerId": "TCGplayer-ID",
+        "cardmarketId": "Cardmarket-ID",
+        "unitPrice": "Einzelpreis"
+      },
+      "validation": {
+        "missingFields": "Pflichtfelder ohne Spalte: {{fields}}",
+        "missingOneOf": "Wähle eine Spalte für {{fields}}, damit jede Zeile einer Karte zugeordnet werden kann."
+      },
+      "templates": {
+        "saved": "Vorlage gespeichert.",
+        "saveFailed": "Vorlage konnte nicht gespeichert werden.",
+        "builtin": {
+          "shopify": "Shopify (integriert)",
+          "tcgplayer": "TCGplayer (integriert)"
+        }
+      },
+      "fallback": {
+        "decklist_one": "Als Liste gelesen: {{count}} Kartenname.",
+        "decklist_other": "Als Liste gelesen: {{count}} verschiedene Karten.",
+        "unrecognized": "Keine Tabelle erkannt. Füge CSV-Text mit Kopfzeilen oder eine Deckliste ein."
+      },
+      "orders": {
+        "unrecognizedLanguages": "Diese Sprachen wurden nicht erkannt, daher können diese Zeilen eine Karte in jeder Sprache nehmen: {{values}}",
+        "lineCount_one": "{{count}} Position",
+        "lineCount_other": "{{count}} Positionen",
+        "quantity_one": "{{count}} Karte",
+        "quantity_other": "{{count}} Karten",
+        "skippedRows_one": "{{count}} Zeile übersprungen",
+        "skippedRows_other": "{{count}} Zeilen übersprungen",
+        "emptyOrders_one": "{{count}} Bestellung ohne Positionen verworfen",
+        "emptyOrders_other": "{{count}} Bestellungen ohne Positionen verworfen",
+        "conflicts_one": "{{count}} abweichender Wert, erster behalten",
+        "conflicts_other": "{{count}} abweichende Werte, erster behalten"
+      }
+    },
+    "receipt": {
+      "title": "Ankaufsbeleg",
+      "quoteTitle": "Angebot",
+      "print": "Drucken",
+      "customer": "Kunde",
+      "date": "Datum",
+      "reference": "Ref. {{reference}}",
+      "cards": "Karten",
+      "paid": "Bezahlt ({{method}})",
+      "customerSignature": "Unterschrift Kunde",
+      "staffSignature": "Unterschrift Mitarbeiter",
+      "cardsTotal": "Kartenwert",
+      "creditBonus": "Guthabenbonus",
+      "offer": "Angebot",
+      "open": "Beleg",
+      "printFailed": "Der Beleg konnte nicht gedruckt werden.",
+      "shareFailed": "Der Beleg konnte nicht geteilt werden."
+    },
+    "staff": {
+      "throughput": "Durchsatz",
+      "empty": "Keine Scans in diesem Zeitraum",
+      "activity": "Aktivitätsprotokoll",
+      "allPeople": "Alle",
+      "allActions": "Alle Aktivitäten",
+      "filterUser": "Nach Person filtern",
+      "filterAction": "Nach Aktivität filtern",
+      "noActivity": "Noch keine Aktivität",
+      "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
+      "lastScan": "Letzter Scan {{date}}",
+      "description": "Scans pro Person und das Aktivitätsprotokoll.",
+      "scans": "Scans",
+      "matched": "Erkannt",
+      "corrected": "Korrigiert",
+      "actions": "Aktionen",
+      "searchActions": "Aktivität suchen",
+      "shown": "{{shown}} von {{total}} angezeigt"
+    },
+    "activity": {
+      "labels": {
+        "cardCorrected": "Karte korrigiert",
+        "cardDeleted": "Karte gelöscht",
+        "cardsDeleted": "Karten gelöscht",
+        "cardsMoved": "Karten verschoben",
+        "cardsSellPriceSet": "Verkaufspreise festgelegt",
+        "cardsCleared": "Sammlung geleert",
+        "cardsCondition": "Zustand geändert",
+        "collectionDeleted": "Sammlung gelöscht",
+        "costSet": "Einkaufspreis festgelegt",
+        "intakeCreated": "Wareneingang gestartet",
+        "intakeAccepted": "Wareneingang abgeschlossen",
+        "intakeCancelled": "Wareneingang abgebrochen",
+        "orderCreated": "Pick erstellt",
+        "orderUpdated": "Pick bearbeitet",
+        "orderFulfilled": "Pick abgeschlossen",
+        "orderCancelled": "Pick abgebrochen",
+        "orderAssigned": "Pick zugewiesen",
+        "accuracyCompleted": "Stichprobe abgeschlossen",
+        "deviceServiced": "Sortierer gewartet",
+        "businessSettings": "Business-Einstellungen geändert",
+        "intakeTransferred": "Wareneingang verschoben",
+        "catalogCreated": "Shop-Katalog erstellt",
+        "catalogUpdated": "Shop-Katalog geändert",
+        "catalogDeleted": "Shop-Katalog gelöscht",
+        "lookingForListUpdated": "Suchliste geändert",
+        "orderSortPresetCreated": "Sortiervorlage erstellt",
+        "orderSortPresetReused": "Sortiervorlage wiederverwendet",
+        "orderSorterPickCreated": "Sorter-Sammelpick gestartet",
+        "orderSorterPickApplied": "Sorter-Sammelpick übernommen",
+        "orderSorterPickPresetsCleaned": "Verwendete Sorter-Vorlagen verworfen",
+        "tradeRecorded": "Tausch erfasst",
+        "reservationCollected": "Reservierung abgeholt",
+        "reservationReleased": "Reservierung freigegeben",
+        "cardsRepriced": "Karten neu bepreist",
+        "guestBlocked": "Absender blockiert",
+        "guestUnblocked": "Blockierung aufgehoben",
+        "guestReported": "Absender gemeldet"
+      },
+      "messages": {
+        "cardCorrected": "{{from}} zu {{to}} korrigiert",
+        "cardDeleted": "{{summary}} gelöscht",
+        "cardsDeleted_one": "{{count}} Karte gelöscht",
+        "cardsDeleted_other": "{{count}} Karten gelöscht",
+        "cardsMoved_one": "{{count}} Karte nach {{summary}} verschoben",
+        "cardsMoved_other": "{{count}} Karten nach {{summary}} verschoben",
+        "cardsCleared_one": "{{summary}} geleert ({{count}} Karte)",
+        "cardsCleared_other": "{{summary}} geleert ({{count}} Karten)",
+        "cardsCondition_one": "{{count}} Karte auf {{condition}} gesetzt",
+        "cardsCondition_other": "{{count}} Karten auf {{condition}} gesetzt",
+        "collectionDeleted": "Sammlung {{summary}} gelöscht",
+        "costSet": "Einkaufspreis für {{cards}} Karten in {{summary}} festgelegt",
+        "intakeCreated": "Wareneingang für {{summary}} gestartet",
+        "intakeAccepted": "Wareneingang von {{cards}} Karten aus {{summary}} abgeschlossen",
+        "intakeCancelled": "Wareneingang für {{summary}} abgebrochen",
+        "orderCreated": "Pick {{summary}} erstellt",
+        "orderUpdated": "Pick {{summary}} bearbeitet",
+        "orderFulfilled": "{{summary}} abgeschlossen ({{sold}} Karten)",
+        "orderCancelled": "Pick {{summary}} abgebrochen",
+        "orderAssigned": "Hat geändert, wer den Pick {{summary}} pickt",
+        "accuracyCompleted": "Stichprobe für {{summary}} abgeschlossen: {{incorrect}} falsch von {{checked}}",
+        "deviceServiced": "{{summary}} gewartet",
+        "businessSettings": "Business-Einstellungen geändert",
+        "intakeTransferred": "{{cards}} Karten aus dem Wareneingang für {{summary}} verschoben",
+        "catalogCreated": "Hat den Shop-Katalog {{summary}} erstellt",
+        "catalogUpdated": "Hat den Shop-Katalog {{summary}} geändert",
+        "catalogDeleted": "Hat den Shop-Katalog {{summary}} gelöscht",
+        "lookingForListUpdated": "Hat die Suchliste geändert ({{summary}} Karten)",
+        "orderSortPresetCreated": "Sortiervorlage für {{summary}} erstellt",
+        "orderSortPresetReused": "Hat die Sortiervorlage {{summary}} wiederverwendet",
+        "orderSorterPickCreated": "Hat einen Sorter-Sammelpick aus {{summary}} gestartet",
+        "orderSorterPickApplied": "Hat einen Sorter-Sammelpick für {{summary}} übernommen",
+        "orderSorterPickPresetsCleaned": "Hat {{summary}} verwendete Sorter-Vorlagen verworfen",
+        "tradeRecorded": "Hat einen Tausch vor Ort mit {{summary}} erfasst",
+        "reservationCollected": "Reservierung von {{summary}} als abgeholt markiert",
+        "reservationReleased": "Reservierung von {{summary}} freigegeben",
+        "cardsRepriced_one": "{{count}} Karte neu bepreist",
+        "cardsRepriced_other": "{{count}} Karten neu bepreist",
+        "guestBlocked": "{{summary}} blockiert",
+        "guestUnblocked": "Blockierung von {{summary}} aufgehoben",
+        "guestReported": "{{summary}} gemeldet"
+      }
     }
   },
   "machines": {
@@ -7705,6 +9055,47 @@
         "collectionDescription": "Karten werden hier gespeichert und nach ihrer aktiven Vorlage sortiert.",
         "conditionLabel": "Zustand",
         "autoFeedLabel": "Nächste Karte automatisch einziehen"
+      }
+    },
+    "overview": {
+      "title": "Alle Sortierer",
+      "stats": {
+        "connected": "Verbunden",
+        "sorting": "Sortiert gerade",
+        "attention": "Braucht Hilfe",
+        "offline": "Offline"
+      },
+      "pauseAll": "Alle pausieren",
+      "resumeAll": "Alle fortsetzen",
+      "resumeAllHint": "Alle fortsetzen überspringt Sortierer, die Hilfe brauchen. Öffne sie, um zu sehen, was zu tun ist.",
+      "commandSent": "An alle Sortierer gesendet",
+      "commandFailed": "Keine Antwort von {{names}}",
+      "searchPlaceholder": "Sortierer durchsuchen",
+      "connectedHeading": "Verbunden ({{count}})",
+      "offlineHeading": "Nicht verbunden ({{count}})",
+      "connectedToThisPhone": "Mit diesem Handy verbunden",
+      "connectedElsewhere": "Mit einem anderen Gerät verbunden",
+      "notConnected": "Nicht verbunden",
+      "cardsSorted_one": "{{formattedCount}} Karte sortiert",
+      "cardsSorted_other": "{{formattedCount}} Karten sortiert",
+      "lastSeen": "zuletzt gesehen {{date}}",
+      "noResultsTitle": "Keine passenden Sortierer",
+      "noResultsDescription": "Versuche einen anderen Suchbegriff",
+      "emptyTitle": "Noch keine Sortierer",
+      "emptyDescription": "Verbinde einen Sortierer einmal, dann bleibt er hier gelistet.",
+      "loadFailed": "Die Sortierer konnten nicht geladen werden",
+      "alerts": "Letzte Warnungen",
+      "noAlerts": "Keine Warnungen",
+      "noAlertsDescription": "Staus, Fehler, Neustarts und Verbindungsabbrüche erscheinen hier.",
+      "alertsLoadFailed": "Die Warnungen konnten nicht geladen werden",
+      "showMoreAlerts": "Mehr Warnungen anzeigen",
+      "alertTypes": {
+        "jam": "Stau",
+        "error": "Fehler",
+        "timeout": "Zeitüberschreitung",
+        "restart": "Neustart",
+        "feeder_empty": "Einzug leer",
+        "offline": "Offline"
       }
     }
   },
@@ -8443,6 +9834,161 @@
       "privateCardsNeedPrivateLocation": "Karten aus einer privaten Sammlung können nur an einem privaten Lagerort liegen.",
       "collectionHasCardsInPublicLocations": "Nimm die Karten dieser Sammlung aus öffentlichen Lagerorten, bevor du sie privat machst.",
       "locationHoldsPrivateCards": "An diesem Lagerort liegen Karten aus einer privaten Sammlung, daher muss er privat bleiben."
+    }
+  },
+  "dayPicker": {
+    "choose": "Auswählen",
+    "cancel": "Abbrechen"
+  },
+  "quickAdd": {
+    "button": "Schnell hinzufügen",
+    "title": "Karten schnell hinzufügen",
+    "description": "Gib eine Karte ein und tippe auf die Eingabetaste, um sie hinzuzufügen. Das Feld wird sofort geleert, damit du weitermachen kannst.",
+    "searchLabel": "Hinzuzufügende Karte",
+    "placeholder": "4x Lightning Bolt (m10) 146 *f*",
+    "syntaxHint": "Beginne mit einer Anzahl (4x), ergänze einen Setcode in Klammern (m10) und eine Sammlernummer oder *f* für Foil. Die Eingabetaste fügt den obersten Treffer hinzu, oder tippe auf den gewünschten Druck.",
+    "collection": "Sammlung",
+    "location": "Lagerort",
+    "noLocation": "Kein Lagerort",
+    "condition": "Zustand",
+    "foil": "Foil",
+    "noCollections": "Lege zuerst eine Sammlung an, um Karten hinzuzufügen.",
+    "noCollectorNumberMatch": "Kein Druck mit der Sammlernummer {{number}} gefunden.",
+    "logTitle": "In dieser Sitzung hinzugefügt",
+    "logEmpty": "Hinzugefügte Karten erscheinen hier, damit du Fehler rückgängig machen kannst.",
+    "status": {
+      "saving": "Wird hinzugefügt...",
+      "failed": "Nicht hinzugefügt",
+      "undoing": "Wird rückgängig gemacht...",
+      "undone": "Rückgängig gemacht"
+    },
+    "undo": "Rückgängig",
+    "undoLabel": "Hinzufügen von {{count}}x {{name}} rückgängig machen",
+    "undoFailed": "Rückgängig machen fehlgeschlagen. Versuche es erneut.",
+    "addedAnnouncement_one": "{{name}} hinzugefügt",
+    "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
+    "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
+    "undoneAnnouncement": "{{name}} wieder entfernt"
+  },
+  "controlCards": {
+    "openPage": "Steuerkarten drucken",
+    "added": "Karte zum Bogen hinzugefügt",
+    "form": {
+      "style": "Kartenstil",
+      "styles": {
+        "illustrated": "Illustriert",
+        "plain": "Schlicht"
+      },
+      "title": "Neue Steuerkarte",
+      "description": "Wähle, was die Karte ändert. Alles auf Keine Änderung bleibt, wie es ist.",
+      "cardTitle": "Beschriftung",
+      "cardTitlePlaceholder": "Zum Beispiel: Tauschordner, LP",
+      "collection": "Sammlung",
+      "preset": "Regelvorlage",
+      "foil": "Foil-Art",
+      "set": "Set",
+      "condition": "Zustand",
+      "autoFeed": "Automatischer Einzug",
+      "allowDuplicates": "Duplikate erlauben",
+      "pauseScanner": "Scan nach dieser Karte pausieren",
+      "endBatch": "Stapeltrenner: landet im Fach der letzten Karte",
+      "add": "Zum Bogen hinzufügen",
+      "unchanged": "Keine Änderung",
+      "toggle": {
+        "unchanged": "Keine Änderung",
+        "on": "An",
+        "off": "Aus"
+      },
+      "anyFoil": "Foil",
+      "searchSets": "Sets durchsuchen"
+    },
+    "sheet": {
+      "title_one": "Druckbogen ({{count}} Karte)",
+      "title_other": "Druckbogen ({{count}} Karten)",
+      "emptyTitle": "Noch keine Steuerkarten",
+      "emptyDescription": "Hinzugefügte Karten werden hier aufgelistet und sind bereit zum Drucken."
+    },
+    "tile": {
+      "defaultTitle": "Steuerkarte",
+      "remove": "{{name}} entfernen"
+    },
+    "page": {
+      "title": "Steuerkarten",
+      "subtitle": "Karten, die Einstellungen im Lauf ändern",
+      "description": "Lass eine dieser Karten durch den Sortierer laufen, um Einstellungen während des Laufs zu ändern. Sie landet dort, wo nicht erkannte Karten landen, und wird nie in einer Sammlung gespeichert. Ein Stapeltrenner landet stattdessen im selben Fach wie die zuletzt sortierte Karte, damit du siehst, wo jeder Stapel endet.",
+      "printTipTitle": "Vor dem Drucken",
+      "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (Tatsächliche Größe) und Rändern auf Keine. Auf jede Seite passen 9 Karten. Schneide entlang der Eckmarken und halte den QR-Code flach und frei von Spiegelungen."
+    },
+    "illustrated": {
+      "typeLines": {
+        "sorcery": "Hexerei",
+        "instant": "Spontanzauber",
+        "enchantment": "Verzauberung",
+        "artifact": "Artefakt",
+        "creature": "Kreatur"
+      },
+      "names": {
+        "collection": "Portal nach {{name}}",
+        "preset": "Ritus von {{name}}",
+        "foil": "{{type}}-Schimmer",
+        "notFoil": "Kein Foil",
+        "set": "Sucher von {{name}}",
+        "anySet": "Wanderer aller Sets",
+        "condition": "Gutachter für {{condition}}",
+        "autoFeedOn": "Füttere den Schwarm",
+        "autoFeedOff": "Einzugsblocker",
+        "duplicatesOn": "Engelhafte Duplikate",
+        "duplicatesOff": "Duplikatblocker",
+        "endBatch": "Strich im Sand",
+        "pause": "Rast des Sortierers"
+      },
+      "rules": {
+        "collection": "Die Ziel-Mault-Instanz sortiert ab jetzt in die Sammlung {{name}}.",
+        "preset": "Die Ziel-Mault-Instanz folgt ab jetzt der Regelvorlage {{name}}.",
+        "foil": "Ändere die Foil-Einstellung der Ziel-Mault-Instanz auf „{{type}}“.",
+        "notFoil": "Ändere die Foil-Einstellung der Ziel-Mault-Instanz auf „Kein Foil“.",
+        "set": "Die Ziel-Mault-Instanz sucht Treffer nur in {{name}}.",
+        "anySet": "Die Ziel-Mault-Instanz sucht Treffer in allen Sets.",
+        "condition": "Setze den Zustand der Ziel-Mault-Instanz auf {{condition}}.",
+        "autoFeedOn": "Schalte deinen automatischen Einzug an.",
+        "autoFeedOff": "Schalte den automatischen Einzug der Ziel-Mault-Instanz aus.",
+        "duplicatesOn": "Die Ziel-Mault-Instanz erlaubt Duplikate.",
+        "duplicatesOff": "Die Ziel-Mault-Instanz verliert die Fähigkeit, Duplikate zu scannen.",
+        "endBatch": "Markiere das Ende eines Stapels. Diese Karte folgt der zuletzt sortierten Karte in ihr Fach.",
+        "pause": "Tappe die Ziel-Mault-Instanz. Sie enttappt erst, wenn du das Scannen fortsetzt."
+      }
+    }
+  },
+  "printingCheck": {
+    "title": "Ausgabe prüfen",
+    "linkDescription": "Sieh, wie gut diese Kamera eine bekannte Karte erkennt",
+    "description": "Lege eine bekannte Karte in den Rahmen, wähle ihre Ausgabe und prüfe sie. Es wird nichts gespeichert.",
+    "set": "Set",
+    "card": "Karte",
+    "chooseSet": "Set wählen",
+    "chooseCard": "Karte wählen",
+    "searchSets": "Sets suchen",
+    "searchCards": "Nach Name oder Nummer suchen",
+    "noSets": "Keine passenden Sets.",
+    "noCards": "Keine passenden Karten.",
+    "choiceRequired": "Wähle ein Set und eine Karte.",
+    "noCollection": "Wähle zuerst im Tab Scannen eine Sammlung mit einem Spiel.",
+    "check": "Prüfen",
+    "checking": "Wird geprüft",
+    "failed": "Dieses Bild konnte nicht geprüft werden.",
+    "notSynced": "Diese Ausgabe ist noch nicht in der Kartendatenbank.",
+    "score": "Übereinstimmungswert",
+    "scoreValue": "{{score}} / 100",
+    "scoreHelp": "Die meisten guten Kamerascans erreichen 50 oder mehr. Unter 20 prüfe Zoom, Fokus und Spiegelungen.",
+    "scanned": "Gescannt",
+    "catalog": "Katalog",
+    "scannedImage": "Die Karte, wie der Scan sie zugeschnitten hat",
+    "nearest": "Die nächste Karte in der Datenbank ist {{name}} ({{set}} {{number}}).",
+    "verdict": {
+      "acceptByText": "Ein Scan würde diese Karte übernehmen, erkannt an ihrem Text.",
+      "acceptByImage": "Ein Scan würde diese Karte übernehmen, erkannt an ihrem Bild.",
+      "otherCard": "Ein Scan würde stattdessen {{name}} ({{set}} {{number}}) erkennen.",
+      "noMatch": "Ein Scan würde für dieses Bild keinen Treffer finden."
     }
   }
 }

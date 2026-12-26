@@ -1,5 +1,5 @@
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
-import { lastUsedLocationGuid } from "@/features/storage/lib/last-used-location";
+import { lastUsedLocationGuid } from "@magic-vault/shared";
 import {
   collectionGuidFromMoveTarget,
   collectionMoveTarget,

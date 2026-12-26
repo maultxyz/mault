@@ -12,6 +12,9 @@ import type {
   OrderSortPass,
   PresetWorkflow,
   PresetWorkflowStep,
+  PlayingCard,
+  PickList,
+  SortTestGroupCheck,
   RepackSlot,
   RuleWarning,
 } from "@magic-vault/shared";
@@ -118,6 +121,42 @@ export interface BinLandingPreviewProps {
   binSet: BinSet | undefined;
   fieldDefinitions: FieldMeta[];
   collectionGuid: string;
+}
+
+export interface SortTestSubject {
+  card: PlayingCard;
+  isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
+  scannedBinNumber?: number;
+}
+
+export interface SortTestResultProps {
+  subject: SortTestSubject;
+  bins: BinConfig[];
+  binSet: BinSet | undefined;
+  fieldDefinitions: FieldMeta[];
+}
+
+export interface SortTestSheetProps extends Omit<SortTestResultProps, "subject"> {
+  subject: SortTestSubject | null;
+  onClose: () => void;
+}
+
+export interface CardSortTestRowProps {
+  collection: Collection;
+  subject: SortTestSubject;
+}
+
+export interface SortTestGroupChecksProps {
+  check: SortTestGroupCheck;
+  fieldDefinitions: FieldMeta[];
+}
+
+export interface PickListEntriesProps {
+  binGuid: string;
+  pickList: PickList;
+  disabled?: boolean;
 }
 
 export interface RuleListSectionProps {

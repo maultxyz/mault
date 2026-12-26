@@ -31,7 +31,9 @@ import { TabStrip } from "@/components/ui/tab-strip";
 import {
   acceptReviewCards,
   collectionReviewGridQueryOptions,
+  intakeReviewGridQueryOptions,
   loadCollectionReviewCardPage,
+  loadIntakeReviewCardPage,
   loadStorageReviewCardPage,
   storageReviewGridQueryOptions,
 } from "@/features/cards/api/review-grid";
@@ -49,7 +51,11 @@ import type { ReviewGridAttributePicker, ReviewLayout } from "@/lib/interfaces/c
 import { saveReviewLayout } from "@/lib/review-layout";
 
 export default function ReviewGridScreen() {
-  const { guid, storage: storageGuid } = useLocalSearchParams<{ guid?: string; storage?: string }>();
+  const {
+    guid,
+    storage: storageGuid,
+    intake: intakeGuid,
+  } = useLocalSearchParams<{ guid?: string; storage?: string; intake?: string }>();
   const { t } = useTranslation();
   const colors = useTheme();
   const queryClient = useQueryClient();
@@ -58,9 +64,13 @@ export default function ReviewGridScreen() {
   const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const width = usePanelWidth();
   const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH ? 2 : 1;
-  const collectionReview = useQuery({ ...collectionReviewGridQueryOptions(guid ?? ""), enabled: !storageGuid });
+  const collectionReview = useQuery({
+    ...collectionReviewGridQueryOptions(guid ?? ""),
+    enabled: !storageGuid && !intakeGuid,
+  });
+  const intakeReview = useQuery({ ...intakeReviewGridQueryOptions(intakeGuid ?? ""), enabled: !!intakeGuid });
   const storageReview = useQuery({ ...storageReviewGridQueryOptions(storageGuid ?? ""), enabled: !!storageGuid });
-  const review = storageGuid ? storageReview : collectionReview;
+  const review = intakeGuid ? intakeReview : storageGuid ? storageReview : collectionReview;
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
   const [acceptFailedCount, setAcceptFailedCount] = useState(0);
   const [acceptedCount, setAcceptedCount] = useState(0);
@@ -80,11 +90,13 @@ export default function ReviewGridScreen() {
       return next;
     });
 
-  const loadReviewCardPage = storageGuid
-    ? (page: number) => loadStorageReviewCardPage(storageGuid, page)
-    : guid
-      ? (page: number) => loadCollectionReviewCardPage(guid, page)
-      : undefined;
+  const loadReviewCardPage = intakeGuid
+    ? (page: number) => loadIntakeReviewCardPage(intakeGuid, page)
+    : storageGuid
+      ? (page: number) => loadStorageReviewCardPage(storageGuid, page)
+      : guid
+        ? (page: number) => loadCollectionReviewCardPage(guid, page)
+        : undefined;
   const autoCheck = useReviewAutoCheck({
     cards: review.data?.cards ?? [],
     hiddenScanIds,
@@ -183,9 +195,12 @@ export default function ReviewGridScreen() {
     saveReviewLayout("single");
     router.replace({
       pathname: "/card/[scanId]",
-      params: storageGuid
-        ? { scanId: first.scanId, guid: first.collectionGuid, review: "1", storage: storageGuid }
-        : { scanId: first.scanId, guid: first.collectionGuid, review: "1" },
+      params: {
+        scanId: first.scanId,
+        guid: first.collectionGuid,
+        review: "1",
+        ...(intakeGuid ? { intake: intakeGuid } : storageGuid ? { storage: storageGuid } : {}),
+      },
     });
   };
 

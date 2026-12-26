@@ -1,8 +1,12 @@
-import { movedRule } from "@/features/business/lib/pricing-workspace";
-import { formValuesToPricingRule } from "@/features/business/lib/pricing-rules";
 import type { BusinessSettingsDraft, SellRuleDrafts } from "@/lib/interfaces/business";
-import { pricingRuleFormSchema, type PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
-import { FALLBACK_PRICING_RULE_ID, type PricingRule } from "@magic-vault/shared";
+import {
+  FALLBACK_PRICING_RULE_ID,
+  formValuesToPricingRule,
+  movedRule,
+  pricingRuleFormSchema,
+  type PricingRule,
+  type PricingRuleFormValues,
+} from "@magic-vault/shared";
 import { useState } from "react";
 import { useWatch } from "react-hook-form";
 

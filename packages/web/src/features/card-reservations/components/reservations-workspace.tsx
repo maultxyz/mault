@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
@@ -92,6 +93,7 @@ function CardReservationRequestSection({
 export function ReservationsWorkspace() {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
+  const hasSellingTools = useSellingToolsEnabled();
   const { orgId, access } = useBusinessAccess();
   const runBusinessAction = useBusinessAction();
   const navigate = useNavigate();
@@ -279,6 +281,21 @@ export function ReservationsWorkspace() {
     />
   );
 
+  const pickAllButton = hasSellingTools && canAct && view === "active" && pullGroups.length > 1 && (
+    <Button
+      variant="outline"
+      disabled={busyKey !== null}
+      onClick={() => void pickAllTogether()}
+    >
+      {busyKey === PICK_ALL_RESERVATIONS_BUSY_KEY ? (
+        <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+      ) : (
+        <IconListCheck />
+      )}
+      {t("reservations.pickAllTogether", { count: pullGroups.length })}
+    </Button>
+  );
+
   if (isMobile) {
     return (
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -298,6 +315,7 @@ export function ReservationsWorkspace() {
             {access?.isLocked && <BusinessUpgradeCallout />}
             {viewSwitch}
             {listSearchInput}
+            {pickAllButton}
             <div data-tour="reservations-requests" className="flex flex-col gap-4">
               {content}
             </div>
@@ -357,20 +375,7 @@ export function ReservationsWorkspace() {
         <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
           {viewSwitch}
           {listSearchInput}
-          {canAct && view === "active" && pullGroups.length > 1 && (
-            <Button
-              variant="outline"
-              disabled={busyKey !== null}
-              onClick={() => void pickAllTogether()}
-            >
-              {busyKey === PICK_ALL_RESERVATIONS_BUSY_KEY ? (
-                <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                <IconListCheck />
-              )}
-              {t("reservations.pickAllTogether", { count: pullGroups.length })}
-            </Button>
-          )}
+          {pickAllButton}
           {sidebarList}
         </section>
         <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">

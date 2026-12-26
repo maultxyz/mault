@@ -84,6 +84,10 @@ export interface TradeOfferPickListRowProps {
   onUndoPick: (scanId: string) => void;
 }
 
+export interface TradeOfferReceivedCardsProps {
+  offer: TradeOffer;
+}
+
 export interface TradeOfferReviewProps {
   offer: TradeOffer;
 }

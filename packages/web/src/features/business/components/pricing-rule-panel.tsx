@@ -6,15 +6,15 @@ import { PricingPanel } from "@/features/business/components/pricing-panel";
 import { PricingRuleCardsStep } from "@/features/business/components/pricing-rule-cards-step";
 import { PricingRuleLimitsStep } from "@/features/business/components/pricing-rule-limits-step";
 import { PricingRulePriceStep } from "@/features/business/components/pricing-rule-price-step";
-import { pricingRuleToFormValues } from "@/features/business/lib/pricing-rules";
 import { PricingRuleStepLayoutContext } from "@/features/business/lib/pricing-rule-step-layout";
 import type { PricingRulePanelProps } from "@/lib/interfaces/business";
-import {
-  pricingRuleFormSchema,
-  type PricingRuleFormValues,
-} from "@/schemas/pricing-rule-form.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FALLBACK_PRICING_RULE_ID } from "@magic-vault/shared";
+import {
+  FALLBACK_PRICING_RULE_ID,
+  pricingRuleFormSchema,
+  pricingRuleToFormValues,
+  type PricingRuleFormValues,
+} from "@magic-vault/shared";
 import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
 import { useEffect, useEffectEvent, useId } from "react";
 import { Controller, useForm } from "react-hook-form";

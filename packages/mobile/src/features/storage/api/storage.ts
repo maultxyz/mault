@@ -1,6 +1,7 @@
 import { privateInventoryError } from "@/lib/private-inventory-errors";
 import { infiniteQueryOptions, queryOptions, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import type {
+  BulkJobQueued,
   CardStorageLocation,
   CollectionCardsQuery,
   MoveByRulesRequest,
@@ -10,6 +11,7 @@ import type {
   StoragePickList,
   StorageRemoveCardsResult,
   Result,
+  StorageLabelLink,
   StorageLocation,
   StorageLocationCard,
   StorageLocationCardContext,
@@ -216,10 +218,23 @@ export const cardStorageLocationQueryOptions = (collectionGuid: string, scanId: 
       ),
   });
 
-export async function createStorageLocation(input: StorageLocationSettingsInput): Promise<void> {
-  const result = await apiPost<StorageLocationCreateResult<unknown>>("/api/storage-locations", input);
+export async function createStorageLocation(input: StorageLocationSettingsInput): Promise<{ guid: string }> {
+  const result = await apiPost<StorageLocationCreateResult<{ guid: string }>>("/api/storage-locations", input);
   throwIfStorageLocationLimitReached(result);
-  check(result);
+  return unwrap(Promise.resolve(result));
+}
+
+export function moveCollectionToStorageLocation(
+  guid: string,
+  collectionGuid: string,
+): Promise<{ moved: number } & BulkJobQueued> {
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<{ moved: number } & BulkJobQueued>>(`/api/storage-locations/${guid}/cards/from-collection`, {
+        collectionGuid,
+      }),
+    ),
+  );
 }
 
 export async function updateStorageLocation(guid: string, input: StorageLocationSettingsInput): Promise<void> {
@@ -262,3 +277,6 @@ export function moveCardsByRules(request: MoveByRulesRequest): Promise<MoveByRul
 export async function markStorageLocationCardsDownloaded(guid: string, scanIds: string[]): Promise<void> {
   check(await apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards/mark-downloaded`, { scanIds }));
 }
+
+export const ensureStorageLabelLinks = (locationGuids: string[]) =>
+  unwrap(apiPost<Result<StorageLabelLink[]>>("/api/storage-locations/label-links", { locationGuids }));

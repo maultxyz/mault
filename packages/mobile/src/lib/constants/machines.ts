@@ -1,4 +1,7 @@
 export const MACHINES_ROUTE = "/machines";
+export const MACHINES_OVERVIEW_ROUTE = "/machines-overview";
+export const MACHINES_STAT_TILE_WIDTH = "50%";
+export const FLEET_ALERTS_PAGE_SIZE = 5;
 export const MACHINES_TABLET_MIN_WIDTH = 768;
 export const MACHINE_RECENT_CARDS_COUNT = 5;
 export const MACHINE_RECENT_CARD_WIDTH_FRACTION = 0.78;

@@ -29,7 +29,22 @@ export interface PhoneCameraCardObservation {
 export interface WaitUntilCardSettlesOptions {
   observeCard: () => Promise<PhoneCameraCardObservation | null>;
   maxWaitMs: number;
+  minimumWaitMs?: number;
   isCancelled?: () => boolean;
+  minimumGapBetweenObservationsMs?: number;
+  sharpnessBaseline?: SharpnessBaseline;
+}
+
+export interface ObservedCardFrame<Frame> {
+  frame: Frame;
+  observation: PhoneCameraCardObservation;
+}
+
+export interface CaptureStillCardFrameOptions<Frame> {
+  observeFrame: () => Promise<ObservedCardFrame<Frame>>;
+  releaseFrame: (frame: Frame) => void;
+  minimumWaitMs: number;
+  stillCardTimeoutMs: number;
   minimumGapBetweenObservationsMs?: number;
   sharpnessBaseline?: SharpnessBaseline;
 }

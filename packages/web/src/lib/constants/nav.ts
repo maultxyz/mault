@@ -96,6 +96,7 @@ export const MOBILE_SCAN_PATH = "/app/scan";
 export const MOBILE_SCAN_PAIR_PATH = "/app/scan/pair";
 export const MOBILE_SCAN_PILE_PATH = "/app/scan/pile";
 export const MOBILE_SORTER_PATH = "/app/sorter";
+export const CALIBRATE_CAMERA_PATH = "/app/calibrate/scan-region";
 export const MOBILE_ACCOUNT_PATH = "/app/me";
 export const MOBILE_SETUP_PATH = "/app/setup";
 export const ACCOUNT_PATH = "/app/account";

@@ -3,12 +3,11 @@ import { useBinHeights } from "@/features/calibration/api/use-bin-heights";
 import { useBinCardCounts } from "@/features/collections/api/use-collection-cards";
 import { useCollections } from "@/features/collections/api/use-collections";
 import type {
-  BinFillLevel,
   ComputedBinFillLevels,
   SessionStorageBatchStart,
 } from "@/lib/interfaces/scanner";
 import { NO_SESSION_STORAGE_BATCH_STARTS } from "@/lib/constants/scanner";
-import { scanBinCapacity } from "@magic-vault/shared";
+import { scanBinCapacity, type BinFillLevel } from "@magic-vault/shared";
 import { useMemo } from "react";
 
 export function useComputedBinFillLevels(

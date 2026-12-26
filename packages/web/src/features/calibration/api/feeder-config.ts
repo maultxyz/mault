@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiPut } from "@/lib/api/client";
-import type { FeederConfigAuditEntry } from "@/lib/interfaces/audit";
+import type { FeederConfigAuditEntry } from "@magic-vault/shared";
 import type { FeederCalibration, Result } from "@magic-vault/shared";
 import { DEFAULT_FEEDER_CALIBRATION } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";

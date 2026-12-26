@@ -1,4 +1,4 @@
-import type { MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus, PiHostSummary } from "@magic-vault/shared";
+import type { DeviceAlert, MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus, PiHostSummary } from "@magic-vault/shared";
 
 export interface MachinePanelProps {
   machine: MachineStatus;
@@ -25,6 +25,15 @@ export interface MachineCameraFrameState {
 export interface MachineCommandVariables {
   machine: MachineStatus;
   command: MachineCommand;
+}
+
+export interface MachinesCommandVariables {
+  targets: MachinesPageEntry[];
+  command: MachineCommand;
+}
+
+export interface FleetAlertListProps {
+  alerts: DeviceAlert[];
 }
 
 export interface MachinePageDotsProps {

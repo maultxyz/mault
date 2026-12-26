@@ -11,6 +11,7 @@ import type {
   PickWalkStop,
   PullSheetEntry,
 } from "./interfaces/business.interface";
+import type { PickSortGroup } from "./interfaces/pick-import.interface";
 import type { PickList, PickListEntryInput } from "./interfaces/pick-list.interface";
 import { normalizePickListEntries, pickListNameKey } from "./pick-list";
 
@@ -296,6 +297,35 @@ export function fullyPickedOrders(
       order.pullSheet.length > 0 &&
       order.pullSheet.every((entry) => pickedScanIds.has(entry.scanId)),
   );
+}
+
+export function pickSortGroups(
+  entries: PickWalkEntry[],
+  orders: FulfilmentOrderDetail[],
+  pickedScanIds: ReadonlySet<string>,
+): PickSortGroup[] {
+  const groups = new Map<string, PickSortGroup>();
+  for (const entry of entries) {
+    const key = `${entry.orderGuid}|${entry.orderRef ?? ""}`;
+    let group = groups.get(key);
+    if (!group) {
+      const order = orders.find((candidate) => candidate.guid === entry.orderGuid);
+      if (!order) continue;
+      group = {
+        key,
+        orderGuid: entry.orderGuid,
+        orderName: order.name,
+        orderRef: entry.orderRef,
+        binNumber: orderSortBin(order.orderBins, entry.orderRef),
+        picked: [],
+        total: 0,
+      };
+      groups.set(key, group);
+    }
+    group.total += 1;
+    if (pickedScanIds.has(entry.scanId)) group.picked.push(entry);
+  }
+  return [...groups.values()];
 }
 
 export function pickedScanIdsOf(orders: FulfilmentOrderDetail[]): Set<string> {

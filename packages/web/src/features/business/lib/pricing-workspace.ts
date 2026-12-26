@@ -10,11 +10,9 @@ import {
 import type {
   PricingWorkspaceLocation,
   PricingWorkspaceView,
-  SellPriceDirection,
 } from "@/lib/interfaces/business";
 import {
   FALLBACK_PRICING_RULE_ID,
-  type PricingPipelineExample,
   type PricingRule,
 } from "@magic-vault/shared";
 
@@ -49,36 +47,4 @@ export function pricingWorkspacePath(view: PricingWorkspaceView, ruleId?: string
   const params = new URLSearchParams({ [PRICING_WORKSPACE_VIEW_PARAM]: view });
   if (ruleId) params.set(PRICING_WORKSPACE_RULE_PARAM, ruleId);
   return `${BUSINESS_PRICING_PATH}?${params}`;
-}
-
-export function sellPriceDirection(
-  example: Pick<PricingPipelineExample, "sellPrice" | "currentSellPrice">,
-  changesCurrency = false,
-): SellPriceDirection {
-  const { sellPrice, currentSellPrice } = example;
-  if (sellPrice == null || currentSellPrice == null) {
-    return sellPrice === currentSellPrice ? "same" : "new";
-  }
-  if (changesCurrency) return "new";
-  const centsDelta = Math.round(sellPrice * 100) - Math.round(currentSellPrice * 100);
-  if (centsDelta === 0) return "same";
-  return centsDelta > 0 ? "up" : "down";
-}
-
-export function buyShareOfMarketPercent(
-  example: Pick<PricingPipelineExample, "buyPrice" | "marketPrice">,
-): number | null {
-  const { buyPrice, marketPrice } = example;
-  if (buyPrice <= 0 || marketPrice == null || marketPrice <= 0) return null;
-  return Math.round((buyPrice / marketPrice) * 100);
-}
-
-export function movedRule(rules: readonly PricingRule[], ruleId: string, offset: -1 | 1): PricingRule[] {
-  const from = rules.findIndex((rule) => rule.id === ruleId);
-  const to = from + offset;
-  const next = [...rules];
-  if (from < 0 || to < 0 || to >= rules.length) return next;
-  const [rule] = next.splice(from, 1);
-  next.splice(to, 0, rule);
-  return next;
 }

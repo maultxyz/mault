@@ -8,11 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { DynamicDialog } from "@/components/ui/responsive-dialog";
+import { NewOrganizationDialog } from "@/features/companies/components/new-organization-dialog";
 import { useImpersonation } from "@/hooks/use-impersonation";
-import { createOrganization } from "@/lib/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
   IconBuilding,
   IconCheck,
@@ -21,18 +18,10 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { toast } from "@/lib/toast";
 import { useOrg } from "../api/use-organization";
-import { Callout } from "@/components/callout";
-import { useOrganizationLimit } from "../api/use-organization-limit";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
-import {
-  organizationNameFormSchema,
-  type OrganizationNameFormValues,
-} from "@magic-vault/shared";
 
 function OrgBadge({
   initial,
@@ -50,24 +39,6 @@ export function OrgSwitcher() {
   const { isImpersonating } = useImpersonation();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
-  const { newOrganizationStartsLocked } = useOrganizationLimit();
-
-  const form = useForm<OrganizationNameFormValues>({
-    resolver: zodResolver(organizationNameFormSchema),
-    defaultValues: { name: "" },
-  });
-
-  async function handleCreate({ name }: OrganizationNameFormValues) {
-    const result = await createOrganization(name.trim());
-    if ("error" in result) {
-      toast.error(result.error || t("failedToCreateOrganization"));
-      return;
-    }
-    await setActiveOrg(result.id);
-    form.reset();
-    setCreateOpen(false);
-    toast.success(t("orgSwitcher.organizationCreated", { name: name.trim() }));
-  }
 
   return (
     <>
@@ -133,50 +104,7 @@ export function OrgSwitcher() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <DynamicDialog
-        open={createOpen}
-        onOpenChange={(open) => {
-          setCreateOpen(open);
-          if (!open) form.reset();
-        }}
-        title={t("orgSwitcher.newOrganizationTitle")}
-        description={t("orgSwitcher.newOrganizationDescription")}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>
-              {t("orgSwitcher.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              form="create-org-form"
-              disabled={form.formState.isSubmitting}
-            >
-              {form.formState.isSubmitting
-                ? t("creatingOrganization")
-                : t("create")}
-            </Button>
-          </>
-        }
-        footerClassName="flex-col-reverse md:flex-row"
-      >
-        <form
-          id="create-org-form"
-          onSubmit={form.handleSubmit(handleCreate)}
-          className="flex flex-col gap-3 md:gap-2"
-        >
-          {newOrganizationStartsLocked && (
-            <Callout variant="info">
-              {t("orgSwitcher.newOrganizationStartsLocked")}
-            </Callout>
-          )}
-          <Input
-            aria-label={t("organizationNamePlaceholder")}
-            placeholder={t("organizationNamePlaceholder")}
-            {...form.register("name")}
-            autoFocus
-          />
-        </form>
-      </DynamicDialog>
+      <NewOrganizationDialog open={createOpen} onOpenChange={setCreateOpen} />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { STORAGE_LABEL_SHEET_KINDS } from "@/lib/constants/storage-labels";
+import { STORAGE_LABEL_SHEET_KINDS } from "@magic-vault/shared";
 import type { StorageLabelSelectionProps } from "@/lib/interfaces/storage-labels";
 import { IconBox } from "@tabler/icons-react";
 import { useId } from "react";

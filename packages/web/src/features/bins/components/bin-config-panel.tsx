@@ -70,6 +70,7 @@ import {
 } from "@magic-vault/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconArrowsExchange } from "@tabler/icons-react";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShowsRuleList } from "@/features/bins/api/use-shows-rule-list";
 import { BinRuleTransferDialog } from "@/features/bins/components/bin-rule-transfer-dialog";
 import { BinMatchPreview } from "@/features/bins/components/bin-match-preview";
@@ -127,6 +128,7 @@ export function BinConfigPanel({
   } = useBinConfigs();
 
   const showsRuleList = useShowsRuleList();
+  const hasSorterTools = useFeatureFlag("mobileSorterTools");
   const ordersByFlow = keepsBinDrafts && showsRuleList;
   const autoAssignField = effectiveMode.autoAssignField;
   const autoAssignFieldLabel =
@@ -543,7 +545,30 @@ export function BinConfigPanel({
     </BinSettingRow>
   );
 
-  const priorityRow = keepsBinDrafts ? checkFirstOrderRow : priorityNumberRow;
+  const mobileOrderRow = showPriority &&
+    checkedFirstPosition > 0 &&
+    checkedFirstSteps.length > 1 && (
+      <BinSettingRow
+        key="priority"
+        id="bin-check-first-order"
+        label={t("ruleBuilder.checkFirst.positionLabel")}
+        control={
+          <span className="text-xs text-foreground/70">
+            {t("ruleBuilder.checkFirst.position", {
+              position: checkedFirstPosition,
+              count: checkedFirstSteps.length,
+            })}
+          </span>
+        }
+      />
+    );
+
+  const ordersOnOwnScreen = hasSorterTools && showsRuleList;
+  const priorityRow = keepsBinDrafts
+    ? checkFirstOrderRow
+    : ordersOnOwnScreen
+      ? mobileOrderRow
+      : priorityNumberRow;
 
   const disableRow = !isCatchAll && (
     <BinSettingRow

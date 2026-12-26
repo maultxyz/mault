@@ -1563,6 +1563,42 @@
         "name": "Déplacer des cartes selon des règles",
         "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
       },
+      "mobileCatchUp": {
+        "name": "Outils d'inventaire et de préparation sur téléphone",
+        "description": "Application mobile : vider des collections vers le rangement, vérifier les cartes d'une entrée de stock, retirer les cartes sous le minimum, afficher les préparations prêtes à terminer et reprendre une préparation groupée."
+      },
+      "mobilePricing": {
+        "name": "Outils de prix sur téléphone",
+        "description": "Application mobile et site mobile : créer, modifier, ordonner et tester les règles de prix, vérifier les changements de prix retenus, définir le prix ou le coût de plusieurs cartes, ajuster les prix par place de marché et voir les prix de vente dans les listes. Tester et vérifier demandent aussi l'espace de prix et l'approbation des prix."
+      },
+      "mobileSellingTools": {
+        "name": "Outils de vente sur téléphone",
+        "description": "Application et web mobile : attribuer, imprimer, réallouer, annuler ou supprimer plusieurs prélèvements à la fois, modifier un prélèvement, partager sa fiche de prélèvement, consulter le rapport d'équipe et le journal d'activité, rechercher dans les échanges et prélever toutes les réservations ensemble. L'application reçoit aussi l'import de prélèvements par fichier, le tri par commande, les reçus d'achat, l'export des ventes avec dates personnalisées et le graphique de valeur du stock."
+      },
+      "mobileScanTools": {
+        "name": "Outils de scan et de cartes sur téléphone",
+        "description": "Application mobile et web mobile : statistiques de session en direct avec un résumé, niveaux des bacs pendant le scan et ajout rapide. L'application mobile reçoit aussi un avertissement quand beaucoup de cartes ne sont pas reconnues, le choix de photos pour le scan par lot, une étape après l'export, la correction des lignes d'import, les boutons précédent et suivant sur les détails d'une carte, plus d'actions à l'appui long et l'impression d'étiquettes de rangement. Marquer le dernier scan demande aussi cette fonctionnalité."
+      },
+      "mobileSorterTools": {
+        "name": "Outils de trieuse sur téléphone",
+        "description": "Application mobile et web mobile : tester les règles de tri avec une carte, ordonner les bacs vérifiés en premier, trier à nouveau avec une autre passe, et rechercher, compter et mettre en pause toutes les machines à la fois avec des alertes sur l'état des trieuses. L'application mobile reçoit aussi des cartes d'exemple pour un bac, la progression par carte des listes de prélèvement, l'historique de calibration, la copie et l'import de la calibration, la modification de la calibration sans trieuse connectée, les avis de firmware et de disposition des canaux, la calibration de la caméra des Raspberry Pi et l'impression des cartes de contrôle. La calibration de la caméra des Raspberry Pi demande aussi sa propre option. Trier à nouveau demande aussi la fonctionnalité des passes."
+      },
+      "mobileCameraTools": {
+        "name": "Outils caméra sur téléphone",
+        "description": "Application mobile et site mobile : régler le zoom et la mise au point de la caméra de scan, et comparer une image à une impression connue."
+      },
+      "phoneSorterScanSpeedups": {
+        "name": "Scans au trieur plus rapides sur téléphone",
+        "description": "Application mobile avec un trieur : capturer dès que la carte est immobile, et trier une carte avant la lecture de son texte quand toutes les correspondances proches vont dans le même bac."
+      },
+      "mobileAccountTools": {
+        "name": "Outils de compte et d'export sur téléphone",
+        "description": "Application et web mobile : créer des modèles d'export CSV et une nouvelle organisation depuis le sélecteur d'organisation. L'application permet aussi de vérifier l'adresse e-mail, de masquer les avis de la cloche et, sur les serveurs auto-hébergés, d'utiliser les liens d'invitation, le journal d'activité et les clés API personnelles. Les modèles d'export demandent aussi la fonction d'exports CSV personnalisés."
+      },
+      "mobileStaffTools": {
+        "name": "Outils de l'équipe sur téléphone",
+        "description": "Application et web mobile : signalements d'invités et réglages de l'application pour l'équipe. L'application permet aussi de parcourir les organisations avec leurs utilisateurs et éléments supprimés, de voir les sessions de scan actives, et de rechercher, importer et exporter des jeux."
+      },
       "collectionMatchLanguages": {
         "name": "Choisir les langues à reconnaître",
         "description": "Une collection avec Reconnaître les cartes dans toutes les langues activé peut être limitée aux langues choisies, par exemple l'anglais et le japonais. Le choix se trouve dans les paramètres de la collection et dans les options de scan, et les scans ne reconnaissent jamais une impression dans une autre langue."

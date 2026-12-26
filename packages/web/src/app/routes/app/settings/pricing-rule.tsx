@@ -4,9 +4,9 @@ import { FormSkeleton } from "@/components/form-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { PricingRuleEditor } from "@/features/business/components/pricing-rule-editor";
 import { PricingRuleSummaryCard } from "@/features/business/components/pricing-rule-summary";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import { PRICING_RULE_NEW_ID, PRICING_SELLING_PATH } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ import { useParams } from "react-router-dom";
 
 export default function PricingRulePage() {
   const { t } = useTranslation("business");
-  const isMobile = useIsMobile();
+  const canEditOnThisScreen = useOffersPhonePricing({ onDesktop: true });
   const params = useParams<{ ruleId: string }>();
   const [newRuleId] = useState(() => crypto.randomUUID());
   const { settings, access, isLoading } = useBusinessAccess();
@@ -63,7 +63,7 @@ export default function PricingRulePage() {
       />,
     );
   }
-  if (isMobile) {
+  if (!canEditOnThisScreen) {
     return fallbackBody(
       <>
         <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>

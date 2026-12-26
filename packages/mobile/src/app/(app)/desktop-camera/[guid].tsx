@@ -14,6 +14,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
+import { useCameraTuning } from "@/features/scanner/api/use-camera-tuning";
+import { CameraTuningPanel } from "@/features/scanner/components/camera-tuning-panel";
+import { CameraTuningToggle } from "@/features/scanner/components/camera-tuning-toggle";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
@@ -49,6 +52,8 @@ export default function DesktopCameraScreen() {
   const cameraRef = useRef<CameraRef>(null);
   const device = camera.device;
   const torch = useCameraTorch(device, cameraRef);
+  const cameraTuning = useCameraTuning(device, cameraRef);
+  const [isCameraTuningOpen, setIsCameraTuningOpen] = useState(false);
   const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(cameraRef);
   const { data: collections } = useQuery(collectionsQueryOptions(useActiveOrgId()));
   const collection = collections?.find((c) => c.guid === guid);
@@ -152,8 +157,12 @@ export default function DesktopCameraScreen() {
               isActive={active}
               outputs={[photoOutput, ...(liveFrameOutput ? [liveFrameOutput] : [])]}
               resizeMode="cover"
-              enableNativeTapToFocusGesture
-              onStarted={torch.onCameraStarted}
+              zoom={cameraTuning.appliedZoom}
+              enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
+              onStarted={() => {
+                torch.onCameraStarted();
+                cameraTuning.onCameraStarted();
+              }}
             />
           ) : null}
           <ScanRegionOverlay
@@ -185,9 +194,15 @@ export default function DesktopCameraScreen() {
           <View accessibilityLiveRegion="polite">
             <CameraChip dotColor={responder.connected ? colors.success : colors.warning} label={status} />
           </View>
+          <CameraTuningToggle
+            tuning={cameraTuning}
+            isOpen={isCameraTuningOpen}
+            onToggle={() => setIsCameraTuningOpen((isOpen) => !isOpen)}
+          />
           <TorchToggle torch={torch} />
         </View>
         <TorchBrightness torch={torch} />
+        {isCameraTuningOpen ? <CameraTuningPanel tuning={cameraTuning} /> : null}
       </View>
 
       <View

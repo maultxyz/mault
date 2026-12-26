@@ -5,6 +5,7 @@ import {
   CONDITION_VALUE_NUMERIC_MAX,
   LOW_MATCH_PERCENT_MAX,
   OVERRIDE_PRIORITY_MAX,
+  PRESET_PASS_SOURCES,
 } from "../constants/sort-bins.constant";
 import type { BinRuleGroup } from "../interfaces/sort-bins.interface";
 
@@ -70,3 +71,14 @@ export const binRulesExportSchema = z.object({
 });
 
 export type BinRulesExport = z.infer<typeof binRulesExportSchema>;
+
+export const addPassSchema = z
+  .object({
+    source: z.enum(PRESET_PASS_SOURCES),
+    existingPresetGuid: z.string().nullable(),
+  })
+  .refine((values) => values.source !== "existing" || !!values.existingPresetGuid, {
+    path: ["existingPresetGuid"],
+  });
+
+export type AddPassFormValues = z.infer<typeof addPassSchema>;

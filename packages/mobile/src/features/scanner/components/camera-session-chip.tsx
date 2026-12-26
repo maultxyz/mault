@@ -7,7 +7,7 @@ import { CAMERA_SESSION_CHIP_HEIGHT, CAMERA_SESSION_CHIP_HIT_SLOP } from "@/lib/
 import { PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { CameraSessionChipProps } from "@/lib/interfaces/scanner";
 
-export function CameraSessionChip({ label, accessibilityLabel, onPress }: CameraSessionChipProps) {
+export function CameraSessionChip({ label, accessibilityLabel, icon, onPress }: CameraSessionChipProps) {
   const colors = useTheme();
   return (
     <Pressable
@@ -26,6 +26,7 @@ export function CameraSessionChip({ label, accessibilityLabel, onPress }: Camera
         opacity: pressed ? PRESSED_OPACITY : 1,
       })}
     >
+      {icon ? <Icon name={icon} size={14} color={colors.onCamera} /> : null}
       <AppText size="2xs" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera }}>
         {label}
       </AppText>

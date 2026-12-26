@@ -14,7 +14,7 @@ export function MobileCardDrawer({
         if (!next) onClose();
       }}
     >
-      <DrawerContent className="data-[vaul-drawer-direction=bottom]:h-[92dvh] data-[vaul-drawer-direction=bottom]:max-h-[92dvh]">
+      <DrawerContent className="data-[vaul-drawer-direction=bottom]:h-[92dvh] data-[vaul-drawer-direction=bottom]:max-h-[92dvh] data-keyboard-open:h-[calc(var(--keyboard-viewport-height)-0.5rem)]!">
         <CardDrawerContext value>{children}</CardDrawerContext>
       </DrawerContent>
     </Drawer>

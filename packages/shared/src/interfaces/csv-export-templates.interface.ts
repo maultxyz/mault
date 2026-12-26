@@ -34,3 +34,10 @@ export interface CsvExportTemplateInput {
   marketplace?: MarketplaceKey | null;
   columns: CsvExportTemplateColumn[];
 }
+
+export interface CsvExportColumnOption {
+  source: CsvExportColumnSource;
+  key: string;
+  label: string;
+  defaultHeader: string;
+}

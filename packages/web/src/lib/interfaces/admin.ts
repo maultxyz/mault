@@ -14,7 +14,7 @@ import type {
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
-import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
+import type { AppSettingsFormValues } from "@magic-vault/shared";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import type { UseFormReturn } from "react-hook-form";
 
@@ -233,15 +233,6 @@ export interface CustomShortLinkDialogProps {
   shortLinkBaseUrl: string;
   link: CustomShortLink | null;
   onSaved: () => Promise<unknown>;
-}
-
-export type AppSettingsSection = "shareLinks" | "shortLinkDomains" | "limits" | "dataSections" | "visionWork";
-
-export interface ShareLinkLengthOptionField {
-  name: "tradeLinkHoursText" | "restrictedShareLinkHoursText" | "monitorLinkExpiryDaysText";
-  copyKey: "tradeLinkHours" | "restrictedShareLinkHours" | "monitorLinkExpiryDays";
-  maxValue: number;
-  maxOptions: number;
 }
 
 export interface ShortLinkDomainDefaultsFieldsProps {

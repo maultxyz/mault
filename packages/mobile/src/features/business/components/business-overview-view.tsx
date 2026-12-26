@@ -2,6 +2,7 @@ import {
   BUSINESS_OVERVIEW_SALES_DAYS,
   MANAPOOL_MARKETPLACE_KEY,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
+  STATS_DEFAULT_RANGE,
   marketplaceByKey,
   businessOverviewAttentionItems,
   formatCompactNumber,
@@ -28,6 +29,9 @@ import {
   marketplacePriceUpdatesQueryOptions,
 } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { statsQueryOptions } from "@/features/stats/api/stats";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
+import { useMobileCatchUpEnabled } from "@/features/org/api/use-mobile-catch-up-enabled";
 import { shopCatalogsQueryOptions } from "@/features/business/api/shop-catalogs";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
@@ -39,6 +43,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import {
   BUSINESS_ATTENTION_ICONS,
+  STOCK_VALUE_CHART_MIN_POINTS,
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_OVERVIEW_BAND_GAP,
   BUSINESS_OVERVIEW_SECTION_GAP,
@@ -59,7 +64,7 @@ function formatSalesDay(day: string, locale: string): string {
   });
 }
 
-export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) {
+export function BusinessOverviewView({ onOpenView, onOpenReadyPicks }: BusinessOverviewViewProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const orgId = useActiveOrgId();
@@ -69,10 +74,17 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
   const access = useQuery(businessAccessQueryOptions(orgId));
   const canViewCosts = !!access.data?.canViewCosts;
   const margin = useQuery(inventoryMarginQueryOptions(orgId, canViewCosts));
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const stockStats = useQuery({
+    ...statsQueryOptions(orgId, STATS_DEFAULT_RANGE, null),
+    enabled: !!orgId && canViewCosts && isSellingToolsEnabled,
+  });
+  const valueHistory = isSellingToolsEnabled && canViewCosts ? (stockStats.data?.valueHistory ?? []) : [];
   const canManageCatalogs = !!access.data?.canManageSettings;
   const shopCatalogs = useQuery(shopCatalogsQueryOptions(orgId, canManageCatalogs));
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled() && canManageCatalogs;
   const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isPriceUpdatesEnabled));
+  const isCatchUpEnabled = useMobileCatchUpEnabled();
   const [isListingSheetOpen, setIsListingSheetOpen] = useState(false);
   const data = overview.data;
   const formatPercent = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
@@ -100,7 +112,8 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
   const showsRevenue = sales.total != null;
   const costedMargin = canViewCosts && margin.data?.costedCount ? margin.data : null;
   const listedMarketplaces = (data.marketplaceListings ?? []).filter((listings) => listings.listedCardCount > 0);
-  const stockTileCount = (costedMargin ? 2 : 0) + (data.listingReadiness ? 1 : 0) + listedMarketplaces.length;
+  const stockTotals = isSellingToolsEnabled && canViewCosts ? stockStats.data?.totals : undefined;
+  const stockTileCount = (stockTotals ? 1 : 0) + (costedMargin ? 2 : 0) + (data.listingReadiness ? 1 : 0) + listedMarketplaces.length;
   const listingCollections = data.listingReadiness?.collections ?? [];
   const catalogs = canManageCatalogs ? (shopCatalogs.data ?? []) : [];
   const showsSetup = listingCollections.length > 0 || catalogs.length > 0 || shopCatalogs.isError;
@@ -122,7 +135,9 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
                   onPress={() =>
                     item.section === BUSINESS_PRICING_SECTION
                       ? router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })
-                      : onOpenView(item.section)
+                      : item.key === "readyToComplete" && isCatchUpEnabled
+                        ? onOpenReadyPicks()
+                        : onOpenView(item.section)
                   }
                 />
               ))
@@ -242,6 +257,16 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
         {data.salesChannels ? <BusinessSalesChannelMix channels={data.salesChannels} /> : null}
         {stockTileCount > 0 ? (
           <StatGroup heading={t("business.overview.stock.heading")}>
+            {stockTotals ? (
+              <StatTile
+                icon="coins"
+                label={t("business.overview.stock.value")}
+                value={formatCompact(stockTotals.totalValue)}
+                exactValue={format(stockTotals.totalValue)}
+                hint={t("business.overview.cards", { count: stockTotals.cardCount })}
+                onPress={() => router.push("/stats")}
+              />
+            ) : null}
             {costedMargin ? (
               <>
                 <StatTile
@@ -294,6 +319,23 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
               />
             ))}
           </StatGroup>
+        ) : null}
+        {valueHistory.length >= STOCK_VALUE_CHART_MIN_POINTS ? (
+          <View style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t("business.overview.stock.chartTitle")} />
+            <Surface>
+              <AreaChart
+                accessibilityLabel={t("business.overview.stock.chartTitle")}
+                data={valueHistory.map((point) => ({
+                  key: point.day,
+                  label: formatSalesDay(point.day, locale),
+                  value: point.marketValue,
+                }))}
+                formatValue={format}
+                formatAxisValue={formatCompact}
+              />
+            </Surface>
+          </View>
         ) : null}
         {canViewCosts && margin.isError ? (
           <ListGroup>

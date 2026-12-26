@@ -21,6 +21,7 @@ import {
   IconListDetails,
   IconPlayerTrackNext,
   IconTrash,
+  IconZoomIn,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -32,6 +33,7 @@ export function MobileScanOptionsSheet({
   onChooseCollection,
   onChoosePreset,
   onChooseCamera,
+  onTuneCamera,
 }: MobileScanOptionsSheetProps) {
   const { t } = useTranslation("scanner");
   const { activeCollection } = useCollections();
@@ -150,6 +152,13 @@ export function MobileScanOptionsSheet({
                     : t("mobileScan.chooseCamera")
                 }
                 onClick={onChooseCamera}
+              />
+            )}
+            {onTuneCamera && (
+              <MobileListRow
+                icon={<IconZoomIn />}
+                label={t("mobileScan.cameraTuning")}
+                onClick={onTuneCamera}
               />
             )}
           </div>

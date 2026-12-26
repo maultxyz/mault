@@ -4,7 +4,7 @@ import {
   VISION_WORK_LOCATIONS,
 } from "../constants/app-settings.constant";
 import { formValidationMessage } from "../form-validation";
-import { shareLinkLengthsSchema } from "./share-link-lengths.schema";
+import { shareLinkLengthsFormSchema, shareLinkLengthsSchema } from "./share-link-lengths.schema";
 import { shortLinkDomainChoicesSchema } from "./short-link-domains.schema";
 
 export const storageLocationsPerOrgSchema = z
@@ -39,6 +39,13 @@ export const adminAppSettingsSchema = z.object({
   shareLinkLengths: shareLinkLengthsSchema,
   shortLinkDomains: shortLinkDomainChoicesSchema.optional(),
   limits: appLimitsSchema,
+  dataSections: dataSectionsSchema,
+  visionWork: visionWorkLocationsSchema,
+});
+
+export const appSettingsFormSchema = shareLinkLengthsFormSchema.extend({
+  shortLinkDomains: shortLinkDomainChoicesSchema,
+  storageLocationsPerOrg: storageLocationsPerOrgSchema,
   dataSections: dataSectionsSchema,
   visionWork: visionWorkLocationsSchema,
 });

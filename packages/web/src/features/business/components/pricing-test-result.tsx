@@ -2,13 +2,14 @@ import { CardImage } from "@/components/card-image";
 import { MissingPrice } from "@/components/missing-price";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useReleasedMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
-import { buyShareOfMarketPercent, sellPriceDirection } from "@/features/business/lib/pricing-workspace";
 import type { PricingTestResultProps, PricingTestStepProps } from "@/lib/interfaces/business";
 import {
-  DEFAULT_CARD_CONDITION,
+  buyShareOfMarketPercent,
+  describePricingTestSteps,
   FALLBACK_PRICING_RULE_ID,
   formatPriceInCurrency,
   marketplaceListingPrice,
+  sellPriceDirection,
 } from "@magic-vault/shared";
 import { IconArrowDownRight, IconArrowUpRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ export function PricingTestResult({
   const { t } = useTranslation("business");
   const money = (value: number) => formatPriceInCurrency(value, currency);
   const price = (value: number | null) => (value == null ? <MissingPrice /> : money(value));
-  const { steps, sellPrice } = example;
+  const { sellPrice } = example;
   const marketplaces = useReleasedMarketplaces();
   const adjustedListings =
     marketplacePricing && sellPrice != null
@@ -54,20 +55,10 @@ export function PricingTestResult({
   const direction = sellPriceDirection(example, currency !== currentCurrency);
   const DirectionIcon = direction === "up" ? IconArrowUpRight : IconArrowDownRight;
   const buyShare = buyShareOfMarketPercent(example);
-  const adjustedBy = !rule
-    ? null
-    : rule.price.adjustPercent !== 0
-      ? `${Math.abs(rule.price.adjustPercent)}%`
-      : rule.price.adjustAmount !== 0
-        ? money(Math.abs(rule.price.adjustAmount))
-        : null;
-  const isRaised = !!rule && (rule.price.adjustPercent || rule.price.adjustAmount) > 0;
-  const startsElsewhere =
-    !!steps &&
-    steps.input !== "orgMarket" &&
-    Math.round(steps.startPrice * 100) !== Math.round((example.marketPrice ?? 0) * 100);
-  const isRounded =
-    !!steps && Math.round(steps.limitedPrice * 100) !== Math.round(steps.finalPrice * 100);
+  const steps = describePricingTestSteps(example, rule, {
+    translate: (key, values) => t(key, values),
+    formatPrice: money,
+  });
   const note = example.hasFixedPrice
     ? t("pricingWorkspace.tester.fixedPrice")
     : !example.ruleId
@@ -98,55 +89,14 @@ export function PricingTestResult({
       </div>
       {note && <p className="rounded-lg bg-foreground/6 px-3 py-2 text-xs text-pretty">{note}</p>}
       <dl className="flex flex-col">
-        <TestStep
-          label={t("pricingWorkspace.tester.nearMint")}
-          value={price(example.nearMintPrice)}
-          valueKey={`${currency}:${example.nearMintPrice}`}
-        />
-        {example.condition !== DEFAULT_CARD_CONDITION && (
+        {steps.map((step) => (
           <TestStep
-            label={t("pricingWorkspace.tester.condition", {
-              condition: t(`pricingRules.conditions.${example.condition}`),
-              percent: example.conditionPercent,
-            })}
-            value={price(example.marketPrice)}
-            valueKey={`${currency}:${example.marketPrice}`}
+            key={step.key}
+            label={step.label}
+            value={price(step.price)}
+            valueKey={`${currency}:${step.price}`}
           />
-        )}
-        {steps && startsElsewhere && (
-          <TestStep
-            label={t(`pricingRules.inputs.${steps.input}`)}
-            value={money(steps.startPrice)}
-            valueKey={`${steps.input}:${steps.startPrice}`}
-          />
-        )}
-        {steps && adjustedBy && (
-          <TestStep
-            label={t(isRaised ? "pricingWorkspace.tester.raised" : "pricingWorkspace.tester.lowered", {
-              amount: adjustedBy,
-            })}
-            value={money(steps.adjustedPrice)}
-            valueKey={`${steps.adjustedPrice}`}
-          />
-        )}
-        {steps?.limit && (
-          <TestStep
-            label={t(`pricingWorkspace.tester.limits.${steps.limit}`)}
-            value={money(steps.limitedPrice)}
-            valueKey={`${steps.limit}:${steps.limitedPrice}`}
-          />
-        )}
-        {steps && isRounded && rule && (
-          <TestStep
-            label={
-              rule.price.rounding === "none"
-                ? t("pricingWorkspace.tester.limits.maxPrice")
-                : t(`pricingRules.rounding.${rule.price.rounding}`)
-            }
-            value={money(steps.finalPrice)}
-            valueKey={`${steps.finalPrice}`}
-          />
-        )}
+        ))}
         <div className="mt-1 flex items-baseline justify-between gap-3 border-t pt-2">
           <dt className="text-sm font-semibold">{t("pricingWorkspace.tester.sell")}</dt>
           <dd className="flex flex-col items-end">

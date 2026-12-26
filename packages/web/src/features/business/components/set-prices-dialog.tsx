@@ -15,27 +15,25 @@ import { useBusinessAction } from "@/features/business/api/use-business";
 import { NumberInput } from "@/features/business/components/number-input";
 import { RepricePreview } from "@/features/business/components/reprice-preview";
 import { usePriceSource } from "@/hooks/use-price-source";
-import {
-  CARD_COST_FORM_DEFAULT_VALUES,
-  SELL_PRICE_FORM_DEFAULT_VALUES,
-  SET_PRICES_TABS,
-} from "@/lib/constants/business";
 import type {
   SetPricesDialogProps,
   SetPricesFormsProps,
-  SetPricesTab,
   SetPricesTabFormProps,
 } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
+  CARD_COST_FORM_DEFAULT_VALUES,
   CARD_COST_MODES,
   cardCostFormSchema,
+  SELL_PRICE_FORM_DEFAULT_VALUES,
   SELL_PRICE_FORM_MODES,
+  SET_PRICES_TABS,
   sellPriceFormSchema,
   type CardCostFormValues,
   type CardSellPriceRequest,
   type CardSellRule,
   type SellPriceFormValues,
+  type SetPricesTab,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useState } from "react";

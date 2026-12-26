@@ -1,9 +1,6 @@
-import { measureScanTiming, type ScanTiming } from "@magic-vault/shared";
+import { measureScanTiming, type ScanTiming, MARKABLE_SCAN_SAVE_STATES } from "@magic-vault/shared";
 import { refreshBillingAfterScan } from "@/features/billing/lib/billing-scan-refresh";
-import {
-  MARKABLE_SCAN_SAVE_STATES,
-  SCAN_RATE_WINDOW_MS,
-} from "@/lib/constants/scanner";
+import { SCAN_RATE_WINDOW_MS } from "@/lib/constants/scanner";
 import {
   type BinConfig,
   type BinContentCard,

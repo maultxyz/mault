@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Switch } from "@/components/ui/switch";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { MarketplaceSendPricesSwitchProps } from "@/lib/interfaces/business";
 import { useId, useState } from "react";
 import { useController } from "react-hook-form";
@@ -13,6 +14,7 @@ export function MarketplaceSendPricesSwitch({
 }: MarketplaceSendPricesSwitchProps) {
   const { t } = useTranslation("business");
   const id = useId();
+  const isMobile = useIsMobile();
   const [asksToAcceptLiability, setAsksToAcceptLiability] = useState(false);
   const { field } = useController({
     control,
@@ -35,7 +37,9 @@ export function MarketplaceSendPricesSwitch({
           {t("pricingWorkspace.marketplaces.send")}
         </label>
         <p id={`${id}-hint`} className="text-xs text-pretty text-foreground/70">
-          {t("pricingWorkspace.marketplaces.sendHint", { marketplace: marketplaceName })}
+          {t(isMobile ? "pricingWorkspace.marketplaces.phoneSendHint" : "pricingWorkspace.marketplaces.sendHint", {
+            marketplace: marketplaceName,
+          })}
         </p>
       </div>
       <ConfirmDialog

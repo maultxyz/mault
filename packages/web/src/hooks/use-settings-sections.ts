@@ -12,6 +12,7 @@ export function useSettingsSections() {
     marketplaceSync: useFeatureFlag("marketplaceSync"),
     customCsvExports: useFeatureFlag("customCsvExports"),
   };
+  const hasMobileAccountTools = useFeatureFlag("mobileAccountTools");
   const isLedRulesEnabled = useFeatureFlag("ledRules");
   const isRegrouped = useFeatureFlag("settingsRegroup");
   const sections = isRegrouped
@@ -26,7 +27,7 @@ export function useSettingsSections() {
         (!("hostedOnly" in section) || IS_HOSTED_INSTANCE) &&
         (section.path !== "pricing" || !hasBusinessTools) &&
         (!("featureFlag" in section) || enabledFeatureFlags[section.featureFlag]) &&
-        (!("desktopOnly" in section) || !isMobile),
+        (!("mobileFeatureFlag" in section) || !isMobile || hasMobileAccountTools),
     )
     .map((section) =>
       "ledRulesLabelKey" in section && isLedRulesEnabled

@@ -1,10 +1,11 @@
 import { formatStorageSlot } from "@magic-vault/shared";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ListSellPrice } from "@/features/business/components/list-sell-price";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS } from "@/lib/constants/nav";
-import type { StorageCardListProps } from "@/lib/interfaces/storage";
+import type { MobileStorageCardListProps } from "@/lib/interfaces/storage";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -14,7 +15,8 @@ export function MobileStorageCardList({
   onOpenCard,
   isSelected,
   onToggleSelect,
-}: StorageCardListProps) {
+  sellPriceOf,
+}: MobileStorageCardListProps) {
   const { t } = useTranslation("storage");
   const { t: tCards } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
@@ -78,9 +80,14 @@ export function MobileStorageCardList({
                     .join(" · ")}
                 </span>
               </span>
-              {price != null && (
-                <span className="shrink-0 text-sm font-semibold tabular-nums">
-                  {format(price)}
+              {(price != null || sellPriceOf) && (
+                <span className="flex shrink-0 flex-col items-end tabular-nums">
+                  {price != null && <span className="text-sm font-semibold">{format(price)}</span>}
+                  {sellPriceOf && (
+                    <span className="text-xs font-normal text-foreground/70">
+                      {tCards("scannedCardTable.sellPrice")} <ListSellPrice sellPrice={sellPriceOf(entry.scanId)} />
+                    </span>
+                  )}
                 </span>
               )}
             </button>

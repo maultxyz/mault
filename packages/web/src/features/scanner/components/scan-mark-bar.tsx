@@ -21,13 +21,13 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { HOTKEY_PRIORITY_FALLBACK } from "@/lib/constants/hotkeys";
 import {
   FOIL_NONE_VALUE,
-  MARKABLE_SCAN_SAVE_STATES,
   SCAN_MARK_CONDITION_HOTKEYS,
   SCAN_MARK_FINISH_BUTTONS_MAX,
 } from "@/lib/constants/scanner";
 import type { ScanCardMark } from "@/lib/interfaces/scanner";
 import {
   CARD_CONDITIONS,
+  MARKABLE_SCAN_SAVE_STATES,
   MISSING_PRICE_TEXT,
   scanFinishChoices,
   toCardCondition,

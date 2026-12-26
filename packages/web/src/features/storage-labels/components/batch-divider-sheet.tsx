@@ -1,17 +1,14 @@
 import { CardCornerMarks } from "@/components/card-corner-marks";
 import { CardSheetCutLines } from "@/components/card-sheet-cut-lines";
-import { cardSheetGeometry } from "@/lib/card-sheet";
+import type { BatchDividerSheetProps } from "@/lib/interfaces/storage-labels";
+import { isLabelSheetPageVisible } from "@/lib/label-sheet";
 import {
   BATCH_DIVIDER_SHEET_LAYOUT,
-  BATCH_DIVIDERS_PER_PAGE,
-} from "@/lib/constants/storage-labels";
-import type {
-  BatchDivider,
-  BatchDividerSheetProps,
-  BatchDividerTextLine,
-} from "@/lib/interfaces/storage-labels";
-import { isLabelSheetPageVisible } from "@/lib/label-sheet";
-import { fittedLabelFontSize } from "@magic-vault/shared";
+  batchDividerPages,
+  batchDividerTextLines,
+  cardSheetGeometry,
+  type BatchDivider,
+} from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }: BatchDividerSheetProps) {
@@ -20,55 +17,24 @@ export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }:
   const geometry = cardSheetGeometry(layout);
   const dividerWidth = layout.tileWidth - layout.bleed * 2;
   const dividerHeight = layout.tileHeight - layout.bleed * 2;
-  const textWidth = dividerWidth - layout.padding * 2;
-  const textLines = (divider: BatchDivider): BatchDividerTextLine[] => {
-    const title =
-      divider.kind === "custom"
-        ? divider.text
-        : t("labels.dividers.batchTitle", { batch: divider.batch });
-    const lines: BatchDividerTextLine[] = [
-      {
-        text: title,
-        fontSize: fittedLabelFontSize(title, textWidth, layout.titleMaxFontSize, 1),
-        isTitle: true,
-      },
-    ];
-    if (showsLocationName && divider.locationName) {
-      lines.push({
-        text: divider.locationName,
-        fontSize: fittedLabelFontSize(divider.locationName, textWidth, layout.detailFontSize, 1),
-        isTitle: false,
-      });
-    }
-    if (divider.kind === "batch") {
-      lines.push({
-        text: t("labels.dividers.slotRange", { first: divider.firstSlot, last: divider.lastSlot }),
-        fontSize: layout.detailFontSize,
-        isTitle: false,
-      });
-    }
-    return lines;
-  };
-  const pages = Array.from(
-    { length: Math.ceil(dividers.length / BATCH_DIVIDERS_PER_PAGE) },
-    (_, pageIndex) => ({
-      pageNumber: pageIndex + 1,
-      pageDividers: dividers.slice(
-        pageIndex * BATCH_DIVIDERS_PER_PAGE,
-        (pageIndex + 1) * BATCH_DIVIDERS_PER_PAGE,
-      ),
-    }),
-  ).filter(({ pageNumber }) => isLabelSheetPageVisible(pageNumber, visiblePages));
+  const textLines = (divider: BatchDivider) =>
+    batchDividerTextLines(divider, showsLocationName, {
+      batchTitle: (batch) => t("labels.dividers.batchTitle", { batch }),
+      slotRange: (first, last) => t("labels.dividers.slotRange", { first, last }),
+    });
+  const pages = batchDividerPages(dividers).filter(({ pageNumber }) =>
+    isLabelSheetPageVisible(pageNumber, visiblePages),
+  );
   return (
     <div className="flex flex-col gap-6 md:gap-2 print:block">
-      {pages.map(({ pageNumber, pageDividers }) => (
+      {pages.map(({ pageNumber, placements }) => (
         <svg
-          key={pageDividers[0].key}
+          key={placements[0].divider.key}
           role="img"
           aria-label={t("labels.dividers.pageDescription", {
             page: pageNumber,
-            names: pageDividers
-              .map((divider) => textLines(divider).map((line) => line.text).join(" "))
+            names: placements
+              .map(({ divider }) => textLines(divider).map((line) => line.text).join(" "))
               .join(", "),
           })}
           viewBox={`0 0 ${layout.pageWidth} ${layout.pageHeight}`}
@@ -80,19 +46,8 @@ export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }:
             color={layout.cutLineColor}
             width={layout.cutLineWidth}
           />
-          {pageDividers.map((divider, index) => {
-            const left =
-              geometry.gridLeft + (index % layout.columns) * layout.tileWidth + layout.bleed;
-            const top =
-              geometry.gridTop + Math.floor(index / layout.columns) * layout.tileHeight + layout.bleed;
+          {placements.map(({ divider, left, top }) => {
             const lines = textLines(divider);
-            const baselines = lines.reduce<number[]>((positions, line, lineIndex) => {
-              const previousBottom =
-                lineIndex === 0
-                  ? layout.padding
-                  : positions[lineIndex - 1] + lines[lineIndex - 1].fontSize * 0.2 + layout.lineGap;
-              return [...positions, previousBottom + line.fontSize * 0.8];
-            }, []);
             return (
               <g key={divider.key} transform={`translate(${left} ${top})`}>
                 <line
@@ -108,7 +63,7 @@ export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }:
                   <text
                     key={lineIndex}
                     x={layout.padding}
-                    y={baselines[lineIndex]}
+                    y={line.baseline}
                     fontSize={line.fontSize}
                     fill="#000000"
                     className={line.isTitle ? "font-heading font-semibold" : undefined}

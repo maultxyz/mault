@@ -2,7 +2,7 @@ import { Images, type Image, type RawPixelData } from "react-native-nitro-image"
 import type { CameraPhotoOutput } from "react-native-vision-camera";
 import type { CardContour, CornerDetection, Point, RgbaImage } from "@magic-vault/shared";
 import { bytesToBase64 } from "@/features/sorter/lib/bytes";
-import { WORKING_LONG_SIDE } from "@/lib/constants/scanner";
+import { FILE_URI_SCHEME_PATTERN, WORKING_LONG_SIDE } from "@/lib/constants/scanner";
 import type { CapturedFrame } from "@/lib/interfaces/scanner";
 
 const CHANNEL_ORDERS: Record<string, [number, number, number] | undefined> = {
@@ -186,4 +186,20 @@ export async function writeJpegTempFile(pixels: RgbaImage, quality: number): Pro
 export async function imageToJpegTempFile(image: Image, quality: number): Promise<string> {
   const path = await image.saveToTemporaryFileAsync("jpg", quality);
   return path.startsWith("file://") ? path : `file://${path}`;
+}
+
+export async function photoFileToCapturedFrame(
+  fileUri: string,
+  workingLongSide: number = WORKING_LONG_SIDE,
+): Promise<CapturedFrame> {
+  const full = await Images.loadFromFileAsync(decodeURIComponent(fileUri.replace(FILE_URI_SCHEME_PATTERN, "")));
+  const scale = Math.min(1, workingLongSide / Math.max(full.width, full.height));
+  const image = await full
+    .resizeAsync(Math.round(full.width * scale), Math.round(full.height * scale))
+    .finally(() => full.dispose());
+  const pixels = await imageToRgba(image).catch((error: unknown) => {
+    image.dispose();
+    throw error;
+  });
+  return { image, pixels, scale };
 }

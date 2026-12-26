@@ -20,6 +20,7 @@ import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon
 import { StorageLocationBadge } from "@/features/cards/components/storage-location-badge";
 import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
+import { useOffersPhonePricing } from "@/features/business/api/use-offers-phone-pricing";
 import { ListSellPrice } from "@/features/business/components/list-sell-price";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useShiftClick } from "@/hooks/use-shift-click";
@@ -52,8 +53,9 @@ export function ScannedCardTable({
   const allSelected = rows.length > 0 && selectedCount === rows.length;
   const someSelected = selectedCount > 0 && !allSelected;
   const isMobile = useIsMobile();
+  const offersSellPrices = useOffersPhonePricing({ onDesktop: true });
   const { showsSellPrices, sellPriceOf } = useListSellPrices(
-    isMobile ? [] : rows.map((row) => row.scanId),
+    offersSellPrices ? rows.map((row) => row.scanId) : [],
   );
 
   return (
@@ -254,6 +256,11 @@ export function ScannedCardTable({
               </TableCell>
               <TableCell className="text-right text-xs font-medium tabular-nums">
                 {displayPrice != null ? format(displayPrice) : "-"}
+                {isMobile && offersSellPrices && showsSellPrices && (
+                  <span className="block font-normal text-foreground/70">
+                    {t("scannedCardTable.sellPrice")} <ListSellPrice sellPrice={sellPriceOf(row.scanId)} />
+                  </span>
+                )}
               </TableCell>
               {showsSellPrices && (
                 <TableCell className="hidden text-right text-xs font-medium tabular-nums md:table-cell">

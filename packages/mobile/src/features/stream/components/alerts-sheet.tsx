@@ -20,6 +20,7 @@ import { PriceUpdatesAlert } from "@/features/business/components/price-updates-
 import { PriceWarningsAlert } from "@/features/business/components/price-warnings-alert";
 import { ReservationRequestsAlerts } from "@/features/business/components/reservation-requests-alerts";
 import { useAlertsRefresh } from "@/features/stream/api/use-alerts-refresh";
+import { dismissAlert } from "@/features/stream/lib/dismissed-alerts-store";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import type { AlertsSheetProps } from "@/lib/interfaces/stream";
@@ -142,30 +143,44 @@ export function AlertsSheet({
         <EmptyState icon="bell" title={t("alerts.empty")} />
       ) : (
         alerts.map((alert) => (
-          <Pressable
+          <View
             key={alert.id}
-            accessibilityRole={alert.link ? "link" : undefined}
-            disabled={!alert.link}
-            onPress={() => (alert.link ? void Linking.openURL(alert.link) : undefined)}
             style={{
               flexDirection: "row",
-              gap: SPACING.sm,
-              padding: SPACING.lg,
+              alignItems: "center",
               borderRadius: SURFACE_RADIUS,
               borderCurve: "continuous",
               backgroundColor: colors.card,
             }}
           >
-            <Icon name={alert.severity === "info" ? "info" : "warning"} size={18} color={toneColor[alert.severity]} />
-            <View style={{ flex: 1, gap: SPACING.xs }}>
-              <AppText size="sm">{alert.message}</AppText>
-              {alert.link ? (
-                <AppText size="xs" weight="semibold" tone="primary">
-                  {t("alerts.learnMore")}
-                </AppText>
-              ) : null}
-            </View>
-          </Pressable>
+            <Pressable
+              accessibilityRole={alert.link ? "link" : undefined}
+              disabled={!alert.link}
+              onPress={() => (alert.link ? void Linking.openURL(alert.link) : undefined)}
+              style={{ flex: 1, flexDirection: "row", gap: SPACING.sm, padding: SPACING.lg }}
+            >
+              <Icon name={alert.severity === "info" ? "info" : "warning"} size={18} color={toneColor[alert.severity]} />
+              <View style={{ flex: 1, gap: SPACING.xs }}>
+                <AppText size="sm">{alert.message}</AppText>
+                {alert.link ? (
+                  <AppText size="xs" weight="semibold" tone="primary">
+                    {t("alerts.learnMore")}
+                  </AppText>
+                ) : null}
+              </View>
+            </Pressable>
+            {alert.isDismissible ? (
+              <IconButton
+                icon="close"
+                variant="plain"
+                accessibilityLabel={t("alerts.dismissAlert", { message: alert.message })}
+                onPress={() => {
+                  dismissAlert(alert.id);
+                  AccessibilityInfo.announceForAccessibility(t("alerts.dismissed"));
+                }}
+              />
+            ) : null}
+          </View>
         ))
       )}
     </Sheet>

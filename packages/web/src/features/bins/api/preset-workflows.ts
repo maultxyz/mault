@@ -1,5 +1,5 @@
 import type {
-  PresetPassSource,
+  PresetPassInput,
   PresetWorkflow,
   PresetWorkflowStageInput,
   PresetWorkflowsAndPresets,
@@ -57,12 +57,7 @@ export function enterPresetWorkflowStep(
   });
 }
 
-export function addPresetWorkflowPass(pass: {
-  presetGuid: string;
-  source: PresetPassSource;
-  name: string;
-  existingPresetGuid?: string;
-}): Promise<Result<PresetWorkflowsAndPresets> & { createdPresetGuid?: string }> {
+export function addPresetWorkflowPass(pass: PresetPassInput): Promise<Result<PresetWorkflowsAndPresets> & { createdPresetGuid?: string }> {
   return apiPost("/api/preset-workflows/passes", pass);
 }
 

@@ -1,5 +1,6 @@
 import { CardImage } from "@/components/card-image";
 import { ScanPhoto } from "@/components/scan-photo";
+import { MobileScanMarkRow } from "@/features/scanner/components/mobile-scan-mark-row";
 import { MobileScanAlternatives } from "@/features/scanner/components/mobile-scan-alternatives";
 import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
 import { useSwipeToDismiss } from "@/features/scanner/api/use-swipe-to-dismiss";
@@ -32,6 +33,7 @@ export function MobileScanResultPanel({
   onDismiss,
   gameFoilTypes,
   cardDetailsPath,
+  marking,
 }: MobileScanResultPanelProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
@@ -154,6 +156,13 @@ export function MobileScanResultPanel({
           onSearch={onFix}
         />
       )}
+      {card && marking?.isOpen && (
+        <MobileScanMarkRow
+          entry={{ ...entry, card }}
+          foilOptions={foilOptions}
+          onMark={marking.onMark}
+        />
+      )}
       <div className="flex flex-wrap gap-1.5">
         {card ? (
           <>
@@ -175,6 +184,17 @@ export function MobileScanResultPanel({
             >
               {t("mobileScan.panel.undo")}
             </button>
+            {marking && (
+              <button
+                type="button"
+                aria-expanded={marking.isOpen}
+                title={t("mobileScan.panel.markHint")}
+                onClick={() => marking.onOpenChange(!marking.isOpen)}
+                className={MOBILE_SCAN_ACTION_CLASS}
+              >
+                {t("mobileScan.panel.mark")}
+              </button>
+            )}
           </>
         ) : (
           <>

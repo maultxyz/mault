@@ -94,6 +94,7 @@ export interface SearchInputProps {
   onClear?: () => void;
   clearAccessibilityLabel?: string;
   onSubmit?: () => void;
+  keepsKeyboardOpenOnSubmit?: boolean;
 }
 
 export interface SurfaceProps {
@@ -279,6 +280,7 @@ export interface CardRowProps {
   isScanPhoto?: boolean;
   quantity?: number;
   price?: string | null;
+  sellPrice?: string | null;
   foilPrice?: string | null;
   binNumber?: number;
   lowConfidence?: boolean;
@@ -406,6 +408,14 @@ export interface OptionSheetProps {
   emptyMessage?: string;
   description?: string;
   footer?: ReactNode;
+}
+
+export interface DayFieldProps {
+  label: string;
+  day: string;
+  onChange: (day: string) => void;
+  minimumDay?: string;
+  maximumDay?: string;
 }
 
 export interface SelectFieldProps {
@@ -615,6 +625,7 @@ export interface SheetContentProps {
 
 export interface SheetContentLayoutProps {
   topPadding: number;
+  dragHandleHeight?: number;
   contentWidth?: number;
 }
 

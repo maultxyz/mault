@@ -88,6 +88,7 @@ import IconPencil from "@tabler/icons-react-native/IconPencil";
 import IconPlayerPause from "@tabler/icons-react-native/IconPlayerPause";
 import IconPlayerPlay from "@tabler/icons-react-native/IconPlayerPlay";
 import IconPlugConnected from "@tabler/icons-react-native/IconPlugConnected";
+import IconMinus from "@tabler/icons-react-native/IconMinus";
 import IconPlus from "@tabler/icons-react-native/IconPlus";
 import IconRefresh from "@tabler/icons-react-native/IconRefresh";
 import IconScan from "@tabler/icons-react-native/IconScan";
@@ -177,6 +178,7 @@ export const ICONS = {
   photoOff: IconPhotoOff,
   play: IconPlayerPlay,
   plus: IconPlus,
+  minus: IconMinus,
   refresh: IconRefresh,
   rules: IconArrowsSplit2,
   scan: IconScan,

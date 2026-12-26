@@ -5,7 +5,7 @@ import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { SortTestGroupCheckList } from "@/features/bins/components/sort-test-group-check-list";
 import type { SortTestResultProps } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
-import { explainSortTest, toRuleCard } from "@magic-vault/shared";
+import { explainSortTest, sortTestReasonMessage, toRuleCard } from "@magic-vault/shared";
 import {
   IconArrowRight,
   IconCheck,
@@ -46,30 +46,7 @@ export function SortTestResult({
       ? t("sortTest.catchAllBin", { number: binNumber })
       : t("binLabel", { number: binNumber });
 
-  const reasonText = () => {
-    const bin = explanation.binNumber ?? 0;
-    switch (explanation.reason) {
-      case "overflow":
-        return t("sortTest.reasons.overflow", {
-          matched: explanation.matchedBinNumber,
-          bin,
-        });
-      case "pickList":
-        return t("sortTest.reasons.pickList", {
-          name: explanation.pickListEntryName,
-          bin,
-        });
-      case "alphabet":
-        return explanation.alphabetLetter
-          ? t("sortTest.reasons.alphabet", {
-              letter: explanation.alphabetLetter,
-              bin,
-            })
-          : t("sortTest.reasons.alphabetCatchAll", { bin });
-      default:
-        return t(`sortTest.reasons.${explanation.reason}`, { bin });
-    }
-  };
+  const reason = sortTestReasonMessage(explanation);
 
   const testedBinLabel =
     explanation.binNumber != null
@@ -115,7 +92,7 @@ export function SortTestResult({
               <IconArrowRight className="size-4 shrink-0" />
               <span className="text-sm font-semibold">{testedBinLabel}</span>
             </div>
-            <p className="text-xs text-foreground/70">{reasonText()}</p>
+            <p className="text-xs text-foreground/70">{t(`sortTest.reasons.${reason.key}`, reason.values)}</p>
           </div>
           {scannedBinNumber != null &&
             (scannedBinNumber === explanation.binNumber ? (

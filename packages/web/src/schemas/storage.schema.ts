@@ -1,40 +1,8 @@
 import { EMPTY_BIN_NEW_LOCATION } from "@/lib/constants/storage";
-import {
-  formValidationMessage,
-  STORAGE_LOCATION_NAME_MAX_LENGTH,
-} from "@magic-vault/shared";
+import { binLocationChoiceSchema, formValidationMessage } from "@magic-vault/shared";
 import { z } from "zod";
 
-const locationNameSchema = z
-  .string()
-  .trim()
-  .max(
-    STORAGE_LOCATION_NAME_MAX_LENGTH,
-    formValidationMessage("nameTooLong", {
-      max: STORAGE_LOCATION_NAME_MAX_LENGTH,
-    }),
-  );
-
-const binLocationChoiceSchema = z.object({
-  locationGuid: z
-    .string()
-    .min(1, formValidationMessage("storageLocationRequired")),
-  newName: locationNameSchema,
-});
-
-export const emptyBinLocationSchema = binLocationChoiceSchema.superRefine(
-  (values, ctx) => {
-    if (values.locationGuid === EMPTY_BIN_NEW_LOCATION && !values.newName) {
-      ctx.addIssue({
-        code: "custom",
-        message: formValidationMessage("nameRequired"),
-        path: ["newName"],
-      });
-    }
-  },
-);
-
-export type EmptyBinLocationFormValues = z.infer<typeof emptyBinLocationSchema>;
+export { emptyBinLocationSchema, type EmptyBinLocationFormValues } from "@magic-vault/shared";
 
 export const emptyAllBinsSchema = z
   .object({

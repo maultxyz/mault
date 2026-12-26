@@ -11,6 +11,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { CameraNoticeAction } from "@/features/scanner/components/camera-notice-action";
 import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
+import { ScanMarkRow } from "@/features/scanner/components/scan-mark-row";
 import { ScanResultAlternatives } from "@/features/scanner/components/scan-result-alternatives";
 import { ScanSaveStateLine } from "@/features/scanner/components/scan-save-state-line";
 import { usePricing } from "@/hooks/use-pricing";
@@ -44,6 +45,7 @@ export function ScanResultPanel({
   onPickAlternative,
   onDismiss,
   onOpenCard,
+  marking,
 }: ScanResultPanelProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -185,6 +187,9 @@ export function ScanResultPanel({
           onSearch={onFix}
         />
       ) : null}
+      {card && marking?.isOpen ? (
+        <ScanMarkRow entry={entry} foilTypes={marking.foilTypes} onMark={marking.onMark} />
+      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
         {card ? (
           <>
@@ -200,6 +205,14 @@ export function ScanResultPanel({
               disabled={!canChange}
               onPress={onUndo}
             />
+            {marking ? (
+              <CameraNoticeAction
+                label={t("scan.panel.mark")}
+                accessibilityHint={t("scan.panel.markHint")}
+                isExpanded={marking.isOpen}
+                onPress={() => marking.onOpenChange(!marking.isOpen)}
+              />
+            ) : null}
           </>
         ) : (
           <>

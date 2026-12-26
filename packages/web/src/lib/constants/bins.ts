@@ -1,11 +1,11 @@
 import type { BinsPageView } from "@/lib/interfaces/bins";
 import type {
-  AddPassFormValues,
   CreatePresetFormValues,
 } from "@/schemas/sort-bins.schema";
 import {
 } from "@magic-vault/shared";
 import type {
+  AddPassFormValues,
   BinSetMode,
   FeatureFlagKey,
   StoragePlanLocationStatus,

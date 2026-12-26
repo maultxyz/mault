@@ -14,8 +14,9 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
 import { useDetectModuleCount } from "@/features/calibration/api/use-detect-module-count";
 import { useLayoutDraft } from "@/features/calibration/api/use-layout-draft";
+import { OfflineCalibrationCallout } from "@/features/calibration/components/offline-calibration-callout";
 import { BinSlot } from "@/features/calibration/components/bin-slot";
-import { useSorter } from "@/features/sorter/api/use-sorter";
+import { useCalibrationTarget } from "@/features/calibration/api/use-calibration-target";
 import { useTheme } from "@/hooks/use-theme";
 import { BIN_SLOTS_PHYSICAL_ORDER } from "@/lib/constants/calibration";
 import { SCREEN_GUTTER, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
@@ -24,7 +25,7 @@ export default function CalibrationLayoutScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
   const navigation = useNavigation();
-  const sorter = useSorter();
+  const target = useCalibrationTarget();
   const draft = useLayoutDraft();
   const detection = useDetectModuleCount(draft.moduleOptions, draft.setModuleCount);
   const [countOpen, setCountOpen] = useState(false);
@@ -77,12 +78,12 @@ export default function CalibrationLayoutScreen() {
       style={{ flex: 1, backgroundColor: colors.background }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <PageHeader title={t("calibration.sections.layout.title")} subtitle={sorter.device?.name} onBack={() => router.back()} />
+      <PageHeader title={t("calibration.sections.layout.title")} subtitle={target.device?.name} onBack={() => router.back()} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xxl, gap: SPACING.lg + SPACING.xs }}
       >
-
+        <OfflineCalibrationCallout />
         <View style={{ gap: SPACING.sm }}>
           <SectionHeader title={t("calibration.moduleCount.label")} />
           <Surface style={{ gap: SPACING.sm }}>

@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
+import { DayField } from "@/components/ui/day-field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
@@ -16,8 +17,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatTileSkeleton } from "@/components/ui/stat-tile-skeleton";
-import { intakeLotQueryOptions, salesReportQueryOptions } from "@/features/business/api/business";
+import { fetchSalesReportCsv, intakeLotQueryOptions, salesReportQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useBusinessAction } from "@/features/business/api/use-business-action";
+import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
+import { shareCsv } from "@/features/cards/lib/share-csv";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCompactCount } from "@/hooks/use-compact-count";
@@ -26,19 +30,21 @@ import { usePricing } from "@/hooks/use-pricing";
 import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   BUSINESS_LIST_SKELETON_ROWS,
+  SALES_CUSTOM_RANGE,
+  SALES_CUSTOM_RANGE_INITIAL_DAYS,
   SALES_DEFAULT_RANGE,
   SALES_RANGE_DAYS,
   SALES_RANGES,
+  SALES_RANGES_WITH_CUSTOM,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { SaleRowItemProps, SalesRange, SalesViewProps } from "@/lib/interfaces/business";
+import { isoDayFromDate } from "@/lib/dates";
+import type { SaleRowItemProps, SalesRange, SalesReportFilter, SalesViewProps } from "@/lib/interfaces/business";
 
 function localDayDaysAgo(days: number): string {
   const day = new Date();
   day.setDate(day.getDate() - (days - 1));
-  const month = String(day.getMonth() + 1).padStart(2, "0");
-  const date = String(day.getDate()).padStart(2, "0");
-  return `${day.getFullYear()}-${month}-${date}`;
+  return isoDayFromDate(day);
 }
 
 function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
@@ -100,12 +106,34 @@ export function SalesView({ buyGuid }: SalesViewProps) {
   const [range, setRange] = useState<SalesRange>(buyGuid ? "all" : SALES_DEFAULT_RANGE);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
-  const days = SALES_RANGE_DAYS[range];
-  const fromDay = useMemo(() => (days == null ? null : localDayDaysAgo(days)), [days]);
+  const isSellingToolsEnabled = useMobileSellingToolsEnabled();
+  const { announce } = useBusinessAction();
+  const [customFromDay, setCustomFromDay] = useState(() => localDayDaysAgo(SALES_CUSTOM_RANGE_INITIAL_DAYS));
+  const [customToDay, setCustomToDay] = useState(() => localDayDaysAgo(1));
+  const [isExporting, setIsExporting] = useState(false);
+  const isCustomRange = range === SALES_CUSTOM_RANGE;
+  const days = isCustomRange ? null : SALES_RANGE_DAYS[range];
+  const presetFromDay = useMemo(() => (days == null ? null : localDayDaysAgo(days)), [days]);
+  const filter: SalesReportFilter = {
+    fromDay: isCustomRange ? customFromDay : presetFromDay,
+    toDay: isCustomRange ? customToDay : null,
+    buyGuid,
+    search: debouncedSearch,
+  };
+  const exportSales = async () => {
+    setIsExporting(true);
+    try {
+      await shareCsv(await fetchSalesReportCsv(filter), `sales-${filter.fromDay ?? "all"}-${filter.toDay ?? localDayDaysAgo(1)}.csv`);
+    } catch {
+      announce(t("business.sales.exportFailed"), "destructive");
+    } finally {
+      setIsExporting(false);
+    }
+  };
   const access = useQuery(businessAccessQueryOptions(orgId));
   const showProfit = !!access.data?.canViewCosts;
   const buy = useQuery(intakeLotQueryOptions(buyGuid ?? undefined));
-  const sales = useInfiniteQuery(salesReportQueryOptions(orgId, { fromDay, buyGuid, search: debouncedSearch }));
+  const sales = useInfiniteQuery(salesReportQueryOptions(orgId, filter));
   const firstPage = sales.data?.pages[0];
   const items = sales.data?.pages.flatMap((page) => page.items) ?? [];
   const totals = firstPage?.totals;
@@ -130,8 +158,28 @@ export function SalesView({ buyGuid }: SalesViewProps) {
       <SegmentedControl<SalesRange>
         value={range}
         onChange={setRange}
-        options={SALES_RANGES.map((value) => ({ value, label: t(`business.sales.ranges.${value}`) }))}
+        options={(isSellingToolsEnabled ? SALES_RANGES_WITH_CUSTOM : SALES_RANGES).map((value) => ({
+          value,
+          label: t(`business.sales.ranges.${value}`),
+        }))}
       />
+      {isCustomRange ? (
+        <>
+          <DayField
+            label={t("business.sales.from")}
+            day={customFromDay}
+            maximumDay={customToDay}
+            onChange={setCustomFromDay}
+          />
+          <DayField
+            label={t("business.sales.to")}
+            day={customToDay}
+            minimumDay={customFromDay}
+            maximumDay={localDayDaysAgo(1)}
+            onChange={setCustomToDay}
+          />
+        </>
+      ) : null}
     </View>
   );
 
@@ -188,6 +236,15 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           ) : null}
         </View>
       ) : null}
+      {isSellingToolsEnabled && items.length > 0 ? (
+        <Button
+          variant="secondary"
+          icon="share"
+          label={t("business.sales.export")}
+          loading={isExporting}
+          onPress={() => void exportSales()}
+        />
+      ) : null}
       {items.length === 0 && debouncedSearch ? (
         <EmptyState
           icon="search"
@@ -195,7 +252,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           description={t("business.search.noResultsDescription", { query: debouncedSearch })}
         />
       ) : items.length === 0 ? (
-        <EmptyState icon="store" title={t("business.sales.emptyTitle")} description={t("business.sales.emptyDescription")} />
+        <EmptyState icon="store" title={t(isCustomRange ? "business.sales.emptyRangeTitle" : "business.sales.emptyTitle")} description={t("business.sales.emptyDescription")} />
       ) : (
         <ListGroup>
           {items.map((sale) => (

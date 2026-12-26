@@ -1,6 +1,7 @@
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { PageIntro } from "@/components/page-intro";
 import { SectionNav } from "@/components/section-nav";
+import { useBilling } from "@/features/billing/api/use-billing";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   MOBILE_ACCOUNT_PATH,
@@ -16,6 +17,7 @@ import { useAdminSections } from "@/hooks/use-admin-sections";
 export default function AdminLayout() {
   const { t } = useTranslation("admin");
   const sections = useAdminSections();
+  const { isLoading: isLoadingFlags } = useBilling();
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
 
@@ -24,7 +26,8 @@ export default function AdminLayout() {
   );
 
   if (isMobile) {
-    if (current && !current.showsOnMobile) {
+    const isWaitingForFlags = isLoadingFlags && !!current && "mobileFeatureFlag" in current;
+    if (current && !isWaitingForFlags && !sections.some((section) => section.path === current.path)) {
       return <Navigate to={ADMIN_PATH} replace />;
     }
     return (

@@ -15,6 +15,8 @@ import { Pill } from "@/components/ui/pill";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { LoadingLogo } from "@/components/ui/loading-logo";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
+import { CONTROL_CARDS_ROUTE } from "@/lib/constants/control-cards";
 import { LOADING_LOGO_INLINE_SIZE } from "@/lib/constants/loading";
 import { IconButton } from "@/components/ui/icon-button";
 import { useToast } from "@/components/ui/toast-provider";
@@ -24,6 +26,7 @@ import { useRetractCard } from "@/features/sorter/api/use-retract-card";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useWifiSorters } from "@/features/sorter/api/use-wifi-sorters";
 import { CommLog } from "@/features/sorter/components/comm-log";
+import { SorterUpkeepAlerts } from "@/features/sorter/components/sorter-upkeep-alerts";
 import { signalStrengthOf } from "@/features/sorter/lib/signal-strength";
 import { BUSY_PHASES, PHASE_TONES } from "@/lib/constants/sorter";
 import { SPACING } from "@/lib/constants/theme";
@@ -34,6 +37,7 @@ import { errorMessageWithReason } from "@/lib/error-reason";
 export default function SorterScreen() {
   const { t } = useTranslation();
   const sorter = useSorter();
+  const hasSorterTools = useMobileSorterToolsEnabled();
   const retract = useRetractCard();
   const [showLog, setShowLog] = useState(false);
   const busy = (BUSY_PHASES as readonly string[]).includes(sorter.phase);
@@ -141,6 +145,7 @@ export default function SorterScreen() {
           }
         />
       ) : null}
+      <SorterUpkeepAlerts />
       {needsSetup ? (
         <Callout
           tone="warning"
@@ -230,6 +235,13 @@ export default function SorterScreen() {
               onPress={() => router.push("/calibrate")}
             />
             <ListRow icon="rules" title={t("rules.title")} onPress={() => router.push("/rules")} />
+            {hasSorterTools ? (
+              <ListRow
+                icon="printer"
+                title={t("controlCards.openPage")}
+                onPress={() => router.push(CONTROL_CARDS_ROUTE)}
+              />
+            ) : null}
             {sorter.hasWifi || sorter.board === "esp32" ? (
               <ListRow
                 icon="wifi"

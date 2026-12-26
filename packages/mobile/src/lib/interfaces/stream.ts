@@ -11,6 +11,7 @@ export interface AppAlert {
   severity: AnnouncementSeverity;
   message: string;
   link?: string | null;
+  isDismissible?: boolean;
 }
 
 export interface AlertsSheetProps {
