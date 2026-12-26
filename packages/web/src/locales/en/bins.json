@@ -455,6 +455,8 @@
     "nonFoilOption": "Non-foil",
     "marketValueUsd": "Market value (USD)",
     "marketValueEur": "Market value (EUR)",
+    "cardKingdomBuylist": "On Card Kingdom buylist",
+    "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
     "collectorNumber": "Collector number (numeric)",
     "game": "Game",
     "stamp": "Stamp",

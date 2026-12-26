@@ -2213,6 +2213,13 @@
       "when": 1798179188748,
       "tag": "0315_price_rules_basis",
       "breakpoints": true
+    },
+    {
+      "idx": 316,
+      "version": "7",
+      "when": 1798300074796,
+      "tag": "0316_cardkingdom_buylist_qty",
+      "breakpoints": true
     }
   ]
 }

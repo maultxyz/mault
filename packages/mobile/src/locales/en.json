@@ -1868,6 +1868,8 @@
   },
   "rules": {
     "scanRuleFields": {
+      "cardKingdomBuylist": "On Card Kingdom buylist",
+      "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
       "collectionPrintingCopies": "Copies in collection (same printing)",
       "collectionNameCopies": "Copies in collection (same name)",
       "binPrintingCopies": "Copies in bin with same printing",

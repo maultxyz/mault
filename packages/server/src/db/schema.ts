@@ -2931,6 +2931,7 @@ export const cardKingdomPrices = pgTable(
     retail: doublePrecision("retail"),
     retailQty: integer("retail_qty"),
     buylist: doublePrecision("buylist"),
+    buylistQty: integer("buylist_qty"),
     url: text("url"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
