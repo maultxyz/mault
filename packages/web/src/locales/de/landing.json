@@ -173,7 +173,9 @@
   "pricing": {
     "heading": "Einfache, transparente Preise",
     "subtitle": "Dieselbe App in jedem Tarif. Wähle, was zu deiner Art zu sortieren passt, und wechsle jederzeit.",
-    "loadFailed": "Die Tarifdetails konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+    "loadFailed": "Die Tarifdetails konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "retrying": "Wird erneut versucht…",
     "intervals": {
       "label": "Abrechnungszeitraum",
       "month": "Monatlich",

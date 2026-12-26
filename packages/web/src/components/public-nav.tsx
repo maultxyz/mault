@@ -30,7 +30,7 @@ export function PublicNav() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm">
+    <header className="@container sticky top-0 z-20 bg-background/90 backdrop-blur-sm">
       <SkipLink />
       <div
         className={cn(
@@ -39,7 +39,7 @@ export function PublicNav() {
         )}
       >
         <div className="flex items-center gap-6">
-          <BrandMark className="color-primary" />
+          <BrandMark className="color-primary @max-[13rem]:[&>span]:sr-only" />
           <DesktopPublicNavLinks />
         </div>
 
@@ -49,7 +49,10 @@ export function PublicNav() {
             target="_blank"
             rel="noreferrer"
             aria-label={t("publicNav.discordAriaLabel")}
-            className="hidden text-foreground/70 transition-colors hover:text-foreground md:block"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon-lg" }),
+              "hidden md:inline-flex",
+            )}
           >
             <IconBrandDiscord size={18} />
           </a>

@@ -14,6 +14,8 @@
     "heading": "Toutes les différences, côte à côte",
     "subtitle": "Toutes les limites et fonctionnalités, et les offres qui les incluent.",
     "feature": "Fonctionnalité",
+    "groupLinks": "Aller à un groupe de fonctionnalités",
+    "loading": "Chargement du détail des offres…",
     "onlyDifferences": "Afficher seulement les différences",
     "shownCount": "{{shown}} fonctionnalités sur {{total}}",
     "cells": {

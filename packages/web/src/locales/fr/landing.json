@@ -173,7 +173,9 @@
   "pricing": {
     "heading": "Des tarifs simples et transparents",
     "subtitle": "La même application dans chaque offre. Choisissez ce qui correspond à votre façon de trier, et changez à tout moment.",
-    "loadFailed": "Impossible de charger le détail des offres. Actualisez la page pour réessayer.",
+    "loadFailed": "Impossible de charger le détail des offres.",
+    "retry": "Réessayer",
+    "retrying": "Nouvelle tentative…",
     "intervals": {
       "label": "Période de facturation",
       "month": "Mensuel",

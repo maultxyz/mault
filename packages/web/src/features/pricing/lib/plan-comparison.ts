@@ -1,3 +1,4 @@
+import { PRICING_COMPARISON_ID } from "@/lib/constants/pricing";
 import type { PlanComparisonGroupValues, PlanComparisonValue, PublicPricing } from "@/lib/interfaces/plan-pricing";
 import { planLimitValue } from "@/lib/plan-bullets";
 import {
@@ -10,8 +11,10 @@ import {
 function planComparisonValue(
   { planFeature, planLimit }: PlanComparisonRow,
   plan: PublicPlanKey,
-  { plans, maxConnectedSorters }: PublicPricing,
+  pricing: PublicPricing | null,
 ): PlanComparisonValue {
+  if (!pricing) return "loading";
+  const { plans, maxConnectedSorters } = pricing;
   if (planFeature) return plans[plan].features[planFeature];
   if (!planLimit) return true;
   const limit = planLimitValue(plans[plan], planLimit, maxConnectedSorters);
@@ -20,11 +23,11 @@ function planComparisonValue(
 }
 
 export function planComparisonGroups(
-  pricing: PublicPricing,
+  pricing: PublicPricing | null,
   visiblePlans: readonly PublicPlanKey[],
 ): PlanComparisonGroupValues[] {
   const hiddenRows =
-    pricing.unreleasedComparisonRows ?? unreleasedPlanComparisonRows(() => false);
+    pricing?.unreleasedComparisonRows ?? unreleasedPlanComparisonRows(() => false);
   return PLAN_COMPARISON_GROUPS.map((group) => ({
     key: group.key,
     rows: group.rows
@@ -46,4 +49,8 @@ export function onlyDifferentRows(
 
 export function comparisonRowCount(groups: readonly PlanComparisonGroupValues[]): number {
   return groups.reduce((count, group) => count + group.rows.length, 0);
+}
+
+export function comparisonGroupId(groupKey: string): string {
+  return `${PRICING_COMPARISON_ID}-${groupKey}`;
 }

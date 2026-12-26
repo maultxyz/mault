@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 
 export default function FeatureGuidesPage() {
   const { t } = useTranslation("features");
-  const pricingState = usePublicPricing();
+  const { pricingState } = usePublicPricing();
   const activeGuideKey = useActiveSectionId(
     FEATURE_GUIDE_KEYS,
     FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX,

@@ -1,9 +1,11 @@
 import type { PlanComparisonCellProps } from "@/lib/interfaces/plan-pricing";
+import { Skeleton } from "@/components/ui/skeleton";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function PlanComparisonCell({ value }: PlanComparisonCellProps) {
   const { t, i18n } = useTranslation("pricing");
+  if (value === "loading") return <Skeleton className="my-0.5 h-4 w-6" />;
   if (value === "unlimited") return t("comparison.cells.unlimited");
   if (typeof value === "number") return value.toLocaleString(i18n.language);
   return value ? (

@@ -1,7 +1,10 @@
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { PlanComparisonCell } from "@/features/pricing/components/plan-comparison-cell";
+import { PricingGroupLinks } from "@/features/pricing/components/pricing-group-links";
 import {
+  comparisonGroupId,
   comparisonRowCount,
   onlyDifferentRows,
   planComparisonGroups,
@@ -24,12 +27,13 @@ export function PricingComparison({ pricing, interval }: PricingComparisonProps)
   const { t: tLanding } = useTranslation("landing");
   const [showsOnlyDifferences, setShowsOnlyDifferences] = useState(false);
   const { visiblePlans, highlightedPlan } = pricingPlansView(pricing);
-  useScrollToHash({ highlightTarget: false });
+  useScrollToHash({ highlightTarget: false, isReady: pricing !== null });
   const allGroups = planComparisonGroups(pricing, visiblePlans);
   const groups = showsOnlyDifferences ? onlyDifferentRows(allGroups) : allGroups;
   const gridClass = cn("grid", PRICING_COMPARISON_GRID_CLASS[visiblePlans.length]);
 
   const priceLabel = (plan: PublicPlanKey) => {
+    if (!pricing) return <Skeleton className="my-0.5 h-4 w-12" />;
     if (plan === "free") return tLanding("pricing.plans.free.price");
     const { price, isYearly } = shownPlanPrice(pricing.planPrices?.[plan] ?? null, interval);
     if (!price) return "-";
@@ -40,17 +44,19 @@ export function PricingComparison({ pricing, interval }: PricingComparisonProps)
 
   const planCellClass = (plan: PublicPlanKey) =>
     cn(
-      "flex items-center justify-center px-2 py-3 text-center text-sm sm:px-3",
+      "flex flex-wrap items-center justify-between gap-x-3 px-3 py-3 text-sm @2xs:justify-center @2xs:px-2 @2xs:text-center @2xl:px-3",
       plan === highlightedPlan && "bg-primary/5",
     );
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <PricingGroupLinks groupKeys={groups.map(({ key }) => key)} />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex items-center gap-2">
           <Switch
             id={PRICING_ONLY_DIFFERENCES_SWITCH_ID}
             checked={showsOnlyDifferences}
+            disabled={!pricing}
             onCheckedChange={setShowsOnlyDifferences}
           />
           <Label htmlFor={PRICING_ONLY_DIFFERENCES_SWITCH_ID}>
@@ -58,78 +64,92 @@ export function PricingComparison({ pricing, interval }: PricingComparisonProps)
           </Label>
         </div>
         <p role="status" className="text-sm text-foreground/70 tabular-nums">
-          {t("comparison.shownCount", {
-            shown: comparisonRowCount(groups),
-            total: comparisonRowCount(allGroups),
-          })}
+          {pricing
+            ? t("comparison.shownCount", {
+                shown: comparisonRowCount(groups),
+                total: comparisonRowCount(allGroups),
+              })
+            : t("comparison.loading")}
         </p>
       </div>
-      <div role="table" aria-label={t("comparison.heading")} className="mt-4 rounded-lg border">
+      <div className="@container mt-4">
         <div
-          role="rowgroup"
-          className="sticky top-14 z-10 rounded-t-lg border-b bg-background/95 backdrop-blur-sm"
+          role="table"
+          aria-label={t("comparison.heading")}
+          aria-busy={!pricing}
+          className="rounded-lg border"
         >
-          <div role="row" className={gridClass}>
-            <div
-              role="columnheader"
-              className="flex items-end px-3 py-3 text-sm font-medium text-foreground/70 max-md:sr-only"
-            >
-              {t("comparison.feature")}
-            </div>
-            {visiblePlans.map((plan) => (
-              <div
-                key={plan}
-                role="columnheader"
-                className={cn(planCellClass(plan), "flex-col gap-0.5")}
-              >
-                <span className="font-heading text-sm font-semibold sm:text-base">
-                  {tLanding(`pricing.plans.${plan}.name`)}
-                </span>
-                <span className="text-sm text-foreground/70">{priceLabel(plan)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        {groups.map((group) => (
           <div
-            key={group.key}
             role="rowgroup"
-            className="last:[&>[role=row]:last-child]:border-b-0"
+            className="sticky top-14 z-10 rounded-t-lg border-b bg-background/95 backdrop-blur-sm @max-2xs:sr-only"
           >
-            <div role="row" className="border-b bg-foreground/6">
+            <div role="row" className={gridClass}>
               <div
-                role="rowheader"
-                className="px-3 py-2.5 font-heading text-sm font-semibold"
+                role="columnheader"
+                className="flex items-end px-3 py-3 text-sm font-medium text-foreground/70 @max-2xl:sr-only"
               >
-                {t(`comparison.groups.${group.key}`)}
+                {t("comparison.feature")}
               </div>
+              {visiblePlans.map((plan) => (
+                <div
+                  key={plan}
+                  role="columnheader"
+                  className={cn(planCellClass(plan), "flex-col gap-0.5")}
+                >
+                  <span className="font-heading text-sm font-semibold @2xl:text-base">
+                    {tLanding(`pricing.plans.${plan}.name`)}
+                  </span>
+                  <div className="text-xs text-foreground/70 @sm:text-sm">{priceLabel(plan)}</div>
+                </div>
+              ))}
             </div>
-            {group.rows.map((row) => (
-              <div key={row.key} role="row" className={cn(gridClass, "border-b")}>
+          </div>
+          {groups.map((group) => (
+            <div
+              key={group.key}
+              role="rowgroup"
+              id={comparisonGroupId(group.key)}
+              className="scroll-mt-14 last:[&>[role=row]:last-child]:border-b-0 @2xs:scroll-mt-31"
+            >
+              <div role="row" className="border-b bg-foreground/6">
                 <div
                   role="rowheader"
-                  className="px-3 py-3 text-sm max-md:col-span-full max-md:pb-0"
+                  aria-colspan={visiblePlans.length + 1}
+                  className="px-3 py-2.5 font-heading text-sm font-semibold"
                 >
-                  <span className="block font-medium">
-                    {t(`comparison.rows.${row.key}.title`)}
-                  </span>
-                  <span className="mt-0.5 block max-w-2xl text-foreground/70">
-                    {t(`comparison.rows.${row.key}.description`)}
-                  </span>
+                  {t(`comparison.groups.${group.key}`)}
                 </div>
-                {row.values.map((value, index) => (
-                  <div
-                    key={visiblePlans[index]}
-                    role="cell"
-                    className={planCellClass(visiblePlans[index])}
-                  >
-                    <PlanComparisonCell value={value} />
-                  </div>
-                ))}
               </div>
-            ))}
-          </div>
-        ))}
+              {group.rows.map((row) => (
+                <div key={row.key} role="row" className={cn(gridClass, "border-b")}>
+                  <div
+                    role="rowheader"
+                    className="px-3 py-3 text-sm wrap-break-word hyphens-auto @max-2xl:col-span-full @max-2xl:pb-0"
+                  >
+                    <span className="block font-medium">
+                      {t(`comparison.rows.${row.key}.title`)}
+                    </span>
+                    <span className="mt-0.5 block max-w-2xl text-foreground/70">
+                      {t(`comparison.rows.${row.key}.description`)}
+                    </span>
+                  </div>
+                  {row.values.map((value, index) => (
+                    <div
+                      key={visiblePlans[index]}
+                      role="cell"
+                      className={planCellClass(visiblePlans[index])}
+                    >
+                      <span aria-hidden className="text-foreground/70 @2xs:hidden">
+                        {tLanding(`pricing.plans.${visiblePlans[index]}.name`)}
+                      </span>
+                      <PlanComparisonCell value={value} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </>
   );

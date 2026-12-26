@@ -57,6 +57,13 @@ describe("public navigation", () => {
       [...screen.getByRole("button", { name: `publicNav.groups.${group}` }).classList];
     expect(classesOf("software")).toEqual(expect.arrayContaining(activeClasses));
     expect(classesOf("hardware")).not.toContain("font-semibold");
+    const isCurrentGroup = (group: string) =>
+      screen
+        .getByRole("button", { name: `publicNav.groups.${group}` })
+        .getAttribute("aria-current");
+    expect(isCurrentGroup("software")).toBe("true");
+    expect(isCurrentGroup("hardware")).toBeNull();
+    expect(screen.getAllByRole("list")[0].hasAttribute("aria-orientation")).toBe(false);
   });
 
   it("highlights the current page in the phone menu", () => {

@@ -14,6 +14,8 @@
     "heading": "Jeder Unterschied auf einen Blick",
     "subtitle": "Alle Limits und Funktionen und welche Tarife sie enthalten.",
     "feature": "Funktion",
+    "groupLinks": "Zu einer Funktionsgruppe springen",
+    "loading": "Tarifdetails werden geladen…",
     "onlyDifferences": "Nur Unterschiede zeigen",
     "shownCount": "{{shown}} von {{total}} Funktionen",
     "cells": {

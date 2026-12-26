@@ -3,13 +3,15 @@ import {
   GUIDE_ANCHOR_HIGHLIGHT_MS,
   GUIDE_ANCHOR_SCROLL_MAX_FRAMES,
 } from "@/lib/constants/guide";
+import { prefersReducedMotion } from "@/lib/motion";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export function useScrollToHash({ highlightTarget = true } = {}) {
+export function useScrollToHash({ highlightTarget = true, isReady = true } = {}) {
   const { hash } = useLocation();
 
   useEffect(() => {
+    if (!isReady) return;
     const id = decodeURIComponent(hash.slice(1));
     if (!id) return;
 
@@ -26,7 +28,10 @@ export function useScrollToHash({ highlightTarget = true } = {}) {
         }
         return;
       }
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
       if (!highlightTarget) return;
       highlighted = el;
       el.classList.add(...GUIDE_ANCHOR_HIGHLIGHT_CLASSES);
@@ -41,5 +46,5 @@ export function useScrollToHash({ highlightTarget = true } = {}) {
       clearTimeout(timeout);
       highlighted?.classList.remove(...GUIDE_ANCHOR_HIGHLIGHT_CLASSES);
     };
-  }, [hash, highlightTarget]);
+  }, [hash, highlightTarget, isReady]);
 }

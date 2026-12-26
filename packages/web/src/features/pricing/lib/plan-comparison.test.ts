@@ -83,6 +83,16 @@ describe("plan comparison list", () => {
     expect(different.flatMap((group) => group.rows).every((row) => row.isDifferent)).toBe(true);
   });
 
+  it("lists only released features while plan details load", () => {
+    const rows = planComparisonGroups(null, PUBLIC_PLAN_KEYS).flatMap((group) => group.rows);
+    const unreleasedRows = unreleasedPlanComparisonRows(() => false);
+    expect(unreleasedRows).toContain("manapoolSync");
+    expect(rows.map(({ key }) => key)).toEqual(
+      ROWS.map(({ key }) => key).filter((key) => !unreleasedRows.includes(key)),
+    );
+    expect(rows.every((row) => row.values.every((value) => value === "loading"))).toBe(true);
+  });
+
   it("hides a feature until every flag it needs is on for everyone", () => {
     expect(unreleasedPlanComparisonRows(() => true)).toEqual([]);
     const withoutManaPool = unreleasedPlanComparisonRows((flag) => flag !== "manapoolSync");

@@ -36,11 +36,9 @@ export const PRICING_COMPARISON_PATH = `${MARKETING_PAGE_PATHS.pricing}#${PRICIN
 export const PRICING_ONLY_DIFFERENCES_SWITCH_ID = "pricing-only-differences";
 
 export const PRICING_COMPARISON_GRID_CLASS: Record<number, string> = {
-  1: "grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(4.5rem,9rem)]",
-  2: "grid-cols-2 md:grid-cols-[minmax(0,1fr)_repeat(2,minmax(4.5rem,9rem))]",
-  3: "grid-cols-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(4.5rem,9rem))]",
+  1: "grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_minmax(4.5rem,9rem)]",
+  2: "grid-cols-1 @2xs:grid-cols-2 @2xl:grid-cols-[minmax(0,1fr)_repeat(2,minmax(4.5rem,9rem))]",
+  3: "grid-cols-1 @2xs:grid-cols-3 @2xl:grid-cols-[minmax(0,1fr)_repeat(3,minmax(4.5rem,9rem))]",
 };
 
 export const PRICING_SKELETON_BULLET_COUNT = 6;
-
-export const PRICING_SKELETON_TABLE_ROW_COUNT = 8;

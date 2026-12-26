@@ -14,6 +14,8 @@
     "heading": "Every difference, side by side",
     "subtitle": "All limits and features, and which plans include them.",
     "feature": "Feature",
+    "groupLinks": "Jump to a feature group",
+    "loading": "Loading plan details…",
     "onlyDifferences": "Only show differences",
     "shownCount": "Showing {{shown}} of {{total}} features",
     "cells": {

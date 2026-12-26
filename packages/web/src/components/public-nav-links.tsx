@@ -19,7 +19,7 @@ import type {
   PublicNavLinksProps,
   PublicNavMenuLinkProps,
 } from "@/lib/interfaces/nav";
-import { isPublicNavLinkActive } from "@/lib/public-nav";
+import { isPublicNavGroupActive, isPublicNavLinkActive } from "@/lib/public-nav";
 import { cn } from "@/lib/utils";
 import { IconExternalLink } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -118,10 +118,10 @@ export function DesktopPublicNavLinks() {
             ) : (
               <>
                 <NavigationMenuTrigger
+                  aria-current={isPublicNavGroupActive(entry.links, pathname) ? true : undefined}
                   className={cn(
                     PUBLIC_NAV_MENU_TRIGGER_CLASS,
-                    entry.links.some((link) => isPublicNavLinkActive(link, pathname)) &&
-                      PUBLIC_NAV_ACTIVE_CLASS,
+                    isPublicNavGroupActive(entry.links, pathname) && PUBLIC_NAV_ACTIVE_CLASS,
                   )}
                 >
                   {t(`publicNav.groups.${entry.key}`)}

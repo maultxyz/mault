@@ -19,8 +19,18 @@ export interface PublicPricing {
 
 export type PublicPricingState =
   | { status: "loading" }
-  | { status: "failed" }
+  | { status: "failed"; isRetrying: boolean }
   | { status: "loaded"; pricing: PublicPricing };
+
+export interface PublicPricingRequest {
+  pricingState: PublicPricingState;
+  retry: () => void;
+}
+
+export interface PricingLoadErrorProps {
+  isRetrying: boolean;
+  onRetry: () => void;
+}
 
 export interface PricingPlansProps {
   pricing: PublicPricing;
@@ -54,7 +64,7 @@ export interface PricingPlansView {
   hasYearlyPrices: boolean;
 }
 
-export type PlanComparisonValue = boolean | number | "unlimited";
+export type PlanComparisonValue = boolean | number | "unlimited" | "loading";
 
 export interface PlanComparisonRowValues {
   key: string;
@@ -67,8 +77,12 @@ export interface PlanComparisonGroupValues {
   rows: PlanComparisonRowValues[];
 }
 
+export interface PricingGroupLinksProps {
+  groupKeys: readonly string[];
+}
+
 export interface PricingComparisonProps {
-  pricing: PublicPricing;
+  pricing: PublicPricing | null;
   interval: BillingInterval;
 }
 

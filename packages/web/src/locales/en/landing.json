@@ -173,7 +173,9 @@
   "pricing": {
     "heading": "Simple, transparent pricing",
     "subtitle": "The same app on every plan. Pick what fits how you sort, and change it any time.",
-    "loadFailed": "Plan details couldn't load. Refresh the page to try again.",
+    "loadFailed": "Plan details couldn't load.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
     "intervals": {
       "label": "Billing period",
       "month": "Monthly",
