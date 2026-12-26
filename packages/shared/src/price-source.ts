@@ -14,6 +14,7 @@ import type {
   CardPricesAtScan,
   CardStampPrices,
   PlayingCard,
+  PlayingCardCardKingdomPrice,
   PlayingCardPriceRange,
 } from "./interfaces/card.interface";
 import type {
@@ -214,6 +215,14 @@ function exactFinishPrice(
   if (finishPrice != null) return finishPrice;
   if (!mainPriceAppliesToFinish(card, finish)) return null;
   return card[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
+}
+
+export function cardKingdomPriceRecordFor(
+  card: CardFoilTypeCoverage & Partial<Pick<PlayingCard, "cardKingdomPrice" | "cardKingdomPriceFoil">>,
+  finish: boolean | CardFinish | null | undefined,
+): PlayingCardCardKingdomPrice | null {
+  if (!mainPriceAppliesToFinish(card, finish)) return null;
+  return (toCardFinish(finish).isFoil ? card.cardKingdomPriceFoil : card.cardKingdomPrice) ?? null;
 }
 
 export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardRegularAndFoilPrices {

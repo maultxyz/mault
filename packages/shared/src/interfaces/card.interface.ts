@@ -27,6 +27,7 @@ export interface PlayingCardCardKingdomPrice {
   productId?: number;
   retail: number | null;
   buylist: number | null;
+  isBuying?: boolean;
   inStock: number | null;
   url: string | null;
 }

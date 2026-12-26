@@ -16,11 +16,12 @@ export function cardKingdomNumber(number: string): string {
     .replace(/^0+(?=.)/, "");
 }
 
-function toPrice(row: CardKingdomPriceRow): PlayingCardCardKingdomPrice {
+export function toCardKingdomPrice(row: CardKingdomPriceRow): PlayingCardCardKingdomPrice {
   return {
     productId: row.productId,
     retail: row.retail,
     buylist: row.buylist,
+    isBuying: row.buylistQty == null ? undefined : row.buylist != null && row.buylistQty > 0,
     inStock: row.retailQty,
     url: row.url,
   };
@@ -79,8 +80,8 @@ export async function applyCardKingdomPrices<T extends PlayingCard>(
       ...card,
       priceCardKingdom: regular?.retail ?? null,
       priceCardKingdomFoil: foil?.retail ?? null,
-      cardKingdomPrice: regular ? toPrice(regular) : card.cardKingdomPrice,
-      cardKingdomPriceFoil: foil ? toPrice(foil) : card.cardKingdomPriceFoil,
+      cardKingdomPrice: regular ? toCardKingdomPrice(regular) : card.cardKingdomPrice,
+      cardKingdomPriceFoil: foil ? toCardKingdomPrice(foil) : card.cardKingdomPriceFoil,
     };
   });
 }
