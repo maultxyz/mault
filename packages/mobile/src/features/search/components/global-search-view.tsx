@@ -38,7 +38,7 @@ import { Button } from "@/components/ui/button";
 import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
 import { subscribeToGlobalSearchRequests, takeRequestedGlobalSearch } from "@/features/search/lib/global-search-requests";
 import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
-import type { AddCardTargetRouteParams, GlobalSearchViewProps } from "@/lib/interfaces/search";
+import type { AddCardTargetRouteParams, GlobalSearchViewProps, RecentSearch } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
@@ -73,7 +73,6 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
     return subscribeToGlobalSearchRequests(applyRequestedSearch);
   }, [isSearchTab, searchViewKey]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
-  const rememberSearch = () => setRecentSearches(rememberRecentSearch(search));
   const clearRecentSearches = () => {
     forgetRecentSearches();
     setRecentSearches([]);
@@ -88,6 +87,16 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const [requestedGameKey, setRequestedGameKey] = useState<string | null | undefined>(undefined);
   const { catalogGames: availableGames } = useCatalogGames();
   const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey, scanTargetCollection?.game?.key);
+  const rememberSearch = () =>
+    setRecentSearches(rememberRecentSearch(search, availableGames.length > 0 ? selectedGameKey : requestedGameKey));
+  const searchAgain = ({ query: recentQuery, gameKey }: RecentSearch) => {
+    setSearch(recentQuery);
+    if (gameKey !== undefined) setRequestedGameKey(gameKey);
+  };
+  const recentSearchGameName = ({ gameKey }: RecentSearch) =>
+    gameKey === undefined || availableGames.length <= 1
+      ? undefined
+      : (availableGames.find((game) => game.gameKey === gameKey)?.gameName ?? t("search.allGames"));
   const catalogGames = useMemo(
     () => globalSearchGamesFor(availableGames, selectedGameKey),
     [availableGames, selectedGameKey],
@@ -220,11 +229,12 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
           <ListGroup>
             {recentSearches.map((recentSearch) => (
               <ListRow
-                key={recentSearch}
+                key={`${recentSearch.gameKey}-${recentSearch.query}`}
                 icon="clock"
-                title={recentSearch}
+                title={recentSearch.query}
+                subtitle={recentSearchGameName(recentSearch)}
                 accessibilityHint={t("search.recent.searchAgain")}
-                onPress={() => setSearch(recentSearch)}
+                onPress={() => searchAgain(recentSearch)}
               />
             ))}
           </ListGroup>
