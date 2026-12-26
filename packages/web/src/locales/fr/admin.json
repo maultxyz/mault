@@ -1059,6 +1059,10 @@
       "days_other": "{{count}} jours"
     },
     "flags": {
+      "tradeScanning": {
+        "name": "Scanner les deux côtés d'un échange",
+        "description": "En enregistrant un échange en personne, on peut scanner avec la caméra les cartes données et reçues, et une collection est proposée pour les cartes reçues (ordinateur, web mobile et app Expo)."
+      },
       "documentScannerSpeedups": {
         "name": "Scanner de documents plus rapide",
         "description": "Reconnaît une carte du scanner de documents pendant qu'elle tombe dans le trieur, ne numérise que la face à 200 DPI dans une bande plus étroite apprise des cartes précédentes, lit chaque page une seule fois et numérise la carte suivante à l'avance sans trieur (web sur ordinateur et application)."

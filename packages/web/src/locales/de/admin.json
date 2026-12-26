@@ -1059,6 +1059,10 @@
       "days_other": "{{count}} Tagen"
     },
     "flags": {
+      "tradeScanning": {
+        "name": "Beide Seiten eines Tauschs scannen",
+        "description": "Beim Erfassen eines Tauschs vor Ort lassen sich gegebene und erhaltene Karten mit der Kamera scannen, und für erhaltene Karten wird eine Sammlung vorgeschlagen (Desktop, mobiles Web und Expo-App)."
+      },
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
         "description": "Erkennt eine Karte vom Dokumentenscanner, während sie in den Sortierer fällt, scannt nur die Vorderseite mit 200 DPI in einem schmaleren Streifen, der aus früheren Karten gelernt wird, liest jede Seite nur einmal und holt ohne Sortierer die nächste Karte vorab (Desktop-Web und App)."

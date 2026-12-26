@@ -4,6 +4,7 @@ import type {
   OrgPricing,
   PlayingCard,
 } from "@magic-vault/shared";
+import type { OwnedCardSearchRow } from "./owned-card-search";
 import type { TradeOfferResponse } from "./trade-offers";
 
 export interface InPersonTradeCollection {
@@ -31,9 +32,15 @@ export type RecordInPersonTradeResult =
   | { status: "given-not-found" }
   | { status: "received-not-found" };
 
-export type ReceivedTradeCard = InPersonTradeQuoteRequest["received"][number] & {
-  lang?: string;
-};
+export type ReceivedTradeCard = InPersonTradeQuoteRequest["received"][number];
+
+export interface InPersonTradeGivenCopyRow extends OwnedCardSearchRow {
+  condition: string;
+  foil_type: string | null;
+  stamp: string | null;
+  language: string | null;
+  copy_count: number;
+}
 
 export interface InsertReceivedTradeCardsInput {
   orgId: string;
