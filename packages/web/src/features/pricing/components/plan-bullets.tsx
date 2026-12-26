@@ -1,15 +1,17 @@
-import { PRICING_COMPARISON_ID } from "@/lib/constants/pricing";
-import type { PlanBulletsProps } from "@/lib/interfaces/landing";
+import { PRICING_COMPARISON_PATH } from "@/lib/constants/pricing";
+import type { PlanBulletsProps } from "@/lib/interfaces/plan-pricing";
 import { planHighlightBullets } from "@/lib/plan-bullets";
 import { cn } from "@/lib/utils";
 import { IconCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function PlanBullets({
   settings,
   maxConnectedSorters,
   unreleasedPlanKeys,
   emphasized = false,
+  linksToComparison = false,
 }: PlanBulletsProps) {
   const { t } = useTranslation("landing");
   const bullets = planHighlightBullets(
@@ -35,12 +37,14 @@ export function PlanBullets({
           </li>
         ))}
       </ul>
-      <a
-        href={`#${PRICING_COMPARISON_ID}`}
-        className="mt-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
-      >
-        {t("pricing.compare.seeAll")}
-      </a>
+      {linksToComparison && (
+        <Link
+          to={PRICING_COMPARISON_PATH}
+          className="mt-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t("pricing.compareAll")}
+        </Link>
+      )}
     </div>
   );
 }

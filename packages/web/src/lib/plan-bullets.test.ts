@@ -13,22 +13,16 @@ describe("landing pricing copy", () => {
     const pricing = landing.pricing as {
       features: Record<string, string>;
       limits: Record<string, Record<string, string>>;
-      compare: {
-        features: Record<string, string>;
-        limits: Record<string, string>;
-      };
     };
 
     it(`describes every plan feature in ${locale}`, () => {
       for (const key of PLAN_FEATURE_KEYS) {
         expect(pricing.features[key], key).toBeTruthy();
-        expect(pricing.compare.features[key], key).toBeTruthy();
       }
     });
 
     it(`describes every plan limit in ${locale}`, () => {
       for (const key of PLAN_LIMIT_KEYS) {
-        expect(pricing.compare.limits[key], key).toBeTruthy();
         for (const form of LIMIT_BULLET_FORMS) {
           expect(pricing.limits[key]?.[form], `${key}.${form}`).toBeTruthy();
         }

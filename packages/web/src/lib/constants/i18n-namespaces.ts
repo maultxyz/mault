@@ -18,6 +18,7 @@ export const ROUTE_LOADED_NAMESPACES: readonly string[] = [
   "matchValidations",
   "notifications",
   "org-profile",
+  "pricing",
   "selfhost",
   "sounds",
   "stats",

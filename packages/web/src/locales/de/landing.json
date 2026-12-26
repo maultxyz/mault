@@ -172,16 +172,12 @@
   },
   "pricing": {
     "heading": "Einfache, transparente Preise",
-    "subtitle": "Dieselbe App in jedem Tarif. Vergleiche unten die Limits und Funktionen und wähle, was zu deiner Art zu sortieren passt.",
+    "subtitle": "Dieselbe App in jedem Tarif. Wähle, was zu deiner Art zu sortieren passt, und wechsle jederzeit.",
     "loadFailed": "Die Tarifdetails konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
     "intervals": {
       "label": "Abrechnungszeitraum",
       "month": "Monatlich",
       "year": "Jährlich"
-    },
-    "shared": {
-      "games": "Jedes unterstützte Sammelkartenspiel",
-      "notifications": "Discord-Scan-Benachrichtigungen"
     },
     "perMonth": "/Monat",
     "perYear": "/Jahr",
@@ -260,46 +256,7 @@
       "fullResolutionScanPhotos": "Scanfotos in voller Auflösung: speichere das Foto jeder Karte in der vollen Auflösung der Kamera, bereit für Angebotsfotos",
       "customCsvExports": "Eigene CSV-Exporte: Stelle Exportvorlagen mit genau den Spalten, der Reihenfolge und den Überschriften zusammen, die deine Tabelle oder dein Shop braucht"
     },
-    "compare": {
-      "heading": "Alle Funktionen im Vergleich",
-      "subtitle": "Alles, was jeder Tarif enthält, nebeneinander.",
-      "feature": "Funktion",
-      "seeAll": "Alle Funktionen vergleichen",
-      "groups": {
-        "limits": "Limits",
-        "features": "Funktionen",
-        "included": "In jedem Tarif enthalten"
-      },
-      "cells": {
-        "unlimited": "Unbegrenzt",
-        "included": "Enthalten",
-        "notIncluded": "Nicht enthalten"
-      },
-      "limits": {
-        "dailyScans": "Kartenscans pro Tag",
-        "organizations": "Organisationen, denen du beitreten kannst",
-        "membersPerOrg": "Mitglieder pro Organisation",
-        "connectedSorters": "Gleichzeitig verbundene Sortierer",
-        "soundRules": "Soundregeln",
-        "ledRules": "Lichtregeln",
-        "notificationRules": "Discord-Benachrichtigungsregeln",
-        "collections": "Sammlungen"
-      },
-      "features": {
-        "chaosSort": "Chaos-Sortierung",
-        "orderSort": "RI-Sortierung",
-        "repacks": "Repacks erstellen",
-        "customSounds": "Eigene Sounds",
-        "fleetHealth": "Flottenzustand",
-        "storage": "Lagerorte",
-        "apiAccess": "API-Zugriff und Webhooks",
-        "businessTools": "An- und Verkauf",
-        "reviewAutoCheck": "Automatische Prüfung",
-        "longShareLinks": "Ansichtslinks bis 30 Tage",
-        "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
-        "customCsvExports": "Eigene CSV-Exporte"
-      }
-    }
+    "compareAll": "Alle Funktionen vergleichen"
   },
   "cta": {
     "heading": "Lass uns deine Karten sortieren.",

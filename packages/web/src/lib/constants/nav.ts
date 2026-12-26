@@ -1,5 +1,6 @@
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
+import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { SELF_HOST_PATH } from "@/lib/constants/self-host";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { ORDERS_PATH } from "@/lib/constants/business";
@@ -104,7 +105,7 @@ export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
 export const MOBILE_NAV_HIDDEN_PATTERN = /^\/app\/collections\/[^/]+\/camera\/?$/;
 export const MOBILE_IMMERSIVE_PATTERN = /^\/app\/scan\/?$/;
 export const PUBLIC_PATH_REDIRECTS: Record<string, string> = {
-  "/pricing": IS_HOSTED_INSTANCE ? "/#pricing" : "/",
+  ...(IS_HOSTED_INSTANCE ? {} : { [MARKETING_PAGE_PATHS.pricing]: "/" }),
   "/sign-in": "/auth/sign-in",
   "/signin": "/auth/sign-in",
   "/login": "/auth/sign-in",
@@ -116,16 +117,17 @@ export const PUBLIC_PATH_REDIRECTS: Record<string, string> = {
 export const MOBILE_IMMERSIVE_PANEL_CLASS = "bg-black dark:bg-black";
 
 export const PUBLIC_NAV_MENU_TRIGGER_CLASS =
-  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-[active=true]:font-semibold data-[active=true]:text-foreground";
+  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-active:bg-foreground/6 data-active:font-semibold data-active:text-foreground";
 export const PUBLIC_NAV_MENU_LINK_CLASS =
-  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-[active=true]:bg-foreground/6 data-[active=true]:font-semibold data-[active=true]:text-foreground";
+  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-active:bg-foreground/6 data-active:font-semibold data-active:text-foreground";
+export const PUBLIC_NAV_ACTIVE_CLASS = "bg-foreground/6 font-semibold text-foreground";
 export const PUBLIC_NAV_DRAWER_LINK_CLASS =
   "rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-foreground/6 hover:text-foreground";
 
 export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
   { kind: "link", key: "features", to: "/features" },
   { kind: "link", key: "build", to: "/build" },
-  { kind: "link", key: "pricing", to: "/#pricing", isHostedOnly: true },
+  { kind: "link", key: "pricing", to: MARKETING_PAGE_PATHS.pricing, isHostedOnly: true },
   {
     kind: "group",
     key: "hardware",

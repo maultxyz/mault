@@ -1,47 +1,4 @@
 import type { ComponentType, ReactNode } from "react";
-import type {
-  BillingInterval,
-  PaidPlanPrices,
-  PlanConfig,
-  PlanIntervalPrices,
-  PlanFeatureOrLimitKey,
-  PlanKey,
-  PlanSettings,
-  PublicPlanKey,
-} from "@magic-vault/shared";
-
-export interface PublicPricing {
-  planPrices: PaidPlanPrices | null;
-  plans: PlanConfig;
-  maxConnectedSorters: number;
-  unreleasedPlanKeys: PlanFeatureOrLimitKey[];
-}
-
-export type PublicPricingState =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "loaded"; pricing: PublicPricing };
-
-export interface LandingPricingPlansProps {
-  pricing: PublicPricing;
-}
-
-export interface PlanBulletsProps {
-  settings: PlanSettings;
-  maxConnectedSorters: number;
-  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
-  emphasized?: boolean;
-}
-
-export interface PricingPlanCardProps {
-  plan: PlanKey;
-  settings: PlanSettings;
-  maxConnectedSorters: number;
-  prices: PlanIntervalPrices | null;
-  interval: BillingInterval;
-  emphasized: boolean;
-  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
-}
 
 export interface DemoCard {
   id: string;
@@ -101,27 +58,6 @@ export interface FeatureSpotlightPanelProps {
 
 export interface FeatureSpotlightStageProps {
   children: ReactNode;
-}
-
-export interface PricingComparisonRow {
-  key: string;
-  label: string;
-  cells: ReactNode[];
-}
-
-export interface PricingComparisonGroup {
-  key: "limits" | "features" | "included";
-  rows: PricingComparisonRow[];
-}
-
-export interface PricingComparisonProps {
-  plans: readonly PublicPlanKey[];
-  configs: PlanConfig;
-  maxConnectedSorters: number;
-  highlightedPlan: PlanKey;
-  planPrices: PaidPlanPrices | null;
-  interval: BillingInterval;
-  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
 }
 
 export interface DraggableMarqueeOptions {

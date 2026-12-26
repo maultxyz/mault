@@ -172,16 +172,12 @@
   },
   "pricing": {
     "heading": "Simple, transparent pricing",
-    "subtitle": "The same app on every plan. Compare the limits and features below and pick what fits how you sort.",
+    "subtitle": "The same app on every plan. Pick what fits how you sort, and change it any time.",
     "loadFailed": "Plan details couldn't load. Refresh the page to try again.",
     "intervals": {
       "label": "Billing period",
       "month": "Monthly",
       "year": "Yearly"
-    },
-    "shared": {
-      "games": "Every supported card game",
-      "notifications": "Discord scan notifications"
     },
     "perMonth": "/month",
     "perYear": "/year",
@@ -260,46 +256,7 @@
       "fullResolutionScanPhotos": "Full-resolution scan photos: save each card's photo at the camera's full resolution, ready for listing photos",
       "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs"
     },
-    "compare": {
-      "heading": "Compare every feature",
-      "subtitle": "Everything each plan includes, side by side.",
-      "feature": "Feature",
-      "seeAll": "Compare all features",
-      "groups": {
-        "limits": "Limits",
-        "features": "Features",
-        "included": "Included in every plan"
-      },
-      "cells": {
-        "unlimited": "Unlimited",
-        "included": "Included",
-        "notIncluded": "Not included"
-      },
-      "limits": {
-        "dailyScans": "Card scans per day",
-        "organizations": "Organizations you can join",
-        "membersPerOrg": "Members per organization",
-        "connectedSorters": "Sorters connected at once",
-        "soundRules": "Sound rules",
-        "ledRules": "Light rules",
-        "notificationRules": "Discord notification rules",
-        "collections": "Collections"
-      },
-      "features": {
-        "chaosSort": "Chaos sort",
-        "orderSort": "RI order sort",
-        "repacks": "Build repacks",
-        "customSounds": "Custom sounds",
-        "fleetHealth": "Fleet health",
-        "storage": "Storage locations",
-        "apiAccess": "API access and webhooks",
-        "businessTools": "Buy and sell",
-        "reviewAutoCheck": "Review auto-check",
-        "longShareLinks": "View links up to 30 days",
-        "fullResolutionScanPhotos": "Full-resolution scan photos",
-        "customCsvExports": "Custom CSV exports"
-      }
-    }
+    "compareAll": "Compare all features"
   },
   "cta": {
     "heading": "Let's get your cards sorted.",

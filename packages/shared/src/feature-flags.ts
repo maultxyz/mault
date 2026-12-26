@@ -1,3 +1,4 @@
+import { PLAN_COMPARISON_GROUPS } from "./constants/plan-comparison.constant";
 import { FEATURE_FLAG_KEYS } from "./constants/feature-flags.constant";
 import { PLAN_KEY_RELEASE_FLAGS } from "./constants/plans.constant";
 import type {
@@ -45,4 +46,18 @@ export function unreleasedPlanKeys(
   return (Object.entries(PLAN_KEY_RELEASE_FLAGS) as [PlanFeatureOrLimitKey, FeatureFlagKey][])
     .filter(([, flag]) => !isReleasedToEveryone(flag))
     .map(([key]) => key);
+}
+
+export function unreleasedPlanComparisonRows(
+  isReleasedToEveryone: (flag: FeatureFlagKey) => boolean,
+): string[] {
+  const unreleasedKeys = unreleasedPlanKeys(isReleasedToEveryone);
+  return PLAN_COMPARISON_GROUPS.flatMap((group) => group.rows)
+    .filter(
+      ({ planFeature, planLimit, releaseFlags = [] }) =>
+        (planFeature && unreleasedKeys.includes(planFeature)) ||
+        (planLimit && unreleasedKeys.includes(planLimit)) ||
+        !releaseFlags.every(isReleasedToEveryone),
+    )
+    .map((row) => row.key);
 }

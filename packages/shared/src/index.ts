@@ -128,6 +128,8 @@ export * from "./constants/deleted-items.constant";
 export * from "./constants/platform-stats.constant";
 export * from "./constants/platform-discord-channels.constant";
 export * from "./constants/plans.constant";
+export * from "./constants/plan-comparison.constant";
+export * from "./interfaces/plan-comparison.interface";
 export * from "./constants/scanner.constant";
 export * from "./constants/pi-scan.constant";
 export * from "./constants/machine-status.constant";

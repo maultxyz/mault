@@ -19,6 +19,10 @@ export const MARKETING_PAGE_MODULES: Record<
     load: () => import("@/app/routes/build"),
     namespaces: ["common", "build"],
   },
+  [MARKETING_PAGE_PATHS.pricing]: {
+    load: () => import("@/app/routes/pricing"),
+    namespaces: ["common", "landing", "pricing"],
+  },
   [MARKETING_PAGE_PATHS.selfHost]: {
     load: () => import("@/app/routes/self-host"),
     namespaces: ["common", "selfhost"],

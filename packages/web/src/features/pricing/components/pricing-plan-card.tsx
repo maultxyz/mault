@@ -1,6 +1,6 @@
 import { buttonVariants } from "@/components/ui/button";
-import { PlanBullets } from "@/features/landing/components/plan-bullets";
-import type { PricingPlanCardProps } from "@/lib/interfaces/landing";
+import { PlanBullets } from "@/features/pricing/components/plan-bullets";
+import type { PricingPlanCardProps } from "@/lib/interfaces/plan-pricing";
 import {
   formatPlanPrice,
   shownPlanPrice,
@@ -18,6 +18,7 @@ export function PricingPlanCard({
   interval,
   emphasized,
   unreleasedPlanKeys,
+  linksToComparison,
 }: PricingPlanCardProps) {
   const { t, i18n } = useTranslation("landing");
   const isFree = plan === "free";
@@ -68,6 +69,7 @@ export function PricingPlanCard({
         maxConnectedSorters={maxConnectedSorters}
         unreleasedPlanKeys={unreleasedPlanKeys}
         emphasized={emphasized}
+        linksToComparison={linksToComparison}
       />
       <Link
         to="/auth/sign-up"

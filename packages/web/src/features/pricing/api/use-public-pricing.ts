@@ -1,5 +1,5 @@
 import { loadPublicResource } from "@/features/landing/api/load-public-resource";
-import type { PublicPricing, PublicPricingState } from "@/lib/interfaces/landing";
+import type { PublicPricing, PublicPricingState } from "@/lib/interfaces/plan-pricing";
 import { useEffect, useState } from "react";
 
 export function usePublicPricing(): PublicPricingState {

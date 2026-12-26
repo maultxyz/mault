@@ -569,6 +569,14 @@ const marketingPageRoutes: RouteObject[] = [
     path: MARKETING_PAGE_PATHS.build,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.build} />,
   },
+  ...(IS_HOSTED_INSTANCE
+    ? [
+        {
+          path: MARKETING_PAGE_PATHS.pricing,
+          element: <MarketingRoute path={MARKETING_PAGE_PATHS.pricing} />,
+        },
+      ]
+    : []),
   {
     path: MARKETING_PAGE_PATHS.selfHost,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.selfHost} />,
@@ -606,6 +614,7 @@ const hiddenMarketingPageRoutes: RouteObject[] = [
   ...[
     MARKETING_PAGE_PATHS.features,
     MARKETING_PAGE_PATHS.build,
+    MARKETING_PAGE_PATHS.pricing,
     MARKETING_PAGE_PATHS.selfHost,
     MARKETING_PAGE_PATHS.discordBot,
     MARKETING_PAGE_PATHS.chromeExtension,

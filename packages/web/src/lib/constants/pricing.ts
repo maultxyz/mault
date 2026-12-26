@@ -1,10 +1,9 @@
+import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type {
   PlanFeatureKey,
   PlanKey,
   PlanLimitKey,
 } from "@magic-vault/shared";
-
-export const PRICING_SHARED_FEATURE_KEYS = ["games", "notifications"] as const;
 
 export const PRICING_HIGHLIGHTED_PLAN: PlanKey = "enthusiast";
 
@@ -31,6 +30,10 @@ export const PRICING_HIGHLIGHT_FEATURE_KEYS: readonly PlanFeatureKey[] = [
 ];
 
 export const PRICING_COMPARISON_ID = "pricing-comparison";
+
+export const PRICING_COMPARISON_PATH = `${MARKETING_PAGE_PATHS.pricing}#${PRICING_COMPARISON_ID}`;
+
+export const PRICING_ONLY_DIFFERENCES_SWITCH_ID = "pricing-only-differences";
 
 export const PRICING_COMPARISON_GRID_CLASS: Record<number, string> = {
   1: "grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(4.5rem,9rem)]",

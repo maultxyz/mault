@@ -172,16 +172,12 @@
   },
   "pricing": {
     "heading": "Des tarifs simples et transparents",
-    "subtitle": "La même application dans chaque offre. Comparez les limites et fonctionnalités ci-dessous et choisissez ce qui correspond à votre façon de trier.",
+    "subtitle": "La même application dans chaque offre. Choisissez ce qui correspond à votre façon de trier, et changez à tout moment.",
     "loadFailed": "Impossible de charger le détail des offres. Actualisez la page pour réessayer.",
     "intervals": {
       "label": "Période de facturation",
       "month": "Mensuel",
       "year": "Annuel"
-    },
-    "shared": {
-      "games": "Tous les jeux de cartes pris en charge",
-      "notifications": "Notifications Discord de scan"
     },
     "perMonth": "/mois",
     "perYear": "/an",
@@ -260,46 +256,7 @@
       "fullResolutionScanPhotos": "Photos de scan en pleine résolution : enregistrez la photo de chaque carte à la pleine résolution de la caméra, prête pour vos annonces",
       "customCsvExports": "Exports CSV personnalisés : créez des modèles d'export avec les colonnes, l'ordre et les en-têtes dont votre tableur ou votre boutique a besoin"
     },
-    "compare": {
-      "heading": "Comparer toutes les fonctionnalités",
-      "subtitle": "Tout ce que chaque offre inclut, côte à côte.",
-      "feature": "Fonctionnalité",
-      "seeAll": "Comparer toutes les fonctionnalités",
-      "groups": {
-        "limits": "Limites",
-        "features": "Fonctionnalités",
-        "included": "Inclus dans toutes les offres"
-      },
-      "cells": {
-        "unlimited": "Illimité",
-        "included": "Inclus",
-        "notIncluded": "Non inclus"
-      },
-      "limits": {
-        "dailyScans": "Scans de cartes par jour",
-        "organizations": "Organisations que vous pouvez rejoindre",
-        "membersPerOrg": "Membres par organisation",
-        "connectedSorters": "Trieuses connectées simultanément",
-        "soundRules": "Règles sonores",
-        "ledRules": "Règles de lumière",
-        "notificationRules": "Règles de notification Discord",
-        "collections": "Collections"
-      },
-      "features": {
-        "chaosSort": "Tri chaos",
-        "orderSort": "Tri par RI",
-        "repacks": "Créer des repacks",
-        "customSounds": "Sons personnalisés",
-        "fleetHealth": "Santé du parc",
-        "storage": "Emplacements de rangement",
-        "apiAccess": "Accès API et webhooks",
-        "businessTools": "Achat et vente",
-        "reviewAutoCheck": "Vérification auto",
-        "longShareLinks": "Liens de consultation jusqu'à 30 jours",
-        "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
-        "customCsvExports": "Exports CSV personnalisés"
-      }
-    }
+    "compareAll": "Comparer toutes les fonctionnalités"
   },
   "cta": {
     "heading": "Trions tes cartes ensemble.",

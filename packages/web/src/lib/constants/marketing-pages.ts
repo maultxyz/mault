@@ -4,6 +4,7 @@ export const MARKETING_PAGE_PATHS = {
   home: "/",
   features: "/features",
   build: "/build",
+  pricing: "/pricing",
   selfHost: "/self-host",
   discordBot: "/discord-bot",
   chromeExtension: "/chrome-extension",
@@ -33,6 +34,13 @@ export const MARKETING_PAGES = [
     metaPath: ["meta"],
     openGraphImageKey: "build",
     structuredDataKind: "howTo",
+  },
+  {
+    path: MARKETING_PAGE_PATHS.pricing,
+    namespace: "pricing",
+    metaPath: ["meta"],
+    openGraphImageKey: "pricing",
+    structuredDataKind: "webPage",
   },
   {
     path: MARKETING_PAGE_PATHS.selfHost,

@@ -51,7 +51,8 @@ For every change (feature, fix, copy, setting, API):
 6. Meet WCAG 2.2 AA on every surface (see Accessibility).
 7. Put new user-facing features behind a feature flag (see Feature flags) and say which flag.
 8. Keep the public `/features` guides in step with the app. A notable new feature gets a guide: a `FEATURE_GUIDE_GROUPS` entry (`planFeature`/`planLimit` when plan-locked) and `features:guides.<key>` in every locale, added when its flag goes on for everyone. A change to an existing feature's behaviour, labels, steps, limits or plan updates its guide in the same task.
-9. End with a per-surface summary: changed, unaffected, or not done, plus whether `/features` was updated.
+9. Add every new user-facing feature to the public comparison list on `/pricing` in the same task: a row in shared `PLAN_COMPARISON_GROUPS` with the feature's own flag in `releaseFlags` (so it stays hidden until that flag is on for everyone), its `planFeature`/`planLimit` when plan-locked, and `pricing:comparison.rows.<key>` in every locale. Drop the flag from the row when the flag is deleted.
+10. End with a per-surface summary: changed, unaffected, or not done, plus whether `/features` and the `/pricing` list were updated.
 
 ## Code style
 
@@ -157,7 +158,7 @@ pnpm + Turborepo, one root `.env`:
 ### Plans and billing
 
 - A plan feature or limit is a `shared` key (`PLAN_FEATURE_KEYS`/`PLAN_LIMIT_KEYS`) plus its check, applied on create/enable only. Exceptions, both checked on every request in `requireOrg` and the stream (402, never 403): `membersPerOrg` (`member_seat_limit`) and `organizations` (`organization_membership_limit`, flag `organizationMembershipLimit`), which counts a user's memberships in orgs whose plan has a limit in join order (Business is unlimited). Memberships seen while their org had no limit or the flag was off are stored in `organization_membership_grants` and stay unlocked; billing routes use `requireOrgWhileMembershipLocked` so owners can still upgrade.
-- The landing pricing section (`features/landing`) lists every plan key: a new or widened plan feature or limit updates its `landing:pricing` copy (all locales, `plan-bullets.test.ts` checks) in the same change. One still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which keeps it off the page until that flag is on for everyone.
+- Plan cards (landing page and `/pricing`, `features/pricing`) use `landing:pricing` copy for every plan key (all locales, `plan-bullets.test.ts` checks). The full comparison is only on `/pricing` (hosted only): rows from shared `PLAN_COMPARISON_GROUPS`, values from the live plan config, and `GET /public/pricing` returns `unreleasedComparisonRows` for rows whose flags aren't on for everyone (`plan-comparison.test.ts` checks keys and copy). A plan key still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which hides it from both.
 - `businessTools` is "Buy and sell" in copy.
 - Admins preview tiers with `X-Plan-Preview`, so plan checks go through `plan-config`, never `org_billing.plan`.
 - Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`. The one exception is the demo seeder (`scripts/seed-demo-org.ts`), which gives its own org `business` with no Stripe ids.

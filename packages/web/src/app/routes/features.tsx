@@ -7,7 +7,7 @@ import {
   FEATURE_GUIDE_GROUPS,
   FEATURE_GUIDE_KEYS,
 } from "@/features/feature-guides/lib/feature-guides";
-import { usePublicPricing } from "@/features/landing/api/use-public-pricing";
+import { usePublicPricing } from "@/features/pricing/api/use-public-pricing";
 import { useActiveSectionId } from "@/hooks/use-active-section-id";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
