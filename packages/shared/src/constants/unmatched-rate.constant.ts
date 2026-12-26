@@ -1,0 +1,7 @@
+export const UNMATCHED_RATE_WINDOW = 20;
+
+export const UNMATCHED_RATE_MIN_SCANS = 10;
+
+export const UNMATCHED_RATE_THRESHOLD = 0.3;
+
+export const UNMATCHED_RATE_WARNING_COOLDOWN_MS = 30 * 60 * 1000;

@@ -15,6 +15,7 @@ import { TextField } from "@/components/ui/text-field";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
+import { useMobileAccountToolsEnabled } from "@/features/org/api/use-mobile-account-tools-enabled";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { deleteOrganizationConfirmationSchema } from "@/features/org/lib/delete-organization-schema";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -39,10 +40,12 @@ import {
   type OrganizationNameFormValues,
 } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { AUTH_PROVIDER } from "@/lib/constants/config";
+import { formatShortDate } from "@/lib/dates";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export function OrganizationSettings({ part }: OrganizationSettingsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const showsOrganization = part !== "members";
   const showsMembers = part !== "organization";
   const showsOrgVisibility = part === "organization";
@@ -53,6 +56,7 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
   const orgId = org?.id ?? null;
   const role = (org?.role ?? "member") as OrgRole;
   const canManage = role === "owner" || role === "admin";
+  const showsActivityLog = useMobileAccountToolsEnabled() && showsMembers && canManage && AUTH_PROVIDER === "local";
   const details = useQuery(organizationQueryOptions(orgId, org?.name ?? ""));
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const [roleSheet, setRoleSheet] = useState<OrgMember | null>(null);
@@ -223,7 +227,14 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
                 key={invitation.id}
                 icon="send"
                 title={invitation.email}
-                subtitle={t(`settings.org.roles.${invitation.role}`)}
+                subtitle={[
+                  t(`settings.org.roles.${invitation.role}`),
+                  invitation.expiresAt
+                    ? t("settings.org.inviteExpires", { date: formatShortDate(invitation.expiresAt, i18n.language) })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 onPress={() => confirmCancelInvite(invitation)}
                 actionLabel={t("settings.org.cancelInvite")}
                 actionTone="destructive"
@@ -231,6 +242,18 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
             ))}
           </ListGroup>
         </SettingsSection>
+      ) : null}
+
+      {showsActivityLog ? (
+        <ListGroup>
+          <ListRow
+            icon="clock"
+            title={t("settings.org.activityLog.title")}
+            subtitle={t("settings.org.activityLog.description")}
+            subtitleNumberOfLines={3}
+            onPress={() => router.push("/settings/activity-log")}
+          />
+        </ListGroup>
       ) : null}
 
       {part === "all" ? <BlockedGuestsSettings /> : null}

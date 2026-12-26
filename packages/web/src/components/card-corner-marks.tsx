@@ -1,4 +1,4 @@
-import { cardCornerMarksPath } from "@/lib/card-sheet";
+import { cardCornerMarksPath } from "@magic-vault/shared";
 import type { CardCornerMarksProps } from "@/lib/interfaces/card-sheets";
 
 export function CardCornerMarks({ cardWidth, cardHeight, mark }: CardCornerMarksProps) {

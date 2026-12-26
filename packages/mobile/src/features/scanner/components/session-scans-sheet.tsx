@@ -1,29 +1,74 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { buildWrappedSlides, rarityHexColor, rarityLabel, summarizeScanSessionRecap } from "@magic-vault/shared";
 import { CardRow } from "@/components/cards/card-row";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { Sheet } from "@/components/ui/sheet";
+import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { SessionStats } from "@/features/scanner/components/session-stats";
+import { SessionStory } from "@/features/scanner/components/session-story";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { SessionScansSheetProps } from "@/lib/interfaces/scanner";
 import { absoluteUrl } from "@/lib/url";
 
-export function SessionScansSheet({ visible, entries, collectionGuid, onClose, onOpenCard }: SessionScansSheetProps) {
+export function SessionScansSheet({
+  visible,
+  entries,
+  collectionGuid,
+  collectionName,
+  gameKey,
+  onClose: closeSheet,
+  onOpenCard,
+}: SessionScansSheetProps) {
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
+  const hasScanTools = useMobileScanToolsEnabled();
+  const { data: orgSettings } = useQuery(orgSettingsQueryOptions(useActiveOrgId()));
+  const [isStoryOpen, setIsStoryOpen] = useState(false);
+  const { priceOf } = pricing;
+  const recap = useMemo(
+    () =>
+      summarizeScanSessionRecap(
+        entries,
+        ({ card, isFoil, foilType, condition }) =>
+          card ? priceOf(card, { isFoil: !!isFoil, foilType }, condition) : null,
+        (rarity) => ({ label: rarityLabel(rarity), bg: rarityHexColor(rarity, gameKey) }),
+        gameKey,
+      ),
+    [entries, priceOf, gameKey],
+  );
+  const slides = useMemo(
+    () =>
+      buildWrappedSlides(
+        recap.stats,
+        recap.activeMs,
+        Math.max(0, recap.scanCount - 1),
+        orgSettings?.sessionWrappedEnabled ?? true,
+      ),
+    [recap, orgSettings?.sessionWrappedEnabled],
+  );
+  const onClose = () => {
+    setIsStoryOpen(false);
+    closeSheet();
+  };
 
   return (
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={t("scan.sessionScans.title")}
+      title={isStoryOpen ? t("scan.stats.openSummary") : t("scan.sessionScans.title")}
       description={t("scan.sessionCount", { count: entries.length })}
       scrollable={false}
       footer={
-        collectionGuid ? (
+        collectionGuid && !isStoryOpen ? (
           <Button
             variant="secondary"
             icon="collections"
@@ -36,11 +81,24 @@ export function SessionScansSheet({ visible, entries, collectionGuid, onClose, o
         ) : undefined
       }
     >
+      {isStoryOpen ? (
+        <SessionStory
+          slides={slides}
+          recap={recap}
+          collectionName={collectionName}
+          onDone={() => setIsStoryOpen(false)}
+        />
+      ) : (
       <FlatList
         style={{ flexShrink: 1 }}
         data={entries}
         keyExtractor={(item) => item.scanId}
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.md }}
+        ListHeaderComponent={
+          hasScanTools && recap.scanCount > 0 ? (
+            <SessionStats recap={recap} onOpenSummary={() => setIsStoryOpen(true)} />
+          ) : undefined
+        }
         ListEmptyComponent={<EmptyState icon="scan" title={t("scan.sessionScans.empty")} />}
         renderItem={({ item, index }) => {
           const price = item.card ? pricing.priceOf(item.card) : null;
@@ -80,6 +138,7 @@ export function SessionScansSheet({ visible, entries, collectionGuid, onClose, o
           );
         }}
       />
+      )}
     </Sheet>
   );
 }

@@ -51,7 +51,6 @@ import { OrderLineCards } from "@/features/business/components/order-line-cards"
 import { OrderRefLabel } from "@/features/business/components/order-ref-label";
 import { OrderSubstituteDialog } from "@/features/business/components/order-substitute-dialog";
 import { StatusBadge } from "@/features/business/components/status-badge";
-import { buildPullSheetCsv } from "@/features/business/lib/pull-sheet";
 import {
   downloadTextFile,
   formatDateTime,
@@ -76,6 +75,7 @@ import {
   toOrderLineInput,
   type PullSheetEntry,
   type Result,
+  buildPullSheetCsv,
 } from "@magic-vault/shared";
 import {
   IconAlertTriangle,
@@ -99,10 +99,12 @@ import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useNavigate } from "react-router-dom";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
 
 export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
+  const hasSellingTools = useSellingToolsEnabled();
   const navigate = useNavigate();
   const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const { format } = usePriceSource();
@@ -559,7 +561,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             })}
           </p>
         </div>
-        {(!isMobile || canAct || (hasMobileShopTools && order.status !== "cancelled")) && (
+        {(hasSellingTools || canAct || (hasMobileShopTools && order.status !== "cancelled")) && (
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -574,7 +576,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
               <IconDots />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {!isMobile && (
+              {hasSellingTools && (
                 <DropdownMenuItem onClick={() => void copyDecklist()}>
                   <IconClipboardList />
                   {t("orders.copyDecklist")}
@@ -592,7 +594,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                   {t("orders.packingSlips.print")}
                 </DropdownMenuItem>
               )}
-              {!isMobile && order.pullSheet.length > 0 && (
+              {hasSellingTools && order.pullSheet.length > 0 && (
                 <DropdownMenuItem
                   onClick={() =>
                     downloadTextFile(
@@ -607,7 +609,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
               )}
               {canAct && (
                 <>
-                  {!isMobile && (
+                  {hasSellingTools && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setEditOpen(true)}>

@@ -1,3 +1,4 @@
+import { qrModulesPath } from "@magic-vault/shared";
 import QRCode from "qrcode";
 import { useMemo } from "react";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -7,13 +8,7 @@ import type { QrCodeProps } from "@/lib/interfaces/ui";
 export function QrCode({ value, size, accessibilityLabel }: QrCodeProps) {
   const { modulePath, moduleCount } = useMemo(() => {
     const { modules } = QRCode.create(value, { errorCorrectionLevel: "M" });
-    const segments: string[] = [];
-    for (let row = 0; row < modules.size; row++) {
-      for (let column = 0; column < modules.size; column++) {
-        if (modules.get(row, column)) segments.push(`M${column} ${row}h1v1h-1z`);
-      }
-    }
-    return { modulePath: segments.join(""), moduleCount: modules.size };
+    return { modulePath: qrModulesPath(modules), moduleCount: modules.size };
   }, [value]);
   const viewBoxSize = moduleCount + QR_CODE_QUIET_ZONE_MODULES * 2;
 

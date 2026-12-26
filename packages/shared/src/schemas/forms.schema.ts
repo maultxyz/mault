@@ -7,6 +7,7 @@ import {
   FEEDER_TEST_MIN_CARD_COUNT,
 } from "../constants/feeder-test.constant";
 import {
+  EMAIL_VERIFICATION_CODE_LENGTH,
   ORGANIZATION_NAME_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   WEBHOOK_FORM_URL_PATTERN,
@@ -22,6 +23,7 @@ import { SET_DESCRIPTION_MAX_LENGTH, SET_NAME_MAX_LENGTH } from "../constants/so
 import { DEVICE_NAME_MAX_LENGTH } from "../constants/sorters.constant";
 import { storagePickListEntries } from "../storage-pick-list";
 import {
+  EMPTY_BIN_NEW_LOCATION,
   STORAGE_LOCATION_BATCH_SIZE_MAX,
   STORAGE_LOCATION_CAPACITY_MAX,
   STORAGE_LOCATION_NAME_MAX_LENGTH,
@@ -275,6 +277,23 @@ export const storageLocationNameFormSchema = z.object({
   capacity: storageLocationCapacitySchema,
   batchSize: storageLocationBatchSizeSchema,
   isPrivate: z.boolean(),
+});
+
+export const binLocationChoiceSchema = z.object({
+  locationGuid: z.string().min(1, formValidationMessage("storageLocationRequired")),
+  newName: z
+    .string()
+    .trim()
+    .max(
+      STORAGE_LOCATION_NAME_MAX_LENGTH,
+      formValidationMessage("nameTooLong", { max: STORAGE_LOCATION_NAME_MAX_LENGTH }),
+    ),
+});
+
+export const emptyBinLocationSchema = binLocationChoiceSchema.superRefine((values, ctx) => {
+  if (values.locationGuid === EMPTY_BIN_NEW_LOCATION && !values.newName) {
+    ctx.addIssue({ code: "custom", message: formValidationMessage("nameRequired"), path: ["newName"] });
+  }
 });
 
 export const storageLocationBulkSizesFormSchema = z
@@ -568,3 +587,18 @@ export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
       ? z.string().min(1, formValidationMessage("currentPasswordRequired"))
       : z.string(),
   });
+
+export const personalApiKeyFormSchema = z.object({
+  name: z.string().trim().min(1, formValidationMessage("nameRequired")),
+});
+
+export const verifyEmailFormSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .length(
+      EMAIL_VERIFICATION_CODE_LENGTH,
+      formValidationMessage("verificationCodeLength", { length: EMAIL_VERIFICATION_CODE_LENGTH }),
+    )
+    .regex(/^\d+$/, formValidationMessage("verificationCodeNumeric")),
+});

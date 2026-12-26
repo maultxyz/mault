@@ -62,9 +62,10 @@ export default function StorageNameScreen() {
     resetOptions: { keepDirtyValues: true },
   });
   const save = useMutation({
-    mutationFn: (values: StorageLocationNameFormValues) => {
+    mutationFn: async (values: StorageLocationNameFormValues) => {
       const input = { ...values, name: values.name.trim() };
-      return editing ? updateStorageLocation(guid, input) : createStorageLocation(input);
+      if (editing) await updateStorageLocation(guid, input);
+      else await createStorageLocation(input);
     },
     onMutate: async (values): Promise<CardCachePatchContext | undefined> =>
       editing

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, FlatList, View } from "react-native";
@@ -28,6 +28,7 @@ import type { DeletedItemsNotice, DeletedItemTypeFilter } from "@/lib/interfaces
 function DeletedItemsScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { orgId, orgName } = useLocalSearchParams<{ orgId?: string; orgName?: string }>();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<DeletedItemTypeFilter>(ALL_DELETED_ITEM_TYPES);
   const [isTypeSheetOpen, setIsTypeSheetOpen] = useState(false);
@@ -37,6 +38,7 @@ function DeletedItemsScreen() {
     deletedItemsQueryOptions({
       search: debouncedSearch,
       type: typeFilter === ALL_DELETED_ITEM_TYPES ? null : typeFilter,
+      orgId: orgId ?? null,
     }),
   );
   const items = useMemo(() => deletedItems.data?.pages.flatMap((page) => page.items) ?? [], [deletedItems.data]);
@@ -72,7 +74,10 @@ function DeletedItemsScreen() {
       header={
         <PageHeader
           title={t("admin.sections.deleted.title")}
-          subtitle={totalCount === null ? null : t("admin.deleted.count", { count: totalCount })}
+          subtitle={
+            [orgName, totalCount === null ? null : t("admin.deleted.count", { count: totalCount })].filter(Boolean).join(" · ") ||
+            null
+          }
           onBack={() => router.back()}
         />
       }
@@ -95,7 +100,7 @@ function DeletedItemsScreen() {
         ListHeaderComponent={
           <View style={{ gap: SPACING.md, padding: SCREEN_GUTTER }}>
             <AppText size="sm" tone="secondary">
-              {t("admin.deleted.description")}
+              {orgName ? t("admin.deleted.organizationDescription", { name: orgName }) : t("admin.deleted.description")}
             </AppText>
             {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
             <SearchInput

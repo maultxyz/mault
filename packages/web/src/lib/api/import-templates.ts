@@ -1,6 +1,8 @@
 import { apiGet, apiPost } from "@/lib/api/client";
-import type { ImportTemplateRow } from "@/lib/interfaces/csv-import";
-import type { Result } from "@magic-vault/shared";
+import type {
+  Result,
+  ImportTemplateRow,
+} from "@magic-vault/shared";
 
 export function importTemplatesQueryOptions(type: string, orgId: string) {
   return {

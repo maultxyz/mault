@@ -33,6 +33,7 @@ import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeCollectionRail } from "@/features/home/components/home-collection-rail";
 import { QuickActions } from "@/components/ui/quick-actions";
 import { HomeHero } from "@/features/home/components/home-hero";
+import { EmailVerificationBanner } from "@/features/account/components/email-verification-banner";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeTopCardsList } from "@/features/home/components/home-top-cards-list";
 import { useSetupGuideAutoStart } from "@/features/onboarding/api/use-setup-guide-auto-start";
@@ -116,6 +117,7 @@ export default function HomeScreen() {
 
   return (
     <Screen onRefresh={refresh}>
+      <EmailVerificationBanner />
       {overview.isError && !overviewData ? (
         <QueryErrorState
           title={t("home.loadFailed")}

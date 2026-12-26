@@ -2,14 +2,9 @@ import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { formatRuleCondition } from "@/features/bins/lib/rule-format";
 import type { SortTestGroupCheckListProps } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
+import { sortTestCardValueText } from "@magic-vault/shared";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-
-function formatCardValue(value: unknown): string | null {
-  if (value == null || value === "") return null;
-  if (Array.isArray(value)) return value.length ? value.join(", ") : null;
-  return String(value);
-}
 
 export function SortTestGroupCheckList({ check }: SortTestGroupCheckListProps) {
   const { t } = useTranslation("bins");
@@ -47,7 +42,7 @@ export function SortTestGroupCheckList({ check }: SortTestGroupCheckListProps) {
               <span className="text-2xs text-foreground/70">
                 {t("sortTest.cardValue", {
                   value:
-                    formatCardValue(item.cardValue) ?? t("sortTest.noValue"),
+                    sortTestCardValueText(item.cardValue) ?? t("sortTest.noValue"),
                 })}
               </span>
             </div>

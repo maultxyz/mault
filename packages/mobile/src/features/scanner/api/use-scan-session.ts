@@ -12,10 +12,17 @@ import {
   scanCompletionPauseReason,
   applyPickListFound,
   scanBinCapacity,
+  binFillPercent,
+  type BinFillLevel,
   computeBinCount,
   consecutiveUnmatchedScansAfter,
   pausesForConsecutiveUnmatchedScans,
+  DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
+  captureStillCardFrame,
+  earlyRouteBinOf,
+  type MatchedScanPlanInput,
   DEFAULT_FEEDER_CALIBRATION,
   feedNextCardAfterRoutedCard,
   feedWithRetries,
@@ -126,7 +133,7 @@ import { configsFromSet } from "@/features/scanner/lib/bin-routing";
 import { createHandScanTracker, handScanTargetKey } from "@/features/scanner/lib/hand-scan";
 import { identifyCard } from "@/features/scanner/lib/identify";
 import { readScannerQrText } from "@/features/scanner/lib/scanner-control-code";
-import { warmScanModels } from "@/features/scanner/lib/inference";
+import { detectCornersWithPixels, warmScanModels } from "@/features/scanner/lib/inference";
 import { reportSerialEvent } from "@/features/sorter/api/serial-events";
 import { useSorter, useSorterMessage } from "@/features/sorter/api/use-sorter";
 import { useDeployNotice } from "@/features/stream/api/use-app-stream";
@@ -153,6 +160,7 @@ import type {
   CapturedFrame,
   CardSaveResult,
   ControlCardNotice,
+  EarlyRoutedScan,
   FeedCommand,
   HeldHandScanRepeat,
   IdentifyOutcome,
@@ -177,6 +185,7 @@ import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-lab
 
 export function useScanSession({
   capture,
+  grabLiveFrame,
 }: ScanSessionInputs): ScanSessionValue {
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
@@ -331,6 +340,9 @@ export function useScanSession({
   const phaseRef = useRef<ScannerPhase>("idle");
   const runningRef = useRef(false);
   const heldArrivalRef = useRef(false);
+  const capturesInProgressRef = useRef(0);
+  const arrivedWhileCapturingRef = useRef(false);
+  const [sorterSharpnessBaseline] = useState(createSharpnessBaseline);
   const sorterCommandsInFlightRef = useRef(0);
   const lastSorterCommandPhaseRef = useRef<SorterCommandPhase>("feeding");
   const binCountsRef = useRef(new Map<number, number>());
@@ -343,6 +355,8 @@ export function useScanSession({
   const lastScannedCardBinRef = useRef<number | null>(null);
   const storageBatchStartBinsRef = useRef(new Set<number>());
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
+  const [shownBinCounts, setShownBinCounts] = useState<ReadonlyMap<number, number>>(new Map());
+  const publishBinCounts = useCallback(() => setShownBinCounts(new Map(binCountsRef.current)), []);
   const sorterCardOrientationRef = useRef<Orientation | null>(null);
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
   const secondAttemptResolverRef = useRef<((choice: ScanSecondAttemptChoice) => void) | null>(null);
@@ -371,6 +385,8 @@ export function useScanSession({
     orgId,
     isScanTimingEnabled,
     capture,
+    grabLiveFrame,
+    speedsUpSorterScans: billing?.featureFlags?.phoneSorterScanSpeedups === true,
     saveCard,
     saveUnmatched,
     playSoundForCard,
@@ -576,6 +592,7 @@ export function useScanSession({
         );
         binCountsLoadRef.current += 1;
         binCountsLoadedRef.current = true;
+        publishBinCounts();
       })
       .catch((error: unknown) => {
         console.warn("Loading bin counts failed, retrying", error);
@@ -589,7 +606,7 @@ export function useScanSession({
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [collectionGuid, binCountWindowsKey, binDataReloadAttempt]);
+  }, [collectionGuid, binCountWindowsKey, binDataReloadAttempt, publishBinCounts]);
 
   useEffect(() => {
     locallyUpdatedConfigsRef.current = null;
@@ -882,8 +899,9 @@ export function useScanSession({
       if (binNumber == null || countsLoad !== binCountsLoadRef.current) return;
       const count = binCountsRef.current.get(binNumber) ?? 0;
       binCountsRef.current.set(binNumber, Math.max(0, count - 1));
+      publishBinCounts();
     },
-    [publishOrderSortBinContents],
+    [publishBinCounts, publishOrderSortBinContents],
   );
 
   const handleSaveResult = useCallback(
@@ -906,55 +924,116 @@ export function useScanSession({
     [forgetUnsavedBinCard, pause, pauseForFullBins],
   );
 
+  const isBinDataReady = useCallback(
+    () =>
+      binCountsLoadedRef.current &&
+      binContentsLoadedRef.current &&
+      collectionCopiesLoadedRef.current &&
+      !latestRef.current.binHeightsFailed,
+    [],
+  );
+
+  const scanRoutingContext = useCallback((): ScanRoutingContext => {
+    const ctx = latestRef.current;
+    return {
+      binSet: ctx.set,
+      configs: locallyUpdatedConfigsRef.current ?? ctx.configs,
+      fieldDefinitions: ctx.fieldDefinitions,
+      binContents: binContentsRef.current,
+      countCardsInBin: countInBin,
+      isBinFull,
+      binRoom,
+      createRuleId: () => Crypto.randomUUID(),
+      startsStorageBatch: (binNumber) =>
+        storageBatchStartBinsRef.current.has(binNumber),
+      collectionCopies: (copy) =>
+        collectionCopiesRef.current?.countsWithNewCopy(copy) ?? null,
+    };
+  }, [binRoom, countInBin, isBinFull]);
+
+  const matchedScanPlanInput = useCallback(
+    (
+      outcome: IdentifyOutcome,
+      scan: Pick<MatchedScanPlanInput, "scanId" | "scannedAt" | "card">,
+    ): MatchedScanPlanInput => {
+      const ctx = latestRef.current;
+      return {
+        ...scan,
+        capturedImageUrl: outcome.capturedImageUrl ?? undefined,
+        gameKey: ctx.scanGame?.key,
+        isFoilStarDetectionEnabled:
+          ctx.orgSettings?.foilStarDetectionEnabled ?? false,
+        alternativeMatches: outcome.alternativeMatches,
+        sessionFoilType: scanSettingsRef.current.foilType,
+        fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
+        condition: scanSettingsRef.current.condition,
+        lowConfidenceMatch: outcome.matched?.lowConfidenceMatch,
+        diagnostics: outcome.matched?.diagnostics,
+        vectorizedOn: "web",
+        deviceGuid: ctx.sorter.device?.guid,
+      };
+    },
+    [scanSettingsRef],
+  );
+
+  const routeCardEarly = useCallback(
+    (provisional: IdentifyOutcome): EarlyRoutedScan | null => {
+      const ctx = latestRef.current;
+      if (
+        !provisional.card ||
+        !provisional.matched ||
+        !runningRef.current ||
+        !ctx.collection ||
+        !ctx.sorter.isReady ||
+        !ctx.allowDuplicates ||
+        ctx.scansIntoPile ||
+        emergencyStoppedRef.current ||
+        phaseRef.current === "paused" ||
+        !isBinDataReady()
+      )
+        return null;
+      const scanId = Crypto.randomUUID();
+      const scannedAt = Date.now();
+      const routingContext = scanRoutingContext();
+      const bin = earlyRouteBinOf(
+        [provisional.card, ...provisional.alternativeMatches].map((card) =>
+          prepareMatchedScanPlan(
+            matchedScanPlanInput(provisional, { scanId, scannedAt, card }),
+            routingContext,
+          ),
+        ),
+      );
+      if (!bin) return null;
+      return {
+        scanId,
+        scannedAt,
+        bin,
+        routing: sendToBin(bin.binNumber, provisional.card.name),
+      };
+    },
+    [isBinDataReady, matchedScanPlanInput, scanRoutingContext, sendToBin],
+  );
+
   const handleMatched = useCallback(
-    async (outcome: IdentifyOutcome) => {
+    async (outcome: IdentifyOutcome, earlyRoute: EarlyRoutedScan | null = null) => {
       const ctx = latestRef.current;
       const card = outcome.card;
       if (!card || (!ctx.collection && !ctx.scansIntoPile)) return;
       lastCardIdRef.current = card.id;
-      if (
-        !binCountsLoadedRef.current ||
-        !binContentsLoadedRef.current ||
-        !collectionCopiesLoadedRef.current ||
-        ctx.binHeightsFailed
-      ) {
+      if (!earlyRoute && !isBinDataReady()) {
         pause("bin-data-unavailable");
         return;
       }
       const configs = locallyUpdatedConfigsRef.current ?? ctx.configs;
-      const routingContext: ScanRoutingContext = {
-        binSet: ctx.set,
-        configs,
-        fieldDefinitions: ctx.fieldDefinitions,
-        binContents: binContentsRef.current,
-        countCardsInBin: countInBin,
-        isBinFull,
-        binRoom,
-        createRuleId: () => Crypto.randomUUID(),
-        startsStorageBatch: (binNumber) =>
-          storageBatchStartBinsRef.current.has(binNumber),
-        collectionCopies: (copy) =>
-          collectionCopiesRef.current?.countsWithNewCopy(copy) ?? null,
-      };
+      const routingContext = scanRoutingContext();
       const plan = prepareMatchedScanPlan(
-        {
-          scanId: Crypto.randomUUID(),
-          scannedAt: Date.now(),
+        matchedScanPlanInput(outcome, {
+          scanId: earlyRoute?.scanId ?? Crypto.randomUUID(),
+          scannedAt: earlyRoute?.scannedAt ?? Date.now(),
           card,
-          capturedImageUrl: outcome.capturedImageUrl ?? undefined,
-          gameKey: ctx.scanGame?.key,
-          isFoilStarDetectionEnabled:
-            ctx.orgSettings?.foilStarDetectionEnabled ?? false,
-          alternativeMatches: outcome.alternativeMatches,
-          sessionFoilType: scanSettingsRef.current.foilType,
-          fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
-          condition: scanSettingsRef.current.condition,
-          lowConfidenceMatch: outcome.matched?.lowConfidenceMatch,
-          diagnostics: outcome.matched?.diagnostics,
-          vectorizedOn: "web",
-          deviceGuid: ctx.sorter.device?.guid,
-        },
+        }),
         routingContext,
+        earlyRoute?.bin,
       );
       const { record, ruleCard } = plan;
       if (ctx.scansIntoPile && ctx.scanPile.scope) {
@@ -1114,6 +1193,7 @@ export function useScanSession({
               record.binNumber,
               countInBin(record.binNumber) + 1,
             );
+            publishBinCounts();
             if (
               plan.binContent &&
               tracksScanBinContents(ctx.set, tracksBinCopies(configs))
@@ -1190,7 +1270,8 @@ export function useScanSession({
             );
           if (record.binNumber != null)
             lastScannedCardBinRef.current = record.binNumber;
-          if (record.binNumber != null && ctx.sorter.isReady)
+          if (earlyRoute) routing = earlyRoute.routing;
+          else if (record.binNumber != null && ctx.sorter.isReady)
             routing = sendToBin(record.binNumber, card.name);
           else if (!completionPauseReason) continueAfterCard();
         },
@@ -1209,17 +1290,18 @@ export function useScanSession({
     },
     [
       applyAutoAssign,
-      binRoom,
       continueAfterCard,
       countInBin,
       forgetUnsavedBinCard,
       handleSaveResult,
-      isBinFull,
+      isBinDataReady,
+      matchedScanPlanInput,
       pause,
       publishOrderSortBinContents,
       pushFeed,
       queryClient,
       recordPickListFound,
+      scanRoutingContext,
       sendToBin,
       updateFeedEntry,
     ],
@@ -1287,6 +1369,7 @@ export function useScanSession({
             countInBin(binNumber),
           );
           binCountsRef.current.set(binNumber, countInBin(binNumber) + 1);
+          publishBinCounts();
         },
         pick: () => {},
         route: (plan) => {
@@ -1481,9 +1564,45 @@ export function useScanSession({
     ],
   );
 
+  const captureStillSorterCard = useCallback(async (): Promise<LiveDetectedFrame | null> => {
+    const ctx = latestRef.current;
+    const { device } = ctx.sorter;
+    const settled = await captureStillCardFrame<LiveDetectedFrame>({
+      observeFrame: async () => {
+        const image = await ctx.grabLiveFrame();
+        try {
+          const { detection, pixels } = await detectCornersWithPixels(image, image.width, image.height);
+          return {
+            frame: { image, detection, pixels, retain: () => {} },
+            observation: {
+              cardPresent: detection.cardPresent,
+              contour: detection.contour,
+              frameLongSidePx: Math.max(image.width, image.height),
+              sharpness: detection.sharpness,
+            },
+          };
+        } catch (error) {
+          image.dispose();
+          throw error;
+        }
+      },
+      releaseFrame: (frame) => frame.image.dispose(),
+      minimumWaitMs: device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+      stillCardTimeoutMs:
+        device?.captureStillCardTimeoutMs ?? DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
+      sharpnessBaseline: sorterSharpnessBaseline,
+    });
+    if (settled && !ctx.capturesVideoFrames) {
+      settled.image.dispose();
+      return null;
+    }
+    return settled;
+  }, [sorterSharpnessBaseline]);
+
   const runCaptureWithFrameSource = useCallback(async (
     ctx: typeof latestRef.current,
     takeFrame: () => Promise<CapturedFrame>,
+    waitForStillCard: () => Promise<void>,
   ) => {
     const expectsDifferentCard = expectsDifferentHandScanCardRef.current;
     expectsDifferentHandScanCardRef.current = false;
@@ -1506,9 +1625,16 @@ export function useScanSession({
     scanTimingRef.current = timing ?? null;
     if (ctx.sorter.isReady)
       await measureScanTiming(timing, "captureAndSettle", () =>
-        delay(device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS),
+        ctx.speedsUpSorterScans
+          ? waitForStillCard()
+          : delay(device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS),
       );
     setPhase("identifying");
+    let earlyRoute: EarlyRoutedScan | null = null;
+    const canRouteEarly =
+      ctx.speedsUpSorterScans &&
+      ctx.sorter.isReady &&
+      (device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED) <= 1;
     const gameKey = ctx.scanGame?.key ?? "";
     const pileScope = ctx.scansIntoPile ? ctx.scanPile.scope : null;
     const secondAttemptSettings =
@@ -1556,8 +1682,21 @@ export function useScanSession({
           return true;
         },
         applyControl: applyControlCode,
-        identify: async (captured) => {
+        ...(canRouteEarly && {
+          routeEarly: (provisional: IdentifyOutcome) => {
+            earlyRoute = routeCardEarly(provisional);
+            return earlyRoute !== null;
+          },
+        }),
+        identify: async (captured, offerEarlyRoute) => {
           const isSorterScan = ctx.sorter.isReady;
+          let controlCheck: Promise<unknown> = Promise.resolve();
+          const offerUnlessControlCard = async (provisional: IdentifyOutcome) => {
+            if (!captured.frame) return;
+            const reading = readScannerQrText(captured.frame);
+            controlCheck = reading.catch(() => null);
+            if (!(await reading)) offerEarlyRoute(provisional);
+          };
           const outcome = await identifyCard(
             async () => (captured.frame = await takeFrame()),
             {
@@ -1584,9 +1723,12 @@ export function useScanSession({
               preferredOrientation: isSorterScan ? sorterCardOrientationRef.current : "upright",
               savesFullResolutionPhoto: ctx.orgSettings?.saveFullResolutionScanPhotos === true,
               timing,
+              onImageMatchBeforeText: canRouteEarly ? offerUnlessControlCard : undefined,
+              routesEarlyBeforeEveryScanText:
+                canRouteEarly && !readsPrintedLanguageEveryScan(ctx.collection, gameKey),
             },
             device?.scanRegion ?? DEFAULT_SCAN_REGION,
-          );
+          ).finally(() => controlCheck);
           if (isSorterScan && outcome.matchedOrientation) {
             sorterCardOrientationRef.current = outcome.matchedOrientation;
           }
@@ -1653,7 +1795,7 @@ export function useScanSession({
           }),
         matched: (outcome) => {
           lastHandScanCardIdRef.current = outcome.card?.id ?? null;
-          return handleMatched(outcome);
+          return handleMatched(outcome, earlyRoute);
         },
         unmatched: (outcome) => {
           lastHandScanCardIdRef.current = null;
@@ -1678,6 +1820,7 @@ export function useScanSession({
     handleMatched,
     handleUnmatched,
     pause,
+    routeCardEarly,
     scanTimingSessionId,
     sendToBin,
     setPhase,
@@ -1687,18 +1830,32 @@ export function useScanSession({
     const ctx = latestRef.current;
     let stillLiveFrame = stillLiveFrameRef.current;
     stillLiveFrameRef.current = null;
+    capturesInProgressRef.current += 1;
     try {
-      await runCaptureWithFrameSource(ctx, () => {
-        const liveFrame = stillLiveFrame;
-        stillLiveFrame = null;
-        return liveFrame
-          ? liveImageToCapturedFrame(liveFrame.image, liveFrame.detection)
-          : ctx.capture();
-      });
+      await runCaptureWithFrameSource(
+        ctx,
+        () => {
+          const liveFrame = stillLiveFrame;
+          stillLiveFrame = null;
+          return liveFrame
+            ? liveImageToCapturedFrame(liveFrame.image, liveFrame.detection)
+            : ctx.capture();
+        },
+        async () => {
+          const settled = await captureStillSorterCard();
+          stillLiveFrame?.image.dispose();
+          stillLiveFrame = settled;
+        },
+      );
     } finally {
       stillLiveFrame?.image.dispose();
+      capturesInProgressRef.current -= 1;
+      if (capturesInProgressRef.current === 0 && arrivedWhileCapturingRef.current) {
+        arrivedWhileCapturingRef.current = false;
+        if (!emergencyStoppedRef.current) onCardArrivedRef.current();
+      }
     }
-  }, [runCaptureWithFrameSource]);
+  }, [captureStillSorterCard, runCaptureWithFrameSource]);
 
   const isFeedStopRequested = useCallback(
     () => emergencyStoppedRef.current || phaseRef.current === "paused",
@@ -1777,6 +1934,10 @@ export function useScanSession({
       heldArrivalRef.current = true;
       return;
     }
+    if (capturesInProgressRef.current > 0) {
+      arrivedWhileCapturingRef.current = true;
+      return;
+    }
     void runCapture();
   }, [runCapture]);
   onCardArrivedRef.current = onCardArrived;
@@ -1835,7 +1996,7 @@ export function useScanSession({
     }
     if (heldArrivalRef.current) {
       heldArrivalRef.current = false;
-      void runCapture();
+      onCardArrivedRef.current();
       return;
     }
     if (sorterCommandsInFlightRef.current > 0) {
@@ -1851,7 +2012,7 @@ export function useScanSession({
     void ctx.leds.lightBeforeFirstFeed().then(() => {
       if (feedRequest === firstFeedRequestRef.current && runningRef.current) triggerFeed();
     });
-  }, [handleMatched, runCapture, setPhase, triggerFeed]);
+  }, [handleMatched, setPhase, triggerFeed]);
 
   const pauseByUser = useCallback(() => pause("user"), [pause]);
 
@@ -1918,6 +2079,7 @@ export function useScanSession({
       binCountsRef.current.set(binNumber, 0);
       binStorageBatchStartsRef.current.delete(binNumber);
     }
+    publishBinCounts();
     const emptiedBins = new Set(binNumbers);
     binContentsRef.current = binContentsRef.current.filter(
       (entry) => !emptiedBins.has(entry.binNumber),
@@ -1929,7 +2091,7 @@ export function useScanSession({
     });
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
     return true;
-  }, [publishOrderSortBinContents, queryClient]);
+  }, [publishBinCounts, publishOrderSortBinContents, queryClient]);
 
   const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
     if (!(await emptyBinsInSession(fullBinNumbers))) return false;
@@ -1946,8 +2108,31 @@ export function useScanSession({
     [],
   );
 
+  const binFillLevels = useMemo(
+    () =>
+      configs
+        .map((bin): BinFillLevel => {
+          const count = shownBinCounts.get(bin.binNumber) ?? 0;
+          const capacity = scanBinCapacity(
+            binHeights?.find((height) => height.binNumber === bin.binNumber)?.height,
+            collection?.game?.cardThickness,
+            set,
+            bin,
+            binStorageBatchStarts(
+              binStorageBatchStartsRef.current.get(bin.binNumber),
+              count,
+              storageBatchStartBinsRef.current.has(bin.binNumber),
+            ),
+          );
+          return { binNumber: bin.binNumber, count, capacity, percent: binFillPercent(count, capacity) };
+        })
+        .filter((level) => level.count > 0 || !configs.find((bin) => bin.binNumber === level.binNumber)?.isDisabled)
+        .sort((first, second) => first.binNumber - second.binNumber),
+    [binHeights, collection?.game?.cardThickness, configs, set, shownBinCounts],
+  );
+
   const scanOnce = useCallback(() => {
-    if (runningRef.current) return;
+    if (runningRef.current || capturesInProgressRef.current > 0) return;
     void runCapture();
   }, [runCapture]);
 
@@ -1967,6 +2152,7 @@ export function useScanSession({
         triggerFeed();
       return;
     }
+    if (capturesInProgressRef.current > 0) return;
     setPhase("feeding");
     const reply = await feedWithConfiguredRetries(
       latestRef.current.feedRetryCount,
@@ -2145,6 +2331,7 @@ export function useScanSession({
     markFullBinsEmpty,
     emptyBinsInSession,
     binsHoldingCards,
+    binFillLevels,
     binConfigs: configs,
     removal,
     holdStillProgress,

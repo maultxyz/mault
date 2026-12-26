@@ -1,7 +1,7 @@
 import type { ValueChange } from "@magic-vault/shared";
 import type { TextTone } from "@/lib/interfaces/ui";
-import type { OrderDecklistFormValues } from "@magic-vault/shared";
-import type { RepriceScope } from "@magic-vault/shared";
+import type { OrderDecklistFormValues, OrderEditFormValues } from "@magic-vault/shared";
+import type { PricingRuleTemplateKey, RepriceScope } from "@magic-vault/shared";
 import type {
   AccuracyCheckStatus,
   BuySourceType,
@@ -17,6 +17,9 @@ import type { IconName, PillProps } from "@/lib/interfaces/ui";
 export const BUSINESS_QUERY_KEY = ["business"] as const;
 export const BUSINESS_ORDERS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "orders"] as const;
 export const BUSINESS_INTAKE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "intake"] as const;
+export const BUSINESS_INTAKE_REVIEW_QUERY_KEY = [...BUSINESS_INTAKE_QUERY_KEY, "review"] as const;
+export const BUSINESS_PICK_STATUS_PARAM = "pickStatus";
+export const ACTIVE_PICK_BATCH_MIN_ORDERS = 2;
 export const BUSINESS_CARD_PRICING_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-pricing"] as const;
 export const BUSINESS_LIST_PAGE_SIZE = 30;
 export const BUSINESS_STATUS_FILTER_ALL = "all";
@@ -34,6 +37,11 @@ export const BUSINESS_TAB_PATHNAME = "/buy-and-sell";
 export const BUSINESS_PRICING_SECTION = "pricing";
 export const BUSINESS_LABELS_SECTION = "labels";
 export const BUSINESS_ACCURACY_SECTION = "accuracy";
+export const BUSINESS_STAFF_SECTION = "staff";
+export const BUSINESS_STAFF_PATH = "/business/staff";
+export const STOCK_VALUE_CHART_MIN_POINTS = 2;
+export const STAFF_ACTIVITY_ALL = "all";
+export const INTAKE_RECEIPT_FILE_NAME_PREFIX = "receipt";
 export const BUSINESS_ACCURACY_PATH = "/business/accuracy";
 export const BUSINESS_ACCURACY_START_PATH = "/business/accuracy-start";
 export const BUSINESS_ACCURACY_CHECK_PATH = "/business/accuracy-check/[guid]";
@@ -62,11 +70,21 @@ export const BUSINESS_HUB_SECTIONS = [
   BUSINESS_PRICING_SECTION,
   BUSINESS_LABELS_SECTION,
   BUSINESS_ACCURACY_SECTION,
+  BUSINESS_STAFF_SECTION,
   BUSINESS_CATALOGS_VIEW,
+] as const;
+export const BUSINESS_PAGE_SECTIONS = [
+  BUSINESS_PRICING_SECTION,
+  BUSINESS_LABELS_SECTION,
+  BUSINESS_ACCURACY_SECTION,
+  BUSINESS_STAFF_SECTION,
 ] as const;
 export const BUSINESS_SALES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "sales"] as const;
 export const BUSINESS_INVENTORY_MARGIN_QUERY_KEY = [...BUSINESS_QUERY_KEY, "inventory-margin"] as const;
 export const SALES_RANGES = ["7", "30", "90", "all"] as const;
+export const SALES_CUSTOM_RANGE = "custom";
+export const SALES_RANGES_WITH_CUSTOM = [...SALES_RANGES, SALES_CUSTOM_RANGE] as const;
+export const SALES_CUSTOM_RANGE_INITIAL_DAYS = 30;
 export const SALES_RANGE_DAYS: Record<(typeof SALES_RANGES)[number], number | null> = {
   "7": 7,
   "30": 30,
@@ -124,6 +142,27 @@ export const BUY_SOURCE_ICONS: Record<BuySourceType, IconName> = {
 export const ORDER_DECKLIST_DEFAULT_VALUES: OrderDecklistFormValues = { name: "", decklist: "", salesChannel: null };
 export const ORDER_ACTION_SALES_CHANNEL = "salesChannel";
 export const ORDER_ACTION_PACKING_SLIP = "packingSlip";
+export const ORDER_ACTION_EDIT = "edit";
+export const ORDER_ACTION_PULL_SHEET = "pullSheet";
+export const ORDER_ACTION_COPY_LIST = "copyList";
+export const ORDER_BULK_ACTION_COMPLETE = "complete";
+export const ORDER_BULK_ACTION_ASSIGN = "assign";
+export const ORDER_BULK_ACTION_PACKING_SLIPS = "packingSlips";
+export const ORDER_BULK_ACTION_ALLOCATE = "allocate";
+export const ORDER_BULK_ACTION_CANCEL = "cancel";
+export const ORDER_BULK_ACTION_DELETE = "delete";
+export const PICK_IMPORT_TEMPLATE_TYPE = "orders";
+export const PICK_IMPORT_AUTOMATIC_LAYOUT = "automatic";
+export const PICK_IMPORT_SHOWN_ORDERS_STEP = 20;
+export const PICK_IMPORT_COMPOSITION_KEYS = {
+  reference: "reference",
+  "master-detail": "masterdetail",
+  single: "single",
+} as const;
+export const PICK_ASSIGN_NOBODY = "nobody";
+export const PICK_WALK_VIEWS = ["location", "order"] as const;
+export const ORDER_EDIT_DEFAULT_VALUES: OrderEditFormValues = { name: "", salesChannel: null, lines: [], cardsToAdd: "" };
+export const FILE_NAME_UNSAFE_CHARACTERS = /[\\/:*?"<>|]+/g;
 export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStatus, NonNullable<PillProps["tone"]>> = {
   open: "info",
   accepted: "success",
@@ -205,6 +244,24 @@ export const BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT = 2;
 export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
+export const PRICING_PIPELINE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "pricing-pipeline"] as const;
+export const CARD_SELL_PRICES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-sell-prices"] as const;
+export const PRICING_RULE_ROUTE = "/business/pricing-rule";
+export const PRICING_RULE_TEMPLATE_ICONS: Record<PricingRuleTemplateKey, IconName> = {
+  undercut: "arrowDown",
+  bulkMinimum: "coins",
+  protectMargin: "check",
+  premiumFoils: "sparkles",
+  scratch: "edit",
+};
+export const PRICING_RULE_NEW_ID = "new";
+export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const PRICING_RULE_NO_INPUT_OPTION = "none";
+export const PRICING_RULE_COST_FLOOR_OPTION = "cost";
+export const PRICING_TEST_DEBOUNCE_MS = 250;
+export const PRICING_TEST_THUMBNAIL_WIDTH = 48;
+export const PRICE_REVIEW_ROUTE = "/business/price-review";
+export const SET_PRICES_ROUTE = "/business/set-prices";
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
 export const PRICING_UPDATES_TAB = "updates";
 export const PRICING_CHANGES_TAB = "changes";

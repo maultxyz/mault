@@ -115,5 +115,46 @@
       "conditionLabel": "Zustand",
       "autoFeedLabel": "Nächste Karte automatisch einziehen"
     }
+  },
+  "overview": {
+    "title": "Alle Sortierer",
+    "statsHeading": "Übersicht",
+    "loading": "Sortierer werden geladen",
+    "stats": {
+      "connected": "Verbunden",
+      "sorting": "Sortiert gerade",
+      "attention": "Braucht Hilfe",
+      "offline": "Offline"
+    },
+    "pauseAll": "Alle pausieren",
+    "resumeAll": "Alle fortsetzen",
+    "resumeAllHint": "Alle fortsetzen überspringt Sortierer, die Hilfe brauchen. Öffne sie, um zu sehen, was zu tun ist.",
+    "commandSent": "An alle Sortierer gesendet",
+    "commandFailed": "Keine Antwort von {{names}}",
+    "searchPlaceholder": "Sortierer durchsuchen",
+    "connectedHeading": "Verbunden ({{count}})",
+    "offlineHeading": "Nicht verbunden ({{count}})",
+    "connectedElsewhere": "Mit einem anderen Gerät verbunden",
+    "notConnected": "Nicht verbunden",
+    "cardsSorted_one": "{{formattedCount}} Karte sortiert",
+    "cardsSorted_other": "{{formattedCount}} Karten sortiert",
+    "lastSeen": "zuletzt gesehen {{date}}",
+    "noResultsTitle": "Keine passenden Sortierer",
+    "noResultsDescription": "Versuche einen anderen Suchbegriff",
+    "emptyTitle": "Noch keine Sortierer",
+    "emptyDescription": "Verbinde einen Sortierer einmal, dann bleibt er hier gelistet.",
+    "loadFailed": "Die Sortierer konnten nicht geladen werden",
+    "alerts": "Letzte Warnungen",
+    "noAlerts": "Keine Warnungen",
+    "noAlertsDescription": "Staus, Fehler, Neustarts und Verbindungsabbrüche erscheinen hier.",
+    "alertsLoadFailed": "Die Warnungen konnten nicht geladen werden",
+    "alertTypes": {
+      "jam": "Stau",
+      "error": "Fehler",
+      "timeout": "Zeitüberschreitung",
+      "restart": "Neustart",
+      "feeder_empty": "Einzug leer",
+      "offline": "Offline"
+    }
   }
 }

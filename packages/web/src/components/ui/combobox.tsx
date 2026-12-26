@@ -6,7 +6,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { useTranslation } from "react-i18next"
 
 import { useIsMobile } from "@/hooks/use-is-mobile"
-import { useKeyboardInset } from "@/hooks/use-keyboard-inset"
+import { useKeyboardViewport } from "@/hooks/use-keyboard-viewport"
 import {
   MOBILE_COMBOBOX_POPUP_CLASS,
   MOBILE_COMBOBOX_POSITIONER_CLASS,
@@ -141,8 +141,12 @@ function ComboboxContent({
   >) {
   const { t } = useTranslation("common")
   const isMobile = useIsMobile()
-  const keyboardInset = useKeyboardInset(isMobile)
+  const keyboardViewport = useKeyboardViewport(isMobile)
   const portalContainer = usePortalContainer()
+  const keyboardInset = portalContainer ? 0 : keyboardViewport.bottomInset
+  const visibleViewportHeight = keyboardViewport.isKeyboardOpen
+    ? `${keyboardViewport.height}px`
+    : "100dvh"
   return (
     <ComboboxPrimitive.Portal container={portalContainer}>
       {isMobile && (
@@ -160,7 +164,10 @@ function ComboboxContent({
         )}
         style={
           isMobile
-            ? ({ "--keyboard-inset": `${keyboardInset}px` } as React.CSSProperties)
+            ? ({
+                "--keyboard-inset": `${keyboardInset}px`,
+                "--visible-viewport-height": visibleViewportHeight,
+              } as React.CSSProperties)
             : undefined
         }
       >

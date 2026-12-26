@@ -1,4 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { useMobileScanToolsEnabled } from "@/features/scanner/api/use-mobile-scan-tools-enabled";
+import { rememberListedCards } from "@/features/cards/lib/card-neighbours-store";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlurView } from "expo-blur";
@@ -46,6 +48,7 @@ import {
 import { toScanTimelineListRows } from "@/features/collections/lib/scan-timeline-rows";
 import { CardActionsSheet } from "@/features/collections/components/card-actions-sheet";
 import { CollectionCardTile } from "@/features/collections/components/collection-card-tile";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CollectionCardListRow } from "@/features/collections/components/collection-card-list-row";
 import { CollectionStatsLine } from "@/features/collections/components/collection-stats-line";
 import { ListGroupItem } from "@/components/ui/list-group-item";
@@ -236,6 +239,14 @@ export default function CollectionScreen() {
   );
 
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.items) ?? [], [cards.data]);
+  const hasScanTools = useMobileScanToolsEnabled();
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const scanIdPages = useMemo(
+    () => cards.data?.pages.map((page) => page.items.map((item) => item.scanId)) ?? [],
+    [cards.data],
+  );
+  const { sellPriceOf } = useListSellPrices(scanIdPages, isListView);
   const gridTiles = useMemo(
     () =>
       cards.data?.pages.flatMap((page) =>
@@ -378,8 +389,13 @@ export default function CollectionScreen() {
   );
 
   const openCard = useCallback(
-    (scanId: string) => router.push({ pathname: "/card/[scanId]", params: { scanId, guid } }),
-    [guid],
+    (scanId: string) => {
+      if (hasScanTools) {
+        rememberListedCards(itemsRef.current.map((item) => ({ scanId: item.scanId, collectionGuid: guid })));
+      }
+      router.push({ pathname: "/card/[scanId]", params: { scanId, guid, ...(hasScanTools ? { list: "1" } : {}) } });
+    },
+    [guid, hasScanTools],
   );
   const prefetchCard = useCallback(
     (scanId: string) => prefetchCollectionCard(guid, scanId),
@@ -427,6 +443,7 @@ export default function CollectionScreen() {
         key={item.scanId}
         item={item}
         pricing={pricing}
+        sellPrice={sellPriceOf(item.scanId)}
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
@@ -435,7 +452,7 @@ export default function CollectionScreen() {
         onToggleSelected={toggleSelectedEntry}
       />
     ),
-    [pricing, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+    [pricing, sellPriceOf, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
   );
   const listRowCount = gridTiles.length;
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;
@@ -804,6 +821,10 @@ export default function CollectionScreen() {
         entry={actionsEntry}
         collectionGuid={guid}
         foilOptions={foilOptions}
+        onSelect={(entry) => {
+          selection.startSelecting();
+          toggleSelectedEntry(entry);
+        }}
         onClose={() => setActionsEntry(null)}
       />
       <UnmatchedScanActionsSheet

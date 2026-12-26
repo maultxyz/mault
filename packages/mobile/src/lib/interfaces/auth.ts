@@ -76,3 +76,29 @@ export interface PendingDiscordLinkCode {
   code: string;
   expiresAt: number;
 }
+
+export interface NeonSessionWithVerification {
+  user?: { emailVerified?: boolean } | null;
+}
+
+export interface LocalAuthAuditEvent {
+  id: string;
+  eventType: string;
+  actor: string | null;
+  target: string | null;
+  createdAt: string;
+}
+
+export interface PersonalApiKey {
+  id: string;
+  keyPrefix: string;
+  name: string;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+export interface CreatedPersonalApiKey {
+  apiKey: PersonalApiKey;
+  rawKey: string;
+}

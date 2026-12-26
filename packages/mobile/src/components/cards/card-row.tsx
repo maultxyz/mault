@@ -18,6 +18,7 @@ export function CardRow({
   isScanPhoto,
   quantity,
   price,
+  sellPrice,
   foilPrice,
   binNumber,
   lowConfidence,
@@ -37,6 +38,7 @@ export function CardRow({
         name,
         subtitle,
         price,
+        sellPrice ? t("cards.sellPrice", { price: sellPrice }) : null,
         foilPrice,
         quantity && quantity > 1 ? t("cards.quantity", { count: quantity }) : null,
         binNumber != null ? t("cards.bin", { number: binNumber }) : null,
@@ -79,6 +81,11 @@ export function CardRow({
         {price ? (
           <AppText weight="medium">
             {price}
+          </AppText>
+        ) : null}
+        {sellPrice ? (
+          <AppText size="xs" tone="secondary">
+            {t("cards.sellPrice", { price: sellPrice })}
           </AppText>
         ) : null}
         {foilPrice ? (

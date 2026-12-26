@@ -29,12 +29,15 @@ import { OrderSortCard } from "@/features/rules/components/order-sort-card";
 import { PresetStageCard } from "@/features/rules/components/preset-stage-card";
 import { BinRow } from "@/features/rules/components/bin-row";
 import { RuleListSection } from "@/features/rules/components/rule-list-section";
+import { useMobileSorterToolsEnabled } from "@/features/sorter/api/use-mobile-sorter-tools-enabled";
+import { useSortingPassesEnabled } from "@/features/rules/api/use-sorting-passes-enabled";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { binModeSummaries, ruleWarningText } from "@/features/rules/lib/rules";
-import { binSetMode, collectionGameLabel, findRuleWarnings, gameSortMatchGameKeys } from "@magic-vault/shared";
+import { binSetMode, checkedFirstBins, collectionGameLabel, findRuleWarnings, gameSortMatchGameKeys } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useDataSectionOn } from "@/hooks/use-data-section-on";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { CONTROL_CARDS_ROUTE } from "@/lib/constants/control-cards";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function RulesScreen() {
@@ -44,6 +47,8 @@ export default function RulesScreen() {
   const mode = binSetMode(activeSet);
   const summaries = binModeSummaries(activeSet, mode, bins, t);
   const usesBuilder = useRulesBuilderEnabled();
+  const hasSorterTools = useMobileSorterToolsEnabled();
+  const canAddPass = useSortingPassesEnabled() && hasSorterTools;
   const ruleWarnings =
     usesBuilder && activeSet
       ? findRuleWarnings(bins).filter((warning) => warning.kind === "noCatchAll" || mode === "rules")
@@ -259,6 +264,39 @@ export default function RulesScreen() {
               title={t("rules.builder.warnings.title", { count: ruleWarnings.length })}
               description={ruleWarnings.map((warning) => ruleWarningText(warning, t)).join("\n")}
             />
+          ) : null}
+
+          {hasSorterTools && activeSet ? (
+            <ListGroup>
+              <ListRow
+                icon="test"
+                title={t("rules.sortTest.open")}
+                subtitle={t("rules.sortTest.openHint")}
+                subtitleNumberOfLines={0}
+                onPress={() => router.push("/rules/test")}
+              />
+              {activeSet.isActive && showsRuleList && checkedFirstBins(bins).length > 1 ? (
+                <ListRow
+                  icon="arrowUp"
+                  title={t("rules.checkOrder.entry")}
+                  onPress={() => router.push("/rules/check-order")}
+                />
+              ) : null}
+              {canAddPass && activeSet.isActive ? (
+                <ListRow
+                  icon="plus"
+                  title={t("rules.passes.add")}
+                  subtitle={t("rules.passes.hint")}
+                  subtitleNumberOfLines={0}
+                  onPress={() => router.push("/rules/add-pass")}
+                />
+              ) : null}
+              <ListRow
+                icon="printer"
+                title={t("controlCards.openPage")}
+                onPress={() => router.push({ pathname: CONTROL_CARDS_ROUTE, params: { preset: activeSet.guid } })}
+              />
+            </ListGroup>
           ) : null}
 
           {activeSet && showsRuleList ? (

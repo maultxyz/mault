@@ -26,7 +26,7 @@ import { LabelPrintRoot } from "@/components/label-print-root";
 import { labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { isLabelRoll, LABEL_SHEET_TEMPLATES, labelSheetPageCount, LETTER_PAGE } from "@magic-vault/shared";
 import { StorageLabelSelectionSkeleton } from "@/features/storage-labels/components/storage-labels-skeletons";
-import { planBatchDividers } from "@/features/storage-labels/lib/batch-dividers";
+import { planBatchDividers } from "@magic-vault/shared";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useLabelSheetPreview } from "@/hooks/use-label-sheet-preview";
 import { useLabelSheetPrinting } from "@/hooks/use-label-sheet-printing";
@@ -41,7 +41,7 @@ import {
 import {
   BATCH_DIVIDERS_PER_PAGE,
   STORAGE_LABEL_DEFAULT_VALUES,
-} from "@/lib/constants/storage-labels";
+} from "@magic-vault/shared";
 import type { LabelSheetPageRange } from "@/lib/interfaces/label-sheets";
 import type { StorageLabelsViewProps } from "@/lib/interfaces/storage-labels";
 import { toast } from "@/lib/toast";
@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils";
 import {
   storageLabelOptionsSchema,
   type StorageLabelOptionsFormValues,
-} from "@/schemas/storage-labels.schema";
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconInfoCircle, IconPrinter } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

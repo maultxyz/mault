@@ -36,6 +36,7 @@ import { TradeLookingForUpdate } from "@/features/looking-for/components/trade-l
 import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
 import { TradeOfferPickList } from "@/features/trade-offers/components/trade-offer-pick-list";
+import { TradeOfferReceivedCards } from "@/features/trade-offers/components/trade-offer-received-cards";
 import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-offer-review-side";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
@@ -277,6 +278,7 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
           {t(TRADE_OFFER_ACCEPT_HINT_KEYS[acceptMode])}
         </AppText>
       ) : null}
+      <TradeOfferReceivedCards offer={offer} />
       <TradeLookingForUpdate offer={offer} />
       {isPicking ? (
         <Surface style={{ gap: SPACING.sm }}>

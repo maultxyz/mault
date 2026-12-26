@@ -84,3 +84,5 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
 export const ORGANIZATION_NAME_MAX_LENGTH = 100;
 export const PASSWORD_MIN_LENGTH = 8;
 export const WEBHOOK_FORM_URL_PATTERN = /^https:\/\/\S+$/;
+
+export const EMAIL_VERIFICATION_CODE_LENGTH = 6;

@@ -18,14 +18,12 @@ import { LookingForCatalogFields } from "@/features/looking-for-list/components/
 import { LookingForImportReview } from "@/features/looking-for-list/components/looking-for-import-review";
 import { useCsvImport } from "@/hooks/use-csv-import";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { PICK_IMPORT_STEPS } from "@/lib/constants/business";
 import {
   LOOKING_FOR_IMPORT_DEFAULT_VALUES,
   LOOKING_FOR_IMPORT_FIELDS,
   LOOKING_FOR_PATH,
 } from "@/lib/constants/looking-for-list";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_PAGE_BODY_CLASS } from "@/lib/constants/nav";
-import type { PickImportStep } from "@/lib/interfaces/business";
 import type {
   LookingForImportFormValues,
   LookingForImportPreviewRequest,
@@ -37,6 +35,8 @@ import {
   collectionCsvFormatLabel,
   lookingForRowsWithMapping,
   parseLookingForImport,
+  PICK_IMPORT_STEPS,
+  type PickImportStep,
   type LookingForCsvImportRequest,
 } from "@magic-vault/shared";
 import { IconArrowLeft, IconArrowRight, IconLoader2, IconPlus } from "@tabler/icons-react";

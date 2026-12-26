@@ -57,3 +57,8 @@ export interface SortTestExplanation {
   pickListEntryName: string | null;
   binChecks: SortTestBinCheck[];
 }
+
+export interface SortTestReasonMessage {
+  key: SortTestReason | "alphabetCatchAll";
+  values: Record<string, string | number>;
+}

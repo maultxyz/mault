@@ -31,48 +31,18 @@ import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CSV_EXPORT_TEMPLATE_NAME_MAX_LENGTH,
-  DEFAULT_CSV_EXPORT_TEMPLATE_COPY_COLUMNS,
+  csvExportColumnsForNewGame,
   csvExportTemplateFormSchema,
+  csvExportTemplateFromFormValues,
+  csvExportTemplateToFormValues,
   marketplaceByKey,
-  type CsvExportTemplate,
   type CsvExportTemplateFormValues,
   type CsvExportTemplateInput,
-  type Game,
 } from "@magic-vault/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-function formValues(template: CsvExportTemplate | null, games: Game[]): CsvExportTemplateFormValues {
-  if (template) {
-    return {
-      name: template.name,
-      gameGuid: template.gameGuid,
-      marketplace: template.marketplace ?? null,
-      columns: template.columns.map((column) => ({ ...column, header: column.header ?? "" })),
-    };
-  }
-  return {
-    name: "",
-    gameGuid: games[0]?.guid ?? "",
-    marketplace: null,
-    columns: DEFAULT_CSV_EXPORT_TEMPLATE_COPY_COLUMNS.map((key) => ({ source: "copy" as const, key, header: "" })),
-  };
-}
-
-function toInput(values: CsvExportTemplateFormValues, sendsMarketplace: boolean): CsvExportTemplateInput {
-  return {
-    name: values.name,
-    gameGuid: values.gameGuid,
-    ...(sendsMarketplace ? { marketplace: values.marketplace } : {}),
-    columns: values.columns.map((column) => ({
-      source: column.source,
-      key: column.key,
-      header: column.header.trim() || null,
-    })),
-  };
-}
 
 export function CsvExportTemplateDialog({ open, onOpenChange, template, games }: CsvExportTemplateDialogProps) {
   const { t } = useTranslation("settings");
@@ -94,13 +64,13 @@ export function CsvExportTemplateDialog({ open, onOpenChange, template, games }:
     formState: { errors },
   } = useForm<CsvExportTemplateFormValues>({
     resolver: zodResolver(csvExportTemplateFormSchema),
-    defaultValues: formValues(template, games),
+    defaultValues: csvExportTemplateToFormValues(template, games),
   });
   const gameGuid = useWatch({ control, name: "gameGuid" });
   const game = games.find((candidate) => candidate.guid === gameGuid);
 
   useEffect(() => {
-    if (open) reset(formValues(template, games));
+    if (open) reset(csvExportTemplateToFormValues(template, games));
   }, [open, template, games, reset]);
 
   const save = useMutation({
@@ -119,17 +89,14 @@ export function CsvExportTemplateDialog({ open, onOpenChange, template, games }:
 
   const changeGame = (nextGameGuid: string) => {
     setValue("gameGuid", nextGameGuid);
-    setValue(
-      "columns",
-      getValues("columns").filter((column) => column.source === "copy"),
-    );
+    setValue("columns", csvExportColumnsForNewGame(getValues("columns")));
   };
 
   return (
     <Dialog drawerOnMobile={false} open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <form
-          onSubmit={handleSubmit((values) => save.mutate(toInput(values, marketplaces.length > 0)))}
+          onSubmit={handleSubmit((values) => save.mutate(csvExportTemplateFromFormValues(values, marketplaces.length > 0)))}
           className="flex flex-col gap-5 md:gap-4"
         >
           <DialogHeader>

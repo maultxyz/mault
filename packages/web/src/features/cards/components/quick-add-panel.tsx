@@ -7,11 +7,9 @@ import { QuickAddLog } from "@/features/cards/components/quick-add-log";
 import { QuickAddOptions } from "@/features/cards/components/quick-add-options";
 import { QuickAddResultItem } from "@/features/cards/components/quick-add-result-item";
 import {
-  matchesQuickAddCollectorNumber,
-  parseQuickAddLine,
   storedLocationOrNone,
   storedTextOrEmpty,
-} from "@/features/cards/lib/quick-add-line";
+} from "@/features/cards/lib/quick-add-stored-choices";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
@@ -33,6 +31,8 @@ import type { QuickAddPanelProps } from "@/lib/interfaces/cards";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   cardSearchResultKey,
+  matchesQuickAddCollectorNumber,
+  parseQuickAddLine,
   toCardCondition,
   type PlayingCard,
 } from "@magic-vault/shared";

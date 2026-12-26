@@ -5,15 +5,13 @@ import { PickImportChoice } from "@/features/business/components/pick-import/pic
 import { PickImportOrderRow } from "@/features/business/components/pick-import/pick-import-order-row";
 import { SalesChannelSelect } from "@/features/business/components/sales-channel-select";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { PICK_IMPORT_COMPOSITIONS } from "@/lib/constants/business";
-import type {
-  PickImportCreateMode,
-  PickImportReviewProps,
-} from "@/lib/interfaces/business";
+import type { PickImportReviewProps } from "@/lib/interfaces/business";
 import {
   ORDER_NAME_MAX_LENGTH,
   orderLineLabel,
   type CsvImportComposition,
+  PICK_IMPORT_COMPOSITIONS,
+  type PickImportCreateMode,
 } from "@magic-vault/shared";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";

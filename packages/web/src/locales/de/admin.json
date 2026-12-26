@@ -1567,6 +1567,42 @@
         "name": "Sammlungen über die API anlegen",
         "description": "API-Schlüssel mit Schreibzugriff können mit POST /v1/collections eine leere Sammlung anlegen. Die Sammlung, in die gerade gescannt wird, bleibt ausgewählt. Die Dialoge für API-Schlüssel (Web und mobile App) erwähnen es ebenfalls."
       },
+      "mobileCatchUp": {
+        "name": "Bestands- und Pick-Werkzeuge am Handy",
+        "description": "Handy-App: Sammlungen ins Lager leeren, Karten eines Wareneingangs prüfen, Karten unter dem Mindestwert entfernen, abschlussbereite Picks anzeigen und gemeinsames Picken fortsetzen."
+      },
+      "mobilePricing": {
+        "name": "Preis-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Preisregeln erstellen, bearbeiten, sortieren und testen, zurückgehaltene Preisänderungen prüfen, Preise oder Kosten für mehrere Karten setzen, Preise pro Marktplatz anpassen und Verkaufspreise in Kartenlisten sehen. Testen und Prüfen brauchen außerdem den Preis-Arbeitsbereich und die Preisgenehmigung."
+      },
+      "mobileSellingTools": {
+        "name": "Verkaufswerkzeuge für Smartphones",
+        "description": "Smartphone-App und mobile Website: mehrere Picks auf einmal zuweisen, drucken, neu zuordnen, stornieren oder löschen, einen Pick bearbeiten, die Pickliste teilen, den Teambericht und das Aktivitätsprotokoll ansehen, Tauschangebote durchsuchen und alle Reservierungen zusammen picken. Die App erhält außerdem den Pick-Import aus Dateien, Picks nach Bestellung sortiert, Ankaufsbelege, den Verkaufsexport mit eigenem Zeitraum und das Diagramm zum Lagerwert."
+      },
+      "mobileScanTools": {
+        "name": "Scan- und Karten-Werkzeuge fürs Handy",
+        "description": "Handy-App und mobile Webseite: Live-Sitzungsstatistik mit Sitzungsübersicht, Fach-Füllstände beim Scannen und Schnelles Hinzufügen. Die Handy-App bekommt außerdem eine Warnung bei vielen nicht erkannten Karten, Fotoauswahl beim Stapelscan, einen nächsten Schritt nach dem Export, Korrektur von Importzeilen, Vor und Zurück in den Kartendetails, mehr Aktionen beim langen Drücken und Lagerort-Etiketten. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
+      },
+      "mobileSorterTools": {
+        "name": "Sortierer-Werkzeuge fürs Handy",
+        "description": "Handy-App und mobile Webseite: Sortierregeln mit einer Karte testen, die Reihenfolge der zuerst geprüften Fächer ändern, mit einem weiteren Durchgang erneut sortieren sowie alle Maschinen durchsuchen, zählen und auf einmal pausieren, mit Hinweisen zum Zustand der Sortierer. Die Handy-App bekommt außerdem Beispielkarten für ein Fach, den Fortschritt pro Karte in Picklisten, den Kalibrierungsverlauf, Kopieren und Importieren der Kalibrierung, Bearbeiten der Kalibrierung ohne verbundenen Sortierer, Hinweise zu Firmware und Kanalbelegung, die Kamerakalibrierung für Raspberry Pis und das Drucken von Steuerkarten. Die Kamerakalibrierung für Raspberry Pis braucht zusätzlich ihren eigenen Schalter. Erneutes Sortieren braucht zusätzlich die Funktion für Durchgänge."
+      },
+      "mobileCameraTools": {
+        "name": "Kamera-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Zoom und Fokus der Scan-Kamera einstellen und ein Bild mit einer bekannten Ausgabe vergleichen."
+      },
+      "phoneSorterScanSpeedups": {
+        "name": "Schnellere Sortierer-Scans am Handy",
+        "description": "Handy-App mit Sortierer: aufnehmen, sobald die Karte still liegt, und eine Karte schon vor dem Lesen des Textes sortieren, wenn alle ähnlichen Treffer in dasselbe Fach gehören."
+      },
+      "mobileAccountTools": {
+        "name": "Konto- und Export-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: eigene CSV-Exportvorlagen erstellen und über den Organisationswechsler eine weitere Organisation anlegen. Die Handy-App bekommt außerdem die E-Mail-Bestätigung, das Ausblenden von Hinweisen in der Glocke und auf selbst gehosteten Servern Einladungslinks, das Aktivitätsprotokoll und persönliche API-Schlüssel. Exportvorlagen brauchen zusätzlich die Funktion für eigene CSV-Exporte."
+      },
+      "mobileStaffTools": {
+        "name": "Mitarbeiter-Werkzeuge am Handy",
+        "description": "Handy-App und mobile Website: Gastmeldungen und App-Einstellungen für Mitarbeiter. Die Handy-App zeigt außerdem Organisationen mit ihren Nutzern und gelöschten Elementen, aktive Scan-Sitzungen und kann Spiele suchen, importieren und exportieren."
+      },
       "collectionMatchLanguages": {
         "name": "Sprachen für die Erkennung wählen",
         "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."

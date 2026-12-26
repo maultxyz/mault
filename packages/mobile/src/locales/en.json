@@ -202,7 +202,9 @@
       "failed": "Couldn't import the cards.",
       "chooseFile": "Choose file",
       "chooseAnother": "Choose another file",
-      "readFailed": "Couldn't read that file."
+      "readFailed": "Couldn't read that file.",
+      "fixHint": "Tap a row to find the right card.",
+      "fixTitle": "Find the right card"
     },
     "gameSort": {
       "oneGame": "One game",
@@ -217,7 +219,24 @@
     "releaseFailed": "Couldn't release the session",
     "private": "Private",
     "privateLabel": "Private collection",
-    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
+    "privateDescription": "Keep these cards out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs.",
+    "emptyChoice": {
+      "title": "Empty {{name}}",
+      "description": "Choose a storage location to move the cards into. They stay in the collection and show up in that location. Cards already in a location stay where they are.",
+      "lockedDescription": "Storage isn't available on your plan, so emptying deletes the cards.",
+      "locationLabel": "Move cards to",
+      "placeholder": "Choose a storage location",
+      "newBoxName": "Location name",
+      "delete": "Delete cards permanently",
+      "confirm": "Move cards",
+      "modes": {
+        "move": "Move to storage",
+        "delete": "Delete cards"
+      },
+      "typeToConfirm": "Type \"{{text}}\" to confirm",
+      "moved_one": "{{count}} card moved to storage",
+      "moved_other": "{{count}} cards moved to storage"
+    }
   },
   "shareLink": {
     "collectionTitle": "Share view link",
@@ -357,7 +376,8 @@
     "listedOnMarketplace": "Listed on {{marketplace}}",
     "openMarketplaceListing": "Open listing on {{marketplace}}",
     "readyToList": "Ready to list",
-    "readyToListShort": "Ready"
+    "readyToListShort": "Ready",
+    "sellPrice": "Sells for {{price}}"
   },
   "monitor": {
     "scanError": "Scan error"
@@ -728,7 +748,43 @@
     "manageSection": "Manage",
     "privacyPolicy": "Privacy policy",
     "termsOfUse": "Terms of use",
-    "opensInBrowser": "Opens in your browser"
+    "opensInBrowser": "Opens in your browser",
+    "verifyEmail": {
+      "title": "Verify your email",
+      "description": "Request a 6-digit code for {{email}}, then enter it here.",
+      "banner": "Your email address ({{email}}) isn't verified yet.",
+      "notVerified": "Not verified yet. Get a code by email.",
+      "send": "Email me a code",
+      "resend": "Resend code",
+      "sent": "Code sent to {{email}}",
+      "sendFailed": "Couldn't send verification code",
+      "codeLabel": "Verification code",
+      "submit": "Verify email",
+      "verified": "Email verified",
+      "invalidCode": "Invalid or expired code"
+    },
+    "personalApiKeys": {
+      "heading": "API keys",
+      "description": "Personal keys for scripting or automating access to Mault's API.",
+      "create": "New key",
+      "createTitle": "Create API key",
+      "createDescription": "Give it a name so you can recognize it later.",
+      "createFailed": "Couldn't create key",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. import script",
+      "revealTitle": "Copy your new key",
+      "revealDescription": "This is the only time you'll see the full key. Store it somewhere safe.",
+      "revealDone": "Done",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Couldn't copy to clipboard",
+      "revoke": "Revoke",
+      "revokeConfirmTitle": "Revoke this key?",
+      "revokeConfirmDescription": "Anything using this key will immediately lose access.",
+      "revokeFailed": "Couldn't revoke key",
+      "loadFailed": "Couldn't load API keys",
+      "expires": "expires {{date}}",
+      "noExpiry": "no expiry"
+    }
   },
   "sorterWifi": {
     "title": "Wi-Fi remote access",
@@ -929,7 +985,21 @@
       "inUse": "In use on another device"
     },
     "showCommLog": "Show communication log",
-    "hideCommLog": "Hide communication log"
+    "hideCommLog": "Hide communication log",
+    "firmwareOutdated": {
+      "title": "Firmware update available",
+      "description": "This sorter runs firmware v{{version}}. The latest is v{{latest}}. To update it, plug the sorter into a computer with USB and open Mault there."
+    },
+    "channelLayout": {
+      "title": "This sorter uses the old wiring layout",
+      "description": "The old layout stops at 3 modules. Rewire module 1 to start at channel 0, then switch to the standard layout.",
+      "action": "Switch layout",
+      "confirmTitle": "Switch to the standard layout?",
+      "confirmDescription": "Only do this after rewiring module 1 to start at PCA9685 channel 0 (module 2 at 3, module 3 at 6, the feeder right after the last module). Until then the servos move on the wrong channels. You can't go back to the old layout.",
+      "confirm": "I've rewired it, switch",
+      "done": "Switched to the standard layout",
+      "failed": "Couldn't switch the layout"
+    }
   },
   "retractCard": {
     "failedTitle": "Couldn't retract the card",
@@ -1137,7 +1207,11 @@
         "notSaved": "Not saved",
         "removed": "Removed",
         "inPile": "In pile"
-      }
+      },
+      "mark": "Mark",
+      "markHint": "Set the condition and finish of this card",
+      "marked": "{{name}} marked {{value}}",
+      "markFailed": "Couldn't save the change. Try again."
     },
     "sessionBar": {
       "cards_one": "{{count}} card",
@@ -1432,6 +1506,97 @@
       "description": "Tap the camera to add another copy, or show the next card.",
       "action": "Add copy",
       "tapArea": "Add another copy of {{name}}"
+    },
+    "stats": {
+      "value": "Value",
+      "pace": "Cards / hr",
+      "unique": "Unique",
+      "unmatched": "Not matched",
+      "topCards": "Most valuable",
+      "openSummary": "Session summary",
+      "backToScans": "Back to scans",
+      "slidePosition": "{{current}} of {{total}}"
+    },
+    "bins": {
+      "title": "Bin levels",
+      "description": "Cards counted since each bin was last emptied.",
+      "fullest": "Bin {{number}} is {{percent}}% full",
+      "total_one": "{{count}} card in the bins",
+      "total_other": "{{count}} cards in the bins",
+      "count_one": "{{count}} card",
+      "count_other": "{{count}} cards",
+      "countOfCapacity": "{{count}} of {{capacity}} cards",
+      "full": "Full",
+      "warning": "Nearly full",
+      "needsEmptying_one": "{{count}} bin needs emptying",
+      "needsEmptying_other": "{{count}} bins need emptying",
+      "empty": "Empty",
+      "emptyBin": "Empty bin {{number}}",
+      "emptied": "Bin {{number}} marked empty"
+    },
+    "unmatchedRate": {
+      "title": "Lots of cards aren't matching",
+      "description": "Keep the whole card in view, avoid glare and use even light.",
+      "descriptionWithOcr": "Keep the whole card in view, avoid glare and use even light. Turning on text reading in Settings, Scanning can also help.",
+      "tips": "Tips"
+    },
+    "wrapped": {
+      "previous": "Previous",
+      "next": "Next",
+      "skipAll": "Skip all",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "intro": {
+        "eyebrow": "Your session",
+        "title": "{{collectionName}} Wrapped",
+        "subtitle": "Tap next to see your recap"
+      },
+      "total": {
+        "title": "cards sorted"
+      },
+      "unique": {
+        "title": "unique cards",
+        "subtitle": "{{percent}}% of your haul was something new"
+      },
+      "set": {
+        "eyebrow": "Your top set",
+        "subtitle": "{{count}} cards"
+      },
+      "rarity": {
+        "eyebrow": "Your rarity mix"
+      },
+      "color": {
+        "eyebrow": "Your dominant color",
+        "subtitle": "{{count}} of {{total}} cards"
+      },
+      "mvp": {
+        "eyebrow": "Your MVP"
+      },
+      "value": {
+        "eyebrow": "Total haul",
+        "avgLabel": "Average per card:"
+      },
+      "speed": {
+        "eyebrow": "Your pace",
+        "unit": "cards / hour",
+        "fast": "Lightning fast",
+        "medium": "Solid pace",
+        "slow": "Slow and steady",
+        "unknown": "Not enough scans yet"
+      }
+    },
+    "cameraTuning": {
+      "title": "Zoom and focus",
+      "zoom": "Zoom",
+      "zoomValue": "{{value}}×",
+      "lockFocus": "Lock focus",
+      "lockFocusDescription": "Keeps the camera from refocusing between cards. Best on a sorter or stand, where every card sits at the same distance.",
+      "focus": "Focus",
+      "percent": "{{value}}%",
+      "focusAgain": "Focus again",
+      "focusing": "Focusing",
+      "focusFailed": "The camera couldn't set the focus. Try again.",
+      "checkPrinting": "Check a printing"
     }
   },
   "home": {
@@ -1516,7 +1681,8 @@
       "description": "This is your organization: the home for your collections, sorters and settings. Use your own name or your shop's. You can invite others later.",
       "nameLabel": "Name",
       "submit": "Continue",
-      "failed": "Couldn't create the organization. Try again."
+      "failed": "Couldn't create the organization. Try again.",
+      "startsLocked": "You're already in an organization that isn't on the Business plan. A new organization starts on the Free plan, and you can use only one organization that isn't on Business, so the new one will be locked for you."
     },
     "priceUpdates": {
       "title_one": "{{count}} listed card needs a new price",
@@ -1651,7 +1817,12 @@
       "copies_one": "{{count}} copy",
       "copies_other": "{{count}} copies",
       "removeTitle_one": "Remove this card?",
-      "removeTitle_other": "Remove {{count}} copies?"
+      "removeTitle_other": "Remove {{count}} copies?",
+      "copyName": "Copy name",
+      "nameCopied": "{{name}} copied",
+      "shareScanPhoto": "Share scan photo",
+      "select": "Select",
+      "tagsDescription": "Choose a tag to add or remove it."
     },
     "viewOptions": "View options",
     "display": "Display",
@@ -1818,7 +1989,9 @@
       "sellPriceSaved": "Sell price saved.",
       "sellPriceSaveFailed": "Couldn't save the sell price. Try again.",
       "rulesModeHint": "The card follows your pricing rules from Buy and sell > Pricing."
-    }
+    },
+    "previousCard": "Previous",
+    "nextCard": "Next"
   },
   "reviewGrid": {
     "title": "Review cards",
@@ -1920,7 +2093,11 @@
       "foundAll_one": "{{count}} copy pulled",
       "foundAll_other": "{{count}} copies pulled",
       "resetFailed": "Couldn't reset the progress",
-      "reset": "Reset progress"
+      "reset": "Reset progress",
+      "entryCount": "{{found}}/{{total}}",
+      "increase": "Mark another {{name}} as found",
+      "decrease": "Mark one less {{name}} as found",
+      "adjustFailed": "Couldn't update the pick list. Try again."
     },
     "fill": {
       "title": "Bin contents",
@@ -2422,7 +2599,9 @@
         "description": "Cards matching this bin go here even when an earlier bin also matches. Use it to pull out special cards before the rest is sorted."
       },
       "preview_one": "{{count}} of your last {{total}} cards would land here",
-      "preview_other": "{{count}} of your last {{total}} cards would land here"
+      "preview_other": "{{count}} of your last {{total}} cards would land here",
+      "previewNone": "None of your last {{total}} cards would land here.",
+      "previewMore": "and {{count}} more"
     },
     "gameBins": {
       "title": "Game bins",
@@ -2435,6 +2614,90 @@
       "noGames": "Assign a game to at least one bin to start sorting.",
       "noCatchAll": "Pick a bin for every other game, or cards from unassigned games have nowhere to go.",
       "saveFailed": "Couldn't save the game bins."
+    },
+    "sortTest": {
+      "open": "Test a card",
+      "openHint": "See which bin a card goes to and why.",
+      "choose": "Choose a card to test",
+      "exampleHint": "Shows why this card lands here",
+      "title": "Test sort",
+      "cardButton": "Test sorting rules",
+      "cardDescription": "This card runs through {{name}}, the same way the scanner would sort it now. Nothing is saved and the sorter doesn't move.",
+      "searchDescription": "Search for a card or pick a random one, and it runs through {{name}} the same way the scanner would sort it. Nothing is saved and the sorter doesn't move.",
+      "randomCard": "Random card",
+      "searchAgain": "Search for a card",
+      "noBin": "No bin",
+      "catchAllBin": "Bin {{number}} (catch-all)",
+      "loadFailed": "Couldn't load a random card",
+      "noCardsTitle": "No cards synced",
+      "noCardsDescription": "This game has no cards in the database yet.",
+      "rulesChecked": "Rules checked",
+      "matched": "Matches",
+      "notMatched": "No match",
+      "override": "Override",
+      "allMustMatch": "All of these",
+      "anyMustMatch": "Any of these",
+      "cardValue": "This card: {{value}}",
+      "noValue": "nothing",
+      "resultAnnouncement": "{{name}} goes to {{bin}}",
+      "scannedTo": "When it was scanned, this card also went to {{bin}}.",
+      "scannedElsewhere": "When it was scanned, this card went to {{scanned}}, not {{tested}}. The preset may have changed since then, or a full bin, overflow or pick list sent it elsewhere. This test doesn't look at how full the bins are.",
+      "reasons": {
+        "rules": "Bin {{bin}}'s rules match this card, and it's the first bin that does.",
+        "override": "Bin {{bin}} is an override bin and its rules match, so it wins over other matching bins.",
+        "catchAllRules": "The catch-all's own rules match this card.",
+        "noRuleMatched": "No bin's rules match this card, so it goes to the catch-all.",
+        "overflow": "Bin {{matched}} matches, and its cards overflow into bin {{bin}}.",
+        "pickList": "{{name}} is on bin {{bin}}'s pick list.",
+        "autoAssign": "Auto-detect sorting gives this card's value its own bin: bin {{bin}}.",
+        "scanOnly": "Scan only sends every identified card to bin {{bin}}.",
+        "chaos": "Chaos sort fills bins in turn, so this card goes to bin {{bin}}.",
+        "alphabet": "Names starting with {{letter}} go to bin {{bin}} in this pass.",
+        "alphabetCatchAll": "This name isn't in the current letters, so it goes to the catch-all.",
+        "repack": "Build repacks puts this card in a pack in bin {{bin}}.",
+        "noBin": "No bin takes this card. Add a catch-all so cards like this have somewhere to go.",
+        "orderSort": "RI order sends this card to bin {{bin}} in this pass."
+      }
+    },
+    "passes": {
+      "add": "Sort again",
+      "addTitle": "Add pass {{number}}",
+      "addDescription": "After the previous pass, empty the bins, put cards back in the feeder and sort them again with the rules of pass {{number}}.",
+      "addConfirm": "Add pass {{number}}",
+      "presetName": "{{name}}, pass {{number}}",
+      "sourceLabel": "Rules for the new pass",
+      "sources": {
+        "empty": {
+          "label": "Start empty",
+          "description": "Begin with no rules and build them for this pass."
+        },
+        "copy": {
+          "label": "Copy this pass",
+          "description": "Start from a copy of the rules you are looking at, then change them."
+        },
+        "existing": {
+          "label": "Use a preset",
+          "description": "Use the rules of a preset you already have. Changes to it apply everywhere it is used."
+        }
+      },
+      "existingLabel": "Preset",
+      "existingRequired": "Choose a preset.",
+      "hint": "Add a pass to run the cards through a second time with different rules.",
+      "added": "Pass {{number}} added. Switch to it on this page when the bins are empty, then set up its rules.",
+      "failed": "Couldn't add the pass."
+    },
+    "checkOrder": {
+      "title": "Bins checked first",
+      "hint": "A card that matches more than one of these bins goes to the one highest in the list.",
+      "entry": "Order of bins checked first",
+      "empty": "Fewer than two bins are checked first, so there is no order to change.",
+      "position": "{{position}} of {{count}}",
+      "saved": "Order saved",
+      "failed": "Couldn't save the order. Some bins may have changed already.",
+      "moved": "{{bin}} is now {{position}} of {{count}}",
+      "earlier": "Check {{bin}} earlier",
+      "later": "Check {{bin}} later",
+      "catchAllRules": "Bin {{number}} (catch-all rules)"
     }
   },
   "calibration": {
@@ -2634,7 +2897,9 @@
       "matchesNeededDescription": "How many consecutive frames must agree on the same card before a scan is accepted. 1 is fastest; higher values are more reliable but slower.",
       "checkBothOrientationsLabel": "Check both directions",
       "checkBothOrientationsDescription": "Also match the card rotated 180°, so cards fed upside down are still identified. Turn off if all your cards are fed the same way up to make each scan faster.",
-      "percent": "{{value}}%"
+      "percent": "{{value}}%",
+      "stillCardTimeoutLabel": "Still card timeout",
+      "stillCardTimeoutDescription": "After the settle delay, how long to keep waiting for the card to hold still before capturing anyway. The scan is taken as soon as the card is still."
     },
     "connection": {
       "title": "Connection",
@@ -2960,6 +3225,83 @@
       "pushTestUnsupported": "This firmware doesn't support push tests. Update the sorter firmware.",
       "noResponse": "No response from sorter.",
       "saveFailed": "Couldn't save this step. Check that you're online, then try again."
+    },
+    "offline": {
+      "start": "Calibrate without a sorter",
+      "startDescription": "Edit a sorter's saved calibration while it isn't connected",
+      "activeTitle": "Calibrating without a sorter",
+      "activeDescription": "Nothing moves while you adjust, so you can't check these positions. Saved values are sent to the sorter the next time it connects.",
+      "changeSorter": "Choose another sorter",
+      "chooseSorter": "Which sorter?",
+      "stop": "Stop calibrating without a sorter",
+      "warningTitle": "Calibrate without a sorter?",
+      "warningDescription": "The servos don't move while you adjust, so you can't see whether a position is right. A wrong position can drive a servo into its end stop the next time the sorter runs, which can strip the servo and jam cards. Saved values are sent to the sorter the next time it connects.",
+      "accept": "I understand, continue"
+    },
+    "saved": {
+      "title": "Saved calibration",
+      "history": "Calibration history",
+      "historyDescription": "Go back to earlier servo and feeder values",
+      "copy": "Copy as text",
+      "copyDescription": "Paste it into a message when you ask for help",
+      "copied": "Calibration copied",
+      "copyFailed": "Couldn't copy the calibration",
+      "export": "Export to a file",
+      "exportDescription": "Keep a backup or move it to another sorter",
+      "exportFailed": "Couldn't export the calibration",
+      "import": "Import from a file",
+      "importRowDescription": "Replaces this sorter's calibration",
+      "importing": "Importing…",
+      "importInvalid": "That file isn't a valid calibration export",
+      "importTitle": "Replace this calibration?",
+      "importDescription_one": "The servo positions, feeder settings and bin layout of {{name}} are replaced by the file, which is for {{count}} module. If the sorter has more modules now, their rules and calibration are removed.",
+      "importDescription_other": "The servo positions, feeder settings and bin layout of {{name}} are replaced by the file, which is for {{count}} modules. If the sorter has more modules now, their rules and calibration are removed.",
+      "importConfirm": "Replace",
+      "imported": "Calibration imported",
+      "importFailed": "Couldn't import the whole calibration"
+    },
+    "history": {
+      "kinds": {
+        "modules": "Modules",
+        "feeder": "Feeder"
+      },
+      "paddleOpenDelay": "Paddle open delay",
+      "pusherHoldDuration": "Pusher hold time",
+      "paddleCloseDelay": "Paddle close delay",
+      "duration": "Timeout",
+      "pulse": "Pulse",
+      "pause": "Pause",
+      "settle": "Final detection delay",
+      "rollBack": "Roll back",
+      "emptyTitle": "No earlier values",
+      "emptyDescription": "A version is saved each time the calibration changes.",
+      "loadFailed": "Couldn't load the history",
+      "revert": "Restore these values",
+      "revertLabel": "Restore {{part}} from {{date}}",
+      "revertTitle": "Restore these values?",
+      "revertDescription": "{{part}} goes back to how it was saved on {{date}}. A connected sorter gets the values right away.",
+      "reverted": "Calibration restored",
+      "revertFailed": "Couldn't restore those values"
+    },
+    "linkedPi": {
+      "heading": "Raspberry Pi camera",
+      "description": "This sorter's camera is on {{name}}. Drag the box onto the card and set the camera so the text is sharp.",
+      "imageLabel": "Live view from {{name}}",
+      "loading": "Connecting to the camera",
+      "updateRequiredTitle": "{{name}} needs an update",
+      "updateRequired": "Update it on the Raspberry Pis settings page to calibrate its camera here.",
+      "offlineTitle": "{{name}} is offline",
+      "offline": "Turn it on and connect it to calibrate its camera.",
+      "openRaspberryPis": "Open Raspberry Pis",
+      "unavailable": "The camera on {{name}} didn't answer.",
+      "camera": "Camera",
+      "zoom": "Zoom",
+      "zoomHint": "Zoom is saved as soon as you change it.",
+      "autoFocus": "Autofocus",
+      "autoFocusHint": "Turn it off to set the focus yourself. A fixed focus is steadier for scanning.",
+      "focus": "Focus",
+      "controlFailed": "The camera didn't accept that change",
+      "scanRunning": "Zoom and focus are locked while {{name}} is scanning."
     }
   },
   "storage": {
@@ -3178,7 +3520,34 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans.",
     "private": "Private",
     "privateLabel": "Private location",
-    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
+    "privateDescription": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs.",
+    "labels": {
+      "title": "Storage labels",
+      "description": "Print QR labels for your boxes and binders. Scan one with the MAULT app to open that location's cards.",
+      "print": "Print labels",
+      "kindLabel": "What to print",
+      "kinds": {
+        "labels": "Labels",
+        "batchDividers": "Batch dividers"
+      },
+      "locations_one": "{{count}} location selected",
+      "locations_other": "{{count}} locations selected",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
+      "dividers": {
+        "formDescription": "Card-width dividers, one per batch, that stand taller than your cards so the batch shows above them.",
+        "printTip": "Print on Letter cardstock at 100% scale (actual size) with margins set to None. Cut along the corner marks. The dashed line marks the top of your cards.",
+        "slotRange": "Slots {{first}} to {{last}}",
+        "skipped_one": "{{names}} has no capacity or batch size, so it gets no batch dividers.",
+        "skipped_other": "{{count}} locations have no capacity or batch size, so they get no batch dividers: {{names}}",
+        "truncated": "Showing the first {{shown}} of {{total}} dividers. Select fewer locations to print the rest.",
+        "customLabel": "Custom dividers",
+        "customPlaceholder": "Commons\nRares\nTrade binder",
+        "customDescription": "One divider per line. Each prints once for every selected location, before its batch dividers, or on its own when no location is selected.",
+        "batchTitle": "Batch {{batch}}",
+        "showLocationName": "Show location name under the label"
+      }
+    }
   },
   "settings": {
     "pushNotifications": {
@@ -3329,6 +3698,10 @@
       "sorter": {
         "title": "Sorter",
         "description": "Lights, update pauses and Raspberry Pis"
+      },
+      "exports": {
+        "title": "CSV exports",
+        "description": "CSV templates for your own columns"
       }
     },
     "appearance": {
@@ -3513,6 +3886,21 @@
         "membershipLimitDescription_other": "You can be in {{count}} organizations outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organizations, so it stays locked for you. Leaving one of your other organizations also unlocks it.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
+      },
+      "inviteLink": {
+        "title": "Share this invite link",
+        "description": "This wasn't emailed automatically. Send it to them yourself. You won't see it again after closing this.",
+        "descriptionEmailed": "We've also emailed this to them, but here's the link too just in case. You won't see it again after closing this.",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "copyFailed": "Couldn't copy the link",
+        "share": "Share link"
+      },
+      "inviteExpires": "Expires {{date}}",
+      "activityLog": {
+        "title": "Activity log",
+        "description": "Recent activity for this organization: sign-ins, membership changes, API key use.",
+        "empty": "No activity yet."
       }
     },
     "billing": {
@@ -3595,7 +3983,8 @@
       "copy": "Copy key",
       "copied": "API key copied.",
       "copyFailed": "Couldn't copy the API key.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "docs": "API documentation"
     },
     "webhooks": {
       "heading": "Webhooks",
@@ -4702,6 +5091,68 @@
       "lookingFor": "Looking for",
       "domains": "Domains and shop photo",
       "guests": "Guests"
+    },
+    "csvExports": {
+      "list": {
+        "description": "Each template belongs to one game and shows up in the export menus of that game's collections and storage locations, on the web and in the mobile app.",
+        "add": "New template",
+        "emptyTitle": "No export templates yet",
+        "emptyDescription": "Create one to export exactly the columns your spreadsheet or store needs.",
+        "delete": "Delete {{name}}",
+        "deleteTitle": "Delete this export template?",
+        "deleteDescription": "{{name}} will no longer show up in export menus.",
+        "deleteFailed": "Couldn't delete the export template.",
+        "planLocked": "Custom CSV exports aren't included in your plan. Templates you already made keep working.",
+        "moreColumns_one": "and {{count}} more",
+        "moreColumns_other": "and {{count}} more",
+        "deleteButton": "Remove"
+      },
+      "dialog": {
+        "addTitle": "New export template",
+        "editTitle": "Edit export template",
+        "description": "Choose the columns of the CSV file in the order they should appear. Leave a header empty to use the one shown.",
+        "name": "Name",
+        "game": "Game",
+        "gameLocked": "A template's game can't be changed.",
+        "marketplace": "Marketplace",
+        "marketplaceNone": "None",
+        "marketplaceDescription": "When you export with this template, this marketplace is suggested for marking the cards as listed.",
+        "columnsHeading": "Columns",
+        "headerFor": "Header for {{column}}",
+        "moveUp": "Move {{column}} up",
+        "moveDown": "Move {{column}} down",
+        "remove": "Remove {{column}}",
+        "addColumn": "Add a column",
+        "columnsFull": "No more columns can be added",
+        "copyColumnsGroup": "Card and copy",
+        "fieldColumnsGroup": "{{game}} fields",
+        "saveFailed": "Couldn't save the export template."
+      },
+      "editor": {
+        "columnsDescription": "The first column is at the top. Tap a column to change its header or remove it.",
+        "headerValue": "Column header: {{header}}",
+        "editColumn": "Opens the header field and the remove button",
+        "closeColumn": "Closes this column",
+        "moved": "{{column}} moved to position {{position}} of {{count}}",
+        "searchColumns": "Search columns"
+      },
+      "copyColumns": {
+        "quantity": "Quantity",
+        "name": "Card name",
+        "setCode": "Set code",
+        "setName": "Set name",
+        "collectorNumber": "Collector number",
+        "rarity": "Rarity",
+        "finish": "Finish",
+        "foil": "Foil (True or False)",
+        "condition": "Condition",
+        "language": "Language",
+        "stamp": "Stamp",
+        "price": "Market price (your price source)",
+        "storageLocation": "Storage location",
+        "binNumber": "Bin number (only when copies aren't combined)",
+        "cardId": "Card ID"
+      }
     }
   },
   "binCorrection": {
@@ -4895,6 +5346,16 @@
       "no": "No, just export",
       "back": "Choose another format"
     },
+    "done": {
+      "title_one": "{{count}} card exported",
+      "title_other": "{{count}} cards exported",
+      "description_one": "Move the card into a storage location so you can find it later, delete it from the collection, or leave it where it is.",
+      "description_other": "Move the {{count}} cards into a storage location so you can find them later, delete them from the collection, or leave them where they are.",
+      "keep_one": "Leave it where it is",
+      "keep_other": "Leave them where they are",
+      "delete_one": "Delete card",
+      "delete_other": "Delete {{count}} cards"
+    },
     "unmatchedCards": {
       "title_one": "{{count}} card has no {{source}} match",
       "title_other": "{{count}} cards have no {{source}} match",
@@ -4913,7 +5374,9 @@
     "firmwareMissing": "Your sorter's firmware doesn't report a version and can't be used to scan. Re-upload the latest firmware/main/main.ino to enable scanning.",
     "refresh": "Refresh notifications",
     "refreshed": "Notifications refreshed",
-    "refreshFailed": "Couldn't refresh notifications"
+    "refreshFailed": "Couldn't refresh notifications",
+    "dismissAlert": "Dismiss: {{message}}",
+    "dismissed": "Notice dismissed"
   },
   "phoneCamera": {
     "title": "Use Phone as Camera",
@@ -5223,7 +5686,12 @@
       "match": "Match",
       "otherMatches": "Other matches",
       "searchForCard": "Search for the right card"
-    }
+    },
+    "choosePhotos": "Choose photos",
+    "openPhotoFailed": "Couldn't open the photo. Try again.",
+    "skipPhoto": "Next photo",
+    "photosLeft_one": "{{count}} more photo to go",
+    "photosLeft_other": "{{count}} more photos to go"
   },
   "admin": {
     "title": "Admin",
@@ -5232,7 +5700,8 @@
     "groups": {
       "content": "Cards and sounds",
       "accounts": "Accounts",
-      "messages": "Messages and links"
+      "messages": "Messages and links",
+      "system": "System"
     },
     "sections": {
       "cards": {
@@ -5258,6 +5727,14 @@
       "deleted": {
         "title": "Deleted items",
         "subtitle": "Restore deleted items"
+      },
+      "reports": {
+        "title": "Guest reports",
+        "subtitle": "Review reports about trade and reservation guests"
+      },
+      "appSettings": {
+        "title": "App settings",
+        "subtitle": "Share link lengths, limits and stored data"
       }
     },
     "deleted": {
@@ -5298,7 +5775,8 @@
       "restoreItem": "Restore {{name}}",
       "loadError": "Couldn't load deleted items",
       "noMatches": "No deleted items match",
-      "loadingMore": "Loading more deleted items"
+      "loadingMore": "Loading more deleted items",
+      "organizationDescription": "Items deleted in {{name}}. Restoring puts an item back exactly as it was."
     },
     "users": {
       "subtitle": "Look up accounts and review impersonation sessions.",
@@ -5312,6 +5790,7 @@
       "adminBadge": "Admin",
       "moderatorBadge": "Moderator",
       "tabs": {
+        "organizations": "Organizations",
         "search": "Users",
         "audit": "Audit log"
       },
@@ -5653,7 +6132,29 @@
         "deleteFailed": "Failed to delete game",
         "deleteTitle": "Delete game",
         "deleteDescription": "Delete \"{{name}}\"? Collections using this game will keep their scanned cards, but no new cards can be matched against it.",
-        "deleteButton": "Delete"
+        "deleteButton": "Delete",
+        "searchPlaceholder": "Search games",
+        "noSearchMatches": "No games match \"{{search}}\"",
+        "transfer": {
+          "import": "Import from file",
+          "importing": "Importing…",
+          "exportAll": "Export all games",
+          "exportOne": "Export {{name}}",
+          "exportFailed": "Couldn't export the games",
+          "confirmTitle": "Overwrite existing games?",
+          "invalid": "That isn't a valid games file",
+          "importFailed": "Couldn't import the games",
+          "confirmDescription_one": "This file replaces the settings and field definitions of {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
+          "confirmCreates_one": "It also adds {{names}}.",
+          "confirm_one": "Import game",
+          "imported_one": "Imported {{count}} game",
+          "partiallyImported_one": "Imported {{count}} game, {{failed}} failed",
+          "confirmDescription_other": "This file replaces the settings and field definitions of {{count}} games: {{names}}. Bin rules, sound rules and notification rules that use a field the file leaves out stop matching.",
+          "confirmCreates_other": "It also adds {{count}} new games: {{names}}.",
+          "confirm_other": "Import {{count}} games",
+          "imported_other": "Imported {{count}} games",
+          "partiallyImported_other": "Imported {{count}} games, {{failed}} failed"
+        }
       },
       "gameForm": {
         "newTitle": "New game",
@@ -5876,6 +6377,184 @@
         "wrapped": "Wrapped your last scan. Open the Scan tab to unwrap it.",
         "scanFirst": "Scan a new card on the Scan tab first.",
         "noHoliday": "No holiday reveal is active. Pick a holiday under Seasonal theme in Account to preview its reveal."
+      }
+    },
+    "reports": {
+      "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
+      "status": {
+        "open": "Open",
+        "resolved": "Resolved"
+      },
+      "empty": {
+        "open": "No open reports",
+        "resolved": "No resolved reports"
+      },
+      "loadFailed": "Couldn't load reports",
+      "organization": "Organization",
+      "contact": "Contact",
+      "note": "Their note",
+      "details": "Report details",
+      "reportedOn": "Reported",
+      "resolvedOn": "Resolved",
+      "resolve": "Mark resolved",
+      "resolveFor": "Mark the report about {{name}} resolved",
+      "resolved": "Report marked resolved",
+      "resolveFailed": "Couldn't mark the report resolved",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Harassment or threats",
+        "offensive": "Offensive or inappropriate",
+        "scam": "Scam or fraud",
+        "other": "Something else"
+      },
+      "sources": {
+        "tradeOffer": "Trade offer",
+        "cardReservationRequest": "Reservation"
+      }
+    },
+    "scanSessions": {
+      "title": "Active scan sessions",
+      "empty": "Nobody is scanning right now",
+      "emptyDescription": "Sessions appear here while a collection is locked for scanning.",
+      "scans_one": "{{count}} scan",
+      "scans_other": "{{count}} scans",
+      "collectionWithGame": "{{collection}} · {{game}}",
+      "unknownCollection": "Unknown collection",
+      "timing": "Started {{started}}, last activity {{lastActivity}}",
+      "loadFailed": "Couldn't load active scan sessions.",
+      "entrySubtitle": "Who is scanning right now"
+    },
+    "organizations": {
+      "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
+      "searchPlaceholder": "Search organizations or members...",
+      "loadFailed": "Couldn't load organizations.",
+      "empty": "No organizations found",
+      "memberCount_one": "{{count}} member",
+      "memberCount_other": "{{count}} members",
+      "limitNote": "Showing the first {{count}} organizations. Search to narrow the list.",
+      "usersLoadFailed": "Couldn't load this organization's users.",
+      "platform": "Platform",
+      "platformDetail": "Items that belong to no organization, such as games and announcements",
+      "users": "Users"
+    },
+    "appSettings": {
+      "restoreDefaults": "Restore defaults",
+      "restoreDefaultsFor": "Restore defaults for {{section}}",
+      "saveFailed": "Couldn't save the app settings.",
+      "shareLinkLengths": {
+        "heading": "Share link lengths",
+        "description": "How long new monitor and trade links last. A shorter length also cuts links that are already shared. A longer one applies to links made after you save.",
+        "fields": {
+          "tradeLinkHours": {
+            "label": "Trade link choices (hours)",
+            "description": "The lengths people can pick for trade links, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+          },
+          "restrictedShareLinkHours": {
+            "label": "Short view link choices (hours)",
+            "description": "The lengths plans without longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+          },
+          "monitorLinkExpiryDays": {
+            "label": "View link choices (days)",
+            "description": "The lengths plans with longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
+          }
+        }
+      },
+      "shortLinkDomains": {
+        "heading": "Short link domains",
+        "description": "The domain each kind of link uses unless someone picks another. Links already shared keep working on every domain. The list comes from SHORT_LINK_BASE_URL on the API.",
+        "uses": {
+          "share": {
+            "label": "Shared collections, storage and cards",
+            "description": "View links to collections and storage locations, and links to single cards."
+          },
+          "catalog": {
+            "label": "Shop catalogs",
+            "description": "Links to your shop catalogs."
+          },
+          "trade": {
+            "label": "Trade links",
+            "description": "Links that let people send trade offers."
+          }
+        }
+      },
+      "limits": {
+        "heading": "Limits",
+        "description": "Caps that apply to every organization. Lowering a limit never removes anything: organizations already over it just can't add more.",
+        "fields": {
+          "storageLocationsPerOrg": {
+            "label": "Storage locations per organization",
+            "description": "How many storage locations one organization can have. Up to {{max}}."
+          }
+        }
+      },
+      "dataSections": {
+        "heading": "Data and storage",
+        "description": "Turn off parts of the app this server doesn't need, so less is saved to the database. Useful on small database plans such as the Neon free tier. Turning a section off stops it saving new data and hides it on the web and in the mobile app. Data already saved stays until you delete it.",
+        "clearStarted": "Deleting the stored data. This runs in the background and can take a few minutes.",
+        "clearFailed": "Couldn't start deleting the stored data.",
+        "clearConfirmLabel": "Delete",
+        "sections": {
+          "scanPhotos": {
+            "label": "Scan photos",
+            "description": "Keeps the camera photo of every scanned card, front and back, for reviewing scans. Without object storage these photos are saved in the database and take up the most space. When off, cards show their catalog image and unmatched scans have no photo.",
+            "clear": "Delete stored scan photos",
+            "clearConfirm": "Every saved scan photo is deleted, including photos of unmatched scans. This can't be undone."
+          },
+          "scanDiagnostics": {
+            "label": "Scan diagnostics",
+            "description": "Keeps the technical details of how each card was identified, used to troubleshoot matching. When off, new scans have no diagnostics.",
+            "clear": "Delete stored scan diagnostics",
+            "clearConfirm": "Diagnostics are removed from every saved scan. This can't be undone."
+          },
+          "changeHistory": {
+            "label": "Change history",
+            "description": "Keeps a log of changes to cards, presets, calibration and business activity, with history views and rollbacks. When off, history views, card activity and the staff report are hidden. Price changes from repricing are still kept so a reprice can be undone.",
+            "clear": "Delete stored change history",
+            "clearConfirm": "The change history of every organization is deleted, except price changes from repricing. This can't be undone."
+          },
+          "priceHistory": {
+            "label": "Price history",
+            "description": "Records each card's market price every day for price charts and price movement. When off, price charts are hidden and current prices still update.",
+            "clear": "Delete stored price history",
+            "clearConfirm": "Every recorded daily price is deleted. Current prices are kept. This can't be undone."
+          },
+          "scanStats": {
+            "label": "Scan statistics",
+            "description": "Keeps one record per scan for the staff report, leaderboards and admin metrics. When off, the staff report is hidden. Scan limits keep working.",
+            "clear": "Delete stored scan statistics",
+            "clearConfirm": "Every per-scan record is deleted, so leaderboards and admin metrics start over. This can't be undone."
+          },
+          "restorableDeletes": {
+            "label": "Restorable deletes",
+            "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
+            "clear": "Remove deleted items now",
+            "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
+          },
+          "matchValidation": {
+            "label": "Match validation",
+            "description": "Lets signed-in users check whether scans were matched to the right card, and keeps their answers to improve matching. When off, the Validate matches page and its top bar button are hidden and no new answers are saved.",
+            "clear": "Delete stored match checks",
+            "clearConfirm": "Every saved match check is deleted, and scan photos kept only for match checks are removed. This can't be undone."
+          }
+        }
+      },
+      "visionWork": {
+        "heading": "Card recognition",
+        "description": "Choose where the heavy card recognition work runs. Client moves the load off this server and onto the computer that is checking or scanning cards. Phones and the mobile app always leave this work to the server.",
+        "locations": {
+          "client": "Client",
+          "server": "Server"
+        },
+        "kinds": {
+          "embedding": {
+            "label": "Image embeddings",
+            "description": "Where auto-check makes the image embedding for each stored scan photo. Client uses the browser or desktop app on a computer. Scanning always makes embeddings on the scanning device."
+          },
+          "ocr": {
+            "label": "Card text reading (OCR)",
+            "description": "Where card text is read during scanning and auto-check. Client reads it in the browser or desktop app on a computer (the desktop app is faster); phones always leave it to the server. The first scans after a page load still go to the server while the text models download."
+          }
+        }
       }
     }
   },
@@ -6217,7 +6896,8 @@
         "reservations": "Reservations"
       },
       "noMatchesTitle": "Nothing here",
-      "noMatchesDescription": "Nothing matches this filter."
+      "noMatchesDescription": "Nothing matches this filter.",
+      "searchPlaceholder": "Search trades and reservations"
     },
     "tradeLinks": {
       "button": "Trade links",
@@ -6226,6 +6906,18 @@
       "loadFailed": "Couldn't load trade links.",
       "emptyTitle": "No active trade links",
       "emptyDescription": "Make one with New trade, then Trade link."
+    },
+    "received": {
+      "title_one": "Add the card you got",
+      "title_other": "Add the {{count}} cards you got",
+      "description": "Put the cards from this trade into a collection so they count as inventory. You can only do this once.",
+      "collection": "Collection",
+      "add_one": "Add {{count}} card",
+      "add_other": "Add {{count}} cards",
+      "added_one": "Added {{count}} card",
+      "added_other": "Added {{count}} cards",
+      "failed": "Couldn't add the cards",
+      "noCollection": "Make a collection for this game first, then come back to add these cards."
     }
   },
   "trade": {
@@ -6762,7 +7454,9 @@
       "stock": {
         "heading": "Your stock",
         "profitIfSoldMargin": "{{percent}}% margin at your sell prices",
-        "loadFailed": "Couldn't load your stock value"
+        "loadFailed": "Couldn't load your stock value",
+        "chartTitle": "Stock value over time",
+        "value": "Stock value"
       },
       "todo": {
         "heading": "To do"
@@ -6815,7 +7509,8 @@
       "sales": "Sales",
       "catalogs": "Catalogs",
       "pricing": "Pricing",
-      "accuracy": "Spot checks"
+      "accuracy": "Spot checks",
+      "staff": "Staff"
     },
     "accuracy": {
       "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
@@ -6877,7 +7572,8 @@
       "open": "Open",
       "accepted": "Finished",
       "fulfilled": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "ready": "Ready to complete"
     },
     "intake": {
       "title": "Intake",
@@ -6987,7 +7683,11 @@
       "saveOffer": "Save offer",
       "useBuylist": "Use buylist price",
       "offerSaved": "Offer for {{name}} is now {{amount}}",
-      "offerSaveFailed": "Couldn't save the offer"
+      "offerSaveFailed": "Couldn't save the offer",
+      "review": {
+        "start": "Review cards",
+        "nothingLeft": "Nothing left to review. Every card in this intake has already been reviewed."
+      }
     },
     "transfer": {
       "title": "Move the intake's cards",
@@ -7108,6 +7808,64 @@
         "rowUnassigned": "Not assigned",
         "claimedForBatch_one": "{{count}} pick assigned to you.",
         "claimedForBatch_other": "{{count}} picks assigned to you."
+      },
+      "batch": {
+        "resume_one": "Resume pick together ({{count}} pick)",
+        "resume_other": "Resume pick together ({{count}} picks)",
+        "stop": "Stop picking together",
+        "stopped": "Stopped picking together. Ticked cards stay on each pick."
+      },
+      "emptyDescriptionWithImport": "Create a pick here, import orders from a file, or scan a pick's QR code from the scan tab.",
+      "bulk": {
+        "select": "Select picks",
+        "stop": "Stop selecting",
+        "selectHint": "Tap picks to select them.",
+        "noneReady": "None of the selected picks are ready to complete.",
+        "selected_one": "{{count}} pick selected",
+        "selected_other": "{{count}} picks selected",
+        "allocate": "Re-allocate ({{count}})",
+        "cancel": "Cancel ({{count}})",
+        "delete": "Delete ({{count}})",
+        "keep": "Keep picks",
+        "cancelTitle_one": "Cancel {{count}} pick?",
+        "cancelTitle_other": "Cancel {{count}} picks?",
+        "cancelDescription_one": "Its cards stay in inventory and are free for other picks. Closed picks in the selection are left as they are.",
+        "cancelDescription_other": "Their cards stay in inventory and are free for other picks. Closed picks in the selection are left as they are.",
+        "cancelConfirm_one": "Cancel {{count}} pick",
+        "cancelConfirm_other": "Cancel {{count}} picks",
+        "deleteTitle_one": "Delete {{count}} closed pick?",
+        "deleteTitle_other": "Delete {{count}} closed picks?",
+        "deleteDescription_one": "The pick's record is removed. Cards it already took out of inventory stay removed. Open picks in the selection are left as they are.",
+        "deleteDescription_other": "The picks' records are removed. Cards they already took out of inventory stay removed. Open picks in the selection are left as they are.",
+        "done": {
+          "allocate_one": "{{count}} pick re-allocated",
+          "allocate_other": "{{count}} picks re-allocated",
+          "cancel_one": "{{count}} pick cancelled",
+          "cancel_other": "{{count}} picks cancelled",
+          "delete_one": "{{count}} pick deleted",
+          "delete_other": "{{count}} picks deleted",
+          "assigned_one": "Assigned {{count}} pick.",
+          "assigned_other": "Assigned {{count}} picks.",
+          "unassigned_one": "Unassigned {{count}} pick.",
+          "unassigned_other": "Unassigned {{count}} picks."
+        },
+        "pickTogether": "Pick together ({{count}})",
+        "packingSlips": "Packing slips ({{count}})",
+        "complete": "Complete ({{count}})",
+        "assign": "Assign ({{count}})",
+        "assignToMe": "Assign to me ({{count}})",
+        "assignSkipped_one": "{{count}} pick was skipped because it's assigned to someone else.",
+        "assignSkipped_other": "{{count}} picks were skipped because they're assigned to someone else or can't be assigned to that person.",
+        "more": "More"
+      },
+      "sort": {
+        "hint": "Divide the cards you pulled into one pile per order. Each block lists the cards for that order's pile.",
+        "views": {
+          "location": "By location",
+          "order": "By order"
+        },
+        "stillToPick_one": "{{count}} card still to pick",
+        "stillToPick_other": "{{count}} cards still to pick"
       }
     },
     "order": {
@@ -7161,7 +7919,23 @@
       "cancelled": "Pick cancelled",
       "deleteTitle": "Delete this pick?",
       "deleteDescription": "The pick's record is removed. Cards already taken out of stock stay removed.",
-      "deleted": "Pick deleted"
+      "deleted": "Pick deleted",
+      "edit": "Edit",
+      "editTitle": "Edit pick",
+      "editDescription": "Change how many of each card to pull, remove cards or add more. Cards already set aside stay set aside when their line is kept.",
+      "edited": "Pick updated",
+      "saveEdit": "Save pick",
+      "removeLine": "Remove {{name}}",
+      "addCardsLabel": "Add cards",
+      "addCardsPlaceholder": "2 Lightning Bolt\nSol Ring",
+      "addCardsHint": "Type a card name, or paste a list or CSV in the same formats as a new pick. Anything here is added when you save.",
+      "addCards": "Add to pick",
+      "quantity": "Quantity",
+      "sharePullSheet": "Share pull sheet (CSV)",
+      "pullSheetFailed": "Couldn't share the pull sheet.",
+      "copyList": "Copy pick list",
+      "listCopied": "Pick list copied",
+      "orderRef": "Order"
     },
     "substitute": {
       "title": "Substitutes",
@@ -7269,7 +8043,9 @@
       "trayHeading": "Reservations",
       "trayToPull_one": "{{name}} reserved {{count}} card to pull",
       "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
-      "trayReview": "Review"
+      "trayReview": "Review",
+      "pickAllTogether_one": "Pick {{count}} request together",
+      "pickAllTogether_other": "Pick all {{count}} requests together"
     },
     "filters": {
       "status": "Status",
@@ -7365,7 +8141,8 @@
         "7": "7 days",
         "30": "30 days",
         "90": "90 days",
-        "all": "All"
+        "all": "All",
+        "custom": "Custom"
       },
       "totals": {
         "sold": "Cards sold",
@@ -7377,7 +8154,12 @@
       "uncostedNote_one": "{{count}} sale has no cost, so it isn't in profit or margin.",
       "uncostedNote_other": "{{count}} sales have no cost, so they aren't in profit or margin.",
       "emptyTitle": "No sales yet",
-      "emptyDescription": "Completed picks and reservation pickups show up here."
+      "emptyDescription": "Completed picks and reservation pickups show up here.",
+      "from": "From",
+      "to": "To",
+      "export": "Export CSV",
+      "exportFailed": "Couldn't export the sales.",
+      "emptyRangeTitle": "No sales in this range"
     },
     "pricingRules": {
       "heading": "Pricing rules",
@@ -7446,7 +8228,170 @@
         "whole": "Rounded up to a whole amount"
       },
       "everythingElse": "Everything else",
-      "alwaysLast": "Always last"
+      "alwaysLast": "Always last",
+      "add": "Add rule",
+      "addHint": "Add rules to price some cards differently, for example foils or cheap cards. They're checked before Everything else.",
+      "enable": "Use {{name}}",
+      "edit": "Edit {{name}}",
+      "inputHelp": {
+        "orgMarket": "The price you see everywhere in the app, from the price source you picked under Market prices.",
+        "tcgMarket": "What cards recently sold for on TCGplayer.",
+        "tcgLow": "The cheapest listing on TCGplayer right now. Good for undercutting.",
+        "tcgConditionMarket": "What cards in the same condition recently sold for on TCGplayer.",
+        "cmLow": "The cheapest listing on Cardmarket right now. Good for undercutting.",
+        "cmTrend": "Cardmarket's estimate of the current price.",
+        "cmAvg7": "Average Cardmarket sale price over the last week.",
+        "cmAvg30": "Average Cardmarket sale price over the last month. Steadier than the trend.",
+        "ckRetail": "What Card Kingdom sells the card for."
+      },
+      "roundingOptions": {
+        "none": "Don't round",
+        "quarter": "Up to the next 0.25",
+        "ninetyNine": "Up to the next .99",
+        "whole": "Up to the next whole amount"
+      },
+      "conditions": {
+        "NM": "Near mint",
+        "LP": "Lightly played",
+        "MP": "Moderately played",
+        "HP": "Heavily played",
+        "DMG": "Damaged"
+      },
+      "finishes": {
+        "any": "Any",
+        "nonfoil": "Non-foil",
+        "foil": "Foil"
+      },
+      "trendDays": {
+        "7": "7 days",
+        "30": "30 days"
+      },
+      "templates": {
+        "undercut": {
+          "name": "Undercut the market",
+          "description": "Sell a little below the market price so your cards sell first."
+        },
+        "bulkMinimum": {
+          "name": "Minimum price for cheap cards",
+          "description": "Never sell low-value cards for less than a set amount."
+        },
+        "protectMargin": {
+          "name": "Protect my profit",
+          "description": "Never sell a card for less than what you paid plus a margin."
+        },
+        "premiumFoils": {
+          "name": "Charge more for foils",
+          "description": "Add a little extra to the price of foil cards."
+        },
+        "scratch": {
+          "name": "Start from scratch",
+          "description": "Fill in every step yourself."
+        }
+      },
+      "editor": {
+        "newTitle": "New pricing rule",
+        "editTitle": "Edit pricing rule",
+        "description": "Answer three questions to set how these cards are priced.",
+        "save": "Save rule",
+        "delete": "Delete rule",
+        "saved": "Saved {{name}}",
+        "deleted": "Deleted {{name}}",
+        "deleteTitle": "Delete {{name}}?",
+        "deleteDescription": "Cards it priced keep their current price until you reprice.",
+        "fixErrors": "Some answers need a look. Check the highlighted fields.",
+        "notFound": "Rule not found",
+        "notFoundDescription": "It may have been deleted. Go back to pricing to see your rules.",
+        "defaultName": "My pricing rule",
+        "templatesTitle": "Start with an example",
+        "templatesDescription": "Pick the one closest to what you want. You can change anything afterwards.",
+        "name": "Rule name",
+        "enabled": "Rule is on",
+        "enabledHint": "Turn it off to keep the rule without using it.",
+        "noLimit": "No limit",
+        "cards": {
+          "title": "Which cards should this rule price?",
+          "description": "Use all your cards, or narrow it down with filters.",
+          "all": "All my cards",
+          "allDescription": "Every card in your inventory.",
+          "some": "Only some cards",
+          "someDescription": "Choose by game, finish, value, condition and more.",
+          "game": "Game",
+          "anyGame": "Any game",
+          "finish": "Finish",
+          "minValue": "Worth at least ({{currency}})",
+          "maxValue": "Worth at most ({{currency}})",
+          "conditions": "Condition",
+          "conditionsHint": "Leave all unticked to include every condition.",
+          "languages": "Language",
+          "languagesHint": "Leave all unticked to include every language. Uses each copy's language.",
+          "sets": "Set codes",
+          "setsPlaceholder": "for example MKM, OTJ",
+          "setsHint": "Separate with commas. Leave empty for every set.",
+          "rarities": "Rarities",
+          "raritiesPlaceholder": "for example rare, mythic",
+          "raritiesHint": "Separate with commas. Leave empty for every rarity.",
+          "moreFilters": "More filters",
+          "listingsTitle": "How many sellers have it",
+          "listingsHint": "Based on TCGplayer listings. Few listings usually means you can charge more.",
+          "minListings": "At least (listings)",
+          "maxListings": "At most (listings)",
+          "trendTitle": "How its price is moving",
+          "trendHint": "For example, only cards whose price went up 10% or more. Use negative numbers for falling prices.",
+          "trendDays": "Over the last",
+          "minTrend": "Change at least (%)",
+          "maxTrend": "Change at most (%)"
+        },
+        "price": {
+          "title": "What price should they get?",
+          "description": "Pick a price to start from, then adjust it if you like.",
+          "startFrom": "Start from",
+          "adjust": "Then",
+          "directions": {
+            "none": "Keep it as is",
+            "lower": "Lower it",
+            "raise": "Raise it"
+          },
+          "amountLabels": {
+            "lower": "Lower by",
+            "raise": "Raise by"
+          },
+          "unit": "By a",
+          "units": {
+            "percent": "Percentage",
+            "amount": "Fixed amount ({{currency}})"
+          },
+          "fallbacksTitle": "Backup prices (optional)",
+          "fallbacksHint": "Some cards have no price from one source. Pick what to use instead.",
+          "fallbackSlots": {
+            "0": "If missing, use",
+            "1": "If that is missing too, use"
+          },
+          "noFallback": "No backup"
+        },
+        "limits": {
+          "title": "Any limits? (optional)",
+          "description": "Safety nets so a price never ends up too low or too high.",
+          "floorInput": "Never sell below",
+          "noFloor": "No minimum price source",
+          "floorInputHint": "For example, lower TCGplayer's lowest price by 5% but never go below Cardmarket's trend.",
+          "minPrice": "Lowest price ({{currency}})",
+          "maxPrice": "Highest price ({{currency}})",
+          "margin": "Profit over what I paid (%)",
+          "marginHint": "Only applies to cards where you've entered what you paid. It wins over the highest price.",
+          "rounding": "Round prices",
+          "floorCost": "Cost",
+          "floorCostHint": "What you paid for the card. Cards without a cost are not limited."
+        },
+        "fallbackTitle": "Edit Everything else",
+        "fallbackDescription": "This rule prices every card that no other rule fits.",
+        "fallbackNote": "Everything else always comes last and covers every card that no other rule fits, so every card has a price. It can't be turned off or deleted."
+      },
+      "moved": "{{name}} is now number {{position}}",
+      "actions": "Change the order of {{name}}",
+      "moveUpAction": "Move up",
+      "moveDownAction": "Move down",
+      "onlyRule": "This is your only rule, so there is no order to change.",
+      "openAfterSave": "Save or discard your changes before opening or adding a rule."
     },
     "reprice": {
       "title": "Reprice with your rules",
@@ -7568,6 +8513,411 @@
       },
       "marketLine": "Market {{price}}",
       "loadFailed": "Couldn't load price warnings"
+    },
+    "pricingWorkspace": {
+      "views": {
+        "held": "To approve",
+        "atLimit": "At a limit",
+        "noPrice": "No price",
+        "marketplaces": "Marketplaces"
+      },
+      "status": {
+        "invalid": "Finish the field you are editing to see the result."
+      },
+      "schedule": {
+        "hold": "Hold big changes for my approval",
+        "holdHint": "The nightly reprice leaves a card's price alone when the change passes a warning limit above. You find it in Review prices.",
+        "holdNeeds": "Turn on nightly repricing and price warnings to use this."
+      },
+      "tester": {
+        "heading": "Test a card",
+        "description": "See how one of your cards gets its price. Unsaved changes count.",
+        "search": "Search your cards",
+        "noResults": "None of your cards match.",
+        "noCards": "Scan or import cards to test your prices on them.",
+        "loadFailed": "Couldn't price this card.",
+        "nearMint": "Near mint market price",
+        "condition": "{{condition}}, {{percent}}%",
+        "raised": "Raised by {{amount}}",
+        "lowered": "Lowered by {{amount}}",
+        "limits": {
+          "floorInput": "Raised to your minimum price source",
+          "minPrice": "Raised to your lowest price",
+          "maxPrice": "Held at your highest price",
+          "cost": "Raised to cover what you paid"
+        },
+        "sell": "Sell price",
+        "was": "was {{price}}",
+        "noChange": "No change",
+        "newPrice": "New price",
+        "up": "Price goes up",
+        "down": "Price goes down",
+        "buy": "Buy price, {{percent}}% of market",
+        "notBuying": "Buy price, not buying",
+        "fixedPrice": "This card has its own fixed price, so rules don't change it.",
+        "noRule": "No rule can price this card, because it has no market price.",
+        "otherRule": "This rule doesn't price this card. {{name}} does.",
+        "listedAt": "Price on {{marketplace}}"
+      },
+      "held": {
+        "description": "Changes the nightly reprice held back because they pass your price warning limit. The old price stays until you decide.",
+        "empty": "No price changes are waiting for you.",
+        "approve": "Approve",
+        "approveCard": "Approve the new price of {{name}}",
+        "approveAll_one": "Approve {{count}}",
+        "approveAll_other": "Approve all {{count}}",
+        "keep": "Keep current",
+        "keepCard": "Keep the current price of {{name}} as its fixed price",
+        "done": {
+          "approve_one": "{{count}} new price approved",
+          "approve_other": "{{count}} new prices approved",
+          "keep_one": "{{count}} card keeps its price as a fixed price",
+          "keep_other": "{{count}} cards keep their price as a fixed price"
+        },
+        "failed": "Couldn't save your decision."
+      },
+      "atLimit": {
+        "description": "Cards one of your limits priced, instead of the rule's own math. Biggest difference from the market first.",
+        "empty": "No card is priced by a limit."
+      },
+      "noPrice": {
+        "description": "Cards without any price to start from. Open a card to give it a fixed price.",
+        "empty": "Every card has a price.",
+        "reason": "No market price"
+      },
+      "marketplaces": {
+        "description": "Charge more or less on one marketplace, for example to cover its fees. Your own sell price stays the same.",
+        "adjust": "Raise or lower by (%)",
+        "adjustHint": "Use a minus to go lower. 0 lists at your sell price.",
+        "send": "Send new prices when you reprice",
+        "sendHint": "Listed cards get their new price on {{marketplace}} when you reprice or approve prices here. The nightly reprice doesn't send prices, so send those from Price updates.",
+        "liability": {
+          "title": "Send prices to {{marketplace}} automatically?",
+          "description": "Mault will change the prices of your {{marketplace}} listings without asking you each time. You are responsible for the prices of your listings, so check them regularly. To the fullest extent permitted by law, Mault LLC assumes no liability for wrong, late or missing price updates, or for any lost sales, fees or other losses they cause.",
+          "confirm": "I understand, turn on",
+          "cancel": "Cancel"
+        },
+        "pricingToolHint": "Send {{marketplace}} prices with Update changed prices in the Mault Pricing Tool."
+      }
+    },
+    "pricingReview": {
+      "title": "Review prices",
+      "allClear": "No price needs a look.",
+      "heldLine": "{{before}} now, {{after}} new",
+      "limitLine": "Market {{before}}, sells for {{after}}",
+      "approveAllTitle_one": "Approve {{count}} new price?",
+      "approveAllTitle_other": "Approve {{count}} new prices?",
+      "approveAllDescription": "The cards get their new price right away. This can't be undone."
+    },
+    "setPrices": {
+      "button": "Set prices",
+      "title_one": "Set prices for {{count}} card",
+      "title_other": "Set prices for {{count}} cards",
+      "description": "Choose what these cards sell for and what you paid for them.",
+      "tabs": {
+        "sell": "Sell price",
+        "cost": "Cost",
+        "reprice": "Rules"
+      },
+      "sell": {
+        "modes": {
+          "default": "Use pricing rules",
+          "fixed": "Fixed price"
+        },
+        "fixedLabel": "Price per card",
+        "apply_one": "Set sell price for {{count}} card",
+        "apply_other": "Set sell price for {{count}} cards",
+        "applied_one": "Sell price set for {{count}} card",
+        "applied_other": "Sell price set for {{count}} cards",
+        "rulesHint": "The card follows your pricing rules from Buy and sell > Pricing."
+      },
+      "cost": {
+        "modes": {
+          "each": "Amount per card",
+          "spread": "Spread a total by value"
+        },
+        "modeHints": {
+          "each": "Every card gets the same cost.",
+          "spread": "Split across the cards by market value, so valuable cards carry more of the cost."
+        },
+        "amountLabels": {
+          "each": "Cost per card",
+          "spread": "Total paid"
+        },
+        "intakeNote": "Cards in an open or cancelled intake are skipped. Set their offer in the intake instead.",
+        "apply_one": "Set cost for {{count}} card",
+        "apply_other": "Set cost for {{count}} cards",
+        "applied_one": "Cost set on {{count}} card",
+        "applied_other": "Cost set on {{count}} cards"
+      },
+      "failed": "Couldn't save the prices. Try again."
+    },
+    "pickImport": {
+      "title": "Import a pick",
+      "openImport": "Import from a file",
+      "importedName": "Imported order {{index}}",
+      "batchName_one": "{{count}} order",
+      "batchName_other": "{{count}} orders",
+      "stepHeading": "Step {{current}} of {{total}}: {{title}}",
+      "headings": {
+        "source": "Add the cards to pull",
+        "columns": "Match your columns",
+        "review": "Review and create"
+      },
+      "intros": {
+        "source": "Choose a CSV file or paste its contents. A plain list like \"4 Lightning Bolt\" works too.",
+        "columns": "Choose which column holds each detail. Only the card name is required; leave anything your file doesn't have as \"Not in this file\".",
+        "review": "Check how the rows become orders, then create the pick."
+      },
+      "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Business.",
+      "source": {
+        "pasteLabel": "Or paste the contents",
+        "pastePlaceholder": "Order #,Product Name,Quantity\n1001,Sol Ring,1\n\nor\n\n4 Lightning Bolt\n1 Sol Ring",
+        "formats": {
+          "tcgplayer": "TCGplayer export",
+          "shopify": "Shopify export",
+          "generic": "CSV file"
+        },
+        "savedLayout": "Saved layout \"{{name}}\" applied",
+        "rowCount_one": "{{count}} row",
+        "rowCount_other": "{{count}} rows",
+        "columnCount_one": "{{count}} column",
+        "columnCount_other": "{{count}} columns",
+        "chooseFile": "Choose a CSV file",
+        "readFailed": "Couldn't read that file."
+      },
+      "columns": {
+        "layout": "Column layout",
+        "layoutHint": "A saved layout is picked automatically when a file has the same columns.",
+        "automatic": "Automatic",
+        "notInFile": "Not in this file",
+        "columnNumber": "Column {{index}}",
+        "samples": "For example: {{values}}",
+        "noSamples": "This column is empty",
+        "saveLayout": "Save this layout",
+        "saveLayoutHint": "Files with the same columns will use these choices automatically next time.",
+        "layoutName": "Layout name",
+        "layoutNamePlaceholder": "e.g. Cardmarket orders",
+        "save": "Save layout"
+      },
+      "fieldHints": {
+        "name": "The card to pull. Variant text like \"- Foil\" is read too.",
+        "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing and fills in the name when it is missing.",
+        "cardmarketId": "Cardmarket product ID. Pulls exactly that printing and fills in the name when it is missing.",
+        "quantity": "How many copies. Each row counts as 1 without it.",
+        "orderRef": "Order number or name. Rows with the same value form one order.",
+        "setCode": "Short set code, such as MH3. Narrows which printing is pulled.",
+        "setName": "Full set name. Used when there is no set code.",
+        "collectorNumber": "Collector number of the printing.",
+        "condition": "NM, LP, MP, HP or DMG, or words like Near Mint.",
+        "foil": "Foil or non-foil. Yes/No, Foil/Normal and similar all work.",
+        "language": "Card language, such as English or EN.",
+        "unitPrice": "Sale price per card, used for revenue."
+      },
+      "review": {
+        "split": {
+          "legend": "How are the rows split into orders?",
+          "reference": "One order per order reference",
+          "referenceWithColumn": "One order per value in \"{{column}}\"",
+          "referenceHint": "Rows with the same order number go together.",
+          "referenceDisabled": "Match the order reference column in the previous step to use this.",
+          "masterdetail": "Header rows start each order",
+          "masterdetailHint": "A row with order details but no card starts a new order, and the card rows below it belong to it.",
+          "single": "The whole file is one order",
+          "singleHint": "Every row goes into a single order."
+        },
+        "create": {
+          "legend": "What should be created?",
+          "together": "One pick for all orders",
+          "togetherHint": "Recommended. Pull every card once by location, then sort them into orders.",
+          "separate": "One pick per order",
+          "separateHint": "Each order gets its own pick and pull sheet."
+        },
+        "pickName": "Pick name",
+        "orders_one": "{{count}} order",
+        "orders_other": "{{count}} orders",
+        "ordersHint": "Renaming an order changes its order reference on the pick.",
+        "orderName": "Name of order {{name}}",
+        "noOrder": "No order",
+        "showCards": "Show cards",
+        "cards_one": "{{count}} card",
+        "cards_other": "{{count}} cards",
+        "created_one": "Pick created",
+        "created_other": "{{count}} picks created",
+        "creating": "Creating pick {{index}} of {{total}}…",
+        "skippedImportedOrders_one": "Skipped {{count}} order you already imported.",
+        "skippedImportedOrders_other": "Skipped {{count}} orders you already imported."
+      },
+      "actions": {
+        "next": "Next",
+        "create_one": "Create pick",
+        "create_other": "Create {{count}} picks"
+      },
+      "fields": {
+        "name": "Card name",
+        "tcgplayerId": "TCGplayer ID",
+        "cardmarketId": "Cardmarket ID",
+        "quantity": "Quantity",
+        "orderRef": "Order reference",
+        "setCode": "Set code",
+        "setName": "Set name",
+        "collectorNumber": "Collector number",
+        "condition": "Condition",
+        "foil": "Foil",
+        "language": "Language",
+        "unitPrice": "Unit price"
+      },
+      "validation": {
+        "missingFields": "Required fields without a column: {{fields}}",
+        "missingOneOf": "Choose a column for {{fields}} so each row can be matched to a card."
+      },
+      "templates": {
+        "saved": "Template saved.",
+        "saveFailed": "Could not save the template.",
+        "builtin": {
+          "shopify": "Shopify (built-in)",
+          "tcgplayer": "TCGplayer (built-in)"
+        }
+      },
+      "fallback": {
+        "decklist_one": "Read as a list: {{count}} card name.",
+        "decklist_other": "Read as a list: {{count}} unique cards.",
+        "unrecognized": "No table detected. Paste CSV text with headers or a decklist."
+      },
+      "orders": {
+        "unrecognizedLanguages": "These languages weren't recognized, so those lines can take a copy in any language: {{values}}",
+        "lineCount_one": "{{count}} line",
+        "lineCount_other": "{{count}} lines",
+        "quantity_one": "{{count}} card",
+        "quantity_other": "{{count}} cards",
+        "skippedRows_one": "{{count}} row skipped",
+        "skippedRows_other": "{{count}} rows skipped",
+        "emptyOrders_one": "{{count}} order without items dropped",
+        "emptyOrders_other": "{{count}} orders without items dropped",
+        "conflicts_one": "{{count}} conflicting value kept first",
+        "conflicts_other": "{{count}} conflicting values kept first"
+      }
+    },
+    "receipt": {
+      "title": "Purchase receipt",
+      "quoteTitle": "Offer",
+      "print": "Print",
+      "customer": "Customer",
+      "date": "Date",
+      "reference": "Ref. {{reference}}",
+      "cards": "Cards",
+      "paid": "Paid ({{method}})",
+      "customerSignature": "Customer signature",
+      "staffSignature": "Staff signature",
+      "cardsTotal": "Card value",
+      "creditBonus": "Store credit bonus",
+      "offer": "Offer",
+      "open": "Receipt",
+      "printFailed": "Couldn't print the receipt.",
+      "shareFailed": "Couldn't share the receipt."
+    },
+    "staff": {
+      "throughput": "Throughput",
+      "empty": "No scans in this period",
+      "activity": "Activity log",
+      "allPeople": "Everyone",
+      "allActions": "All activity",
+      "filterUser": "Filter by person",
+      "filterAction": "Filter by activity",
+      "noActivity": "No activity yet",
+      "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business.",
+      "lastScan": "Last scan {{date}}",
+      "description": "Scans per person and the activity log.",
+      "scans": "Scans",
+      "matched": "Matched",
+      "corrected": "Corrected",
+      "actions": "Actions",
+      "searchActions": "Search activity",
+      "shown": "Showing {{shown}} of {{total}}"
+    },
+    "activity": {
+      "labels": {
+        "cardCorrected": "Card corrected",
+        "cardDeleted": "Card deleted",
+        "cardsDeleted": "Cards deleted",
+        "cardsMoved": "Cards moved",
+        "cardsSellPriceSet": "Sell prices set",
+        "cardsCleared": "Collection emptied",
+        "cardsCondition": "Condition changed",
+        "collectionDeleted": "Collection deleted",
+        "costSet": "Cost set",
+        "intakeCreated": "Intake started",
+        "intakeAccepted": "Intake finished",
+        "intakeCancelled": "Intake cancelled",
+        "orderCreated": "Pick created",
+        "orderUpdated": "Pick edited",
+        "orderFulfilled": "Pick completed",
+        "orderCancelled": "Pick cancelled",
+        "orderAssigned": "Pick assigned",
+        "accuracyCompleted": "Spot check finished",
+        "deviceServiced": "Sorter serviced",
+        "businessSettings": "Business settings changed",
+        "intakeTransferred": "Intake moved",
+        "catalogCreated": "Shop catalog created",
+        "catalogUpdated": "Shop catalog changed",
+        "catalogDeleted": "Shop catalog deleted",
+        "lookingForListUpdated": "Looking for list changed",
+        "orderSortPresetCreated": "Sort preset created",
+        "orderSortPresetReused": "Sort preset reused",
+        "orderSorterPickCreated": "Sorter pick started",
+        "orderSorterPickApplied": "Sorter pick applied",
+        "orderSorterPickPresetsCleaned": "Used sorter presets discarded",
+        "tradeRecorded": "Trade recorded",
+        "reservationCollected": "Reservation picked up",
+        "reservationReleased": "Reservation released",
+        "cardsRepriced": "Cards repriced",
+        "guestBlocked": "Sender blocked",
+        "guestUnblocked": "Sender unblocked",
+        "guestReported": "Sender reported"
+      },
+      "messages": {
+        "cardCorrected": "Corrected {{from}} to {{to}}",
+        "cardDeleted": "Deleted {{summary}}",
+        "cardsDeleted_one": "Deleted {{count}} card",
+        "cardsDeleted_other": "Deleted {{count}} cards",
+        "cardsMoved_one": "Moved {{count}} card to {{summary}}",
+        "cardsMoved_other": "Moved {{count}} cards to {{summary}}",
+        "cardsCleared_one": "Emptied {{summary}} ({{count}} card)",
+        "cardsCleared_other": "Emptied {{summary}} ({{count}} cards)",
+        "cardsCondition_one": "Set {{count}} card to {{condition}}",
+        "cardsCondition_other": "Set {{count}} cards to {{condition}}",
+        "collectionDeleted": "Deleted the collection {{summary}}",
+        "costSet": "Set the cost of {{cards}} cards in {{summary}}",
+        "intakeCreated": "Started an intake for {{summary}}",
+        "intakeAccepted": "Finished the intake of {{cards}} cards from {{summary}}",
+        "intakeCancelled": "Cancelled the intake for {{summary}}",
+        "orderCreated": "Created the pick {{summary}}",
+        "orderUpdated": "Edited the pick {{summary}}",
+        "orderFulfilled": "Completed {{summary}} ({{sold}} cards)",
+        "orderCancelled": "Cancelled the pick {{summary}}",
+        "orderAssigned": "Changed who is picking {{summary}}",
+        "accuracyCompleted": "Finished a spot check on {{summary}}: {{incorrect}} wrong out of {{checked}}",
+        "deviceServiced": "Serviced {{summary}}",
+        "businessSettings": "Changed the business settings",
+        "intakeTransferred": "Moved {{cards}} cards from the intake for {{summary}}",
+        "catalogCreated": "Created the shop catalog {{summary}}",
+        "catalogUpdated": "Changed the shop catalog {{summary}}",
+        "catalogDeleted": "Deleted the shop catalog {{summary}}",
+        "lookingForListUpdated": "Changed the looking for list ({{summary}} cards)",
+        "orderSortPresetCreated": "Created a sort preset for {{summary}}",
+        "orderSortPresetReused": "Reused the sort preset {{summary}}",
+        "orderSorterPickCreated": "Started a sorter pick from {{summary}}",
+        "orderSorterPickApplied": "Applied a sorter pick for {{summary}}",
+        "orderSorterPickPresetsCleaned": "Discarded {{summary}} used sorter presets",
+        "tradeRecorded": "Recorded an in-person trade with {{summary}}",
+        "reservationCollected": "Marked the reservation of {{summary}} as picked up",
+        "reservationReleased": "Released the reservation of {{summary}}",
+        "cardsRepriced_one": "Repriced {{count}} card",
+        "cardsRepriced_other": "Repriced {{count}} cards",
+        "guestBlocked": "Blocked {{summary}}",
+        "guestUnblocked": "Unblocked {{summary}}",
+        "guestReported": "Reported {{summary}}"
+      }
     }
   },
   "machines": {
@@ -7706,6 +9056,47 @@
         "collectionDescription": "Cards are saved here and sorted by its active preset.",
         "conditionLabel": "Condition",
         "autoFeedLabel": "Feed the next card automatically"
+      }
+    },
+    "overview": {
+      "title": "All sorters",
+      "stats": {
+        "connected": "Connected",
+        "sorting": "Sorting now",
+        "attention": "Needs attention",
+        "offline": "Offline"
+      },
+      "pauseAll": "Pause all",
+      "resumeAll": "Resume all",
+      "resumeAllHint": "Resume all skips sorters that need attention. Open those to see what to do.",
+      "commandSent": "Sent to every sorter",
+      "commandFailed": "No answer from {{names}}",
+      "searchPlaceholder": "Search sorters",
+      "connectedHeading": "Connected ({{count}})",
+      "offlineHeading": "Not connected ({{count}})",
+      "connectedToThisPhone": "Connected to this phone",
+      "connectedElsewhere": "Connected on another device",
+      "notConnected": "Not connected",
+      "cardsSorted_one": "{{formattedCount}} card sorted",
+      "cardsSorted_other": "{{formattedCount}} cards sorted",
+      "lastSeen": "last seen {{date}}",
+      "noResultsTitle": "No matching sorters",
+      "noResultsDescription": "Try a different search term",
+      "emptyTitle": "No sorters yet",
+      "emptyDescription": "Connect a sorter once and it stays listed here.",
+      "loadFailed": "Couldn't load the sorters",
+      "alerts": "Recent alerts",
+      "noAlerts": "No alerts",
+      "noAlertsDescription": "Jams, errors, restarts and lost connections show up here.",
+      "alertsLoadFailed": "Couldn't load the alerts",
+      "showMoreAlerts": "Show more alerts",
+      "alertTypes": {
+        "jam": "Jam",
+        "error": "Error",
+        "timeout": "Timeout",
+        "restart": "Restart",
+        "feeder_empty": "Feeder empty",
+        "offline": "Offline"
       }
     }
   },
@@ -8444,6 +9835,161 @@
       "privateCardsNeedPrivateLocation": "Cards from a private collection can only go in a private storage location.",
       "collectionHasCardsInPublicLocations": "Move this collection's cards out of public storage locations before making it private.",
       "locationHoldsPrivateCards": "This location holds cards from a private collection, so it has to stay private."
+    }
+  },
+  "dayPicker": {
+    "choose": "Choose",
+    "cancel": "Cancel"
+  },
+  "quickAdd": {
+    "button": "Quick add",
+    "title": "Quick add cards",
+    "description": "Type a card and tap Return to add it. The field clears right away, so you can keep going.",
+    "searchLabel": "Card to add",
+    "placeholder": "4x Lightning Bolt (m10) 146 *f*",
+    "syntaxHint": "Start with a quantity (4x), add a set code in brackets (m10) and a collector number, or *f* for foil. Return adds the top result, or tap the printing you want.",
+    "collection": "Collection",
+    "location": "Storage location",
+    "noLocation": "No location",
+    "condition": "Condition",
+    "foil": "Foil",
+    "noCollections": "Create a collection first to add cards to it.",
+    "noCollectorNumberMatch": "No printing with collector number {{number}} matches.",
+    "logTitle": "Added this session",
+    "logEmpty": "Cards you add show up here, so you can undo a mistake.",
+    "status": {
+      "saving": "Adding...",
+      "failed": "Not added",
+      "undoing": "Undoing...",
+      "undone": "Undone"
+    },
+    "undo": "Undo",
+    "undoLabel": "Undo adding {{count}}x {{name}}",
+    "undoFailed": "Couldn't undo. Try again.",
+    "addedAnnouncement_one": "Added {{name}}",
+    "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
+    "failedAnnouncement": "Couldn't add {{name}}",
+    "undoneAnnouncement": "Removed {{name}} again"
+  },
+  "controlCards": {
+    "openPage": "Print control cards",
+    "added": "Card added to the sheet",
+    "form": {
+      "style": "Card style",
+      "styles": {
+        "illustrated": "Illustrated",
+        "plain": "Plain"
+      },
+      "title": "New control card",
+      "description": "Pick what the card changes. Anything left on No change stays as it is.",
+      "cardTitle": "Label",
+      "cardTitlePlaceholder": "For example: Trade binder, LP",
+      "collection": "Collection",
+      "preset": "Rule preset",
+      "foil": "Foil type",
+      "set": "Set",
+      "condition": "Condition",
+      "autoFeed": "Auto-feed",
+      "allowDuplicates": "Allow duplicates",
+      "pauseScanner": "Pause scanning after this card",
+      "endBatch": "Batch separator: goes into the last card's bin",
+      "add": "Add to sheet",
+      "unchanged": "No change",
+      "toggle": {
+        "unchanged": "No change",
+        "on": "On",
+        "off": "Off"
+      },
+      "anyFoil": "Foil",
+      "searchSets": "Search sets"
+    },
+    "sheet": {
+      "title_one": "Print sheet ({{count}} card)",
+      "title_other": "Print sheet ({{count}} cards)",
+      "emptyTitle": "No control cards yet",
+      "emptyDescription": "Cards you add are listed here, ready to print."
+    },
+    "tile": {
+      "defaultTitle": "Control card",
+      "remove": "Remove {{name}}"
+    },
+    "page": {
+      "title": "Control cards",
+      "subtitle": "Cards that change settings mid-run",
+      "description": "Feed one of these through the sorter to switch settings mid-run. It goes where unmatched cards go and is never saved to a collection. A batch separator goes into the same bin as the last sorted card instead, so you can see where each batch ends.",
+      "printTipTitle": "Before you print",
+      "printTip": "Print on Letter cardstock at 100% scale (Actual size) with margins set to None. Each page holds 9 cards. Cut along the corner marks and keep the QR code flat and free of glare."
+    },
+    "illustrated": {
+      "typeLines": {
+        "sorcery": "Sorcery",
+        "instant": "Instant",
+        "enchantment": "Enchantment",
+        "artifact": "Artifact",
+        "creature": "Creature"
+      },
+      "names": {
+        "collection": "Portal to {{name}}",
+        "preset": "Rite of {{name}}",
+        "foil": "{{type}} Shimmer",
+        "notFoil": "Not Foil",
+        "set": "Seeker of {{name}}",
+        "anySet": "Wanderer of Every Set",
+        "condition": "Appraiser of {{condition}}",
+        "autoFeedOn": "Auto Feed the Swarm",
+        "autoFeedOff": "Autofeed Blocker",
+        "duplicatesOn": "Angelic Duplicates",
+        "duplicatesOff": "Duplicate Blocker",
+        "endBatch": "Line in the Sand",
+        "pause": "Sorter's Respite"
+      },
+      "rules": {
+        "collection": "Target Mault instance now sorts into the {{name}} collection.",
+        "preset": "Target Mault instance now follows the {{name}} rule preset.",
+        "foil": "Change target Foil Setting in target Mault instance to “{{type}}”.",
+        "notFoil": "Change target Foil Setting in target Mault instance to “Not Foil”.",
+        "set": "Target Mault instance only searches {{name}} for matches.",
+        "anySet": "Target Mault instance searches every set for matches.",
+        "condition": "Set the condition of target Mault instance to {{condition}}.",
+        "autoFeedOn": "Set your Auto Feed to true.",
+        "autoFeedOff": "Turn auto feed off on target Mault instance.",
+        "duplicatesOn": "Target Mault instance allows duplicates.",
+        "duplicatesOff": "Target Mault instance loses the ability to scan duplicates.",
+        "endBatch": "Mark the end of a batch. This card follows the last sorted card into its bin.",
+        "pause": "Tap target Mault instance. It doesn't untap until you resume scanning."
+      }
+    }
+  },
+  "printingCheck": {
+    "title": "Check a printing",
+    "linkDescription": "See how well this camera matches a card you know",
+    "description": "Put a card you know in the box, choose its printing and check it. Nothing is saved.",
+    "set": "Set",
+    "card": "Card",
+    "chooseSet": "Choose a set",
+    "chooseCard": "Choose a card",
+    "searchSets": "Search sets",
+    "searchCards": "Search by name or number",
+    "noSets": "No matching sets.",
+    "noCards": "No matching cards.",
+    "choiceRequired": "Choose a set and a card.",
+    "noCollection": "Choose a collection with a game on the Scan tab first.",
+    "check": "Check",
+    "checking": "Checking",
+    "failed": "Couldn't check that frame.",
+    "notSynced": "That printing isn't in the card database yet.",
+    "score": "Match score",
+    "scoreValue": "{{score}} / 100",
+    "scoreHelp": "Most good camera scans score 50 or higher. Below 20, check zoom, focus and glare.",
+    "scanned": "Scanned",
+    "catalog": "Catalog",
+    "scannedImage": "The card as the scan cropped it",
+    "nearest": "The closest card in the database is {{name}} ({{set}} {{number}}).",
+    "verdict": {
+      "acceptByText": "A scan would accept this card, matched by its text.",
+      "acceptByImage": "A scan would accept this card, matched by its image.",
+      "otherCard": "A scan would match {{name}} ({{set}} {{number}}) instead.",
+      "noMatch": "A scan would not find a match for this frame."
     }
   }
 }

@@ -15,4 +15,5 @@ export interface PublicVersionInfo {
   shortLinkBaseUrls?: string[];
   billingEnabled?: boolean;
   maxSorterModules?: number;
+  latestFirmwareVersion?: string | null;
 }

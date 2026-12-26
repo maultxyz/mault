@@ -6,6 +6,8 @@ import {
   groupReviewAcceptRequests,
   toReviewGridCard,
   type CollectionCardsPage,
+  type IntakeCardContext,
+  type IntakeReviewCardPage,
   type Result,
   type ReviewAcceptRequest,
   type ReviewAcceptResult,
@@ -17,7 +19,8 @@ import {
   COLLECTION_CARDS_ALTERNATIVES_PARAM,
 } from "@magic-vault/shared";
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
-import { apiGet, apiPost, unwrap } from "@/lib/api/client";
+import { apiGet, apiPost, unwrap, unwrapOr } from "@/lib/api/client";
+import { BUSINESS_INTAKE_REVIEW_QUERY_KEY } from "@/lib/constants/business";
 import type { ReviewGridData } from "@/lib/interfaces/cards";
 import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
@@ -34,6 +37,10 @@ async function fetchCollectionReviewGridPage(guid: string, page: number): Promis
   return { cards: result.items.map((entry) => toReviewGridCard(guid, entry)), total: result.totalEntries };
 }
 
+async function fetchIntakeReviewGridPage(guid: string, page: number): Promise<ReviewGridData> {
+  return unwrap(apiGet<Result<IntakeReviewCardPage>>(`/api/business/intake/${guid}/cards/unreviewed?page=${page}`));
+}
+
 async function fetchStorageReviewGridPage(guid: string, page: number): Promise<ReviewGridData> {
   const requestedPage = page + 1;
   const result = await unwrap(
@@ -48,6 +55,28 @@ export const loadCollectionReviewCardPage = (guid: string, page: number) =>
 export const loadStorageReviewCardPage = (guid: string, page: number) =>
   fetchStorageReviewGridPage(guid, page).then((result) => result.cards);
 
+export const loadIntakeReviewCardPage = (guid: string, page: number) =>
+  fetchIntakeReviewGridPage(guid, page).then((result) => result.cards);
+
+export const intakeReviewGridQueryOptions = (guid: string) =>
+  queryOptions({
+    queryKey: [...BUSINESS_INTAKE_REVIEW_QUERY_KEY, "grid", guid] as const,
+    queryFn: () => fetchIntakeReviewGridPage(guid, 0),
+  });
+
+export const intakeReviewCardContextQueryOptions = (guid: string, scanId: string, enabled: boolean) =>
+  queryOptions({
+    queryKey: [...BUSINESS_INTAKE_REVIEW_QUERY_KEY, "card-context", guid, scanId] as const,
+    queryFn: () =>
+      unwrapOr(
+        apiGet<Result<IntakeCardContext | null>>(
+          `/api/business/intake/${guid}/cards/${scanId}/context?unreviewedOnly=true`,
+        ),
+        null,
+      ),
+    enabled,
+  });
+
 export const collectionReviewGridQueryOptions = (guid: string) =>
   queryOptions({
     queryKey: ["collection-cards", guid, "review-grid"] as const,
@@ -59,6 +88,10 @@ export const storageReviewGridQueryOptions = (guid: string) =>
     queryKey: ["storage-locations", "cards", guid, "review-grid"] as const,
     queryFn: () => fetchStorageReviewGridPage(guid, 0),
   });
+
+export function autoCheckCollectionReviewCards(guid: string, scanIds: string[]): Promise<ReviewAutoCheckResult> {
+  return unwrap(apiPost<Result<ReviewAutoCheckResult>>(`/api/collections/${guid}/cards/auto-check`, { scanIds }));
+}
 
 function acceptCollectionCardReviews(guid: string, request: ReviewAcceptRequest): Promise<ReviewAcceptResult> {
   return unwrap(

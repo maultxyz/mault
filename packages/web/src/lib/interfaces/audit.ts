@@ -1,8 +1,4 @@
-import type {
-  BinConfig,
-  FeederCalibration,
-  ServoCalibration,
-} from "@magic-vault/shared";
+import type { BinConfig } from "@magic-vault/shared";
 import type { ReactNode } from "react";
 
 export interface AuditEntry {
@@ -16,19 +12,6 @@ export interface BinSetAuditEntry {
   guid: string;
   binSetGuid: string;
   snapshot: BinConfig[];
-  createdAt: string;
-}
-
-export interface FeederConfigAuditEntry {
-  guid: string;
-  calibration: FeederCalibration;
-  createdAt: string;
-}
-
-export interface ModuleConfigAuditEntry {
-  guid: string;
-  moduleNumber: number;
-  calibration: ServoCalibration;
   createdAt: string;
 }
 

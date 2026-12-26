@@ -458,7 +458,7 @@ export interface SortingModeToggleRowProps {
   dataTour?: string;
 }
 
-export type MobileBinsScreen = "overview" | "bin" | "mode" | "repack";
+export type MobileBinsScreen = "overview" | "bin" | "mode" | "repack" | "order";
 
 export interface BinListProps {
   onOpenBin?: (binNumber: number) => void;

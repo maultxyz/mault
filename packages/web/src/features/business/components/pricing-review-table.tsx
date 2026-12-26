@@ -8,8 +8,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PriceChangeAmount, PriceChangePrice } from "@/features/business/components/price-change-cells";
+import { PricingReviewMobileList } from "@/features/business/components/pricing-review-mobile-list";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CollectionCardDetailDrawer } from "@/features/cards/components/collection-card-detail-drawer";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { PricingReviewTableProps } from "@/lib/interfaces/business";
 import type { CollectionCardReference } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,28 @@ export function PricingReviewTable({
 }: PricingReviewTableProps) {
   const { t } = useTranslation("business");
   const [openCard, setOpenCard] = useState<CollectionCardReference | null>(null);
+  const isMobile = useIsMobile();
+  const cardDrawer = (
+    <CollectionCardDetailDrawer
+      card={openCard}
+      missingCardMessage={t("reports.pricing.cardMissing")}
+      onClose={() => setOpenCard(null)}
+    />
+  );
+  if (isMobile) {
+    return (
+      <>
+        <PricingReviewMobileList
+          rows={rows}
+          hidesPrices={hidesPrices}
+          previousLabel={previousLabel}
+          nextLabel={nextLabel}
+          onOpenCard={setOpenCard}
+        />
+        {cardDrawer}
+      </>
+    );
+  }
   return (
     <>
       <Table>
@@ -123,11 +147,7 @@ export function PricingReviewTable({
           })}
         </TableBody>
       </Table>
-      <CollectionCardDetailDrawer
-        card={openCard}
-        missingCardMessage={t("reports.pricing.cardMissing")}
-        onClose={() => setOpenCard(null)}
-      />
+      {cardDrawer}
     </>
   );
 }

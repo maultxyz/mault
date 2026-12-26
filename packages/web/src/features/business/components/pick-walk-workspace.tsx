@@ -18,7 +18,6 @@ import {
 } from "@/features/business/lib/pick-walk-labels";
 import type { ScanCardsSource } from "@/lib/interfaces/storage";
 import type {
-  PickSortGroup,
   PickWalkWorkspaceProps,
   PickWalkWorkspaceView,
 } from "@/lib/interfaces/business";
@@ -26,8 +25,8 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   buildPickWalk,
-  IMPLICIT_ORDER_REF,
   pickWalkStops,
+  pickSortGroups,
   toOrderLineInput,
   type PickWalkEntry,
   type PickWalkStop,
@@ -77,30 +76,10 @@ export function PickWalkWorkspace({
     ? orders.find((order) => order.guid === missingEntry.orderGuid)
     : undefined;
 
-  const sortGroups = useMemo<PickSortGroup[]>(() => {
-    const groups = new Map<string, PickSortGroup>();
-    for (const entry of entries) {
-      const key = `${entry.orderGuid}|${entry.orderRef ?? ""}`;
-      let group = groups.get(key);
-      if (!group) {
-        const order = orders.find((candidate) => candidate.guid === entry.orderGuid);
-        if (!order) continue;
-        group = {
-          key,
-          orderGuid: entry.orderGuid,
-          orderName: order.name,
-          orderRef: entry.orderRef,
-          binNumber: order.orderBins[entry.orderRef ?? IMPLICIT_ORDER_REF] ?? null,
-          picked: [],
-          total: 0,
-        };
-        groups.set(key, group);
-      }
-      group.total += 1;
-      if (pickedScanIds.has(entry.scanId)) group.picked.push(entry);
-    }
-    return [...groups.values()];
-  }, [entries, orders, pickedScanIds]);
+  const sortGroups = useMemo(
+    () => pickSortGroups(entries, orders, pickedScanIds),
+    [entries, orders, pickedScanIds],
+  );
 
   const releaseMissing = async () => {
     if (!missingEntry || !missingOrder) return;

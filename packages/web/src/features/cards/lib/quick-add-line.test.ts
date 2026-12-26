@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuickAddLine } from "@/features/cards/lib/quick-add-line";
+import { parseQuickAddLine } from "@magic-vault/shared";
 
 describe("parseQuickAddLine", () => {
   it("reads a plain card name", () => {

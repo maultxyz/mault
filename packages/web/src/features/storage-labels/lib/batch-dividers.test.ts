@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customDividerTexts, planBatchDividers } from "./batch-dividers";
+import { customDividerTexts, planBatchDividers } from "@magic-vault/shared";
 
 const location = (guid: string, capacity: number | null, batchSize: number | null) => ({
   guid,

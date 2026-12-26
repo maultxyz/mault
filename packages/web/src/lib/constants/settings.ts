@@ -107,7 +107,7 @@ export const SETTINGS_SECTIONS = [
     labelKey: "sections.exports",
     group: "connections",
     featureFlag: "customCsvExports",
-    desktopOnly: true,
+    mobileFeatureFlag: "mobileAccountTools",
   },
 ] as const;
 
@@ -214,7 +214,7 @@ export const REGROUPED_SETTINGS_SECTIONS = [
     introKey: "sectionIntros.exports",
     group: "connections",
     featureFlag: "customCsvExports",
-    desktopOnly: true,
+    mobileFeatureFlag: "mobileAccountTools",
   },
 ] as const;
 
