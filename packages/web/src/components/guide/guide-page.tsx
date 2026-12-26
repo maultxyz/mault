@@ -1,28 +1,28 @@
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { PublicBackdrop } from "@/components/public-backdrop";
 import { PublicAnnouncementBanner } from "@/components/public-announcement-banner";
 import { PublicNav } from "@/components/public-nav";
+import { SiteFooter } from "@/components/site-footer";
+import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
 import type { GuidePageProps } from "@/lib/interfaces/guide";
 
 export function GuidePage({
-  footer,
   sidebar,
   sidebarLabel,
   children,
 }: GuidePageProps) {
+  usePublicPageRootClass();
   useScrollToHash();
 
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground">
-      <PublicBackdrop />
       <PublicAnnouncementBanner />
-      <PublicNav isFullWidth />
-      <div className="flex-1 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside className="border-r bg-background/60 max-lg:hidden">
+      <PublicNav />
+      <div className="mx-auto w-full max-w-7xl flex-1 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="border-r max-lg:hidden">
           <nav
             aria-label={sidebarLabel}
-            className="sticky top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-3 py-6"
+            className="sticky top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-8 pr-4 pl-5.5"
           >
             {sidebar}
           </nav>
@@ -31,7 +31,7 @@ export function GuidePage({
           {children}
         </main>
       </div>
-      {footer}
+      <SiteFooter />
     </div>
   );
 }

@@ -4,7 +4,6 @@
     "description": "Füge den Mault-Bot zu deinem Discord-Server hinzu, um jede sortierte Karte zu posten, bei Problemen Benachrichtigungen zu erhalten und Statistiken mit /stats abzurufen."
   },
   "hero": {
-    "eyebrow": "Discord-Integration",
     "title": "Hol dir deinen Kartensortierer in Discord",
     "description": "Der Discord-Bot von Mault postet für jede sortierte Karte eine Nachricht, warnt deinen Server bei Problemen und beantwortet /stats auf Abruf - so musst du nicht ständig die Monitor-Seite offen halten, um zu wissen, was passiert.",
     "addToDiscord": "Zu Discord hinzufügen",
@@ -34,8 +33,7 @@
         "title": "Kanäle wählen",
         "description": "Lege unter Einstellungen > Discord fest, wohin Scans und Warnungen gepostet werden, auf Wunsch pro Sammlung, und füge Regeln hinzu, welche Karten wohin gehen."
       }
-    ],
-    "eyebrow": "Einrichtung"
+    ]
   },
   "commands": {
     "title": "Befehle",
@@ -81,8 +79,7 @@
         "usage": "/leaderboard [ranking] [period]",
         "description": "Zeigt die Organisationen, die mit Mault die meisten Karten gescannt haben, dieselbe Liste wie die Bestenliste unter Statistiken. Wähle die Rangliste Karten pro Stunde, um zu sehen, welche einzelne Maschine am schnellsten scannt, gemessen an ihren besten 5 Minuten."
       }
-    },
-    "eyebrow": "Befehle"
+    }
   },
   "features": {
     "title": "Was gepostet wird",
@@ -104,7 +101,10 @@
         "title": "Live-Präsenz",
         "description": "Der Status des Bots wechselt durch die Spiele, die deine Mault-Instanz unterstützt, sodass klar ist, dass er online und verbunden ist."
       }
-    ],
-    "eyebrow": "Funktionen"
+    ]
+  },
+  "closing": {
+    "heading": "Gib deinem Server etwas zum Reden",
+    "subtitle": "Füge den Bot hinzu, verknüpfe ihn mit einem Code, und dein nächster großer Fund postet sich von selbst."
   }
 }

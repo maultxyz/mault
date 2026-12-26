@@ -1,6 +1,5 @@
 import { HOME_PATH } from "@/lib/constants/nav";
-import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { BrandMark } from "@/components/brand-mark";
+import { AuthPage } from "@/components/auth-page";
 import { neon } from "@/lib/auth/client";
 import { NEON_SOCIAL_PROVIDERS } from "@magic-vault/shared";
 import {
@@ -15,7 +14,7 @@ import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { neonAuthLocalization } from "@/lib/neon-auth-localization";
 
-export default function AuthPage() {
+export default function NeonAuthPage() {
   const { t } = useTranslation("auth");
   const { path } = useParams();
   const [searchParams] = useSearchParams();
@@ -40,13 +39,8 @@ export default function AuthPage() {
       social={{ providers: [...NEON_SOCIAL_PROVIDERS] }}
       localization={neonAuthLocalization(t)}
     >
-      <main
-        id={MAIN_CONTENT_ID}
-        tabIndex={-1}
-        className="bg-background flex min-h-screen flex-col items-center justify-center gap-6 p-4 outline-none"
-      >
+      <AuthPage>
         <h1 className="sr-only">{t(headingKey)}</h1>
-        <BrandMark />
         {path === "sign-in" && searchParams.has(SIGNED_OUT_PARAM) ? (
           <Callout variant="warning" title={t("local.signedOutTitle")} className="w-full max-w-sm">
             {t("local.signedOutDescription")}
@@ -56,7 +50,7 @@ export default function AuthPage() {
           path={path}
           socialLayout="vertical"
           classNames={{
-            base: "shadow-none border-none bg-card text-card-foreground gap-4 overflow-hidden rounded-card py-4 text-xs/relaxed has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card group/card flex flex-col",
+            base: "shadow-none border bg-card text-card-foreground gap-4 overflow-hidden rounded-card py-4 text-xs/relaxed has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card group/card flex flex-col",
             content: "px-4 group-data-[size=sm]/card:px-3",
             header:
               "gap-1 rounded-t-lg px-4 group-data-[size=sm]/card:px-3 [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
@@ -92,7 +86,7 @@ export default function AuthPage() {
             </p>
           </div>
         ) : null}
-      </main>
+      </AuthPage>
     </NeonAuthUIProvider>
   );
 }

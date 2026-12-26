@@ -3,60 +3,40 @@
     "title": "Mault: Automatischer Sortierer und Scanner für Sammelkarten",
     "description": "Scanne und sortiere Magic: The Gathering und andere Sammelkarten automatisch. Baue einen Open-Source-Kartensortierer, lege Fächerregeln fest und kenne den Wert deiner Sammlung."
   },
-  "nav": {
-    "features": "Funktionen",
-    "openSource": "Open Source",
-    "build": "Bauanleitung",
-    "discordBot": "Discord-Bot",
-    "signIn": "Anmelden",
-    "discordAriaLabel": "Discord beitreten",
-    "privacy": "Datenschutz",
-    "terms": "AGB"
-  },
-  "footer": {
-    "copyright": "© {{year}} Mault LLC · v{{version}}"
-  },
   "hero": {
     "title": "Jede Karte, <br></br><highlight>schön dort, wo sie hingehört.</highlight>",
-    "demoTitle": "So funktioniert das Sortieren",
-    "demoNote": "Beispieldurchlauf",
-    "stepOfTotal": "Schritt {{step}} von {{total}}",
-    "narration": {
-      "feeding": "Die nächste Karte kommt aus dem Trichter",
-      "identifying": "{{name}} wird erkannt",
-      "routing": "{{name}} passt zur Regel {{rule}}",
-      "sorted": "{{name}} liegt jetzt in {{bin}}"
-    },
+    "subtitle": "Mach aus Kisten voller vergessener Karten eine Sammlung, mit der du wirklich spielst. Mault scannt jede Karte, legt sie ins richtige Fach und merkt sich, wo sie liegt und was sie wert ist.",
     "seeFeatures": "Funktionen ansehen",
-    "pauseDemo": "Demo pausieren",
-    "playDemo": "Demo abspielen",
-    "nextUp": "Als Nächstes",
-    "foil": "Foil",
-    "stations": {
-      "hopper": "Trichter",
-      "camera": "Kamera",
-      "bins": "Fächer"
+    "photoAlt": "Zwei 3D-gedruckte Mault-Kartensortierer auf einer Werkbank, einer schwarz und einer in Pink, Gelb und Türkis.",
+    "demoTitle": "Sieh zu, wie ein Stapel sortiert wird",
+    "question": "Was soll mit diesem Stapel passieren?",
+    "goals": {
+      "value": "Wertvolle Karten finden",
+      "color": "Nach Farbe für den Deckbau",
+      "rarity": "Nach Seltenheit trennen"
     },
-    "stationHints": {
-      "hopper": "Leg deine unsortierten Karten in den Trichter.",
-      "camera": "Die Kamera erkennt jede Karte und ruft ihren Preis ab.",
-      "bins": "Deine Regeln wählen das Fach, zum Beispiel Rot unter 5 $."
+    "piles": {
+      "over20": "Über 20 $",
+      "from5To20": "5 bis 20 $",
+      "from1To5": "1 bis 5 $",
+      "under1": "Unter 1 $",
+      "white": "Weiß",
+      "blue": "Blau",
+      "black": "Schwarz",
+      "red": "Rot",
+      "green": "Grün",
+      "colorless": "Farblos",
+      "mythic": "Mythic",
+      "rare": "Rare",
+      "uncommon": "Uncommon",
+      "common": "Common"
     },
-    "binRules": {
-      "1": "Blaue Commons",
-      "2": "Rot unter 5 $",
-      "3": "Blaue Uncommons",
-      "4": "Grün",
-      "5": "Farblos",
-      "6": "Über 20 $"
-    },
-    "readout": {
-      "match": "Treffer",
-      "set": "Set",
-      "price": "Preis",
-      "rule": "Regel"
-    },
-    "subtitle": "Mault scannt jede Karte, erkennt sie am Bild und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
+    "valueFound": "Gefunden in {{count}} Karten",
+    "bestFind": "Bester Fund",
+    "concentration": "Nur {{count}} Karten machen {{percent}} des Werts aus. Hättest du sie in einer Kiste mit 5.000 Karten entdeckt?",
+    "replay": "Mischen und neu sortieren",
+    "cta": "Eigene Karten sortieren",
+    "phoneNote": "Noch kein Sortierer? Scanne deine Karten einfach mit dem Handy."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Sammelbestellung: Ziel erreicht",
@@ -75,7 +55,6 @@
     ]
   },
   "customPcbGoalMet": {
-    "eyebrow": "Sammelbestellung: Ziel erreicht",
     "title": "Die eigene Sortierer-Platine kommt",
     "description": "Danke an alle, die vorbestellt haben. Wir haben das Ziel von {{goal}} erreicht und bestellen die Platinen in Kürze."
   },
@@ -103,51 +82,75 @@
     "showScrolling": "Als laufende Liste anzeigen"
   },
   "features": {
-    "eyebrow": "Funktionen",
-    "heading": "Alles, was du brauchst, um dich organisiert zu fühlen",
-    "subtitle": "Lass Mault das Sortieren übernehmen, damit du mehr Zeit zum Spielen hast und weniger Zeit mit dem Durchsuchen von Kisten verbringst.",
+    "heading": "Weniger wühlen. Mehr spielen.",
+    "subtitle": "Wisse, was du besitzt, finde es sofort und mach aus dem Stapel im Schrank dein nächstes Deck.",
     "items": {
       "rules": {
-        "title": "Regeln, die du kontrollierst",
-        "description": "Kombiniere Bedingungen - Seltenheit, Farbe, Set, Typ und mehr -, um jede Karte genau dorthin zu schicken, wo du sie haben möchtest."
+        "title": "Finde die guten Karten in deiner Massenware",
+        "description": "Lege eine Regel einmal fest und jede passende Karte landet in ihrem eigenen Fach. Nutze Preis, Seltenheit, Farbe, Set, Typ und mehr."
       },
       "insights": {
-        "title": "Wisse, was du besitzt",
-        "description": "Sieh Anzahl, Wert, Einkaufspreise und Margen deiner ganzen Sammlung, mit täglichem Wertverlauf, damit du nie raten musst, was die Box wert ist."
+        "title": "Sieh, was deine Sammlung heute wert ist",
+        "description": "Preise werden täglich aktualisiert. So siehst du, wie sich der Gesamtwert bewegt und welche Karten dahinterstecken."
       },
       "storage": {
-        "title": "Wisse, in welcher Box jede Karte liegt",
-        "description": "Ist ein Fach voll, leerst du es in eine Aufbewahrungsbox, und Mault merkt sich die genaue Position jeder Karte im Stapel. Durchsuche alle Boxen nach Namen, sieh ihren Wert und exportiere eine Box als CSV."
+        "title": "Eine Deckidee? Sieh, was du schon hast",
+        "description": "Füge eine Deckliste ein und Mault zeigt dir Box und Position jeder eingelagerten Karte. So suchst du nur noch nach denen, die dir fehlen."
       },
-      "intake": {
-        "title": "Sammlungen an der Theke ankaufen",
-        "description": "Scanne Karten von Kunden, Händlern oder aus frisch geöffneter Ware direkt in deinen Bestand und sieh zu, wie aus deinen Preisstufen ein Bar- und Guthabenangebot entsteht. Karten unter deinem Mindestwert werden durchgestrichen, und beim Abschließen werden die Einkaufspreise erfasst und ein Beleg gedruckt."
+      "trades": {
+        "title": "Tauschen, das sich fair anfühlt",
+        "description": "Teile einen Link, damit Freunde sich Karten aussuchen, oder erfasse einen Tausch am Tisch. Du siehst, was beide Seiten wert sind, bevor jemand zusagt."
       }
     },
     "new": "Neu",
-    "stageTryIt": "Probier es aus",
-    "stageExample": "Beispiel",
     "demo": {
-      "intakeLot": "Karten von {{name}}",
-      "liveOffer": "Aktuelles Angebot",
-      "cash": "Bar",
-      "credit": "Guthaben",
-      "ruleMatches_one": "{{count}} Karte kommt in Fach {{bin}}",
-      "ruleMatches_other": "{{count}} Karten kommen in Fach {{bin}}",
+      "caption": "Probier es aus. Karten und Preise sind Beispiele.",
+      "thresholdLabel": "Karten herausholen ab einem Wert von",
+      "thresholdResult": "{{count}} von {{total}} Karten kommen in Fach {{bin}}",
+      "thresholdShare": "Sie machen {{percent}} des Werts aus.",
+      "boxes": {
+        "box1": "Box 1",
+        "box2": "Box 2",
+        "tradeBox": "Tauschbox"
+      },
+      "boxCount": "{{count}} Karten",
+      "daysAgo_one": "Vor {{count}} Tag",
+      "daysAgo_other": "Vor {{count}} Tagen",
+      "today": "Heute",
+      "chooseDay": "Tag",
       "collectionValue": "Sammlungswert",
-      "valueHistory": "Wert in den letzten 30 Tagen",
-      "ruleField": "Feld",
-      "ruleOperator": "Operator",
-      "ruleValue": "Wert"
+      "valueHistory": "Wert der letzten 30 Tage",
+      "sinceStart": "{{change}} seit dem ersten Tag",
+      "topCards": "Deine wertvollsten Karten",
+      "chooseDeck": "Ich möchte bauen",
+      "decks": {
+        "redWhite": "Rot und Weiß",
+        "blueBlack": "Blau und Schwarz",
+        "greenRamp": "Grünes Ramp"
+      },
+      "ownedCount": "Du hast schon {{owned}} von {{total}} Schlüsselkarten",
+      "allOwned": "Du hast schon alle Schlüsselkarten",
+      "cardLocation": "{{box}}, Nr. {{position}}",
+      "notStored": "Nicht eingelagert",
+      "give": "Du gibst",
+      "get": "Du bekommst",
+      "tradeEven": "Das ist ein fairer Tausch",
+      "tradeAhead": "Du machst {{amount}} Plus",
+      "tradeBehind": "Du gibst {{amount}} mehr",
+      "tradeEmpty": "Tippe die Karten an, die du tauschen willst"
     },
     "more": {
       "heading": "Und noch viel mehr",
-      "description": "Überlauffächer, alphabetische Durchgänge, Repacks, Decklisten, Stichproben, Mitarbeiterrechte, Discord-Benachrichtigungen und mehr. Lies, wie jede Funktion arbeitet, wie du sie einrichtest und welche Pläne sie enthalten.",
+      "description": "Karten für Decklisten heraussuchen, von A bis Z sortieren, Repacks bauen, eigene Sounds für deine besten Funde, Importe aus anderen Apps und mehr. Lies, wie jede Funktion arbeitet, wie du sie einrichtest und welche Pläne sie enthalten.",
       "cta": "Alle Funktionen ansehen"
+    },
+    "stores": {
+      "title": "Du hast einen Laden?",
+      "description": "Kaufe Sammlungen an der Theke an, stelle Onlinebestellungen zusammen und zeige deinen Bestand, alles in derselben App.",
+      "cta": "Funktionen für Läden ansehen"
     }
   },
   "openSource": {
-    "eyebrow": "Open Source",
     "heading": "Vollständig Open Source",
     "subtitle": "Die Software und der physische Sortierer sind beide frei zum Nachbauen, Erkunden und Herumtüfteln. Hol dir den Code und druck dir deinen eigenen.",
     "sourceCode": {
@@ -168,7 +171,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "Preise",
     "heading": "Einfache, transparente Preise",
     "subtitle": "Dieselbe App in jedem Tarif. Vergleiche unten die Limits und Funktionen und wähle, was zu deiner Art zu sortieren passt.",
     "loadFailed": "Die Tarifdetails konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
@@ -301,8 +303,7 @@
   },
   "cta": {
     "heading": "Lass uns deine Karten sortieren.",
-    "subtitle": "Richte deine erste Sammlung in ein paar Minuten ein und lass Mault ab da für Ordnung sorgen.",
-    "eyebrow": "Bereit, wenn du es bist"
+    "subtitle": "Richte deine erste Sammlung in ein paar Minuten ein und lass Mault ab da für Ordnung sorgen."
   },
   "getStartedFree": "Kostenlos starten"
 }

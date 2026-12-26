@@ -9,7 +9,7 @@ export const MARKETING_PAGE_MODULES: Record<
 > = {
   [MARKETING_PAGE_PATHS.home]: {
     load: () => import("@/app/routes/index"),
-    namespaces: ["common", "landing", "bins", "storage"],
+    namespaces: ["common", "landing", "features"],
   },
   [MARKETING_PAGE_PATHS.features]: {
     load: () => import("@/app/routes/features"),

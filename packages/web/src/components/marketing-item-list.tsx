@@ -1,0 +1,20 @@
+import type { MarketingItemListProps } from "@/lib/interfaces/marketing-page";
+import { cn } from "@/lib/utils";
+
+export function MarketingItemList({ items }: MarketingItemListProps) {
+  return (
+    <ul
+      className={cn(
+        "grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-2",
+        items.length % 3 === 0 && "lg:grid-cols-3",
+      )}
+    >
+      {items.map((item) => (
+        <li key={item.title} className="bg-background p-6 md:p-8">
+          <h3 className="font-heading text-lg font-semibold tracking-tight">{item.title}</h3>
+          <p className="mt-2 text-base/relaxed text-foreground/75">{item.description}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}

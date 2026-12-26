@@ -1,18 +1,16 @@
 import { SeasonalGarlandStrip } from "@/components/seasonal-decor";
 import { LandingCta } from "@/features/landing/components/cta";
 import { LandingFeatures } from "@/features/landing/components/features";
-import { LandingFooter } from "@/features/landing/components/footer";
 import { LandingHero } from "@/features/landing/components/hero";
+import { LandingSorterPhoto } from "@/features/landing/components/sorter-photo";
 import { LandingOpenSource } from "@/features/landing/components/open-source";
 import { LandingPricing } from "@/features/landing/components/pricing";
 import { LandingSupportedGames } from "@/features/landing/components/supported-games";
-import { PublicBackdrop } from "@/components/public-backdrop";
 import { PublicAnnouncementBanner } from "@/components/public-announcement-banner";
-import { PublicNav } from "@/components/public-nav";
+import { MarketingPage } from "@/components/marketing-page";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
-import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { useTranslation } from "react-i18next";
 
 export default function LandingPage() {
@@ -25,20 +23,17 @@ export default function LandingPage() {
   useScrollToHash({ highlightTarget: false });
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
-      <PublicBackdrop />
-      <PublicAnnouncementBanner />
-      <PublicNav />
-      <SeasonalGarlandStrip />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
-        <LandingHero />
-        <LandingSupportedGames />
-        <LandingFeatures />
-        <LandingOpenSource />
-        {IS_HOSTED_INSTANCE && <LandingPricing />}
-        <LandingCta />
-      </main>
-      <LandingFooter />
-    </div>
+    <MarketingPage
+      banner={<PublicAnnouncementBanner />}
+      belowNav={<SeasonalGarlandStrip />}
+    >
+      <LandingHero />
+      <LandingSupportedGames />
+      <LandingSorterPhoto />
+      <LandingFeatures />
+      <LandingOpenSource />
+      {IS_HOSTED_INSTANCE && <LandingPricing />}
+      <LandingCta />
+    </MarketingPage>
   );
 }

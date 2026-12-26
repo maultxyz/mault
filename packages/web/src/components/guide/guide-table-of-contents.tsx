@@ -145,7 +145,7 @@ export function GuideTableOfContents({
       <nav
         ref={inlineRef}
         aria-label={t("guide.contents")}
-        className="mt-8 max-w-2xl rounded-card bg-card p-1.5 lg:hidden"
+        className="mt-8 max-w-2xl rounded-card border bg-card p-1.5 lg:hidden"
       >
         <p className="mb-1 border-b px-2 pt-1 pb-2 font-heading text-sm font-medium text-foreground/70">
           {t("guide.contents")}

@@ -4,7 +4,6 @@
     "description": "Link a Raspberry Pi sorter to your Mault account, or run Mault yourself with Docker Compose, Coolify or a Pi/Linux host. Step by step."
   },
   "hero": {
-    "eyebrow": "Self-hosting guide",
     "title": "Run Mault on your own server",
     "description": "The easiest setup is a Raspberry Pi linked to your Mault account: the board runs the camera and sorter, and mault.xyz keeps your cards. To run everything yourself, choose another setup. The guide shows only the steps you need, and progress is saved in this browser."
   },

@@ -10,9 +10,9 @@ import { PUBLIC_PLAN_KEYS } from "@magic-vault/shared";
 export function PricingSkeleton() {
   return (
     <div aria-hidden>
-      <div className={cn("mt-10 grid gap-6", PRICING_GRID_COLUMNS_CLASS[PUBLIC_PLAN_KEYS.length])}>
+      <div className={cn("mt-10 grid overflow-hidden rounded-2xl border max-md:divide-y md:divide-x", PRICING_GRID_COLUMNS_CLASS[PUBLIC_PLAN_KEYS.length])}>
         {PUBLIC_PLAN_KEYS.map((plan) => (
-          <div key={plan} className="flex flex-col gap-6 rounded-lg bg-card p-6 ring-1 ring-border">
+          <div key={plan} className="flex flex-col gap-6 p-6 md:p-8">
             <div className="flex flex-col gap-4">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-9 w-32" />

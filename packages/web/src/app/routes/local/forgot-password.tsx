@@ -1,5 +1,4 @@
-import { BrandMark } from "@/components/brand-mark";
-import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
+import { AuthPage } from "@/components/auth-page";
 import {
   Card,
   CardContent,
@@ -37,13 +36,8 @@ export default function AuthForgotPasswordPage() {
   }
 
   return (
-    <main
-      id={MAIN_CONTENT_ID}
-      tabIndex={-1}
-      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4 outline-none"
-    >
-      <BrandMark />
-      <Card className="w-full max-w-sm">
+    <AuthPage>
+      <Card className="w-full max-w-sm border">
         <CardHeader>
           <CardTitle>
             <h1>{t("local.forgotPasswordTitle")}</h1>
@@ -94,6 +88,6 @@ export default function AuthForgotPasswordPage() {
           </button>
         </CardFooter>
       </Card>
-    </main>
+    </AuthPage>
   );
 }

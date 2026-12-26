@@ -32,7 +32,7 @@ export function FeatureGuideSection({ guide, availability }: FeatureGuideSection
       {availability && <FeatureGuidePlans guide={guide} availability={availability} />}
       <p className="max-w-lg text-base/relaxed">{copy.summary}</p>
       <p className="max-w-md text-sm/relaxed text-foreground/70">{copy.body}</p>
-      <div className="flex max-w-2xl flex-col gap-3 rounded-card bg-card p-4 md:p-5">
+      <div className="flex max-w-2xl flex-col gap-3 rounded-card border bg-card p-4 md:p-5">
         <h4 className="font-heading text-sm font-semibold">{t("howToUse")}</h4>
         <ol className="flex flex-col gap-2.5">
           {copy.steps.map((step, index) => (

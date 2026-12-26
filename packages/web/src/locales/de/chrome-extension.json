@@ -5,7 +5,7 @@
   },
   "hero": {
     "comingSoon": "Bald verfügbar",
-    "eyebrow": "Mault Pricing Tool für Chrome",
+    "productName": "Mault Pricing Tool für Chrome",
     "title": "Dein Mault-Inventar auf TCGplayer einstellen",
     "description": "Eine Chrome-Erweiterung, die die Karten, die du in Mault als bereit zum Einstellen markierst, auf TCGplayer einstellt, bepreist nach deinen eigenen Preisregeln. Sie hält auch die Preise eingestellter Karten aktuell, damit dein Shop immer zu deinem Inventar passt.",
     "getStarted": "Loslegen",
@@ -14,7 +14,6 @@
     "planNote": "Die Erweiterung funktioniert mit Tarifen, die Kaufen und Verkaufen enthalten. Sie verbindet sich über einen API-Schlüssel mit deinem Mault-Konto."
   },
   "features": {
-    "eyebrow": "Was sie können wird",
     "title": "Von der sortierten zur eingestellten Karte",
     "description": "Alles passiert im TCGplayer-Verkäuferportal, das du schon nutzt. Nichts wird eingestellt, bevor du es abschickst.",
     "items": [
@@ -45,7 +44,6 @@
     ]
   },
   "howItWorks": {
-    "eyebrow": "So wird es funktionieren",
     "title": "Vier Schritte von Mault zu TCGplayer",
     "description": "Die Einrichtung dauert ein paar Minuten, danach ist das Einstellen neuer Karten ein Klick.",
     "steps": [
@@ -66,5 +64,9 @@
         "description": "Sobald TCGplayer sie gespeichert hat, markiert Mault diese Exemplare als eingestellt und hält ihre Preise aktuell."
       }
     ]
+  },
+  "closing": {
+    "heading": "Mach deine Karten jetzt bereit",
+    "subtitle": "Die Erweiterung ist noch nicht da, dein Inventar kann es schon sein. Scanne deine Karten, lege deine Preisregeln fest und sei von Anfang an dabei."
   }
 }

@@ -21,7 +21,7 @@ export function GuideSectionHeader({
         </div>
       </div>
       <div className="flex max-w-2xl flex-col gap-2">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance md:text-3xl">
+        <h2 className="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
           {heading}
         </h2>
         {children}

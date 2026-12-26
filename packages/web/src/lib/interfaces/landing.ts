@@ -1,5 +1,3 @@
-import type { MarketingBandTone } from "./marketing-band";
-import type { Icon } from "@tabler/icons-react";
 import type { ComponentType, ReactNode } from "react";
 import type {
   BillingInterval,
@@ -9,7 +7,6 @@ import type {
   PlanFeatureOrLimitKey,
   PlanKey,
   PlanSettings,
-  PlayingCardWithDistance,
   PublicPlanKey,
 } from "@magic-vault/shared";
 
@@ -46,115 +43,64 @@ export interface PricingPlanCardProps {
   unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
 }
 
-export interface DemoScannedCard {
-  card: PlayingCardWithDistance;
-  binNumber: number;
-  isFoil?: boolean;
+export interface DemoCard {
+  id: string;
+  name: string;
+  image: string;
+  rarity: "common" | "uncommon" | "rare" | "mythic";
+  color: "white" | "blue" | "black" | "red" | "green" | "colorless";
+  price: number;
 }
 
-export type HeroSortPhase = "feeding" | "identifying" | "routing" | "sorted";
-
-export interface HeroScanReadoutProps {
-  scannedCard: DemoScannedCard;
-  phase: HeroSortPhase;
-  ruleLabel: string;
+export interface DemoSortPile {
+  key: string;
+  shortLabel?: string;
+  holdsCard: (card: DemoCard) => boolean;
 }
 
-export interface HeroStationLabelProps {
-  step: string;
+export interface DemoSortGoal {
+  key: "value" | "color" | "rarity";
+  piles: readonly DemoSortPile[];
+}
+
+export interface DemoStorageBox {
+  key: string;
+  cardCount: number;
+}
+
+export interface DemoDeckCard {
+  cardId: string;
+  boxKey?: string;
+  position?: number;
+}
+
+export interface DemoDeck {
+  key: string;
+  cards: readonly DemoDeckCard[];
+}
+
+export interface DemoTradeSideProps {
   label: string;
-  hint: string;
-  isActive: boolean;
+  cardIds: readonly string[];
+  selectedCardIds: ReadonlySet<string>;
+  onToggle: (cardId: string) => void;
 }
 
-export interface FeatureSpotlightDemoProps {
-  isRevealed: boolean;
-}
+export type LandingFeatureSpotlightLayout = "wide" | "half";
 
 export interface LandingFeatureSpotlight {
   key: string;
-  icon: Icon;
-  demo: ComponentType<FeatureSpotlightDemoProps>;
-  isInteractive?: boolean;
-  isFullWidth?: boolean;
+  demo: ComponentType;
+  layout: LandingFeatureSpotlightLayout;
   isNew?: boolean;
 }
 
-export interface FeatureSpotlightRowProps {
+export interface FeatureSpotlightPanelProps {
   spotlight: LandingFeatureSpotlight;
-  isMirrored: boolean;
-  tone: MarketingBandTone;
 }
 
 export interface FeatureSpotlightStageProps {
-  isInteractive: boolean;
   children: ReactNode;
-}
-
-export interface ViewfinderCornersProps {
-  className?: string;
-}
-
-export type DemoRuleFieldName = "Rarity" | "Color" | "Type";
-
-export type DemoRuleOperator = "is" | "is not";
-
-export interface DemoRuleField {
-  values: string[];
-  readCardValues: (card: PlayingCardWithDistance) => string[];
-}
-
-export interface DemoRuleCondition {
-  field: DemoRuleFieldName;
-  operator: DemoRuleOperator;
-  value: string;
-}
-
-export interface DemoRuleConditionRowProps {
-  condition: DemoRuleCondition;
-  canRemove: boolean;
-  onChange: (condition: DemoRuleCondition) => void;
-  onRemove: () => void;
-}
-
-export interface DemoStoredCard {
-  cardIndex: number;
-  isFoil?: boolean;
-}
-
-export interface DemoStorageLocation {
-  guid: string;
-  name: string;
-  cardCount: number;
-  totalValue: number;
-  storedCards: DemoStoredCard[];
-}
-
-export interface DemoStorageEntry {
-  locationGuid: string;
-  locationName: string;
-  position: number;
-  card: PlayingCardWithDistance;
-  isFoil: boolean;
-}
-
-export interface DemoStorageTableProps {
-  entries: DemoStorageEntry[];
-  showsLocation: boolean;
-  onOpenLocation: (locationGuid: string) => void;
-}
-
-export interface DemoIntakeRow {
-  cardIndex: number;
-  market: number;
-  offer: number;
-  declined?: boolean;
-}
-
-export interface DemoCountedPriceProps {
-  value: number;
-  isRevealed: boolean;
-  className?: string;
 }
 
 export interface PricingComparisonRow {
@@ -198,6 +144,4 @@ export interface LandingStatRowItem {
 
 export interface LandingStatRowProps {
   stats: readonly LandingStatRowItem[];
-  phoneColumnsClassName: string;
-  isEmphasized: boolean;
 }

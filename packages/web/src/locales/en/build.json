@@ -4,7 +4,6 @@
     "description": "Step-by-step guide to building the Mault card sorter: bill of materials, wiring diagrams, 3D printed parts, firmware and assembly instructions."
   },
   "hero": {
-    "eyebrow": "Hardware build guide",
     "title": "Build the card sorter",
     "modulesIntro": "Each module has an IR sensor and three servos: a <0>bottom</0> paddle that acts as its floor, a side <1>paddle</1> gate and a left/right <2>pusher</2>. A card falls through every open bottom paddle until it lands on a closed one, then that module's pusher sweeps it into the left or right bin. With every bottom open it drops into the catch-all.",
     "moduleLabel": "Module {{n}}",

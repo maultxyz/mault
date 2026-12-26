@@ -10,8 +10,7 @@ import {
 } from "@/components/ui/drawer";
 import { useAuthSession } from "@/lib/auth";
 import { DISCORD_URL } from "@/lib/constants/links";
-import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
-import type { PublicNavProps } from "@/lib/interfaces/guide";
+import { MARKETING_CONTAINER_CLASS } from "@/lib/constants/marketing-pages";
 import { cn } from "@/lib/utils";
 import { IconBrandDiscord, IconMenu2 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -23,7 +22,7 @@ import {
   DrawerPublicNavLinks,
 } from "@/components/public-nav-links";
 
-export function PublicNav({ isFullWidth = false }: PublicNavProps) {
+export function PublicNav() {
   const { t } = useTranslation("common");
   const { data, isPending } = useAuthSession();
   const isSignedIn = !isPending && !!data?.user;
@@ -31,12 +30,12 @@ export function PublicNav({ isFullWidth = false }: PublicNavProps) {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm">
       <SkipLink />
       <div
         className={cn(
-          "flex h-14 items-center justify-between px-4",
-          isFullWidth ? GUIDE_PAGE_GUTTER_CLASS : "mx-auto max-w-6xl",
+          "flex h-14 items-center justify-between",
+          MARKETING_CONTAINER_CLASS,
         )}
       >
         <div className="flex items-center gap-6">
@@ -74,7 +73,7 @@ export function PublicNav({ isFullWidth = false }: PublicNavProps) {
               <Link
                 to="/auth/sign-in"
                 className={cn(
-                  buttonVariants({ variant: "ghost", size: "lg" }),
+                  buttonVariants({ variant: "secondary", size: "lg" }),
                   "hidden md:inline-flex",
                 )}
               >
@@ -135,7 +134,7 @@ export function PublicNav({ isFullWidth = false }: PublicNavProps) {
                     <Link
                       to="/auth/sign-in"
                       onClick={closeMenu}
-                      className={cn(buttonVariants({ variant: "outline" }))}
+                      className={cn(buttonVariants({ variant: "secondary" }))}
                     >
                       {t("publicNav.signIn")}
                     </Link>

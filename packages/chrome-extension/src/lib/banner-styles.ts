@@ -2,7 +2,7 @@ export const BANNER_STYLES = `
 :host { all: initial; display: block; }
 .panel, .pill {
   --bg: #ffffff; --fg: #18181b; --muted: #52525b; --border: #d4d4d8; --hover: #f4f4f5;
-  --primary: #4f46e5; --primary-hover: #4338ca; --primary-fg: #ffffff;
+  --primary: #6366f1; --primary-hover: #4f46e5; --primary-fg: #ffffff;
   --success-bg: #dcfce7; --success-fg: #166534; --error-bg: #fee2e2; --error-fg: #991b1b;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12);
   z-index: 2147483647; box-sizing: border-box; color: var(--fg);
@@ -12,7 +12,6 @@ export const BANNER_STYLES = `
 @media (prefers-color-scheme: dark) {
   .panel, .pill {
     --bg: #1c1c21; --fg: #fafafa; --muted: #a1a1aa; --border: #52525b; --hover: #2e2e36;
-    --primary: #818cf8; --primary-hover: #a5b4fc; --primary-fg: #111827;
     --success-bg: #14532d; --success-fg: #bbf7d0; --error-bg: #7f1d1d; --error-fg: #fecaca;
   }
 }

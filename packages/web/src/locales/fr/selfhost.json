@@ -4,7 +4,6 @@
     "description": "Associez une trieuse Raspberry Pi à votre compte Mault, ou hébergez Mault vous-même avec Docker Compose, Coolify ou un hôte Pi/Linux. Étape par étape."
   },
   "hero": {
-    "eyebrow": "Guide d'auto-hébergement",
     "title": "Mault sur ton propre serveur",
     "description": "Le plus simple est un Raspberry Pi associé à votre compte Mault : la carte gère la caméra et la trieuse, et mault.xyz conserve vos cartes. Pour tout héberger vous-même, choisissez plutôt une autre configuration. Le guide n'affiche que les étapes utiles, et votre progression est enregistrée dans ce navigateur."
   },

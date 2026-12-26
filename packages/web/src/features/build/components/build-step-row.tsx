@@ -49,7 +49,7 @@ export function BuildStepRow({
     >
       <div
         className={cn(
-          "grid gap-2",
+          "grid grid-cols-1 gap-2",
           hasMedia &&
             "@xl:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] @xl:gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] @4xl:gap-6",
         )}

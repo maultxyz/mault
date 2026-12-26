@@ -11,6 +11,7 @@ import {
   PRICING_GRID_COLUMNS_CLASS,
   PRICING_HIGHLIGHTED_PLAN,
 } from "@/lib/constants/pricing";
+import { MARKETING_CONTAINER_CLASS } from "@/lib/constants/marketing-pages";
 import type { LandingPricingPlansProps } from "@/lib/interfaces/landing";
 import { cn } from "@/lib/utils";
 import {
@@ -50,12 +51,13 @@ function LandingPricingPlans({ pricing }: LandingPricingPlansProps) {
   return (
     <>
       {hasYearly && (
-        <div className="mt-10 flex justify-center">
+        <div className="mt-8 flex justify-center">
           <ButtonGroup aria-label={t("pricing.intervals.label")}>
             {BILLING_INTERVALS.map((value) => (
               <Button
                 key={value}
                 variant={interval === value ? "default" : "outline"}
+                size="lg"
                 aria-pressed={interval === value}
                 onClick={() => setBillingInterval(value)}
               >
@@ -68,7 +70,7 @@ function LandingPricingPlans({ pricing }: LandingPricingPlansProps) {
 
       <div
         className={cn(
-          "grid gap-6",
+          "grid overflow-hidden rounded-2xl border max-md:divide-y md:divide-x",
           PRICING_GRID_COLUMNS_CLASS[visiblePlans.length],
           hasYearly ? "mt-6" : "mt-10",
         )}
@@ -105,10 +107,8 @@ export function LandingPricing() {
   const pricingState = usePublicPricing();
 
   return (
-    <section id="pricing" className="scroll-mt-14" aria-busy={pricingState.status === "loading"}>
-      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <section id="pricing" className={cn(MARKETING_CONTAINER_CLASS, "scroll-mt-14 py-16 md:py-24")} aria-busy={pricingState.status === "loading"}>
         <MarketingSectionHeader
-          eyebrow={t("pricing.eyebrow")}
           heading={t("pricing.heading")}
           subtitle={t("pricing.subtitle")}
         />
@@ -122,7 +122,6 @@ export function LandingPricing() {
         {pricingState.status === "loaded" && (
           <LandingPricingPlans pricing={pricingState.pricing} />
         )}
-      </div>
     </section>
   );
 }

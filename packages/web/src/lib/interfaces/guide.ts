@@ -65,6 +65,8 @@ export interface GuidePrintCheckboxProps {
 }
 
 export interface GuidePrintButtonProps {
+  size?: "marketing" | "marketing-lg";
+  variant?: "outline" | "secondary";
   label: string;
   onPrint: () => void;
   className?: string;
@@ -107,18 +109,12 @@ export interface GuideCompletionPanelProps {
 }
 
 export interface GuidePageProps {
-  footer: ReactNode;
   sidebar: ReactNode;
   sidebarLabel: string;
   children: ReactNode;
 }
 
-export interface PublicNavProps {
-  isFullWidth?: boolean;
-}
-
 export interface GuideHeroProps {
-  eyebrow: string;
   title: string;
   description?: string;
   children?: ReactNode;

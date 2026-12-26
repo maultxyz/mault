@@ -57,7 +57,7 @@ export function SelfHostGuideSection({
       </GuideSectionHeader>
 
       {isPrerequisites ? (
-        <ul className="mt-5 flex max-w-3xl flex-col gap-3 rounded-lg bg-card p-4">
+        <ul className="mt-5 flex max-w-3xl flex-col gap-3 rounded-lg border bg-card p-4">
           {section.steps.map((s) => (
             <li key={s.key} className="flex gap-2.5">
               <IconCircleCheck

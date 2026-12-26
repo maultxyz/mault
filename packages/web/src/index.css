@@ -59,11 +59,11 @@ code {
   --card-foreground: #292d34;
   --popover: #ffffff;
   --popover-foreground: #292d34;
-  --primary: #4f46e5;
+  --primary: #6366f1;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: oklch(from var(--primary) min(l, 0.48) c h);
-  --brand-purple: #4f46e5;
+  --brand-purple: #6366f1;
   --tooltip: #2a2e34;
   --tooltip-foreground: #ffffff;
   --shadow-color: rgb(16 24 40 / 0.14);
@@ -141,7 +141,7 @@ code {
   --card-foreground: #e3e4e8;
   --popover: #2a2c30;
   --popover-foreground: #e3e4e8;
-  --primary: #4f46e5;
+  --primary: #6366f1;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: oklch(from var(--primary) max(l, 0.72) c h);
@@ -203,6 +203,56 @@ code {
   --toast-error-bg: var(--destructive-muted);
   --toast-error-border: var(--destructive-border);
   --toast-error-text: oklch(0.808 0.114 19.571);
+}
+
+.feature-wall-rows,
+.feature-wall-columns {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+@media (min-width: 64rem) {
+  .feature-wall-rows,
+  .feature-wall-columns {
+    display: block;
+  }
+}
+
+.feature-wall-rows {
+  inset-block: 0;
+  width: 7rem;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--border) 0 1px,
+    transparent 1px calc(8.75rem + 1px)
+  );
+}
+
+.feature-wall-columns {
+  inset-inline: 0;
+  height: 3rem;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--border) 0 1px,
+    transparent 1px calc((100% - 1px) / 8)
+  );
+}
+
+.demo-card-box {
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in oklch, var(--foreground) 22%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+}
+
+.marketing-dark-glow {
+  background-color: #000000;
+  background-image:
+    radial-gradient(38rem 20rem at 28% 26rem, rgb(99 102 241 / 0.6), transparent 70%),
+    radial-gradient(34rem 18rem at 52% 27rem, rgb(219 39 119 / 0.45), transparent 70%),
+    radial-gradient(32rem 18rem at 74% 26rem, rgb(251 113 90 / 0.5), transparent 70%);
 }
 
 :root.public-page {
@@ -544,35 +594,6 @@ code {
   }
 }
 
-@keyframes hero-scan-sweep {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes hero-card-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-16px) rotate(-6deg);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(18px) rotate(0deg);
-  }
-}
-
 @keyframes wrapped-progress {
   from {
     transform: scaleX(0);
@@ -703,20 +724,6 @@ code {
   html {
     @apply font-sans;
   }
-}
-
-.public-glow {
-  background: radial-gradient(
-    ellipse 50% 55% at 50% 0%,
-    color-mix(in oklab, var(--primary) 12%, transparent),
-    transparent 70%
-  );
-}
-
-.landing-frame {
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 24px 48px -24px var(--shadow-color);
 }
 
 @media (prefers-reduced-motion: reduce) {

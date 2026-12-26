@@ -6,6 +6,7 @@ import {
   GAMES_MARQUEE_MIN_ITEMS,
   GAMES_MARQUEE_SECONDS_PER_ITEM,
 } from "@/lib/constants/landing";
+import { MARKETING_CONTAINER_CLASS } from "@/lib/constants/marketing-pages";
 import type { PublicGame } from "@magic-vault/shared";
 import { cn } from "@/lib/utils";
 import { IconArrowsHorizontal, IconLayoutGrid } from "@tabler/icons-react";
@@ -76,16 +77,16 @@ export function LandingSupportedGames() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-8 md:pb-12">
-      <div className="flex flex-col items-center gap-1">
-        <p aria-hidden className="text-center text-sm text-foreground/70">
+    <div className={cn(MARKETING_CONTAINER_CLASS, "grid gap-3 py-6", !isGrid && "lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-10")}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:flex-col lg:items-start">
+        <p aria-hidden className="font-mono text-sm tracking-wide text-foreground/70 uppercase">
           {t("supportedGames.heading")}
         </p>
         {games && (
           <Button
             variant="ghost"
             size="marketing"
-            className="text-foreground/70 hover:text-foreground"
+            className="-ml-2.5 text-foreground/70 hover:text-foreground"
             onClick={() => setIsGrid((grid) => !grid)}
           >
             {isGrid ? <IconArrowsHorizontal /> : <IconLayoutGrid />}

@@ -15,7 +15,7 @@ export function GuideCompletionPanel({
         <div
           id={id}
           tabIndex={-1}
-          className="flex scroll-mt-28 flex-col gap-3 rounded-card bg-card p-4 outline-none animate-in fade-in duration-200 motion-reduce:animate-none md:flex-row md:items-center md:p-5"
+          className="flex scroll-mt-28 flex-col gap-3 rounded-card border bg-card p-4 outline-none animate-in fade-in duration-200 motion-reduce:animate-none md:flex-row md:items-center md:p-5"
         >
           <IconBadge size="lg" aria-hidden>
             <IconConfetti />

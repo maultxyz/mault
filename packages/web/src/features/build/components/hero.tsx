@@ -20,10 +20,10 @@ export function BuildHero({ onPrintInstructions }: BuildHeroProps) {
   const version = buildGuideVersion(guideVersion);
 
   return (
-    <GuideHero eyebrow={t("hero.eyebrow")} title={t("hero.title")}>
+    <GuideHero title={t("hero.title")}>
       <div className="mt-6 flex flex-wrap gap-1.5">
         <Button
-          size="marketing"
+          size="marketing-lg"
           nativeButton={false}
           render={
             <a
@@ -41,6 +41,8 @@ export function BuildHero({ onPrintInstructions }: BuildHeroProps) {
         <GuidePrintButton
           label={t("print.button")}
           onPrint={onPrintInstructions}
+          size="marketing-lg"
+          variant="secondary"
         />
       </div>
       <BuildGuideVersionSelect />

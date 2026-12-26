@@ -575,7 +575,7 @@ export function PublicCardBrowser({
             onBack={closeTradeOffer}
             onOpenLookingFor={openLookingFor}
           />
-          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
+          <CardRightsNotice className="m-4 max-w-6xl xl:mx-auto" />
         </div>
       )}
       {takesReservations && (
@@ -588,7 +588,7 @@ export function PublicCardBrowser({
             onBack={closeReservationComposer}
             onOpenCard={openCard}
           />
-          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
+          <CardRightsNotice className="m-4 max-w-6xl xl:mx-auto" />
         </div>
       )}
       {openScanId && !showsComposer && (
@@ -600,7 +600,7 @@ export function PublicCardBrowser({
               games={info.games}
               onClose={closeCard}
             />
-            <CardRightsNotice className="p-4 md:px-3" />
+            <CardRightsNotice className="m-4" />
           </div>
         </div>
       )}

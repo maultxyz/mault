@@ -1,6 +1,6 @@
 import { usePublicGames } from "@/features/landing/api/use-public-games";
 import { usePublicMetrics } from "@/features/landing/api/use-public-metrics";
-import { MISSING_LANDING_STAT_TEXT, SORTER_BIN_COUNT_TEXT, SORTER_CARDS_PER_HOUR_TEXT } from "@/lib/constants/landing";
+import { MISSING_LANDING_STAT_TEXT, SORTER_BIN_COUNT_TEXT, SORTER_CARDS_PER_HOUR } from "@/lib/constants/landing";
 import { useTranslation } from "react-i18next";
 
 export function useLandingStats() {
@@ -30,7 +30,7 @@ export function useLandingStats() {
 
   const platformStats = [
     { key: "bins", value: SORTER_BIN_COUNT_TEXT },
-    { key: "cardsPerHour", value: SORTER_CARDS_PER_HOUR_TEXT },
+    { key: "cardsPerHour", value: formatCount(SORTER_CARDS_PER_HOUR) },
     { key: "games", value: games === null ? MISSING_LANDING_STAT_TEXT : String(games.length) },
   ] as const;
 

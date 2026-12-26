@@ -4,7 +4,6 @@
     "description": "Schritt-für-Schritt-Anleitung für den Mault-Kartensortierer: Stückliste, Schaltpläne, 3D-gedruckte Teile, Firmware und Montageanleitung."
   },
   "hero": {
-    "eyebrow": "Bauanleitung für die Hardware",
     "title": "Den Kartensortierer bauen",
     "modulesIntro": "Jedes Modul hat einen IR-Sensor und drei Servos: eine <0>Bodenklappe</0> als Boden, ein seitliches <1>Paddel</1>-Tor und einen Links/Rechts-<2>Schieber</2>. Eine Karte fällt durch alle offenen Bodenklappen, bis sie auf einer geschlossenen landet. Dann schiebt der Schieber dieses Moduls sie ins linke oder rechte Fach. Sind alle Bodenklappen offen, fällt sie ins Sammelfach.",
     "moduleLabel": "Modul {{n}}",

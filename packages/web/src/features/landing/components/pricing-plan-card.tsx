@@ -32,25 +32,24 @@ export function PricingPlanCard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 rounded-lg p-6",
-        "bg-card",
-        emphasized ? "ring-2 ring-primary" : "ring-1 ring-border",
+        "flex flex-col gap-6 p-6 md:p-8",
+        emphasized && "bg-foreground/3",
       )}
     >
       <div>
         <h3
-          className={cn("font-heading text-sm font-semibold", emphasized && "text-primary")}
+          className="font-heading text-lg font-semibold"
         >
           {t(`pricing.plans.${plan}.name`)}
         </h3>
-        <p className="mt-4 text-4xl font-heading font-semibold tracking-tight">
+        <p className="mt-4 font-heading text-5xl font-semibold tracking-tight">
           {isFree
             ? t("pricing.plans.free.price")
             : shownPrice
               ? formatPlanPrice(shownPrice, i18n.language)
               : "-"}
           {shownPrice && (
-            <span className="text-sm font-normal text-foreground/70">
+            <span className="text-sm font-normal tracking-normal text-foreground/70">
               {t(isYearlyPrice ? "pricing.perYear" : "pricing.perMonth")}
             </span>
           )}
@@ -60,7 +59,7 @@ export function PricingPlanCard({
             {t("pricing.yearlySavings", { percent: yearlySavings })}
           </p>
         )}
-        <p className="mt-1 text-sm text-foreground/70">
+        <p className="mt-2 text-base text-foreground/75">
           {t(`pricing.plans.${plan}.description`)}
         </p>
       </div>
@@ -73,7 +72,7 @@ export function PricingPlanCard({
       <Link
         to="/auth/sign-up"
         className={cn(
-          buttonVariants({ variant: emphasized ? "default" : "outline" }),
+          buttonVariants({ variant: emphasized ? "default" : "secondary", size: "marketing-lg" }),
         )}
       >
         {t(`pricing.plans.${plan}.cta`)}

@@ -4,7 +4,7 @@
     "description": "Télécharge l'application de bureau Mault pour Windows et Linux. Le scan continue en arrière-plan, avec un aperçu flottant, des contrôles dans la barre des tâches et des notifications de bureau. Sous Windows, les scanners de documents sont détectés automatiquement."
   },
   "hero": {
-    "eyebrow": "Application de bureau",
+    "productName": "Application de bureau Mault",
     "title": "Continue à trier pendant que tu fais autre chose",
     "description": "L'application de bureau Mault, c'est l'application web complète dans sa propre fenêtre. Le scan continue quand elle est réduite ou cachée par d'autres applications, et un aperçu flottant garde la trieuse en vue. Sous Windows, branche un scanner de documents et Mault le détecte automatiquement.",
     "downloadFor": "Télécharger pour {{platform}}",
@@ -14,7 +14,6 @@
     "note": "Gratuite, se connecte avec ton compte Mault existant et installe ses mises à jour toute seule."
   },
   "platforms": {
-    "eyebrow": "Téléchargement",
     "title": "Choisis ta plateforme",
     "description": "Chaque lien mène à la dernière version. Une fois installée, l'application se met à jour toute seule.",
     "download": "Télécharger",
@@ -35,7 +34,6 @@
     }
   },
   "features": {
-    "eyebrow": "Pourquoi l'application",
     "title": "Faite pour les longues sessions de tri",
     "description": "Un navigateur met en pause les onglets qu'il ne voit pas. L'application de bureau garde la trieuse en marche et te permet de la surveiller depuis n'importe où sur ton écran.",
     "items": [
@@ -66,7 +64,6 @@
     ]
   },
   "install": {
-    "eyebrow": "Installation",
     "title": "Installer l'application",
     "description": "Certaines plateformes demandent un clic de plus à la première ouverture.",
     "items": {
@@ -79,5 +76,9 @@
         "body": "Rends le fichier exécutable avec chmod +x MAULT-linux.AppImage, puis lance-le. Pour connecter une trieuse en USB, ton utilisateur doit peut-être faire partie du groupe dialout."
       }
     }
+  },
+  "closing": {
+    "heading": "Charge une pile et profite de ta journée",
+    "subtitle": "Installe l'application, connecte-toi et laisse la trieuse travailler pendant que tu joues, construis un deck ou regardes une série."
   }
 }

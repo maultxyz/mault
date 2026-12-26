@@ -1,4 +1,3 @@
-import type { MarketingBandTone, MarketingBandToneClasses } from "../interfaces/marketing-band";
 import type { MarketingPageDefinition } from "../interfaces/seo";
 
 export const MARKETING_PAGE_PATHS = {
@@ -79,23 +78,18 @@ export const MARKETING_PAGES = [
   },
 ] as const satisfies readonly MarketingPageDefinition[];
 
-export const MARKETING_HERO_TITLE_CLASS =
-  "font-heading text-5xl leading-[1.02] font-semibold tracking-tight text-balance md:text-6xl";
+export const MARKETING_CONTAINER_CLASS = "mx-auto w-full max-w-7xl px-4 md:px-8";
 
-export const MARKETING_BAND_TONE_CLASSES: Record<MarketingBandTone, MarketingBandToneClasses> = {
-  plain: {
-    band: "",
-    eyebrow: "text-primary",
-    heading: "",
-    body: "text-foreground/70",
-  },
-  purple: {
-    band: "bg-brand-purple",
-    eyebrow: "text-white/85",
-    heading: "text-white",
-    body: "text-white/85",
-  },
-};
+export const MARKETING_HERO_TITLE_CLASS =
+  "font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-6xl";
+
+export const MARKETING_SECTION_TITLE_CLASS =
+  "font-heading bg-linear-to-r from-foreground from-45% to-foreground/60 bg-clip-text pb-1 text-3xl leading-[1.25] font-semibold tracking-tight text-balance text-transparent md:text-5xl md:leading-[1.25] forced-colors:text-[CanvasText]";
+
+export const MARKETING_PANEL_TITLE_CLASS =
+  "font-heading text-2xl leading-tight font-semibold tracking-tight text-balance";
+
+export const MARKETING_WIDE_PANEL_CLASS = "mx-2 overflow-hidden rounded-[2rem] md:mx-4";
 
 export const MARKETING_INLINE_CODE_CLASS =
   "rounded-sm bg-foreground/6 px-1 py-0.5 font-mono text-sm text-foreground";

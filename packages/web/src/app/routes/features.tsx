@@ -1,4 +1,3 @@
-import { GuideFooter } from "@/components/guide-footer";
 import { GuideHero } from "@/components/guide/guide-hero";
 import { GuidePage } from "@/components/guide/guide-page";
 import { FeatureGuideMobileNav } from "@/features/feature-guides/components/feature-guide-mobile-nav";
@@ -43,14 +42,12 @@ export default function FeatureGuidesPage() {
 
   return (
     <GuidePage
-      footer={<GuideFooter showOpenSourceLink showSignInLink />}
       sidebar={
         <FeatureGuideNav activeGuideKey={activeGuideKey} availability={availability} />
       }
       sidebarLabel={t("sidebar.label")}
     >
       <GuideHero
-        eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
         description={t("hero.description")}
       />

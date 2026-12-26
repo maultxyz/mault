@@ -5,7 +5,7 @@
   },
   "hero": {
     "comingSoon": "Coming soon",
-    "eyebrow": "Mault Pricing Tool for Chrome",
+    "productName": "Mault Pricing Tool for Chrome",
     "title": "List your Mault inventory on TCGplayer",
     "description": "A Chrome extension that takes the cards you mark ready to list in Mault and lists them on TCGplayer, priced by your own pricing rules. It keeps listed prices in step too, so your store always matches your inventory.",
     "getStarted": "Get started",
@@ -14,7 +14,6 @@
     "planNote": "The extension will work with plans that include Buy and sell tools. It connects to your Mault account with an API key."
   },
   "features": {
-    "eyebrow": "What it will do",
     "title": "From sorted card to listed card",
     "description": "Everything happens in the TCGplayer seller portal you already use. Nothing is listed until you choose to send it.",
     "items": [
@@ -45,7 +44,6 @@
     ]
   },
   "howItWorks": {
-    "eyebrow": "How it will work",
     "title": "Four steps from Mault to TCGplayer",
     "description": "Setup takes a few minutes, and after that listing new cards is one click.",
     "steps": [
@@ -66,5 +64,9 @@
         "description": "Once TCGplayer saves them, Mault marks those copies as listed and keeps their prices in step."
       }
     ]
+  },
+  "closing": {
+    "heading": "Get your cards ready now",
+    "subtitle": "The extension isn't out yet, but your inventory can be. Scan your cards, set your pricing rules and be first in line."
   }
 }

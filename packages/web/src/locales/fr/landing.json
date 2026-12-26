@@ -3,60 +3,40 @@
     "title": "Mault : trieuse et scanner automatique de cartes à collectionner",
     "description": "Scanne et trie automatiquement tes cartes Magic: The Gathering et autres jeux de cartes. Construis une trieuse open source, définis tes règles de bacs et suis la valeur de ta collection."
   },
-  "nav": {
-    "features": "Fonctionnalités",
-    "openSource": "Open source",
-    "build": "Construire",
-    "discordBot": "Bot Discord",
-    "signIn": "Se connecter",
-    "discordAriaLabel": "Rejoindre le Discord",
-    "privacy": "Confidentialité",
-    "terms": "Conditions"
-  },
-  "footer": {
-    "copyright": "© {{year}} Mault LLC · v{{version}}"
-  },
   "hero": {
     "title": "Chaque carte, <br></br><highlight>juste à sa place.</highlight>",
-    "demoTitle": "Comment le tri fonctionne",
-    "demoNote": "Exemple de tri",
-    "stepOfTotal": "Étape {{step}} sur {{total}}",
-    "narration": {
-      "feeding": "La carte suivante sort de la trémie",
-      "identifying": "Identification de {{name}}",
-      "routing": "{{name}} correspond à la règle {{rule}}",
-      "sorted": "{{name}} est déposée dans {{bin}}"
-    },
+    "subtitle": "Transforme tes boîtes de cartes oubliées en une collection avec laquelle tu joues vraiment. Mault scanne chaque carte, la dépose dans le bon bac et retient où elle se trouve et ce qu'elle vaut.",
     "seeFeatures": "Découvrir les fonctionnalités",
-    "pauseDemo": "Mettre la démo en pause",
-    "playDemo": "Lancer la démo",
-    "nextUp": "Suivante",
-    "foil": "Foil",
-    "stations": {
-      "hopper": "Trémie",
-      "camera": "Caméra",
-      "bins": "Bacs"
+    "photoAlt": "Deux trieuses de cartes Mault imprimées en 3D sur un établi, l'une noire et l'autre rose, jaune et turquoise.",
+    "demoTitle": "Regarde une pile se trier",
+    "question": "Que faire de cette pile ?",
+    "goals": {
+      "value": "Trouver les cartes de valeur",
+      "color": "Trier par couleur pour tes decks",
+      "rarity": "Trier par rareté"
     },
-    "stationHints": {
-      "hopper": "Empile tes cartes non triées dans la trémie.",
-      "camera": "La caméra identifie chaque carte et cherche son prix.",
-      "bins": "Tes règles choisissent le bac, par exemple Rouges sous 5 $."
+    "piles": {
+      "over20": "Plus de 20 $",
+      "from5To20": "5 à 20 $",
+      "from1To5": "1 à 5 $",
+      "under1": "Moins de 1 $",
+      "white": "Blanc",
+      "blue": "Bleu",
+      "black": "Noir",
+      "red": "Rouge",
+      "green": "Vert",
+      "colorless": "Incolore",
+      "mythic": "Mythique",
+      "rare": "Rare",
+      "uncommon": "Inhabituelle",
+      "common": "Commune"
     },
-    "binRules": {
-      "1": "Communes bleues",
-      "2": "Rouges sous 5 $",
-      "3": "Peu communes bleues",
-      "4": "Vertes",
-      "5": "Incolores",
-      "6": "Plus de 20 $"
-    },
-    "readout": {
-      "match": "Correspondance",
-      "set": "Édition",
-      "price": "Prix",
-      "rule": "Règle"
-    },
-    "subtitle": "Mault scanne chaque carte, la reconnaît à partir de l'image et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
+    "valueFound": "Trouvés dans {{count}} cartes",
+    "bestFind": "Meilleure trouvaille",
+    "concentration": "À elles seules, {{count}} cartes représentent {{percent}} de la valeur. Tu les aurais repérées dans une boîte de 5 000 ?",
+    "replay": "Mélanger et trier à nouveau",
+    "cta": "Trie tes propres cartes",
+    "phoneNote": "Pas encore de trieuse ? Commence par scanner tes cartes avec ton téléphone."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Achat groupé : objectif atteint",
@@ -75,7 +55,6 @@
     ]
   },
   "customPcbGoalMet": {
-    "eyebrow": "Achat groupé : objectif atteint",
     "title": "Le circuit imprimé dédié au trieur va voir le jour",
     "description": "Merci à toutes les personnes qui l'ont précommandé. Nous avons atteint l'objectif de {{goal}} et allons commander les cartes très bientôt."
   },
@@ -103,51 +82,75 @@
     "showScrolling": "Afficher en liste défilante"
   },
   "features": {
-    "eyebrow": "Fonctionnalités",
-    "heading": "Tout ce qu'il faut pour te sentir organisé",
-    "subtitle": "Laisse Mault s'occuper du tri, pour que tu passes plus de temps à jouer et moins de temps à fouiller dans des boîtes.",
+    "heading": "Moins de fouille. Plus de jeu.",
+    "subtitle": "Sache ce que tu possèdes, retrouve-le quand il le faut et fais de la pile du placard ton prochain deck.",
     "items": {
       "rules": {
-        "title": "Des règles que tu contrôles",
-        "description": "Combine des conditions - rareté, couleur, set, type et plus encore - pour envoyer chaque carte exactement là où tu le souhaites."
+        "title": "Trouve les bonnes cartes cachées dans ton vrac",
+        "description": "Définis une règle une seule fois et chaque carte correspondante tombe dans son propre bac. Utilise le prix, la rareté, la couleur, l'extension, le type et plus encore."
       },
       "insights": {
-        "title": "Sache ce que tu possèdes",
-        "description": "Voyez quantités, valeur, coûts d'achat et marges de toute votre collection, avec l'historique quotidien de la valeur, pour ne plus jamais deviner ce que vaut la boîte."
+        "title": "Vois ce que vaut ta collection aujourd'hui",
+        "description": "Les prix sont mis à jour chaque jour : tu vois le total évoluer et les cartes qui en sont la cause."
       },
       "storage": {
-        "title": "Sache dans quelle boîte est chaque carte",
-        "description": "Quand un bac est plein, vide-le dans une boîte de rangement et Mault note la position exacte de chaque carte dans la pile. Cherche dans toutes tes boîtes par nom, vois ce que chacune vaut et exporte une boîte en CSV."
+        "title": "Une idée de deck ? Vois ce que tu as déjà",
+        "description": "Colle une liste de deck et Mault affiche la boîte et la position de chaque carte rangée. Tu ne cherches plus que celles qui te manquent."
       },
-      "intake": {
-        "title": "Racheter des collections au comptoir",
-        "description": "Scannez les cartes d'un client, d'un fournisseur ou d'une boîte fraîchement ouverte directement dans votre stock et voyez une offre en espèces et en avoir se construire à partir de vos paliers. Les cartes sous votre minimum sont barrées, et terminer l'achat enregistre ce que vous avez payé et imprime un reçu."
+      "trades": {
+        "title": "Des échanges vraiment équitables",
+        "description": "Partage un lien pour que tes amis choisissent leurs cartes, ou enregistre un échange en personne. Tu vois ce que vaut chaque côté avant de dire oui."
       }
     },
     "new": "Nouveau",
-    "stageTryIt": "Essayez",
-    "stageExample": "Exemple",
     "demo": {
-      "intakeLot": "Cartes de {{name}}",
-      "liveOffer": "Offre en direct",
-      "cash": "Espèces",
-      "credit": "Avoir",
-      "ruleMatches_one": "{{count}} carte va dans le bac {{bin}}",
-      "ruleMatches_other": "{{count}} cartes vont dans le bac {{bin}}",
+      "caption": "Essaie. Cartes et prix donnés à titre d'exemple.",
+      "thresholdLabel": "Sortir les cartes valant au moins",
+      "thresholdResult": "{{count}} cartes sur {{total}} vont dans le bac {{bin}}",
+      "thresholdShare": "Elles représentent {{percent}} de la valeur.",
+      "boxes": {
+        "box1": "Boîte 1",
+        "box2": "Boîte 2",
+        "tradeBox": "Boîte d'échange"
+      },
+      "boxCount": "{{count}} cartes",
+      "daysAgo_one": "Il y a {{count}} jour",
+      "daysAgo_other": "Il y a {{count}} jours",
+      "today": "Aujourd'hui",
+      "chooseDay": "Jour",
       "collectionValue": "Valeur de la collection",
-      "valueHistory": "Valeur sur les 30 derniers jours",
-      "ruleField": "Champ",
-      "ruleOperator": "Opérateur",
-      "ruleValue": "Valeur"
+      "valueHistory": "Valeur des 30 derniers jours",
+      "sinceStart": "{{change}} depuis le premier jour",
+      "topCards": "Tes cartes les plus précieuses",
+      "chooseDeck": "Je veux construire",
+      "decks": {
+        "redWhite": "Rouge et blanc",
+        "blueBlack": "Bleu et noir",
+        "greenRamp": "Ramp vert"
+      },
+      "ownedCount": "Tu as déjà {{owned}} cartes clés sur {{total}}",
+      "allOwned": "Tu as déjà toutes les cartes clés",
+      "cardLocation": "{{box}}, n° {{position}}",
+      "notStored": "Non rangée",
+      "give": "Tu donnes",
+      "get": "Tu reçois",
+      "tradeEven": "L'échange est équitable",
+      "tradeAhead": "Tu gagnes {{amount}}",
+      "tradeBehind": "Tu donnes {{amount}} de plus",
+      "tradeEmpty": "Touche les cartes que tu veux échanger"
     },
     "more": {
       "heading": "Et bien plus encore",
-      "description": "Bacs de débordement, passes alphabétiques, repacks, listes de deck, contrôles par échantillon, droits du personnel, alertes Discord et plus. Découvrez comment fonctionne chaque fonctionnalité, comment la configurer et quels forfaits l'incluent.",
+      "description": "Cartes extraites d'une liste de deck, tri de A à Z, repacks, sons pour tes plus belles trouvailles, import depuis d'autres applications et plus. Découvre comment fonctionne chaque fonctionnalité, comment la configurer et quels forfaits l'incluent.",
       "cta": "Découvrir toutes les fonctionnalités"
+    },
+    "stores": {
+      "title": "Tu tiens une boutique ?",
+      "description": "Achète des collections au comptoir, prépare les commandes en ligne et montre ton stock depuis la même application.",
+      "cta": "Voir les outils pour boutiques"
     }
   },
   "openSource": {
-    "eyebrow": "Open source",
     "heading": "Entièrement open source",
     "subtitle": "Le logiciel et la trieuse physique sont tous deux libres à construire, explorer et bidouiller. Récupère le code et imprime la tienne.",
     "sourceCode": {
@@ -168,7 +171,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "Tarifs",
     "heading": "Des tarifs simples et transparents",
     "subtitle": "La même application dans chaque offre. Comparez les limites et fonctionnalités ci-dessous et choisissez ce qui correspond à votre façon de trier.",
     "loadFailed": "Impossible de charger le détail des offres. Actualisez la page pour réessayer.",
@@ -301,8 +303,7 @@
   },
   "cta": {
     "heading": "Trions tes cartes ensemble.",
-    "subtitle": "Configure ta première collection en quelques minutes à peine, et laisse Mault garder tout ça bien organisé à partir de maintenant.",
-    "eyebrow": "Prêt quand tu l'es"
+    "subtitle": "Configure ta première collection en quelques minutes à peine, et laisse Mault garder tout ça bien organisé à partir de maintenant."
   },
   "getStartedFree": "Commencer gratuitement"
 }

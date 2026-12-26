@@ -4,7 +4,6 @@
     "description": "Ajoute le bot Mault à ton serveur Discord pour publier chaque carte triée, recevoir des alertes en cas de problème et consulter tes statistiques avec /stats."
   },
   "hero": {
-    "eyebrow": "Intégration Discord",
     "title": "Amène ton trieur de cartes dans Discord",
     "description": "Le bot Discord de Mault publie un message pour chaque carte triée, alerte ton serveur en cas de problème et répond à /stats à la demande - plus besoin de garder la page de suivi ouverte pour savoir ce qui se passe.",
     "addToDiscord": "Ajouter à Discord",
@@ -34,8 +33,7 @@
         "title": "Choisir tes salons",
         "description": "De retour dans Paramètres > Discord, choisis où publier les scans et les alertes, par collection si tu veux, et ajoute des règles pour décider quelles cartes vont où."
       }
-    ],
-    "eyebrow": "Configuration"
+    ]
   },
   "commands": {
     "title": "Commandes",
@@ -81,8 +79,7 @@
         "usage": "/leaderboard [ranking] [period]",
         "description": "Affiche les organisations qui ont scanné le plus de cartes avec Mault, la même liste que le classement dans Statistiques. Choisissez le classement cartes par heure pour voir quelle machine scanne le plus vite, d'après ses 5 meilleures minutes."
       }
-    },
-    "eyebrow": "Commandes"
+    }
   },
   "features": {
     "title": "Ce qui est publié",
@@ -104,7 +101,10 @@
         "title": "Présence en direct",
         "description": "Le statut du bot défile parmi les jeux pris en charge par ton instance Mault, pour montrer clairement qu'il est en ligne et connecté."
       }
-    ],
-    "eyebrow": "Fonctionnalités"
+    ]
+  },
+  "closing": {
+    "heading": "Donne à ton serveur de quoi parler",
+    "subtitle": "Ajoute le bot, relie-le avec un code, et ta prochaine belle trouvaille se publie toute seule."
   }
 }

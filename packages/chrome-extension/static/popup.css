@@ -4,7 +4,8 @@
   --fg: #18181b;
   --muted: #52525b;
   --border: #e4e4e7;
-  --primary: #4f46e5;
+  --primary: #6366f1;
+  --primary-text: #4f46e5;
   --primary-fg: #ffffff;
   --success-bg: #dcfce7;
   --success-fg: #166534;
@@ -21,8 +22,7 @@
     --fg: #fafafa;
     --muted: #a1a1aa;
     --border: #3f3f46;
-    --primary: #818cf8;
-    --primary-fg: #111827;
+    --primary-text: #818cf8;
     --success-bg: #14532d;
     --success-fg: #bbf7d0;
     --error-bg: #450a0a;
@@ -308,7 +308,7 @@ select:focus-visible,
   min-height: 0;
   border: 0;
   background: none;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
 }
 

@@ -4,7 +4,6 @@
     "description": "Add the Mault bot to your Discord server to post every sorted card, get alerts when something goes wrong, and check collection stats with /stats."
   },
   "hero": {
-    "eyebrow": "Discord Integration",
     "title": "Bring your card sorter into Discord",
     "description": "Mault's Discord bot posts a message for every card as it's sorted, alerts your server when something goes wrong, and answers /stats on demand, so you don't have to keep the monitor page open to know what's happening.",
     "addToDiscord": "Add to Discord",
@@ -34,8 +33,7 @@
         "title": "Pick your channels",
         "description": "Back in Settings > Discord, choose where scans and alerts get posted, per collection if you like, and add rules for which cards go where."
       }
-    ],
-    "eyebrow": "Setup"
+    ]
   },
   "commands": {
     "title": "Commands",
@@ -81,8 +79,7 @@
         "usage": "/leaderboard [ranking] [period]",
         "description": "Show the organizations that have scanned the most cards with Mault, the same list as the leaderboard in Stats. Pick the cards per hour ranking to see whose single machine scans fastest, from its best 5 minutes."
       }
-    },
-    "eyebrow": "Commands"
+    }
   },
   "features": {
     "title": "What gets posted",
@@ -104,7 +101,10 @@
         "title": "Live presence",
         "description": "The bot's status cycles through the games your Mault instance supports, so it's obviously online and connected."
       }
-    ],
-    "eyebrow": "Features"
+    ]
+  },
+  "closing": {
+    "heading": "Give your server something to talk about",
+    "subtitle": "Add the bot, link it with one code, and your next great find posts itself."
   }
 }

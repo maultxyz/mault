@@ -3,6 +3,7 @@ import {
   PRICING_COMPARISON_ID,
   PRICING_SHARED_FEATURE_KEYS,
 } from "@/lib/constants/pricing";
+import { MARKETING_PANEL_TITLE_CLASS } from "@/lib/constants/marketing-pages";
 import type {
   PricingComparisonGroup,
   PricingComparisonProps,
@@ -97,10 +98,10 @@ export function PricingComparison({
 
   return (
     <div id={PRICING_COMPARISON_ID} className="mt-16 scroll-mt-28">
-      <h3 className="font-heading text-2xl font-semibold">
+      <h3 className={MARKETING_PANEL_TITLE_CLASS}>
         {t("pricing.compare.heading")}
       </h3>
-      <p className="mt-2 text-sm text-foreground/70">
+      <p className="mt-3 text-base text-foreground/75">
         {t("pricing.compare.subtitle")}
       </p>
       <div role="table" className="mt-6 rounded-lg border">

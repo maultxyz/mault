@@ -122,7 +122,7 @@ export function BuildSetup() {
 
         {usingKit ? (
           <GuideSetupStep step={2} label={t("setup.board.label")}>
-            <p className="flex max-w-2xl items-start gap-2 rounded-lg bg-card px-3 py-2 text-sm/relaxed">
+            <p className="flex max-w-2xl items-start gap-2 rounded-lg border bg-card px-3 py-2 text-sm/relaxed">
               <IconLock
                 aria-hidden
                 className="mt-0.5 size-4 shrink-0 text-foreground/70"

@@ -229,6 +229,7 @@
   "footer": {
     "donate": "Faire un don",
     "donateAriaLabel": "Soutenir Mault sur Buy Me a Coffee",
+    "discord": "Discord",
     "openSource": "Open source",
     "reportIssue": "Signaler un problème",
     "signIn": "Se connecter",
@@ -246,7 +247,7 @@
       "selfHost": "Auto-hébergement",
       "discordBot": "Bot Discord",
       "chromeExtension": "Extension Chrome",
-      "download": "Télécharger",
+      "download": "Application de bureau",
       "shop": "Boutique",
       "makerWorld": "MakerWorld"
     },

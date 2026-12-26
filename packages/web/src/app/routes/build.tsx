@@ -10,7 +10,6 @@ import { useBuildToc } from "@/features/build/api/use-build-toc";
 import { useBuildSelectionItems } from "@/features/build/api/use-build-selection-items";
 import { BuildAssembly } from "@/features/build/components/assembly";
 import { BuildBom } from "@/features/build/components/bom";
-import { GuideFooter } from "@/components/guide-footer";
 import { BuildHero } from "@/features/build/components/hero";
 import { BuildSetup } from "@/features/build/components/setup";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -52,7 +51,6 @@ export default function BuildGuidePage() {
 
   return (
     <GuidePage
-      footer={<GuideFooter showOpenSourceLink showSignInLink />}
       sidebar={
         <GuideSidebarToc
           entries={tocEntries}
