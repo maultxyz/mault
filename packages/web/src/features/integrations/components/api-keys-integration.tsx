@@ -56,6 +56,7 @@ export function ApiKeysIntegration() {
     useOrgApiKeys();
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const isManapoolReleased = useFeatureFlag("manapoolSync");
+  const canCreateCollections = useFeatureFlag("apiCollectionCreation");
   const [showCreate, setShowCreate] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<OrgApiKey | null>(null);
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
@@ -278,7 +279,11 @@ export function ApiKeysIntegration() {
                 {t("apiKeys.writeLabel")}
               </FieldLabel>
               <FieldDescription>
-                {t("apiKeys.writeDescription")}
+                {t(
+                  canCreateCollections
+                    ? "apiKeys.writeDescriptionWithCollections"
+                    : "apiKeys.writeDescription",
+                )}
               </FieldDescription>
             </FieldContent>
             <Controller

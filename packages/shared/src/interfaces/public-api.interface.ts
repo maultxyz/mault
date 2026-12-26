@@ -14,6 +14,7 @@ export interface PublicApiEndpoint {
   query?: z.ZodObject;
   body?: z.ZodObject;
   response: z.ZodType | null;
+  conflict?: string;
 }
 
 export type PublicApiOperationId =

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { TextField } from "@/components/ui/text-field";
 import { SecretReveal } from "@/features/integrations/components/secret-reveal";
 import { useDiscardChangesGuard } from "@/features/settings/lib/use-leave-guard";
 import { createApiKey } from "@/features/integrations/api/api-keys";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
@@ -24,6 +25,8 @@ export default function NewApiKeyScreen() {
   const queryClient = useQueryClient();
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const canCreateCollections = billing?.featureFlags?.apiCollectionCreation === true;
   const [rawKey, setRawKey] = useState<string | null>(null);
   const form = useForm<OrgApiKeyFormValues>({
     resolver: zodResolver(orgApiKeyFormSchema),
@@ -91,7 +94,11 @@ export default function NewApiKeyScreen() {
           render={({ field }) => (
             <SwitchRow
               title={t("settings.apiKeys.writeLabel")}
-              description={t("settings.apiKeys.writeDescription")}
+              description={t(
+                canCreateCollections
+                  ? "settings.apiKeys.writeDescriptionWithCollections"
+                  : "settings.apiKeys.writeDescription",
+              )}
               value={field.value}
               onValueChange={field.onChange}
             />
