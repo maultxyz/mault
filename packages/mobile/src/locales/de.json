@@ -3831,7 +3831,8 @@
     },
     "draft": {
       "saved": "Einstellungen gespeichert.",
-      "saveFailed": "Deine Einstellungen konnten nicht gespeichert werden. Versuch es erneut."
+      "saveFailed": "Deine Einstellungen konnten nicht gespeichert werden. Versuch es erneut.",
+      "fixHighlighted": "Einige Felder brauchen eine Korrektur. Prüfe die markierten und speichere dann erneut."
     },
     "percentSuffix": "%",
     "conditionInvalid": "Gib 0 bis 100 ein",

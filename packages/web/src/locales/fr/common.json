@@ -268,6 +268,7 @@
     "title": "Raccourcis clavier",
     "description": "Les raccourcis sont ignorés pendant la saisie dans un champ ou lorsqu'une boîte de dialogue est ouverte.",
     "then": "puis",
+    "or": "ou",
     "off": "Désactivé",
     "singleKey": {
       "label": "Raccourcis à une seule touche",
@@ -424,6 +425,7 @@
     }
   },
   "validation": {
+    "fixHighlighted": "Certains champs sont à revoir. Vérifie ceux qui sont signalés, puis enregistre à nouveau.",
     "nameRequired": "Saisis un nom.",
     "nameTooLong": "{{max}} caractères au maximum.",
     "ruleNameRequired": "Donne un nom à la règle.",

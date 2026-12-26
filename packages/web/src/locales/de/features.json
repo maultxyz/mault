@@ -155,7 +155,7 @@
     "stations": {
       "title": "Mehrere Sortierer gleichzeitig",
       "summary": "Steuere mehrere Sortierer aus einem Browser-Tab, jeden mit eigener Kamera und Sammlung.",
-      "body": "Jeder Sortierer bekommt seinen eigenen Tab und sortiert weiter, während du dir einen anderen ansiehst. Alle Sortierer zeigt sie dir auf einen Blick, mit letzter Karte und Live-Kamera. Auf einem selbst gehosteten Pi bleibt ein Sortierer aufgeführt, solange sein Scan läuft oder pausiert, und Stopp im Sortierermenü beendet ihn.",
+      "body": "Jeder Sortierer bekommt seinen eigenen Tab und sortiert weiter, während du dir einen anderen ansiehst. Alle Sortierer zeigt sie dir auf einen Blick, mit letzter Karte und Live-Kamera. Auf einem selbst gehosteten Pi bleibt ein Sortierer aufgeführt, solange sein Scan läuft oder pausiert, und „Scan beenden“ im Sortierermenü beendet ihn.",
       "steps": [
         "Öffne Sortieren und verbinde deinen ersten Sortierer.",
         "Wähle im Scanner-Menü Weiteren Sortierer verbinden per USB, Bluetooth oder WLAN.",

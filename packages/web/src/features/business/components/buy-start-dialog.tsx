@@ -43,6 +43,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useOnOpen } from "@/hooks/use-on-open";
 import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -72,26 +73,28 @@ export function BuyStartDialog({
   });
   const sourceType = useWatch({ control: form.control, name: "sourceType" });
 
-  useEffect(() => {
-    if (!open) return;
-    const memory = readBuyStartMemory(orgId);
-    const preferredCollection = collections.find(
-      (collection) => collection.guid === defaultCollectionGuid,
-    );
-    const rememberedCollection = collections.find(
-      (collection) => collection.guid === memory?.collectionGuid,
-    );
+  const memory = open ? readBuyStartMemory(orgId) : null;
+  const hasCollection = (guid: string | undefined) =>
+    collections.some((collection) => collection.guid === guid);
+  const initialCollectionGuid =
+    [defaultCollectionGuid, memory?.collectionGuid].find(hasCollection) ??
+    activeCollection?.guid ??
+    collections[0]?.guid ??
+    "";
+
+  useOnOpen(open, () =>
     form.reset({
       ...BUY_START_DEFAULT_VALUES,
-      collectionGuid:
-        preferredCollection?.guid ??
-        rememberedCollection?.guid ??
-        activeCollection?.guid ??
-        collections[0]?.guid ??
-        "",
+      collectionGuid: initialCollectionGuid,
       storageLocationGuid: memory?.storageLocationGuid ?? "",
-    });
-  }, [open, orgId, defaultCollectionGuid, activeCollection, collections, form]);
+    }),
+  );
+
+  useEffect(() => {
+    if (open && initialCollectionGuid && !form.getValues("collectionGuid")) {
+      form.setValue("collectionGuid", initialCollectionGuid, { shouldValidate: true });
+    }
+  }, [open, initialCollectionGuid, form]);
 
   useEffect(() => {
     const current = form.getValues("storageLocationGuid");

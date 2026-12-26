@@ -19,7 +19,7 @@ import { toast } from "@/lib/toast";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function TradeOfferProvider({ draftLinkToken, onOpenComposer, children }: TradeOfferProviderProps) {
+export function TradeOfferProvider({ isActive, draftLinkToken, onOpenComposer, children }: TradeOfferProviderProps) {
   const { t } = useTranslation("cards");
   const [wanted, setWanted] = useState<PublicCard[]>(() =>
     draftLinkToken ? (readTradeOfferDraft(draftLinkToken)?.wanted ?? []) : [],
@@ -75,5 +75,5 @@ export function TradeOfferProvider({ draftLinkToken, onOpenComposer, children }:
     [wanted, offered, onOpenComposer, draftLinkToken, t],
   );
 
-  return <TradeOfferContext value={value}>{children}</TradeOfferContext>;
+  return <TradeOfferContext value={isActive ? value : null}>{children}</TradeOfferContext>;
 }

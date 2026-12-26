@@ -24,6 +24,9 @@ export const ALERT_SEVERITY_ICON_CLASS: Record<AnnouncementSeverity, string> = {
 export const ALERT_BANNER_ACTION_CLASS =
   "shrink-0 border-warning-border bg-transparent text-warning-foreground hover:bg-warning-border/40";
 
+export const STATUS_PILL_ACTION_CLASS =
+  "shrink-0 border-white/70 bg-transparent text-white shadow-none hover:bg-white/15 hover:text-white focus-visible:border-white focus-visible:ring-white dark:bg-transparent dark:hover:bg-white/15";
+
 export const CALLOUT_VARIANT_CLASS: Record<CalloutVariant, string> = {
   neutral: "border-border bg-foreground/6 text-foreground/70",
   info: "border-info-border bg-info-muted text-info-foreground",

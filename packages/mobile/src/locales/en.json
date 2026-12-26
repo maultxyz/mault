@@ -3831,7 +3831,8 @@
     },
     "draft": {
       "saved": "Settings saved.",
-      "saveFailed": "Couldn't save your settings. Try again."
+      "saveFailed": "Couldn't save your settings. Try again.",
+      "fixHighlighted": "Some fields need a look. Check the highlighted ones, then save again."
     },
     "percentSuffix": "%",
     "conditionInvalid": "Enter 0 to 100",

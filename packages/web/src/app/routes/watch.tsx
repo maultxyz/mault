@@ -3,7 +3,7 @@ import { verifyMonitorLink } from "@/features/collections/api/monitor-links";
 import { useSharedSessionMonitor } from "@/features/scanner/api/use-shared-session-monitor";
 import { WatchCardBrowser } from "@/features/public-cards/components/watch-card-browser";
 import { WatchDisplay } from "@/features/public-cards/components/watch-display";
-import { WATCH_DISPLAY_ROUTE_PATH } from "@/lib/constants/public-cards";
+import { WATCH_DISPLAY_ROUTE_PATH, WATCH_LINK_RECHECK_DELAY_MS } from "@/lib/constants/public-cards";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
 import {
@@ -38,6 +38,7 @@ function WatchPageContent() {
       return;
     }
     let cancelled = false;
+    let recheckTimer: number | undefined;
     verifyMonitorLink(token)
       .then((result) => {
         if (cancelled) return;
@@ -48,10 +49,20 @@ function WatchPageContent() {
         );
       })
       .catch(() => {
-        if (!cancelled) setLink({ status: "failed" });
+        if (cancelled) return;
+        setLink((current) =>
+          current.status === "valid" && current.info.collectionGuid === collectionGuid
+            ? current
+            : { status: "failed" },
+        );
+        recheckTimer = window.setTimeout(
+          () => setCheckCount((n) => n + 1),
+          WATCH_LINK_RECHECK_DELAY_MS,
+        );
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(recheckTimer);
     };
   }, [credentials.status, token, collectionGuid, checkCount]);
 

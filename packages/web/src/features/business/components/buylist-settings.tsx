@@ -50,6 +50,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                       min={0}
                       step={0.01}
                       disabled={disabled}
+                      ref={field.ref}
                       value={field.value}
                       onChange={field.onChange}
                       aria-invalid={fieldState.invalid}
@@ -77,6 +78,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                       max={100}
                       step={1}
                       disabled={disabled}
+                      ref={field.ref}
                       value={field.value}
                       onChange={field.onChange}
                       aria-invalid={fieldState.invalid}
@@ -129,6 +131,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                 min={0}
                 step={0.01}
                 disabled={disabled}
+                ref={field.ref}
                 value={field.value}
                 onChange={field.onChange}
                 aria-invalid={fieldState.invalid}
@@ -153,6 +156,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                 min={0}
                 step={0.01}
                 disabled={disabled}
+                ref={field.ref}
                 value={field.value}
                 onChange={field.onChange}
                 aria-invalid={fieldState.invalid}
@@ -174,6 +178,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                 min={0}
                 step={0.01}
                 disabled={disabled}
+                ref={field.ref}
                 value={field.value}
                 onChange={field.onChange}
                 aria-invalid={fieldState.invalid}
@@ -195,6 +200,7 @@ export function BuylistSettings({ control, disabled }: BuylistSettingsProps) {
                 min={0}
                 step={1}
                 disabled={disabled}
+                ref={field.ref}
                 value={field.value}
                 onChange={field.onChange}
                 aria-invalid={fieldState.invalid}

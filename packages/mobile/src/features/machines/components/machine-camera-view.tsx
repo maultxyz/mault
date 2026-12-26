@@ -19,6 +19,7 @@ export function MachineCameraView({ machine, isVisible }: MachineCameraViewProps
   const colors = useTheme();
   const { imageUri, isConnecting } = useMachineCameraFrame(machine, isVisible);
   const command = useMachineCommand();
+  const emergencyStop = useMachineCommand();
   const showsCamera = machineShowsLiveCamera(machine);
   const canToggle = machine.canPause || machine.canResume;
   const toggleLabel = machine.canPause
@@ -81,8 +82,7 @@ export function MachineCameraView({ machine, isVisible }: MachineCameraViewProps
             icon="handStop"
             label={t("machines.controls.emergencyStop")}
             accessibilityHint={t("machines.controls.emergencyStopHint")}
-            disabled={command.isPending}
-            onPress={() => command.mutate({ machine, command: "emergencyStop" })}
+            onPress={() => emergencyStop.mutate({ machine, command: "emergencyStop" })}
           />
         ) : (
           <View />

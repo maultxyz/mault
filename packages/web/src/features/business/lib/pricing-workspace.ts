@@ -8,6 +8,7 @@ import {
   PRICING_WORKSPACE_VIEW_PARAM,
 } from "@/lib/constants/business";
 import type {
+  InvalidPricingField,
   PricingWorkspaceLocation,
   PricingWorkspaceView,
 } from "@/lib/interfaces/business";
@@ -41,6 +42,23 @@ export function pricingWorkspaceLocation(
       ? requestedRuleId
       : (rules[0]?.id ?? FALLBACK_PRICING_RULE_ID);
   return { view, ruleId };
+}
+
+export function pricingViewOfInvalidField({ draft, path }: InvalidPricingField): PricingWorkspaceView {
+  if (draft === "org") return "base";
+  if (path.startsWith("buylist")) return "buy";
+  if (path.startsWith("sell.marketplaces")) return "marketplaces";
+  if (path.startsWith("sell.rules") || path.startsWith("sell.fallbackRule")) return "rule";
+  return "schedule";
+}
+
+export function pricingRuleIdOfInvalidField(
+  { path }: InvalidPricingField,
+  rules: readonly Pick<PricingRule, "id">[],
+): string | undefined {
+  if (path.startsWith("sell.fallbackRule")) return FALLBACK_PRICING_RULE_ID;
+  const index = /^sell\.rules\.(\d+)/.exec(path)?.[1];
+  return index === undefined ? undefined : rules[Number(index)]?.id;
 }
 
 export function pricingWorkspacePath(view: PricingWorkspaceView, ruleId?: string): string {

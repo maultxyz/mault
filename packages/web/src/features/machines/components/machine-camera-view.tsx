@@ -18,6 +18,7 @@ export function MachineCameraView({ machine }: MachinePanelProps) {
   const { t } = useTranslation("machines");
   const { imageUrl, isConnecting } = useMachineCameraFrame(machine);
   const command = useMachineCommand();
+  const emergencyStop = useMachineCommand();
   const showsCamera = machineShowsLiveCamera(machine);
   const canToggle = machine.canPause || machine.canResume;
 
@@ -44,9 +45,8 @@ export function MachineCameraView({ machine }: MachinePanelProps) {
         {machine.canEmergencyStop ? (
           <Button
             variant="destructive"
-            disabled={command.isPending}
             title={t("controls.emergencyStopHint")}
-            onClick={() => command.mutate({ machine, command: "emergencyStop" })}
+            onClick={() => emergencyStop.mutate({ machine, command: "emergencyStop" })}
           >
             <IconHandStop />
             {t("controls.emergencyStop")}

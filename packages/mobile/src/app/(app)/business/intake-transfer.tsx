@@ -6,7 +6,7 @@ import {
 } from "@magic-vault/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -39,7 +39,7 @@ export default function TransferIntakeLotScreen() {
   const [targetSheetOpen, setTargetSheetOpen] = useState(false);
   const lotQuery = useQuery(intakeLotQueryOptions(guid));
   const lot = lotQuery.data;
-  const { data: collections = [] } = useQuery(collectionsQueryOptions(orgId));
+  const { data: collections = [], isFetched: hasLoadedCollections } = useQuery(collectionsQueryOptions(orgId));
   const targets = useMemo(
     () =>
       lot
@@ -57,14 +57,17 @@ export default function TransferIntakeLotScreen() {
   const target = form.watch("targetCollectionGuid");
   const isNew = target === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
 
+  const loadedLotGuid = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!lot) return;
+    if (!lot || !hasLoadedCollections || loadedLotGuid.current === lot.guid) return;
+    loadedLotGuid.current = lot.guid;
     form.reset({
       targetCollectionGuid: targets[0]?.guid ?? INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
       newCollectionName: "",
       deleteSource: lot.ownsCollection,
     });
-  }, [lot, targets, form]);
+  }, [lot, targets, hasLoadedCollections, form]);
 
   const transfer = useMutation({
     mutationFn: (values: IntakeTransferFormValues) =>

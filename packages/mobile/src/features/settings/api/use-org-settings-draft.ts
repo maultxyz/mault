@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   DEFAULT_ORG_SETTINGS,
+  firstFormErrorPath,
   type OrgSettings,
   orgSettingsDraftFormSchema,
   type OrgSettingsDraftFormValues,
@@ -92,6 +93,13 @@ export function useOrgSettingsDraft(): OrgSettingsDraft {
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

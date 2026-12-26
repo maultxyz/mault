@@ -177,7 +177,7 @@ describe("public looking for board", () => {
 
   it("adds and removes a card from the offer on a trade link", async () => {
     renderWithClient(
-      <TradeOfferProvider draftLinkToken={null} onOpenComposer={() => {}}>
+      <TradeOfferProvider isActive draftLinkToken={null} onOpenComposer={() => {}}>
         <PublicLookingForBoard source={source} overview={overview} />
       </TradeOfferProvider>,
     );

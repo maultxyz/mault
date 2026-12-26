@@ -268,6 +268,7 @@
     "title": "Tastenkürzel",
     "description": "Tastenkürzel werden ignoriert, während du in ein Feld tippst oder ein Dialog geöffnet ist.",
     "then": "dann",
+    "or": "oder",
     "off": "Aus",
     "singleKey": {
       "label": "Tastenkürzel mit nur einer Taste",
@@ -424,6 +425,7 @@
     }
   },
   "validation": {
+    "fixHighlighted": "Einige Felder brauchen eine Korrektur. Prüfe die markierten und speichere dann erneut.",
     "nameRequired": "Gib einen Namen ein.",
     "nameTooLong": "Höchstens {{max}} Zeichen.",
     "ruleNameRequired": "Gib der Regel einen Namen.",

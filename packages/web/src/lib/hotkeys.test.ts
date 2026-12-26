@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  activeHotkeySequences,
   isCharacterKeyHotkey,
   isHotkeyActive,
   registerHotkeys,
   withoutCharacterKeyHotkeys,
 } from "@/lib/hotkeys";
 import { HOTKEYS } from "@/lib/constants/hotkeys";
+import { setSingleKeyHotkeysEnabled } from "@/lib/single-key-hotkeys-store";
 import type { HotkeyHandlers, HotkeyId } from "@/lib/interfaces/hotkeys";
 
 describe("isCharacterKeyHotkey", () => {
@@ -91,6 +93,65 @@ describe("registerHotkeys", () => {
       window.removeEventListener("error", recordError);
       unregister();
     }
+  });
+});
+
+describe("alternative keys and focused controls", () => {
+  const pickNext = vi.fn();
+  const pickToggle = vi.fn();
+  let unregister = () => {};
+
+  beforeEach(() => {
+    pickNext.mockReset();
+    pickToggle.mockReset();
+    unregister = registerHotkeys({
+      priority: 0,
+      isEnabled: () => true,
+      getHandlers: () => ({ pickNext, pickToggle }),
+    });
+  });
+  afterEach(() => {
+    unregister();
+    document.body.replaceChildren();
+    setSingleKeyHotkeysEnabled(true);
+  });
+
+  const press = (key: string, target: EventTarget = document) =>
+    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const addButton = () => {
+    const button = document.createElement("button");
+    document.body.append(button);
+    return button;
+  };
+
+  it("moves on J alone and on the down arrow alone", () => {
+    press("j");
+    expect(pickNext).toHaveBeenCalledTimes(1);
+    press("ArrowDown");
+    expect(pickNext).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the arrow but drops the letter while single-key shortcuts are off", () => {
+    setSingleKeyHotkeysEnabled(false);
+    press("j");
+    expect(pickNext).not.toHaveBeenCalled();
+    press("ArrowDown");
+    expect(pickNext).toHaveBeenCalledTimes(1);
+    expect(activeHotkeySequences("pickNext", false)).toEqual([[{ key: "arrowdown" }]]);
+  });
+
+  it("lets Space press a button reached with the keyboard", () => {
+    const button = addButton();
+    press("Tab", button);
+    expect(press(" ", button)).toBe(true);
+    expect(pickToggle).not.toHaveBeenCalled();
+  });
+
+  it("keeps Space as a shortcut after a button was clicked", () => {
+    const button = addButton();
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    press(" ", button);
+    expect(pickToggle).toHaveBeenCalledTimes(1);
   });
 });
 

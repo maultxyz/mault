@@ -1451,6 +1451,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       <div className="flex min-w-0 flex-1">
       {hasFilterSidebar && isFilterSidebarOpen && (
         <CardFilterSidebar
+          stickyTop={`${toolbarHeight}px`}
           filterableFields={filterableFields}
           activeFilters={filters}
           onFiltersChange={setFilters}

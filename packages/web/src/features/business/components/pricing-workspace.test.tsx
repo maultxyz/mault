@@ -102,6 +102,12 @@ const EXAMPLE: PricingPipelineExample = {
   buyPrice: 5.4,
 };
 
+async function invalidPathOf(form: ReturnType<typeof useForm<BusinessSettingsDraftValues>>) {
+  if (form.getValues("buylist.minCardValue") >= 0) return null;
+  form.setError("buylist.minCardValue", { type: "too_small" });
+  return { draft: "business" as const, path: "buylist.minCardValue" };
+}
+
 function Harness() {
   const orgForm = useForm<OrgSettingsDraftFormValues>({
     defaultValues: { priceSource: "tcgplayer", conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS },
@@ -132,7 +138,10 @@ function Harness() {
     } as unknown as BusinessSettingsDraft,
     isDirty: orgForm.formState.isDirty || form.formState.isDirty,
     isSaving: false,
-    save,
+    save: async () => {
+      save();
+      return invalidPathOf(form);
+    },
     discard: () => {
       orgForm.reset();
       form.reset();
@@ -158,6 +167,7 @@ const requests = () => apiPost.mock.calls.map(([, body]) => body as PricingPipel
 describe("pricing workspace", () => {
   beforeEach(() => {
     save.mockReset();
+    Element.prototype.scrollIntoView = vi.fn();
     apiPost.mockReset();
     apiGet.mockReset();
     apiGet.mockImplementation((path: string) =>
@@ -299,6 +309,17 @@ describe("pricing workspace", () => {
         screen.getByRole("spinbutton", { name: "pricingRules.editor.price.amountLabels.lower" }),
       ).toHaveAttribute("aria-invalid", "true"),
     );
+  });
+
+  it("opens the view with the invalid field and focuses it when Save is refused", async () => {
+    renderWorkspace("?view=buy");
+    fireEvent.change(await screen.findByLabelText("settings.buylist.minCardValue"), { target: { value: "-5" } });
+    fireEvent.click(within(rail()).getByRole("link", { name: /Cheap cards/ }));
+    expect(await screen.findByRole("heading", { name: "Cheap cards" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /unsavedChanges\.save/ }));
+    const field = await screen.findByLabelText("settings.buylist.minCardValue");
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAttribute("aria-invalid", "true");
   });
 
   it("adds, moves and deletes rules in the same draft, and Discard brings them back", async () => {

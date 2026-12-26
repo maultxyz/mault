@@ -38,8 +38,8 @@ export function SessionScansSheet({
     () =>
       summarizeScanSessionRecap(
         entries,
-        ({ card, isFoil, foilType, condition }) =>
-          card ? priceOf(card, { isFoil: !!isFoil, foilType }, condition) : null,
+        ({ card, isFoil, foilType, stamp, condition }) =>
+          card ? priceOf(card, { isFoil: !!isFoil, foilType, stamp }, condition) : null,
         (rarity) => ({ label: rarityLabel(rarity), bg: rarityHexColor(rarity, gameKey) }),
         gameKey,
       ),
@@ -101,7 +101,13 @@ export function SessionScansSheet({
         }
         ListEmptyComponent={<EmptyState icon="scan" title={t("scan.sessionScans.empty")} />}
         renderItem={({ item, index }) => {
-          const price = item.card ? pricing.priceOf(item.card) : null;
+          const price = item.card
+            ? pricing.priceOf(
+                item.card,
+                { isFoil: !!item.isFoil, foilType: item.foilType, stamp: item.stamp },
+                item.condition,
+              )
+            : null;
           const time = new Date(item.scannedAt).toLocaleTimeString(i18n.language, { hour: "numeric", minute: "2-digit" });
           return (
             <ListGroupItem index={index} count={entries.length}>

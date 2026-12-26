@@ -3831,7 +3831,8 @@
     },
     "draft": {
       "saved": "Paramètres enregistrés.",
-      "saveFailed": "Impossible d'enregistrer tes paramètres. Réessaie."
+      "saveFailed": "Impossible d'enregistrer tes paramètres. Réessaie.",
+      "fixHighlighted": "Certains champs sont à revoir. Vérifie ceux qui sont signalés, puis enregistre à nouveau."
     },
     "percentSuffix": "%",
     "conditionInvalid": "Saisis une valeur de 0 à 100",

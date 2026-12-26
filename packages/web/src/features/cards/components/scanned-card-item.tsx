@@ -53,6 +53,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   isReviewed = false,
   isFoil = false,
   foilType,
+  stamp,
   condition,
   language,
   isDownloaded = false,
@@ -75,9 +76,9 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   const { priceOf, priceAtScanOf } = usePriceSource();
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
-  const displayPrice = priceOf(card, { isFoil, foilType }, condition);
+  const displayPrice = priceOf(card, { isFoil, foilType, stamp }, condition);
   const displayPriceAtScan = showsPriceChangeSinceScan
-    ? priceAtScanOf(card, { isFoil, foilType }, condition)
+    ? priceAtScanOf(card, { isFoil, foilType, stamp }, condition)
     : null;
   const hasMarketplaceListings =
     isReadyToList || cardMarketplaceListings(marketplaceListings).length > 0;

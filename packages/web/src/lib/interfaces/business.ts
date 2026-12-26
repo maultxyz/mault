@@ -756,12 +756,17 @@ export interface MarketplaceSendPricesSwitchProps {
 
 export type BusinessSettingsDraft = ReturnType<typeof useBusinessSettingsDraft>;
 
+export interface InvalidPricingField {
+  draft: "org" | "business";
+  path: string;
+}
+
 export interface PricingDrafts {
   orgDraft: OrgSettingsDraft;
   businessDraft: BusinessSettingsDraft;
   isDirty: boolean;
   isSaving: boolean;
-  save: () => void;
+  save: () => Promise<InvalidPricingField | null>;
   discard: () => void;
 }
 

@@ -190,6 +190,8 @@ export function PublicCardBrowser({
       ? PUBLIC_CATALOG_TRADE_MODE
       : PUBLIC_CATALOG_RESERVE_MODE;
   const activeTradeOfferLink = catalogMode === PUBLIC_CATALOG_TRADE_MODE ? tradeOfferLink : undefined;
+  const [hasOpenedTradeMode, setHasOpenedTradeMode] = useState(!!activeTradeOfferLink);
+  if (activeTradeOfferLink && !hasOpenedTradeMode) setHasOpenedTradeMode(true);
   const showsTradeOffer =
     !!activeTradeOfferLink &&
     searchParams.get(PUBLIC_TRADE_OFFER_PARAM) === PUBLIC_TRADE_OFFER_PARAM_VALUE;
@@ -562,10 +564,10 @@ export function PublicCardBrowser({
           <CardRightsNotice className="mt-8" />
         </div>
       </div>
-      {activeTradeOfferLink && (
+      {tradeOfferLink && hasOpenedTradeMode && (
         <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsTradeOffer && "hidden")}>
           <TradeOfferPage
-            link={activeTradeOfferLink}
+            link={tradeOfferLink}
             sourceName={title}
             defaultGameKey={shownGameKey}
             cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
@@ -646,8 +648,12 @@ export function PublicCardBrowser({
       </CardReservationsProvider>
     );
 
-  return activeTradeOfferLink ? (
-    <TradeOfferProvider draftLinkToken={activeTradeOfferLink.draftKey} onOpenComposer={openTradeOffer}>
+  return tradeOfferLink ? (
+    <TradeOfferProvider
+      isActive={!!activeTradeOfferLink}
+      draftLinkToken={tradeOfferLink.draftKey}
+      onOpenComposer={openTradeOffer}
+    >
       {pageWithReservations}
     </TradeOfferProvider>
   ) : (

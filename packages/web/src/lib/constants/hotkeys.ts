@@ -22,6 +22,11 @@ export const HOTKEY_SEARCH_ATTRIBUTE = "data-hotkey-search";
 export const HOTKEY_IGNORED_TARGET_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="slider"]';
 
+export const HOTKEY_CONTROL_SELECTOR =
+  'button, a[href], summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"]';
+
+export const HOTKEY_CONTROL_ACTIVATION_KEYS: readonly string[] = [" ", "enter"];
+
 export const HOTKEY_BLOCKING_OVERLAY_SELECTOR =
   '[role="dialog"], [role="alertdialog"]';
 
@@ -125,10 +130,15 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
     group: "matchValidation",
     keys: [{ key: "arrowleft" }],
   },
-  pickNext: { group: "pickWalk", keys: [{ key: "j" }, { key: "arrowdown" }] },
+  pickNext: {
+    group: "pickWalk",
+    keys: [{ key: "j" }],
+    alternativeKeys: [{ key: "arrowdown" }],
+  },
   pickPrevious: {
     group: "pickWalk",
-    keys: [{ key: "k" }, { key: "arrowup" }],
+    keys: [{ key: "k" }],
+    alternativeKeys: [{ key: "arrowup" }],
   },
   pickToggle: { group: "pickWalk", keys: [{ key: " " }] },
   pickMissing: { group: "pickWalk", keys: [{ key: "m" }] },

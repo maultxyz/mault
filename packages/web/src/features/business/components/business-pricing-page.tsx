@@ -4,6 +4,7 @@ import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBusinessPricingTabs } from "@/features/business/api/use-business-pricing-tabs";
+import { useFocusInvalidPricingField } from "@/features/business/api/use-focus-invalid-pricing-field";
 import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { usePriceChangeHistoryEnabled } from "@/features/business/api/use-price-change-history-enabled";
 import { usePriceWarningsEnabled } from "@/features/business/api/use-price-warnings";
@@ -28,8 +29,9 @@ import {
   PRICE_WARNINGS_PARAM_VALUE,
 } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
-import type { BusinessPricingTab, PricingDraftsProps } from "@/lib/interfaces/business";
+import type { BusinessPricingTab, InvalidPricingField, PricingDraftsProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
+import { pricingTabOfBusinessField } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -76,8 +78,21 @@ function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
       { replace: true },
     );
 
+  const tabOfInvalidField = ({ draft, path }: InvalidPricingField): BusinessPricingTab =>
+    draft === "org" ? "market" : pricingTabOfBusinessField(path);
+  const { containerRef, setInvalidField } = useFocusInvalidPricingField(
+    (field) => tabOfInvalidField(field) === tab,
+  );
+  const save = async () => {
+    const invalidField = await drafts.save();
+    if (!invalidField) return;
+    setInvalidField(invalidField);
+    const invalidTab = tabOfInvalidField(invalidField);
+    if (invalidTab !== tab) openTab(invalidTab, false);
+  };
+
   return (
-    <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
+    <div ref={containerRef} className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
         <MobilePageHeader title={t("views.pricing")} subtitle={t("pricingPage.description")}>
           <BusinessMobileSectionTabs view="pricing" />
@@ -117,7 +132,7 @@ function BusinessPricingTabbedPage({ drafts }: PricingDraftsProps) {
       <SaveBar
         show={drafts.isDirty}
         isSaving={drafts.isSaving}
-        onSave={drafts.save}
+        onSave={() => void save()}
         onDiscard={drafts.discard}
       />
       <UnsavedChangesGuard isDirty={drafts.isDirty} onDiscard={drafts.discard} />

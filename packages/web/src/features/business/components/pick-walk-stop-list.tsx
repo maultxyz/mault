@@ -60,11 +60,29 @@ export function PickWalkStopList({
     return before === -1 ? index : before;
   };
 
+  const cursorScanId = entries[cursor]?.scanId;
+  const isCursorPicked = cursorScanId != null && pickedScanIds.has(cursorScanId);
+  const lastCursor = useRef({ scanId: cursorScanId, isPicked: isCursorPicked });
+  const nextCursor = cursorScanId == null ? cursor : nextUnpickedIndexAfter(cursor, cursorScanId);
+  useEffect(() => {
+    const wasOpen = lastCursor.current.scanId === cursorScanId && !lastCursor.current.isPicked;
+    lastCursor.current = { scanId: cursorScanId, isPicked: isCursorPicked };
+    if (wasOpen && isCursorPicked) setCursor(nextCursor);
+  }, [cursorScanId, isCursorPicked, nextCursor]);
+
   const moveCursor = (next: number) => {
     const clamped = Math.max(0, Math.min(next, entries.length - 1));
     setCursor(clamped);
     const entry = entries[clamped];
     if (entry) rowRefs.current.get(entry.scanId)?.focus({ preventScroll: true });
+  };
+
+  const toggleAndAdvance = (index: number) => {
+    const entry = entries[index];
+    if (!entry) return;
+    const willPick = !pickedScanIds.has(entry.scanId);
+    onToggle(entry.scanId, willPick);
+    if (willPick) moveCursor(nextUnpickedIndexAfter(index, entry.scanId));
   };
 
   useHotkeys({
@@ -74,13 +92,7 @@ export function PickWalkStopList({
       entries.length > 0 ? () => moveCursor(cursor - 1) : undefined,
     pickToggle:
       entries.length > 0 && canPick
-        ? () => {
-            const entry = entries[cursor];
-            if (!entry) return;
-            const willPick = !pickedScanIds.has(entry.scanId);
-            onToggle(entry.scanId, willPick);
-            if (willPick) moveCursor(nextUnpickedIndexAfter(cursor, entry.scanId));
-          }
+        ? () => toggleAndAdvance(cursor)
         : undefined,
     pickMissing:
       onMissing && canPick && entries[cursor] && !pickedScanIds.has(entries[cursor].scanId)
@@ -125,7 +137,11 @@ export function PickWalkStopList({
             index === cursor && "bg-foreground/6 ring-1 ring-inset ring-ring",
             picked && "text-foreground/60",
           )}
-          onClick={() => onToggle(entry.scanId, !picked)}
+          onClick={(event) => {
+            const isKeyboardClick = event.detail === 0;
+            if (isKeyboardClick) toggleAndAdvance(index);
+            else onToggle(entry.scanId, !picked);
+          }}
         >
           {picked ? (
             <IconCircleCheckFilled className="size-4 shrink-0 text-success-foreground" />

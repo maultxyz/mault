@@ -1,7 +1,9 @@
 import {
   HOTKEY_APPLE_PLATFORM_PATTERN,
   HOTKEY_BLOCKING_OVERLAY_SELECTOR,
+  HOTKEY_CONTROL_ACTIVATION_KEYS,
   HOTKEY_IGNORED_TARGET_SELECTOR,
+  HOTKEY_CONTROL_SELECTOR,
   HOTKEY_SEQUENCE_TIMEOUT_MS,
   HOTKEYS,
 } from "@/lib/constants/hotkeys";
@@ -11,8 +13,10 @@ import type {
   HotkeyId,
   HotkeyRegistration,
 } from "@/lib/interfaces/hotkeys";
+import { areSingleKeyHotkeysEnabled } from "@/lib/single-key-hotkeys-store";
 
 const registrations = new Set<HotkeyRegistration>();
+let isFocusFromPointer = false;
 let pendingCombo: { combo: HotkeyCombo; at: number } | null = null;
 
 function toCombo(event: KeyboardEvent): HotkeyCombo {
@@ -43,7 +47,35 @@ function sequenceMatches(expected: HotkeyCombo[], actual: HotkeyCombo[]) {
   );
 }
 
+function isCharacterKeySequence(sequence: HotkeyCombo[]) {
+  return sequence.every((combo) => !combo.mod && combo.key.length === 1);
+}
+
+function hotkeySequences(id: HotkeyId): HotkeyCombo[][] {
+  const { keys, alternativeKeys = [] } = HOTKEYS[id];
+  return [keys, ...alternativeKeys.map((combo) => [combo])];
+}
+
+export function activeHotkeySequences(
+  id: HotkeyId,
+  singleKeyHotkeysEnabled: boolean,
+): HotkeyCombo[][] {
+  const sequences = hotkeySequences(id);
+  return singleKeyHotkeysEnabled
+    ? sequences
+    : sequences.filter((sequence) => !isCharacterKeySequence(sequence));
+}
+
+export function shownHotkeySequences(
+  id: HotkeyId,
+  singleKeyHotkeysEnabled: boolean,
+): HotkeyCombo[][] {
+  const active = activeHotkeySequences(id, singleKeyHotkeysEnabled);
+  return active.length > 0 ? active : hotkeySequences(id);
+}
+
 function findHandler(sequence: HotkeyCombo[], isInTextField = false) {
+  const singleKeyHotkeysEnabled = areSingleKeyHotkeysEnabled();
   let best: { handler: () => void; priority: number } | null = null;
   for (const registration of registrations) {
     if (!registration.isEnabled()) continue;
@@ -54,7 +86,9 @@ function findHandler(sequence: HotkeyCombo[], isInTextField = false) {
       if (
         handler !== undefined &&
         !(isInTextField && definition.ignoredInTextFields) &&
-        sequenceMatches(definition.keys, sequence)
+        activeHotkeySequences(id as HotkeyId, singleKeyHotkeysEnabled).some(
+          (keys) => sequenceMatches(keys, sequence),
+        )
       ) {
         best = { handler, priority: registration.priority };
         break;
@@ -81,12 +115,8 @@ function startsAnySequence(combo: HotkeyCombo) {
   return false;
 }
 
-function isCharacterKeyCombo(combo: HotkeyCombo) {
-  return !combo.mod && combo.key.length === 1;
-}
-
 export function isCharacterKeyHotkey(id: HotkeyId) {
-  return HOTKEYS[id].keys.every(isCharacterKeyCombo);
+  return hotkeySequences(id).every(isCharacterKeySequence);
 }
 
 export function isHotkeyActive(
@@ -114,13 +144,29 @@ function isIgnoredTarget(target: EventTarget | null) {
   );
 }
 
+function activatesFocusedControl(event: KeyboardEvent, combo: HotkeyCombo) {
+  return (
+    !isFocusFromPointer &&
+    !combo.mod &&
+    HOTKEY_CONTROL_ACTIVATION_KEYS.includes(combo.key) &&
+    event.target instanceof Element &&
+    event.target.closest(HOTKEY_CONTROL_SELECTOR) !== null
+  );
+}
+
+function handlePointerDown() {
+  isFocusFromPointer = true;
+}
+
 function handleKeyDown(event: KeyboardEvent) {
   if (typeof event.key !== "string") return;
+  if (event.key === "Tab") isFocusFromPointer = false;
   if (event.defaultPrevented || event.repeat || event.isComposing) return;
   if (event.altKey) return;
   const combo = toCombo(event);
   const isInTextField = isIgnoredTarget(event.target);
   if (!combo.mod && isInTextField) return;
+  if (activatesFocusedControl(event, combo)) return;
   if (document.querySelector(HOTKEY_BLOCKING_OVERLAY_SELECTOR)) return;
 
   const previous =
@@ -147,12 +193,15 @@ function handleKeyDown(event: KeyboardEvent) {
 export function registerHotkeys(registration: HotkeyRegistration) {
   if (registrations.size === 0) {
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown, true);
   }
   registrations.add(registration);
   return () => {
     registrations.delete(registration);
     if (registrations.size === 0) {
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      isFocusFromPointer = false;
       pendingCombo = null;
     }
   };

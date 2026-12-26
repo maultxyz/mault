@@ -34,6 +34,7 @@ export const ScannedCardGridTile = memo(function ScannedCardGridTile({
         storageLocation={entry.storageLocation}
         isFoil={entry.isFoil}
         foilType={entry.foilType}
+        stamp={entry.stamp}
         condition={entry.condition}
         language={entry.language}
         isDownloaded={entry.isDownloaded}

@@ -371,6 +371,7 @@ export interface BusinessSettingsDraft {
   saveError: boolean;
   savedSell: SellPriceConfig;
   save: () => void;
+  findInvalidField: () => Promise<string | null>;
   discard: () => void;
 }
 

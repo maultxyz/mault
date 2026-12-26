@@ -23,7 +23,7 @@ import {
   orderSortRefsOf,
 } from "@magic-vault/shared";
 import { IconLoader2, IconWand } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { useOnOpen } from "@/hooks/use-on-open";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -44,16 +44,14 @@ export function OrderBinsDialog({
     name: "bins",
   });
 
-  useEffect(() => {
-    if (!open) return;
-    const refs = orderSortRefsOf(order.lines);
+  useOnOpen(open, () =>
     form.reset({
-      bins: refs.map((orderRef) => ({
+      bins: orderRefs.map((orderRef) => ({
         orderRef,
         binNumber: order.orderBins[orderRef] ?? Number.NaN,
       })),
-    });
-  }, [open, order, form]);
+    }),
+  );
 
   const autoAssign = () => {
     const current = Object.fromEntries(

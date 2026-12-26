@@ -568,6 +568,7 @@ export interface ScannedCardItemProps {
   isReviewed?: boolean;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string | null;
   condition?: CardCondition;
   language?: string | null;
   isDownloaded?: boolean;
@@ -993,6 +994,8 @@ export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSe
 }
 
 export interface CardFilterSidebarProps extends CardFilterPanelProps {
+  stickyTop: string;
+  scrollAreaPaddingBottom?: string;
   className?: string;
 }
 

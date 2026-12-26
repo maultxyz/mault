@@ -58,7 +58,7 @@
     "count": "{{count}} Karten in diesem Lauf",
     "pause": "Pause",
     "resume": "Weiter",
-    "stop": "Stopp",
+    "stop": "Scan beenden",
     "openScanner": "Scanner öffnen",
     "requestFailed": "Der Pi ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
   },
@@ -1569,6 +1569,7 @@
     }
   },
   "emergencyStop": {
+    "label": "Not-Stopp",
     "stop": "Stopp",
     "stopTooltip": "Not-Stopp: Einzug, Klappen und Schieber sofort anhalten",
     "stoppedTitle": "Sortierer gestoppt",

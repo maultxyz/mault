@@ -58,7 +58,7 @@
     "count": "{{count}} cards this run",
     "pause": "Pause",
     "resume": "Resume",
-    "stop": "Stop",
+    "stop": "End scan",
     "openScanner": "Open scanner",
     "requestFailed": "Couldn't reach the Pi. Check its connection and try again."
   },
@@ -1569,6 +1569,7 @@
     }
   },
   "emergencyStop": {
+    "label": "Emergency stop",
     "stop": "Stop",
     "stopTooltip": "Emergency stop: halt the feeder, paddles and pushers now",
     "stoppedTitle": "Sorter stopped",

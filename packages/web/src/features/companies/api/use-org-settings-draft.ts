@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import {
   type OrgSettings,
   DEFAULT_ORG_SETTINGS,
+  firstFormErrorPath,
   orgSettingsDraftFormSchema,
   type OrgSettingsDraftFormValues,
 } from "@magic-vault/shared";
@@ -106,7 +107,15 @@ export function useOrgSettingsDraft() {
     canManageOrgSettings: data?.canManageOrgSettings !== false,
     isDirty: form.formState.isDirty,
     isSaving: form.formState.isSubmitting,
-    save: () => void form.handleSubmit(save)(),
+    save: () =>
+      void form.handleSubmit(save, () => toast.error(t("common:validation.fixHighlighted")))(),
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

@@ -2,8 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { CARD_CONDITIONS, CONDITION_MULTIPLIER_MAX, PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "@magic-vault/shared";
+import { AccessibilityInfo, View } from "react-native";
+import {
+  CARD_CONDITIONS,
+  CONDITION_MULTIPLIER_MAX,
+  PRICE_SOURCE_FIELDS,
+  PRICE_SOURCES,
+  pricingTabOfBusinessField,
+} from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -11,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { TabStrip } from "@/components/ui/tab-strip";
+import { useToast } from "@/components/ui/toast-provider";
 import { pricingInventorySummaryQueryOptions } from "@/features/business/api/pricing-rules";
 import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
@@ -36,6 +43,7 @@ import { SPACING } from "@/lib/constants/theme";
 
 export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = false }: PricingSettingsPageProps) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
   const businessDraft = useBusinessSettingsDraft();
   const isSaving = draft.isSaving || businessDraft.isSaving;
@@ -69,6 +77,20 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
     setShowsOnlyWarnings(onlyWarnings);
     setTab(nextTab);
   };
+  const save = async () => {
+    const isOrgFieldInvalid = draft.isDirty && (await draft.findInvalidField()) !== null;
+    const businessFieldPath =
+      !isOrgFieldInvalid && businessDraft.isDirty ? await businessDraft.findInvalidField() : null;
+    if (isOrgFieldInvalid || businessFieldPath !== null) {
+      openTab(businessFieldPath === null ? "market" : pricingTabOfBusinessField(businessFieldPath), false);
+      const message = t("settings.draft.fixHighlighted");
+      AccessibilityInfo.announceForAccessibility(message);
+      showToast({ message, tone: "destructive" });
+      return;
+    }
+    if (draft.isDirty) draft.save();
+    if (businessDraft.isDirty) businessDraft.save();
+  };
   return (
     <SettingsPage
       title={title}
@@ -83,10 +105,7 @@ export function PricingSettingsPage({ title, initialTab, opensPriceWarnings = fa
       isDirty={draft.isDirty || businessDraft.isDirty}
       isSaving={isSaving}
       saveError={draft.saveError || businessDraft.saveError}
-      onSave={() => {
-        if (draft.isDirty) draft.save();
-        if (businessDraft.isDirty) businessDraft.save();
-      }}
+      onSave={() => void save()}
       onDiscard={() => {
         draft.discard();
         businessDraft.discard();

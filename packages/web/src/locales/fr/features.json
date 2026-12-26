@@ -155,7 +155,7 @@
     "stations": {
       "title": "Plusieurs trieuses à la fois",
       "summary": "Pilotez plusieurs trieuses depuis un seul onglet du navigateur, chacune avec sa caméra et sa collection.",
-      "body": "Chaque trieuse a son onglet et continue de trier pendant que vous en regardez une autre. Tous les trieurs les montre toutes, avec la dernière carte et la caméra en direct. Sur un Pi auto-hébergé, une trieuse reste affichée tant que son scan est en cours ou en pause, et Arrêter dans son menu y met fin.",
+      "body": "Chaque trieuse a son onglet et continue de trier pendant que vous en regardez une autre. Tous les trieurs les montre toutes, avec la dernière carte et la caméra en direct. Sur un Pi auto-hébergé, une trieuse reste affichée tant que son scan est en cours ou en pause, et « Terminer le scan » dans son menu y met fin.",
       "steps": [
         "Ouvrez Trier et connectez votre première trieuse.",
         "Dans le menu du scanner, choisissez Connecter une autre trieuse en USB, Bluetooth ou Wi-Fi.",

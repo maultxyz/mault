@@ -70,6 +70,7 @@ export interface OutgoingTradeOfferDetailProps {
 }
 
 export interface TradeOfferProviderProps {
+  isActive: boolean;
   draftLinkToken: string | null;
   onOpenComposer: () => void;
   children: ReactNode;

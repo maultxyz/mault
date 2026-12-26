@@ -47,6 +47,7 @@ const StorageCardGridTile = memo(function StorageCardGridTile({
       isReviewed={entry.reviewed}
       isFoil={entry.isFoil}
       foilType={entry.foilType ?? undefined}
+      stamp={entry.stamp}
       condition={entry.condition}
       language={entry.language}
       marketplaceListings={canListOnMarketplaces ? entry.marketplaceListings : undefined}

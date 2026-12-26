@@ -24,7 +24,13 @@ import { PricingReviewWarnings } from "@/features/business/components/pricing-re
 import { PricingRulePanel } from "@/features/business/components/pricing-rule-panel";
 import { PricingSchedulePanel } from "@/features/business/components/pricing-schedule-panel";
 import { PricingWorkspaceRail } from "@/features/business/components/pricing-workspace-rail";
-import { pricingWorkspaceLocation, pricingWorkspacePath } from "@/features/business/lib/pricing-workspace";
+import { useFocusInvalidPricingField } from "@/features/business/api/use-focus-invalid-pricing-field";
+import {
+  pricingRuleIdOfInvalidField,
+  pricingViewOfInvalidField,
+  pricingWorkspaceLocation,
+  pricingWorkspacePath,
+} from "@/features/business/lib/pricing-workspace";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { PRICING_WORKSPACE_TESTER_VIEWS } from "@/lib/constants/business";
 import type {
@@ -74,16 +80,29 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
   const [unfinishedRuleId] = ruleDrafts.unfinishedValuesByRuleId.keys();
   const isDirty = drafts.isDirty || unfinishedRuleId != null;
 
-  const save = () => {
+  const { containerRef, setInvalidField } = useFocusInvalidPricingField(
+    (field) => pricingViewOfInvalidField(field) === view,
+  );
+
+  const save = async () => {
     if (unfinishedRuleId) {
       setFailedRuleId(unfinishedRuleId);
       navigate(pricingWorkspacePath("rule", unfinishedRuleId));
       return;
     }
     setFailedRuleId(null);
-    drafts.save();
+    const invalidField = await drafts.save();
+    if (!invalidField) return;
+    const invalidView = pricingViewOfInvalidField(invalidField);
+    const invalidRuleId = pricingRuleIdOfInvalidField(invalidField, ruleDrafts.rules);
+    setInvalidField(invalidField);
+    if (invalidRuleId) setFailedRuleId(invalidRuleId);
+    if (invalidView !== view || (invalidRuleId && invalidRuleId !== ruleId)) {
+      navigate(pricingWorkspacePath(invalidView, invalidRuleId));
+    }
   };
   const discard = () => {
+    setInvalidField(null);
     setFailedRuleId(null);
     drafts.discard();
     ruleDrafts.resetEdits();
@@ -147,7 +166,7 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
       >
         <PricingRepriceStatus preview={preview} isDirty={isDirty} />
       </PricingWorkspaceRail>
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3">
+      <div ref={containerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3">
         <div
           className={cn(
             "grid items-start gap-3",
@@ -172,7 +191,7 @@ export function PricingWorkspace({ drafts }: PricingDraftsProps) {
           )}
         </div>
       </div>
-      <SaveBar show={isDirty} isSaving={drafts.isSaving} onSave={save} onDiscard={discard} />
+      <SaveBar show={isDirty} isSaving={drafts.isSaving} onSave={() => void save()} onDiscard={discard} />
       <UnsavedChangesGuard isDirty={isDirty} onDiscard={discard} allowsSearchParamChanges />
     </div>
   );

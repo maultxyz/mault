@@ -89,6 +89,7 @@ export interface HotkeyCombo {
 export interface HotkeyDefinition {
   group: HotkeyGroup;
   keys: HotkeyCombo[];
+  alternativeKeys?: HotkeyCombo[];
   ignoredInTextFields?: boolean;
 }
 

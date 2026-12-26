@@ -24,7 +24,8 @@ import type { IntakeTransferDialogProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
-import { useEffect, useMemo } from "react";
+import { useOnOpen } from "@/hooks/use-on-open";
+import { useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -62,14 +63,14 @@ export function IntakeTransferDialog({
     mode: "onChange",
   });
 
-  useEffect(() => {
-    if (!open) return;
+  const firstTargetGuid = targets[0]?.guid;
+  useOnOpen(open, () =>
     form.reset({
-      targetCollectionGuid: targets[0]?.guid ?? INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
+      targetCollectionGuid: firstTargetGuid ?? INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
       newCollectionName: "",
       deleteSource: lot.ownsCollection,
-    });
-  }, [open, targets, lot.ownsCollection, form]);
+    }),
+  );
 
   const target = useWatch({ control: form.control, name: "targetCollectionGuid" });
   const isNew = target === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;

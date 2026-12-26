@@ -58,7 +58,7 @@
     "count": "{{count}} cartes pour cette session",
     "pause": "Pause",
     "resume": "Reprendre",
-    "stop": "Arrêter",
+    "stop": "Terminer le scan",
     "openScanner": "Ouvrir le scanner",
     "requestFailed": "Impossible de joindre le Pi. Vérifie la connexion et réessaie."
   },
@@ -1569,6 +1569,7 @@
     }
   },
   "emergencyStop": {
+    "label": "Arrêt d'urgence",
     "stop": "Arrêt",
     "stopTooltip": "Arrêt d'urgence : arrête immédiatement le chargeur, les volets et les poussoirs",
     "stoppedTitle": "Trieuse arrêtée",
