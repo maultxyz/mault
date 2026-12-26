@@ -1,20 +1,18 @@
 import { max, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardmarketPrices, cardmarketProducts } from "../db/schema";
+import { downloadCardmarketProducts, requestCardmarketFile } from "./cardmarket-catalog";
 import { cardmarketMatchName } from "./card-search/cardmarket-prices";
 import { adapterEntriesForGameKeys } from "./card-search/resolve";
-import { CARD_API_HEADERS } from "./constants/card-search";
 import {
   CARDMARKET_PRICE_UPSERT_BATCH_SIZE,
   CARDMARKET_PRODUCT_UPSERT_BATCH_SIZE,
 } from "./constants/sync";
-import { CARDMARKET_DOWNLOAD_TIMEOUT_MS } from "./constants/timing";
 import { CARDMARKET_CATALOG_URL } from "./constants/urls";
 import type {
   CardmarketPriceGuideEntry,
   CardmarketPriceGuideFile,
   CardmarketProduct,
-  CardmarketProductsFile,
   CardmarketSyncResult,
 } from "./interfaces/cardmarket";
 
@@ -22,22 +20,8 @@ function priceGuideUrl(gameId: number): string {
   return `${CARDMARKET_CATALOG_URL}/priceGuide/price_guide_${gameId}.json`;
 }
 
-function productListUrl(gameId: number): string {
-  return `${CARDMARKET_CATALOG_URL}/productList/products_singles_${gameId}.json`;
-}
-
-async function download(url: string, method = "GET"): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    headers: CARD_API_HEADERS,
-    signal: AbortSignal.timeout(CARDMARKET_DOWNLOAD_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`${method} ${url} failed: HTTP ${res.status}`);
-  return res;
-}
-
 async function lastModified(url: string): Promise<Date | null> {
-  const header = (await download(url, "HEAD")).headers.get("last-modified");
+  const header = (await requestCardmarketFile(url, { method: "HEAD" })).headers.get("last-modified");
   return header ? new Date(header) : null;
 }
 
@@ -185,16 +169,14 @@ export async function syncCardmarketPrices({
       let products = 0;
       if (matchesProducts) {
         log(`Game ${gameId}: downloading product list...`);
-        const list = (await (
-          await download(productListUrl(gameId))
-        ).json()) as CardmarketProductsFile;
-        await upsertProducts(gameId, list.products);
-        products = list.products.length;
+        const list = await downloadCardmarketProducts(gameId);
+        await upsertProducts(gameId, list);
+        products = list.length;
       }
 
       log(`Game ${gameId}: downloading price guide...`);
       const guide = (await (
-        await download(guideUrl)
+        await requestCardmarketFile(guideUrl)
       ).json()) as CardmarketPriceGuideFile;
       await upsertPrices(gameId, guide.priceGuides);
       result.changedGameIds.push(gameId);

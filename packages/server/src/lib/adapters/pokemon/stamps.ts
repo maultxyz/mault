@@ -1,29 +1,16 @@
 import {
   POKEMON_FIRST_EDITION_STAMP_KEY,
+  POKEMON_STANDARD_VARIANT_SIZE,
+  pokemonStampLabel,
+} from "@magic-vault/shared";
+import {
   POKEMON_FIRST_EDITION_SUBTYPES,
   POKEMON_FINISH_SUBTYPES,
   POKEMON_NON_FOIL_SUBTYPE,
   POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES,
-  POKEMON_STAMP_JOINER,
-  POKEMON_STAMP_LABELS,
-  POKEMON_STANDARD_VARIANT_SIZE,
 } from "../../constants/pokemon";
 import type { TcgplayerStampProduct } from "../../interfaces/card-search";
 import type { PokemonCardDetail, PokemonCardVariant } from "../../interfaces/pokemon";
-
-function stampKeyLabel(key: string): string {
-  return (
-    POKEMON_STAMP_LABELS[key] ??
-    key
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ")
-  );
-}
-
-export function pokemonStampLabel(stampKeys: string[]): string {
-  return stampKeys.map(stampKeyLabel).join(POKEMON_STAMP_JOINER);
-}
 
 function stampedVariants(raw: PokemonCardDetail): PokemonCardVariant[] {
   return (raw.variants_detailed ?? []).filter(

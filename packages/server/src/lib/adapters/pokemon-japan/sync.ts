@@ -1,4 +1,5 @@
 import {
+  POKEMON_JAPAN_CARDMARKET_GAME_ID,
   POKEMON_JAPAN_LANGUAGES,
   POKEMON_JAPAN_TCGPLAYER_CATEGORY_ID,
 } from "../../constants/card-search";
@@ -13,6 +14,7 @@ export const pokemonJapanSyncSource = createTcgtrackingCatalogSyncSource({
   defaultUrl: POKEMON_JAPAN_DEFAULT_URL,
   languages: POKEMON_JAPAN_LANGUAGES,
   categoryId: POKEMON_JAPAN_TCGPLAYER_CATEGORY_ID,
+  cardmarketGameIdForNameChecks: POKEMON_JAPAN_CARDMARKET_GAME_ID,
   cardName: pokemonJapanCardName,
   setCode: pokemonJapanSetCode,
 });
