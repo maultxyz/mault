@@ -24,6 +24,7 @@ export function BuildHero({ onPrintInstructions }: BuildHeroProps) {
       <div className="mt-6 flex flex-wrap gap-1.5">
         <Button
           size="marketing-lg"
+          className="max-w-full max-md:leading-tight max-md:whitespace-normal"
           nativeButton={false}
           render={
             <a

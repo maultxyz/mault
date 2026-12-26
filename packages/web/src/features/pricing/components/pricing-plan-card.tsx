@@ -1,3 +1,4 @@
+import { MARKETING_ITEM_TITLE_CLASS } from "@/lib/constants/marketing-pages";
 import { buttonVariants } from "@/components/ui/button";
 import { PlanBullets } from "@/features/pricing/components/plan-bullets";
 import type { PricingPlanCardProps } from "@/lib/interfaces/plan-pricing";
@@ -39,18 +40,18 @@ export function PricingPlanCard({
     >
       <div>
         <h3
-          className="font-heading text-lg font-semibold"
+          className={MARKETING_ITEM_TITLE_CLASS}
         >
           {t(`pricing.plans.${plan}.name`)}
         </h3>
-        <p className="mt-4 font-heading text-5xl font-semibold tracking-tight">
+        <p className="mt-3 font-heading text-4xl font-semibold tracking-tight">
           {isFree
             ? t("pricing.plans.free.price")
             : shownPrice
               ? formatPlanPrice(shownPrice, i18n.language)
               : "-"}
           {shownPrice && (
-            <span className="text-sm font-normal tracking-normal text-foreground/70">
+            <span className="ml-1 text-sm font-normal tracking-normal text-foreground/70">
               {t(isYearlyPrice ? "pricing.perYear" : "pricing.perMonth")}
             </span>
           )}
@@ -60,7 +61,7 @@ export function PricingPlanCard({
             {t("pricing.yearlySavings", { percent: yearlySavings })}
           </p>
         )}
-        <p className="mt-2 text-base text-foreground/75">
+        <p className="mt-2 text-sm text-foreground/75">
           {t(`pricing.plans.${plan}.description`)}
         </p>
       </div>
@@ -68,7 +69,6 @@ export function PricingPlanCard({
         settings={settings}
         maxConnectedSorters={maxConnectedSorters}
         unreleasedPlanKeys={unreleasedPlanKeys}
-        emphasized={emphasized}
         linksToComparison={linksToComparison}
       />
       <Link

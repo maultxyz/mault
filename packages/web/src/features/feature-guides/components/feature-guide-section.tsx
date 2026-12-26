@@ -15,7 +15,7 @@ export function FeatureGuideSection({ guide, availability }: FeatureGuideSection
     <article
       id={guide.key}
       aria-labelledby={`${guide.key}-title`}
-      className="flex scroll-mt-32 flex-col gap-4 border-t py-10 lg:scroll-mt-20"
+      className="flex scroll-mt-32 flex-col gap-3 border-t py-8 lg:scroll-mt-20"
     >
       <div className="group/anchor flex items-center gap-3">
         <IconBadge>
@@ -23,16 +23,16 @@ export function FeatureGuideSection({ guide, availability }: FeatureGuideSection
         </IconBadge>
         <h3
           id={`${guide.key}-title`}
-          className="min-w-0 font-heading text-2xl font-semibold tracking-tight text-balance"
+          className="min-w-0 font-heading text-xl font-semibold tracking-tight text-balance"
         >
           {copy.title}
         </h3>
         <AnchorLinkButton id={guide.key} />
       </div>
       {availability && <FeatureGuidePlans guide={guide} availability={availability} />}
-      <p className="max-w-lg text-base/relaxed">{copy.summary}</p>
-      <p className="max-w-md text-sm/relaxed text-foreground/70">{copy.body}</p>
-      <div className="flex max-w-2xl flex-col gap-3 rounded-card border bg-card p-4 md:p-5">
+      <p className="max-w-xl text-base/relaxed font-medium text-pretty">{copy.summary}</p>
+      <p className="max-w-xl text-sm/relaxed text-pretty text-foreground/75">{copy.body}</p>
+      <div className="mt-2 flex max-w-2xl flex-col gap-3 rounded-card border bg-card p-4 md:p-6">
         <h4 className="font-heading text-sm font-semibold">{t("howToUse")}</h4>
         <ol className="flex flex-col gap-2.5">
           {copy.steps.map((step, index) => (

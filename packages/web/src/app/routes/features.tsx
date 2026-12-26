@@ -14,7 +14,7 @@ import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/feature-guides";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type { FeatureGuidePlanAvailability } from "@/lib/interfaces/feature-guides";
-import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
+import { GUIDE_PAGE_GUTTER_CLASS, GUIDE_SECTION_TITLE_CLASS } from "@/lib/constants/guide";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -58,13 +58,12 @@ export default function FeatureGuidesPage() {
             <section
               key={group.key}
               aria-labelledby={`group-${group.key}`}
-              className="pt-10 first:pt-6 lg:first:pt-0"
+              className="pt-12 first:pt-8 md:pt-16 lg:first:pt-6"
             >
-              <div className="flex items-center gap-3 pb-2">
-                <group.icon aria-hidden className="size-5 text-primary" />
+              <div className="pb-6 md:pb-8">
                 <h2
                   id={`group-${group.key}`}
-                  className="font-heading text-sm font-medium text-primary"
+                  className={GUIDE_SECTION_TITLE_CLASS}
                 >
                   {t(`groups.${group.key}`)}
                 </h2>

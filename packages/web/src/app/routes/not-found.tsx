@@ -24,21 +24,18 @@ export default function NotFoundPage() {
   });
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="marketing-type relative isolate flex min-h-dvh flex-col bg-background text-foreground">
       {!SERVED_FROM_PI_BUNDLE && <PublicNav />}
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
         className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-5 px-4 py-16 text-center outline-none md:py-24"
       >
-        <p className="font-heading text-lg font-medium text-foreground/70 tabular-nums">
-          404
-        </p>
         <h1 className={MARKETING_HERO_TITLE_CLASS}>{t("notFound.title")}</h1>
-        <p className="max-w-md text-base/relaxed text-foreground/70">
+        <p className="max-w-md text-base/relaxed text-balance text-foreground/75">
           {t("notFound.description")}
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
           <Link to="/" className={cn(buttonVariants({ variant: "default", size: "marketing-lg" }))}>
             {t("backHome")}
             <IconArrowRight size={16} />

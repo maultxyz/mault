@@ -8,7 +8,6 @@ export interface MarketingPageProps {
 
 export interface MarketingHeroProps {
   title: ReactNode;
-  status?: ReactNode;
   description: string;
   note?: ReactNode;
   children: ReactNode;

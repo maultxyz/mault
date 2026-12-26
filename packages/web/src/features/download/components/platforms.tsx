@@ -37,7 +37,7 @@ export function DownloadPlatforms() {
                 )}
               </div>
               <div className="flex flex-1 flex-col gap-1">
-                <h3 className="mb-1 font-heading text-2xl font-semibold tracking-tight">
+                <h3 className="mb-1 font-heading text-xl font-semibold tracking-tight">
                   {t(`platforms.items.${download.platform}.name`)}
                 </h3>
                 <p className="text-base/relaxed text-foreground/75">

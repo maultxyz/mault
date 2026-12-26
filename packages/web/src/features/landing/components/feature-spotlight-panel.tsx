@@ -15,9 +15,9 @@ export function FeatureSpotlightPanel({ spotlight }: FeatureSpotlightPanelProps)
         layout === "wide" && "lg:col-span-2",
       )}
     >
-      <div className="flex max-w-2xl flex-col gap-2">
+      <div className="flex max-w-xl flex-col gap-2">
         <h3 className={MARKETING_PANEL_TITLE_CLASS}>{t(`features.items.${key}.title`)}</h3>
-        <p className="text-base/relaxed text-foreground/75">
+        <p className="text-base/relaxed text-pretty text-foreground/75">
           {isNew && <strong className="font-semibold text-foreground">{t("features.new")}. </strong>}
           {t(`features.items.${key}.description`)}
         </p>

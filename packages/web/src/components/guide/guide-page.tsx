@@ -15,7 +15,7 @@ export function GuidePage({
   useScrollToHash();
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground">
+    <div className="marketing-type relative isolate flex min-h-screen flex-col bg-background text-foreground">
       <PublicAnnouncementBanner />
       <PublicNav />
       <div className="mx-auto w-full max-w-7xl flex-1 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">

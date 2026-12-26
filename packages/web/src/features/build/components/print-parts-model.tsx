@@ -1,3 +1,4 @@
+import { GUIDE_SECTION_DESCRIPTION_CLASS } from "@/lib/constants/guide";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePrintPartEntries } from "@/features/build/api/use-print-part-entries";
 import { lazy, Suspense } from "react";
@@ -14,7 +15,7 @@ export function PrintPartsModel() {
 
   return (
     <div className="flex flex-col gap-3 pb-3">
-      <p className="max-w-md text-sm/relaxed text-foreground/70">
+      <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
         {t("printModel.description", { count: moduleCount })}
       </p>
       <Suspense

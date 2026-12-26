@@ -4,7 +4,6 @@
     "description": "Télécharge l'application de bureau Mault pour Windows et Linux. Le scan continue en arrière-plan, avec un aperçu flottant, des contrôles dans la barre des tâches et des notifications de bureau. Sous Windows, les scanners de documents sont détectés automatiquement."
   },
   "hero": {
-    "productName": "Application de bureau Mault",
     "title": "Continue à trier pendant que tu fais autre chose",
     "description": "L'application de bureau Mault, c'est l'application web complète dans sa propre fenêtre. Le scan continue quand elle est réduite ou cachée par d'autres applications, et un aperçu flottant garde la trieuse en vue. Sous Windows, branche un scanner de documents et Mault le détecte automatiquement.",
     "downloadFor": "Télécharger pour {{platform}}",

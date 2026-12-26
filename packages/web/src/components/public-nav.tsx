@@ -51,14 +51,14 @@ export function PublicNav() {
             aria-label={t("publicNav.discordAriaLabel")}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon-lg" }),
-              "hidden md:inline-flex",
+              "hidden lg:inline-flex",
             )}
           >
             <IconBrandDiscord size={18} />
           </a>
           <ThemeToggle />
           <span
-            className="mx-1 hidden h-4 w-px bg-border md:block"
+            className="mx-1 hidden h-4 w-px bg-border lg:block"
             aria-hidden
           />
           {isSignedIn ? (
@@ -66,7 +66,7 @@ export function PublicNav() {
               to="/app"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "hidden md:inline-flex",
+                "hidden lg:inline-flex",
               )}
             >
               {t("publicNav.openApp")}
@@ -77,7 +77,7 @@ export function PublicNav() {
                 to="/auth/sign-in"
                 className={cn(
                   buttonVariants({ variant: "secondary", size: "lg" }),
-                  "hidden md:inline-flex",
+                  "hidden lg:inline-flex",
                 )}
               >
                 {t("publicNav.signIn")}
@@ -86,7 +86,7 @@ export function PublicNav() {
                 to="/auth/sign-up"
                 className={cn(
                   buttonVariants({ variant: "default", size: "lg" }),
-                  "hidden md:inline-flex",
+                  "hidden lg:inline-flex",
                 )}
               >
                 {t("publicNav.getStarted")}
@@ -99,7 +99,7 @@ export function PublicNav() {
               <button
                 type="button"
                 aria-label={t("publicNav.menuAriaLabel")}
-                className="grid size-9 shrink-0 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-foreground/6 hover:text-foreground md:hidden"
+                className="grid size-9 shrink-0 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-foreground/6 hover:text-foreground lg:hidden"
               >
                 <IconMenu2 size={20} />
               </button>

@@ -4,7 +4,6 @@
     "description": "Download the Mault desktop app for Windows and Linux. Scanning keeps running in the background, with a floating preview, taskbar controls and desktop notifications. On Windows, document scanners are detected automatically."
   },
   "hero": {
-    "productName": "Mault Desktop App",
     "title": "Keep sorting while you do something else",
     "description": "The Mault desktop app is the full web app in its own window. Scanning keeps running when it is minimized or behind other apps, and a floating preview keeps the sorter in view. On Windows, plug in a document scanner and Mault finds it automatically.",
     "downloadFor": "Download for {{platform}}",

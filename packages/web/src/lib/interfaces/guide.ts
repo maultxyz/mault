@@ -122,15 +122,13 @@ export interface GuideHeroProps {
 
 export interface GuideSectionHeaderProps {
   id: string;
-  step: string;
-  eyebrow: string;
+  step: number;
   heading: string;
   aside?: ReactNode;
   children?: ReactNode;
 }
 
 export interface GuideSetupStepProps {
-  step: number;
   label: string;
   hint?: ReactNode;
   children: ReactNode;

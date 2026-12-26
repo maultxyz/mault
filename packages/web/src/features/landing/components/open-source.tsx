@@ -2,6 +2,7 @@ import { MarketingSectionHeader } from "@/components/marketing-section-header";
 import { DISCORD_URL, MODEL_URL, REPO_URL } from "@/lib/constants/links";
 import {
   MARKETING_CONTAINER_CLASS,
+  MARKETING_ITEM_TITLE_CLASS,
   MARKETING_PAGE_PATHS,
   MARKETING_WIDE_PANEL_CLASS,
 } from "@/lib/constants/marketing-pages";
@@ -23,16 +24,16 @@ export function LandingOpenSource() {
           heading={t("openSource.heading")}
           subtitle={t("openSource.subtitle")}
         />
-        <div className="mt-10 grid overflow-hidden rounded-2xl border bg-black text-base/relaxed max-md:divide-y md:mt-16 md:grid-cols-3 md:divide-x">
+        <div className="mt-10 grid overflow-hidden rounded-2xl border bg-black text-base/relaxed max-md:divide-y md:mt-10 md:grid-cols-3 md:divide-x">
           <div className="flex flex-col items-start gap-2 p-6 md:p-8">
-            <h3 className="font-mono text-sm font-semibold tracking-wide uppercase">{t("openSource.sourceCode.title")}</h3>
+            <h3 className={MARKETING_ITEM_TITLE_CLASS}>{t("openSource.sourceCode.title")}</h3>
             <p className="text-foreground/75">{t("openSource.sourceCode.description")}</p>
             <a href={REPO_URL} target="_blank" rel="noreferrer" className={linkClassName}>
               {t("openSource.sourceCode.cta")}
             </a>
           </div>
           <div className="flex flex-col items-start gap-2 p-6 md:p-8">
-            <h3 className="font-mono text-sm font-semibold tracking-wide uppercase">{t("openSource.printableSorter.title")}</h3>
+            <h3 className={MARKETING_ITEM_TITLE_CLASS}>{t("openSource.printableSorter.title")}</h3>
             <p className="text-foreground/75">{t("openSource.printableSorter.description")}</p>
             <p className="flex flex-wrap gap-x-5 gap-y-1">
               <a href={MODEL_URL} target="_blank" rel="noreferrer" className={linkClassName}>
@@ -44,7 +45,7 @@ export function LandingOpenSource() {
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 p-6 md:p-8">
-            <h3 className="font-mono text-sm font-semibold tracking-wide uppercase">{t("openSource.community.title")}</h3>
+            <h3 className={MARKETING_ITEM_TITLE_CLASS}>{t("openSource.community.title")}</h3>
             <p className="text-foreground/75">{t("openSource.community.description")}</p>
             <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={linkClassName}>
               {t("openSource.community.cta")}

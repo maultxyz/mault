@@ -103,13 +103,15 @@ export function BuildStepRow({
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-2"
+                    className="mt-2 max-w-full"
                     onClick={() => onWatchChapter(videoChapter)}
                   >
                     <IconPlayerPlay />
-                    {t("assembly.watchChapter", {
-                      chapter: t(`assembly.videoChapters.${videoChapter.key}`),
-                    })}
+                    <span className="min-w-0 truncate">
+                      {t("assembly.watchChapter", {
+                        chapter: t(`assembly.videoChapters.${videoChapter.key}`),
+                      })}
+                    </span>
                     <span className="font-mono text-foreground/70">
                       {formatVideoTimestamp(videoChapter.startSeconds)}
                     </span>

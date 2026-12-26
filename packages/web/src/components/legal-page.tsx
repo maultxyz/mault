@@ -1,6 +1,7 @@
 import {
   MARKETING_CONTAINER_CLASS,
   MARKETING_HERO_TITLE_CLASS,
+  MARKETING_PANEL_TITLE_CLASS,
 } from "@/lib/constants/marketing-pages";
 import { cn } from "@/lib/utils";
 import { MarketingPage } from "@/components/marketing-page";
@@ -32,7 +33,7 @@ export function LegalPage({ page }: { page: "privacy" | "terms" }) {
 
   return (
     <MarketingPage>
-      <div className={cn(MARKETING_CONTAINER_CLASS, "pt-12 pb-16 md:pt-24 md:pb-24")}>
+      <div className={cn(MARKETING_CONTAINER_CLASS, "pt-14 pb-16 md:pt-24 md:pb-24")}>
         <div className="max-w-3xl">
           <h1 className={MARKETING_HERO_TITLE_CLASS}>
             {t(`${page}.title`)}
@@ -40,17 +41,17 @@ export function LegalPage({ page }: { page: "privacy" | "terms" }) {
           <p className="mt-4 text-base text-foreground/70">
             {t("effectiveDateLabel", { date: updatedDate })}
           </p>
-          <div className="mt-8 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
+          <div className="mt-8 flex max-w-xl flex-col gap-4 text-base/relaxed text-pretty text-foreground/75">
             {intro.map((paragraph, i) => (
               <p key={i}>{withContactEmail(paragraph)}</p>
             ))}
           </div>
           {sections.map((section) => (
-            <section key={section.heading} className="mt-10">
-              <h2 className="font-heading text-2xl font-semibold tracking-tight">
+            <section key={section.heading} className="mt-12">
+              <h2 className={MARKETING_PANEL_TITLE_CLASS}>
                 {section.heading}
               </h2>
-              <div className="mt-3 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
+              <div className="mt-4 flex max-w-xl flex-col gap-4 text-base/relaxed text-pretty text-foreground/75">
                 {section.body.map((paragraph, i) => (
                   <p key={i}>{withContactEmail(paragraph)}</p>
                 ))}

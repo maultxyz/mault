@@ -125,7 +125,7 @@ describe("Pi/Linux self-host guide", () => {
     expect(radio("Neon")).toHaveAttribute("aria-checked", "true");
     expect(new URLSearchParams(window.location.search).has("auth")).toBe(false);
     expect(
-      screen.getByRole("heading", { name: "Set up Neon" }),
+      screen.getByRole("heading", { name: /Set up Neon$/ }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: en.sections.piInstall.title }),
@@ -268,7 +268,7 @@ describe("Pi/Linux self-host guide", () => {
     fireEvent.click(radio("Built-in"));
     expect(new URLSearchParams(window.location.search).get("auth")).toBe("local");
     expect(
-      screen.queryByRole("heading", { name: "Set up Neon" }),
+      screen.queryByRole("heading", { name: /Set up Neon$/ }),
     ).not.toBeInTheDocument();
   });
 });

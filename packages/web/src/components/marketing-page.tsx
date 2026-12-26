@@ -8,7 +8,7 @@ export function MarketingPage({ banner, belowNav, children }: MarketingPageProps
   usePublicPageRootClass();
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
+    <div className="marketing-type relative isolate flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       {banner}
       <PublicNav />
       {belowNav}

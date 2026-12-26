@@ -17,7 +17,7 @@ export function DiscordBotHero() {
       title={t("hero.title")}
       description={t("hero.description")}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <AddBotButton />
         <Link
           to={isSignedIn ? SETTINGS_PATHS.notifications : "/auth/sign-up"}

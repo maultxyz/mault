@@ -44,7 +44,6 @@ import { recentStorageLocationsQueryOptions } from "@/features/storage/api/stora
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {

@@ -7,7 +7,7 @@ function LandingStatRow({ stats }: LandingStatRowProps) {
     <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
       {stats.map((stat) => (
         <div key={stat.key} className="flex flex-col-reverse justify-end gap-1">
-          <dt className="text-base text-foreground/75">{stat.label}</dt>
+          <dt className="text-sm text-foreground/75">{stat.label}</dt>
           <dd className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
             {stat.value}
           </dd>

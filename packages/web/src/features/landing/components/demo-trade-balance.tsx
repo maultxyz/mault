@@ -60,7 +60,7 @@ export function DemoTradeBalance() {
       </div>
       <p
         role="status"
-        className="border-t pt-4 font-heading text-2xl font-semibold tracking-tight text-balance"
+        className="border-t pt-4 font-heading text-xl font-semibold tracking-tight text-balance"
       >
         {verdict}
       </p>

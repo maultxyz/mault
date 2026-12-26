@@ -4,7 +4,6 @@
     "description": "Lade die Mault-Desktop-App für Windows und Linux herunter. Das Scannen läuft im Hintergrund weiter, mit schwebender Vorschau, Taskleisten-Steuerung und Desktop-Benachrichtigungen. Unter Windows werden Dokumentenscanner automatisch erkannt."
   },
   "hero": {
-    "productName": "Mault Desktop-App",
     "title": "Sortier weiter, während du etwas anderes machst",
     "description": "Die Mault-Desktop-App ist die vollständige Web-App in einem eigenen Fenster. Das Scannen läuft weiter, wenn sie minimiert oder von anderen Apps verdeckt ist, und eine schwebende Vorschau behält den Sortierer im Blick. Unter Windows schließt du einen Dokumentenscanner an, und Mault findet ihn automatisch.",
     "downloadFor": "Für {{platform}} herunterladen",

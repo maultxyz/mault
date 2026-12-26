@@ -12,7 +12,7 @@ export function LandingCta() {
     <section
       className={cn(
         MARKETING_CONTAINER_CLASS,
-        "flex flex-col items-center gap-6 pt-10 pb-20 md:pt-16 md:pb-32",
+        "flex flex-col items-center gap-8 pt-6 pb-20 md:pt-10 md:pb-28",
       )}
     >
       <MarketingSectionHeader heading={t("cta.heading")} subtitle={t("cta.subtitle")} />

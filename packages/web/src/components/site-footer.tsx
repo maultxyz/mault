@@ -17,7 +17,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t text-sm text-foreground/75">
-      <div className={cn(MARKETING_CONTAINER_CLASS, "flex flex-col gap-6 py-8")}>
+      <div className={cn(MARKETING_CONTAINER_CLASS, "flex flex-col gap-6 py-10")}>
         <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
           <BrandMark className="text-foreground" />
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -56,7 +56,7 @@ export function SiteFooter() {
             {t("footer.copyright", { year })} · v{__APP_VERSION__}
           </p>
         </div>
-        <CardRightsNotice className="text-sm" />
+        <CardRightsNotice />
       </div>
     </footer>
   );

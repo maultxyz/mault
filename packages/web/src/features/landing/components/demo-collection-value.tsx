@@ -41,7 +41,7 @@ export function DemoCollectionValue() {
         <p className="text-sm text-foreground/75">
           {t("features.demo.collectionValue")}, {dayText}
         </p>
-        <p className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
+        <p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
           {formatDemoPrice(value, i18n.language)}
         </p>
         <p className="text-base text-foreground/75 tabular-nums">

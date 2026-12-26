@@ -66,7 +66,7 @@ export function DemoDeckLookup() {
         <div className="flex min-w-0 flex-col justify-between gap-5">
           <p
             role="status"
-            className="font-heading text-2xl font-semibold tracking-tight text-balance md:text-3xl"
+            className="font-heading text-xl font-semibold tracking-tight text-balance md:text-2xl"
           >
             {ownedCards.length === deck.cards.length
               ? t("features.demo.allOwned")

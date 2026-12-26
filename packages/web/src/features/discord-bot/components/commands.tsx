@@ -17,7 +17,7 @@ export function DiscordBotCommands() {
             <code className="font-mono text-base font-medium text-primary">
               {t(`commands.items.${key}.usage`)}
             </code>
-            <p className="text-base/relaxed text-foreground/75">
+            <p className="max-w-xl text-base/relaxed text-pretty text-foreground/75">
               {t(`commands.items.${key}.description`)}
             </p>
           </li>

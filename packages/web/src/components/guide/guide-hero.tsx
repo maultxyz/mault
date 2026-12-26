@@ -9,12 +9,12 @@ export function GuideHero({
   children,
 }: GuideHeroProps) {
   return (
-    <section className={cn(GUIDE_PAGE_GUTTER_CLASS, "pt-12 pb-4 md:pt-16")}>
+    <section className={cn(GUIDE_PAGE_GUTTER_CLASS, "pt-12 pb-4 md:pt-14")}>
       <h1 className={cn(MARKETING_HERO_TITLE_CLASS, "max-w-4xl")}>
         {title}
       </h1>
       {description && (
-        <p className="mt-5 max-w-2xl text-lg/relaxed text-foreground/75 md:text-xl/relaxed">
+        <p className="mt-4 max-w-2xl text-base/relaxed text-pretty text-foreground/75 md:text-lg/relaxed">
           {description}
         </p>
       )}

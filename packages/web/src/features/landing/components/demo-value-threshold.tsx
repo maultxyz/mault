@@ -26,7 +26,7 @@ export function DemoValueThreshold() {
           <span id={labelId} className="text-base font-medium">
             {t("features.demo.thresholdLabel")}
           </span>
-          <span className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
+          <span className="font-heading text-xl font-semibold tracking-tight tabular-nums">
             {thresholdText}
           </span>
         </div>

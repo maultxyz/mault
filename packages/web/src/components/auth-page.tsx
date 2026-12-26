@@ -15,7 +15,7 @@ export function AuthPage({ children }: AuthPageProps) {
     !SERVED_FROM_PI_BUNDLE && !MARKETING_PAGES_HIDDEN && !isDesktopApp;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="marketing-type flex min-h-dvh flex-col bg-background text-foreground">
       {showsWebsiteNavigation && <PublicNav />}
       <main
         id={MAIN_CONTENT_ID}

@@ -17,7 +17,10 @@ import { Button } from "@/components/ui/button";
 import { IconExternalLink, IconPackage, IconPlug, IconRefresh } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
+import {
+  GUIDE_SECTION_CLASS,
+  GUIDE_SECTION_DESCRIPTION_CLASS,
+} from "@/lib/constants/guide";
 
 export function BuildBom() {
   const { t } = useTranslation("build");
@@ -50,11 +53,10 @@ export function BuildBom() {
     <section id="parts" className={GUIDE_SECTION_CLASS}>
       <GuideSectionHeader
         id="parts"
-        step="02"
-        eyebrow={t("hero.nav.parts")}
+        step={2}
         heading={t("bom.heading")}
       >
-        <p className="max-w-md text-sm/relaxed text-foreground/70">
+        <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
           {t("bom.description", {
             modules: moduleCount,
             irSensors: moduleCount + 1,
@@ -142,7 +144,7 @@ export function BuildBom() {
                   toggle={toggle}
                 />
               ))}
-              <p className="max-w-md text-sm/relaxed text-foreground/70">
+              <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
                 {t("bom.affiliateDisclaimer")}
               </p>
             </div>

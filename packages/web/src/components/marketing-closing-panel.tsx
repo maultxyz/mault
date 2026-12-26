@@ -18,7 +18,7 @@ export function MarketingClosingPanel({ heading, subtitle, children }: Marketing
         )}
       >
         <MarketingSectionHeader heading={heading} subtitle={subtitle} />
-        <div className="flex flex-wrap justify-center gap-2">{children}</div>
+        <div className="flex flex-wrap justify-center gap-1.5">{children}</div>
       </div>
     </section>
   );

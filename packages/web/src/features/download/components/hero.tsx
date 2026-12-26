@@ -1,7 +1,7 @@
 import { MarketingHero } from "@/components/marketing-hero";
 import { DownloadButtons } from "@/features/download/components/download-buttons";
 import { useClientValue } from "@/hooks/use-client-value";
-import { IconDeviceDesktop, IconDeviceDesktopCheck } from "@tabler/icons-react";
+import { IconDeviceDesktopCheck } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function DownloadHero() {
@@ -10,12 +10,6 @@ export function DownloadHero() {
 
   return (
     <MarketingHero
-      status={
-        <p className="flex items-center gap-2 text-base font-semibold">
-          <IconDeviceDesktop aria-hidden className="size-5" />
-          {t("hero.productName")}
-        </p>
-      }
       title={t("hero.title")}
       description={t("hero.description")}
       note={isDesktopApp ? undefined : t("hero.note")}
@@ -26,7 +20,7 @@ export function DownloadHero() {
           {t("hero.alreadyInstalled")}
         </p>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <DownloadButtons />
         </div>
       )}

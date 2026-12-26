@@ -4,7 +4,10 @@ import { MARKETING_INLINE_CODE_CLASS } from "@/lib/constants/marketing-pages";
 import { SELF_HOST_COMMANDS_ANCHOR } from "@/lib/constants/self-host";
 import type { SelfHostCommandReferenceProps } from "@/lib/interfaces/self-host";
 import { Trans, useTranslation } from "react-i18next";
-import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
+import {
+  GUIDE_SECTION_CLASS,
+  GUIDE_SECTION_DESCRIPTION_CLASS,
+} from "@/lib/constants/guide";
 
 export function SelfHostCommandReference({
   groups,
@@ -21,10 +24,9 @@ export function SelfHostCommandReference({
       <GuideSectionHeader
         id={SELF_HOST_COMMANDS_ANCHOR}
         step={step}
-        eyebrow={t("commands.label")}
         heading={t(`commands.${copyKey}.title`)}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
           <Trans
             t={t}
             i18nKey={`commands.${copyKey}.description`}
@@ -38,7 +40,7 @@ export function SelfHostCommandReference({
       <div className="mt-6 flex flex-col gap-8">
         {groups.map((group) => (
           <div key={group.key} className="flex flex-col gap-3">
-            <h3 className="font-heading text-lg font-semibold">
+            <h3 className="font-heading text-lg font-semibold tracking-tight">
               {t(`commands.groups.${group.key}.title`)}
             </h3>
             <dl className="divide-y overflow-hidden rounded-lg border bg-card">

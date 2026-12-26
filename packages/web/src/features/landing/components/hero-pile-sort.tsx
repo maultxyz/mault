@@ -151,7 +151,7 @@ export function HeroPileSort() {
             <dt className="text-sm text-foreground/75">
               {t("hero.valueFound", { count: sortedCount })}
             </dt>
-            <dd className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
+            <dd className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
               {formatDemoPrice(valueFound, i18n.language)}
             </dd>
           </div>

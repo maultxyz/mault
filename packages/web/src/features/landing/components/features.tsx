@@ -22,13 +22,13 @@ export function LandingFeatures() {
     >
       <LandingFeatureWall />
 
-      <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border bg-border md:mt-20 lg:grid-cols-2">
+      <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border bg-border md:mt-18 lg:grid-cols-2">
         {LANDING_FEATURE_SPOTLIGHTS.map((spotlight) => (
           <FeatureSpotlightPanel key={spotlight.key} spotlight={spotlight} />
         ))}
       </div>
 
-      <p className="mt-6 text-center text-base text-foreground/75">
+      <p className="mx-auto mt-8 max-w-3xl text-center text-base/relaxed text-balance text-foreground/75">
         <strong className="font-semibold text-foreground">{t("features.stores.title")}</strong>{" "}
         {t("features.stores.description")}{" "}
         <Link
@@ -39,10 +39,10 @@ export function LandingFeatures() {
         </Link>
       </p>
 
-      <div className="mx-auto mt-14 flex max-w-2xl flex-col items-center gap-3 text-center md:mt-20">
+      <div className="mx-auto mt-14 flex max-w-xl flex-col items-center gap-3 text-center md:mt-20">
         <h3 className={MARKETING_PANEL_TITLE_CLASS}>{t("features.more.heading")}</h3>
-        <p className="text-base/relaxed text-foreground/75">{t("features.more.description")}</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+        <p className="text-base/relaxed text-pretty text-foreground/75">{t("features.more.description")}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
           <Link
             to="/auth/sign-up"
             className={cn(buttonVariants({ variant: "default", size: "marketing-lg" }))}

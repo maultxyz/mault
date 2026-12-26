@@ -1,3 +1,4 @@
+import { MARKETING_ITEM_TITLE_CLASS } from "@/lib/constants/marketing-pages";
 import type { MarketingItemListProps } from "@/lib/interfaces/marketing-page";
 import { cn } from "@/lib/utils";
 
@@ -11,8 +12,8 @@ export function MarketingItemList({ items }: MarketingItemListProps) {
     >
       {items.map((item) => (
         <li key={item.title} className="bg-background p-6 md:p-8">
-          <h3 className="font-heading text-lg font-semibold tracking-tight">{item.title}</h3>
-          <p className="mt-2 text-base/relaxed text-foreground/75">{item.description}</p>
+          <h3 className={MARKETING_ITEM_TITLE_CLASS}>{item.title}</h3>
+          <p className="mt-2 max-w-xl text-base/relaxed text-pretty text-foreground/75">{item.description}</p>
         </li>
       ))}
     </ul>

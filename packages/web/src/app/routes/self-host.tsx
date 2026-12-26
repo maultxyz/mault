@@ -81,7 +81,7 @@ export default function SelfHostPage() {
         <SelfHostGuideSection
           key={section.key}
           section={section}
-          step={String(index + 2).padStart(2, "0")}
+          step={index + 2}
           checked={checked}
           toggle={toggle}
           stepNumbers={stepNumbers}
@@ -112,7 +112,7 @@ export default function SelfHostPage() {
         <SelfHostCommandReference
           groups={commandGroups}
           copyKey={isBoardHost ? "board" : "cli"}
-          step={String(sections.length + 2).padStart(2, "0")}
+          step={sections.length + 2}
         />
       )}
     </GuidePage>

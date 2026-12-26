@@ -417,6 +417,15 @@ code {
   }
 }
 
+@media (width >= 48rem) {
+  .marketing-type {
+    --text-base: 0.9375rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg: 1.0625rem;
+    --text-lg--line-height: 1.5rem;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

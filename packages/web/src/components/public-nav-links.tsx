@@ -102,7 +102,7 @@ export function DesktopPublicNavLinks() {
   return (
     <NavigationMenu
       aria-label={t("publicNav.pagesAria")}
-      className="hidden md:flex"
+      className="hidden lg:flex"
     >
       <NavigationMenuList className="gap-1">
         {PUBLIC_NAV_VISIBLE_ENTRIES.map((entry) => (

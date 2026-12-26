@@ -17,11 +17,11 @@ export function DownloadInstall() {
             key={download.platform}
             className="flex flex-col gap-3 bg-background p-6 md:p-8"
           >
-            <h3 className="flex items-center gap-3 font-heading text-lg font-semibold">
+            <h3 className="flex items-center gap-3 font-heading text-lg font-semibold tracking-tight">
               <download.icon aria-hidden className="size-5 text-primary" />
               {t(`install.items.${download.platform}.title`)}
             </h3>
-            <p className="max-w-2xl text-base/relaxed text-foreground/75">
+            <p className="max-w-xl text-base/relaxed text-pretty text-foreground/75">
               {t(`install.items.${download.platform}.body`)}
             </p>
           </li>

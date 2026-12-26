@@ -10,7 +10,7 @@ export function PricingHero() {
 
   return (
     <MarketingHero title={t("hero.title")} description={t("hero.description")}>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <Link
           to="/auth/sign-up"
           className={cn(buttonVariants({ variant: "default", size: "marketing-lg" }))}
