@@ -1,4 +1,4 @@
-import type { CsvExportTemplate, ExportableCard, FieldMeta, OrgPricing } from "@magic-vault/shared";
+import type { CsvExportTemplate, ExportableCard, FieldMeta, OrgPricing, UnmatchedExportCard } from "@magic-vault/shared";
 
 export interface CardExportGame {
   key: string;
@@ -10,6 +10,7 @@ export interface CardExportInput {
   format: string;
   customTemplate: CsvExportTemplate | null;
   combineDuplicates: boolean;
+  includesUnmatchedCards?: boolean;
   cards: ExportableCard[];
   gameKeys: (string | null)[];
   game: CardExportGame | null;
@@ -19,5 +20,5 @@ export interface CardExportInput {
 }
 
 export type CardExportResult =
-  | { success: true; csv: string; filename: string }
+  | { success: true; csv: string; filename: string; unmatchedCards?: UnmatchedExportCard[] }
   | { success: false; message: string };

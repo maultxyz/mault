@@ -6,7 +6,7 @@ import {
   SHOP_CATALOG_ISSUER,
   STORAGE_SHARE_LINK_ISSUER,
 } from "../src/lib/constants/auth";
-import { scansForShareLink, withoutPrices, withoutScans } from "../src/lib/share-link-pricing";
+import { scansForShareLink, statsForShareLink, withoutPrices, withoutScans } from "../src/lib/share-link-pricing";
 import {
   signRevocableShareToken,
   signShareToken,
@@ -285,6 +285,60 @@ test("a share token hides scanned photos only when signed without them", async (
   const shown = await sign(true);
   assert.equal("scans" in jose.decodeJwt(shown), false);
   assert.equal((await verifyShareToken(MONITOR_LINK_ISSUER, shown))?.showsScans, true);
+});
+
+test("a share token hides stats only when signed without them", async () => {
+  const sign = (showsStats?: boolean) =>
+    signShareToken({
+      issuer: MONITOR_LINK_ISSUER,
+      subjectGuid: "collection-guid",
+      orgId: "org-1",
+      version: 0,
+      linkGuid: "link-guid",
+      issuedAt: new Date(),
+      expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
+      showsPrices: true,
+      showsScans: true,
+      showsStats,
+      purpose: "view",
+    });
+  const hidden = await verifyShareToken(MONITOR_LINK_ISSUER, await sign(false));
+  assert.equal(hidden?.showsStats, false);
+  assert.equal(hidden?.showsPrices, true);
+  for (const showsStats of [true, undefined]) {
+    const token = await sign(showsStats);
+    assert.equal("stats" in jose.decodeJwt(token), false);
+    assert.equal((await verifyShareToken(MONITOR_LINK_ISSUER, token))?.showsStats, true);
+  }
+});
+
+test("hiding stats keeps only the card count", () => {
+  const stats = {
+    totalCount: 12,
+    uniqueCount: 9,
+    totalValue: 340,
+    priceableCount: 11,
+    mostValuable: { name: "Black Lotus", price: 300 },
+    sets: [{ code: "lea", name: "Alpha", count: 12, value: 340 }],
+    rarities: [{ key: "rare", count: 12 }],
+    colors: [{ key: "C", count: 12 }],
+    foilTypes: [{ key: "foil", count: 1 }],
+    foilCount: 1,
+  };
+  const summary = { all: stats, filtered: stats };
+  const onlyCount = {
+    totalCount: 12,
+    uniqueCount: 0,
+    totalValue: 0,
+    priceableCount: 0,
+    mostValuable: null,
+    sets: [],
+    rarities: [],
+    colors: [],
+    foilTypes: [],
+  };
+  assert.deepEqual(statsForShareLink(summary, false), { all: onlyCount, filtered: onlyCount });
+  assert.equal(statsForShareLink(summary, true), summary);
 });
 
 test("hiding scans strips every scanned photo field and keeps the card", () => {

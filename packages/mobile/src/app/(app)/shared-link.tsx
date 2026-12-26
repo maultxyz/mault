@@ -19,7 +19,9 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { SearchInput } from "@/components/ui/search-input";
+import { SelectField } from "@/components/ui/select-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { publicShareLinkQueryOptions } from "@/features/share-links/api/public-share-links";
 import { shortLinkQueryOptions } from "@/features/share-links/api/short-links";
@@ -89,17 +91,17 @@ export default function SharedLinkScreen() {
   const [filters, setFilters] = useState<PublicCardFilters>(EMPTY_PUBLIC_CARD_FILTERS);
   const [requestedGameKey, setRequestedGameKey] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const { data: games = [] } = useQuery({
+  const [pickingGame, setPickingGame] = useState(false);
+  const gamesQuery = useQuery({
     ...tradeLinkGamesQueryOptions(link ?? placeholderLink),
     enabled: isViewLink && link?.kind === "storage",
   });
-  const gameKey = games.some((game) => game.key === requestedGameKey) ? requestedGameKey : null;
-  const showsAllGames = games.length > 1 && gameKey === null;
-  const gameNamesByKey = new Map(games.map((game) => [game.key, game.name]));
-  const appliedFilters = showsAllGames ? withoutGameSpecificFilters(filters) : filters;
+  const games = gamesQuery.data ?? [];
+  const shownGame = games.find((game) => game.key === requestedGameKey) ?? games[0];
+  const gameKey = shownGame?.key ?? null;
   const cards = useInfiniteQuery({
-    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters: appliedFilters, gameKey }),
-    enabled: !!link && isViewLink,
+    ...tradeLinkCardsQueryOptions(link ?? placeholderLink, debouncedSearch, { sort, filters, gameKey }),
+    enabled: !!link && isViewLink && !gamesQuery.isLoading,
   });
   const facets = useQuery({ ...tradeLinkFacetsQueryOptions(link ?? placeholderLink, gameKey), enabled: !!link && isViewLink && filtersOpen });
   const entries = cards.data?.pages.flatMap((page) => page.cards) ?? [];
@@ -202,13 +204,21 @@ export default function SharedLinkScreen() {
 
   return (
     <Screen header={header} onRefresh={() => Promise.all([info.refetch(), cards.refetch()])}>
+      {games.length > 1 ? (
+        <SelectField
+          accessibilityLabel={t("sharedLink.filters.game")}
+          value={shownGame?.name ?? null}
+          placeholder={t("sharedLink.filters.game")}
+          onPress={() => setPickingGame(true)}
+        />
+      ) : null}
       <SearchInput
         value={search}
         onChangeText={setSearch}
         placeholder={t("sharedLink.search")}
         accessibilityLabel={t("sharedLink.search")}
       />
-      {cards.isLoading ? (
+      {cards.isPending ? (
         loadingCards
       ) : cards.isError ? (
         <QueryErrorState
@@ -226,7 +236,6 @@ export default function SharedLinkScreen() {
               key={card.scanId}
               name={card.card.name}
               subtitle={[
-                showsAllGames && card.gameKey ? gameNamesByKey.get(card.gameKey) : null,
                 card.card.setName,
                 card.condition,
                 card.isFoil ? (card.foilType ?? t("trade.foil")) : null,
@@ -248,19 +257,30 @@ export default function SharedLinkScreen() {
       ) : null}
       <SharedLinkFilterSheet
         visible={filtersOpen}
-        games={games}
         gameKey={gameKey}
-        onGameKeyChange={(nextGameKey) => {
-          setRequestedGameKey(nextGameKey);
-          setFilters(withoutGameSpecificFilters(filters));
-        }}
         facets={facets.data}
         showsPrices={!!info.data?.showsPrices}
         sort={sort}
-        filters={appliedFilters}
+        filters={filters}
         onSortChange={setSort}
         onFiltersChange={setFilters}
         onClose={() => setFiltersOpen(false)}
+      />
+      <OptionSheet
+        visible={pickingGame}
+        title={t("sharedLink.filters.game")}
+        options={games.map((game) => ({
+          value: game.key,
+          label: game.name,
+          badge: String(game.cardCount),
+        }))}
+        selected={gameKey ? [gameKey] : []}
+        onSelect={(nextGameKey) => {
+          setRequestedGameKey(nextGameKey);
+          setFilters(withoutGameSpecificFilters(filters));
+          setPickingGame(false);
+        }}
+        onClose={() => setPickingGame(false)}
       />
     </Screen>
   );

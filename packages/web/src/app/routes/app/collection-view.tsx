@@ -12,6 +12,7 @@ import {
 import { useCollections } from "@/features/collections/api/use-collections";
 import { ViewedCollectionContext } from "@/features/collections/api/use-viewed-collection";
 import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
+import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { ShareMonitorLinkDialog } from "@/features/collections/components/share-monitor-link-dialog";
 import { useUnmatchedView } from "@/features/scanner/api/use-unmatched-view";
 import { UnmatchedCardsBrowser } from "@/features/scanner/components/unmatched-cards-browser";
@@ -193,7 +194,10 @@ function DesktopCollectionPage() {
       <PageHeader
         title={collection.name}
         titleAccessory={
-          <PrivateLockIcon isPrivate={collection.isPrivate} className="size-4" />
+          <>
+            <PrivateLockIcon isPrivate={collection.isPrivate} className="size-4" />
+            <CollectionLanguages collection={collection} />
+          </>
         }
         description={t("view.subtitle")}
         backTo={COLLECTIONS_PATH}

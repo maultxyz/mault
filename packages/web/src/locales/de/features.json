@@ -193,6 +193,7 @@
       "steps": [
         "Öffne Einstellungen, dann Preise, und wähle deine Preisquelle. Mit Business findest du sie unter An- & Verkauf, dann Preise.",
         "Gespielte Karten sind dir mehr oder weniger wert? Pass Preise nach Zustand an.",
+        "Ein Strich heißt, dass es für genau diese Karte keinen Preis gibt. Prüfe Sprache, Ausführung und Auflage.",
         "Füge dort mit Business Regeln hinzu, um deine Verkaufspreise festzulegen.",
         "Klick auf Bestand neu bepreisen, prüf die Vorschau und übernimm sie."
       ]
@@ -323,7 +324,7 @@
         "Öffne eine Sammlung und klicke auf Teilen.",
         "Wähle Ansichtslink, wie lange er gilt und ob Preise angezeigt werden.",
         "Klicke auf Link erstellen und kopiere ihn dann oder scanne den QR-Code.",
-        "Anders überlegt? Alle Links widerrufen sperrt alle auf einmal."
+        "Anders überlegt? Öffne den Link in der Liste und drücke Link widerrufen."
       ]
     },
     "discord": {

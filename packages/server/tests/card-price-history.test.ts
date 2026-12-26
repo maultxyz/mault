@@ -68,7 +68,7 @@ test("keeps only today when the price never changed in the range", () => {
   assert.equal(series.currentPriceSinceDay, "2026-11-01");
 });
 
-test("uses foil prices for foil copies and falls back when there are none", () => {
+test("uses foil prices for foil copies and stays empty when there are none", () => {
   const points = [point("2026-11-22", { price: 1, priceFoil: 4 })];
   const options = { source: "tcgplayer" as const, rangeDays: 30, today: "2026-11-23" };
   const foil = cardPriceHistorySeries(points, { ...options, isFoil: true });
@@ -78,8 +78,7 @@ test("uses foil prices for foil copies and falls back when there are none", () =
     ...options,
     isFoil: true,
   });
-  assert.equal(nonFoilOnly.isFoilPrice, false);
-  assert.equal(nonFoilOnly.days[0].value, 1);
+  assert.deepEqual(nonFoilOnly.days, []);
 });
 
 test("skips days after the price went missing", () => {

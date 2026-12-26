@@ -5,3 +5,5 @@ export const LOOKING_FOR_LIST_UNAVAILABLE_MESSAGE = "The looking for list isn't 
 export const LOOKING_FOR_LIST_CACHE_TTL_MS = 60_000;
 export const LOOKING_FOR_LIST_CACHE_MAX_ENTRIES = 2_000;
 export const LOOKING_FOR_LIST_CACHE_VARIANT_KEY = "cards";
+export const LOOKING_FOR_OVERVIEW_CACHE_VARIANT_KEY = "overview";
+export const LOOKING_FOR_LIST_LOCK_PREFIX = "looking_for_list:";

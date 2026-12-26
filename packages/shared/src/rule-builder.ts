@@ -4,7 +4,7 @@ import {
   RULE_SHADOW_SUBSET_OPERATORS,
   RULE_VALUELESS_OPERATORS,
 } from "./constants/rule-builder.constant";
-import { SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
+import { SCAN_RULE_MARKET_VALUE_FIELDS, SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
 import { offeredRuleFields } from "./game-field-definitions";
 import { isBinCopyRuleField } from "./bin-copy-rules";
 import { COUNT_OPERATORS, MULTI_VALUE_OPERATORS } from "./constants/sort-bins.constant";
@@ -126,7 +126,7 @@ export function emptyRuleValue(fieldMeta: FieldMeta, operator: ConditionOperator
 }
 
 function isSuggestedRuleField(fieldMeta: FieldMeta): boolean {
-  if (SCAN_RULE_PRICE_CURRENCY_BY_FIELD[fieldMeta.field]) return true;
+  if (SCAN_RULE_MARKET_VALUE_FIELDS.includes(fieldMeta.field)) return true;
   if (fieldMeta.type !== "enum" && fieldMeta.type !== "set") return false;
   const optionCount = fieldMeta.options?.length ?? 0;
   return optionCount > 0 && optionCount <= RULE_BUILDER_SUGGESTED_FIELD_MAX_OPTIONS;

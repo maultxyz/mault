@@ -193,6 +193,7 @@
       "steps": [
         "Open Settings, then Pricing, and choose your price source. On Business, it's under Buy and sell, then Pricing.",
         "Value played cards differently? Adjust Condition pricing.",
+        "A dash means there's no price for that exact card. Check its language, finish and edition.",
         "On Business, add rules there to set your sell prices.",
         "Press Reprice inventory, check the preview and apply."
       ]
@@ -323,7 +324,7 @@
         "Open a collection and press Share.",
         "Choose View link, how long it lasts and whether to show prices.",
         "Press Create link, then copy it or scan the QR code.",
-        "Changed your mind? Revoke all links cuts them all off at once."
+        "Changed your mind? Open the link from the list and press Revoke link."
       ]
     },
     "discord": {

@@ -28,6 +28,7 @@ import type {
   LoadedCollectionCardDetails,
 } from "./interfaces/collection-card-details";
 import { loadOrgPricing } from "./price-source";
+import { applyCardPricesToScans } from "./card-search/card-prices";
 import { hydrateSavedScans } from "./saved-cards";
 import { resolveBackScanImageUrl, resolveScanImageUrl } from "./scan-images";
 
@@ -215,5 +216,10 @@ export async function hydrateCardAlternativeMatches(
     [{ card: row.card, alternativeMatches: row.alternativeMatches }],
     { includeRaw: false },
   );
-  return (scan?.alternativeMatches ?? []) as PlayingCardWithDistance[];
+  const priced = await applyCardPricesToScans(
+    row.gameKey,
+    row.lang,
+    ((scan?.alternativeMatches ?? []) as PlayingCardWithDistance[]).map((card) => ({ card })),
+  );
+  return priced.map(({ card }) => card);
 }

@@ -193,6 +193,7 @@
       "steps": [
         "Ouvrez Paramètres, puis Prix, et choisissez votre source de prix. Avec Business, elle se trouve dans Achat & vente, puis Prix.",
         "Les cartes jouées valent plus ou moins pour vous ? Ajustez Prix selon l'état.",
+        "Un tiret indique qu'il n'y a pas de prix pour cette carte exacte. Vérifiez sa langue, sa finition et son édition.",
         "Avec Business, ajoutez-y des règles pour fixer vos prix de vente.",
         "Appuyez sur Recalculer les prix du stock, vérifiez l'aperçu et appliquez."
       ]
@@ -323,7 +324,7 @@
         "Ouvrez une collection et appuyez sur Partager.",
         "Choisissez Lien de consultation, sa durée et si les prix sont visibles.",
         "Appuyez sur Créer le lien, puis copiez-le ou scannez le QR code.",
-        "Vous changez d'avis ? Révoquer tous les liens les coupe tous d'un coup."
+        "Vous changez d'avis ? Ouvrez le lien dans la liste et appuyez sur Révoquer le lien."
       ]
     },
     "discord": {

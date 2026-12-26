@@ -18,12 +18,33 @@ export function shareLinkAuditEntry(
       ...(change === "created" ? { after: link } : { before: link }),
     };
   }
+  return {
+    ...shareLinkSubjectAuditFields(subject),
+    action: SHARE_LINK_AUDIT_ACTIONS[change],
+    ...(change === "created" ? { after: link } : { before: link }),
+  };
+}
+
+export function shareLinkSettingsAuditEntry(
+  subject: ShareLinkAuditSubject,
+  before: unknown,
+  after: unknown,
+): AuditEntry {
+  return {
+    ...shareLinkSubjectAuditFields(subject),
+    action: SHARE_LINK_AUDIT_ACTIONS.updated,
+    before,
+    after,
+  };
+}
+
+function shareLinkSubjectAuditFields(
+  subject: ShareLinkAuditSubject,
+): Pick<AuditEntry, "entityType" | "entityId" | "details"> {
   const isStorage = subject.linkKind === "storage" && subject.storageLocationId !== null;
   return {
     entityType: isStorage ? "storageLocation" : "collection",
     entityId: (isStorage ? subject.storageLocationId : subject.collectionId) ?? subject.subjectGuid,
-    action: SHARE_LINK_AUDIT_ACTIONS[change],
-    ...(change === "created" ? { after: link } : { before: link }),
     details: { subjectGuid: subject.subjectGuid, linkKind: subject.linkKind },
   };
 }

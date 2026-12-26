@@ -65,6 +65,7 @@
     "collections": "Collections",
     "storage": "Storage",
     "trades": "Trades",
+    "lookingFor": "Looking for",
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
     "noSearchResultsDescription": "Try a different name.",

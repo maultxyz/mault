@@ -411,6 +411,34 @@ export const heldCardPrices = pgTable(
   ],
 ).enableRLS();
 
+export const lookingForCards = pgTable(
+  "looking_for_cards",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    gameKey: text("game_key").notNull(),
+    lang: text("lang").notNull(),
+    cardId: text("card_id").notNull(),
+    position: integer("position").notNull(),
+    mostWantedRank: smallint("most_wanted_rank"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("looking_for_cards_org_card_idx").on(
+      table.orgId,
+      table.gameKey,
+      table.lang,
+      table.cardId,
+    ),
+    index("looking_for_cards_org_added_idx").on(table.orgId, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const pushDevices = pgTable(
   "push_devices",
   {
@@ -888,6 +916,7 @@ export const collections = pgTable(
     gameId: integer("game_id").references(() => games.id),
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
+    matchLanguages: text("match_languages").array().notNull().default(sql`'{}'::text[]`),
     sortsByGame: boolean("sorts_by_game").notNull().default(false),
     isPrivate: boolean("is_private").notNull().default(false),
     orgId: text("org_id").notNull(),
@@ -1218,6 +1247,7 @@ export const collectionCards = pgTable(
       table.foilType,
       table.stamp,
       table.condition,
+      table.language,
       table.cardSavedPrice,
       table.cardSavedPriceFoil,
       table.cardSavedPriceEur,
@@ -1526,6 +1556,7 @@ export const shareLinks = pgTable(
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
     showsScans: boolean("shows_scans").notNull().default(true),
+    showsStats: boolean("shows_stats").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(false),
@@ -1534,6 +1565,7 @@ export const shareLinks = pgTable(
     createdByUserId: text("created_by_user_id").notNull(),
     revokedAt: timestamp("revoked_at"),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     label: text("label"),
   },
   (table) => [
@@ -1571,6 +1603,7 @@ export const shopCatalogs = pgTable(
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
     shortCode: text("short_code").notNull(),
+    shortDomain: text("short_domain"),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -2685,6 +2718,9 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   tradeLinkHourOptions: integer("trade_link_hour_options").array(),
   restrictedShareLinkHourOptions: integer("restricted_share_link_hour_options").array(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
+  shareShortDomain: text("share_short_domain"),
+  catalogShortDomain: text("catalog_short_domain"),
+  tradeShortDomain: text("trade_short_domain"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -2895,6 +2931,7 @@ export const cardKingdomPrices = pgTable(
     retail: doublePrecision("retail"),
     retailQty: integer("retail_qty"),
     buylist: doublePrecision("buylist"),
+    buylistQty: integer("buylist_qty"),
     url: text("url"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -2917,6 +2954,7 @@ export const cardPrices = pgTable(
     priceCardKingdom: doublePrecision("price_card_kingdom"),
     priceCardKingdomFoil: doublePrecision("price_card_kingdom_foil"),
     details: jsonb("details").$type<CardPriceDetails>(),
+    rulesVersion: integer("rules_version"),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
@@ -2943,6 +2981,7 @@ export const cardPriceHistory = pgTable(
     priceEurFoilCents: integer("price_eur_foil_cents"),
     priceCardKingdomCents: integer("price_card_kingdom_cents"),
     priceCardKingdomFoilCents: integer("price_card_kingdom_foil_cents"),
+    startsNewPriceBasis: boolean("starts_new_price_basis").default(false).notNull(),
   },
   (table) => [
     primaryKey({

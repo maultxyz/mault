@@ -56,7 +56,7 @@ export function MobileSessionScansSheet({
                 const price = entry.card
                   ? priceOf(
                       entry.card,
-                      { isFoil: entry.isFoil, foilType: entry.foilType },
+                      { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp },
                       entry.condition,
                     )
                   : null;

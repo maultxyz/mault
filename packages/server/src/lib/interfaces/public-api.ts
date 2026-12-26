@@ -66,6 +66,7 @@ export interface PublicApiCardRow {
   collector_number: string;
   rarity: string;
   tcgplayer_product_id: string | null;
+  is_in_priced_language?: boolean | null;
   price_usd: number | string | null;
   price_usd_foil: number | string | null;
   price_eur: number | string | null;

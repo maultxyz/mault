@@ -17,7 +17,6 @@ export function StorageCardBrowser({
   requiresGuestAccount,
 }: StorageCardBrowserProps) {
   const { t } = useTranslation("cards");
-  const { t: tStorage } = useTranslation("storage");
   const source = useMemo(
     () => ({ basePath: PUBLIC_CARDS_SOURCE_PATHS.storage, linkParams: { token } }),
     [token],
@@ -39,9 +38,7 @@ export function StorageCardBrowser({
       title={locationName}
       info={info}
       lookingForSource={purpose === "trade" ? lookingForSource : undefined}
-      headerNote={
-        purpose === "trade" ? t("publicBrowse.tradeHint") : tStorage("sharedPage.readOnly")
-      }
+      resultsNote={purpose === "trade" ? t("publicBrowse.tradeHint") : undefined}
       tradeOfferLink={
         purpose === "trade"
           ? {

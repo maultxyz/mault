@@ -20,9 +20,9 @@ export function PublicCardsLoadingScreen() {
         {t("a11y.loading")}
       </span>
       <header className="grid shrink-0 grid-cols-1 items-center gap-3 border-b px-4 py-3 md:px-3 md:py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-3 w-24" />
+        <div className="flex min-w-0 items-center gap-3">
+          <Skeleton className="size-12 shrink-0 rounded-lg md:size-14" />
+          <Skeleton className="h-4 w-40" />
         </div>
         <div className="flex w-full min-w-0 items-center gap-1.5">
           <Skeleton className="h-10 min-w-0 flex-1 rounded-lg md:h-7" />
@@ -35,7 +35,7 @@ export function PublicCardsLoadingScreen() {
       <div className="flex min-h-0 flex-1">
         <aside
           aria-hidden
-          className="hidden w-64 shrink-0 border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72"
+          className="hidden w-64 shrink-0 border-r bg-muted/50 p-4 md:flex md:flex-col md:gap-5 lg:w-72"
         >
           {Array.from({ length: PUBLIC_CARDS_LOADING_FILTER_GROUP_COUNT }, (_, groupIndex) => (
             <div key={groupIndex} className="flex flex-col gap-2">

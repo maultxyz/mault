@@ -14,6 +14,7 @@ const exportFormatSchema = z
 export const storageLocationCsvExportRequestSchema = z.object({
   format: exportFormatSchema,
   combineDuplicates: z.boolean(),
+  includesUnmatchedCards: z.boolean().optional(),
   listedOn: z.enum(MARKETPLACE_KEYS).nullable().optional(),
   scanIds: z.array(z.string()).max(BULK_SCAN_IDS_MAX).optional(),
 });

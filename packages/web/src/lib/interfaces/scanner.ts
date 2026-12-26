@@ -379,12 +379,13 @@ export interface SessionScanEntry {
   condition?: CardCondition;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   alternatives: PlayingCardWithDistance[];
   saveState: ScanSaveState;
 }
 
 export type SessionScanEntryPatch = Partial<
-  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType">
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "condition" | "isFoil" | "foilType" | "stamp">
 >;
 
 export interface ScanCardMark {
@@ -1399,6 +1400,17 @@ export interface ScanOptionsMenuProps {
   setSubmenuOpen: boolean;
   onSetSubmenuOpenChange: (open: boolean) => void;
   duplicatesSetting?: ScanDuplicatesSetting;
+}
+
+export interface ScanLanguageChoice {
+  languages: string[];
+  selected: string[];
+  summary: string;
+  toggle: (option: string) => void;
+}
+
+export interface ScanLanguageMenuItemsProps {
+  choice: ScanLanguageChoice;
 }
 
 export interface ScanOptionsSubmenuTriggerProps {

@@ -1,5 +1,4 @@
 import { ShareLinkDialog } from "@/components/share-link-dialog";
-import { shareLinkUrl } from "@/features/share-links/lib/share-link-paths";
 import {
   createStorageShareLink,
   revokeStorageShareLinks,
@@ -32,6 +31,7 @@ export function ShareStorageLinkDialog({
       requireGuestAccount,
       label,
       isPublic,
+      shortDomain,
     }: ShareLinkOptions) => {
       const result = await createStorageShareLink(
         locationGuid,
@@ -44,19 +44,11 @@ export function ShareStorageLinkDialog({
         label,
         expiresInHours,
         isPublic,
+        shortDomain,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
       if (!result.success || !result.data) throw new Error(result.message);
-      return {
-        guid: result.data.guid,
-        url: shareLinkUrl({
-          ...result.data,
-          kind: "storage",
-          subjectGuid: locationGuid,
-        }),
-        displayUrl: null,
-        expiresAt: result.data.expiresAt,
-      };
+      return { ...result.data, kind: "storage" as const, subjectGuid: locationGuid };
     },
     [locationGuid],
   );

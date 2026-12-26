@@ -50,6 +50,7 @@ import type {
   OrgStorefront,
 } from "./interfaces/org-domains";
 import { orgHasFeature } from "./plan-config";
+import type { ShortLinkDomainRequest } from "./interfaces/short-link-domains";
 import { shortLinkUrlFor } from "./shortener-client";
 import { createTtlCache } from "./ttl-cache";
 
@@ -437,8 +438,13 @@ export async function loadOrgPublicOrigin(tx: Transaction, orgId: string): Promi
   return (await loadOrgPublicSite(tx, orgId))?.origin ?? null;
 }
 
-export function orgPublicLinkUrl(origin: string | null, shortCode: string, path: string): string | null {
-  return shortLinkUrlFor(shortCode) ?? (origin ? `${origin}${path}` : null);
+export function orgPublicLinkUrl(
+  origin: string | null,
+  shortCode: string,
+  path: string,
+  shortDomain?: ShortLinkDomainRequest,
+): string | null {
+  return shortLinkUrlFor(shortCode, shortDomain) ?? (origin ? `${origin}${path}` : null);
 }
 
 export function orgShopCatalogPublicUrl(
@@ -446,8 +452,9 @@ export function orgShopCatalogPublicUrl(
   catalogId: number,
   shortCode: string,
   path: string,
+  chosenShortDomain: string | null = null,
 ): string | null {
-  const shortUrl = shortLinkUrlFor(shortCode);
+  const shortUrl = shortLinkUrlFor(shortCode, { use: "catalog", chosenBaseUrl: chosenShortDomain });
   if (shortUrl) return shortUrl;
   if (site && site.shopCatalogId === catalogId) return site.origin;
   return site ? `${site.origin}${path}` : null;

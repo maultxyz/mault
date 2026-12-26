@@ -4,8 +4,8 @@ import {
   POWERTOOLS_FINISH_FAMILY_TOKENS,
   POWERTOOLS_FINISH_PATTERN_TOKENS,
 } from "../constants/card-export.constant";
-import type { PlayingCardWithDistance } from "../interfaces/card.interface";
-import type { ExportAdapter } from "../interfaces/card-export.interface";
+import { cardPriceFor } from "../price-source";
+import type { ExportAdapter, GroupedEntry } from "../interfaces/card-export.interface";
 import { csvEscape, listingPriceOr } from "./base";
 
 const FINISH_PATTERN_MATCH = /\s*\(([^)]*)\)$/;
@@ -13,6 +13,7 @@ const REGULAR_FINISH_TOKEN = "Regular";
 
 interface PowertoolsVariantDetail {
   type?: string;
+  stamp?: string[];
   thirdParty?: { cardmarket?: number | null };
 }
 
@@ -54,13 +55,14 @@ function powertoolsCardmarketId(
       ? "reverse"
       : "holo";
   const variants = raw.variants_detailed ?? [];
-  const match = variants.find((variant) => variant.type === variantType) ?? variants[0];
+  const match = variants.find((variant) => variant.type === variantType && !variant.stamp?.length);
+  if (variants.length > 0 && !match) return "";
   const id = match?.thirdParty?.cardmarket ?? raw.pricing?.cardmarket?.idProduct;
   return id != null ? String(id) : "";
 }
 
-function powertoolsPrice(card: PlayingCardWithDistance, isFoil: boolean): string {
-  const eur = isFoil ? (card.priceEurFoil ?? card.priceEur) : card.priceEur;
+function powertoolsPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const eur = cardPriceFor(card, { isFoil, foilType, stamp }, "cardmarket");
   return eur != null ? eur.toFixed(2) : "";
 }
 
@@ -71,6 +73,11 @@ export const powertoolsAdapter: ExportAdapter = {
   groupBy: "card-foil",
   games: ["pokemon"],
   marketplace: "cardmarket",
+  productMatch: {
+    source: "cardmarket",
+    productId: ({ card, isFoil, foilType }) =>
+      powertoolsCardmarketId(card.raw as PowertoolsCardRaw | undefined, isFoil, foilType),
+  },
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",
@@ -103,7 +110,7 @@ export const powertoolsAdapter: ExportAdapter = {
       raw?.variants?.firstEdition ? "true" : "",
       finishType.startsWith("Reverse") ? "true" : "",
       "",
-      listingPriceOr(entry, ctx, powertoolsPrice(card, isFoil)),
+      listingPriceOr(entry, ctx, powertoolsPrice(entry)),
       "",
       finishType,
       "",

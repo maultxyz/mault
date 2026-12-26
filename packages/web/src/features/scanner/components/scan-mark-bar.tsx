@@ -101,7 +101,7 @@ export function ScanMarkBar() {
   if (!markedScan) return null;
   const price = priceOf(
     markedScan.card,
-    { isFoil: markedScan.isFoil, foilType: markedScan.foilType },
+    { isFoil: markedScan.isFoil, foilType: markedScan.foilType, stamp: markedScan.stamp },
     condition,
   );
 

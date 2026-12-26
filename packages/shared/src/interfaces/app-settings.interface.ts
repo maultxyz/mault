@@ -10,6 +10,7 @@ import type { appSettingsFormSchema } from "../schemas/app-settings.schema";
 import type { shareLinkLengthsFormSchema } from "../schemas/share-link-lengths.schema";
 import type { Result } from "./result.interface";
 import type { ShareLinkLengths } from "./share-link-lengths.interface";
+import type { ShortLinkDomainChoices } from "./short-link-domains.interface";
 
 export interface AppLimits {
   storageLocationsPerOrg: number;
@@ -27,6 +28,7 @@ export type VisionWorkLocations = Record<VisionWorkKind, VisionWorkLocation>;
 
 export interface AdminAppSettings {
   shareLinkLengths: ShareLinkLengths;
+  shortLinkDomains: ShortLinkDomainChoices;
   limits: AppLimits;
   dataSections: DataSections;
   visionWork: VisionWorkLocations;
@@ -35,6 +37,7 @@ export interface AdminAppSettings {
 export interface AdminAppSettingsResponse {
   settings: AdminAppSettings;
   defaults: AdminAppSettings;
+  shortLinkBaseUrls: string[];
 }
 
 export interface StorageLocationCreateResult<T> extends Result<T> {
@@ -48,7 +51,7 @@ export type AppSettingsFormValues = z.infer<typeof appSettingsFormSchema>;
 
 export type ShareLinkLengthsFormValues = z.infer<typeof shareLinkLengthsFormSchema>;
 
-export type AppSettingsSection = "shareLinks" | "limits" | "dataSections" | "visionWork";
+export type AppSettingsSection = "shareLinks" | "shortLinkDomains" | "limits" | "dataSections" | "visionWork";
 
 export interface ShareLinkLengthOptionField {
   name: keyof ShareLinkLengthsFormValues;

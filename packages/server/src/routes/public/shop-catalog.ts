@@ -11,7 +11,12 @@ import {
   verifyShopCatalogLink,
 } from "../../lib/shop-catalogs";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
-import { loadPublicLookingForCards } from "../../lib/looking-for-list";
+import {
+  loadPublicLookingForCards,
+  loadPublicLookingForOverview,
+  loadPublicLookingForPage,
+} from "../../lib/looking-for-list";
+import { readLookingForCardsRequest } from "../../lib/looking-for-list-request";
 import { PUBLIC_SHOP_CATALOG_CACHE_PREFIX } from "../../lib/constants/shop-catalogs";
 import type { AppEnv } from "../../middleware/auth";
 import { createPublicCardBrowseRoute } from "./card-browse";
@@ -67,6 +72,19 @@ export const publicShopCatalogRoute = new Hono<AppEnv>()
     const claims = await claimsFor(c);
     if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
     return c.json({ success: true, data: await loadPublicLookingForCards(claims.orgId) });
+  })
+  .get("/shop-catalog/looking-for/overview", async (c) => {
+    const claims = await claimsFor(c);
+    if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
+    return c.json({ success: true, data: await loadPublicLookingForOverview(claims.orgId) });
+  })
+  .get("/shop-catalog/looking-for/cards", async (c) => {
+    const claims = await claimsFor(c);
+    if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
+    return c.json({
+      success: true,
+      data: await loadPublicLookingForPage(claims.orgId, readLookingForCardsRequest(c)),
+    });
   })
   .route("/shop-catalog", createPublicCardReservationsRoute(claimsFor))
   .route(

@@ -387,6 +387,9 @@
     "scanOptionsLabel": "Scan options: {{condition}}, {{foil}}, {{set}}",
     "conditionMenu": "Condition",
     "foilMenu": "Foil",
+    "languageMenu": "Card languages",
+    "languageHint": "Scans only match cards in the languages you pick. Saved for this collection.",
+    "everyLanguage": "Every language",
     "setMenu": "Set",
     "anySet": "Any set",
     "setCount_one": "{{count}} set",
@@ -950,7 +953,6 @@
   },
   "watchPage": {
     "liveBadge": "Live",
-    "readOnly": "View only",
     "invalidTitle": "This link doesn't work",
     "invalidDescription": "It may have expired or been revoked. Ask the person who shared it for a new link."
   },

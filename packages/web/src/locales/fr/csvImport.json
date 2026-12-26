@@ -183,5 +183,12 @@
       "create_one": "Créer la préparation",
       "create_other": "Créer {{count}} préparations"
     }
+  },
+  "lookingForFieldHints": {
+    "name": "La carte que vous recherchez.",
+    "setCode": "Code court de l'extension, comme MH3. Détermine l'impression.",
+    "setName": "Nom complet de l'extension. Utilisé sans code d'extension.",
+    "collectorNumber": "Numéro de collection de l'impression.",
+    "language": "Langue de la carte, par exemple anglais ou EN."
   }
 }

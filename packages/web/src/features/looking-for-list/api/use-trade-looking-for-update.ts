@@ -1,20 +1,19 @@
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
+  addLookingForCards,
   lookingForListKeys,
-  lookingForListQueryOptions,
-  saveLookingForList,
+  lookingForMatchesQueryOptions,
+  removeLookingForCards,
 } from "@/features/looking-for-list/api/looking-for-list";
 import { toast } from "@/lib/toast";
 import {
-  lookingForCardsInTrade,
-  withoutLookingForCards,
-  type LookingForCard,
+  toLookingForCardAddition,
   type LookingForCardRef,
-  type LookingForListSettings,
+  type LookingForChangeResult,
 } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function useTradeLookingForUpdate(tradedCards: LookingForCardRef[]) {
@@ -23,21 +22,19 @@ export function useTradeLookingForUpdate(tradedCards: LookingForCardRef[]) {
   const isEnabled = useFeatureFlag("lookingForList");
   const { activeOrg } = useOrg();
   const orgId = activeOrg?.id;
-  const { data: settings } = useQuery({
-    ...lookingForListQueryOptions(orgId),
-    enabled: isEnabled && !!orgId,
+  const matchesOptions = lookingForMatchesQueryOptions(orgId, tradedCards);
+  const { data: matches } = useQuery({
+    ...matchesOptions,
+    enabled: isEnabled && matchesOptions.enabled !== false,
   });
   const [isSaving, setIsSaving] = useState(false);
-  const matchedCards = useMemo(
-    () => lookingForCardsInTrade(settings?.cards ?? [], tradedCards),
-    [settings, tradedCards],
-  );
+  const matchedCards = matches?.cards ?? [];
 
-  const saveList = async (cards: LookingForCard[]): Promise<boolean> => {
+  const save = async (request: () => Promise<LookingForChangeResult>): Promise<boolean> => {
     setIsSaving(true);
     try {
-      const result = await saveLookingForList(cards);
-      if (!result.success || !result.data) {
+      const result = await request();
+      if (!result.success) {
         toast.error(
           result.errorCode === "forbidden"
             ? t("tradeOffers.lookingFor.managersOnly")
@@ -45,10 +42,7 @@ export function useTradeLookingForUpdate(tradedCards: LookingForCardRef[]) {
         );
         return false;
       }
-      queryClient.setQueryData<LookingForListSettings>(
-        lookingForListKeys.settings(orgId),
-        result.data,
-      );
+      await queryClient.invalidateQueries({ queryKey: lookingForListKeys.root(orgId) });
       return true;
     } catch {
       toast.error(t("tradeOffers.lookingFor.updateFailed"));
@@ -59,22 +53,20 @@ export function useTradeLookingForUpdate(tradedCards: LookingForCardRef[]) {
   };
 
   const removeMatchedCards = async () => {
-    if (!settings) return;
-    const listBeforeRemoval = settings.cards;
-    const removedCount = matchedCards.length;
-    const isRemoved = await saveList(withoutLookingForCards(listBeforeRemoval, matchedCards));
-    if (!isRemoved) return;
-    toast.success(t("tradeOffers.lookingFor.removed", { count: removedCount }), {
+    const removedCards = matchedCards;
+    if (!(await save(() => removeLookingForCards(removedCards)))) return;
+    toast.success(t("tradeOffers.lookingFor.removed", { count: removedCards.length }), {
       action: {
         label: t("tradeOffers.lookingFor.undo"),
-        onClick: () => void saveList(listBeforeRemoval),
+        onClick: () =>
+          void save(() => addLookingForCards(removedCards.map(toLookingForCardAddition))),
       },
     });
   };
 
   return {
     matchedCards,
-    canEdit: settings?.canEdit ?? false,
+    canEdit: matches?.canEdit ?? false,
     isSaving,
     removeMatchedCards: () => void removeMatchedCards(),
   };

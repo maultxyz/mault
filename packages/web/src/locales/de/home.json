@@ -65,6 +65,7 @@
     "collections": "Sammlungen",
     "storage": "Lager",
     "trades": "Tausch",
+    "lookingFor": "Gesucht",
     "searchPlaceholder": "Sammlungen durchsuchen",
     "noSearchResultsTitle": "Keine Sammlungen gefunden",
     "noSearchResultsDescription": "Versuche einen anderen Namen.",

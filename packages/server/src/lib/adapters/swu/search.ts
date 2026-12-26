@@ -69,8 +69,8 @@ export function normalizeSwuCard(raw: SwuCard): PlayingCard {
     toughness: raw.HP || undefined,
     colorIdentity: raw.Aspects ?? [],
     artist: raw.Artist || undefined,
-    price: toNumber(raw.MarketPrice),
-    priceFoil: toNumber(raw.FoilPrice),
+    price: null,
+    priceFoil: null,
     sourceUrl: `${SWU_CARD_PAGE_URL}/${raw.Set}/${raw.Number}`,
     tcgplayerId: raw.tcgplayerId || undefined,
     cmc: cost ?? undefined,
@@ -90,6 +90,5 @@ export const swuAdapter: CardSearchAdapter = {
   cardmarket: {
     gameId: 21,
     siteGamePath: "StarWarsUnlimited",
-    productNames: (card) => [card.name],
   },
 };

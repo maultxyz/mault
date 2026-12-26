@@ -1,4 +1,12 @@
 export const LOOKING_FOR_CARDS_MAX = 60;
+export const LOOKING_FOR_MOST_WANTED_MAX = 10;
+export const LOOKING_FOR_CARDS_PER_REQUEST_MAX = 200;
+export const LOOKING_FOR_IMPORT_SHOWN_CARDS_MAX = 100;
+export const LOOKING_FOR_PAGE_SIZE = 50;
+export const LOOKING_FOR_PAGE_SIZE_MAX = 100;
+export const LOOKING_FOR_SEARCH_MAX_LENGTH = 100;
+export const LOOKING_FOR_CARD_SORTS = ["added", "name", "set"] as const;
+export const DEFAULT_LOOKING_FOR_CARD_SORT = "added";
 export const LOOKING_FOR_GAME_KEY_MAX_LENGTH = 60;
 export const LOOKING_FOR_LANGUAGE_MAX_LENGTH = 12;
 export const LOOKING_FOR_CARD_ID_MAX_LENGTH = 200;

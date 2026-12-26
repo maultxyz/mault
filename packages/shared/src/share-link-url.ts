@@ -138,10 +138,16 @@ function shortenerUrlPattern(shortLinkBaseUrl: string): RegExp {
   );
 }
 
-export function parseShortLinkUrl(text: string, shortLinkBaseUrl?: string | null): string | null {
+export function parseShortLinkUrl(
+  text: string,
+  shortLinkBaseUrls: readonly string[] = [],
+): string | null {
   const trimmed = text.trim();
   const appPathCode = SHORT_LINK_URL_PATTERN.exec(trimmed)?.[1];
   if (appPathCode) return appPathCode;
-  if (!shortLinkBaseUrl) return null;
-  return shortenerUrlPattern(shortLinkBaseUrl).exec(trimmed)?.[1] ?? null;
+  for (const shortLinkBaseUrl of shortLinkBaseUrls) {
+    const shortCode = shortenerUrlPattern(shortLinkBaseUrl).exec(trimmed)?.[1];
+    if (shortCode) return shortCode;
+  }
+  return null;
 }

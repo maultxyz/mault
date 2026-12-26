@@ -1095,6 +1095,7 @@ export function ScannedCardsProvider({
                   condition: record.condition,
                   isFoil: record.isFoil,
                   foilType: record.foilType,
+                  stamp: record.stamp,
                 });
                 applyScanCardMarkRef.current(collection.guid, record.scanId, mark);
               }
@@ -1255,6 +1256,7 @@ export function ScannedCardsProvider({
               condition: record.condition,
               isFoil: record.isFoil,
               foilType: record.foilType,
+              stamp: record.stamp,
               alternatives: scanPanelAlternatives(
                 record.card,
                 record.alternativeMatches,
@@ -1819,6 +1821,7 @@ export function ScannedCardsProvider({
               card: added.card,
               isFoil: added.isFoil,
               foilType: added.foilType,
+              stamp: added.stamp,
             },
           ];
         }
@@ -1831,7 +1834,7 @@ export function ScannedCardsProvider({
         const target = resolveCorrectedBin(
           toRuleCard(
             { ...card, distance: 0, confidence: 1 },
-            { isFoil: added.isFoil, foilType: added.foilType },
+            { isFoil: added.isFoil, foilType: added.foilType, stamp: added.stamp },
           ),
           added.binNumber,
         );
@@ -1860,6 +1863,7 @@ export function ScannedCardsProvider({
         toRuleCard(added.card, {
           isFoil: added.isFoil,
           foilType: added.foilType,
+          stamp: added.stamp,
         }),
         undefined,
       );
@@ -2168,6 +2172,7 @@ export function ScannedCardsProvider({
               card: addedCard.card,
               isFoil: addedCard.isFoil,
               foilType: addedCard.foilType,
+              stamp: addedCard.stamp,
             },
           ]
         : binContentsRef.current.map((entry) =>
@@ -2435,11 +2440,15 @@ export function ScannedCardsProvider({
         [scanId],
         (entry) => ({ ...entry, stamp: stamp ?? undefined }),
         (collectionGuid) => setCollectionCardStamp(collectionGuid, scanId, stamp),
-        { logMessage: "Failed to update stamp:", notifiesUser: true },
+        {
+          logMessage: "Failed to update stamp:",
+          notifiesUser: true,
+          restoreSessionScans: patchSessionScans([scanId], { stamp: stamp ?? undefined }),
+        },
       );
       promptBinAfterScanStateEdit(scanId);
     },
-    [editCards, promptBinAfterScanStateEdit],
+    [editCards, patchSessionScans, promptBinAfterScanStateEdit],
   );
 
   const setCardLanguage = useCallback(

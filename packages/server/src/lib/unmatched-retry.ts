@@ -44,6 +44,7 @@ function loadRetryBatch({ jwtClaims, orgId, collectionGuid, scanIds }: Unmatched
         gameKey: games.key,
         lang: collections.lang,
         matchAllLanguages: collections.matchAllLanguages,
+        matchLanguages: collections.matchLanguages,
         capturedImageKey: unmatchedCards.capturedImageKey,
         capturedImageDataUrl: sql<
           string | null

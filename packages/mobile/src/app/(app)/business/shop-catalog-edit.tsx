@@ -23,6 +23,7 @@ import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
+import { ShortLinkDomainField } from "@/features/share-links/components/short-link-domain-field";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { useKioskCatalogsEnabled } from "@/features/business/api/use-kiosk-catalogs-enabled";
@@ -202,6 +203,13 @@ export default function ShopCatalogEditScreen() {
                   value={field.value}
                   onValueChange={field.onChange}
                 />
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="shortDomain"
+              render={({ field }) => (
+                <ShortLinkDomainField use="catalog" value={field.value} onChange={field.onChange} />
               )}
             />
           </SettingsSection>

@@ -1,6 +1,7 @@
 import { gameLanguagesQueryOptions } from "@/features/games/api/games";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
+  CARD_KINGDOM_BUYLIST_RULES_FLAG,
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTOR_NUMBER_RULES_FLAG,
   DEPRECATED_RULE_FIELDS_FLAG,
@@ -8,6 +9,7 @@ import {
 import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
 import type { GameRuleFieldOptions } from "@/lib/interfaces/bins";
 import {
+  withCardKingdomBuylistRuleFieldsWhenReleased,
   withCardLanguageRuleField,
   withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
@@ -25,6 +27,7 @@ export function useGameRuleFieldDefinitions({
 }: GameRuleFieldOptions): FieldMeta[] {
   const { t } = useTranslation("bins");
   const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
+  const usesCardKingdomBuylistRules = useFeatureFlag(CARD_KINGDOM_BUYLIST_RULES_FLAG);
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
   const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const gameGuid = game?.guid;
@@ -38,7 +41,7 @@ export function useGameRuleFieldDefinitions({
 
   return useMemo(() => {
     const savedFields = fieldDefinitions ?? [];
-    const scanRuleFields = withCollectorNumberRuleFieldWhenReleased(
+    const releasedFields = withCollectorNumberRuleFieldWhenReleased(
       withScanRuleFields(
         usesDeprecatedRuleFields
           ? savedFields
@@ -51,6 +54,8 @@ export function useGameRuleFieldDefinitions({
           matchPercent: t("scanRuleFields.matchPercent"),
           marketValueUsd: t("scanRuleFields.marketValueUsd"),
           marketValueEur: t("scanRuleFields.marketValueEur"),
+          cardKingdomBuylist: t("scanRuleFields.cardKingdomBuylist"),
+          cardKingdomBuylistPrice: t("scanRuleFields.cardKingdomBuylistPrice"),
           collectorNumber: t("scanRuleFields.collectorNumber"),
           foilOption: t("scanRuleFields.foilOption"),
           nonFoilOption: t("scanRuleFields.nonFoilOption"),
@@ -61,6 +66,10 @@ export function useGameRuleFieldDefinitions({
       ),
       gameKey,
       usesCollectorNumberRules,
+    );
+    const scanRuleFields = withCardKingdomBuylistRuleFieldsWhenReleased(
+      releasedFields,
+      usesCardKingdomBuylistRules,
     );
     return usesCardLanguageRules && gameKey
       ? withCardLanguageRuleField(scanRuleFields, {
@@ -76,6 +85,7 @@ export function useGameRuleFieldDefinitions({
     gameLanguages,
     languageUnavailableReason,
     matchedGameOptions,
+    usesCardKingdomBuylistRules,
     usesCardLanguageRules,
     usesCollectorNumberRules,
     usesDeprecatedRuleFields,

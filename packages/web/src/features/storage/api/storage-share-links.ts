@@ -19,6 +19,7 @@ export function createStorageShareLink(
   label = "",
   expiresInHours: number | null = null,
   isPublic = false,
+  shortDomain: string | null = null,
 ): Promise<ShareLinkCreateResult<StorageShareLink>> {
   return apiPost<ShareLinkCreateResult<StorageShareLink>>(
     `/api/storage-locations/${locationGuid}/share-link`,
@@ -32,6 +33,7 @@ export function createStorageShareLink(
       requireGuestAccount,
       ...(label ? { label } : {}),
       ...(isPublic ? { isPublic } : {}),
+      ...(shortDomain ? { shortDomain } : {}),
     },
   );
 }

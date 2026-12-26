@@ -19,7 +19,7 @@ export function HeroScanReadout({ scannedCard, phase, ruleLabel }: HeroScanReado
   const hasRoute = phase === "routing" || phase === "sorted";
   const typedName = useTypewriter(card.name, isIdentifying, HERO_READOUT_TYPING_MS_PER_CHARACTER);
   const countedMatch = useCountUp(matchPercent(card), isIdentifying, HERO_MATCH_COUNT_UP_MS);
-  const price = (isFoil ? card.priceFoil : card.price) ?? card.price;
+  const price = isFoil ? card.priceFoil : card.price;
   const identifiedRows = [
     { key: "match", value: `${countedMatch.toFixed(1)}%` },
     { key: "set", value: `${card.set.toUpperCase()} #${card.collectorNumber}` },

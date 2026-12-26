@@ -6,38 +6,32 @@ import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { SaveBar } from "@/components/save-bar";
 import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SettingsSection } from "@/components/settings-section";
-import { SettingsSectionsSkeleton } from "@/components/settings-section-skeleton";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { ViewTabs } from "@/components/view-tabs";
 import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-draft";
 import { FeatureFlagRemovalReport } from "@/features/admin/components/feature-flag-removal-report";
-import { daysSinceRolloutChange } from "@/features/admin/lib/feature-flag-age";
-import { useIsMobile } from "@/hooks/use-is-mobile";
+import { FeatureFlagsTable } from "@/features/admin/components/feature-flags-table";
 import { useRole } from "@/hooks/use-role";
 import {
   ALL_FEATURE_FLAG_ROLLOUTS,
   FEATURE_FLAG_ROLLOUT_FILTERS,
+  FEATURE_FLAG_SKELETON_ROW_COUNT,
   FEATURE_FLAG_VIEWS,
 } from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import type { FeatureFlagRolloutFilter, FeatureFlagView } from "@/lib/interfaces/admin";
-import { FEATURE_FLAG_KEYS, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
-import { useId, useState } from "react";
-import { Controller, useWatch } from "react-hook-form";
+import { FEATURE_FLAG_KEYS } from "@magic-vault/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function FeatureFlagsManager() {
   const { t } = useTranslation("admin");
-  const idPrefix = useId();
   const { form, rolloutChangedAt, isLoading, isError, refetch, save } = useFeatureFlagsDraft();
   const [now] = useState(() => Date.now());
   const { isDirty, isSubmitting } = form.formState;
-  const flags = useWatch({ control: form.control, name: "flags" });
   const heading = t("featureFlags.heading");
   const { isAdmin } = useRole();
-  const isMobile = useIsMobile();
   const [view, setView] = useState<FeatureFlagView>("flags");
   const [searchInput, setSearchInput] = useState("");
   const [rolloutFilter, setRolloutFilter] = useState<FeatureFlagRolloutFilter>(
@@ -46,14 +40,6 @@ export function FeatureFlagsManager() {
   const savedFlags = form.formState.defaultValues?.flags;
   const savedRolloutOf = (key: (typeof FEATURE_FLAG_KEYS)[number]) =>
     savedFlags?.[key]?.rollout ?? "off";
-  const rolloutAgeText = (key: (typeof FEATURE_FLAG_KEYS)[number]) => {
-    const rollout = t(`featureFlags.rollouts.${savedRolloutOf(key)}`);
-    const days = daysSinceRolloutChange(rolloutChangedAt, key, now);
-    if (days === null) return t("featureFlags.rolloutAge.untracked", { rollout });
-    return days === 0
-      ? t("featureFlags.rolloutAge.today", { rollout })
-      : t("featureFlags.rolloutAge.days", { rollout, count: days });
-  };
   const flagCountFor = (filter: FeatureFlagRolloutFilter) =>
     filter === ALL_FEATURE_FLAG_ROLLOUTS
       ? FEATURE_FLAG_KEYS.length
@@ -80,11 +66,17 @@ export function FeatureFlagsManager() {
 
   if (isLoading) {
     return (
-      <SettingsGroupCard>
-        <SettingsSectionsSkeleton
-          sections={FEATURE_FLAG_KEYS.map(() => ({ fields: 0, hasAction: true }))}
-        />
-      </SettingsGroupCard>
+      <div className="flex flex-col divide-y divide-border rounded-card border bg-card">
+        {Array.from({ length: FEATURE_FLAG_SKELETON_ROW_COUNT }, (_, index) => (
+          <div key={index} className="flex items-center gap-3 px-2 py-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+            <Skeleton className="h-7 w-40 rounded-lg" />
+          </div>
+        ))}
+      </div>
     );
   }
 
@@ -96,15 +88,17 @@ export function FeatureFlagsManager() {
         onChange={setView}
         label={t("featureFlags.views.label")}
       />
-      <SettingsGroupCard>
-        {view === "removal" ? (
+      {view === "removal" ? (
+        <SettingsGroupCard>
           <FeatureFlagRemovalReport
             savedRolloutOf={savedRolloutOf}
             rolloutChangedAt={rolloutChangedAt}
             now={now}
           />
-        ) : (
-          <>
+        </SettingsGroupCard>
+      ) : (
+        <>
+          <SettingsGroupCard>
             <SettingsSection heading={t("featureFlags.listHeading")} description={t("featureFlags.description")}>
               <ListSearchInput
                 value={searchInput}
@@ -128,91 +122,20 @@ export function FeatureFlagsManager() {
               />
               {!isAdmin && <Callout>{t("featureFlags.readOnlyNote")}</Callout>}
             </SettingsSection>
-            {visibleKeys.length === 0 && <EmptyState title={t("featureFlags.noMatches")} />}
-            {visibleKeys.map((key) => {
-              const organizationsId = `${idPrefix}-${key}-organizations`;
-              const organizationsHintId = `${organizationsId}-hint`;
-              const rollout = flags?.[key]?.rollout ?? "off";
-              if (!isAdmin) {
-                const organizationIds = (flags?.[key]?.organizationIdsText ?? "")
-                  .split("\n")
-                  .map((line) => line.trim())
-                  .filter(Boolean);
-                return (
-                  <SettingsSection
-                    key={key}
-                    heading={t(`featureFlags.flags.${key}.name`)}
-                    description={t(`featureFlags.flags.${key}.description`)}
-                  >
-                    <p className="text-sm font-medium">{t(`featureFlags.rollouts.${rollout}`)}</p>
-                    <p className="text-xs text-foreground/70">{t(`featureFlags.rolloutHints.${rollout}`)}</p>
-                    <p className="text-xs text-foreground/70">{rolloutAgeText(key)}</p>
-                    {rollout === "organizations" && (
-                      <div className="flex flex-col gap-1">
-                        <h3 className="text-sm font-medium">{t("featureFlags.organizations.label")}</h3>
-                        {organizationIds.length > 0 ? (
-                          <ul className="flex flex-col gap-0.5 font-mono text-xs">
-                            {organizationIds.map((organizationId) => (
-                              <li key={organizationId}>{organizationId}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-xs text-foreground/70">{t("featureFlags.organizations.none")}</p>
-                        )}
-                      </div>
-                    )}
-                  </SettingsSection>
-                );
-              }
-              const rolloutChoice = (
-                <Controller
-                  control={form.control}
-                  name={`flags.${key}.rollout`}
-                  render={({ field }) => (
-                    <ResponsiveSegmented
-                      label={t("featureFlags.rolloutLabel", { name: t(`featureFlags.flags.${key}.name`) })}
-                      items={FEATURE_FLAG_ROLLOUTS.map((rollout) => ({
-                        key: rollout,
-                        label: t(`featureFlags.rollouts.${rollout}`),
-                      }))}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              );
-              return (
-                <SettingsSection
-                  key={key}
-                  heading={t(`featureFlags.flags.${key}.name`)}
-                  description={t(`featureFlags.flags.${key}.description`)}
-                  action={isMobile ? undefined : rolloutChoice}
-                >
-                  {isMobile && rolloutChoice}
-                  <p className="text-xs text-foreground/70">
-                    {t(`featureFlags.rolloutHints.${rollout}`)} {rolloutAgeText(key)}
-                  </p>
-                  {rollout === "organizations" && (
-                    <Field>
-                      <FieldLabel htmlFor={organizationsId}>{t("featureFlags.organizations.label")}</FieldLabel>
-                      <Textarea
-                        id={organizationsId}
-                        rows={4}
-                        className="max-w-xl font-mono"
-                        aria-describedby={organizationsHintId}
-                        {...form.register(`flags.${key}.organizationIdsText`)}
-                      />
-                      <FieldDescription id={organizationsHintId}>
-                        {t("featureFlags.organizations.description")}
-                      </FieldDescription>
-                    </Field>
-                  )}
-                </SettingsSection>
-              );
-            })}
-          </>
-        )}
-      </SettingsGroupCard>
+          </SettingsGroupCard>
+          {visibleKeys.length === 0 ? (
+            <EmptyState title={t("featureFlags.noMatches")} />
+          ) : (
+            <FeatureFlagsTable
+              flagKeys={visibleKeys}
+              form={form}
+              rolloutChangedAt={rolloutChangedAt}
+              now={now}
+              canEdit={isAdmin}
+            />
+          )}
+        </>
+      )}
       <SaveBar
         show={isAdmin && isDirty}
         onSave={() => void save()}

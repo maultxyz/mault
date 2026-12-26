@@ -15,6 +15,7 @@ export const SCRYFALL_LIST_SET_CODES = ["plst", "ulst"];
 export const SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN = /^([a-z0-9]+)-(.+)$/i;
 
 export const SCRYFALL_KEYS_UNUSED_BY_PRICING = [
+  "prices",
   "all_parts",
   "related_uris",
   "legalities",
@@ -42,6 +43,11 @@ export const SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING = [
 ];
 
 export const SCRYFALL_ETCHED_FINISH = "etched";
+
+export const SCRYFALL_TCGPLAYER_NAME_TAG_PATTERN = /\s*\(([^()]*)\)$/;
+export const SCRYFALL_TCGPLAYER_ETCHED_TAG = "Foil Etched";
+export const SCRYFALL_TCGPLAYER_FOIL_TAG_PATTERN = /^(.+) Foil$/;
+export const SCRYFALL_TCGPLAYER_FOIL_SUBTYPES = ["Foil"];
 
 export const SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = {
   Foil: "Traditional",
@@ -78,6 +84,11 @@ export const SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE: Record<string, string> = {
   singularityfoil: "Singularity",
   firstplacefoil: "First Place",
 };
+
+export const SCRYFALL_KNOWN_FOIL_TYPES = [
+  ...Object.values(SCRYFALL_FOIL_TYPES_BY_FINISH),
+  ...Object.values(SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE),
+];
 
 export const SCRYFALL_FOIL_PROMO_TYPES = Object.keys(SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE);
 

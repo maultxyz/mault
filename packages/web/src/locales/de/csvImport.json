@@ -183,5 +183,12 @@
       "create_one": "Pick erstellen",
       "create_other": "{{count}} Picks erstellen"
     }
+  },
+  "lookingForFieldHints": {
+    "name": "Die Karte, die du suchst.",
+    "setCode": "Kurzer Set-Code wie MH3. Bestimmt den Druck.",
+    "setName": "Vollständiger Set-Name. Wird ohne Set-Code verwendet.",
+    "collectorNumber": "Sammlernummer des Drucks.",
+    "language": "Kartensprache, zum Beispiel Englisch oder EN."
   }
 }

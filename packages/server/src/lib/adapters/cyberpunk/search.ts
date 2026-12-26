@@ -56,8 +56,9 @@ export const cyberpunkAdapter: CardSearchAdapter = {
       const number = raw.print_number.replace(/^β/, "B");
       const name = netdeckMatchName(raw.display_name);
       return {
-        numbers: [...new Set([number, number.replace(/[a-z]$/i, "")])],
+        numbers: [number],
         accepts: (product) => netdeckMatchName(product.name) === name,
+        requiredGroupNames: [raw.set.name],
       };
     },
   },

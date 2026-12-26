@@ -35,6 +35,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { canChooseShortLinkDomain, configuredShortLinkBaseUrl } from "../../lib/short-link-domains";
 import { orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_LOCKED_RESULT } from "../../lib/constants/plan-access";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
@@ -87,7 +88,13 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
     if (body.isPublic !== undefined && typeof body.isPublic !== "boolean") {
       return c.json({ success: false, message: "Invalid link visibility." }, 400);
     }
+    if (body.shortDomain !== undefined && typeof body.shortDomain !== "string") {
+      return c.json({ success: false, message: "Invalid short link domain." }, 400);
+    }
     const isStaff = await isPlatformStaff(c.get("userId"));
+    const shortDomain = canChooseShortLinkDomain({ orgId, isStaff })
+      ? configuredShortLinkBaseUrl(body.shortDomain)
+      : null;
     const label = isFeatureEnabled("shareLinkLabels", { orgId, isStaff }) ? requestedLabel : null;
     const isPublic = body.isPublic === true && isFeatureEnabled("publicShareLinks", { orgId, isStaff });
     const result = await auditedQuery(c, async (tx, audit) => {
@@ -131,6 +138,7 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
         createdByUserId: c.get("userId"),
         label,
         isPublic,
+        shortDomain,
       });
       const data: StorageShareLink = {
         guid: issued.guid,

@@ -387,6 +387,9 @@
     "scanOptionsLabel": "Options de scan : {{condition}}, {{foil}}, {{set}}",
     "conditionMenu": "État",
     "foilMenu": "Foil",
+    "languageMenu": "Langues des cartes",
+    "languageHint": "Les scans ne reconnaissent que les cartes dans les langues choisies. Enregistré pour cette collection.",
+    "everyLanguage": "Toutes les langues",
     "setMenu": "Extension",
     "anySet": "N'importe quelle extension",
     "setCount_one": "{{count}} extension",
@@ -950,7 +953,6 @@
   },
   "watchPage": {
     "liveBadge": "En direct",
-    "readOnly": "Lecture seule",
     "invalidTitle": "Ce lien ne fonctionne pas",
     "invalidDescription": "Il a peut-être expiré ou été révoqué. Demande un nouveau lien à la personne qui l'a partagé."
   },

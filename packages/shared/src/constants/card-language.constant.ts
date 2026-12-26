@@ -70,6 +70,8 @@ export const CARD_LANGUAGE_BY_TEXT: ReadonlyMap<string, (typeof CARD_LANGUAGES)[
 
 export const CARD_SEARCH_ALL_LANGUAGES = "all";
 
+export const MATCH_LANGUAGES_SUMMARY_MAX_CODES = 3;
+
 export const LANGUAGE_LABELS: Record<string, string> = {
   en: "English",
   de: "German",

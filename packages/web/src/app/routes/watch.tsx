@@ -107,6 +107,7 @@ function WatchPageContent() {
             purpose={link.info.purpose}
             requiresGuestContact={link.info.requiresGuestContact !== false}
             requiresGuestAccount={link.info.requiresGuestAccount === true}
+            showsStats={link.info.showsStats !== false}
             session={session}
           />
         )}

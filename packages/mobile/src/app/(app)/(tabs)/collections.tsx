@@ -3,6 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { CollectionsLibraryView } from "@/features/collections/components/collections-library-view";
+import { useLookingForPageEnabled } from "@/features/looking-for/api/use-looking-for-page-enabled";
+import { LookingForLibraryView } from "@/features/looking-for/components/looking-for-library-view";
 import { StorageLibraryView } from "@/features/storage/components/storage-library-view";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { TradesLibraryView } from "@/features/trade-offers/components/trades-library-view";
@@ -15,7 +17,9 @@ export default function LibraryScreen() {
   const orgId = useActiveOrgId();
   const { data: pendingTradeOffers = [] } = useQuery(pendingTradeOffersQueryOptions(orgId));
   const { view: viewParam } = useLocalSearchParams<{ view?: string }>();
-  const view: LibraryView = LIBRARY_VIEWS.find((candidate) => candidate === viewParam) ?? "collections";
+  const isLookingForPageEnabled = useLookingForPageEnabled();
+  const requestedView: LibraryView = LIBRARY_VIEWS.find((candidate) => candidate === viewParam) ?? "collections";
+  const view = requestedView === "lookingFor" && !isLookingForPageEnabled ? "collections" : requestedView;
   const viewSwitcher = (
     <TabStrip
       inline
@@ -23,6 +27,7 @@ export default function LibraryScreen() {
         { value: "collections" as const, label: t("tabs.collections") },
         { value: "storage" as const, label: t("tabs.storage") },
         { value: "trades" as const, label: t("tabs.trades"), badge: pendingTradeOffers.length },
+        ...(isLookingForPageEnabled ? [{ value: "lookingFor" as const, label: t("tabs.lookingFor") }] : []),
       ]}
       value={view}
       onChange={(next) => router.setParams({ view: next })}
@@ -31,5 +36,6 @@ export default function LibraryScreen() {
   const title = t("tabs.library");
   if (view === "storage") return <StorageLibraryView title={title} viewSwitcher={viewSwitcher} />;
   if (view === "trades") return <TradesLibraryView title={title} viewSwitcher={viewSwitcher} />;
+  if (view === "lookingFor") return <LookingForLibraryView title={title} viewSwitcher={viewSwitcher} />;
   return <CollectionsLibraryView title={title} viewSwitcher={viewSwitcher} />;
 }

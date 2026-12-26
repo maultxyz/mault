@@ -1,6 +1,8 @@
-import type {
-  PlayingCard,
-  PlayingCardCardmarketPrice,
+import {
+  FIRST_EDITION_STAMP,
+  UNLIMITED_EDITION_STAMP,
+  type PlayingCard,
+  type PlayingCardCardmarketPrice,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../db";
@@ -72,6 +74,27 @@ function hasPrice(price: PlayingCardCardmarketPrice): boolean {
   return price.avg != null || price.trend != null || price.low != null;
 }
 
+function cardmarketMarketPrice(
+  price: PlayingCardCardmarketPrice | null | undefined,
+): number | null {
+  return price?.avg ?? price?.trend ?? null;
+}
+
+export function foilOnlyCardmarketPrice(
+  pricing: Pick<CardmarketPricing, "listsFoilOnlyCardsAsRegular"> | undefined,
+  { hasSeveralFoilTypes }: Pick<PlayingCard, "hasSeveralFoilTypes">,
+  regular: PlayingCardCardmarketPrice | undefined,
+  foil: PlayingCardCardmarketPrice | undefined,
+): PlayingCardCardmarketPrice | undefined {
+  if (pricing?.listsFoilOnlyCardsAsRegular === "always") return regular;
+  if (hasSeveralFoilTypes) return undefined;
+  return pricing?.listsFoilOnlyCardsAsRegular === "whenSoleFinish" ? regular : foil;
+}
+
+function isPricedByEdition(card: PlayingCard): boolean {
+  return !!card.stampPrices?.[FIRST_EDITION_STAMP] && !!card.stampPrices[UNLIMITED_EDITION_STAMP];
+}
+
 export async function applyCardmarketPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -90,40 +113,55 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
   const byProduct = new Map(rows.map((row) => [row.productId, row]));
 
   return cards.map((card, i) => {
-    const products = productIdsByCard[i].flatMap((productId) => {
-      const row = byProduct.get(productId);
-      return row ? [row] : [];
-    });
-    if (products.length === 0) return card;
+    const row = byProduct.get(onlyPriceRecord(productIdsByCard[i]) ?? -1);
+    if (!row) return card;
+    if (pricing.hasOneProductForAllEditions && isPricedByEdition(card)) return card;
 
-    const regular = onlyPriceRecord(
-      products
-        .map((row) => ({
-          productId: row.productId,
-          low: row.low,
-          trend: row.trend,
-          avg: row.avg,
-          avg7: row.avg7,
-          avg30: row.avg30,
-        }))
-        .filter(hasPrice),
-    );
-    const foil = onlyPriceRecord(
-      products
-        .map((row) => ({
-          productId: row.productId,
-          low: row.lowFoil,
-          trend: row.trendFoil,
-          avg: row.avgFoil,
-          avg7: row.avg7Foil,
-          avg30: row.avg30Foil,
-        }))
-        .filter(hasPrice),
-    );
+    const regularPrice = {
+      productId: row.productId,
+      low: row.low,
+      trend: row.trend,
+      avg: row.avg,
+      avg7: row.avg7,
+      avg30: row.avg30,
+    };
+    const foilPrice = {
+      productId: row.productId,
+      low: row.lowFoil,
+      trend: row.trendFoil,
+      avg: row.avgFoil,
+      avg7: row.avg7Foil,
+      avg30: row.avg30Foil,
+    };
+    const regular = hasPrice(regularPrice) ? regularPrice : undefined;
+    const foil = hasPrice(foilPrice) ? foilPrice : undefined;
+    const priceEur = cardmarketMarketPrice(regular);
+    const priceEurFoil = cardmarketMarketPrice(foil);
+    if (card.foilOnlyFoilType) {
+      const onlyFinish = foilOnlyCardmarketPrice(pricing, card, regular, foil);
+      const onlyFinishPrice = cardmarketMarketPrice(onlyFinish);
+      return {
+        ...card,
+        priceEur: null,
+        priceEurFoil,
+        finishPrices:
+          onlyFinishPrice == null
+            ? card.finishPrices
+            : {
+                ...card.finishPrices,
+                [card.foilOnlyFoilType]: {
+                  ...card.finishPrices?.[card.foilOnlyFoilType],
+                  priceEurFoil: onlyFinishPrice,
+                },
+              },
+        cardmarketPrice: regular ?? card.cardmarketPrice,
+        cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+      };
+    }
     return {
       ...card,
-      priceEur: regular?.avg ?? regular?.trend ?? card.priceEur,
-      priceEurFoil: foil?.avg ?? foil?.trend ?? card.priceEurFoil,
+      priceEur,
+      priceEurFoil,
       cardmarketPrice: regular ?? card.cardmarketPrice,
       cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
     };

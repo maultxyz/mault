@@ -22,6 +22,7 @@ import {
   intakeLots,
   unmatchedCards,
 } from "../../db/schema";
+import { cardWithoutSavedPricesSql } from "../../lib/card-price-sql";
 import { hydrateSavedCards } from "../../lib/saved-cards";
 import { logActivity } from "../../lib/activity-log";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -277,7 +278,7 @@ export const accuracyRoute = new Hono<AppEnv>()
         ? await tx
             .select({
               scanId: collectionCards.guid,
-              card: sql<PlayingCardWithDistance>`(${collectionCards.card} - 'raw')`,
+              card: sql<PlayingCardWithDistance>`${cardWithoutSavedPricesSql(sql`${collectionCards.card} - 'raw'`)}`,
               isFoil: collectionCards.isFoil,
               condition: collectionCards.condition,
               capturedImageKey: collectionCards.capturedImageKey,

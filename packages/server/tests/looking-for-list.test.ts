@@ -44,11 +44,9 @@ test("the save request keeps only the card reference and refuses lists over the 
   assert.equal(lookingForListSaveSchema.safeParse({ cards: [{ gameKey: "mtg" }] }).success, false);
 });
 
-test("a trade matches list cards by printing and removing them keeps the rest in order", async () => {
-  const { lookingForCardsInTrade, withoutLookingForCards } = await import("@magic-vault/shared");
+test("removing cards matches them by printing and keeps the rest in order", async () => {
+  const { withoutLookingForCards } = await import("@magic-vault/shared");
   const list = [card("a"), card("b"), card("c")];
-  const traded = [card("c"), card("a", "de"), card("x")];
-  const matched = lookingForCardsInTrade(list, traded);
-  assert.deepEqual(matched.map((entry) => entry.cardId), ["c"]);
-  assert.deepEqual(withoutLookingForCards(list, matched).map((entry) => entry.cardId), ["a", "b"]);
+  const removed = [card("c"), card("a", "de"), card("x")];
+  assert.deepEqual(withoutLookingForCards(list, removed).map((entry) => entry.cardId), ["a", "b"]);
 });

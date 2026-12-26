@@ -9,9 +9,11 @@ export const monitorLinkSchema = z.object({
   expiresInHours: z.string(),
   showPrices: z.boolean(),
   showsScans: z.boolean(),
+  showsStats: z.boolean(),
   requireGuestContact: z.boolean(),
   requireGuestAccount: z.boolean(),
   isPublic: z.boolean(),
+  shortDomain: z.string().nullable(),
   label: z.string().trim().max(SHARE_LINK_LABEL_MAX_LENGTH),
 });
 

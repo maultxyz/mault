@@ -43,6 +43,7 @@ function scanRowColumns(includeImage: boolean) {
     gameKey: games.key,
     lang: collections.lang,
     matchAllLanguages: collections.matchAllLanguages,
+    matchLanguages: collections.matchLanguages,
     capturedImageKey: unmatchedCards.capturedImageKey,
     capturedImageDataUrl: includeImage
       ? sql<
@@ -97,6 +98,7 @@ async function retryScan(
       gameKey: row.gameKey,
       lang: row.lang,
       matchAllLanguages: row.matchAllLanguages,
+      matchLanguages: row.matchLanguages,
       embeddings: { embedding: row.embedding },
     }),
     row.gameKey,

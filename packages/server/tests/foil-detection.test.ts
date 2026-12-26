@@ -79,7 +79,8 @@ test("a printed foil star counts as a detected foil", () => {
 
 test("only a color shift detection counts, never an older nudge or lighting result", () => {
   assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "nudge" } }), null);
-  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "lighting" } }), null);
+  assert.equal(resolve({ foilDetection: { ...detectedFoil, method: "lighting" } }), null);
+
   assert.equal(resolve({ foilDetection: detectedFoil }), "Traditional");
 });
 
@@ -193,7 +194,7 @@ test("search results show the finish a card will save with", () => {
 });
 
 test("add and correct pickers show each finish's own price, never one standing in for the other", () => {
-  const both = { ...card, gameKey: "mtg", price: 3.71, priceFoil: 3.81 } as PlayingCard;
+  const both = { ...card, gameKey: "mtg", price: 3.71, priceFoil: 3.81, mainFoilTypes: ["Traditional"] } as PlayingCard;
   assert.deepEqual(cardFinishPricesFor(both, "tcgplayer"), { regular: 3.71, foil: 3.81 });
   const foilOnly = { ...both, price: null, priceFoil: 5.28, foilOnlyFoilType: "Traditional" } as PlayingCard;
   assert.deepEqual(cardFinishPricesFor(foilOnly, "tcgplayer"), { regular: null, foil: 5.28 });

@@ -21,6 +21,7 @@ import { databaseErrorResponse } from "../../lib/database-error-response";
 import { findFoilPrintings } from "../../lib/card-search/foil-printing";
 import { findLanguagePrinting } from "../../lib/card-search/language-printing";
 import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
+import { applyStoredPricesToScans, loadStoredScanPrices } from "../../lib/card-search/card-prices";
 import { hydrateSavedCards, toSavedCardSnapshots } from "../../lib/saved-cards";
 
 export const editCollectionCardRoute = new Hono<AppEnv>().put(
@@ -89,9 +90,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           gameKey: savedCardScope?.gameKey ?? null,
           lang: savedCardScope?.lang ?? "en",
         };
-        const [existingCard] = await hydrateSavedCards(
+        const [hydratedCard] = await hydrateSavedCards(
           [{ ...scope, card: existing.card as PlayingCardWithDistance }],
           { includeRaw: true },
+        );
+        const [{ card: existingCard }] = await applyStoredPricesToScans(
+          scope,
+          [{ card: hydratedCard }],
+          await loadStoredScanPrices(tx, scope.gameKey, scope.lang, [{ card: hydratedCard }]),
         );
         const foilPrinting =
           foilPrintingScope && foilType !== undefined

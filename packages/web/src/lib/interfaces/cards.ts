@@ -47,6 +47,7 @@ import type {
   ScannedCard,
   ScanTimelineBlock,
   ScanTimelineGrouping,
+  UnmatchedExportCard,
   PrintingMarkRegion,
   MatchedScanDiagnostics,
 } from "@magic-vault/shared";
@@ -349,6 +350,7 @@ export interface PriceTableProps {
 
 export interface PriceHeadlineProps {
   label: string;
+  note?: string;
   price: number | null;
   foilPrice: number | null;
   priceAtScan?: number | null;
@@ -519,6 +521,17 @@ export interface ExportListingPrompt {
   dialog: ExportListingDialogProps;
 }
 
+export interface UnmatchedExportCardsRequest {
+  cards: UnmatchedExportCard[];
+  source: PriceSource;
+  exportName: string;
+}
+
+export interface PendingUnmatchedExportCards extends UnmatchedExportCardsRequest {
+  isOpen: boolean;
+  resolve: () => void;
+}
+
 export interface ExportedCardsDialogProps {
   open: boolean;
   count: number;
@@ -575,6 +588,7 @@ export interface ScannedCardTableRow {
   quantity: number;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   condition?: CardCondition;
   isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
@@ -1297,6 +1311,8 @@ export interface CardPriceHistoryProps {
   gameKey: string;
   lang: string;
   isFoil: boolean;
+  foilType?: string | null;
+  stamp?: string | null;
 }
 
 export interface QuickAddDialogProps {

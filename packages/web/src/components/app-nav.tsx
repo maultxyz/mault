@@ -37,6 +37,7 @@ import type {
   NavItemWithSubItemsProps,
   NavSubItemProps,
 } from "@/lib/interfaces/nav";
+import { LOOKING_FOR_PATH } from "@/lib/constants/looking-for-list";
 import { STORAGE_PATH } from "@/lib/constants/storage";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
 import { recentStorageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
@@ -471,7 +472,7 @@ export function AppNav() {
       : []),
     {
       to: COLLECTIONS_PATH,
-      activePaths: [STORAGE_PATH, TRADES_PATH],
+      activePaths: [STORAGE_PATH, TRADES_PATH, LOOKING_FOR_PATH],
       icon: <IconAlbum size={16} />,
       label: t("nav.library"),
       badge: hasLiveSessions,

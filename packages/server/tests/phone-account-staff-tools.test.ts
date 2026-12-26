@@ -42,6 +42,7 @@ const mtg = {
 } as unknown as Game;
 const settings = {
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
+  shortLinkDomains: { share: "https://go.example.com", catalog: null, trade: null },
   limits: DEFAULT_APP_LIMITS,
   dataSections: DEFAULT_DATA_SECTIONS,
   visionWork: DEFAULT_VISION_WORK_LOCATIONS,

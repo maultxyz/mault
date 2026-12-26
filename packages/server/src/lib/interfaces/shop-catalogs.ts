@@ -12,6 +12,7 @@ export interface ShopCatalogSourceRows {
 export interface ShopCatalogFeatureSwitches {
   includesKiosk: boolean;
   includesTradeOffers: boolean;
+  includesShortDomain: boolean;
 }
 
 export interface StoredShopPhotoRow {

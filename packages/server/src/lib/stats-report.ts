@@ -14,8 +14,13 @@ import {
 import { sql, type SQL } from "drizzle-orm";
 import { authQuery, storedSnapshotAuthQuery, type Transaction } from "../db";
 import { findCardsCollection } from "../routes/collections/cards-query";
-import { joinedScannedCardPriceSql, storedPricesOfCardKeysSql } from "./card-price-sql";
 import {
+  cardWithoutSavedPricesSql,
+  joinedScannedCardPriceSql,
+  storedPricesOfCardKeysSql,
+} from "./card-price-sql";
+import {
+  CARD_PRICE_RULES_VERSION,
   INVENTORY_GROUP_KEY_COLUMNS,
   STATS_CARD_ROW_ALIAS,
   STATS_CARD_ROW_SQL_COLUMNS,
@@ -257,7 +262,7 @@ export async function loadStatsReportSnapshot(
           'scanId', top.scan_id,
           'collectionGuid', live.guid,
           'collectionName', live.name,
-          'card', top.card - 'raw',
+          'card', ${cardWithoutSavedPricesSql(sql`top.card - 'raw'`)},
           'gameKey', top.game_key,
           'cardLang', top.price_lang,
           'isFoil', top.is_foil,
@@ -364,7 +369,7 @@ export async function loadCachedStatsReport(
   const { payload, isRefreshing } = await readStoredOrgCardStats<StatsReportSnapshot>({
     orgId,
     variant: `${STATS_REPORT_VARIANT_PREFIX}:${collection?.id ?? ""}`,
-    pricingKey: JSON.stringify(pricing),
+    pricingKey: `${CARD_PRICE_RULES_VERSION}:${JSON.stringify(pricing)}`,
     day,
     compute: async () => {
       const snapshot = await storedSnapshotAuthQuery(

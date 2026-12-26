@@ -201,6 +201,10 @@
       "add": "Ajouter",
       "addCard": "Ajouter {{name}} à la liste de recherche",
       "onList": "Dans la liste"
+    },
+    "page": {
+      "open": "Ouvrir la liste de recherche",
+      "description": "Gérez les cartes que vous recherchez sur leur propre page. Elles sont visibles sur vos liens d'échange et vos catalogues boutique."
     }
   }
 }

@@ -75,7 +75,7 @@ import { canViewCardCosts } from "../../lib/business-access";
 import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
-import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { buildCardExport, cardExportResponse } from "../../lib/card-export";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -892,6 +892,7 @@ const router = new Hono<AppEnv>()
       format: input.data.format,
       customTemplate,
       combineDuplicates: input.data.combineDuplicates,
+      includesUnmatchedCards: input.data.includesUnmatchedCards,
       cards: cards.map((card) => ({
         ...exportableStorageCard(card),
         storageLocation: {
@@ -915,7 +916,7 @@ const router = new Hono<AppEnv>()
     });
     if (!result.success) return c.json(result, 400);
     if (marketplaceListing) await recordMarketplaceExportListing(c, marketplaceListing);
-    return csvResponse(c, result.csv, result.filename);
+    return cardExportResponse(c, result);
   })
   .post("/:guid/cards/mark-downloaded", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");

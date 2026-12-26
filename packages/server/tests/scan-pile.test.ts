@@ -168,6 +168,14 @@ test("correcting a pile card to a searched card keeps the old match as an altern
   assert.equal(correctedScanPileCard(original, { id: "searched", name: "Searched" } as never).lang, "en");
 });
 
+test("a pile group skips collections that don't match its language", () => {
+  const collections = [
+    collection("englishAndJapanese", "pokemon", "en", { matchAllLanguages: true, matchLanguages: ["ja"] }),
+  ];
+  assert.equal(scanPileCollectionsFor(collections, "pokemon", "ja").length, 1);
+  assert.equal(scanPileCollectionsFor(collections, "pokemon", "it").length, 0);
+});
+
 test("a card search is scoped to a collection or to a whole game", () => {
   assert.deepEqual(cardSearchScopeParams({ collectionGuid: "c1" }), { collectionGuid: "c1" });
   assert.deepEqual(cardSearchScopeParams({ gameKey: "mtg" }), { gameKey: "mtg" });

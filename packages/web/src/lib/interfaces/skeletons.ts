@@ -115,10 +115,6 @@ export interface TradeOfferListSkeletonProps {
   hasHeading?: boolean;
 }
 
-export interface ShareLinkListSkeletonProps {
-  leadsWithBadges?: boolean;
-}
-
 export interface TradeOfferSideSkeletonProps {
   className?: string;
 }

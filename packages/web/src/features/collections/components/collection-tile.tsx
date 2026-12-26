@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { WatcherStack } from "@/components/ui/watcher-stack";
+import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { CollectionPreviewStack } from "@/features/collections/components/collection-preview-stack";
 import { ReleaseSessionButton } from "@/features/collections/components/release-session-button";
 import { ScanningPill } from "@/features/collections/components/scanning-pill";
@@ -202,6 +203,7 @@ export function CollectionTile({
               ? collection.game.name
               : t("page.noGame")}
         </p>
+        <CollectionLanguages collection={collection} />
         {(value != null || change) && (
           <div className="mt-1 flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-col">

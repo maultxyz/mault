@@ -40,6 +40,7 @@
     "stats": "Stats",
     "storage": "Storage",
     "trades": "Trades",
+    "lookingFor": "Looking for",
     "home": "Home",
     "library": "Library",
     "business": "Shop"
@@ -136,7 +137,10 @@
     "langLabel": "Language",
     "langPlaceholder": "Select a language...",
     "matchAllLanguagesLabel": "Match cards in every language",
-    "matchAllLanguagesDescription": "Scans match printings in any of this game's languages instead of only the one picked above. Searching and correcting still use the picked language.",
+    "matchAllLanguagesDescription": "Scans match printings in any of this game's languages instead of just one.",
+    "matchLanguagesLabel": "Only look for these languages",
+    "matchLanguagesHint": "Choose none to match every language.",
+    "everyLanguage": "Every language",
     "experimental": "Preview",
     "create": "Create",
     "createFailed": "Couldn't create the collection",
@@ -267,6 +271,8 @@
     "cancel": "Cancel",
     "showPrices": "Show prices",
     "showPricesDescription": "Turn off to hide card prices and totals from anyone using this link.",
+    "showStats": "Show stats",
+    "showStatsDescription": "Turn off to hide the card totals, value and rarity counts beside the cards. Prices on each card follow Show prices.",
     "requireGuestContact": "Require contact info",
     "requireGuestContactDescription": "Turn off to let people send a trade offer without leaving an email, phone or username.",
     "typeLabel": "Link type",
@@ -280,6 +286,8 @@
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "showScans": "Show scanned photos",
     "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+    "shortDomainLabel": "Short link domain",
+    "shortDomainDescription": "The domain the short link uses. Every domain opens the same page.",
     "publicLink": "Public link",
     "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address.",
     "labelLabel": "Label (optional)",
@@ -290,6 +298,7 @@
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",
     "pricesShown": "Prices shown",
     "pricesHidden": "Prices hidden",
+    "statsHidden": "Stats hidden",
     "loadFailed": "Couldn't load share links.",
     "notFound": "This link has expired or was revoked.",
     "revoke": "Revoke link",
@@ -326,7 +335,13 @@
     "tradeLinkTitle": "Trade link",
     "copy": "Copy link",
     "copied": "Copied",
-    "tvDisplay": "TV display"
+    "tvDisplay": "TV display",
+    "edit": "Edit",
+    "editTitle": "Edit link",
+    "editDescription": "People who already have the link see the changes too. Its type and expiry stay the same.",
+    "save": "Save changes",
+    "updateFailed": "Couldn't update the link.",
+    "updated": "Link updated."
   },
   "cards": {
     "foil": "Foil",
@@ -1290,6 +1305,8 @@
       "chooseCamera": "Choose a camera",
       "foilType": "Foil type",
       "notFoil": "Not foil",
+      "cardLanguages": "Card languages",
+      "cardLanguagesHint": "Scans only match cards in the languages you pick. Saved for this collection.",
       "set": "Set",
       "anySet": "Any set",
       "setCount_one": "{{count}} set",
@@ -2024,6 +2041,8 @@
   },
   "rules": {
     "scanRuleFields": {
+      "cardKingdomBuylist": "On Card Kingdom buylist",
+      "cardKingdomBuylistPrice": "Card Kingdom buylist price (USD)",
       "collectionPrintingCopies": "Copies in collection (same printing)",
       "collectionNameCopies": "Copies in collection (same name)",
       "binPrintingCopies": "Copies in bin with same printing",
@@ -5174,6 +5193,8 @@
     "avg7": "7-day avg",
     "tcgplayerMarket": "TCGplayer market",
     "tcgplayerMarketCondition": "TCGplayer market ({{condition}})",
+    "tcgplayerLowestListing": "TCGplayer lowest listing",
+    "tcgplayerLowestListingNote": "This is the cheapest current listing. TCGplayer has no market price for this card.",
     "cardmarketAvg": "Cardmarket average",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "At scan {{price}}",
@@ -5333,6 +5354,16 @@
       "keep_other": "Leave them where they are",
       "delete_one": "Delete card",
       "delete_other": "Delete {{count}} cards"
+    },
+    "unmatchedCards": {
+      "title_one": "{{count}} card has no {{source}} match",
+      "title_other": "{{count}} cards have no {{source}} match",
+      "description": "The export is done, but Mault couldn't match these cards to a {{source}} product with the details saved in Mault, so {{source}} may skip them or pick the wrong card. Check each one and add it by hand.",
+      "card": "{{quantity}}× {{card}}",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "shareList": "Share list",
+      "done": "Done"
     }
   },
   "alerts": {
@@ -7051,8 +7082,6 @@
   "sharedLink": {
     "filters": {
       "game": "Game",
-      "allGames": "All games",
-      "chooseGame": "Choose a game to filter by set, rarity or color.",
       "title": "Sort and filter",
       "sorts": {
         "newest": "Newest",
@@ -9630,7 +9659,74 @@
       "inOffer": "In your offer: {{count}}",
       "addToOffer": "Add to offer",
       "addToOfferNamed": "Add {{name}} to your offer",
-      "addedToOffer": "{{name}} added to your offer"
+      "addedToOffer": "{{name}} added to your offer",
+      "tapDescription": "Cards they're looking for. Tap the ones you have to add them to your offer.",
+      "removedFromOffer": "{{name}} removed from your offer"
+    },
+    "mostWanted": "Most wanted",
+    "list": {
+      "heading": "Everything else",
+      "count_one": "{{count}} card",
+      "count_other": "{{count}} cards",
+      "searchPlaceholder": "Search by name, set or number",
+      "game": "Game",
+      "allGames": "All games",
+      "sort": "Sort by",
+      "sorts": {
+        "added": "Newest first",
+        "name": "Name",
+        "set": "Set"
+      }
+    },
+    "manage": {
+      "open": "Open looking for",
+      "subtitle": "Cards you want",
+      "addDescription": "Press the star to mark a card as most wanted",
+      "mostWantedDescription": "Up to {{max}} cards, shown large at the top of the list on your links.",
+      "mostWantedEmptyHint": "No most wanted cards yet. Mark up to {{max}} to show them first on your links.",
+      "mostWantedFull": "You can mark up to {{max}} cards as most wanted. Unmark one first.",
+      "markMostWanted": "Mark as most wanted",
+      "markMostWantedNamed": "Mark {{name}} as most wanted",
+      "unmarkMostWanted": "Remove from most wanted",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "actionsHint": "Shows what you can do with this card",
+      "listDescription": "People can search this list. There's no limit to how many cards you add.",
+      "listEmpty": "No other cards on the list yet",
+      "loadFailed": "Couldn't load the looking for list.",
+      "addNamed": "Add {{name}} to the looking for list",
+      "onListNamed": "{{name}} is on the looking for list"
+    },
+    "import": {
+      "button": "Import list",
+      "title": "Import a want list",
+      "description": "Type or paste a card list, or upload a CSV. Quantities are ignored: each card is listed once.",
+      "ready_one": "{{count, compact}} new card to add.",
+      "ready_other": "{{count, compact}} new cards to add.",
+      "alreadyListed_one": "{{count, compact}} card is already on your list.",
+      "alreadyListed_other": "{{count, compact}} cards are already on your list.",
+      "add_one": "Add {{count, compact}} card",
+      "add_other": "Add {{count, compact}} cards",
+      "added_one": "{{count, compact}} card added to the list",
+      "added_other": "{{count, compact}} cards added to the list",
+      "unrecognizedLanguages": "These languages weren't recognized, so those cards use the language you picked: {{values}}",
+      "overLimit": "Only the first {{max, compact}} rows are imported at a time. Import the rest separately.",
+      "previewFailed": "The list couldn't be checked.",
+      "newCards": "New cards",
+      "moreCards_one": "and {{count, compact}} more card",
+      "moreCards_other": "and {{count, compact}} more cards",
+      "unmatchedTitle_one": "{{count, compact}} card wasn't found and won't be added",
+      "unmatchedTitle_other": "{{count, compact}} cards weren't found and won't be added",
+      "listLabel": "Cards",
+      "listPlaceholder": "Lightning Bolt\n1 Sol Ring (LEA) 270",
+      "chooseFile": "Choose a CSV file",
+      "removeFile": "Remove file",
+      "readFailed": "That file couldn't be read.",
+      "noNameColumn": "This file has no card name column.",
+      "empty": "No cards found yet.",
+      "check": "Check cards",
+      "rows_one": "{{count, compact}} card in the list",
+      "rows_other": "{{count, compact}} cards in the list"
     }
   },
   "seasonalThemes": {

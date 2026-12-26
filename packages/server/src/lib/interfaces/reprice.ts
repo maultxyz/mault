@@ -26,6 +26,9 @@ export type RepriceCardPriceDetails = Partial<
     | "listingCountFoilByCondition"
     | "finishPrices"
     | "stampPrices"
+    | "mainFoilTypes"
+    | "hasSeveralFoilTypes"
+    | "foilOnlyFoilType"
   >
 >;
 
@@ -61,6 +64,8 @@ export interface RepriceCardRow extends Record<string, unknown> {
   ck_price: number | string | null;
   ck_price_foil: number | string | null;
   details: RepriceCardPriceDetails | null;
+  is_in_priced_language?: boolean | null;
+  has_new_price_rules?: boolean | null;
 }
 
 export interface TcgplayerCopyPrices {

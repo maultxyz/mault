@@ -1,5 +1,67 @@
-import { LOOKING_FOR_CARDS_MAX } from "./constants/looking-for-list.constant";
-import type { LookingForCard, LookingForCardRef } from "./interfaces/looking-for-list.interface";
+import {
+  DEFAULT_LOOKING_FOR_CARD_SORT,
+  LOOKING_FOR_CARDS_MAX,
+  LOOKING_FOR_PAGE_SIZE,
+} from "./constants/looking-for-list.constant";
+import type {
+  LookingForCard,
+  LookingForCardAddition,
+  LookingForCardRef,
+  LookingForCardsRequest,
+  LookingForGameCount,
+  LookingForManagedCard,
+} from "./interfaces/looking-for-list.interface";
+
+export const DEFAULT_LOOKING_FOR_CARDS_REQUEST: LookingForCardsRequest = {
+  search: "",
+  gameKey: null,
+  sort: DEFAULT_LOOKING_FOR_CARD_SORT,
+  page: 1,
+  pageSize: LOOKING_FOR_PAGE_SIZE,
+};
+
+export function lookingForCardsSearchParams(request: LookingForCardsRequest): Record<string, string> {
+  return {
+    ...(request.search ? { search: request.search } : {}),
+    ...(request.gameKey ? { game: request.gameKey } : {}),
+    sort: request.sort,
+    page: String(request.page),
+    pageSize: String(request.pageSize),
+  };
+}
+
+export function lookingForListedCount(games: LookingForGameCount[]): number {
+  return games.reduce((total, game) => total + game.count, 0);
+}
+
+export function toLookingForCardAddition(card: LookingForManagedCard): LookingForCardAddition {
+  return {
+    ...toLookingForCardRef(card),
+    position: card.position,
+    addedAt: card.addedAt,
+    ...(card.mostWantedRank === null ? {} : { mostWantedRank: card.mostWantedRank }),
+  };
+}
+
+export function mostWantedCardsAfterToggle(
+  mostWanted: LookingForManagedCard[],
+  card: LookingForCard,
+): LookingForManagedCard[] {
+  const remaining = withoutLookingForCards(mostWanted, [card]);
+  if (remaining.length < mostWanted.length) return remaining;
+  return [
+    ...mostWanted,
+    {
+      ...card,
+      rarity: "",
+      largeImageUrl: card.imageUrl,
+      position: 0,
+      addedAt: new Date().toISOString(),
+      mostWantedRank: mostWanted.length + 1,
+      marketPrice: null,
+    },
+  ];
+}
 
 export function lookingForCardKey(card: LookingForCardRef): string {
   return `${card.gameKey}|${card.lang}|${card.cardId}`;
@@ -33,14 +95,6 @@ export function lookingForCardSubtitle(card: LookingForCard): string {
   ]
     .filter(Boolean)
     .join(" · ");
-}
-
-export function lookingForCardsInTrade<Card extends LookingForCardRef>(
-  listCards: Card[],
-  tradedCards: LookingForCardRef[],
-): Card[] {
-  const tradedKeys = new Set(tradedCards.map(lookingForCardKey));
-  return listCards.filter((card) => tradedKeys.has(lookingForCardKey(card)));
 }
 
 export function withoutLookingForCards<Card extends LookingForCardRef>(

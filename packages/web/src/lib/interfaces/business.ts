@@ -45,6 +45,8 @@ import type {
   SaleRow,
   SalesReport,
   ComposedCsvOrder,
+  CsvImportField,
+  CsvImportType,
   CsvOrderImportResult,
   CardSellPriceChange,
   CardPricing,
@@ -691,13 +693,18 @@ export interface PickImportStepsProps {
 }
 
 export interface PickImportSourceProps {
-  control: Control<PickImportFormValues>;
+  text: string;
+  onTextChange: (text: string) => void;
   onFileRead: (file: CardListFile) => void;
+  placeholder: string;
   summary: ReactNode;
 }
 
 export interface PickImportColumnsProps {
   csvImport: UseCsvImportResult;
+  type: CsvImportType;
+  fields: readonly CsvImportField[];
+  fieldHintsKey: string;
 }
 
 export interface PickImportReviewProps {

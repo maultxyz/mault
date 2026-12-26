@@ -16,7 +16,7 @@ import { rarityLabel, cardTileImageUrl } from "@magic-vault/shared";
 import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-export function PublicCardTile({ entry, showsPrices, gameName, onOpen }: PublicCardTileProps) {
+export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTileProps) {
   const { t } = useTranslation("cards");
   const { price, formattedPrice } = usePublicCardPrice(entry);
   const finish = entry.isFoil ? (entry.foilType ?? t("foil")) : null;
@@ -33,7 +33,6 @@ export function PublicCardTile({ entry, showsPrices, gameName, onOpen }: PublicC
         aria-label={t("publicBrowse.openCard", {
           name: entry.card.name,
           details: [
-            gameName,
             entry.card.setName,
             rarityLabel(entry.card.rarity),
             entry.condition,
@@ -71,11 +70,6 @@ export function PublicCardTile({ entry, showsPrices, gameName, onOpen }: PublicC
             isRarityDecorative
           />
         </RarityGameKeyContext>
-        {gameName && (
-          <span className="truncate px-1 pb-0.5 text-2xs text-foreground/70" title={gameName}>
-            {gameName}
-          </span>
-        )}
       </button>
       {tradeOffer && (
         <Button

@@ -339,7 +339,7 @@ export default function RulesScreen() {
         options={collections.map((candidate) => ({
           value: candidate.guid,
           label: candidate.name,
-          badge: collectionGameLabel(candidate),
+          badge: collectionGameLabel(candidate, t("collections.everyLanguage")),
         }))}
         selected={collection ? [collection.guid] : []}
         onSelect={(collectionGuid) => {

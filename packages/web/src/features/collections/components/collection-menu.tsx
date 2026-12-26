@@ -116,7 +116,7 @@ export function CollectionMenu() {
             <Button
               variant="ghost"
               data-tour="collection-switcher"
-              className="max-w-64 min-w-0 shrink gap-1.5 px-1 hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent"
+              className="max-w-80 min-w-0 shrink gap-1.5 px-1 hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent"
             >
               <span className="grid size-4.5 shrink-0 place-items-center rounded-sm bg-foreground text-2xs font-bold text-background">
                 {isActivating ? (
@@ -148,7 +148,7 @@ export function CollectionMenu() {
           side="bottom"
           align="start"
           sideOffset={8}
-          className="w-72"
+          className="w-80"
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t("common:nav.collections")}</DropdownMenuLabel>

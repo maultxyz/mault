@@ -12,6 +12,7 @@ import type {
 } from "@magic-vault/shared";
 import {
   CLOSE_MATCH_DELTA,
+  collectionMatchLanguages,
   decodePrintingMarkGrids,
   DISTANCE_THRESHOLD,
   OCR_READOUTS_FORM_FIELD,
@@ -204,11 +205,13 @@ export function cardDistanceSql(embeddingStr: string): SQL {
   return sql`LEAST(embedding <=> ${embeddingStr}::vector(128), back_embedding <=> ${embeddingStr}::vector(128))`;
 }
 
-export function langFilter({
-  lang,
-  matchAllLanguages,
-}: CollectionMatchScope): SQL {
-  return matchAllLanguages ? sql`` : sql`AND lang = ${lang}`;
+export function langFilter(scope: CollectionMatchScope): SQL {
+  const languages = collectionMatchLanguages(scope);
+  if (!languages) return sql``;
+  return sql`AND lang IN (${sql.join(
+    languages.map((language) => sql`${language}`),
+    sql`, `,
+  )})`;
 }
 
 export function matchingExclusionFilter({
@@ -1262,12 +1265,14 @@ export async function findCardMatchesByOcr(
 }
 
 async function printedLanguageScope(
-  { gameKey, matchAllLanguages }: Omit<CardTextMatchParams, "readout">,
+  params: Omit<CardTextMatchParams, "readout">,
   readout: OcrReadout,
 ): Promise<string | null> {
-  if (!matchAllLanguages) return null;
+  const { gameKey } = params;
+  if (!params.matchAllLanguages) return null;
   const printedLanguage = readPrintedLanguage(gameKey, readout.language);
   if (!printedLanguage) return null;
+  if (collectionMatchLanguages(params)?.includes(printedLanguage) === false) return null;
   return (await gameHasCardsInLanguage(gameKey, printedLanguage))
     ? printedLanguage
     : null;

@@ -2,7 +2,7 @@ import type { ValueChange } from "@magic-vault/shared";
 import type { LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
 import type { ReactNode } from "react";
 
-export type LibraryView = "collections" | "storage" | "trades";
+export type LibraryView = "collections" | "storage" | "trades" | "lookingFor";
 
 export interface LibraryViewTabsProps {
   value: LibraryView;

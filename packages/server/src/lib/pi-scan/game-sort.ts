@@ -22,7 +22,7 @@ export function sortsOnlyByGame(
 }
 
 export function piMatchScopes(
-  context: Pick<PiScanRunContext, "sortsByGame" | "gameKey" | "lang" | "matchAllLanguages" | "set">,
+  context: Pick<PiScanRunContext, "sortsByGame" | "gameKey" | "lang" | "matchAllLanguages" | "matchLanguages" | "set">,
 ): CollectionMatchScope[] {
   if (sortsOnlyByGame(context) || !context.gameKey) {
     return presetMatchGameKeys(context.set).map(matchScopeForGame);
@@ -32,13 +32,14 @@ export function piMatchScopes(
       gameKey: context.gameKey,
       lang: context.lang,
       matchAllLanguages: context.matchAllLanguages,
+      ...(context.matchLanguages?.length ? { matchLanguages: context.matchLanguages } : {}),
     },
     presetMatchGameKeys(context.set),
   );
 }
 
 export function piGameOnlyMatchRequest(
-  context: Pick<PiScanRunContext, "sortsByGame" | "gameKey" | "lang" | "matchAllLanguages" | "set">,
+  context: Pick<PiScanRunContext, "sortsByGame" | "gameKey" | "lang" | "matchAllLanguages" | "matchLanguages" | "set">,
   embeddings: CardSearchEmbeddings,
 ): ScanHostMatchRequest | null {
   const scopes = piMatchScopes(context);

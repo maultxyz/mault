@@ -3,6 +3,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  DEFAULT_SHARE_LINK_SHOWS_STATS,
   type MonitorLink,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
@@ -37,6 +38,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { canChooseShortLinkDomain, configuredShortLinkBaseUrl } from "../../lib/short-link-domains";
 
 export const monitorLinkRoute = new Hono<AppEnv>()
   .post("/:guid/monitor-link", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
@@ -65,6 +67,9 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid scan visibility." }, 400);
     }
     const showsScans = body.showsScans ?? DEFAULT_SHARE_LINK_SHOWS_SCANS;
+    if (body.showsStats !== undefined && typeof body.showsStats !== "boolean") {
+      return c.json({ success: false, message: "Invalid stats visibility." }, 400);
+    }
     if (body.requireGuestContact !== undefined && typeof body.requireGuestContact !== "boolean") {
       return c.json({ success: false, message: "Invalid contact requirement." }, 400);
     }
@@ -86,9 +91,18 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (body.isPublic !== undefined && typeof body.isPublic !== "boolean") {
       return c.json({ success: false, message: "Invalid link visibility." }, 400);
     }
+    if (body.shortDomain !== undefined && typeof body.shortDomain !== "string") {
+      return c.json({ success: false, message: "Invalid short link domain." }, 400);
+    }
     const isStaff = await isPlatformStaff(c.get("userId"));
+    const shortDomain = canChooseShortLinkDomain({ orgId, isStaff })
+      ? configuredShortLinkBaseUrl(body.shortDomain)
+      : null;
     const label = isFeatureEnabled("shareLinkLabels", { orgId, isStaff }) ? requestedLabel : null;
     const isPublic = body.isPublic === true && isFeatureEnabled("publicShareLinks", { orgId, isStaff });
+    const showsStats = isFeatureEnabled("shareLinkStatsVisibility", { orgId, isStaff })
+      ? (body.showsStats ?? DEFAULT_SHARE_LINK_SHOWS_STATS)
+      : DEFAULT_SHARE_LINK_SHOWS_STATS;
     const link = await auditedQuery(c, async (tx, audit) => {
       const [collection] = await tx
         .select({ id: collections.id, monitorLinkVersion: collections.monitorLinkVersion })
@@ -114,6 +128,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         purpose,
         showsPrices,
         showsScans,
+        showsStats,
         requiresGuestContact,
         requiresGuestAccount,
         expiresInMinutes: shareLinkExpiresInMinutes(
@@ -125,6 +140,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         createdByUserId: c.get("userId"),
         label,
         isPublic,
+        shortDomain,
       });
     });
     if (!link) {

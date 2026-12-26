@@ -40,6 +40,7 @@
     "stats": "Statistiques",
     "storage": "Rangement",
     "trades": "Échanges",
+    "lookingFor": "Recherché",
     "home": "Accueil",
     "library": "Bibliothèque",
     "business": "Boutique"
@@ -136,7 +137,10 @@
     "langLabel": "Langue",
     "langPlaceholder": "Sélectionner une langue...",
     "matchAllLanguagesLabel": "Reconnaître les cartes dans toutes les langues",
-    "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement celle choisie ci-dessus. La recherche et la correction utilisent toujours la langue choisie.",
+    "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement dans une.",
+    "matchLanguagesLabel": "Chercher seulement ces langues",
+    "matchLanguagesHint": "Sans sélection, toutes les langues sont reconnues.",
+    "everyLanguage": "Toutes les langues",
     "experimental": "Aperçu",
     "create": "Créer",
     "createFailed": "Impossible de créer la collection",
@@ -267,6 +271,8 @@
     "cancel": "Annuler",
     "showPrices": "Afficher les prix",
     "showPricesDescription": "Désactive pour masquer les prix des cartes et les totaux à toute personne utilisant ce lien.",
+    "showStats": "Afficher les statistiques",
+    "showStatsDescription": "Désactivez pour masquer le nombre de cartes, la valeur et les raretés à côté des cartes. Le prix de chaque carte suit le réglage des prix.",
     "requireGuestContact": "Exiger des coordonnées",
     "requireGuestContactDescription": "Désactive pour permettre d'envoyer une offre d'échange sans e-mail, téléphone ni pseudo.",
     "typeLabel": "Type de lien",
@@ -280,6 +286,8 @@
     "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée.",
     "showScans": "Afficher les photos scannées",
     "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
+    "shortDomainLabel": "Domaine du lien court",
+    "shortDomainDescription": "Le domaine utilisé par le lien court. Tous les domaines ouvrent la même page.",
     "publicLink": "Lien public",
     "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse.",
     "labelLabel": "Libellé (facultatif)",
@@ -290,6 +298,7 @@
     "detailDescription": "Toute personne disposant de ce lien ou de ce QR code peut l'ouvrir sans se connecter.",
     "pricesShown": "Prix affichés",
     "pricesHidden": "Prix masqués",
+    "statsHidden": "Statistiques masquées",
     "loadFailed": "Impossible de charger les liens de partage.",
     "notFound": "Ce lien a expiré ou a été révoqué.",
     "revoke": "Révoquer le lien",
@@ -326,7 +335,13 @@
     "tradeLinkTitle": "Lien d'échange",
     "copy": "Copier le lien",
     "copied": "Copié",
-    "tvDisplay": "Affichage TV"
+    "tvDisplay": "Affichage TV",
+    "edit": "Modifier",
+    "editTitle": "Modifier le lien",
+    "editDescription": "Les personnes qui ont déjà le lien voient aussi les changements. Son type et son expiration restent les mêmes.",
+    "save": "Enregistrer",
+    "updateFailed": "Impossible de mettre à jour le lien.",
+    "updated": "Lien mis à jour."
   },
   "cards": {
     "foil": "Foil",
@@ -1290,6 +1305,8 @@
       "chooseCamera": "Choisir une caméra",
       "foilType": "Type de foil",
       "notFoil": "Non foil",
+      "cardLanguages": "Langues des cartes",
+      "cardLanguagesHint": "Les scans ne reconnaissent que les cartes dans les langues choisies. Enregistré pour cette collection.",
       "set": "Extension",
       "anySet": "N'importe quelle extension",
       "setCount_one": "{{count}} extension",
@@ -2024,6 +2041,8 @@
   },
   "rules": {
     "scanRuleFields": {
+      "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
+      "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
       "collectionNameCopies": "Exemplaires dans la collection (même nom)",
       "binPrintingCopies": "Exemplaires dans le bac avec la même impression",
@@ -5174,6 +5193,8 @@
     "avg7": "Moy. 7 jours",
     "tcgplayerMarket": "Prix du marché TCGplayer",
     "tcgplayerMarketCondition": "Prix du marché TCGplayer ({{condition}})",
+    "tcgplayerLowestListing": "Annonce la moins chère sur TCGplayer",
+    "tcgplayerLowestListingNote": "C'est l'annonce actuelle la moins chère. TCGplayer n'a pas de prix du marché pour cette carte.",
     "cardmarketAvg": "Moyenne Cardmarket",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Au scan {{price}}",
@@ -5333,6 +5354,16 @@
       "keep_other": "Les laisser où elles sont",
       "delete_one": "Supprimer la carte",
       "delete_other": "Supprimer {{count}} cartes"
+    },
+    "unmatchedCards": {
+      "title_one": "{{count}} carte sans correspondance {{source}}",
+      "title_other": "{{count}} cartes sans correspondance {{source}}",
+      "description": "L'export est terminé, mais Mault n'a pas pu associer ces cartes à un produit {{source}} avec les informations enregistrées. {{source}} risque de les ignorer ou de choisir la mauvaise carte. Vérifie chaque carte et ajoute-la à la main.",
+      "card": "{{quantity}}× {{card}}",
+      "more_one": "et {{count}} autre",
+      "more_other": "et {{count}} autres",
+      "shareList": "Partager la liste",
+      "done": "Terminé"
     }
   },
   "alerts": {
@@ -7051,8 +7082,6 @@
   "sharedLink": {
     "filters": {
       "game": "Jeu",
-      "allGames": "Tous les jeux",
-      "chooseGame": "Choisissez un jeu pour filtrer par extension, rareté ou couleur.",
       "title": "Trier et filtrer",
       "sorts": {
         "newest": "Plus récentes",
@@ -9630,7 +9659,74 @@
       "inOffer": "Dans votre offre : {{count}}",
       "addToOffer": "Ajouter à l'offre",
       "addToOfferNamed": "Ajouter {{name}} à votre offre",
-      "addedToOffer": "{{name}} ajoutée à votre offre"
+      "addedToOffer": "{{name}} ajoutée à votre offre",
+      "tapDescription": "Les cartes recherchées ici. Touchez celles que vous avez pour les ajouter à votre offre.",
+      "removedFromOffer": "{{name}} retirée de votre offre"
+    },
+    "mostWanted": "Les plus recherchées",
+    "list": {
+      "heading": "Toutes les autres",
+      "count_one": "{{count}} carte",
+      "count_other": "{{count}} cartes",
+      "searchPlaceholder": "Rechercher par nom, extension ou numéro",
+      "game": "Jeu",
+      "allGames": "Tous les jeux",
+      "sort": "Trier par",
+      "sorts": {
+        "added": "Plus récentes",
+        "name": "Nom",
+        "set": "Extension"
+      }
+    },
+    "manage": {
+      "open": "Ouvrir la liste de recherche",
+      "subtitle": "Les cartes que vous recherchez",
+      "addDescription": "L'étoile marque une carte parmi les plus recherchées",
+      "mostWantedDescription": "Jusqu'à {{max}} cartes, affichées en grand en haut de la liste sur vos liens.",
+      "mostWantedEmptyHint": "Aucune carte parmi les plus recherchées. Marquez-en jusqu'à {{max}} pour les afficher en premier sur vos liens.",
+      "mostWantedFull": "Vous pouvez marquer jusqu'à {{max}} cartes comme les plus recherchées. Retirez-en une d'abord.",
+      "markMostWanted": "Marquer parmi les plus recherchées",
+      "markMostWantedNamed": "Marquer {{name}} parmi les plus recherchées",
+      "unmarkMostWanted": "Retirer des plus recherchées",
+      "moveEarlier": "Avancer",
+      "moveLater": "Reculer",
+      "actionsHint": "Affiche les actions possibles pour cette carte",
+      "listDescription": "Les visiteurs peuvent rechercher dans cette liste. Vous pouvez y ajouter autant de cartes que vous voulez.",
+      "listEmpty": "Aucune autre carte dans la liste",
+      "loadFailed": "Impossible de charger la liste de recherche.",
+      "addNamed": "Ajouter {{name}} à la liste de recherche",
+      "onListNamed": "{{name}} est dans la liste de recherche"
+    },
+    "import": {
+      "button": "Importer une liste",
+      "title": "Importer une liste de recherche",
+      "description": "Saisissez ou collez une liste de cartes, ou importez un CSV. Les quantités sont ignorées : chaque carte apparaît une seule fois.",
+      "ready_one": "{{count, compact}} nouvelle carte à ajouter.",
+      "ready_other": "{{count, compact}} nouvelles cartes à ajouter.",
+      "alreadyListed_one": "{{count, compact}} carte est déjà dans votre liste.",
+      "alreadyListed_other": "{{count, compact}} cartes sont déjà dans votre liste.",
+      "add_one": "Ajouter {{count, compact}} carte",
+      "add_other": "Ajouter {{count, compact}} cartes",
+      "added_one": "{{count, compact}} carte ajoutée à la liste",
+      "added_other": "{{count, compact}} cartes ajoutées à la liste",
+      "unrecognizedLanguages": "Ces langues n'ont pas été reconnues, ces cartes utilisent donc la langue choisie : {{values}}",
+      "overLimit": "Seules les {{max, compact}} premières lignes sont importées à la fois. Importez le reste séparément.",
+      "previewFailed": "La liste n'a pas pu être vérifiée.",
+      "newCards": "Nouvelles cartes",
+      "moreCards_one": "et {{count, compact}} autre carte",
+      "moreCards_other": "et {{count, compact}} autres cartes",
+      "unmatchedTitle_one": "{{count, compact}} carte est introuvable et ne sera pas ajoutée",
+      "unmatchedTitle_other": "{{count, compact}} cartes sont introuvables et ne seront pas ajoutées",
+      "listLabel": "Cartes",
+      "listPlaceholder": "Lightning Bolt\n1 Sol Ring (LEA) 270",
+      "chooseFile": "Choisir un fichier CSV",
+      "removeFile": "Retirer le fichier",
+      "readFailed": "Ce fichier n'a pas pu être lu.",
+      "noNameColumn": "Ce fichier n'a pas de colonne de nom de carte.",
+      "empty": "Aucune carte trouvée pour l'instant.",
+      "check": "Vérifier les cartes",
+      "rows_one": "{{count, compact}} carte dans la liste",
+      "rows_other": "{{count, compact}} cartes dans la liste"
     }
   },
   "seasonalThemes": {

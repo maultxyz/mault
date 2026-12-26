@@ -21,6 +21,7 @@ export interface ShopCatalog {
   linkToken: string | null;
   shortCode: string;
   shortUrl?: string | null;
+  shortDomain?: string | null;
   createdAt: string;
 }
 
@@ -34,6 +35,7 @@ export interface ShopCatalogInput {
   acceptsTradeOffers?: boolean;
   isKiosk?: boolean;
   reservationHoldDays?: number;
+  shortDomain?: string | null;
   collectionGuids: string[];
   storageLocationGuids: string[];
 }

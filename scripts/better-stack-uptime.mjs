@@ -28,13 +28,23 @@ function optionalPublicHttpsUrl(variableName) {
   return value ? requirePublicHttpsUrl(variableName, value) : null;
 }
 
+function optionalPublicHttpsUrls(variableName) {
+  return (process.env[variableName] ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value) => value !== "")
+    .map((value) =>
+      requirePublicHttpsUrl(variableName, /^https?:\/\//i.test(value) ? value : `https://${value}`),
+    );
+}
+
 function buildMonitorDefinitions(environmentName) {
   const webUrl = requirePublicHttpsUrl("WEB_URL", process.env.WEB_URL?.trim() ?? "");
   const configuredApiUrl = process.env.VITE_API_URL?.trim();
   const apiOrigin = /^https?:\/\//.test(configuredApiUrl ?? "")
     ? requirePublicHttpsUrl("VITE_API_URL", configuredApiUrl)
     : webUrl;
-  const shortLinkBaseUrl = optionalPublicHttpsUrl("SHORT_LINK_BASE_URL");
+  const shortLinkBaseUrls = optionalPublicHttpsUrls("SHORT_LINK_BASE_URL");
   const apiDocsUrl = optionalPublicHttpsUrl("VITE_API_DOCS_URL");
 
   const monitors = [
@@ -49,9 +59,10 @@ function buildMonitorDefinitions(environmentName) {
       url: `${apiOrigin}/api/public/version`,
     },
   ];
-  if (shortLinkBaseUrl) {
+  for (const [index, shortLinkBaseUrl] of shortLinkBaseUrls.entries()) {
+    const domainSuffix = index === 0 ? "" : ` (${new URL(shortLinkBaseUrl).hostname})`;
     monitors.push({
-      pronounceable_name: `Mault ${environmentName} link shortener`,
+      pronounceable_name: `Mault ${environmentName} link shortener${domainSuffix}`,
       monitor_type: "status",
       url: `${shortLinkBaseUrl}/health`,
     });

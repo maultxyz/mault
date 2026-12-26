@@ -68,12 +68,11 @@ export const riftboundAdapter: CardSearchAdapter = {
       return {
         numbers: [number],
         accepts: (product) => productMatchName(product.name).endsWith(name),
-        preferredGroupNames: raw.set?.label ? [raw.set.label] : [],
+        requiredGroupNames: raw.set?.label ? [raw.set.label] : [],
       };
     },
   },
   cardmarket: {
     gameId: 22,
-    productNames: (card) => [card.name, card.name.replace(/\s*\([^)]*\)$/, "")],
   },
 };

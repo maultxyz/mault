@@ -71,6 +71,12 @@ export interface CreateCollectionPrefill {
   name: string;
 }
 
+export interface MatchLanguagesFieldProps {
+  languages: readonly string[];
+  value: string[];
+  onChange: (languages: string[]) => void;
+}
+
 export interface EditCollectionDialogProps {
   collection: Collection | null;
   onClose: () => void;
@@ -151,7 +157,12 @@ export interface ReleaseSessionButtonProps {
 }
 
 export interface CollectionGameBadgeProps {
-  collection: Pick<Collection, "game" | "lang">;
+  collection: Pick<Collection, "game" | "lang" | "matchAllLanguages" | "matchLanguages">;
+}
+
+export interface CollectionLanguagesProps {
+  collection: Pick<Collection, "game" | "lang" | "matchAllLanguages" | "matchLanguages">;
+  className?: string;
 }
 
 export interface CollectionCardsSummaryOptions {

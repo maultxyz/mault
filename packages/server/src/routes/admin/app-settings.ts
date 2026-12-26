@@ -4,6 +4,7 @@ import {
   DEFAULT_APP_LIMITS,
   DEFAULT_DATA_SECTIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
+  DEFAULT_SHORT_LINK_DOMAIN_CHOICES,
   DEFAULT_VISION_WORK_LOCATIONS,
   type AdminAppSettings,
   type AdminAppSettingsResponse,
@@ -18,27 +19,42 @@ import {
   refreshShareLinkLengths,
   saveShareLinkLengths,
 } from "../../lib/share-link-lengths";
+import { getShortLinkBaseUrls } from "../../lib/constants/urls";
+import {
+  configuredShortLinkBaseUrl,
+  getShortLinkDomainDefaults,
+  refreshShortLinkDomainDefaults,
+  updateShortLinkDomainDefaults,
+} from "../../lib/short-link-domains";
 import { getStoredVisionWork, saveVisionWork } from "../../lib/vision-work";
 import { requireAuth, requireRole, type AppEnv } from "../../middleware/auth";
 
 async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
-  const [shareLinkLengths, limits] = await Promise.all([
+  const [shareLinkLengths, limits, shortLinkDomains] = await Promise.all([
     refreshShareLinkLengths(),
     refreshAppLimits(),
+    refreshShortLinkDomainDefaults(),
   ]);
   return {
     settings: {
       shareLinkLengths,
+      shortLinkDomains: {
+        share: configuredShortLinkBaseUrl(shortLinkDomains.share),
+        catalog: configuredShortLinkBaseUrl(shortLinkDomains.catalog),
+        trade: configuredShortLinkBaseUrl(shortLinkDomains.trade),
+      },
       limits,
       dataSections: getStoredDataSections(),
       visionWork: getStoredVisionWork(),
     },
     defaults: {
       shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
+      shortLinkDomains: DEFAULT_SHORT_LINK_DOMAIN_CHOICES,
       limits: DEFAULT_APP_LIMITS,
       dataSections: DEFAULT_DATA_SECTIONS,
       visionWork: DEFAULT_VISION_WORK_LOCATIONS,
     },
+    shortLinkBaseUrls: getShortLinkBaseUrls(),
   };
 }
 
@@ -49,6 +65,7 @@ function parseAdminAppSettings(input: unknown): AdminAppSettings | null {
   return shareLinkLengths
     ? {
         shareLinkLengths,
+        shortLinkDomains: parsed.data.shortLinkDomains ?? getShortLinkDomainDefaults(),
         limits: parsed.data.limits,
         dataSections: parsed.data.dataSections,
         visionWork: parsed.data.visionWork,
@@ -67,6 +84,7 @@ export const appSettingsRoute = new Hono<AppEnv>()
     }
     await db.transaction(async (tx) => {
       await saveShareLinkLengths(tx, settings.shareLinkLengths);
+      await updateShortLinkDomainDefaults(tx, settings.shortLinkDomains);
       await saveAppLimits(tx, settings.limits);
       await saveDataSections(tx, settings.dataSections);
       await saveVisionWork(tx, settings.visionWork);

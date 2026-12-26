@@ -12,7 +12,9 @@ import {
   clearUnmatchedScans,
   removeUnmatchedScan,
 } from "@/features/collections/api/collections";
+import { useCollections } from "@/features/collections/api/use-collections";
 import { MobileMonitorCards } from "@/features/scanner/components/mobile-monitor-cards";
+import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { MostValuableCardButton } from "@/features/collections/components/most-valuable-card-button";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useScrollCollapse } from "@/hooks/use-scroll-collapse";
@@ -65,6 +67,9 @@ export function MobileSessionMonitor({
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
   const heroCollapsed = useScrollCollapse(scrollRoot);
   const { collection, status, unmatchedCount, errors } = session;
+  const { collections } = useCollections();
+  const collectionWithCurrentLanguages =
+    collections.find((candidate) => candidate.guid === collectionGuid) ?? collection;
   const { stats, cardCount, openScanId, setOpenScanId } = cards;
   const hasPricing = !!stats?.hasPricing;
 
@@ -205,6 +210,9 @@ export function MobileSessionMonitor({
               .filter(Boolean)
               .join(" · ") || " "}
           </p>
+          {collectionWithCurrentLanguages && (
+            <CollectionLanguages collection={collectionWithCurrentLanguages} className="text-sm" />
+          )}
           {hasPricing && stats?.mostValuable && (
             <MostValuableCardButton
               name={stats.mostValuable.name}

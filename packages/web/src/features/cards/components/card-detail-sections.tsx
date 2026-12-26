@@ -59,6 +59,8 @@ export function CardPricesSection({
             gameKey={card.gameKey ?? gameKey}
             lang={card.lang ?? lang ?? DEFAULT_CARD_LANGUAGE}
             isFoil={isFoil ?? false}
+            foilType={foilType}
+            stamp={stamp}
           />
         )}
         <CardPurchaseLinks card={card} />

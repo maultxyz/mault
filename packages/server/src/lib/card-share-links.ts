@@ -21,7 +21,7 @@ import {
 } from "./constants/card-share-links";
 import { MINUTES_PER_DAY } from "./constants/timing";
 import type { CardShareLinkClaims } from "./interfaces/share-tokens";
-import { issueShareLink, signShareLinkRow } from "./share-links";
+import { issueShareLink, shareLinkShortDomain, signShareLinkRow } from "./share-links";
 import { verifyShareToken } from "./share-tokens";
 import { loadOrgPublicOrigin, orgPublicLinkUrl } from "./org-domains";
 import { createTtlCache } from "./ttl-cache";
@@ -121,6 +121,7 @@ export async function findOrIssueCardShareLink(
         await loadOrgPublicOrigin(tx, orgId),
         existing.shortCode,
         shareLinkPath("card", existing.subjectGuid, token),
+        shareLinkShortDomain(existing),
       ),
       expiresAt: existing.expiresAt.toISOString(),
     };
@@ -203,6 +204,7 @@ export async function listCollectionCardShareLinks(
           publicOrigin,
           link.shortCode,
           shareLinkPath("card", link.subjectGuid, token),
+          shareLinkShortDomain(link),
         ),
       };
     }),

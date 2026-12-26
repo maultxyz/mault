@@ -39,11 +39,6 @@ export interface ScryfallApiCard {
   rarity: string;
   artist?: string;
   scryfall_uri: string;
-  prices: {
-    usd: string | null;
-    usd_foil: string | null;
-    usd_etched?: string | null;
-  };
   illustration_id?: string;
   finishes?: string[];
   promo_types?: string[];
@@ -53,9 +48,15 @@ export interface ScryfallApiCard {
   border_color?: string;
   frame_effects?: string[];
   tcgplayer_id?: number;
+  tcgplayer_etched_id?: number;
   cardmarket_id?: number;
   englishPrintingCardmarketId?: number;
   scryfall_symbol_set?: string;
+}
+
+export interface ScryfallTcgplayerProductName {
+  baseName: string;
+  foilType: string | null;
 }
 
 export type ScryfallBulkCard = {

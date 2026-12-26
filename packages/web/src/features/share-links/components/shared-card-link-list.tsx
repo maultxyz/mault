@@ -9,9 +9,8 @@ import { shareLinkUrl } from "@/features/share-links/lib/share-link-paths";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { copyWithToast } from "@/lib/clipboard";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
-import { SHARE_LINK_LIST_MAX_HEIGHT_CLASS } from "@/lib/constants/share-links";
+import { SHARE_LINK_LIST_CLASS } from "@/lib/constants/share-links";
 import type { SharedCardLinkListProps } from "@/lib/interfaces/share-links";
-import { cn } from "@/lib/utils";
 import { IconCards } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -43,12 +42,7 @@ export function SharedCardLinkList({ collectionGuid }: SharedCardLinkListProps) 
 
   return (
     <div
-      className={cn(
-        isMobile
-          ? MOBILE_LIST_CLASS
-          : "flex flex-col divide-y divide-border rounded-lg bg-foreground/6",
-        SHARE_LINK_LIST_MAX_HEIGHT_CLASS,
-      )}
+      className={isMobile ? MOBILE_LIST_CLASS : SHARE_LINK_LIST_CLASS}
     >
       {links.map((link) => (
         <SharedCardLinkRow

@@ -763,6 +763,7 @@
     "loadError": "Die API-Nutzung konnte nicht geladen werden."
   },
   "shortLinks": {
+    "domainLabel": "Links anzeigen mit",
     "heading": "Eigene Kurzlinks",
     "description": "Kurzlinks auf deiner Kurzlink-Domain, die überallhin weiterleiten, etwa zu einer Discord-Einladung oder einer Aktionsseite.",
     "create": "Kurzlink hinzufügen",
@@ -798,6 +799,24 @@
       "disabled": "Kurzlinks sind auf diesem Server aus.",
       "codeTaken": "Dieser Code wird schon verwendet. Wähle einen anderen.",
       "notFound": "Diesen Kurzlink gibt es nicht mehr."
+    }
+  },
+  "shortLinkDomains": {
+    "heading": "Kurzlink-Domains",
+    "description": "Die Domain, die jede Linkart verwendet, solange niemand eine andere wählt. Bereits geteilte Links funktionieren weiterhin auf jeder Domain. Die Liste kommt aus SHORT_LINK_BASE_URL in der API.",
+    "uses": {
+      "share": {
+        "label": "Geteilte Sammlungen, Lagerorte und Karten",
+        "description": "Ansichtslinks zu Sammlungen und Lagerorten sowie Links zu einzelnen Karten."
+      },
+      "catalog": {
+        "label": "Shop-Kataloge",
+        "description": "Links zu deinen Shop-Katalogen."
+      },
+      "trade": {
+        "label": "Tausch-Links",
+        "description": "Links, über die andere Tauschangebote senden können."
+      }
     }
   },
   "shareLinkLengths": {
@@ -1018,6 +1037,27 @@
       "description": "Eine Organisations-ID pro Zeile.",
       "none": "Keine Organisationen hinzugefügt."
     },
+    "removalReport": {
+      "heading": "Bereit zum Entfernen",
+      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
+      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
+    },
+    "columns": {
+      "feature": "Funktion",
+      "rollout": "Wer sie bekommt",
+      "unchangedFor": "Unverändert seit"
+    },
+    "unchangedFor": {
+      "today": "Heute",
+      "untracked": "Nicht erfasst",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tagen"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
@@ -1054,6 +1094,22 @@
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
+      },
+      "shortLinkDomainChoice": {
+        "name": "Auswahl der Kurzlink-Domain",
+        "description": "Fügt Freigabelinks, Tausch-Links und Shop-Katalogen eine Auswahl der Kurzlink-Domain hinzu, dazu Standard-Domains je Linkart in den App-Einstellungen. Erscheint nur, wenn SHORT_LINK_BASE_URL mehr als eine Domain enthält."
+      },
+      "shareLinkStatsVisibility": {
+        "name": "Statistiken auf Freigabelinks",
+        "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
+      },
+      "unmatchedExportCardsWarning": {
+        "name": "Warnung bei nicht zugeordneten Karten im Export",
+        "description": "Listet nach einem Export für TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools oder die Card-Kingdom-Ankaufsliste die Karten auf, die Mault keinem Produkt bei TCGplayer, Cardmarket oder Card Kingdom zuordnen konnte, und bietet die Liste als CSV an (Web, mobiles Web und mobile App). Die Exportdatei selbst ändert sich nicht."
+      },
+      "shareLinkEditing": {
+        "name": "Freigabelinks bearbeiten",
+        "description": "Ergänzt Bearbeiten bei Freigabe- und Tausch-Links im Web und in der App, um Bezeichnung, Kurzlink-Domain und das zu ändern, was Besucher sehen oder ausfüllen müssen. Wer den Link schon hat, bekommt die neuen Einstellungen."
       },
       "cardActivity": {
         "name": "Kartenaktivität",
@@ -1179,6 +1235,10 @@
         "name": "Suchliste",
         "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
       },
+      "lookingForPage": {
+        "name": "Seite für die Suchliste",
+        "description": "Die Suchliste bekommt eine eigene Seite in der Bibliothek (Desktop-Web, mobiles Web und App) ohne Kartenlimit, mit bis zu 10 meistgesuchten Karten, Suche, Sortierung und Entfernen mehrerer Karten. Tauschlinks und Shop-Kataloge zeigen die meistgesuchten Karten groß und den Rest als durchsuchbare Liste. Benötigt die Suchliste. Öffentliche Seiten ändern sich erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter. Ausgeschaltet bleibt der alte Editor in den Einstellungen, der die ersten 60 Karten zeigt."
+      },
       "alphabetIgnoredWords": {
         "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
         "description": "Alphabetische Presets erhalten eine Liste von Wörtern, die am Anfang von Kartennamen übersprungen werden (etwa The), sodass The Ur-Dragon unter U einsortiert wird. Desktop- und Mobile-Web sowie die Mobile-App; Sortierer, Pi-Host und Regelvorschau sortieren alle mit der Liste."
@@ -1194,6 +1254,10 @@
       "collectionCopyRules": {
         "name": "Regeln für Kopien in der Sammlung",
         "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung enthält, die gerade gescannte Karte mitgezählt (gleicher Druck oder gleicher Name). So behält „höchstens 4“ vier Kopien und schickt weitere in ein anderes Fach. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+      },
+      "cardKingdomBuylistRules": {
+        "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
+        "description": "Fügt Sortierregeln für Magic zwei Bedingungen hinzu: Auf der Card-Kingdom-Ankaufsliste (ja oder nein) und Card-Kingdom-Ankaufspreis (USD). So gehen Karten, die Card Kingdom ankauft, je nach Ankaufspreis in eigene Fächer. Eine Karte gilt nur als auf der Liste, solange Card Kingdom Exemplare in dieser Ausführung ankauft, und der Preis gilt für Near Mint. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts. Erst aktivieren, wenn mit dieser Version eine Preissynchronisierung gelaufen ist: Bis dahin treffen weder ja noch nein zu."
       },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",
@@ -1534,23 +1598,11 @@
       "mobileStaffTools": {
         "name": "Mitarbeiter-Werkzeuge am Handy",
         "description": "Handy-App und mobile Website: Gastmeldungen und App-Einstellungen für Mitarbeiter. Die Handy-App zeigt außerdem Organisationen mit ihren Nutzern und gelöschten Elementen, aktive Scan-Sitzungen und kann Spiele suchen, importieren und exportieren."
+      },
+      "collectionMatchLanguages": {
+        "name": "Sprachen für die Erkennung wählen",
+        "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} seit {{count}} Tag",
-      "days_other": "{{rollout}} seit {{count}} Tagen",
-      "today": "{{rollout}} seit heute",
-      "untracked": "{{rollout}} seit vor Beginn der Änderungsverfolgung"
-    },
-    "removalReport": {
-      "heading": "Bereit zum Entfernen",
-      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
-      "days_one": "{{count}} Tag",
-      "days_other": "{{count}} Tage",
-      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
-      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
     }
   },
   "organizations": {

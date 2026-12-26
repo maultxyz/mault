@@ -763,6 +763,7 @@
     "loadError": "Couldn't load API usage."
   },
   "shortLinks": {
+    "domainLabel": "Show links on",
     "heading": "Custom short links",
     "description": "Short links on your short link domain that redirect anywhere, such as a Discord invite or a promo page.",
     "create": "Add short link",
@@ -798,6 +799,24 @@
       "disabled": "Short links are off on this server.",
       "codeTaken": "That code is already in use. Pick another.",
       "notFound": "That short link no longer exists."
+    }
+  },
+  "shortLinkDomains": {
+    "heading": "Short link domains",
+    "description": "The domain each kind of link uses unless someone picks another. Links already shared keep working on every domain. The list comes from SHORT_LINK_BASE_URL on the API.",
+    "uses": {
+      "share": {
+        "label": "Shared collections, storage and cards",
+        "description": "View links to collections and storage locations, and links to single cards."
+      },
+      "catalog": {
+        "label": "Shop catalogs",
+        "description": "Links to your shop catalogs."
+      },
+      "trade": {
+        "label": "Trade links",
+        "description": "Links that let people send trade offers."
+      }
     }
   },
   "shareLinkLengths": {
@@ -1018,6 +1037,27 @@
       "description": "One organization ID per line.",
       "none": "No organizations added."
     },
+    "removalReport": {
+      "heading": "Ready to remove",
+      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "empty": "No flags have been on for everyone long enough to remove yet.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
+      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
+    },
+    "columns": {
+      "feature": "Feature",
+      "rollout": "Who gets it",
+      "unchangedFor": "Unchanged for"
+    },
+    "unchangedFor": {
+      "today": "Changed today",
+      "untracked": "Not tracked",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
     "flags": {
       "documentScannerSpeedups": {
         "name": "Faster document scanner",
@@ -1054,6 +1094,22 @@
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
         "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
+      },
+      "shortLinkDomainChoice": {
+        "name": "Short link domain choice",
+        "description": "Adds a short link domain picker to share links, trade links and shop catalogs, and default domains per link type in App settings. Only shows when SHORT_LINK_BASE_URL lists more than one domain."
+      },
+      "shareLinkStatsVisibility": {
+        "name": "Stats visibility on share links",
+        "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
+      },
+      "unmatchedExportCardsWarning": {
+        "name": "Warning for unmatched cards in exports",
+        "description": "After an export for TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools or the Card Kingdom buylist, lists the cards Mault couldn't match to a TCGplayer, Cardmarket or Card Kingdom product and offers that list as a CSV (web, mobile web and mobile app). The export file itself doesn't change."
+      },
+      "shareLinkEditing": {
+        "name": "Edit share links",
+        "description": "Adds Edit to share and trade links on the web and in the app, to change the label, short link domain and what visitors can see or must fill in. People who already have the link get the new settings."
       },
       "cardActivity": {
         "name": "Card activity",
@@ -1179,6 +1235,10 @@
         "name": "Looking for list",
         "description": "Owners and admins build a list of cards they want under Settings, Looking for (up to 60 catalog cards, in their own order). Trade links and shop catalogs show it to visitors, and someone making a trade offer can add a wanted card to their offer in one tap. Desktop and mobile web and the mobile app. Public pages only show the list once the flag is on for that organization, not for staff alone."
       },
+      "lookingForPage": {
+        "name": "Looking for page",
+        "description": "Looking for gets its own page in the Library (desktop web, mobile web and the app) with no card limit, up to 10 most wanted cards, search, sorting and bulk removal. Trade links and shop catalogs show the most wanted cards large and the rest as a searchable list. Needs Looking for list. Public pages only change once the flag is on for that organization, not for staff alone. Off keeps the old editor in Settings, which shows the first 60 cards."
+      },
       "alphabetIgnoredWords": {
         "name": "Ignore leading words in alphabetical sort",
         "description": "Alphabetical presets get a list of words to skip at the start of card names (such as The), so The Ur-Dragon sorts under U. Desktop and mobile web and the mobile app; the sorter, Pi host and rule preview all route with the list."
@@ -1194,6 +1254,10 @@
       "collectionCopyRules": {
         "name": "Collection copy rules",
         "description": "Adds sorting rule conditions for how many copies of a card the collection holds, counting the card being scanned (same printing or same name), so \"at most 4\" keeps four copies and sends the rest to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+      },
+      "cardKingdomBuylistRules": {
+        "name": "Card Kingdom buylist sorting rules",
+        "description": "Adds two Magic conditions to sorting rules: On Card Kingdom buylist (yes or no) and Card Kingdom buylist price (USD), so cards Card Kingdom is buying can go to bins by what it pays. A card counts as on the buylist only while Card Kingdom is buying copies in that finish, and the price is for Near Mint. Works on the web app, the mobile app and Raspberry Pi hosts. Turn it on after a price sync has run on this version: until then cards match neither yes nor no."
       },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
@@ -1534,23 +1598,11 @@
       "mobileStaffTools": {
         "name": "Phone staff tools",
         "description": "Phone app and mobile web: guest reports and app settings for staff. The phone app also gets browsing organizations with their users and deleted items, active scan sessions, and searching, importing and exporting games."
+      },
+      "collectionMatchLanguages": {
+        "name": "Choose which languages to match",
+        "description": "A collection with Match cards in every language on can be limited to the languages picked, for example English and Japanese. The choice is in the collection's settings and in the scan options, and scans never match a printing in another language."
       }
-    },
-    "rolloutAge": {
-      "days_one": "{{rollout}} for {{count}} day",
-      "days_other": "{{rollout}} for {{count}} days",
-      "today": "{{rollout}} since today",
-      "untracked": "{{rollout}} since before change tracking started"
-    },
-    "removalReport": {
-      "heading": "Ready to remove",
-      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
-      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
-      "empty": "No flags have been on for everyone long enough to remove yet.",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
-      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
     }
   },
   "organizations": {

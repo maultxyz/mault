@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import { PageHeader } from "@/components/ui/page-header";
 import { TabStrip } from "@/components/ui/tab-strip";
+import { EditShareLinkForm } from "@/features/share-links/components/edit-share-link-form";
 import { ExistingShareLink } from "@/features/share-links/components/existing-share-link";
 import { NewShareLinkForm } from "@/features/share-links/components/new-share-link-form";
 import { SharedCardLinks } from "@/features/share-links/components/shared-card-links";
@@ -33,7 +34,9 @@ export default function ShareLinkScreen() {
   const header =
     view.name === "link"
       ? { title: t("shareLinks.linkTitle"), subtitle: t("shareLinks.detailDescription") }
-      : view.name === "new"
+      : view.name === "edit"
+        ? { title: t("shareLinks.editTitle"), subtitle: t("shareLinks.editDescription") }
+        : view.name === "new"
         ? { title: t("shareLinks.newLinkTitle"), subtitle: isStorage ? t("shareLink.storageDescription") : t("shareLink.collectionDescription") }
         : {
             title: isStorage ? t("shareLink.storageTitle") : t("shareLink.collectionTitle"),
@@ -57,7 +60,14 @@ export default function ShareLinkScreen() {
         </View>
       ) : null}
       {view.name === "link" ? (
-        <ExistingShareLink linkGuid={view.linkGuid} subjectGuid={guid} onClose={showLinks} />
+        <ExistingShareLink linkGuid={view.linkGuid} subjectGuid={guid} onClose={showLinks} onEdit={(link) => show({ name: "edit", link }, t("shareLinks.editTitle"))} />
+      ) : view.name === "edit" ? (
+        <EditShareLinkForm
+          link={view.link}
+          onClose={() =>
+            show({ name: "link", linkGuid: view.link.guid }, t("shareLinks.viewAnnouncements.link"))
+          }
+        />
       ) : view.name === "new" ? (
         <NewShareLinkForm
           kind={kind}

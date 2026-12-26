@@ -1,6 +1,7 @@
 import { conditionLabel, csvEscape, listingPriceOr } from "./base";
 import {
   skuMatchFor,
+  tcgplayerIdForEntry,
   tcgplayerMarketPrice,
   tcgplayerPrinting,
 } from "./tcgplayer";
@@ -15,6 +16,7 @@ export const tcgQuickShipAdapter: ExportAdapter = {
   games: "all",
   marketplace: "tcgplayer",
   usesTcgplayerSkus: true,
+  productMatch: { source: "tcgplayer", productId: tcgplayerIdForEntry },
   listingPriceCurrency: "USD",
   exportsEachCopyInScanOrder: true,
   headers: () => [

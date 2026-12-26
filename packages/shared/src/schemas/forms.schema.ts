@@ -128,6 +128,7 @@ export const createCollectionFormSchema = z.object({
   gameGuid: z.string().min(1, formValidationMessage("gameRequired")),
   lang: z.string().min(1, formValidationMessage("languageRequired")),
   matchAllLanguages: z.boolean(),
+  matchLanguages: z.array(z.string()),
   isPrivate: z.boolean(),
 });
 
@@ -138,6 +139,7 @@ export const newCollectionFormSchema = z.discriminatedUnion("sortsByGame", [
     gameGuid: z.string(),
     lang: z.string(),
     matchAllLanguages: z.boolean(),
+    matchLanguages: z.array(z.string()),
   }),
 ]);
 
@@ -236,6 +238,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
+    shortDomain: z.string().nullable(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 
@@ -247,6 +250,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
+    shortDomain: z.string().nullable().optional(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
 

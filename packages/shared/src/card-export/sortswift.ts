@@ -1,5 +1,5 @@
 import { csvEscape, exportEntryKey, listingPriceOr } from "./base";
-import { marketPrice, productLine, tcgplayerId, tcgplayerPrinting } from "./tcgplayer";
+import { marketPrice, productLine, tcgplayerId, tcgplayerIdForEntry, tcgplayerPrinting } from "./tcgplayer";
 import {
   SORTSWIFT_CONDITION_CODES,
   SORTSWIFT_OVERRIDE_PRICE_HEADERS,
@@ -11,8 +11,8 @@ import type {
   GroupedEntry,
 } from "../interfaces/card-export.interface";
 
-function euPrice({ card, isFoil, foilType }: GroupedEntry): string {
-  const price = cardPriceFor(card, { isFoil, foilType }, "cardmarket");
+function euPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {
+  const price = cardPriceFor(card, { isFoil, foilType, stamp }, "cardmarket");
   return price != null ? price.toFixed(2) : "";
 }
 
@@ -23,6 +23,7 @@ export const sortswiftAdapter: ExportAdapter = {
   groupBy: "card-foil",
   games: "all",
   usesTcgplayerSkus: true,
+  productMatch: { source: "tcgplayer", productId: tcgplayerIdForEntry },
   listingPriceCurrency: "USD",
   headers: () => [
     "Stock Item ID",

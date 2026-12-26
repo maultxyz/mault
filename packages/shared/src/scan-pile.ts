@@ -1,5 +1,6 @@
 import { CARD_SEARCH_ALL_LANGUAGES } from "./constants/card-language.constant";
 import { SCAN_PILE_FILING_CONCURRENCY } from "./constants/scan-pile.constant";
+import { collectionMatchLanguages } from "./card-language";
 import { defaultCatalogLangOf } from "./global-search";
 import type { Collection } from "./interfaces/collections.interface";
 import type {
@@ -104,7 +105,7 @@ export function scanPileCollectionsFor(
     (collection) =>
       !collection.sortsByGame &&
       collection.game?.key === gameKey &&
-      (collection.matchAllLanguages || collection.lang === lang),
+      (collectionMatchLanguages(collection)?.includes(lang) ?? true),
   );
 }
 

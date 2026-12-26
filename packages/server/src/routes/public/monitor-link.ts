@@ -11,7 +11,11 @@ import { createPublicTradeOffersRoute } from "./trade-offers";
 import { createPublicCardBrowseRoute } from "./card-browse";
 import { readCardsSummary } from "../collections/cards-read";
 import { parseCardsQuery } from "../collections/cards-query";
-import { pricesForShareLink, scansForShareLink } from "../../lib/share-link-pricing";
+import {
+  pricesForShareLink,
+  scansForShareLink,
+  statsForShareLink,
+} from "../../lib/share-link-pricing";
 import { collectionShareLinkScope } from "../../lib/share-link-scopes";
 
 async function claimsFor(c: Context<AppEnv>): Promise<MonitorLinkClaims | null> {
@@ -68,6 +72,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
         conditionMultipliers: pricing.conditionMultipliers,
         showsPrices: claims.showsPrices,
         showsScans: claims.showsScans,
+        ...(claims.showsStats ? {} : { showsStats: false }),
         requiresGuestContact: claims.requiresGuestContact,
         requiresGuestAccount: claims.requiresGuestAccount,
         purpose: claims.purpose,
@@ -101,6 +106,9 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
     }
     return c.json({
       success: true,
-      data: scansForShareLink(pricesForShareLink(data, claims.showsPrices), claims.showsScans),
+      data: scansForShareLink(
+        pricesForShareLink(statsForShareLink(data, claims.showsStats), claims.showsPrices),
+        claims.showsScans,
+      ),
     });
   });

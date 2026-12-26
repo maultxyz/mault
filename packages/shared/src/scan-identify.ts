@@ -135,11 +135,12 @@ export function scanOcrMode(
 }
 
 export function readsPrintedLanguageEveryScan(
-  collection: { matchAllLanguages?: boolean } | null | undefined,
+  collection: { matchAllLanguages?: boolean; matchLanguages?: string[] } | null | undefined,
   gameKey: string | null | undefined,
 ): boolean {
   return (
     !!collection?.matchAllLanguages &&
+    collection.matchLanguages?.length !== 1 &&
     !!gameKey &&
     gameReadsPrintedLanguage(gameKey)
   );

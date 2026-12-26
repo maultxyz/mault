@@ -6,7 +6,7 @@ import type {
   CsvImportMapping,
 } from "./csv-import.interface";
 
-export type CsvImportTemplateType = "orders" | "picks";
+export type CsvImportTemplateType = "orders" | "picks" | "inventory";
 
 export interface ImportTemplateRow {
   guid: string;

@@ -27,6 +27,7 @@ export function toShopCatalogFormValues(catalog: ShopCatalog | null): ShopCatalo
     acceptsTradeOffers: catalog?.acceptsTradeOffers ?? DEFAULT_SHOP_CATALOG_ACCEPTS_TRADE_OFFERS,
     isKiosk: catalog?.isKiosk ?? DEFAULT_SHOP_CATALOG_IS_KIOSK,
     reservationHoldDays: toCardReservationHoldDays(catalog?.reservationHoldDays),
+    shortDomain: catalog?.shortDomain ?? null,
     collectionGuids: catalog?.collections.map((source) => source.guid) ?? [],
     storageLocationGuids: catalog?.storageLocations.map((source) => source.guid) ?? [],
   };

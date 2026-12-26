@@ -240,7 +240,7 @@ export function normalizePickListEntries(
   return [...merged.values()].slice(0, PICK_LIST_MAX_ENTRIES);
 }
 
-export function parseDecklist(text: string): PickListEntryInput[] {
+export function parseDecklistLines(text: string): PickListEntryInput[] {
   const entries: PickListEntryInput[] = [];
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -261,7 +261,11 @@ export function parseDecklist(text: string): PickListEntryInput[] {
       isFoil: printing.isFoil,
     });
   }
-  return normalizePickListEntries(entries);
+  return entries;
+}
+
+export function parseDecklist(text: string): PickListEntryInput[] {
+  return normalizePickListEntries(parseDecklistLines(text));
 }
 
 export function formatDecklist(entries: PickListEntryInput[]): string {

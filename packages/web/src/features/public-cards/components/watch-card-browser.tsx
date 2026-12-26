@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { publicCardsInfoQueryOptions } from "@/features/public-cards/api/public-cards";
 import { useLivePublicCards } from "@/features/public-cards/api/use-live-public-cards";
 import { PublicCardsLoadingScreen } from "@/features/public-cards/components/public-cards-loading-screen";
@@ -19,10 +18,10 @@ export function WatchCardBrowser({
   purpose,
   requiresGuestContact,
   requiresGuestAccount,
+  showsStats,
   session,
 }: WatchCardBrowserProps) {
-  const { t } = useTranslation("scanner");
-  const { t: tCards } = useTranslation("cards");
+  const { t } = useTranslation("cards");
   const source = useMemo(
     () => ({ basePath: PUBLIC_CARDS_SOURCE_PATHS.watch, linkParams: { token } }),
     [token],
@@ -51,10 +50,7 @@ export function WatchCardBrowser({
       title={collectionName}
       info={info}
       lookingForSource={purpose === "trade" ? lookingForSource : undefined}
-      titleBadge={<Badge variant="secondary">{t("watchPage.liveBadge")}</Badge>}
-      headerNote={
-        purpose === "trade" ? tCards("publicBrowse.tradeHint") : t("watchPage.readOnly")
-      }
+      resultsNote={purpose === "trade" ? t("publicBrowse.tradeHint") : undefined}
       tradeOfferLink={
         purpose === "trade"
           ? {
@@ -67,7 +63,12 @@ export function WatchCardBrowser({
           : undefined
       }
       sidebarTop={
-        <WatchLiveSidebar session={session} stats={live.stats} cardCount={live.cardCount} />
+        <WatchLiveSidebar
+          session={session}
+          stats={live.stats}
+          cardCount={live.cardCount}
+          showsStats={showsStats}
+        />
       }
     />
   );

@@ -83,12 +83,12 @@ export default function ScanPileScreen() {
   const selectedCardFinishChoices = finishChoicesOf(selectedCard);
   const languageName = (lang: string) => LANGUAGE_LABELS[lang] ?? lang;
   const priceOfCard = (card: ScanPileCard) =>
-    pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition);
+    pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition);
   const summary = useMemo(
     () =>
       summarizeScanSession(
         pile.cards.map((card) => ({ card, isMatched: true, saveState: "inPile" as const })),
-        ({ card }) => pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition),
+        ({ card }) => pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType, stamp: card.stamp }, card.condition),
       ),
     [pile.cards, pricing],
   );

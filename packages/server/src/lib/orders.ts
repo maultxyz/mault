@@ -41,6 +41,7 @@ import type {
   OrderSubstituteCandidateRow,
   PullSheetRow,
 } from "./interfaces/business";
+import { cardWithoutSavedPricesSql } from "./card-price-sql";
 import { hydrateSavedCards } from "./saved-cards";
 import type {
   OrderLineCandidateRequest,
@@ -444,7 +445,7 @@ export async function loadPullSheet(
   if (lineOf.size === 0) return [];
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS scan_id,
-      (cc.card - 'raw') AS card,
+      ${cardWithoutSavedPricesSql(sql`cc.card - 'raw'`)} AS card,
       cc.is_foil, cc.condition, cc.location_position,
       CASE WHEN cc.location_id IS NULL AND cc.bin_emptied_at IS NULL THEN cc.bin_number END AS bin_number,
       col.guid::text AS collection_guid, col.name AS collection_name,
