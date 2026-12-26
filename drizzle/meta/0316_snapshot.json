@@ -1,5 +1,5 @@
 {
-  "id": "1ee4c863-b499-4a85-80c8-7e6d5d80c518",
+  "id": "286284e6-7331-4327-b591-1c886bc787e1",
   "prevId": "744f472c-24a8-4dc3-8c9c-da07dde12ce9",
   "version": "7",
   "dialect": "postgresql",
@@ -2667,6 +2667,12 @@
         "buylist": {
           "name": "buylist",
           "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "buylist_qty": {
+          "name": "buylist_qty",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -5631,15 +5637,6 @@
             "api_service"
           ],
           "using": "\"collections\".\"org_id\" = (SELECT current_setting('request.jwt.claims', true)::json ->> 'org_id')"
-        },
-        "api-service-policy-insert": {
-          "name": "api-service-policy-insert",
-          "as": "PERMISSIVE",
-          "for": "INSERT",
-          "to": [
-            "api_service"
-          ],
-          "withCheck": "\"collections\".\"org_id\" = (SELECT current_setting('request.jwt.claims', true)::json ->> 'org_id')"
         }
       },
       "checkConstraints": {},

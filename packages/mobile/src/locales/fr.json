@@ -1868,6 +1868,8 @@
   },
   "rules": {
     "scanRuleFields": {
+      "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
+      "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
       "collectionNameCopies": "Exemplaires dans la collection (même nom)",
       "binPrintingCopies": "Exemplaires dans le bac avec la même impression",

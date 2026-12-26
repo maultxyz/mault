@@ -1255,6 +1255,10 @@
         "name": "Collection copy rules",
         "description": "Adds sorting rule conditions for how many copies of a card the collection holds, counting the card being scanned (same printing or same name), so \"at most 4\" keeps four copies and sends the rest to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
       },
+      "cardKingdomBuylistRules": {
+        "name": "Card Kingdom buylist sorting rules",
+        "description": "Adds two Magic conditions to sorting rules: On Card Kingdom buylist (yes or no) and Card Kingdom buylist price (USD), so cards Card Kingdom is buying can go to bins by what it pays. A card counts as on the buylist only while Card Kingdom is buying copies in that finish, and the price is for Near Mint. Works on the web app, the mobile app and Raspberry Pi hosts. Turn it on after a price sync has run on this version: until then cards match neither yes nor no."
+      },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
         "description": "Offers the Collector number (numeric) sorting rule condition for every game with collector numbers, not only Magic, so a rule like 1 to 5 can send Yu-Gi-Oh! EN001 to EN005 or Pokémon 1 to 5 to one bin. Works on the web, in the mobile app and on Raspberry Pi hosts."

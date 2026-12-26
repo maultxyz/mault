@@ -27,6 +27,8 @@ export interface ScanRuleFieldLabels {
   matchPercent: string;
   marketValueUsd: string;
   marketValueEur: string;
+  cardKingdomBuylist?: string;
+  cardKingdomBuylistPrice?: string;
   collectorNumber: string;
   foilOption: string;
   nonFoilOption: string;

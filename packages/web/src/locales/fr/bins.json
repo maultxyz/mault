@@ -455,6 +455,8 @@
     "nonFoilOption": "Non foil",
     "marketValueUsd": "Valeur marchande (USD)",
     "marketValueEur": "Valeur marchande (EUR)",
+    "cardKingdomBuylist": "Sur la liste de rachat Card Kingdom",
+    "cardKingdomBuylistPrice": "Prix de rachat Card Kingdom (USD)",
     "collectorNumber": "Numéro de collection (numérique)",
     "game": "Jeu",
     "stamp": "Tampon",

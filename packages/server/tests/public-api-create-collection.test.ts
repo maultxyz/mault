@@ -81,7 +81,7 @@ beforeEach(async () => {
   `);
   await client.exec(
     await readFile(
-      new URL("../../../drizzle/0316_api_create_collection.sql", import.meta.url),
+      new URL("../../../drizzle/0317_api_create_collection.sql", import.meta.url),
       "utf8",
     ),
   );

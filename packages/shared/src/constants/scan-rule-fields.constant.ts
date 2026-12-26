@@ -11,9 +11,21 @@ export const SCAN_RULE_FOIL_TYPE_FIELD = "foilType";
 export const SCAN_RULE_MATCH_PERCENT_FIELD = "matchPercent";
 export const SCAN_RULE_MARKET_VALUE_USD_FIELD = "marketValueUsd";
 export const SCAN_RULE_MARKET_VALUE_EUR_FIELD = "marketValueEur";
+export const SCAN_RULE_MARKET_VALUE_FIELDS: ConditionField[] = [
+  SCAN_RULE_MARKET_VALUE_USD_FIELD,
+  SCAN_RULE_MARKET_VALUE_EUR_FIELD,
+];
+export const SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELD = "cardKingdomBuylist";
+export const SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD = "cardKingdomBuylistPrice";
+export const SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS: ConditionField[] = [
+  SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELD,
+  SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD,
+];
+export const SCAN_RULE_CARD_KINGDOM_GAME_KEYS: string[] = ["mtg"];
 export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>> = {
   [SCAN_RULE_MARKET_VALUE_USD_FIELD]: "USD",
   [SCAN_RULE_MARKET_VALUE_EUR_FIELD]: "EUR",
+  [SCAN_RULE_CARD_KINGDOM_BUYLIST_PRICE_FIELD]: "USD",
 };
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
 export const SCAN_RULE_GAME_FIELD = "scanGame";
@@ -85,6 +97,8 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   matchPercent: "Match %",
   marketValueUsd: "Market value (USD)",
   marketValueEur: "Market value (EUR)",
+  cardKingdomBuylist: "On Card Kingdom buylist",
+  cardKingdomBuylistPrice: "Card Kingdom buylist price (USD)",
   collectorNumber: "Collector number (numeric)",
   foilOption: "Foil",
   nonFoilOption: "Non-foil",
@@ -99,8 +113,8 @@ export const SCAN_RULE_FIELDS: ConditionField[] = [
   SCAN_RULE_FOIL_FIELD,
   SCAN_RULE_FOIL_TYPE_FIELD,
   SCAN_RULE_MATCH_PERCENT_FIELD,
-  SCAN_RULE_MARKET_VALUE_USD_FIELD,
-  SCAN_RULE_MARKET_VALUE_EUR_FIELD,
+  ...SCAN_RULE_MARKET_VALUE_FIELDS,
+  ...SCAN_RULE_CARD_KINGDOM_BUYLIST_FIELDS,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   SCAN_RULE_GAME_FIELD,
   SCAN_RULE_STAMP_FIELD,

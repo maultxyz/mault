@@ -1255,6 +1255,10 @@
         "name": "Regeln für Kopien in der Sammlung",
         "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung enthält, die gerade gescannte Karte mitgezählt (gleicher Druck oder gleicher Name). So behält „höchstens 4“ vier Kopien und schickt weitere in ein anderes Fach. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       },
+      "cardKingdomBuylistRules": {
+        "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
+        "description": "Fügt Sortierregeln für Magic zwei Bedingungen hinzu: Auf der Card-Kingdom-Ankaufsliste (ja oder nein) und Card-Kingdom-Ankaufspreis (USD). So gehen Karten, die Card Kingdom ankauft, je nach Ankaufspreis in eigene Fächer. Eine Karte gilt nur als auf der Liste, solange Card Kingdom Exemplare in dieser Ausführung ankauft, und der Preis gilt für Near Mint. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts. Erst aktivieren, wenn mit dieser Version eine Preissynchronisierung gelaufen ist: Bis dahin treffen weder ja noch nein zu."
+      },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",
         "description": "Bietet die Sortierregel-Bedingung Sammlernummer (numerisch) für jedes Spiel mit Sammlernummern an, nicht nur für Magic. So kann eine Regel wie 1 bis 5 Yu-Gi-Oh! EN001 bis EN005 oder Pokémon 1 bis 5 in ein Fach sortieren. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
