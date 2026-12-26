@@ -4892,10 +4892,10 @@
       "no": "Nein, nur exportieren",
       "back": "Anderes Format wählen"
     },
-    "missingTcgplayerIds": {
-      "title_one": "{{count}} Karte hat keine TCGplayer-ID",
-      "title_other": "{{count}} Karten haben keine TCGplayer-ID",
-      "description": "Der Export ist fertig, aber bei diesen Karten ist die ID leer. TCGplayer hat keinen genauen Treffer für Druck, Finish, Zustand und Sprache, die in Mault gespeichert sind. Prüfe jede Karte und trage ihre ID dann von Hand ein.",
+    "unmatchedCards": {
+      "title_one": "{{count}} Karte ohne Treffer bei {{source}}",
+      "title_other": "{{count}} Karten ohne Treffer bei {{source}}",
+      "description": "Der Export ist fertig, aber Mault konnte diese Karten mit den gespeicherten Angaben keinem Produkt bei {{source}} zuordnen. {{source}} überspringt sie vielleicht oder nimmt die falsche Karte. Prüfe jede Karte und trage sie von Hand ein.",
       "card": "{{quantity}}× {{card}}",
       "more_one": "und {{count}} weitere",
       "more_other": "und {{count}} weitere",

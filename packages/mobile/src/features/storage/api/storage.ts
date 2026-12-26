@@ -16,6 +16,7 @@ import type {
   StorageLocationCardPage,
   StorageLocationCardReference,
   StorageLocationCardsSummary,
+  CardExportFile,
   StorageLocationCsvExportRequest,
   StorageLocationExportSummary,
   StorageLocationBulkResult,
@@ -37,7 +38,8 @@ import {
 } from "@magic-vault/shared";
 import { collectionCardsQueryParams } from "@/features/collections/api/collection-cards";
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
-import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
+import { downloadCardCsv } from "@/features/cards/lib/download-card-csv";
+import { apiDelete, apiGet, apiPost, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { STORAGE_LOCATIONS_PAGE_SIZE } from "@/lib/constants/storage";
 import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { ApiResultError } from "@/lib/api/api-result-error";
@@ -181,8 +183,8 @@ export const storageLocationExportSummaryQueryOptions = (guid: string, enabled: 
     enabled,
   });
 
-export function downloadStorageLocationCsv(guid: string, request: StorageLocationCsvExportRequest): Promise<string> {
-  return apiPostText(`/api/storage-locations/${guid}/cards/csv-export`, request);
+export function downloadStorageLocationCsv(guid: string, request: StorageLocationCsvExportRequest): Promise<CardExportFile> {
+  return downloadCardCsv(`/api/storage-locations/${guid}/cards/csv-export`, request);
 }
 
 export const storageSearchQueryOptions = (query: string) =>

@@ -1103,9 +1103,9 @@
         "name": "Statistiken auf Freigabelinks",
         "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
       },
-      "missingTcgplayerIdWarning": {
-        "name": "Warnung bei fehlender TCGplayer-ID",
-        "description": "Listet nach einem Export für TCGplayer, TCG Quick Ship oder Sort Swift die Karten auf, die ohne TCGplayer-ID exportiert wurden, und bietet die Liste als CSV an (Web, mobiles Web und mobile App). Der Export selbst ändert sich nicht."
+      "unmatchedExportCardsWarning": {
+        "name": "Warnung bei nicht zugeordneten Karten im Export",
+        "description": "Listet nach einem Export für TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools oder die Card-Kingdom-Ankaufsliste die Karten auf, die Mault keinem Produkt bei TCGplayer, Cardmarket oder Card Kingdom zuordnen konnte, und bietet die Liste als CSV an (Web, mobiles Web und mobile App). Die Exportdatei selbst ändert sich nicht."
       },
       "shareLinkEditing": {
         "name": "Freigabelinks bearbeiten",

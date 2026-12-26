@@ -73,6 +73,11 @@ export const powertoolsAdapter: ExportAdapter = {
   groupBy: "card-foil",
   games: ["pokemon"],
   marketplace: "cardmarket",
+  productMatch: {
+    source: "cardmarket",
+    productId: ({ card, isFoil, foilType }) =>
+      powertoolsCardmarketId(card.raw as PowertoolsCardRaw | undefined, isFoil, foilType),
+  },
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",

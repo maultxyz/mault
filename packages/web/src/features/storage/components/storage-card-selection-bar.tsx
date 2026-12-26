@@ -11,7 +11,10 @@ import {
   type ExportAdapter,
 } from "@/features/cards/lib/export";
 import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
-import { useMissingTcgplayerIdWarning } from "@/features/cards/api/use-missing-tcgplayer-id-warning";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
 import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
@@ -93,17 +96,18 @@ export function StorageCardSelectionBar({
       : [t("foil")]
     : null;
 
-  const warnAboutMissingTcgplayerIds = useMissingTcgplayerIdWarning();
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
   const exportSelected = async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
     setIsExporting(true);
     try {
-      const csv = await downloadStorageLocationCsv(location.guid, adapter, location.name, {
+      const unmatchedCards = await downloadStorageLocationCsv(location.guid, adapter, location.name, {
         combineDuplicates: true,
         scanIds: selectedScanIds,
         listedOn,
+        includesUnmatchedCards,
       });
       markCardsDownloaded(selectedScanIds);
-      await warnAboutMissingTcgplayerIds(adapter, csv, location.name);
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, location.name);
     } catch (error) {
       console.error("Failed to export selected stored cards:", error);
       toast.error(t("cardGrid.exportSelectedFailed"));

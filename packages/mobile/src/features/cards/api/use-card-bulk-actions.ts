@@ -10,7 +10,7 @@ import {
 import { useToast } from "@/components/ui/toast-provider";
 import { subscribeToQueuedBulkJobs } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { shareCsv } from "@/features/cards/lib/share-csv";
-import { warnAboutMissingTcgplayerIds } from "@/features/cards/lib/warn-about-missing-tcgplayer-ids";
+import { warnAboutUnmatchedExportCards } from "@/features/cards/lib/warn-about-unmatched-export-cards";
 import {
   downloadCollectionCsv,
   invalidateCollectionCards,
@@ -116,9 +116,10 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
 
   const exportCsv = useMutation({
     mutationFn: async ({ adapter, listedOn }: CardExportRun) => {
-      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn };
+      const includesUnmatchedCards = billing?.featureFlags?.unmatchedExportCardsWarning === true;
+      const request = { format: adapter.key, combineDuplicates: true, scanIds, listedOn, includesUnmatchedCards };
       const [onlyCollectionGuid] = scanIdsByCollection.keys();
-      const csv = storageLocationGuid
+      const { csv, unmatchedCards } = storageLocationGuid
         ? await downloadStorageLocationCsv(storageLocationGuid, request)
         : await downloadCollectionCsv(onlyCollectionGuid, request);
       const slug = exportName.replace(/\s+/g, "-").toLowerCase();
@@ -128,9 +129,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
           ? markStorageLocationCardsDownloaded(storageLocationGuid, scanIds)
           : markCollectionCardsDownloaded(onlyCollectionGuid, scanIds)
       ).catch((error) => console.error("Failed to mark cards downloaded:", error));
-      if (billing?.featureFlags?.missingTcgplayerIdWarning === true) {
-        await warnAboutMissingTcgplayerIds(adapter, csv, slug, t);
-      }
+      await warnAboutUnmatchedExportCards(adapter, unmatchedCards, slug, t);
     },
     onSuccess: onFinished,
     onError: (error) => showToast({ message: errorMessageWithReason(t("export.failed"), error, t), tone: "destructive" }),

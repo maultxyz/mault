@@ -2,6 +2,7 @@ import type { CardCondition, OrgPricing } from "./card-condition.interface";
 import type { FieldMeta } from "./sort-bins.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
 import type { MarketplaceKey } from "./marketplaces.interface";
+import type { PriceSource } from "./price-source.interface";
 import type { ScannedCard } from "./scanner.interface";
 
 export interface TcgplayerProductDetails {
@@ -41,23 +42,24 @@ export interface GroupedEntry {
   storageStack?: string;
 }
 
-export interface TcgplayerIdExportColumns {
-  tcgplayerId: string;
-  name: string;
-  setName: string;
-  number: string;
-  condition: string;
-  printing?: string;
-  quantity: string;
+export interface ExportProductMatch {
+  source: PriceSource;
+  productId: (entry: GroupedEntry, ctx: ExportContext) => string;
 }
 
-export interface CardWithoutTcgplayerId {
+export interface UnmatchedExportCard {
   name: string;
   setName: string;
   number: string;
   condition: string;
-  printing: string;
+  finish: string;
+  language: string;
   quantity: number;
+}
+
+export interface CardExportFile {
+  csv: string;
+  unmatchedCards: UnmatchedExportCard[];
 }
 
 export type GroupBy = "card" | "card-foil";
@@ -73,6 +75,7 @@ export interface ExportAdapter {
   games: "all" | string[];
   marketplace?: MarketplaceKey;
   usesTcgplayerSkus?: boolean;
+  productMatch?: ExportProductMatch;
   listingPriceCurrency?: string;
   exportsEachCopyInScanOrder?: boolean;
   splitsRowsByStorageStack?: boolean;

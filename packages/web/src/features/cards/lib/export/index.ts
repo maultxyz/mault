@@ -1,14 +1,16 @@
 import { downloadBlob } from "@/lib/download";
 import {
-  CARDS_WITHOUT_TCGPLAYER_ID_FILENAME_SLUG,
-  cardsWithoutTcgplayerIdCsv,
   exportFilename,
-  type CardWithoutTcgplayerId,
+  UNMATCHED_EXPORT_CARDS_FILENAME_SLUG,
+  unmatchedExportCardsCsv,
+  type CardExportFile,
   type CollectionCsvExportRequest,
   type ExportAdapter,
+  type Result,
   type StorageLocationCsvExportRequest,
+  type UnmatchedExportCard,
 } from "@magic-vault/shared";
-import { apiPostBlob } from "@/lib/api/client";
+import { apiPost, apiPostBlob } from "@/lib/api/client";
 
 export {
   allExportAdapters,
@@ -16,8 +18,30 @@ export {
   type ExportAdapter,
 } from "@magic-vault/shared";
 
+function csvBlob(csv: string): Blob {
+  return new Blob([csv], { type: "text/csv;charset=utf-8" });
+}
+
 function exportSlug(exportName: string): string {
   return exportName.replace(/\s+/g, "-").toLowerCase();
+}
+
+async function downloadCardCsv(
+  path: string,
+  adapter: ExportAdapter,
+  exportName: string,
+  request: Omit<StorageLocationCsvExportRequest, "format">,
+): Promise<UnmatchedExportCard[]> {
+  const filename = exportFilename(adapter, exportSlug(exportName));
+  const body = { ...request, format: adapter.key };
+  if (!request.includesUnmatchedCards) {
+    downloadBlob(await apiPostBlob(path, body), filename);
+    return [];
+  }
+  const result = await apiPost<Result<CardExportFile>>(path, body);
+  if (!result.success || !result.data) throw new Error(result.message ?? "Export failed");
+  downloadBlob(csvBlob(result.data.csv), filename);
+  return result.data.unmatchedCards;
 }
 
 export async function downloadCollectionCsv(
@@ -25,13 +49,8 @@ export async function downloadCollectionCsv(
   adapter: ExportAdapter,
   exportName: string,
   request: Omit<CollectionCsvExportRequest, "format">,
-): Promise<Blob> {
-  const csv = await apiPostBlob(`/api/collections/${collectionGuid}/cards/csv-export`, {
-    ...request,
-    format: adapter.key,
-  });
-  downloadBlob(csv, exportFilename(adapter, exportSlug(exportName)));
-  return csv;
+): Promise<UnmatchedExportCard[]> {
+  return downloadCardCsv(`/api/collections/${collectionGuid}/cards/csv-export`, adapter, exportName, request);
 }
 
 export async function downloadStorageLocationCsv(
@@ -39,24 +58,13 @@ export async function downloadStorageLocationCsv(
   adapter: ExportAdapter,
   exportName: string,
   request: Omit<StorageLocationCsvExportRequest, "format">,
-): Promise<Blob> {
-  const csv = await apiPostBlob(`/api/storage-locations/${locationGuid}/cards/csv-export`, {
-    ...request,
-    format: adapter.key,
-  });
-  downloadBlob(csv, exportFilename(adapter, exportSlug(exportName)));
-  return csv;
+): Promise<UnmatchedExportCard[]> {
+  return downloadCardCsv(`/api/storage-locations/${locationGuid}/cards/csv-export`, adapter, exportName, request);
 }
 
-export function downloadCardsWithoutTcgplayerId(
-  cards: CardWithoutTcgplayerId[],
-  exportName: string,
-): void {
+export function downloadUnmatchedExportCards(cards: UnmatchedExportCard[], exportName: string): void {
   downloadBlob(
-    new Blob([cardsWithoutTcgplayerIdCsv(cards)], { type: "text/csv;charset=utf-8" }),
-    exportFilename(
-      { filenameSlug: CARDS_WITHOUT_TCGPLAYER_ID_FILENAME_SLUG },
-      exportSlug(exportName),
-    ),
+    csvBlob(unmatchedExportCardsCsv(cards)),
+    exportFilename({ filenameSlug: UNMATCHED_EXPORT_CARDS_FILENAME_SLUG }, exportSlug(exportName)),
   );
 }

@@ -44,7 +44,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { MissingTcgplayerIdWarningHost } from "@/components/missing-tcgplayer-id-warning-host";
+import { UnmatchedExportCardsHost } from "@/components/unmatched-export-cards-host";
 import { RouteAnnouncer } from "@/components/route-announcer";
 import { RouteLoadingIndicator } from "@/components/route-loading-indicator";
 import { SkipLink } from "@/components/skip-link";
@@ -67,7 +67,7 @@ export default function AppLayout() {
       <ServiceWorkerRegistration />
       <DesktopFeatureSync />
       <PrivateMoveConfirmationHost />
-      <MissingTcgplayerIdWarningHost />
+      <UnmatchedExportCardsHost />
       {isMobile ? (
         <div
           className={cn(

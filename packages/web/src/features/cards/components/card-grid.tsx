@@ -66,7 +66,10 @@ import {
   type ExportAdapter,
 } from "@/features/cards/lib/export";
 import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
-import { useMissingTcgplayerIdWarning } from "@/features/cards/api/use-missing-tcgplayer-id-warning";
+import {
+  useIncludesUnmatchedExportCards,
+  warnAboutUnmatchedExportCards,
+} from "@/features/cards/api/use-unmatched-export-cards-warning";
 import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
@@ -899,7 +902,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     confirmDeleteExported || (storageLocked && !!exportedScanIds),
   );
 
-  const warnAboutMissingTcgplayerIds = useMissingTcgplayerIdWarning();
+  const includesUnmatchedCards = useIncludesUnmatchedExportCards();
   const handleExportSelected = useCallback(
     async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
       if (!collectionGuid) return;
@@ -907,14 +910,14 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       try {
         const exportedIds = [...selectedIds];
         const exportName = viewedCollection?.name ?? "collection";
-        const csv = await downloadCollectionCsv(
+        const unmatchedCards = await downloadCollectionCsv(
           collectionGuid,
           adapter,
           exportName,
-          { scanIds: exportedIds, combineDuplicates: true, listedOn },
+          { scanIds: exportedIds, combineDuplicates: true, listedOn, includesUnmatchedCards },
         );
         markCardsDownloaded(exportedIds);
-        await warnAboutMissingTcgplayerIds(adapter, csv, exportName);
+        await warnAboutUnmatchedExportCards(adapter, unmatchedCards, exportName);
         if (!readOnly) setExportedScanIds(exportedIds);
       } catch (err) {
         console.error("Failed to export selected cards:", err);
@@ -929,7 +932,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
       viewedCollection?.name,
       readOnly,
       markCardsDownloaded,
-      warnAboutMissingTcgplayerIds,
+      includesUnmatchedCards,
       t,
     ],
   );

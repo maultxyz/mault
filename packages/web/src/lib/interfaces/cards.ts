@@ -18,7 +18,6 @@ import type {
   CardFilters,
   CardStorageLocation,
   CardSetOption,
-  CardWithoutTcgplayerId,
   Collection,
   CollectionCardsQuery,
   CollectionCsvImportRow,
@@ -43,6 +42,7 @@ import type {
   ScannedCard,
   ScanTimelineBlock,
   ScanTimelineGrouping,
+  UnmatchedExportCard,
   PrintingMarkRegion,
   MatchedScanDiagnostics,
 } from "@magic-vault/shared";
@@ -516,21 +516,16 @@ export interface ExportListingPrompt {
   dialog: ExportListingDialogProps;
 }
 
-export interface MissingTcgplayerIdWarningRequest {
-  cards: CardWithoutTcgplayerId[];
+export interface UnmatchedExportCardsRequest {
+  cards: UnmatchedExportCard[];
+  source: PriceSource;
   exportName: string;
 }
 
-export interface PendingMissingTcgplayerIdWarning extends MissingTcgplayerIdWarningRequest {
+export interface PendingUnmatchedExportCards extends UnmatchedExportCardsRequest {
   isOpen: boolean;
   resolve: () => void;
 }
-
-export type WarnAboutMissingTcgplayerIds = (
-  adapter: ExportAdapter,
-  csv: Blob,
-  exportName: string,
-) => Promise<void>;
 
 export interface ExportedCardsDialogProps {
   open: boolean;

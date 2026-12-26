@@ -40,6 +40,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
   splitsRowsByStorageStack: true,
   games: POWERTOOLS_CARDMARKET_GAME_KEYS,
   marketplace: "cardmarket",
+  productMatch: { source: "cardmarket", productId: cardmarketId },
   listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",

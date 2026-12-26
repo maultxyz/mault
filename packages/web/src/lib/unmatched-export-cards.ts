@@ -1,13 +1,13 @@
 import type {
-  MissingTcgplayerIdWarningRequest,
-  PendingMissingTcgplayerIdWarning,
+  PendingUnmatchedExportCards,
+  UnmatchedExportCardsRequest,
 } from "@/lib/interfaces/cards";
 import { useSyncExternalStore } from "react";
 
-let pendingWarning: PendingMissingTcgplayerIdWarning | null = null;
+let pendingWarning: PendingUnmatchedExportCards | null = null;
 const listeners = new Set<() => void>();
 
-function publish(next: PendingMissingTcgplayerIdWarning | null) {
+function publish(next: PendingUnmatchedExportCards | null) {
   pendingWarning = next;
   for (const listener of listeners) listener();
 }
@@ -17,20 +17,20 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function showMissingTcgplayerIdWarning(
-  request: MissingTcgplayerIdWarningRequest,
+export function showUnmatchedExportCards(
+  request: UnmatchedExportCardsRequest,
 ): Promise<void> {
   pendingWarning?.resolve();
   return new Promise((resolve) => publish({ ...request, isOpen: true, resolve }));
 }
 
-export function closeMissingTcgplayerIdWarning() {
+export function closeUnmatchedExportCards() {
   if (!pendingWarning?.isOpen) return;
   const { resolve } = pendingWarning;
   publish({ ...pendingWarning, isOpen: false });
   resolve();
 }
 
-export function usePendingMissingTcgplayerIdWarning() {
+export function usePendingUnmatchedExportCards() {
   return useSyncExternalStore(subscribe, () => pendingWarning);
 }

@@ -31,7 +31,7 @@ export function skuMatchFor(entry: GroupedEntry, ctx: ExportContext): TcgplayerS
   return ctx.tcgplayerSkusByEntryKey?.[exportEntryKey(entry)];
 }
 
-function tcgplayerIdForEntry(entry: GroupedEntry, ctx: ExportContext): string {
+export function tcgplayerIdForEntry(entry: GroupedEntry, ctx: ExportContext): string {
   return skuMatchFor(entry, ctx)?.skuId ?? "";
 }
 
@@ -79,6 +79,7 @@ export const tcgplayerAdapter: ExportAdapter = {
   games: "all",
   marketplace: "tcgplayer",
   usesTcgplayerSkus: true,
+  productMatch: { source: "tcgplayer", productId: tcgplayerIdForEntry },
   listingPriceCurrency: "USD",
   rowKey: (entry, ctx) => tcgplayerIdForEntry(entry, ctx) || exportEntryKey(entry),
   headers: () => [...TCGPLAYER_IMPORT_HEADERS],

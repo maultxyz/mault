@@ -1103,9 +1103,9 @@
         "name": "Statistiques sur les liens de partage",
         "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
       },
-      "missingTcgplayerIdWarning": {
-        "name": "Avertissement d'ID TCGplayer manquant",
-        "description": "Après un export TCGplayer, TCG Quick Ship ou Sort Swift, liste les cartes exportées sans ID TCGplayer et propose cette liste en CSV (web, web mobile et application mobile). L'export lui-même ne change pas."
+      "unmatchedExportCardsWarning": {
+        "name": "Avertissement pour les cartes sans correspondance à l'export",
+        "description": "Après un export TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools ou liste de rachat Card Kingdom, liste les cartes que Mault n'a pas pu associer à un produit TCGplayer, Cardmarket ou Card Kingdom et propose cette liste en CSV (web, web mobile et application mobile). Le fichier exporté ne change pas."
       },
       "shareLinkEditing": {
         "name": "Modifier les liens de partage",
