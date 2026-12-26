@@ -5410,6 +5410,7 @@
     "moveTargetRequired": "Choose where these cards go.",
     "emailInvalid": "Enter a valid email address.",
     "currentPasswordRequired": "Enter your current password.",
+    "passwordRequired": "Enter your password.",
     "passwordTooShort": "Must be at least {{min}} characters.",
     "passwordMismatch": "Passwords don't match.",
     "webhookUrlInvalid": "Enter a public https:// URL.",

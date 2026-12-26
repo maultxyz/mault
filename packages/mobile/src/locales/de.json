@@ -5410,6 +5410,7 @@
     "moveTargetRequired": "Wähle, wohin diese Karten kommen.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "currentPasswordRequired": "Gib dein aktuelles Passwort ein.",
+    "passwordRequired": "Gib dein Passwort ein.",
     "passwordTooShort": "Muss mindestens {{min}} Zeichen lang sein.",
     "passwordMismatch": "Passwörter stimmen nicht überein.",
     "webhookUrlInvalid": "Gib eine öffentliche https://-URL ein.",

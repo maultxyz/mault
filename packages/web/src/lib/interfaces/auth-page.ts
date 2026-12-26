@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
 
 export interface AuthPageProps {
-  children: ReactNode;
+  title: string;
+  description?: string;
+  announcesDescription?: boolean;
+  notice?: ReactNode;
+  footer?: ReactNode;
+  children?: ReactNode;
 }

@@ -29,5 +29,16 @@ export function neonAuthLocalization(t: TFunction<"auth">) {
     NEW_PASSWORD_PLACEHOLDER: t("local.newPasswordLabel"),
     CONFIRM_PASSWORD: t("local.confirmPasswordLabel"),
     CONFIRM_PASSWORD_PLACEHOLDER: t("local.confirmPasswordLabel"),
+    IS_INVALID: t("neon.isInvalid"),
+    IS_REQUIRED: t("neon.isRequired"),
+    PASSWORD_REQUIRED: t("neon.passwordRequired"),
+    NEW_PASSWORD_REQUIRED: t("neon.newPasswordRequired"),
+    CONFIRM_PASSWORD_REQUIRED: t("neon.confirmPasswordRequired"),
+    PASSWORD_TOO_SHORT: t("neon.passwordTooShort"),
+    PASSWORD_TOO_LONG: t("neon.passwordTooLong"),
+    PASSWORDS_DO_NOT_MATCH: t("neon.passwordMismatch"),
+    INVALID_EMAIL_OR_PASSWORD: t("neon.invalidEmailOrPassword"),
+    USER_ALREADY_EXISTS: t("neon.userAlreadyExists"),
+    GO_BACK: t("neon.goBack"),
   };
 }

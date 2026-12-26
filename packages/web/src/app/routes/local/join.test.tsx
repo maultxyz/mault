@@ -1,3 +1,4 @@
+import type { AuthPageProps } from "@/lib/interfaces/auth-page";
 import AuthJoinPage from "@/app/routes/local/join";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -5,7 +6,12 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const localPost = vi.fn();
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/components/auth-page", () => ({ AuthPage: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/components/auth-page", () => ({ AuthPage: ({ description, children }: AuthPageProps) => (
+    <>
+      <p>{description}</p>
+      {children}
+    </>
+  ) }));
 vi.mock("@/lib/auth", () => ({
   useAuthSession: () => ({ data: { user: { id: "user-1" } }, isPending: false }),
   savePendingInviteToken: vi.fn(),

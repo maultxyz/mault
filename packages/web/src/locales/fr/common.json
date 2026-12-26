@@ -443,6 +443,7 @@
     "moveTargetRequired": "Choisis où vont ces cartes.",
     "emailInvalid": "Saisis une adresse e-mail valide.",
     "currentPasswordRequired": "Saisis ton mot de passe actuel.",
+    "passwordRequired": "Saisis ton mot de passe.",
     "passwordTooShort": "Doit contenir au moins {{min}} caractères.",
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
     "webhookUrlInvalid": "Saisis une URL https:// publique.",
