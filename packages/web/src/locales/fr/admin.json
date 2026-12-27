@@ -1626,6 +1626,10 @@
       "businessWorkflow": {
         "name": "Parcours d'achat et de vente",
         "description": "Ajoute la page Mise en vente, qui montre ce qui est prêt, en vente ou à retirer sur chaque place de marché, ainsi que les chiffres supplémentaires de l'aperçu Achats et ventes et le nombre de cartes en attente à chaque étape. Permet aussi de rouvrir les entrées de stock annulées et les prélèvements et réservations clôturés, de traiter plusieurs réservations à la fois, de changer la collection d'une entrée ouverte, de voir toutes les cartes en vente au même endroit et de télécharger des fichiers de mise à jour des prix."
+      },
+      "storagePlanBins": {
+        "name": "Bacs pour les emplacements",
+        "description": "Choix « Pour le bac » sur chaque emplacement du plan de rangement d'un préréglage (web, web mobile et application) : un bac remplit d'abord ses propres emplacements et aucun autre bac ne les utilise."
       }
     }
   },

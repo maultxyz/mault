@@ -1,4 +1,4 @@
-import type { BinConfig, BinSet } from "./interfaces/sort-bins.interface";
+import type { BinConfig, BinSet, StoragePlanBinAssignments } from "./interfaces/sort-bins.interface";
 import type { StorageLocation } from "./interfaces/storage-locations.interface";
 import type {
   StorageLocationPresetUse,
@@ -12,6 +12,7 @@ export function buildStoragePlanRows(
   locationGuids: string[],
   locations: StorageLocation[],
   bins: Pick<BinConfig, "binNumber" | "claimedStorageLocation">[],
+  binAssignments: StoragePlanBinAssignments = {},
 ): StoragePlanRow[] {
   const locationByGuid = new Map(locations.map((location) => [location.guid, location]));
   const binByLocationGuid = new Map(
@@ -38,10 +39,42 @@ export function buildStoragePlanRows(
       fillPercent:
         capacity == null ? null : Math.min(100, Math.round((usedSlots / capacity) * 100)),
       fillingBinNumber,
+      assignedBinNumber: binAssignments[guid] ?? null,
       status:
         remainingSlots === 0 ? "full" : fillingBinNumber != null ? "filling" : "waiting",
     };
   });
+}
+
+export function storagePlanBinAssignmentsFor(
+  locationGuids: string[],
+  binAssignments: StoragePlanBinAssignments,
+): StoragePlanBinAssignments {
+  return Object.fromEntries(
+    locationGuids.flatMap((guid) => (binAssignments[guid] == null ? [] : [[guid, binAssignments[guid]]])),
+  );
+}
+
+export function assignStoragePlanLocations(
+  binAssignments: StoragePlanBinAssignments,
+  locationGuids: string[],
+  binNumber: number | null,
+): StoragePlanBinAssignments {
+  const next = { ...binAssignments };
+  for (const guid of locationGuids) {
+    if (binNumber == null) delete next[guid];
+    else next[guid] = binNumber;
+  }
+  return next;
+}
+
+export function isSameStoragePlan(
+  left: Pick<BinSet, "fillStorageLocationGuids" | "fillStorageLocationBins">,
+  right: Pick<BinSet, "fillStorageLocationGuids" | "fillStorageLocationBins">,
+): boolean {
+  const entries = (plan: typeof left) =>
+    plan.fillStorageLocationGuids.map((guid) => `${guid}:${plan.fillStorageLocationBins?.[guid] ?? ""}`).join();
+  return entries(left) === entries(right);
 }
 
 export function canBinClaimFillLocation(

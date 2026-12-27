@@ -46,6 +46,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
     rows: [
       { key: "storageLocations", planFeature: "storage" },
       { key: "storageFill", planFeature: "storage" },
+      { key: "storagePlanBins", planFeature: "storage", releaseFlags: ["storagePlanBins"] },
       { key: "storageSearch", planFeature: "storage" },
       { key: "storageLabels", planFeature: "storage" },
       { key: "storageLinks", planFeature: "storage" },

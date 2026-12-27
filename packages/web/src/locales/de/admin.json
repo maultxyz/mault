@@ -1626,6 +1626,10 @@
       "businessWorkflow": {
         "name": "Ablauf für An- und Verkauf",
         "description": "Fügt die Seite Angebote hinzu, die zeigt, was auf jedem Marktplatz bereit, angeboten oder zu entfernen ist, dazu die zusätzlichen Zahlen in der Übersicht von An- und Verkauf und die Anzahl wartender Karten je Schritt. Außerdem lassen sich stornierte Wareneingänge sowie abgeschlossene Picks und Reservierungen wieder öffnen, mehrere Reservierungen auf einmal bearbeiten, die Sammlung eines offenen Wareneingangs ändern, alle gelisteten Karten an einem Ort sehen und Dateien für Preisänderungen herunterladen."
+      },
+      "storagePlanBins": {
+        "name": "Fächer für Lagerorte",
+        "description": "Auswahl \"Für Fach\" bei jedem Lagerort im Lagerplan einer Voreinstellung (Web, mobiles Web und App): Ein Fach füllt zuerst seine eigenen Lagerorte, und kein anderes Fach nutzt sie."
       }
     }
   },

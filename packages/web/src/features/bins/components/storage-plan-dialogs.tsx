@@ -25,6 +25,7 @@ export function StoragePlanDialogs({ dialogs }: StoragePlanDialogsProps) {
         open={dialogs.addOpen}
         onOpenChange={dialogs.setAddOpen}
         locations={plan.availableLocations}
+        binNumbers={plan.assignableBinNumbers}
         onAdd={plan.add}
       />
       <StorageLocationSeriesDialog

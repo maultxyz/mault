@@ -30,3 +30,5 @@ export const SORT_TEST_CARD_WIDTH = 104;
 export const RULE_PREVIEW_CARD_WIDTH = 48;
 export const RANDOM_SORT_TEST_CARD_COUNT = 1;
 export const ADD_PASS_DEFAULT_VALUES: AddPassFormValues = { source: "empty", existingPresetGuid: null };
+
+export const ANY_BIN_VALUE = "any";

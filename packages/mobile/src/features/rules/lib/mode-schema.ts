@@ -20,6 +20,7 @@ export const modeSchema = z
     skipSaving: z.boolean(),
     isResortMode: z.boolean(),
     fillStorageLocationGuids: z.array(z.string()),
+    fillStorageLocationBins: z.record(z.string(), z.number().int()),
   })
   .refine((values) => values.mode !== "auto-assign" || !!values.autoAssignField, { path: ["autoAssignField"] });
 

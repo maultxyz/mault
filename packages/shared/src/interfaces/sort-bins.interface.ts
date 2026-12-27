@@ -94,6 +94,8 @@ export interface BinConfig {
   emptyIntoCollectionGuid?: string | null;
 }
 
+export type StoragePlanBinAssignments = Record<string, number>;
+
 export interface ClaimedStorageLocation {
   guid: string;
   name: string;
@@ -212,6 +214,7 @@ export interface BinSet {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationGuids: string[];
+  fillStorageLocationBins?: StoragePlanBinAssignments;
   createdAt: Date;
   updatedAt: Date;
 }

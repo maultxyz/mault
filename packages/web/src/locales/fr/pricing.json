@@ -145,6 +145,10 @@
         "title": "Remplir les boîtes depuis les bacs",
         "description": "Videz un bac plein dans une boîte en gardant l'ordre de la pile."
       },
+      "storagePlanBins": {
+        "title": "Attribuer des boîtes aux bacs",
+        "description": "Choisissez les emplacements que chaque bac remplit."
+      },
       "storageSearch": {
         "title": "Recherche dans toutes les boîtes",
         "description": "Retrouvez une carte dans tous vos emplacements et voyez la valeur de chaque boîte."

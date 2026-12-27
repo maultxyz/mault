@@ -10,8 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StoragePlanBinSelect } from "@/features/bins/components/storage-plan-bin-select";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
-import { ADD_STORAGE_LOCATIONS_SEARCH_ID } from "@/lib/constants/bins";
+import { ADD_STORAGE_LOCATIONS_BIN_ID, ADD_STORAGE_LOCATIONS_SEARCH_ID } from "@/lib/constants/bins";
 import type { AddStorageLocationsDialogProps } from "@/lib/interfaces/bins";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,16 +21,19 @@ export function AddStorageLocationsDialog({
   open,
   onOpenChange,
   locations,
+  binNumbers,
   onAdd,
 }: AddStorageLocationsDialogProps) {
   const { t } = useTranslation("bins");
   const { t: tStorage } = useTranslation("storage");
   const [query, setQuery] = useState("");
+  const [binNumber, setBinNumber] = useState<number | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     if (open) {
       setQuery("");
+      setBinNumber(null);
       setSelected(new Set());
     }
   }, [open]);
@@ -116,6 +120,18 @@ export function AddStorageLocationsDialog({
                 ))}
               </div>
             )}
+            {binNumbers && (
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor={ADD_STORAGE_LOCATIONS_BIN_ID}>{t("storagePlan.assign.addFor")}</Label>
+                <StoragePlanBinSelect
+                  id={ADD_STORAGE_LOCATIONS_BIN_ID}
+                  binNumber={binNumber}
+                  binNumbers={binNumbers}
+                  onChange={setBinNumber}
+                  className="w-36 shrink-0"
+                />
+              </div>
+            )}
           </div>
         )}
         <DialogFooter>
@@ -129,6 +145,7 @@ export function AddStorageLocationsDialog({
                 locations
                   .filter((location) => selected.has(location.guid))
                   .map((location) => location.guid),
+                binNumber,
               );
               onOpenChange(false);
             }}

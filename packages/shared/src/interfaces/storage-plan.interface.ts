@@ -10,6 +10,7 @@ export interface StoragePlanRow {
   remainingSlots: number | null;
   fillPercent: number | null;
   fillingBinNumber: number | null;
+  assignedBinNumber: number | null;
   status: StoragePlanLocationStatus;
 }
 

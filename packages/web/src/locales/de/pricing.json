@@ -145,6 +145,10 @@
         "title": "Boxen aus Fächern füllen",
         "description": "Leere ein volles Fach in eine Box, die Reihenfolge im Stapel bleibt gespeichert."
       },
+      "storagePlanBins": {
+        "title": "Boxen Fächern zuweisen",
+        "description": "Lege fest, welche Lagerorte jedes Fach füllt."
+      },
       "storageSearch": {
         "title": "Alle Boxen durchsuchen",
         "description": "Finde eine Karte in allen Lagerorten und sieh, was jede Box wert ist."

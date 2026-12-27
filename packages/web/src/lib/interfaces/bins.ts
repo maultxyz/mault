@@ -29,6 +29,7 @@ import type {
   RepackConfigPatch,
   ScanOnlyConfig,
   StorageLocation,
+  StoragePlanBinAssignments,
   StoragePlanBinClaim,
   StoragePlanRow,
 } from "@magic-vault/shared";
@@ -97,6 +98,7 @@ export interface BinModeDraft {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationGuids: string[];
+  fillStorageLocationBins: StoragePlanBinAssignments;
 }
 
 export interface EmptyBinResultExtras {
@@ -556,6 +558,16 @@ export interface StoragePlanStatusBadgeProps {
   row: StoragePlanRow;
 }
 
+export interface StoragePlanBinSelectProps {
+  id?: string;
+  label?: string;
+  binNumber: number | null;
+  binNumbers: number[];
+  disabled?: boolean;
+  className?: string;
+  onChange: (binNumber: number | null) => void;
+}
+
 export interface StoragePlanFillProps {
   row: StoragePlanRow;
   className?: string;
@@ -587,7 +599,8 @@ export interface AddStorageLocationsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   locations: StorageLocation[];
-  onAdd: (locationGuids: string[]) => void;
+  binNumbers: number[] | null;
+  onAdd: (locationGuids: string[], binNumber: number | null) => void;
 }
 
 export type BinDrafts = Record<number, BinConfigFormValues>;

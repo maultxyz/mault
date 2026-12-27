@@ -16,19 +16,21 @@ import { Callout } from "@/components/ui/callout";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { SelectField } from "@/components/ui/select-field";
 import { SectionHeader } from "@/components/ui/section-header";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { useStoragePlanDraft } from "@/features/rules/api/use-storage-plan-draft";
-import { setStoragePlanDraftLocations } from "@/features/rules/lib/storage-plan-draft";
+import { assignStoragePlanDraftLocations, setStoragePlanDraftLocations } from "@/features/rules/lib/storage-plan-draft";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { STORAGE_ADD_ROUTES } from "@/lib/constants/storage";
-import { STORAGE_PLAN_FILL_BAR_WIDTH } from "@/lib/constants/rules";
+import { ANY_BIN_VALUE, STORAGE_PLAN_FILL_BAR_WIDTH } from "@/lib/constants/rules";
 import { SPACING } from "@/lib/constants/theme";
 import { privateTitleIcon } from "@/lib/private-title-icon";
 
@@ -40,16 +42,29 @@ export default function StoragePlanScreen() {
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const storageLocked = billing?.storage === false;
   const { data: locations = [] } = useQuery(storageLocationsQueryOptions(orgId, !storageLocked));
-  const { locationGuids } = useStoragePlanDraft();
+  const assignsBins = billing?.featureFlags?.storagePlanBins === true;
+  const { locationGuids, binAssignments } = useStoragePlanDraft();
   const [selectedGuid, setSelectedGuid] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [pickedGuids, setPickedGuids] = useState<string[]>([]);
+  const [addedBinNumber, setAddedBinNumber] = useState<number | null>(null);
+  const [isPickingBin, setIsPickingBin] = useState(false);
 
-  const rows = buildStoragePlanRows(locationGuids, locations, bins);
+  const rows = buildStoragePlanRows(locationGuids, locations, bins, binAssignments);
   const claims = storagePlanBinClaims(bins, activeSet);
   const available = locations.filter((location) => !locationGuids.includes(location.guid));
   const selectedIndex = selectedGuid ? locationGuids.indexOf(selectedGuid) : -1;
   const selectedRow = rows.find((row) => row.location.guid === selectedGuid);
+  const chosenBinNumber = isAdding ? addedBinNumber : (selectedRow?.assignedBinNumber ?? null);
+  const claimingBinNumbers = claims.map((claim) => claim.binNumber);
+  const isUnusedBin = chosenBinNumber != null && !claimingBinNumbers.includes(chosenBinNumber);
+  const binName = (binNumber: number | null) =>
+    binNumber == null ? t("rules.storagePlan.assign.anyBin") : t("rules.bin", { number: binNumber });
+  const chooseBin = (binNumber: number | null) => {
+    setIsPickingBin(false);
+    if (isAdding) setAddedBinNumber(binNumber);
+    else if (selectedRow) assignStoragePlanDraftLocations([selectedRow.location.guid], binNumber);
+  };
   const isFull = locationGuids.length >= PRESET_FILL_STORAGE_LOCATIONS_MAX;
 
   const rowSubtitle = (row: StoragePlanRow) => {
@@ -63,6 +78,9 @@ export default function StoragePlanScreen() {
       row.capacity != null
         ? t("storage.slotsUsed", { used: row.usedSlots, capacity: row.capacity })
         : t("rules.storagePlan.noCapacity"),
+      assignsBins && row.assignedBinNumber != null
+        ? t("rules.storagePlan.assign.forBin", { number: row.assignedBinNumber })
+        : null,
       row.location.batchSize != null ? t("rules.storagePlan.batch", { size: row.location.batchSize }) : null,
       status,
     ];
@@ -86,10 +104,11 @@ export default function StoragePlanScreen() {
       current.includes(guid) ? current.filter((candidate) => candidate !== guid) : [...current, guid],
     );
   const finishAdding = () => {
-    setStoragePlanDraftLocations([
-      ...locationGuids,
-      ...available.filter((location) => pickedGuids.includes(location.guid)).map((location) => location.guid),
-    ]);
+    const addedGuids = available
+      .filter((location) => pickedGuids.includes(location.guid))
+      .map((location) => location.guid);
+    setStoragePlanDraftLocations([...locationGuids, ...addedGuids]);
+    assignStoragePlanDraftLocations(addedGuids, addedBinNumber);
     setPickedGuids([]);
     setIsAdding(false);
   };
@@ -115,7 +134,17 @@ export default function StoragePlanScreen() {
       />
     </>
   ) : selectedRow ? (
-    <>
+    <View style={{ flex: 1, gap: SPACING.sm }}>
+      {assignsBins ? (
+        <SelectField
+          label={t("rules.storagePlan.assign.label", { name: selectedRow.location.name })}
+          value={binName(selectedRow.assignedBinNumber)}
+          placeholder={t("rules.storagePlan.assign.anyBin")}
+          error={isUnusedBin ? t("rules.storagePlan.assign.unusedBin") : null}
+          onPress={() => setIsPickingBin(true)}
+        />
+      ) : null}
+      <View style={{ flexDirection: "row", gap: SPACING.sm }}>
       <Button
         icon="arrowUp"
         iconOnly
@@ -158,7 +187,8 @@ export default function StoragePlanScreen() {
         onPress={() => remove(selectedRow.location.guid)}
       />
       <Button size="lg" label={t("common.done")} style={{ flex: 1 }} onPress={() => setSelectedGuid(null)} />
-    </>
+      </View>
+    </View>
   ) : (
     <Button size="lg" label={t("common.done")} onPress={() => router.back()} />
   );
@@ -171,6 +201,14 @@ export default function StoragePlanScreen() {
           <Callout tone="info" title={t("rules.storagePlan.locked")} />
         ) : isAdding ? (
           <View style={{ gap: SPACING.sm }}>
+            {assignsBins && available.length > 0 ? (
+              <SelectField
+                label={t("rules.storagePlan.assign.addFor")}
+                value={binName(addedBinNumber)}
+                placeholder={t("rules.storagePlan.assign.anyBin")}
+                onPress={() => setIsPickingBin(true)}
+              />
+            ) : null}
             <SectionHeader title={t("rules.storagePlan.addTitle")} />
             {available.length === 0 ? (
               <AppText size="sm" tone="secondary">
@@ -202,7 +240,7 @@ export default function StoragePlanScreen() {
         ) : (
           <View style={{ gap: SPACING.lg }}>
             <AppText size="sm" tone="secondary">
-              {t("rules.storagePlan.description")}
+              {t(assignsBins ? "rules.storagePlan.assign.description" : "rules.storagePlan.description")}
             </AppText>
 
             <View style={{ gap: SPACING.sm }}>
@@ -241,6 +279,7 @@ export default function StoragePlanScreen() {
                   disabled={isFull || available.length === 0}
                   onPress={() => {
                     setSelectedGuid(null);
+                    setAddedBinNumber(null);
                     setIsAdding(true);
                   }}
                 />
@@ -287,6 +326,21 @@ export default function StoragePlanScreen() {
           </View>
         )}
       </PinnedActionsLayout>
+      <OptionSheet
+        visible={isPickingBin}
+        title={
+          selectedRow && !isAdding
+            ? t("rules.storagePlan.assign.label", { name: selectedRow.location.name })
+            : t("rules.storagePlan.assign.addFor")
+        }
+        options={[
+          { value: ANY_BIN_VALUE, label: binName(null) },
+          ...claimingBinNumbers.map((binNumber) => ({ value: String(binNumber), label: binName(binNumber) })),
+        ]}
+        selected={[chosenBinNumber == null ? ANY_BIN_VALUE : String(chosenBinNumber)]}
+        onSelect={(value) => chooseBin(value === ANY_BIN_VALUE ? null : Number(value))}
+        onClose={() => setIsPickingBin(false)}
+      />
     </View>
   );
 }

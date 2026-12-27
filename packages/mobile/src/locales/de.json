@@ -2530,7 +2530,15 @@
       "binsHint": "Zeigt den gespeicherten Plan. Speichere deine Änderungen, um ihn zu aktualisieren.",
       "noLocation": "Kein Ort",
       "claim_one": "{{name}} · {{count}} frei",
-      "claim_other": "{{name}} · {{count}} frei"
+      "claim_other": "{{name}} · {{count}} frei",
+      "assign": {
+        "description": "Jedes Fach füllt zuerst die ihm zugewiesenen Lagerorte in dieser Reihenfolge, danach den nächsten, der für alle Fächer offen ist. Ist der Lagerort voll, hält das Fach als voll an, und beim Leeren werden die Karten dort eingelagert.",
+        "label": "Fach für {{name}}",
+        "anyBin": "Jedes Fach",
+        "unusedBin": "Dieses Fach füllt gerade kein Lager",
+        "addFor": "Verwenden für",
+        "forBin": "nur für Fach {{number}}"
+      }
     },
     "builder": {
       "operators": {

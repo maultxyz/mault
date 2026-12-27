@@ -2530,7 +2530,15 @@
       "binsHint": "Shows the saved plan. Save your changes to update it.",
       "noLocation": "No location",
       "claim_one": "{{name}} · {{count}} left",
-      "claim_other": "{{name}} · {{count}} left"
+      "claim_other": "{{name}} · {{count}} left",
+      "assign": {
+        "description": "Each bin fills the locations assigned to it first, in this order, then the next one open to any bin. A bin pauses as full when its location is full, and emptying it stores the cards there.",
+        "label": "Bin for {{name}}",
+        "anyBin": "Any bin",
+        "unusedBin": "This bin doesn't fill storage now",
+        "addFor": "Use them for",
+        "forBin": "for bin {{number}} only"
+      }
     },
     "builder": {
       "operators": {

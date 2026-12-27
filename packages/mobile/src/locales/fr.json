@@ -2530,7 +2530,15 @@
       "binsHint": "Affiche le plan enregistré. Enregistre tes modifications pour le mettre à jour.",
       "noLocation": "Aucun emplacement",
       "claim_one": "{{name}} · {{count}} libre",
-      "claim_other": "{{name}} · {{count}} libres"
+      "claim_other": "{{name}} · {{count}} libres",
+      "assign": {
+        "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
+        "label": "Bac pour {{name}}",
+        "anyBin": "Tous les bacs",
+        "unusedBin": "Ce bac ne remplit pas de rangement actuellement",
+        "addFor": "Les utiliser pour",
+        "forBin": "pour le bac {{number}} seulement"
+      }
     },
     "builder": {
       "operators": {

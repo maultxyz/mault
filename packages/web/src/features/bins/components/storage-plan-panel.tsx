@@ -14,6 +14,7 @@ import {
   useStoragePlan,
   useStoragePlanDialogs,
 } from "@/features/bins/api/use-storage-plan";
+import { StoragePlanBinSelect } from "@/features/bins/components/storage-plan-bin-select";
 import { StoragePlanBinsStrip } from "@/features/bins/components/storage-plan-bins-strip";
 import { StoragePlanDialogs } from "@/features/bins/components/storage-plan-dialogs";
 import { StoragePlanFill } from "@/features/bins/components/storage-plan-fill";
@@ -35,6 +36,7 @@ export function StoragePlanPanel() {
   const dialogs = useStoragePlanDialogs();
 
   if (!plan.hasPreset) return null;
+  const binNumbers = plan.assignableBinNumbers;
 
   const toolbar = (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -65,7 +67,7 @@ export function StoragePlanPanel() {
             {t("storagePlan.heading")}
           </h2>
           <p className="text-sm text-foreground/70">
-            {t("storagePlan.description")}
+            {t(binNumbers ? "storagePlan.assign.description" : "storagePlan.description")}
           </p>
         </div>
         {!plan.isLocked && toolbar}
@@ -87,6 +89,7 @@ export function StoragePlanPanel() {
                     <TableHead className="w-1/4">{t("storagePlan.table.fill")}</TableHead>
                     <TableHead>{t("storagePlan.table.capacity")}</TableHead>
                     <TableHead>{t("storagePlan.table.batch")}</TableHead>
+                    {binNumbers && <TableHead>{t("storagePlan.assign.column")}</TableHead>}
                     <TableHead>{t("storagePlan.table.filling")}</TableHead>
                     <TableHead className="w-10" />
                   </TableRow>
@@ -112,6 +115,11 @@ export function StoragePlanPanel() {
                       <TableCell>
                         <Skeleton className="h-3 w-8" />
                       </TableCell>
+                      {binNumbers && (
+                        <TableCell>
+                          <Skeleton className="h-7 w-24 rounded-lg" />
+                        </TableCell>
+                      )}
                       <TableCell>
                         <Skeleton className="h-4 w-14 rounded-sm" />
                       </TableCell>
@@ -140,6 +148,7 @@ export function StoragePlanPanel() {
                   <TableHead className="w-1/4">{t("storagePlan.table.fill")}</TableHead>
                   <TableHead>{t("storagePlan.table.capacity")}</TableHead>
                   <TableHead>{t("storagePlan.table.batch")}</TableHead>
+                  {binNumbers && <TableHead>{t("storagePlan.assign.column")}</TableHead>}
                   <TableHead>{t("storagePlan.table.filling")}</TableHead>
                   <TableHead className="w-10">
                     <span className="sr-only">{t("storagePlan.table.actions")}</span>
@@ -169,6 +178,17 @@ export function StoragePlanPanel() {
                     <TableCell className="tabular-nums">
                       {row.location.batchSize ?? tStorage("sizes.noBatches")}
                     </TableCell>
+                    {binNumbers && (
+                      <TableCell>
+                        <StoragePlanBinSelect
+                          label={t("storagePlan.assign.label", { name: row.location.name })}
+                          binNumber={row.assignedBinNumber}
+                          binNumbers={binNumbers}
+                          disabled={plan.disabled || plan.isLocked}
+                          onChange={(binNumber) => plan.assign(row.location.guid, binNumber)}
+                        />
+                      </TableCell>
+                    )}
                     <TableCell>
                       <StoragePlanStatusBadge row={row} />
                     </TableCell>

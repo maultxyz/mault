@@ -8,7 +8,7 @@ import {
 import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { bins, binSets, collectionCards, storageLocations } from "../db/schema";
-import type { FillLocationRow, FillLocationSqlRow } from "./interfaces/storage-locations";
+import type { FillClaimBin, FillLocationRow, FillLocationSqlRow } from "./interfaces/storage-locations";
 
 export async function loadFillLocations(
   tx: Transaction,
@@ -55,13 +55,49 @@ export function toClaimedStorageLocation(
   };
 }
 
+export function planFillClaims(
+  bins: FillClaimBin[],
+  orderedLocations: FillLocationRow[],
+  binNumbersByLocationId: Record<string, number>,
+): Map<number, number | null> {
+  const locationsById = new Map(orderedLocations.map((location) => [location.id, location]));
+  const ownLocations = (bin: FillClaimBin) =>
+    orderedLocations.filter((location) => binNumbersByLocationId[location.id] === bin.binNumber);
+  const sharedLocations = orderedLocations.filter((location) => binNumbersByLocationId[location.id] == null);
+  const claimed = new Set<number>();
+  const claims = new Map<number, number | null>();
+
+  for (const bin of bins) {
+    const location = bin.claimedStorageLocationId == null ? undefined : locationsById.get(bin.claimedStorageLocationId);
+    const assignedBinNumber = location && binNumbersByLocationId[location.id];
+    const keepsClaim =
+      bin.canClaim &&
+      location != null &&
+      !claimed.has(location.id) &&
+      storageLocationHasRoom(location) &&
+      (assignedBinNumber == null
+        ? !ownLocations(bin).some(storageLocationHasRoom)
+        : assignedBinNumber === bin.binNumber);
+    if (keepsClaim) claimed.add(location.id);
+    claims.set(bin.id, keepsClaim ? location.id : null);
+  }
+  for (const bin of bins) {
+    if (!bin.canClaim || claims.get(bin.id) != null) continue;
+    const next = nextFillLocation(ownLocations(bin), claimed) ?? nextFillLocation(sharedLocations, claimed);
+    if (!next) continue;
+    claimed.add(next.id);
+    claims.set(bin.id, next.id);
+  }
+  return claims;
+}
+
 export async function reclaimFillLocations(
   tx: Transaction,
   binSetId: number,
 ): Promise<void> {
   const set = await tx.query.binSets.findFirst({
     where: (t, { eq, and }) => and(eq(t.id, binSetId), eq(t.isDeleted, false)),
-    columns: { fillStorageLocationIds: true, scanOnly: true, scanOnlyBin: true },
+    columns: { fillStorageLocationIds: true, fillStorageLocationBins: true, scanOnly: true, scanOnlyBin: true },
   });
   if (!set) return;
   const setBins = await tx.query.bins.findMany({
@@ -81,31 +117,16 @@ export async function reclaimFillLocations(
     .map((id) => locations.get(id))
     .filter((location): location is FillLocationRow => location != null);
 
-  const claimed = new Set<number>();
-  const claims = new Map<number, number | null>();
-  const canClaim = (bin: (typeof setBins)[number]) => canBinClaimFillLocation(bin, set);
-  for (const bin of setBins) {
-    const current = bin.claimedStorageLocationId;
-    const location = current == null ? undefined : locations.get(current);
-    const keepsClaim =
-      canClaim(bin) &&
-      location != null &&
-      !claimed.has(location.id) &&
-      storageLocationHasRoom(location);
-    if (keepsClaim) {
-      claimed.add(location.id);
-      claims.set(bin.id, location.id);
-    } else {
-      claims.set(bin.id, null);
-    }
-  }
-  for (const bin of setBins) {
-    if (!canClaim(bin) || claims.get(bin.id) != null) continue;
-    const next = nextFillLocation(orderedLocations, claimed);
-    if (!next) break;
-    claimed.add(next.id);
-    claims.set(bin.id, next.id);
-  }
+  const claims = planFillClaims(
+    setBins.map((bin) => ({
+      id: bin.id,
+      binNumber: bin.binNumber,
+      claimedStorageLocationId: bin.claimedStorageLocationId,
+      canClaim: canBinClaimFillLocation(bin, set),
+    })),
+    orderedLocations,
+    set.fillStorageLocationBins,
+  );
 
   for (const bin of setBins) {
     const claim = claims.get(bin.id) ?? null;

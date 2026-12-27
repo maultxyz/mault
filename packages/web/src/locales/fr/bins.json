@@ -594,6 +594,14 @@
       "cancel": "Annuler",
       "submit_one": "Ajouter {{count}} emplacement",
       "submit_other": "Ajouter {{count}} emplacements"
+    },
+    "assign": {
+      "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
+      "column": "Pour le bac",
+      "label": "Bac pour {{name}}",
+      "anyBin": "Tous les bacs",
+      "unusedBin": "Ce bac ne remplit pas de rangement actuellement",
+      "addFor": "Les utiliser pour"
     }
   },
   "deprecatedRuleField": {

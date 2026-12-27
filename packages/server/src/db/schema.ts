@@ -514,6 +514,10 @@ export const binSets = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::integer[]`),
+    fillStorageLocationBins: jsonb("fill_storage_location_bins")
+      .$type<Record<string, number>>()
+      .notNull()
+      .default({}),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),

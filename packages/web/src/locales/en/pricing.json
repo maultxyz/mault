@@ -145,6 +145,10 @@
         "title": "Fill boxes from bins",
         "description": "Empty a full bin into a box and keep the order of the stack."
       },
+      "storagePlanBins": {
+        "title": "Assign boxes to bins",
+        "description": "Choose which storage locations each bin fills."
+      },
       "storageSearch": {
         "title": "Search every box",
         "description": "Find a card across all your locations and see what each box is worth."

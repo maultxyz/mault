@@ -1626,6 +1626,10 @@
       "businessWorkflow": {
         "name": "Buy and sell workflow",
         "description": "Adds the Listings page, which shows what is ready to list, listed and to take down on every marketplace, plus the extra Buy and sell overview figures and the counts of cards waiting at each stage. Also lets people reopen cancelled intakes and closed picks and reservations, handle several reservations at once, change an open intake's collection, see every listed card in one place and download price update files."
+      },
+      "storagePlanBins": {
+        "name": "Bins for storage locations",
+        "description": "A \"For bin\" choice on each location in a preset's storage plan (web, mobile web and app), so a bin fills its own locations first and no other bin uses them."
       }
     }
   },

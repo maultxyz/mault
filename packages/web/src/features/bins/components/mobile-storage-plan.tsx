@@ -9,6 +9,7 @@ import {
   useStoragePlan,
   useStoragePlanDialogs,
 } from "@/features/bins/api/use-storage-plan";
+import { StoragePlanBinSelect } from "@/features/bins/components/storage-plan-bin-select";
 import { StoragePlanBinsStrip } from "@/features/bins/components/storage-plan-bins-strip";
 import { StoragePlanDialogs } from "@/features/bins/components/storage-plan-dialogs";
 import { StoragePlanFill } from "@/features/bins/components/storage-plan-fill";
@@ -25,10 +26,11 @@ export function MobileStoragePlan() {
   const { isModeDirty, isSavingMode, saveMode, discardMode } = useBinConfigs();
   const plan = useStoragePlan();
   const dialogs = useStoragePlanDialogs();
+  const binNumbers = plan.assignableBinNumbers;
 
   return (
     <>
-      <p className="text-sm text-foreground/70">{t("storagePlan.description")}</p>
+      <p className="text-sm text-foreground/70">{t(binNumbers ? "storagePlan.assign.description" : "storagePlan.description")}</p>
       {plan.isLocked && plan.rows.length === 0 ? (
         <PlanNotice message={t("storagePlan.notInPlan")} />
       ) : (
@@ -83,6 +85,15 @@ export function MobileStoragePlan() {
                         ? tStorage("sizes.noBatches")
                         : t("storagePlan.batchOf", { count: row.location.batchSize })}
                     </span>
+                    {binNumbers && (
+                      <StoragePlanBinSelect
+                        label={t("storagePlan.assign.label", { name: row.location.name })}
+                        binNumber={row.assignedBinNumber}
+                        binNumbers={binNumbers}
+                        disabled={plan.disabled || plan.isLocked}
+                        onChange={(binNumber) => plan.assign(row.location.guid, binNumber)}
+                      />
+                    )}
                   </div>
                   <StoragePlanRowActions
                     row={row}

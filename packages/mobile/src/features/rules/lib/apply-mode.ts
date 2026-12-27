@@ -1,4 +1,11 @@
-import { alphabetIgnoredWordsFromText, SCAN_RULE_GAME_FIELD, type BinConfig, type BinSet } from "@magic-vault/shared";
+import {
+  alphabetIgnoredWordsFromText,
+  isSameStoragePlan,
+  SCAN_RULE_GAME_FIELD,
+  storagePlanBinAssignmentsFor,
+  type BinConfig,
+  type BinSet,
+} from "@magic-vault/shared";
 import {
   saveBinConfig,
   setAlphabetConfig,
@@ -137,8 +144,12 @@ export async function applyMode(
   if (values.isResortMode !== baseline.isResortMode) {
     latest = await setResortMode(set.guid, values.isResortMode);
   }
-  if (values.fillStorageLocationGuids.join() !== baseline.fillStorageLocationGuids.join()) {
-    latest = await setFillStorageLocations(set.guid, values.fillStorageLocationGuids);
+  if (!isSameStoragePlan(values, baseline)) {
+    latest = await setFillStorageLocations(
+      set.guid,
+      values.fillStorageLocationGuids,
+      storagePlanBinAssignmentsFor(values.fillStorageLocationGuids, values.fillStorageLocationBins),
+    );
   }
   return latest;
 }
