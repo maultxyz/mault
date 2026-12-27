@@ -563,6 +563,10 @@
       "customCsvExports": {
         "label": "Custom CSV exports",
         "description": "Create export templates in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
+      },
+      "scanPhotoZips": {
+        "label": "Scan photo ZIPs",
+        "description": "Members can download the scan photos of the cards they select as one ZIP file."
       }
     },
     "limits": {
@@ -1442,6 +1446,14 @@
       "customCsvExports": {
         "name": "Custom CSV exports",
         "description": "Settings page (desktop web) for export templates with your own columns, order and headers, listed in every CSV export menu of their game (web, mobile web and mobile app). Plan feature customCsvExports."
+      },
+      "scanPhotoZips": {
+        "name": "Scan photo ZIPs",
+        "description": "\"Scan photos (ZIP)\" in the Export menu of selected cards (web, mobile web and mobile app). Runs as a background task, so it also needs queuedOperations and backgroundBulkActions. Plan feature scanPhotoZips."
+      },
+      "exportRules": {
+        "name": "Export by rules",
+        "description": "\"Only cards that match rules\" in the Export menu of selected cards (web, mobile web and mobile app): the chosen cards are narrowed to those that match before the CSV or photo ZIP is made."
       },
       "soundAndLightRules": {
         "name": "Sound and light rules",

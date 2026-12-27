@@ -36,7 +36,9 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "reviewAutoCheck", planFeature: "reviewAutoCheck" },
       { key: "bulkMoveRules", releaseFlags: ["bulkMoveRules"] },
       { key: "importExport" },
+      { key: "exportRules", releaseFlags: ["exportRules"] },
       { key: "customCsvExports", planFeature: "customCsvExports" },
+      { key: "scanPhotoZips", planFeature: "scanPhotoZips" },
     ],
   },
   {

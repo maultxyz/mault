@@ -26,6 +26,7 @@ import {
   COLLECTIONS_GRID_CLASS,
   COLLECTIONS_SKELETON_COUNT,
 } from "@/lib/constants/collections";
+import { CARD_GRID_SELECTION_GROUP_CLASS } from "@/lib/constants/card-grid";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
@@ -282,7 +283,7 @@ export default function CollectionsPage() {
           )}
 
         {sortedCollections.length > 0 && (
-          <div className={cn(COLLECTIONS_GRID_CLASS, skeletonRevealClass)}>
+          <div className={cn(COLLECTIONS_GRID_CLASS, CARD_GRID_SELECTION_GROUP_CLASS, skeletonRevealClass)}>
             {sortedCollections.map((collection) => {
               const target = { guid: collection.guid, name: collection.name };
               const scannerLock = locks[collection.guid];

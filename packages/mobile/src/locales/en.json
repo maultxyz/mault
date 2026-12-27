@@ -3937,7 +3937,8 @@
           "reviewAutoCheck": "Review auto-check",
           "longShareLinks": "View links up to 30 days",
           "fullResolutionScanPhotos": "Full-resolution scan photos",
-          "customCsvExports": "Custom CSV exports"
+          "customCsvExports": "Custom CSV exports",
+          "scanPhotoZips": "Scan photos as a ZIP"
         },
         "unlimited": "Unlimited",
         "included": "Included",
@@ -5301,6 +5302,21 @@
     },
     "submit": "Move cards"
   },
+  "exportRules": {
+    "title": "Export cards that match rules",
+    "description_one": "A card is exported if it matches any of these rules. {{count}} card selected.",
+    "description_other": "A card is exported if it matches any of these rules. {{count}} cards selected.",
+    "export": "Export",
+    "checking": "Checking cards",
+    "none": "None of the selected cards match these rules.",
+    "failed": "Couldn't check the cards. Try again.",
+    "leave": "You haven't exported yet. Leaving discards your rules.",
+    "preview": {
+      "landsHere_one": "{{count}} of your last {{total}} cards would be exported",
+      "landsHere_other": "{{count}} of your last {{total}} cards would be exported",
+      "none": "None of your last {{total}} cards would be exported."
+    }
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} card selected",
     "selectedCount_other": "{{count}} cards selected",
@@ -5341,6 +5357,10 @@
     "exporting": "Exporting",
     "builtInFormats": "Built in",
     "customFormats": "Custom",
+    "scanPhotosZip": "Scan photos (ZIP)",
+    "scanPhotosZipLocked": "Not included in your plan. Higher plans include it.",
+    "scanPhotosZipFailed": "Couldn't start the photo ZIP. Try again.",
+    "byRules": "Only cards that match rules",
     "listing": {
       "title": "Is this export going to a marketplace?",
       "description_one": "Pick the marketplace and this card gets marked as listed there. You can remove the tag later.",
@@ -5875,6 +5895,10 @@
         "customCsvExports": {
           "label": "Custom CSV exports",
           "description": "Create export templates on the web in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
+        },
+        "scanPhotoZips": {
+          "label": "Scan photo ZIPs",
+          "description": "Members can download the scan photos of the cards they select as one ZIP file."
         }
       },
       "limits": {
@@ -9844,6 +9868,10 @@
     "finishedDescription_other": "{{count}} cards done.",
     "failedToastDescription": "Cards already done stay done. Try again to finish the rest.",
     "open": "Open",
+    "download": "Download",
+    "downloadFor": "Download: {{task}}",
+    "downloadFailed": "Couldn't download the ZIP. Try again.",
+    "preparingDownload": "Preparing download",
     "progressLabel": "Background update progress",
     "counts": "{{processed}} of {{total}} cards done",
     "leaveHint": "You can leave this screen. You'll get a notice when it's finished.",
@@ -9861,6 +9889,7 @@
       "cardsToLocation": "Moving cards to {{name}}",
       "cardsFromLocation": "Taking cards out of storage",
       "moveByRules": "Moving cards by rules",
+      "scanPhotoZip": "Making photo ZIP {{name}}",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
       "repriceUndo": "Undoing a reprice"
@@ -9879,6 +9908,7 @@
       "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
       "cardsFromLocation": "Taking cards out {{percent}}%",
       "moveByRules": "Moving cards by rules: {{percent}}%",
+      "scanPhotoZip": "Making photo ZIP: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing the reprice {{percent}}%"
@@ -9897,6 +9927,7 @@
       "cardsToLocation": "Storing {{percent}}%",
       "cardsFromLocation": "Removing {{percent}}%",
       "moveByRules": "Moving {{percent}}%",
+      "scanPhotoZip": "Zipping {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing {{percent}}%"
@@ -9915,6 +9946,7 @@
       "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
       "cardsFromLocation": "Taking the selected cards out of their storage locations.",
       "moveByRules": "Moving each selected card to the place your rules give it.",
+      "scanPhotoZip": "Collecting the scan photos of the selected cards. You can keep working.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
       "repriceUndo": "Putting back the prices from before the reprice."
@@ -9933,6 +9965,7 @@
       "cardsToLocation": "Cards stored in {{name}}",
       "cardsFromLocation": "Cards taken out of storage",
       "moveByRules": "Cards moved by rules",
+      "scanPhotoZip": "Photo ZIP {{name}} is ready",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
       "repriceUndo": "Reprice undone"

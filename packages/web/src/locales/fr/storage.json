@@ -205,6 +205,20 @@
       "loadFailed": "Impossible de charger vos cartes récentes."
     }
   },
+  "exportRules": {
+    "title": "Exporter les cartes selon des règles",
+    "description_one": "Une carte est exportée si elle correspond à l'une de ces règles. {{count}} carte sélectionnée.",
+    "description_other": "Une carte est exportée si elle correspond à l'une de ces règles. {{count}} cartes sélectionnées.",
+    "export": "Exporter",
+    "checking": "Vérification des cartes",
+    "none": "Aucune des cartes sélectionnées ne correspond à ces règles.",
+    "failed": "Impossible de vérifier les cartes. Réessayez.",
+    "preview": {
+      "landsHere_one": "{{count}} de vos {{total}} dernières cartes serait exportée",
+      "landsHere_other": "{{count}} de vos {{total}} dernières cartes seraient exportées",
+      "none": "Aucune de vos {{total}} dernières cartes ne serait exportée."
+    }
+  },
   "pickList": {
     "open": "Liste de collecte",
     "title": "Liste de collecte",

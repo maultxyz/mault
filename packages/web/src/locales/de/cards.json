@@ -311,7 +311,7 @@
     "sellPrice": "Verkaufspreis"
   },
   "sessionSummaryDialog": {
-    "title": "Sitzungsübersicht",
+    "title": "Karten exportieren",
     "totalCards": "Karten gesamt",
     "unique": "Einzigartig",
     "totalValue": "Gesamtwert",

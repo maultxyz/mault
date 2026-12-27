@@ -205,6 +205,20 @@
       "loadFailed": "Couldn't load your recent cards."
     }
   },
+  "exportRules": {
+    "title": "Export cards that match rules",
+    "description_one": "A card is exported if it matches any of these rules. {{count}} card selected.",
+    "description_other": "A card is exported if it matches any of these rules. {{count}} cards selected.",
+    "export": "Export",
+    "checking": "Checking cards",
+    "none": "None of the selected cards match these rules.",
+    "failed": "Couldn't check the cards. Try again.",
+    "preview": {
+      "landsHere_one": "{{count}} of your last {{total}} cards would be exported",
+      "landsHere_other": "{{count}} of your last {{total}} cards would be exported",
+      "none": "None of your last {{total}} cards would be exported."
+    }
+  },
   "pickList": {
     "open": "Pick list",
     "title": "Pick list",

@@ -2,17 +2,18 @@ import { useGameRuleFieldDefinitions } from "@/features/bins/api/use-game-rule-f
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import type { RuleFieldScope } from "@/lib/interfaces/bins";
-import { BULK_MOVE_RULES_FLAG } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, type FeatureFlagKey } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 export function useMoveRuleScope(
   sourceCollectionGuids: string | string[] | undefined,
+  flag: FeatureFlagKey = BULK_MOVE_RULES_FLAG,
 ): RuleFieldScope | null {
-  const usesMoveRules = useFeatureFlag(BULK_MOVE_RULES_FLAG);
+  const usesRules = useFeatureFlag(flag);
   const { data: collections = [] } = useQuery({
     ...collectionsQueryOptions,
-    enabled: usesMoveRules,
+    enabled: usesRules,
   });
   const sourceGuidsKey = [sourceCollectionGuids ?? []].flat().sort().join(",");
   const sources = useMemo(() => {
@@ -28,7 +29,7 @@ export function useMoveRuleScope(
 
   return useMemo(
     () =>
-      usesMoveRules && hasSingleGame ? { fieldDefinitions, cardLanguage } : null,
-    [usesMoveRules, hasSingleGame, fieldDefinitions, cardLanguage],
+      usesRules && hasSingleGame ? { fieldDefinitions, cardLanguage } : null,
+    [usesRules, hasSingleGame, fieldDefinitions, cardLanguage],
   );
 }

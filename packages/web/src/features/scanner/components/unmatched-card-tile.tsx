@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { UnmatchedCardImage } from "@/features/scanner/components/unmatched-card-image";
 import type { UnmatchedCardTileProps } from "@/lib/interfaces/scanner";
+import { CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS } from "@/lib/constants/card-grid";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ export function UnmatchedCardTile({
     <div
       {...modifierClickSelectHandlers(onToggleSelect)}
       className={cn(
-        "relative rounded-card border bg-card p-1.5",
+        "group/tile relative rounded-card border bg-card p-1.5",
         isSelected && "ring-2 ring-primary ring-offset-1",
         className,
       )}
@@ -55,7 +56,10 @@ export function UnmatchedCardTile({
       {onToggleSelect && (
         <span
           role="presentation"
-          className="absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm"
+          className={cn(
+            "absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm",
+            CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+          )}
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();

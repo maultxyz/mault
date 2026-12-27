@@ -33,6 +33,7 @@ function settings({
       longShareLinks: false,
       fullResolutionScanPhotos: false,
       customCsvExports: false,
+      scanPhotoZips: false,
     },
     limits: {
       dailyScans: null,

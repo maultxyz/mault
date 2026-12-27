@@ -4,14 +4,16 @@ import { formValidationMessage } from "../form-validation";
 import { countIncompleteRuleConditions } from "../rule-builder";
 import { nonEmptyRuleGroupSchema } from "./forms.schema";
 
+export const finishedRuleGroupSchema = nonEmptyRuleGroupSchema().refine(
+  (group) => countIncompleteRuleConditions(group) === 0,
+  formValidationMessage("conditionValuesRequired"),
+);
+
 export const bulkMoveRulesFormSchema = z.object({
   rules: z
     .array(
       z.object({
-        rules: nonEmptyRuleGroupSchema().refine(
-          (group) => countIncompleteRuleConditions(group) === 0,
-          formValidationMessage("conditionValuesRequired"),
-        ),
+        rules: finishedRuleGroupSchema,
         target: z.string().min(1, formValidationMessage("moveTargetRequired")),
       }),
     )

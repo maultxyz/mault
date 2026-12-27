@@ -205,6 +205,20 @@
       "loadFailed": "Deine neuesten Karten konnten nicht geladen werden."
     }
   },
+  "exportRules": {
+    "title": "Karten nach Regeln exportieren",
+    "description_one": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karte ausgewählt.",
+    "description_other": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karten ausgewählt.",
+    "export": "Exportieren",
+    "checking": "Karten werden geprüft",
+    "none": "Keine der ausgewählten Karten passt zu diesen Regeln.",
+    "failed": "Die Karten konnten nicht geprüft werden. Versuche es erneut.",
+    "preview": {
+      "landsHere_one": "{{count}} deiner letzten {{total}} Karten würde exportiert",
+      "landsHere_other": "{{count}} deiner letzten {{total}} Karten würden exportiert",
+      "none": "Keine deiner letzten {{total}} Karten würde exportiert."
+    }
+  },
   "pickList": {
     "open": "Pickliste",
     "title": "Pickliste",

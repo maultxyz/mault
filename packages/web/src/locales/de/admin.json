@@ -500,6 +500,10 @@
       "customCsvExports": {
         "label": "Eigene CSV-Exporte",
         "description": "Exportvorlagen unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
+      },
+      "scanPhotoZips": {
+        "label": "ZIP-Dateien mit Scan-Fotos",
+        "description": "Mitglieder können die Scan-Fotos ausgewählter Karten als eine ZIP-Datei herunterladen."
       }
     },
     "limits": {
@@ -1442,6 +1446,14 @@
       "customCsvExports": {
         "name": "Eigene CSV-Exporte",
         "description": "Einstellungsseite (Desktop-Web) für Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften, die in jedem CSV-Exportmenü ihres Spiels erscheinen (Web, mobiles Web und mobile App). Tarif-Funktion customCsvExports."
+      },
+      "scanPhotoZips": {
+        "name": "ZIP-Dateien mit Scan-Fotos",
+        "description": "\"Scan-Fotos (ZIP)\" im Exportmenü ausgewählter Karten (Web, mobiles Web und App). Läuft als Hintergrundaufgabe und braucht deshalb auch queuedOperations und backgroundBulkActions. Tariffunktion scanPhotoZips."
+      },
+      "exportRules": {
+        "name": "Export nach Regeln",
+        "description": "\"Nur Karten, die zu Regeln passen\" im Exportmenü ausgewählter Karten (Web, mobiles Web und App): Die Auswahl wird auf passende Karten eingegrenzt, bevor die CSV oder Foto-ZIP entsteht."
       },
       "soundAndLightRules": {
         "name": "Sound- und Lichtregeln",

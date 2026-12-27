@@ -137,6 +137,7 @@ export interface MoveRulesSample {
 
 export interface MoveRulePreviewProps extends MoveRulesSample {
   total: number;
+  isForExport?: boolean;
 }
 
 export interface MoveByRulesFormProps extends MoveByRulesSource {

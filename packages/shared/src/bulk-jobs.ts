@@ -106,6 +106,7 @@ export function bulkJobDestination(
       return { page: "priceChanges", guid: null };
     case "cardsFromLocation":
     case "moveByRules":
+    case "scanPhotoZip":
       return null;
   }
 }

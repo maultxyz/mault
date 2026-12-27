@@ -39,7 +39,8 @@
       "reviewAutoCheck": "Automatische Prüfung",
       "longShareLinks": "Ansichtslinks bis 30 Tage",
       "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
-      "customCsvExports": "Eigene CSV-Exporte"
+      "customCsvExports": "Eigene CSV-Exporte",
+      "scanPhotoZips": "Scan-Fotos als ZIP"
     },
     "unlimited": "Unbegrenzt",
     "included": "Enthalten",

@@ -106,3 +106,7 @@ export const STAT_TILE_CLASS =
 
 export const STAT_TILE_LINK_CLASS =
   "cursor-pointer transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+
+export const OVERLAY_BACKDROP_CLASS = "bg-black/50 supports-backdrop-filter:backdrop-blur-xs";
+
+export const LAYERED_OVERLAY_BACKDROP_CLASS = "bg-black/40 supports-backdrop-filter:backdrop-blur-xs";

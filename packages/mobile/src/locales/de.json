@@ -3937,7 +3937,8 @@
           "reviewAutoCheck": "Automatische Prüfung",
           "longShareLinks": "Ansichtslinks bis 30 Tage",
           "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
-          "customCsvExports": "Eigene CSV-Exporte"
+          "customCsvExports": "Eigene CSV-Exporte",
+          "scanPhotoZips": "Scan-Fotos als ZIP"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -5301,6 +5302,21 @@
     },
     "submit": "Karten verschieben"
   },
+  "exportRules": {
+    "title": "Karten nach Regeln exportieren",
+    "description_one": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karte ausgewählt.",
+    "description_other": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karten ausgewählt.",
+    "export": "Exportieren",
+    "checking": "Karten werden geprüft",
+    "none": "Keine der ausgewählten Karten passt zu diesen Regeln.",
+    "failed": "Die Karten konnten nicht geprüft werden. Versuche es erneut.",
+    "leave": "Du hast noch nicht exportiert. Beim Verlassen gehen deine Regeln verloren.",
+    "preview": {
+      "landsHere_one": "{{count}} deiner letzten {{total}} Karten würde exportiert",
+      "landsHere_other": "{{count}} deiner letzten {{total}} Karten würden exportiert",
+      "none": "Keine deiner letzten {{total}} Karten würde exportiert."
+    }
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} Karte ausgewählt",
     "selectedCount_other": "{{count}} Karten ausgewählt",
@@ -5341,6 +5357,10 @@
     "exporting": "Wird exportiert",
     "builtInFormats": "Integriert",
     "customFormats": "Eigene",
+    "scanPhotosZip": "Scan-Fotos (ZIP)",
+    "scanPhotosZipLocked": "Nicht in deinem Tarif enthalten. Höhere Tarife enthalten es.",
+    "scanPhotosZipFailed": "Die Foto-ZIP konnte nicht gestartet werden. Versuche es erneut.",
+    "byRules": "Nur Karten, die zu Regeln passen",
     "listing": {
       "title": "Geht dieser Export an einen Marktplatz?",
       "description_one": "Wähle den Marktplatz, dann wird diese Karte dort als eingestellt markiert. Du kannst das Tag später wieder entfernen.",
@@ -5875,6 +5895,10 @@
         "customCsvExports": {
           "label": "Eigene CSV-Exporte",
           "description": "Exportvorlagen im Web unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
+        },
+        "scanPhotoZips": {
+          "label": "ZIP-Dateien mit Scan-Fotos",
+          "description": "Mitglieder können die Scan-Fotos ausgewählter Karten als eine ZIP-Datei herunterladen."
         }
       },
       "limits": {
@@ -9844,6 +9868,10 @@
     "finishedDescription_other": "{{count}} Karten fertig.",
     "failedToastDescription": "Fertige Karten bleiben fertig. Versuche es erneut, um den Rest abzuschließen.",
     "open": "Öffnen",
+    "download": "Herunterladen",
+    "downloadFor": "Herunterladen: {{task}}",
+    "downloadFailed": "Die ZIP konnte nicht heruntergeladen werden. Versuche es erneut.",
+    "preparingDownload": "Download wird vorbereitet",
     "progressLabel": "Fortschritt der Hintergrundaktualisierung",
     "counts": "{{processed}} von {{total}} Karten fertig",
     "leaveHint": "Du kannst diesen Bildschirm verlassen. Du bekommst eine Nachricht, wenn es fertig ist.",
@@ -9861,6 +9889,7 @@
       "cardsToLocation": "Karten werden in {{name}} eingelagert",
       "cardsFromLocation": "Karten werden ausgelagert",
       "moveByRules": "Karten werden nach Regeln verschoben",
+      "scanPhotoZip": "Foto-ZIP {{name}} wird erstellt",
       "csvImport": "Karten werden in {{name}} importiert",
       "reprice": "Karten werden neu bepreist",
       "repriceUndo": "Neubepreisung wird rückgängig gemacht"
@@ -9879,6 +9908,7 @@
       "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %",
       "cardsFromLocation": "Karten werden ausgelagert: {{percent}} %",
       "moveByRules": "Karten werden nach Regeln verschoben: {{percent}} %",
+      "scanPhotoZip": "Foto-ZIP wird erstellt: {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
       "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
@@ -9897,6 +9927,7 @@
       "cardsToLocation": "Wird eingelagert: {{percent}} %",
       "cardsFromLocation": "Wird entfernt: {{percent}} %",
       "moveByRules": "Wird verschoben: {{percent}} %",
+      "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Wird importiert: {{percent}} %",
       "reprice": "Neubepreisung: {{percent}} %",
       "repriceUndo": "Wird rückgängig gemacht: {{percent}} %"
@@ -9915,6 +9946,7 @@
       "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}.",
       "cardsFromLocation": "Die ausgewählten Karten werden aus ihren Lagerorten genommen.",
       "moveByRules": "Jede ausgewählte Karte kommt an den Ort, den deine Regeln vorgeben.",
+      "scanPhotoZip": "Die Scan-Fotos der ausgewählten Karten werden gesammelt. Du kannst weiterarbeiten.",
       "csvImport": "Die Karten aus deinem Import werden hinzugefügt.",
       "reprice": "Deine Preisregeln werden auf jede Karte angewendet.",
       "repriceUndo": "Die Preise von vor der Neubepreisung werden wiederhergestellt."
@@ -9933,6 +9965,7 @@
       "cardsToLocation": "Karten in {{name}} eingelagert",
       "cardsFromLocation": "Karten ausgelagert",
       "moveByRules": "Karten nach Regeln verschoben",
+      "scanPhotoZip": "Foto-ZIP {{name}} ist fertig",
       "csvImport": "Karten in {{name}} importiert",
       "reprice": "Neubepreisung fertig",
       "repriceUndo": "Neubepreisung rückgängig gemacht"

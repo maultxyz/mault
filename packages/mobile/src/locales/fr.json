@@ -3937,7 +3937,8 @@
           "reviewAutoCheck": "Vérification auto",
           "longShareLinks": "Liens de consultation jusqu'à 30 jours",
           "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
-          "customCsvExports": "Exports CSV personnalisés"
+          "customCsvExports": "Exports CSV personnalisés",
+          "scanPhotoZips": "Photos de scan en ZIP"
         },
         "unlimited": "Illimité",
         "included": "Inclus",
@@ -5301,6 +5302,21 @@
     },
     "submit": "Déplacer les cartes"
   },
+  "exportRules": {
+    "title": "Exporter les cartes selon des règles",
+    "description_one": "Une carte est exportée si elle correspond à l'une de ces règles. {{count}} carte sélectionnée.",
+    "description_other": "Une carte est exportée si elle correspond à l'une de ces règles. {{count}} cartes sélectionnées.",
+    "export": "Exporter",
+    "checking": "Vérification des cartes",
+    "none": "Aucune des cartes sélectionnées ne correspond à ces règles.",
+    "failed": "Impossible de vérifier les cartes. Réessayez.",
+    "leave": "Vous n'avez pas encore exporté. Quitter supprime vos règles.",
+    "preview": {
+      "landsHere_one": "{{count}} de vos {{total}} dernières cartes serait exportée",
+      "landsHere_other": "{{count}} de vos {{total}} dernières cartes seraient exportées",
+      "none": "Aucune de vos {{total}} dernières cartes ne serait exportée."
+    }
+  },
   "cardBulk": {
     "selectedCount_one": "{{count}} carte sélectionnée",
     "selectedCount_other": "{{count}} cartes sélectionnées",
@@ -5341,6 +5357,10 @@
     "exporting": "Export en cours",
     "builtInFormats": "Intégrés",
     "customFormats": "Personnalisés",
+    "scanPhotosZip": "Photos de scan (ZIP)",
+    "scanPhotosZipLocked": "Non inclus dans votre forfait. Les forfaits supérieurs l'incluent.",
+    "scanPhotosZipFailed": "Impossible de lancer le ZIP de photos. Réessayez.",
+    "byRules": "Seulement les cartes qui correspondent à des règles",
     "listing": {
       "title": "Cet export est-il destiné à une place de marché ?",
       "description_one": "Choisis la place de marché et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
@@ -5875,6 +5895,10 @@
         "customCsvExports": {
           "label": "Exports CSV personnalisés",
           "description": "Créer des modèles d'export sur le web dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
+        },
+        "scanPhotoZips": {
+          "label": "ZIP de photos de scan",
+          "description": "Les membres peuvent télécharger les photos de scan des cartes sélectionnées dans un seul fichier ZIP."
         }
       },
       "limits": {
@@ -9844,6 +9868,10 @@
     "finishedDescription_other": "{{count}} cartes traitées.",
     "failedToastDescription": "Les cartes déjà traitées le restent. Réessayez pour terminer le reste.",
     "open": "Ouvrir",
+    "download": "Télécharger",
+    "downloadFor": "Télécharger : {{task}}",
+    "downloadFailed": "Impossible de télécharger le ZIP. Réessayez.",
+    "preparingDownload": "Préparation du téléchargement",
     "progressLabel": "Progression de la mise à jour en arrière-plan",
     "counts": "{{processed}} cartes sur {{total}} traitées",
     "leaveHint": "Vous pouvez quitter cet écran. Vous serez prévenu à la fin.",
@@ -9861,6 +9889,7 @@
       "cardsToLocation": "Rangement des cartes dans {{name}}",
       "cardsFromLocation": "Sortie des cartes du rangement",
       "moveByRules": "Déplacement de cartes selon des règles",
+      "scanPhotoZip": "Création du ZIP de photos {{name}}",
       "csvImport": "Importation de cartes dans {{name}}",
       "reprice": "Recalcul de vos prix",
       "repriceUndo": "Annulation d'un recalcul des prix"
@@ -9879,6 +9908,7 @@
       "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
       "cardsFromLocation": "Sortie des cartes : {{percent}} %",
       "moveByRules": "Déplacement de cartes selon des règles : {{percent}} %",
+      "scanPhotoZip": "Création du ZIP de photos : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul des prix : {{percent}} %",
       "repriceUndo": "Annulation du recalcul : {{percent}} %"
@@ -9897,6 +9927,7 @@
       "cardsToLocation": "Rangement : {{percent}} %",
       "cardsFromLocation": "Retrait : {{percent}} %",
       "moveByRules": "Déplacement : {{percent}} %",
+      "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul : {{percent}} %",
       "repriceUndo": "Annulation : {{percent}} %"
@@ -9915,6 +9946,7 @@
       "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
       "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
       "moveByRules": "Déplacement de chaque carte sélectionnée vers la destination donnée par vos règles.",
+      "scanPhotoZip": "Les photos de scan des cartes sélectionnées sont rassemblées. Vous pouvez continuer à travailler.",
       "csvImport": "Ajout des cartes de votre importation.",
       "reprice": "Application de vos règles de prix à chaque carte.",
       "repriceUndo": "Rétablissement des prix d'avant le recalcul."
@@ -9933,6 +9965,7 @@
       "cardsToLocation": "Cartes rangées dans {{name}}",
       "cardsFromLocation": "Cartes sorties du rangement",
       "moveByRules": "Cartes déplacées selon des règles",
+      "scanPhotoZip": "Le ZIP de photos {{name}} est prêt",
       "csvImport": "Cartes importées dans {{name}}",
       "reprice": "Recalcul des prix terminé",
       "repriceUndo": "Recalcul des prix annulé"

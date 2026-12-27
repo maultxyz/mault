@@ -7,12 +7,13 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
+  MISSING_OBJECT_ERROR_NAMES,
   OBJECT_STORAGE_ENABLED,
   S3_DELETE_BATCH_SIZE,
   SCAN_IMAGE_BUCKET,
   SCAN_IMAGE_URL_EXPIRY_SECONDS,
 } from "./constants/object-storage";
-import type { ParsedDataUrl } from "./interfaces/object-storage";
+import type { ListedObject, ParsedDataUrl } from "./interfaces/object-storage";
 
 let client: S3Client | null = null;
 
@@ -65,6 +66,18 @@ export async function getObject(key: string): Promise<Buffer> {
   return Buffer.from(await Body.transformToByteArray());
 }
 
+export async function openObject(key: string): Promise<AsyncIterable<Uint8Array>> {
+  const { Body } = await getClient().send(
+    new GetObjectCommand({ Bucket: SCAN_IMAGE_BUCKET, Key: key }),
+  );
+  if (!Body) throw new Error(`Object ${key} has no body`);
+  return Body as unknown as AsyncIterable<Uint8Array>;
+}
+
+export function isObjectMissingError(error: unknown): boolean {
+  return error instanceof Error && MISSING_OBJECT_ERROR_NAMES.includes(error.name);
+}
+
 export function presignObjectUrl(key: string): Promise<string> {
   return getSignedUrl(
     getClient(),
@@ -102,7 +115,7 @@ export function deleteObjects(keys: (string | null)[]): void {
   );
 }
 
-async function deletePrefix(prefix: string): Promise<void> {
+async function* objectPages(prefix: string): AsyncGenerator<ListedObject[]> {
   let continuationToken: string | undefined;
   do {
     const page = await getClient().send(
@@ -112,14 +125,25 @@ async function deletePrefix(prefix: string): Promise<void> {
         ContinuationToken: continuationToken,
       }),
     );
-    const keys = (page.Contents ?? [])
-      .map((object) => object.Key)
-      .filter((key): key is string => !!key);
-    if (keys.length > 0) await deleteKeys(keys);
+    yield (page.Contents ?? []).flatMap(({ Key, LastModified }) =>
+      Key ? [{ key: Key, modifiedAt: LastModified ?? new Date() }] : [],
+    );
     continuationToken = page.IsTruncated
       ? page.NextContinuationToken
       : undefined;
   } while (continuationToken);
+}
+
+export async function listObjects(prefix: string): Promise<ListedObject[]> {
+  const objects: ListedObject[] = [];
+  for await (const page of objectPages(prefix)) objects.push(...page);
+  return objects;
+}
+
+async function deletePrefix(prefix: string): Promise<void> {
+  for await (const page of objectPages(prefix)) {
+    if (page.length > 0) await deleteKeys(page.map((object) => object.key));
+  }
 }
 
 export function deleteObjectPrefix(prefix: string): void {

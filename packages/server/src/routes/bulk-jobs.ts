@@ -7,6 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { authQuery, type Transaction } from "../db";
+import { afterTransactionCommit } from "../db/after-commit";
 import { auditedQuery } from "../lib/audit/audited-query";
 import { deleteBulkJob, findBulkJob, listBulkJobs, toBulkJob } from "../lib/bulk-jobs/jobs";
 import { dismissBulkJobNotice, listBulkJobNotices } from "../lib/bulk-jobs/notices";
@@ -22,6 +23,7 @@ import {
 } from "../lib/constants/bulk-jobs";
 import { BUSINESS_FORBIDDEN_RESULT } from "../lib/constants/business";
 import { UUID_PATTERN } from "../lib/constants/validation";
+import { removeScanPhotoZip } from "../lib/scan-photo-zip-files";
 import {
   isPlatformStaff,
   markRequestAsReadOnly,
@@ -56,9 +58,10 @@ export const bulkJobsRouter = new Hono<AppEnv>()
   .delete("/notices/:guid", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
     const guid = c.req.param("guid");
     if (UUID_PATTERN.test(guid)) {
-      await authQuery(c.get("jwtClaims"), (tx) =>
+      const dismissedJob = await authQuery(c.get("jwtClaims"), (tx) =>
         dismissBulkJobNotice(tx, c.get("orgId"), c.get("userId"), guid),
       );
+      if (dismissedJob?.kind === "scanPhotoZip") removeScanPhotoZip({ orgId: c.get("orgId"), guid });
     }
     return c.json({ success: true, data: null });
   })
@@ -75,6 +78,9 @@ export const bulkJobsRouter = new Hono<AppEnv>()
       }
       if (!(await canManageBulkJob(c, tx, row))) return BUSINESS_FORBIDDEN_RESULT;
       await deleteBulkJob(tx, row.id);
+      if (row.kind === "scanPhotoZip") {
+        afterTransactionCommit(tx, () => removeScanPhotoZip({ orgId: row.orgId, guid: row.guid }));
+      }
       return { success: true, data: null };
     });
     return c.json(result);

@@ -15,6 +15,7 @@ import {
 } from "../../lib/scan-images";
 import { detachOrgScanStats } from "../../lib/scan-stats";
 import { authErrorResponse } from "./shared";
+import { removeOrgScanPhotoZips } from "../../lib/scan-photo-zip-files";
 
 export const deleteOrganizationRoute = new Hono<AppEnv>().delete(
   "/organizations",
@@ -35,6 +36,7 @@ export const deleteOrganizationRoute = new Hono<AppEnv>().delete(
       await purgeOrgServerData(orgId);
       await detachOrgScanStats(orgId);
       deleteScanImagePrefix(orgScanImagePrefix(orgId));
+      removeOrgScanPhotoZips(orgId);
       return c.json({ success: true, data: null });
     } catch (err) {
       const { message, status } = authErrorResponse(err);

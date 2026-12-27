@@ -1,4 +1,5 @@
 import { bulkJobsKeys, retryBulkJob } from "@/features/bulk-jobs/api/bulk-jobs";
+import { useScanPhotoZipDownload } from "@/features/bulk-jobs/api/use-scan-photo-zip-download";
 import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { bulkJobPath } from "@/features/bulk-jobs/lib/bulk-job-path";
 import {
@@ -18,6 +19,7 @@ import {
   bulkJobLabel,
   bulkJobsWithEvent,
   finishedBulkJobCount,
+  hasScanPhotoZipDownload,
   isIntakeBulkJob,
   isPricingBulkJob,
   lotsWithBulkJobEvent,
@@ -53,6 +55,7 @@ function patchBusinessCaches(queryClient: QueryClient, event: BulkJobProgressEve
 }
 
 function refreshAfterBulkJob(queryClient: QueryClient, job: BulkJob) {
+  if (hasScanPhotoZipDownload(job)) return;
   void queryClient.invalidateQueries({ queryKey: collectionCardsKeys.root() });
   void queryClient.invalidateQueries({ queryKey: storageLocationKeys.root() });
   if (isIntakeBulkJob(job) || isPricingBulkJob(job)) {
@@ -66,6 +69,7 @@ export function BulkJobSync() {
   const eventSource = useAppStreamSource();
   const navigate = useNavigate();
   const { mutate: undoReprice } = useUndoReprice();
+  const { mutate: downloadPhotoZip } = useScanPhotoZipDownload();
   const { data: session } = useAuthSession();
   const userId = session?.user?.id ?? null;
 
@@ -103,7 +107,11 @@ export function BulkJobSync() {
         forgetBulkJobStartedHere(job.guid);
         const count = finishedBulkJobCount(job);
         const path = bulkJobPath(job);
-        const open = path ? { label: t("bulkJobs.open"), onClick: () => navigate(path) } : undefined;
+        const open = hasScanPhotoZipDownload(job)
+          ? { label: t("bulkJobs.download"), onClick: () => downloadPhotoZip(job.guid) }
+          : path
+            ? { label: t("bulkJobs.open"), onClick: () => navigate(path) }
+            : undefined;
         const { undoRunId } = job;
         toast.success(t(`bulkJobs.finished.${bulkJobLabel(job)}`, names), {
           description: t(
@@ -130,7 +138,7 @@ export function BulkJobSync() {
     };
     eventSource.addEventListener(BULK_JOB_PROGRESS_EVENT, handle);
     return () => eventSource.removeEventListener(BULK_JOB_PROGRESS_EVENT, handle);
-  }, [eventSource, navigate, queryClient, t, undoReprice, userId]);
+  }, [downloadPhotoZip, eventSource, navigate, queryClient, t, undoReprice, userId]);
 
   return null;
 }

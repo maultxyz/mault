@@ -500,6 +500,10 @@
       "customCsvExports": {
         "label": "Exports CSV personnalisés",
         "description": "Créer des modèles d'export dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
+      },
+      "scanPhotoZips": {
+        "label": "ZIP de photos de scan",
+        "description": "Les membres peuvent télécharger les photos de scan des cartes sélectionnées dans un seul fichier ZIP."
       }
     },
     "limits": {
@@ -1442,6 +1446,14 @@
       "customCsvExports": {
         "name": "Exports CSV personnalisés",
         "description": "Page de paramètres (web sur ordinateur) pour des modèles d'export avec leurs propres colonnes, ordre et en-têtes, listés dans chaque menu d'export CSV de leur jeu (web, web mobile et application mobile). Fonctionnalité de forfait customCsvExports."
+      },
+      "scanPhotoZips": {
+        "name": "ZIP de photos de scan",
+        "description": "« Photos de scan (ZIP) » dans le menu Exporter des cartes sélectionnées (web, web mobile et application). S'exécute en arrière-plan et nécessite donc aussi queuedOperations et backgroundBulkActions. Fonction de forfait scanPhotoZips."
+      },
+      "exportRules": {
+        "name": "Export selon des règles",
+        "description": "« Seulement les cartes qui correspondent à des règles » dans le menu Exporter des cartes sélectionnées (web, web mobile et application) : la sélection est réduite aux cartes qui correspondent avant la création du CSV ou du ZIP."
       },
       "soundAndLightRules": {
         "name": "Règles de son et de lumière",

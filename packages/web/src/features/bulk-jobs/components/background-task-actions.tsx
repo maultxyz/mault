@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useRetryBulkJob } from "@/features/bulk-jobs/api/use-retry-bulk-job";
+import { useScanPhotoZipDownload } from "@/features/bulk-jobs/api/use-scan-photo-zip-download";
 import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { bulkJobPath } from "@/features/bulk-jobs/lib/bulk-job-path";
 import type { BulkJobActionsProps } from "@/lib/interfaces/bulk-jobs";
@@ -7,6 +8,7 @@ import {
   bulkJobLabel,
   canDismissFailedBulkJob,
   finishedBulkJobCount,
+  hasScanPhotoZipDownload,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -40,6 +42,7 @@ export function StoppedBulkJobActions({ job, onDismiss }: BulkJobActionsProps) {
 export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobActionsProps) {
   const { t } = useTranslation("common");
   const undoReprice = useUndoReprice();
+  const photoZipDownload = useScanPhotoZipDownload();
   const task = t(`bulkJobs.finished.${bulkJobLabel(job)}`, {
     name: job.subjectName,
     target: job.targetName ?? "",
@@ -56,6 +59,16 @@ export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobAction
           onClick={onOpen}
         >
           {t("bulkJobs.open")}
+        </Button>
+      )}
+      {hasScanPhotoZipDownload(job) && (
+        <Button
+          variant="outline"
+          disabled={photoZipDownload.isPending}
+          aria-label={t("bulkJobs.downloadFor", { task })}
+          onClick={() => photoZipDownload.mutate(job.guid)}
+        >
+          {t("bulkJobs.download")}
         </Button>
       )}
       {undoRunId && (

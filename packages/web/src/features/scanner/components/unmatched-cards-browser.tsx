@@ -15,6 +15,7 @@ import { UnmatchedCardContextMenu } from "@/features/scanner/components/unmatche
 import { UnmatchedCardTile } from "@/features/scanner/components/unmatched-card-tile";
 import {
   CARD_GRID_CLASS,
+  CARD_GRID_SELECTION_GROUP_CLASS,
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
 } from "@/lib/constants/card-grid";
@@ -288,7 +289,7 @@ export function UnmatchedCardsBrowser({
               })}
             </p>
           )}
-          <div className={CARD_GRID_CLASS}>
+          <div className={cn(CARD_GRID_CLASS, CARD_GRID_SELECTION_GROUP_CLASS)}>
             {cards.map((entry, i) => {
               const open = () => setOpenIndex(pageStart + i);
               const isSelected = selection.isSelected(entry.scanId);

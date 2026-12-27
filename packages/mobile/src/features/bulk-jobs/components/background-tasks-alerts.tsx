@@ -2,6 +2,7 @@ import {
   bulkJobLabel,
   canDismissFailedBulkJob,
   finishedBulkJobCount,
+  hasScanPhotoZipDownload,
   isBulkJobWaiting,
 } from "@magic-vault/shared";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { useToast } from "@/components/ui/toast-provider";
 import { retryBulkJob } from "@/features/bulk-jobs/api/bulk-jobs";
+import { useScanPhotoZipDownload } from "@/features/bulk-jobs/api/use-scan-photo-zip-download";
 import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { bulkJobHref } from "@/features/bulk-jobs/lib/bulk-job-href";
 import { useTheme } from "@/hooks/use-theme";
@@ -109,6 +111,7 @@ export function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeA
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const undoReprice = useUndoReprice();
+  const photoZipDownload = useScanPhotoZipDownload();
   const { job, finishedAt } = notice;
   const label = bulkJobLabel(job);
   const task = t(`bulkJobs.finished.${label}`, { name: job.subjectName, target: job.targetName ?? "" });
@@ -145,6 +148,15 @@ export function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeA
             label={t("bulkJobs.open")}
             accessibilityLabel={t("bulkJobs.tray.openFor", { task })}
             onPress={onOpen}
+          />
+        ) : null}
+        {hasScanPhotoZipDownload(job) ? (
+          <Button
+            variant="secondary"
+            label={t("bulkJobs.download")}
+            accessibilityLabel={t("bulkJobs.downloadFor", { task })}
+            loading={photoZipDownload.isPending}
+            onPress={() => photoZipDownload.mutate(job.guid)}
           />
         ) : null}
         {undoRunId ? (

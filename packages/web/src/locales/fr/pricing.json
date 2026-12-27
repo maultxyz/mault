@@ -125,9 +125,17 @@
         "title": "Import et export",
         "description": "Importez des cartes depuis d'autres apps et des decklists, et exportez vers les formats courants."
       },
+      "exportRules": {
+        "title": "Export selon des règles",
+        "description": "Définissez des règles de couleur, de rareté, de prix et plus, et n'exportez que les cartes qui correspondent."
+      },
       "customCsvExports": {
         "title": "Exports CSV personnalisés",
         "description": "Créez des modèles d'export avec vos colonnes, leur ordre et leurs en-têtes."
+      },
+      "scanPhotoZips": {
+        "title": "Photos de scan en ZIP",
+        "description": "Téléchargez les photos de toutes les cartes sélectionnées, recto et verso, dans un seul fichier ZIP."
       },
       "storageLocations": {
         "title": "Emplacements de rangement",

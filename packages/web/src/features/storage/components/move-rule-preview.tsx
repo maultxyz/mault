@@ -9,6 +9,7 @@ export function MoveRulePreview({
   total,
   isLoading,
   isError,
+  isForExport = false,
 }: MoveRulePreviewProps) {
   const { t } = useTranslation("storage");
 
@@ -23,6 +24,7 @@ export function MoveRulePreview({
   }
 
   const examples = cards.slice(0, RULE_PREVIEW_EXAMPLE_CARDS);
+  const previewKey = isForExport ? "exportRules.preview" : "moveRules.preview";
   const remaining = cards.length - examples.length;
 
   return (
@@ -34,8 +36,8 @@ export function MoveRulePreview({
         {total === 0
           ? t(isError ? "moveRules.preview.loadFailed" : "moveRules.preview.noCards")
           : cards.length === 0
-            ? t("moveRules.preview.none", { total })
-            : t("moveRules.preview.landsHere", { count: cards.length, total })}
+            ? t(`${previewKey}.none`, { total })
+            : t(`${previewKey}.landsHere`, { count: cards.length, total })}
       </p>
       {examples.length > 0 && (
         <ul className="flex flex-wrap items-center gap-1.5">

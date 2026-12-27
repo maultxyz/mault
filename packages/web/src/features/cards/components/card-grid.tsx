@@ -9,11 +9,6 @@ import { LoadErrorCallout } from "@/components/load-error-callout";
 import { BulkJobCallouts } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useModuleCount } from "@/features/calibration/api/use-module-count";
@@ -65,14 +60,12 @@ import {
   downloadCollectionCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
-import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
 import {
   useIncludesUnmatchedExportCards,
   warnAboutUnmatchedExportCards,
 } from "@/features/cards/api/use-unmatched-export-cards-warning";
-import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
+import { CardExportMenu } from "@/features/cards/components/card-export-menu";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
-import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import {
   collectionCardGridPageQueryOptions,
   collectionCardPositionQueryOptions,
@@ -137,10 +130,8 @@ import {
 import {
   IconAlbum,
   IconBox,
-  IconChevronDown,
   IconDownload,
   IconFileImport,
-  IconLoader2,
   IconPhotoUp,
   IconTextScan2,
 } from "@tabler/icons-react";
@@ -906,11 +897,11 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
 
   const includesUnmatchedCards = useIncludesUnmatchedExportCards();
   const handleExportSelected = useCallback(
-    async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => {
+    async (adapter: ExportAdapter, listedOn?: MarketplaceKey | null, scanIds?: string[]) => {
       if (!collectionGuid) return;
       setExportingSelected(true);
       try {
-        const exportedIds = [...selectedIds];
+        const exportedIds = scanIds ?? [...selectedIds];
         const exportName = viewedCollection?.name ?? "collection";
         const unmatchedCards = await downloadCollectionCsv(
           collectionGuid,
@@ -939,7 +930,7 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
     ],
   );
 
-  const exportListingPrompt = useExportListingPrompt(handleExportSelected, selectedIds.size);
+  const exportSourceCollectionGuids = useMemo(() => (collectionGuid ? [collectionGuid] : []), [collectionGuid]);
 
   const handleMoveExported = useCallback(
     (locationGuid: string) =>
@@ -1628,28 +1619,20 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
           )}
           {selectedIds.size > 0 && (
             <>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    disabled={exportingSelected || exportAdapters.length === 0}
-                    className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                  />
-                }
-              >
-                {exportingSelected ? (
-                  <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <IconDownload />
-                )}
-                {exportingSelected ? t("cardGrid.exporting") : t("cardGrid.export")}
-                <IconChevronDown />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" side="top">
-                <ExportFormatMenuItems adapters={exportAdapters} onSelect={exportListingPrompt.startExport} />
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <CardExportMenu
+              adapters={exportAdapters}
+              cardCount={selectedIds.size}
+              exportName={viewedCollection?.name ?? ""}
+              sourceCollectionGuids={exportSourceCollectionGuids}
+              loadScanIds={async () => [...selectedIds]}
+              isExporting={exportingSelected}
+              label={t("cardGrid.export")}
+              exportingLabel={t("cardGrid.exporting")}
+              buttonVariant="ghost"
+              buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+              side="top"
+              onExportCsv={handleExportSelected}
+            />
                 <CardBulkEditMenu
                   foilOptions={foilOptions}
                   tags={availableCardTags}
@@ -1774,7 +1757,6 @@ export function CardGrid({ toolbarLeading, offersFilterSidebar = false }: CardGr
         onMovedByRules={() => setSelectedIds(new Set())}
       />
 
-      <ExportListingDialog {...exportListingPrompt.dialog} />
 
       <ExportedCardsDialog
         open={exportedScanIds != null && !storageLocked && !confirmDeleteExported}

@@ -69,6 +69,7 @@ export default function AppLayout() {
           <Stack.Screen name="card/[scanId]" options={sheetOptions} />
           <Stack.Screen name="review-grid" />
           <Stack.Screen name="bulk-move" />
+          <Stack.Screen name="bulk-export" />
           <Stack.Screen name="unmatched/[guid]" />
           <Stack.Screen name="unmatched-card" options={sheetOptions} />
           <Stack.Screen name="rules/index" />

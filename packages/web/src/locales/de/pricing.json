@@ -125,9 +125,17 @@
         "title": "Import und Export",
         "description": "Hol Karten aus anderen Apps und Decklisten und exportiere sie in gängige Formate."
       },
+      "exportRules": {
+        "title": "Export nach Regeln",
+        "description": "Lege Regeln für Farbe, Seltenheit, Preis und mehr fest und exportiere nur die passenden Karten."
+      },
       "customCsvExports": {
         "title": "Eigene CSV-Exporte",
         "description": "Erstelle Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften."
+      },
+      "scanPhotoZips": {
+        "title": "Scan-Fotos als ZIP",
+        "description": "Lade die Fotos aller ausgewählten Karten, Vorder- und Rückseite, in einer ZIP-Datei herunter."
       },
       "storageLocations": {
         "title": "Lagerorte",

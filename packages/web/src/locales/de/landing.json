@@ -256,7 +256,8 @@
       "reviewAutoCheck": "Automatische Prüfung: prüft die Fotos wartender Karten erneut mit hoher Genauigkeit und bestätigt passende Karten",
       "longShareLinks": "Ansichtslinks bis 30 Tage: Teile eine Live-Ansicht einer Sammlung oder Box tagelang statt eine Stunde",
       "fullResolutionScanPhotos": "Scanfotos in voller Auflösung: speichere das Foto jeder Karte in der vollen Auflösung der Kamera, bereit für Angebotsfotos",
-      "customCsvExports": "Eigene CSV-Exporte: Stelle Exportvorlagen mit genau den Spalten, der Reihenfolge und den Überschriften zusammen, die deine Tabelle oder dein Shop braucht"
+      "customCsvExports": "Eigene CSV-Exporte: Stelle Exportvorlagen mit genau den Spalten, der Reihenfolge und den Überschriften zusammen, die deine Tabelle oder dein Shop braucht",
+      "scanPhotoZips": "Scan-Fotos als ZIP: lade die Fotos aller ausgewählten Karten, Vorder- und Rückseite, in einer Datei herunter"
     },
     "compareAll": "Alle Funktionen vergleichen"
   },

@@ -1214,6 +1214,9 @@
     "finishedDescription_other": "{{count}} cartes traitées.",
     "failedToastDescription": "Les cartes déjà traitées le restent. Réessayez pour terminer le reste.",
     "open": "Ouvrir",
+    "download": "Télécharger",
+    "downloadFor": "Télécharger : {{task}}",
+    "downloadFailed": "Impossible de télécharger le ZIP. Réessayez.",
     "progressLabel": "Progression de la mise à jour en arrière-plan",
     "counts": "{{processed}} cartes sur {{total}} traitées",
     "leaveHint": "Vous pouvez quitter cette page. Vous serez prévenu à la fin.",
@@ -1231,6 +1234,7 @@
       "cardsToLocation": "Rangement des cartes dans {{name}}",
       "cardsFromLocation": "Sortie des cartes du rangement",
       "moveByRules": "Déplacement de cartes selon des règles",
+      "scanPhotoZip": "Création du ZIP de photos {{name}}",
       "csvImport": "Importation de cartes dans {{name}}",
       "reprice": "Recalcul de vos prix",
       "repriceUndo": "Annulation d'un recalcul des prix"
@@ -1249,6 +1253,7 @@
       "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %",
       "cardsFromLocation": "Sortie des cartes : {{percent}} %",
       "moveByRules": "Déplacement de cartes selon des règles : {{percent}} %",
+      "scanPhotoZip": "Création du ZIP de photos : {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul des prix : {{percent}} %",
       "repriceUndo": "Annulation du recalcul : {{percent}} %"
@@ -1267,6 +1272,7 @@
       "cardsToLocation": "Rangement : {{percent}} %",
       "cardsFromLocation": "Retrait : {{percent}} %",
       "moveByRules": "Déplacement : {{percent}} %",
+      "scanPhotoZip": "ZIP {{percent}} %",
       "csvImport": "Importation : {{percent}} %",
       "reprice": "Recalcul : {{percent}} %",
       "repriceUndo": "Annulation : {{percent}} %"
@@ -1285,6 +1291,7 @@
       "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan.",
       "cardsFromLocation": "Retrait des cartes sélectionnées de leurs emplacements.",
       "moveByRules": "Déplacement de chaque carte sélectionnée vers la destination donnée par vos règles.",
+      "scanPhotoZip": "Les photos de scan des cartes sélectionnées sont rassemblées. Vous pouvez continuer à travailler.",
       "csvImport": "Ajout des cartes de votre importation.",
       "reprice": "Application de vos règles de prix à chaque carte.",
       "repriceUndo": "Rétablissement des prix d'avant le recalcul."
@@ -1303,6 +1310,7 @@
       "cardsToLocation": "Cartes rangées dans {{name}}",
       "cardsFromLocation": "Cartes sorties du rangement",
       "moveByRules": "Cartes déplacées selon des règles",
+      "scanPhotoZip": "Le ZIP de photos {{name}} est prêt",
       "csvImport": "Cartes importées dans {{name}}",
       "reprice": "Recalcul des prix terminé",
       "repriceUndo": "Recalcul des prix annulé"
@@ -1398,7 +1406,11 @@
   },
   "exportFormats": {
     "builtIn": "Intégrés",
-    "custom": "Personnalisés"
+    "custom": "Personnalisés",
+    "scanPhotosZip": "Photos de scan (ZIP)",
+    "scanPhotosZipLocked": "Forfaits supérieurs",
+    "scanPhotosZipFailed": "Impossible de lancer le ZIP de photos. Réessayez.",
+    "byRules": "Seulement les cartes qui correspondent à des règles"
   },
   "localVision": {
     "recognition": {

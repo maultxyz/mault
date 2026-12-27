@@ -1,24 +1,16 @@
-import { Button } from "@/components/ui/button";
 import { useScanElapsedMs } from "@/features/scanner/api/use-scanned-cards";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { SessionWrappedToggle } from "@/components/session-wrapped-toggle";
 import {
   downloadCollectionCsv,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
-import { useExportListingPrompt } from "@/features/cards/api/use-export-listing-prompt";
 import {
   useIncludesUnmatchedExportCards,
   warnAboutUnmatchedExportCards,
 } from "@/features/cards/api/use-unmatched-export-cards-warning";
-import { ExportListingDialog } from "@/features/cards/components/export-listing-dialog";
+import { CardExportMenu } from "@/features/cards/components/card-export-menu";
 import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
-import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { WrappedStoryDialog } from "@/features/cards/components/wrapped-story-dialog";
 import {
   collectionCardsCountQueryOptions,
@@ -40,11 +32,6 @@ import {
   type MarketplaceKey,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
-import {
-  IconChevronDown,
-  IconDownload,
-  IconLoader2,
-} from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SessionSummaryDialogProps } from "@/lib/interfaces/cards";
@@ -104,11 +91,19 @@ export function SessionSummaryDialog({
 
   const includesUnmatchedCards = useIncludesUnmatchedExportCards();
 
-  async function handleDownload(adapter: ExportAdapter, listedOn?: MarketplaceKey | null) {
+  const exportSourceCollectionGuids = useMemo(() => (collectionGuid ? [collectionGuid] : []), [collectionGuid]);
+  const loadExportScanIds = async () =>
+    collectionGuid ? loadCollectionCardIds(collectionGuid, exportQuery) : [];
+
+  async function handleDownload(
+    adapter: ExportAdapter,
+    listedOn?: MarketplaceKey | null,
+    matchingScanIds?: string[],
+  ) {
     if (!collectionGuid) return;
     setDownloading(true);
     try {
-      const scanIds = await loadCollectionCardIds(collectionGuid, exportQuery);
+      const scanIds = matchingScanIds ?? (await loadExportScanIds());
       const unmatchedCards = await downloadCollectionCsv(collectionGuid, adapter, collectionName, {
         scanIds,
         combineDuplicates,
@@ -125,8 +120,6 @@ export function SessionSummaryDialog({
       setDownloading(false);
     }
   }
-
-  const exportListingPrompt = useExportListingPrompt(handleDownload, exportCardCount);
 
   const pace = cardsPerHour(sessionScanCount, elapsedMs);
 
@@ -281,27 +274,20 @@ export function SessionSummaryDialog({
           <SessionWrappedToggle size="sm" />
         </label>
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button disabled={exportCardCount === 0 || downloading} className="w-full" />}
-        >
-          {downloading ? (
-            <IconLoader2 className="animate-spin motion-reduce:animate-none" />
-          ) : (
-            <IconDownload />
-          )}
-          {downloading
-            ? t("sessionSummaryDialog.exporting")
-            : t("sessionSummaryDialog.download", { count: exportCardCount })}
-          <IconChevronDown />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="center">
-          <ExportFormatMenuItems
-            adapters={exportAdapters}
-            onSelect={exportListingPrompt.startExport}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <CardExportMenu
+        adapters={exportAdapters}
+        cardCount={exportCardCount}
+        exportName={collectionName ?? ""}
+        sourceCollectionGuids={exportSourceCollectionGuids}
+        loadScanIds={loadExportScanIds}
+        isExporting={downloading}
+        label={t("sessionSummaryDialog.download", { count: exportCardCount })}
+        exportingLabel={t("sessionSummaryDialog.exporting")}
+        buttonClassName="w-full"
+        onExportCsv={handleDownload}
+        onPhotoZipStarted={() => onOpenChange(false)}
+        nestedDialogs
+      />
     </div>
   );
 
@@ -313,8 +299,6 @@ export function SessionSummaryDialog({
       collectionName={collectionName}
       outroTitle={t("sessionSummaryDialog.title")}
       outro={statsRecap}
-    >
-      <ExportListingDialog {...exportListingPrompt.dialog} drawerOnMobile={false} />
-    </WrappedStoryDialog>
+    />
   );
 }

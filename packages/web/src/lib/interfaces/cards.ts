@@ -1,3 +1,4 @@
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type {
   BinCondition,
   ScanRouteReason,
@@ -504,7 +505,54 @@ export interface StorageDeleteWarningProps {
   className?: string;
 }
 
-export type RunCardExport = (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => Promise<void>;
+export type RunCardExport = (
+  adapter: ExportAdapter,
+  listedOn?: MarketplaceKey | null,
+  scanIds?: string[],
+) => Promise<void>;
+
+export interface CardExportMenuItemsProps {
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter) => void;
+  onExportPhotos: () => void;
+}
+
+export interface CardExportMenuProps {
+  adapters: ExportAdapter[];
+  cardCount: number;
+  exportName: string;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  isExporting: boolean;
+  label: string;
+  exportingLabel: string;
+  buttonVariant?: "default" | "ghost";
+  buttonClassName?: string;
+  side?: "top" | "bottom";
+  onExportCsv: RunCardExport;
+  onPhotoZipStarted?: () => void;
+  nestedDialogs?: boolean;
+}
+
+export interface ExportByRulesFormProps {
+  scope: RuleFieldScope;
+  cardCount: number;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter, scanIds: string[]) => void;
+  onExportPhotos: (scanIds: string[]) => void;
+  onClose: () => void;
+}
+
+export interface ExportByRulesDialogProps extends Omit<ExportByRulesFormProps, "onClose"> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
 
 export interface ExportListingDialogProps {
   open: boolean;
@@ -517,7 +565,7 @@ export interface ExportListingDialogProps {
 }
 
 export interface ExportListingPrompt {
-  startExport: (adapter: ExportAdapter) => void;
+  startExport: (adapter: ExportAdapter, scanIds?: string[]) => void;
   dialog: ExportListingDialogProps;
 }
 
@@ -700,6 +748,12 @@ export interface ClearCardQueryButtonProps {
   activeFilterCount: number;
   onClear: () => void;
   className?: string;
+}
+
+export interface CollectionExportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  collection: Collection;
 }
 
 export interface SessionSummaryDialogProps {

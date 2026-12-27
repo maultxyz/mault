@@ -2,6 +2,7 @@ import { MobileListRow } from "@/components/mobile-list-row";
 import { DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
 import type { CardDetailActionsSheetProps } from "@/lib/interfaces/cards";
+import { OverlayLayer } from "@/components/ui/overlay-layer";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 export function CardDetailActionsSheet({
@@ -12,6 +13,7 @@ export function CardDetailActionsSheet({
 }: CardDetailActionsSheetProps) {
   return (
     <DrawerPrimitive.NestedRoot open={open} onOpenChange={onOpenChange}>
+      <OverlayLayer>
       <DrawerContent>
         <div className="flex flex-col gap-3 md:gap-2 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <DrawerTitle className="truncate font-heading text-base font-semibold text-foreground">
@@ -34,6 +36,7 @@ export function CardDetailActionsSheet({
           </div>
         </div>
       </DrawerContent>
+      </OverlayLayer>
     </DrawerPrimitive.NestedRoot>
   );
 }

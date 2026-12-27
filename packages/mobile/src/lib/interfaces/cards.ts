@@ -406,6 +406,21 @@ export interface BulkMoveSelection {
   onFinished: () => void;
 }
 
+export interface ExportRulesSelection extends BulkMoveSelection {
+  exportName: string;
+}
+
+export interface ScanPhotoZipOptions {
+  exportName: string;
+  onStarted: () => void;
+}
+
+export interface ScanPhotoZipRowProps {
+  isPlanLocked: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
 export interface MoveRulesSample {
   cards: ScannedCard[];
   isLoading: boolean;
@@ -414,6 +429,7 @@ export interface MoveRulesSample {
 
 export interface MoveRulePreviewProps extends MoveRulesSample {
   total: number;
+  isForExport?: boolean;
 }
 
 export interface CardSelectionState {

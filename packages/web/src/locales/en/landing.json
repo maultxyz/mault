@@ -256,7 +256,8 @@
       "reviewAutoCheck": "Review auto-check: rescan the photos of cards waiting for review with high accuracy and accept the ones that match",
       "longShareLinks": "View links up to 30 days: share a live view of a collection or storage box for days instead of an hour",
       "fullResolutionScanPhotos": "Full-resolution scan photos: save each card's photo at the camera's full resolution, ready for listing photos",
-      "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs"
+      "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs",
+      "scanPhotoZips": "Scan photos as a ZIP: download the photos of all the cards you select, front and back, in one file"
     },
     "compareAll": "Compare all features"
   },

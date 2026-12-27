@@ -59,8 +59,8 @@ export async function dismissBulkJobNotice(
   orgId: string,
   userId: string,
   jobGuid: string,
-): Promise<void> {
-  await tx
+): Promise<BulkJob | null> {
+  const [dismissed] = await tx
     .delete(bulkJobNotices)
     .where(
       and(
@@ -68,5 +68,7 @@ export async function dismissBulkJobNotice(
         eq(bulkJobNotices.userId, userId),
         eq(bulkJobNotices.orgId, orgId),
       ),
-    );
+    )
+    .returning({ job: bulkJobNotices.job });
+  return dismissed?.job ?? null;
 }
