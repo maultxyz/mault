@@ -28,6 +28,7 @@ export const CardTile = memo(function CardTile({
   reviewStatus = null,
   reroutedLabel = null,
   needsFinishChoice = false,
+  needsTokenBack = false,
   selected = false,
   disabled = false,
   onPress,
@@ -51,6 +52,7 @@ export const CardTile = memo(function CardTile({
     reviewStatus === "reviewed" ? t("cards.reviewed") : reviewStatus === "needsAttention" ? t("cards.needsReview") : null,
     reroutedLabel,
     needsFinishChoice ? t("finishChoice.badge") : null,
+    needsTokenBack ? t("tokenBack.badge") : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -95,13 +97,14 @@ export const CardTile = memo(function CardTile({
             contentFit="cover"
           />
         ) : null}
-        {!selected && (reviewStatus === "needsAttention" || reroutedLabel || needsFinishChoice) ? (
+        {!selected && (reviewStatus === "needsAttention" || reroutedLabel || needsFinishChoice || needsTokenBack) ? (
           <View
             accessible={false}
             style={{ position: "absolute", bottom: overlayInset, left: overlayInset, gap: SPACING.xs, alignItems: "flex-start" }}
           >
             {reroutedLabel ? <Pill tone="warning" icon="sorter" label={t("cards.rerouted")} floatsOverCardArt /> : null}
             {needsFinishChoice ? <Pill tone="warning" icon="sparkles" label={t("finishChoice.badge")} floatsOverCardArt /> : null}
+            {needsTokenBack ? <Pill tone="warning" icon="multiCard" label={t("tokenBack.badge")} floatsOverCardArt /> : null}
             {reviewStatus === "needsAttention" ? <Pill tone="warning" icon="help" label={t("cards.needsCheck")} floatsOverCardArt /> : null}
           </View>
         ) : null}

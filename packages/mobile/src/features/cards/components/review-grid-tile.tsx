@@ -20,23 +20,25 @@ import { CARD_ART_RADIUS, SPACING } from "@/lib/constants/theme";
 import type { ReviewGridTileProps } from "@/lib/interfaces/cards";
 import { cardArtSources } from "@/lib/card-art";
 import { absoluteUrl } from "@/lib/url";
-import { cardStampOptionsFor, usesEditionStamps } from "@magic-vault/shared";
+import { cardStampLabelKeys, cardStampOptionsFor, needsTokenBackChoice } from "@magic-vault/shared";
 
-export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, languageError, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled }: ReviewGridTileProps) {
+export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, languageError, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled, areTokenBacksEnabled }: ReviewGridTileProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const image = useQuery(scanImageQueryOptions(card.collectionGuid, card.scanId));
   const capturedUrl = absoluteUrl(image.data?.capturedImageUrl);
   const matchedArt = cardArtSources(card.card.image);
-  const hasStamps = cardStampOptionsFor(card.card, attributes.stamp, areEditionsEnabled).length > 0;
-  const stampLabel = usesEditionStamps(card.card) ? t("cardDetail.edition") : t("cardDetail.stamp");
-  const stampNoneLabel = usesEditionStamps(card.card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
+  const hasStamps = cardStampOptionsFor(card.card, attributes.stamp, areEditionsEnabled, areTokenBacksEnabled).length > 0;
+  const stampLabelKeys = cardStampLabelKeys(card.card);
+  const stampLabel = t(`cardDetail.${stampLabelKeys.label}`);
+  const stampNoneLabel = t(`cardDetail.${stampLabelKeys.none}`);
+  const needsTokenBack = areTokenBacksEnabled && needsTokenBackChoice({ card: card.card, stamp: attributes.stamp });
   const attributeFieldStyle = { width: SCAN_ATTRIBUTE_FIELD_WIDTH, flexGrow: 1 } as const;
   const [isEditingDetails, setIsEditingDetails] = useState(false);
   const attributeSummary = [
     t(`cardDetail.conditions.${attributes.condition}`),
     attributes.foilType ?? t("cardDetail.foilNone"),
-    attributes.stamp,
+    needsTokenBack ? t("tokenBack.badge") : attributes.stamp,
     LANGUAGE_LABELS[attributes.language] ?? attributes.language,
   ]
     .filter(Boolean)

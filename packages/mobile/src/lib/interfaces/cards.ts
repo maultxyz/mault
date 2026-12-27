@@ -20,6 +20,7 @@ import type {
   ScanImageSide,
   ScanDraftFormValues,
   ScannedCard,
+  TokenBack,
 } from "@magic-vault/shared";
 
 export type ReviewLayout = "grid" | "single";
@@ -39,6 +40,7 @@ export interface ReviewGridTileProps {
   autoCheckOutcome?: ReviewAutoCheckOutcome;
   isAutoChecking?: boolean;
   areEditionsEnabled: boolean;
+  areTokenBacksEnabled: boolean;
 }
 
 export interface ReviewAutoCheckOptions {
@@ -262,6 +264,13 @@ export interface FinishChoicePromptProps {
   finishOptions: string[];
   disabled: boolean;
   onChoose: (foilType: string) => void;
+}
+
+export interface TokenBackPromptProps {
+  tokenBacks: TokenBack[];
+  disabled: boolean;
+  onChoose: (tokenBack: string) => void;
+  onChooseNone: () => void;
 }
 
 export interface CardDetailTitleBlockProps {

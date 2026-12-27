@@ -1,5 +1,6 @@
 import {
   DEFAULT_CARD_CONDITION,
+  needsTokenBackChoice,
   parseScanRouteReason,
   toCardCondition,
   type PlayingCardWithDistance,
@@ -91,7 +92,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       stamp,
       condition: requestedCondition,
       alternativeMatches,
-      lowConfidenceMatch,
+      lowConfidenceMatch: requestedLowConfidenceMatch,
       routeReason: requestedRouteReason,
       diagnostics,
       vectorizedOn,
@@ -114,6 +115,10 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       parsedRouteReason && isFeatureEnabled("routeReasons", { orgId, isStaff })
         ? parsedRouteReason
         : null;
+    const lowConfidenceMatch =
+      requestedLowConfidenceMatch ||
+      (isFeatureEnabled("tokenBackChoices", { orgId, isStaff }) &&
+        needsTokenBackChoice({ card, stamp }));
     const isSorterScan =
       scannedWithSorter !== false || !isFeatureEnabled("sorterOnlyScanLocks", { orgId, isStaff });
 

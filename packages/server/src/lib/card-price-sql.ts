@@ -18,6 +18,7 @@ import {
 import {
   ALL_LANGUAGES_PRICE_DETAIL_KEYS,
   ALL_LANGUAGES_PRICE_KEYS,
+  CARDMARKET_STAMP_PRICE_KEYS,
   CARD_PRICE_COLUMNS,
   COLLECTION_CARD_SQL_COLUMNS,
   INVENTORY_PRICE_DETAIL_KEYS,
@@ -121,10 +122,7 @@ function scannedPriceFrom(
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const details = sql.raw(`${cardPricesAlias}.details`);
   const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols, pricing.source)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
-  const stampPrice =
-    pricing.source === "tcgplayer"
-      ? sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`
-      : sql`NULL::float8`;
+  const stampPrice = sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`;
   const exactPrice = includesFinishAndStampPrices
     ? sql`CASE WHEN NOT ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)} THEN NULL
         WHEN ${cols.stamp} IS NOT NULL THEN ${stampPrice}
@@ -247,10 +245,18 @@ function allLanguagesPricesJsonSql(cardPricesAlias: string): SQL {
     ),
     ...ALL_LANGUAGES_PRICE_DETAIL_KEYS.map((key) => sql`${key}::text, ${cp}.details -> ${key}::text`),
   ];
+  const stampPairs = sql.join(
+    CARDMARKET_STAMP_PRICE_KEYS.map((key) => sql`${key}::text, stamp.value -> ${key}::text`),
+    sql`, `,
+  );
   return sql`jsonb_strip_nulls(jsonb_build_object(${sql.join(pairs, sql`, `)}, 'finishPrices', (
       SELECT jsonb_object_agg(finish.key, jsonb_build_object('priceEurFoil', finish.value -> 'priceEurFoil'))
       FROM jsonb_each(${cp}.details -> 'finishPrices') finish
       WHERE finish.value -> 'priceEurFoil' IS NOT NULL
+    ), 'stampPrices', (
+      SELECT jsonb_object_agg(stamp.key, jsonb_build_object(${stampPairs}))
+      FROM jsonb_each(${cp}.details -> 'stampPrices') stamp
+      WHERE stamp.value ? 'cardmarketPrice' OR stamp.value ? 'cardmarketPriceFoil'
     )))`;
 }
 

@@ -12,6 +12,7 @@ export interface ReviewAutoCheckRequestContext {
   clientInputs: ReviewAutoCheckClientInput[];
   usesClientEmbeddings: boolean;
   usesClientOcrReadouts: boolean;
+  keepsUnpairedTokensForReview: boolean;
 }
 
 export interface ReviewAutoCheckRowInputs {
@@ -23,6 +24,7 @@ export interface ReviewAutoCheckRow {
   scanId: string;
   cardId: string;
   cardLang: string | null;
+  stamp: string | null;
   card: PlayingCard;
   alternativeMatches: PlayingCard[] | null;
   gameKey: string | null;

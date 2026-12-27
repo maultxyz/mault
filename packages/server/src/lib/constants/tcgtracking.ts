@@ -9,6 +9,7 @@ export const TCGTRACKING_LINK_DATA_KEYS = [
   "tcgtrackingFinishProducts",
   "tcgtrackingRefusedProductIds",
   "tcgtrackingCardmarketId",
+  "tcgtrackingTokenPairings",
   "supersededByCardId",
 ] as const;
 export const TCGTRACKING_NO_CARDMARKET_PRODUCT_ID = 0;

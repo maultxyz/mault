@@ -6,6 +6,7 @@ import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import {
   ORDER_LINE_CARDMARKET_KEY_PREFIX,
   ORDER_LINE_CARD_KEY_SEPARATOR,
+  ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR,
   ORDER_LINE_TCGPLAYER_KEY_PREFIX,
 } from "./constants/business";
 import { TCGTRACKING_PRODUCT_NUMBER_SUFFIX_PATTERN } from "./constants/tcgtracking";
@@ -20,6 +21,11 @@ function productKeysOf(line: OrderLineInput): string[] {
     line.tcgplayerProductId ? `${ORDER_LINE_TCGPLAYER_KEY_PREFIX}${line.tcgplayerProductId}` : null,
     line.cardmarketProductId ? `${ORDER_LINE_CARDMARKET_KEY_PREFIX}${line.cardmarketProductId}` : null,
   ].filter((key): key is string => key !== null);
+}
+
+function cardKeyOf({ game_key: gameKey, card_id: cardId, stamp }: OrderLineOwnedProductRow): string {
+  const cardKey = `${gameKey}${ORDER_LINE_CARD_KEY_SEPARATOR}${cardId}`;
+  return stamp ? `${cardKey}${ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR}${stamp}` : cardKey;
 }
 
 function uniqueIds(values: (number | null | undefined)[]): string[] {
@@ -43,12 +49,21 @@ async function ownedCardsWithProductIds(
   const tcgplayerSql = adapter?.tcgplayer?.productIdSql;
   const cardmarketSql = adapter?.cardmarket?.productIdSql;
   if (!tcgplayerSql && !cardmarketSql) return [];
+  const tokenPairingsSql = adapter?.tcgplayer?.tokenPairingsSql;
+  const tokenPairingRows = tokenPairingsSql
+    ? sql`UNION ALL
+    SELECT DISTINCT owned.card_id, owned.stamp, owned.name,
+      pairing ->> 'productId' AS tcgplayer_product_id,
+      pairing ->> 'cardmarketId' AS cardmarket_product_id
+    FROM owned
+    CROSS JOIN LATERAL jsonb_array_elements(${tokenPairingsSql}) AS pairing
+    WHERE pairing ->> 'back' = owned.stamp
+      AND (${productIdMatchSql(sql`pairing ->> 'productId'`, tcgplayerIds)}
+        OR ${productIdMatchSql(sql`pairing ->> 'cardmarketId'`, cardmarketIds)})`
+    : sql``;
   const result = await tx.execute(sql`
-    SELECT DISTINCT owned.card_id, owned.name,
-      ${tcgplayerSql ? sql`(${tcgplayerSql})::text` : sql`NULL::text`} AS tcgplayer_product_id,
-      ${cardmarketSql ? sql`(${cardmarketSql})::text` : sql`NULL::text`} AS cardmarket_product_id
-    FROM (
-      SELECT cc.card_id, cat.name, cat.data
+    WITH owned AS (
+      SELECT cc.card_id, cc.stamp, cat.name, cat.data
       FROM collection_cards cc
       JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
       JOIN games g ON g.id = col.game_id AND g.key = ${gameKey}
@@ -56,9 +71,14 @@ async function ownedCardsWithProductIds(
         AND cat.lang = COALESCE(cc.card_lang, col.lang)
         AND cat.card_id = cc.card_id
       WHERE cc.org_id = ${orgId}
-    ) owned
+    )
+    SELECT DISTINCT owned.card_id, NULL::text AS stamp, owned.name,
+      ${tcgplayerSql ? sql`(${tcgplayerSql})::text` : sql`NULL::text`} AS tcgplayer_product_id,
+      ${cardmarketSql ? sql`(${cardmarketSql})::text` : sql`NULL::text`} AS cardmarket_product_id
+    FROM owned
     WHERE ${productIdMatchSql(tcgplayerSql, tcgplayerIds)}
       OR ${productIdMatchSql(cardmarketSql, cardmarketIds)}
+    ${tokenPairingRows}
   `);
   return result.rows as unknown as OrderLineOwnedProductRow[];
 }
@@ -96,7 +116,7 @@ export async function resolveOrderLineProducts(
     const owned = keys.flatMap((key) => ownedByProductKey.get(key) ?? []);
     matches.set(index, {
       cardKeys: [
-        ...new Set(owned.map((row) => `${row.game_key}${ORDER_LINE_CARD_KEY_SEPARATOR}${row.card_id}`)),
+        ...new Set(owned.map(cardKeyOf)),
       ],
       name: owned[0]?.name ?? null,
     });

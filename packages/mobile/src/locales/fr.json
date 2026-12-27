@@ -1858,6 +1858,14 @@
     "text": "Tu ne veux pas de cette demande ? Désactive-la dans les réglages de scan.",
     "openSettings": "Réglages de scan"
   },
+  "tokenBack": {
+    "badge": "Choisir l'autre face",
+    "title": "Qu'y a-t-il sur l'autre face ?",
+    "description": "TCGplayer et Cardmarket vendent chaque paire de jetons comme un produit distinct.",
+    "none": "Pas de jeton au dos",
+    "chosen": "Autre face définie sur {{back}}",
+    "noneChosen": "Enregistré sans jeton au dos"
+  },
   "finishChoice": {
     "badge": "Choisir la finition",
     "title": "Quel est le motif de cette carte ?",
@@ -1927,6 +1935,8 @@
     "foilNone": "Non foil",
     "stamp": "Tampon",
     "stampNone": "Sans tampon",
+    "tokenBackLabel": "Autre face",
+    "tokenBackNone": "Non choisie",
     "edition": "Édition",
     "editionNone": "Non définie",
     "condition": "Condition",

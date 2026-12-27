@@ -1,4 +1,4 @@
-import type { CardPurchaseLinks, PlayingCard } from "@magic-vault/shared";
+import type { CardPurchaseLinks, PlayingCard, TokenBack } from "@magic-vault/shared";
 import {
   CARDKINGDOM_SITE_URL,
   CARDMARKET_SITE_DEFAULT_LANGUAGE,
@@ -64,6 +64,20 @@ export function purchaseLinksForProduct(
   return Object.fromEntries(
     Object.entries(links).filter(([, url]) => url != null),
   );
+}
+
+export function purchaseLinksForTokenBack(
+  adapter: CardSearchAdapter,
+  card: PlayingCard,
+  tokenBack: TokenBack,
+): CardPurchaseLinks {
+  return purchaseLinksForProduct(adapter, {
+    name: card.name,
+    tcgplayerProductId: tokenBack.tcgplayerProductId,
+    cardmarketProductId: tokenBack.cardmarketProductId ?? null,
+    language: card.lang,
+    cardKingdomUrl: card.cardKingdomPrice?.url ?? card.cardKingdomPriceFoil?.url ?? null,
+  });
 }
 
 export function purchaseLinksFor(

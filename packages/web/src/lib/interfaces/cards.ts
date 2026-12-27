@@ -51,6 +51,7 @@ import type {
   UnmatchedExportCard,
   PrintingMarkRegion,
   MatchedScanDiagnostics,
+  TokenBack,
 } from "@magic-vault/shared";
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
 import type { TFunction } from "i18next";
@@ -80,6 +81,12 @@ export interface CardTileCaptionProps {
 export interface FinishChoicePromptProps {
   finishOptions: string[];
   onChoose: (foilType: string) => void;
+}
+
+export interface TokenBackPromptProps {
+  tokenBacks: TokenBack[];
+  onChoose: (tokenBack: string) => void;
+  onChooseNone: () => void;
 }
 
 export interface FoilFinishBadgeProps {

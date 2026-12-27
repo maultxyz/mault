@@ -234,7 +234,11 @@ function cardmarketCopyPrices(
   const details = row.details ?? {};
   const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType } = details;
   const pricing = ADAPTERS_BY_GAME_KEY[row.game_key]?.cardmarket;
-  if (row.stamp || (!isFoil && foilOnlyFoilType)) return null;
+  if (row.stamp) {
+    const stampPrices = details.stampPrices?.[row.stamp];
+    return isFoil ? stampPrices?.cardmarketPriceFoil : stampPrices?.cardmarketPrice;
+  }
+  if (!isFoil && foilOnlyFoilType) return null;
   if (isFoil && foilOnlyFoilType && row.foil_type?.trim() === foilOnlyFoilType) {
     return foilOnlyCardmarketPrice(
       pricing,

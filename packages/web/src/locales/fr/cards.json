@@ -282,6 +282,14 @@
     "orderSortNotOnList": "Elle n’est pas dans ce passage de RI, elle est donc allée dans le bac {{bin}}",
     "orderSortAllCopiesScanned": "Tous les exemplaires de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bin}}"
   },
+  "tokenBack": {
+    "badge": "Choisir l'autre face",
+    "title": "Qu'y a-t-il sur l'autre face ?",
+    "description": "TCGplayer et Cardmarket vendent chaque paire de jetons comme un produit distinct.",
+    "none": "Pas de jeton au dos",
+    "chosen": "Autre face définie sur {{back}}",
+    "noneChosen": "Enregistré sans jeton au dos"
+  },
   "finishChoice": {
     "badge": "Choisir la finition",
     "title": "Quel est le motif de cette carte ?",
@@ -386,6 +394,8 @@
   "foilNone": "Non foil",
   "stamp": "Tampon",
   "stampNone": "Sans tampon",
+  "tokenBackLabel": "Autre face",
+  "tokenBackNone": "Non choisie",
   "edition": "Édition",
   "editionNone": "Non définie",
   "language": "Langue",

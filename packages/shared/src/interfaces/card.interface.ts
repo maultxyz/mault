@@ -65,6 +65,12 @@ export type CardFoilTypeCoverage = Partial<
   Pick<PlayingCard, "mainFoilTypes" | "hasSeveralFoilTypes">
 >;
 
+export interface TokenBack {
+  name: string;
+  tcgplayerProductId: number;
+  cardmarketProductId?: number;
+}
+
 export type CardStampPrices = Partial<
   Pick<
     PlayingCard,
@@ -74,6 +80,10 @@ export type CardStampPrices = Partial<
     | "priceFoilByCondition"
     | "listingCountByCondition"
     | "listingCountFoilByCondition"
+    | "priceEur"
+    | "priceEurFoil"
+    | "cardmarketPrice"
+    | "cardmarketPriceFoil"
   >
 > & {
   lowPrice?: number | null;
@@ -133,6 +143,7 @@ export interface PlayingCard {
   mainFoilTypes?: string[];
   hasSeveralFoilTypes?: boolean;
   stamps?: string[];
+  tokenBacks?: TokenBack[];
   stampPrices?: Record<string, CardStampPrices>;
   purchaseLinks?: CardPurchaseLinks;
   sourceUrl?: string;

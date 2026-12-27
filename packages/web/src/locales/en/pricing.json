@@ -113,6 +113,10 @@
         "title": "Review of uncertain cards",
         "description": "Mault flags the matches it isn't sure about, so you only check those."
       },
+      "tokenBackChoices": {
+        "title": "Double-sided tokens",
+        "description": "Choose what is on the back of a Magic token to get the right product and price."
+      },
       "finishChoicePrompts": {
         "title": "Foil pattern choices",
         "description": "Mault flags foils that come in several patterns, so you can pick the right one."

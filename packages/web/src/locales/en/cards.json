@@ -282,6 +282,14 @@
     "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
     "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}"
   },
+  "tokenBack": {
+    "badge": "Choose other side",
+    "title": "What is on the other side?",
+    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
+    "none": "No token on the back",
+    "chosen": "Other side set to {{back}}",
+    "noneChosen": "Saved without a token on the back"
+  },
   "finishChoice": {
     "badge": "Choose finish",
     "title": "Which pattern does this card have?",
@@ -386,6 +394,8 @@
   "foilNone": "Not foil",
   "stamp": "Stamp",
   "stampNone": "No stamp",
+  "tokenBackLabel": "Other side",
+  "tokenBackNone": "Not chosen",
   "edition": "Edition",
   "editionNone": "Not set",
   "language": "Language",

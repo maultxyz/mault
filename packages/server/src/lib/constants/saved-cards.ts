@@ -49,6 +49,7 @@ export const SAVED_CARD_READ_TIME_KEYS = [
   "priceFoilByCondition",
   "listingCountByCondition",
   "listingCountFoilByCondition",
+  "tokenBacks",
 ] as const;
 
 export const SAVED_ALTERNATIVE_KEYS = [

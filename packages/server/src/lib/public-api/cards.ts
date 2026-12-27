@@ -66,6 +66,12 @@ async function selectCards(
         cc.card -> 'raw' ->> 'tcgplayer_id',
         cc.card -> 'raw' -> 'printing' ->> 'tcgplayer_product_id'
       ) AS tcgplayer_product_id,
+      (
+        SELECT pairing
+        FROM jsonb_array_elements(COALESCE(${CATALOG_CC_ALIAS_COLUMNS.data} -> 'tcgtrackingTokenPairings', '[]'::jsonb)) AS pairing
+        WHERE pairing ->> 'back' = cc.stamp
+        LIMIT 1
+      ) AS token_pairing,
       ${isInPricedLanguageSql("cp", CC_ALIAS_SQL_COLUMNS)} AS is_in_priced_language,
       cp.price AS price_usd,
       cp.price_foil AS price_usd_foil,
@@ -121,9 +127,9 @@ function marketplaceProducts(row: PublicApiCardRow): MarketplaceProducts {
     ...row.stored_price_details,
   };
   const cardKingdom = row.is_foil ? details.cardKingdomPriceFoil : details.cardKingdomPrice;
-  const cardmarketProductId =
-    details.cardmarketPrice?.productId ??
-    details.cardmarketPriceFoil?.productId;
+  const cardmarketProductId = row.token_pairing
+    ? row.token_pairing.cardmarketId
+    : (details.cardmarketPrice?.productId ?? details.cardmarketPriceFoil?.productId);
   return {
     cardmarketProductId: toProductId(
       cardmarketProductId != null ? String(cardmarketProductId) : null,
@@ -177,7 +183,8 @@ function toApiPurchaseUris(
 }
 
 export function toApiScannedCard(row: PublicApiCardRow): ApiScannedCard {
-  const tcgplayerProductId = toProductId(row.tcgplayer_product_id);
+  const tcgplayerProductId =
+    row.token_pairing?.productId ?? toProductId(row.tcgplayer_product_id);
   const products = marketplaceProducts(row);
   return {
     object: "scanned_card",

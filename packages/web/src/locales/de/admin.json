@@ -1639,6 +1639,10 @@
         "name": "Mitarbeiterrollen",
         "description": "Feinere Rechte für An- & Verkauf und Mitarbeiterrollen, die Inhaber anlegen und vergeben."
       },
+      "tokenBackChoices": {
+        "name": "Andere Seite von Spielsteinen wählen",
+        "description": "Markiert gescannte Magic-Spielsteine zur Prüfung, damit du ihre andere Seite wählen kannst."
+      },
       "finishChoicePrompts": {
         "name": "Foil-Muster wählen",
         "description": "Markiert Foil-Karten ohne gespeichertes Muster und bietet ihre möglichen Veredelungen an."

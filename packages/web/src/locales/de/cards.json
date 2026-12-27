@@ -282,6 +282,14 @@
     "orderSortNotOnList": "Sie steht nicht in diesem RI-Durchgang und kam deshalb in Fach {{bin}}",
     "orderSortAllCopiesScanned": "Alle Kopien dieses RI-Durchgangs waren schon sortiert, deshalb kam sie in Fach {{bin}}"
   },
+  "tokenBack": {
+    "badge": "Rückseite wählen",
+    "title": "Was ist auf der anderen Seite?",
+    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
+    "none": "Kein Spielstein auf der Rückseite",
+    "chosen": "Andere Seite auf {{back}} gesetzt",
+    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+  },
   "finishChoice": {
     "badge": "Veredelung wählen",
     "title": "Welches Muster hat diese Karte?",
@@ -386,6 +394,8 @@
   "foilNone": "Kein Foil",
   "stamp": "Stempel",
   "stampNone": "Kein Stempel",
+  "tokenBackLabel": "Andere Seite",
+  "tokenBackNone": "Nicht gewählt",
   "edition": "Auflage",
   "editionNone": "Nicht festgelegt",
   "language": "Sprache",

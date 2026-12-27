@@ -1,6 +1,7 @@
 import {
   FIRST_EDITION_STAMP,
   UNLIMITED_EDITION_STAMP,
+  type CardStampPrices,
   type PlayingCard,
   type PlayingCardCardmarketPrice,
 } from "@magic-vault/shared";
@@ -138,6 +139,52 @@ function withFoilColumnPrices<T extends PlayingCard>(
   };
 }
 
+function productPrices(row: typeof cardmarketPrices.$inferSelect): {
+  regular: PlayingCardCardmarketPrice | undefined;
+  foil: PlayingCardCardmarketPrice | undefined;
+} {
+  const regular = {
+    productId: row.productId,
+    low: row.low,
+    trend: row.trend,
+    avg: row.avg,
+    avg7: row.avg7,
+    avg30: row.avg30,
+  };
+  const foil = {
+    productId: row.productId,
+    low: row.lowFoil,
+    trend: row.trendFoil,
+    avg: row.avgFoil,
+    avg7: row.avg7Foil,
+    avg30: row.avg30Foil,
+  };
+  return {
+    regular: hasPrice(regular) ? regular : undefined,
+    foil: hasPrice(foil) ? foil : undefined,
+  };
+}
+
+export function withTokenBackPrices<T extends PlayingCard>(
+  card: T,
+  rowsByProductId: ReadonlyMap<number, typeof cardmarketPrices.$inferSelect>,
+): T {
+  const pricedBacks = (card.tokenBacks ?? []).flatMap(({ name, cardmarketProductId }) => {
+    const row = rowsByProductId.get(cardmarketProductId ?? -1);
+    if (!row) return [];
+    const { regular, foil } = productPrices(row);
+    const prices: CardStampPrices = {
+      ...card.stampPrices?.[name],
+      ...(regular ? { cardmarketPrice: regular, priceEur: cardmarketMarketPrice(regular) } : {}),
+      ...(foil ? { cardmarketPriceFoil: foil, priceEurFoil: cardmarketMarketPrice(foil) } : {}),
+    };
+    return regular || foil ? [[name, prices] as const] : [];
+  });
+  return pricedBacks.length > 0
+    ? { ...card, stampPrices: { ...card.stampPrices, ...Object.fromEntries(pricedBacks) } }
+    : card;
+}
+
 export async function applyCardmarketPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -146,7 +193,14 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
   if (!pricing) return cards;
 
   const productIdsByCard = await resolveProductIds(pricing, cards);
-  const productIds = [...new Set(productIdsByCard.flat())];
+  const productIds = [
+    ...new Set([
+      ...productIdsByCard.flat(),
+      ...cards.flatMap((card) =>
+        (card.tokenBacks ?? []).flatMap(({ cardmarketProductId }) => cardmarketProductId ?? []),
+      ),
+    ]),
+  ];
   if (productIds.length === 0) return cards;
 
   const rows = await db
@@ -155,29 +209,13 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
     .where(inArray(cardmarketPrices.productId, productIds));
   const byProduct = new Map(rows.map((row) => [row.productId, row]));
 
-  return cards.map((card, i) => {
+  return cards.map((unpricedCard, i) => {
+    const card = withTokenBackPrices(unpricedCard, byProduct);
     const row = byProduct.get(onlyPriceRecord(productIdsByCard[i]) ?? -1);
     if (!row) return card;
     if (pricing.hasOneProductForAllEditions && isPricedByEdition(card)) return card;
 
-    const regularPrice = {
-      productId: row.productId,
-      low: row.low,
-      trend: row.trend,
-      avg: row.avg,
-      avg7: row.avg7,
-      avg30: row.avg30,
-    };
-    const foilPrice = {
-      productId: row.productId,
-      low: row.lowFoil,
-      trend: row.trendFoil,
-      avg: row.avgFoil,
-      avg7: row.avg7Foil,
-      avg30: row.avg30Foil,
-    };
-    const regular = hasPrice(regularPrice) ? regularPrice : undefined;
-    const foil = hasPrice(foilPrice) ? foilPrice : undefined;
+    const { regular, foil } = productPrices(row);
     const priced = pricing.foilColumnFoilType
       ? withFoilColumnPrices(card, pricing.foilColumnFoilType, regular, foil)
       : {

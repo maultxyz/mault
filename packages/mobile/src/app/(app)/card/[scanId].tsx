@@ -25,8 +25,10 @@ import {
   cardTagsSetOn,
   cardFoilTypeOptions,
   unresolvedFinishOptions,
+  cardStampLabelKeys,
   cardStampOptionsFor,
-  usesEditionStamps,
+  needsTokenBackChoice,
+  tokenBackReviewPatch,
   DEFAULT_CARD_CONDITION,
   isCardLanguage,
   scanLanguage,
@@ -71,6 +73,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { usePrefetchCardDetails } from "@/features/cards/api/use-prefetch-card-details";
 import { BinLocationDiagram } from "@/features/cards/components/bin-location-diagram";
 import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
+import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
 import { CandidateStrip } from "@/features/cards/components/candidate-strip";
 import { CardDetailSkeleton } from "@/features/cards/components/card-detail-skeleton";
 import { cardArtSources } from "@/lib/card-art";
@@ -387,9 +390,11 @@ export default function CardDetailScreen() {
           collectionGuid: collection.guid,
         }
       : null;
-  const stampOptions = cardStampOptionsFor(card, draftStamp, areYugiohEditionsEnabled);
-  const stampLabel = usesEditionStamps(card) ? t("cardDetail.edition") : t("cardDetail.stamp");
-  const stampNoneLabel = usesEditionStamps(card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
+  const showsTokenBackPrompts = billing.data?.featureFlags?.tokenBackChoices === true;
+  const stampOptions = cardStampOptionsFor(card, draftStamp, areYugiohEditionsEnabled, showsTokenBackPrompts);
+  const stampLabelKeys = cardStampLabelKeys(card);
+  const stampLabel = t(`cardDetail.${stampLabelKeys.label}`);
+  const stampNoneLabel = t(`cardDetail.${stampLabelKeys.none}`);
 
   const saveDraft = useMutation({
     mutationFn: async ({ values, dirtyFields }: ScanDraftSave) => {
@@ -409,7 +414,7 @@ export default function CardDetailScreen() {
     onMutate: async ({ values, dirtyFields }: ScanDraftSave): Promise<CardCachePatchContext> => {
       const snapshot = await patchCardsInCaches(queryClient, guid, [scanId], {
         ...(dirtyFields.foilType ? { isFoil: values.foilType != null, foilType: values.foilType } : {}),
-        ...(dirtyFields.stamp ? { stamp: values.stamp } : {}),
+        ...(dirtyFields.stamp ? { stamp: values.stamp, ...tokenBackReviewPatch(entry?.card, values.stamp) } : {}),
         ...(dirtyFields.condition ? { condition: values.condition as CardCondition } : {}),
         ...(dirtyFields.language && values.language ? { language: values.language } : {}),
       });
@@ -638,6 +643,20 @@ export default function CardDetailScreen() {
     }
     acceptInBackground.mutate({ kind, acceptedScanId: scanId });
     await goToNextInReview();
+  };
+
+  const tokenBacksToChoose =
+    showsTokenBackPrompts && entry && !isDirty && needsTokenBackChoice(entry) ? (entry.card.tokenBacks ?? []) : [];
+  const chooseTokenBack = (tokenBack: string) => {
+    if (!serverValues) return;
+    saveDraft.mutate(
+      { values: { ...serverValues, stamp: tokenBack }, dirtyFields: { stamp: true } },
+      { onSuccess: () => (reviewMode ? void goToNextInReview() : undefined) },
+    );
+  };
+  const chooseNoTokenBack = () => {
+    if (reviewMode) void acceptInReview();
+    else markCorrect.mutate("review");
   };
 
   const skipInReview = () => {
@@ -987,6 +1006,14 @@ export default function CardDetailScreen() {
                   finishOptions={finishOptionsToChoose}
                   disabled={saveDraft.isPending}
                   onChoose={chooseFinish}
+                />
+              ) : null}
+              {tokenBacksToChoose.length > 0 ? (
+                <TokenBackPrompt
+                  tokenBacks={tokenBacksToChoose}
+                  disabled={saveDraft.isPending || markCorrect.isPending}
+                  onChoose={chooseTokenBack}
+                  onChooseNone={chooseNoTokenBack}
                 />
               ) : null}
               {entry ? (

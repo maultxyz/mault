@@ -1,4 +1,5 @@
 import type { PlayingCard } from "../interfaces/card.interface";
+import { tokenBackOf } from "../token-backs";
 
 interface CardmarketLinkedRaw {
   cardmarket_id?: number | null;
@@ -9,7 +10,13 @@ interface CardmarketLinkedRaw {
   externalLinks?: { cardmarketId?: number };
 }
 
-export function cardmarketProductIdOf(card: PlayingCard, isFoil: boolean): number | null {
+export function cardmarketProductIdOf(
+  card: PlayingCard,
+  isFoil: boolean,
+  stamp?: string | null,
+): number | null {
+  const tokenBack = tokenBackOf(card, stamp);
+  if (tokenBack) return tokenBack.cardmarketProductId ?? null;
   const finishPrice = isFoil ? card.cardmarketPriceFoil : card.cardmarketPrice;
   const otherFinishPrice = isFoil ? card.cardmarketPrice : card.cardmarketPriceFoil;
   const pricedProductId = finishPrice?.productId ?? otherFinishPrice?.productId;

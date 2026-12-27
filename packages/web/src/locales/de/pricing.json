@@ -113,6 +113,10 @@
         "title": "Prüfung unsicherer Karten",
         "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
       },
+      "tokenBackChoices": {
+        "title": "Doppelseitige Spielsteine",
+        "description": "Wähle die Rückseite eines Magic-Spielsteins für das richtige Produkt und den richtigen Preis."
+      },
       "finishChoicePrompts": {
         "title": "Auswahl des Foil-Musters",
         "description": "Mault markiert Foils mit mehreren Mustern, damit du das richtige wählst."

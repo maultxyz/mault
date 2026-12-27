@@ -1,4 +1,7 @@
 import type { PlayingCard } from "@magic-vault/shared";
+import type { CardmarketProduct } from "./cardmarket";
+import type { SyncSourceCard } from "./card-search";
+import type { TcgtrackingTokenPairing } from "./token-pairings";
 
 export interface TcgtrackingSet {
   id: number;
@@ -130,6 +133,11 @@ export interface TcgtrackingGameConfig {
   fallbacksForEveryPrinting?: boolean;
   isNonCardProduct?(product: TcgtrackingProduct): boolean;
   sourcePrintingIdOf?(card: PlayingCard): string | null;
+  tokenPairingsOf?(
+    cards: SyncSourceCard[],
+    catalog: TcgtrackingCatalogEntry[],
+    loadCardmarketProducts: () => Promise<CardmarketProduct[]>,
+  ): Promise<Map<string, TcgtrackingTokenPairing[]>>;
 }
 
 export interface TcgtrackingPrimaryCard {
@@ -150,6 +158,7 @@ export interface TcgtrackingLinkData {
   tcgtrackingFinishProducts?: TcgtrackingFinishProduct[];
   tcgtrackingRefusedProductIds?: number[];
   tcgtrackingCardmarketId?: number;
+  tcgtrackingTokenPairings?: TcgtrackingTokenPairing[];
   supersededByCardId?: string;
 }
 
@@ -158,6 +167,7 @@ export interface TcgtrackingStoredLink {
   productId: number | null;
   refusedProductIds: number[];
   cardmarketProductId?: number;
+  tokenPairings?: TcgtrackingTokenPairing[];
 }
 
 export interface TcgtrackingSkuEntry {

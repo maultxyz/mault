@@ -286,6 +286,7 @@ export interface CardRowProps {
   binNumber?: number;
   lowConfidence?: boolean;
   needsFinishChoice?: boolean;
+  needsTokenBack?: boolean;
   checked?: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
@@ -308,6 +309,7 @@ export interface CardTileProps {
   reviewStatus?: CardReviewStatus | null;
   reroutedLabel?: string | null;
   needsFinishChoice?: boolean;
+  needsTokenBack?: boolean;
   selected?: boolean;
   disabled?: boolean;
   onPress?: () => void;

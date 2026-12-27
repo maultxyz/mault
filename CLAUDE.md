@@ -192,6 +192,7 @@ pnpm + Turborepo, one root `.env`:
 - Double-faced cards need `SyncSourceCard.backImageUrl` (sync embeds `back_embedding`) and `PlayingCard.backImage`.
 - TCGdex images fall back from `assets.tcgdex.net` (Canada) to `assets.eu-west.tcgdex.net` on any failed answer (404 included), timeout or network error (`IMAGE_FALLBACK_HOSTS`, `fallbackImageUrl`, used by the image proxy and sync image fetch); the hostname is undocumented upstream, found by probing.
 - Pokémon stamps are TCGdex variants inside one card (`PlayingCard.stamps`); a copy's `collection_cards.stamp` is priced on TCGplayer only. Only 1st Edition is detected (`detectCardStampRgba`).
+- Magic token pairs (flag `tokenBackChoices`): the marketplaces sell each pair as one product, so MTG sync stores `tcgtrackingTokenPairings` on both sides' cards (`adapters/scryfall/token-pairings.ts`, English only), read as `PlayingCard.tokenBacks`. A copy's chosen other side is its `collection_cards.stamp`, priced and linked only through that pairing on TCGplayer and Cardmarket (a Cardmarket ID is kept only when both names agree). The server save flags a scanned token without one as `low_confidence_match`, auto-check never confirms it, and saving a back resolves the review.
 - One Piece printed language code is detected structurally by shared `detectPrintedLanguageCode` and sent as `printedLanguageCode`; no template region (art misreads).
 
 ### Finishes and foil

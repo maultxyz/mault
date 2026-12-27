@@ -405,6 +405,7 @@ export default function CollectionScreen() {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const showsRouteReasons = featureFlags?.routeReasons === true;
   const showsFinishPrompts = featureFlags?.finishChoicePrompts === true;
+  const showsTokenBackPrompts = featureFlags?.tokenBackChoices === true;
   const showsUnmatchedCardActions = featureFlags?.unmatchedCardActions === true;
   const selectedUnmatchedCount = showsUnmatchedCardActions ? unmatchedSelection.selectedScanIds.length : 0;
   const renderCardTile = useCallback(
@@ -421,6 +422,7 @@ export default function CollectionScreen() {
         showsRouteReasons={showsRouteReasons}
         showsPriceChangeSinceScan={showsPriceChangeSinceScan}
         showsFinishPrompts={showsFinishPrompts}
+        showsTokenBackPrompts={showsTokenBackPrompts}
         isSelecting={selection.isSelecting}
         isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
         onToggleSelected={toggleSelectedEntry}
@@ -435,6 +437,7 @@ export default function CollectionScreen() {
       showsRouteReasons,
       showsPriceChangeSinceScan,
       showsFinishPrompts,
+      showsTokenBackPrompts,
       selection.isSelecting,
       selection.isSelected,
       toggleSelectedEntry,
@@ -448,6 +451,7 @@ export default function CollectionScreen() {
         pricing={pricing}
         sellPrice={sellPriceOf(item.scanId)}
         showsFinishPrompts={showsFinishPrompts}
+        showsTokenBackPrompts={showsTokenBackPrompts}
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
@@ -456,7 +460,7 @@ export default function CollectionScreen() {
         onToggleSelected={toggleSelectedEntry}
       />
     ),
-    [pricing, sellPriceOf, showsFinishPrompts, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+    [pricing, sellPriceOf, showsFinishPrompts, showsTokenBackPrompts, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
   );
   const listRowCount = gridTiles.length;
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;

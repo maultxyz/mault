@@ -207,9 +207,9 @@ function exactFinishPrice(
 ): number | null {
   const fields = PRICE_SOURCE_FIELDS[source];
   if (finish.stamp) {
-    if (source !== "tcgplayer") return null;
+    if (source === "cardkingdom") return null;
     const stampPrices = stampPricesFor(card, finish.stamp);
-    return (finish.isFoil ? stampPrices?.priceFoil : stampPrices?.price) ?? null;
+    return stampPrices?.[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
   }
   const finishPrice = finishPricesOf(card, finish)?.[fields.priceFoil];
   if (finishPrice != null) return finishPrice;

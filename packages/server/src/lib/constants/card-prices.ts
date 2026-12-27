@@ -36,6 +36,13 @@ export const PRICE_SOURCE_FOR_ALL_LANGUAGES: PriceSource = "cardmarket";
 
 export const ALL_LANGUAGES_PRICE_KEYS = ["priceEur", "priceEurFoil"] as const;
 
+export const CARDMARKET_STAMP_PRICE_KEYS = [
+  "priceEur",
+  "priceEurFoil",
+  "cardmarketPrice",
+  "cardmarketPriceFoil",
+] as const;
+
 export const ALL_LANGUAGES_PRICE_DETAIL_KEYS = [
   "cardmarketPrice",
   "cardmarketPriceFoil",

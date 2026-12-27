@@ -27,10 +27,11 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconArrowsSplit, IconDownload, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
+import { IconArrowsSplit, IconCards, IconDownload, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
+  needsTokenBackChoice,
   DEFAULT_CARD_CONDITION,
   isUnexpectedScanRoute,
   scanRouteReasonMessage,
@@ -79,6 +80,9 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   const needsFinishChoice =
     useFeatureFlag("finishChoicePrompts") &&
     unresolvedFinishOptions(card, { isFoil, foilType }).length > 0;
+  const needsTokenBack =
+    useFeatureFlag("tokenBackChoices") &&
+    needsTokenBackChoice({ card, stamp, reviewed: isReviewed });
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType, stamp }, condition);
   const displayPriceAtScan = showsPriceChangeSinceScan
@@ -128,6 +132,9 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         {needsFinishChoice && (
           <span className="sr-only">{t("finishChoice.badge")}</span>
         )}
+        {needsTokenBack && (
+          <span className="sr-only">{t("tokenBack.badge")}</span>
+        )}
         <div
           className={cn(
             "aspect-[2.5/3.5] rounded-lg overflow-hidden relative",
@@ -159,6 +166,12 @@ export const ScannedCardItem = memo(function ScannedCardItem({
                 <Badge variant="warning" aria-hidden className="shadow-md">
                   <IconSparkles data-icon="inline-start" />
                   {t("finishChoice.badge")}
+                </Badge>
+              )}
+              {needsTokenBack && (
+                <Badge variant="warning" aria-hidden className="shadow-md">
+                  <IconCards data-icon="inline-start" />
+                  {t("tokenBack.badge")}
                 </Badge>
               )}
               {reroutedLabel && (

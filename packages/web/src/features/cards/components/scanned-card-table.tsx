@@ -33,7 +33,7 @@ import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { rarityLabel, unresolvedFinishOptions } from "@magic-vault/shared";
+import { needsTokenBackChoice, rarityLabel, unresolvedFinishOptions } from "@magic-vault/shared";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 
@@ -50,6 +50,7 @@ export function ScannedCardTable({
   const { priceOf, format } = usePriceSource();
   const rarityGameKey = useRarityGameKey();
   const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
+  const showsTokenBackPrompts = useFeatureFlag("tokenBackChoices");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const selectable = !!onToggleSelect;
   const selectedCount = rows.filter((row) => row.isSelected).length;
@@ -181,6 +182,16 @@ export function ScannedCardTable({
                     unresolvedFinishOptions(card, row).length > 0 && (
                       <Badge variant="warning" className="shrink-0">
                         {t("finishChoice.badge")}
+                      </Badge>
+                    )}
+                  {showsTokenBackPrompts &&
+                    needsTokenBackChoice({
+                      card,
+                      stamp: row.stamp,
+                      reviewed: row.isReviewed,
+                    }) && (
+                      <Badge variant="warning" className="shrink-0">
+                        {t("tokenBack.badge")}
                       </Badge>
                     )}
                   {row.isDownloaded && (

@@ -206,6 +206,8 @@ export * from "./constants/compact-number.constant";
 export * from "./card-finishes";
 export * from "./foil-detection";
 export * from "./card-stamps";
+export * from "./interfaces/token-backs.interface";
+export * from "./token-backs";
 export * from "./constants/card-stamps.constant";
 export * from "./pokemon-variants";
 export * from "./constants/pokemon-variants.constant";

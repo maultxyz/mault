@@ -57,6 +57,7 @@ import {
   type LedRuleEvent,
   scanGiftRevealOf,
   scanPanelAlternatives,
+  tokenBackReviewPatch,
 } from "@magic-vault/shared";
 
 import { billingQueryOptions } from "@/features/billing/api/billing";
@@ -2447,7 +2448,11 @@ export function ScannedCardsProvider({
     (scanId: string, stamp: string | null) => {
       editCards(
         [scanId],
-        (entry) => ({ ...entry, stamp: stamp ?? undefined }),
+        (entry) => ({
+          ...entry,
+          stamp: stamp ?? undefined,
+          ...tokenBackReviewPatch(entry.card, stamp),
+        }),
         (collectionGuid) => setCollectionCardStamp(collectionGuid, scanId, stamp),
         {
           logMessage: "Failed to update stamp:",

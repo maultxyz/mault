@@ -1,11 +1,11 @@
-import { hasAlternativeMatches, priceChangeSinceScan, cardTileImageUrl, unresolvedFinishOptions } from "@magic-vault/shared";
+import { hasAlternativeMatches, priceChangeSinceScan, cardTileImageUrl, needsTokenBackChoice, unresolvedFinishOptions } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { useLongPress } from "@/hooks/use-long-press";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import type { MobileCardTileProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
-import { IconCheck, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
+import { IconCards, IconCheck, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -28,6 +28,7 @@ export const MobileCardTile = memo(function MobileCardTile({
   const needsFinishChoice =
     useFeatureFlag("finishChoicePrompts") &&
     unresolvedFinishOptions(entry.card, finish).length > 0;
+  const needsTokenBack = useFeatureFlag("tokenBackChoices") && needsTokenBackChoice(entry);
   const awaitingReview = flagged && !entry.corrected;
 
   return (
@@ -76,6 +77,12 @@ export const MobileCardTile = memo(function MobileCardTile({
           <span className="absolute inset-x-1 bottom-1 flex items-center gap-0.5 rounded-sm bg-warning-strong px-1 py-0.5 text-2xs font-medium text-white">
             <IconSparkles className="size-3 shrink-0" aria-hidden />
             <span className="truncate">{t("cards:finishChoice.badge")}</span>
+          </span>
+        )}
+        {needsTokenBack && (
+          <span className="absolute inset-x-1 bottom-1 flex items-center gap-0.5 rounded-sm bg-warning-strong px-1 py-0.5 text-2xs font-medium text-white">
+            <IconCards className="size-3 shrink-0" aria-hidden />
+            <span className="truncate">{t("cards:tokenBack.badge")}</span>
           </span>
         )}
         {entry.quantity > 1 && (
