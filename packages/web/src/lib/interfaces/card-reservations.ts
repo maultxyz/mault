@@ -19,6 +19,7 @@ export interface CardReservationsContextValue {
   toggleInCart: (entry: PublicCard) => void;
   removeFromCart: (scanId: string) => void;
   clearCart: () => void;
+  restoreToCart: (entries: PublicCard[]) => void;
   openComposer: () => void;
   mine: PublicCardReservation[];
   activeMineCount: number;

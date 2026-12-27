@@ -28,6 +28,15 @@ export function isoDayFromDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+export function clockTimeFromDate(date: Date): string {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+export function localDateFromClockTime(time: string): Date {
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(2024, 0, 1, hours, minutes);
+}
+
 export function localDateFromIsoDay(isoDay: string): Date {
   const [year, month, day] = isoDay.split("-").map(Number);
   return new Date(year, month - 1, day);

@@ -595,7 +595,8 @@
       "accuracyCheck": "Stichprobe",
       "shopCatalog": "Shop-Katalog",
       "featureHighlight": "Neuigkeit",
-      "csvExportTemplate": "Exportvorlage"
+      "csvExportTemplate": "Exportvorlage",
+      "orgEvent": "Veranstaltung"
     },
     "toasts": {
       "restored": "{{name}} wiederhergestellt",
@@ -1646,6 +1647,14 @@
       "shopLogos": {
         "name": "Shop-Logos",
         "description": "Shops laden Logos für den hellen und dunklen Modus ihrer öffentlichen Seiten hoch."
+      },
+      "publicEvents": {
+        "name": "Veranstaltungskalender",
+        "description": "Organisationen zeigen auf ihrer öffentlichen Profilseite einen Kalender mit Veranstaltungen."
+      },
+      "profileContact": {
+        "name": "Kontaktdaten im Profil",
+        "description": "Organisationen zeigen E-Mail, Telefonnummer und Adresse auf ihrer Profilseite."
       }
     }
   },

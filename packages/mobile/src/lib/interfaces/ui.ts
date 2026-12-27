@@ -419,6 +419,12 @@ export interface DayFieldProps {
   maximumDay?: string;
 }
 
+export interface TimeFieldProps {
+  label: string;
+  time: string;
+  onChange: (time: string) => void;
+}
+
 export interface SelectFieldProps {
   label?: string;
   value: string | null;

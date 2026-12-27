@@ -380,6 +380,14 @@
       "employeeTitles": {
         "title": "Employee titles",
         "description": "Create titles like Manager or Front clerk, each with its own permissions."
+      },
+      "publicEvents": {
+        "title": "Event calendar",
+        "description": "Show tournaments, casual play and card shows on your profile page."
+      },
+      "profileContact": {
+        "title": "Contact details",
+        "description": "Show your email, phone number and address on your profile page."
       }
     }
   },

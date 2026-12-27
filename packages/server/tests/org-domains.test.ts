@@ -14,7 +14,7 @@ import {
 import {
   customDomainProviderState,
   isCustomDomainAllowed,
-  orgProfilePublicUrl,
+  isOrgSubdomainHostname,
   orgPublicLinkUrl,
   orgPublicSiteHostname,
   orgShopCatalogPublicPath,
@@ -23,6 +23,7 @@ import {
   orgSubdomainOrigin,
   toOrgCustomDomain,
 } from "../src/lib/org-domains";
+import { orgProfileShortTarget } from "../src/lib/org-profiles";
 import { renderSharePreviewHtml, unavailableSharePreview } from "../src/lib/share-preview-html";
 
 const ROOT = "mault.xyz";
@@ -150,7 +151,7 @@ test("public links prefer the oldest connected custom domain over the subdomain"
   assert.equal(orgPublicSiteHostname("demo.mault.xyz", domains.slice(0, 1), true), "demo.mault.xyz");
 });
 
-test("the catalog chosen for the domain opens at the domain root and the profile moves to /@handle", () => {
+test("the catalog chosen for the domain opens at the domain root", () => {
   delete process.env.SHORT_LINK_BASE_URL;
   const site = { origin: "https://demo.mault.xyz", shopCatalogId: 7 };
   const path = "/shop/7f0c2c0e-0000-4000-8000-000000000001";
@@ -159,12 +160,17 @@ test("the catalog chosen for the domain opens at the domain root and the profile
   assert.equal(orgShopCatalogPublicUrl(site, 8, "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
   assert.equal(orgShopCatalogPublicPath(site, 8, path), path);
   assert.equal(orgShopCatalogPublicUrl(null, 7, "Ab12Cd34", path), null);
-  assert.equal(orgProfilePublicUrl(site, "demo"), "https://demo.mault.xyz/@demo");
-  assert.equal(orgProfilePublicUrl(null, "demo"), null);
   process.env.SHORT_LINK_BASE_URL = "https://mlt.example";
   assert.equal(orgShopCatalogPublicUrl(site, 7, "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
-  assert.equal(orgProfilePublicUrl(site, "demo"), "https://mlt.example/demo");
   delete process.env.SHORT_LINK_BASE_URL;
+});
+
+test("profile visits leave subdomains but stay on custom domains", () => {
+  process.env.ORG_DOMAINS_ROOT_HOSTNAME = ROOT;
+  assert.equal(isOrgSubdomainHostname("demo.mault.xyz"), true);
+  assert.equal(isOrgSubdomainHostname("mault.xyz"), false);
+  assert.equal(isOrgSubdomainHostname("shop.example.com"), false);
+  assert.deepEqual(orgProfileShortTarget("demo"), { code: "demo", targetPath: "/@demo", targetOrigin: null, expiresAt: null });
 });
 
 test("customDomainProviderState maps Cloudflare states and keeps verification records", () => {

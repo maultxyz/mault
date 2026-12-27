@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import { SHARE_PREVIEW_ROUTE_PATH } from "../../lib/constants/share-preview";
 import { getPublicApiBaseUrl, getWebUrl } from "../../lib/constants/urls";
 import type { SharePreviewRequest } from "../../lib/interfaces/share-preview";
-import { resolveOrgStorefront } from "../../lib/org-domains";
+import { isOrgSubdomainHostname, resolveOrgStorefront } from "../../lib/org-domains";
 import { findPublicShareLinkTarget } from "../../lib/share-links";
 import { loadSharePreview } from "../../lib/share-preview";
 import { parseSharePreviewPath, renderSharePreviewHtml } from "../../lib/share-preview-html";
@@ -24,7 +24,7 @@ async function withPublicShareLinkCredentials(request: SharePreviewRequest): Pro
 
 async function storefrontRootPreviewRequest(
   storefrontHost: string,
-): Promise<{ request: SharePreviewRequest; pageUrl: string } | null> {
+): Promise<{ request: SharePreviewRequest; pageUrl: string | null } | null> {
   const storefront = await resolveOrgStorefront(storefrontHost);
   const rootPath = storefront?.shopCatalogGuid
     ? shopCatalogPath(storefront.shopCatalogGuid, null)
@@ -32,7 +32,9 @@ async function storefrontRootPreviewRequest(
       ? orgProfilePath(storefront.handle)
       : null;
   const request = rootPath ? parseSharePreviewPath(rootPath) : null;
-  return request ? { request, pageUrl: `${httpsOriginFor(storefrontHost)}/` } : null;
+  if (!request) return null;
+  const opensOnAppHost = request.kind === "profile" && isOrgSubdomainHostname(storefrontHost);
+  return { request, pageUrl: opensOnAppHost ? null : `${httpsOriginFor(storefrontHost)}/` };
 }
 
 export const sharePreviewRoute = new Hono<AppEnv>().get(

@@ -143,6 +143,28 @@ export function TradeOfferPage({
   const [pendingEmptyOffer, setPendingEmptyOffer] = useState<TradeOfferFormValues | null>(null);
   const [isSending, setIsSending] = useState(false);
 
+  const cashInput = form.watch("offeredCash") ?? "";
+  const canEmptyOffer =
+    !isSending && (wanted.length > 0 || offered.length > 0 || cashInput !== "");
+  const emptyOffer = () => {
+    if (!tradeOffer) return;
+    tradeOffer.clearWanted();
+    setOffered([]);
+    form.setValue("offeredCash", "", { shouldValidate: true });
+    toast.success(t("tradeOffers.offerEmptied"), {
+      action: {
+        label: t("undo"),
+        onClick: () => {
+          tradeOffer.restoreWanted(wanted);
+          setOffered((current) =>
+            [...offered, ...current].slice(0, TRADE_OFFER_OFFERED_CARDS_MAX),
+          );
+          form.setValue("offeredCash", cashInput);
+        },
+      },
+    });
+  };
+
   const send = async ({ offeredCash: offeredCashInput, ...values }: TradeOfferFormValues) => {
     if (!isReady || mustLogIn) return;
     const offeredCashAmount = parseTradeOfferCashInput(offeredCashInput);
@@ -202,6 +224,8 @@ export function TradeOfferPage({
           description={t("tradeOffers.pageDescription", { source: sourceName })}
           isVisible={isVisible}
           onBack={onBack}
+          emptyLabel={t("tradeOffers.emptyOffer")}
+          onEmpty={canEmptyOffer ? emptyOffer : null}
         />
 
         <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,19rem)]">

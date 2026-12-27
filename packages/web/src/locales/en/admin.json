@@ -658,7 +658,8 @@
       "accuracyCheck": "Spot check",
       "shopCatalog": "Shop catalog",
       "featureHighlight": "What's new highlight",
-      "csvExportTemplate": "Export template"
+      "csvExportTemplate": "Export template",
+      "orgEvent": "Event"
     },
     "toasts": {
       "restored": "Restored {{name}}",
@@ -1646,6 +1647,14 @@
       "shopLogos": {
         "name": "Shop logos",
         "description": "Shops upload logos for light and dark mode on their public pages."
+      },
+      "publicEvents": {
+        "name": "Event calendar",
+        "description": "Organizations show a calendar of events on their public profile page."
+      },
+      "profileContact": {
+        "name": "Profile contact details",
+        "description": "Organizations show an email, phone number and address on their profile page."
       }
     }
   },

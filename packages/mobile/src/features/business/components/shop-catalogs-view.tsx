@@ -133,6 +133,16 @@ export function ShopCatalogsView() {
         ) : null}
       </SettingsSection>
 
+      <SettingsSection title={t("settings.shopCatalogs.profilePageQuestion")}>
+        <ListGroup>
+          <ListRow
+            icon="share"
+            title={t("settings.shopCatalogs.editProfilePage")}
+            onPress={() => router.push("/settings/profile-page")}
+          />
+        </ListGroup>
+      </SettingsSection>
+
       <OptionSheet
         visible={!!actionsFor}
         title={actionsFor?.name ?? t("settings.shopCatalogs.actions")}

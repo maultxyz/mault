@@ -508,7 +508,14 @@
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
     "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
     "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein.",
-    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein."
+    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein.",
+    "eventDateRequired": "Wähle ein Datum.",
+    "eventTimeInvalid": "Gib eine Uhrzeit wie 18:30 ein.",
+    "eventStartTimeRequired": "Gib zuerst einen Beginn an.",
+    "eventRepeatEndTooEarly": "Wähle ein Datum nach dem ersten.",
+    "eventEndDateInvalid": "Wähle einen letzten Tag nach dem ersten, höchstens {{max}} Tage lang.",
+    "eventMaxPlayersInvalid": "Gib eine ganze Zahl ein, z. B. 32.",
+    "phoneInvalid": "Gib eine gültige Telefonnummer ein."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",

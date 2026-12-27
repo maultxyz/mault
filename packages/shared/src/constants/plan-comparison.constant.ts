@@ -63,6 +63,8 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "inPersonTrades" },
       { key: "lookingForList", releaseFlags: ["lookingForList"] },
       { key: "profilePage" },
+      { key: "publicEvents", releaseFlags: ["publicEvents"] },
+      { key: "profileContact", releaseFlags: ["profileContact"] },
       { key: "shopSubdomain", releaseFlags: ["orgDomains"] },
       { key: "customDomain", planFeature: "businessTools", releaseFlags: ["orgDomains"] },
     ],

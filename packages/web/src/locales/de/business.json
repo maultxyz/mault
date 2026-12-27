@@ -1414,7 +1414,9 @@
       "title_other": "{{count}} reservierte Karten zu holen",
       "description": "Kunden haben sie in deinen Katalogen reserviert.",
       "action": "Reservierungen öffnen"
-    }
+    },
+    "profilePageQuestion": "Suchst du deine Profilseite?",
+    "editProfilePage": "Profilseite bearbeiten"
   },
   "priceLabels": {
     "description": "Drucke Preisaufkleber für die Karten einer Sammlung, eines Lagerorts oder eines Wareneingangs.",

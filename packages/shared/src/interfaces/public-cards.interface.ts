@@ -28,6 +28,7 @@ export interface PublicCardBrowseInfo {
   shopLogos?: ShopLogos;
   primaryColor: string | null;
   helpsFindCards?: boolean;
+  profileUrl?: string;
 }
 
 export type PublicCard = Omit<SharedStorageCard, "position"> & {

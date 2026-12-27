@@ -1414,7 +1414,9 @@
       "title_other": "{{count}} cartes réservées à sortir",
       "description": "Des clients les ont réservées dans vos catalogues.",
       "action": "Ouvrir les réservations"
-    }
+    },
+    "profilePageQuestion": "Vous cherchez votre page de profil ?",
+    "editProfilePage": "Modifier la page de profil"
   },
   "priceLabels": {
     "description": "Imprimez des étiquettes de prix pour les cartes d'une collection, d'un emplacement ou d'une entrée de stock.",

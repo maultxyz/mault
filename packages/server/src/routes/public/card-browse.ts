@@ -65,7 +65,7 @@ export function createPublicCardBrowseRoute({
     .get("/", async (c) => {
       const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
-      const extras = infoExtras ? await infoExtras(c) : {};
+      const extras = infoExtras ? await infoExtras(c, scope.orgId) : {};
       const data = await cached(publicCardReadsKey(scope, "info", {}), () =>
         db.transaction(async (tx) => {
           const pricing = await loadOrgPricing(tx, scope.orgId);

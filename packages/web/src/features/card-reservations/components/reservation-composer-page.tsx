@@ -100,6 +100,18 @@ export function ReservationComposerPage({
   const hasMissingPrices = rows.some((row) => row.price == null);
   const isReady = cart.length > 0;
 
+  const emptyCart = () => {
+    if (!reservations) return;
+    const removed = cart;
+    reservations.clearCart();
+    toast.success(
+      t("reservations.cartEmptied"),
+      isKiosk
+        ? undefined
+        : { action: { label: t("undo"), onClick: () => reservations.restoreToCart(removed) } },
+    );
+  };
+
   const submit = form.handleSubmit(async (values) => {
     if (!isReady || !reservations || mustLogIn) return;
     try {
@@ -179,6 +191,8 @@ export function ReservationComposerPage({
           description={t("reservations.composerDescription", { source: sourceName, count: holdDays })}
           isVisible={isVisible}
           onBack={onBack}
+          emptyLabel={t("reservations.emptyCart")}
+          onEmpty={isReady ? emptyCart : null}
         />
 
         {waitingCount > 0 && (

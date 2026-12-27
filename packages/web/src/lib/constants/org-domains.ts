@@ -1,5 +1,6 @@
 import {
   isOrgStorefrontHostname,
+  orgSubdomainLabel,
   type OrgCustomDomainErrorCode,
   type OrgCustomDomainStatus,
 } from "@magic-vault/shared";
@@ -19,6 +20,11 @@ export const IS_ORG_STOREFRONT_HOST =
   !!ORG_DOMAINS_ROOT_HOSTNAME &&
   !!ORG_DOMAINS_APP_HOSTNAME &&
   isOrgStorefrontHostname(window.location.hostname, ORG_DOMAINS_ROOT_HOSTNAME, ORG_DOMAINS_APP_HOSTNAME);
+
+export const IS_ORG_SUBDOMAIN_HOST =
+  IS_ORG_STOREFRONT_HOST &&
+  !!ORG_DOMAINS_ROOT_HOSTNAME &&
+  orgSubdomainLabel(window.location.hostname, ORG_DOMAINS_ROOT_HOSTNAME) !== null;
 
 export const ORG_DOMAINS_APP_ORIGIN =
   ORG_DOMAINS_APP_HOSTNAME && typeof window !== "undefined"

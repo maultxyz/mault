@@ -32,6 +32,21 @@ test("profile handles reject bad shapes and reserved words", () => {
   }
 });
 
+test("contact details are optional, trimmed and checked", () => {
+  assert.equal(orgProfileFormSchema.parse(VALID_PROFILE).contact, undefined);
+  const withContact = (contact: object) =>
+    orgProfileFormSchema.safeParse({
+      ...VALID_PROFILE,
+      contact: { email: "", phone: "", address: "", ...contact },
+    });
+  assert.equal(withContact({}).success, true);
+  assert.equal(withContact({ email: " shop@example.com " }).data?.contact?.email, "shop@example.com");
+  assert.equal(withContact({ phone: "+1 (555) 010-0199" }).success, true);
+  assert.equal(withContact({ email: "shop" }).success, false);
+  assert.equal(withContact({ phone: "call us" }).success, false);
+  assert.equal(withContact({ address: "a".repeat(201) }).success, false);
+});
+
 test("profile links only accept web urls", () => {
   for (const url of ["javascript:alert(1)", "mailto:a@b.c", "localhost", ""]) {
     const result = orgProfileFormSchema.safeParse({

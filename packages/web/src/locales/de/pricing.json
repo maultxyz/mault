@@ -380,6 +380,14 @@
       "employeeTitles": {
         "title": "Mitarbeiterrollen",
         "description": "Lege Rollen wie Filialleitung oder Kasse mit eigenen Berechtigungen an."
+      },
+      "publicEvents": {
+        "title": "Veranstaltungskalender",
+        "description": "Zeig Turniere, freies Spielen und Kartenbörsen auf deiner Profilseite."
+      },
+      "profileContact": {
+        "title": "Kontaktdaten",
+        "description": "Zeig E-Mail, Telefonnummer und Adresse auf deiner Profilseite."
       }
     }
   },

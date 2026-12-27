@@ -50,6 +50,7 @@ export interface TradeOfferContextValue {
   toggleWanted: (entry: PublicCard) => void;
   removeWanted: (scanId: string) => void;
   clearWanted: () => void;
+  restoreWanted: (entries: PublicCard[]) => void;
   offered: OfferedCardDraft[];
   setOffered: Dispatch<SetStateAction<OfferedCardDraft[]>>;
   addOffered: (option: TradeOfferCardOption) => boolean;

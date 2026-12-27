@@ -380,6 +380,14 @@
       "employeeTitles": {
         "title": "Postes",
         "description": "Créez des postes comme Responsable ou Caisse, chacun avec ses autorisations."
+      },
+      "publicEvents": {
+        "title": "Calendrier d'événements",
+        "description": "Affichez tournois, parties libres et bourses aux cartes sur votre page de profil."
+      },
+      "profileContact": {
+        "title": "Coordonnées",
+        "description": "Affichez votre e-mail, téléphone et adresse sur votre page de profil."
       }
     }
   },

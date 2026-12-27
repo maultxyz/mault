@@ -1,24 +1,30 @@
 import { CardRightsNotice } from "@/components/card-rights-notice";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SkeletonStatus } from "@/components/skeleton-status";
+import { PublicEvents } from "@/features/org-events/components/public-events";
+import { PublicOrgProfileContact } from "@/features/org-profile/components/public-org-profile-contact";
 import { PublicOrgProfileLinks } from "@/features/org-profile/components/public-org-profile-links";
+import { PublicOrgProfileLogo } from "@/features/org-profile/components/public-org-profile-logo";
 import { PublicOrgProfileShareButton } from "@/features/org-profile/components/public-org-profile-share-button";
 import { PublicOrgProfileShowcaseTile } from "@/features/org-profile/components/public-org-profile-showcase-tile";
 import { PublicOrgProfileSocialLinks } from "@/features/org-profile/components/public-org-profile-social-links";
+import { usePinnedProfileIdentity } from "@/features/org-profile/lib/use-pinned-profile-identity";
 import { groupPublicProfileLinks } from "@/features/org-profile/lib/profile-link-groups";
 import { PublicOrgProfileShopCatalogs } from "@/features/org-profile/components/public-org-profile-shop-catalogs";
 import { PublicOrgProfileShowcaseSkeleton } from "@/features/org-profile/components/public-org-profile-skeleton";
 import { publicCardsPageQueryOptions } from "@/features/public-cards/api/public-cards";
 import { PoweredByMault } from "@/features/public-cards/components/powered-by-mault";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ShopLogo } from "@/features/public-cards/components/shop-logo";
-import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { PublicCardDetailOverlay } from "@/features/public-cards/components/public-card-detail-overlay";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import {
+  ORG_PROFILE_PUBLIC_BAR_CLASS,
   ORG_PROFILE_PUBLIC_COLUMN_CLASS,
+  ORG_PROFILE_PUBLIC_HEADING_CLASS,
+  ORG_PROFILE_PUBLIC_LAYOUT_CLASS,
+  ORG_PROFILE_PUBLIC_NAME_CLASS,
   ORG_PROFILE_PUBLIC_PAGE_CLASS,
-  ORG_PROFILE_PUBLIC_SHOWCASE_CLASS,
+  ORG_PROFILE_PUBLIC_RAIL_CLASS,
   ORG_PROFILE_PUBLIC_SHOWCASE_GRID_CLASS,
   ORG_PROFILE_PUBLIC_SHOWCASE_PAGE,
 } from "@/lib/constants/org-profile";
@@ -39,6 +45,7 @@ import { useSearchParams } from "react-router-dom";
 export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps) {
   const { t } = useTranslation("org-profile");
   const showcaseHeadingId = useId();
+  const identity = usePinnedProfileIdentity();
   const [searchParams, setSearchParams] = useSearchParams();
   const openScanId = searchParams.get(PUBLIC_CARD_PARAM);
   const showcase = useQuery({
@@ -53,7 +60,8 @@ export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps
     enabled: info.cardCount > 0,
   });
   const showcaseCards = showcase.data?.cards ?? [];
-  const initial = info.displayName.trim().charAt(0).toUpperCase();
+  const events = info.events ?? [];
+  const hasMainContent = info.cardCount > 0 || events.length > 0;
   const { socialLinks, buttonLinks } = groupPublicProfileLinks(info.links);
 
   useEffect(() => {
@@ -79,78 +87,111 @@ export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps
 
   return (
     <main id={MAIN_CONTENT_ID} tabIndex={-1} className={ORG_PROFILE_PUBLIC_PAGE_CLASS}>
-      <div className="flex justify-end gap-1.5 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-3">
-        <PublicOrgProfileShareButton title={info.displayName} />
-        <ThemeToggle variant="outline" size="icon" />
-      </div>
-      <div className={ORG_PROFILE_PUBLIC_COLUMN_CLASS}>
-        <header className="flex flex-col items-center gap-4 text-center">
-          <ShopLogo
-            logos={info.shopLogos}
-            className="h-24 w-auto max-w-64 shrink-0"
-            fallback={
-              <ShopPhoto
-                src={info.shopPhotoUrl}
-                className="size-28 shrink-0 rounded-full object-cover shadow-popover ring-4 ring-background"
-                fallback={
-                  <span
-                    aria-hidden
-                    className="flex size-28 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-4xl font-semibold text-primary-foreground shadow-popover ring-4 ring-background"
-                  >
-                    {initial}
-                  </span>
-                }
-              />
-            }
-          />
-          <div className="flex w-full min-w-0 flex-col gap-1">
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-balance break-words">
-              {info.displayName}
-            </h1>
-            <p className="text-sm break-words text-foreground/70">@{info.handle}</p>
+      <div ref={identity.barRef} className={ORG_PROFILE_PUBLIC_BAR_CLASS}>
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 lg:px-6">
+          <div ref={identity.slotRef} className="h-9 min-w-0 flex-1" />
+          <div className="flex shrink-0 gap-1.5">
+            <PublicOrgProfileShareButton title={info.displayName} />
+            <ThemeToggle variant="outline" size="icon" />
           </div>
-          {info.bio && (
-            <p className="max-w-md text-sm text-pretty break-words whitespace-pre-line">
-              {info.bio}
-            </p>
-          )}
-          {socialLinks.length > 0 && <PublicOrgProfileSocialLinks links={socialLinks} />}
-        </header>
-        {(info.shopCatalogs.length > 0 || buttonLinks.length > 0) && (
-          <div className="flex flex-col gap-3">
+        </div>
+        <div className="pointer-events-none absolute top-0 left-0">
+          <div ref={identity.logoRef} className="absolute top-0 left-0 w-max origin-top-left">
+            <PublicOrgProfileLogo info={info} />
+          </div>
+          <h1
+            ref={identity.nameRef}
+            className={cn(
+              "absolute top-0 left-0 origin-top-left text-center",
+              hasMainContent && "lg:text-left",
+              ORG_PROFILE_PUBLIC_NAME_CLASS,
+            )}
+          >
+            {info.displayName}
+          </h1>
+        </div>
+      </div>
+      <div className={hasMainContent ? ORG_PROFILE_PUBLIC_LAYOUT_CLASS : ORG_PROFILE_PUBLIC_COLUMN_CLASS}>
+        <div className="flex min-w-0 flex-col lg:self-stretch">
+          <div
+            aria-hidden
+            className={cn(
+              "invisible flex flex-col items-center gap-4 text-center",
+              hasMainContent && "lg:items-start lg:text-left",
+            )}
+          >
+            <div ref={identity.logoSpaceRef} className="w-max">
+              <PublicOrgProfileLogo info={info} />
+            </div>
+            <div ref={identity.nameSpaceRef} className={cn("w-full", ORG_PROFILE_PUBLIC_NAME_CLASS)}>
+              {info.displayName}
+            </div>
+          </div>
+          <div className={hasMainContent ? ORG_PROFILE_PUBLIC_RAIL_CLASS : "flex flex-col gap-6"}>
+            <div
+              className={cn(
+                "flex flex-col items-center gap-4 text-center",
+                hasMainContent && "lg:items-start lg:text-left",
+              )}
+            >
+              <p className="max-w-full text-sm break-words text-foreground/70">@{info.handle}</p>
+              {info.bio && (
+                <p className="max-w-md text-sm text-pretty break-words whitespace-pre-line">
+                  {info.bio}
+                </p>
+              )}
+              {info.contact && (
+                <PublicOrgProfileContact
+                  contact={info.contact}
+                  className={hasMainContent ? "lg:items-start" : undefined}
+                />
+              )}
+              {socialLinks.length > 0 && (
+                <PublicOrgProfileSocialLinks
+                  links={socialLinks}
+                  className={hasMainContent ? "lg:-ml-2.5 lg:justify-start" : undefined}
+                />
+              )}
+            </div>
             {info.shopCatalogs.length > 0 && (
               <PublicOrgProfileShopCatalogs catalogs={info.shopCatalogs} />
             )}
             {buttonLinks.length > 0 && <PublicOrgProfileLinks links={buttonLinks} />}
           </div>
+        </div>
+        {hasMainContent && (
+          <div className="flex min-w-0 flex-col gap-10">
+            {info.cardCount > 0 && (
+              <section aria-labelledby={showcaseHeadingId} className="flex flex-col gap-3">
+                <h2 id={showcaseHeadingId} className={ORG_PROFILE_PUBLIC_HEADING_CLASS}>
+                  {t("public.showcaseHeading")}
+                </h2>
+                {showcase.isError ? (
+                  <LoadErrorCallout
+                    message={t("public.showcaseLoadFailed")}
+                    onRetry={() => void showcase.refetch()}
+                  />
+                ) : showcase.isPending ? (
+                  <SkeletonStatus>
+                    <PublicOrgProfileShowcaseSkeleton />
+                  </SkeletonStatus>
+                ) : (
+                  <div className={ORG_PROFILE_PUBLIC_SHOWCASE_GRID_CLASS}>
+                    {showcaseCards.map((entry) => (
+                      <PublicOrgProfileShowcaseTile
+                        key={entry.scanId}
+                        entry={entry}
+                        onOpen={openCard}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+            {events.length > 0 && <PublicEvents events={events} />}
+          </div>
         )}
       </div>
-      {info.cardCount > 0 && (
-        <section
-          aria-labelledby={showcaseHeadingId}
-          className={cn(ORG_PROFILE_PUBLIC_SHOWCASE_CLASS, "flex flex-col gap-4")}
-        >
-          <h2 id={showcaseHeadingId} className="text-center font-heading text-base font-semibold">
-            {t("public.showcaseHeading")}
-          </h2>
-          {showcase.isError ? (
-            <LoadErrorCallout
-              message={t("public.showcaseLoadFailed")}
-              onRetry={() => void showcase.refetch()}
-            />
-          ) : showcase.isPending ? (
-            <SkeletonStatus>
-              <PublicOrgProfileShowcaseSkeleton />
-            </SkeletonStatus>
-          ) : (
-            <div className={ORG_PROFILE_PUBLIC_SHOWCASE_GRID_CLASS}>
-              {showcaseCards.map((entry) => (
-                <PublicOrgProfileShowcaseTile key={entry.scanId} entry={entry} onOpen={openCard} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
       <PublicCardDetailOverlay
         source={source}
         scanId={openScanId}
@@ -159,7 +200,7 @@ export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps
         onClose={closeCard}
       />
       <footer className="mt-auto flex flex-col items-center gap-4 px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        {info.cardCount > 0 && <CardRightsNotice className="max-w-2xl text-center" />}
+        {info.cardCount > 0 && <CardRightsNotice className="max-w-6xl text-center" />}
         <PoweredByMault />
       </footer>
     </main>

@@ -4,7 +4,9 @@ import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { SettingsSectionsSkeleton } from "@/components/settings-section-skeleton";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useOrgProfileDraft } from "@/features/org-profile/api/use-org-profile-draft";
+import { OrgProfileContactSection } from "@/features/org-profile/components/org-profile-contact-section";
 import { OrgProfileDetailsSection } from "@/features/org-profile/components/org-profile-details-section";
 import { OrgProfileLinkSection } from "@/features/org-profile/components/org-profile-link-section";
 import { OrgProfileLinksSection } from "@/features/org-profile/components/org-profile-links-section";
@@ -17,6 +19,7 @@ import { useTranslation } from "react-i18next";
 export function OrgProfileSettings() {
   const { t } = useTranslation("org-profile");
   const draft = useOrgProfileDraft();
+  const isContactEnabled = useFeatureFlag("profileContact");
 
   if (draft.isError) {
     return (
@@ -49,6 +52,7 @@ export function OrgProfileSettings() {
         shortUrl={draft.profile?.shortUrl ?? null}
       />
       <OrgProfileDetailsSection {...editor} />
+      {isContactEnabled && <OrgProfileContactSection {...editor} />}
       <OrgProfileLinksSection {...editor} />
       <OrgProfileShopCatalogsSection {...editor} choices={draft.settings.shopCatalogChoices} />
       <OrgProfileShowcaseSection

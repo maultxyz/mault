@@ -20,6 +20,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "conditionValuesRequired",
   "moveTargetRequired",
   "emailInvalid",
+  "phoneInvalid",
   "currentPasswordRequired",
   "passwordRequired",
   "passwordTooShort",
@@ -80,6 +81,12 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "customDomainRequired",
   "customDomainInvalid",
   "subdomainInvalid",
+  "eventDateRequired",
+  "eventTimeInvalid",
+  "eventStartTimeRequired",
+  "eventRepeatEndTooEarly",
+  "eventEndDateInvalid",
+  "eventMaxPlayersInvalid",
 ] as const;
 
 export const ORGANIZATION_NAME_MAX_LENGTH = 100;

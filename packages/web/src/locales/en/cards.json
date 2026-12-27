@@ -843,7 +843,8 @@
     "cardPosition": "{{position}} of {{total}}",
     "pictures": "Pictures",
     "scanPhoto": "Photo of this card",
-    "scanPhotoBack": "Photo of the back"
+    "scanPhotoBack": "Photo of the back",
+    "shopProfile": "Shop profile"
   },
   "tradeOffers": {
     "game": "Game",
@@ -955,7 +956,9 @@
     },
     "giveCash": {
       "title": "Give cash ({{currency}})"
-    }
+    },
+    "emptyOffer": "Empty offer",
+    "offerEmptied": "Offer emptied."
   },
   "shareCardLink": {
     "action": "Copy share link",
@@ -1077,7 +1080,9 @@
       "signedInHint": "Reservations you make show up under Trades > My reservations in your account.",
       "sentLogInPrompt": "Log in to get updates on your reservation and see it on any device."
     },
-    "missingPrices": "Some cards have no price, so the total may be off."
+    "missingPrices": "Some cards have no price, so the total may be off.",
+    "emptyCart": "Empty cart",
+    "cartEmptied": "Cart emptied."
   },
   "marketplaceListing": {
     "listed": "Listed on {{marketplace}}",
@@ -1346,5 +1351,6 @@
     "clearAll": "Clear all",
     "sortDirection": "{{name}}, {{direction}}",
     "thenBy": "then"
-  }
+  },
+  "undo": "Undo"
 }

@@ -1,13 +1,22 @@
-import { ORG_PROFILE_LINK_KIND_ICONS, ORG_PROFILE_PUBLIC_LINK_CLASS } from "@/lib/constants/org-profile";
+import {
+  ORG_PROFILE_LINK_KIND_ICONS,
+  ORG_PROFILE_PUBLIC_HEADING_CLASS,
+  ORG_PROFILE_PUBLIC_LINK_CLASS,
+} from "@/lib/constants/org-profile";
 import type { PublicOrgProfileLinksProps } from "@/lib/interfaces/org-profile";
 import { IconExternalLink } from "@tabler/icons-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 export function PublicOrgProfileLinks({ links }: PublicOrgProfileLinksProps) {
   const { t } = useTranslation("org-profile");
+  const headingId = useId();
   return (
-    <nav aria-label={t("public.linksHeading")}>
-      <ul className="flex flex-col gap-3">
+    <nav aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 id={headingId} className={ORG_PROFILE_PUBLIC_HEADING_CLASS}>
+        {t("public.linksHeading")}
+      </h2>
+      <ul className="flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card border bg-card shadow-xs">
         {links.map((link, index) => {
           const KindIcon = ORG_PROFILE_LINK_KIND_ICONS[link.kind];
           return (
@@ -18,19 +27,11 @@ export function PublicOrgProfileLinks({ links }: PublicOrgProfileLinksProps) {
                 rel="noopener noreferrer"
                 className={ORG_PROFILE_PUBLIC_LINK_CLASS}
               >
-                <span
-                  aria-hidden
-                  className="flex size-10 items-center justify-center rounded-lg bg-foreground/6"
-                >
-                  <KindIcon className="size-5" />
-                </span>
-                <span className="text-sm font-semibold break-words">
+                <KindIcon aria-hidden className="size-5 shrink-0" />
+                <span className="min-w-0 flex-1 text-sm font-medium break-words">
                   {link.label || t(`kinds.${link.kind}`)}
                 </span>
-                <IconExternalLink
-                  aria-hidden
-                  className="size-4 justify-self-center text-foreground/70"
-                />
+                <IconExternalLink aria-hidden className="size-4 shrink-0 text-foreground/70" />
                 <span className="sr-only">{t("public.opensInNewTab")}</span>
               </a>
             </li>

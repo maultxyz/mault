@@ -54,6 +54,11 @@ export function TradeOfferProvider({ isActive, draftLinkToken, onOpenComposer, c
       removeWanted: (scanId) =>
         setWanted((current) => current.filter((entry) => entry.scanId !== scanId)),
       clearWanted: () => setWanted([]),
+      restoreWanted: (entries) =>
+        setWanted((current) => [
+          ...entries,
+          ...current.filter((entry) => !entries.some((restored) => restored.scanId === entry.scanId)),
+        ].slice(0, TRADE_OFFER_WANTED_CARDS_MAX)),
       replaceWanted: (entries) => setWanted(entries.slice(0, TRADE_OFFER_WANTED_CARDS_MAX)),
       offered,
       setOffered,

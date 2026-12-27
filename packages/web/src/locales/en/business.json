@@ -1414,7 +1414,9 @@
       "title_other": "{{count}} reserved cards to pull",
       "description": "Customers reserved these from your catalogs.",
       "action": "Open Reservations"
-    }
+    },
+    "profilePageQuestion": "Looking for your profile page?",
+    "editProfilePage": "Edit profile page"
   },
   "priceLabels": {
     "description": "Print price stickers for the cards in a collection, storage location or intake.",

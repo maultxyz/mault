@@ -843,7 +843,8 @@
     "cardPosition": "{{position}} von {{total}}",
     "pictures": "Bilder",
     "scanPhoto": "Foto dieser Karte",
-    "scanPhotoBack": "Foto der Rückseite"
+    "scanPhotoBack": "Foto der Rückseite",
+    "shopProfile": "Shop-Profil"
   },
   "tradeOffers": {
     "game": "Spiel",
@@ -955,7 +956,9 @@
     },
     "giveCash": {
       "title": "Bargeld geben ({{currency}})"
-    }
+    },
+    "emptyOffer": "Angebot leeren",
+    "offerEmptied": "Angebot geleert."
   },
   "shareCardLink": {
     "action": "Freigabelink kopieren",
@@ -1077,7 +1080,9 @@
       "signedInHint": "Deine Reservierungen erscheinen in deinem Konto unter Tausch > Meine Reservierungen.",
       "sentLogInPrompt": "Melde dich an, um Updates zu deiner Reservierung zu bekommen und sie auf jedem Gerät zu sehen."
     },
-    "missingPrices": "Einige Karten haben keinen Preis, die Summe kann also abweichen."
+    "missingPrices": "Einige Karten haben keinen Preis, die Summe kann also abweichen.",
+    "emptyCart": "Warenkorb leeren",
+    "cartEmptied": "Warenkorb geleert."
   },
   "marketplaceListing": {
     "listed": "Auf {{marketplace}} eingestellt",
@@ -1346,5 +1351,6 @@
     "clearAll": "Alle löschen",
     "sortDirection": "{{name}}, {{direction}}",
     "thenBy": "dann"
-  }
+  },
+  "undo": "Rückgängig"
 }

@@ -91,7 +91,6 @@ async function loadLiveShortTargets(orgId?: string): Promise<ShortenerLink[]> {
   const origins = await loadOrgTargetOrigins([
     ...liveShareLinks.map((link) => link.orgId),
     ...liveCatalogs.map((catalog) => catalog.orgId),
-    ...profiles.map((profile) => profile.orgId),
     ...(orgId ? [orgId] : []),
   ]);
   for (const [originOrgId, origin] of origins) registeredOrgOrigins.set(originOrgId, origin);
@@ -110,7 +109,7 @@ async function loadLiveShortTargets(orgId?: string): Promise<ShortenerLink[]> {
         labelShortCode: location.labelShortCode!,
       }),
     ),
-    ...profiles.map((profile) => orgProfileShortTarget(profile.handle, originOf(profile.orgId))),
+    ...profiles.map((profile) => orgProfileShortTarget(profile.handle)),
   ];
 }
 

@@ -4645,7 +4645,9 @@
       "contentsHeading": "What's in it",
       "notFound": "This catalog no longer exists.",
       "showScans": "Show scanned photos",
-      "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
+      "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+      "profilePageQuestion": "Looking for your profile page?",
+      "editProfilePage": "Edit profile page"
     },
     "orgProfile": {
       "domains": {
@@ -4666,8 +4668,8 @@
         "catalog": {
           "label": "Shown at your domain",
           "profileOption": "Profile page",
-          "description": "Pick a public shop catalog to open here. A published profile page moves to /@handle.",
-          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page, or a coming soon page if it isn't published.",
+          "description": "Pick a public shop catalog to open here instead of your profile page.",
+          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain opens your profile page, or a coming soon page if it isn't published.",
           "save": "Save",
           "saved": "Saved.",
           "saveFailed": "That couldn't be saved. The catalog may no longer be public."
@@ -4811,6 +4813,13 @@
         "heading": "Prices",
         "toggle": "Show prices",
         "description": "Show card prices on your profile page."
+      },
+      "contact": {
+        "heading": "Contact",
+        "description": "Shown to everyone who opens your profile page. Empty fields stay hidden.",
+        "emailLabel": "Email",
+        "phoneLabel": "Phone",
+        "addressLabel": "Address"
       }
     },
     "statsSync": {
@@ -5220,7 +5229,8 @@
       "profile": "Profile page",
       "lookingFor": "Looking for",
       "domains": "Domains and shop photo",
-      "guests": "Guests"
+      "guests": "Guests",
+      "events": "Events"
     },
     "csvExports": {
       "list": {
@@ -5283,6 +5293,90 @@
         "binNumber": "Bin number (only when copies aren't combined)",
         "cardId": "Card ID"
       }
+    },
+    "orgEvents": {
+      "heading": "Event calendar",
+      "description": "Drafts, tournaments and other events, shown on your profile page.",
+      "add": "Add event",
+      "notPublished": "Visitors see these events once your profile page is published.",
+      "finished": "Finished",
+      "allDay": "All day",
+      "addTitle": "Add event",
+      "editTitle": "Edit event",
+      "dialogDescription": "Visitors see these details in your calendar.",
+      "titleLabel": "Name",
+      "titlePlaceholder": "Friday night draft",
+      "dayLabel": "Date",
+      "startLabel": "Starts",
+      "endLabel": "Ends",
+      "timesHint": "Times are {{place}} time.",
+      "repeatsLabel": "Repeats",
+      "repeats": {
+        "none": "Doesn't repeat",
+        "weekly": "Every week",
+        "biweekly": "Every 2 weeks",
+        "monthly": "Every month, same weekday"
+      },
+      "repeatsUntilLabel": "Repeats until",
+      "locationLabel": "Location (optional)",
+      "urlLabel": "Link (optional)",
+      "urlPlaceholder": "example.com/tickets",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "Anything else visitors should know",
+      "saveFailed": "Couldn't save the event. Try again.",
+      "deleteTitle": "Delete this event?",
+      "deleteDescription": "{{name}} and all its repeats disappear from your calendar.",
+      "deleted": "Event deleted.",
+      "deleteFailed": "Couldn't delete the event. Try again.",
+      "loadFailed": "Couldn't load your events.",
+      "cancel": "Cancel",
+      "delete": "Delete event",
+      "allDayLabel": "All day",
+      "addEnd": "Set an end time",
+      "addLastDate": "Stop repeating on a date",
+      "calendarDescription": "Shown on your profile page. Pick a day to add an event.",
+      "today": "Today",
+      "noneOnDay": "Nothing on this day.",
+      "seriesDescription": "Changes apply to every repeat of this event.",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "eventsOnDay_one": "{{day}}, {{count}} event",
+      "eventsOnDay_other": "{{day}}, {{count}} events",
+      "kindLabel": "Type",
+      "kinds": {
+        "tournament": "Tournament",
+        "prerelease": "Prerelease",
+        "league": "League",
+        "casualPlay": "Casual play",
+        "learnToPlay": "Learn to play",
+        "tradeNight": "Trade night",
+        "convention": "Convention or card show",
+        "buyingDay": "Buying day",
+        "sale": "Sale or release",
+        "other": "Other"
+      },
+      "conventionTitlePlaceholder": "Spring Card Show",
+      "conventionLocationPlaceholder": "Convention center, city",
+      "lastDayLabel": "Last day",
+      "dailyTimesHint": "The times apply to each day. Times are {{place}} time.",
+      "boothLabel": "Booth (optional)",
+      "boothPlaceholder": "Hall B, booth 214",
+      "activitiesLabel": "What you'll do there",
+      "activities": {
+        "selling": "Selling",
+        "buying": "Buying",
+        "trading": "Trading",
+        "grading": "Grading submissions"
+      },
+      "gameLabel": "Game (optional)",
+      "formatLabel": "Format (optional)",
+      "formatPlaceholder": "Commander",
+      "entryFeeLabel": "Entry fee (optional)",
+      "entryFeePlaceholder": "$15, or free",
+      "maxPlayersLabel": "Player limit (optional)",
+      "prizesLabel": "Prizes (optional)",
+      "prizesPlaceholder": "1st: booster box. Top 8: store credit.",
+      "addLastDay": "Set a last day"
     }
   },
   "binCorrection": {
@@ -5621,7 +5715,14 @@
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
     "ruleOutputRequired": "Pick a sound or turn on the lights.",
-    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both.",
+    "eventDateRequired": "Pick a date.",
+    "eventTimeInvalid": "Enter a time like 18:30.",
+    "eventStartTimeRequired": "Add a start time first.",
+    "eventRepeatEndTooEarly": "Pick a date after the first one.",
+    "eventEndDateInvalid": "Pick a last day after the first, within {{max}} days.",
+    "eventMaxPlayersInvalid": "Enter a whole number, like 32.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "cardTags": {
     "title": "Tags",
@@ -5919,7 +6020,8 @@
         "fulfilmentOrder": "Order",
         "accuracyCheck": "Spot check",
         "shopCatalog": "Shop catalog",
-        "csvExportTemplate": "Export template"
+        "csvExportTemplate": "Export template",
+        "orgEvent": "Event"
       },
       "restored": "Restored {{name}}",
       "restoreError": "Couldn't restore that item",

@@ -843,7 +843,8 @@
     "cardPosition": "{{position}} sur {{total}}",
     "pictures": "Images",
     "scanPhoto": "Photo de cette carte",
-    "scanPhotoBack": "Photo du verso"
+    "scanPhotoBack": "Photo du verso",
+    "shopProfile": "Profil boutique"
   },
   "tradeOffers": {
     "game": "Jeu",
@@ -955,7 +956,9 @@
     },
     "giveCash": {
       "title": "Donner de l'argent ({{currency}})"
-    }
+    },
+    "emptyOffer": "Vider l'offre",
+    "offerEmptied": "Offre vidée."
   },
   "shareCardLink": {
     "action": "Copier le lien de partage",
@@ -1077,7 +1080,9 @@
       "signedInHint": "Les réservations que vous faites apparaissent dans votre compte sous Échanges > Mes réservations.",
       "sentLogInPrompt": "Connectez-vous pour suivre votre réservation et la voir sur tous vos appareils."
     },
-    "missingPrices": "Certaines cartes n'ont pas de prix, le total peut donc varier."
+    "missingPrices": "Certaines cartes n'ont pas de prix, le total peut donc varier.",
+    "emptyCart": "Vider le panier",
+    "cartEmptied": "Panier vidé."
   },
   "marketplaceListing": {
     "listed": "En vente sur {{marketplace}}",
@@ -1346,5 +1351,6 @@
     "clearAll": "Tout effacer",
     "sortDirection": "{{name}}, {{direction}}",
     "thenBy": "puis"
-  }
+  },
+  "undo": "Annuler"
 }

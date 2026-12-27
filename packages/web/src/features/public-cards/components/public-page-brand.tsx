@@ -12,6 +12,7 @@ export function PublicPageBrand({
   shopLogos,
   shopPhotoUrl,
   cardCount,
+  profileUrl,
 }: PublicPageBrandProps) {
   const { t } = useTranslation("cards");
   return (
@@ -37,9 +38,19 @@ export function PublicPageBrand({
         <h1 className={cn(PAGE_TITLE_CLASS, "leading-tight max-md:line-clamp-2 md:truncate")} title={title}>
           {title}
         </h1>
-        <p className="truncate text-xs text-foreground/70 tabular-nums">
-          {t("publicBrowse.cardCount", { count: cardCount })}
-        </p>
+        <div className="flex min-w-0 items-center gap-2 text-xs">
+          <p className="truncate text-foreground/70 tabular-nums">
+            {t("publicBrowse.cardCount", { count: cardCount })}
+          </p>
+          {profileUrl && (
+            <a
+              href={profileUrl}
+              className="inline-flex min-h-6 shrink-0 items-center rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t("publicBrowse.shopProfile")}
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

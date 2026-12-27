@@ -508,7 +508,14 @@
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
     "ruleOutputRequired": "Pick a sound or turn on the lights.",
-    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both.",
+    "eventDateRequired": "Pick a date.",
+    "eventTimeInvalid": "Enter a time like 18:30.",
+    "eventStartTimeRequired": "Add a start time first.",
+    "eventRepeatEndTooEarly": "Pick a date after the first one.",
+    "eventEndDateInvalid": "Pick a last day after the first, within {{max}} days.",
+    "eventMaxPlayersInvalid": "Enter a whole number, like 32.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",

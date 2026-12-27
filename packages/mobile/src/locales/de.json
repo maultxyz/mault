@@ -4645,7 +4645,9 @@
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr.",
       "showScans": "Gescannte Fotos zeigen",
-      "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
+      "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
+      "profilePageQuestion": "Suchst du deine Profilseite?",
+      "editProfilePage": "Profilseite bearbeiten"
     },
     "orgProfile": {
       "domains": {
@@ -4666,8 +4668,8 @@
         "catalog": {
           "label": "Auf deiner Domain angezeigt",
           "profileOption": "Profilseite",
-          "description": "Wähle einen öffentlichen Shop-Katalog, der hier geöffnet wird. Eine veröffentlichte Profilseite liegt dann unter /@handle.",
-          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite oder, falls sie nicht veröffentlicht ist, eine Demnächst-Seite.",
+          "description": "Wähle einen öffentlichen Shop-Katalog, der hier statt deiner Profilseite geöffnet wird.",
+          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin öffnet deine Domain deine Profilseite oder, falls sie nicht veröffentlicht ist, eine Demnächst-Seite.",
           "save": "Speichern",
           "saved": "Gespeichert.",
           "saveFailed": "Das konnte nicht gespeichert werden. Der Katalog ist eventuell nicht mehr öffentlich."
@@ -4811,6 +4813,13 @@
         "heading": "Preise",
         "toggle": "Preise anzeigen",
         "description": "Kartenpreise auf deiner Profilseite anzeigen."
+      },
+      "contact": {
+        "heading": "Kontakt",
+        "description": "Für alle sichtbar, die deine Profilseite öffnen. Leere Felder bleiben ausgeblendet.",
+        "emailLabel": "E-Mail",
+        "phoneLabel": "Telefon",
+        "addressLabel": "Adresse"
       }
     },
     "statsSync": {
@@ -5220,7 +5229,8 @@
       "profile": "Profilseite",
       "lookingFor": "Suchliste",
       "domains": "Domains und Shopfoto",
-      "guests": "Gäste"
+      "guests": "Gäste",
+      "events": "Veranstaltungen"
     },
     "csvExports": {
       "list": {
@@ -5283,6 +5293,90 @@
         "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
         "cardId": "Karten-ID"
       }
+    },
+    "orgEvents": {
+      "heading": "Veranstaltungskalender",
+      "description": "Drafts, Turniere und andere Veranstaltungen, sichtbar auf deiner Profilseite.",
+      "add": "Veranstaltung hinzufügen",
+      "notPublished": "Besucher sehen diese Veranstaltungen, sobald deine Profilseite veröffentlicht ist.",
+      "finished": "Vorbei",
+      "allDay": "Ganztägig",
+      "addTitle": "Veranstaltung hinzufügen",
+      "editTitle": "Veranstaltung bearbeiten",
+      "dialogDescription": "Besucher sehen diese Angaben in deinem Kalender.",
+      "titleLabel": "Name",
+      "titlePlaceholder": "Draft am Freitagabend",
+      "dayLabel": "Datum",
+      "startLabel": "Beginn",
+      "endLabel": "Ende",
+      "timesHint": "Zeitzone: {{place}}.",
+      "repeatsLabel": "Wiederholung",
+      "repeats": {
+        "none": "Keine Wiederholung",
+        "weekly": "Jede Woche",
+        "biweekly": "Alle 2 Wochen",
+        "monthly": "Jeden Monat, gleicher Wochentag"
+      },
+      "repeatsUntilLabel": "Wiederholen bis",
+      "locationLabel": "Ort (optional)",
+      "urlLabel": "Link (optional)",
+      "urlPlaceholder": "example.com/tickets",
+      "descriptionLabel": "Beschreibung (optional)",
+      "descriptionPlaceholder": "Was Besucher sonst noch wissen sollten",
+      "saveFailed": "Die Veranstaltung konnte nicht gespeichert werden. Versuche es erneut.",
+      "deleteTitle": "Diese Veranstaltung löschen?",
+      "deleteDescription": "{{name}} und alle Wiederholungen verschwinden aus deinem Kalender.",
+      "deleted": "Veranstaltung gelöscht.",
+      "deleteFailed": "Die Veranstaltung konnte nicht gelöscht werden. Versuche es erneut.",
+      "loadFailed": "Deine Veranstaltungen konnten nicht geladen werden.",
+      "cancel": "Abbrechen",
+      "delete": "Veranstaltung löschen",
+      "allDayLabel": "Ganztägig",
+      "addEnd": "Ende angeben",
+      "addLastDate": "Wiederholung an einem Datum beenden",
+      "calendarDescription": "Sichtbar auf deiner Profilseite. Wähle einen Tag, um eine Veranstaltung hinzuzufügen.",
+      "today": "Heute",
+      "noneOnDay": "Nichts an diesem Tag.",
+      "seriesDescription": "Änderungen gelten für alle Wiederholungen dieser Veranstaltung.",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "eventsOnDay_one": "{{day}}, {{count}} Veranstaltung",
+      "eventsOnDay_other": "{{day}}, {{count}} Veranstaltungen",
+      "kindLabel": "Art",
+      "kinds": {
+        "tournament": "Turnier",
+        "prerelease": "Prerelease",
+        "league": "Liga",
+        "casualPlay": "Freies Spielen",
+        "learnToPlay": "Spielen lernen",
+        "tradeNight": "Tauschabend",
+        "convention": "Messe oder Kartenbörse",
+        "buyingDay": "Ankaufstag",
+        "sale": "Aktion oder Neuerscheinung",
+        "other": "Sonstiges"
+      },
+      "conventionTitlePlaceholder": "Kartenbörse im Frühling",
+      "conventionLocationPlaceholder": "Messehalle, Stadt",
+      "lastDayLabel": "Letzter Tag",
+      "dailyTimesHint": "Die Uhrzeiten gelten für jeden Tag. Zeitzone: {{place}}.",
+      "boothLabel": "Stand (optional)",
+      "boothPlaceholder": "Halle B, Stand 214",
+      "activitiesLabel": "Was du dort machst",
+      "activities": {
+        "selling": "Verkauf",
+        "buying": "Ankauf",
+        "trading": "Tausch",
+        "grading": "Annahme fürs Grading"
+      },
+      "gameLabel": "Spiel (optional)",
+      "formatLabel": "Format (optional)",
+      "formatPlaceholder": "Commander",
+      "entryFeeLabel": "Startgeld oder Eintritt (optional)",
+      "entryFeePlaceholder": "15 € oder kostenlos",
+      "maxPlayersLabel": "Maximale Spielerzahl (optional)",
+      "prizesLabel": "Preise (optional)",
+      "prizesPlaceholder": "1. Platz: Booster-Display. Top 8: Gutschein.",
+      "addLastDay": "Letzten Tag angeben"
     }
   },
   "binCorrection": {
@@ -5621,7 +5715,14 @@
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
     "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
     "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein.",
-    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein."
+    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein.",
+    "eventDateRequired": "Wähle ein Datum.",
+    "eventTimeInvalid": "Gib eine Uhrzeit wie 18:30 ein.",
+    "eventStartTimeRequired": "Gib zuerst einen Beginn an.",
+    "eventRepeatEndTooEarly": "Wähle ein Datum nach dem ersten.",
+    "eventEndDateInvalid": "Wähle einen letzten Tag nach dem ersten, höchstens {{max}} Tage lang.",
+    "eventMaxPlayersInvalid": "Gib eine ganze Zahl ein, z. B. 32.",
+    "phoneInvalid": "Gib eine gültige Telefonnummer ein."
   },
   "cardTags": {
     "title": "Markierungen",
@@ -5919,7 +6020,8 @@
         "fulfilmentOrder": "Bestellung",
         "accuracyCheck": "Stichprobe",
         "shopCatalog": "Shop-Katalog",
-        "csvExportTemplate": "Exportvorlage"
+        "csvExportTemplate": "Exportvorlage",
+        "orgEvent": "Veranstaltung"
       },
       "restored": "{{name}} wiederhergestellt",
       "restoreError": "Das Element konnte nicht wiederhergestellt werden",

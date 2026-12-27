@@ -1,12 +1,13 @@
 import { ORG_PROFILE_LINK_KIND_ICONS, ORG_PROFILE_PUBLIC_SOCIAL_LINK_CLASS } from "@/lib/constants/org-profile";
-import type { PublicOrgProfileLinksProps } from "@/lib/interfaces/org-profile";
+import type { PublicOrgProfileSocialLinksProps } from "@/lib/interfaces/org-profile";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
-export function PublicOrgProfileSocialLinks({ links }: PublicOrgProfileLinksProps) {
+export function PublicOrgProfileSocialLinks({ links, className }: PublicOrgProfileSocialLinksProps) {
   const { t } = useTranslation("org-profile");
   return (
     <nav aria-label={t("public.socialsLabel")}>
-      <ul className="flex flex-wrap justify-center gap-1">
+      <ul className={cn("flex flex-wrap justify-center gap-1", className)}>
         {links.map((link, index) => {
           const KindIcon = ORG_PROFILE_LINK_KIND_ICONS[link.kind];
           return (

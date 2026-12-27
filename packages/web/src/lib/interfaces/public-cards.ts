@@ -32,6 +32,8 @@ export interface PublicComposerHeaderProps {
   description: string;
   isVisible: boolean;
   onBack: () => void;
+  emptyLabel: string;
+  onEmpty: (() => void) | null;
 }
 
 export interface PublicComposerEmptyProps {
@@ -90,6 +92,7 @@ export interface PublicPageBrandProps {
   shopLogos: ShopLogos | undefined;
   shopPhotoUrl: string | null;
   cardCount: number;
+  profileUrl?: string;
 }
 
 export interface PublicCardAppliedFilter {

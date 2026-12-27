@@ -1,6 +1,10 @@
 import { z } from "zod";
 import {
   ORG_PROFILE_BIO_MAX_LENGTH,
+  ORG_PROFILE_CONTACT_ADDRESS_MAX_LENGTH,
+  ORG_PROFILE_CONTACT_EMAIL_MAX_LENGTH,
+  ORG_PROFILE_CONTACT_PHONE_MAX_LENGTH,
+  ORG_PROFILE_CONTACT_PHONE_PATTERN,
   ORG_PROFILE_DISPLAY_NAME_MAX_LENGTH,
   ORG_PROFILE_HANDLE_MAX_LENGTH,
   ORG_PROFILE_HANDLE_MIN_LENGTH,
@@ -68,6 +72,32 @@ export const orgProfileLinkSchema = z.object({
     ),
 });
 
+export const orgProfileContactSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .max(ORG_PROFILE_CONTACT_EMAIL_MAX_LENGTH, formValidationMessage("emailInvalid"))
+    .refine(
+      (email) => email === "" || z.email().safeParse(email).success,
+      formValidationMessage("emailInvalid"),
+    ),
+  phone: z
+    .string()
+    .trim()
+    .max(ORG_PROFILE_CONTACT_PHONE_MAX_LENGTH, formValidationMessage("phoneInvalid"))
+    .refine(
+      (phone) => phone === "" || ORG_PROFILE_CONTACT_PHONE_PATTERN.test(phone),
+      formValidationMessage("phoneInvalid"),
+    ),
+  address: z
+    .string()
+    .trim()
+    .max(
+      ORG_PROFILE_CONTACT_ADDRESS_MAX_LENGTH,
+      formValidationMessage("textTooLong", { max: ORG_PROFILE_CONTACT_ADDRESS_MAX_LENGTH }),
+    ),
+});
+
 export const orgProfileFormSchema = z.object({
   handle: orgProfileHandleSchema,
   displayName: z
@@ -85,6 +115,7 @@ export const orgProfileFormSchema = z.object({
       ORG_PROFILE_BIO_MAX_LENGTH,
       formValidationMessage("textTooLong", { max: ORG_PROFILE_BIO_MAX_LENGTH }),
     ),
+  contact: orgProfileContactSchema.optional(),
   links: z.array(orgProfileLinkSchema).max(ORG_PROFILE_LINKS_MAX),
   showcaseScanIds: z.array(z.uuid()).max(ORG_PROFILE_SHOWCASE_CARDS_MAX),
   shopCatalogGuids: z.array(z.uuid()).max(ORG_PROFILE_SHOP_CATALOGS_MAX),

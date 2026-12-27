@@ -484,6 +484,7 @@ export function PublicCardBrowser({
             shopLogos={info.shopLogos}
             shopPhotoUrl={info.shopPhotoUrl}
             cardCount={info.cardCount}
+            profileUrl={info.profileUrl}
           />
           {isMobile && (
             <>
