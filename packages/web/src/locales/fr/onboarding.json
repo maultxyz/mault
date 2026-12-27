@@ -281,8 +281,8 @@
         "content": "Vos clients peuvent réserver des cartes depuis votre catalogue. Vous gardez les cartes pour eux jusqu'à ce qu'ils viennent les retirer."
       },
       "lists": {
-        "title": "En cours et historique",
-        "content": "En cours montre les réservations dont vous devez encore vous occuper. Historique montre celles qui sont terminées."
+        "title": "Trouver une réservation",
+        "content": "Cherchez un client ou choisissez un statut. En cours montre ce dont vous devez encore vous occuper. Clôturées montre celles qui sont terminées."
       },
       "stages": {
         "title": "Où en est chaque demande",

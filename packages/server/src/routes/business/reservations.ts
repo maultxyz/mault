@@ -3,7 +3,9 @@ import {
   CARD_RESERVATION_LIST_VIEWS,
   CARD_RESERVATIONS_CHANGED_EVENT,
   ORDERS_CHANGED_EVENT,
+  cardReservationBulkRequestSchema,
   cardReservationPickRequestSchema,
+  type CardReservationBulkResult,
   type CardReservationListView,
   type CardReservationsChangedEvent,
   type CollectedCardReservations,
@@ -23,6 +25,7 @@ import {
   REOPEN_COLLECTION_GONE_MESSAGE,
 } from "../../lib/constants/business";
 import {
+  CARD_RESERVATION_BULK_INVALID_MESSAGE,
   CARD_RESERVATION_CARD_GONE_MESSAGE,
   CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE,
   CARD_RESERVATION_INVALID_VIEW_MESSAGE,
@@ -34,10 +37,11 @@ import {
 } from "../../lib/constants/card-reservations";
 import type {
   CardReservationSelection,
-  CollectCardReservationsResult,
+  CollectedCardReservationsResult,
 } from "../../lib/interfaces/card-reservations";
 import { afterTransactionCommit } from "../../db/after-commit";
 import { isBusinessWorkflowEnabled } from "../../lib/business-workflow-flag";
+import { runCardReservationBulkAction } from "../../lib/card-reservation-bulk";
 import { reopenCardReservations } from "../../lib/card-reservation-reopen";
 import { announceRestoredCards } from "../../lib/removed-cards";
 import { deleteScanImages } from "../../lib/scan-images";
@@ -80,12 +84,24 @@ async function releaseSelected(c: Context<AppEnv>) {
   return response;
 }
 
+function announceCollectedCards(orgId: string, results: CollectedCardReservationsResult[]) {
+  deleteScanImages(results.flatMap((result) => result.imageKeys));
+  const scanIdsByCollection = new Map<string, string[]>();
+  for (const card of results.flatMap((result) => result.removedCards)) {
+    const scanIds = scanIdsByCollection.get(card.collectionGuid) ?? [];
+    scanIds.push(card.scanId);
+    scanIdsByCollection.set(card.collectionGuid, scanIds);
+  }
+  for (const [collectionGuid, scanIds] of scanIdsByCollection) {
+    emitToSession(orgId, collectionGuid, "cards_removed", { scanIds });
+    emitToOrg(orgId, "collections_changed", { guid: collectionGuid });
+  }
+}
+
 async function collectSelected(c: Context<AppEnv>) {
   const orgId = c.get("orgId");
   const selection = reservationSelection(c);
-  const outcome: { collected: Extract<CollectCardReservationsResult, { status: "collected" }> | null } = {
-    collected: null,
-  };
+  const outcome: { collected: CollectedCardReservationsResult | null } = { collected: null };
   const response = await businessQuery(c, async (tx, access, audit) => {
     if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
     if (!selection) return notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE);
@@ -106,17 +122,7 @@ async function collectSelected(c: Context<AppEnv>) {
   });
   const { collected } = outcome;
   if (!collected || response.status !== 200) return response;
-  deleteScanImages(collected.imageKeys);
-  const scanIdsByCollection = new Map<string, string[]>();
-  for (const card of collected.removedCards) {
-    const scanIds = scanIdsByCollection.get(card.collectionGuid) ?? [];
-    scanIds.push(card.scanId);
-    scanIdsByCollection.set(card.collectionGuid, scanIds);
-  }
-  for (const [collectionGuid, scanIds] of scanIdsByCollection) {
-    emitToSession(orgId, collectionGuid, "cards_removed", { scanIds });
-    emitToOrg(orgId, "collections_changed", { guid: collectionGuid });
-  }
+  announceCollectedCards(orgId, [collected]);
   emitToOrg(orgId, CARD_RESERVATIONS_CHANGED_EVENT, { createdReservation: null });
   return response;
 }
@@ -181,6 +187,39 @@ export const reservationsRoute = new Hono<AppEnv>()
         success: true,
         data: isGuestModerationOn ? reservations : withoutGuestBlockedField(reservations),
       };
+    });
+  })
+  .post("/reservations/bulk", requireAuth, requireOrg, async (c) => {
+    if (!(await isBusinessWorkflowEnabled(c))) {
+      return c.json(notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE));
+    }
+    const parsed = cardReservationBulkRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return c.json({ success: false, message: CARD_RESERVATION_BULK_INVALID_MESSAGE }, 400);
+    }
+    const requestGuids = [...new Set(parsed.data.requestGuids)];
+    return businessQuery(c, async (tx, access, audit) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      const orgId = c.get("orgId");
+      const { updatedCount, collected, restoredCards } = await runCardReservationBulkAction(tx, audit, {
+        action: parsed.data.action,
+        orgId,
+        userId: c.get("userId"),
+        requestGuids,
+      });
+      if (updatedCount > 0) {
+        announceRestoredCards(tx, orgId, restoredCards);
+        afterTransactionCommit(tx, () => {
+          announceCollectedCards(orgId, collected);
+          emitToOrg(orgId, CARD_RESERVATIONS_CHANGED_EVENT, { createdReservation: null });
+        });
+      }
+      const data: CardReservationBulkResult = {
+        updatedCount,
+        skippedCount: requestGuids.length - updatedCount,
+      };
+      return { success: true, data };
     });
   })
   .post("/reservations/requests/:requestGuid/block-guest", requireAuth, requireOrg, (c) =>

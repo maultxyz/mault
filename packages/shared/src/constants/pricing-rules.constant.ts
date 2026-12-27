@@ -47,6 +47,7 @@ export const FALLBACK_PRICING_RULE_NAME = "Everything else";
 
 export const EMPTY_PRICING_RULE_MATCH: PricingRuleMatch = {
   gameKeys: [],
+  collectionGuids: [],
   setCodes: [],
   rarities: [],
   finish: "any",

@@ -2227,6 +2227,13 @@
       "when": 1798300769817,
       "tag": "0317_api_create_collection",
       "breakpoints": true
+    },
+    {
+      "idx": 318,
+      "version": "7",
+      "when": 1798329455129,
+      "tag": "0318_collection_rule_repricing",
+      "breakpoints": true
     }
   ]
 }

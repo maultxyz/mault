@@ -24,14 +24,14 @@ import {
   useBusinessAction,
 } from "@/features/business/api/use-business";
 import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-stages";
-import { BuyNewCollectionFields } from "@/features/business/components/buy-new-collection-fields";
+import { IntakeCollectionSelect } from "@/features/business/components/intake-collection-select";
 import {
   readBuyStartMemory,
   writeBuyStartMemory,
 } from "@/features/business/lib/buy-start-memory";
-import { billingKeys } from "@/features/billing/api/billing";
-import { collectionsQueryOptions } from "@/features/collections/api/collections";
+import { intakeCollectionPrefill } from "@/features/business/lib/intake-collection-prefill";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
 import {
   BUY_NO_STORAGE_LOCATION_OPTION,
@@ -42,19 +42,17 @@ import type { BuyStartDialogProps } from "@/lib/interfaces/business";
 import {
   BUY_SOURCE_TYPES,
   buyStartSchema,
-  INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
   type BuyStartFormValues,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useOnOpen } from "@/hooks/use-on-open";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PrivateLockIcon } from "@/components/private-lock-icon";
-import { PrivateName } from "@/components/private-name";
 
 export function BuyStartDialog({
   open,
@@ -72,16 +70,21 @@ export function BuyStartDialog({
     enabled: !!orgId && open,
   });
   const run = useBusinessAction();
-  const queryClient = useQueryClient();
   const canCreateCollection = useBusinessWorkflowEnabled();
+  const [isAddingCollection, setIsAddingCollection] = useState(false);
   const form = useForm<BuyStartFormValues>({
     resolver: zodResolver(buyStartSchema),
     defaultValues: BUY_START_DEFAULT_VALUES,
     mode: "onChange",
   });
   const sourceType = useWatch({ control: form.control, name: "sourceType" });
-  const chosenCollection = useWatch({ control: form.control, name: "collectionGuid" });
-  const createsCollection = chosenCollection === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
+
+  const customerName = useWatch({ control: form.control, name: "name" });
+  const chosenCollectionGuid = useWatch({ control: form.control, name: "collectionGuid" });
+  const newCollectionPrefill = intakeCollectionPrefill(
+    collections.find((collection) => collection.guid === chosenCollectionGuid),
+    customerName.trim(),
+  );
 
   const memory = open ? readBuyStartMemory(orgId) : null;
   const hasCollection = (guid: string | undefined) =>
@@ -90,13 +93,12 @@ export function BuyStartDialog({
     [defaultCollectionGuid, memory?.collectionGuid].find(hasCollection) ??
     activeCollection?.guid ??
     collections[0]?.guid ??
-    (canCreateCollection ? INTAKE_TRANSFER_NEW_COLLECTION_OPTION : "");
+    "";
 
   useOnOpen(open, () =>
     form.reset({
       ...BUY_START_DEFAULT_VALUES,
       collectionGuid: initialCollectionGuid,
-      newCollectionGameGuid: activeCollection?.game?.guid ?? "",
       storageLocationGuid: memory?.storageLocationGuid ?? "",
     }),
   );
@@ -120,15 +122,7 @@ export function BuyStartDialog({
       () =>
         createIntakeLot({
           sourceType: values.sourceType,
-          ...(createsCollection
-            ? {
-                newCollection: {
-                  name: values.newCollectionName || null,
-                  gameGuid: values.newCollectionGameGuid,
-                  lang: values.newCollectionLang,
-                },
-              }
-            : { collectionGuid: values.collectionGuid }),
+          collectionGuid: values.collectionGuid,
           destinationStorageLocationGuid: values.storageLocationGuid || null,
           customerName: values.name,
           customerContact: isCustomer ? values.contact || null : null,
@@ -139,12 +133,8 @@ export function BuyStartDialog({
     );
     if (!result?.data) return;
     const collectionGuid = result.data.collectionGuid ?? values.collectionGuid;
-    if (createsCollection) {
-      void queryClient.invalidateQueries({ queryKey: billingKeys.root() });
-      await queryClient.invalidateQueries({ queryKey: collectionsQueryOptions.queryKey });
-    }
     writeBuyStartMemory(orgId, {
-      collectionGuid: createsCollection ? (memory?.collectionGuid ?? "") : collectionGuid,
+      collectionGuid,
       storageLocationGuid: values.storageLocationGuid,
     });
     onOpenChange(false);
@@ -226,42 +216,19 @@ export function BuyStartDialog({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid || undefined}>
                 <FieldLabel htmlFor="buy-collection">{t("intake.collection")}</FieldLabel>
-                <Select value={field.value} onValueChange={(value) => field.onChange(value ?? "")}>
-                  <SelectTrigger id="buy-collection" aria-invalid={fieldState.invalid}>
-                    <SelectValue>
-                      {createsCollection ? (
-                        t("transfer.newCollection")
-                      ) : (
-                        <PrivateName
-                          name={
-                            collections.find((collection) => collection.guid === field.value)?.name ??
-                            t("intake.chooseCollection")
-                          }
-                          isPrivate={collections.find((collection) => collection.guid === field.value)?.isPrivate}
-                        />
-                      )}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {collections.map((collection) => (
-                      <SelectItem key={collection.guid} value={collection.guid}>
-                        {collection.name}
-                        <PrivateLockIcon isPrivate={collection.isPrivate} />
-                      </SelectItem>
-                    ))}
-                    {canCreateCollection && (
-                      <SelectItem value={INTAKE_TRANSFER_NEW_COLLECTION_OPTION}>
-                        {t("transfer.newCollection")}
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
+                <IntakeCollectionSelect
+                  id="buy-collection"
+                  collections={collections}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onAddCollection={canCreateCollection ? () => setIsAddingCollection(true) : undefined}
+                  isInvalid={fieldState.invalid}
+                />
                 <FieldDescription>{t("intake.collectionHint")}</FieldDescription>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
           />
-          {createsCollection && <BuyNewCollectionFields form={form} />}
           <Controller
             name="storageLocationGuid"
             control={form.control}
@@ -324,6 +291,16 @@ export function BuyStartDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+      <CreateCollectionDialog
+        open={isAddingCollection}
+        onOpenChange={setIsAddingCollection}
+        prefill={newCollectionPrefill}
+        offersAllGames={false}
+        activatesCreated={false}
+        onCreated={(collection) =>
+          form.setValue("collectionGuid", collection.guid, { shouldValidate: true })
+        }
+      />
     </Dialog>
   );
 }

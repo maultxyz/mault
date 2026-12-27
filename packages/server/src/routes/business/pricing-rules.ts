@@ -1,4 +1,5 @@
 import {
+  EMPTY_PRICING_RULE_MATCH,
   FALLBACK_PRICING_RULE_ID,
   mergeSellPriceConfigUpdate,
   PRICING_RULES_MAX,
@@ -46,24 +47,28 @@ async function saveRules(
 export const pricingRulesRoute = new Hono<AppEnv>()
   .put("/pricing-rules/:ruleId", requireAuth, requireOrg, async (c) => {
     const ruleId = c.req.param("ruleId");
-    const parsed = pricingRuleSchema.safeParse(
-      withPricingRuleMatchDefaults(await c.req.json().catch(() => null)),
-    );
+    const body: unknown = await c.req.json().catch(() => null);
+    const parsed = pricingRuleSchema.safeParse(withPricingRuleMatchDefaults(body));
     if (!UUID_PATTERN.test(ruleId) || !parsed.success || parsed.data.id !== ruleId) {
       return c.json({ success: false, message: "Invalid pricing rule." }, 400);
     }
-    const allowsLanguages = isFeatureEnabled("pricingRuleLanguages", {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
+    const viewer = { orgId: c.get("orgId"), isStaff: await isPlatformStaff(c.get("userId")) };
+    const allowsLanguages = isFeatureEnabled("pricingRuleLanguages", viewer);
+    const allowsCollections = isFeatureEnabled("pricingByCollection", viewer);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       return saveRules(tx, audit, c, ({ rules }) => {
-        const storedLanguages = rules.find((entry) => entry.id === ruleId)?.match.languages ?? [];
-        const rule = allowsLanguages
-          ? parsed.data
-          : { ...parsed.data, match: { ...parsed.data.match, languages: storedLanguages } };
+        const stored = rules.find((entry) => entry.id === ruleId)?.match ?? EMPTY_PRICING_RULE_MATCH;
+        const sent = pricingRuleSchema.parse(withPricingRuleMatchDefaults(body, stored));
+        const rule = {
+          ...sent,
+          match: {
+            ...sent.match,
+            languages: allowsLanguages ? sent.match.languages : stored.languages,
+            collectionGuids: allowsCollections ? sent.match.collectionGuids : stored.collectionGuids,
+          },
+        };
         if (ruleId === FALLBACK_PRICING_RULE_ID) return { fallbackRule: rule };
         const index = rules.findIndex((entry) => entry.id === ruleId);
         if (index >= 0) return { rules: rules.map((entry, i) => (i === index ? rule : entry)) };

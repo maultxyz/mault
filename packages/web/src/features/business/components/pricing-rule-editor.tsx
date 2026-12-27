@@ -166,7 +166,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
         onSubmit={form.handleSubmit(submit)}
         className="mx-auto grid w-full max-w-5xl gap-4 p-4 md:grid-cols-12 md:px-3"
       >
-        <div className="flex flex-col gap-4 md:col-span-8">
+        <div className="flex min-w-0 flex-col gap-4 md:col-span-8">
           {hasErrors && (
             <div role="alert">
               <Callout variant="error">{t("pricingRules.editor.fixErrors")}</Callout>
@@ -253,7 +253,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
           <PricingRulePriceStep control={control} currency={currency} stepNumber={isFallback ? 1 : 2} />
           <PricingRuleLimitsStep control={control} currency={currency} stepNumber={isFallback ? 2 : 3} />
         </div>
-        <div className="md:col-span-4">
+        <div className="min-w-0 md:col-span-4">
           <PricingRuleSummaryCard rule={previewRule} className="md:sticky md:top-24" />
         </div>
         {isMobile && !isNew && !isFallback && (

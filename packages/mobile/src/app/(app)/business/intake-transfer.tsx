@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
   intakeTransferSchema,
   type IntakeTransferFormValues,
 } from "@magic-vault/shared";
@@ -18,13 +17,13 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { QueryErrorState } from "@/components/ui/query-error-state";
-import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { TextField } from "@/components/ui/text-field";
 import { intakeLotQueryOptions, transferIntakeLot } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
+import { IntakeCollectionField } from "@/features/business/components/intake-collection-field";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { listenForCreatedCollection } from "@/features/collections/lib/created-collection-listener";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
@@ -59,10 +58,9 @@ export default function TransferIntakeLotScreen() {
   );
   const form = useForm<IntakeTransferFormValues>({
     resolver: zodResolver(intakeTransferSchema),
-    defaultValues: { targetCollectionGuid: INTAKE_TRANSFER_NEW_COLLECTION_OPTION, newCollectionName: "", deleteSource: true },
+    defaultValues: { targetCollectionGuid: "", deleteSource: true },
   });
   const target = form.watch("targetCollectionGuid");
-  const isNew = target === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
 
   const loadedLotGuid = useRef<string | null>(null);
 
@@ -70,8 +68,7 @@ export default function TransferIntakeLotScreen() {
     if (!lot || !hasLoadedCollections || loadedLotGuid.current === lot.guid) return;
     loadedLotGuid.current = lot.guid;
     form.reset({
-      targetCollectionGuid: targets[0]?.guid ?? INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
-      newCollectionName: "",
+      targetCollectionGuid: targets[0]?.guid ?? "",
       deleteSource: lot.ownsCollection,
     });
   }, [lot, targets, hasLoadedCollections, form]);
@@ -79,11 +76,10 @@ export default function TransferIntakeLotScreen() {
   const transfer = useMutation({
     mutationFn: (values: IntakeTransferFormValues) =>
       transferIntakeLot(guid, {
-        targetCollectionGuid: isNew ? null : values.targetCollectionGuid,
-        newCollectionName: isNew ? values.newCollectionName : null,
+        targetCollectionGuid: values.targetCollectionGuid,
         deleteSource: values.deleteSource,
       }),
-    onSuccess: (result, values) => {
+    onSuccess: (result) => {
       if (isOpenIntake) setScanTargetGuid(result.collectionGuid);
       router.back();
       announce(
@@ -91,9 +87,7 @@ export default function TransferIntakeLotScreen() {
           ? t("bulkJobs.started")
           : isOpenIntake
             ? t("business.transfer.change.done", {
-                name: isNew
-                  ? values.newCollectionName
-                  : (targets.find(({ guid: targetGuid }) => targetGuid === result.collectionGuid)?.name ?? ""),
+                name: targets.find(({ guid: targetGuid }) => targetGuid === result.collectionGuid)?.name ?? "",
               })
             : t("business.transfer.moved", { count: result.moved }),
         "success",
@@ -101,6 +95,21 @@ export default function TransferIntakeLotScreen() {
     },
     onSettled: () => void refresh(),
   });
+  const addCollection = () => {
+    const source = collections.find((collection) => collection.guid === lot?.collectionGuid);
+    listenForCreatedCollection((createdGuid) =>
+      form.setValue("targetCollectionGuid", createdGuid, { shouldValidate: true }),
+    );
+    router.push({
+      pathname: "/collection-new",
+      params: {
+        forIntake: "1",
+        initialGameGuid: source?.game?.guid,
+        initialLang: source?.lang,
+        locksGame: !canChooseOtherGame && source?.game ? "1" : undefined,
+      },
+    });
+  };
   const submit = form.handleSubmit((values) => transfer.mutate(values));
 
   return (
@@ -157,32 +166,22 @@ export default function TransferIntakeLotScreen() {
             error={transfer.error}
           />
         ) : null}
-        <SelectField
+        <IntakeCollectionField
           label={t("business.transfer.target")}
-          value={isNew ? t("business.transfer.newCollection") : (targets.find((collection) => collection.guid === target)?.name ?? null)}
-          placeholder={t("business.intake.collectionPlaceholder")}
+          value={targets.find((collection) => collection.guid === target)?.name ?? null}
+          disabled={targets.length === 0}
           onPress={() => setTargetSheetOpen(true)}
+          onAddCollection={addCollection}
         />
+        {form.formState.errors.targetCollectionGuid ? (
+          <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
+            {translateFormErrorMessage(t, form.formState.errors.targetCollectionGuid.message)}
+          </AppText>
+        ) : null}
         {targets.length === 0 ? (
           <AppText size="xs" tone="secondary">
             {t("business.transfer.noTargets")}
           </AppText>
-        ) : null}
-        {isNew ? (
-          <Controller
-            control={form.control}
-            name="newCollectionName"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={t("business.transfer.newName")}
-                placeholder={t("business.transfer.newNamePlaceholder")}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
-              />
-            )}
-          />
         ) : null}
         {isOpenIntake ? (
           lot.ownsCollection ? (
@@ -210,10 +209,11 @@ export default function TransferIntakeLotScreen() {
       <OptionSheet
         visible={targetSheetOpen}
         title={t("business.transfer.target")}
-        options={[
-          ...targets.map((collection) => ({ value: collection.guid, label: collection.name, titleIcon: privateTitleIcon(collection, t) })),
-          { value: INTAKE_TRANSFER_NEW_COLLECTION_OPTION, label: t("business.transfer.newCollection") },
-        ]}
+        options={targets.map((collection) => ({
+          value: collection.guid,
+          label: collection.name,
+          titleIcon: privateTitleIcon(collection, t),
+        }))}
         selected={[target]}
         onSelect={(value) => {
           setTargetSheetOpen(false);

@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { RepriceDialog } from "@/features/business/components/reprice-dialog";
-import { REPRICE_ALL_INVENTORY_SCOPE } from "@/lib/constants/business";
 import type { PricingRepriceButtonProps } from "@/lib/interfaces/business";
 import { IconWand } from "@tabler/icons-react";
 import { useState } from "react";
@@ -19,7 +18,7 @@ export function PricingRepriceButton({ isDirty, isLoading = false }: PricingRepr
         <IconWand />
         {isDirty ? t("pricingWorkspace.saveToReprice") : t("pricingRules.reprice")}
       </Button>
-      <RepriceDialog open={isOpen} onOpenChange={setIsOpen} scope={REPRICE_ALL_INVENTORY_SCOPE} />
+      <RepriceDialog open={isOpen} onOpenChange={setIsOpen} />
     </>
   );
 }

@@ -152,7 +152,7 @@ export async function loadRepricePage(
   const sourcePriceDaysAgo = (days: number) =>
     trendDays.has(days) ? cardSourcePriceDaysAgoSql(pricing, historyCard, days) : sql`NULL`;
   const result = await runner.execute(sql`
-    SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
+    SELECT cc.id, cc.guid, c.guid::text AS collection_guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
       cc.card_collector_number, cc.is_foil, cc.foil_type, cc.stamp, cc.condition,
       lower(COALESCE(cc.language, cc.card_lang, c.lang)) AS copy_language,
       cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
@@ -286,6 +286,7 @@ export function repriceInputsFromRow(
   const currentSourcePrice = toNumberOrNull(row.current_source_price);
   return {
     gameKey: row.game_key,
+    collectionGuid: row.collection_guid ?? null,
     setCode: row.card_set,
     rarity: row.card_rarity,
     isFoil,

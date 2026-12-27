@@ -23,6 +23,9 @@ import { ReservationsView } from "@/features/business/components/reservations-vi
 import { SalesView } from "@/features/business/components/sales-view";
 import { ShopCatalogsView } from "@/features/business/components/shop-catalogs-view";
 import { StaffReport } from "@/features/business/components/staff-report";
+import { ReservationSelectionBar } from "@/features/business/components/reservation-selection-bar";
+import { useReservationSelection } from "@/features/business/lib/use-reservation-selection";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
 import { usePickSelection } from "@/features/business/lib/use-pick-selection";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -78,12 +81,17 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const pickSelection = usePickSelection();
   const isSelectingPicks = isPicks && pickSelection.isSelecting;
+  const reservationSelection = useReservationSelection();
+  const canSelectReservations = useBusinessWorkflowEnabled() && isSellingToolsEnabled && canCreatePick;
+  const isReservations = view === BUSINESS_RESERVATIONS_VIEW;
+  const isSelectingReservations = isReservations && reservationSelection.isSelecting;
   const openView = (nextView: BusinessView | BusinessStageView) => {
     if (nextView === BUSINESS_PRICING_VIEW) {
       router.push(BUSINESS_PRICING_PATH);
       return;
     }
     pickSelection.stop();
+    reservationSelection.stop();
     router.setParams({ view: nextView, [BUSINESS_PICK_STATUS_PARAM]: "", [SALES_REPORT_BUY_PARAM]: "" });
   };
   const openReadyPicks = () =>
@@ -102,6 +110,15 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
               icon={isSelectingPicks ? "close" : "checkAll"}
               accessibilityLabel={isSelectingPicks ? t("business.picks.bulk.stop") : t("business.picks.bulk.select")}
               onPress={() => (isSelectingPicks ? pickSelection.stop() : pickSelection.start())}
+            />
+          ) : null}
+          {isReservations && canSelectReservations ? (
+            <IconButton
+              icon={isSelectingReservations ? "close" : "checkAll"}
+              accessibilityLabel={t(
+                isSelectingReservations ? "business.reservations.bulk.stop" : "business.reservations.bulk.select",
+              )}
+              onPress={() => (isSelectingReservations ? reservationSelection.stop() : reservationSelection.start())}
             />
           ) : null}
           {showsCreateAction ? (
@@ -128,6 +145,8 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
       footer={
         isSelectingPicks ? (
           <PickSelectionBar selection={pickSelection} canAct={!!access.data?.canFulfilOrders} />
+        ) : isSelectingReservations ? (
+          <ReservationSelectionBar selection={reservationSelection} canAct={canCreatePick} />
         ) : undefined
       }
       header={header}
@@ -141,10 +160,11 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
         <ListingsView onOpenIntakes={() => openView(BUSINESS_INTAKE_VIEW)} />
       ) : view === BUSINESS_CATALOGS_VIEW ? (
         <ShopCatalogsView />
-      ) : view === BUSINESS_RESERVATIONS_VIEW ? (
+      ) : isReservations ? (
         <ReservationsView
           canAct={canCreatePick}
           onOpenCatalogs={access.data?.canManageSettings ? () => openView(BUSINESS_CATALOGS_VIEW) : undefined}
+          selection={canSelectReservations ? reservationSelection : undefined}
         />
       ) : view === BUSINESS_SALES_VIEW ? (
         <SalesView

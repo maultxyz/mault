@@ -281,8 +281,8 @@
         "content": "Customers can reserve cards from your shop catalog. You hold the cards for them until they pick them up."
       },
       "lists": {
-        "title": "Open and history",
-        "content": "Open shows the reservations you still need to handle. History shows the ones that are done."
+        "title": "Find a reservation",
+        "content": "Search by customer or choose a status. Open shows what you still need to handle. Closed shows the ones that are done."
       },
       "stages": {
         "title": "Where each request is",

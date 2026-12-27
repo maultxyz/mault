@@ -180,7 +180,13 @@ describe("pricing workspace", () => {
     apiGet.mockImplementation((path: string) =>
       Promise.resolve({
         success: true,
-        data: path.includes("/summary") ? { ruleCounts: [{ ruleId: RULE_A, count: 212 }] } : { cards: [EXAMPLE] },
+        data: path.includes("/summary")
+          ? { ruleCounts: [{ ruleId: RULE_A, count: 212 }] }
+          : path.startsWith("/api/collections")
+            ? [{ guid: EXAMPLE.collectionGuid, name: "Showcase", game: { key: "mtg", name: "Magic" } }]
+            : path.startsWith("/api/games")
+              ? []
+              : { cards: [EXAMPLE] },
       }),
     );
     apiPost.mockImplementation((_path: string, body: PricingPipelineRequest) =>
@@ -274,6 +280,13 @@ describe("pricing workspace", () => {
     fireEvent.click(within(rail()).getByRole("link", { name: /Cheap cards/ }));
     expect(await screen.findByRole("heading", { name: "Cheap cards" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "pricingWorkspace.next.openListings" })).not.toBeInTheDocument();
+  });
+
+  it("limits a rule to the collections that are ticked", async () => {
+    renderWorkspace(`?rule=${RULE_A}`);
+    fireEvent.click(await screen.findByRole("button", { name: "pricingRules.editor.cards.some" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Showcase" }));
+    await waitFor(() => expect(latestRules[0].match.collectionGuids).toEqual([EXAMPLE.collectionGuid]));
   });
 
   it("shows the price a card gets on a marketplace with its own adjustment", async () => {

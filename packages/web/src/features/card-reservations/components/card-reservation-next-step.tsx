@@ -5,7 +5,7 @@ import { picksPath, salesPath } from "@/lib/constants/business";
 import { CARD_RESERVATION_NEXT_STEP_ICONS } from "@/lib/constants/card-reservations";
 import type { CardReservationNextStepProps } from "@/lib/interfaces/card-reservations";
 import { cardReservationGroupStage, reopenableReservationsOf } from "@magic-vault/shared";
-import { IconCircleCheck, IconRotateClockwise, IconTruckDelivery } from "@tabler/icons-react";
+import { IconBan, IconCircleCheck, IconRotateClockwise, IconTruckDelivery } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -52,7 +52,16 @@ export function CardReservationNextStep({
   );
 
   if (!group.reservations.some((reservation) => reservation.status === "collected")) {
-    if (!canReopen) return null;
+    if (!canReopen) {
+      if (!onReopen || group.reservations.some(({ canReopen }) => canReopen === undefined)) return null;
+      return (
+        <BusinessNextStep
+          icon={IconBan}
+          title={t("reservations.nextStep.closed.title")}
+          description={t("reservations.reopen.notPossible")}
+        />
+      );
+    }
     return (
       <BusinessNextStep
         icon={IconRotateClockwise}

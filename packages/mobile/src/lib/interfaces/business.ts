@@ -11,7 +11,6 @@ import type {
   PickImportFormValues,
   PickSortGroup,
   StaffReport,
-  BuyStartFormValues,
   ListedCard,
 } from "@magic-vault/shared";
 import type { PICK_WALK_VIEWS, SALES_CUSTOM_RANGE } from "@/lib/constants/business";
@@ -29,7 +28,7 @@ import type {
   MarketplaceStatus,
 } from "@magic-vault/shared";
 import type { ReactNode } from "react";
-import type { Control, FieldPath, UseFormReturn } from "react-hook-form";
+import type { Control, FieldPath } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
 import type {
   AutoRepriceRun,
@@ -100,10 +99,6 @@ export interface BusinessStageSwitcherProps {
 
 export interface BusinessHubPageProps {
   header: ReactNode;
-}
-
-export interface BuyNewCollectionFieldsProps {
-  form: UseFormReturn<BuyStartFormValues>;
 }
 
 export interface BusinessNextStepsProps {
@@ -264,6 +259,7 @@ export interface BusinessListViewProps {
 
 export interface ReservationsViewProps extends BusinessListViewProps {
   onOpenCatalogs?: () => void;
+  selection?: ReservationSelection;
 }
 
 export interface PickImportColumns {
@@ -345,6 +341,27 @@ export interface PickSelection {
   toggle: (order: FulfilmentOrder) => void;
 }
 
+export interface CardReservationGroups {
+  groups: CardReservationRequestGroup[];
+  isPending: boolean;
+  isError: boolean;
+  isRefetching: boolean;
+  refetch: () => void;
+}
+
+export interface ReservationSelection {
+  isSelecting: boolean;
+  groups: CardReservationRequestGroup[];
+  start: (group?: CardReservationRequestGroup) => void;
+  stop: () => void;
+  toggle: (group: CardReservationRequestGroup) => void;
+}
+
+export interface ReservationSelectionBarProps {
+  selection: ReservationSelection;
+  canAct: boolean;
+}
+
 export type PickWalkView = (typeof PICK_WALK_VIEWS)[number];
 
 export interface PickSortGroupsProps {
@@ -392,12 +409,14 @@ export interface CardReservationGroupActions {
 export interface CardReservationGroupProps {
   group: CardReservationRequestGroup;
   actions?: CardReservationGroupActions;
+  selection?: ReservationSelection;
 }
 
 export interface CardReservationRequestSectionProps {
   title: string;
   groups: CardReservationRequestGroup[];
   actions?: CardReservationGroupActions;
+  selection?: ReservationSelection;
 }
 
 export interface CardReservationCardActionsTarget {
@@ -581,6 +600,14 @@ export interface PricingRuleNumberFieldProps {
 export interface LabelledControlProps {
   label: string;
   children: ReactNode;
+}
+
+export interface IntakeCollectionFieldProps {
+  label: string;
+  value: string | null;
+  disabled: boolean;
+  onPress: () => void;
+  onAddCollection?: () => void;
 }
 
 export interface OptionPickerFieldProps {

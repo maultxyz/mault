@@ -1207,6 +1207,10 @@
         "name": "Langues des cartes reçues",
         "description": "En enregistrant un échange en personne, les propriétaires choisissent la langue de chaque carte reçue, et l'impression dans cette langue est enregistrée (ordinateur, web mobile et app Expo)."
       },
+      "pricingByCollection": {
+        "name": "Prix par collection",
+        "description": "Les règles de prix peuvent se limiter à certaines collections, et le recalcul peut porter sur une seule collection au lieu de tout l'inventaire (web pour ordinateur, web mobile et application). Une carte déplacée vers ou depuis une collection citée par une règle reçoit un nouveau prix."
+      },
       "pricingRuleLanguages": {
         "name": "Langues des règles de prix",
         "description": "Les règles de prix peuvent cibler les cartes par langue, selon la langue de chaque exemplaire (éditeur de règles sur le web pour ordinateur)."
@@ -1609,7 +1613,7 @@
       },
       "businessWorkflow": {
         "name": "Parcours d'achat et de vente",
-        "description": "Ajoute la page Mise en vente, qui montre ce qui est prêt, en vente ou à retirer sur chaque place de marché, ainsi que les chiffres supplémentaires de l'aperçu Achats et ventes et le nombre de cartes en attente à chaque étape. Permet aussi de rouvrir les entrées de stock annulées et les prélèvements et réservations clôturés, de changer la collection d'une entrée ouverte, de voir toutes les cartes en vente au même endroit et de télécharger des fichiers de mise à jour des prix."
+        "description": "Ajoute la page Mise en vente, qui montre ce qui est prêt, en vente ou à retirer sur chaque place de marché, ainsi que les chiffres supplémentaires de l'aperçu Achats et ventes et le nombre de cartes en attente à chaque étape. Permet aussi de rouvrir les entrées de stock annulées et les prélèvements et réservations clôturés, de traiter plusieurs réservations à la fois, de changer la collection d'une entrée ouverte, de voir toutes les cartes en vente au même endroit et de télécharger des fichiers de mise à jour des prix."
       }
     }
   },

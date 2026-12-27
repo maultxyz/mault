@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import type { Transaction } from "../src/db";
 import * as schema from "../src/db/schema";
 import { createAuditRecorder } from "../src/lib/audit/audit-log";
+import { runCardReservationBulkAction } from "../src/lib/card-reservation-bulk";
 import { reopenCardReservations } from "../src/lib/card-reservation-reopen";
 import { deleteSoldCards, soldCardSaleValues } from "../src/lib/card-sales";
 import {
@@ -322,6 +323,25 @@ test("a reservation can't be reopened while its card is on an open pick or gone"
   assert.equal((await reopenRequest(onPick.requestGuid)).status, "cards-unavailable");
   const gone = await addReservation(9999, { status: "unavailable" });
   assert.equal((await reopenRequest(gone.requestGuid)).status, "cards-unavailable");
+});
+
+const bulkReservations = (action: "release" | "reopen", requestGuids: string[]) =>
+  runCardReservationBulkAction(tx, audit(), { action, orgId: ORG, userId: "user-1", requestGuids });
+const OPEN_HOLD = { status: "ready", closedAt: null, holdExpiresAt: new Date(Date.now() + 86_400_000) };
+
+test("a bulk action changes the requests it can and leaves the rest, one organization at a time", async () => {
+  const first = await addReservation((await addCard("Bolt")).id, OPEN_HOLD);
+  const second = await addReservation((await addCard("Growth")).id, OPEN_HOLD);
+  const closed = await addReservation((await addCard("Ritual")).id);
+  const elsewhere = await addReservation((await addCard("Recall")).id, { ...OPEN_HOLD, orgId: "org-b" });
+  const requestGuids = [first, second, closed, elsewhere].map(({ requestGuid }) => requestGuid);
+
+  assert.equal((await bulkReservations("release", requestGuids)).updatedCount, 2);
+  assert.equal((await reservationById(first.id)).status, "released");
+  assert.equal((await reservationById(elsewhere.id)).status, "ready");
+
+  assert.equal((await bulkReservations("reopen", requestGuids)).updatedCount, 3);
+  assert.equal((await reservationById(closed.id)).status, "ready");
 });
 
 test("reopening a reservation pick takes its held cards back, never other copies", async () => {

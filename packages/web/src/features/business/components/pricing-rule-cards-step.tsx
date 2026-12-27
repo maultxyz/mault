@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CommaListInput } from "@/features/business/components/comma-list-input";
+import { SourceChecklist } from "@/features/business/components/source-checklist";
+import { usePricedCollectionOptions } from "@/features/business/api/use-priced-collection-options";
 import {
   PricingRuleNumberField,
   PricingRuleStep,
@@ -39,6 +41,12 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
   const id = useId();
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const canMatchLanguages = useFeatureFlag("pricingRuleLanguages");
+  const gameKey = useWatch({ control, name: "gameKey" });
+  const collectionGuids = useWatch({ control, name: "collectionGuids" });
+  const { isEnabled: canMatchCollections, options: collectionOptions } = usePricedCollectionOptions(
+    gameKey,
+    collectionGuids,
+  );
   const coversAllCards = useWatch({ control, name: "coversAllCards" });
   const minListingCount = useWatch({ control, name: "minListingCount" });
   const maxListingCount = useWatch({ control, name: "maxListingCount" });
@@ -191,6 +199,24 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
               )}
             />
           </div>
+          {canMatchCollections && (
+            <Controller
+              control={control}
+              name="collectionGuids"
+              render={({ field }) => (
+                <div className="w-full max-w-md">
+                  <SourceChecklist
+                    idPrefix={`${id}-collection`}
+                    label={t("pricingRules.editor.cards.collections")}
+                    hint={t("pricingRules.editor.cards.collectionsHint")}
+                    options={collectionOptions}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                </div>
+              )}
+            />
+          )}
           <div className="flex flex-wrap gap-4">
             <PricingRuleNumberField
               control={control}

@@ -30,14 +30,6 @@ export interface ShopCatalogLinkDialogProps {
   onResetLink: (catalog: ShopCatalog) => void;
 }
 
-export interface ShopCatalogSourceChecklistProps {
-  idPrefix: string;
-  label: string;
-  options: { guid: string; name: string }[];
-  value: string[];
-  onChange: (value: string[]) => void;
-}
-
 export interface ShopPhotoSettingsProps {
   photoUrl: string | null;
   canEdit: boolean;

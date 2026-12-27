@@ -281,8 +281,8 @@
         "content": "Kunden können Karten aus deinem Shop-Katalog reservieren. Du hältst die Karten für sie zurück, bis sie sie abholen."
       },
       "lists": {
-        "title": "Offen und Verlauf",
-        "content": "Offen zeigt die Reservierungen, um die du dich noch kümmern musst. Verlauf zeigt die erledigten."
+        "title": "Eine Reservierung finden",
+        "content": "Such nach Kunden oder wähle einen Status. Offen zeigt, worum du dich noch kümmern musst. Geschlossen zeigt die erledigten."
       },
       "stages": {
         "title": "Wo jede Anfrage steht",

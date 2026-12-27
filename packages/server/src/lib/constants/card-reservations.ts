@@ -11,6 +11,7 @@ export const CARD_RESERVATION_NOT_FOUND_MESSAGE = "This reservation is no longer
 export const CARD_RESERVATION_NOT_HOLDER_MESSAGE = "Only the reservation that is first in line can be picked up.";
 export const CARD_RESERVATION_CARD_GONE_MESSAGE = "This card is no longer in your inventory.";
 export const CARD_RESERVATION_INVALID_VIEW_MESSAGE = "Invalid reservation list.";
+export const CARD_RESERVATION_BULK_INVALID_MESSAGE = "Invalid bulk reservation request.";
 export const CARD_RESERVATION_PICK_INVALID_MESSAGE = "Invalid pick for this reservation.";
 export const CARD_RESERVATION_NOTHING_TO_PULL_MESSAGE = "Every card held for this customer is already in a pick or ready for pickup.";
 

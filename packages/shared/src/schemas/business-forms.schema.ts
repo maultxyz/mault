@@ -9,7 +9,6 @@ import {
   BUYLIST_TIERS_MAX,
   INTAKE_NOTES_MAX_LENGTH,
   INTAKE_TEXT_MAX_LENGTH,
-  INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
   ORDER_LINES_MAX,
   ORDER_NAME_MAX_LENGTH,
   BUY_SOURCE_TYPES,
@@ -19,7 +18,6 @@ import {
   PRICE_MARKUP_PERCENT_MIN,
 } from "../constants/business.constant";
 import { BULK_SCAN_IDS_MAX, LIST_SELL_PRICES_MAX_SCAN_IDS } from "../constants/collection-cards.constant";
-import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { formValidationMessage } from "../form-validation";
 import { priceWarningSettingsSchema } from "./price-warnings.schema";
 import { marketplacePricingSchema } from "./marketplace-pricing.schema";
@@ -85,20 +83,10 @@ export const intakeCancelSchema = z.object({ removeCards: z.boolean() });
 
 export type IntakeCancelFormValues = z.infer<typeof intakeCancelSchema>;
 
-export const intakeTransferSchema = z
-  .object({
-    targetCollectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
-    newCollectionName: z
-      .string()
-      .trim()
-      .max(SET_NAME_MAX_LENGTH, formValidationMessage("nameTooLong", { max: SET_NAME_MAX_LENGTH })),
-    deleteSource: z.boolean(),
-  })
-  .superRefine((values, ctx) => {
-    if (values.targetCollectionGuid === INTAKE_TRANSFER_NEW_COLLECTION_OPTION && !values.newCollectionName) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("nameRequired"), path: ["newCollectionName"] });
-    }
-  });
+export const intakeTransferSchema = z.object({
+  targetCollectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
+  deleteSource: z.boolean(),
+});
 
 export type IntakeTransferFormValues = z.infer<typeof intakeTransferSchema>;
 
@@ -168,40 +156,24 @@ export const cardCostRequestSchema = z.object({
 
 export type CardCostRequest = z.infer<typeof cardCostRequestSchema>;
 
-export const buyStartSchema = z
-  .object({
-    sourceType: z.enum(BUY_SOURCE_TYPES),
-    name: z
-      .string()
-      .trim()
-      .min(1, formValidationMessage("buyNameRequired"))
-      .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
-    contact: z
-      .string()
-      .trim()
-      .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
-    notes: z
-      .string()
-      .trim()
-      .max(INTAKE_NOTES_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_NOTES_MAX_LENGTH })),
-    collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
-    newCollectionName: z
-      .string()
-      .trim()
-      .max(SET_NAME_MAX_LENGTH, formValidationMessage("nameTooLong", { max: SET_NAME_MAX_LENGTH })),
-    newCollectionGameGuid: z.string(),
-    newCollectionLang: z.string(),
-    storageLocationGuid: z.string(),
-  })
-  .superRefine((values, ctx) => {
-    if (values.collectionGuid !== INTAKE_TRANSFER_NEW_COLLECTION_OPTION) return;
-    if (!values.newCollectionGameGuid) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("gameRequired"), path: ["newCollectionGameGuid"] });
-    }
-    if (!values.newCollectionLang) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("languageRequired"), path: ["newCollectionLang"] });
-    }
-  });
+export const buyStartSchema = z.object({
+  sourceType: z.enum(BUY_SOURCE_TYPES),
+  name: z
+    .string()
+    .trim()
+    .min(1, formValidationMessage("buyNameRequired"))
+    .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
+  contact: z
+    .string()
+    .trim()
+    .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
+  notes: z
+    .string()
+    .trim()
+    .max(INTAKE_NOTES_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_NOTES_MAX_LENGTH })),
+  collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
+  storageLocationGuid: z.string(),
+});
 
 export type BuyStartFormValues = z.infer<typeof buyStartSchema>;
 

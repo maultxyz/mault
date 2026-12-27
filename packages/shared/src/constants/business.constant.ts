@@ -296,7 +296,6 @@ export const ORDER_BATCH_PICK_PATH = `${ORDER_PICKS_PATH}/batch`;
 export const ORDER_PICK_SEARCH_PARAM = "order";
 export const ORDER_PICK_ORG_SEARCH_PARAM = "org";
 export const ORDER_PICK_LINK_MAX_ORDERS = 50;
-export const INTAKE_TRANSFER_NEW_COLLECTION_OPTION = "__new__";
 
 export const BUSINESS_OVERVIEW_LATEST_ITEMS = 4;
 export const BUSINESS_OVERVIEW_SALES_DAYS = 30;

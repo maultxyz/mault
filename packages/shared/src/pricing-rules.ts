@@ -1,11 +1,14 @@
 import { LANGUAGE_LABELS } from "./constants/card-language.constant";
 import {
+  EMPTY_PRICING_RULE_MATCH,
   FALLBACK_PRICING_RULE_ID,
   PRICING_INPUT_CURRENCIES,
   PRICING_INPUTS,
   PRICING_RULES_MAX,
 } from "./constants/pricing-rules.constant";
 import type {
+  PricedCollection,
+  PricedCollectionOption,
   PricingInput,
   PricingRule,
   PricingRuleDescription,
@@ -35,11 +38,32 @@ export function toPricingRules(value: unknown): PricingRule[] {
   });
 }
 
-export function withPricingRuleMatchDefaults(rule: unknown): unknown {
+export function withPricingRuleMatchDefaults(
+  rule: unknown,
+  storedMatch: PricingRuleMatch = EMPTY_PRICING_RULE_MATCH,
+): unknown {
   if (!rule || typeof rule !== "object") return rule;
   const { match } = rule as { match?: unknown };
-  if (!match || typeof match !== "object" || "languages" in match) return rule;
-  return { ...rule, match: { ...match, languages: [] } };
+  if (!match || typeof match !== "object") return rule;
+  const { languages, collectionGuids } = storedMatch;
+  return { ...rule, match: { languages, collectionGuids, ...match } };
+}
+
+export function pricedCollectionOptions(
+  collections: readonly PricedCollection[],
+  gameKey: string,
+  selectedGuids: readonly string[],
+): PricedCollectionOption[] {
+  const known = new Set(collections.map((collection) => collection.guid));
+  return [
+    ...collections
+      .filter(
+        ({ guid, game, isPrivate }) =>
+          selectedGuids.includes(guid) || (!isPrivate && game != null && (!gameKey || game.key === gameKey)),
+      )
+      .map(({ guid, name }) => ({ guid, name })),
+    ...selectedGuids.filter((guid) => !known.has(guid)).map((guid) => ({ guid, name: null })),
+  ];
 }
 
 function usablePrice(value: number | null | undefined): number | null {
@@ -74,6 +98,7 @@ function isWithin(value: number | null, min: number | null, max: number | null):
 
 export function pricingRuleMatches(match: PricingRuleMatch, card: RepriceCardInputs): boolean {
   if (match.gameKeys.length > 0 && !match.gameKeys.includes(card.gameKey)) return false;
+  if (!includesIgnoringCase(match.collectionGuids, card.collectionGuid)) return false;
   if (!includesIgnoringCase(match.setCodes, card.setCode)) return false;
   if (!includesIgnoringCase(match.rarities, card.rarity)) return false;
   if (match.finish === "foil" && !card.isFoil) return false;
@@ -186,6 +211,7 @@ export function describePricingRule(
   const listOrNull = (values: string[]) => (values.length > 0 ? values.join(", ") : null);
   const cards = [
     withLabel(context, "summary.game", listOrNull(match.gameKeys.map(context.gameName))),
+    withLabel(context, "summary.collections", listOrNull(match.collectionGuids.map(context.collectionName))),
     withLabel(context, "summary.sets", listOrNull(match.setCodes.map((code) => code.toUpperCase()))),
     withLabel(context, "summary.rarities", listOrNull(match.rarities)),
     match.finish === "any" ? null : translate(`summary.finish.${match.finish}`),
@@ -251,6 +277,7 @@ export function describePricingRule(
 function pricingCardWithPrices(prices: RepriceCardInputs["prices"]): RepriceCardInputs {
   return {
     gameKey: "",
+    collectionGuid: null,
     setCode: null,
     rarity: null,
     isFoil: false,

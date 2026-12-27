@@ -8,35 +8,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { transferIntakeLot } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
+import { IntakeCollectionSelect } from "@/features/business/components/intake-collection-select";
+import { intakeCollectionPrefill } from "@/features/business/lib/intake-collection-prefill";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import type { IntakeTransferDialogProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useOnOpen } from "@/hooks/use-on-open";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   intakeTransferSchema,
   type IntakeTransferFormValues,
-  INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
 } from "@magic-vault/shared";
-import { PrivateLockIcon } from "@/components/private-lock-icon";
-import { PrivateName } from "@/components/private-name";
 
 export function IntakeTransferDialog({
   lot,
@@ -60,11 +52,15 @@ export function IntakeTransferDialog({
       ),
     [canChooseOtherGame, collections, lot.collectionGuid, lot.collectionGameGuid],
   );
+  const [isAddingCollection, setIsAddingCollection] = useState(false);
+  const newCollectionPrefill = intakeCollectionPrefill(
+    collections.find((collection) => collection.guid === lot.collectionGuid),
+    "",
+  );
   const form = useForm<IntakeTransferFormValues>({
     resolver: zodResolver(intakeTransferSchema),
     defaultValues: {
-      targetCollectionGuid: INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
-      newCollectionName: "",
+      targetCollectionGuid: "",
       deleteSource: true,
     },
     mode: "onChange",
@@ -73,21 +69,18 @@ export function IntakeTransferDialog({
   const firstTargetGuid = targets[0]?.guid;
   useOnOpen(open, () =>
     form.reset({
-      targetCollectionGuid: firstTargetGuid ?? INTAKE_TRANSFER_NEW_COLLECTION_OPTION,
-      newCollectionName: "",
+      targetCollectionGuid: firstTargetGuid ?? "",
       deleteSource: lot.ownsCollection,
     }),
   );
 
   const target = useWatch({ control: form.control, name: "targetCollectionGuid" });
-  const isNew = target === INTAKE_TRANSFER_NEW_COLLECTION_OPTION;
   const targetCollection = targets.find((collection) => collection.guid === target);
 
   const submit = async (values: IntakeTransferFormValues) => {
     const result = await run(() =>
       transferIntakeLot(lot.guid, {
-        targetCollectionGuid: isNew ? null : values.targetCollectionGuid,
-        newCollectionName: isNew ? values.newCollectionName : null,
+        targetCollectionGuid: values.targetCollectionGuid,
         deleteSource: values.deleteSource,
       }),
     );
@@ -101,7 +94,7 @@ export function IntakeTransferDialog({
       toast.success(
         isOpenIntake
           ? t("transfer.change.done", {
-              name: isNew ? values.newCollectionName : (targetCollection?.name ?? ""),
+              name: targetCollection?.name ?? "",
             })
           : t("transfer.moved", { count: moved }),
       );
@@ -130,37 +123,15 @@ export function IntakeTransferDialog({
             name="targetCollectionGuid"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid || undefined}>
-                <FieldLabel htmlFor="transfer-target">
-                  {t("transfer.target")}
-                </FieldLabel>
-                <Select
+                <FieldLabel htmlFor="transfer-target">{t("transfer.target")}</FieldLabel>
+                <IntakeCollectionSelect
+                  id="transfer-target"
+                  collections={targets}
                   value={field.value}
-                  onValueChange={(value) => field.onChange(value ?? "")}
-                >
-                  <SelectTrigger id="transfer-target">
-                    <SelectValue>
-                      {isNew ? (
-                        t("transfer.newCollection")
-                      ) : (
-                        <PrivateName
-                          name={targetCollection?.name ?? t("intake.chooseCollection")}
-                          isPrivate={targetCollection?.isPrivate}
-                        />
-                      )}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {targets.map((collection) => (
-                      <SelectItem key={collection.guid} value={collection.guid}>
-                        {collection.name}
-                        <PrivateLockIcon isPrivate={collection.isPrivate} />
-                      </SelectItem>
-                    ))}
-                    <SelectItem value={INTAKE_TRANSFER_NEW_COLLECTION_OPTION}>
-                      {t("transfer.newCollection")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                  onChange={field.onChange}
+                  onAddCollection={() => setIsAddingCollection(true)}
+                  isInvalid={fieldState.invalid}
+                />
                 {targets.length === 0 && (
                   <p className="text-xs text-foreground/70">
                     {t("transfer.noTargets")}
@@ -170,27 +141,6 @@ export function IntakeTransferDialog({
               </Field>
             )}
           />
-          {isNew && (
-            <Controller
-              control={form.control}
-              name="newCollectionName"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid || undefined}>
-                  <FieldLabel htmlFor="transfer-name">
-                    {t("transfer.newName")}
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="transfer-name"
-                    placeholder={t("transfer.newNamePlaceholder")}
-                    aria-invalid={fieldState.invalid}
-                    autoFocus
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-          )}
           {lot.ownsCollection && !isOpenIntake && (
             <Controller
               control={form.control}
@@ -236,6 +186,17 @@ export function IntakeTransferDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+      <CreateCollectionDialog
+        open={isAddingCollection}
+        onOpenChange={setIsAddingCollection}
+        prefill={newCollectionPrefill}
+        locksPrefilledGame={!canChooseOtherGame && newCollectionPrefill !== null}
+        offersAllGames={false}
+        activatesCreated={false}
+        onCreated={(collection) =>
+          form.setValue("targetCollectionGuid", collection.guid, { shouldValidate: true })
+        }
+      />
     </Dialog>
   );
 }

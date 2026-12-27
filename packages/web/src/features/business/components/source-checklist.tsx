@@ -1,14 +1,15 @@
 import { Checkbox } from "@/components/ui/checkbox";
-import type { ShopCatalogSourceChecklistProps } from "@/lib/interfaces/shop-catalogs";
+import type { SourceChecklistProps } from "@/lib/interfaces/business";
 import { useTranslation } from "react-i18next";
 
-export function ShopCatalogSourceChecklist({
+export function SourceChecklist({
   idPrefix,
   label,
   options,
   value,
   onChange,
-}: ShopCatalogSourceChecklistProps) {
+  hint,
+}: SourceChecklistProps) {
   const { t } = useTranslation("business");
   return (
     <fieldset className="flex flex-col gap-1.5">
@@ -40,6 +41,7 @@ export function ShopCatalogSourceChecklist({
           })}
         </div>
       )}
+      {hint && <p className="text-xs text-foreground/70">{hint}</p>}
     </fieldset>
   );
 }

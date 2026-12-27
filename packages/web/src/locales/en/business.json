@@ -462,14 +462,6 @@
       }
     },
     "offer": "Offer",
-    "newCollection": {
-      "nameHint": "Leave it empty to name it after the intake.",
-      "namePlaceholder": "Name of the intake",
-      "game": "Game",
-      "chooseGame": "Choose a game",
-      "language": "Language",
-      "chooseLanguage": "Choose a language"
-    },
     "reopen": {
       "button": "Reopen intake",
       "title": "Reopen this intake?",
@@ -492,7 +484,8 @@
         "removed": "Removed",
         "collectionDeleted": "Collection deleted"
       }
-    }
+    },
+    "addCollection": "New collection"
   },
   "receipt": {
     "title": "Purchase receipt",
@@ -1166,10 +1159,7 @@
     "title": "Move the cards into your stock",
     "description": "Move the cards from {{name}} into the collection where you keep your stock.",
     "target": "Move to",
-    "newCollection": "New collection",
-    "noTargets": "No other collection for this game yet, so a new one will be created.",
-    "newName": "Collection name",
-    "newNamePlaceholder": "Inventory",
+    "noTargets": "No other collection for this game yet. Add one with the plus button.",
     "deleteSource": "Delete {{name}} afterwards",
     "deleteSourceHint": "Only once it has no cards left.",
     "later": "Later",
@@ -1378,11 +1368,7 @@
     }
   },
   "reservations": {
-    "listLabel": "Reservation list",
-    "lists": {
-      "active": "Open",
-      "closed": "History"
-    },
+    "lists": {},
     "waitingSection": "Waiting in line ({{count}})",
     "waitingSectionDescription": "These customers get the card if everyone ahead of them doesn't pick it up.",
     "reservedOn": "Reserved",
@@ -1397,11 +1383,9 @@
     "collectConfirmDescriptionNoPrice": "The card leaves your inventory and is recorded as sold without a price. Anyone still in line sees that it's no longer available.",
     "releaseConfirmDescription": "They lose their place. If they were first in line, the next person gets the card held for them.",
     "empty": {
-      "activeTitle": "No open reservations",
-      "activeDescription": "Customers reserve cards from your shop catalogs. Turn reservations on for a catalog and their requests show up here.",
-      "closedTitle": "No past reservations",
-      "closedDescription": "Reservations that were picked up, released or ran out are listed here.",
-      "openCatalogs": "Go to Catalogs"
+      "openCatalogs": "Go to Catalogs",
+      "title": "No reservations yet",
+      "description": "Customers reserve cards from your shop catalogs. Turn reservations on for a catalog and their requests show up here."
     },
     "pickedUpGroup_one": "Picked up",
     "pickedUpGroup_other": "Picked up ({{count}})",
@@ -1452,7 +1436,9 @@
       "toPull_one": "{{count}} to pull",
       "toPull_other": "{{count}} to pull",
       "waiting_one": "{{count}} in line",
-      "waiting_other": "{{count}} in line"
+      "waiting_other": "{{count}} in line",
+      "closed_one": "{{count}} closed",
+      "closed_other": "{{count}} closed"
     },
     "heldTotal": "Held cards total {{total}}",
     "heldTotalMissingPrices": "Held cards total {{total}} (some have no price)",
@@ -1520,8 +1506,53 @@
       "done_one": "Reopened {{count}} reservation of {{name}}.",
       "done_other": "Reopened {{count}} reservations of {{name}}.",
       "skipped_one": "{{count}} card isn't available anymore.",
-      "skipped_other": "{{count}} cards aren't available anymore."
-    }
+      "skipped_other": "{{count}} cards aren't available anymore.",
+      "notPossible": "It can't be reopened because its cards are no longer stored in Mault."
+    },
+    "filters": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "closedSection": "Closed ({{count}})",
+    "bulk": {
+      "selected_one": "{{count}} customer selected",
+      "selected_other": "{{count}} customers selected",
+      "pickTogether": "Pick together ({{count}})",
+      "collect": "Picked up ({{count}})",
+      "release": "Release ({{count}})",
+      "reopen": "Reopen ({{count}})",
+      "collectTitle_one": "Mark the cards of {{count}} customer as picked up?",
+      "collectTitle_other": "Mark the cards of {{count}} customers as picked up?",
+      "collectDescription_one": "The cards leave your inventory and are recorded as sold. Customers whose cards aren't all ready for pickup are left as they are.",
+      "collectDescription_other": "The cards leave your inventory and are recorded as sold. Customers whose cards aren't all ready for pickup are left as they are.",
+      "collectConfirm_one": "Mark as picked up",
+      "collectConfirm_other": "Mark as picked up",
+      "releaseTitle_one": "Release the reservations of {{count}} customer?",
+      "releaseTitle_other": "Release the reservations of {{count}} customers?",
+      "releaseDescription_one": "They lose their place on every card they reserved. Where they were first in line, the next person gets the card held for them.",
+      "releaseDescription_other": "They lose their place on every card they reserved. Where they were first in line, the next person gets the card held for them.",
+      "releaseConfirm_one": "Release",
+      "releaseConfirm_other": "Release all",
+      "reopenTitle_one": "Reopen the reservations of {{count}} customer?",
+      "reopenTitle_other": "Reopen the reservations of {{count}} customers?",
+      "reopenDescription_one": "They get their old place in line back. A card nobody else holds is held for them again.",
+      "reopenDescription_other": "They get their old places in line back. A card nobody else holds is held for them again.",
+      "reopenConfirm_one": "Reopen",
+      "reopenConfirm_other": "Reopen all",
+      "done": {
+        "collect_one": "Cards of {{count}} customer marked as picked up.",
+        "collect_other": "Cards of {{count}} customers marked as picked up.",
+        "release_one": "Released the reservations of {{count}} customer.",
+        "release_other": "Released the reservations of {{count}} customers.",
+        "reopen_one": "Reopened the reservations of {{count}} customer.",
+        "reopen_other": "Reopened the reservations of {{count}} customers."
+      },
+      "skipped_one": "{{count}} customer was skipped because their reservations changed.",
+      "skipped_other": "{{count}} customers were skipped because their reservations changed.",
+      "noneChanged": "Nothing changed. The cards may be on a pick or not in your stock anymore.",
+      "selectRequest": "Select {{name}}"
+    },
+    "closedSectionDescription": "Picked up, released, cancelled or run out."
   },
   "filters": {
     "status": "Status",
@@ -1769,7 +1800,8 @@
       "exampleSells": "You sell for",
       "examplesHint": "Examples assume every price source shows the same amount.",
       "everythingElse": "Every card no rule above fits",
-      "costFloor": "Never below what you paid"
+      "costFloor": "Never below what you paid",
+      "collections": "Collection: {{value}}"
     },
     "rounding": {
       "quarter": "Rounded up to the next 0.25",
@@ -1873,7 +1905,9 @@
         "trendHint": "For example, only cards whose price went up 10% or more. Use negative numbers for falling prices.",
         "trendDays": "Over the last",
         "minTrend": "Change at least (%)",
-        "maxTrend": "Change at most (%)"
+        "maxTrend": "Change at most (%)",
+        "collections": "Collection",
+        "collectionsHint": "Leave all unticked to include every collection. A card moved into or out of a ticked collection gets a new price."
       },
       "price": {
         "title": "What price should they get?",
@@ -1924,7 +1958,8 @@
     "everythingElse": "Everything else",
     "alwaysLast": "Always last",
     "addHint": "Add rules to price some cards differently, for example foils or cheap cards. They're checked before Everything else.",
-    "openAfterSave": "Save or discard your changes before opening or adding a rule."
+    "openAfterSave": "Save or discard your changes before opening or adding a rule.",
+    "deletedCollection": "Deleted collection"
   },
   "reprice": {
     "title": "Reprice with your rules",
@@ -1954,7 +1989,9 @@
     "keptHint_other": "{{count}} cards keep their current price as a fixed price.",
     "undo": "Undo",
     "undone_one": "Put {{count}} card back to its old price",
-    "undone_other": "Put {{count}} cards back to their old prices"
+    "undone_other": "Put {{count}} cards back to their old prices",
+    "collection": "Collection",
+    "allCollections": "All collections"
   },
   "pricingPage": {
     "description": "Decide on the prices that need you. Your rules price everything else.",

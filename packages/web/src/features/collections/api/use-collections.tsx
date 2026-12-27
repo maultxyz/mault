@@ -256,7 +256,8 @@ export function CollectionsProvider({
   const create = useCallback(
     async (values: CreateCollectionRequest) => {
       const result = await createCollectionAsync(values);
-      return result.success;
+      if (!result.success) return null;
+      return result.data?.find((collection) => collection.isActive) ?? null;
     },
     [createCollectionAsync],
   );

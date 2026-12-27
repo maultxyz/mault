@@ -1,5 +1,6 @@
 import type {
   CardReservationActiveStatus,
+  CardReservationBulkAction,
   CardReservationRequest,
   CardReservationsChangedEvent,
   CollectedCardReservations,
@@ -79,13 +80,15 @@ export interface CloseCardReservationsInput {
   selection: CardReservationSelection;
 }
 
+export interface CollectedCardReservationsResult {
+  status: "collected";
+  collected: CollectedCardReservations;
+  removedCards: { scanId: string; collectionGuid: string }[];
+  imageKeys: (string | null)[];
+}
+
 export type CollectCardReservationsResult =
-  | {
-      status: "collected";
-      collected: CollectedCardReservations;
-      removedCards: { scanId: string; collectionGuid: string }[];
-      imageKeys: (string | null)[];
-    }
+  | CollectedCardReservationsResult
   | { status: "not-found" }
   | { status: "not-holder" }
   | { status: "card-gone" };
@@ -95,3 +98,16 @@ export type ReopenCardReservationsResult =
   | { status: "not-found" }
   | { status: "collection-gone" }
   | { status: "cards-unavailable" };
+
+export interface CardReservationBulkActionInput {
+  action: CardReservationBulkAction;
+  orgId: string;
+  userId: string;
+  requestGuids: string[];
+}
+
+export interface CardReservationBulkActionOutcome {
+  updatedCount: number;
+  collected: CollectedCardReservationsResult[];
+  restoredCards: RestoredCard[];
+}

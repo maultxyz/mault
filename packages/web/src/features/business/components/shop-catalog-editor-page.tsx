@@ -26,7 +26,7 @@ import { ShopCatalogActions } from "@/features/business/components/shop-catalog-
 import { ShopCatalogBadges } from "@/features/business/components/shop-catalog-badges";
 import { ShopCatalogLinkDialog } from "@/features/business/components/shop-catalog-link-dialog";
 import { shopCatalogSourceSummary } from "@/features/business/lib/shop-catalogs";
-import { ShopCatalogSourceChecklist } from "@/features/business/components/shop-catalog-source-checklist";
+import { SourceChecklist } from "@/features/business/components/source-checklist";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
@@ -126,7 +126,7 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
                 control={form.control}
                 name="collectionGuids"
                 render={({ field }) => (
-                  <ShopCatalogSourceChecklist
+                  <SourceChecklist
                     idPrefix={`${sourcesId}-collection`}
                     label={t("shopCatalogs.collectionsLabel")}
                     options={collections.map((collection) => ({
@@ -144,7 +144,7 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
               control={form.control}
               name="storageLocationGuids"
               render={({ field }) => (
-                <ShopCatalogSourceChecklist
+                <SourceChecklist
                   idPrefix={`${sourcesId}-location`}
                   label={t("shopCatalogs.storageLocationsLabel")}
                   options={storageLocations.map((location) => ({

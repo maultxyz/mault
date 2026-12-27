@@ -7750,14 +7750,6 @@
         "start": "Karten prüfen",
         "nothingLeft": "Nichts mehr zu prüfen. Jede Karte in diesem Wareneingang wurde bereits geprüft."
       },
-      "newCollection": {
-        "nameHint": "Lass das Feld leer, um sie nach dem Wareneingang zu benennen.",
-        "namePlaceholder": "Name des Wareneingangs",
-        "game": "Spiel",
-        "chooseGame": "Spiel auswählen",
-        "language": "Sprache",
-        "chooseLanguage": "Sprache auswählen"
-      },
       "reopen": {
         "button": "Wareneingang wieder öffnen",
         "title": "Diesen Wareneingang wieder öffnen?",
@@ -7782,7 +7774,8 @@
         }
       },
       "reference": "Referenz",
-      "noCardsLeft": "Keine dieser Karten ist noch im Bestand."
+      "noCardsLeft": "Keine dieser Karten ist noch im Bestand.",
+      "addCollection": "Neue Sammlung"
     },
     "transfer": {
       "title": "Karten des Wareneingangs verschieben",
@@ -7790,10 +7783,7 @@
       "afterFinishDescription": "Der Wareneingang ist abgeschlossen. Verschiebe die Karten aus {{name}} in die Sammlung, in der du deinen Bestand führst, oder mach das später im Wareneingang.",
       "later": "Später",
       "target": "Verschieben nach",
-      "newCollection": "Neue Sammlung",
-      "noTargets": "Es gibt noch keine andere Sammlung für dieses Spiel, daher wird eine neue erstellt.",
-      "newName": "Name der Sammlung",
-      "newNamePlaceholder": "Bestand",
+      "noTargets": "Noch keine andere Sammlung für dieses Spiel. Füge mit dem Plus eine hinzu.",
       "deleteSource": "{{name}} danach löschen",
       "deleteSourceHint": "Nur wenn keine Karten mehr darin sind.",
       "move": "Karten verschieben",
@@ -8056,10 +8046,7 @@
       }
     },
     "reservations": {
-      "lists": {
-        "active": "Offen",
-        "closed": "Verlauf"
-      },
+      "lists": {},
       "waitingSection": "In der Warteschlange ({{count}})",
       "heldUntil": "Zurückgelegt bis {{date}}",
       "inLinePosition": "Platz {{position}} von {{total}} in der Reihe",
@@ -8072,11 +8059,9 @@
       "collectConfirmDescriptionNoPrice": "Die Karte verlässt deinen Bestand und wird ohne Preis als verkauft erfasst. Wer noch in der Reihe steht, sieht, dass sie nicht mehr verfügbar ist.",
       "releaseConfirmDescription": "Die Person verliert ihren Platz. War sie als Erste dran, wird die Karte für die nächste Person zurückgelegt.",
       "empty": {
-        "activeTitle": "Keine offenen Reservierungen",
-        "activeDescription": "Reservierungen erscheinen hier, sobald ein Kunde eine Karte aus einem Shop-Katalog reserviert, der sie annimmt.",
-        "closedTitle": "Keine früheren Reservierungen",
-        "closedDescription": "Abgeholte, freigegebene und abgelaufene Reservierungen stehen hier.",
-        "openCatalogs": "Kataloge öffnen"
+        "openCatalogs": "Kataloge öffnen",
+        "title": "Noch keine Reservierungen",
+        "description": "Kunden reservieren Karten aus deinen Shop-Katalogen. Schalte Reservierungen für einen Katalog ein, dann erscheinen ihre Anfragen hier."
       },
       "pickedUpGroup_one": "Abgeholt",
       "pickedUpGroup_other": "Abgeholt ({{count}})",
@@ -8128,7 +8113,9 @@
         "toPull_one": "{{count}} zu holen",
         "toPull_other": "{{count}} zu holen",
         "waiting_one": "{{count}} in der Reihe",
-        "waiting_other": "{{count}} in der Reihe"
+        "waiting_other": "{{count}} in der Reihe",
+        "closed_one": "{{count}} geschlossen",
+        "closed_other": "{{count}} geschlossen"
       },
       "heldTotal": "Zurückgelegte Karten gesamt {{total}}",
       "heldTotalMissingPrices": "Zurückgelegte Karten gesamt {{total}} (manche ohne Preis)",
@@ -8163,7 +8150,54 @@
         "done_one": "{{count}} Reservierung von {{name}} wieder geöffnet.",
         "done_other": "{{count}} Reservierungen von {{name}} wieder geöffnet.",
         "skipped_one": "{{count}} Karte ist nicht mehr verfügbar.",
-        "skipped_other": "{{count}} Karten sind nicht mehr verfügbar."
+        "skipped_other": "{{count}} Karten sind nicht mehr verfügbar.",
+        "notPossible": "Sie lässt sich nicht wieder öffnen, weil ihre Karten nicht mehr in Mault gespeichert sind."
+      },
+      "filters": {
+        "open": "Offen",
+        "closed": "Geschlossen"
+      },
+      "closedSection": "Geschlossen ({{count}})",
+      "bulk": {
+        "selected_one": "{{count}} Kunde ausgewählt",
+        "selected_other": "{{count}} Kunden ausgewählt",
+        "pickTogether": "Zusammen picken ({{count}})",
+        "collect": "Abgeholt ({{count}})",
+        "release": "Freigeben ({{count}})",
+        "reopen": "Wieder öffnen ({{count}})",
+        "collectTitle_one": "Karten von {{count}} Kunden als abgeholt markieren?",
+        "collectTitle_other": "Karten von {{count}} Kunden als abgeholt markieren?",
+        "collectDescription_one": "Die Karten verlassen deinen Bestand und werden als verkauft erfasst. Kunden, deren Karten nicht alle abholbereit sind, bleiben unverändert.",
+        "collectDescription_other": "Die Karten verlassen deinen Bestand und werden als verkauft erfasst. Kunden, deren Karten nicht alle abholbereit sind, bleiben unverändert.",
+        "collectConfirm_one": "Als abgeholt markieren",
+        "collectConfirm_other": "Als abgeholt markieren",
+        "releaseTitle_one": "Reservierungen von {{count}} Kunden freigeben?",
+        "releaseTitle_other": "Reservierungen von {{count}} Kunden freigeben?",
+        "releaseDescription_one": "Der Platz bei jeder reservierten Karte geht verloren. Stand jemand an erster Stelle, wird die Karte für die nächste Person zurückgelegt.",
+        "releaseDescription_other": "Der Platz bei jeder reservierten Karte geht verloren. Stand jemand an erster Stelle, wird die Karte für die nächste Person zurückgelegt.",
+        "releaseConfirm_one": "Freigeben",
+        "releaseConfirm_other": "Alle freigeben",
+        "reopenTitle_one": "Reservierungen von {{count}} Kunden wieder öffnen?",
+        "reopenTitle_other": "Reservierungen von {{count}} Kunden wieder öffnen?",
+        "reopenDescription_one": "Der alte Platz in der Reihe gilt wieder. Eine Karte, die niemand sonst hält, wird erneut zurückgelegt.",
+        "reopenDescription_other": "Die alten Plätze in der Reihe gelten wieder. Eine Karte, die niemand sonst hält, wird erneut zurückgelegt.",
+        "reopenConfirm_one": "Wieder öffnen",
+        "reopenConfirm_other": "Alle wieder öffnen",
+        "done": {
+          "collect_one": "Karten von {{count}} Kunden als abgeholt markiert.",
+          "collect_other": "Karten von {{count}} Kunden als abgeholt markiert.",
+          "release_one": "Reservierungen von {{count}} Kunden freigegeben.",
+          "release_other": "Reservierungen von {{count}} Kunden freigegeben.",
+          "reopen_one": "Reservierungen von {{count}} Kunden wieder geöffnet.",
+          "reopen_other": "Reservierungen von {{count}} Kunden wieder geöffnet."
+        },
+        "skipped_one": "{{count}} Kunde wurde übersprungen, weil sich seine Reservierungen geändert haben.",
+        "skipped_other": "{{count}} Kunden wurden übersprungen, weil sich ihre Reservierungen geändert haben.",
+        "noneChanged": "Nichts wurde geändert. Die Karten sind vielleicht in einem Pick oder nicht mehr in deinem Bestand.",
+        "select": "Reservierungen auswählen",
+        "stop": "Auswahl beenden",
+        "selectHint": "Tippe auf Kunden, um sie auszuwählen.",
+        "more": "Mehr"
       }
     },
     "filters": {
@@ -8347,7 +8381,8 @@
         "exampleSells": "Verkaufst du für",
         "examplesHint": "Die Beispiele gehen davon aus, dass jede Preisquelle denselben Betrag zeigt.",
         "everythingElse": "Jede Karte, zu der keine Regel darüber passt",
-        "costFloor": "Nie unter dem Einkaufspreis"
+        "costFloor": "Nie unter dem Einkaufspreis",
+        "collections": "Sammlung: {{value}}"
       },
       "rounding": {
         "quarter": "Auf die nächsten 0,25 aufgerundet",
@@ -8466,7 +8501,10 @@
           "trendHint": "Zum Beispiel nur Karten, deren Preis um 10 % oder mehr gestiegen ist. Negative Zahlen für fallende Preise.",
           "trendDays": "In den letzten",
           "minTrend": "Änderung mindestens (%)",
-          "maxTrend": "Änderung höchstens (%)"
+          "maxTrend": "Änderung höchstens (%)",
+          "collections": "Sammlung",
+          "collectionsHint": "Wähle nichts aus, um alle Sammlungen einzubeziehen. Eine Karte, die in eine ausgewählte Sammlung oder aus ihr heraus verschoben wird, bekommt einen neuen Preis.",
+          "collectionsSearch": "Sammlungen suchen"
         },
         "price": {
           "title": "Welchen Preis sollen sie bekommen?",
@@ -8518,7 +8556,8 @@
       "moveUpAction": "Nach oben",
       "moveDownAction": "Nach unten",
       "onlyRule": "Das ist deine einzige Regel, es gibt also keine Reihenfolge zu ändern.",
-      "openAfterSave": "Speichere oder verwirf deine Änderungen, bevor du eine Regel öffnest oder hinzufügst."
+      "openAfterSave": "Speichere oder verwirf deine Änderungen, bevor du eine Regel öffnest oder hinzufügst.",
+      "deletedCollection": "Gelöschte Sammlung"
     },
     "reprice": {
       "title": "Mit deinen Regeln neu bepreisen",
@@ -8549,7 +8588,9 @@
       "undo": "Rückgängig",
       "undone_one": "{{count}} Karte auf den alten Preis zurückgesetzt",
       "undone_other": "{{count}} Karten auf die alten Preise zurückgesetzt",
-      "undoFailed": "Die alten Preise konnten nicht wiederhergestellt werden. Versuche es auf der Preisseite erneut."
+      "undoFailed": "Die alten Preise konnten nicht wiederhergestellt werden. Versuche es auf der Preisseite erneut.",
+      "collection": "Sammlung",
+      "allCollections": "Alle Sammlungen"
     },
     "priceUpdatesAlert": {
       "trayHeading": "Preisaktualisierungen",

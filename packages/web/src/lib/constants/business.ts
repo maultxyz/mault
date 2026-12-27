@@ -263,12 +263,8 @@ export const BUY_START_DEFAULT_VALUES: BuyStartFormValues = {
   contact: "",
   notes: "",
   collectionGuid: "",
-  newCollectionName: "",
-  newCollectionGameGuid: "",
-  newCollectionLang: "",
   storageLocationGuid: "",
 };
-export const NEW_COLLECTION_FALLBACK_LANGUAGES: readonly string[] = ["en"];
 
 export const ACCURACY_CHECKS_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
   { barClassName: "w-24" },
@@ -330,6 +326,8 @@ export const SHOP_CATALOG_EDITOR_SKELETON_SECTIONS: readonly SettingsSectionSkel
 
 export const PRICING_RULE_NONE_OPTION = "none";
 export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const REPRICE_ALL_COLLECTIONS_OPTION = "all";
+export const NO_PRICED_COLLECTIONS: readonly string[] = [];
 export const PRICING_RULE_NEW_ID = "new";
 export const BUSINESS_PRICING_TABS = [
   "selling",

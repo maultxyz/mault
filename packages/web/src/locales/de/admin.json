@@ -1207,6 +1207,10 @@
         "name": "Sprachen erhaltener Karten",
         "description": "Beim Erfassen eines Tauschs vor Ort wählen Besitzer die Sprache jeder erhaltenen Karte, und die Druckversion in dieser Sprache wird gespeichert (Desktop, mobiles Web und Expo-App)."
       },
+      "pricingByCollection": {
+        "name": "Preise nach Sammlung",
+        "description": "Preisregeln lassen sich auf bestimmte Sammlungen begrenzen, und „Neu bepreisen“ kann eine einzelne Sammlung statt des ganzen Bestands umfassen (Desktop-Web, mobiles Web und App). Wird eine Karte in eine Sammlung verschoben, die eine Regel nennt, oder aus ihr heraus, wird sie neu bepreist."
+      },
       "pricingRuleLanguages": {
         "name": "Sprachen in Preisregeln",
         "description": "Preisregeln können Karten nach Sprache auswählen, anhand der Sprache jeder einzelnen Karte (Regeleditor im Desktop-Web)."
@@ -1609,7 +1613,7 @@
       },
       "businessWorkflow": {
         "name": "Ablauf für An- und Verkauf",
-        "description": "Fügt die Seite Angebote hinzu, die zeigt, was auf jedem Marktplatz bereit, angeboten oder zu entfernen ist, dazu die zusätzlichen Zahlen in der Übersicht von An- und Verkauf und die Anzahl wartender Karten je Schritt. Außerdem lassen sich stornierte Wareneingänge sowie abgeschlossene Picks und Reservierungen wieder öffnen, die Sammlung eines offenen Wareneingangs ändern, alle gelisteten Karten an einem Ort sehen und Dateien für Preisänderungen herunterladen."
+        "description": "Fügt die Seite Angebote hinzu, die zeigt, was auf jedem Marktplatz bereit, angeboten oder zu entfernen ist, dazu die zusätzlichen Zahlen in der Übersicht von An- und Verkauf und die Anzahl wartender Karten je Schritt. Außerdem lassen sich stornierte Wareneingänge sowie abgeschlossene Picks und Reservierungen wieder öffnen, mehrere Reservierungen auf einmal bearbeiten, die Sammlung eines offenen Wareneingangs ändern, alle gelisteten Karten an einem Ort sehen und Dateien für Preisänderungen herunterladen."
       }
     }
   },

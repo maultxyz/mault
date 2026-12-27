@@ -25,6 +25,8 @@ import {
   type CardPriceChangeSource,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
+  type CardReservationBulkRequest,
+  type CardReservationBulkResult,
   type CardReservationListView,
   type CardReservationPickRequest,
   type CreatedCardReservationPick,
@@ -539,6 +541,10 @@ export function releaseCardReservations(target: MobileCardReservationTarget): Pr
 
 export function reopenCardReservations(target: MobileCardReservationTarget): Promise<ReopenedCardReservations> {
   return unwrap(apiPost<Result<ReopenedCardReservations>>(`${cardReservationTargetPath(target)}/reopen`));
+}
+
+export function runCardReservationBulkAction(request: CardReservationBulkRequest): Promise<CardReservationBulkResult> {
+  return unwrap(apiPost<Result<CardReservationBulkResult>>("/api/business/reservations/bulk", request));
 }
 
 export function createCardReservationPick(

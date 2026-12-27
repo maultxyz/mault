@@ -2,6 +2,7 @@ import { GuestKindBadge } from "@/components/guest-kind-badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/features/business/lib/format";
 import { GuestModerationMenu } from "@/features/guest-moderation/components/guest-moderation-menu";
+import { CardReservationCheckbox } from "@/features/card-reservations/components/card-reservation-checkbox";
 import { CardReservationRow } from "@/features/card-reservations/components/card-reservation-row";
 import { CardReservationRequestActions } from "@/features/card-reservations/components/card-reservation-request-actions";
 import { CardReservationReopenButton } from "@/features/card-reservations/components/card-reservation-reopen-button";
@@ -22,6 +23,8 @@ export function CardReservationRequestCard({
   onRelease,
   onCreatePick,
   onReopen,
+  checkedGuids,
+  onToggleChecked,
 }: CardReservationRequestCardProps) {
   const { t } = useTranslation("business");
   const headingId = useId();
@@ -35,7 +38,16 @@ export function CardReservationRequestCard({
       className="flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5"
     >
       <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
+        {onToggleChecked && checkedGuids && (
+          <span className="mt-0.5 flex">
+            <CardReservationCheckbox
+              group={group}
+              checkedGuids={checkedGuids}
+              onToggle={onToggleChecked}
+            />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 id={headingId} className="text-sm font-semibold break-words">
               {group.guestName}

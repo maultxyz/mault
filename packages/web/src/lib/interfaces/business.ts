@@ -6,7 +6,7 @@ import type {
   PickSortGroup,
   StaffReport,
   ActivityPage,
-  BuyStartFormValues,
+  Collection,
 } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
@@ -78,7 +78,7 @@ import type { useBusinessSettingsDraft } from "@/features/business/api/use-busin
 import type { OrgSettingsDraft } from "@/lib/interfaces/settings";
 import type { ListPaginationProps } from "@/lib/interfaces/pagination";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
-import type { Control, FieldPath, UseFormReturn } from "react-hook-form";
+import type { Control, FieldPath } from "react-hook-form";
 
 export type BusinessStatus =
   | IntakeLotStatus
@@ -125,16 +125,21 @@ export interface IntakeLotListProps {
   emptyAction?: ReactNode;
 }
 
+export interface IntakeCollectionSelectProps {
+  id: string;
+  collections: Collection[];
+  value: string;
+  onChange: (collectionGuid: string) => void;
+  onAddCollection?: () => void;
+  isInvalid: boolean;
+}
+
 export interface BuyStartDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultCollectionGuid?: string;
   opensScannerAfterStart?: boolean;
   onStarted?: (intakeGuid: string) => void;
-}
-
-export interface BuyNewCollectionFieldsProps {
-  form: UseFormReturn<BuyStartFormValues>;
 }
 
 export interface OpenBuyState {
@@ -1273,7 +1278,15 @@ export interface RepricePreviewProps {
 export interface RepriceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  scope: RepriceScope;
+}
+
+export interface SourceChecklistProps {
+  idPrefix: string;
+  label: string;
+  options: { guid: string; name: string }[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  hint?: string;
 }
 
 export interface PickAssigneeSelectProps {

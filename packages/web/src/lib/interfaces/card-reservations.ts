@@ -7,6 +7,7 @@ import type {
   PublicCard,
   PublicCardReservation,
 } from "@magic-vault/shared";
+import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type { ReactNode } from "react";
 
 export interface CardReservationsContextValue {
@@ -88,7 +89,42 @@ export interface CardReservationRowProps extends CardReservationActionHandlers {
   showsCardActions: boolean;
 }
 
-export interface CardReservationRequestCardProps extends CardReservationActionHandlers {
+export interface CardReservationGroups {
+  groups: CardReservationRequestGroup[];
+  isPending: boolean;
+  isError: boolean;
+  refetch: () => void;
+}
+
+export interface CheckedCardReservations {
+  checkedGroups: CardReservationRequestGroup[];
+  checkedGuids: ReadonlySet<string>;
+  toggle: (requestGuid: string, options: SelectToggleOptions) => void;
+  clear: () => void;
+}
+
+export interface CardReservationCheckHandlers {
+  checkedGuids?: ReadonlySet<string>;
+  onToggleChecked?: (requestGuid: string, options: SelectToggleOptions) => void;
+}
+
+export interface CardReservationCheckboxProps {
+  group: CardReservationRequestGroup;
+  checkedGuids: ReadonlySet<string>;
+  onToggle: (requestGuid: string, options: SelectToggleOptions) => void;
+}
+
+export interface CardReservationSelectionBarProps {
+  checkedGroups: CardReservationRequestGroup[];
+  isBusy: boolean;
+  onPickTogether: (groups: CardReservationRequestGroup[]) => void;
+  onClear: () => void;
+  className?: string;
+}
+
+export interface CardReservationRequestCardProps
+  extends CardReservationActionHandlers,
+    CardReservationCheckHandlers {
   group: CardReservationRequestGroup;
 }
 
@@ -111,7 +147,9 @@ export interface CardReservationReopenButtonProps
   group: CardReservationRequestGroup;
 }
 
-export interface CardReservationRequestSectionProps extends CardReservationActionHandlers {
+export interface CardReservationRequestSectionProps
+  extends CardReservationActionHandlers,
+    CardReservationCheckHandlers {
   title: string;
   description?: string;
   groups: CardReservationRequestGroup[];
@@ -129,7 +167,7 @@ export interface CardReservationConfirmText {
   success: string;
 }
 
-export interface CardReservationRequestListProps {
+export interface CardReservationRequestListProps extends CardReservationCheckHandlers {
   title: string;
   groups: CardReservationRequestGroup[];
   selectedRequestGuid: string | null;

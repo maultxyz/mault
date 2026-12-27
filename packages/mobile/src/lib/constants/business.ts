@@ -8,6 +8,7 @@ import type {
   BuyStartFormValues,
   BusinessOverviewTaskKey,
   BusinessStage,
+  CardReservationBulkAction,
   CardReservationStage,
   FulfilmentOrderStatus,
   IntakeLotStatus,
@@ -144,12 +145,8 @@ export const BUY_START_DEFAULT_VALUES: BuyStartFormValues = {
   contact: "",
   notes: "",
   collectionGuid: "",
-  newCollectionName: "",
-  newCollectionGameGuid: "",
-  newCollectionLang: "",
   storageLocationGuid: "",
 };
-export const NEW_COLLECTION_FALLBACK_LANGUAGES: readonly string[] = ["en"];
 export const BUY_NO_STORAGE_LOCATION_OPTION = "none";
 export const BUY_SOURCE_ICONS: Record<BuySourceType, IconName> = {
   customer: "account",
@@ -162,6 +159,7 @@ export const ORDER_ACTION_PACKING_SLIP = "packingSlip";
 export const ORDER_ACTION_EDIT = "edit";
 export const ORDER_ACTION_PULL_SHEET = "pullSheet";
 export const ORDER_ACTION_COPY_LIST = "copyList";
+export const CARD_RESERVATION_BULK_MENU_ACTIONS = ["collect", "reopen", "release"] as const satisfies readonly CardReservationBulkAction[];
 export const ORDER_BULK_ACTION_COMPLETE = "complete";
 export const ORDER_BULK_ACTION_ASSIGN = "assign";
 export const ORDER_BULK_ACTION_PACKING_SLIPS = "packingSlips";
@@ -280,6 +278,8 @@ export const PRICING_RULE_TEMPLATE_ICONS: Record<PricingRuleTemplateKey, IconNam
 };
 export const PRICING_RULE_NEW_ID = "new";
 export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const REPRICE_ALL_COLLECTIONS_OPTION = "all";
+export const NO_PRICED_COLLECTIONS: readonly string[] = [];
 export const PRICING_RULE_NO_INPUT_OPTION = "none";
 export const PRICING_RULE_COST_FLOOR_OPTION = "cost";
 export const PRICING_TEST_DEBOUNCE_MS = 250;

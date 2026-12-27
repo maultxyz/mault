@@ -1207,6 +1207,10 @@
         "name": "Received card languages",
         "description": "Recording an in-person trade lets owners pick the language of each received card, which saves that language's printing (desktop, mobile web and the Expo app)."
       },
+      "pricingByCollection": {
+        "name": "Pricing by collection",
+        "description": "Pricing rules can be limited to certain collections, and Reprice can cover one collection instead of the whole inventory (desktop web, mobile web and app). Moving a card into or out of a collection a rule names prices it again."
+      },
       "pricingRuleLanguages": {
         "name": "Pricing rule languages",
         "description": "Pricing rules can match cards by language, using each copy's language (rule editor on desktop web)."
@@ -1609,7 +1613,7 @@
       },
       "businessWorkflow": {
         "name": "Buy and sell workflow",
-        "description": "Adds the Listings page, which shows what is ready to list, listed and to take down on every marketplace, plus the extra Buy and sell overview figures and the counts of cards waiting at each stage. Also lets people reopen cancelled intakes and closed picks and reservations, change an open intake's collection, see every listed card in one place and download price update files."
+        "description": "Adds the Listings page, which shows what is ready to list, listed and to take down on every marketplace, plus the extra Buy and sell overview figures and the counts of cards waiting at each stage. Also lets people reopen cancelled intakes and closed picks and reservations, handle several reservations at once, change an open intake's collection, see every listed card in one place and download price update files."
       }
     }
   },
