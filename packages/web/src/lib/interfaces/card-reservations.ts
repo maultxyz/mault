@@ -42,10 +42,15 @@ export interface ReservationComposerPageProps {
   source: PublicCardsSource;
   sourceName: string;
   showsPrices: boolean;
+  policy?: string;
   isVisible: boolean;
   onBack: () => void;
   onOpenCard: (scanId: string) => void;
   pageEnd?: ReactNode;
+}
+
+export interface ReservationPolicyProps {
+  policy: string;
 }
 
 export interface GuestCardReservationListProps {

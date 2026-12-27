@@ -109,6 +109,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "packingSlips", planFeature: "businessTools" },
       { key: "tradePicks", planFeature: "businessTools", releaseFlags: ["tradePicks"] },
       { key: "reservations", planFeature: "businessTools" },
+      { key: "catalogReservationPolicy", planFeature: "businessTools", releaseFlags: ["catalogReservationPolicy"] },
       { key: "shopCatalogs", planFeature: "businessTools" },
       { key: "shopLogos", planFeature: "businessTools", releaseFlags: ["shopLogos"] },
       { key: "kioskCatalogs", planFeature: "businessTools", releaseFlags: ["kioskCatalogs"] },

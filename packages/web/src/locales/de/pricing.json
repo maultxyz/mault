@@ -396,6 +396,10 @@
       "tradeOfferConflicts": {
         "title": "Konkurrierende Angebote",
         "description": "Sieh, welche Angebote dieselben Karten möchten, und lehne überholte gemeinsam ab."
+      },
+      "catalogReservationPolicy": {
+        "title": "Reservierungsregeln",
+        "description": "Schreib eigene Regeln, die Kunden vor dem Reservieren lesen."
       }
     }
   },

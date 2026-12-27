@@ -13,6 +13,7 @@ export interface ShopCatalogFeatureSwitches {
   includesKiosk: boolean;
   includesTradeOffers: boolean;
   includesShortDomain: boolean;
+  includesReservationPolicy: boolean;
 }
 
 export interface StoredShopLogo {

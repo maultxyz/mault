@@ -1082,7 +1082,10 @@
     },
     "missingPrices": "Certaines cartes n'ont pas de prix, le total peut donc varier.",
     "emptyCart": "Vider le panier",
-    "cartEmptied": "Panier vidé."
+    "cartEmptied": "Panier vidé.",
+    "policyTitle": "Conditions de réservation",
+    "policyShowAll": "Afficher tout",
+    "policyShowLess": "Afficher moins"
   },
   "marketplaceListing": {
     "listed": "En vente sur {{marketplace}}",

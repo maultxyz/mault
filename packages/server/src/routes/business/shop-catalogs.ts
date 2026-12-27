@@ -109,13 +109,17 @@ async function catalogFeatureSwitches(c: Context<AppEnv>): Promise<ShopCatalogFe
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   });
-  return { includesKiosk, includesTradeOffers, includesShortDomain };
+  const includesReservationPolicy = isFeatureEnabled("catalogReservationPolicy", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+  return { includesKiosk, includesTradeOffers, includesShortDomain, includesReservationPolicy };
 }
 
 async function toShopCatalog(
   tx: Transaction,
   row: ShopCatalogRow,
-  { includesKiosk, includesTradeOffers, includesShortDomain }: ShopCatalogFeatureSwitches,
+  { includesKiosk, includesTradeOffers, includesShortDomain, includesReservationPolicy }: ShopCatalogFeatureSwitches,
 ): Promise<ShopCatalog> {
   const sources = await loadShopCatalogSources(
     tx,
@@ -135,6 +139,7 @@ async function toShopCatalog(
     ...(includesTradeOffers ? { acceptsTradeOffers: row.acceptsTradeOffers } : {}),
     ...(includesKiosk ? { isKiosk: row.isKiosk } : {}),
     reservationHoldDays: row.reservationHoldDays,
+    ...(includesReservationPolicy ? { reservationPolicy: row.reservationPolicy } : {}),
     collections: toShopCatalogSources(sources.collections),
     storageLocations: toShopCatalogSources(sources.storageLocations),
     linkToken,
@@ -406,6 +411,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           acceptsTradeOffers: switches.includesTradeOffers && (input.data.acceptsTradeOffers ?? false),
           isKiosk: switches.includesKiosk && (input.data.isKiosk ?? false),
           reservationHoldDays: input.data.reservationHoldDays,
+          reservationPolicy: switches.includesReservationPolicy ? input.data.reservationPolicy : undefined,
           ...sourceIds,
           shortCode: generateShortLinkCode(),
           shortDomain: switches.includesShortDomain
@@ -456,6 +462,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
             : existing.acceptsTradeOffers,
           isKiosk: switches.includesKiosk ? (input.data.isKiosk ?? existing.isKiosk) : existing.isKiosk,
           reservationHoldDays: input.data.reservationHoldDays ?? existing.reservationHoldDays,
+          reservationPolicy: switches.includesReservationPolicy
+            ? (input.data.reservationPolicy ?? existing.reservationPolicy)
+            : existing.reservationPolicy,
           shortDomain:
             switches.includesShortDomain && input.data.shortDomain !== undefined
               ? configuredShortLinkBaseUrl(input.data.shortDomain)

@@ -1,9 +1,9 @@
 import OrgStorefrontAppRedirect from "@/app/routes/org-storefront-app-redirect";
+import { RouteLoadingFallback } from "@/components/route-loading-fallback";
 import { ShopCatalogPageContent } from "@/features/business/components/shop-catalog-page-content";
 import { orgStorefrontQueryOptions } from "@/features/org-profile/api/org-storefront";
 import { OrgStorefrontComingSoon } from "@/features/org-profile/components/org-storefront-coming-soon";
 import { OrgProfilePageContent } from "@/features/org-profile/components/org-profile-page-content";
-import { PublicOrgProfileSkeleton } from "@/features/org-profile/components/public-org-profile-skeleton";
 import { isPublicCardsUnavailableError } from "@/features/public-cards/api/public-cards";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
 import { IS_ORG_SUBDOMAIN_HOST } from "@/lib/constants/org-domains";
@@ -17,7 +17,7 @@ function OrgStorefrontContent() {
   const { data, isPending, error, refetch } = useQuery(
     orgStorefrontQueryOptions(normalizeHostname(window.location.hostname)),
   );
-  if (isPending) return <PublicOrgProfileSkeleton />;
+  if (isPending) return <RouteLoadingFallback />;
   if (!data) {
     return (
       <ShareLinkStatusScreen

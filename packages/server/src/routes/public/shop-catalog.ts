@@ -11,6 +11,7 @@ import {
   verifyPublicShopCatalog,
   verifyShopCatalogLink,
 } from "../../lib/shop-catalogs";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
 import {
   loadPublicLookingForCards,
@@ -61,6 +62,10 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
         : {}),
       ...(claims.isKiosk ? { isKiosk: true } : {}),
       reservationHoldDays: claims.reservationHoldDays,
+      ...(claims.reservationPolicy &&
+      isFeatureEnabled("catalogReservationPolicy", { orgId: claims.orgId, isStaff: false })
+        ? { reservationPolicy: claims.reservationPolicy }
+        : {}),
       ...(claims.isKiosk ? {} : await loadProfileLinkInfo(claims.orgId)),
     };
   },

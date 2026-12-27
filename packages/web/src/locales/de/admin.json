@@ -1663,6 +1663,10 @@
       "tradeOfferConflicts": {
         "name": "Konflikte bei Tauschangeboten",
         "description": "Zeigt Angebote für dieselben Karten und lehnt nicht mehr mögliche gemeinsam ab."
+      },
+      "catalogReservationPolicy": {
+        "name": "Reservierungsregeln",
+        "description": "Läden können Regeln schreiben, die Kunden beim Reservieren aus einem Katalog sehen."
       }
     }
   },

@@ -24,6 +24,8 @@ export const CARD_RESERVATION_STATUS_BADGE_VARIANTS: Record<
   unavailable: "destructive",
 };
 export const CARD_RESERVATION_LIST_SKELETON_COUNT = 4;
+export const RESERVATION_POLICY_COLLAPSED_MAX_LENGTH = 280;
+export const RESERVATION_POLICY_COLLAPSED_MAX_LINES = 6;
 export const PUBLIC_RESERVATION_COMPOSER_PARAM = "reserve";
 export const PUBLIC_RESERVATION_COMPOSER_PARAM_VALUE = "1";
 export const RESERVATION_CART_STORAGE_KEY_PREFIX = "mault:reservation-cart:";

@@ -1082,7 +1082,10 @@
     },
     "missingPrices": "Einige Karten haben keinen Preis, die Summe kann also abweichen.",
     "emptyCart": "Warenkorb leeren",
-    "cartEmptied": "Warenkorb geleert."
+    "cartEmptied": "Warenkorb geleert.",
+    "policyTitle": "Reservierungsregeln",
+    "policyShowAll": "Alle Regeln anzeigen",
+    "policyShowLess": "Weniger anzeigen"
   },
   "marketplaceListing": {
     "listed": "Auf {{marketplace}} eingestellt",

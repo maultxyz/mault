@@ -1663,6 +1663,10 @@
       "tradeOfferConflicts": {
         "name": "Trade offer conflicts",
         "description": "Shows offers wanting the same cards and declines the ones that can't go through."
+      },
+      "catalogReservationPolicy": {
+        "name": "Reservation policy",
+        "description": "Lets shops write a policy that customers see when reserving from a catalog."
       }
     }
   },

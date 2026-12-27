@@ -17,6 +17,7 @@ import {
   cardReservationHoldExpiry,
   cardReservationQueuePositions,
   settleCardReservationQueue,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   shopCatalogFormSchema,
   shopCatalogRequestSchema,
   toCardReservationHoldDays,
@@ -173,6 +174,7 @@ test("catalog saves from app versions without reservation settings still parse",
       acceptsTradeOffers: false,
       isKiosk: false,
       reservationHoldDays: 7,
+      reservationPolicy: "",
       shortDomain: null,
     }).success,
     true,
@@ -185,6 +187,28 @@ test("catalog saves from app versions without reservation settings still parse",
       reservationHoldDays: 7,
     }).success,
     true,
+  );
+});
+
+test("a catalog reservation policy is trimmed, keeps line breaks and has a maximum length", () => {
+  const request = {
+    name: "Showcase",
+    showsPrices: true,
+    isPublic: false,
+    collectionGuids: ["collection-guid"],
+    storageLocationGuids: [],
+  };
+  assert.equal(shopCatalogRequestSchema.parse(request).reservationPolicy, undefined);
+  assert.equal(
+    shopCatalogRequestSchema.parse({ ...request, reservationPolicy: "  Pay at pickup.\nBring ID.  " }).reservationPolicy,
+    "Pay at pickup.\nBring ID.",
+  );
+  assert.equal(
+    shopCatalogRequestSchema.safeParse({
+      ...request,
+      reservationPolicy: "a".repeat(SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH + 1),
+    }).success,
+    false,
   );
 });
 

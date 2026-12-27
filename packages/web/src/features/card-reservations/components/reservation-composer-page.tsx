@@ -8,6 +8,7 @@ import {
   reserveCards,
 } from "@/features/card-reservations/api/public-card-reservations";
 import { GuestCardReservationList } from "@/features/card-reservations/components/guest-card-reservation-list";
+import { ReservationPolicy } from "@/features/card-reservations/components/reservation-policy";
 import { ReservationCartCard } from "@/features/card-reservations/components/reservation-cart-card";
 import { TradeOfferPanel } from "@/features/trade-offers/components/trade-offer-panel";
 import {
@@ -50,6 +51,7 @@ export function ReservationComposerPage({
   source,
   sourceName,
   showsPrices,
+  policy,
   isVisible,
   onBack,
   onOpenCard,
@@ -287,6 +289,7 @@ export function ReservationComposerPage({
               />
               <FieldError errors={[errors.guestNote]} />
             </Field>
+            {policy && <ReservationPolicy policy={policy} />}
             {!isMobile && <div className="flex flex-col gap-2 border-t pt-3">{submitBlock}</div>}
           </TradeOfferPanel>
         </div>

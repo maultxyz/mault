@@ -68,6 +68,7 @@ export interface PublicCardBrowserProps {
   reservationHoldDays?: number | null;
   reservationsRequireAccount?: boolean;
   reservationsAreKiosk?: boolean;
+  reservationPolicy?: string;
 }
 
 export interface PublicCardGameSwitcherProps {

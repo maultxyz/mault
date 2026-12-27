@@ -16,6 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { Switch } from "@/components/ui/switch";
 import { useBusinessAccess } from "@/features/business/api/use-business";
@@ -43,6 +44,7 @@ import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CARD_RESERVATION_HOLD_DAY_CHOICES,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   shopCatalogFormSchema,
   toShopCatalogFormValues,
   type ShopCatalogFormValues,
@@ -71,6 +73,9 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
   const allowsReservationsDescriptionId = useId();
   const reservationsRequireAccountId = useId();
   const reservationsRequireAccountDescriptionId = useId();
+  const reservationPolicyId = useId();
+  const reservationPolicyDescriptionId = useId();
+  const canWriteReservationPolicy = useFeatureFlag("catalogReservationPolicy");
   const isKioskId = useId();
   const isKioskDescriptionId = useId();
   const canUseKiosk = useFeatureFlag("kioskCatalogs");
@@ -277,6 +282,23 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
                   </Field>
                 )}
               />
+            )}
+            {allowsReservations && canWriteReservationPolicy && (
+              <Field data-invalid={!!errors.reservationPolicy}>
+                <FieldLabel htmlFor={reservationPolicyId}>{t("shopCatalogs.reservationPolicyLabel")}</FieldLabel>
+                <Textarea
+                  id={reservationPolicyId}
+                  rows={5}
+                  maxLength={SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH}
+                  placeholder={t("shopCatalogs.reservationPolicyPlaceholder")}
+                  aria-describedby={reservationPolicyDescriptionId}
+                  {...form.register("reservationPolicy")}
+                />
+                <FieldDescription id={reservationPolicyDescriptionId}>
+                  {t("shopCatalogs.reservationPolicyDescription")}
+                </FieldDescription>
+                <FieldError errors={[errors.reservationPolicy]} />
+              </Field>
             )}
             {allowsReservations && canUseKiosk && (
               <Controller

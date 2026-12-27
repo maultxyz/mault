@@ -1082,7 +1082,10 @@
     },
     "missingPrices": "Some cards have no price, so the total may be off.",
     "emptyCart": "Empty cart",
-    "cartEmptied": "Cart emptied."
+    "cartEmptied": "Cart emptied.",
+    "policyTitle": "Reservation policy",
+    "policyShowAll": "Show full policy",
+    "policyShowLess": "Show less"
   },
   "marketplaceListing": {
     "listed": "Listed on {{marketplace}}",

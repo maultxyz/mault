@@ -2276,6 +2276,13 @@
       "when": 1798388638281,
       "tag": "0324_org_profile_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1798392164827,
+      "tag": "0325_shop_catalog_reservation_policy",
+      "breakpoints": true
     }
   ]
 }

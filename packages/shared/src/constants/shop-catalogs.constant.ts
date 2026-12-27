@@ -1,5 +1,6 @@
 export const SHOP_CATALOG_PATH_PREFIX = "/shop";
 export const SHOP_CATALOG_NAME_MAX_LENGTH = 80;
+export const SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH = 2000;
 export const SHOP_CATALOG_SOURCES_MAX = 50;
 export const SHOP_CATALOG_GUID_PARAM = "catalog";
 export const DEFAULT_SHOP_CATALOG_IS_PUBLIC = false;

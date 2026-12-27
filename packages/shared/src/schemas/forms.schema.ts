@@ -17,6 +17,7 @@ import { NOTIFICATION_RULE_NAME_MAX_LENGTH } from "../constants/integrations.con
 import { PRICE_SOURCES } from "../constants/price-source.constant";
 import {
   SHOP_CATALOG_NAME_MAX_LENGTH,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   SHOP_CATALOG_SOURCES_MAX,
 } from "../constants/shop-catalogs.constant";
 import { SET_DESCRIPTION_MAX_LENGTH, SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
@@ -228,6 +229,14 @@ const shopCatalogReservationHoldDaysSchema = z
   .number()
   .refine((days) => (CARD_RESERVATION_HOLD_DAY_CHOICES as readonly number[]).includes(days));
 
+const shopCatalogReservationPolicySchema = z
+  .string()
+  .trim()
+  .max(
+    SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
+    formValidationMessage("nameTooLong", { max: SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH }),
+  );
+
 function hasShopCatalogSource(
   values: Pick<z.infer<typeof shopCatalogFieldsSchema>, "collectionGuids" | "storageLocationGuids">,
 ): boolean {
@@ -246,6 +255,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
+    reservationPolicy: shopCatalogReservationPolicySchema,
     shortDomain: z.string().nullable(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
@@ -258,6 +268,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
+    reservationPolicy: shopCatalogReservationPolicySchema.optional(),
     shortDomain: z.string().nullable().optional(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);

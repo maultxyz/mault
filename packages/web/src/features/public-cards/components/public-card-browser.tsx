@@ -117,6 +117,7 @@ export function PublicCardBrowser({
   reservationHoldDays = null,
   reservationsRequireAccount = false,
   reservationsAreKiosk = false,
+  reservationPolicy,
 }: PublicCardBrowserProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -623,6 +624,7 @@ export function PublicCardBrowser({
               source={source}
               sourceName={title}
               showsPrices={info.showsPrices}
+              policy={reservationPolicy}
               isVisible={showsReservationComposer}
               onBack={closeReservationComposer}
               onOpenCard={openCard}

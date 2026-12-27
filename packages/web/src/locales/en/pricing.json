@@ -396,6 +396,10 @@
       "tradeOfferConflicts": {
         "title": "Competing offers",
         "description": "See which offers want the same cards, and decline outdated ones together."
+      },
+      "catalogReservationPolicy": {
+        "title": "Reservation policy",
+        "description": "Write your own terms for customers to read before they reserve."
       }
     }
   },
