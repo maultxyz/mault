@@ -43,5 +43,9 @@
   "statsShown": "Stats shown",
   "scansShown": "Scanned photos shown",
   "contactRequired": "Contact info required",
-  "accountRequired": "Account required"
+  "accountRequired": "Account required",
+  "collectionMenuLabel_one": "{{count}} share link for {{name}}",
+  "collectionMenuLabel_other": "{{count}} share links for {{name}}",
+  "collectionMenuTitle": "Share links",
+  "manageLinks": "Manage links"
 }

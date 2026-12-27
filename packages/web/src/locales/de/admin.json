@@ -595,7 +595,8 @@
       "accuracyCheck": "Stichprobe",
       "shopCatalog": "Shop-Katalog",
       "featureHighlight": "Neuigkeit",
-      "csvExportTemplate": "Exportvorlage"
+      "csvExportTemplate": "Exportvorlage",
+      "orgEvent": "Veranstaltung"
     },
     "toasts": {
       "restored": "{{name}} wiederhergestellt",
@@ -1656,6 +1657,34 @@
       "finishChoicePrompts": {
         "name": "Foil-Muster wählen",
         "description": "Markiert Foil-Karten ohne gespeichertes Muster und bietet ihre möglichen Veredelungen an."
+      },
+      "publicCardFinding": {
+        "name": "Karten auf geteilten Seiten leichter finden",
+        "description": "Filterzahlen folgen der Suche, dazu weitere Exemplare und andere Spiele."
+      },
+      "shopLogos": {
+        "name": "Shop-Logos",
+        "description": "Shops laden Logos für den hellen und dunklen Modus ihrer öffentlichen Seiten hoch."
+      },
+      "publicEvents": {
+        "name": "Veranstaltungskalender",
+        "description": "Organisationen zeigen auf ihrer öffentlichen Profilseite einen Kalender mit Veranstaltungen."
+      },
+      "profileContact": {
+        "name": "Kontaktdaten im Profil",
+        "description": "Organisationen zeigen E-Mail, Telefonnummer und Adresse auf ihrer Profilseite."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Freigabelinks in der Sammlungsliste",
+        "description": "Jede Sammlung zeigt ihre aktiven Freigabelinks in einem Menü."
+      },
+      "tradeOfferConflicts": {
+        "name": "Konflikte bei Tauschangeboten",
+        "description": "Zeigt Angebote für dieselben Karten und lehnt nicht mehr mögliche gemeinsam ab."
+      },
+      "catalogReservationPolicy": {
+        "name": "Reservierungsregeln",
+        "description": "Läden können Regeln schreiben, die Kunden beim Reservieren aus einem Katalog sehen."
       }
     }
   },

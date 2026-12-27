@@ -4,18 +4,22 @@ import { PUBLIC_CARDS_SOURCE_PATHS } from "@/lib/constants/public-cards";
 import type { PublicCardsSource } from "@/lib/interfaces/public-cards";
 import {
   SHOP_CATALOG_GUID_PARAM,
+  SHOP_LOGO_UPLOAD_FIELD,
   SHOP_PHOTO_UPLOAD_FIELD,
   buildShopCatalogLinkUrl,
   type Result,
   type ShopCatalog,
   type ShopCatalogInfo,
   type ShopCatalogInput,
+  type ShopLogos,
+  type ShopLogoTheme,
   type ShopPhoto,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 
 export const shopCatalogKeys = {
   list: (orgId: string | undefined) => ["shop-catalogs", orgId] as const,
+  logos: (orgId: string | undefined) => ["shop-logos", orgId] as const,
   photo: (orgId: string | undefined) => ["shop-photo", orgId] as const,
 };
 
@@ -97,6 +101,27 @@ export function uploadShopPhoto(photo: File): Promise<Result<ShopPhoto>> {
   const form = new FormData();
   form.append(SHOP_PHOTO_UPLOAD_FIELD, photo);
   return apiPostForm<Result<ShopPhoto>>("/api/business/shop-photo", form);
+}
+
+export const shopLogosQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: shopCatalogKeys.logos(orgId),
+    queryFn: async () => {
+      const result = await apiGet<Result<ShopLogos>>("/api/business/shop-logos");
+      if (!result.success) throw new Error(result.message);
+      return result.data ?? { lightUrl: null, darkUrl: null };
+    },
+    enabled: !!orgId && isEnabled,
+  });
+
+export function uploadShopLogo(theme: ShopLogoTheme, logo: File): Promise<Result<ShopLogos>> {
+  const form = new FormData();
+  form.append(SHOP_LOGO_UPLOAD_FIELD, logo);
+  return apiPostForm<Result<ShopLogos>>(`/api/business/shop-logos/${theme}`, form);
+}
+
+export function removeShopLogo(theme: ShopLogoTheme): Promise<Result<ShopLogos>> {
+  return apiDelete<Result<ShopLogos>>(`/api/business/shop-logos/${theme}`);
 }
 
 export function removeShopPhoto(): Promise<Result<ShopPhoto>> {

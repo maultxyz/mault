@@ -41,8 +41,10 @@ const orgProfileBrowseRoute = createPublicCardBrowseRoute({
           handle: profile.handle,
           displayName: profile.displayName,
           bio: profile.bio,
+          ...(profile.contact ? { contact: profile.contact } : {}),
           links: profile.links,
           shopCatalogs: profile.shopCatalogs,
+          ...(profile.events.length > 0 ? { events: profile.events } : {}),
         }
       : {};
   },

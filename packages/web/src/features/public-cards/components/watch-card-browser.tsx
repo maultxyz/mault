@@ -3,6 +3,7 @@ import { useLivePublicCards } from "@/features/public-cards/api/use-live-public-
 import { PublicCardsLoadingScreen } from "@/features/public-cards/components/public-cards-loading-screen";
 import { PublicCardBrowser } from "@/features/public-cards/components/public-card-browser";
 import { WatchLiveSidebar } from "@/features/public-cards/components/watch-live-sidebar";
+import { WatchLiveStats } from "@/features/public-cards/components/watch-live-stats";
 import { PUBLIC_CARDS_SOURCE_PATHS } from "@/lib/constants/public-cards";
 import { TRADE_OFFER_LINK_PATHS } from "@/lib/constants/trade-offers";
 import type { WatchCardBrowserProps } from "@/lib/interfaces/public-cards";
@@ -62,14 +63,10 @@ export function WatchCardBrowser({
             }
           : undefined
       }
-      sidebarTop={
-        <WatchLiveSidebar
-          session={session}
-          stats={live.stats}
-          cardCount={live.cardCount}
-          showsStats={showsStats}
-        />
+      resultsTop={
+        showsStats ? <WatchLiveStats stats={live.stats} cardCount={live.cardCount} /> : undefined
       }
+      sidebarBottom={<WatchLiveSidebar session={session} />}
     />
   );
 }

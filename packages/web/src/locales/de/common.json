@@ -203,15 +203,7 @@
     "revert": "Zurücksetzen"
   },
   "loadingGate": {
-    "loadingVault": "Dein Vault wird geladen…",
-    "quips": {
-      "shuffling": "Deck wird gemischt…",
-      "feeding": "Sortierer wird gefüttert…",
-      "polishing": "Foils werden poliert…",
-      "counting": "Karten werden gezählt…",
-      "pricing": "Tagespreise werden geprüft…",
-      "sorting": "Alles wird sortiert…"
-    }
+    "loadingVault": "Dein Vault wird geladen…"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -508,7 +500,14 @@
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
     "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
     "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein.",
-    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein."
+    "priceWarningLimitRequired": "Gib einen Prozentsatz, einen Betrag oder beides ein.",
+    "eventDateRequired": "Wähle ein Datum.",
+    "eventTimeInvalid": "Gib eine Uhrzeit wie 18:30 ein.",
+    "eventStartTimeRequired": "Gib zuerst einen Beginn an.",
+    "eventRepeatEndTooEarly": "Wähle ein Datum nach dem ersten.",
+    "eventEndDateInvalid": "Wähle einen letzten Tag nach dem ersten, höchstens {{max}} Tage lang.",
+    "eventMaxPlayersInvalid": "Gib eine ganze Zahl ein, z. B. 32.",
+    "phoneInvalid": "Gib eine gültige Telefonnummer ein."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",
@@ -1024,6 +1023,27 @@
       "loadFailed": "Tauschlinks konnten nicht geladen werden.",
       "emptyTitle": "Keine aktiven Tauschlinks",
       "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
+    },
+    "conflicts": {
+      "badge": "Nicht mehr möglich",
+      "wantedByOthers_one": "{{count}} weiteres Angebot möchte Karten aus diesem Angebot",
+      "wantedByOthers_other": "{{count}} weitere Angebote möchten Karten aus diesem Angebot",
+      "cardsUnavailable_one": "{{count}} Karte in diesem Angebot ist weg oder reserviert",
+      "cardsUnavailable_other": "{{count}} Karten in diesem Angebot sind weg oder reserviert",
+      "counterOrDecline": "Du kannst es gerade nicht annehmen. Lehne es ab oder mach ein Gegenangebot mit anderen Karten.",
+      "declineOnly": "Dieses Angebot ist gerade nicht möglich. Du kannst es ablehnen.",
+      "blockedTitle_one": "{{count}} Tauschangebot ist nicht mehr möglich",
+      "blockedTitle_other": "{{count}} Tauschangebote sind nicht mehr möglich",
+      "blockedDescription": "Gewünschte Karten sind weg oder reserviert.",
+      "unavailableOfTotal_one": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "unavailableOfTotal_other": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "review": "Ansehen",
+      "keep": "Vorerst behalten",
+      "decline_one": "{{count}} Angebot ablehnen",
+      "decline_other": "{{count}} Angebote ablehnen",
+      "declined_one": "{{count}} Tauschangebot abgelehnt",
+      "declined_other": "{{count}} Tauschangebote abgelehnt",
+      "declineFailed": "Die Tauschangebote konnten nicht abgelehnt werden."
     }
   },
   "labelSheets": {

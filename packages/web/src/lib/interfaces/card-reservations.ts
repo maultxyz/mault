@@ -19,6 +19,7 @@ export interface CardReservationsContextValue {
   toggleInCart: (entry: PublicCard) => void;
   removeFromCart: (scanId: string) => void;
   clearCart: () => void;
+  restoreToCart: (entries: PublicCard[]) => void;
   openComposer: () => void;
   mine: PublicCardReservation[];
   activeMineCount: number;
@@ -41,13 +42,23 @@ export interface ReservationComposerPageProps {
   source: PublicCardsSource;
   sourceName: string;
   showsPrices: boolean;
+  policy?: string;
   isVisible: boolean;
   onBack: () => void;
   onOpenCard: (scanId: string) => void;
+  pageEnd?: ReactNode;
+}
+
+export interface ReservationPolicyProps {
+  policy: string;
 }
 
 export interface GuestCardReservationListProps {
   onOpenCard: (scanId: string) => void;
+}
+
+export interface ReservationReviewBarProps {
+  showsPrices: boolean;
 }
 
 export interface CardReservationsHeaderButtonProps {

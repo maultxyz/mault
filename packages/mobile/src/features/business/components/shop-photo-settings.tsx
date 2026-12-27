@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, View } from "react-native";
-import { SHOP_PHOTO_MAX_UPLOAD_BYTES, SHOP_PHOTO_MIME_TYPES } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { ListGroup } from "@/components/ui/list-group";
@@ -12,6 +10,7 @@ import { ListRow } from "@/components/ui/list-row";
 import { Surface } from "@/components/ui/surface";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { removeShopPhoto, shopPhotoQueryOptions, uploadShopPhoto } from "@/features/business/api/shop-catalogs";
+import { pickShopImage } from "@/features/business/lib/pick-shop-image";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
@@ -52,19 +51,13 @@ export function ShopPhotoSettings() {
   const pickPhoto = async () => {
     setNotice(null);
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: SHOP_PHOTO_MIME_TYPES, copyToCacheDirectory: true });
-      const asset = result.canceled ? null : result.assets[0];
-      if (!asset) return;
-      const mimeType = asset.mimeType ?? "";
-      if (!SHOP_PHOTO_MIME_TYPES.includes(mimeType)) {
-        fail(new Error(t("settings.shopCatalogs.photo.wrongType")));
+      const picked = await pickShopImage();
+      if (picked.status === "canceled") return;
+      if (picked.status !== "picked") {
+        fail(new Error(t(`settings.shopCatalogs.photo.${picked.status}`)));
         return;
       }
-      if (asset.size != null && asset.size > SHOP_PHOTO_MAX_UPLOAD_BYTES) {
-        fail(new Error(t("settings.shopCatalogs.photo.tooLarge")));
-        return;
-      }
-      uploadPhoto.mutate({ uri: asset.uri, fileName: asset.name, mimeType });
+      uploadPhoto.mutate(picked.upload);
     } catch {
       fail(new Error(t("settings.shopCatalogs.photo.uploadFailed")));
     }

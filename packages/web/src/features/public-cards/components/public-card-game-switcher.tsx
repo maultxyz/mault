@@ -19,7 +19,7 @@ export function PublicCardGameSwitcher({
     <Select value={selectedGameKey} onValueChange={(gameKey) => onChange(gameKey as string)}>
       <SelectTrigger
         aria-label={t("publicBrowse.gameFilter")}
-        className="w-full min-w-0 md:w-auto md:max-w-56 md:shrink-0"
+        className="w-auto min-w-0 md:max-w-56 md:shrink-0"
       >
         <SelectValue>{games.find((game) => game.key === selectedGameKey)?.name}</SelectValue>
       </SelectTrigger>

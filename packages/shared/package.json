@@ -11,6 +11,7 @@
     "./src/schemas/public-api.schema.ts"
   ],
   "dependencies": {
+    "libphonenumber-js": "^1.13.19",
     "zod": "^4.6.5"
   }
 }

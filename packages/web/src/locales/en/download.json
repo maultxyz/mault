@@ -10,7 +10,7 @@
     "otherPlatforms": "Other platforms",
     "choosePlatform": "Choose your platform",
     "alreadyInstalled": "You are already using the desktop app. It keeps itself up to date, so there is nothing to download.",
-    "note": "Free, signs in with your existing Mault account, and installs updates on its own."
+    "note": "Free, signs in with your mault.xyz account, and installs updates on its own."
   },
   "platforms": {
     "title": "Pick your platform",

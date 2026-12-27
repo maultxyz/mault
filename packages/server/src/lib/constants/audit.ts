@@ -10,6 +10,7 @@ export const AUDIT_ENTITY_TYPES = [
   "binSet",
   "ledRule",
   "csvExportTemplate",
+  "orgEvent",
   "foilColorShiftCalibration",
   "orgProfile",
   "fulfilmentOrder",
@@ -74,6 +75,11 @@ export const CONFIG_AUDIT_ACTIONS = {
     created: "csvExportTemplate.created",
     updated: "csvExportTemplate.updated",
     deleted: "csvExportTemplate.deleted",
+  },
+  orgEvent: {
+    created: "orgEvent.created",
+    updated: "orgEvent.updated",
+    deleted: "orgEvent.deleted",
   },
   foilColorShiftCalibration: {
     cardAdded: "foilColorShiftCalibration.cardAdded",

@@ -1,5 +1,5 @@
 {
-  "id": "8d62a81f-a54a-473c-8fee-47b7bd7e086d",
+  "id": "d82bc8bf-7c79-4d61-853a-0da57bfacbb5",
   "prevId": "40545079-0daa-46b7-8557-f7aeb239fc1e",
   "version": "7",
   "dialect": "postgresql",
@@ -10413,6 +10413,30 @@
           "primaryKey": false,
           "notNull": false
         },
+        "shop_logo_light_key": {
+          "name": "shop_logo_light_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shop_logo_light_data_url": {
+          "name": "shop_logo_light_data_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shop_logo_dark_key": {
+          "name": "shop_logo_dark_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shop_logo_dark_data_url": {
+          "name": "shop_logo_dark_data_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "scanner_layout": {
           "name": "scanner_layout",
           "type": "text",
@@ -11295,13 +11319,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'server'"
-        },
-        "shows_match_confidence": {
-          "name": "shows_match_confidence",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "updated_at": {
           "name": "updated_at",

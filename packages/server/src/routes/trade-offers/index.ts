@@ -17,6 +17,8 @@ import {
   type TradeOfferCounterAnswerResult,
   type CreatedInPersonTrade,
   tradeOfferPickedRequestSchema,
+  declineUnavailableTradeOffersRequestSchema,
+  type DeclinedUnavailableTradeOffers,
   tradeOfferReceiveOfferedRequestSchema,
   type AddedTradeOfferOfferedCards,
   type ClaimOutgoingTradeOffersResult,
@@ -51,6 +53,7 @@ import {
   TRADE_OFFER_INVALID_PICKED_MESSAGE,
   TRADE_OFFER_NOTHING_TO_PICK_MESSAGE,
   TRADE_OFFER_NOT_FOUND_MESSAGE,
+  DECLINE_UNAVAILABLE_TRADE_OFFERS_INVALID_MESSAGE,
   TRADE_OFFER_RECEIVE_INVALID_MESSAGE,
   TRADE_OFFER_RECEIVE_UNAVAILABLE_MESSAGE,
   TRADE_OFFER_RECEIVE_WRONG_GAME_MESSAGE,
@@ -91,6 +94,7 @@ import {
   emitToSession,
 } from "../../lib/session-stream";
 import {
+  declineUnavailableTradeOffers,
   listOwnerTradeOffers,
   parseOwnerTradeOffersPage,
   pickTradeOfferCards,
@@ -212,6 +216,13 @@ function withoutCounterField(offers: TradeOffer[]): TradeOffer[] {
 
 async function isCounterOffersEnabled(c: Context<AppEnv>): Promise<boolean> {
   return isFeatureEnabled("tradeCounterOffers", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+async function areTradeOfferConflictsEnabled(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("tradeOfferConflicts", {
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   });
@@ -390,10 +401,11 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       c.req.query(OWNER_TRADE_OFFERS_LIMIT_PARAM),
       c.req.query(OWNER_TRADE_OFFERS_OFFSET_PARAM),
     );
+    const findsUnavailableCards = await areTradeOfferConflictsEnabled(c);
     const offers = await ownerTradeOffersCache.get(
       orgId,
-      JSON.stringify([status ?? "all", page?.limit ?? null, page?.offset ?? null]),
-      () => authQuery(jwtClaims, (tx) => listOwnerTradeOffers(tx, orgId, status, page)),
+      JSON.stringify([status ?? "all", page?.limit ?? null, page?.offset ?? null, findsUnavailableCards]),
+      () => authQuery(jwtClaims, (tx) => listOwnerTradeOffers(tx, orgId, status, page, findsUnavailableCards)),
     );
     const moderated = (await isGuestModerationEnabled(c)) ? offers : withoutGuestBlockedField(offers);
     const withReceivedCards = isFeatureEnabled("tradeReceivedCards", {
@@ -403,6 +415,29 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       ? moderated
       : withoutOfferedCardsAddedField(moderated);
     const data = (await isCounterOffersEnabled(c)) ? withReceivedCards : withoutCounterField(withReceivedCards);
+    return c.json({ success: true, data });
+  })
+  .post("/decline-unavailable", requireAuth, requireOrg, async (c) => {
+    if (!(await areTradeOfferConflictsEnabled(c))) {
+      return c.json({ success: false, message: TRADE_OFFER_NOT_FOUND_MESSAGE }, 404);
+    }
+    const input = declineUnavailableTradeOffersRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!input.success) {
+      return c.json({ success: false, message: DECLINE_UNAVAILABLE_TRADE_OFFERS_INVALID_MESSAGE }, 400);
+    }
+    const orgId = c.get("orgId");
+    const declinedGuids = await auditedQuery(c, (tx) =>
+      declineUnavailableTradeOffers(tx, {
+        orgId,
+        userId: c.get("userId"),
+        tradeOfferGuids: input.data.guids,
+      }),
+    );
+    if (declinedGuids.length > 0) {
+      publishTradeOfferChanges(orgId, { removedCards: [], imageKeys: [] });
+      for (const guid of declinedGuids) notifyTradeOfferDeclined(orgId, guid);
+    }
+    const data: DeclinedUnavailableTradeOffers = { declinedCount: declinedGuids.length };
     return c.json({ success: true, data });
   })
   .post("/in-person/quote", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {

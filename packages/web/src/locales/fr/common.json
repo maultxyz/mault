@@ -203,15 +203,7 @@
     "revert": "Rétablir"
   },
   "loadingGate": {
-    "loadingVault": "Chargement de ton coffre…",
-    "quips": {
-      "shuffling": "On mélange le paquet…",
-      "feeding": "On nourrit la trieuse…",
-      "polishing": "On fait briller les foils…",
-      "counting": "On compte tes cartes…",
-      "pricing": "On vérifie les prix du jour…",
-      "sorting": "On met tout en ordre…"
-    }
+    "loadingVault": "Chargement de ton coffre…"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -508,7 +500,14 @@
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
     "ruleOutputRequired": "Choisis un son ou allume les lumières.",
-    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
+    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux.",
+    "eventDateRequired": "Choisissez une date.",
+    "eventTimeInvalid": "Saisissez une heure comme 18:30.",
+    "eventStartTimeRequired": "Ajoutez d'abord une heure de début.",
+    "eventRepeatEndTooEarly": "Choisissez une date après la première.",
+    "eventEndDateInvalid": "Choisissez un dernier jour après le premier, sur {{max}} jours au plus.",
+    "eventMaxPlayersInvalid": "Saisissez un nombre entier, comme 32.",
+    "phoneInvalid": "Saisis un numéro de téléphone valide."
   },
   "memberSeatLock": {
     "title": "Cette organisation dépasse sa limite de membres",
@@ -1024,6 +1023,27 @@
       "loadFailed": "Impossible de charger les liens d'échange.",
       "emptyTitle": "Aucun lien d'échange actif",
       "emptyDescription": "Créez-en un avec Nouvel échange, puis Lien d'échange."
+    },
+    "conflicts": {
+      "badge": "Plus possible",
+      "wantedByOthers_one": "{{count}} autre offre demande des cartes de celle-ci",
+      "wantedByOthers_other": "{{count}} autres offres demandent des cartes de celle-ci",
+      "cardsUnavailable_one": "{{count}} carte de cette offre est partie ou réservée",
+      "cardsUnavailable_other": "{{count}} cartes de cette offre sont parties ou réservées",
+      "counterOrDecline": "Vous ne pouvez pas l'accepter pour le moment. Refusez-la ou proposez d'autres cartes.",
+      "declineOnly": "Cette offre n'est pas possible pour le moment. Vous pouvez la refuser.",
+      "blockedTitle_one": "{{count}} offre d'échange n'est plus possible",
+      "blockedTitle_other": "{{count}} offres d'échange ne sont plus possibles",
+      "blockedDescription": "Des cartes demandées sont parties ou réservées.",
+      "unavailableOfTotal_one": "{{count}} carte demandée sur {{total}} indisponible",
+      "unavailableOfTotal_other": "{{count}} cartes demandées sur {{total}} indisponibles",
+      "review": "Voir",
+      "keep": "Garder pour l'instant",
+      "decline_one": "Refuser {{count}} offre",
+      "decline_other": "Refuser {{count}} offres",
+      "declined_one": "{{count}} offre d'échange refusée",
+      "declined_other": "{{count}} offres d'échange refusées",
+      "declineFailed": "Impossible de refuser les offres d'échange."
     }
   },
   "labelSheets": {

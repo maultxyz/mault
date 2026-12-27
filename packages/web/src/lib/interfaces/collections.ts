@@ -152,6 +152,12 @@ export interface CollectionTileProps {
   change: CollectionChangeSummary | null;
 }
 
+export interface CollectionShareLinksMenuProps {
+  collectionGuid: string;
+  collectionName: string;
+  onManage: () => void;
+}
+
 export interface ScanningPillProps {
   isOwn?: boolean;
 }

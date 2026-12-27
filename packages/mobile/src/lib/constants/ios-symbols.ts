@@ -6,6 +6,7 @@ type IosSymbolName = NonNullable<ImageProps["systemName"]>;
 export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   account: "person.crop.circle",
   clock: "clock",
+  calendar: "calendar",
   lock: "lock.fill",
   adjust: "slider.horizontal.3",
   connection: "powerplug",

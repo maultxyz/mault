@@ -243,6 +243,7 @@ export const SORTER_SETTINGS_GROUP_IDS = {
 
 export const PUBLIC_PAGE_SETTINGS_GROUP_IDS = {
   profile: "profile",
+  events: "events",
   lookingFor: "looking-for",
   domains: "domains",
   guests: "guests",

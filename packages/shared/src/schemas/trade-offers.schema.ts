@@ -15,6 +15,7 @@ import {
   TRADE_OFFER_PICK_NAME_MAX_LENGTH,
   TRADE_OFFER_WANTED_CARDS_MAX,
   OUTGOING_TRADE_OFFER_DECLINES_SEEN_MAX,
+  DECLINE_UNAVAILABLE_TRADE_OFFERS_MAX,
 } from "../constants/trade-offers.constant";
 import { formValidationMessage } from "../form-validation";
 import { parseTradeOfferCashInput } from "../trade-offer-cash";
@@ -172,6 +173,12 @@ export const seenOutgoingTradeOfferDeclinesRequestSchema = z.object({
 });
 
 export type SeenOutgoingTradeOfferDeclinesRequest = z.infer<typeof seenOutgoingTradeOfferDeclinesRequestSchema>;
+
+export const declineUnavailableTradeOffersRequestSchema = z.object({
+  guids: z.array(z.uuid()).min(1).max(DECLINE_UNAVAILABLE_TRADE_OFFERS_MAX),
+});
+
+export type DeclineUnavailableTradeOffersRequest = z.infer<typeof declineUnavailableTradeOffersRequestSchema>;
 
 export const tradeOfferOfferedCardFormSchema = z.object({
   quantity: z

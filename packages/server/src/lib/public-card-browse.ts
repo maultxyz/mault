@@ -9,6 +9,7 @@ import {
   PUBLIC_CARD_SORTS,
   PRICE_SOURCE_FIELDS,
   publicCardFiltersSchema,
+  type CardFilters,
   type OrgPricing,
   type PublicCardDetail,
   type PublicCardPage,
@@ -28,7 +29,10 @@ import {
 import { cardCatalogJoinSql } from "./card-catalog-sql";
 import { cardPricesJoinSql, joinedScannedCardPriceSql } from "./card-price-sql";
 import { CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
+import { CATALOG_CC_ALIAS_COLUMNS } from "./constants/saved-cards";
 import {
+  PUBLIC_CARD_FACET_DIMENSIONS,
+  PUBLIC_CARD_FILTER_LIST_KEYS,
   PUBLIC_CARD_JOINS,
   PUBLIC_CARD_LANGUAGE,
   PUBLIC_CARD_LINK_QUERY_PARAMS,
@@ -43,7 +47,9 @@ import {
 import type {
   PublicCardBrowseScope,
   PublicCardFacetBreakdownRow,
+  PublicCardFilterDimension,
   PublicCardImageRow,
+  NarrowedPublicCardFacetsRow,
   PublicCardsRequest,
 } from "./interfaces/public-cards";
 import { loadScanImageSide, resolveBackScanImageUrl, resolveScanImageUrl } from "./scan-images";
@@ -55,6 +61,7 @@ import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { businessCardSql } from "./inventory-sql";
 import { loadRankedIdPage } from "./ranked-id-page";
 import { summarizePublicCardFacetRows } from "./public-card-facets";
+import { cardColorCountsSql } from "./card-field-filter-sql";
 import { integerArraySql, pgTextArray, uuidArraySql } from "./sql-arrays";
 
 function publicCardsSourceSql(scope: PublicCardBrowseScope): SQL {
@@ -168,43 +175,62 @@ function cardOrderSql(
   return sql`cc.scanned_at DESC, cc.id DESC`;
 }
 
+function catalogFilterSql(filters: Partial<CardFilters>, search = ""): SQL {
+  return cardFilterSql({
+    search,
+    sort: null,
+    grouped: false,
+    filters: { ...EMPTY_CARD_FILTERS, ...filters },
+  });
+}
+
+function publicFilterSqlByDimension(
+  filters: PublicCardFilters,
+  pricing: OrgPricing,
+  sellPrices: SellPriceSqlContext | null,
+): Record<PublicCardFilterDimension, SQL> {
+  const prices: SQL[] = [];
+  if (filters.minPrice !== null) {
+    prices.push(sql`${cardPriceSql(pricing, sellPrices)} >= ${filters.minPrice}::float8`);
+  }
+  if (filters.maxPrice !== null) {
+    prices.push(sql`${cardPriceSql(pricing, sellPrices)} <= ${filters.maxPrice}::float8`);
+  }
+  return {
+    sets: catalogFilterSql({ sets: filters.sets }),
+    rarities: catalogFilterSql({ rarities: filters.rarities }),
+    colors: catalogFilterSql({ colors: filters.colors }),
+    foilTypes: catalogFilterSql({ foilTypes: filters.foilTypes }),
+    conditions:
+      filters.conditions.length > 0
+        ? sql`cc.condition = ANY(${pgTextArray(filters.conditions)}::text[])`
+        : sql`TRUE`,
+    languages:
+      filters.languages.length > 0
+        ? sql`${PUBLIC_CARD_LANGUAGE} = ANY(${pgTextArray(filters.languages)}::text[])`
+        : sql`TRUE`,
+    finish:
+      filters.finish === "foil"
+        ? sql`cc.is_foil`
+        : filters.finish === "nonfoil"
+          ? sql`NOT cc.is_foil`
+          : sql`TRUE`,
+    price: prices.length > 0 ? sql.join(prices, sql` AND `) : sql`TRUE`,
+  };
+}
+
 function publicFiltersSql(
   request: PublicCardsRequest,
   pricing: OrgPricing,
   sellPrices: SellPriceSqlContext | null,
 ): SQL {
-  const { filters } = request;
-  const conditions: SQL[] = [
-    cardFilterSql({
-      search: request.search,
-      sort: null,
-      grouped: false,
-      filters: {
-        ...EMPTY_CARD_FILTERS,
-        sets: filters.sets,
-        rarities: filters.rarities,
-        colors: filters.colors,
-        foilTypes: filters.foilTypes,
-      },
-    }),
-  ];
-  if (filters.conditions.length > 0) {
-    conditions.push(sql`cc.condition = ANY(${pgTextArray(filters.conditions)}::text[])`);
-  }
-  if (filters.languages.length > 0) {
-    conditions.push(
-      sql`${PUBLIC_CARD_LANGUAGE} = ANY(${pgTextArray(filters.languages)}::text[])`,
-    );
-  }
-  if (filters.finish === "foil") conditions.push(sql`cc.is_foil`);
-  if (filters.finish === "nonfoil") conditions.push(sql`NOT cc.is_foil`);
-  if (filters.minPrice !== null) {
-    conditions.push(sql`${cardPriceSql(pricing, sellPrices)} >= ${filters.minPrice}::float8`);
-  }
-  if (filters.maxPrice !== null) {
-    conditions.push(sql`${cardPriceSql(pricing, sellPrices)} <= ${filters.maxPrice}::float8`);
-  }
-  return sql.join(conditions, sql` AND `);
+  return sql.join(
+    [
+      catalogFilterSql({}, request.search),
+      ...Object.values(publicFilterSqlByDimension(request.filters, pricing, sellPrices)),
+    ],
+    sql` AND `,
+  );
 }
 
 export async function loadPublicCardIdsPage(
@@ -357,6 +383,108 @@ export async function loadPublicCardFacets(
     languages: breakdown.languages,
     foilCount: breakdown.foilCount,
     nonFoilCount: breakdown.nonFoilCount,
+  };
+}
+
+export function narrowsPublicCardFacets({ search, filters }: PublicCardsRequest): boolean {
+  return (
+    !!search ||
+    filters.finish !== "all" ||
+    filters.minPrice !== null ||
+    filters.maxPrice !== null ||
+    PUBLIC_CARD_FILTER_LIST_KEYS.some((key) => filters[key].length > 0)
+  );
+}
+
+export function narrowedPublicCardFacetsSql(
+  scope: PublicCardBrowseScope,
+  request: PublicCardsRequest,
+  pricing: OrgPricing,
+  sellPrices: SellPriceSqlContext | null,
+): SQL {
+  const { filters } = request;
+  const matches = publicFilterSqlByDimension(filters, pricing, sellPrices);
+  const usesPrices = filters.minPrice !== null || filters.maxPrice !== null;
+  const matchingEveryOther = (dimension: PublicCardFilterDimension) =>
+    sql.join(
+      PUBLIC_CARD_FACET_DIMENSIONS.filter((other) => other !== dimension).map(
+        (other) => sql.raw(`matches_${other.toLowerCase()}`),
+      ),
+      sql` AND `,
+    );
+  const countsByKey = (dimension: PublicCardFilterDimension, column: string) => sql`(
+    SELECT COALESCE(json_agg(json_build_object('key', key, 'count', count)), '[]'::json) FROM (
+      SELECT ${sql.raw(column)} AS key, count(*)::int AS count
+      FROM base
+      WHERE ${matchingEveryOther(dimension)} AND COALESCE(${sql.raw(column)}, '') <> ''
+      GROUP BY 1
+    ) counted
+  )`;
+  return sql`
+    WITH base AS MATERIALIZED (
+      SELECT cc.card_set AS set_code,
+        ${CATALOG_CC_ALIAS_COLUMNS.setName} AS set_name,
+        ${CATALOG_CC_ALIAS_COLUMNS.rarity} AS rarity,
+        ${CATALOG_CC_ALIAS_COLUMNS.colorIdentity} AS colors,
+        COALESCE(cc.foil_type, CASE WHEN cc.is_foil THEN 'Foil' END) AS foil_type,
+        cc.condition,
+        ${PUBLIC_CARD_LANGUAGE} AS language,
+        cc.is_foil,
+        ${sql.join(
+          PUBLIC_CARD_FACET_DIMENSIONS.map(
+            (dimension) =>
+              sql`COALESCE(${matches[dimension]}, FALSE) AS ${sql.raw(`matches_${dimension.toLowerCase()}`)}`,
+          ),
+          sql`, `,
+        )}
+      FROM collection_cards cc
+      ${PUBLIC_CARD_JOINS}
+      ${cardCatalogJoinSql(STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS)}
+      ${usesPrices ? cardPricesJoinSql("cp", STORED_CARD_CATALOG_SCOPE, CC_ALIAS_SQL_COLUMNS) : sql``}
+      WHERE ${publicCardsWhere(scope, request.gameKey)}
+        AND ${catalogFilterSql({}, request.search)}
+        AND ${matches.price}
+    ),
+    base_for_colors AS (SELECT colors FROM base WHERE ${matchingEveryOther("colors")})
+    SELECT
+      (
+        SELECT COALESCE(json_agg(json_build_object('code', code, 'name', name, 'count', count)), '[]'::json) FROM (
+          SELECT set_code AS code, COALESCE(max(set_name), set_code) AS name, count(*)::int AS count
+          FROM base WHERE ${matchingEveryOther("sets")} AND set_code IS NOT NULL
+          GROUP BY set_code
+        ) counted
+      ) AS sets,
+      ${countsByKey("rarities", "rarity")} AS rarities,
+      (
+        SELECT COALESCE(json_agg(counted), '[]'::json)
+        FROM (${cardColorCountsSql(sql`base_for_colors`)}) counted
+      ) AS colors,
+      ${countsByKey("foilTypes", "foil_type")} AS foil_types,
+      ${countsByKey("conditions", "condition")} AS conditions,
+      ${countsByKey("languages", "language")} AS languages,
+      (SELECT count(*) FROM base WHERE is_foil AND ${matchingEveryOther("finish")})::int AS foil_count,
+      (SELECT count(*) FROM base WHERE NOT is_foil AND ${matchingEveryOther("finish")})::int AS non_foil_count
+  `;
+}
+
+export async function loadNarrowedPublicCardFacets(
+  tx: Transaction,
+  scope: PublicCardBrowseScope,
+  request: PublicCardsRequest,
+  pricing: OrgPricing,
+): Promise<PublicCardFacets> {
+  const sellPrices = await sellPriceContext(tx, scope, pricing);
+  const result = await tx.execute(narrowedPublicCardFacetsSql(scope, request, pricing, sellPrices));
+  const row = result.rows[0] as unknown as NarrowedPublicCardFacetsRow;
+  return {
+    sets: row.sets,
+    rarities: row.rarities,
+    colors: row.colors,
+    foilTypes: row.foil_types,
+    conditions: row.conditions,
+    languages: row.languages,
+    foilCount: row.foil_count,
+    nonFoilCount: row.non_foil_count,
   };
 }
 

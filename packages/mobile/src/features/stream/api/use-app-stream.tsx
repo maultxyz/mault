@@ -221,7 +221,10 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       on(TRADE_OFFERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] }));
       on(
         CARD_RESERVATIONS_CHANGED_EVENT,
-        () => void queryClient.invalidateQueries({ queryKey: BUSINESS_RESERVATIONS_QUERY_KEY }),
+        () => {
+          void queryClient.invalidateQueries({ queryKey: BUSINESS_RESERVATIONS_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+        },
       );
       on(
         MY_TRADE_OFFERS_CHANGED_EVENT,

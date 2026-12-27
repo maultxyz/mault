@@ -802,7 +802,7 @@
     "empty": "No cards here yet",
     "noResults": "No cards match your search",
     "loadFailed": "Couldn't load cards. Try again.",
-    "searchPlaceholder": "Search cards",
+    "searchPlaceholder": "Search by name, set, number or text",
     "sortLabel": "Sort by",
     "gameFilter": "Game",
     "sorts": {
@@ -836,15 +836,32 @@
     "cardLoadFailed": "Couldn't load this card.",
     "referenceImage": "Reference image",
     "backToCards": "Back to cards",
-    "tradeHint": "Tap + on a card to add it to your trade offer",
+    "tradeHint": "Press Trade on the cards you want, then review your offer.",
     "catalogModeLabel": "What do you want to do?",
-    "catalogModeReserve": "Reserve cards",
-    "catalogModeTrade": "Make a trade offer",
-    "shopPrice": "Price",
+    "catalogModeReserve": "Reserve",
+    "catalogModeTrade": "Trade",
     "logIn": "Log in",
     "myTradeOffers": "My trade offers",
     "myReservations": "My reservations",
-    "signedInAs": "Signed in as {{name}}."
+    "signedInAs": "Signed in as {{name}}.",
+    "cardCount_one": "{{count}} card",
+    "cardCount_other": "{{count}} cards",
+    "tileAdded": "Added",
+    "clearSearch": "Clear search",
+    "noResultsHint": "Try fewer words, or remove a filter.",
+    "otherGames": "Also found in",
+    "otherGameMatches": "{{name}} ({{count}})",
+    "copiesHeading": "Other copies here",
+    "showAllCopies_one": "Show {{count}} copy",
+    "showAllCopies_other": "Show all {{count}} copies",
+    "copyDetails": "View {{name}} ({{details}})",
+    "previousCard": "Previous card",
+    "nextCard": "Next card",
+    "cardPosition": "{{position}} of {{total}}",
+    "pictures": "Pictures",
+    "scanPhoto": "Photo of this card",
+    "scanPhotoBack": "Photo of the back",
+    "shopProfile": "Shop profile"
   },
   "tradeOffers": {
     "game": "Game",
@@ -894,7 +911,7 @@
     "getTitle_one": "You get ({{count}})",
     "getTitle_other": "You get ({{count}})",
     "getDescription": "Cards from {{source}}",
-    "getEmpty": "Nothing yet. Open a card and choose Add to trade offer.",
+    "getEmpty": "Nothing yet. Press Trade on the cards you want.",
     "browseCards": "Browse cards",
     "addMoreCards": "Add more cards",
     "giveTitle_one": "You give ({{count}})",
@@ -951,16 +968,14 @@
       "showMorePrintings": "Show more printings"
     },
     "giveCards": {
-      "title": "Give cards",
-      "description": "Search for a card and pick the exact printing you have.",
       "pick": "Pick a card",
       "pickAnother": "Pick another card"
     },
     "giveCash": {
       "title": "Give cash ({{currency}})"
     },
-    "giveOr": "or",
-    "giveAnd": "and"
+    "emptyOffer": "Empty offer",
+    "offerEmptied": "Offer emptied."
   },
   "shareCardLink": {
     "action": "Copy share link",
@@ -1031,16 +1046,12 @@
     "cardsTitle_one": "Cards to reserve (1)",
     "cardsTitle_other": "Cards to reserve ({{count}})",
     "cardsDescription": "If a card is already reserved, you join the line for it.",
-    "cartEmpty": "Add cards from the catalog with the + button.",
+    "cartEmpty": "Nothing yet. Press Reserve on the cards you want.",
     "browseCards": "Browse cards",
     "addMoreCards": "Add more cards",
     "cartRowHeld_one": "Held for you for {{count}} day",
     "cartRowHeld_other": "Held for you for {{count}} days",
     "cartRowInLine": "You'll be number {{position}} in line",
-    "cartCardSet": "Set",
-    "cartCardRarity": "Rarity",
-    "cartCardFinish": "Finish",
-    "cartCardNonFoil": "Non-foil",
     "reservedWarningTitle_one": "{{name}} is already reserved",
     "reservedWarningTitle_other": "{{count}} cards are already reserved",
     "reservedWarningNext_one": "You will be in the queue. If they don't pick it up, you're next.",
@@ -1052,7 +1063,6 @@
     "summaryWithLine_one": "1 card, you'll join the line",
     "summaryWithLine_other": "{{count}} cards: {{held}} held for you, {{waiting}} in line",
     "total": "Total {{total}}",
-    "totalMissingPrices": "Total {{total}} (some cards have no price)",
     "submit_zero": "Reserve cards",
     "submit_one": "Reserve 1 card",
     "submit_other": "Reserve {{count}} cards",
@@ -1086,7 +1096,13 @@
       "logInRequiredHint": "This shop asks you to log in before you reserve cards.",
       "signedInHint": "Reservations you make show up under Trades > My reservations in your account.",
       "sentLogInPrompt": "Log in to get updates on your reservation and see it on any device."
-    }
+    },
+    "missingPrices": "Some cards have no price, so the total may be off.",
+    "emptyCart": "Empty cart",
+    "cartEmptied": "Cart emptied.",
+    "policyTitle": "Reservation policy",
+    "policyShowAll": "Show full policy",
+    "policyShowLess": "Show less"
   },
   "marketplaceListing": {
     "listed": "Listed on {{marketplace}}",
@@ -1355,5 +1371,6 @@
     "clearAll": "Clear all",
     "sortDirection": "{{name}}, {{direction}}",
     "thenBy": "then"
-  }
+  },
+  "undo": "Undo"
 }

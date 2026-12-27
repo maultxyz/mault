@@ -595,7 +595,8 @@
       "accuracyCheck": "Contrôle",
       "shopCatalog": "Catalogue boutique",
       "featureHighlight": "Nouveauté",
-      "csvExportTemplate": "Modèle d'export"
+      "csvExportTemplate": "Modèle d'export",
+      "orgEvent": "Événement"
     },
     "toasts": {
       "restored": "{{name}} restauré",
@@ -1656,6 +1657,34 @@
       "finishChoicePrompts": {
         "name": "Choisir le motif foil",
         "description": "Signale les cartes foil enregistrées sans motif et propose leurs finitions possibles."
+      },
+      "publicCardFinding": {
+        "name": "Recherche facilitée sur les pages partagées",
+        "description": "Les filtres suivent la recherche, avec les autres exemplaires et les autres jeux."
+      },
+      "shopLogos": {
+        "name": "Logos de boutique",
+        "description": "Les boutiques importent des logos clair et sombre pour leurs pages publiques."
+      },
+      "publicEvents": {
+        "name": "Calendrier d'événements",
+        "description": "Les organisations affichent un calendrier d'événements sur leur page de profil publique."
+      },
+      "profileContact": {
+        "name": "Coordonnées du profil",
+        "description": "Les organisations affichent e-mail, téléphone et adresse sur leur page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Liens de partage dans la liste des collections",
+        "description": "Chaque collection affiche ses liens de partage actifs dans un menu."
+      },
+      "tradeOfferConflicts": {
+        "name": "Conflits entre offres d'échange",
+        "description": "Signale les offres visant les mêmes cartes et refuse celles devenues impossibles."
+      },
+      "catalogReservationPolicy": {
+        "name": "Conditions de réservation",
+        "description": "Les boutiques peuvent rédiger des conditions affichées lors d'une réservation dans un catalogue."
       }
     }
   },

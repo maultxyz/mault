@@ -424,7 +424,8 @@
     "profile": "Page de profil",
     "lookingFor": "Recherché",
     "domains": "Domaines et photo de boutique",
-    "guests": "Invités"
+    "guests": "Invités",
+    "events": "Événements"
   },
   "jumpList": {
     "label": "Sur cette page"

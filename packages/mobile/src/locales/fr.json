@@ -341,7 +341,12 @@
     "editDescription": "Les changements s'appliquent aussi aux personnes qui ont déjà le lien.",
     "save": "Enregistrer",
     "updateFailed": "Impossible de mettre à jour le lien.",
-    "updated": "Lien mis à jour."
+    "updated": "Lien mis à jour.",
+    "collectionMenuLabel_one": "{{count}} lien de partage pour {{name}}",
+    "collectionMenuLabel_other": "{{count}} liens de partage pour {{name}}",
+    "collectionMenuTitle": "Liens de partage",
+    "collectionMenuDescription": "Touchez un lien pour le copier.",
+    "manageLinks": "Gérer les liens"
   },
   "cards": {
     "foil": "Foil",
@@ -4616,6 +4621,26 @@
         "formats": "JPEG, PNG ou WebP, jusqu'à 10 Mo.",
         "upgrade": "La photo de la boutique n'est pas incluse dans ton offre. Les offres supérieures l'incluent."
       },
+      "logos": {
+        "heading": "Logos de la boutique",
+        "description": "Affichés en haut de vos pages publiques, à la place de la photo.",
+        "hint": "Ajoutez une version par mode. Un seul logo s'affiche dans les deux.",
+        "light": "Logo pour le mode clair",
+        "dark": "Logo pour le mode sombre",
+        "uploadLight": "Importer un logo pour le mode clair",
+        "uploadDark": "Importer un logo pour le mode sombre",
+        "replaceLight": "Remplacer le logo pour le mode clair",
+        "replaceDark": "Remplacer le logo pour le mode sombre",
+        "removeLight": "Supprimer le logo pour le mode clair",
+        "removeDark": "Supprimer le logo pour le mode sombre",
+        "formats": "JPEG, PNG ou WebP, jusqu'à 10 Mo. Un PNG transparent rend le mieux.",
+        "uploaded": "Logo mis à jour",
+        "uploadFailed": "Impossible d'importer le logo.",
+        "removed": "Logo supprimé",
+        "upgrade": "Les logos de boutique ne sont pas inclus dans votre offre. Les offres supérieures les incluent.",
+        "removeConfirmTitle": "Supprimer ce logo ?",
+        "removeConfirmDescription": "Vos pages publiques s'afficheront sans lui."
+      },
       "isPublic": "Public",
       "isPublicDescription": "Tout le monde peut ouvrir ce catalogue depuis son adresse simple, sans le lien privé.",
       "publicBadge": "Public",
@@ -4626,6 +4651,9 @@
       "reservationHoldDays_one": "{{count}} jour",
       "reservationHoldDays_other": "{{count}} jours",
       "reservationHoldDescription": "Passé ce délai, la réservation expire et la personne suivante dans la file obtient la carte.",
+      "reservationPolicyLabel": "Conditions de réservation",
+      "reservationPolicyPlaceholder": "Par exemple : paiement au retrait. Apportez une pièce d'identité.",
+      "reservationPolicyDescription": "Les clients les voient avant d'envoyer une réservation. Laissez vide pour les masquer.",
       "reservationsOn": "Accepte les réservations",
       "tradeOffersOn": "Accepte les offres d'échange",
       "reservationsRequireAccount": "Exiger un compte pour réserver",
@@ -4641,7 +4669,9 @@
       "contentsHeading": "Contenu",
       "notFound": "Ce catalogue n'existe plus.",
       "showScans": "Afficher les photos scannées",
-      "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence."
+      "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
+      "profilePageQuestion": "Vous cherchez votre page de profil ?",
+      "editProfilePage": "Modifier la page de profil"
     },
     "orgProfile": {
       "domains": {
@@ -4662,8 +4692,8 @@
         "catalog": {
           "label": "Affiché sur votre domaine",
           "profileOption": "Page de profil",
-          "description": "Choisissez un catalogue public à ouvrir ici. Une page de profil publiée se trouve alors à /@handle.",
-          "noPublicCatalogs": "Rendez un catalogue public pour l'afficher sur votre domaine. En attendant, votre domaine affiche votre page de profil, ou une page « bientôt disponible » si elle n'est pas publiée.",
+          "description": "Choisissez un catalogue public à ouvrir ici à la place de votre page de profil.",
+          "noPublicCatalogs": "Rendez un catalogue public pour l'afficher sur votre domaine. En attendant, votre domaine ouvre votre page de profil, ou une page « bientôt disponible » si elle n'est pas publiée.",
           "save": "Enregistrer",
           "saved": "Enregistré.",
           "saveFailed": "Impossible d'enregistrer. Le catalogue n'est peut-être plus public."
@@ -4752,7 +4782,7 @@
       },
       "links": {
         "heading": "Liens",
-        "description": "Boutons vers vos boutiques et réseaux sociaux, jusqu'à {{max}}.",
+        "description": "Boutons dans cet ordre. Les réseaux sans texte s'affichent en icônes. Jusqu'à {{max}}.",
         "empty": "Aucun lien pour l'instant.",
         "itemLabel": "Lien {{number}}",
         "kindLabel": "Type",
@@ -4807,6 +4837,13 @@
         "heading": "Prix",
         "toggle": "Afficher les prix",
         "description": "Afficher les prix des cartes sur votre page de profil."
+      },
+      "contact": {
+        "heading": "Contact",
+        "description": "Visible par tous sur votre page de profil. Les champs vides restent masqués.",
+        "emailLabel": "E-mail",
+        "phoneLabel": "Téléphone",
+        "addressLabel": "Adresse"
       }
     },
     "statsSync": {
@@ -5216,7 +5253,8 @@
       "profile": "Page de profil",
       "lookingFor": "Recherché",
       "domains": "Domaines et photo de boutique",
-      "guests": "Invités"
+      "guests": "Invités",
+      "events": "Événements"
     },
     "csvExports": {
       "list": {
@@ -5279,6 +5317,90 @@
         "binNumber": "Numéro de bac (seulement si les exemplaires ne sont pas regroupés)",
         "cardId": "ID de la carte"
       }
+    },
+    "orgEvents": {
+      "heading": "Calendrier d'événements",
+      "description": "Drafts, tournois et autres événements, affichés sur votre page de profil.",
+      "add": "Ajouter un événement",
+      "notPublished": "Les visiteurs verront ces événements une fois votre page de profil publiée.",
+      "finished": "Terminé",
+      "allDay": "Toute la journée",
+      "addTitle": "Ajouter un événement",
+      "editTitle": "Modifier l'événement",
+      "dialogDescription": "Les visiteurs voient ces informations dans votre calendrier.",
+      "titleLabel": "Nom",
+      "titlePlaceholder": "Draft du vendredi soir",
+      "dayLabel": "Date",
+      "startLabel": "Début",
+      "endLabel": "Fin",
+      "timesHint": "Fuseau horaire : {{place}}.",
+      "repeatsLabel": "Répétition",
+      "repeats": {
+        "none": "Ne se répète pas",
+        "weekly": "Chaque semaine",
+        "biweekly": "Toutes les 2 semaines",
+        "monthly": "Chaque mois, même jour de la semaine"
+      },
+      "repeatsUntilLabel": "Répéter jusqu'au",
+      "locationLabel": "Lieu (facultatif)",
+      "urlLabel": "Lien (facultatif)",
+      "urlPlaceholder": "example.com/billets",
+      "descriptionLabel": "Description (facultatif)",
+      "descriptionPlaceholder": "Autres informations utiles aux visiteurs",
+      "saveFailed": "Impossible d'enregistrer l'événement. Réessayez.",
+      "deleteTitle": "Supprimer cet événement ?",
+      "deleteDescription": "{{name}} et toutes ses répétitions disparaîtront de votre calendrier.",
+      "deleted": "Événement supprimé.",
+      "deleteFailed": "Impossible de supprimer l'événement. Réessayez.",
+      "loadFailed": "Impossible de charger vos événements.",
+      "cancel": "Annuler",
+      "delete": "Supprimer l'événement",
+      "allDayLabel": "Toute la journée",
+      "addEnd": "Indiquer une fin",
+      "addLastDate": "Arrêter la répétition à une date",
+      "calendarDescription": "Affiché sur votre page de profil. Choisissez un jour pour ajouter un événement.",
+      "today": "Aujourd'hui",
+      "noneOnDay": "Rien ce jour-là.",
+      "seriesDescription": "Les modifications s'appliquent à toutes les répétitions de cet événement.",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "eventsOnDay_one": "{{day}}, {{count}} événement",
+      "eventsOnDay_other": "{{day}}, {{count}} événements",
+      "kindLabel": "Type",
+      "kinds": {
+        "tournament": "Tournoi",
+        "prerelease": "Avant-première",
+        "league": "Ligue",
+        "casualPlay": "Parties libres",
+        "learnToPlay": "Initiation",
+        "tradeNight": "Soirée échanges",
+        "convention": "Convention ou bourse aux cartes",
+        "buyingDay": "Journée de rachat",
+        "sale": "Promotion ou sortie",
+        "other": "Autre"
+      },
+      "conventionTitlePlaceholder": "Bourse aux cartes de printemps",
+      "conventionLocationPlaceholder": "Parc des expositions, ville",
+      "lastDayLabel": "Dernier jour",
+      "dailyTimesHint": "Les horaires valent pour chaque jour. Fuseau horaire : {{place}}.",
+      "boothLabel": "Stand (facultatif)",
+      "boothPlaceholder": "Hall B, stand 214",
+      "activitiesLabel": "Ce que vous y ferez",
+      "activities": {
+        "selling": "Vente",
+        "buying": "Rachat",
+        "trading": "Échange",
+        "grading": "Dépôt pour gradation"
+      },
+      "gameLabel": "Jeu (facultatif)",
+      "formatLabel": "Format (facultatif)",
+      "formatPlaceholder": "Commander",
+      "entryFeeLabel": "Tarif d'entrée (facultatif)",
+      "entryFeePlaceholder": "15 €, ou gratuit",
+      "maxPlayersLabel": "Nombre maximal de joueurs (facultatif)",
+      "prizesLabel": "Lots (facultatif)",
+      "prizesPlaceholder": "1er : display de boosters. Top 8 : bon d'achat.",
+      "addLastDay": "Indiquer un dernier jour"
     }
   },
   "binCorrection": {
@@ -5617,7 +5739,14 @@
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
     "salesChannelRequired": "Choisis où cette commande a été vendue.",
     "ruleOutputRequired": "Choisis un son ou allume les lumières.",
-    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux."
+    "priceWarningLimitRequired": "Saisissez un pourcentage, un montant ou les deux.",
+    "eventDateRequired": "Choisissez une date.",
+    "eventTimeInvalid": "Saisissez une heure comme 18:30.",
+    "eventStartTimeRequired": "Ajoutez d'abord une heure de début.",
+    "eventRepeatEndTooEarly": "Choisissez une date après la première.",
+    "eventEndDateInvalid": "Choisissez un dernier jour après le premier, sur {{max}} jours au plus.",
+    "eventMaxPlayersInvalid": "Saisissez un nombre entier, comme 32.",
+    "phoneInvalid": "Saisis un numéro de téléphone valide."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -5915,7 +6044,8 @@
         "fulfilmentOrder": "Commande",
         "accuracyCheck": "Contrôle",
         "shopCatalog": "Catalogue boutique",
-        "csvExportTemplate": "Modèle d'export"
+        "csvExportTemplate": "Modèle d'export",
+        "orgEvent": "Événement"
       },
       "restored": "{{name}} restauré",
       "restoreError": "Impossible de restaurer cet élément",
@@ -7075,6 +7205,27 @@
       "added_other": "{{count}} cartes ajoutées",
       "failed": "Impossible d'ajouter les cartes",
       "noCollection": "Créez d'abord une collection pour ce jeu, puis revenez ajouter ces cartes."
+    },
+    "conflicts": {
+      "badge": "Plus possible",
+      "wantedByOthers_one": "{{count}} autre offre demande des cartes de celle-ci",
+      "wantedByOthers_other": "{{count}} autres offres demandent des cartes de celle-ci",
+      "cardsUnavailable_one": "{{count}} carte de cette offre est partie ou réservée",
+      "cardsUnavailable_other": "{{count}} cartes de cette offre sont parties ou réservées",
+      "counterOrDecline": "Vous ne pouvez pas l'accepter pour le moment. Refusez-la ou proposez d'autres cartes.",
+      "declineOnly": "Cette offre n'est pas possible pour le moment. Vous pouvez la refuser.",
+      "blockedTitle_one": "{{count}} offre d'échange n'est plus possible",
+      "blockedTitle_other": "{{count}} offres d'échange ne sont plus possibles",
+      "blockedDescription": "Des cartes demandées sont parties ou réservées.",
+      "unavailableOfTotal_one": "{{count}} carte demandée sur {{total}} indisponible",
+      "unavailableOfTotal_other": "{{count}} cartes demandées sur {{total}} indisponibles",
+      "review": "Voir",
+      "keep": "Garder pour l'instant",
+      "decline_one": "Refuser {{count}} offre",
+      "decline_other": "Refuser {{count}} offres",
+      "declined_one": "{{count}} offre d'échange refusée",
+      "declined_other": "{{count}} offres d'échange refusées",
+      "declineFailed": "Impossible de refuser les offres d'échange."
     }
   },
   "trade": {
@@ -9181,6 +9332,7 @@
         "intakeTransferred": "Entrée de stock déplacée",
         "catalogCreated": "Catalogue boutique créé",
         "catalogUpdated": "Catalogue boutique modifié",
+        "shopLogoUpdated": "Logo de la boutique modifié",
         "catalogDeleted": "Catalogue boutique supprimé",
         "lookingForListUpdated": "Liste de recherche modifiée",
         "orderSortPresetCreated": "Préréglage de tri créé",
@@ -9230,6 +9382,7 @@
         "intakeTransferred": "{{cards}} cartes de l'entrée de stock pour {{summary}} déplacées",
         "catalogCreated": "A créé le catalogue boutique {{summary}}",
         "catalogUpdated": "A modifié le catalogue boutique {{summary}}",
+        "shopLogoUpdated": "A modifié le logo de la boutique",
         "catalogDeleted": "A supprimé le catalogue boutique {{summary}}",
         "lookingForListUpdated": "A modifié la liste de recherche ({{summary}} cartes)",
         "orderSortPresetCreated": "Préréglage de tri créé pour {{summary}}",

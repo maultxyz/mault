@@ -91,10 +91,10 @@ class HostingChoiceTests(unittest.TestCase):
 
     def test_first_install_links_to_the_server_the_release_was_built_for(self):
         release = Path(self.directory.name) / "release.json"
-        release.write_text('{"version":"1.0.0-dev.7","linkUrl":"https://dev.mault.xyz/api"}')
+        release.write_text('{"version":"1.0.0-dev.7","linkUrl":"https://mault.dev/api"}')
         with patch.object(MODE, "RELEASE_FILE", release):
             MODE.configure(self.path, choose=lambda prompt: "1")
-        self.assertEqual(MODE.read_settings(self.path)["MAULT_LINK_URL"], "https://dev.mault.xyz/api")
+        self.assertEqual(MODE.read_settings(self.path)["MAULT_LINK_URL"], "https://mault.dev/api")
 
     def test_release_without_a_link_address_uses_mault_xyz(self):
         release = Path(self.directory.name) / "release.json"

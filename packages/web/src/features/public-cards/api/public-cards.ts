@@ -14,6 +14,7 @@ import {
   type PublicCardBrowseInfo,
   type PublicCardDetail,
   type PublicCardFacets,
+  type PublicCardFilters,
   type PublicCardPage,
   type Result,
   type ScanImageSide,
@@ -26,6 +27,12 @@ export const publicCardsKeys = {
   info: (source: PublicCardsSource) => [...publicCardsKeys.root(source), "info"] as const,
   facets: (source: PublicCardsSource, gameKey: string | null) =>
     [...publicCardsKeys.root(source), "facets", gameKey] as const,
+  narrowedFacets: (
+    source: PublicCardsSource,
+    gameKey: string | null,
+    search: string,
+    filters: PublicCardFilters,
+  ) => [...publicCardsKeys.facets(source, gameKey), search, filters] as const,
   cards: (source: PublicCardsSource, request: PublicCardsRequest) =>
     [...publicCardsKeys.root(source), "cards", request] as const,
   card: (source: PublicCardsSource, scanId: string) =>
@@ -118,6 +125,29 @@ export const publicCardsFacetsQueryOptions = (
         new URLSearchParams({ ...source.linkParams, ...(gameKey ? { game: gameKey } : {}) }),
       ),
     placeholderData: keepPreviousData,
+  });
+
+export const publicCardsNarrowedFacetsQueryOptions = (
+  source: PublicCardsSource,
+  gameKey: string | null,
+  search: string,
+  filters: PublicCardFilters,
+) =>
+  queryOptions({
+    queryKey: publicCardsKeys.narrowedFacets(source, gameKey, search, filters),
+    queryFn: () =>
+      fetchPublicCards<PublicCardFacets>(
+        source.basePath,
+        "/facets",
+        new URLSearchParams({
+          ...source.linkParams,
+          ...(gameKey ? { game: gameKey } : {}),
+          ...(search ? { search } : {}),
+          ...(hasPublicCardFilters(filters) ? { filters: JSON.stringify(filters) } : {}),
+        }),
+      ),
+    placeholderData: (previousFacets, previousQuery) =>
+      previousQuery?.queryKey[4] === gameKey ? previousFacets : undefined,
   });
 
 export const publicCardsPageQueryOptions = (

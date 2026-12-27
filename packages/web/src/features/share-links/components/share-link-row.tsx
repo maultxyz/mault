@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { shareLinkUrl } from "@/features/share-links/lib/share-link-paths";
-import { shareLinkTitle, shareLinkTypeTitle } from "@/features/share-links/lib/share-link-title";
+import { shareLinkSummary, shareLinkTitle } from "@/features/share-links/lib/share-link-title";
 import { copyWithToast } from "@/lib/clipboard";
-import { formatShortDate, formatShortDateTime } from "@/lib/format";
+import { formatShortDateTime } from "@/lib/format";
 import type { ShareLinkRowProps } from "@/lib/interfaces/share-links";
 import { IconArrowsExchange, IconCopy, IconEye, IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -29,15 +29,7 @@ export function ShareLinkRow({ link, onOpen, onEdit, showsSubject = false }: Sha
               : shareLinkTitle(t, link)}
           </span>
           <span className="text-xs text-foreground/70 tabular-nums">
-            {[
-              link.label && !showsSubject && shareLinkTypeTitle(t, link.purpose),
-              t("expires", { date: formatShortDate(link.expiresAt) }),
-              link.clickCount !== undefined && t("clicks", { count: link.clickCount }),
-              !link.showsPrices && t("pricesHidden"),
-              link.isPublic && t("publicLink"),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {shareLinkSummary(t, link, !!link.label && !showsSubject)}
           </span>
         </span>
       </button>

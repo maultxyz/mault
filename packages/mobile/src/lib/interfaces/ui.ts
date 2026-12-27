@@ -348,6 +348,7 @@ export interface HomeCollectionRowProps {
   onLongPress?: () => void;
   longPressLabel?: string;
   swipeDestructiveAction?: SwipeRowAction;
+  sideAction?: ReactNode;
 }
 
 export interface CardDetailsListProps {
@@ -421,6 +422,12 @@ export interface DayFieldProps {
   onChange: (day: string) => void;
   minimumDay?: string;
   maximumDay?: string;
+}
+
+export interface TimeFieldProps {
+  label: string;
+  time: string;
+  onChange: (time: string) => void;
 }
 
 export interface SelectFieldProps {

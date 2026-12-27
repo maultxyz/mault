@@ -173,6 +173,10 @@
         "title": "Liens de consultation",
         "description": "Laissez n'importe qui suivre une collection en direct, sans se connecter."
       },
+      "publicCardFinding": {
+        "title": "Recherche intelligente pour vos clients",
+        "description": "Les filtres suivent la recherche et les autres exemplaires d'une carte s'affichent."
+      },
       "longShareLinks": {
         "title": "Liens de consultation jusqu'à 30 jours",
         "description": "Gardez vos liens de consultation ouverts pendant des jours au lieu d'une heure."
@@ -293,6 +297,10 @@
         "title": "Catalogues de boutique",
         "description": "Montrez votre stock sur une tablette ou votre site, avec ou sans les prix."
       },
+      "shopLogos": {
+        "title": "Votre logo sur vos pages publiques",
+        "description": "Importez un logo pour le mode clair et un pour le mode sombre."
+      },
       "kioskCatalogs": {
         "title": "Mode borne",
         "description": "Un catalogue pour une tablette partagée en boutique, qui n'y garde aucune donnée client."
@@ -380,6 +388,26 @@
       "employeeTitles": {
         "title": "Postes",
         "description": "Créez des postes comme Responsable ou Caisse, chacun avec ses autorisations."
+      },
+      "publicEvents": {
+        "title": "Calendrier d'événements",
+        "description": "Affichez tournois, parties libres et bourses aux cartes sur votre page de profil."
+      },
+      "profileContact": {
+        "title": "Coordonnées",
+        "description": "Affichez votre e-mail, téléphone et adresse sur votre page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Liens de partage dans la liste des collections",
+        "description": "Ouvrez ou copiez vos liens actifs directement depuis vos collections."
+      },
+      "tradeOfferConflicts": {
+        "title": "Offres concurrentes",
+        "description": "Voyez les offres visant les mêmes cartes et refusez ensemble celles devenues impossibles."
+      },
+      "catalogReservationPolicy": {
+        "title": "Conditions de réservation",
+        "description": "Rédigez vos propres conditions, affichées avant chaque réservation."
       }
     }
   },

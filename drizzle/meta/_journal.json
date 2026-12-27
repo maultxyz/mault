@@ -2252,8 +2252,43 @@
     {
       "idx": 321,
       "version": "7",
+      "when": 1798386117579,
+      "tag": "0321_shop_logos",
+      "breakpoints": true
+    },
+    {
+      "idx": 322,
+      "version": "7",
+      "when": 1798386984463,
+      "tag": "0322_org_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 323,
+      "version": "7",
+      "when": 1798388038281,
+      "tag": "0323_org_event_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1798388638281,
+      "tag": "0324_org_profile_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1798392164827,
+      "tag": "0325_shop_catalog_reservation_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
       "when": 1798399276891,
-      "tag": "0321_match_confidence_setting",
+      "tag": "0326_match_confidence_setting",
       "breakpoints": true
     }
   ]

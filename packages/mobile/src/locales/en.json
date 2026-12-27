@@ -341,7 +341,12 @@
     "editDescription": "Changes also apply for people who already have the link.",
     "save": "Save changes",
     "updateFailed": "Couldn't update the link.",
-    "updated": "Link updated."
+    "updated": "Link updated.",
+    "collectionMenuLabel_one": "{{count}} share link for {{name}}",
+    "collectionMenuLabel_other": "{{count}} share links for {{name}}",
+    "collectionMenuTitle": "Share links",
+    "collectionMenuDescription": "Tap a link to copy it.",
+    "manageLinks": "Manage links"
   },
   "cards": {
     "foil": "Foil",
@@ -4616,6 +4621,26 @@
         "formats": "JPEG, PNG or WebP, up to 10 MB.",
         "upgrade": "The shop photo isn't included in your plan. Higher plans include it."
       },
+      "logos": {
+        "heading": "Shop logos",
+        "description": "Shown at the top of your public pages, instead of the shop photo.",
+        "hint": "Add a version for each mode. With only one, it shows in both.",
+        "light": "Logo for light mode",
+        "dark": "Logo for dark mode",
+        "uploadLight": "Upload logo for light mode",
+        "uploadDark": "Upload logo for dark mode",
+        "replaceLight": "Replace logo for light mode",
+        "replaceDark": "Replace logo for dark mode",
+        "removeLight": "Remove logo for light mode",
+        "removeDark": "Remove logo for dark mode",
+        "formats": "JPEG, PNG or WebP, up to 10 MB. A transparent PNG looks best.",
+        "uploaded": "Shop logo updated",
+        "uploadFailed": "Couldn't upload the logo.",
+        "removed": "Shop logo removed",
+        "upgrade": "Shop logos aren't included in your plan. Higher plans include them.",
+        "removeConfirmTitle": "Remove this logo?",
+        "removeConfirmDescription": "Your public pages will show without it."
+      },
       "isPublic": "Public",
       "isPublicDescription": "Anyone can open this catalog from its plain address, without the private link.",
       "publicBadge": "Public",
@@ -4626,6 +4651,9 @@
       "reservationHoldDays_one": "{{count}} day",
       "reservationHoldDays_other": "{{count}} days",
       "reservationHoldDescription": "After this, the reservation expires and the next person in line gets the card.",
+      "reservationPolicyLabel": "Reservation policy",
+      "reservationPolicyPlaceholder": "For example: Pay at pickup. Bring a photo ID.",
+      "reservationPolicyDescription": "Customers see this before they send a reservation. Leave empty to hide it.",
       "reservationsOn": "Takes reservations",
       "tradeOffersOn": "Takes trade offers",
       "reservationsRequireAccount": "Require an account to reserve",
@@ -4641,7 +4669,9 @@
       "contentsHeading": "What's in it",
       "notFound": "This catalog no longer exists.",
       "showScans": "Show scanned photos",
-      "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
+      "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+      "profilePageQuestion": "Looking for your profile page?",
+      "editProfilePage": "Edit profile page"
     },
     "orgProfile": {
       "domains": {
@@ -4662,8 +4692,8 @@
         "catalog": {
           "label": "Shown at your domain",
           "profileOption": "Profile page",
-          "description": "Pick a public shop catalog to open here. A published profile page moves to /@handle.",
-          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page, or a coming soon page if it isn't published.",
+          "description": "Pick a public shop catalog to open here instead of your profile page.",
+          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain opens your profile page, or a coming soon page if it isn't published.",
           "save": "Save",
           "saved": "Saved.",
           "saveFailed": "That couldn't be saved. The catalog may no longer be public."
@@ -4752,7 +4782,7 @@
       },
       "links": {
         "heading": "Links",
-        "description": "Buttons to your shops and socials, up to {{max}}.",
+        "description": "Buttons in this order. Socials without button text show as icons. Up to {{max}}.",
         "empty": "No links yet.",
         "itemLabel": "Link {{number}}",
         "kindLabel": "Type",
@@ -4807,6 +4837,13 @@
         "heading": "Prices",
         "toggle": "Show prices",
         "description": "Show card prices on your profile page."
+      },
+      "contact": {
+        "heading": "Contact",
+        "description": "Shown to everyone who opens your profile page. Empty fields stay hidden.",
+        "emailLabel": "Email",
+        "phoneLabel": "Phone",
+        "addressLabel": "Address"
       }
     },
     "statsSync": {
@@ -5216,7 +5253,8 @@
       "profile": "Profile page",
       "lookingFor": "Looking for",
       "domains": "Domains and shop photo",
-      "guests": "Guests"
+      "guests": "Guests",
+      "events": "Events"
     },
     "csvExports": {
       "list": {
@@ -5279,6 +5317,90 @@
         "binNumber": "Bin number (only when copies aren't combined)",
         "cardId": "Card ID"
       }
+    },
+    "orgEvents": {
+      "heading": "Event calendar",
+      "description": "Drafts, tournaments and other events, shown on your profile page.",
+      "add": "Add event",
+      "notPublished": "Visitors see these events once your profile page is published.",
+      "finished": "Finished",
+      "allDay": "All day",
+      "addTitle": "Add event",
+      "editTitle": "Edit event",
+      "dialogDescription": "Visitors see these details in your calendar.",
+      "titleLabel": "Name",
+      "titlePlaceholder": "Friday night draft",
+      "dayLabel": "Date",
+      "startLabel": "Starts",
+      "endLabel": "Ends",
+      "timesHint": "Times are {{place}} time.",
+      "repeatsLabel": "Repeats",
+      "repeats": {
+        "none": "Doesn't repeat",
+        "weekly": "Every week",
+        "biweekly": "Every 2 weeks",
+        "monthly": "Every month, same weekday"
+      },
+      "repeatsUntilLabel": "Repeats until",
+      "locationLabel": "Location (optional)",
+      "urlLabel": "Link (optional)",
+      "urlPlaceholder": "example.com/tickets",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "Anything else visitors should know",
+      "saveFailed": "Couldn't save the event. Try again.",
+      "deleteTitle": "Delete this event?",
+      "deleteDescription": "{{name}} and all its repeats disappear from your calendar.",
+      "deleted": "Event deleted.",
+      "deleteFailed": "Couldn't delete the event. Try again.",
+      "loadFailed": "Couldn't load your events.",
+      "cancel": "Cancel",
+      "delete": "Delete event",
+      "allDayLabel": "All day",
+      "addEnd": "Set an end time",
+      "addLastDate": "Stop repeating on a date",
+      "calendarDescription": "Shown on your profile page. Pick a day to add an event.",
+      "today": "Today",
+      "noneOnDay": "Nothing on this day.",
+      "seriesDescription": "Changes apply to every repeat of this event.",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "eventsOnDay_one": "{{day}}, {{count}} event",
+      "eventsOnDay_other": "{{day}}, {{count}} events",
+      "kindLabel": "Type",
+      "kinds": {
+        "tournament": "Tournament",
+        "prerelease": "Prerelease",
+        "league": "League",
+        "casualPlay": "Casual play",
+        "learnToPlay": "Learn to play",
+        "tradeNight": "Trade night",
+        "convention": "Convention or card show",
+        "buyingDay": "Buying day",
+        "sale": "Sale or release",
+        "other": "Other"
+      },
+      "conventionTitlePlaceholder": "Spring Card Show",
+      "conventionLocationPlaceholder": "Convention center, city",
+      "lastDayLabel": "Last day",
+      "dailyTimesHint": "The times apply to each day. Times are {{place}} time.",
+      "boothLabel": "Booth (optional)",
+      "boothPlaceholder": "Hall B, booth 214",
+      "activitiesLabel": "What you'll do there",
+      "activities": {
+        "selling": "Selling",
+        "buying": "Buying",
+        "trading": "Trading",
+        "grading": "Grading submissions"
+      },
+      "gameLabel": "Game (optional)",
+      "formatLabel": "Format (optional)",
+      "formatPlaceholder": "Commander",
+      "entryFeeLabel": "Entry fee (optional)",
+      "entryFeePlaceholder": "$15, or free",
+      "maxPlayersLabel": "Player limit (optional)",
+      "prizesLabel": "Prizes (optional)",
+      "prizesPlaceholder": "1st: booster box. Top 8: store credit.",
+      "addLastDay": "Set a last day"
     }
   },
   "binCorrection": {
@@ -5617,7 +5739,14 @@
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
     "ruleOutputRequired": "Pick a sound or turn on the lights.",
-    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both.",
+    "eventDateRequired": "Pick a date.",
+    "eventTimeInvalid": "Enter a time like 18:30.",
+    "eventStartTimeRequired": "Add a start time first.",
+    "eventRepeatEndTooEarly": "Pick a date after the first one.",
+    "eventEndDateInvalid": "Pick a last day after the first, within {{max}} days.",
+    "eventMaxPlayersInvalid": "Enter a whole number, like 32.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "cardTags": {
     "title": "Tags",
@@ -5915,7 +6044,8 @@
         "fulfilmentOrder": "Order",
         "accuracyCheck": "Spot check",
         "shopCatalog": "Shop catalog",
-        "csvExportTemplate": "Export template"
+        "csvExportTemplate": "Export template",
+        "orgEvent": "Event"
       },
       "restored": "Restored {{name}}",
       "restoreError": "Couldn't restore that item",
@@ -7075,6 +7205,27 @@
       "added_other": "Added {{count}} cards",
       "failed": "Couldn't add the cards",
       "noCollection": "Make a collection for this game first, then come back to add these cards."
+    },
+    "conflicts": {
+      "badge": "Can't go through",
+      "wantedByOthers_one": "{{count}} other offer wants cards from this one",
+      "wantedByOthers_other": "{{count}} other offers want cards from this one",
+      "cardsUnavailable_one": "{{count}} card in this offer is gone or on hold",
+      "cardsUnavailable_other": "{{count}} cards in this offer are gone or on hold",
+      "counterOrDecline": "You can't accept it now. Decline it, or counter with other cards.",
+      "declineOnly": "This offer can't go through now. You can decline it.",
+      "blockedTitle_one": "{{count}} trade offer can't go through",
+      "blockedTitle_other": "{{count}} trade offers can't go through",
+      "blockedDescription": "Cards they want are gone or on hold.",
+      "unavailableOfTotal_one": "{{count}} of {{total}} wanted cards unavailable",
+      "unavailableOfTotal_other": "{{count}} of {{total}} wanted cards unavailable",
+      "review": "Review",
+      "keep": "Keep for now",
+      "decline_one": "Decline {{count}} offer",
+      "decline_other": "Decline {{count}} offers",
+      "declined_one": "{{count}} trade offer declined",
+      "declined_other": "{{count}} trade offers declined",
+      "declineFailed": "Couldn't decline the trade offers."
     }
   },
   "trade": {
@@ -9181,6 +9332,7 @@
         "intakeTransferred": "Intake moved",
         "catalogCreated": "Shop catalog created",
         "catalogUpdated": "Shop catalog changed",
+        "shopLogoUpdated": "Shop logo changed",
         "catalogDeleted": "Shop catalog deleted",
         "lookingForListUpdated": "Looking for list changed",
         "orderSortPresetCreated": "Sort preset created",
@@ -9230,6 +9382,7 @@
         "intakeTransferred": "Moved {{cards}} cards from the intake for {{summary}}",
         "catalogCreated": "Created the shop catalog {{summary}}",
         "catalogUpdated": "Changed the shop catalog {{summary}}",
+        "shopLogoUpdated": "Changed the shop logo",
         "catalogDeleted": "Deleted the shop catalog {{summary}}",
         "lookingForListUpdated": "Changed the looking for list ({{summary}} cards)",
         "orderSortPresetCreated": "Created a sort preset for {{summary}}",

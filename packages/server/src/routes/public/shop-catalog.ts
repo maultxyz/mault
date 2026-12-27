@@ -1,6 +1,7 @@
 import { SHOP_CATALOG_GUID_PARAM } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { createMiddleware } from "hono/factory";
+import { loadProfileLinkInfo } from "../../lib/org-profiles";
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { rejectWhenShareLinkRateLimited } from "../../lib/share-link-rate-limit";
 import { shopCatalogScope, shopCatalogTradeOfferLink } from "../../lib/share-link-scopes";
@@ -10,6 +11,7 @@ import {
   verifyPublicShopCatalog,
   verifyShopCatalogLink,
 } from "../../lib/shop-catalogs";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
 import {
   loadPublicLookingForCards,
@@ -49,19 +51,23 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
   },
   infoExtras: async (c) => {
     const claims = await claimsFor(c);
-    return claims
-      ? {
-          catalogGuid: claims.catalogGuid,
-          name: claims.name,
-          allowsReservations: claims.allowsReservations,
-          reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
-          ...(isCatalogTradeOffersEnabled(claims.orgId)
-            ? { acceptsTradeOffers: claims.acceptsTradeOffers }
-            : {}),
-          ...(claims.isKiosk ? { isKiosk: true } : {}),
-          reservationHoldDays: claims.reservationHoldDays,
-        }
-      : {};
+    if (!claims) return {};
+    return {
+      catalogGuid: claims.catalogGuid,
+      name: claims.name,
+      allowsReservations: claims.allowsReservations,
+      reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
+      ...(isCatalogTradeOffersEnabled(claims.orgId)
+        ? { acceptsTradeOffers: claims.acceptsTradeOffers }
+        : {}),
+      ...(claims.isKiosk ? { isKiosk: true } : {}),
+      reservationHoldDays: claims.reservationHoldDays,
+      ...(claims.reservationPolicy &&
+      isFeatureEnabled("catalogReservationPolicy", { orgId: claims.orgId, isStaff: false })
+        ? { reservationPolicy: claims.reservationPolicy }
+        : {}),
+      ...(claims.isKiosk ? {} : await loadProfileLinkInfo(claims.orgId)),
+    };
   },
 });
 

@@ -173,6 +173,10 @@
         "title": "View links",
         "description": "Let anyone watch a collection live without signing in."
       },
+      "publicCardFinding": {
+        "title": "Smart search for shoppers",
+        "description": "Filter counts follow the search, with other copies of a card listed."
+      },
       "longShareLinks": {
         "title": "View links up to 30 days",
         "description": "Keep view links open for days instead of an hour."
@@ -293,6 +297,10 @@
         "title": "Shop catalogs",
         "description": "Show your stock on a tablet or your website, with or without prices."
       },
+      "shopLogos": {
+        "title": "Your logo on public pages",
+        "description": "Upload one logo for light mode and one for dark mode."
+      },
       "kioskCatalogs": {
         "title": "Kiosk mode",
         "description": "A catalog for a shared store tablet that keeps no customer details on it."
@@ -380,6 +388,26 @@
       "employeeTitles": {
         "title": "Employee titles",
         "description": "Create titles like Manager or Front clerk, each with its own permissions."
+      },
+      "publicEvents": {
+        "title": "Event calendar",
+        "description": "Show tournaments, casual play and card shows on your profile page."
+      },
+      "profileContact": {
+        "title": "Contact details",
+        "description": "Show your email, phone number and address on your profile page."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Share links in the collection list",
+        "description": "Open or copy any active link straight from your collections."
+      },
+      "tradeOfferConflicts": {
+        "title": "Competing offers",
+        "description": "See which offers want the same cards, and decline outdated ones together."
+      },
+      "catalogReservationPolicy": {
+        "title": "Reservation policy",
+        "description": "Write your own terms for customers to read before they reserve."
       }
     }
   },

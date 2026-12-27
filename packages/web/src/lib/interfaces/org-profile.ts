@@ -2,10 +2,13 @@ import type {
   OrgCustomDomain,
   OrgCustomDomainDnsRecord,
   OrgDomainSettings,
+  OrgProfileContact,
   OrgProfileFormValues,
   OrgProfileInput,
+  OrgProfileLink,
   OrgProfileShopCatalogChoice,
   OrgProfileShowcaseCard,
+  PublicCard,
   PublicOrgProfileInfo,
   PublicOrgProfileShopCatalog,
 } from "@magic-vault/shared";
@@ -66,8 +69,64 @@ export interface OrgProfileReorderButtonsProps {
   onRemove: () => void;
 }
 
+export interface PublicOrgProfileLinkGroups {
+  socialLinks: OrgProfileLink[];
+  buttonLinks: OrgProfileLink[];
+}
+
+export interface PublicOrgProfileLinksProps {
+  links: OrgProfileLink[];
+}
+
+export interface PublicOrgProfileContactProps {
+  contact: OrgProfileContact;
+  className?: string;
+}
+
+export interface PublicOrgProfileSocialLinksProps extends PublicOrgProfileLinksProps {
+  className?: string;
+}
+
+export interface PublicOrgProfileShowcaseTileProps {
+  entry: PublicCard;
+  onOpen: (scanId: string) => void;
+}
+
+export interface PublicOrgProfileShareButtonProps {
+  title: string;
+}
+
 export interface PublicOrgProfileShopCatalogsProps {
   catalogs: PublicOrgProfileShopCatalog[];
+}
+
+export interface PublicOrgProfileLogoProps {
+  info: PublicOrgProfileInfo;
+}
+
+export interface ProfileIdentityBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface ProfileIdentityLayout {
+  logo: ProfileIdentityBox;
+  name: ProfileIdentityBox;
+  slot: ProfileIdentityBox;
+  barHeight: number;
+}
+
+export interface ProfileIdentityPlacement {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export interface ProfileIdentityFrame {
+  logo: ProfileIdentityPlacement;
+  name: ProfileIdentityPlacement;
 }
 
 export interface PublicOrgProfileViewProps {
@@ -113,6 +172,10 @@ export interface OrgProfileDnsRecordsProps {
 export interface OrgProfileCopyValueProps {
   copyLabel: string;
   value: string;
+}
+
+export interface OrgStorefrontAppRedirectProps {
+  pathname?: string;
 }
 
 export interface OrgStorefrontComingSoonProps {

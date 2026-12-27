@@ -1,6 +1,8 @@
 export const MONITOR_LINK_EXPIRY_DAYS = [1, 7, 30] as const;
 export const DEFAULT_MONITOR_LINK_EXPIRY_DAYS = 7;
 export const SHARE_LINK_TOKEN_PARAM = "t";
+export const MONITOR_LINK_ISSUER = "magic-vault-monitor-link";
+export const STORAGE_SHARE_LINK_ISSUER = "magic-vault-storage-share-link";
 export const WATCH_PATH_PREFIX = "/watch";
 export const WATCH_DISPLAY_PATH_SEGMENT = "display";
 export const SHARED_STORAGE_PATH_PREFIX = "/shared/storage";

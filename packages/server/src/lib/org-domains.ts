@@ -11,7 +11,6 @@ import {
   numberedOrgSubdomain,
   orgSubdomainFromName,
   orgSubdomainLabel,
-  orgProfilePath,
   orgSubdomainHostname,
   type FeatureFlagAudience,
   type OrgCustomDomain,
@@ -464,6 +463,7 @@ export function orgShopCatalogPublicPath(site: OrgPublicSite | null, catalogId: 
   return site && site.shopCatalogId === catalogId ? "/" : path;
 }
 
-export function orgProfilePublicUrl(site: OrgPublicSite | null, handle: string): string | null {
-  return shortLinkUrlFor(handle) ?? (site ? `${site.origin}${orgProfilePath(handle)}` : null);
+export function isOrgSubdomainHostname(hostname: string): boolean {
+  const root = getOrgDomainsRootHostname();
+  return !!root && orgSubdomainLabel(hostname, root) !== null;
 }
