@@ -258,6 +258,12 @@ export interface CardAttributeChipProps {
   onPress?: () => void;
 }
 
+export interface FinishChoicePromptProps {
+  finishOptions: string[];
+  disabled: boolean;
+  onChoose: (foilType: string) => void;
+}
+
 export interface CardDetailTitleBlockProps {
   name: string;
   printing?: string | null;

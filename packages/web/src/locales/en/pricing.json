@@ -113,6 +113,10 @@
         "title": "Review of uncertain cards",
         "description": "Mault flags the matches it isn't sure about, so you only check those."
       },
+      "finishChoicePrompts": {
+        "title": "Foil pattern choices",
+        "description": "Mault flags foils that come in several patterns, so you can pick the right one."
+      },
       "reviewAutoCheck": {
         "title": "Review auto-check",
         "description": "Rescans photos waiting for review with high accuracy and accepts the ones that match."

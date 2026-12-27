@@ -1638,6 +1638,10 @@
       "employeeTitles": {
         "name": "Postes",
         "description": "Droits d'achat et de vente plus précis, et postes créés et attribués par les propriétaires."
+      },
+      "finishChoicePrompts": {
+        "name": "Choisir le motif foil",
+        "description": "Signale les cartes foil enregistrées sans motif et propose leurs finitions possibles."
       }
     }
   },

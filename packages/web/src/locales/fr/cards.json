@@ -282,6 +282,12 @@
     "orderSortNotOnList": "Elle n’est pas dans ce passage de RI, elle est donc allée dans le bac {{bin}}",
     "orderSortAllCopiesScanned": "Tous les exemplaires de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bin}}"
   },
+  "finishChoice": {
+    "badge": "Choisir la finition",
+    "title": "Quel est le motif de cette carte ?",
+    "description": "Le prix de cette carte dépend de son motif.",
+    "chosen": "Finition définie sur {{finish}}"
+  },
   "scannedCardItem": {
     "needsCheck": "À vérifier",
     "multipleMatchesTooltip": "Plusieurs correspondances proches - appuie pour vérifier",

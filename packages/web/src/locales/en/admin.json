@@ -1638,6 +1638,10 @@
       "employeeTitles": {
         "name": "Employee titles",
         "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
+      },
+      "finishChoicePrompts": {
+        "name": "Choose the foil pattern",
+        "description": "Flags foil cards saved without their pattern and offers the finishes they come in."
       }
     }
   },

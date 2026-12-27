@@ -1858,6 +1858,12 @@
     "text": "Du möchtest diese Abfrage nicht? Schalte sie in den Scan-Einstellungen aus.",
     "openSettings": "Scan-Einstellungen"
   },
+  "finishChoice": {
+    "badge": "Veredelung wählen",
+    "title": "Welches Muster hat diese Karte?",
+    "description": "Der Preis dieser Karte hängt vom Muster ab.",
+    "chosen": "Veredelung auf {{finish}} gesetzt"
+  },
   "cardDetail": {
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",

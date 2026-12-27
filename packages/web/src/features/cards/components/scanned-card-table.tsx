@@ -32,7 +32,8 @@ import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
-import { rarityLabel } from "@magic-vault/shared";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { rarityLabel, unresolvedFinishOptions } from "@magic-vault/shared";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 
@@ -48,6 +49,7 @@ export function ScannedCardTable({
   const { t } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
   const rarityGameKey = useRarityGameKey();
+  const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const selectable = !!onToggleSelect;
   const selectedCount = rows.filter((row) => row.isSelected).length;
@@ -175,6 +177,12 @@ export function ScannedCardTable({
                   {row.isFoil && (
                     <FoilFinishBadge foilType={row.foilType} className="shrink-0" />
                   )}
+                  {showsFinishPrompts &&
+                    unresolvedFinishOptions(card, row).length > 0 && (
+                      <Badge variant="warning" className="shrink-0">
+                        {t("finishChoice.badge")}
+                      </Badge>
+                    )}
                   {row.isDownloaded && (
                     <span
                       className="shrink-0"

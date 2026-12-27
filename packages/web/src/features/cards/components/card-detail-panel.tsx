@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/tooltip";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Label } from "@/components/ui/label";
+import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { useCardPricing } from "@/features/business/api/use-business";
 import { CardPricingBlock } from "@/features/business/components/card-pricing-block";
 import {
@@ -122,6 +123,7 @@ import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
+  unresolvedFinishOptions,
   DEFAULT_CARD_CONDITION,
   DEFAULT_CARD_LANGUAGE,
   isCardLanguage,
@@ -322,6 +324,7 @@ export function CardDetailPanel({
     !wasCorrected;
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
   const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
   const isCardPrintingsTableEnabled = useFeatureFlag("cardPrintingsTable");
   const binNumber = binNumberWhileInBin({
@@ -1718,6 +1721,17 @@ export function CardDetailPanel({
             </div>
           )}
           {attributeBadgeNotes}
+          {showsFinishPrompts && scanId && !editing && !isShowingActivity && (
+            <FinishChoicePrompt
+              key={scanId}
+              finishOptions={
+                scanDraft.isDirty
+                  ? []
+                  : unresolvedFinishOptions(currentCard, { isFoil, foilType })
+              }
+              onChoose={(finish) => setCardFoilType(scanId, finish)}
+            />
+          )}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"

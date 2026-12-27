@@ -1858,6 +1858,12 @@
     "text": "Don't want this prompt? Turn it off in Scanning settings.",
     "openSettings": "Scanning settings"
   },
+  "finishChoice": {
+    "badge": "Choose finish",
+    "title": "Which pattern does this card have?",
+    "description": "This card's price depends on its pattern.",
+    "chosen": "Finish set to {{finish}}"
+  },
   "cardDetail": {
     "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",

@@ -77,6 +77,11 @@ export interface CardTileCaptionProps {
   className?: string;
 }
 
+export interface FinishChoicePromptProps {
+  finishOptions: string[];
+  onChoose: (foilType: string) => void;
+}
+
 export interface FoilFinishBadgeProps {
   foilType?: string | null;
   className?: string;

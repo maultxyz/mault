@@ -1638,6 +1638,10 @@
       "employeeTitles": {
         "name": "Mitarbeiterrollen",
         "description": "Feinere Rechte für An- & Verkauf und Mitarbeiterrollen, die Inhaber anlegen und vergeben."
+      },
+      "finishChoicePrompts": {
+        "name": "Foil-Muster wählen",
+        "description": "Markiert Foil-Karten ohne gespeichertes Muster und bietet ihre möglichen Veredelungen an."
       }
     }
   },

@@ -198,6 +198,7 @@ pnpm + Turborepo, one root `.env`:
 
 - Finishes come from the adapter (`PlayingCard.foilTypes`, `finishPrices`); `cardPriceFor` takes `{ isFoil, foilType }`. Never detect the foil pattern (which kind of foil) from the photo.
 - The sorter foil nudge and LED colour-shift check were removed (migration 0295 dropped their org settings); org settings responses still send `foilDetectionEnabled: false` (`ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS`) because store app versions require it in their settings form. Firmware still answers the nudge command, unused.
+- Finish prompts (flag `finishChoicePrompts`): a copy saved with a generic finish its card never comes in (`Reverse Holo` when only patterned ones are listed) offers those patterns through shared `unresolvedFinishOptions`; it is derived, never stored, and stays silent when the plain finish is listed too, since that save may be correct.
 - `foilOnlyFoilType` forces foil on every save, so it comes only from catalog finish data, never a missing price.
 - Every save path decides foil through `resolveScanFoilType`; forced and foil-only finishes stay authoritative. It has two detection inputs:
   - MTG's collector-line star, the only photo foil signal (web and Pi host warp only its band from the camera frame at `PRINTED_FOIL_MARKER_CROP_WIDTH` card scale through `detectPrintedFoilMarkerOnCard`, Expo reads the OCR crop with `detectPrintedFoilMarkerRgba`; never the 448 px embedding image; PaddleOCR can't read it).

@@ -282,6 +282,12 @@
     "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
     "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}"
   },
+  "finishChoice": {
+    "badge": "Choose finish",
+    "title": "Which pattern does this card have?",
+    "description": "This card's price depends on its pattern.",
+    "chosen": "Finish set to {{finish}}"
+  },
   "scannedCardItem": {
     "needsCheck": "Check",
     "multipleMatchesTooltip": "Multiple close matches, tap to review",

@@ -5,6 +5,7 @@ import {
   isUnexpectedScanRoute,
   priceChangeSinceScan,
   scanRouteReasonMessage,
+  unresolvedFinishOptions,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -23,6 +24,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
   showsListingState = false,
   showsRouteReasons = false,
   showsPriceChangeSinceScan = false,
+  showsFinishPrompts = false,
   isSelecting = false,
   isSelected = false,
   onToggleSelected,
@@ -67,6 +69,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
         isReadyToList={showsListingState && item.isReadyToList}
         reviewStatus={reviewStatus}
         reroutedLabel={reroutedMessage ? t(`cards.routeReason.${reroutedMessage.key}`, reroutedMessage.values) : null}
+        needsFinishChoice={showsFinishPrompts && unresolvedFinishOptions(item.card, item).length > 0}
         selected={isSelected}
         onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}
         onPressIn={isSelecting ? undefined : () => onPrefetch(item.scanId)}

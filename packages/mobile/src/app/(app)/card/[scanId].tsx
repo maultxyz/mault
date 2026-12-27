@@ -24,6 +24,7 @@ import {
   marketplaceSellerListingUrl,
   cardTagsSetOn,
   cardFoilTypeOptions,
+  unresolvedFinishOptions,
   cardStampOptionsFor,
   usesEditionStamps,
   DEFAULT_CARD_CONDITION,
@@ -69,6 +70,7 @@ import {
 import { useToast } from "@/components/ui/toast-provider";
 import { usePrefetchCardDetails } from "@/features/cards/api/use-prefetch-card-details";
 import { BinLocationDiagram } from "@/features/cards/components/bin-location-diagram";
+import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
 import { CandidateStrip } from "@/features/cards/components/candidate-strip";
 import { CardDetailSkeleton } from "@/features/cards/components/card-detail-skeleton";
 import { cardArtSources } from "@/lib/card-art";
@@ -437,6 +439,13 @@ export default function CardDetailScreen() {
   const submitDraft = form.handleSubmit((values) =>
     saveDraft.mutate({ values, dirtyFields: { ...form.formState.dirtyFields } }),
   );
+  const finishOptionsToChoose =
+    billing.data?.featureFlags?.finishChoicePrompts === true && entry && !isDirty
+      ? unresolvedFinishOptions(entry.card, entry)
+      : [];
+  const chooseFinish = (foilType: string) => {
+    if (serverValues) saveDraft.mutate({ values: { ...serverValues, foilType }, dirtyFields: { foilType: true } });
+  };
   const discardDraft = () => form.reset(serverValues, DISCARD_RESET_OPTIONS);
 
   const markCorrect = useMutation({
@@ -845,7 +854,7 @@ export default function CardDetailScreen() {
                 variant="secondary"
                 label={t("recovery.retry")}
                 loading={saveDraft.isPending}
-                onPress={submitDraft}
+                onPress={() => (isDirty || !saveDraft.variables ? void submitDraft() : saveDraft.mutate(saveDraft.variables))}
               />
             }
           />
@@ -973,6 +982,13 @@ export default function CardDetailScreen() {
                       }
                 }
               />
+              {finishOptionsToChoose.length > 0 ? (
+                <FinishChoicePrompt
+                  finishOptions={finishOptionsToChoose}
+                  disabled={saveDraft.isPending}
+                  onChoose={chooseFinish}
+                />
+              ) : null}
               {entry ? (
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
                   <CardAttributeChip

@@ -1858,6 +1858,12 @@
     "text": "Tu ne veux pas de cette demande ? Désactive-la dans les réglages de scan.",
     "openSettings": "Réglages de scan"
   },
+  "finishChoice": {
+    "badge": "Choisir la finition",
+    "title": "Quel est le motif de cette carte ?",
+    "description": "Le prix de cette carte dépend de son motif.",
+    "chosen": "Finition définie sur {{finish}}"
+  },
   "cardDetail": {
     "languagePrintingUnavailable": "Cette carte n'a pas d'impression dans cette langue ({{language}}) dans la base de cartes.",
     "catalogCardRemovedTitle": "Carte retirée du catalogue",

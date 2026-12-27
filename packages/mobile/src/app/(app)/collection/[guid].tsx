@@ -404,6 +404,7 @@ export default function CollectionScreen() {
 
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const showsRouteReasons = featureFlags?.routeReasons === true;
+  const showsFinishPrompts = featureFlags?.finishChoicePrompts === true;
   const showsUnmatchedCardActions = featureFlags?.unmatchedCardActions === true;
   const selectedUnmatchedCount = showsUnmatchedCardActions ? unmatchedSelection.selectedScanIds.length : 0;
   const renderCardTile = useCallback(
@@ -419,6 +420,7 @@ export default function CollectionScreen() {
         showsListingState={canListOnMarketplaces}
         showsRouteReasons={showsRouteReasons}
         showsPriceChangeSinceScan={showsPriceChangeSinceScan}
+        showsFinishPrompts={showsFinishPrompts}
         isSelecting={selection.isSelecting}
         isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
         onToggleSelected={toggleSelectedEntry}
@@ -432,6 +434,7 @@ export default function CollectionScreen() {
       canListOnMarketplaces,
       showsRouteReasons,
       showsPriceChangeSinceScan,
+      showsFinishPrompts,
       selection.isSelecting,
       selection.isSelected,
       toggleSelectedEntry,
@@ -444,6 +447,7 @@ export default function CollectionScreen() {
         item={item}
         pricing={pricing}
         sellPrice={sellPriceOf(item.scanId)}
+        showsFinishPrompts={showsFinishPrompts}
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
@@ -452,7 +456,7 @@ export default function CollectionScreen() {
         onToggleSelected={toggleSelectedEntry}
       />
     ),
-    [pricing, sellPriceOf, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+    [pricing, sellPriceOf, showsFinishPrompts, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
   );
   const listRowCount = gridTiles.length;
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;

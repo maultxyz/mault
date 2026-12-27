@@ -113,6 +113,10 @@
         "title": "Prüfung unsicherer Karten",
         "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
       },
+      "finishChoicePrompts": {
+        "title": "Auswahl des Foil-Musters",
+        "description": "Mault markiert Foils mit mehreren Mustern, damit du das richtige wählst."
+      },
       "reviewAutoCheck": {
         "title": "Automatische Prüfung",
         "description": "Prüft die Fotos wartender Karten erneut mit hoher Genauigkeit und bestätigt passende Karten."
