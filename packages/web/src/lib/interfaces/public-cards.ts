@@ -3,6 +3,8 @@ import type {
   ShareLinkPurpose,
   PublicCard,
   PublicCardBrowseInfo,
+  ShopLogos,
+  PublicCardDetail,
   PublicCardFacets,
   PublicCardFilters,
   PublicCardGame,
@@ -11,6 +13,7 @@ import type {
 } from "@magic-vault/shared";
 import type { ScanStats, SessionMonitorState } from "@/lib/interfaces/scanner";
 import type { TradeOfferLink } from "@/lib/interfaces/trade-offers";
+import type { Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 export type PublicCardsErrorKind = "notFound" | "unavailable";
@@ -22,6 +25,19 @@ export interface PublicCartCardProps {
   priceLabel: ReactNode;
   status?: ReactNode;
   onRemove: () => void;
+}
+
+export interface PublicComposerHeaderProps {
+  title: string;
+  description: string;
+  isVisible: boolean;
+  onBack: () => void;
+}
+
+export interface PublicComposerEmptyProps {
+  message: string;
+  actionLabel: string;
+  onAction: () => void;
 }
 
 export interface PublicCardsRequest {
@@ -43,7 +59,8 @@ export interface PublicCardBrowserProps {
   title: string;
   info: PublicCardBrowseInfo;
   resultsNote?: ReactNode;
-  sidebarTop?: ReactNode;
+  resultsTop?: ReactNode;
+  sidebarBottom?: ReactNode;
   lookingForSource?: PublicLookingForSource;
   tradeOfferLink?: TradeOfferLink;
   reservationHoldDays?: number | null;
@@ -65,6 +82,98 @@ export interface PublicCardResultsProps {
   onRetry: () => void;
   onPageChange: (page: number) => void;
   onOpenCard: (scanId: string) => void;
+  noResults: ReactNode;
+}
+
+export interface PublicPageBrandProps {
+  title: string;
+  shopLogos: ShopLogos | undefined;
+  shopPhotoUrl: string | null;
+  cardCount: number;
+}
+
+export interface PublicCardAppliedFilter {
+  key: string;
+  name: string;
+  value: string;
+  remove: () => void;
+}
+
+export interface PublicCardAppliedFiltersOptions {
+  filters: PublicCardFilters;
+  facets: PublicCardFacets | undefined;
+  gameKey: string | null;
+  onFiltersChange: (filters: PublicCardFilters) => void;
+  onClearPrice: () => void;
+}
+
+export interface PublicCardResultsToolbarProps {
+  total: number | undefined;
+  appliedFilters: PublicCardAppliedFilter[];
+  onClearFilters: () => void;
+  onOpenFilters: () => void;
+  sort: PublicCardSort;
+  sorts: readonly PublicCardSort[];
+  onSortChange: (sort: PublicCardSort) => void;
+  gameSwitcher: ReactNode;
+}
+
+export interface PublicCardNoResultsProps {
+  source: PublicCardsSource;
+  search: string;
+  games: PublicCardGame[];
+  shownGameKey: string | null;
+  suggestsOtherGames: boolean;
+  activeFilterCount: number;
+  onClearFilters: () => void;
+  onClearSearch: () => void;
+  onChangeGame: (gameKey: string) => void;
+}
+
+export interface PublicCardCopiesProps {
+  source: PublicCardsSource;
+  entry: PublicCard;
+  showsPrices: boolean;
+  onOpenCard: (scanId: string) => void;
+  onShowAll: (cardName: string) => void;
+}
+
+export interface PublicCardCopyRowProps {
+  entry: PublicCard;
+  showsPrices: boolean;
+  onOpen: (scanId: string) => void;
+}
+
+export interface PublicCardDetailOverlayProps {
+  source: PublicCardsSource;
+  scanId: string | null;
+  cards: PublicCard[];
+  games?: PublicCardGame[];
+  onOpenCard: (scanId: string) => void;
+  onClose: () => void;
+  copies?: Pick<PublicCardCopiesProps, "showsPrices" | "onShowAll">;
+}
+
+export interface PublicCardTileActionProps {
+  isAdded: boolean;
+  label: string;
+  accessibleLabel: string;
+  onToggle: () => void;
+}
+
+export type PublicCardPictureKind = "reference" | "front" | "back";
+
+export interface PublicCardPicturesProps {
+  source: PublicCardsSource;
+  detail: PublicCardDetail;
+}
+
+export interface PublicSelectionBarProps {
+  icon: Icon;
+  label: string;
+  cards: PublicCard[];
+  showsPrices: boolean;
+  onOpen: () => void;
 }
 
 export interface PublicCardTileProps {
@@ -77,12 +186,21 @@ export interface PublicCardDetailViewProps {
   source: PublicCardsSource;
   scanId: string;
   games?: PublicCardGame[];
-  onClose?: () => void;
+  preview?: PublicCard;
+  isInOverlay?: boolean;
+  copies?: Pick<PublicCardCopiesProps, "showsPrices" | "onShowAll" | "onOpenCard">;
+}
+
+export interface PublicCardDetailContentProps {
+  source: PublicCardsSource;
+  detail: PublicCardDetail;
+  games: PublicCardGame[];
+  isInOverlay: boolean;
+  copies: PublicCardDetailViewProps["copies"];
 }
 
 export interface PoweredByMaultProps {
   className?: string;
-  isInverted?: boolean;
 }
 
 export interface SharedCardViewProps {
@@ -99,10 +217,10 @@ export interface PublicCardBadgesProps {
 export interface PublicCardFilterPanelProps {
   info: PublicCardBrowseInfo;
   facets: PublicCardFacets | undefined;
+  isLoading: boolean;
   gameKey: string | null;
-  sort: PublicCardSort;
-  sorts: readonly PublicCardSort[];
-  onSortChange: (sort: PublicCardSort) => void;
+  isHeadingHidden?: boolean;
+  activeFilterCount: number;
   filters: PublicCardFilters;
   onFiltersChange: (filters: PublicCardFilters) => void;
   minPriceInput: string;
@@ -125,9 +243,11 @@ export interface WatchCardBrowserProps {
 
 export interface WatchLiveSidebarProps {
   session: SessionMonitorState;
+}
+
+export interface WatchLiveStatsProps {
   stats: ScanStats | null;
   cardCount: number;
-  showsStats: boolean;
 }
 
 export interface StorageCardBrowserProps {
@@ -169,6 +289,12 @@ export interface WatchDisplayCardProps {
 export interface GuestDetailsFormValues {
   guestName: string;
   guestContact: string;
+}
+
+export interface ShopLogoProps {
+  logos: ShopLogos | undefined;
+  className?: string;
+  fallback?: ReactNode;
 }
 
 export interface ShopPhotoProps {

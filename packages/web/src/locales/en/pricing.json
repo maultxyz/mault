@@ -165,6 +165,10 @@
         "title": "View links",
         "description": "Let anyone watch a collection live without signing in."
       },
+      "publicCardFinding": {
+        "title": "Smart search for shoppers",
+        "description": "Filter counts follow the search, with other copies of a card listed."
+      },
       "longShareLinks": {
         "title": "View links up to 30 days",
         "description": "Keep view links open for days instead of an hour."
@@ -284,6 +288,10 @@
       "shopCatalogs": {
         "title": "Shop catalogs",
         "description": "Show your stock on a tablet or your website, with or without prices."
+      },
+      "shopLogos": {
+        "title": "Your logo on public pages",
+        "description": "Upload one logo for light mode and one for dark mode."
       },
       "kioskCatalogs": {
         "title": "Kiosk mode",

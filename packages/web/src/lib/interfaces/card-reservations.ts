@@ -44,10 +44,15 @@ export interface ReservationComposerPageProps {
   isVisible: boolean;
   onBack: () => void;
   onOpenCard: (scanId: string) => void;
+  pageEnd?: ReactNode;
 }
 
 export interface GuestCardReservationListProps {
   onOpenCard: (scanId: string) => void;
+}
+
+export interface ReservationReviewBarProps {
+  showsPrices: boolean;
 }
 
 export interface CardReservationsHeaderButtonProps {

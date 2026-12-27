@@ -10,3 +10,8 @@ export const SHOP_CATALOGS_SKELETON_COLUMNS: readonly TableSkeletonColumn[] = [
 
 export const SHOP_CATALOG_LINK_CLASS =
   "rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export const SHOP_LOGO_PREVIEW_CLASSES = {
+  light: "bg-white text-black/60",
+  dark: "bg-black text-white/70",
+} as const;

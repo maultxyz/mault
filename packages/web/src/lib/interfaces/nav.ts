@@ -153,6 +153,11 @@ export interface SearchDraftOptions {
   delayMs: number;
 }
 
+export interface ThemeToggleProps {
+  variant?: "ghost" | "outline";
+  size?: "icon" | "icon-lg";
+}
+
 export interface DeferredSearchInputProps {
   value: string;
   onValueChange: (value: string) => void;

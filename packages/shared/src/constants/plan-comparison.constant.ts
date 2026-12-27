@@ -56,6 +56,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
     key: "sharing",
     rows: [
       { key: "viewLinks" },
+      { key: "publicCardFinding", releaseFlags: ["publicCardFinding"] },
       { key: "longShareLinks", planFeature: "longShareLinks" },
       { key: "tradeLinks" },
       { key: "tradeCounterOffers", releaseFlags: ["tradeCounterOffers"] },
@@ -105,6 +106,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "tradePicks", planFeature: "businessTools", releaseFlags: ["tradePicks"] },
       { key: "reservations", planFeature: "businessTools" },
       { key: "shopCatalogs", planFeature: "businessTools" },
+      { key: "shopLogos", planFeature: "businessTools", releaseFlags: ["shopLogos"] },
       { key: "kioskCatalogs", planFeature: "businessTools", releaseFlags: ["kioskCatalogs"] },
       {
         key: "catalogTradeOffers",

@@ -18,8 +18,14 @@ import { GuestTradeOfferList } from "@/features/trade-offers/components/guest-tr
 import { GuestAccountNotice } from "@/features/public-cards/components/guest-account-notice";
 import { useGuestAccount } from "@/features/public-cards/api/use-guest-account";
 import { PublicCartCard } from "@/features/public-cards/components/public-cart-card";
+import { PublicComposerEmpty } from "@/features/public-cards/components/public-composer-empty";
+import { PublicComposerHeader } from "@/features/public-cards/components/public-composer-header";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
-  clearTradeOfferDraft,
+  PUBLIC_COMPOSER_CLASS,
+  PUBLIC_COMPOSER_SUBMIT_BAR_CLASS,
+} from "@/lib/constants/public-cards";
+import {
   readTradeOfferDraft,
   saveTradeOfferDraft,
 } from "@/features/trade-offers/lib/trade-offer-draft-storage";
@@ -45,16 +51,13 @@ import {
   type TradeOfferQuoteRequest,
 } from "@magic-vault/shared";
 import {
-  IconArrowLeft,
-  IconCards,
-  IconCash,
   IconLoader2,
   IconPlus,
   IconSearch,
   IconSend,
 } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useMemo, useRef, useState, type SetStateAction } from "react";
+import { useId, useMemo, useState, type SetStateAction } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -68,6 +71,7 @@ export function TradeOfferPage({
   isVisible,
   onBack,
   onOpenLookingFor,
+  pageEnd,
 }: TradeOfferPageProps) {
   const { t } = useTranslation("cards");
   const queryClient = useQueryClient();
@@ -76,10 +80,7 @@ export function TradeOfferPage({
     "tradeOffers",
     link.requiresGuestAccount,
   );
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (isVisible) headingRef.current?.focus();
-  }, [isVisible]);
+  const isMobile = useIsMobile();
   const wanted = useMemo(() => tradeOffer?.wanted ?? [], [tradeOffer?.wanted]);
   const offered = useMemo(() => tradeOffer?.offered ?? [], [tradeOffer?.offered]);
   const setOffered = (update: SetStateAction<OfferedCardDraft[]>) => tradeOffer?.setOffered(update);
@@ -90,7 +91,6 @@ export function TradeOfferPage({
   const cashId = useId();
   const cashHintId = useId();
   const [restoredDraft] = useState(() => readTradeOfferDraft(link.draftKey));
-  useEffect(() => clearTradeOfferDraft(link.draftKey), [link.draftKey]);
   const form = useForm<TradeOfferFormValues>({
     resolver: zodResolver(tradeOfferFormSchemaFor(link.requiresGuestContact)),
     defaultValues: {
@@ -178,168 +178,140 @@ export function TradeOfferPage({
   });
   const isBusy = isSubmitting || isSending;
 
+  const submitBlock = (
+    <>
+      <p role="status" className="text-control">
+        {mustLogIn
+          ? t("tradeOffers.account.logInRequiredHint")
+          : isReady
+            ? summary
+            : t("tradeOffers.needGet")}
+      </p>
+      <Button type="submit" size="lg" disabled={!isReady || mustLogIn || isBusy}>
+        {isBusy ? <IconLoader2 className="animate-spin motion-reduce:animate-none" /> : <IconSend />}
+        {t("tradeOffers.send")}
+      </Button>
+    </>
+  );
+
   return (
     <form id={formId} onSubmit={submit} className="flex min-h-full flex-col">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 md:gap-2 p-4 md:px-3 md:py-2">
-        <Button type="button" variant="ghost" className="self-start" onClick={onBack}>
-          <IconArrowLeft />
-          {t("publicBrowse.backToCards")}
-        </Button>
-        <div className="flex flex-col gap-1">
-          <h2 ref={headingRef} tabIndex={-1} className="font-heading text-base font-semibold outline-none">
-            {t("tradeOffers.title")}
-          </h2>
-          <p className="text-sm text-foreground/70">
-            {t("tradeOffers.pageDescription", { source: sourceName })}
-          </p>
-        </div>
-
-        <GuestAccountNotice
-          kind="tradeOffers"
-          isAccountRequired={link.requiresGuestAccount}
-          onBeforeSignIn={keepDraftForSignIn}
+      <div className={PUBLIC_COMPOSER_CLASS}>
+        <PublicComposerHeader
+          title={t("tradeOffers.title")}
+          description={t("tradeOffers.pageDescription", { source: sourceName })}
+          isVisible={isVisible}
+          onBack={onBack}
         />
 
-        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start md:gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-          <div className="flex min-w-0 flex-col gap-5 md:gap-2">
-            <TradeOfferPanel
-              step={1}
-              headingId={`${formId}-get`}
-              title={t("tradeOffers.getTitle", { count: wanted.length })}
-              description={t("tradeOffers.getDescription", { source: sourceName })}
-            >
-              {wanted.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-2 rounded-lg bg-foreground/6 p-6 text-center">
-                  <IconCards className="size-5 text-foreground/70" aria-hidden />
-                  <p className="text-xs text-foreground/70">{t("tradeOffers.getEmpty")}</p>
-                  <Button type="button" variant="outline" onClick={onBack}>
-                    {t("tradeOffers.browseCards")}
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <ul className="flex flex-col gap-2">
-                    {wanted.map((entry, index) => (
-                      <PublicCartCard
-                        key={entry.scanId}
-                        entry={entry}
-                        priceLabel={rowPriceLabel(currentQuote?.wantedPrices[index])}
-                        onRemove={() => tradeOffer?.removeWanted(entry.scanId)}
-                      />
-                    ))}
-                  </ul>
-                  <Button type="button" variant="outline" className="self-start" onClick={onBack}>
-                    <IconPlus />
-                    {t("tradeOffers.addMoreCards")}
-                  </Button>
-                </>
-              )}
-            </TradeOfferPanel>
-
-            <TradeOfferPanel
-              step={2}
-              headingId={`${formId}-give`}
-              title={t("tradeOffers.giveTitle", { count: offeredCount })}
-              description={t("tradeOffers.giveDescription")}
-            >
-              {offered.length > 0 && (
-                <ul className="flex flex-col gap-2">
-                  {offered.map((draft, index) => (
-                    <TradeOfferOfferedRow
-                      key={`${draft.option.gameKey}-${draft.option.cardId}-${index}`}
-                      layout="cart"
-                      draft={draft}
-                      priceLabel={rowPriceLabel(currentQuote?.offeredPrices[index])}
-                      onChange={(next) =>
-                        setOffered((current) =>
-                          current.map((item, itemIndex) => (itemIndex === index ? next : item)),
-                        )
-                      }
-                      onRemove={() =>
-                        setOffered((current) => current.filter((_, itemIndex) => itemIndex !== index))
-                      }
+        <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,19rem)]">
+          <TradeOfferPanel
+            headingId={`${formId}-get`}
+            title={t("tradeOffers.getTitle", { count: wanted.length })}
+            description={t("tradeOffers.getDescription", { source: sourceName })}
+          >
+            {wanted.length === 0 ? (
+              <PublicComposerEmpty
+                message={t("tradeOffers.getEmpty")}
+                actionLabel={t("tradeOffers.browseCards")}
+                onAction={onBack}
+              />
+            ) : (
+              <>
+                <ul className="flex flex-col divide-y divide-border border-y">
+                  {wanted.map((entry, index) => (
+                    <PublicCartCard
+                      key={entry.scanId}
+                      entry={entry}
+                      priceLabel={rowPriceLabel(currentQuote?.wantedPrices[index])}
+                      onRemove={() => tradeOffer?.removeWanted(entry.scanId)}
                     />
                   ))}
                 </ul>
-              )}
-              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-2.5">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-start gap-2">
-                    <IconCards aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground/70" />
-                    <div className="flex min-w-0 flex-col">
-                      <h4 className="text-control font-medium">{t("tradeOffers.giveCards.title")}</h4>
-                      <p className="text-xs text-foreground/70">{t("tradeOffers.giveCards.description")}</p>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="mt-auto"
-                    disabled={!canAddOfferedCard}
-                    onClick={() => setIsAddCardOpen(true)}
-                  >
-                    <IconSearch />
-                    {offered.length === 0 ? t("tradeOffers.giveCards.pick") : t("tradeOffers.giveCards.pickAnother")}
-                  </Button>
-                  {!canAddOfferedCard && (
-                    <p className="text-xs text-foreground/70">
-                      {t("tradeOffers.addCard.limitReached", { max: TRADE_OFFER_OFFERED_CARDS_MAX })}
-                    </p>
-                  )}
-                </div>
-                <span
-                  aria-hidden
-                  className="flex items-center gap-2 text-xs font-medium text-foreground/70 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border sm:flex-col sm:before:h-auto sm:before:w-px sm:after:h-auto sm:after:w-px"
-                >
-                  {offered.length === 0 && offeredCash == null ? t("tradeOffers.giveOr") : t("tradeOffers.giveAnd")}
-                </span>
-                <Field
-                  data-invalid={!!errors.offeredCash}
-                  className="flex flex-col gap-2"
-                >
-                  <div className="flex items-start gap-2">
-                    <IconCash aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground/70" />
-                    <div className="flex min-w-0 flex-col">
-                      <FieldLabel htmlFor={cashId} className="text-control font-medium">
-                        {t("tradeOffers.giveCash.title", { currency: cashCurrency })}
-                      </FieldLabel>
-                      <FieldDescription id={cashHintId} className="text-xs">
-                        {t("tradeOffers.cashHint")}
-                      </FieldDescription>
-                    </div>
-                  </div>
-                  <Input
-                    id={cashId}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0.00"
-                    className="mt-auto"
-                    aria-describedby={cashHintId}
-                    {...form.register("offeredCash")}
-                  />
-                  <FieldError errors={[errors.offeredCash]} />
-                </Field>
-              </div>
-              <LookingForOfferSuggestions
-                source={lookingForSource}
-                offeredCards={offered.map((draft) => draft.option)}
-                canAddMore={canAddOfferedCard}
-                onAdd={(option) => tradeOffer?.addOffered(option)}
-                onOpenFullList={onOpenLookingFor}
-              />
-              <TradeOfferAddCardDialog
-                link={link}
-                defaultGameKey={defaultGameKey}
-                open={isAddCardOpen}
-                onOpenChange={setIsAddCardOpen}
-                onAdd={addOfferedDraft}
-              />
-            </TradeOfferPanel>
-          </div>
+                <Button type="button" variant="outline" className="self-start" onClick={onBack}>
+                  <IconPlus />
+                  {t("tradeOffers.addMoreCards")}
+                </Button>
+              </>
+            )}
+          </TradeOfferPanel>
 
           <TradeOfferPanel
-            className="md:sticky md:top-2"
-            step={3}
+            headingId={`${formId}-give`}
+            title={t("tradeOffers.giveTitle", { count: offeredCount })}
+            description={t("tradeOffers.giveDescription")}
+          >
+            {offered.length > 0 && (
+              <ul className="flex flex-col divide-y divide-border border-y">
+                {offered.map((draft, index) => (
+                  <TradeOfferOfferedRow
+                    key={`${draft.option.gameKey}-${draft.option.cardId}-${index}`}
+                    draft={draft}
+                    priceLabel={rowPriceLabel(currentQuote?.offeredPrices[index])}
+                    onChange={(next) =>
+                      setOffered((current) =>
+                        current.map((item, itemIndex) => (itemIndex === index ? next : item)),
+                      )
+                    }
+                    onRemove={() =>
+                      setOffered((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-col gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                className="self-start"
+                disabled={!canAddOfferedCard}
+                onClick={() => setIsAddCardOpen(true)}
+              >
+                <IconSearch />
+                {offered.length === 0 ? t("tradeOffers.giveCards.pick") : t("tradeOffers.giveCards.pickAnother")}
+              </Button>
+              {!canAddOfferedCard && (
+                <p className="text-xs text-foreground/70">
+                  {t("tradeOffers.addCard.limitReached", { max: TRADE_OFFER_OFFERED_CARDS_MAX })}
+                </p>
+              )}
+            </div>
+            <Field data-invalid={!!errors.offeredCash}>
+              <FieldLabel htmlFor={cashId}>
+                {t("tradeOffers.giveCash.title", { currency: cashCurrency })}
+              </FieldLabel>
+              <Input
+                id={cashId}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0.00"
+                aria-describedby={cashHintId}
+                {...form.register("offeredCash")}
+              />
+              <FieldDescription id={cashHintId} className="text-xs">
+                {t("tradeOffers.cashHint")}
+              </FieldDescription>
+              <FieldError errors={[errors.offeredCash]} />
+            </Field>
+            <LookingForOfferSuggestions
+              source={lookingForSource}
+              offeredCards={offered.map((draft) => draft.option)}
+              canAddMore={canAddOfferedCard}
+              onAdd={(option) => tradeOffer?.addOffered(option)}
+              onOpenFullList={onOpenLookingFor}
+            />
+            <TradeOfferAddCardDialog
+              link={link}
+              defaultGameKey={defaultGameKey}
+              open={isAddCardOpen}
+              onOpenChange={setIsAddCardOpen}
+              onAdd={addOfferedDraft}
+            />
+          </TradeOfferPanel>
+
+          <TradeOfferPanel
+            className="md:col-span-2 lg:sticky lg:top-3 lg:col-span-1"
             headingId={`${formId}-send`}
             title={t("tradeOffers.sendTitle")}
             description={t("tradeOffers.sendDescription", { source: sourceName })}
@@ -351,6 +323,11 @@ export function TradeOfferPage({
                 isUpdating={quote.isPlaceholderData || quote.isFetching}
               />
             )}
+            <GuestAccountNotice
+              kind="tradeOffers"
+              isAccountRequired={link.requiresGuestAccount}
+              onBeforeSignIn={keepDraftForSignIn}
+            />
             <Field data-invalid={!!errors.guestName}>
               <FieldLabel htmlFor={nameId}>{t("tradeOffers.nameLabel")}</FieldLabel>
               <Input id={nameId} autoComplete="name" {...form.register("guestName")} />
@@ -374,24 +351,14 @@ export function TradeOfferPage({
               <Textarea id={noteId} rows={2} {...form.register("guestNote")} />
               <FieldError errors={[errors.guestNote]} />
             </Field>
-            <div className="flex flex-col gap-2 border-t pt-3 md:pt-2">
-              <p role="status" className="text-control">
-                {mustLogIn
-                  ? t("tradeOffers.account.logInRequiredHint")
-                  : isReady
-                    ? summary
-                    : t("tradeOffers.needGet")}
-              </p>
-              <Button type="submit" disabled={!isReady || mustLogIn || isBusy}>
-                {isBusy ? <IconLoader2 className="animate-spin motion-reduce:animate-none" /> : <IconSend />}
-                {t("tradeOffers.send")}
-              </Button>
-            </div>
+            {!isMobile && <div className="flex flex-col gap-2 border-t pt-3">{submitBlock}</div>}
           </TradeOfferPanel>
         </div>
 
         <GuestTradeOfferList link={link} />
+        {pageEnd}
       </div>
+      {isMobile && <div className={PUBLIC_COMPOSER_SUBMIT_BAR_CLASS}>{submitBlock}</div>}
       <ConfirmDialog
         open={pendingEmptyOffer !== null}
         onOpenChange={(open) => {

@@ -1,6 +1,7 @@
 import { SaveBarGroup } from "@/components/save-bar-group";
 import { SettingsGroup } from "@/components/settings-group";
 import { SettingsGroups } from "@/components/settings-groups";
+import { ShopLogosSection } from "@/features/business/components/shop-logos-section";
 import { ShopPhotoSection } from "@/features/business/components/shop-photo-section";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { BlockedGuestsSection } from "@/features/guest-moderation/components/blocked-guests-section";
@@ -44,6 +45,7 @@ export default function SettingsPublicPage() {
         <SettingsGroup id={PUBLIC_PAGE_SETTINGS_GROUP_IDS.domains} heading={t("settingsGroups.domains")}>
           <OrgProfileDomainsSection />
           <ShopPhotoSection />
+          <ShopLogosSection />
         </SettingsGroup>
         {isGuestModerationEnabled && (
           <SettingsGroup id={PUBLIC_PAGE_SETTINGS_GROUP_IDS.guests} heading={t("settingsGroups.guests")}>

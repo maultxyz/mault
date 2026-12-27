@@ -86,10 +86,15 @@ export interface TradeOfferPageProps {
   isVisible: boolean;
   onBack: () => void;
   onOpenLookingFor: () => void;
+  pageEnd?: ReactNode;
+}
+
+export interface TradeOfferReviewBarProps {
+  showsPrices: boolean;
 }
 
 export interface TradeOfferPanelProps {
-  step: number;
+  step?: number;
   title: string;
   description: string;
   headingId: string;
@@ -120,12 +125,9 @@ export interface TradeOfferTileSkeletonsProps {
   minWidthClassName: string;
 }
 
-export type TradeOfferOfferedRowLayout = "compact" | "cart";
-
 export interface TradeOfferOfferedRowProps {
   draft: OfferedCardDraft;
   priceLabel: ReactNode;
-  layout?: TradeOfferOfferedRowLayout;
   defaultLanguage?: string;
   onChange: (draft: OfferedCardDraft) => void;
   onRemove: () => void;

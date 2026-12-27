@@ -1638,6 +1638,14 @@
       "employeeTitles": {
         "name": "Postes",
         "description": "Droits d'achat et de vente plus précis, et postes créés et attribués par les propriétaires."
+      },
+      "publicCardFinding": {
+        "name": "Recherche facilitée sur les pages partagées",
+        "description": "Les filtres suivent la recherche, avec les autres exemplaires et les autres jeux."
+      },
+      "shopLogos": {
+        "name": "Logos de boutique",
+        "description": "Les boutiques importent des logos clair et sombre pour leurs pages publiques."
       }
     }
   },

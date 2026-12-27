@@ -30,8 +30,21 @@ export interface ShopCatalogLinkDialogProps {
   onResetLink: (catalog: ShopCatalog) => void;
 }
 
-export interface ShopPhotoSettingsProps {
-  photoUrl: string | null;
+export interface ShopImageFieldCopy {
+  title?: string;
+  formats: string;
+  upload: string;
+  uploadLabel?: string;
+  replaceLabel?: string;
+  remove: string;
+  previewAlt: string;
+}
+
+export interface ShopImageFieldProps {
+  imageUrl: string | null;
+  copy: ShopImageFieldCopy;
+  previewClassName?: string;
+  fit?: "cover" | "contain";
   canEdit: boolean;
   isUploading: boolean;
   isRemoving: boolean;

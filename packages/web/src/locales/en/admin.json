@@ -1638,6 +1638,14 @@
       "employeeTitles": {
         "name": "Employee titles",
         "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
+      },
+      "publicCardFinding": {
+        "name": "Easier card finding on shared pages",
+        "description": "Filter counts follow the search, and shoppers see other copies and other games."
+      },
+      "shopLogos": {
+        "name": "Shop logos",
+        "description": "Shops upload logos for light and dark mode on their public pages."
       }
     }
   },

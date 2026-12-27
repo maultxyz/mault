@@ -108,7 +108,7 @@
   },
   "links": {
     "heading": "Links",
-    "description": "Buttons for your shops and socials, in this order. Up to {{max}}.",
+    "description": "Buttons in this order. Socials without button text show as icons. Up to {{max}}.",
     "add": "Add link",
     "empty": "No links yet.",
     "position": "Link {{position}}",
@@ -176,7 +176,9 @@
     "catalogCardCount_one": "{{count, compact}} card",
     "catalogCardCount_other": "{{count, compact}} cards",
     "comingSoonFallbackTitle": "Coming soon",
-    "comingSoonDescription": "This shop's page isn't ready yet. Check back soon."
+    "comingSoonDescription": "This shop's page isn't ready yet. Check back soon.",
+    "share": "Share this page",
+    "socialsLabel": "Social media"
   },
   "lookingFor": {
     "heading": "Looking for",

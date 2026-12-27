@@ -165,6 +165,10 @@
         "title": "Ansichtslinks",
         "description": "Lass andere eine Sammlung live ansehen, ohne Anmeldung."
       },
+      "publicCardFinding": {
+        "title": "Clevere Suche für Kunden",
+        "description": "Filterzahlen folgen der Suche, und weitere Exemplare einer Karte werden angezeigt."
+      },
       "longShareLinks": {
         "title": "Ansichtslinks bis 30 Tage",
         "description": "Lass Ansichtslinks tagelang offen statt nur eine Stunde."
@@ -284,6 +288,10 @@
       "shopCatalogs": {
         "title": "Shop-Kataloge",
         "description": "Zeig deinen Bestand auf einem Tablet oder deiner Website, mit oder ohne Preise."
+      },
+      "shopLogos": {
+        "title": "Dein Logo auf öffentlichen Seiten",
+        "description": "Lade ein Logo für den hellen und eines für den dunklen Modus hoch."
       },
       "kioskCatalogs": {
         "title": "Kiosk-Modus",

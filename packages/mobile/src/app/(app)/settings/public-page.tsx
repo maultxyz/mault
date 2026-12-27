@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { ShopLogosSettings } from "@/features/business/components/shop-logos-settings";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { useLookingForListDraft } from "@/features/looking-for/api/use-looking-for-list-draft";
@@ -75,6 +76,7 @@ export default function PublicPageSettingsScreen() {
       <SettingsGroupHeader title={t("settings.settingsGroups.domains")} />
       <OrgProfileDomainsSection />
       <ShopPhotoSettings />
+      <ShopLogosSettings />
       {isGuestModerationEnabled ? <SettingsGroupHeader title={t("settings.settingsGroups.guests")} /> : null}
       <BlockedGuestsSettings />
     </SettingsPage>

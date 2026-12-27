@@ -4,6 +4,7 @@ import type {
 } from "../constants/public-cards.constant";
 import type { ConditionMultipliers } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
+import type { ShopLogos } from "./shop-catalogs.interface";
 import type { SharedStorageCard } from "./storage-locations.interface";
 
 export type PublicCardSort = (typeof PUBLIC_CARD_SORTS)[number];
@@ -24,7 +25,9 @@ export interface PublicCardBrowseInfo {
   conditionMultipliers: ConditionMultipliers;
   games: PublicCardGame[];
   shopPhotoUrl: string | null;
+  shopLogos?: ShopLogos;
   primaryColor: string | null;
+  helpsFindCards?: boolean;
 }
 
 export type PublicCard = Omit<SharedStorageCard, "position"> & {

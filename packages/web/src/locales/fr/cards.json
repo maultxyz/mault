@@ -785,7 +785,7 @@
     "empty": "Aucune carte pour l'instant",
     "noResults": "Aucune carte ne correspond à votre recherche",
     "loadFailed": "Impossible de charger les cartes. Réessayez.",
-    "searchPlaceholder": "Rechercher des cartes",
+    "searchPlaceholder": "Nom, extension, numéro ou texte",
     "sortLabel": "Trier par",
     "gameFilter": "Jeu",
     "sorts": {
@@ -819,15 +819,31 @@
     "cardLoadFailed": "Impossible de charger cette carte.",
     "referenceImage": "Image de référence",
     "backToCards": "Retour aux cartes",
-    "tradeHint": "Touchez + sur une carte pour l'ajouter à votre offre",
+    "tradeHint": "Touchez Échanger sur les cartes voulues, puis vérifiez votre offre.",
     "catalogModeLabel": "Que voulez-vous faire ?",
-    "catalogModeReserve": "Réserver des cartes",
-    "catalogModeTrade": "Faire une offre d'échange",
-    "shopPrice": "Prix",
+    "catalogModeReserve": "Réserver",
+    "catalogModeTrade": "Échanger",
     "logIn": "Se connecter",
     "myTradeOffers": "Mes offres d'échange",
     "myReservations": "Mes réservations",
-    "signedInAs": "Connecté en tant que {{name}}."
+    "signedInAs": "Connecté en tant que {{name}}.",
+    "cardCount_one": "{{count}} carte",
+    "cardCount_other": "{{count}} cartes",
+    "tileAdded": "Ajoutée",
+    "clearSearch": "Effacer la recherche",
+    "noResultsHint": "Essayez moins de mots ou retirez un filtre.",
+    "otherGames": "Trouvé aussi dans",
+    "otherGameMatches": "{{name}} ({{count}})",
+    "copiesHeading": "Autres exemplaires ici",
+    "showAllCopies_one": "Voir {{count}} exemplaire",
+    "showAllCopies_other": "Voir les {{count}} exemplaires",
+    "copyDetails": "Voir {{name}} ({{details}})",
+    "previousCard": "Carte précédente",
+    "nextCard": "Carte suivante",
+    "cardPosition": "{{position}} sur {{total}}",
+    "pictures": "Images",
+    "scanPhoto": "Photo de cette carte",
+    "scanPhotoBack": "Photo du verso"
   },
   "tradeOffers": {
     "game": "Jeu",
@@ -877,7 +893,7 @@
     "getTitle_one": "Vous recevez ({{count}})",
     "getTitle_other": "Vous recevez ({{count}})",
     "getDescription": "Cartes de {{source}}",
-    "getEmpty": "Rien pour l'instant. Ouvrez une carte et choisissez Ajouter à l'offre.",
+    "getEmpty": "Rien pour l'instant. Touchez Échanger sur les cartes voulues.",
     "browseCards": "Parcourir les cartes",
     "addMoreCards": "Ajouter d'autres cartes",
     "giveTitle_one": "Vous donnez ({{count}})",
@@ -934,16 +950,12 @@
       "showMorePrintings": "Afficher plus d'impressions"
     },
     "giveCards": {
-      "title": "Donner des cartes",
-      "description": "Cherchez une carte et choisissez l'impression exacte que vous avez.",
       "pick": "Choisir une carte",
       "pickAnother": "Choisir une autre carte"
     },
     "giveCash": {
       "title": "Donner de l'argent ({{currency}})"
-    },
-    "giveOr": "ou",
-    "giveAnd": "et"
+    }
   },
   "shareCardLink": {
     "action": "Copier le lien de partage",
@@ -1014,16 +1026,12 @@
     "cardsTitle_one": "Cartes à réserver (1)",
     "cardsTitle_other": "Cartes à réserver ({{count}})",
     "cardsDescription": "Si une carte est déjà réservée, vous rejoignez la file.",
-    "cartEmpty": "Ajoutez des cartes du catalogue avec le bouton +.",
+    "cartEmpty": "Rien pour l'instant. Touchez Réserver sur les cartes voulues.",
     "browseCards": "Parcourir les cartes",
     "addMoreCards": "Ajouter d'autres cartes",
     "cartRowHeld_one": "Gardée pour vous pendant {{count}} jour",
     "cartRowHeld_other": "Gardée pour vous pendant {{count}} jours",
     "cartRowInLine": "Vous serez numéro {{position}} dans la file",
-    "cartCardSet": "Extension",
-    "cartCardRarity": "Rareté",
-    "cartCardFinish": "Finition",
-    "cartCardNonFoil": "Non foil",
     "reservedWarningTitle_one": "{{name}} est déjà réservée",
     "reservedWarningTitle_other": "{{count}} cartes sont déjà réservées",
     "reservedWarningNext_one": "Vous serez dans la file. Si la carte n'est pas récupérée, vous êtes le suivant.",
@@ -1035,7 +1043,6 @@
     "summaryWithLine_one": "1 carte, vous rejoignez la file",
     "summaryWithLine_other": "{{count}} cartes : {{held}} gardées pour vous, {{waiting}} dans la file",
     "total": "Total {{total}}",
-    "totalMissingPrices": "Total {{total}} (certaines cartes n'ont pas de prix)",
     "submit_zero": "Réserver des cartes",
     "submit_one": "Réserver 1 carte",
     "submit_other": "Réserver {{count}} cartes",
@@ -1069,7 +1076,8 @@
       "logInRequiredHint": "Cette boutique vous demande de vous connecter avant de réserver des cartes.",
       "signedInHint": "Les réservations que vous faites apparaissent dans votre compte sous Échanges > Mes réservations.",
       "sentLogInPrompt": "Connectez-vous pour suivre votre réservation et la voir sur tous vos appareils."
-    }
+    },
+    "missingPrices": "Certaines cartes n'ont pas de prix, le total peut donc varier."
   },
   "marketplaceListing": {
     "listed": "En vente sur {{marketplace}}",

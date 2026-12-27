@@ -4,8 +4,10 @@ import type {
   OrgDomainSettings,
   OrgProfileFormValues,
   OrgProfileInput,
+  OrgProfileLink,
   OrgProfileShopCatalogChoice,
   OrgProfileShowcaseCard,
+  PublicCard,
   PublicOrgProfileInfo,
   PublicOrgProfileShopCatalog,
 } from "@magic-vault/shared";
@@ -64,6 +66,24 @@ export interface OrgProfileReorderButtonsProps {
   disabled: boolean;
   onMove: (fromIndex: number, toIndex: number) => void;
   onRemove: () => void;
+}
+
+export interface PublicOrgProfileLinkGroups {
+  socialLinks: OrgProfileLink[];
+  buttonLinks: OrgProfileLink[];
+}
+
+export interface PublicOrgProfileLinksProps {
+  links: OrgProfileLink[];
+}
+
+export interface PublicOrgProfileShowcaseTileProps {
+  entry: PublicCard;
+  onOpen: (scanId: string) => void;
+}
+
+export interface PublicOrgProfileShareButtonProps {
+  title: string;
 }
 
 export interface PublicOrgProfileShopCatalogsProps {

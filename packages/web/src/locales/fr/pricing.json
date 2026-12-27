@@ -165,6 +165,10 @@
         "title": "Liens de consultation",
         "description": "Laissez n'importe qui suivre une collection en direct, sans se connecter."
       },
+      "publicCardFinding": {
+        "title": "Recherche intelligente pour vos clients",
+        "description": "Les filtres suivent la recherche et les autres exemplaires d'une carte s'affichent."
+      },
       "longShareLinks": {
         "title": "Liens de consultation jusqu'à 30 jours",
         "description": "Gardez vos liens de consultation ouverts pendant des jours au lieu d'une heure."
@@ -284,6 +288,10 @@
       "shopCatalogs": {
         "title": "Catalogues de boutique",
         "description": "Montrez votre stock sur une tablette ou votre site, avec ou sans les prix."
+      },
+      "shopLogos": {
+        "title": "Votre logo sur vos pages publiques",
+        "description": "Importez un logo pour le mode clair et un pour le mode sombre."
       },
       "kioskCatalogs": {
         "title": "Mode borne",

@@ -1638,6 +1638,14 @@
       "employeeTitles": {
         "name": "Mitarbeiterrollen",
         "description": "Feinere Rechte für An- & Verkauf und Mitarbeiterrollen, die Inhaber anlegen und vergeben."
+      },
+      "publicCardFinding": {
+        "name": "Karten auf geteilten Seiten leichter finden",
+        "description": "Filterzahlen folgen der Suche, dazu weitere Exemplare und andere Spiele."
+      },
+      "shopLogos": {
+        "name": "Shop-Logos",
+        "description": "Shops laden Logos für den hellen und dunklen Modus ihrer öffentlichen Seiten hoch."
       }
     }
   },

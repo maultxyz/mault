@@ -108,7 +108,7 @@
   },
   "links": {
     "heading": "Links",
-    "description": "Schaltflächen für deine Shops und sozialen Netzwerke, in dieser Reihenfolge. Bis zu {{max}}.",
+    "description": "Schaltflächen in dieser Reihenfolge. Netzwerke ohne Text erscheinen als Symbole. Bis zu {{max}}.",
     "add": "Link hinzufügen",
     "empty": "Noch keine Links.",
     "position": "Link {{position}}",
@@ -176,7 +176,9 @@
     "catalogCardCount_one": "{{count, compact}} Karte",
     "catalogCardCount_other": "{{count, compact}} Karten",
     "comingSoonFallbackTitle": "Demnächst",
-    "comingSoonDescription": "Die Seite dieses Shops ist noch nicht fertig. Schau bald wieder vorbei."
+    "comingSoonDescription": "Die Seite dieses Shops ist noch nicht fertig. Schau bald wieder vorbei.",
+    "share": "Diese Seite teilen",
+    "socialsLabel": "Soziale Netzwerke"
   },
   "lookingFor": {
     "heading": "Suchliste",

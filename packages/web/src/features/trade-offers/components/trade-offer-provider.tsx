@@ -4,6 +4,7 @@ import type {
   TradeOfferProviderProps,
 } from "@/lib/interfaces/trade-offers";
 import {
+  keepTradeOfferCards,
   readTradeOfferDraft,
   saveTradeOfferDraft,
 } from "@/features/trade-offers/lib/trade-offer-draft-storage";
@@ -16,7 +17,7 @@ import {
   type PublicCard,
 } from "@magic-vault/shared";
 import { toast } from "@/lib/toast";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function TradeOfferProvider({ isActive, draftLinkToken, onOpenComposer, children }: TradeOfferProviderProps) {
@@ -27,6 +28,10 @@ export function TradeOfferProvider({ isActive, draftLinkToken, onOpenComposer, c
   const [offered, setOffered] = useState<OfferedCardDraft[]>(() =>
     draftLinkToken ? (readTradeOfferDraft(draftLinkToken)?.offered ?? []) : [],
   );
+
+  useEffect(() => {
+    if (draftLinkToken) keepTradeOfferCards(draftLinkToken, { wanted, offered });
+  }, [draftLinkToken, wanted, offered]);
 
   const value = useMemo<TradeOfferContextValue>(
     () => ({

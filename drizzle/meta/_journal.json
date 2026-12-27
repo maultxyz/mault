@@ -2248,6 +2248,13 @@
       "when": 1798344509298,
       "tag": "0320_employee_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 321,
+      "version": "7",
+      "when": 1798386117579,
+      "tag": "0321_shop_logos",
+      "breakpoints": true
     }
   ]
 }

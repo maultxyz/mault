@@ -2196,6 +2196,10 @@ export const orgSettings = pgTable(
     primaryColor: text("primary_color"),
     shopPhotoKey: text("shop_photo_key"),
     shopPhotoDataUrl: text("shop_photo_data_url"),
+    shopLogoLightKey: text("shop_logo_light_key"),
+    shopLogoLightDataUrl: text("shop_logo_light_data_url"),
+    shopLogoDarkKey: text("shop_logo_dark_key"),
+    shopLogoDarkDataUrl: text("shop_logo_dark_data_url"),
     scannerLayout: text("scanner_layout"),
     discordNotifyOnScan: boolean("discord_notify_on_scan")
       .notNull()

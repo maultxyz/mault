@@ -108,7 +108,7 @@
   },
   "links": {
     "heading": "Liens",
-    "description": "Des boutons vers vos boutiques et réseaux sociaux, dans cet ordre. Jusqu'à {{max}}.",
+    "description": "Boutons dans cet ordre. Les réseaux sans texte s'affichent en icônes. Jusqu'à {{max}}.",
     "add": "Ajouter un lien",
     "empty": "Aucun lien pour l'instant.",
     "position": "Lien {{position}}",
@@ -176,7 +176,9 @@
     "catalogCardCount_one": "{{count, compact}} carte",
     "catalogCardCount_other": "{{count, compact}} cartes",
     "comingSoonFallbackTitle": "Bientôt disponible",
-    "comingSoonDescription": "La page de cette boutique n'est pas encore prête. Revenez bientôt."
+    "comingSoonDescription": "La page de cette boutique n'est pas encore prête. Revenez bientôt.",
+    "share": "Partager cette page",
+    "socialsLabel": "Réseaux sociaux"
   },
   "lookingFor": {
     "heading": "Recherché",

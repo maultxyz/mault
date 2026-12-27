@@ -30,3 +30,21 @@ it("keeps the chosen cards while the catalog shows reservations", () => {
   rerender(page(true));
   expect(screen.getByText("1 wanted")).toBeInTheDocument();
 });
+
+it("keeps the chosen cards after a reload, and forgets them once the offer is empty", () => {
+  sessionStorage.clear();
+  const page = (
+    <TradeOfferProvider isActive draftLinkToken="link-1" onOpenComposer={() => {}}>
+      <Offer />
+    </TradeOfferProvider>
+  );
+  const firstVisit = render(page);
+  fireEvent.click(screen.getByRole("button"));
+  firstVisit.unmount();
+  const secondVisit = render(page);
+  expect(screen.getByText("1 wanted")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button"));
+  secondVisit.unmount();
+  render(page);
+  expect(screen.getByText("0 wanted")).toBeInTheDocument();
+});

@@ -1,9 +1,12 @@
 import {
+  SHOP_LOGO_UPLOAD_FIELD,
   SHOP_PHOTO_UPLOAD_FIELD,
   buildShopCatalogLinkUrl,
   type Result,
   type ShopCatalog,
   type ShopCatalogInput,
+  type ShopLogos,
+  type ShopLogoTheme,
   type ShopPhoto,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -48,14 +51,34 @@ export const shopPhotoQueryOptions = (orgId: string | null, enabled: boolean) =>
     staleTime: QUERY_STALE_MS,
   });
 
-export function uploadShopPhoto(upload: ShopPhotoUpload): Promise<ShopPhoto> {
+function shopImageForm(field: string, upload: ShopPhotoUpload): FormData {
   const form = new FormData();
-  form.append(SHOP_PHOTO_UPLOAD_FIELD, {
+  form.append(field, {
     uri: upload.uri,
     name: upload.fileName,
     type: upload.mimeType,
   } as unknown as Blob);
-  return unwrap(apiPostForm<Result<ShopPhoto>>("/api/business/shop-photo", form));
+  return form;
+}
+
+export const shopLogosQueryOptions = (orgId: string | null, enabled: boolean) =>
+  queryOptions({
+    queryKey: ["business", "shop-logos", orgId] as const,
+    queryFn: () => unwrap(apiGet<Result<ShopLogos>>("/api/business/shop-logos")),
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function uploadShopLogo(theme: ShopLogoTheme, upload: ShopPhotoUpload): Promise<ShopLogos> {
+  return unwrap(apiPostForm<Result<ShopLogos>>(`/api/business/shop-logos/${theme}`, shopImageForm(SHOP_LOGO_UPLOAD_FIELD, upload)));
+}
+
+export function removeShopLogo(theme: ShopLogoTheme): Promise<ShopLogos> {
+  return unwrap(apiDelete<Result<ShopLogos>>(`/api/business/shop-logos/${theme}`));
+}
+
+export function uploadShopPhoto(upload: ShopPhotoUpload): Promise<ShopPhoto> {
+  return unwrap(apiPostForm<Result<ShopPhoto>>("/api/business/shop-photo", shopImageForm(SHOP_PHOTO_UPLOAD_FIELD, upload)));
 }
 
 export function removeShopPhoto(): Promise<ShopPhoto> {

@@ -1,3 +1,4 @@
+import type { SHOP_LOGO_THEMES } from "../constants/shop-catalogs.constant";
 import type { PublicCardBrowseInfo } from "./public-cards.interface";
 
 export interface ShopCatalogSource {
@@ -52,4 +53,11 @@ export interface ShopCatalogInfo extends PublicCardBrowseInfo {
 
 export interface ShopPhoto {
   url: string | null;
+}
+
+export type ShopLogoTheme = (typeof SHOP_LOGO_THEMES)[number];
+
+export interface ShopLogos {
+  lightUrl: string | null;
+  darkUrl: string | null;
 }

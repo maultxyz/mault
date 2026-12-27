@@ -16,7 +16,14 @@ import {
   rememberedGuestContact,
   rememberedGuestName,
 } from "@/features/trade-offers/lib/guest-identity";
+import { PublicComposerEmpty } from "@/features/public-cards/components/public-composer-empty";
+import { PublicComposerHeader } from "@/features/public-cards/components/public-composer-header";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
+import {
+  PUBLIC_COMPOSER_CLASS,
+  PUBLIC_COMPOSER_SUBMIT_BAR_CLASS,
+} from "@/lib/constants/public-cards";
 import { useCardReservationsContext } from "@/lib/card-reservations-context";
 import type { ReservationComposerPageProps } from "@/lib/interfaces/card-reservations";
 import { toast } from "@/lib/toast";
@@ -28,13 +35,12 @@ import {
 import { Callout } from "@/components/callout";
 import {
   IconAlertTriangle,
-  IconArrowLeft,
   IconBookmark,
-  IconCards,
   IconLoader2,
+  IconPlus,
 } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { GuestAccountNotice } from "@/features/public-cards/components/guest-account-notice";
@@ -47,6 +53,7 @@ export function ReservationComposerPage({
   isVisible,
   onBack,
   onOpenCard,
+  pageEnd,
 }: ReservationComposerPageProps) {
   const { t } = useTranslation("cards");
   const queryClient = useQueryClient();
@@ -58,15 +65,12 @@ export function ReservationComposerPage({
     reservations?.requiresAccount ?? false,
   );
   const { priceOf, format } = usePriceSource();
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const isMobile = useIsMobile();
   const formId = useId();
   const nameId = useId();
   const contactId = useId();
   const contactHintId = useId();
   const noteId = useId();
-  useEffect(() => {
-    if (isVisible) headingRef.current?.focus();
-  }, [isVisible]);
   const form = useForm<CardReservationFormValues>({
     resolver: zodResolver(cardReservationFormSchema),
     defaultValues: {
@@ -131,25 +135,51 @@ export function ReservationComposerPage({
     }
   });
 
+  const submitBlock = (
+    <>
+      <div role="status" className="flex items-baseline justify-between gap-3 text-control">
+        <span>
+          {mustLogIn
+            ? t("reservations.account.logInRequiredHint")
+            : !isReady
+              ? t("reservations.needCards")
+              : waitingCount === 0
+                ? t("reservations.summaryHeld", { count: heldCount })
+                : t("reservations.summaryWithLine", {
+                    count: cart.length,
+                    held: heldCount,
+                    waiting: waitingCount,
+                  })}
+        </span>
+        {isReady && showsPrices && (
+          <span className="shrink-0 text-base font-semibold tabular-nums">
+            {t("reservations.total", { total: format(total) })}
+          </span>
+        )}
+      </div>
+      {isReady && showsPrices && hasMissingPrices && (
+        <p className="text-xs text-foreground/70">{t("reservations.missingPrices")}</p>
+      )}
+      <Button type="submit" size="lg" disabled={!isReady || mustLogIn || isSubmitting}>
+        {isSubmitting ? (
+          <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+        ) : (
+          <IconBookmark />
+        )}
+        {t("reservations.submit", { count: cart.length })}
+      </Button>
+    </>
+  );
+
   return (
     <form id={formId} onSubmit={submit} className="flex min-h-full flex-col">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 md:gap-2 p-4 md:px-3 md:py-2">
-        <Button type="button" variant="ghost" className="self-start" onClick={onBack}>
-          <IconArrowLeft />
-          {t("publicBrowse.backToCards")}
-        </Button>
-        <div className="flex flex-col gap-1">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-heading text-base font-semibold outline-none"
-          >
-            {t("reservations.composerTitle")}
-          </h2>
-          <p className="text-sm text-foreground/70">
-            {t("reservations.composerDescription", { source: sourceName, count: holdDays })}
-          </p>
-        </div>
+      <div className={PUBLIC_COMPOSER_CLASS}>
+        <PublicComposerHeader
+          title={t("reservations.composerTitle")}
+          description={t("reservations.composerDescription", { source: sourceName, count: holdDays })}
+          isVisible={isVisible}
+          onBack={onBack}
+        />
 
         {waitingCount > 0 && (
           <Callout
@@ -166,100 +196,21 @@ export function ReservationComposerPage({
           </Callout>
         )}
 
-        {!isKiosk && (
-          <GuestAccountNotice
-            kind="reservations"
-            isAccountRequired={reservations?.requiresAccount ?? false}
-          />
-        )}
-
-        <div className="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start md:gap-2">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start md:gap-3">
           <TradeOfferPanel
-            className="md:sticky md:top-2"
-            step={1}
-            headingId={`${formId}-details`}
-            title={t("reservations.detailsTitle")}
-            description={t("reservations.detailsDescription")}
-          >
-            <div className="grid gap-3 md:gap-2 lg:grid-cols-2">
-              <Field data-invalid={!!errors.guestName}>
-                <FieldLabel htmlFor={nameId}>{t("reservations.nameLabel")}</FieldLabel>
-                <Input
-                  id={nameId}
-                  autoComplete={guestFieldAutoComplete ?? "name"}
-                  {...form.register("guestName")}
-                />
-                <FieldError errors={[errors.guestName]} />
-              </Field>
-              <Field data-invalid={!!errors.guestContact}>
-                <FieldLabel htmlFor={contactId}>{t("reservations.contactLabel")}</FieldLabel>
-                <Input
-                  id={contactId}
-                  autoComplete={guestFieldAutoComplete}
-                  aria-describedby={contactHintId}
-                  {...form.register("guestContact")}
-                />
-                <FieldDescription id={contactHintId}>{t("reservations.contactHint")}</FieldDescription>
-                <FieldError errors={[errors.guestContact]} />
-              </Field>
-            </div>
-            <Field data-invalid={!!errors.guestNote}>
-              <FieldLabel htmlFor={noteId}>{t("reservations.noteLabel")}</FieldLabel>
-              <Textarea
-                id={noteId}
-                rows={2}
-                autoComplete={guestFieldAutoComplete}
-                {...form.register("guestNote")}
-              />
-              <FieldError errors={[errors.guestNote]} />
-            </Field>
-            <div className="flex flex-col gap-2 border-t pt-3 md:pt-2">
-              <div role="status" className="flex flex-col text-control">
-                <span>
-                  {mustLogIn
-                    ? t("reservations.account.logInRequiredHint")
-                    : !isReady
-                      ? t("reservations.needCards")
-                      : waitingCount === 0
-                        ? t("reservations.summaryHeld", { count: heldCount })
-                        : t("reservations.summaryWithLine", {
-                            count: cart.length,
-                            held: heldCount,
-                            waiting: waitingCount,
-                          })}
-                </span>
-                {isReady && showsPrices && (
-                  <span className="text-xs text-foreground/70">
-                    {hasMissingPrices
-                      ? t("reservations.totalMissingPrices", { total: format(total) })
-                      : t("reservations.total", { total: format(total) })}
-                  </span>
-                )}
-              </div>
-              <Button type="submit" disabled={!isReady || mustLogIn || isSubmitting}>
-                {isSubmitting ? <IconLoader2 className="animate-spin" /> : <IconBookmark />}
-                {t("reservations.submit", { count: cart.length })}
-              </Button>
-            </div>
-          </TradeOfferPanel>
-
-          <TradeOfferPanel
-            step={2}
             headingId={`${formId}-cards`}
             title={t("reservations.cardsTitle", { count: cart.length })}
             description={t("reservations.cardsDescription")}
           >
             {cart.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2 rounded-lg bg-foreground/6 p-6 text-center">
-                <IconCards className="size-5 text-foreground/70" aria-hidden />
-                <p className="text-xs text-foreground/70">{t("reservations.cartEmpty")}</p>
-                <Button type="button" variant="outline" onClick={onBack}>
-                  {t("reservations.browseCards")}
-                </Button>
-              </div>
+              <PublicComposerEmpty
+                message={t("reservations.cartEmpty")}
+                actionLabel={t("reservations.browseCards")}
+                onAction={onBack}
+              />
             ) : (
               <>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col divide-y divide-border border-y">
                   {rows.map(({ entry, queueLength, price }) => (
                     <ReservationCartCard
                       key={entry.scanId}
@@ -272,16 +223,64 @@ export function ReservationComposerPage({
                     />
                   ))}
                 </ul>
-                <Button type="button" variant="ghost" className="self-start" onClick={onBack}>
+                <Button type="button" variant="outline" className="self-start" onClick={onBack}>
+                  <IconPlus />
                   {t("reservations.addMoreCards")}
                 </Button>
               </>
             )}
           </TradeOfferPanel>
+
+          <TradeOfferPanel
+            className="md:sticky md:top-3"
+            headingId={`${formId}-details`}
+            title={t("reservations.detailsTitle")}
+            description={t("reservations.detailsDescription")}
+          >
+            {!isKiosk && (
+              <GuestAccountNotice
+                kind="reservations"
+                isAccountRequired={reservations?.requiresAccount ?? false}
+              />
+            )}
+            <Field data-invalid={!!errors.guestName}>
+              <FieldLabel htmlFor={nameId}>{t("reservations.nameLabel")}</FieldLabel>
+              <Input
+                id={nameId}
+                autoComplete={guestFieldAutoComplete ?? "name"}
+                {...form.register("guestName")}
+              />
+              <FieldError errors={[errors.guestName]} />
+            </Field>
+            <Field data-invalid={!!errors.guestContact}>
+              <FieldLabel htmlFor={contactId}>{t("reservations.contactLabel")}</FieldLabel>
+              <Input
+                id={contactId}
+                autoComplete={guestFieldAutoComplete}
+                aria-describedby={contactHintId}
+                {...form.register("guestContact")}
+              />
+              <FieldDescription id={contactHintId}>{t("reservations.contactHint")}</FieldDescription>
+              <FieldError errors={[errors.guestContact]} />
+            </Field>
+            <Field data-invalid={!!errors.guestNote}>
+              <FieldLabel htmlFor={noteId}>{t("reservations.noteLabel")}</FieldLabel>
+              <Textarea
+                id={noteId}
+                rows={2}
+                autoComplete={guestFieldAutoComplete}
+                {...form.register("guestNote")}
+              />
+              <FieldError errors={[errors.guestNote]} />
+            </Field>
+            {!isMobile && <div className="flex flex-col gap-2 border-t pt-3">{submitBlock}</div>}
+          </TradeOfferPanel>
         </div>
 
         <GuestCardReservationList onOpenCard={onOpenCard} />
+        {pageEnd}
       </div>
+      {isMobile && <div className={PUBLIC_COMPOSER_SUBMIT_BAR_CLASS}>{submitBlock}</div>}
     </form>
   );
 }

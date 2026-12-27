@@ -7,3 +7,5 @@ export const DEFAULT_SHOP_CATALOG_ACCEPTS_TRADE_OFFERS = false;
 export const SHOP_PHOTO_MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const SHOP_PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const SHOP_PHOTO_UPLOAD_FIELD = "photo";
+export const SHOP_LOGO_THEMES = ["light", "dark"] as const;
+export const SHOP_LOGO_UPLOAD_FIELD = "logo";

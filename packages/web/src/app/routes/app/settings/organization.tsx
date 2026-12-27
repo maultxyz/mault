@@ -12,6 +12,7 @@ import { LocalOrgInvites } from "@/features/companies/components/local-org-invit
 import { LocalOrgSettings } from "@/features/companies/components/local-org-settings";
 import { OrgSettings } from "@/features/companies/components/org-settings";
 import { OrgVisibilitySettingSections } from "@/features/companies/components/org-visibility-setting-sections";
+import { ShopLogosSection } from "@/features/business/components/shop-logos-section";
 import { ShopPhotoSection } from "@/features/business/components/shop-photo-section";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { BlockedGuestsSection } from "@/features/guest-moderation/components/blocked-guests-section";
@@ -58,6 +59,7 @@ export default function SettingsOrganizationPage() {
         </SettingsSection>
         <OrgProfileDomainsSection />
         <ShopPhotoSection />
+        <ShopLogosSection />
         <BlockedGuestsSection />
       </SettingsSections>
     );
@@ -71,6 +73,7 @@ export default function SettingsOrganizationPage() {
       <LocalOrgSettings />
       <OrgProfileDomainsSection />
       <ShopPhotoSection />
+      <ShopLogosSection />
       <BlockedGuestsSection />
       <SettingsSection heading={t("auditLog.heading")}>
         <LocalAuditLog />

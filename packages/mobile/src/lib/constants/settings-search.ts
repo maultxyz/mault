@@ -17,6 +17,7 @@ export const SETTINGS_SEARCH_DEFINITIONS: readonly SettingsSearchDefinition[] = 
   { path: "/settings/public-page", ungroupedPath: "/settings/profile-page", titleKey: "settings.orgProfile.prices.heading" },
   { path: "/settings/public-page", ungroupedPath: "/settings/organization", featureFlag: "orgDomains", titleKey: "settings.orgProfile.domains.heading" },
   { path: "/settings/public-page", ungroupedPath: "/settings/organization", titleKey: "settings.shopCatalogs.photo.heading" },
+  { path: "/settings/public-page", ungroupedPath: "/settings/organization", featureFlag: "shopLogos", titleKey: "settings.shopCatalogs.logos.heading" },
   { path: "/settings/public-page", ungroupedPath: "/settings/organization", featureFlag: "guestModeration", titleKey: "guestModeration.blockedList.heading" },
   { path: "/settings/scanning", textKeys: ["settings.ocr.toggleLabel", "settings.ocr.highAccuracyToggleLabel"], titleKey: "settings.ocr.heading" },
   { path: "/settings/scanning", textKeys: ["settings.scanSecondAttempt.unidentifiedLabel", "settings.scanSecondAttempt.ambiguousLabel"], featureFlag: "scanSecondAttempt", titleKey: "settings.scanSecondAttempt.heading" },

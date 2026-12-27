@@ -42,23 +42,37 @@ export function GuestAccountNotice({
     );
   }
 
+  const signIn = () => {
+    onBeforeSignIn?.();
+    void openPublicSignIn(`${location.pathname}${location.search}`, navigate);
+  };
+
+  if (!isAccountRequired) {
+    return (
+      <p className="text-xs text-foreground/70">
+        {t(`${kind}.account.logInHint`)}{" "}
+        <button
+          type="button"
+          className="cursor-pointer rounded-sm font-medium text-primary underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={signIn}
+        >
+          {t("publicBrowse.logIn")}
+        </button>
+      </p>
+    );
+  }
+
   return (
     <Callout
-      variant={isAccountRequired ? "warning" : "info"}
+      variant="warning"
       action={
-        <Button
-          variant="outline"
-          onClick={() => {
-            onBeforeSignIn?.();
-            void openPublicSignIn(`${location.pathname}${location.search}`, navigate);
-          }}
-        >
+        <Button type="button" variant="outline" onClick={signIn}>
           <IconLogin2 />
           {t("publicBrowse.logIn")}
         </Button>
       }
     >
-      {isAccountRequired ? t(`${kind}.account.logInRequiredHint`) : t(`${kind}.account.logInHint`)}
+      {t(`${kind}.account.logInRequiredHint`)}
     </Callout>
   );
 }

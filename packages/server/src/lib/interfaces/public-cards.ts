@@ -1,5 +1,6 @@
 import type {
   PublicCardFacetCount,
+  PublicCardFacets,
   PublicCardFilters,
   PublicCardSort,
 } from "@magic-vault/shared";
@@ -54,6 +55,23 @@ export interface PublicCardFacetBreakdownRow {
   is_foil: boolean;
   count: number | string;
 }
+
+export interface NarrowedPublicCardFacetsRow
+  extends Pick<PublicCardFacets, "sets" | "rarities" | "colors" | "conditions" | "languages"> {
+  foil_types: PublicCardFacetCount[];
+  foil_count: number;
+  non_foil_count: number;
+}
+
+export type PublicCardFilterDimension =
+  | "sets"
+  | "rarities"
+  | "colors"
+  | "foilTypes"
+  | "conditions"
+  | "languages"
+  | "finish"
+  | "price";
 
 export interface PublicCardFacetBreakdown {
   conditions: PublicCardFacetCount[];

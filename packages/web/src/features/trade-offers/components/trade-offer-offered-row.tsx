@@ -25,7 +25,6 @@ import { useTranslation } from "react-i18next";
 export function TradeOfferOfferedRow({
   draft,
   priceLabel,
-  layout = "compact",
   defaultLanguage,
   onChange,
   onRemove,
@@ -114,48 +113,12 @@ export function TradeOfferOfferedRow({
     </>
   );
 
-  if (layout === "cart") {
-    return (
-      <li className="flex gap-3 rounded-lg bg-foreground/6 p-2.5">
-        <div className="aspect-[2.5/3.5] w-24 shrink-0 overflow-hidden rounded-md md:w-28">
-          <CardImage src={option.imageUrl ?? ""} alt={option.name} />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex items-start gap-2">
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-control font-medium">{option.name}</span>
-              <span className="text-xs text-foreground/70">{setLine}</span>
-            </div>
-            {priceLabel != null && (
-              <span className="shrink-0 text-control font-medium tabular-nums">{priceLabel}</span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">{controls}</div>
-          <div className="mt-auto flex items-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="ml-auto"
-              aria-label={tCommon("a11y.removeItem", { name: option.name })}
-              onClick={onRemove}
-            >
-              <IconTrash />
-            </Button>
-          </div>
-        </div>
-      </li>
-    );
-  }
-
   return (
     <li className="flex flex-col gap-2 p-2">
       <div className="flex items-center gap-2.5">
-        <img
-          src={option.imageUrl ?? ""}
-          alt=""
-          className="aspect-[2.5/3.5] w-10 shrink-0 rounded-sm bg-muted object-cover"
-        />
+        <div className="aspect-[2.5/3.5] w-12 shrink-0 overflow-hidden rounded-md">
+          <CardImage src={option.imageUrl ?? undefined} alt="" />
+        </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-control font-medium">{option.name}</span>
           <span className="truncate text-xs text-foreground/70">
@@ -175,7 +138,7 @@ export function TradeOfferOfferedRow({
           <IconTrash />
         </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 md:pl-12.5">
+      <div className="flex flex-wrap items-center gap-1.5 md:pl-14.5">
         {controls}
       </div>
     </li>
