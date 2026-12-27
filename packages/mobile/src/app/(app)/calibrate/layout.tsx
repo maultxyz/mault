@@ -168,7 +168,7 @@ export default function CalibrationLayoutScreen() {
 
           {bottomRoutes.length > 0 ? (
             <Surface style={{ gap: SPACING.sm }}>
-              <AppText size="2xs" weight="medium" tone="secondary" style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <AppText size="2xs" weight="medium" tone="secondary">
                 {t("calibration.bins.bottomSectionLabel")}
               </AppText>
               {bottomRoutes.map((route) => (

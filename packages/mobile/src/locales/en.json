@@ -2189,8 +2189,8 @@
     "disabled": "Disabled",
     "pickList": "Pick list",
     "overflowFor": "Overflow for bin {{bins}}",
-    "and": "AND",
-    "or": "OR",
+    "and": "And",
+    "or": "Or",
     "noConditions": "No conditions",
     "removeCondition": "Remove condition",
     "removeGroupTitle": "Remove this group?",
@@ -5407,13 +5407,16 @@
   "alerts": {
     "title": "Notifications",
     "empty": "You're all caught up.",
-    "learnMore": "Learn more",
     "firmwareMissing": "Your sorter's firmware doesn't report a version and can't be used to scan. Re-upload the latest firmware/main/main.ino to enable scanning.",
     "refresh": "Refresh notifications",
     "refreshed": "Notifications refreshed",
     "refreshFailed": "Couldn't refresh notifications",
     "dismissAlert": "Dismiss: {{message}}",
-    "dismissed": "Notice dismissed"
+    "dismissed": "Notice dismissed",
+    "needsAction": "Needs your attention",
+    "inProgress": "In progress",
+    "updates": "Updates",
+    "clearAll": "Clear all"
   },
   "phoneCamera": {
     "title": "Use Phone as Camera",
@@ -6784,8 +6787,6 @@
       "declineAlerts": {
         "trayHeading": "Trade offers you sent",
         "message": "{{name}} declined your trade offer.",
-        "view": "View offer",
-        "dismiss": "Dismiss",
         "dismissFor": "Dismiss declined trade offer to {{name}}"
       }
     },
@@ -8169,7 +8170,6 @@
       "trayHeading": "Reservations",
       "trayToPull_one": "{{name}} reserved {{count}} card to pull",
       "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
-      "trayReview": "Review",
       "pickAllTogether_one": "Pick {{count}} request together",
       "pickAllTogether_other": "Pick all {{count}} requests together",
       "reopen": {
@@ -8667,7 +8667,7 @@
       "trayHeading": "Pricing",
       "trayMessage_one": "Automatic repricing changed {{count}} sell price.",
       "trayMessage_other": "Automatic repricing changed {{count}} sell prices.",
-      "trayReview": "View price changes"
+      "dismissLabel": "Dismiss the automatic repricing alert"
     },
     "priceChanges": {
       "heading": "Price changes",
@@ -9564,7 +9564,8 @@
     "cancelAll_other": "Cancel all ({{count}})",
     "cancelAllConfirmTitle_one": "Cancel this reservation?",
     "cancelAllConfirmTitle_other": "Cancel all {{count}} open reservations?",
-    "cancelCardOption": "Cancel: {{card}}"
+    "cancelCardOption": "Cancel: {{card}}",
+    "dismissFor": "Dismiss the update about {{card}}"
   },
   "businessTips": {
     "done": "Got it",
@@ -9983,7 +9984,6 @@
       "repriceUndo": "Reprice undone"
     },
     "tray": {
-      "heading": "In the background",
       "waiting": "Waiting for its turn",
       "waitingFor": "Waiting: {{task}}",
       "dismiss": "Dismiss",

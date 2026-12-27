@@ -13,7 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-export function StoppedBulkJobActions({ job, onDismiss }: BulkJobActionsProps) {
+export function StoppedBulkJobActions({ job, onDismiss, showsOnlyExtraActions }: BulkJobActionsProps) {
   const { t } = useTranslation("common");
   const { isRetrying, retry } = useRetryBulkJob(job.guid);
   const task = t(`bulkJobs.task.${bulkJobLabel(job)}`, {
@@ -30,7 +30,7 @@ export function StoppedBulkJobActions({ job, onDismiss }: BulkJobActionsProps) {
       >
         {t("bulkJobs.retry")}
       </Button>
-      {canDismissFailedBulkJob(job) && (
+      {!showsOnlyExtraActions && canDismissFailedBulkJob(job) && (
         <Button variant="ghost" aria-label={t("bulkJobs.tray.dismissFor", { task })} onClick={onDismiss}>
           {t("bulkJobs.tray.dismiss")}
         </Button>
@@ -39,7 +39,7 @@ export function StoppedBulkJobActions({ job, onDismiss }: BulkJobActionsProps) {
   );
 }
 
-export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobActionsProps) {
+export function FinishedBulkJobActions({ job, onDismiss, onOpen, showsOnlyExtraActions }: BulkJobActionsProps) {
   const { t } = useTranslation("common");
   const undoReprice = useUndoReprice();
   const photoZipDownload = useScanPhotoZipDownload();
@@ -49,9 +49,10 @@ export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobAction
   });
   const path = bulkJobPath(job);
   const { undoRunId } = job;
+  if (showsOnlyExtraActions && !undoRunId && !hasScanPhotoZipDownload(job)) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {path && (
+      {!showsOnlyExtraActions && path && (
         <Button
           variant="outline"
           nativeButton={false}
@@ -85,9 +86,11 @@ export function FinishedBulkJobActions({ job, onDismiss, onOpen }: BulkJobAction
           {t("bulkJobs.tray.undo")}
         </Button>
       )}
-      <Button variant="ghost" aria-label={t("bulkJobs.tray.dismissFor", { task })} onClick={onDismiss}>
-        {t("bulkJobs.tray.dismiss")}
-      </Button>
+      {!showsOnlyExtraActions && (
+        <Button variant="ghost" aria-label={t("bulkJobs.tray.dismissFor", { task })} onClick={onDismiss}>
+          {t("bulkJobs.tray.dismiss")}
+        </Button>
+      )}
     </div>
   );
 }

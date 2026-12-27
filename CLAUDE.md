@@ -564,6 +564,7 @@ Install, updates and privileges:
 - An Expo sorter card that arrives while the previous one is still being identified (early routing) is held in `arrivedWhileCapturingRef` and captured when that scan ends, never in parallel.
 - Phone catch-up tools (flag `mobileCatchUp`, Expo only, mobile web already has them): empty into storage (`collection-empty`), buy card review (`?intake=` on `review-grid` and `card/[scanId]`), Ready to complete picks and the resumable pick batch (per org in the key-value store).
 - Card deletion has no undo: web `deleteCards` and Expo `useCardDeletion` hide the cards in caches, delete at once (bulk shows a progress toast) and restore them on failure. Bulk deletions confirm first (web in the calling dialog, Expo inside `useCardDeletion`); single cards don't.
+- Notification tray (the bell): every source is an entry in `useTrayNotifications` (web `hooks/alerts`, Expo `features/stream/api`), grouped by shared `groupNotificationTrayEntries` into Needs your attention and Updates, never its own section; the whole row opens it, updates can be dismissed, and web banners moved to the tray don't count on the bell.
 - Card art: web `CardImage`, Expo `CardArt`/`CardThumbnail`; never a bare `img`/`Image`. Scan photos are stored square (the dewarped card squeezed to 448x448), so every scan photo renders through `ScanPhoto` (web `components/scan-photo.tsx`, Expo `components/cards/scan-photo.tsx`), which stretches it back to the card's aspect ratio.
 - Numbers use tabular figures by default. Counts and money in tight spots go through shared `formatCompactNumber`/`formatCompactPriceInCurrency`, never `notation: "compact"` (German has no short thousands).
 - Global search ranking lives in shared `global-search.ts`; catalog results load one query per game.
@@ -604,6 +605,7 @@ Behaviour:
 
 - **Density:** desktop is denser than phones: new layouts add an `md:` step instead of desktop-sized spacing.
 - **Text:** `text-sm` body, `text-control` for controls and dialog bodies, `text-xs` secondary, `text-2xs` captions; no `text-[Npx]`, no per-component `max-md:text-*`. Secondary text is `text-foreground/70`; `text-muted-foreground` only in `components/ui` primitives and placeholders.
+- **No all caps:** never the `uppercase` class (mobile `textTransform`) and no words written in capitals, on any surface; set and language codes are uppercased as text with `toUpperCase()`.
 - **Status colors:** only from theme tokens; raw palette colors are for data only. Fix tokens rather than hand-patching dark-mode text. Never add `dark:text-sidebar-primary` to `text-primary`.
 - **Borders:** `--border` for structural lines (never `border-foreground/N` tints); `--input` only for control boundaries. Translucent control fills are `bg-border/N`, never `bg-input/N`.
 - **Fills** must read on the white canvas: `bg-foreground/6` for secondary, ghost hover, segmented tracks and inset wells; `bg-muted` only for image placeholders, `bg-muted/50` for side panels inside a page.

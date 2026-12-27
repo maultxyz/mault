@@ -1352,11 +1352,6 @@ export interface AutoRepriceAlertState {
   markSeen: (run: AutoRepriceRun) => void;
 }
 
-export interface AutoRepriceAlertTraySectionProps {
-  autoRepriceAlert: AutoRepriceAlertState;
-  onNavigate: () => void;
-}
-
 export interface PriceFileDialogProps {
   marketplaces: { key: MarketplaceKey; name: string; copyCount: number }[];
   open: boolean;

@@ -293,8 +293,8 @@ export function CardPrintingsSection({
                       {group.setName}
                     </span>
                     {group.setName !== group.setCode && (
-                      <span className="shrink-0 text-xs font-semibold uppercase text-foreground/70">
-                        {group.setCode}
+                      <span className="shrink-0 text-xs font-semibold text-foreground/70">
+                        {group.setCode.toUpperCase()}
                       </span>
                     )}
                   </span>

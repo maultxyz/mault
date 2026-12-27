@@ -78,8 +78,8 @@ function ReviewQueueRow({
         >
           {entry.card.name}
         </span>
-        <span className="truncate text-xs uppercase text-foreground/70 tabular-nums">
-          {entry.card.set} #{entry.card.collectorNumber}
+        <span className="truncate text-xs text-foreground/70 tabular-nums">
+          {entry.card.set.toUpperCase()} #{entry.card.collectorNumber}
         </span>
       </div>
     </button>

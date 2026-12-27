@@ -19,16 +19,19 @@ export interface BackgroundTasks {
   dismissFailedJob: (jobGuid: string) => void;
 }
 
-export interface BackgroundTasksAlertsProps {
-  tasks: BackgroundTasks;
-  onOpenJob: (job: BulkJob) => void;
-  onSeeAll: () => void;
-}
-
 export interface BulkJobAlertProps {
   job: BulkJob;
   detail?: string;
-  onDismiss: () => void;
+  onDismiss?: () => void;
+}
+
+export interface BulkJobRetryButtonProps {
+  job: BulkJob;
+}
+
+export interface BulkJobNoticeActionsProps {
+  job: BulkJob;
+  onUndone: () => void;
 }
 
 export interface BulkJobNoticeAlertProps {

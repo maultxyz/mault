@@ -2189,8 +2189,8 @@
     "disabled": "Deaktiviert",
     "pickList": "Pickliste",
     "overflowFor": "Überlauf für Fach {{bins}}",
-    "and": "UND",
-    "or": "ODER",
+    "and": "Und",
+    "or": "Oder",
     "noConditions": "Keine Bedingungen",
     "removeCondition": "Bedingung entfernen",
     "removeGroupTitle": "Diese Gruppe entfernen?",
@@ -5407,13 +5407,16 @@
   "alerts": {
     "title": "Benachrichtigungen",
     "empty": "Du bist auf dem neuesten Stand.",
-    "learnMore": "Mehr erfahren",
     "firmwareMissing": "Die Firmware deines Sortierers meldet keine Version und kann nicht zum Scannen verwendet werden. Lade die neueste firmware/main/main.ino erneut hoch, um das Scannen zu aktivieren.",
     "refresh": "Benachrichtigungen aktualisieren",
     "refreshed": "Benachrichtigungen aktualisiert",
     "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden",
     "dismissAlert": "Ausblenden: {{message}}",
-    "dismissed": "Hinweis ausgeblendet"
+    "dismissed": "Hinweis ausgeblendet",
+    "needsAction": "Braucht deine Aufmerksamkeit",
+    "inProgress": "Läuft gerade",
+    "updates": "Neuigkeiten",
+    "clearAll": "Alle ausblenden"
   },
   "phoneCamera": {
     "title": "Telefon als Kamera verwenden",
@@ -6784,8 +6787,6 @@
       "declineAlerts": {
         "trayHeading": "Gesendete Tauschangebote",
         "message": "{{name}} hat dein Tauschangebot abgelehnt.",
-        "view": "Angebot ansehen",
-        "dismiss": "Ausblenden",
         "dismissFor": "Abgelehntes Tauschangebot an {{name}} ausblenden"
       }
     },
@@ -8169,7 +8170,6 @@
       "trayHeading": "Reservierungen",
       "trayToPull_one": "{{name}} hat {{count}} Karte reserviert, die bereitgelegt werden muss",
       "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
-      "trayReview": "Ansehen",
       "pickAllTogether_one": "{{count}} Anfrage gemeinsam picken",
       "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken",
       "reopen": {
@@ -8667,7 +8667,7 @@
       "trayHeading": "Preise",
       "trayMessage_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
       "trayMessage_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
-      "trayReview": "Preisänderungen ansehen"
+      "dismissLabel": "Hinweis zur automatischen Neubepreisung verwerfen"
     },
     "priceChanges": {
       "heading": "Preisänderungen",
@@ -9564,7 +9564,8 @@
     "cancelAll_other": "Alle stornieren ({{count}})",
     "cancelAllConfirmTitle_one": "Diese Reservierung stornieren?",
     "cancelAllConfirmTitle_other": "Alle {{count}} offenen Reservierungen stornieren?",
-    "cancelCardOption": "Stornieren: {{card}}"
+    "cancelCardOption": "Stornieren: {{card}}",
+    "dismissFor": "Hinweis zu {{card}} ausblenden"
   },
   "businessTips": {
     "done": "Verstanden",
@@ -9983,7 +9984,6 @@
       "repriceUndo": "Neubepreisung rückgängig gemacht"
     },
     "tray": {
-      "heading": "Im Hintergrund",
       "waiting": "Wartet, bis es an der Reihe ist",
       "waitingFor": "Wartet: {{task}}",
       "dismiss": "Ausblenden",

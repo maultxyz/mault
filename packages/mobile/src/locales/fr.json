@@ -2189,8 +2189,8 @@
     "disabled": "Désactivé",
     "pickList": "Liste de tri",
     "overflowFor": "Débordement du bac {{bins}}",
-    "and": "ET",
-    "or": "OU",
+    "and": "Et",
+    "or": "Ou",
     "noConditions": "Aucune condition",
     "removeCondition": "Supprimer la condition",
     "removeGroupTitle": "Supprimer ce groupe ?",
@@ -5407,13 +5407,16 @@
   "alerts": {
     "title": "Notifications",
     "empty": "Tout est à jour.",
-    "learnMore": "En savoir plus",
     "firmwareMissing": "Le firmware de ton trieur ne signale aucune version et ne peut pas être utilisé pour scanner. Réimporte la dernière version de firmware/main/main.ino pour activer le scan.",
     "refresh": "Actualiser les notifications",
     "refreshed": "Notifications actualisées",
     "refreshFailed": "Impossible d'actualiser les notifications",
     "dismissAlert": "Masquer : {{message}}",
-    "dismissed": "Avis masqué"
+    "dismissed": "Avis masqué",
+    "needsAction": "À traiter",
+    "inProgress": "En cours",
+    "updates": "Nouveautés",
+    "clearAll": "Tout masquer"
   },
   "phoneCamera": {
     "title": "Utiliser le téléphone comme caméra",
@@ -6784,8 +6787,6 @@
       "declineAlerts": {
         "trayHeading": "Offres d’échange envoyées",
         "message": "{{name}} a refusé votre offre d’échange.",
-        "view": "Voir l’offre",
-        "dismiss": "Masquer",
         "dismissFor": "Masquer l’offre d’échange refusée par {{name}}"
       }
     },
@@ -8169,7 +8170,6 @@
       "trayHeading": "Réservations",
       "trayToPull_one": "{{name}} a réservé {{count}} carte à sortir",
       "trayToPull_other": "{{name}} a réservé {{count}} cartes à sortir",
-      "trayReview": "Voir",
       "pickAllTogether_one": "Préparer {{count}} demande ensemble",
       "pickAllTogether_other": "Préparer les {{count}} demandes ensemble",
       "reopen": {
@@ -8667,7 +8667,7 @@
       "trayHeading": "Prix",
       "trayMessage_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
       "trayMessage_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
-      "trayReview": "Voir les changements de prix"
+      "dismissLabel": "Ignorer l'alerte de recalcul automatique"
     },
     "priceChanges": {
       "heading": "Changements de prix",
@@ -9564,7 +9564,8 @@
     "cancelAll_other": "Tout annuler ({{count}})",
     "cancelAllConfirmTitle_one": "Annuler cette réservation ?",
     "cancelAllConfirmTitle_other": "Annuler les {{count}} réservations en cours ?",
-    "cancelCardOption": "Annuler : {{card}}"
+    "cancelCardOption": "Annuler : {{card}}",
+    "dismissFor": "Masquer la notification pour {{card}}"
   },
   "businessTips": {
     "done": "Compris",
@@ -9983,7 +9984,6 @@
       "repriceUndo": "Recalcul des prix annulé"
     },
     "tray": {
-      "heading": "En arrière-plan",
       "waiting": "En attente de son tour",
       "waitingFor": "En attente : {{task}}",
       "dismiss": "Masquer",

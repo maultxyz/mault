@@ -341,6 +341,8 @@ export * from "./constants/queue-overview.constant";
 export * from "./interfaces/queue-overview.interface";
 export * from "./business-overview";
 export * from "./business-overview-tasks";
+export * from "./notification-tray";
+export * from "./interfaces/notification-tray.interface";
 export * from "./interfaces/business-overview-tasks.interface";
 export * from "./card-pricing";
 export * from "./pricing-rules";

@@ -422,8 +422,8 @@
   "binLabel": "Bac {{number}}",
   "catchAll": "Fourre-tout",
   "save": "Enregistrer",
-  "and": "ET",
-  "or": "OU",
+  "and": "Et",
+  "or": "Ou",
   "binRulesMenu": {
     "label": "Règles des bacs",
     "importing": "Importation…",

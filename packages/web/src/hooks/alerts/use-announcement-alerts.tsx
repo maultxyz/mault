@@ -15,6 +15,7 @@ function toAnnouncementAlerts(announcements: Announcement[] | undefined): AppAle
     icon: ANNOUNCEMENT_SEVERITY_ICONS[announcement.severity],
     message: announcement.message,
     link: announcement.link,
+    isClearable: true,
   }));
 }
 

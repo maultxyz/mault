@@ -223,11 +223,6 @@ export interface TradeOfferCounterFormProps {
   offer: TradeOffer;
 }
 
-export interface DeclinedTradeOfferTraySectionProps {
-  offers: OutgoingTradeOffer[];
-  onNavigate: () => void;
-}
-
 export interface TradeOfferCounterCashProps {
   cash: TradeOfferCash | null;
 }

@@ -196,11 +196,6 @@ export interface MyCardReservationTilesProps {
   newGuids: ReadonlySet<string>;
 }
 
-export interface MyCardReservationTraySectionProps {
-  alerts: MyCardReservation[];
-  onNavigate: () => void;
-}
-
 export type GuestCardReservationCancelTarget =
   | { kind: "reservation"; reservationGuid: string }
   | { kind: "request"; requestGuid: string };
@@ -212,11 +207,6 @@ export interface GuestReservationRequestHeaderProps {
   isCancellingAll: boolean;
   onCancelAll: () => void;
   actions?: ReactNode;
-}
-
-export interface ReservationRequestsTraySectionProps {
-  groups: CardReservationRequestGroup[];
-  onNavigate: () => void;
 }
 
 export interface ReservationCartCardProps {

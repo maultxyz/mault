@@ -53,7 +53,6 @@
       "trayHeading": "Pricing",
       "message_one": "Automatic repricing changed {{count}} sell price.",
       "message_other": "Automatic repricing changed {{count}} sell prices.",
-      "view": "View price changes",
       "dismissLabel": "Dismiss the automatic repricing alert"
     },
     "dismiss": "Dismiss",
@@ -63,7 +62,13 @@
       "empty": "You're all caught up.",
       "refresh": "Refresh notifications",
       "refreshed": "Notifications refreshed",
-      "refreshFailed": "Couldn't refresh notifications"
+      "refreshFailed": "Couldn't refresh notifications",
+      "needsAction": "Needs your attention",
+      "inProgress": "In progress",
+      "updates": "Updates",
+      "clearAll": "Clear all",
+      "dismissAnnouncement": "Dismiss this announcement",
+      "dismissed": "Notification dismissed"
     },
     "priceWarnings": {
       "message_one": "{{count}} card changed in price by more than your limit.",
@@ -676,7 +681,6 @@
     "trayMessageCash": "{{name}} wants {{wanted}} for {{cash}}",
     "trayMessageCardsAndCash": "{{name}} wants {{wanted}} for {{offered}} of theirs plus {{cash}}",
     "trayMessageNothing": "{{name}} asks for {{wanted}} with nothing in return",
-    "review": "Review",
     "newOfferToast": "New trade offer from {{name}}",
     "theyGetValue": "They get",
     "youGetValue": "You get",
@@ -838,8 +842,6 @@
       "declineAlerts": {
         "trayHeading": "Trade offers you sent",
         "message": "{{name}} declined your trade offer.",
-        "view": "View offer",
-        "dismiss": "Dismiss",
         "dismissFor": "Dismiss declined trade offer to {{name}}"
       },
       "yourDetails": "Your details"
@@ -1090,8 +1092,7 @@
     "newReservationToast_other": "{{name}} reserved {{count}} cards",
     "trayHeading": "Reservations",
     "trayToPull_one": "{{name}} reserved {{count}} card to pull",
-    "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
-    "trayReview": "Review"
+    "trayToPull_other": "{{name}} reserved {{count}} cards to pull"
   },
   "myReservations": {
     "new": "New",
@@ -1105,7 +1106,6 @@
     "open": "Open",
     "past": "Past",
     "trayHeading": "Your reservations",
-    "view": "View reservations",
     "alerts": {
       "held": "{{card}} is now held for you at {{catalog}}",
       "readyForPickup": "{{card}} is ready for pickup at {{catalog}}",
@@ -1113,7 +1113,6 @@
       "released": "{{catalog}} released your reservation of {{card}}",
       "unavailable": "{{card}} at {{catalog}} is no longer available"
     },
-    "dismiss": "Dismiss",
     "dismissFor": "Dismiss the update about {{card}}",
     "stagesLabel": "Reservation status"
   },
@@ -1316,7 +1315,6 @@
       "repriceUndo": "Reprice undone"
     },
     "tray": {
-      "heading": "In the background",
       "waiting": "Waiting for its turn",
       "waitingFor": "Waiting: {{task}}",
       "dismiss": "Dismiss",

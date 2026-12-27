@@ -422,8 +422,8 @@
   "binLabel": "Bin {{number}}",
   "catchAll": "Catch-all",
   "save": "Save",
-  "and": "AND",
-  "or": "OR",
+  "and": "And",
+  "or": "Or",
   "binRulesMenu": {
     "label": "Bin rules",
     "importing": "Importing…",

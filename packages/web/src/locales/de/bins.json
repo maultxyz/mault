@@ -422,8 +422,8 @@
   "binLabel": "Fach {{number}}",
   "catchAll": "Auffangfach",
   "save": "Speichern",
-  "and": "UND",
-  "or": "ODER",
+  "and": "Und",
+  "or": "Oder",
   "binRulesMenu": {
     "label": "Fachregeln",
     "importing": "Wird importiert…",

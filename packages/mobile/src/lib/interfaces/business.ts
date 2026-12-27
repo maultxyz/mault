@@ -810,16 +810,6 @@ export interface BusinessTipsState {
   close: () => void;
 }
 
-export interface PriceUpdatesAlertProps {
-  cardCount: number;
-  onOpenPriceUpdates: () => void;
-}
-
-export interface ReservationRequestsAlertsProps {
-  groups: CardReservationRequestGroup[];
-  onOpenReservations: () => void;
-}
-
 export interface BusinessDetailSkeletonProps {
   pillCount: number;
   statTileCount: number;
@@ -867,16 +857,6 @@ export interface AutoRepriceAlertState {
   alert: AutoRepriceRun | null;
   isMarkingSeen: boolean;
   markSeen: (run: AutoRepriceRun) => void;
-}
-
-export interface AutoRepriceAlertProps {
-  alert: AutoRepriceRun | null;
-  onOpenPriceChanges: () => void;
-}
-
-export interface PriceWarningsAlertProps {
-  cardCount: number;
-  onOpenPriceWarnings: () => void;
 }
 
 export interface PriceWarningRowProps {

@@ -36,7 +36,7 @@ export function UnmatchedCardTile({
       >
         <UnmatchedCardImage entry={entry} />
         <div className="flex min-w-0 items-center justify-between gap-2 px-1">
-          <p className="truncate text-xs font-semibold uppercase">
+          <p className="truncate text-xs font-semibold">
             {entry.diagnostics
               ? t(`unmatchedCardsPanel.reasons.${entry.diagnostics.reason}`)
               : t("unmatchedCardsPanel.imageAlt")}

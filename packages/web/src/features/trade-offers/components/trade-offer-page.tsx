@@ -289,7 +289,7 @@ export function TradeOfferPage({
                 </div>
                 <span
                   aria-hidden
-                  className="flex items-center gap-2 text-xs font-medium tracking-wide text-foreground/70 uppercase before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border sm:flex-col sm:before:h-auto sm:before:w-px sm:after:h-auto sm:after:w-px"
+                  className="flex items-center gap-2 text-xs font-medium text-foreground/70 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border sm:flex-col sm:before:h-auto sm:before:w-px sm:after:h-auto sm:after:w-px"
                 >
                   {offered.length === 0 && offeredCash == null ? t("tradeOffers.giveOr") : t("tradeOffers.giveAnd")}
                 </span>

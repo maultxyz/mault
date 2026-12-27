@@ -128,9 +128,9 @@ export function CardDatabaseManager() {
               <p className="text-xs font-medium flex-1 min-w-0 truncate">
                 {card.name}
               </p>
-              <p className="text-xs text-foreground/70 uppercase font-mono shrink-0">
-                {card.gameKey} · {card.setCode}
-                {card.lang !== "en" ? ` · ${card.lang}` : ""}
+              <p className="text-xs text-foreground/70 font-mono shrink-0">
+                {card.gameKey.toUpperCase()} · {card.setCode.toUpperCase()}
+                {card.lang !== "en" ? ` · ${card.lang.toUpperCase()}` : ""}
               </p>
               <p className="text-xs text-foreground/70 tabular-nums shrink-0 hidden sm:block">
                 {new Date(card.updatedAt).toLocaleDateString(appLocale())}

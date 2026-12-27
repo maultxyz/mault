@@ -110,3 +110,6 @@ export const STAT_TILE_LINK_CLASS =
 export const OVERLAY_BACKDROP_CLASS = "bg-black/50 supports-backdrop-filter:backdrop-blur-xs";
 
 export const LAYERED_OVERLAY_BACKDROP_CLASS = "bg-black/40 supports-backdrop-filter:backdrop-blur-xs";
+
+export const TRAY_ROW_LINK_CLASS =
+  "outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring";

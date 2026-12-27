@@ -53,7 +53,6 @@
       "trayHeading": "Prix",
       "message_one": "Le recalcul automatique a modifié {{count}} prix de vente.",
       "message_other": "Le recalcul automatique a modifié {{count}} prix de vente.",
-      "view": "Voir les changements de prix",
       "dismissLabel": "Ignorer l'alerte de recalcul automatique"
     },
     "dismiss": "Ignorer",
@@ -63,7 +62,13 @@
       "empty": "Tout est à jour.",
       "refresh": "Actualiser les notifications",
       "refreshed": "Notifications actualisées",
-      "refreshFailed": "Impossible d'actualiser les notifications"
+      "refreshFailed": "Impossible d'actualiser les notifications",
+      "needsAction": "À traiter",
+      "inProgress": "En cours",
+      "updates": "Nouveautés",
+      "clearAll": "Tout masquer",
+      "dismissAnnouncement": "Masquer cette annonce",
+      "dismissed": "Notification masquée"
     },
     "priceWarnings": {
       "message_one": "Le prix de {{count}} carte a varié au-delà de votre limite.",
@@ -676,7 +681,6 @@
     "trayMessageCash": "{{name}} veut {{wanted}} contre {{cash}}",
     "trayMessageCardsAndCash": "{{name}} veut {{wanted}} contre {{offered}} des siennes plus {{cash}}",
     "trayMessageNothing": "{{name}} demande {{wanted}} sans contrepartie",
-    "review": "Voir",
     "newOfferToast": "Nouvelle offre d'échange de {{name}}",
     "theyGetValue": "Ils reçoivent",
     "youGetValue": "Vous recevez",
@@ -838,8 +842,6 @@
       "declineAlerts": {
         "trayHeading": "Offres d’échange envoyées",
         "message": "{{name}} a refusé votre offre d’échange.",
-        "view": "Voir l’offre",
-        "dismiss": "Masquer",
         "dismissFor": "Masquer l’offre d’échange refusée par {{name}}"
       },
       "yourDetails": "Vos coordonnées"
@@ -1090,8 +1092,7 @@
     "newReservationToast_other": "{{name}} a réservé {{count}} cartes",
     "trayHeading": "Réservations",
     "trayToPull_one": "{{name}} a réservé {{count}} carte à sortir",
-    "trayToPull_other": "{{name}} a réservé {{count}} cartes à sortir",
-    "trayReview": "Voir"
+    "trayToPull_other": "{{name}} a réservé {{count}} cartes à sortir"
   },
   "myReservations": {
     "new": "Nouveau",
@@ -1105,7 +1106,6 @@
     "open": "En cours",
     "past": "Passées",
     "trayHeading": "Vos réservations",
-    "view": "Voir les réservations",
     "alerts": {
       "held": "{{card}} est maintenant gardée pour vous chez {{catalog}}",
       "readyForPickup": "{{card}} est prête à retirer chez {{catalog}}",
@@ -1113,7 +1113,6 @@
       "released": "{{catalog}} a libéré votre réservation de {{card}}",
       "unavailable": "{{card}} chez {{catalog}} n'est plus disponible"
     },
-    "dismiss": "Masquer",
     "dismissFor": "Masquer la notification pour {{card}}",
     "stagesLabel": "Statut des réservations"
   },
@@ -1316,7 +1315,6 @@
       "repriceUndo": "Recalcul des prix annulé"
     },
     "tray": {
-      "heading": "En arrière-plan",
       "waiting": "En attente de son tour",
       "waitingFor": "En attente : {{task}}",
       "dismiss": "Masquer",

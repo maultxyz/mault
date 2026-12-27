@@ -254,7 +254,7 @@ export function SetupModuleDelaysStep({ wizard, module }: SetupModuleStepProps) 
                 style={{ flex: 1 }}
                 variant="secondary"
                 icon="play"
-                label={t(`calibration.positions.${direction}`).toUpperCase()}
+                label={t(`calibration.positions.${direction}`)}
                 loading={wizard.pushTestingModule === module}
                 disabled={wizard.pushTestingModule !== null}
                 onPress={() => void wizard.pushTest(module, direction)}

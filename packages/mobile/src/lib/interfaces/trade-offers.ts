@@ -96,11 +96,6 @@ export interface OutgoingTradeOfferReviewProps {
   offer: OutgoingTradeOffer;
 }
 
-export interface DeclinedTradeOfferAlertsProps {
-  offers: OutgoingTradeOffer[];
-  onOpenSentTradeOffer: (guid: string) => void;
-}
-
 export interface OutgoingTradeOfferCounterProps {
   offer: OutgoingTradeOffer;
   counter: TradeOfferCounterTerms;

@@ -3,7 +3,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { BADGE_RADIUS, CARD_ART_BADGE_RADIUS, SPACING } from "@/lib/constants/theme";
-import { PILL_MIN_HEIGHT, PILL_STATUS_LETTER_SPACING } from "@/lib/constants/ui";
+import { PILL_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { PillProps } from "@/lib/interfaces/ui";
 
 export function Pill({ label, tone = "neutral", icon, floatsOverCardArt = false }: PillProps) {
@@ -36,10 +36,7 @@ export function Pill({ label, tone = "neutral", icon, floatsOverCardArt = false 
       <AppText
         size="2xs"
         weight={isStatusTone ? "semibold" : "medium"}
-        style={[
-          { color: palette.fg, lineHeight: 14 },
-          isStatusTone ? { textTransform: "uppercase", letterSpacing: PILL_STATUS_LETTER_SPACING } : null,
-        ]}
+        style={{ color: palette.fg, lineHeight: 14 }}
       >
         {label}
       </AppText>

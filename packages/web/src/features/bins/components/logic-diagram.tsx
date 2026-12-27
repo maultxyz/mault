@@ -71,7 +71,7 @@ export function LogicDiagram({
           {index > 0 && (
             <span
               className={cn(
-                "text-2xs font-semibold tracking-wide text-foreground/70 uppercase",
+                "text-2xs font-semibold text-foreground/70",
                 isAlternatives && "pl-2",
               )}
             >

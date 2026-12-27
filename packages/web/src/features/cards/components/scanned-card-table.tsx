@@ -196,7 +196,7 @@ export function ScannedCardTable({
                 className="hidden sm:table-cell text-xs text-foreground/70"
                 title={card.setName}
               >
-                <span className="uppercase">{card.set}</span> #
+                {card.set.toUpperCase()} #
                 {card.collectorNumber}
               </TableCell>
               <TableCell className="hidden md:table-cell text-xs">

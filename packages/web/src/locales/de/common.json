@@ -53,7 +53,6 @@
       "trayHeading": "Preise",
       "message_one": "Die automatische Neubepreisung hat {{count}} Verkaufspreis geändert.",
       "message_other": "Die automatische Neubepreisung hat {{count}} Verkaufspreise geändert.",
-      "view": "Preisänderungen ansehen",
       "dismissLabel": "Hinweis zur automatischen Neubepreisung verwerfen"
     },
     "dismiss": "Verwerfen",
@@ -63,7 +62,13 @@
       "empty": "Du bist auf dem neuesten Stand.",
       "refresh": "Benachrichtigungen aktualisieren",
       "refreshed": "Benachrichtigungen aktualisiert",
-      "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden"
+      "refreshFailed": "Benachrichtigungen konnten nicht aktualisiert werden",
+      "needsAction": "Braucht deine Aufmerksamkeit",
+      "inProgress": "Läuft gerade",
+      "updates": "Neuigkeiten",
+      "clearAll": "Alle ausblenden",
+      "dismissAnnouncement": "Diese Ankündigung ausblenden",
+      "dismissed": "Benachrichtigung ausgeblendet"
     },
     "priceWarnings": {
       "message_one": "Der Preis von {{count}} Karte hat sich stärker geändert als dein Grenzwert.",
@@ -676,7 +681,6 @@
     "trayMessageCash": "{{name}} möchte {{wanted}} für {{cash}}",
     "trayMessageCardsAndCash": "{{name}} möchte {{wanted}} für {{offered}} eigene plus {{cash}}",
     "trayMessageNothing": "{{name}} bittet um {{wanted}} ohne Gegenleistung",
-    "review": "Ansehen",
     "newOfferToast": "Neues Tauschangebot von {{name}}",
     "theyGetValue": "Sie bekommen",
     "youGetValue": "Du bekommst",
@@ -838,8 +842,6 @@
       "declineAlerts": {
         "trayHeading": "Gesendete Tauschangebote",
         "message": "{{name}} hat dein Tauschangebot abgelehnt.",
-        "view": "Angebot ansehen",
-        "dismiss": "Ausblenden",
         "dismissFor": "Abgelehntes Tauschangebot an {{name}} ausblenden"
       },
       "yourDetails": "Deine Angaben"
@@ -1090,8 +1092,7 @@
     "newReservationToast_other": "{{name}} hat {{count}} Karten reserviert",
     "trayHeading": "Reservierungen",
     "trayToPull_one": "{{name}} hat {{count}} Karte reserviert, die bereitgelegt werden muss",
-    "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen",
-    "trayReview": "Ansehen"
+    "trayToPull_other": "{{name}} hat {{count}} Karten reserviert, die bereitgelegt werden müssen"
   },
   "myReservations": {
     "new": "Neu",
@@ -1105,7 +1106,6 @@
     "open": "Offen",
     "past": "Vergangen",
     "trayHeading": "Deine Reservierungen",
-    "view": "Reservierungen ansehen",
     "alerts": {
       "held": "{{card}} ist jetzt bei {{catalog}} für dich zurückgelegt",
       "readyForPickup": "{{card}} liegt bei {{catalog}} zur Abholung bereit",
@@ -1113,7 +1113,6 @@
       "released": "{{catalog}} hat deine Reservierung von {{card}} freigegeben",
       "unavailable": "{{card}} bei {{catalog}} ist nicht mehr verfügbar"
     },
-    "dismiss": "Ausblenden",
     "dismissFor": "Hinweis zu {{card}} ausblenden",
     "stagesLabel": "Reservierungsstatus"
   },
@@ -1316,7 +1315,6 @@
       "repriceUndo": "Neubepreisung rückgängig gemacht"
     },
     "tray": {
-      "heading": "Im Hintergrund",
       "waiting": "Wartet, bis es an der Reihe ist",
       "waitingFor": "Wartet: {{task}}",
       "dismiss": "Ausblenden",
