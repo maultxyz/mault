@@ -19,6 +19,10 @@ import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { billingShortLinkDomains } from "../../lib/short-link-domains";
 import { featureFlagsWithDataSections, getDataSections } from "../../lib/data-sections";
+import {
+  getStoredShowsMatchConfidence,
+  matchConfidenceSettingIsReleased,
+} from "../../lib/match-confidence";
 import { getVisionWork, visionWorkSettingsAreReleased } from "../../lib/vision-work";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { dailyScanLimitForPlan } from "../../lib/scan-usage";
@@ -117,6 +121,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         dataSections: getDataSections(),
         ...(visionWorkSettingsAreReleased()
           ? { visionWork: getVisionWork() }
+          : {}),
+        ...(matchConfidenceSettingIsReleased()
+          ? { showsMatchConfidence: getStoredShowsMatchConfidence() }
           : {}),
       },
     });

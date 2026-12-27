@@ -241,6 +241,11 @@ export interface ShortLinkDomainDefaultsFieldsProps {
   onRestoreDefaults: () => void;
 }
 
+export interface MatchConfidenceFieldProps {
+  form: UseFormReturn<AppSettingsFormValues>;
+  onRestoreDefaults: () => void;
+}
+
 export interface VisionWorkLocationFieldsProps {
   form: UseFormReturn<AppSettingsFormValues>;
   onRestoreDefaults: () => void;

@@ -49,6 +49,7 @@ export function appSettingsToFormValues(settings: AdminAppSettings): AppSettings
     storageLocationsPerOrg: settings.limits.storageLocationsPerOrg,
     dataSections: settings.dataSections,
     visionWork: settings.visionWork,
+    showsMatchConfidence: settings.showsMatchConfidence,
   };
 }
 
@@ -59,5 +60,6 @@ export function appSettingsFromFormValues(values: AppSettingsFormValues): AdminA
     limits: { storageLocationsPerOrg: values.storageLocationsPerOrg },
     dataSections: values.dataSections,
     visionWork: values.visionWork,
+    showsMatchConfidence: values.showsMatchConfidence,
   };
 }

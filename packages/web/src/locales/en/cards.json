@@ -424,6 +424,7 @@
     "no": "No",
     "noDiagnostics": "No scan diagnostics were recorded for this card. It was scanned before they were saved, or added by hand.",
     "candidates": "Nearest candidates",
+    "candidateDistance": "distance {{distance}}",
     "candidateScore": "distance {{distance}}, confidence {{confidence}}",
     "attempts": "Attempts ({{needed}} matching needed)",
     "attemptNoMatch": "No match",

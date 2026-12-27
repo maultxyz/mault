@@ -111,6 +111,7 @@ export const SETTINGS_SEARCH_DEFINITIONS: readonly SettingsSearchDefinition[] = 
   { area: "admin", page: "app-settings", headingKey: "admin:appLimits.heading" },
   { area: "admin", page: "app-settings", featureFlag: "dataSectionSwitches", headingKey: "admin:dataSections.heading" },
   { area: "admin", page: "app-settings", featureFlag: "clientVisionWork", headingKey: "admin:visionWork.heading" },
+  { area: "admin", page: "app-settings", featureFlag: "matchConfidenceSetting", headingKey: "admin:matchConfidence.heading" },
   { area: "admin", page: "app-settings", featureFlag: "shortLinkDomainChoice", headingKey: "admin:shortLinkDomains.heading" },
   { area: "admin", page: "queues", headingKey: "admin:queues.tasks.heading" },
   { area: "admin", page: "queues", headingKey: "admin:queues.priceSync.heading" },

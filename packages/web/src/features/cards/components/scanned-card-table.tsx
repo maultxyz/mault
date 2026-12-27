@@ -1,3 +1,4 @@
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { CardImagePreview } from "@/components/card-image-preview";
@@ -49,6 +50,7 @@ export function ScannedCardTable({
   const { t } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
   const rarityGameKey = useRarityGameKey();
+  const showsMatchConfidence = useShowsMatchConfidence();
   const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
   const showsTokenBackPrompts = useFeatureFlag("tokenBackChoices");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
@@ -93,9 +95,11 @@ export function ScannedCardTable({
               {t("scannedCardTable.quantity")}
             </TableHead>
           )}
-          <TableHead className="text-right">
-            {t("scannedCardTable.match")}
-          </TableHead>
+          {showsMatchConfidence && (
+            <TableHead className="text-right">
+              {t("scannedCardTable.match")}
+            </TableHead>
+          )}
           <TableHead>{t("scannedCardTable.bin")}</TableHead>
           <TableHead className="text-right">
             {t("scannedCardTable.price")}
@@ -232,23 +236,25 @@ export function ScannedCardTable({
                   {row.quantity}
                 </TableCell>
               )}
-              <TableCell className="text-right">
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Badge
-                        variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
-                        className="tabular-nums"
-                      >
-                        {formatMatchPercent(matchPercent)}
-                      </Badge>
-                    }
-                  />
-                  <TooltipContent>
-                    {t("scannedCardItem.matchTooltip")}
-                  </TooltipContent>
-                </Tooltip>
-              </TableCell>
+              {showsMatchConfidence && (
+                <TableCell className="text-right">
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Badge
+                          variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
+                          className="tabular-nums"
+                        >
+                          {formatMatchPercent(matchPercent)}
+                        </Badge>
+                      }
+                    />
+                    <TooltipContent>
+                      {t("scannedCardItem.matchTooltip")}
+                    </TooltipContent>
+                  </Tooltip>
+                </TableCell>
+              )}
               <TableCell className="max-w-48">
                 {row.storageLocation && (
                   <StorageLocationBadge location={row.storageLocation} />

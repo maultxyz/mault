@@ -1,0 +1,1 @@
+ALTER TABLE "platform_app_settings" ADD COLUMN "shows_match_confidence" boolean DEFAULT true NOT NULL;

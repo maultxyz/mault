@@ -30,6 +30,7 @@ export const DEFAULT_DATA_SECTIONS: DataSections = {
   restorableDeletes: true,
   matchValidation: true,
 };
+export const DEFAULT_SHOWS_MATCH_CONFIDENCE = true;
 export const VISION_WORK_LOCATIONS = ["client", "server"] as const;
 export const VISION_WORK_KINDS = ["embedding", "ocr"] as const;
 export const DEFAULT_VISION_WORK_LOCATIONS: VisionWorkLocations = {

@@ -115,6 +115,7 @@ export interface BillingStatus {
   featureFlags?: ResolvedFeatureFlags;
   dataSections?: DataSections;
   visionWork?: VisionWorkLocations;
+  showsMatchConfidence?: boolean;
 }
 
 export type BillingPlanTableRow =

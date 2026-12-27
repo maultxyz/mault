@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import {
   CARD_TILE_OFFSCREEN_SKIP_CLASS,
@@ -74,7 +75,8 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       scannedAt != null &&
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
-  const matchPercent = card.distance != null ? getMatchPercent(card) : null;
+  const showsMatchConfidence = useShowsMatchConfidence();
+  const matchPercent = showsMatchConfidence && card.distance != null ? getMatchPercent(card) : null;
   const { priceOf, priceAtScanOf } = usePriceSource();
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
   const needsFinishChoice =

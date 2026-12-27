@@ -424,6 +424,7 @@
     "no": "Nein",
     "noDiagnostics": "Für diese Karte wurden keine Scan-Diagnosedaten gespeichert. Sie wurde gescannt, bevor diese gespeichert wurden, oder von Hand hinzugefügt.",
     "candidates": "Nächste Kandidaten",
+    "candidateDistance": "Distanz {{distance}}",
     "candidateScore": "Distanz {{distance}}, Konfidenz {{confidence}}",
     "attempts": "Versuche ({{needed}} gleiche nötig)",
     "attemptNoMatch": "Kein Treffer",

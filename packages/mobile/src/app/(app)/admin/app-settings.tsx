@@ -21,6 +21,7 @@ import { NumberTextField } from "@/components/ui/number-text-field";
 import { TextField } from "@/components/ui/text-field";
 import { appSettingsQueryOptions, saveAppSettings } from "@/features/admin/api/staff";
 import { DataSectionSettings } from "@/features/admin/components/data-section-settings";
+import { MatchConfidenceSettings } from "@/features/admin/components/match-confidence-settings";
 import { ShortLinkDomainSettings } from "@/features/admin/components/short-link-domain-settings";
 import { StaffToolsGate } from "@/features/admin/components/staff-tools-gate";
 import { VisionWorkSettings } from "@/features/admin/components/vision-work-settings";
@@ -164,6 +165,9 @@ function AppSettingsScreen() {
       ) : null}
       {billing?.featureFlags?.clientVisionWork ? (
         <VisionWorkSettings control={control} onRestoreDefaults={() => restoreDefaults("visionWork")} />
+      ) : null}
+      {billing?.featureFlags?.matchConfidenceSetting ? (
+        <MatchConfidenceSettings control={control} onRestoreDefaults={() => restoreDefaults("matchConfidence")} />
       ) : null}
     </SettingsPage>
   );

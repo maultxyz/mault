@@ -6691,6 +6691,12 @@
           }
         }
       },
+      "matchConfidence": {
+        "heading": "Fiabilité des correspondances",
+        "description": "Indique si chacun voit la fiabilité de chaque correspondance.",
+        "label": "Afficher la fiabilité",
+        "hint": "Désactivé, les pourcentages sont masqués. Les correspondances à vérifier restent signalées."
+      },
       "visionWork": {
         "heading": "Reconnaissance des cartes",
         "description": "Où tourne la reconnaissance. Client utilise l’ordinateur qui vérifie ou scanne ; les téléphones utilisent toujours le serveur.",

@@ -6691,6 +6691,12 @@
           }
         }
       },
+      "matchConfidence": {
+        "heading": "Match confidence",
+        "description": "Whether people see how sure each card match is.",
+        "label": "Show match confidence",
+        "hint": "Off hides match percentages on cards. Matches to check are still marked."
+      },
       "visionWork": {
         "heading": "Card recognition",
         "description": "Where recognition runs. Client uses the computer checking or scanning cards; phones always use the server.",

@@ -41,6 +41,7 @@ export const adminAppSettingsSchema = z.object({
   limits: appLimitsSchema,
   dataSections: dataSectionsSchema,
   visionWork: visionWorkLocationsSchema,
+  showsMatchConfidence: z.boolean().optional(),
 });
 
 export const appSettingsFormSchema = shareLinkLengthsFormSchema.extend({
@@ -48,4 +49,5 @@ export const appSettingsFormSchema = shareLinkLengthsFormSchema.extend({
   storageLocationsPerOrg: storageLocationsPerOrgSchema,
   dataSections: dataSectionsSchema,
   visionWork: visionWorkLocationsSchema,
+  showsMatchConfidence: z.boolean(),
 });

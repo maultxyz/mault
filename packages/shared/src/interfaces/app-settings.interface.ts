@@ -32,6 +32,7 @@ export interface AdminAppSettings {
   limits: AppLimits;
   dataSections: DataSections;
   visionWork: VisionWorkLocations;
+  showsMatchConfidence: boolean;
 }
 
 export interface AdminAppSettingsResponse {
@@ -51,7 +52,13 @@ export type AppSettingsFormValues = z.infer<typeof appSettingsFormSchema>;
 
 export type ShareLinkLengthsFormValues = z.infer<typeof shareLinkLengthsFormSchema>;
 
-export type AppSettingsSection = "shareLinks" | "shortLinkDomains" | "limits" | "dataSections" | "visionWork";
+export type AppSettingsSection =
+  | "shareLinks"
+  | "shortLinkDomains"
+  | "limits"
+  | "dataSections"
+  | "visionWork"
+  | "matchConfidence";
 
 export interface ShareLinkLengthOptionField {
   name: keyof ShareLinkLengthsFormValues;

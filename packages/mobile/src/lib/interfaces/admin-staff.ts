@@ -29,6 +29,11 @@ export interface ShortLinkDomainSettingsProps {
   onRestoreDefaults: () => void;
 }
 
+export interface MatchConfidenceSettingsProps {
+  control: Control<AppSettingsFormValues>;
+  onRestoreDefaults: () => void;
+}
+
 export interface VisionWorkSettingsProps {
   control: Control<AppSettingsFormValues>;
   onRestoreDefaults: () => void;

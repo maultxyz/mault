@@ -6691,6 +6691,12 @@
           }
         }
       },
+      "matchConfidence": {
+        "heading": "Trefferquote",
+        "description": "Ob Nutzer sehen, wie sicher ein Kartentreffer ist.",
+        "label": "Trefferquote anzeigen",
+        "hint": "Aus blendet Prozentwerte auf Karten aus. Treffer zum Prüfen bleiben markiert."
+      },
       "visionWork": {
         "heading": "Kartenerkennung",
         "description": "Wo die Erkennung läuft. Client nutzt den prüfenden oder scannenden Computer, Smartphones immer den Server.",
