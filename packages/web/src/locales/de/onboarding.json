@@ -484,12 +484,12 @@
     "continue": "Weiter",
     "welcome": {
       "title": "Willkommen bei Mault",
-      "description": "Scanne Karten mit deinem Handy, um sie zu erkennen, ihren Wert zu sehen und alle Sammlungen an einem Ort zu verwalten. Die Einrichtung dauert etwa eine Minute.",
+      "description": "Scanne Karten mit deinem Handy, um sie zu erkennen und ihren Wert zu sehen.",
       "start": "Los geht's"
     },
     "collection": {
       "title": "Lege deine erste Sammlung an",
-      "description": "Sammlungen halten deine Karten geordnet, zum Beispiel eine pro Spiel, Ordner oder Box. Deine Scans werden in einer Sammlung gespeichert.",
+      "description": "Deine Scans werden in einer Sammlung gespeichert, zum Beispiel eine pro Spiel, Ordner oder Box.",
       "create": "Neue Sammlung",
       "createdDescription": "Deine Scans werden hier gespeichert. Du kannst jederzeit weitere Sammlungen anlegen.",
       "created": "{{name}} ist bereit"
@@ -503,7 +503,7 @@
     },
     "done": {
       "title": "Bereit zum Scannen",
-      "description": "Lege eine Karte bei gutem Licht flach hin und halte dein Handy darüber. Mault erkennt die Karte und speichert sie in deiner Sammlung.",
+      "description": "Lege eine Karte bei gutem Licht flach hin und halte dein Handy darüber.",
       "startScanning": "Scannen starten"
     }
   }

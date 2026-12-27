@@ -7,7 +7,7 @@
     "label": "Progression de la validation communautaire",
     "valueText": "{{done}} sur {{total}} vérifications faites",
     "percent": "{{percent}} % fait",
-    "description": "Vérifie si les scans des autres ont reconnu la bonne carte. Chaque vérification améliore la reconnaissance des cartes pour tout le monde.",
+    "description": "Vérifie les scans des autres pour améliorer la reconnaissance des cartes pour tout le monde.",
     "start": "Commencer la vérification"
   },
   "nav": {
@@ -127,8 +127,8 @@
     "healthIssues_one": "{{count}} problème détecté",
     "healthIssues_other": "{{count}} problèmes détectés",
     "noCardGames": "Aucun jeu de cartes",
-    "noCardGamesTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Cliquez pour en synchroniser un.",
-    "noCardGamesMemberTooltip": "Aucun jeu de cartes n'a encore de cartes, les scans ne peuvent donc rien reconnaître. Demandez à un admin d'en synchroniser un.",
+    "noCardGamesTooltip": "Les scans ne peuvent encore rien reconnaître. Cliquez pour synchroniser un jeu de cartes.",
+    "noCardGamesMemberTooltip": "Les scans ne peuvent encore rien reconnaître. Demandez à un admin de synchroniser un jeu de cartes.",
     "healthIssuesTooltip": "Problème avec : {{names}}. Cliquez pour les détails.",
     "health": "État",
     "healthOk": "Tous les systèmes sont normaux",
@@ -168,7 +168,7 @@
   },
   "settingScope": {
     "device": "Cet appareil",
-    "deviceDescription": "Enregistré uniquement dans ce navigateur. Vos autres ordinateurs et téléphones, ainsi que les autres membres de votre organisation, gardent leur propre réglage."
+    "deviceDescription": "Enregistré uniquement dans ce navigateur. Les autres appareils et membres gardent leur propre réglage."
   },
   "deleteDialog": {
     "typeDeleteToConfirm": "Tape « delete » pour confirmer",
@@ -226,7 +226,7 @@
     "web": "Web v{{version}}",
     "desktop": "Bureau v{{version}}",
     "desktopUnknown": "Version de bureau inconnue",
-    "desktopUnknownHint": "Cette application de bureau est trop ancienne pour afficher sa version. Cliquez pour copier les informations connues.",
+    "desktopUnknownHint": "Cette application est trop ancienne pour afficher sa version. Cliquez pour copier les informations connues.",
     "copy": "Copier les informations de version",
     "copied": "Informations de version copiées",
     "copyFailed": "Impossible de copier les informations de version"
@@ -277,7 +277,7 @@
     "off": "Désactivé",
     "singleKey": {
       "label": "Raccourcis à une seule touche",
-      "hint": "Désactivés, seuls les raccourcis avec Ctrl ou Cmd, Échap, Entrée, Suppr et les flèches fonctionnent. Enregistré dans ce navigateur."
+      "hint": "Désactivés, seuls les raccourcis Ctrl ou Cmd, Échap, Entrée, Suppr et les flèches fonctionnent."
     },
     "keys": {
       "space": "Espace",
@@ -512,18 +512,18 @@
   },
   "memberSeatLock": {
     "title": "Cette organisation dépasse sa limite de membres",
-    "description_one": "L'offre de {{name}} inclut {{count}} membre, et ta place dépasse cette limite. Demande à un propriétaire de passer à une offre supérieure ou de retirer des membres.",
-    "description_other": "L'offre de {{name}} inclut {{count}} membres, et ta place dépasse cette limite. Demande à un propriétaire de passer à une offre supérieure ou de retirer des membres.",
+    "description_one": "L'offre de {{name}} inclut {{count}} membre. Demande à un propriétaire de passer à une offre supérieure ou de retirer des membres.",
+    "description_other": "L'offre de {{name}} inclut {{count}} membres. Demande à un propriétaire de passer à une offre supérieure ou de retirer des membres.",
     "switchOrganization": "Passer à une autre organisation",
     "tryAgain": "Réessayer",
     "signOut": "Se déconnecter"
   },
   "organizationMembershipLock": {
     "title": "Cette organisation est verrouillée pour toi",
-    "description_one": "Tu peux faire partie de {{count}} organisation hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après ton autre organisation, elle reste donc verrouillée pour toi.",
-    "description_other": "Tu peux faire partie de {{count}} organisations hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après tes autres organisations, elle reste donc verrouillée pour toi.",
-    "ownerHint": "Passe {{name}} à l'offre Business pour la déverrouiller, ou quitte ton autre organisation qui n'est pas sur Business.",
-    "memberHint": "Demande à un propriétaire de {{name}} de la passer à l'offre Business, ou quitte ton autre organisation qui n'est pas sur Business.",
+    "description_one": "{{name}} dépasse ta limite de {{count}} organisation hors de l'offre Business.",
+    "description_other": "{{name}} dépasse ta limite de {{count}} organisations hors de l'offre Business.",
+    "ownerHint": "Passe {{name}} à l'offre Business, ou quitte ton autre organisation qui n'est pas sur Business.",
+    "memberHint": "Demande à un propriétaire de passer {{name}} à l'offre Business, ou quitte ton autre organisation qui n'est pas sur Business.",
     "seePlans": "Voir les offres"
   },
   "planLock": {
@@ -592,8 +592,8 @@
     "durationDays_one": "{{count}} jour",
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
-    "monitorShortLengthNote": "Avec votre offre, les liens de consultation durent {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de consultation durent jusqu'à {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
+    "monitorShortLengthNote": "Les liens de consultation durent {{duration}} avec votre offre, jusqu'à {{longestDuration}} avec Enthusiast et Business.",
+    "monitorShortLengthChoicesNote": "Les liens de consultation durent jusqu'à {{duration}} avec votre offre, jusqu'à {{longestDuration}} avec Enthusiast et Business.",
     "create": "Créer le lien",
     "linkLabel": "Lien",
     "copy": "Copier le lien",
@@ -620,17 +620,17 @@
     "monitorType": "Lien de consultation",
     "tradeType": "Lien d'échange",
     "monitorTypeDescription": "Une vue des cartes, en direct pendant que vous scannez. Les visiteurs ne peuvent pas envoyer d'offres.",
-    "tradeTypeDescription": "Les visiteurs peuvent choisir des cartes et vous envoyer des offres d'échange, qui apparaissent dans vos notifications.",
+    "tradeTypeDescription": "Les visiteurs peuvent choisir des cartes et vous envoyer des offres d'échange.",
     "checkFailedTitle": "Impossible d'ouvrir ce lien",
     "checkFailedDescription": "Vérifie ta connexion et réessaie.",
     "shortLinkInvalidTitle": "Ce lien ne fonctionne pas",
-    "shortLinkInvalidDescription": "Vérifie qu'il a été copié en entier, ou demande un nouveau lien à la personne qui l'a partagé.",
+    "shortLinkInvalidDescription": "Vérifie qu'il a été copié en entier, ou demande un nouveau lien.",
     "poweredBy": "Propulsé par",
     "poweredByLabel": "Propulsé par {{site}} (s'ouvre dans un nouvel onglet)",
     "requireGuestAccount": "Exiger un compte",
     "requireGuestAccountDescription": "Seules les personnes connectées peuvent envoyer une offre.",
     "displayTitle": "Affichage TV",
-    "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée.",
+    "displayDescription": "Affiche chaque carte scannée en grand sur une TV ou un grand écran.",
     "copyDisplay": "Copier le lien de l'affichage TV",
     "openDisplay": "Ouvrir l'affichage",
     "showScans": "Afficher les photos scannées",
@@ -640,7 +640,7 @@
     "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens.",
     "shortDomainLabel": "Domaine du lien court",
     "publicLink": "Lien public",
-    "publicLinkDescription": "S'ouvre sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même.",
+    "publicLinkDescription": "S'ouvre sans clé dans l'adresse, jusqu'à sa révocation ou son expiration.",
     "optionsLabel": "Options",
     "open": "Ouvrir"
   },
@@ -699,7 +699,7 @@
       "rowDetails": "{{source}} · demande {{wanted}} · propose {{offered}}",
       "loadFailed": "Impossible de charger les offres d'échange.",
       "emptyTitle": "Aucune offre d'échange",
-      "emptyDescription": "Les offres arrivent quand quelqu'un ouvre l'un de vos liens d'échange et choisit des cartes. Créez un lien d'échange depuis le menu de partage d'une collection ou d'un emplacement de rangement.",
+      "emptyDescription": "Pour recevoir des offres, partagez un lien d'échange depuis une collection ou un emplacement de rangement.",
       "status": {
         "pending": "En attente",
         "accepted": "Acceptée",
@@ -720,7 +720,7 @@
       "noMatchesSearch": "Aucun échange ne correspond à « {{query}} ».",
       "noMatchesDescription": "Aucun échange n’a ce statut.",
       "selectTitle": "Sélectionnez un échange",
-      "selectDescription": "Choisissez un échange dans la liste pour voir ce qui est demandé et ce qui est proposé."
+      "selectDescription": "Choisissez un échange pour voir ce qui est demandé et proposé."
     },
     "cardList": {
       "cardCount_one": "{{count}} carte",
@@ -734,7 +734,7 @@
         "set": "Édition"
       },
       "groupByLocation": "Grouper par emplacement",
-      "groupByLocationHint": "Les cartes en stockage sont listées dans l'ordre de la boîte, pour les sortir en un seul passage.",
+      "groupByLocationHint": "Liste les cartes en stockage dans l'ordre de la boîte, pour les sortir en un seul passage.",
       "filterLabel": "Filtrer les cartes",
       "filterPlaceholder": "Nom ou édition",
       "filterResults_one": "{{count}} carte correspond",
@@ -767,11 +767,11 @@
     },
     "pickList": {
       "started": "Échange accepté. Cochez les cartes demandées à mesure que vous les sortez.",
-      "acceptHint": "En acceptant, vous obtenez une liste de préparation. Chaque carte demandée est retirée de votre stock quand vous la cochez.",
-      "acceptDescription_one": "Vous obtenez une liste de préparation pour la {{count}} carte demandée. Elle est retirée de votre stock quelques secondes après que vous l'avez cochée.",
-      "acceptDescription_other": "Vous obtenez une liste de préparation pour les {{count}} cartes demandées. Chacune est retirée de votre stock quelques secondes après que vous l'avez cochée.",
+      "acceptHint": "En acceptant, vous obtenez une liste de préparation. Les cartes cochées sont retirées de votre stock.",
+      "acceptDescription_one": "Vous obtenez une liste de préparation pour {{count}} carte. Une fois cochée, elle quitte votre stock.",
+      "acceptDescription_other": "Vous obtenez une liste de préparation pour {{count}} cartes. Une fois cochées, elles quittent votre stock.",
       "title": "Liste de préparation",
-      "hint": "Cochez chaque carte quand vous la sortez. Une carte cochée est retirée de votre stock après quelques secondes, et vous pouvez annuler d'ici là.",
+      "hint": "Cochez chaque carte sortie. Elle quitte votre stock après quelques secondes, sauf si vous annulez.",
       "pickedUndoable": "{{name}} préparée. Elle quitte votre stock dans quelques secondes.",
       "undo": "Annuler",
       "progress": "{{picked}} sur {{count}} préparées",
@@ -829,9 +829,9 @@
         "accept": "Accepter la contre-offre",
         "decline": "Refuser la contre-offre",
         "acceptTitle": "Accepter cette contre-offre ?",
-        "acceptDescription": "L’échange avec {{name}} est conclu avec ces cartes et cet argent. Contactez-les pour organiser l’échange.",
+        "acceptDescription": "Conclut l'échange avec ces cartes et cet argent. Contactez {{name}} pour l'organiser.",
         "declineTitle": "Refuser cette contre-offre ?",
-        "declineDescription": "L’échange avec {{name}} prend fin. Vous pouvez envoyer une nouvelle offre depuis leur lien d’échange.",
+        "declineDescription": "Met fin à l'échange avec {{name}}. Vous pouvez envoyer une nouvelle offre depuis leur lien d'échange.",
         "accepted": "Contre-offre acceptée",
         "declined": "Contre-offre refusée",
         "failed": "Impossible de répondre à la contre-offre. Réessayez.",
@@ -853,7 +853,7 @@
       "inPerson": "Échange en personne",
       "inPersonHint": "Remplissez les deux côtés vous-même et enregistrez un échange effectué.",
       "linkTitle": "Créer un lien d'échange",
-      "linkDescription": "Choisissez ce que le lien d'échange affiche. Les personnes qui l'ouvrent peuvent choisir des cartes et vous envoyer une offre.",
+      "linkDescription": "Choisissez ce que le lien affiche. Les visiteurs peuvent choisir des cartes et vous envoyer une offre.",
       "sourceLabel": "Partager depuis",
       "sourcePlaceholder": "Choisissez une collection ou un emplacement",
       "collections": "Collections",
@@ -864,7 +864,7 @@
     },
     "inPerson": {
       "title": "Échange en personne",
-      "description": "Enregistrez un échange fait en personne. Les cartes que vous donnez quittent votre inventaire et celles que vous recevez sont ajoutées à une collection.",
+      "description": "Les cartes données quittent votre inventaire. Les cartes reçues sont ajoutées à une collection.",
       "detailsTitle": "Partenaire d'échange",
       "detailsDescription": "Facultatif, pour vous souvenir avec qui vous avez échangé",
       "partnerName": "Nom (facultatif)",
@@ -923,7 +923,7 @@
     "received": {
       "title_one": "Ajouter la carte reçue",
       "title_other": "Ajouter les {{count}} cartes reçues",
-      "description": "Placez les cartes de cet échange dans une collection pour qu'elles comptent dans l'inventaire. Possible une seule fois.",
+      "description": "Placez les cartes de cet échange dans une collection. Possible une seule fois.",
       "collection": "Collection",
       "add_one": "Ajouter {{count}} carte",
       "add_other": "Ajouter {{count}} cartes",
@@ -935,17 +935,17 @@
     "pickName": "Échange : {{name}}",
     "pickCreated": "Échange accepté. Ses cartes sont dans une nouvelle préparation.",
     "openPick": "Ouvrir la préparation",
-    "acceptChoiceHint": "En acceptant, vous choisissez si les cartes demandées vont dans une préparation ou quittent votre inventaire tout de suite.",
-    "acceptRemovesHint": "Accepter retire les cartes demandées de votre inventaire et les enregistre comme vendues via Échange.",
+    "acceptChoiceHint": "En acceptant, choisissez si les cartes vont dans une préparation ou quittent votre inventaire tout de suite.",
+    "acceptRemovesHint": "Accepter retire les cartes demandées de votre inventaire et les enregistre comme vendues.",
     "acceptPickQuestion": "Créer une préparation pour ces cartes ?",
     "acceptPickYes": "Oui, créer une préparation",
     "acceptPickNo": "Non, les retirer maintenant",
-    "removeAcceptDescription_one": "La {{count}} carte demandée quitte votre inventaire maintenant et est enregistrée comme vendue via Échange.",
-    "removeAcceptDescription_other": "Les {{count}} cartes demandées quittent votre inventaire maintenant et sont enregistrées comme vendues via Échange.",
+    "removeAcceptDescription_one": "{{count}} carte quitte votre inventaire maintenant et est enregistrée comme vendue via Échange.",
+    "removeAcceptDescription_other": "{{count}} cartes quittent votre inventaire maintenant et sont enregistrées comme vendues via Échange.",
     "acceptedRemoved_one": "Échange accepté. {{count}} carte retirée de votre inventaire.",
     "acceptedRemoved_other": "Échange accepté. {{count}} cartes retirées de votre inventaire.",
-    "pickAcceptDescription_one": "La {{count}} carte demandée va dans une nouvelle préparation. Elle quitte votre inventaire quand vous terminez la préparation.",
-    "pickAcceptDescription_other": "Les {{count}} cartes demandées vont dans une nouvelle préparation. Elles quittent votre inventaire quand vous terminez la préparation.",
+    "pickAcceptDescription_one": "{{count}} carte va dans une nouvelle préparation et quitte votre inventaire quand vous la terminez.",
+    "pickAcceptDescription_other": "{{count}} cartes vont dans une nouvelle préparation et quittent votre inventaire quand vous la terminez.",
     "pickStatus": {
       "open": "Préparation ouverte",
       "fulfilled": "Préparation terminée",
@@ -961,7 +961,7 @@
       "button": "Contre-offre",
       "title": "Contre-offre à {{name}}",
       "titleFallback": "Contre-offre",
-      "description": "Modifiez ce que vous donnez et ce que vous demandez. {{name}} peut l’accepter ou la refuser.",
+      "description": "Modifiez ce que vous donnez et demandez. {{name}} peut accepter ou refuser.",
       "getDescription": "Cartes que vous voulez de {{name}}",
       "getEmpty": "Recherchez les cartes que vous voulez de {{name}}.",
       "searchCollection": "Rechercher des cartes dans",
@@ -977,7 +977,7 @@
       "readyHint": "Vérifiez les deux côtés, puis envoyez-la à {{name}}.",
       "emptyHint": "Ajoutez des cartes ou de l’argent pour faire une contre-offre.",
       "waitingTitle": "Vous avez envoyé une contre-offre",
-      "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
+      "waitingDescription": "Envoyée le {{date}}, en attente de {{name}}. Refuser l'échange retire votre contre-offre.",
       "yourNote": "Votre message : « {{note}} »",
       "badge": "Contre-offre",
       "tabs": {
@@ -1018,8 +1018,8 @@
     "tradeLinks": {
       "button": "Liens d'échange",
       "title": "Liens d'échange",
-      "description": "Tous les liens d'échange actifs de cette organisation. Copiez-en un, affichez son code QR ou révoquez-le.",
-      "qrDescription": "Partagez ce lien ou faites scanner le code QR pour ouvrir la page d'échange.",
+      "description": "Copiez ou révoquez les liens d'échange actifs de cette organisation, ou affichez leur code QR.",
+      "qrDescription": "Partagez le lien ou le code QR pour ouvrir la page d'échange.",
       "back": "Tous les liens d'échange",
       "loadFailed": "Impossible de charger les liens d'échange.",
       "emptyTitle": "Aucun lien d'échange actif",
@@ -1029,7 +1029,7 @@
   "labelSheets": {
     "template": "Type d'étiquette",
     "startPosition": "Commencer à l'étiquette",
-    "startPositionHint": "Ignorez les étiquettes déjà utilisées sur une planche entamée. Elles se comptent de gauche à droite, de haut en bas.",
+    "startPositionHint": "Ignorez les étiquettes déjà utilisées d'une planche entamée, comptées de gauche à droite, de haut en bas.",
     "print": "Imprimer",
     "printTips": "Conseils d’impression",
     "setupTitle": "Étiquettes",
@@ -1138,7 +1138,7 @@
   "managersOnlySetting": "Seuls les propriétaires et les administrateurs de l’organisation peuvent modifier ce réglage.",
   "piLinkSetup": {
     "title": "Relier cette trieuse à Mault",
-    "intro": "Cette trieuse garde ses cartes dans ton compte Mault. Relie-la une fois et elle apparaît dans Mault sur tous tes appareils.",
+    "intro": "Relie-la une fois pour garder ses cartes dans ton compte et la voir sur tous tes appareils.",
     "signInStep": "Connecte-toi à Mault en tant que propriétaire ou admin de ton organisation.",
     "signInButton": "Se connecter à Mault",
     "linkStep": "Choisis Relier cette trieuse. Mault ouvre Paramètres, Raspberry Pis avec ce code déjà rempli.",
@@ -1172,7 +1172,7 @@
     "unblocked": "{{name}} est débloqué",
     "blockFailed": "Impossible de modifier le blocage. Réessayez.",
     "reportTitle": "Signaler {{name}}",
-    "reportDescription": "L'équipe Mault examine chaque signalement et agit contre les abus. Pour ne plus avoir de nouvelles de cette personne, bloquez-la aussi.",
+    "reportDescription": "L'équipe Mault examine chaque signalement. Bloquez aussi cette personne pour ne plus avoir de ses nouvelles.",
     "reasonLabel": "Motif",
     "reasons": {
       "spam": "Spam",
@@ -1335,7 +1335,7 @@
       "seeAll": "Voir toutes les tâches en arrière-plan",
       "loadFailed": "Impossible de charger les tâches en arrière-plan.",
       "empty": "Rien dans la file d'attente",
-      "emptyDescription": "Les grandes opérations, comme le recalcul des prix ou l'import de milliers de cartes, s'affichent ici pendant leur exécution.",
+      "emptyDescription": "Les grandes opérations, comme le recalcul de milliers de prix, s'affichent ici pendant leur exécution.",
       "status": {
         "running": "En cours",
         "waiting": "En attente",
@@ -1351,7 +1351,7 @@
       "ahead_one": "{{count}} tâche avant",
       "ahead_other": "{{count}} tâches avant",
       "you": "Vous",
-      "finishedHint": "Les tâches terminées sont celles que vous avez lancées. Elles restent {{days}} jours ou jusqu'à ce que vous les masquiez.",
+      "finishedHint": "Vos tâches terminées restent {{days}} jours ou jusqu'à ce que vous les masquiez.",
       "columns": {
         "status": "Statut",
         "task": "Tâche",
@@ -1388,15 +1388,15 @@
   },
   "exportListing": {
     "title": "Cet export est-il destiné à une place de marché ?",
-    "description_one": "Choisis la place de marché et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
-    "description_other": "Choisis la place de marché et ces {{count}} cartes y seront marquées comme en vente. Tu peux retirer l'étiquette plus tard.",
+    "description_one": "Choisis-en une et cette carte y sera marquée comme en vente. Tu peux retirer l'étiquette plus tard.",
+    "description_other": "Choisis-en une et ces {{count}} cartes y seront marquées comme en vente. Tu peux retirer l'étiquette plus tard.",
     "yes": "Oui, {{marketplace}}",
     "no": "Non, exporter seulement"
   },
   "unmatchedExportCards": {
     "title_one": "{{count}} carte sans correspondance {{source}}",
     "title_other": "{{count}} cartes sans correspondance {{source}}",
-    "description": "L'export est terminé, mais Mault n'a pas pu associer ces cartes à un produit {{source}} avec les informations enregistrées. {{source}} risque de les ignorer ou de choisir la mauvaise carte. Vérifie chaque carte et ajoute-la à la main.",
+    "description": "Aucun produit {{source}} ne correspond à ces cartes. {{source}} risque de les ignorer ou de les confondre. Ajoute-les à la main.",
     "listLabel": "Cartes sans correspondance",
     "quantity": "{{quantity}}×",
     "downloadList": "Télécharger la liste",

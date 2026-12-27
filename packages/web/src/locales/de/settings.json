@@ -54,7 +54,7 @@
   },
   "pricing": {
     "heading": "Preise",
-    "description": "Wähle, welche Marktplatzpreise deine Organisation für Karten, Sammlungswerte und Discord-Beiträge nutzt. Card Kingdom liefert nur Preise für Magic: The Gathering.",
+    "description": "Wähle, welche Marktplatzpreise deine Organisation nutzt. Card Kingdom deckt nur Magic: The Gathering ab.",
     "sources": {
       "tcgplayer": "TCGplayer",
       "cardmarket": "Cardmarket",
@@ -63,8 +63,8 @@
   },
   "conditionPricing": {
     "heading": "Preise nach Zustand",
-    "description": "Wie viel des Near-Mint-Preises eine Karte in jedem Zustand wert ist. Kartenwerte, Sammlungssummen, Statistiken und Lagerwerte verwenden diese Werte.",
-    "baseNote": "Near Mint ist immer der volle Marktpreis. Die Standardwerte entsprechen denen der meisten großen Händler."
+    "description": "Wie viel des Near-Mint-Preises eine Karte in jedem Zustand wert ist.",
+    "baseNote": "Near Mint ist immer der volle Marktpreis. Die Standardwerte entsprechen den meisten großen Händlern."
   },
   "sessionWrapped": {
     "heading": "Sitzungs-Rückblick",
@@ -73,29 +73,29 @@
   },
   "ocr": {
     "heading": "Texterkennung (OCR)",
-    "description": "Wenn ein Scan nicht sicher erkannt wird, werden Kartenname und Set-Zeile gelesen, um die Karte zu finden. Gilt für alle Scanner dieser Organisation, bei Spielen mit eingerichteten Textbereichen.",
+    "description": "Liest Kartenname und Set-Zeile, wenn ein Scan unsicher ist, auf allen Scannern.",
     "toggleLabel": "Texterkennung aktivieren",
     "highAccuracyToggleLabel": "Genauere Scans",
-    "highAccuracyDescription": "Liest den Text auf jeder Karte, nicht nur bei unsicheren Treffern, damit Set und Nummer einen sicheren, aber falschen Treffer korrigieren können. Scans dauern etwas länger."
+    "highAccuracyDescription": "Liest den Text auf jeder Karte, um falsche Treffer zu finden. Scans dauern etwas länger."
   },
   "foilDetection": {
     "heading": "Foil-Erkennung",
-    "description": "Markiert einen Scan automatisch als Foil. Nur für Drucke, die es als Foil und Nicht-Foil gibt, und nur solange die Foil-Einstellung des Scanners aus ist.",
+    "description": "Markiert Foils automatisch, solange die Foil-Einstellung des Scanners aus ist, bei Drucken mit beiden Ausführungen.",
     "starToggleLabel": "Magic-Foil-Stern lesen",
-    "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit.",
+    "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt.",
     "lightingToggleLabel": "Foils an LED-Farbverschiebung erkennen",
-    "lightingToggleDescription": "Benötigt einen Sortierer mit LED-Streifen, Firmware 2.14.0 oder neuer, eine gesperrte Kamerabelichtung und eine auf der Kameraseite kalibrierte Foil-Erkennung. Einzelne LEDs beleuchten die Karte nacheinander, während sie still liegt, und eine Karte, deren Farben sich wie bei einer Foil von LED zu LED ändern, wird als Foil gespeichert. Geprüft werden nur Drucke, die es in beiden Ausführungen gibt. Sie läuft nicht auf einem Raspberry-Pi-Host. Dauert ein paar Sekunden pro Karte.",
+    "lightingToggleDescription": "Benötigt LED-Streifen, Firmware 2.14.0 oder neuer, gesperrte Belichtung und Foil-Kalibrierung auf der Kameraseite. Nicht auf Raspberry-Pi-Hosts. Verlangsamt jede Karte.",
     "lightingNotCalibrated": "Auf {{sorters}} werden Foils noch nicht geprüft. Führe zuerst für jeden Sortierer auf der Kameraseite „Foil-Erkennung kalibrieren“ aus.",
     "badge": "Vorschau"
   },
   "sorterLeds": {
     "heading": "Sortierer-Beleuchtung",
-    "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
+    "description": "Beleuchtet die Karte beim Scannen mit dem LED-Streifen des Sortierers. Die Helligkeit stellst du beim Kalibrieren der Kamera ein.",
     "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
   },
   "fullResolutionScanPhotos": {
     "heading": "Scanfotos in hoher Qualität",
-    "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
+    "description": "Speichere jedes Foto in voller Kameraauflösung. Das braucht mehr Speicher, und Scans dauern etwas länger.",
     "toggleLabel": "Scanfotos in voller Auflösung speichern"
   },
   "draft": {
@@ -104,14 +104,14 @@
   },
   "correctionConfirmation": {
     "heading": "Korrekturbestätigung",
-    "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
+    "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, um Versehen zu vermeiden.",
     "toggleLabel": "Vor dem Korrigieren einer Karte nachfragen"
   },
   "correctionAutoClose": {
     "heading": "Hinweis nach Kartenkorrektur",
     "promptToggleLabel": "Fragen, ob korrigierte Karten umgelegt werden",
-    "promptToggleDescription": "Schalte das aus, wenn korrigierte Karten dort bleiben, wo sie einsortiert wurden. Die Karte behält ihr aktuelles Fach und es erscheint kein Hinweis.",
-    "description": "Nach dem Korrigieren oder Zuordnen einer Karte zeigt ein Hinweis, in welchem Fach sie liegt und in welches sie gehört. Mit automatischem Schließen gilt die Karte nach Ablauf der Zeit als umgelegt, ohne Klick.",
+    "promptToggleDescription": "Schalte das aus, wenn korrigierte Karten in dem Fach bleiben, in das sie sortiert wurden.",
+    "description": "Zeigt, wohin eine korrigierte Karte gehört. Automatisches Schließen wertet sie nach Ablauf der Zeit als umgelegt.",
     "toggleLabel": "Automatisch schließen und als umgelegt markieren",
     "secondsLabel": "Schließen nach",
     "seconds_one": "{{count}} Sekunde",
@@ -119,47 +119,47 @@
   },
   "secondAttempt": {
     "heading": "Unsichere Scans",
-    "description": "Mit einem automatischen Sortierer wird angehalten, bevor eine Karte mit unsicherem Scan sortiert wird. Die Karte bleibt in Modul 1, sodass du sie gerade rücken und erneut versuchen oder trotzdem sortieren kannst.",
+    "description": "Automatische Sortierer halten vor dem Sortieren unsicherer Scans an. Du kannst es erneut versuchen oder trotzdem sortieren.",
     "unidentifiedLabel": "Bei nicht erkannten Karten pausieren",
     "ambiguousLabel": "Bei unsicheren Treffern pausieren"
   },
   "deployPause": {
     "heading": "Updates",
-    "description": "Während Mault aktualisiert wird, werden scannende Sortierer pausiert und ein Hinweis erklärt den Grund, damit keine Karten verloren gehen, falls ein Speichern während des Updates fehlschlägt. Über den Hinweis kannst du sofort fortfahren.",
+    "description": "Pausiert das Scannen, während Mault aktualisiert wird, damit keine Karten verloren gehen. Du kannst sofort fortfahren.",
     "toggleLabel": "Scannen während Updates pausieren"
   },
   "leaderboard": {
     "heading": "Bestenliste",
-    "description": "Jede Organisation wird in der Bestenliste unter Statistiken und im Discord-Bot nach der Anzahl gescannter Karten gereiht. Organisationen ohne Zustimmung erscheinen anonym.",
+    "description": "Reiht Organisationen nach gescannten Karten, in Statistiken und Discord. Ohne Zustimmung erscheint deine anonym.",
     "toggleLabel": "Den Namen meiner Organisation in der Bestenliste zeigen"
   },
   "scanImageWatermark": {
     "heading": "Downloads von Scanfotos",
-    "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+    "description": "Fügt heruntergeladenen Scanfotos einen Mault-Streifen hinzu, auch über geteilte Links und Shopseiten.",
     "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
   },
   "sectionIntros": {
-    "general": "Deine Sprache, Akzentfarbe und Scanner-Anordnung und ob der Name deiner Organisation in der Bestenliste erscheint.",
+    "general": "Deine Sprache, Akzentfarbe, Scanner-Anordnung und Sichtbarkeit in der Bestenliste.",
     "organization": "Benenne deine Organisation um, lade Leute ein und lege fest, was jedes Mitglied darf.",
     "billing": "Sieh dir deinen Tarif und deine Nutzung an und verwalte oder upgrade dein Abo.",
-    "scanning": "Lege fest, wie Karten erkannt werden, drucke Steuerkarten und bestimme, was passiert, wenn ein Scan korrigiert werden muss.",
-    "pricing": "Wähle, woher Kartenpreise kommen, wie viel jeder Zustand wert ist und wie du Karten im Verkauf und Ankauf bepreist.",
-    "sounds": "Spiele einen Sound ab, wenn eine gescannte Karte eine Regel erfüllt, zum Beispiel bei wertvollen Karten.",
-    "notifications": "Lege fest, welche Scans, Warnungen und Kundenupdates wohin gesendet werden. Verknüpfe deinen Discord-Server, um sie dort zu posten.",
-    "integrations": "Erstelle API-Schlüssel und Webhooks, damit dein Shop oder andere Tools sehen, wo deine Karten lagern.",
+    "scanning": "Lege fest, wie Karten erkannt und korrigiert werden, und drucke Steuerkarten.",
+    "pricing": "Wähle Preisquelle, Zustandswerte sowie Verkaufs- und Ankaufspreise.",
+    "sounds": "Spiele einen Sound ab, wenn eine gescannte Karte eine Regel erfüllt.",
+    "notifications": "Lege fest, welche Scans, Warnungen und Kundenupdates wohin gesendet werden.",
+    "integrations": "Erstelle API-Schlüssel und Webhooks, um deinen Shop oder andere Tools anzubinden.",
     "business": "Lege fest, was Mitglieder sehen und tun dürfen.",
-    "raspberry-pis": "Verbinde einen Raspberry-Pi-Sortierer mit dieser Organisation und starte oder stoppe seine Scans von hier aus.",
+    "raspberry-pis": "Verbinde einen Raspberry-Pi-Sortierer und steuere seine Scans von hier aus.",
     "profile": "Deine öffentliche Seite unter mault.xyz/@handle mit deinen Links, Shop-Katalogen und Lieblingskarten.",
-    "soundsAndLights": "Spiele einen Sound ab oder lass den Sortierer leuchten, wenn eine gescannte Karte einer Regel entspricht oder beim Scannen etwas passiert.",
+    "soundsAndLights": "Sound oder Licht am Sortierer bei passenden Karten und Scan-Ereignissen.",
     "looking-for": "Karten, die du suchst. Besucher sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen.",
-    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet.",
+    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, und halte den Bestand abgeglichen.",
     "preferences": "Deine Akzentfarbe, das Scanner-Layout und die Sprache.",
     "organizationRegrouped": "Benenne deine Organisation um, lege fest, was sie außerhalb der App teilt, und lösche sie.",
-    "members": "Sieh, wer in deiner Organisation ist, lade Leute ein und lege fest, was jedes Mitglied darf.",
-    "public-page": "Deine öffentliche Profilseite, die Karten, die du suchst, deine Domains und dein Shopfoto sowie Gäste, die du blockiert hast.",
-    "scanningRegrouped": "Lege fest, wie Karten erkannt und fotografiert werden, wie Foils geprüft werden und was passiert, wenn ein Scan korrigiert werden muss.",
+    "members": "Lade Leute ein und lege fest, was jedes Mitglied darf.",
+    "public-page": "Dein öffentliches Profil, gesuchte Karten, Domains, Shopfoto und blockierte Gäste.",
+    "scanningRegrouped": "Lege fest, wie Karten erkannt, fotografiert, auf Foil geprüft und korrigiert werden.",
     "sorter": "Die Beleuchtung und Steuerkarten deines Sortierers, Pausen für App-Updates und verknüpfte Raspberry Pis.",
-    "exports": "Stelle eigene CSV-Exportvorlagen zusammen: wähle Spalten, Reihenfolge und Überschriften und nutze die Vorlage dann in jedem Exportmenü."
+    "exports": "Stelle eigene CSV-Exportvorlagen für jedes Exportmenü zusammen."
   },
   "invites": {
     "heading": "Einladungen"
@@ -169,16 +169,16 @@
   },
   "controlCards": {
     "heading": "Steuerkarten",
-    "description": "Drucke QR-Karten, die Sammlung, Regelvorlage, Foil-Art, Set, Zustand oder Scan-Optionen wechseln, sobald der Sortierer sie liest. Lass eine Karte während des Laufs durchlaufen, und sie landet dort, wo nicht erkannte Karten landen.",
+    "description": "Drucke QR-Karten, die Sammlung, Regelvorlage oder Scan-Optionen während des Laufs wechseln.",
     "action": "Steuerkarten erstellen"
   },
   "raspberryPis": {
     "heading": "Verbundene Raspberry Pis",
-    "description": "Ein verbundener Pi speichert die gescannten Karten in dieser Organisation. Starte seine Scans unter Sortieren auf einem Computer.",
+    "description": "Verbundene Pis speichern Karten in dieser Organisation. Starte Scans unter Sortieren auf einem Computer.",
     "link": "Raspberry Pi verbinden",
     "linkWithCode": "Mit Code verknüpfen",
     "linkTitle": "Raspberry Pi verbinden",
-    "linkDescription": "Schalte den Pi ein und richte ihn mit Mault ein. Er zeigt einen Code mit 8 Zeichen an: Gib ihn hier ein.",
+    "linkDescription": "Richte den Pi mit Mault ein und gib dann den angezeigten Code mit 8 Zeichen ein.",
     "codeLabel": "Code vom Pi",
     "codePlaceholder": "ABCD-2345",
     "codeDescription": "Öffne http://mault.local im Netzwerk des Pi, um den Code erneut zu sehen.",
@@ -194,7 +194,7 @@
     "lastSeen": "zuletzt gesehen am {{date}}",
     "remove": "Entfernen",
     "removeConfirmTitle": "{{name}} entfernen?",
-    "removeConfirmDescription": "Der Pi scannt nicht mehr für diese Organisation und braucht einen neuen Code, um sich wieder zu verbinden. Bereits gespeicherte Karten bleiben erhalten.",
+    "removeConfirmDescription": "Er scannt hier nicht mehr und braucht zum Verbinden einen neuen Code. Gespeicherte Karten bleiben.",
     "removed": "Raspberry Pi entfernt",
     "removeFailed": "Der Raspberry Pi konnte nicht entfernt werden.",
     "offlineHint": "Prüfe, ob der Pi eingeschaltet und mit dem Internet verbunden ist.",
@@ -233,14 +233,14 @@
     "setup": {
       "open": "Raspberry Pi einrichten",
       "title": "Raspberry Pi einrichten",
-      "description": "Mault erstellt eine Einrichtungsdatei für die SD-Karte des Pi. Der Pi verbindet sich mit deinem WLAN und verknüpft sich selbst mit dieser Organisation, ganz ohne Code.",
+      "description": "Erstelle eine SD-Karten-Datei, die den Pi mit WLAN und dieser Organisation verbindet.",
       "emptyDescription": "Richte hier einen ein: Mault erstellt eine Einrichtungsdatei und der Pi verknüpft sich selbst.",
       "wifiNameLabel": "WLAN-Netzwerk",
       "wifiNameDescription": "Lass das Feld leer, wenn der Pi ein Ethernet-Kabel nutzt.",
       "wifiPasswordLabel": "WLAN-Passwort",
       "wifiPasswordDescription": "Landet nur in der Einrichtungsdatei auf diesem Gerät, nie bei Mault.",
       "wifiCountryLabel": "Land",
-      "wifiCountryDescription": "Zweistelliger Code des Landes, in dem der Pi steht, zum Beispiel DE, AT, CH oder US.",
+      "wifiCountryDescription": "Zweistelliger Code des Landes, in dem der Pi steht, etwa DE.",
       "create": "Einrichtungsdatei erstellen",
       "createFailed": "Der Einrichtungscode konnte nicht erstellt werden.",
       "stepImage": "Lade das Mault-SD-Karten-Image herunter und schreibe es mit dem Raspberry Pi Imager auf eine microSD-Karte (16 GB oder größer). Überspringe die Anpassungsseite des Imagers.",
@@ -265,7 +265,7 @@
   },
   "timing": {
     "heading": "Scan-Zeitdiagnose",
-    "description": "Scan-Schritte vorübergehend aufzeichnen, um langsame Scans zu untersuchen. Standardmäßig aus. Änderungen werden sofort für diese Organisation gespeichert. Browser-Scanner übernehmen sie beim erneuten Öffnen oder Fokussieren.",
+    "description": "Scan-Schritte vorübergehend aufzeichnen, um langsame Scans zu untersuchen. Änderungen werden sofort für diese Organisation gespeichert.",
     "retention": "Die neuesten {{count}} Einträge bleiben im Serverspeicher. Bei einem Serverneustart oder beim Leeren des Diagnose-Caches werden die Aufzeichnung deaktiviert und die Berichte gelöscht.",
     "reportTitle": "Scan-Zeitbericht",
     "reportDescription": "Eine Sitzung auswählen, um die Zeiten der Schritte und einzelner Karten zu vergleichen.",
@@ -383,8 +383,8 @@
     "neverRan": "Noch nicht gelaufen",
     "syncStock": "Bestand abgleichen",
     "syncStockDescriptions": {
-      "automatic": "Wenn ein auf {{marketplace}} eingestelltes Exemplar anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht wird, senkt Mault seine Menge auf {{marketplace}}.",
-      "checklist": "Wenn ein auf {{marketplace}} eingestelltes Exemplar anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht wird, setzt Mault es auf eine Checkliste der Exemplare, die von {{marketplace}} genommen werden müssen. Die Chrome-Erweiterung zeigt dieselbe Liste."
+      "automatic": "Senkt die Menge auf {{marketplace}}, wenn ein auf {{marketplace}} eingestelltes Exemplar anderswo verkauft, zurückgelegt oder gelöscht wird.",
+      "checklist": "Listet auf {{marketplace}} eingestellte Exemplare auf, die von {{marketplace}} genommen werden müssen, weil sie anderswo verkauft, zurückgelegt oder gelöscht wurden."
     },
     "pending_one": "{{count}} Exemplar wartet darauf, von {{marketplace}} genommen zu werden.",
     "pending_other": "{{count}} Exemplare warten darauf, von {{marketplace}} genommen zu werden.",
@@ -438,7 +438,7 @@
   "csvExports": {
     "list": {
       "heading": "Exportvorlagen",
-      "description": "Jede Vorlage gehört zu einem Spiel und erscheint in den Exportmenüs der Sammlungen und Lagerorte dieses Spiels, im Web und in der mobilen App.",
+      "description": "Jede Vorlage erscheint in den Exportmenüs ihres Spiels.",
       "add": "Neue Vorlage",
       "emptyTitle": "Noch keine Exportvorlagen",
       "emptyDescription": "Erstelle eine, um genau die Spalten zu exportieren, die deine Tabelle oder dein Shop braucht.",
@@ -456,13 +456,13 @@
     "dialog": {
       "addTitle": "Neue Exportvorlage",
       "editTitle": "Exportvorlage bearbeiten",
-      "description": "Wähle die Spalten der CSV-Datei in der Reihenfolge, in der sie erscheinen sollen. Lass eine Überschrift leer, um die angezeigte zu verwenden.",
+      "description": "Wähle die Spalten und ihre Reihenfolge. Leere Überschriften verwenden die angezeigte.",
       "name": "Name",
       "game": "Spiel",
       "gameLocked": "Das Spiel einer Vorlage lässt sich nicht ändern.",
       "marketplace": "Marktplatz",
       "marketplaceNone": "Keiner",
-      "marketplaceDescription": "Wenn du mit dieser Vorlage exportierst, wird dieser Marktplatz vorgeschlagen, um die Karten als eingestellt zu markieren.",
+      "marketplaceDescription": "Wird beim Export mit dieser Vorlage vorgeschlagen, um Karten als eingestellt zu markieren.",
       "columnsHeading": "Spalten",
       "columnsDescription": "Jede Zeile ist eine Spalte der Datei, von links nach rechts.",
       "headerFor": "Überschrift für {{column}}",

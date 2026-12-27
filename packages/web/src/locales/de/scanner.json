@@ -77,32 +77,32 @@
     "recentSorterUnplugged": "Stelle sicher, dass der Sortierer angeschlossen und eingeschaltet ist, und versuche es erneut.",
     "connectionLost": {
       "title": "Verbindung getrennt",
-      "description": "Der Sortierer hat die Verbindung unerwartet getrennt. Falls du über USB verbunden bist, stelle sicher, dass keine andere Anwendung (z. B. der serielle Monitor der Arduino IDE) den Port verwendet, und verbinde dich erneut."
+      "description": "Der Sortierer wurde getrennt. Schließe bei USB andere Anwendungen, die den Port verwenden, und verbinde dich erneut."
     },
     "testingDevice": "Gerät wird getestet…",
     "deviceReady": "Gerät bereit",
     "sensorBlocked": {
       "title": "Karte auf einem Sensor",
-      "description": "Der Sensor von Modul {{module}} erkennt eine Karte, daher wurde der Selbsttest nicht ausgeführt. Wirf die Karte ab oder entferne sie von Hand und markiere sie dann als behoben, um den Test erneut zu starten.",
+      "description": "In Modul {{module}} liegt eine Karte, daher lief der Selbsttest nicht. Entferne sie und markiere sie dann als behoben.",
       "dropped": "Karten abgeworfen. Markiere den Fehler als behoben, um den Selbsttest erneut zu starten.",
       "stillBlocked": "Modul {{module}} erkennt noch eine Karte. Entferne sie und markiere den Fehler dann als behoben.",
       "noResponse": "Der Sortierer hat nicht reagiert. Verbinde ihn erneut und versuche es noch einmal."
     },
     "emergencyStopped": {
       "title": "Sortierer im Notstopp",
-      "description": "Der Sortierer ist noch durch einen Notstopp gesperrt, daher wurde der Selbsttest nicht ausgeführt. Entferne alle Karten, die noch darin liegen, und setze den Sortierer dann zurück.",
+      "description": "Der Selbsttest wurde nicht ausgeführt. Entferne alle Karten aus dem Sortierer und setze ihn dann zurück.",
       "reset": "Sortierer zurücksetzen",
       "resetFailedTitle": "Sortierer konnte nicht zurückgesetzt werden",
       "resetFailedDescription": "Der Sortierer hat das Zurücksetzen nicht bestätigt. Prüfe, ob er eingeschaltet ist, und versuche es erneut."
     },
     "deviceTestFailed": {
       "title": "Gerätetest fehlgeschlagen",
-      "description": "Verbunden, aber keine Antwort erhalten. Prüfe Stromversorgung und Firmware auf der Seite Verbindung und verbinde dich dann neu.",
+      "description": "Keine Antwort vom Sortierer. Prüfe Stromversorgung und Firmware auf der Seite Verbindung und verbinde dich neu.",
       "openSetup": "Firmware prüfen"
     },
     "servoDriverMissing": {
       "title": "Servotreiber nicht erkannt",
-      "description": "Der Sortierer ist verbunden, aber die PCA9685-Servotreiberplatine antwortet nicht. Prüfe die SDA/SCL- und VCC/GND-Leitungen zwischen Controller und Treiberplatine und verbinde dich dann erneut."
+      "description": "Die PCA9685-Platine antwortet nicht. Prüfe ihre SDA/SCL- und VCC/GND-Leitungen und verbinde dich erneut."
     },
     "dropCard": "Karte abwerfen",
     "copyCommunication": "Kommunikation kopieren",
@@ -122,7 +122,7 @@
       "browserButton": "Jetzt aktualisieren",
       "manualButton": "Update holen",
       "dialogTitle": "Firmware aktualisieren",
-      "dialogDescription": "Spielt die neueste Firmware über diesen Browser-Tab auf deinen verbundenen ESP32. Trenne das Gerät nicht und schließe diesen Tab nicht, während der Vorgang läuft.",
+      "dialogDescription": "Installiert die neueste Firmware auf deinem ESP32. Trenne ihn währenddessen nicht und schließe diesen Tab nicht.",
       "startButton": "Update starten",
       "flashing": "Wird installiert, Gerät nicht trennen…",
       "success": "Firmware wurde installiert. Zieh das USB-Kabel des ESP32 ab und steck es wieder ein, um die neue Firmware zu starten.",
@@ -138,7 +138,7 @@
     },
     "unidentifiedBoard": {
       "title": "Ältere Firmware erkannt",
-      "description": "Die Firmware dieses Sortierers meldet keine Seriennummer. Daher wird die Kalibrierung des aktuellen Geräts ({{name}}) verwendet. Aktualisiere die Firmware, damit jeder Sortierer seine eigene Kalibrierung behält.",
+      "description": "Dieser Sortierer nutzt die Kalibrierung von {{name}}. Aktualisiere die Firmware, damit jeder Sortierer seine eigene behält.",
       "descriptionNoDevice": "Die Firmware dieses Sortierers meldet keine Seriennummer. Daher wird die Kalibrierung des aktuellen Geräts verwendet. Aktualisiere die Firmware, damit jeder Sortierer seine eigene Kalibrierung behält."
     },
     "flash": {
@@ -152,7 +152,7 @@
       },
       "newBoard": {
         "dialogTitle": "Neue Platine flashen",
-        "dialogDescription": "Installiert die Sortierer-Firmware direkt aus diesem Browser auf einem ESP32-S3. Funktioniert mit leeren Platinen und Platinen mit anderer Firmware.",
+        "dialogDescription": "Installiert die Sortierer-Firmware aus diesem Browser auf jedem ESP32-S3, ob leer oder nicht.",
         "hintPort": "Schließe die Platine über ihren linken USB-C-Anschluss an (mit USB beschriftet, nicht UART oder COM) und wähle sie in der Port-Abfrage des Browsers aus.",
         "hintBootMode": "Wenn das Flashen nicht startet, halte BOOT gedrückt, tippe RESET, lass BOOT los und versuche es erneut.",
         "startButton": "Platine wählen und flashen",
@@ -169,12 +169,12 @@
     },
     "pushBlocked": {
       "title": "Schieber blockiert",
-      "description": "Auf der Plattform von Modul {{module}} liegt eine Karte. Senke zuerst das seitliche Paddel, bevor du den Schieber bewegst."
+      "description": "In Modul {{module}} liegt eine Karte. Senke das seitliche Paddel, bevor du den Schieber bewegst."
     },
     "deviceReadyNoTest": "Gerät bereit (Selbsttest übersprungen)",
     "unexpectedReset": {
       "title": "Sortierer neu gestartet",
-      "description": "Der Sortierer hat sich selbst neu gestartet: {{reason}} Eine Karte in Bewegung wurde nicht einsortiert, prüfe also die Module, bevor du fortfährst. Der Selbsttest wird übersprungen, damit noch enthaltene Karten nicht bewegt werden."
+      "description": "Der Sortierer hat neu gestartet: {{reason}} Eine Karte in Bewegung wurde nicht einsortiert, prüfe vor dem Fortfahren die Module."
     },
     "abnormalBoot": {
       "title": "Sortierer vor dem Verbinden neu gestartet",
@@ -182,7 +182,7 @@
     },
     "heartbeatLost": {
       "title": "Sortierer antwortet nicht mehr",
-      "description": "Er hat zwei Statusabfragen hintereinander nicht beantwortet und wurde getrennt. Prüfe Stromversorgung und Kabel und verbinde ihn erneut."
+      "description": "Er wurde getrennt. Prüfe Stromversorgung und Kabel und verbinde ihn erneut."
     },
     "resetReasons": {
       "power_on": "der Strom war weg oder er wurde eingesteckt.",
@@ -240,11 +240,11 @@
     },
     "sorterNotReady": {
       "title": "Sortierer ist nicht bereit",
-      "description": "Die Karte wurde nicht gespeichert. Warte, bis der Sortierer seinen Selbsttest beendet hat, und setze dann fort, um sie erneut zu scannen."
+      "description": "Die Karte wurde nicht gespeichert. Warte auf das Ende des Selbsttests und setze fort, um sie erneut zu scannen."
     },
     "cardMissingBeforeRoute": {
       "title": "Karte fehlt vor dem Sortieren",
-      "description": "Modul 1 erkennt die gescannte Karte nicht mehr, daher wurde nichts an Fach {{binNumber}} gesendet. Prüfe Modul 1 und setze dann fort."
+      "description": "Die Karte ist nicht mehr in Modul 1, daher ging nichts an Fach {{binNumber}}. Prüfe Modul 1 und setze fort."
     },
     "sorterError": {
       "title": "Sortiererfehler"
@@ -255,11 +255,11 @@
     },
     "saveFailed": {
       "title": "Karte nicht gespeichert",
-      "description": "{{name}} wurde einsortiert, aber der Server hat das Speichern abgelehnt. Das Scannen ist pausiert. Nimm die Karte wieder heraus und scanne sie erneut."
+      "description": "{{name}} wurde einsortiert, aber nicht gespeichert. Das Scannen ist pausiert. Nimm die Karte heraus und scanne sie erneut."
     },
     "saveFailedUnmatched": {
       "title": "Nicht erkannte Karte nicht gespeichert",
-      "description": "Eine Karte ist ins Auffangfach gegangen, aber der Server hat das Speichern abgelehnt. Das Scannen ist pausiert. Nimm die Karte wieder heraus und scanne sie erneut."
+      "description": "Eine Karte im Auffangfach wurde nicht gespeichert. Das Scannen ist pausiert. Nimm die Karte heraus und scanne sie erneut."
     },
     "pickListComplete": {
       "title": "Pickliste vollständig",
@@ -324,11 +324,11 @@
     "lastSearchImageAlt": "Letztes Suchbild",
     "pausedAfterUnmatchedScans": {
       "title": "Zwei Karten nacheinander ohne Treffer",
-      "description": "Das Scannen ist pausiert. Prüfe, ob die Karten gerade unter der Kamera liegen, das Licht und das Spiel der Sammlung, und drücke dann Fortsetzen."
+      "description": "Das Scannen ist pausiert. Prüfe Kartenlage, Licht und das Spiel der Sammlung und drücke dann Fortsetzen."
     },
     "pausedTabHidden": {
       "title": "Scannen pausiert",
-      "description": "Der Scanner-Tab wurde ausgeblendet, daher wurden Scannen und automatisches Zuführen pausiert. Die Kameravorschau friert ein, solange der Tab nicht sichtbar ist. Drücke Fortsetzen, um weiterzumachen.",
+      "description": "Das Scannen stoppt, solange der Scanner-Tab ausgeblendet ist. Drücke Fortsetzen, um weiterzumachen.",
       "desktopAppHint": "Die MAULT Desktop-App scannt weiter, während ihr Fenster im Hintergrund ist.",
       "desktopAppLink": "Desktop-App herunterladen"
     },
@@ -396,7 +396,7 @@
     "setCount_other": "{{count}} Sets",
     "setSearchPlaceholder": "Sets suchen",
     "noSets": "Keine Sets gefunden",
-    "setHint": "Gescannte Karten verwenden ihren Druck aus einem dieser Sets, wenn es einen gibt. Wähle so viele wie nötig.",
+    "setHint": "Gescannte Karten verwenden ihren Druck aus diesen Sets, wenn es einen gibt.",
     "start": "Scan starten",
     "sessionSummary_one": "{{count}} Karte gescannt · {{time}}",
     "sessionSummary_other": "{{count}} Karten gescannt · {{time}}",
@@ -466,7 +466,7 @@
     "cameraSettings": "Kameraeinstellungen"
   },
   "phoneCamera": {
-    "scanDescription": "Scanne diesen QR-Code mit deinem Telefon oder öffne den Link, damit es als Kamera dieses Scanners verwendet werden kann.",
+    "scanDescription": "Scanne diesen QR-Code oder öffne den Link, um dein Telefon als Kamera dieses Scanners zu nutzen.",
     "connectedDescription": "Dein Telefon ist bereit: Es macht ein Foto, sobald dieser Scanner eines braucht.",
     "qrAlt": "QR-Code zum Koppeln einer Telefonkamera",
     "statusWaiting": "Warte auf Telefon…",
@@ -481,7 +481,7 @@
     "cameraFallbackLabel": "Kamera {{number}}",
     "disconnected": "Vom Sortierer getrennt.",
     "sessionEndedTitle": "Sitzung beendet",
-    "sessionEndedDescription": "Der Scanner hat diese Kamera getrennt. Du kannst die Kamera ausschalten oder einen neuen QR-Code scannen, um dich wieder zu verbinden."
+    "sessionEndedDescription": "Der Scanner hat diese Kamera getrennt. Scanne einen neuen QR-Code, um dich wieder zu verbinden."
   },
   "scanMark": {
     "label": "Zuletzt gescannte Karte",
@@ -557,12 +557,12 @@
       "card_back": "Verdeckt"
     },
     "reasonHints": {
-      "too_far": "Die nächste Karte lag außerhalb der Trefferdistanz. Steht die richtige Karte unten, ist das Limit eventuell zu streng. Sonst ist die Karte vielleicht nicht synchronisiert oder das Foto schlecht.",
+      "too_far": "Keine Karte war nah genug. Steht die richtige unten, ist das Limit eventuell zu streng.",
       "ambiguous": "Zwei verschiedene Karten lagen fast gleich nah, daher wurde keine gewählt.",
-      "empty_index": "Für dieses Spiel und diese Sprache sind noch keine Karten synchronisiert. Starte eine Synchronisierung im Admin-Bereich.",
-      "no_consensus": "Die Scanversuche erkannten unterschiedliche Karten, daher wurde die nötige Anzahl gleicher Ergebnisse nicht erreicht. Prüfe Licht, Schärfe und Kartenbewegung.",
+      "empty_index": "Für dieses Spiel und diese Sprache sind keine Karten synchronisiert. Starte eine Synchronisierung im Admin-Bereich.",
+      "no_consensus": "Die Scanversuche erkannten unterschiedliche Karten. Prüfe Licht, Schärfe und Kartenbewegung.",
       "lookup_failed": "Eine Karte wurde erkannt, aber ihre Details konnten nicht geladen werden.",
-      "card_back": "Der Scan sah aus wie die Kartenrückseite dieses Spiels, daher wurde die Suche früh beendet. Dreh die Karte um und scanne sie erneut."
+      "card_back": "Der Scan sah aus wie eine Kartenrückseite. Dreh die Karte um und scanne sie erneut."
     },
     "candidates": "Nächste Karten (Trefferlimit {{threshold}})",
     "runnerUp": "Zu nah an {{name}} mit {{distance}}",
@@ -588,12 +588,12 @@
     "removeAll": "Alle entfernen",
     "removeAllTitle_one": "{{count}} nicht erkannte Karte entfernen?",
     "removeAllTitle_other": "Alle {{count}} nicht erkannten Karten entfernen?",
-    "removeAllDescription": "Für Fehlscans gedacht. Die Fotos werden gelöscht und die Karten verlassen die Prüfliste. Der Sammlung wird nichts hinzugefügt.",
+    "removeAllDescription": "Für Fehlscans. Löscht die Fotos und fügt der Sammlung nichts hinzu.",
     "removedAll_one": "{{count}} nicht erkannte Karte entfernt.",
     "removedAll_other": "{{count}} nicht erkannte Karten entfernt.",
     "removeAllFailed": "Die nicht erkannten Karten konnten nicht entfernt werden. Versuche es erneut.",
     "gridTitle": "Nicht erkannte Karten",
-    "gridDescription": "Alle nicht erkannten Scans, die neuesten zuerst. Öffne einen, um zu sehen, warum er nicht erkannt wurde, und korrigiere ihn.",
+    "gridDescription": "Öffne einen Scan, um zu sehen, warum er nicht erkannt wurde, und korrigiere ihn.",
     "gridNearest": "Am nächsten: {{name}}",
     "showingRecent": "Neueste {{count}}",
     "viewAll_one": "Nicht erkannte Karte ansehen",
@@ -602,7 +602,7 @@
     "previous": "Vorherige Karte",
     "next": "Nächste Karte",
     "skip": "Überspringen",
-    "reviewIdentifyHint": "Suche die Karte auf diesem Foto und wähle sie aus, um sie zur Sammlung hinzuzufügen.",
+    "reviewIdentifyHint": "Suche diese Karte und wähle sie aus, um sie zur Sammlung hinzuzufügen.",
     "reviewReadOnlyHint": "Du kannst diese Karten ansehen, aber nicht bestimmen.",
     "reviewDone": "Alles erledigt",
     "reviewDoneDescription": "Es gibt keine weiteren nicht erkannten Karten.",
@@ -621,7 +621,7 @@
       "progress_other": "{{checked}} von {{total}} geprüft, {{count}} Treffer",
       "confirmTitle_one": "{{count}} nicht erkannte Karte mit höherer Genauigkeit erneut prüfen?",
       "confirmTitle_other": "{{count}} nicht erkannte Karten mit höherer Genauigkeit erneut prüfen?",
-      "confirmDescription": "Mault liest Name, Set und Nummer auf jedem gespeicherten Scan und prüft das Bild erneut. Erkannte Karten wandern in diese Sammlung und werden zur Überprüfung markiert. Jeder Treffer zählt zu den heutigen Scans, der Rest bleibt nicht erkannt.",
+      "confirmDescription": "Treffer wandern in diese Sammlung und werden zur Überprüfung markiert. Jeder zählt zu den heutigen Scans.",
       "confirm": "Karten erneut prüfen",
       "matched_one": "{{count}} Karte von {{checked}} erkannt. Sie ist zur Überprüfung markiert.",
       "matched_other": "{{count}} Karten von {{checked}} erkannt. Sie sind zur Überprüfung markiert.",
@@ -667,8 +667,8 @@
     "emptyAction": "Fach {{bin}} leeren",
     "emptyAll": "Alle leeren",
     "emptyAllTitle": "Alle Fächer leeren?",
-    "emptyAllDescription_one": "Alle Fächer als geleert markieren. Die {{count}} Karte in den Fächern bleibt in der Sammlung, zählt aber nicht mehr zum Füllstand.",
-    "emptyAllDescription_other": "Alle Fächer als geleert markieren. Die {{count}} Karten in den Fächern bleiben in der Sammlung, zählen aber nicht mehr zum Füllstand.",
+    "emptyAllDescription_one": "Markiert alle Fächer als geleert. Die {{count}} Karte in den Fächern bleibt in der Sammlung.",
+    "emptyAllDescription_other": "Markiert alle Fächer als geleert. Die {{count}} Karten in den Fächern bleiben in der Sammlung.",
     "emptyAllConfirm": "Alle Fächer leeren",
     "summaryFullest_one": "{{count}} Karte · am vollsten Fach {{bin}} mit {{percent}} %",
     "summaryFullest_other": "{{count}} Karten · am vollsten Fach {{bin}} mit {{percent}} %",
@@ -721,14 +721,14 @@
   },
   "repackCompleteDialog": {
     "title": "Alle Packs fertig",
-    "description_one": "Das Scannen ist pausiert. Nimm das Pack aus Fach {{bins}} und leere es, um die nächste Runde zu starten. Packs kommen an keinen Lagerort.",
-    "description_other": "Das Scannen ist pausiert. Nimm die Packs aus den Fächern {{bins}} und leere alle, um die nächste Runde zu starten. Packs kommen an keinen Lagerort.",
+    "description_one": "Nimm das Pack aus Fach {{bins}} und leere es, um die nächste Runde zu starten.",
+    "description_other": "Nimm die Packs aus den Fächern {{bins}} und leere alle, um die nächste Runde zu starten.",
     "notNow": "Nicht jetzt",
     "emptyAll": "Alle leeren und fortsetzen"
   },
   "binLimitDialog": {
     "title": "Fach {{number}} ist voll",
-    "description": "Fach {{number}} hat sein Limit von {{limit}} Karten erreicht, deshalb ist das Scannen pausiert. Nimm die Karten heraus, wähle bei Bedarf, wohin sie kommen, und mach dann weiter.",
+    "description": "Fach {{number}} hat sein Limit von {{limit}} Karten erreicht. Nimm sie heraus und mach dann weiter.",
     "notNow": "Nicht jetzt"
   },
   "feederEmpty": {
@@ -738,8 +738,8 @@
   "feederError": {
     "title": "Zuführerfehler"
   },
-  "feederCommandFailedDescription": "Der Einzugsbefehl konnte nicht gesendet werden. Prüfe Kabel oder WLAN-Verbindung des Sortierers und versuche es erneut.",
-  "feederTimeoutDescription": "Der Einzug hat nicht rechtzeitig geantwortet. Prüfe, ob der Kartenschacht klemmt, und versuche es erneut.",
+  "feederCommandFailedDescription": "Es konnte keine Karte eingezogen werden. Prüfe Kabel oder WLAN des Sortierers und versuche es erneut.",
+  "feederTimeoutDescription": "Der Einzug hat nicht geantwortet. Prüfe, ob der Kartenschacht klemmt, und versuche es erneut.",
   "feederUnexpectedResponseDescription": "Unerwartete Antwort vom Zuführer.",
   "totalCards": "Karten gesamt",
   "unique": "Einzigartig",
@@ -757,32 +757,32 @@
   "cameraAccessError": "Kamera konnte nicht aufgerufen werden. Bitte überprüfe dein Gerät.",
   "staleDeviceDialog": {
     "title": "Kalibrierung ist über 30 Tage alt",
-    "description": "Die Kalibrierung dieses Sortierers wurde seit über 30 Tagen nicht geändert. Führe den Selbsttest so aus oder prüfe zuerst die Kalibrierung. Danach wirst du 30 Tage lang nicht mehr gefragt.",
+    "description": "Führe den Selbsttest jetzt aus oder prüfe zuerst die Kalibrierung. Du wirst 30 Tage lang nicht mehr gefragt.",
     "runTest": "Test trotzdem ausführen",
     "calibrateFirst": "Zuerst kalibrieren"
   },
   "cameraFocus": {
     "label": "Fokus",
     "auto": "Auto",
-    "autoOnHelp": "Auto stellt ständig neu scharf, daher kann ein Bild unscharf sein, während die Linse sucht. Im Sortierer liegt die Karte immer im selben Abstand: Schalte Auto aus und schiebe den Regler, bis der Kartentext scharf ist. Lass Auto nur an, wenn du Karten in wechselndem Abstand in der Hand hältst.",
-    "autoOffHelp": "Der manuelle Fokus bleibt, wo du ihn einstellst. Das ist für einen Sortierer am besten, weil jede Karte im selben Abstand liegt. Schiebe den Regler, bis der Kartentext scharf ist. Schalte Auto ein, wenn du Karten in der Hand hältst."
+    "autoOnHelp": "Schalte Auto beim Sortierer aus und schiebe den Regler, bis der Kartentext scharf ist.",
+    "autoOffHelp": "Schiebe den Regler, bis der Kartentext scharf ist. Schalte Auto ein, wenn du Karten in der Hand hältst."
   },
   "cameraZoom": {
     "label": "Zoom",
-    "description": "Zoome hinein, bis die Karte den Großteil des Scanbereichs füllt. Mehr Pixel auf der Karte ergeben eine bessere Übereinstimmung; lass einen kleinen Rand, damit die Kanten sichtbar bleiben."
+    "description": "Zoome hinein, bis die Karte den Scanbereich fast füllt und ihre Kanten noch sichtbar sind."
   },
   "cameraImageControls": {
     "exposure": {
       "label": "Belichtung",
       "value": "{{value}} ms",
-      "autoOnHelp": "Auto ändert die Belichtung, sobald sich das Licht ändert, daher kann dieselbe Karte von Scan zu Scan heller oder dunkler aussehen. Schalte Auto aus, um die aktuelle Belichtung festzuhalten.",
-      "autoOffHelp": "Die Belichtung ist auf {{value}} festgelegt. Schiebe den Regler, bis die Karte hell ist, ohne dass helle Bereiche ausbrennen. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+      "autoOnHelp": "Mit Auto kann dieselbe Karte heller oder dunkler aussehen. Schalte es aus, um die Belichtung festzuhalten.",
+      "autoOffHelp": "Auf {{value}} festgelegt. Schiebe den Regler, bis die Karte hell ist, ohne dass helle Bereiche ausbrennen."
     },
     "whiteBalance": {
       "label": "Weißabgleich",
       "value": "{{value}} K",
-      "autoOnHelp": "Auto passt die Farben an das an, was gerade im Bild ist, daher können sich die Farben einer Karte zwischen Scans ändern. Schalte Auto aus, um den aktuellen Weißabgleich festzuhalten.",
-      "autoOffHelp": "Der Weißabgleich ist auf {{value}} festgelegt. Schiebe den Regler, bis ein weißer Kartenrand weiß aussieht. Schalte Auto ein, wenn sich das Licht am Scanner ändert."
+      "autoOnHelp": "Mit Auto können sich die Farben einer Karte zwischen Scans ändern. Schalte es aus, um den Weißabgleich festzuhalten.",
+      "autoOffHelp": "Auf {{value}} festgelegt. Schiebe den Regler, bis ein weißer Kartenrand weiß aussieht."
     }
   },
   "stations": {
@@ -794,7 +794,7 @@
     "overview": {
       "open": "Alle Sortierer",
       "title": "Alle Sortierer",
-      "description": "Jeder Sortierer dieser Organisation mit der zuletzt gescannten Karte, dazu die Live-Kamera jedes verbundenen. Klicke auf einen verbundenen Sortierer, um ihn im Scanner zu öffnen.",
+      "description": "Sieh die letzte Karte und Live-Kamera jedes Sortierers. Klicke auf einen verbundenen, um ihn zu öffnen.",
       "openStation": "Zu {{name}} wechseln",
       "offline": "Nicht verbunden",
       "noCamera": "Keine Kamera",
@@ -836,13 +836,13 @@
       "renameFailed": "Der Sortierer konnte nicht umbenannt werden",
       "renameDialog": {
         "title": "Sortierer umbenennen",
-        "description": "Der Name erscheint in den Sortierer-Tabs, auf dieser Seite und in Bluetooth-Gerätelisten, sobald der Sortierer mit Firmware 2.14.0 oder neuer verbunden ist.",
+        "description": "Erscheint in Mault und mit Firmware 2.14.0 oder neuer auch in Bluetooth-Listen.",
         "nameLabel": "Name",
         "submit": "Speichern"
       },
       "deleteConfirm": {
         "title": "{{name}} löschen?",
-        "description": "Dadurch werden der Sortierer und alles, was für ihn gespeichert ist, entfernt: Kalibrierung, Fachzuordnungen, Fachhöhen, Feeder-Einstellungen und deren Änderungsverlauf. Gescannte Karten und Sammlungen bleiben erhalten. Wenn du ihn wieder anschließt, erscheint er als neuer, nicht kalibrierter Sortierer."
+        "description": "Löscht den Sortierer mit Kalibrierung, Einstellungen und Änderungsverlauf. Gescannte Karten und Sammlungen bleiben erhalten."
       },
       "start": "Starten",
       "pauseAll": "Alle pausieren",
@@ -869,7 +869,7 @@
     },
     "cpuInferenceLimitReached": {
       "title": "WASM betreibt jeweils einen Sortierer",
-      "description": "Die Kartenerkennung auf der CPU (WASM) reicht für einen Sortierer. Stelle das KI-Erkennungs-Backend auf der Kalibrierungsseite Kamera auf WebGPU um, damit mehrere Sortierer gleichzeitig laufen."
+      "description": "Für mehrere Sortierer stelle das KI-Erkennungs-Backend auf der Kalibrierungsseite Kamera auf WebGPU um."
     },
     "hardCapReached": {
       "title": "Höchstens {{max}} Sortierer gleichzeitig",
@@ -877,7 +877,7 @@
     },
     "limitReached": {
       "title": "Das Sortiererlimit deines Tarifs ist erreicht",
-      "description": "Dein Tarif betreibt nur eine begrenzte Zahl von Sortierern gleichzeitig. Trenne einen anderen Sortierer oder upgrade deinen Tarif in den Einstellungen, um mehr gleichzeitig zu betreiben."
+      "description": "Trenne einen anderen Sortierer oder upgrade deinen Tarif in den Einstellungen, um mehr gleichzeitig zu betreiben."
     },
     "attention": {
       "needsAttention": "Braucht Hilfe",
@@ -954,11 +954,11 @@
   "watchPage": {
     "liveBadge": "Live",
     "invalidTitle": "Dieser Link funktioniert nicht",
-    "invalidDescription": "Er ist möglicherweise abgelaufen oder wurde widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen Link."
+    "invalidDescription": "Er ist möglicherweise abgelaufen oder widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen."
   },
   "unmatchedRateToast": {
     "title": "Viele Karten werden nicht erkannt",
-    "description": "Mehrere deiner letzten Scans haben keine Karte gefunden. Prüfe deine Kalibrierung: Scanbereich, Aufnahmeverzögerung und Erkennungseinstellungen dieses Sortierers.",
+    "description": "Prüfe Scanbereich, Aufnahmeverzögerung und Erkennungseinstellungen dieses Sortierers.",
     "descriptionWithOcr": "Mehrere deiner letzten Scans haben keine Karte gefunden. Prüfe deine Kalibrierung: Scanbereich, Aufnahmeverzögerung und Erkennungseinstellungen dieses Sortierers. Das Einschalten von OCR kann außerdem helfen, Karten über den aufgedruckten Text zu finden.",
     "calibration": "Kalibrierung",
     "turnOnOcr": "OCR einschalten",
@@ -966,7 +966,7 @@
   },
   "onnxRuntimeFailure": {
     "title": "Kartenerkennung im Browser funktioniert nicht mehr",
-    "description": "Die KI-Erkennung ist in diesem Tab abgestürzt. Scans werden vorerst auf dem Server abgeglichen, was langsamer ist und die Eckenerkennung auslässt. Lade die Seite neu, um das zu beheben.",
+    "description": "Scans werden vorerst auf dem Server abgeglichen, was langsamer ist. Lade die Seite neu, um das zu beheben.",
     "reload": "Neu laden"
   },
   "mobileMonitor": {
@@ -995,7 +995,7 @@
     "targetLabel": "Gehört in",
     "move": {
       "title": "{{name}} in Fach {{to}} legen",
-      "description": "Die Karte liegt jetzt in Fach {{from}}, gehört nach der Korrektur aber in Fach {{to}}. Leg sie um und bestätige es, damit die Fachzählung stimmt.",
+      "description": "Leg sie von Fach {{from}} in Fach {{to}} und bestätige, damit die Fachzählung stimmt.",
       "descriptionNoBin": "Nach der Korrektur gehört die Karte in Fach {{to}}. Leg sie dort hinein und bestätige es, damit die Fachzählung stimmt."
     },
     "staysIn": {
@@ -1026,14 +1026,14 @@
     },
     "added": {
       "title": "{{name}} in Fach {{to}} legen",
-      "description": "Laut deinen Sortierregeln gehört sie in Fach {{to}}. Lege sie dort hinein und bestätige, damit die Fachzählung stimmt.",
+      "description": "Laut deinen Sortierregeln gehört sie in Fach {{to}}. Leg sie hinein und bestätige, damit die Fachzählung stimmt.",
       "noBinDescription": "Keines deiner Fächer nimmt diese Karte auf, lege sie also beiseite."
     }
   },
   "deployPause": {
     "title": "Update läuft",
-    "description_one": "Mault wird gerade aktualisiert, deshalb wurde das Scannen pausiert, damit keine Karten verloren gehen. Du kannst jetzt fortfahren, aber Scans können fehlschlagen, bis das Update abgeschlossen ist.",
-    "description_other": "Mault wird gerade aktualisiert, deshalb wurde das Scannen auf {{count}} Sortierern pausiert, damit keine Karten verloren gehen. Du kannst jetzt fortfahren, aber Scans können fehlschlagen, bis das Update abgeschlossen ist.",
+    "description_one": "Pausiert, damit keine Karten verloren gehen. Wenn du jetzt fortfährst, können Scans fehlschlagen.",
+    "description_other": "Auf {{count}} Sortierern pausiert, damit keine Karten verloren gehen. Wenn du jetzt fortfährst, können Scans fehlschlagen.",
     "stayPaused": "Pausiert lassen",
     "resume_one": "Scannen fortsetzen",
     "resume_other": "Alle {{count}} fortsetzen"
@@ -1069,14 +1069,14 @@
     "saving": {
       "title_one": "{{count}} Scan wird gespeichert",
       "title_other": "{{count}} Scans werden gespeichert",
-      "description": "Der Server ist nicht erreichbar. Scans bleiben in diesem Browser gespeichert und werden automatisch erneut gesendet, auch nach einem Neuladen."
+      "description": "Der Server ist nicht erreichbar. Scans bleiben in diesem Browser gespeichert und werden automatisch erneut gesendet."
     },
     "saved": {
       "title": "Alle Scans gespeichert"
     },
     "rejected": {
       "title": "Ein wartender Scan konnte nicht gespeichert werden",
-      "description": "Der Server hat einen Scan abgelehnt, der noch gespeichert werden sollte. Prüfe die Sammlung auf die fehlende Karte."
+      "description": "Der Server hat ihn abgelehnt. Prüfe die Sammlung auf die fehlende Karte."
     }
   },
   "mobileScan": {
@@ -1150,9 +1150,9 @@
     "allowDuplicates": "Duplikate erlauben",
     "allowDuplicatesDescription": "Denselben Druck mehrfach speichern",
     "handScan": "Karten automatisch erkennen",
-    "handScanDescription": "Ohne Sortierer scannen. Halte eine Karte ruhig ins Bild, dann wird sie automatisch gescannt.",
+    "handScanDescription": "Ohne Sortierer. Halte eine Karte ruhig ins Bild, dann wird sie automatisch gescannt.",
     "handScanBins": "In Fächer sortieren",
-    "handScanBinsDescription": "Zeigt mit deiner Vorlage, in welches Fach jede Karte gehört. Aus lassen, um Karten nur in der Sammlung zu speichern.",
+    "handScanBinsDescription": "Zeigt mit deiner Vorlage, in welches Fach jede Karte gehört.",
     "camera": "Kamera",
     "preset": "Regelvorlage",
     "choosePreset": "Vorlage wählen",
@@ -1271,7 +1271,7 @@
   },
   "sorterWifi": {
     "title": "WLAN-Fernzugriff",
-    "description": "Verbinde den Sortierer mit deinem WLAN, um ihn von überall zu steuern, auch von einem Handy ohne Bluetooth.",
+    "description": "Steuere den Sortierer von überall, auch von einem Handy ohne Bluetooth.",
     "connectFirst": "Verbinde deinen Sortierer per USB oder Bluetooth, um WLAN einzurichten.",
     "needsWifiBoard": "WLAN-Fernzugriff benötigt ein ESP32- oder Arduino-Uno-R4-WiFi-Board. Spiele auf einem Uno R4 WiFi die neueste Firmware auf.",
     "sharesRadio": "Beim Uno R4 WiFi teilen sich WLAN und Bluetooth ein Funkmodul, daher ist Bluetooth aus, solange WLAN eingerichtet ist. Der Sortierer startet neu, wenn du WLAN einrichtest oder ausschaltest.",
@@ -1291,7 +1291,7 @@
     "saveFailed": "WLAN konnte nicht gespeichert werden",
     "saveFailedDescription": "Der Sortierer hat die Einstellungen nicht übernommen. Prüfe, ob er noch verbunden ist, und versuche es erneut.",
     "dialogTitle": "Sortierer mit WLAN verbinden",
-    "dialogDescription": "Der Sortierer merkt sich dieses Netz und verbindet sich selbstständig wieder mit dem Server. Er unterstützt nur 2,4-GHz-Netze.",
+    "dialogDescription": "Der Sortierer merkt sich dieses Netz und verbindet sich selbstständig wieder. Nur 2,4-GHz-Netze.",
     "ssid": "Netzwerkname",
     "password": "Passwort",
     "passwordHint": "Für ein offenes Netz leer lassen.",
@@ -1326,7 +1326,7 @@
   },
   "scanRemoval": {
     "title": "Zum Entfernen scannen",
-    "description": "Scanne Karten, um sie zum Entfernen aus {{collection}} vorzumerken. Erst nach deiner Bestätigung wird etwas entfernt.",
+    "description": "Scanne Karten, die aus {{collection}} entfernt werden sollen. Entfernt wird erst nach deiner Bestätigung.",
     "exit": "Entfernen beenden",
     "queuedCount_one": "{{count}} vorgemerkt",
     "queuedCount_other": "{{count}} vorgemerkt",
@@ -1427,7 +1427,7 @@
     "page": {
       "back": "Zurück zum Scanner",
       "title": "Steuerkarten",
-      "description": "Lass eine dieser Karten durch den Sortierer laufen, um Einstellungen während des Laufs zu ändern. Sie landet dort, wo nicht erkannte Karten landen, und wird nie in einer Sammlung gespeichert. Ein Stapeltrenner landet stattdessen im selben Fach wie die zuletzt sortierte Karte, damit du siehst, wo jeder Stapel endet.",
+      "description": "Lass eine durch den Sortierer laufen, um Einstellungen während des Laufs zu ändern. Sie werden nie in einer Sammlung gespeichert.",
       "print": "Drucken",
       "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (Tatsächliche Größe) und Rändern auf Keine. Auf jede Seite passen 9 Karten. Schneide entlang der Eckmarken und halte den QR-Code flach und frei von Spiegelungen."
     },
@@ -1478,15 +1478,15 @@
     "archiveFailed": "Der Scan konnte nicht in {{folder}} gespeichert werden",
     "moveFlatbedCard": {
       "title": "Karte in den Sorter legen",
-      "description": "Nimm die gescannte Karte vom Glas und lege sie in Modul 1. Lege dann die nächste Karte auf das Glas."
+      "description": "Lege die gescannte Karte in Modul 1 und dann die nächste Karte auf das Glas."
     }
   },
   "feederCardSetup": {
     "title": "Kartenseite und Ausrichtung",
-    "description": "Lege fest, auf welcher Seite des Blatts die Vorderseite der Karte liegt und wie die Karte aus dem Scanner kommt.",
+    "description": "Lege fest, auf welcher Seite die Vorderseite liegt und wie die Karte aus dem Scanner kommt.",
     "savesBackPhoto": {
       "label": "Foto der Kartenrückseite speichern",
-      "description": "Scannt beide Seiten jeder Karte. Lass es aus, um nur die Vorderseite zu scannen, das geht schneller."
+      "description": "Scannt beide Seiten jeder Karte. Nur die Vorderseite zu scannen geht schneller."
     },
     "sheetSide": {
       "label": "Gescannte Seite",
@@ -1518,7 +1518,7 @@
     "testScan": "Testscan",
     "testAgain": "Erneut scannen",
     "testScanning": "Wird gescannt...",
-    "testResultHint": "So sehen gescannte Karten aus. Die Karte sollte aufrecht stehen und ihre Vorderseite zeigen.",
+    "testResultHint": "Die gescannte Karte sollte aufrecht stehen und ihre Vorderseite zeigen.",
     "testPreviewAlt": "Testscan der Karte",
     "testFailed": "Der Testscan konnte nicht angezeigt werden.",
     "cancel": "Abbrechen",
@@ -1560,7 +1560,7 @@
         "widthMm": "Breite (mm)",
         "heightMm": "Höhe (mm)"
       },
-      "fieldsHint": "Du kannst Position und Größe des Rahmens auch eintippen, gemessen von der oberen linken Ecke des Glases.",
+      "fieldsHint": "Oder tippe Position und Größe des Rahmens ein, gemessen von der oberen linken Ecke des Glases.",
       "save": "Position speichern",
       "cancel": "Abbrechen",
       "previewAlt": "Scan des gesamten Flachbettglases",
@@ -1578,7 +1578,7 @@
     "reset": "Sortierer zurücksetzen",
     "unsupported": {
       "title": "Die aktuelle Karte wird noch einsortiert",
-      "description": "Die Firmware dieses Sortierers kann nicht mitten in einer Karte anhalten. Das Scannen stoppt nach dieser Karte. Aktualisiere die Firmware, um sofort anzuhalten."
+      "description": "Das Scannen stoppt nach dieser Karte. Aktualisiere die Firmware des Sortierers, um sofort anzuhalten."
     },
     "unconfirmed": {
       "title": "Der Sortierer hat den Stopp nicht bestätigt",
@@ -1652,7 +1652,7 @@
     "game": "Spiel",
     "chooseGame": "Spiel wählen",
     "language": "Sprache",
-    "languageDescription": "Wähle die Sprache der Karten, die du scannst, oder Alle Sprachen, um jede Sprache zu erkennen.",
+    "languageDescription": "Wähle die Sprache deiner Karten oder Alle Sprachen, um jede zu erkennen.",
     "allLanguages": "Alle Sprachen",
     "allLanguagesBadge": "Alle Sprachen",
     "summary_one": "{{count}} Karte",
@@ -1660,7 +1660,7 @@
     "summaryWithValue_one": "{{count}} Karte · {{value}}",
     "summaryWithValue_other": "{{count}} Karten · {{value}}",
     "emptyTitle": "Dein Stapel ist leer",
-    "emptyDescription": "Karten, die du von Hand scannst, landen hier. Wenn du fertig bist, legst du sie in einer Sammlung ab.",
+    "emptyDescription": "Von Hand gescannte Karten landen hier, bereit zum Ablegen in einer Sammlung.",
     "cardsHeading_one": "{{count}} Karte im Stapel",
     "cardsHeading_other": "{{count}} Karten im Stapel",
     "groupTitle_one": "{{game}} · {{language}} ({{count}} Karte)",
@@ -1671,7 +1671,7 @@
     "newCollectionName": "{{game}} {{language}}",
     "severalGroupsTitle_one": "Dieser Stapel enthält Karten in {{count}} Sprache",
     "severalGroupsTitle_other": "Dieser Stapel enthält Karten in {{count}} Sprachen",
-    "severalGroupsDescription": "Wähle für jede Sprache eine Sammlung. Gibt es noch keine, erstelle sie aus der Liste.",
+    "severalGroupsDescription": "Wähle für jede Sprache eine Sammlung oder erstelle eine aus der Liste.",
     "file_one": "{{count}} Karte ablegen",
     "file_other": "{{count}} Karten ablegen",
     "filingProgress": "{{filed}} von {{total}} abgelegt",

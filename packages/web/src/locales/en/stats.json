@@ -111,8 +111,8 @@
     "descriptions": {
       "totalScans_one": "The {{count}} organization that has scanned the most cards with Mault.",
       "totalScans_other": "The {{count}} organizations that have scanned the most cards with Mault.",
-      "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 5 minutes of scanning, shown as cards per hour.",
-      "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 5 minutes of scanning, shown as cards per hour."
+      "cardsPerHour_one": "The {{count}} fastest organization on hosted Mault, by its best 5 minutes of scanning.",
+      "cardsPerHour_other": "The {{count}} fastest organizations on hosted Mault, by each machine's best 5 minutes of scanning."
     },
     "metrics": {
       "label": "Rank by",
@@ -141,12 +141,12 @@
     },
     "optIn": {
       "title": "Your organization is ranked anonymously",
-      "description": "Other organizations see your scan count and rank, but not your name. Show your name from Settings.",
+      "description": "Others see your scan count and rank, not your name. Show it from Settings.",
       "action": "Show my name"
     },
     "hideSelfHosted": {
       "label": "Hide self-hosted scans",
-      "description": "Self-hosted servers report their own counts, which can't be verified. Turn this on to rank hosted scans only."
+      "description": "Rank hosted scans only, since self-hosted counts can't be verified."
     },
     "selfHostedBadge": "Self-hosted"
   },

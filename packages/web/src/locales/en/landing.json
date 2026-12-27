@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Every card, <br></br><highlight>right where it belongs.</highlight>",
-    "subtitle": "Turn boxes of forgotten cards into a collection you can actually play with. Mault scans every card, drops it into the right bin, then remembers where it lives and what it's worth.",
+    "subtitle": "Mault scans every card, drops it into the right bin and remembers where it lives.",
     "seeFeatures": "Explore features",
     "photoAlt": "Two 3D-printed Mault card sorters on a workbench, one black and one in pink, yellow and teal.",
     "demoTitle": "Watch a pile get sorted",
@@ -41,10 +41,10 @@
   "customPcbGroupBuy": {
     "eyebrow": "Group buy: goal reached",
     "title": "Custom sorter PCB",
-    "description": "One board that replaces most of the wiring in a build, so there are fewer parts to buy and fewer connections to get wrong. Pre-order one and it ships when the boards are made.",
+    "description": "One board replaces most of the wiring. Pre-order one and it ships once boards are made.",
     "preOrderLabel": "Pre-order",
     "goalLabel": "Goal reached",
-    "goalReachedNote": "The group buy reached its {{goal}} goal, so the boards will be made. You can still pre-order one, and it ships with the rest.",
+    "goalReachedNote": "We reached the {{goal}} goal, so the boards will be made. You can still pre-order one.",
     "cta": "Pre-order a board",
     "replacesHeading": "It replaces",
     "replacedParts": [
@@ -56,7 +56,7 @@
   },
   "customPcbGoalMet": {
     "title": "The custom sorter PCB is happening",
-    "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will be ordering the boards soon."
+    "description": "Thanks to everyone who pre-ordered. We met the {{goal}} goal and will order the boards soon."
   },
   "stats": {
     "platform": {
@@ -76,30 +76,30 @@
     "heading": "Easily sorts any TCG you love",
     "cardsIndexed_one": "{{formatted}} card indexed",
     "cardsIndexed_other": "{{formatted}} cards indexed",
-    "pauseHint": "Press Space to pause the scrolling list. Use the left and right arrow keys to scroll it.",
-    "pausedHint": "Paused. Press Space to resume the scrolling list. Use the left and right arrow keys to scroll it.",
+    "pauseHint": "Press Space to pause the list. Use the left and right arrow keys to scroll.",
+    "pausedHint": "Paused. Press Space to resume the list. Use the left and right arrow keys to scroll.",
     "showGrid": "Show all games",
     "showScrolling": "Show as scrolling list"
   },
   "features": {
     "heading": "Less digging. More playing.",
-    "subtitle": "Know what you own, find it when you need it, and turn that pile in the closet into your next deck.",
+    "subtitle": "Know what you own, find it fast, and turn that closet pile into your next deck.",
     "items": {
       "rules": {
         "title": "Find the good cards hiding in your bulk",
-        "description": "Set a rule once and every card that matches lands in its own bin. Use price, rarity, color, set, type and more."
+        "description": "Set a rule once and every matching card lands in its own bin."
       },
       "insights": {
         "title": "See what your collection is worth today",
-        "description": "Prices update daily, so you can see the total move and which cards are behind it."
+        "description": "Prices update daily, so you see the total move and which cards are behind it."
       },
       "storage": {
         "title": "Got a deck idea? See what you already own",
-        "description": "Paste a decklist and Mault shows the box and position of every card you've stored, so you only go looking for the ones you're missing."
+        "description": "Paste a decklist and see the box and position of every card you've stored."
       },
       "trades": {
         "title": "Make trades that feel fair",
-        "description": "Share a link so friends can pick the cards they want, or record a trade at the table. You see what both sides are worth before anyone says yes."
+        "description": "Share a link or record a trade, and see what both sides are worth first."
       }
     },
     "new": "New",
@@ -141,38 +141,38 @@
     },
     "more": {
       "heading": "And a whole lot more",
-      "description": "Decklist pulls, A to Z sorting, build-your-own repacks, custom sounds for your best pulls, imports from other apps and more. Read how each feature works, how to set it up and which plans include it.",
+      "description": "Decklist pulls, A to Z sorting, repacks, custom sounds and more. See how each one works.",
       "cta": "Explore every feature"
     },
     "stores": {
       "title": "Run a store?",
-      "description": "Buy collections over the counter, pick online orders and share your stock from the same app.",
+      "description": "Buy collections, pick online orders and share your stock from the same app.",
       "cta": "See the store tools"
     }
   },
   "openSource": {
     "heading": "Fully open source",
-    "subtitle": "The software and the physical sorter are both free to build, inspect, and tinker with. Grab the code and print one of your own.",
+    "subtitle": "The software and the sorter are both free to build, inspect and tinker with.",
     "sourceCode": {
       "title": "Source code",
-      "description": "The web app, API, and sorter firmware all live together in one repo, under an open license.",
+      "description": "The web app, API and sorter firmware share one repo, under an open license.",
       "cta": "View on GitHub"
     },
     "printableSorter": {
       "title": "3D printable sorter",
-      "description": "Print your own card sorter at home. Fusion 360 and 3MF files are right there in the repo.",
+      "description": "Print your own card sorter with the Fusion 360 and 3MF files in the repo.",
       "getModel": "Get the 3D model",
       "buildGuide": "Read the build guide"
     },
     "community": {
       "title": "Community",
-      "description": "Join the Discord to share your build, get a hand when you need it, and chat with others running their own sorter.",
+      "description": "Join the Discord to share your build, get help and chat with other sorter owners.",
       "cta": "Join the Discord"
     }
   },
   "pricing": {
     "heading": "Simple, transparent pricing",
-    "subtitle": "The same app on every plan. Pick what fits how you sort, and change it any time.",
+    "subtitle": "The same app on every plan. Pick what fits, and change it any time.",
     "loadFailed": "Plan details couldn't load.",
     "retry": "Try again",
     "retrying": "Trying again…",
@@ -263,7 +263,7 @@
   },
   "cta": {
     "heading": "Let's get your cards sorted.",
-    "subtitle": "Set up your first collection in just a few minutes, and let Mault keep everything organized from here on out."
+    "subtitle": "Set up your first collection in minutes, and let Mault keep it organized."
   },
   "getStartedFree": "Get started free"
 }

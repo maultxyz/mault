@@ -484,12 +484,12 @@
     "continue": "Continuer",
     "welcome": {
       "title": "Bienvenue sur Mault",
-      "description": "Scannez vos cartes avec votre téléphone pour les identifier, voir leur valeur et garder toutes vos collections au même endroit. La configuration prend environ une minute.",
+      "description": "Scannez vos cartes avec votre téléphone pour les identifier et voir leur valeur.",
       "start": "Commencer"
     },
     "collection": {
       "title": "Créez votre première collection",
-      "description": "Les collections gardent vos cartes organisées, par exemple une par jeu, classeur ou boîte. Vos scans sont enregistrés dans une collection.",
+      "description": "Vos scans sont enregistrés dans une collection, par exemple une par jeu, classeur ou boîte.",
       "create": "Nouvelle collection",
       "createdDescription": "Vos scans sont enregistrés ici. Vous pouvez ajouter d'autres collections à tout moment.",
       "created": "{{name}} est prête"
@@ -503,7 +503,7 @@
     },
     "done": {
       "title": "Prêt à scanner",
-      "description": "Posez une carte à plat sous une bonne lumière et tenez votre téléphone au-dessus. Mault identifie la carte et l'enregistre dans votre collection.",
+      "description": "Posez une carte à plat sous une bonne lumière et tenez votre téléphone au-dessus.",
       "startScanning": "Commencer à scanner"
     }
   }

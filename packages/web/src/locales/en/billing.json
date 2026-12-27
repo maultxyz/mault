@@ -62,7 +62,7 @@
   "portalError": "Failed to open billing portal. Please try again.",
   "supportPrompt": {
     "title": "Enjoying Mault?",
-    "description": "Mault is independently developed. If it's saving you time, you can help keep it going.",
+    "description": "Mault is independently developed. If it saves you time, you can help keep it going.",
     "starOnGithub": "Free way to help: star Mault on GitHub",
     "support": "Buy us a coffee",
     "subscribe": "Subscribe",
@@ -73,5 +73,5 @@
   },
   "upgradeTo": "Upgrade to {{plan}}",
   "changePlanInPortal": "Switch plans or change your billing period in the billing portal.",
-  "legacyPlanNote": "You're on the original Business plan, which is no longer offered. You keep it, with everything it includes, for as long as your subscription stays active. Switching to another plan or cancelling can't be undone."
+  "legacyPlanNote": "You keep the original Business plan while subscribed. Switching plans or cancelling can't be undone."
 }

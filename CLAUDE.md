@@ -60,6 +60,7 @@ For every change (feature, fix, copy, setting, API):
 - Verbose, self-documenting names (`waitUntilScanIsSaved: true`, not `wait: true`).
 - No code comments in app code (firmware sketches keep theirs); record non-obvious things here instead. No `eslint-disable`.
 - Types, interfaces and constants never live in component, hook or route files: `lib/interfaces/*` and `lib/constants/*`, shared ones in `shared`.
+- Description text (section intros, hints, card and dialog descriptions, feature flags) is one short sentence of about 12 words, never over 16 unless a warning needs it: what it does, not how it works.
 - Never use em dashes anywhere (code, copy in every locale, commits, chat).
 
 ## Accessibility (WCAG 2.2 AA, required)

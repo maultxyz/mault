@@ -6,7 +6,7 @@
   "getStarted": "Kostenlos starten",
   "hero": {
     "title": "Starte kostenlos. Hol dir mehr, wenn du es brauchst.",
-    "description": "Jeder Tarif nutzt dieselbe App. Sieh vor der Wahl genau, was sich zwischen Free, Enthusiast und Business unterscheidet.",
+    "description": "Jeder Tarif nutzt dieselbe App. Sieh vor der Wahl genau, was sich unterscheidet.",
     "compare": "Alle Funktionen vergleichen"
   },
   "plansHeading": "Tarife",
@@ -95,7 +95,7 @@
       },
       "orderSort": {
         "title": "TCGplayer-RI-Reihenfolge",
-        "description": "Verteile die Karten einer TCGplayer-Direct-Rechnung in Packzettel-Reihenfolge auf deine Fächer."
+        "description": "Sortiere eine TCGplayer-Direct-Rechnung in Packzettel-Reihenfolge in deine Fächer."
       },
       "collections": {
         "title": "Sammlungen",
@@ -127,7 +127,7 @@
       },
       "exportRules": {
         "title": "Export nach Regeln",
-        "description": "Lege Regeln für Farbe, Seltenheit, Preis und mehr fest und exportiere nur die passenden Karten."
+        "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
       },
       "customCsvExports": {
         "title": "Eigene CSV-Exporte",
@@ -247,7 +247,7 @@
       },
       "pricingRules": {
         "title": "Preisregeln",
-        "description": "Lege Verkaufspreise per Regel fest: Markt unterbieten, Mindestpreis halten oder Marge schützen."
+        "description": "Lege Regeln fest: Markt unterbieten, Mindestpreis halten oder Marge schützen."
       },
       "nightlyRepricing": {
         "title": "Automatische Preisanpassung",
@@ -311,7 +311,7 @@
       },
       "marketplaceSync": {
         "title": "Bestandsabgleich der Marktplätze",
-        "description": "Nimm eine Karte von anderen Marktplätzen, wenn sie verkauft oder reserviert ist, oder erhalte eine Checkliste."
+        "description": "Nimm verkaufte oder reservierte Karten von anderen Marktplätzen oder erhalte eine Checkliste."
       },
       "manapoolSync": {
         "title": "Mana-Pool-Anbindung",
@@ -359,7 +359,7 @@
       },
       "apiKeys": {
         "title": "API-Zugriff",
-        "description": "Lass deinen Shop oder deine Tools Karten und ihre Plätze nachschlagen oder verschieben."
+        "description": "Lass deinen Shop oder deine Tools Karten und ihre Plätze finden oder sie verschieben."
       },
       "webhooks": {
         "title": "Webhooks",
@@ -367,7 +367,7 @@
       },
       "marketplaceOverview": {
         "title": "Marktplatz-Seite",
-        "description": "Sieh auf einen Blick, was auf jedem Marktplatz bereit, angeboten und noch zu entfernen ist."
+        "description": "Sieh, was auf jedem Marktplatz bereit, angeboten oder noch zu entfernen ist."
       }
     }
   },

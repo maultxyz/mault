@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Chaque carte, <br></br><highlight>juste à sa place.</highlight>",
-    "subtitle": "Transforme tes boîtes de cartes oubliées en une collection avec laquelle tu joues vraiment. Mault scanne chaque carte, la dépose dans le bon bac et retient où elle se trouve et ce qu'elle vaut.",
+    "subtitle": "Mault scanne chaque carte, la dépose dans le bon bac et retient où elle se trouve.",
     "seeFeatures": "Découvrir les fonctionnalités",
     "photoAlt": "Deux trieuses de cartes Mault imprimées en 3D sur un établi, l'une noire et l'autre rose, jaune et turquoise.",
     "demoTitle": "Regarde une pile se trier",
@@ -41,10 +41,10 @@
   "customPcbGroupBuy": {
     "eyebrow": "Achat groupé : objectif atteint",
     "title": "Circuit imprimé dédié au trieur",
-    "description": "Une seule carte qui remplace l'essentiel du câblage : moins de pièces à acheter et moins de connexions à rater. Précommandez-la et elle sera expédiée dès la fabrication des cartes.",
+    "description": "Une seule carte remplace l'essentiel du câblage. Précommandez-la et elle sera expédiée dès sa fabrication.",
     "preOrderLabel": "Précommande",
     "goalLabel": "Objectif atteint",
-    "goalReachedNote": "L'achat groupé a atteint son objectif de {{goal}} : les cartes seront donc fabriquées. Vous pouvez toujours en précommander une, elle sera expédiée avec les autres.",
+    "goalReachedNote": "L'objectif de {{goal}} est atteint : les cartes seront fabriquées. Vous pouvez toujours en précommander une.",
     "cta": "Précommander une carte",
     "replacesHeading": "Elle remplace",
     "replacedParts": [
@@ -56,7 +56,7 @@
   },
   "customPcbGoalMet": {
     "title": "Le circuit imprimé dédié au trieur va voir le jour",
-    "description": "Merci à toutes les personnes qui l'ont précommandé. Nous avons atteint l'objectif de {{goal}} et allons commander les cartes très bientôt."
+    "description": "Merci pour vos précommandes. L'objectif de {{goal}} est atteint et nous allons commander les cartes très bientôt."
   },
   "stats": {
     "platform": {
@@ -76,30 +76,30 @@
     "heading": "Trie facilement n'importe quel JCC que tu aimes",
     "cardsIndexed_one": "{{formatted}} carte indexée",
     "cardsIndexed_other": "{{formatted}} cartes indexées",
-    "pauseHint": "Appuie sur Espace pour mettre en pause la liste qui défile. Utilise les flèches gauche et droite pour la faire défiler.",
-    "pausedHint": "En pause. Appuie sur Espace pour relancer la liste qui défile. Utilise les flèches gauche et droite pour la faire défiler.",
+    "pauseHint": "Appuie sur Espace pour mettre la liste en pause. Les flèches gauche et droite la font défiler.",
+    "pausedHint": "En pause. Appuie sur Espace pour relancer la liste. Les flèches gauche et droite la font défiler.",
     "showGrid": "Afficher tous les jeux",
     "showScrolling": "Afficher en liste défilante"
   },
   "features": {
     "heading": "Moins de fouille. Plus de jeu.",
-    "subtitle": "Sache ce que tu possèdes, retrouve-le quand il le faut et fais de la pile du placard ton prochain deck.",
+    "subtitle": "Sache ce que tu possèdes, retrouve-le vite et fais de la pile du placard ton prochain deck.",
     "items": {
       "rules": {
         "title": "Trouve les bonnes cartes cachées dans ton vrac",
-        "description": "Définis une règle une seule fois et chaque carte correspondante tombe dans son propre bac. Utilise le prix, la rareté, la couleur, l'extension, le type et plus encore."
+        "description": "Définis une règle une seule fois et chaque carte correspondante tombe dans son propre bac."
       },
       "insights": {
         "title": "Vois ce que vaut ta collection aujourd'hui",
-        "description": "Les prix sont mis à jour chaque jour : tu vois le total évoluer et les cartes qui en sont la cause."
+        "description": "Les prix sont mis à jour chaque jour : tu vois le total évoluer et les cartes en cause."
       },
       "storage": {
         "title": "Une idée de deck ? Vois ce que tu as déjà",
-        "description": "Colle une liste de deck et Mault affiche la boîte et la position de chaque carte rangée. Tu ne cherches plus que celles qui te manquent."
+        "description": "Colle une liste de deck et vois la boîte et la position de chaque carte rangée."
       },
       "trades": {
         "title": "Des échanges vraiment équitables",
-        "description": "Partage un lien pour que tes amis choisissent leurs cartes, ou enregistre un échange en personne. Tu vois ce que vaut chaque côté avant de dire oui."
+        "description": "Partage un lien ou enregistre un échange, et vois d'abord ce que vaut chaque côté."
       }
     },
     "new": "Nouveau",
@@ -141,38 +141,38 @@
     },
     "more": {
       "heading": "Et bien plus encore",
-      "description": "Cartes extraites d'une liste de deck, tri de A à Z, repacks, sons pour tes plus belles trouvailles, import depuis d'autres applications et plus. Découvre comment fonctionne chaque fonctionnalité, comment la configurer et quels forfaits l'incluent.",
+      "description": "Listes de deck, tri de A à Z, repacks, sons personnalisés et plus. Découvre comment tout fonctionne.",
       "cta": "Découvrir toutes les fonctionnalités"
     },
     "stores": {
       "title": "Tu tiens une boutique ?",
-      "description": "Achète des collections au comptoir, prépare les commandes en ligne et montre ton stock depuis la même application.",
+      "description": "Achète des collections, prépare les commandes en ligne et montre ton stock depuis la même application.",
       "cta": "Voir les outils pour boutiques"
     }
   },
   "openSource": {
     "heading": "Entièrement open source",
-    "subtitle": "Le logiciel et la trieuse physique sont tous deux libres à construire, explorer et bidouiller. Récupère le code et imprime la tienne.",
+    "subtitle": "Le logiciel et la trieuse sont tous deux libres à construire, explorer et bidouiller.",
     "sourceCode": {
       "title": "Code source",
-      "description": "L'application web, l'API et le firmware de la trieuse vivent tous ensemble dans un seul dépôt, sous licence libre.",
+      "description": "L'application web, l'API et le firmware de la trieuse partagent un seul dépôt, sous licence libre.",
       "cta": "Voir sur GitHub"
     },
     "printableSorter": {
       "title": "Trieuse imprimable en 3D",
-      "description": "Imprime ta propre trieuse de cartes à la maison - les fichiers Fusion 360 et 3MF t'attendent dans le dépôt.",
+      "description": "Imprime ta propre trieuse de cartes avec les fichiers Fusion 360 et 3MF du dépôt.",
       "getModel": "Obtenir le modèle 3D",
       "buildGuide": "Lire le guide de construction"
     },
     "community": {
       "title": "Communauté",
-      "description": "Rejoins le Discord pour montrer ton build, obtenir un coup de main si besoin, et échanger avec d'autres personnes qui font tourner leur propre trieuse.",
+      "description": "Rejoins le Discord pour montrer ton build, obtenir de l'aide et échanger avec d'autres propriétaires de trieuse.",
       "cta": "Rejoindre le Discord"
     }
   },
   "pricing": {
     "heading": "Des tarifs simples et transparents",
-    "subtitle": "La même application dans chaque offre. Choisissez ce qui correspond à votre façon de trier, et changez à tout moment.",
+    "subtitle": "La même application dans chaque offre. Choisissez ce qui vous convient, et changez à tout moment.",
     "loadFailed": "Impossible de charger le détail des offres.",
     "retry": "Réessayer",
     "retrying": "Nouvelle tentative…",
@@ -263,7 +263,7 @@
   },
   "cta": {
     "heading": "Trions tes cartes ensemble.",
-    "subtitle": "Configure ta première collection en quelques minutes à peine, et laisse Mault garder tout ça bien organisé à partir de maintenant."
+    "subtitle": "Configure ta première collection en quelques minutes, et laisse Mault la garder bien organisée."
   },
   "getStartedFree": "Commencer gratuitement"
 }

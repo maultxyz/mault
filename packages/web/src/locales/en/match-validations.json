@@ -1,6 +1,6 @@
 {
   "title": "Validate matches",
-  "description": "Help the community improve card recognition: check recent scans against the card they were matched to. Each scan needs {{required}} reviews. Answers never change anyone's collection.",
+  "description": "Help improve card recognition. Each scan needs {{required}} reviews, and answers never change anyone's collection.",
   "counts": "You've checked {{yours}} · {{community}} checks from the community so far",
   "sessionCounts": "This session: {{correct}} correct, {{incorrect}} wrong, {{badScan}} bad scans",
   "scanPhoto": "Scan photo",
@@ -28,7 +28,7 @@
   },
   "empty": {
     "title": "Nothing left to check",
-    "description": "You've checked every open scan, or skipped the rest. Refresh to load skipped scans again."
+    "description": "You've checked or skipped every open scan. Refresh to load skipped ones again."
   },
   "toasts": {
     "saveError": "Couldn't save your answer. Try that scan again."
@@ -65,7 +65,7 @@
   "guide": {
     "open": "How to check a match",
     "title": "How to check a match",
-    "intro": "Compare the scan photo with the card it was matched to. Look at the name, the set symbol, the collector number and the artwork.",
+    "intro": "Compare the name, set symbol, collector number and artwork with the matched card.",
     "done": "Got it",
     "items": {
       "correct": "The photo shows the same card in the same printing: same name, set symbol, collector number and art. Small differences in colour or lighting are fine.",

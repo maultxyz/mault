@@ -117,7 +117,7 @@
       },
       "firstScan": {
         "title": "Erste Karte scannen",
-        "description": "Wähle im Kameramenü des Scanners eine Kamera und halte dann eine Karte darunter oder lass den Sortierer eine einziehen.",
+        "description": "Wähle im Scanner eine Kamera und halte eine Karte darunter oder lass den Sortierer eine einziehen.",
         "action": "Scannen starten"
       },
       "sorter": {
@@ -135,7 +135,7 @@
   "priceUpdates": {
     "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
     "title_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
-    "description": "Ihr Verkaufspreis hat sich seit dem Senden an einen Marktplatz geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben."
+    "description": "Ihr Verkaufspreis hat sich geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben."
   },
   "raspberryPi": {
     "attention": "{{name}} braucht dich",

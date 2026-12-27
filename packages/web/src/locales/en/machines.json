@@ -5,7 +5,7 @@
   "machinePicker": "{{name}}, choose another machine",
   "empty": {
     "title": "No machines online",
-    "description": "A machine shows up here while its sorter is connected in Mault on a computer, or while a Raspberry Pi is scanning."
+    "description": "Machines appear while a sorter is connected on a computer or a Raspberry Pi is scanning."
   },
   "runState": {
     "running": "Sorting",
@@ -33,7 +33,7 @@
     "emergencyStopHint": "Stops every motor on this machine",
     "failed": "The machine didn't respond. Check that it's still online.",
     "sent": "Sent to {{name}}",
-    "remoteNote": "Remote controls need the machine online. Keep a way to cut power at the machine."
+    "remoteNote": "Only works while the machine is online. Keep a way to cut its power by hand."
   },
   "preset": {
     "label": "Sorting rules",
@@ -107,7 +107,7 @@
     "cameraOffline": "The camera shows once the Pi is back online",
     "run": {
       "title": "Start a run on {{name}}",
-      "description": "The Pi feeds and sorts cards on its own. You can watch and stop it from here.",
+      "description": "The Pi feeds and sorts on its own. Watch or stop it from here.",
       "start": "Start",
       "collectionLabel": "Collection",
       "collectionPlaceholder": "Choose a collection",

@@ -117,7 +117,7 @@
       },
       "firstScan": {
         "title": "Scan your first card",
-        "description": "Pick a camera from the scanner's camera menu, then hold a card under it or let the sorter feed one.",
+        "description": "Pick a camera in the scanner, then hold up a card or let the sorter feed.",
         "action": "Start scanning"
       },
       "sorter": {
@@ -135,7 +135,7 @@
   "priceUpdates": {
     "title_one": "{{count}} listed card needs a new price",
     "title_other": "{{count}} listed cards need a new price",
-    "description": "Their sell price changed since it was sent to a marketplace. Send the new prices to keep your listings current."
+    "description": "Their sell price changed. Send the new prices to keep your listings current."
   },
   "raspberryPi": {
     "attention": "{{name}} needs you",

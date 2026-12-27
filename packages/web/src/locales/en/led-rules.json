@@ -6,7 +6,7 @@
   "sections": {
     "event": {
       "heading": "Scanner events",
-      "description": "Light the sorter when something happens while scanning. Only the top rule for each event plays.",
+      "description": "Light the sorter on scanning events. Only the top rule for each event plays.",
       "add": "Add event rule",
       "empty": "No event rules yet."
     },
@@ -83,7 +83,7 @@
     },
     "attention": {
       "label": "Needs attention",
-      "description": "Lights up when scanning pauses because something needs you, like a jam or a full bin."
+      "description": "Lights up when scanning pauses because something needs you, like a jam."
     }
   },
   "colors": {
@@ -137,10 +137,10 @@
   "unified": {
     "sections": {
       "event": {
-        "description": "Play a sound, light the sorter, or both when something happens while scanning. The top rule with a sound plays it, and the top rule with lights shows them."
+        "description": "Play a sound or light the sorter on scanning events. The top rule for each applies."
       },
       "card": {
-        "description": "Play a sound, light the sorter, or both when a sorted card matches. The first matching rule with a sound plays it, and the first with lights shows them."
+        "description": "Play a sound or light the sorter for matching cards. The first match for each applies."
       }
     },
     "addTitle": "Add sound and light rule",
@@ -173,7 +173,7 @@
   },
   "transfer": {
     "heading": "Share light rules",
-    "description": "Copy or export your light rules to use them in another organization or keep a backup. Importing adds the file's rules to yours. Sounds are not included, and card rules only import into a collection of the same game.",
+    "description": "Copy or back up your light rules, without sounds. Importing adds to the rules you have.",
     "copy": "Copy rules",
     "export": "Export to file",
     "import": "Import from file",

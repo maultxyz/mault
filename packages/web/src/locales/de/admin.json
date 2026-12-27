@@ -51,7 +51,7 @@
   "kitTest": {
     "board": {
       "heading": "Platine",
-      "description": "Verbinde eine Bausatz-Platine und flashe bei einer neuen die Firmware. Beim Verbinden hier wird der automatische Selbsttest übersprungen, damit auch eine nackte Platine ohne Anschlüsse funktioniert.",
+      "description": "Verbinde eine Bausatz-Platine und flashe bei einer neuen die Firmware. Es läuft kein Selbsttest.",
       "connect": "Verbinden",
       "connectUsb": "USB",
       "connectBluetooth": "Bluetooth",
@@ -64,7 +64,7 @@
     },
     "servos": {
       "heading": "Servo-Prüfstand",
-      "description": "Stecke ein Servo an einen Kanal, fahre seinen Bereich ab und markiere es als bestanden oder durchgefallen. Mitte stellt es in die Mitte seines Bereichs, bereit zum Aufsetzen des Hebels.",
+      "description": "Fahre den Bereich eines Servos ab und markiere es als bestanden oder durchgefallen.",
       "reset": "Zählung zurücksetzen",
       "channel": "Kanal",
       "sweep": "Durchfahren",
@@ -85,9 +85,9 @@
     },
     "stress": {
       "heading": "Belastungstest",
-      "description": "Bewegt Servos ununterbrochen zwischen Minimum und Maximum, um herauszufinden, wie lange sie halten. Richte eine Webcam auf die Servos, dann erkennt der Test, welche stehen bleiben, oder beobachte sie selbst und markiere jedes, sobald es stehen bleibt.",
+      "description": "Bewegt Servos ununterbrochen zwischen Minimum und Maximum, um ihre Haltbarkeit zu testen.",
       "channels": "Kanäle",
-      "hint": "Wähle einen oder mehrere Kanäle. Der Test endet, wenn jedes Servo markiert ist, wenn du auf Stopp drückst oder wenn das Board nicht mehr antwortet. Gestoppte Servos werden sofort freigegeben.",
+      "hint": "Wähle einen oder mehrere Kanäle. Der Test endet, wenn jedes Servo markiert ist oder du auf Stopp drückst.",
       "start": "Starten",
       "stop": "Stopp",
       "running": "Läuft",
@@ -110,7 +110,7 @@
       "cameraStoppedAfter": "Kamera: gestoppt nach {{elapsed}}",
       "camera": {
         "heading": "Mit einer Kamera beobachten",
-        "description": "Befestige eine Webcam so, dass sie die Servohörner sieht, und ziehe dann um jedes Horn einen Rahmen. Der erste Zyklus lernt, was sich ändert, wenn sich jedes Servo bewegt. Danach wird ein Servo, dessen Rahmen sich 3 Bewegungen in Folge nicht mehr ändert, als gestoppt markiert. Langsame Lichtänderungen werden während des Tests mitverfolgt.",
+        "description": "Richte eine feste Webcam auf die Servohörner und ziehe um jedes einen Rahmen, um gestoppte Servos zu erkennen.",
         "camera": "Kamera",
         "pickCamera": "Kamera wählen",
         "noCameras": "Keine Kameras gefunden",
@@ -123,7 +123,7 @@
         "channelWithBox": "Kanal {{channel}} (mit Rahmen)",
         "clearBox": "Rahmen entfernen",
         "editorLabel": "Kameravorschau, Rahmen für Kanal {{channel}}",
-        "editorHint": "Ziehe auf der Vorschau einen Rahmen um das Horn oder platziere und skaliere ihn mit den Schaltflächen. Kanäle ohne Rahmen beobachtest du selbst.",
+        "editorHint": "Ziehe einen Rahmen um das Horn oder nutze die Schaltflächen. Kanäle ohne Rahmen beobachtest du selbst.",
         "reached": "Kamera: {{percent}} % Bewegung",
         "status": {
           "learning": "Kamera: lernt die Positionen",
@@ -142,7 +142,7 @@
         }
       },
       "channelButton": "Kanal {{channel}}, {{role}}",
-      "calibrationHint": "Modulservos bewegen sich zwischen ihren kalibrierten Positionen für diesen Sortierer, die anderen Kanäle nutzen den vollen Bereich. Paddel und Schieber eines Moduls können nicht zusammen laufen, weil die Firmware das Paddel vor jeder Schieberbewegung absenkt.",
+      "calibrationHint": "Modulservos bleiben in ihren kalibrierten Positionen. Paddel und Schieber eines Moduls können nicht zusammen laufen.",
       "calibrationHintWithFeeder": "Modulservos bewegen sich zwischen ihren kalibrierten Positionen für diesen Sortierer, die anderen Kanäle nutzen den vollen Bereich. Paddel und Schieber eines Moduls können nicht zusammen laufen, weil die Firmware das Paddel vor jeder Schieberbewegung absenkt. Kanal {{channel}} ist die Zuführung, die sich dreht statt eine Position zu halten, und kann daher nicht getestet werden.",
       "defaultCalibration": "Für dieses Board ist kein Sortierer gespeichert, daher nutzen die Modulservos die Standardkalibrierung. Kalibriere den Sortierer zuerst, wenn die Gestänge montiert sind.",
       "role": {
@@ -161,7 +161,7 @@
     },
     "leds": {
       "heading": "LED-Streifen",
-      "description": "Ein RGBW-Streifen mit 8 LEDs an GPIO 14. Wähle eine LED, um sie ein- oder auszuschalten und Rot, Grün, Blau, Weiß und Helligkeit einzustellen, oder schalte einen ganzen Streifen auf einmal.",
+      "description": "Stelle Farbe und Helligkeit einer LED oder eines ganzen Streifens an GPIO 14 ein.",
       "reload": "Vom Board neu laden",
       "needsFirmware": "Der LED-Streifen braucht Firmware {{version}} oder neuer. Flashe das Board, um ihn zu nutzen.",
       "strip": "Streifen {{strip}}",
@@ -191,7 +191,7 @@
     },
     "rawCommands": {
       "heading": "Rohbefehle",
-      "description": "Sende beliebige JSON-Befehle direkt an die Platine, jeweils eine Zeile. Rohe Pulse umgehen die Kalibrierung, also beginne nahe der Mitte und behalte die Mechanik im Blick. Alles stoppen schaltet jeden Servo stromlos; sende Neutral, um weiterzumachen.",
+      "description": "Sende JSON direkt an die Platine. Rohe Pulse umgehen die Kalibrierung, also beginne nahe der Mitte. Alles stoppen schaltet die Servos stromlos.",
       "presets": "Beispiele",
       "preset": {
         "servoPulse": "Servo-Puls",
@@ -202,7 +202,7 @@
         "status": "Status"
       },
       "command": "Befehl (JSON)",
-      "commandHint": "Ein JSON-Objekt, zum Beispiel {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Pulse reichen von 120 bis 490. Alle Befehle stehen in firmware/PROTOCOL.md.",
+      "commandHint": "Zum Beispiel {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Pulse reichen von 120 bis 490. Befehle: firmware/PROTOCOL.md.",
       "send": "Senden",
       "stopAll": "Alles stoppen",
       "history": "Antworten",
@@ -234,7 +234,7 @@
     "startSyncButton": "Sync starten",
     "startOnComputerButton": "Auf diesem Computer starten",
     "browserStopped": "Browser-Vektorisierung gestoppt",
-    "browserStoppedHint": "Der Browser konnte das Bildmodell nicht ausführen. Laden Sie diese Seite vor einem erneuten Versuch neu. Gespeicherte Karten bleiben erhalten.",
+    "browserStoppedHint": "Das Bildmodell ist fehlgeschlagen. Laden Sie die Seite neu. Gespeicherte Karten bleiben erhalten.",
     "browserWorking": "Dieser Computer vektorisiert bis zu {{count}} Karten gleichzeitig. Lassen Sie diese Seite offen.",
     "browserReadingPrintingMarks": "Dieser Computer liest die Druckmerkmale von bis zu {{count}} Karten gleichzeitig. Lassen Sie diese Seite offen.",
     "ratePerMinute": "{{count}}/min",
@@ -277,17 +277,17 @@
   "syncCardById": {
     "cardIdLabel": "Karten-ID",
     "heading": "Karte per ID synchronisieren",
-    "description": "Ruft eine einzelne Karte ab und vektorisiert sie, fügt sie bei Bedarf neu zur Datenbank hinzu",
+    "description": "Ruft eine einzelne Karte ab, vektorisiert sie und fügt sie bei Bedarf hinzu",
     "cardIdPlaceholder": "Karten-ID...",
     "syncButton": "Synchronisieren",
     "syncingButton": "Wird synchronisiert..."
   },
   "syncApiKeys": {
     "heading": "Sync-API-Schlüssel",
-    "description": "Schlüssel, mit denen Skripte und Zeitpläne Kartendatenbank-Syncs ohne Anmeldung starten können. Jeder Schlüssel darf nur, was seine Berechtigungen erlauben.",
+    "description": "Damit starten Skripte und Zeitpläne Kartendatenbank-Syncs ohne Anmeldung.",
     "create": "Schlüssel erstellen",
     "createTitle": "Sync-API-Schlüssel erstellen",
-    "createDescription": "Wähle, was dieser Schlüssel darf. Berechtigungen lassen sich später nicht ändern, widerrufe den Schlüssel stattdessen und erstelle ihn neu.",
+    "createDescription": "Wähle, was dieser Schlüssel darf. Berechtigungen lassen sich später nicht ändern.",
     "nameLabel": "Name",
     "namePlaceholder": "Nächtlicher Sync",
     "permissionsLabel": "Berechtigungen",
@@ -310,7 +310,7 @@
       },
       "prices_synced": {
         "label": "Neue Preise melden",
-        "description": "Meldet dem Server neue Marktpreise, damit er die nächtliche Neuberechnung und die Preiswarnungen ausführt."
+        "description": "Startet nächtliche Neuberechnung und Preiswarnungen, sobald neue Marktpreise da sind."
       }
     },
     "empty": "Noch keine Sync-API-Schlüssel",
@@ -359,7 +359,7 @@
     "viewAuditLog": "Imitations-Protokoll anzeigen",
     "confirmDialog": {
       "title": "Als diesen Benutzer anmelden?",
-      "description": "Du siehst die App genau so wie {{email}}, einschließlich seiner Organisationen und Daten. Dies wird protokolliert. Du kannst die Imitation jederzeit über das Banner am oberen Bildschirmrand beenden.",
+      "description": "Du siehst die App wie {{email}}, einschließlich Organisationen und Daten. Dies wird protokolliert.",
       "confirm": "Imitation starten"
     },
     "toasts": {
@@ -377,7 +377,7 @@
   },
   "subscriptionSummary": {
     "heading": "Abonnements",
-    "description": "Organisationen mit einem bezahlten Abonnement, nach Plan. Der monatlich wiederkehrende Umsatz nutzt den Listenpreis jedes Plans, Jahrespläne auf 12 Monate verteilt, vor Rabatten und Steuern. Testphasen zählen als Abonnenten, bringen aber keinen Umsatz.",
+    "description": "Bezahlte Abonnements nach Plan. Umsatz zu Listenpreisen vor Rabatten und Steuern, ohne Testphasen.",
     "subscribersHeading": "Abonnenten",
     "revenueHeading": "Monatlich wiederkehrender Umsatz",
     "total": "Gesamt",
@@ -389,7 +389,7 @@
   },
   "metricsStats": {
     "heading": "Scan-Statistiken",
-    "description": "App-weite Scan-Aktivität über alle Organisationen hinweg und ob jeder Scan auf dem Server oder im Browser vektorisiert wurde. Jemand gilt als aktiv scannend, solange in den letzten {{minutes}} Minuten ein Scan gespeichert wurde.",
+    "description": "Scans aller Organisationen. Aktiv heißt: ein gespeicherter Scan in den letzten {{minutes}} Minuten.",
     "allTimeHeading": "Gesamt",
     "totalScannedLabel": "Gesamt gescannt",
     "matchedLabel": "Erkannt",
@@ -440,9 +440,9 @@
       "legacyBusiness": "Business (Legacy)"
     },
     "featuresHeading": "Funktionen",
-    "featuresDescription": "Welche Tarife jede Funktion nutzen können. Funktionen sind im Code definiert, eine neue erscheint hier, sobald sie gebaut ist.",
+    "featuresDescription": "Welche Tarife jede Funktion nutzen können.",
     "limitsHeading": "Limits",
-    "limitsDescription": "Wie viel eine Organisation in jedem Tarif von jedem haben kann. Aktiviere Unbegrenzt, um ein Limit aufzuheben.",
+    "limitsDescription": "Wie viel eine Organisation in jedem Tarif haben kann.",
     "restoreDefaults": "Standardwerte",
     "unlimited": "Unbegrenzt",
     "billingDisabled": "Die Abrechnung ist auf diesem Server ausgeschaltet, daher bekommt jede Organisation alle Funktionen ohne Limits. Diese Einstellungen greifen, sobald die Abrechnung aktiv ist.",
@@ -455,11 +455,11 @@
     "features": {
       "chaosSort": {
         "label": "Chaos-Sortierung",
-        "description": "Fächer der Reihe nach füllen, ohne Regeln. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
+        "description": "Fächer der Reihe nach füllen, ohne Regeln. Ausschalten betrifft nur weitere Vorlagen."
       },
       "orderSort": {
         "label": "RI-Sortierung",
-        "description": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
+        "description": "Sortiert eine TCGplayer-RI in Packzettel-Reihenfolge. Ausschalten betrifft nur weitere Vorlagen."
       },
       "storage": {
         "label": "Lagerorte",
@@ -467,43 +467,43 @@
       },
       "apiAccess": {
         "label": "API-Zugriff",
-        "description": "Organisations-API-Schlüssel anlegen und Karten und Lagerorte über die öffentliche API lesen. Bestehende Schlüssel lassen sich immer widerrufen."
+        "description": "API-Schlüssel zum Lesen von Karten und Lagerorten anlegen. Bestehende lassen sich immer widerrufen."
       },
       "businessTools": {
         "label": "Kaufen und Verkaufen",
-        "description": "Wareneingänge mit Ankaufsangeboten, Import und Erledigung von Bestellungen, Verkäufe, Kosten- und Margenberichte sowie Stichproben. Vorhandene Einträge bleiben in jedem Fall sichtbar."
+        "description": "Wareneingänge, Bestellungen, Verkäufe, Berichte und Stichproben. Vorhandene Einträge bleiben immer sichtbar."
       },
       "reviewAutoCheck": {
         "label": "Automatische Prüfung",
-        "description": "Die Schaltfläche Automatisch prüfen im Prüfraster. Sie prüft die Fotos wartender Karten erneut mit hoher Genauigkeit, bestätigt passende Karten und markiert den Rest."
+        "description": "Prüft Fotos wartender Karten erneut, bestätigt passende und markiert den Rest."
       },
       "repacks": {
         "label": "Repacks",
-        "description": "Repacks aus Fach-Slots erstellen. Ausschalten verhindert nur, dass Vorlagen es einschalten. Vorlagen, die schon Repacks erstellen, funktionieren weiter."
+        "description": "Repacks aus Fach-Slots erstellen. Vorlagen, die schon Repacks erstellen, funktionieren ausgeschaltet weiter."
       },
       "customSounds": {
         "label": "Eigene Sounds",
-        "description": "Eigene Soundclips für Soundregeln hochladen. Ausschalten verhindert nur neue Uploads. Bereits hochgeladene Clips werden weiter abgespielt."
+        "description": "Clips für Soundregeln hochladen. Vorhandene Clips werden ausgeschaltet weiter abgespielt."
       },
       "fleetHealth": {
         "label": "Flottenzustand",
-        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+        "description": "Status, sortierte Karten und Alarmverlauf. Alarme werden ausgeschaltet weiter gesendet."
       },
       "longShareLinks": {
         "label": "Längere Ansichtslinks",
-        "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+        "description": "Ansichtslinks können die längeren Laufzeiten aus Admin > Freigabelinks nutzen."
       },
       "fullResolutionScanPhotos": {
         "label": "Scanfotos in voller Auflösung",
-        "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
+        "description": "Scanfotos in voller Kameraauflösung speichern. Gespeicherte Fotos bleiben beim Ausschalten erhalten."
       },
       "customCsvExports": {
         "label": "Eigene CSV-Exporte",
-        "description": "Exportvorlagen unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
+        "description": "Exportvorlagen erstellen. Vorhandene Vorlagen exportieren ausgeschaltet weiter."
       },
       "scanPhotoZips": {
         "label": "ZIP-Dateien mit Scan-Fotos",
-        "description": "Mitglieder können die Scan-Fotos ausgewählter Karten als eine ZIP-Datei herunterladen."
+        "description": "Scan-Fotos ausgewählter Karten als eine ZIP-Datei herunterladen."
       }
     },
     "limits": {
@@ -529,11 +529,11 @@
       },
       "organizations": {
         "label": "Organisationsmitgliedschaften",
-        "description": "Wie viele Organisationen mit Limit ein Mitglied nutzen kann. Mitgliedschaften zählen in Beitrittsreihenfolge, und eine Organisation in diesem Tarif ist für alle gesperrt, die schon so viele frühere Mitgliedschaften in Organisationen mit Limit haben. Lass es unbegrenzt für Tarife, die nicht zählen, wie Business. Mitgliedschaften, die genutzt wurden, während das Flag organizationMembershipLimit aus war oder die Organisation kein Limit hatte, bleiben entsperrt."
+        "description": "Wie viele Organisationen mit Limit ein Mitglied nutzen kann, in Beitrittsreihenfolge gezählt. Spätere sind gesperrt."
       },
       "membersPerOrg": {
         "label": "Mitglieder pro Organisation",
-        "description": "Mitglieder pro Organisation, Inhaber zuerst, dann nach Beitrittsdatum gezählt. Mitglieder über dem Limit sind gesperrt, bis der Tarif erhöht oder Mitglieder entfernt werden."
+        "description": "Mitglieder über dem Limit sind gesperrt. Inhaber zählen zuerst, dann gilt das Beitrittsdatum."
       },
       "collections": {
         "label": "Sammlungen",
@@ -542,7 +542,7 @@
     },
     "preview": {
       "heading": "Tarif in der Vorschau ansehen",
-      "description": "Sieh die App so, wie eine Organisation mit einem anderen Tarif sie sieht: Limits, gesperrte Funktionen und die Abrechnungsseite folgen dem gewählten Tarif. Betrifft nur deine eigenen Anfragen in diesem Browser.",
+      "description": "Sieh die App wie eine Organisation mit einem anderen Tarif. Betrifft nur dich in diesem Browser.",
       "off": "Aus"
     },
     "pricingMode": {
@@ -552,24 +552,24 @@
       "saveFailed": "Das Preismodell konnte nicht aktualisiert werden.",
       "legacy": {
         "badge": "Alte Preise",
-        "description": "Nur Free und der ursprüngliche Business-Tarif werden zu den alten Business-Preisen verkauft. Neue Business-Abonnenten erhalten den Legacy-Business-Tarif.",
+        "description": "Nur Free und der ursprüngliche Business-Tarif werden verkauft, zu den alten Preisen.",
         "switch": "Zu neuen Preisen wechseln",
         "confirmTitle": "Zu den neuen Preisen wechseln?",
-        "confirmDescription": "Enthusiast und der neue Business-Tarif sind sofort erhältlich, mit den Preisen aus STRIPE_PRICE_ID_ENTHUSIAST und STRIPE_PRICE_ID_BUSINESS. Bestehende Business-Abonnenten behalten ihren Tarif und sehen ihn künftig als Legacy gekennzeichnet."
+        "confirmDescription": "Enthusiast und der neue Business-Tarif sind sofort erhältlich. Bestehende Business-Abonnenten behalten ihren Tarif."
       },
       "tiered": {
         "badge": "Neue Preise",
-        "description": "Free, Enthusiast und Business sind erhältlich. Bestehende Abonnenten des ursprünglichen Business-Tarifs behalten ihn als Legacy-Tarif.",
+        "description": "Free, Enthusiast und Business sind erhältlich. Abonnenten des ursprünglichen Business-Tarifs behalten ihn als Legacy-Tarif.",
         "switch": "Zu alten Preisen zurückwechseln",
         "confirmTitle": "Zu den alten Preisen zurückwechseln?",
-        "confirmDescription": "Enthusiast und der neue Business-Tarif werden nicht mehr verkauft, und der Business-Checkout nutzt wieder die alten Preise. Wer bereits einen neuen Tarif abonniert hat, behält ihn."
+        "confirmDescription": "Enthusiast und der neue Business-Tarif werden nicht mehr verkauft, die alten Preise gelten wieder. Bestehende Abonnenten behalten ihren Tarif."
       }
     },
     "loadFailed": "Tarifeinstellungen konnten nicht geladen werden."
   },
   "deletedItems": {
     "typeLabel": "Elementtyp",
-    "description": "Alles, was hier gelöscht wurde, außer gescannten Karten. Beim Wiederherstellen kommt ein Element genau so zurück, wie es war.",
+    "description": "Stelle alles wieder her, was hier gelöscht wurde, außer gescannten Karten.",
     "searchPlaceholder": "Nach Name suchen",
     "allTypes": "Alle Typen",
     "empty": "Es wurde nichts gelöscht",
@@ -616,7 +616,7 @@
       },
       "devices": {
         "label": "Kalibrierte Geräte",
-        "description": "Kalibrierte Sortierer: mindestens ein Modul mit gespeicherten Servowerten, die von den Standardwerten abweichen. Gelöschte zählen nicht."
+        "description": "Sortierer mit mindestens einem Modul, dessen Servowerte vom Standard abweichen."
       },
       "users": {
         "label": "Benutzer",
@@ -632,7 +632,7 @@
       }
     },
     "scheduleHeading": "Zeitplan",
-    "scheduleDescription": "Beiträge werden gesendet, wenn dieser Befehl läuft. Lege ihn in Coolify als geplante Aufgabe in der Server-App an, mit beliebigem Cron.",
+    "scheduleDescription": "Beiträge werden gesendet, wenn dieser Befehl läuft. Plane ihn in Coolify in der Server-App.",
     "postNow": "Jetzt posten",
     "lastPosted": "Zuletzt gepostet am {{date}}.",
     "neverPosted": "Noch nicht gepostet.",
@@ -652,15 +652,15 @@
     "channels": {
       "stats": {
         "heading": "Plattform-Statistiken",
-        "description": "Wohin die Plattform-Statistiken gepostet werden und welche Zahlen jeder Beitrag enthält. Lass den Kanal leer, um keine Statistiken mehr zu posten."
+        "description": "Wohin Plattform-Statistiken gepostet werden und welche Zahlen. Kanal leer lassen, um sie zu stoppen."
       },
       "donations": {
         "heading": "Spenden",
-        "description": "Wohin jede Buy Me a Coffee-Spende gepostet wird. Leer lassen, um keine Spenden mehr zu posten."
+        "description": "Wohin jede Buy Me a Coffee-Spende gepostet wird. Leer lassen, um das zu stoppen."
       },
       "pricing": {
         "heading": "Preisaktualisierungen",
-        "description": "Wohin eine Zusammenfassung gepostet wird, wenn die Preissynchronisierung neue Preise abruft. Leer lassen, um keine Preisaktualisierungen mehr zu posten."
+        "description": "Wohin eine Zusammenfassung jeder Preissynchronisierung gepostet wird. Leer lassen, um das zu stoppen."
       }
     },
     "priceSyncCommand": "Preise werden abgerufen, wenn dieser Befehl läuft. Lege ihn in Coolify als geplante Aufgabe in der Server-App an, alle paar Stunden. Er lädt nur herunter, was sich geändert hat.",
@@ -669,7 +669,7 @@
     "saveFailed": "Die Discord-Kanäle konnten nicht gespeichert werden.",
     "linkedRole": {
       "heading": "Rolle für verknüpfte Konten",
-      "description": "Mitglieder dieses Servers, die ihr Mault-Konto mit /link-account verknüpfen, erhalten diese Rolle und verlieren sie beim Trennen wieder. Der Bot braucht die Berechtigung „Rollen verwalten“, und seine eigene Rolle muss über dieser stehen.",
+      "description": "Für Mitglieder, die ihr Mault-Konto verknüpfen. Der Bot braucht „Rollen verwalten“ und eine höhere Rolle.",
       "role": "Rolle",
       "saved": "Rolle für verknüpfte Konten gespeichert.",
       "saveFailed": "Die Rolle für verknüpfte Konten konnte nicht gespeichert werden."
@@ -678,7 +678,7 @@
   },
   "errorReportingTest": {
     "heading": "Better Stack testen",
-    "description": "Sende einen Testfehler vom Client und/oder vom Server an Better Stack, um zu prüfen, ob die Fehlermeldung funktioniert",
+    "description": "Sende einen Testfehler, um zu prüfen, ob die Fehlermeldung funktioniert",
     "testClientButton": "Client testen",
     "testServerButton": "Server testen",
     "testingButton": "Wird gesendet...",
@@ -689,7 +689,7 @@
   },
   "serverCaches": {
     "heading": "Server-Caches",
-    "description": "Leert die In-Memory-Caches der API, damit die nächsten Anfragen frische Daten lesen: alle, die Einträge einer Organisation, einen Cache oder einzelne Schlüssel. Betroffen ist nur der Serverprozess, der die Anfrage bearbeitet.",
+    "description": "Leert In-Memory-Caches, damit die nächsten Anfragen frische Daten lesen. Betrifft nur einen Serverprozess.",
     "clearButton": "Alle Caches leeren",
     "clearingButton": "Wird geleert...",
     "reloadMatchIndexButton": "Kartenabgleichsindex neu laden",
@@ -706,7 +706,7 @@
     },
     "org": {
       "heading": "Eine Organisation",
-      "description": "Löscht jeden Cache-Eintrag, dessen Schlüssel diese ID enthält (Organisationsdaten, Mitgliedschaften, Mitgliedsplätze, Preise, Tarif), und markiert die Daten der Organisation als veraltet.",
+      "description": "Löscht alle Cache-Einträge dieser Organisation und markiert ihre Daten als veraltet.",
       "idLabel": "Organisations-ID",
       "idPlaceholder": "Organisations-ID einfügen",
       "clearButton": "Caches der Organisation leeren"
@@ -728,7 +728,7 @@
     },
     "keys": {
       "title": "Schlüssel in {{name}}",
-      "description": "Schlüssel des Serverprozesses, der geantwortet hat. Teile eines Schlüssels sind durch einen Mittelpunkt getrennt.",
+      "description": "Schlüssel des Serverprozesses, der geantwortet hat.",
       "searchLabel": "Schlüssel filtern",
       "searchPlaceholder": "Text im Schlüssel",
       "shownCount": "{{shown}} von {{count}} passenden Schlüsseln.",
@@ -741,13 +741,13 @@
   },
   "systemSoundClips": {
     "heading": "System-Soundclips",
-    "description": "Clips, die jede Organisation in ihren Sound-Regeln verwenden kann. Organisationen können sie abspielen, aber nicht umbenennen oder löschen.",
+    "description": "Jede Organisation kann diese Clips in Sound-Regeln nutzen, aber nicht umbenennen oder löschen.",
     "empty": "Noch keine System-Soundclips.",
     "loadFailed": "Systemsounds konnten nicht geladen werden."
   },
   "apiUsage": {
     "heading": "API-Nutzung",
-    "description": "Anfragen pro API-Schlüssel und pro öffentlicher Route, damit du Polling erkennst. Die Zahlen werden etwa einmal pro Minute gespeichert, solange die Datenbank wach ist, daher können die neuesten Anfragen etwas verzögert erscheinen.",
+    "description": "Anfragen pro API-Schlüssel und öffentlicher Route. Neue Anfragen erscheinen etwas verzögert.",
     "daysLabel": "Zeitraum",
     "dayOption_one": "Letzter {{count}} Tag",
     "dayOption_other": "Letzte {{count}} Tage",
@@ -769,7 +769,7 @@
   "shortLinks": {
     "domainLabel": "Links anzeigen mit",
     "heading": "Eigene Kurzlinks",
-    "description": "Kurzlinks auf deiner Kurzlink-Domain, die überallhin weiterleiten, etwa zu einer Discord-Einladung oder einer Aktionsseite.",
+    "description": "Kurzlinks auf deiner Domain, die überallhin weiterleiten.",
     "create": "Kurzlink hinzufügen",
     "createTitle": "Kurzlink hinzufügen",
     "editTitle": "Kurzlink bearbeiten",
@@ -784,7 +784,7 @@
     "updated": "Kurzlink aktualisiert.",
     "loadFailed": "Kurzlinks konnten nicht geladen werden.",
     "disabledTitle": "Kurzlinks sind aus",
-    "disabledDescription": "Setze SHORT_LINK_BASE_URL in der API und starte den Shortener-Dienst, um eigene Kurzlinks anzulegen.",
+    "disabledDescription": "Setze SHORT_LINK_BASE_URL in der API und starte den Shortener-Dienst.",
     "empty": "Noch keine eigenen Kurzlinks.",
     "updatedOn": "Aktualisiert am {{date}}",
     "clicks_one": "{{count}} Klick",
@@ -807,7 +807,7 @@
   },
   "shortLinkDomains": {
     "heading": "Kurzlink-Domains",
-    "description": "Die Domain, die jede Linkart verwendet, solange niemand eine andere wählt. Bereits geteilte Links funktionieren weiterhin auf jeder Domain. Die Liste kommt aus SHORT_LINK_BASE_URL in der API.",
+    "description": "Die Standard-Domain für jede Linkart. Bereits geteilte Links funktionieren weiterhin.",
     "uses": {
       "share": {
         "label": "Geteilte Sammlungen, Lagerorte und Karten",
@@ -825,19 +825,19 @@
   },
   "shareLinkLengths": {
     "heading": "Laufzeit von Freigabelinks",
-    "description": "Wie lange neue Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links. Eine längere gilt für Links, die nach dem Speichern erstellt werden.",
+    "description": "Wie lange Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links.",
     "fields": {
       "tradeLinkHours": {
         "label": "Auswahl für Tausch-Links (Stunden)",
-        "description": "Die Laufzeiten, aus denen bei Tausch-Links gewählt werden kann, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+        "description": "Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden, durch Kommas getrennt. Die längste begrenzt auch bereits geteilte Links."
       },
       "restrictedShareLinkHours": {
         "label": "Auswahl für kurze Ansichtslinks (Stunden)",
-        "description": "Die Laufzeiten, aus denen Tarife ohne längere Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+        "description": "Für Tarife ohne längere Ansichtslinks: bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden, durch Kommas getrennt. Die längste begrenzt auch bereits geteilte Links."
       },
       "monitorLinkExpiryDays": {
         "label": "Auswahl für Ansichtslinks (Tage)",
-        "description": "Die Laufzeiten, aus denen Tarife mit längeren Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+        "description": "Für Tarife mit längeren Ansichtslinks: bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen, durch Kommas getrennt. Die längste begrenzt auch bereits geteilte Links."
       }
     }
   },
@@ -850,7 +850,7 @@
   },
   "appLimits": {
     "heading": "Grenzen",
-    "description": "Obergrenzen für jede Organisation. Eine niedrigere Grenze entfernt nie etwas: Organisationen darüber können nur nichts mehr hinzufügen.",
+    "description": "Obergrenzen für jede Organisation. Senken entfernt nie etwas, sondern verhindert nur neue Einträge.",
     "fields": {
       "storageLocationsPerOrg": {
         "label": "Lagerorte pro Organisation",
@@ -860,50 +860,50 @@
   },
   "dataSections": {
     "heading": "Daten und Speicher",
-    "description": "Schalte Teile der App aus, die dieser Server nicht braucht, damit weniger in der Datenbank gespeichert wird. Hilfreich bei kleinen Datenbanktarifen wie dem kostenlosen Neon-Tarif. Ein ausgeschalteter Bereich speichert keine neuen Daten mehr und wird im Web und in der Mobile-App ausgeblendet. Bereits gespeicherte Daten bleiben, bis du sie löschst.",
+    "description": "Schalte nicht benötigte Teile aus, um Datenbankspeicher zu sparen. Bereits gespeicherte Daten bleiben.",
     "clearStarted": "Die gespeicherten Daten werden gelöscht. Das läuft im Hintergrund und kann einige Minuten dauern.",
     "clearFailed": "Das Löschen der gespeicherten Daten konnte nicht gestartet werden.",
     "clearConfirmLabel": "Löschen",
     "sections": {
       "scanPhotos": {
         "label": "Scanfotos",
-        "description": "Speichert das Kamerafoto jeder gescannten Karte, Vorder- und Rückseite, zum Prüfen von Scans. Ohne Objektspeicher liegen diese Fotos in der Datenbank und belegen den meisten Platz. Wenn aus, zeigen Karten ihr Katalogbild und nicht erkannte Scans haben kein Foto.",
+        "description": "Speichert das Kamerafoto jedes Scans. Wenn aus, zeigen Karten ihr Katalogbild.",
         "clear": "Gespeicherte Scanfotos löschen",
         "clearConfirm": "Alle gespeicherten Scanfotos werden gelöscht, auch die von nicht erkannten Scans. Das lässt sich nicht rückgängig machen."
       },
       "scanDiagnostics": {
         "label": "Scandiagnosen",
-        "description": "Speichert die technischen Details, wie jede Karte erkannt wurde, zur Fehlersuche bei der Erkennung. Wenn aus, haben neue Scans keine Diagnosen.",
+        "description": "Speichert technische Details zur Erkennung jeder Karte, für die Fehlersuche.",
         "clear": "Gespeicherte Scandiagnosen löschen",
         "clearConfirm": "Die Diagnosen werden aus allen gespeicherten Scans entfernt. Das lässt sich nicht rückgängig machen."
       },
       "changeHistory": {
         "label": "Änderungsverlauf",
-        "description": "Protokolliert Änderungen an Karten, Presets, Kalibrierung und Geschäftsaktivitäten, mit Verlaufsansichten und Wiederherstellung. Wenn aus, sind Verlaufsansichten, Kartenaktivität und der Mitarbeiterbericht ausgeblendet. Preisänderungen durch Neubepreisung bleiben gespeichert, damit sich eine Neubepreisung rückgängig machen lässt.",
+        "description": "Protokolliert Änderungen zur Wiederherstellung. Wenn aus, sind Verlauf, Kartenaktivität und Mitarbeiterbericht ausgeblendet.",
         "clear": "Gespeicherten Änderungsverlauf löschen",
         "clearConfirm": "Der Änderungsverlauf aller Organisationen wird gelöscht, außer Preisänderungen durch Neubepreisung. Das lässt sich nicht rückgängig machen."
       },
       "priceHistory": {
         "label": "Preisverlauf",
-        "description": "Speichert täglich den Marktpreis jeder Karte für Preisdiagramme und Preisbewegungen. Wenn aus, sind Preisdiagramme ausgeblendet und aktuelle Preise werden weiter aktualisiert.",
+        "description": "Speichert tägliche Marktpreise für Preisdiagramme. Wenn aus, werden nur aktuelle Preise aktualisiert.",
         "clear": "Gespeicherten Preisverlauf löschen",
         "clearConfirm": "Alle gespeicherten Tagespreise werden gelöscht. Aktuelle Preise bleiben erhalten. Das lässt sich nicht rückgängig machen."
       },
       "scanStats": {
         "label": "Scanstatistiken",
-        "description": "Speichert einen Eintrag pro Scan für den Mitarbeiterbericht, Bestenlisten und Admin-Kennzahlen. Wenn aus, ist der Mitarbeiterbericht ausgeblendet. Scanlimits funktionieren weiter.",
+        "description": "Speichert jeden Scan für Mitarbeiterbericht, Bestenlisten und Kennzahlen. Scanlimits funktionieren immer.",
         "clear": "Gespeicherte Scanstatistiken löschen",
         "clearConfirm": "Alle Einträge pro Scan werden gelöscht, Bestenlisten und Admin-Kennzahlen beginnen von vorn. Das lässt sich nicht rückgängig machen."
       },
       "restorableDeletes": {
         "label": "Wiederherstellbares Löschen",
-        "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
+        "description": "Bewahrt gelöschte Elemente eine Woche auf. Wenn aus, sind sie nach etwa 30 Sekunden endgültig weg.",
         "clear": "Gelöschte Elemente jetzt entfernen",
         "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
       },
       "matchValidation": {
         "label": "Treffer prüfen",
-        "description": "Angemeldete Nutzer können prüfen, ob Scans der richtigen Karte zugeordnet wurden. Ihre Antworten werden gespeichert, um die Erkennung zu verbessern. Ausgeschaltet sind die Seite „Treffer prüfen“ und ihre Schaltfläche in der oberen Leiste ausgeblendet, und neue Antworten werden nicht gespeichert.",
+        "description": "Angemeldete Nutzer prüfen Treffer, ihre Antworten werden gespeichert und verbessern die Erkennung.",
         "clear": "Gespeicherte Trefferprüfungen löschen",
         "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
       }
@@ -911,7 +911,7 @@
   },
   "visionWork": {
     "heading": "Kartenerkennung",
-    "description": "Lege fest, wo die aufwendige Kartenerkennung läuft. Client nimmt die Last von diesem Server und verlagert sie auf den Computer, der Karten prüft oder scannt. Smartphones und die mobile App überlassen diese Arbeit immer dem Server.",
+    "description": "Wo die Erkennung läuft. Client nutzt den prüfenden oder scannenden Computer, Smartphones immer den Server.",
     "locations": {
       "client": "Client",
       "server": "Server"
@@ -919,17 +919,17 @@
     "kinds": {
       "embedding": {
         "label": "Bild-Embeddings",
-        "description": "Wo die automatische Prüfung das Bild-Embedding für jedes gespeicherte Scanfoto erzeugt. Client nutzt den Browser oder die Desktop-App auf einem Computer. Beim Scannen entstehen Embeddings immer auf dem scannenden Gerät."
+        "description": "Wo die automatische Prüfung Bild-Embeddings für gespeicherte Scanfotos erzeugt."
       },
       "ocr": {
         "label": "Kartentext lesen (OCR)",
-        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client liest ihn im Browser oder in der Desktop-App auf einem Computer (die Desktop-App ist schneller); auf Telefonen liest immer der Server. Die ersten Scans nach dem Laden der Seite gehen noch an den Server, während die Textmodelle geladen werden."
+        "description": "Wo Kartentext gelesen wird. Client nutzt einen Computer, Telefone immer den Server."
       }
     }
   },
   "featureHighlights": {
     "heading": "Hinweise auf neue Funktionen",
-    "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
+    "description": "Für alle nach der Anmeldung sichtbar. Release-Hinweise erscheinen hier nicht.",
     "add": "Neuigkeit hinzufügen",
     "loadFailed": "Neuigkeiten konnten nicht geladen werden.",
     "empty": "Noch keine Neuigkeiten.",
@@ -953,7 +953,7 @@
       "description": "Jede Folie zeigt Medien, einen Titel, Text und optional einen Link.",
       "publishedAt": "Veröffentlichungsdatum",
       "published": "Veröffentlicht",
-      "publishHint": "Eine veröffentlichte Neuigkeit ist ab ihrem Datum sichtbar, bis sie älter als 45 Tage ist.",
+      "publishHint": "Ab dem Datum sichtbar, bis sie älter als 45 Tage ist.",
       "slideHeading": "Folie {{number}}",
       "moveUp": "Folie {{number}} nach oben",
       "moveDown": "Folie {{number}} nach unten",
@@ -976,7 +976,7 @@
       "saving": "Wird gespeichert...",
       "discord": {
         "postToDiscord": "Auf Discord posten",
-        "hint": "Postet das Highlight beim Speichern in einen Discord-Kanal und pingt optional eine Rolle.",
+        "hint": "Postet beim Speichern in einen Discord-Kanal und pingt optional eine Rolle.",
         "publishFirst": "Veröffentliche das Highlight, um es auf Discord zu posten.",
         "pingRole": "Zu pingende Rolle",
         "loadFailed": "Die Discord-Server konnten nicht geladen werden."
@@ -1011,7 +1011,7 @@
       "flags": "Flags",
       "removal": "Bereit zum Entfernen"
     },
-    "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
+    "description": "Schalte neue Funktionen für das Team, ausgewählte Organisationen oder alle frei.",
     "searchPlaceholder": "Feature-Flags durchsuchen",
     "noMatches": "Keine Feature-Flags passen zu deiner Suche und deinem Filter.",
     "readOnlyNote": "Nur Admins können Feature-Flags ändern.",
@@ -1043,8 +1043,8 @@
     },
     "removalReport": {
       "heading": "Bereit zum Entfernen",
-      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
-      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_one": "Seit mindestens {{count}} Tag für alle aktiv. Lösche jeweils Schlüssel und Prüfungen.",
+      "description_other": "Seit mindestens {{count}} Tagen für alle aktiv. Lösche jeweils Schlüssel und Prüfungen.",
       "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
       "days_one": "{{count}} Tag",
       "days_other": "{{count}} Tage",
@@ -1065,581 +1065,581 @@
     "flags": {
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
-        "description": "Erkennt eine Karte vom Dokumentenscanner, während sie in den Sortierer fällt, scannt nur die Vorderseite mit 200 DPI in einem schmaleren Streifen, der aus früheren Karten gelernt wird, liest jede Seite nur einmal und holt ohne Sortierer die nächste Karte vorab (Desktop-Web und App)."
+        "description": "Erkennt Karten, während sie in den Sortierer fallen, und scannt Seiten schneller."
       },
       "documentScannerContinuousFeed": {
         "name": "Durchgehender Einzug am Dokumentenscanner",
-        "description": "Hält einen Scanauftrag für den Einzug die ganze Sitzung offen, statt für jede Karte einen neuen zu starten, und spart so die Startzeit des Scanners pro Karte (Desktop-App). Muss mit jedem Scannermodell getestet werden."
+        "description": "Spart die Startzeit des Scanners pro Karte (Desktop-App). Muss mit jedem Scannermodell getestet werden."
       },
       "documentScannerEarlyFeed": {
         "name": "Früher Einzug am Dokumentenscanner",
-        "description": "Zieht die nächste Karte aus dem Dokumentenscanner ein, sobald Modul 1 frei ist, statt zu warten, bis die sortierte Karte ihr Fach erreicht (Desktop-Web und App, Firmware 2.16.0 oder neuer)."
+        "description": "Zieht die nächste Karte ein, sobald Modul 1 frei ist. Braucht Firmware 2.16.0 oder neuer."
       },
       "rollerCleaning": {
         "name": "Rollenreinigung",
-        "description": "Eine Schaltfläche Rollen reinigen in der Leiste von Sortierer einrichten, die die Zuführung dreht, bis du sie stoppst, damit die Rollen abgewischt werden können (Web, mobile App und Raspberry-Pi-Host)."
+        "description": "Eine Schaltfläche in Sortierer einrichten, die die Zuführung zum Abwischen der Rollen dreht."
       },
       "marketplaceListings": {
         "name": "Marktplatz-Angebote",
-        "description": "Bereit zum Einstellen, Abzeichen, Tags und Filter für eingestellte Karten, der Bereich zum Einstellen unter Kaufen und Verkaufen sowie die API der Erweiterung Mault Pricing Tool."
+        "description": "Bereit zum Einstellen, Abzeichen und Filter, der Bereich zum Einstellen und die API der Erweiterung."
       },
       "accountDeletion": {
         "name": "Kontolöschung",
-        "description": "Konto löschen auf der Kontoseite der Web-App und der mobilen App, über den Endpunkt von Neon Auth zum Löschen von Benutzern."
+        "description": "Fügt der Kontoseite im Web und in der App Konto löschen hinzu."
       },
       "thermalRollLabels": {
         "name": "Etiketten auf Thermorolle",
-        "description": "Fügt die Thermorolle mit 40 x 30 mm als Etikettentyp auf den Seiten für Lager- und Preisetiketten hinzu."
+        "description": "Fügt eine Thermorolle mit 40 x 30 mm für Lager- und Preisetiketten hinzu."
       },
       "priceChangeHistory": {
         "name": "Verlauf der Preisänderungen",
-        "description": "Fügt der Übersicht von An- & Verkauf den Tab Preise hinzu, der jede Änderung des Verkaufspreises einer Karte durch Neubepreisung, neue Karten und von Hand gesetzte Preise auflistet."
+        "description": "Fügt der Übersicht von An- & Verkauf den Tab Preise mit allen Verkaufspreisänderungen hinzu."
       },
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
-        "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
+        "description": "Fügt Freigabelinks, Tauschlinks und Shop-Katalogen den Schalter Gescannte Fotos zeigen hinzu."
       },
       "shortLinkDomainChoice": {
         "name": "Auswahl der Kurzlink-Domain",
-        "description": "Fügt Freigabelinks, Tausch-Links und Shop-Katalogen eine Auswahl der Kurzlink-Domain hinzu, dazu Standard-Domains je Linkart in den App-Einstellungen. Erscheint nur, wenn SHORT_LINK_BASE_URL mehr als eine Domain enthält."
+        "description": "Kurzlink-Domain pro Link wählen. Braucht mehr als eine Domain in SHORT_LINK_BASE_URL."
       },
       "shareLinkStatsVisibility": {
         "name": "Statistiken auf Freigabelinks",
-        "description": "Fügt beim Erstellen eines Freigabe- oder Tauschlinks für eine Sammlung den Schalter „Statistiken zeigen“ hinzu. Ausgeschaltet verschwinden Anzahl, Wert, wertvollste Karte und Seltenheiten neben den geteilten Karten, die Kartenpreise bleiben sichtbar. Ältere Links zeigen weiterhin Statistiken."
+        "description": "Fügt neuen Sammlungslinks den Schalter „Statistiken zeigen“ hinzu. Kartenpreise bleiben ausgeschaltet sichtbar."
       },
       "unmatchedExportCardsWarning": {
         "name": "Warnung bei nicht zugeordneten Karten im Export",
-        "description": "Listet nach einem Export für TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools oder die Card-Kingdom-Ankaufsliste die Karten auf, die Mault keinem Produkt bei TCGplayer, Cardmarket oder Card Kingdom zuordnen konnte, und bietet die Liste als CSV an (Web, mobiles Web und mobile App). Die Exportdatei selbst ändert sich nicht."
+        "description": "Listet nach einem Marktplatz-Export die Karten auf, die keinem Produkt zugeordnet werden konnten."
       },
       "shareLinkEditing": {
         "name": "Freigabelinks bearbeiten",
-        "description": "Ergänzt Bearbeiten bei Freigabe- und Tausch-Links im Web und in der App, um Bezeichnung, Kurzlink-Domain und das zu ändern, was Besucher sehen oder ausfüllen müssen. Wer den Link schon hat, bekommt die neuen Einstellungen."
+        "description": "Freigabe- und Tausch-Links nachträglich bearbeiten. Bereits verschickte Links bekommen die neuen Einstellungen."
       },
       "cardActivity": {
         "name": "Kartenaktivität",
-        "description": "Fügt den Kartendetails einen Bereich Aktivität hinzu, der zeigt, wann die Karte hinzugefügt, bearbeitet, verschoben, bepreist, eingestellt, reserviert oder durch einen Tausch erhalten wurde."
+        "description": "Fügt den Kartendetails einen Bereich Aktivität mit dem Verlauf der Karte hinzu."
       },
       "cardHoverActions": {
         "name": "Karten-Schnellaktionen",
-        "description": "Zeigt beim Überfahren oder Fokussieren einer Karte im Sammlungsraster auf dem Desktop eine kleine Aktionsleiste: als korrekt markieren, Zustand, Ausführung, Markierungen, Freigabelink kopieren, verschieben und entfernen."
+        "description": "Zeigt beim Überfahren oder Fokussieren einer Karte im Sammlungsraster eine Aktionsleiste."
       },
       "systemBenchmark": {
         "name": "Systembenchmark",
-        "description": "Fügt dem Kamera-Tab der Kalibrierung (Web und mobile App) einen Bereich Systembenchmark hinzu. Er misst auf diesem Gerät Kartenerkennung, Embeddings und die Verbindung zum Server, auf einem Raspberry-Pi-Host außerdem Embeddings, Abgleich und Texterkennung auf dem Server, und erklärt, was das Scannen langsam oder schnell macht."
+        "description": "Fügt dem Kamera-Tab der Kalibrierung einen Benchmark hinzu, der zeigt, was das Scannen bremst."
       },
       "cardCorrectionConfirmation": {
         "name": "Korrekturbestätigung",
-        "description": "Fügt eine Scan-Einstellung hinzu (Web und mobile App), die nachfragt, bevor eine Karte durch einen anderen Treffer korrigiert wird, ob über die Suche, ähnliche Treffer oder die Überprüfung."
+        "description": "Fügt eine Einstellung hinzu, die vor dem Korrigieren einer Karte nachfragt."
       },
       "guestModeration": {
         "name": "Melden und blockieren",
-        "description": "Shops können Personen, die ihnen Tauschangebote und Reservierungen schicken, im Web und in der mobilen App melden und blockieren. Meldungen erscheinen auf der Admin-Seite Meldungen. In den Organisationseinstellungen stehen alle blockierten Personen, mit Freigeben."
+        "description": "Shops können Absender von Tauschangeboten und Reservierungen melden und blockieren."
       },
       "scanCalendar": {
         "name": "Scan-Kalender",
-        "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
+        "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap auf der Startseite."
       },
       "captureStillCardTimeout": {
         "name": "Zeitlimit für ruhige Karte",
-        "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
+        "description": "Legt fest, wie lange der Web- und Desktop-Scanner auf eine ruhige Karte wartet, bevor er trotzdem aufnimmt."
       },
       "sorterLeds": {
         "name": "LED-Beleuchtung des Sortierers",
-        "description": "Kalibrierung der LED-Helligkeit auf der Kamera-Kalibrierungsseite und Einschalten des LED-Streifens nur während eines laufenden Scans (Web, mobile App und Raspberry-Pi-Host)."
+        "description": "Fügt eine Kalibrierung der LED-Helligkeit hinzu und schaltet den Streifen nur beim Scannen ein."
       },
       "ledRules": {
         "name": "LED-Regeln",
-        "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
+        "description": "LED-Streifen bei passenden Karten oder Scanner-Ereignissen aufleuchten lassen. Braucht Firmware 2.15.0 und LED-Beleuchtung des Sortierers."
       },
       "foilLightingCalibration": {
         "name": "Foil-Erkennung kalibrieren",
-        "description": "Kalibrierwerkzeug auf der Kameraseite, das einen Stapel Foil-Karten und einen Stapel normaler Karten durch den Sortierer laufen lässt und empfiehlt, welche LEDs und welche Schwelle für Farbverschiebung die LED-Foil-Prüfung verwenden soll; die gewählten Einstellungen werden pro Sortierer gespeichert und beim Scannen verwendet (nur Desktop-Web)."
+        "description": "Ermittelt pro Sortierer mit Foil- und Nicht-Foil-Stapeln die besten Einstellungen der LED-Foil-Prüfung."
       },
       "foilCalibrationWizard": {
         "name": "Assistent für die Foil-Kalibrierung",
-        "description": "Schritt-für-Schritt-Anleitung in der Foil-Erkennungskalibrierung auf der Kamera-Seite: prüft, ob Kamera und Sortierer bereit sind, führt durch den Foil- und den Nicht-Foil-Stapel und erklärt das Ergebnis, bevor die Einstellungen übernommen werden (nur Desktop-Web)."
+        "description": "Führt Schritt für Schritt durch die Kalibrierung der Foil-Erkennung."
       },
       "foilLightingDetection": {
         "name": "Foil-Erkennung per LED-Farbverschiebung",
-        "description": "Fügt den Scan-Einstellungen den Schalter Foils an LED-Farbverschiebung erkennen hinzu. Schaltet bei Sortierer-Scans einzelne LEDs des Streifens nacheinander ein, fotografiert die Karte unter jeder und erkennt Foil daran, dass sich ihre Farben von LED zu LED ändern (nur Desktop-Web). Läuft nur auf Sortierern mit gespeicherter Kalibrierung der Foil-Erkennung und braucht daher auch deren Flag. Kostet ein paar Sekunden pro Karte. Braucht Firmware 2.14.0 und eine von Hand eingestellte Belichtung der Kamera."
+        "description": "Erkennt Foils mit dem LED-Streifen, kostet Sekunden pro Karte. Braucht das Flag der Foil-Kalibrierung, einen kalibrierten Sortierer, Firmware 2.14.0 und manuelle Belichtung."
       },
       "cameraExposureLock": {
         "name": "Belichtung und Weißabgleich der Kamera festlegen",
-        "description": "Regler für Belichtung und Weißabgleich auf der Seite Kamerakalibrierung, jeweils mit Auto-Schalter und Schieberegler, für Webcams und die Raspberry-Pi-Kamera (nur Desktop-Web). Festgelegte Werte werden pro Kamera gespeichert und beim Start wieder angewendet."
+        "description": "Belichtung und Weißabgleich pro Kamera auf der Seite Kamerakalibrierung festlegen."
       },
       "mobileSetupGuide": {
         "name": "Einrichtungshilfe auf dem Handy",
-        "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über das Menü > Einrichtungshilfe."
+        "description": "Ein Einrichtungsassistent, den neue Organisationen ohne Karten einmal auf dem Handy sehen."
       },
       "missingNumbersAsZero": {
         "name": "Fehlende Zahlen zählen als 0",
-        "description": "Fügt numerischen Spielfeldern eine Option hinzu (Spiele-Editor im Admin, Web und App), damit Karten ohne Wert in Größer-als- und Kleiner-als-Regeln als 0 zählen, zum Beispiel Pokémon-Karten ohne KP. Felder ohne die Option schicken solche Karten weiterhin in andere Fächer."
+        "description": "Fügt numerischen Spielfeldern eine Option hinzu, damit fehlende Werte in Regeln als 0 zählen."
       },
       "repackDuplicates": {
         "name": "Repack-Duplikate",
-        "description": "Repack-Presets können eine feste Anzahl zusätzlicher Kopien jeder Karte pro Pack erlauben, im Web und in der mobilen App."
+        "description": "Repack-Presets können pro Pack eine feste Anzahl zusätzlicher Kopien jeder Karte erlauben."
       },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh-Auflagen",
-        "description": "Ermöglicht es, die Auflage einer Yu-Gi-Oh-Karte (1st Edition, Unlimited oder Limited Edition) in den Kartendetails und bei der Prüfung festzulegen, mit TCGplayer-Preisen, im Web und in der mobilen App."
+        "description": "Auflage einer Yu-Gi-Oh-Karte festlegen, mit TCGplayer-Preisen."
       },
       "backgroundBulkActions": {
         "name": "Massenaktionen im Hintergrund",
-        "description": "Führt große Aktionen (mehr als 500 Karten) schrittweise im Hintergrund aus, mit Live-Fortschritt: Wareneingänge abschließen, verschieben und stornieren, Massenänderungen an Karten in Sammlungen (Zustand, Ausführung, Markierungen, verschieben, Prüfungen übernehmen, entfernen) und eine ganze Sammlung an einem Lagerort einlagern. Aus führt sie wie bisher in einer Anfrage aus."
+        "description": "Führt Aktionen mit mehr als 500 Karten im Hintergrund aus, mit Live-Fortschritt."
       },
       "sortingRulesBuilder": {
         "name": "Sortierregel-Baukasten",
-        "description": "Die überarbeitete Seite für Sortierregeln: Bedingungen in Klartext, ein Entwurf für alle Fächer, eine Live-Vorschau mit den letzten Karten, Regelwarnungen und eine sichtbare Prüfreihenfolge (Web und Mobil-App)."
+        "description": "Die überarbeitete Seite für Sortierregeln mit Bedingungen in Klartext und Live-Vorschau."
       },
       "sortingPasses": {
         "name": "Sortierdurchgänge",
-        "description": "Mehrstufige Vorlagen als Durchgang-Tabs auf der Seite der Sortierregeln (Desktop-Web): Durchgang mit „Erneut sortieren“ hinzufügen, Durchgänge in einem Dialog verwalten, als Durchgang genutzte Vorlagen werden in der Auswahl ausgeblendet. Aus behält die separate mehrstufige Seite."
+        "description": "Zeigt mehrstufige Vorlagen als Durchgang-Tabs auf der Seite der Sortierregeln (Desktop-Web)."
       },
       "desktopSetupChecklist": {
         "name": "Einrichtungs-Checkliste (Desktop)",
-        "description": "Eine Einrichtungskarte oben auf der Startseite im Desktop-Web: Sammlung, erster Scan, Sortierer und Sortierregeln, abgehakt nach echtem Fortschritt und ausblendbar. Mobiles Web und die App behalten die Einrichtungsanleitung."
+        "description": "Eine Einrichtungskarte auf der Startseite, die die ersten Schritte abhakt (Desktop-Web)."
       },
       "shareLinkLabels": {
         "name": "Bezeichnungen für geteilte Links",
-        "description": "Eine optionale Bezeichnung beim Erstellen eines Links für eine Sammlung oder einen Lagerort, angezeigt in der Linkliste, damit man Links auseinanderhalten kann. Gäste sehen sie nie."
+        "description": "Eine optionale Bezeichnung, um Links auseinanderzuhalten. Gäste sehen sie nie."
       },
       "tradeReceivedCards": {
         "name": "Erhaltene Tauschkarten hinzufügen",
-        "description": "Nach dem Annehmen eines Tauschangebots können Inhaber die angebotenen Karten einmal von der Angebotsseite aus einer Sammlung hinzufügen (Desktop- und mobiles Web). Die Expo-App zeigt das noch nicht."
+        "description": "Inhaber können die Karten eines angenommenen Tauschangebots einer Sammlung hinzufügen."
       },
       "tradeCardLanguages": {
         "name": "Sprachen erhaltener Karten",
-        "description": "Beim Erfassen eines Tauschs vor Ort wählen Besitzer die Sprache jeder erhaltenen Karte, und die Druckversion in dieser Sprache wird gespeichert (Desktop, mobiles Web und Expo-App)."
+        "description": "Sprache jeder Karte wählen, die bei einem Tausch vor Ort erhalten wurde."
       },
       "pricingByCollection": {
         "name": "Preise nach Sammlung",
-        "description": "Preisregeln lassen sich auf bestimmte Sammlungen begrenzen, und „Neu bepreisen“ kann eine einzelne Sammlung statt des ganzen Bestands umfassen (Desktop-Web, mobiles Web und App). Wird eine Karte in eine Sammlung verschoben, die eine Regel nennt, oder aus ihr heraus, wird sie neu bepreist."
+        "description": "Preisregeln oder eine Neubepreisung auf bestimmte Sammlungen begrenzen."
       },
       "pricingRuleLanguages": {
         "name": "Sprachen in Preisregeln",
-        "description": "Preisregeln können Karten nach Sprache auswählen, anhand der Sprache jeder einzelnen Karte (Regeleditor im Desktop-Web)."
+        "description": "Preisregeln können Karten nach der Sprache jeder einzelnen Karte auswählen."
       },
       "repriceReview": {
         "name": "Neubepreisung prüfen und rückgängig machen",
-        "description": "In der Vorschau der Neubepreisung (Desktop- und mobiles Web) lassen sich Karten abwählen, damit sie ihren aktuellen Preis als Festpreis behalten, und eine ganze Neubepreisung über die Erfolgsmeldung rückgängig machen, wobei jede geänderte Karte ihren alten Preis als Festpreis erhält."
+        "description": "Preise einzelner Karten bei der Neubepreisung behalten oder sie rückgängig machen. Beides setzt Festpreise."
       },
       "shortLinkClicks": {
         "name": "Klicks auf Kurzlinks",
-        "description": "Zeigt in den Listen der Freigabelinks im Web und in der mobilen App, wie oft der Kurzlink jedes Freigabelinks geöffnet wurde. Linkvorschauen von Chat-Apps und Bots zählen nicht."
+        "description": "Zeigt, wie oft der Kurzlink jedes Freigabelinks geöffnet wurde, ohne Linkvorschauen und Bots."
       },
       "pickAssignment": {
         "name": "Picks zuweisen",
-        "description": "Picks werden der Person zugewiesen, die sie pickt. Offene Picks brauchen vor dem Picken Mir zuweisen, Inhaber und Admins können sie jedem zuweisen, und die Pick-Liste hat einen Schalter Mir zugewiesen. Gemeinsames Picken übernimmt nicht zugewiesene Picks und lässt die anderer aus. Web und mobile App."
+        "description": "Picks müssen vor dem Picken zugewiesen werden. Inhaber und Admins können sie jedem zuweisen."
       },
       "routeReasons": {
         "name": "Sortiergründe",
-        "description": "Speichert, warum jede sortierte Karte in ihr Fach kam (die passende Regel, ein Vorrangfach, ein Überlauf, ein Kopienlimit, keine passende Regel, ein schwacher Treffer, eine Pick-Liste, automatische Zuweisung oder der Sortiermodus). Die Kartendetails zeigen den Grund unter der Fachposition, und Scan-Kacheln zeigen ein Umgeleitet-Abzeichen, wenn ein volles Fach oder ein Fach am Kopienlimit die Karte woandershin geschickt hat. Nur Karten, die bei aktivem Flag gescannt wurden, haben einen Grund. Web, Pi-Host und mobile App."
+        "description": "Zeigt, warum jede Karte in ihr Fach kam. Nur für Karten, die bei aktivem Flag gescannt wurden."
       },
       "gridPriceChange": {
         "name": "Preisänderung in Rastern",
-        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan nach Prozent und nach Betrag (Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
+        "description": "Kartenraster zeigen die Preisänderung jeder Kopie seit dem Scan und sortieren danach."
       },
       "lookingForList": {
         "name": "Suchliste",
-        "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
+        "description": "Zeigt bis zu 60 gesuchte Karten in Tauschlinks und Shop-Katalogen. Nur für Organisationen, nicht für Mitarbeiter."
       },
       "lookingForPage": {
         "name": "Seite für die Suchliste",
-        "description": "Die Suchliste bekommt eine eigene Seite in der Bibliothek (Desktop-Web, mobiles Web und App) ohne Kartenlimit, mit bis zu 10 meistgesuchten Karten, Suche, Sortierung und Entfernen mehrerer Karten. Tauschlinks und Shop-Kataloge zeigen die meistgesuchten Karten groß und den Rest als durchsuchbare Liste. Benötigt die Suchliste. Öffentliche Seiten ändern sich erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter. Ausgeschaltet bleibt der alte Editor in den Einstellungen, der die ersten 60 Karten zeigt."
+        "description": "Eine Bibliotheksseite für gesuchte Karten ohne Limit. Benötigt die Suchliste. Öffentliche Seiten: nur für Organisationen."
       },
       "alphabetIgnoredWords": {
         "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
-        "description": "Alphabetische Presets erhalten eine Liste von Wörtern, die am Anfang von Kartennamen übersprungen werden (etwa The), sodass The Ur-Dragon unter U einsortiert wird. Desktop- und Mobile-Web sowie die Mobile-App; Sortierer, Pi-Host und Regelvorschau sortieren alle mit der Liste."
+        "description": "Alphabetische Presets können Wörter wie The am Anfang von Kartennamen überspringen."
       },
       "sortTestCardSearch": {
         "name": "Kartensuche im Sortiertest",
-        "description": "Der Sortiertest auf der Preset-Seite öffnet mit einer Kartensuche, damit du genau die Karte testen kannst, die du im Kopf hast. Die Schaltfläche Zufällige Karte bietet das bisherige Verhalten. Desktop- und Mobile-Web."
+        "description": "Suche die Karte, die du testen willst, oder nimm weiterhin eine zufällige."
       },
       "cardPrintingsTable": {
         "name": "Tabelle anderer Drucke",
-        "description": "Fügt der Kartendetailseite in der Web-App und der mobilen App eine Liste aller Drucke einer Karte mit Preis hinzu. Einen Druck auszuwählen ändert das Exemplar auf diesen Druck, und am Desktop erscheint beim Überfahren eines Vorschaubilds ein größeres Bild."
+        "description": "Listet alle Drucke einer Karte mit Preis auf. Auswählen ändert das Exemplar."
       },
       "collectionCopyRules": {
         "name": "Regeln für Kopien in der Sammlung",
-        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung enthält, die gerade gescannte Karte mitgezählt (gleicher Druck oder gleicher Name). So behält „höchstens 4“ vier Kopien und schickt weitere in ein anderes Fach. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "Danach sortieren, wie viele Kopien einer Karte die Sammlung enthält."
       },
       "cardKingdomBuylistRules": {
         "name": "Sortierregeln nach Card-Kingdom-Ankaufsliste",
-        "description": "Fügt Sortierregeln für Magic zwei Bedingungen hinzu: Auf der Card-Kingdom-Ankaufsliste (ja oder nein) und Card-Kingdom-Ankaufspreis (USD). So gehen Karten, die Card Kingdom ankauft, je nach Ankaufspreis in eigene Fächer. Eine Karte gilt nur als auf der Liste, solange Card Kingdom Exemplare in dieser Ausführung ankauft, und der Preis gilt für Near Mint. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts. Erst aktivieren, wenn mit dieser Version eine Preissynchronisierung gelaufen ist: Bis dahin treffen weder ja noch nein zu."
+        "description": "Magic-Karten nach Card-Kingdom-Ankaufsliste und Ankaufspreis sortieren. Erst nach einer Preissynchronisierung aktivieren."
       },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",
-        "description": "Bietet die Sortierregel-Bedingung Sammlernummer (numerisch) für jedes Spiel mit Sammlernummern an, nicht nur für Magic. So kann eine Regel wie 1 bis 5 Yu-Gi-Oh! EN001 bis EN005 oder Pokémon 1 bis 5 in ein Fach sortieren. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "In jedem Spiel mit Sammlernummern danach sortieren, nicht nur in Magic."
       },
       "orderSort": {
         "name": "Sortierung nach TCGplayer-RI",
-        "description": "Ein Sortiermodus, der die Packzettel-CSV einer TCGplayer Direct RI importiert und die gewählten Abschnitte in RI-Reihenfolge auf die Fächer verteilt, mit erneuten Durchgängen, einem Stopp bei Karten, die nicht auf der RI stehen, und einer Liste der fehlenden Karten. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
+        "description": "Sortiert Karten in der Reihenfolge einer importierten TCGplayer Direct RI in Fächer."
       },
       "organizationMembershipLimit": {
         "name": "Limit für Organisationsmitgliedschaften",
-        "description": "Jedes Mitglied kann so viele Organisationen außerhalb des Business-Tarifs nutzen, wie das Limit Organisationsmitgliedschaften der Tarife erlaubt (standardmäßig eine), plus beliebig viele Business-Organisationen. Organisationen über dem Limit bleiben für dieses Mitglied gesperrt, bis sie auf Business umgestellt werden, und Mitgliedschaften, die vor dem Einschalten des Flags genutzt wurden, funktionieren weiter. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
+        "description": "Sperrt Organisationen über dem Tariflimit eines Mitglieds, bis sie auf Business umgestellt werden. Bereits genutzte Mitgliedschaften funktionieren weiter."
       },
       "advancedCardFilters": {
         "name": "Erweiterte Kartenfilter",
-        "description": "Kartenraster und -listen erhalten Farbabgleich-Modi (enthält eine, enthält alle, genau, höchstens), Filter auf jede Karteneigenschaft des Spiels (Typ, Manawert, Stärke, Regeltext, Künstler und mehr) und eine Dann-nach-Sortierung. Sammlungen, Lager und Live-Monitor-Listen im Desktop-Web, mobilen Web und in der App; öffentliche Kataloge und Freigabelinks sind nicht enthalten."
+        "description": "Fügt Farbabgleich-Modi, Filter auf jede Karteneigenschaft und eine zweite Sortierung hinzu."
       },
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
-        "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
+        "description": "Sammlungsraster nach der Anzahl gleicher Exemplare sortieren."
       },
       "linkedPiDevices": {
         "name": "Verknüpfte Pis unter Maschinen",
-        "description": "Ein mit mault.xyz verknüpfter Raspberry Pi erscheint auf der Seite Maschinen, solange er einen Scan ausführt, mit Kamera, Fortschritt, Füllstand der Fächer, Pause, Fortsetzen und Not-Aus. Funktioniert auch, wenn kein Browser den Scanner geöffnet hat. Desktop- und mobiles Web sowie die mobile App. Nur für Organisationen: Die Stufe Mitarbeitende zeigt nichts an, füge zum Testen eine Organisation der Mitarbeitenden hinzu."
+        "description": "Scan eines verknüpften Raspberry Pi unter Maschinen verfolgen und steuern. Nur für Organisationen, nicht für die Stufe Mitarbeitende."
       },
       "linkedPiCameraCalibration": {
         "name": "Kamerakalibrierung für verbundene Pis",
-        "description": "Unter Kalibrieren > Kamera zeigt ein Sortierer, den ein verbundener Raspberry Pi steuert, die Kamera dieses Pi. Fokus und Zoom werden auf dem Pi geändert. Desktop-Web und Desktop-App; der Pi braucht ein passendes Update. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
+        "description": "Kamera eines verbundenen Pi im Web kalibrieren. Der Pi braucht ein Update. Nur Organisationen, nicht die Stufe Mitarbeitende."
       },
       "linkedPiLocalCalibration": {
         "name": "Auf der eigenen Seite des Pi kalibrieren",
-        "description": "Die eigene Webseite eines verbundenen Raspberry Pi bietet die Kalibrierungsseiten allen in seinem Netzwerk an, ohne Anmeldung. Änderungen werden in der Organisation auf mault.xyz gespeichert und im Verlauf dem Pi zugeordnet. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
+        "description": "Alle im Netzwerk eines verbundenen Pi können ihn ohne Anmeldung kalibrieren. Nur Organisationen, nicht die Stufe Mitarbeitende."
       },
       "gameSortCollections": {
         "name": "Sammlungen nach Spiel sortieren",
-        "description": "Fügt den Sammlungstyp Alle Spiele hinzu, der Karten in der Web-App und der mobilen App nur nach Spiel in Fächer sortiert, ohne sie zu identifizieren oder zu speichern."
+        "description": "Ein Sammlungstyp, der Karten nur nach Spiel sortiert, ohne sie zu identifizieren oder zu speichern."
       },
       "cardBackDetection": {
         "name": "Kartenrückseiten erkennen",
-        "description": "Erkennt verdeckt liegende Karten anhand der Rückseitenfotos, die das Team für jedes Spiel hochlädt, damit sie die vollständige Suche und Texterkennung überspringen und sofort als nicht erkannt gelten, in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "Markiert verdeckte Karten sofort als nicht erkannt. Braucht Rückseitenfotos für jedes Spiel."
       },
       "cardLanguageRules": {
         "name": "Sortierregeln nach Sprache",
-        "description": "Fügt Sortierregeln eine Bedingung Sprache hinzu, damit Karten je Sprache in ein eigenes Fach gehen (zum Beispiel Englisch, Französisch und Japanisch). Die Sprache stammt von der erkannten Karte, daher muss in der Sammlung Karten in allen Sprachen erkennen aktiviert sein. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "Karten nach Sprache sortieren. In der Sammlung muss Karten in allen Sprachen erkennen aktiviert sein."
       },
       "dataSectionSwitches": {
         "name": "Schalter für Daten und Speicher",
-        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
+        "description": "Admins können gespeicherte Daten wie Scanfotos ausschalten, um Datenbankspeicher zu sparen."
       },
       "salesChannels": {
         "name": "Verkaufskanäle",
-        "description": "Picklisten fragen, wo die Bestellung verkauft wurde (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, im Laden oder Sonstiges), und die Übersicht von Kaufen und Verkaufen zeigt die Verteilung der letzten 30 Tage: Umsatz und Anteil, Bestellungen und Ø Karte je Kanal (Web und App). Importierte TCGplayer-, Shopify- und Mana-Pool-Picklisten sowie Reservierungsabholungen werden automatisch zugeordnet; bestehende Picklisten wurden genauso nachgetragen. App-Versionen ohne das Feld legen weiter Picklisten ohne Kanal an."
+        "description": "Picklisten fragen, wo die Bestellung verkauft wurde, und die Übersicht zeigt Verkäufe je Kanal."
       },
       "kioskCatalogs": {
         "name": "Kiosk-Kataloge",
-        "description": "Fügt Shop-Katalogen mit Reservierungen einen Schalter Kiosk-Modus hinzu (Web und App). Ein Kiosk-Katalog blendet das Anmelden aus, ignoriert angemeldete Konten und speichert nichts auf dem Gerät: Jede Reservierung bekommt einen einmaligen Gastschlüssel, sodass sie auf diesem Gerät weder angezeigt noch storniert werden kann. Namen und Kontaktdaten der Kunden gehen weiterhin an den Laden. Wird für die Organisation des Katalogs geprüft."
+        "description": "Shop-Kataloge nehmen auf einem gemeinsam genutzten Gerät anonyme Reservierungen ohne Anmeldung an."
       },
       "storefrontSignIn": {
         "name": "Anmelden auf Shop-Domains",
-        "description": "Kunden können sich auf der Subdomain oder eigenen Domain einer Organisation anmelden, ohne sie zu verlassen. Sie bestätigen einmal in der Haupt-App, die dem Shop einen Einmalcode gibt (an diese Domain und den anfragenden Browser gebunden), den er gegen ein Kunden-Token für eine Stunde tauscht. Das Token gilt nur für Tauschangebote und Kartenreservierungen auf dieser Domain. Braucht orgDomains und IMPERSONATION_SECRET. Nach Organisation ausrollen: Das Flag wird für die Organisation des Shops geprüft, nicht für den Kunden."
+        "description": "Kunden können sich auf der Domain einer Organisation anmelden. Braucht orgDomains und IMPERSONATION_SECRET."
       },
       "orgDomains": {
         "name": "Profil-Domains",
-        "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Jede Organisation mit veröffentlichter Profilseite bekommt eine Adresse wie name.maultsorter.com; Business-Organisationen können außerdem ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; ein Rollout nur für Mitarbeitende zeigt öffentlich nichts."
+        "description": "Gibt Organisationen eine öffentliche Subdomain, mit Business auch eine eigene Domain. Nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME."
       },
       "publicShareLinks": {
         "name": "Öffentliche Freigabelinks",
-        "description": "Ein Schalter für öffentliche Links beim Erstellen eines Freigabelinks für eine Sammlung oder einen Lagerort: Der Link öffnet unter /watch/<Link-ID> oder /shared/storage/<Link-ID> ohne Token in der URL, und Widerrufen oder Ablaufen beendet ihn trotzdem. Private Links (Standard und das, was App-Store-Versionen erstellen) behalten das signierte ?t=-Token."
+        "description": "Freigabelinks für Sammlungen und Lagerorte können öffentlich sein, mit einer URL ohne Token."
       },
       "phoneUnmatchedScans": {
         "name": "Scans ohne Treffer am Handy",
-        "description": "Auf Handys (in der mobilen App und im mobilen Web): Mit verbundenem Sortierer pausiert das Scannen, wenn 2 Karten nacheinander keinen Treffer haben, damit Position, Licht oder Sammlung geprüft werden können, bevor es weitergeht (eine erkannte Karte setzt die Zählung zurück). Beim Scannen von Hand ohne Sortierer werden Karten ohne Treffer ignoriert: Nichts wird gespeichert oder aufgelistet, und man versucht es einfach noch einmal."
+        "description": "Auf Handys pausiert das Sortieren nach 2 Karten ohne Treffer in Folge. Handscans ignorieren sie."
       },
       "desktopNativeInference": {
         "name": "Native Kartenerkennung in der Desktop-App",
-        "description": "In der Mault Desktop-App (Windows, macOS, Linux) laufen Kartenerkennung und die Embeddings für den Kartenabgleich direkt auf dem Computer statt in der Browser-Laufzeit. Das ist um ein Vielfaches schneller, hebt die Grenze von einem Sorter beim WASM-Backend auf und liefert dieselben Embeddings wie der Server. Fällt auf die Browser-Laufzeit zurück, wenn die native Laufzeit fehlschlägt."
+        "description": "Erkennt Karten in der Desktop-App direkt auf dem Computer, um ein Vielfaches schneller als im Browser."
       },
       "desktopLocalOcr": {
         "name": "Lokales Lesen von Text in der Desktop-App",
-        "description": "In der Mault Desktop-App wird der Kartentext (Name, Set-Zeile, Nummer) auf dem Computer gelesen und mit der Textsuche gesendet, sodass der Server seine eigene Warteschlange zum Lesen von Text überspringt. Der Server prüft das Ergebnis weiterhin und liest den Text selbst, wenn es fehlt oder zu einem anderen Spiel gehört."
+        "description": "Liest Kartentext in der Desktop-App auf dem Computer, statt auf den Server zu warten."
       },
       "desktopVersionInfo": {
         "name": "Desktop-Version in der Fußzeile",
-        "description": "Zeigt die Versionen der Desktop-App und der Web-App in der Fußzeile der Desktop-App. Ein Klick kopiert die Angaben für einen Fehlerbericht."
+        "description": "Zeigt die Versionen von Desktop- und Web-App in der Fußzeile, zum Kopieren für Fehlerberichte."
       },
       "desktopCloseToTray": {
         "name": "Desktop-App beim Scannen in den Infobereich schließen",
-        "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
+        "description": "Schließt man das Desktop-Fenster während eines Scans, verschwindet es im Infobereich und das Sortieren läuft weiter."
       },
       "clientVisionWork": {
         "name": "Kartenerkennung auf Client oder Server",
-        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) einen Abschnitt Kartenerkennung hinzu. Dort legen Admins fest, ob Bild-Embeddings und das Lesen von Kartentext auf dem Server oder auf dem arbeitenden Computer laufen. Solange dieses Flag aus ist, läuft alles wie bisher."
+        "description": "Admins wählen in den App-Einstellungen, ob die Kartenerkennung auf dem Server oder dem Computer des Nutzers läuft."
       },
       "manapoolSync": {
         "name": "Mana-Pool-Uploads",
-        "description": "Organisationen mit Ankauf und Verkauf können unter Einstellungen > API & Webhooks ein Mana-Pool-Verkäuferkonto verknüpfen und Magic-Karten mit dem Tag Bereit zum Einstellen hochladen, und ihre Mana-Pool-Verkäufe werden zu Picks. Zeigt außerdem den Karten-Tag Auf Mana Pool eingestellt, den Filter und die Zahlen in der Übersicht. Marktplatz-Angebote müssen ebenfalls an sein."
+        "description": "Magic-Karten auf Mana Pool einstellen und Verkäufe als Picks importieren. Braucht Marktplatz-Angebote."
       },
       "marketplacePriceUpdates": {
         "name": "Preisaktualisierungen für Marktplätze",
-        "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
+        "description": "Zeigt angebotene Karten mit geändertem Verkaufspreis und sendet die neuen Preise. Benötigt Marktplatz-Angebote."
       },
       "deprecatedRuleFields": {
         "name": "Veraltete Regelfelder",
-        "description": "Fügt Spielfeldern eine Option Veraltet hinzu (Admin-Spieleditor, Web und App). Veraltete Felder verschwinden aus der Feldauswahl in Sortierregeln, sodass neue Bedingungen sie nicht verwenden können. Regeln, die eines bereits verwenden, funktionieren weiter und zeigen einen Hinweis, ein anderes Feld zu wählen. Gedacht für Felder wie einen Katalog-Preis (USD), der die gescannte Veredelung ignoriert."
+        "description": "Blendet veraltete Spielfelder für neue Sortierregeln aus. Regeln, die sie schon nutzen, funktionieren weiter."
       },
       "piQuickSetup": {
         "name": "Raspberry Pi Schnelleinrichtung",
-        "description": "Fügt Raspberry Pi einrichten unter Einstellungen, Raspberry Pis hinzu (Web und App). Mault erstellt einen einmaligen Einrichtungscode und eine Einrichtungsdatei mit den WLAN-Daten für die SD-Karte, damit sich ein neuer Pi mit dem Netzwerk verbindet und selbst mit der Organisation verknüpft, ohne Verknüpfungscode. Den Einrichtungscode kann man auch im WLAN Mault-Setup eingeben, das ein Board ohne Netzwerk beim Start öffnet."
+        "description": "Richtet einen neuen Raspberry Pi über eine Datei auf der SD-Karte ein, ohne Verknüpfungscode."
       },
       "sorterHub": {
         "name": "Raspberry-Pi-Übersicht",
-        "description": "Verknüpfte Raspberry Pis erscheinen als Kacheln unter Sortierer und als Seiten unter Maschinen, mit Kamera, Fächern, Laufsteuerung und Lauf starten, dazu Zeilen auf der Startseite, während ein Pi sortiert."
+        "description": "Zeigt verknüpfte Raspberry Pis unter Sortierer, Maschinen und auf der Startseite, mit Kamera, Fächern und Laufsteuerung."
       },
       "sortersPage": {
         "name": "Sortierer-Seite",
-        "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
+        "description": "Fügt eine Sortierer-Seite hinzu, die Sortierer mit Hilfebedarf zuerst zeigt und sagt, was zu tun ist."
       },
       "scanPile": {
         "name": "Scan-Stapel am Handy",
-        "description": "Auf Handys (mobile App und mobiles Web): Handscans ohne Sortierer landen in einem Stapel auf dem Handy statt in einer Sammlung. Auf dem Scan-Bildschirm werden Spiel und Sprache gewählt, und am Ende legt der Nutzer den Stapel in einer Sammlung (eine pro Sprache) und optional an einem Lagerort ab."
+        "description": "Handscans auf Handys landen zuerst in einem Stapel und werden dann in einer Sammlung abgelegt."
       },
       "unmatchedCardActions": {
         "name": "Aktionen für nicht erkannte Karten",
-        "description": "Ein nicht erkannter Scan im Kartenraster der Sammlung oder in der Liste nicht erkannter Karten lässt sich per Rechtsklick oder langem Drücken bestimmen, auswählen, erneut prüfen oder entfernen, wie eine normale Karte. Funktioniert im Desktop-Web, im mobilen Web und in der mobilen App."
+        "description": "Nicht erkannte Scans per Rechtsklick oder langem Drücken bestimmen, auswählen, erneut prüfen oder entfernen."
       },
       "marketplaceSync": {
         "name": "Marktplatz-Abgleich",
-        "description": "Einstellungen > Marktplätze zeigt, was Mault auf jedem Marktplatz erledigt (Einstellen, Preisaktualisierungen, Bestellimport, Bestandsabgleich) und wann es zuletzt lief. Bestand abgleichen nimmt Exemplare von anderen Marktplätzen, wenn sie anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht werden: automatisch auf Mana Pool, als Checkliste (Web, App und Chrome-Erweiterung) für TCGplayer. Picks mit einem Marktplatz als Verkaufskanal überspringen bereits importierte Bestellungen."
+        "description": "Nimmt verkaufte, zurückgelegte oder gelöschte Exemplare von anderen Marktplätzen: automatisch auf Mana Pool, per Checkliste für TCGplayer."
       },
       "reservationCatalogsHideListedCards": {
         "name": "Gelistete Karten in Reservierungskatalogen ausblenden",
-        "description": "Shop-Kataloge mit Reservierungen zeigen keine Exemplare mehr, die als auf einem Marktplatz gelistet markiert sind (TCGplayer, Mana Pool und andere), damit Kunden keine Karte reservieren, die online verkauft werden könnte. Wird die Markierung entfernt, erscheint das Exemplar wieder. Kataloge ohne Reservierungen bleiben unverändert. Wird für die Organisation des Katalogs geprüft."
+        "description": "Blendet auf Marktplätzen gelistete Exemplare in Shop-Katalogen mit Reservierungen aus."
       },
       "cardSyncQueue": {
         "name": "Warteschlange für Kartensynchronisierung",
-        "description": "Admins können während einer laufenden Synchronisierung der Kartenbild-Vektoren bis zu zwei weitere einreihen. Jede startet von selbst, sobald die vorherige endet, auch wenn diese fehlschlägt oder abgebrochen wird. Die Warteschlange liegt im Serverprozess, ein Neustart leert sie."
+        "description": "Admins können während einer Kartenbild-Synchronisierung zwei weitere einreihen. Ein Serverneustart leert die Warteschlange."
       },
       "tradePicks": {
         "name": "Tausch als Pickliste",
-        "description": "Mit Business fragt das Annehmen eines Tauschangebots, ob eine Pickliste erstellt werden soll: Ja legt die gewünschten Karten in eine normale, mit dem Tausch verknüpfte Pickliste, Nein entfernt sie sofort aus dem Bestand. Ohne Business entfernt das Annehmen die Karten sofort aus dem Bestand. Beim Abschließen werden die Karten als über Tausch verkauft zum Tauschwert erfasst. Tausche, die schon gepickt werden, behalten ihre Pickliste. Im Web und in der mobilen App."
+        "description": "Mit Business können angenommene Tausche zu Picklisten werden. Sonst entfernt das Annehmen die Karten sofort aus dem Bestand."
       },
       "catalogTradeOffers": {
         "name": "Tauschangebote in Shop-Katalogen",
-        "description": "Fügt Shop-Katalogen den Schalter Tauschangebote annehmen hinzu, damit Kunden auf der Katalogseite neben Reservierungen auch ein Tauschangebot senden können. Angebote landen wie bei Tauschlinks unter Tausch. Geprüft für die Organisation des Katalogs. Im Web und in der mobilen App."
+        "description": "Kunden können aus Shop-Katalogen, die das erlauben, Tauschangebote senden."
       },
       "tradeCounterOffers": {
         "name": "Gegenangebote bei Tauschen",
-        "description": "Inhaber können am Desktop ein Gegenangebot zu einem Tauschangebot eines angemeldeten Absenders machen. Der Absender nimmt es im Web oder in der App an oder lehnt es ab, und die Annahme schließt den Tausch ab."
+        "description": "Inhaber können angemeldeten Absendern ein Gegenangebot machen. Nimmt der Absender es an, ist der Tausch abgeschlossen."
       },
       "tradeDeclineAlerts": {
         "name": "Hinweise zu abgelehnten Tauschen",
-        "description": "Angemeldete Absender sehen einen Hinweis in der Glocke, wenn ein Shop ihr Tauschangebot ablehnt. Das Öffnen des Angebots oder Ausblenden entfernt ihn."
+        "description": "Zeigt angemeldeten Absendern einen Hinweis in der Glocke, wenn ein Shop ihr Tauschangebot ablehnt."
       },
       "tradeLinksList": {
         "name": "Liste der Tauschlinks",
-        "description": "Eine Schaltfläche Tauschlinks auf der Tauschseite listet alle aktiven Tauschlinks der Organisation, mit Kopieren, QR-Code und Widerrufen."
+        "description": "Listet auf der Tauschseite alle aktiven Tauschlinks zum Kopieren, Anzeigen als QR-Code oder Widerrufen."
       },
       "sorterLedControls": {
         "name": "Steuerung der Sortierer-Beleuchtung",
-        "description": "Ein Schalter unter Einstellungen > Scannen, um ohne den LED-Streifen des Sortierers zu scannen, und eine Taste am Scanner, um die Beleuchtung ein- oder auszuschalten. Wenn der Start die Beleuchtung einschaltet, wird die erste Karte eine halbe Sekunde später zugeführt."
+        "description": "Ohne den LED-Streifen des Sortierers scannen oder die Beleuchtung am Scanner ein- und ausschalten."
       },
       "fullResolutionScanPhotos": {
         "name": "Scanfotos in voller Auflösung",
-        "description": "Ein Schalter unter Einstellungen > Scannen für Pläne mit Scanfotos in voller Auflösung (pro Plan unter Admin > Tarife festgelegt), der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten, statt als 448-px-Quadrat."
+        "description": "Speichert Scanfotos in der vollen Auflösung der Kamera, bei Plänen, die das enthalten."
       },
       "scanImageWatermarkSetting": {
         "name": "Einstellung für das Wasserzeichen auf Scanfotos",
-        "description": "Ein Schalter unter Einstellungen > Allgemein (Inhaber und Admins), der den Mault-Streifen auf heruntergeladenen Scanfotos abschaltet, in der App und auf öffentlichen Links, sodass das Foto so heruntergeladen wird, wie es gespeichert wurde."
+        "description": "Inhaber und Admins können den Mault-Streifen auf heruntergeladenen Scanfotos abschalten, auch auf öffentlichen Links."
       },
       "scanSecondAttempt": {
         "name": "Bei unsicheren Scans pausieren",
-        "description": "Schalter unter Einstellungen > Scannen, die einen automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte oder eines unsicheren Treffers anhalten, damit die Karte gerade gerückt und erneut gescannt oder trotzdem sortiert werden kann. Browser-Stationen, Pi-Hosts und die mobile App."
+        "description": "Hält automatische Sortierer bei nicht erkannten oder unsicheren Karten an, zum erneuten Scannen oder trotzdem Sortieren."
       },
       "settingsSearch": {
         "name": "Einstellungssuche",
-        "description": "Eine Suchleiste, die einzelne Einstellungen auf der jeweiligen Seite findet (Einstellungen, Verwaltung und Sortierer-Einrichtung) und den richtigen Tab öffnet. In den Übersichten von Einstellungen und Verwaltung sowie im Einstellungsmenü auf dem Handy und in der App durchsucht sie alle dort aufgeführten Seiten."
+        "description": "Fügt eine Suchleiste für einzelne Einstellungen in Einstellungen, Verwaltung und Sortierer-Einrichtung hinzu."
       },
       "settingsRegroup": {
         "name": "Neu gruppierte Einstellungen",
-        "description": "Einstellungen auf klarere Seiten aufgeteilt (Darstellung, Organisation, Mitglieder, Öffentliche Seite, Scannen, Sortierer), mit Gruppenüberschriften im Menü und einer Sprungliste auf langen Seiten. Alte Einstellungsadressen leiten auf die neuen Seiten weiter."
+        "description": "Teilt Einstellungen auf klarere Seiten mit Gruppenüberschriften auf. Alte Adressen leiten auf die neuen Seiten weiter."
       },
       "customCsvExports": {
         "name": "Eigene CSV-Exporte",
-        "description": "Einstellungsseite (Desktop-Web) für Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften, die in jedem CSV-Exportmenü ihres Spiels erscheinen (Web, mobiles Web und mobile App). Tarif-Funktion customCsvExports."
+        "description": "Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften. Tarif-Funktion customCsvExports."
       },
       "scanPhotoZips": {
         "name": "ZIP-Dateien mit Scan-Fotos",
-        "description": "\"Scan-Fotos (ZIP)\" im Exportmenü ausgewählter Karten (Web, mobiles Web und App). Läuft als Hintergrundaufgabe und braucht deshalb auch queuedOperations und backgroundBulkActions. Tariffunktion scanPhotoZips."
+        "description": "Exportiert Scan-Fotos ausgewählter Karten als ZIP. Braucht queuedOperations, backgroundBulkActions und die Tariffunktion scanPhotoZips."
       },
       "exportRules": {
         "name": "Export nach Regeln",
-        "description": "\"Nur Karten, die zu Regeln passen\" im Exportmenü ausgewählter Karten (Web, mobiles Web und App): Die Auswahl wird auf passende Karten eingegrenzt, bevor die CSV oder Foto-ZIP entsteht."
+        "description": "Exportiert nur die ausgewählten Karten, die zu deinen Regeln passen."
       },
       "soundAndLightRules": {
         "name": "Sound- und Lichtregeln",
-        "description": "Sound-Regeln und Lichtregeln werden in Einstellungen > Sounds und Licht zu einer Liste: Jede Regel spielt einen Sound ab, lässt den Sortierer leuchten oder beides, für eine gescannte Karte oder ein Scanner-Ereignis (Web, mobiles Web, mobile App und Pi-Hosts). Braucht auch LED-Regeln."
+        "description": "Vereint Sound- und Lichtregeln in einer Liste, sodass eine Regel beides kann. Braucht LED-Regeln."
       },
       "listSellPrices": {
         "name": "Verkaufspreise in Kartenlisten",
-        "description": "Fügt der Listenansicht von Sammlungen und der Kartenliste von Lagerorten eine Spalte Verkaufspreis hinzu, für Organisationen mit Kaufen und Verkaufen (Desktop-Web). Planfunktion businessTools."
+        "description": "Fügt Kartenlisten von Sammlungen und Lagerorten am Desktop Verkaufspreise hinzu. Planfunktion businessTools."
       },
       "exportSellPrices": {
         "name": "Verkaufspreise in Marktplatz-Exporten",
-        "description": "CSV-Exporte für TCGplayer, TCG Quick Ship, Sort Swift und TCG Powertools führen jede Karte zu ihrem Verkaufspreis, für Organisationen mit Kaufen und Verkaufen, deren Preisquelle dieselbe Währung wie das Format nutzt (USD für TCGplayer, Quick Ship und Sort Swift, EUR für Powertools). Wird auf dem Server erstellt, gilt also für Web, mobiles Web und die mobile App. Planfunktion businessTools."
+        "description": "CSV-Exporte für Marktplätze nutzen deine Verkaufspreise, wenn die Währung übereinstimmt. Planfunktion businessTools."
       },
       "binCopyRules": {
         "name": "Kopienlimits je Behälter als Regeln",
-        "description": "Regeln erhalten Bedingungen für Kopien im Behälter mit gleichem Druck, Namen oder Wert eines Kartenfelds, einschließlich der gescannten Karte gezählt. Eine Karte, die eine davon nicht erfüllt, geht in den nächsten passenden Behälter oder den Sammelbehälter. Beim Öffnen eines Behälters wird sein altes Kopienlimit N zu „ist kleiner als N+1“, gespeichert mit dem Behälter; Behälter mit Überlaufbehälter behalten das alte Limit. Web, mobiles Web, die mobile App und der Pi-Host. Ältere App-Versionen ordnen einem mit diesen Bedingungen gespeicherten Behälter nie Karten zu."
+        "description": "Regeln können Kopien im Behälter nach Druck, Name oder Feld begrenzen. Ältere App-Versionen füllen diese Behälter nie."
       },
       "mobileGiveUpSession": {
         "name": "Sitzung abgeben auf dem Handy",
-        "description": "Fügt „Sitzung abgeben“ zum Sammlungsmenü im mobilen Web und in der App hinzu, damit du eine Sammlung freigeben kannst, in die du scannst, ohne auf das Ablaufen der Sperre zu warten."
+        "description": "Gib eine Sammlung, in die du scannst, am Handy frei, ohne auf das Ablaufen der Sperre zu warten."
       },
       "sorterOnlyScanLocks": {
         "name": "Nur Sortierer sperren Sammlungen",
-        "description": "Handscans, Handyscans und abgelegte Stapel sperren eine Sammlung nicht mehr und zählen nicht als verbundener Sortierer. Nur Scans von einem verbundenen Sortierer sperren die Sammlung. Die Sortierersperre eines anderen Mitglieds hält weiterhin Speicherungen anderer fern."
+        "description": "Nur Scans von einem verbundenen Sortierer sperren eine Sammlung. Hand- und Handyscans nicht mehr."
       },
       "pushNotifications": {
         "name": "Push-Benachrichtigungen",
-        "description": "Die mobile App kann sich für Push-Benachrichtigungen registrieren. Jede Person wählt in der App unter Einstellungen > Benachrichtigungen, welche sie erhält: neue Tauschangebote, Gegenangebote und abgelehnte eigene Angebote, Reservierungsanfragen, neue Marktplatzverkäufe und Sortierer-Warnungen. Nur in der mobilen App."
+        "description": "Push-Benachrichtigungen der mobilen App zu Tausch, Reservierungen, Marktplatzverkäufen und Sortierer-Warnungen. Jede Person wählt ihre aus."
       },
       "mobileShopTools": {
         "name": "Shop-Werkzeuge auf dem Handy",
-        "description": "Bringt Stichproben, Gegenangebote, Preisetiketten und Lieferscheine in die mobile App und ins mobile Web. Gegenangebote brauchen zusätzlich Gegenangebote, Thermorollen-Etiketten zusätzlich Thermorollen-Etiketten."
+        "description": "Stichproben, Gegenangebote, Preisetiketten und Lieferscheine. Gegenangebote und Thermorollen-Etiketten brauchen zusätzlich ihr eigenes Flag."
       },
       "ledRulesTransfer": {
         "name": "Lichtregeln exportieren und importieren",
-        "description": "Lichtregeln in den Einstellungen für Töne und Licht als Datei kopieren, exportieren und importieren (Web und mobile App), um sie in eine andere Organisation zu übernehmen oder zu sichern."
+        "description": "Lichtregeln als Datei in eine andere Organisation übernehmen oder sichern."
       },
       "sorterConnectFlow": {
         "name": "Einfacheres Verbinden von Sortierern",
-        "description": "Desktop-Web: ein erster Einrichtungsschritt, um einen neuen Sortierer zu benennen und automatisch neu zu verbinden, ein Schalter Automatisch neu verbinden im Sortierer-Menü, eine Verbinden-Schaltfläche mit einem Klick für den letzten Sortierer und Sortierer-Tabs in der oberen Leiste (G, dann 1 bis 3), wenn mehrere verbunden sind."
+        "description": "Neue Sortierer benennen, automatisch neu verbinden und über die obere Leiste wechseln. Desktop-Web."
       },
       "feederSetupPrompt": {
         "name": "Hinweis zur Einzugseinrichtung",
-        "description": "Desktop-App: öffnet die Karteneinrichtung für den Einzug (Blattseite, Einzugskante und Kartenausrichtung), wenn ein Dokumentenscanner zum ersten Mal im Einzugsmodus verwendet wird, wie den Schritt für die Kartenposition auf dem Flachbett."
+        "description": "Öffnet die Karteneinrichtung, wenn ein Dokumentenscanner zum ersten Mal im Einzugsmodus verwendet wird."
       },
       "phoneVideoFrameCapture": {
         "name": "Videobild-Aufnahme am Handy",
-        "description": "Im Scan-Tab der mobilen App: Karten werden aus dem Videobild der Kamera erkannt statt aus einem Foto. Beim Scannen von Hand wird genau das Bild verwendet, das die Stillhalte-Prüfung bestanden hat, also ohne Fotoverzögerung und ohne zweite Kartenerkennung."
+        "description": "Erkennt Karten aus dem Videobild des Handys statt aus einem Foto, ohne Fotoverzögerung."
       },
       "handScanRepeatTap": {
         "name": "Wiederholte Karten per Tippen hinzufügen",
-        "description": "Beim Scannen von Hand: Ist eine Karte dieselbe Druckversion wie die zuletzt gespeicherte, wird sie nicht automatisch gespeichert. Auf Handys nennt ein Hinweis die Karte, und Tippen auf die Kamera (oder Exemplar hinzufügen) fügt ein weiteres Exemplar hinzu; am Desktop die Schaltfläche Erneut hinzufügen. Eine liegen gelassene Karte wird nie wiederholt hinzugefügt."
+        "description": "Beim Scannen von Hand wird dieselbe Karte erst nach Tippen oder Klicken erneut hinzugefügt."
       },
       "handScanCardTracking": {
         "name": "Karten beim Ablegen scannen",
-        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Karten können nacheinander abgelegt werden und werden je einmal gescannt. Eine liegen gelassene, verschobene oder von einer Hand verdeckte Karte wird nicht erneut gescannt, und ein weiteres Exemplar derselben Druckversion wird ohne Tippen hinzugefügt. Das ersetzt damit Wiederholte Karten per Tippen hinzufügen. Im Web warten Karten, die während der Erkennung einer früheren Karte abgelegt werden, in einer kurzen Warteschlange; in der App gilt das, wenn auch Videobild-Aufnahme am Handy aktiv ist."
+        "description": "Karten beim Handscan nacheinander ablegen, auch gleiche. Ersetzt Wiederholte Karten per Tippen hinzufügen."
       },
       "scanCardMarking": {
         "name": "Karten beim Scannen markieren",
-        "description": "Im Desktop-Scanner ohne Sortierer: Eine Leiste zeigt die gerade gescannte Karte mit Schaltflächen und Tastenkürzeln für Zustand (1 bis 5) und Ausführung (F). Nur diese Karte ändert sich, und das Angebot eines offenen Wareneingangs wird angepasst."
+        "description": "Zustand und Ausführung der gerade gescannten Karte festlegen, am Desktop ohne Sortierer."
       },
       "scanPileSwipeActions": {
         "name": "Wischaktionen im Stapel",
-        "description": "Auf Handys (App und mobiles Web): Wische eine Karte im Stapel nach links, um sie zu entfernen oder ihre Aktionen zu öffnen, ohne jede Karte erst zu öffnen. Tippen auf eine Karte öffnet ihre Aktionen weiterhin."
+        "description": "Wische auf Handys eine Stapelkarte nach links, um sie zu entfernen oder ihre Aktionen zu öffnen."
       },
       "batchScanRedetect": {
         "name": "Karte im Fotoscan erneut erkennen",
-        "description": "In der Prüfung des Fotoscans der mobilen App: Das Korrekturblatt einer Karte bietet Karte erneut erkennen an. Es sucht die Ecken der Karte im Foto erneut und gleicht sie neu ab. Hilfreich, wenn Umriss oder Treffer falsch waren."
+        "description": "Erkennt eine Karte im Fotoscan erneut, wenn Umriss oder Treffer falsch sind."
       },
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
-        "description": "Auf Handys (App und mobiles Web): Die Aktionen einer Stapelkarte enthalten ihre Veredelung, sodass eine Karte vor dem Einsortieren auf Nicht-Foil oder jede Veredelung ihrer Druckversion gesetzt werden kann. Die Veredelung steht unter dem Kartennamen."
+        "description": "Die Veredelung einer Stapelkarte auf Handys vor dem Einsortieren festlegen."
       },
       "scanModelDownloadStatus": {
         "name": "Modell-Download beim Scannen anzeigen",
-        "description": "Im Web-Scanner (Desktop und mobiles Web): Sobald die Kamera läuft, werden die Kartenerkennungsmodelle und, wenn Text im Browser gelesen wird, die Texterkennungsmodelle sofort geladen, und der Scanstatus zeigt den Fortschritt jedes Downloads. Bereits im Browser gespeicherte oder von der Desktop-App ausgeführte Modelle zeigen nichts an."
+        "description": "Zeigt im Web-Scanner den Fortschritt beim Laden der Erkennungsmodelle."
       },
       "handScanDing": {
         "name": "Signalton nach jedem Scan von Hand",
-        "description": "Beim Scannen von Hand (Desktop-Web, mobiles Web und App): Sobald eine Karte erkannt ist, ertönt ein kurzer Signalton, sodass die nächste Karte abgelegt werden kann, ohne auf den Bildschirm zu schauen. Nicht erkannte Karten behalten ihren eigenen tieferen Ton."
+        "description": "Spielt einen Signalton, sobald eine Karte beim Handscan erkannt ist, ganz ohne Blick auf den Bildschirm."
       },
       "autoRepriceAlerts": {
         "name": "Hinweise zur automatischen Neubepreisung",
-        "description": "Wenn die nächtliche automatische Neubepreisung Verkaufspreise ändert, bekommen alle, die den Verlauf der Preisänderungen sehen dürfen, einen Hinweis in der Glocke (Desktop-Web, mobiles Web und App) und, falls eingeschaltet, eine Push-Mitteilung in der App. Beim Öffnen erscheint An- & Verkauf > Preise > Preisänderungen, das damit auch auf Smartphones verfügbar wird. Verlauf der Preisänderungen muss ebenfalls eingeschaltet sein."
+        "description": "Benachrichtigt, wenn die nächtliche Neubepreisung Verkaufspreise ändert. Braucht Verlauf der Preisänderungen."
       },
       "privateInventory": {
         "name": "Private Sammlungen und Lagerorte",
-        "description": "Organisationen mit An- & Verkauf können eine Sammlung oder einen Lagerort als privat markieren (Schalter in den Dialogen zum Anlegen und Bearbeiten im Desktop-Web, mobilen Web und in der App). Private Karten werden beim Picken, bei der Neubepreisung, bei Marktplatz-Listings und Preisaktualisierungen, bei Tauschangeboten, in Shopkatalogen und in der An- & Verkauf-Übersicht ausgelassen. Private Sammlungen und Lagerorte zeigen ein Schloss neben ihrem Namen."
+        "description": "Organisationen mit An- & Verkauf können Sammlungen und Lagerorte von Verkauf, Tausch, Katalogen und Neubepreisung ausnehmen."
       },
       "binEmptyIntoCollection": {
         "name": "Fachkarten beim Leeren in eine Sammlung verschieben",
-        "description": "Jedes Sortierfach kann eine Sammlung angeben, in die seine Karten beim Leeren verschoben werden (Facheinstellungen in Desktop-Web, mobilem Web und der App). Solange die Karten im Fach liegen, bleiben sie in der gescannten Sammlung, damit Kopienzahlen und Füllstände stimmen. Praktisch, um zusätzliche Exemplare in eine Verkaufssammlung zu schicken."
+        "description": "Jedes Fach kann eine Sammlung angeben, in die seine Karten beim Leeren verschoben werden."
       },
       "overlappingRoutes": {
         "name": "Wahnsinnsgeschwindigkeit",
-        "description": "Ein Schalter pro Sortierer (Kalibrieren > Verbindung, Desktop-Web, mobiles Web und App), der mehrere Karten gleichzeitig in Bewegung hält: Die nächste Karte wird zugeführt, sobald die letzte an Modul 1 vorbeigefallen ist, und ihr Weg beginnt, während die letzte noch ausgeschoben wird. Erfordert Firmware 2.17.0 oder Pi-Controller pi-0.5.0. Für jeden Sortierer aus, bis er eingeschaltet wird."
+        "description": "Sortierer können mehrere Karten gleichzeitig bewegen. Erfordert Firmware 2.17.0 oder Pi-Controller pi-0.5.0."
       },
       "priceWarnings": {
         "name": "Preiswarnungen",
-        "description": "An- & Verkauf > Preise > Verkauf bekommt Grenzwerte für Preisänderungen, in Prozent und als Betrag. Nach dem nächtlichen Preisupdate zeigen Karten über einem Grenzwert einen Hinweis auf der Preisseite und in den Benachrichtigungen, senden eine Push-Mitteilung und lassen sich in einer gefilterten Liste prüfen. Desktop-Web, mobiles Web und App. Push-Mitteilungen brauchen zusätzlich das Flag für Push-Mitteilungen."
+        "description": "Warnt, wenn nächtliche Preisänderungen deine Grenzwerte überschreiten. Push-Mitteilungen brauchen zusätzlich ihr eigenes Flag."
       },
       "pricingPipeline": {
         "name": "Preis-Arbeitsbereich",
-        "description": "Kaufen und Verkaufen > Preise wird im Desktop-Web für Inhaber und Admins zu einem Arbeitsbereich: eine Seitenliste mit zu prüfenden Preisen, Verkaufsregeln, Ankaufspreisen und Grenzen, Regeln direkt bearbeitbar und ein Kartentest, der jede eigene Karte mit ungespeicherten Einstellungen bepreist. Mobiles Web und App behalten ihre Tabs."
+        "description": "Vereint Preisprüfung, Regeln und Kartentest in einem Desktop-Arbeitsbereich für Inhaber und Admins."
       },
       "priceChangeApprovals": {
         "name": "Genehmigung von Preisänderungen",
-        "description": "Im Preis-Arbeitsbereich kann die nächtliche Neuberechnung Änderungen über der Warngrenze zurückhalten, bis jemand sie genehmigt oder den aktuellen Preis behält. Ergänzt die Listen Zu genehmigen, An einer Grenze und Ohne Preis. Braucht die Flags für Preis-Arbeitsbereich und Preiswarnungen."
+        "description": "Hält große nächtliche Preisänderungen zur Genehmigung zurück. Braucht die Flags für Preis-Arbeitsbereich und Preiswarnungen."
       },
       "marketplacePricing": {
         "name": "Preise pro Marktplatz",
-        "description": "Im Preis-Arbeitsbereich Angebotspreise pro Marktplatz um einen Prozentsatz erhöhen oder senken und neue Preise nach einer Neuberechnung automatisch an Mana Pool senden. Braucht die Flags für Preis-Arbeitsbereich und Marktplatz-Preisupdates."
+        "description": "Passt Angebotspreise pro Marktplatz an. Braucht die Flags für Preis-Arbeitsbereich und Marktplatz-Preisupdates."
       },
       "exportListingChoice": {
         "name": "Karten beim Export als eingestellt markieren",
-        "description": "Bei jedem CSV-Export von Karten, egal in welchem Format, fragen, ob er an einen Marktplatz geht, und die Karten auf dem gewählten als eingestellt markieren (Web, mobiles Web und mobile App). Fügt Cardmarket als Marktplatz hinzu. Braucht das Flag für Marktplatz-Angebote. Solange es aus ist, markiert das TCGplayer-Format Karten ohne Nachfrage."
+        "description": "Fragt bei jedem CSV-Export, auf welchem Marktplatz Karten als eingestellt gelten. Braucht das Flag für Marktplatz-Angebote."
       },
       "queuedOperations": {
         "name": "Warteschlange und Meldungen für große Vorgänge",
-        "description": "Große Neubepreisungen (und ihr Rückgängigmachen), Kartenimporte und das Auslagern von Karten kommen in dieselbe Warteschlange wie Massenaktionen im Hintergrund. Alle sehen laufende Hintergrundaufgaben in ihren Benachrichtigungen, und wer sie gestartet hat, bekommt eine Meldung und eine Push-Benachrichtigung, wenn sie fertig sind oder anhalten. Benötigt Massenaktionen im Hintergrund."
+        "description": "Führt große Neubepreisungen, Importe und Auslagerungen im Hintergrund aus, mit Meldungen. Benötigt Massenaktionen im Hintergrund."
       },
       "bulkMoveRules": {
         "name": "Karten nach Regeln verschieben",
-        "description": "Beim Verschieben mehrerer ausgewählter Karten lässt sich Regeln verwenden einschalten. Die Regeln entstehen im selben Editor wie die Sortierregeln, jede mit eigenem Lagerort oder eigener Sammlung. Vor dem Verschieben ist zu sehen, wie viele Karten wohin kommen."
+        "description": "Ausgewählte Karten per Regeln auf Lagerorte oder Sammlungen verteilen, mit Vorschau vor dem Verschieben."
       },
       "apiCollectionCreation": {
         "name": "Sammlungen über die API anlegen",
-        "description": "API-Schlüssel mit Schreibzugriff können mit POST /v1/collections eine leere Sammlung anlegen. Die Sammlung, in die gerade gescannt wird, bleibt ausgewählt. Die Dialoge für API-Schlüssel (Web und mobile App) erwähnen es ebenfalls."
+        "description": "API-Schlüssel mit Schreibzugriff können leere Sammlungen anlegen."
       },
       "mobileCatchUp": {
         "name": "Bestands- und Pick-Werkzeuge am Handy",
-        "description": "Handy-App: Sammlungen ins Lager leeren, Karten eines Wareneingangs prüfen, Karten unter dem Mindestwert entfernen, abschlussbereite Picks anzeigen und gemeinsames Picken fortsetzen."
+        "description": "In der Handy-App Sammlungen ins Lager leeren, Wareneingänge prüfen und gemeinsames Picken fortsetzen."
       },
       "mobilePricing": {
         "name": "Preis-Werkzeuge am Handy",
-        "description": "Handy-App und mobile Website: Preisregeln erstellen, bearbeiten, sortieren und testen, zurückgehaltene Preisänderungen prüfen, Preise oder Kosten für mehrere Karten setzen, Preise pro Marktplatz anpassen und Verkaufspreise in Kartenlisten sehen. Testen und Prüfen brauchen außerdem den Preis-Arbeitsbereich und die Preisgenehmigung."
+        "description": "Preise und Preisregeln auf dem Handy bearbeiten. Testen und Prüfen brauchen Preis-Arbeitsbereich und Preisgenehmigung."
       },
       "mobileSellingTools": {
         "name": "Verkaufswerkzeuge für Smartphones",
-        "description": "Smartphone-App und mobile Website: mehrere Picks auf einmal zuweisen, drucken, neu zuordnen, stornieren oder löschen, einen Pick bearbeiten, die Pickliste teilen, den Teambericht und das Aktivitätsprotokoll ansehen, Tauschangebote durchsuchen und alle Reservierungen zusammen picken. Die App erhält außerdem den Pick-Import aus Dateien, Picks nach Bestellung sortiert, Ankaufsbelege, den Verkaufsexport mit eigenem Zeitraum und das Diagramm zum Lagerwert."
+        "description": "Auf dem Smartphone mehrere Picks auf einmal verwalten, Tauschangebote durchsuchen und Teamberichte ansehen."
       },
       "mobileScanTools": {
         "name": "Scan- und Karten-Werkzeuge fürs Handy",
-        "description": "Handy-App und mobile Webseite: Live-Sitzungsstatistik mit Sitzungsübersicht, Fach-Füllstände beim Scannen und Schnelles Hinzufügen. Die Handy-App bekommt außerdem eine Warnung bei vielen nicht erkannten Karten, Fotoauswahl beim Stapelscan, einen nächsten Schritt nach dem Export, Korrektur von Importzeilen, Vor und Zurück in den Kartendetails, mehr Aktionen beim langen Drücken und Lagerort-Etiketten. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
+        "description": "Bringt Sitzungsstatistik, Fach-Füllstände und Schnelles Hinzufügen aufs Handy. Das Markieren des letzten Scans braucht zusätzlich diese Funktion."
       },
       "mobileSorterTools": {
         "name": "Sortierer-Werkzeuge fürs Handy",
-        "description": "Handy-App und mobile Webseite: Sortierregeln mit einer Karte testen, die Reihenfolge der zuerst geprüften Fächer ändern, mit einem weiteren Durchgang erneut sortieren sowie alle Maschinen durchsuchen, zählen und auf einmal pausieren, mit Hinweisen zum Zustand der Sortierer. Die Handy-App bekommt außerdem Beispielkarten für ein Fach, den Fortschritt pro Karte in Picklisten, den Kalibrierungsverlauf, Kopieren und Importieren der Kalibrierung, Bearbeiten der Kalibrierung ohne verbundenen Sortierer, Hinweise zu Firmware und Kanalbelegung, die Kamerakalibrierung für Raspberry Pis und das Drucken von Steuerkarten. Die Kamerakalibrierung für Raspberry Pis braucht zusätzlich ihren eigenen Schalter. Erneutes Sortieren braucht zusätzlich die Funktion für Durchgänge."
+        "description": "Regeln testen, alle Maschinen steuern und am Handy kalibrieren. Pi-Kamerakalibrierung und Durchgänge brauchen zusätzlich ihre eigenen Schalter."
       },
       "mobileCameraTools": {
         "name": "Kamera-Werkzeuge am Handy",
-        "description": "Handy-App und mobile Website: Zoom und Fokus der Scan-Kamera einstellen und ein Bild mit einer bekannten Ausgabe vergleichen."
+        "description": "Zoom und Fokus der Scan-Kamera auf dem Handy einstellen und ein Bild mit einer bekannten Ausgabe vergleichen."
       },
       "phoneSorterScanSpeedups": {
         "name": "Schnellere Sortierer-Scans am Handy",
-        "description": "Handy-App mit Sortierer: aufnehmen, sobald die Karte still liegt, und eine Karte schon vor dem Lesen des Textes sortieren, wenn alle ähnlichen Treffer in dasselbe Fach gehören."
+        "description": "Nimmt Karten früher auf und sortiert sie schneller, wenn die Handy-App einen Sortierer steuert."
       },
       "mobileAccountTools": {
         "name": "Konto- und Export-Werkzeuge am Handy",
-        "description": "Handy-App und mobile Website: eigene CSV-Exportvorlagen erstellen und über den Organisationswechsler eine weitere Organisation anlegen. Die Handy-App bekommt außerdem die E-Mail-Bestätigung, das Ausblenden von Hinweisen in der Glocke und auf selbst gehosteten Servern Einladungslinks, das Aktivitätsprotokoll und persönliche API-Schlüssel. Exportvorlagen brauchen zusätzlich die Funktion für eigene CSV-Exporte."
+        "description": "Organisationen und CSV-Exportvorlagen auf dem Handy erstellen. Vorlagen brauchen zusätzlich die Funktion für eigene CSV-Exporte."
       },
       "mobileStaffTools": {
         "name": "Mitarbeiter-Werkzeuge am Handy",
-        "description": "Handy-App und mobile Website: Gastmeldungen und App-Einstellungen für Mitarbeiter. Die Handy-App zeigt außerdem Organisationen mit ihren Nutzern und gelöschten Elementen, aktive Scan-Sitzungen und kann Spiele suchen, importieren und exportieren."
+        "description": "Gibt Mitarbeitern Gastmeldungen, App-Einstellungen, Organisationen, Scan-Sitzungen und Spiele auf dem Handy."
       },
       "collectionMatchLanguages": {
         "name": "Sprachen für die Erkennung wählen",
-        "description": "Eine Sammlung mit eingeschaltetem Karten in allen Sprachen erkennen lässt sich auf gewählte Sprachen beschränken, zum Beispiel Englisch und Japanisch. Die Auswahl steht in den Einstellungen der Sammlung und in den Scan-Optionen, und Scans erkennen nie einen Druck in einer anderen Sprache."
+        "description": "Beschränkt eine Sammlung, die alle Sprachen erkennt, auf die gewählten Sprachen."
       },
       "businessWorkflow": {
         "name": "Ablauf für An- und Verkauf",
-        "description": "Fügt die Seite Angebote hinzu, die zeigt, was auf jedem Marktplatz bereit, angeboten oder zu entfernen ist, dazu die zusätzlichen Zahlen in der Übersicht von An- und Verkauf und die Anzahl wartender Karten je Schritt. Außerdem lassen sich stornierte Wareneingänge sowie abgeschlossene Picks und Reservierungen wieder öffnen, mehrere Reservierungen auf einmal bearbeiten, die Sammlung eines offenen Wareneingangs ändern, alle gelisteten Karten an einem Ort sehen und Dateien für Preisänderungen herunterladen."
+        "description": "Fügt die Seite Angebote und Zahlen in der Übersicht hinzu. Abgeschlossene Picks, Reservierungen und stornierte Wareneingänge lassen sich wieder öffnen."
       },
       "storagePlanBins": {
         "name": "Fächer für Lagerorte",
-        "description": "Auswahl \"Für Fächer\" bei jedem Lagerort im Lagerplan einer Voreinstellung (Web, mobiles Web und App): Fächer füllen zuerst ihre eigenen Lagerorte, und kein anderes Fach nutzt sie. Mehrere Fächer können sich einen Lagerort teilen."
+        "description": "Lagerorte für bestimmte Fächer reservieren. Diese füllen sie zuerst, und kein anderes Fach nutzt sie."
       }
     }
   },
   "organizations": {
     "heading": "Alle Organisationen",
-    "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder etwas Gelöschtes wiederherzustellen. Die Suche findet Organisationsnamen sowie Namen und E-Mail-Adressen von Mitgliedern.",
+    "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder Gelöschtes wiederherzustellen. Suche nach Organisation oder Mitglied.",
     "searchPlaceholder": "Organisationen oder Mitglieder suchen...",
     "loadFailed": "Die Organisationen konnten nicht geladen werden.",
     "empty": "Keine Organisationen gefunden",
@@ -1657,7 +1657,7 @@
   },
   "contentReports": {
     "heading": "Meldungen über Gäste",
-    "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben. Prüfe jede Meldung und markiere sie als erledigt, sobald sie bearbeitet ist.",
+    "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben.",
     "statusLabel": "Status der Meldung",
     "status": {
       "open": "Offen",
@@ -1710,12 +1710,12 @@
     },
     "tasks": {
       "heading": "Hintergrundaufgaben",
-      "description": "Große Vorgänge, die Nutzer gestartet haben. Jede Organisation führt einen nach dem anderen aus, und fertige Aufgaben verschwinden aus dieser Liste.",
+      "description": "Große Vorgänge, die Nutzer gestartet haben. Jede Organisation führt einen nach dem anderen aus.",
       "empty": "Gerade keine Hintergrundaufgaben"
     },
     "priceSync": {
       "heading": "Nächtlicher Preisabgleich",
-      "description": "Neubepreisung, Preiswarnungen und Wertverlauf jeder Organisation nach dem letzten Preisabgleich. In Arbeit umfasst auch die Minuten vor einem neuen Versuch.",
+      "description": "Neubepreisung, Preiswarnungen und Wertverlauf jeder Organisation nach dem letzten Preisabgleich.",
       "empty": "Noch kein Preisabgleich hat eine Organisation eingereiht",
       "status": {
         "failed": "Fehlgeschlagen",

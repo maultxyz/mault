@@ -1,11 +1,11 @@
 {
   "discordNotifications": {
     "heading": "Discord-Benachrichtigungen",
-    "description": "Fehler- und Statusbenachrichtigungen (Sortierfehler, Klemmer, Sync-Fehler, Kartensuchfehler) werden in den mit /notify-channel festgelegten Kanal deines verknüpften Discord-Servers gesendet.",
+    "description": "Fehler und Statusmeldungen gehen an den mit /notify-channel in Discord festgelegten Kanal.",
     "notifyToggleLabel": "Bei jeder gescannten Karte benachrichtigen",
     "notifyToggleDescription": "Sendet Name, Preis und Bild der Karte bei jedem Scan an Discord.",
     "threadToggleLabel": "Scans in einem Thread posten",
-    "threadToggleDescription": "Sammelt jeden Scan in einem Thread \"Card Scans\", damit der Kanal übersichtlich bleibt. Ausschalten, um jede Karte direkt in den Kanal zu posten.",
+    "threadToggleDescription": "Sammelt Scans in einem Thread \"Card Scans\", damit der Kanal übersichtlich bleibt.",
     "testHintNotLinked": "Verknüpfe oben einen Discord-Server und führe /notify-channel aus, um Testbenachrichtigungen zu aktivieren",
     "testHintReady": "Testbenachrichtigung senden",
     "sending": "Wird gesendet…",

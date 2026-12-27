@@ -32,7 +32,7 @@
   },
   "signInMethods": {
     "heading": "Méthodes de connexion",
-    "description": "Les façons de te connecter à ce compte. Pour ajouter un fournisseur, connecte-toi avec lui en utilisant l'adresse e-mail de ce compte.",
+    "description": "Pour ajouter un fournisseur, connecte-toi avec lui en utilisant l'adresse e-mail de ce compte.",
     "password": "E-mail et mot de passe",
     "linkedOn": "Associé le {{date}}",
     "onlyMethod": "Ta seule méthode de connexion",
@@ -40,7 +40,7 @@
     "unlinkProvider": "Dissocier {{provider}}",
     "unlinkHint": "Dissocie cette méthode de connexion",
     "unlinkConfirmTitle": "Dissocier {{provider}} ?",
-    "unlinkConfirmDescription": "Tu ne pourras plus te connecter avec {{provider}}. Te reconnecter avec lui en utilisant l'adresse e-mail de ce compte l'ajoutera de nouveau.",
+    "unlinkConfirmDescription": "Tu ne pourras plus te connecter avec {{provider}} tant que tu ne l'auras pas ajouté de nouveau.",
     "unlinked": "{{provider}} dissocié",
     "unlinkFailed": "Impossible de dissocier {{provider}}",
     "loadFailed": "Impossible de charger les méthodes de connexion",
@@ -56,7 +56,7 @@
     "revokeAllConfirmDescription": "Tu seras déconnecté de tous les autres appareils. Celui-ci reste connecté.",
     "revokeConfirmTitle": "Révoquer cette session ?",
     "revokeConfirmDescription": "L'appareil sera déconnecté immédiatement.",
-    "revokeCurrentConfirmDescription": "Il s'agit de ta session actuelle - tu seras déconnecté immédiatement et renvoyé vers la page de connexion.",
+    "revokeCurrentConfirmDescription": "Il s'agit de ta session actuelle. Tu seras déconnecté immédiatement.",
     "revoked": "Session révoquée",
     "revokeFailed": "Impossible de révoquer la session",
     "allRevoked": "Autres sessions révoquées",
@@ -70,7 +70,7 @@
   },
   "discord": {
     "heading": "Compte Discord",
-    "description": "Lie ton compte Discord pour que le bot Mault sache qui tu es et te donne ton rôle sur le serveur Discord de Mault.",
+    "description": "Lie Discord pour obtenir ton rôle sur le serveur Discord de Mault.",
     "linked": "Lié à un compte Discord",
     "linkedAs": "Lié en tant que @{{username}}",
     "unlink": "Dissocier",
@@ -118,7 +118,7 @@
   },
   "seasonalDecor": {
     "heading": "Décorations saisonnières",
-    "description": "Des guirlandes en pixel art en haut de l’app et une révélation de fête quand vous scannez une carte de valeur, comme un cadeau à Noël, un œuf qui se brise à Pâques et une citrouille à Halloween. Automatique suit la date. Enregistré sur cet appareil.",
+    "description": "Guirlandes et révélations de fête pour les cartes de valeur. Enregistré sur cet appareil.",
     "label": "Décorations saisonnières",
     "options": {
       "auto": "Automatique (selon la date)",
@@ -129,7 +129,7 @@
     "heading": "Supprimer le compte",
     "description": "Supprime définitivement ton compte, tes méthodes de connexion et tes réglages personnels. Cette action est irréversible.",
     "button": "Supprimer le compte",
-    "dialogDescription": "Ton compte est supprimé définitivement. Les organisations dont tu es le seul propriétaire sont supprimées avec toutes leurs données.",
+    "dialogDescription": "Ton compte et les organisations dont tu es le seul propriétaire sont supprimés définitivement, avec toutes leurs données.",
     "organizationsHeading": "Tes organisations",
     "organizationDeleted": "Supprimée avec toutes ses données",
     "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",

@@ -6,7 +6,7 @@
   "getStarted": "Commencer gratuitement",
   "hero": {
     "title": "Commencez gratuitement. Ajoutez le reste au besoin.",
-    "description": "Toutes les offres utilisent la même application. Voyez exactement ce qui change entre Free, Enthusiast et Business avant de choisir.",
+    "description": "Toutes les offres utilisent la même application. Voyez exactement ce qui change avant de choisir.",
     "compare": "Comparer toutes les fonctionnalités"
   },
   "plansHeading": "Offres",
@@ -95,7 +95,7 @@
       },
       "orderSort": {
         "title": "Ordre de RI TCGplayer",
-        "description": "Répartissez les cartes d'une facture TCGplayer Direct dans vos bacs, dans l'ordre du bordereau."
+        "description": "Triez une facture TCGplayer Direct dans vos bacs, dans l'ordre du bordereau."
       },
       "collections": {
         "title": "Collections",
@@ -127,7 +127,7 @@
       },
       "exportRules": {
         "title": "Export selon des règles",
-        "description": "Définissez des règles de couleur, de rareté, de prix et plus, et n'exportez que les cartes qui correspondent."
+        "description": "N'exportez que les cartes qui correspondent à vos règles de couleur, de rareté, de prix et plus."
       },
       "customCsvExports": {
         "title": "Exports CSV personnalisés",
@@ -247,7 +247,7 @@
       },
       "pricingRules": {
         "title": "Règles de prix",
-        "description": "Fixez vos prix de vente avec des règles : passer sous le marché, garder un minimum ou protéger votre marge."
+        "description": "Définissez des règles : passer sous le marché, garder un minimum ou protéger votre marge."
       },
       "nightlyRepricing": {
         "title": "Ajustement automatique des prix",
@@ -311,7 +311,7 @@
       },
       "marketplaceSync": {
         "title": "Synchronisation du stock",
-        "description": "Retirez une carte des autres places de marché quand elle est vendue ou mise de côté, ou recevez une liste à cocher."
+        "description": "Retirez les cartes vendues ou mises de côté des autres places de marché, ou recevez une liste à cocher."
       },
       "manapoolSync": {
         "title": "Connexion Mana Pool",
@@ -367,7 +367,7 @@
       },
       "marketplaceOverview": {
         "title": "Page Places de marché",
-        "description": "Voyez ce qui est prêt, en vente et encore à retirer sur chaque place de marché."
+        "description": "Voyez ce qui est prêt, en vente ou à retirer sur chaque place de marché."
       }
     }
   },

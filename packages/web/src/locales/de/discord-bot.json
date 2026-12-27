@@ -5,16 +5,16 @@
   },
   "hero": {
     "title": "Hol dir deinen Kartensortierer in Discord",
-    "description": "Der Discord-Bot von Mault postet für jede sortierte Karte eine Nachricht, warnt deinen Server bei Problemen und beantwortet /stats auf Abruf - so musst du nicht ständig die Monitor-Seite offen halten, um zu wissen, was passiert.",
+    "description": "Postet jede sortierte Karte, warnt deinen Server bei Problemen und beantwortet /stats.",
     "addToDiscord": "Zu Discord hinzufügen",
     "getStarted": "Loslegen",
     "openSettings": "Einstellungen öffnen",
     "seeSetup": "Einrichtungsschritte ansehen",
-    "selfHostedNote": "Der Bot läuft als eigener Prozess (packages/bot) neben dem Rest von Mault - die benötigten Umgebungsvariablen fürs Self-Hosting findest du in der README."
+    "selfHostedNote": "Self-Hosting? Der Bot läuft als eigener Prozess (packages/bot). Seine Umgebungsvariablen stehen in der README."
   },
   "setup": {
     "title": "Einen Server in unter einer Minute verknüpfen",
-    "description": "Das Verbinden von Discord verändert weder deine Hardware noch dein Scan-Setup - es sind nur wenige Schritte in der App und in Discord.",
+    "description": "Nur wenige Schritte in der App und in Discord. Hardware und Scan-Setup bleiben unverändert.",
     "installLink": "Zu Discord hinzufügen →",
     "steps": [
       {
@@ -23,21 +23,21 @@
       },
       {
         "title": "Code erzeugen",
-        "description": "Öffne in Mault Einstellungen > Discord und erzeuge einen Verknüpfungscode. Er ist nur wenige Minuten gültig."
+        "description": "Erzeuge unter Einstellungen > Discord einen Verknüpfungscode. Er ist wenige Minuten gültig."
       },
       {
         "title": "/link ausführen",
-        "description": "Führe auf deinem Discord-Server /link <code> mit dem Code aus Einstellungen > Discord aus. Erfordert die Berechtigung Server verwalten."
+        "description": "Führe auf deinem Discord-Server /link <code> aus. Erfordert die Berechtigung Server verwalten."
       },
       {
         "title": "Kanäle wählen",
-        "description": "Lege unter Einstellungen > Discord fest, wohin Scans und Warnungen gepostet werden, auf Wunsch pro Sammlung, und füge Regeln hinzu, welche Karten wohin gehen."
+        "description": "Lege unter Einstellungen > Discord fest, wohin Scans und Warnungen gehen, und füge Kartenregeln hinzu."
       }
     ]
   },
   "commands": {
     "title": "Befehle",
-    "description": "Verknüpfe einen Server und dein eigenes Konto, dann ruf Statistiken ab oder zeig deine Sammlung. Alles andere richtest du in der App ein.",
+    "description": "Verknüpfe einen Server und dein Konto, ruf Statistiken ab oder zeig deine Sammlung.",
     "items": {
       "link": {
         "usage": "/link <code>",
@@ -49,7 +49,7 @@
       },
       "linkAccount": {
         "usage": "/link-account <code>",
-        "description": "Verknüpft dein Discord-Konto mit deinem Mault-Konto, mit dem Code aus Konto > Discord-Konto."
+        "description": "Verknüpft dein Discord- und Mault-Konto mit dem Code aus Konto > Discord-Konto."
       },
       "showoff": {
         "usage": "/showoff",
@@ -57,54 +57,54 @@
       },
       "myReservations": {
         "usage": "/my-reservations",
-        "description": "Zeigt deine Kartenreservierungen, was für dich zurückgelegt ist und bis wann. Nur du siehst die Antwort. Erfordert ein verknüpftes Konto."
+        "description": "Zeigt deine Kartenreservierungen. Nur du siehst die Antwort. Erfordert ein verknüpftes Konto."
       },
       "myTrades": {
         "usage": "/my-trades",
-        "description": "Zeigt die Tauschangebote, die du gesendet hast, und ihren Stand. Nur du siehst die Antwort. Erfordert ein verknüpftes Konto."
+        "description": "Zeigt deine gesendeten Tauschangebote. Nur du siehst die Antwort. Erfordert ein verknüpftes Konto."
       },
       "showcase": {
         "usage": "/showcase collection|storage <name>",
-        "description": "Postet eine Sammlung oder einen Lagerort mit Kartenanzahl, Gesamtwert und den fünf wertvollsten Karten. Erfordert ein verknüpftes Konto."
+        "description": "Postet eine Sammlung oder einen Lagerort mit Wert und Topkarten. Erfordert ein verknüpftes Konto."
       },
       "shareCalibration": {
         "usage": "/share-calibration",
-        "description": "Wähle einen deiner Sortierer aus einer Liste und poste seine Modul- und Feeder-Kalibrierwerte. Erfordert ein verknüpftes Konto."
+        "description": "Postet die Kalibrierwerte eines deiner Sortierer. Erfordert ein verknüpftes Konto."
       },
       "sharePreset": {
         "usage": "/share-preset",
-        "description": "Wähle eine deiner Regelvorlagen aus einer Liste und poste ihre Fächer und Regeln. Erfordert ein verknüpftes Konto."
+        "description": "Postet eine deiner Regelvorlagen mit Fächern und Regeln. Erfordert ein verknüpftes Konto."
       },
       "leaderboard": {
         "usage": "/leaderboard [ranking] [period]",
-        "description": "Zeigt die Organisationen, die mit Mault die meisten Karten gescannt haben, dieselbe Liste wie die Bestenliste unter Statistiken. Wähle die Rangliste Karten pro Stunde, um zu sehen, welche einzelne Maschine am schnellsten scannt, gemessen an ihren besten 5 Minuten."
+        "description": "Zeigt, wer die meisten Karten gescannt hat oder wessen Maschine pro Stunde die meisten scannt."
       }
     }
   },
   "features": {
     "title": "Was gepostet wird",
-    "description": "Sobald ein Server verknüpft ist, hält der Bot ihn automatisch auf dem Laufenden - kein Polling, kein Dashboard-Neuladen.",
+    "description": "Sobald ein Server verknüpft ist, hält der Bot ihn automatisch auf dem Laufenden.",
     "items": [
       {
         "title": "Scan-Benachrichtigungen",
-        "description": "Jede sortierte Karte postet ein Embed mit Name, Preis (und Foil-Preis), Sammlung, Spiel, dem aufgenommenen Scan-Foto und einem Link direkt zum Live-Monitor."
+        "description": "Jede sortierte Karte wird mit Name, Preis, Scan-Foto und Link zum Live-Monitor gepostet."
       },
       {
         "title": "Fehler- und Statusmeldungen",
-        "description": "Sortierer-Stau, Zuführungsprobleme und andere Fehler werden separat gepostet, damit sie nicht im Scan-Feed untergehen."
+        "description": "Staus, Zuführungsprobleme und andere Fehler werden getrennt vom Scan-Feed gepostet."
       },
       {
         "title": "Statistiken auf Abruf",
-        "description": "/stats antwortet direkt in Discord mit Kartenanzahl und geschätztem Wert für die ganze Organisation oder eine einzelne Sammlung."
+        "description": "/stats zeigt Kartenanzahl und geschätzten Wert der Organisation oder einer Sammlung."
       },
       {
         "title": "Live-Präsenz",
-        "description": "Der Status des Bots wechselt durch die Spiele, die deine Mault-Instanz unterstützt, sodass klar ist, dass er online und verbunden ist."
+        "description": "Der Bot-Status wechselt durch die unterstützten Spiele, damit du siehst, dass er online ist."
       }
     ]
   },
   "closing": {
     "heading": "Gib deinem Server etwas zum Reden",
-    "subtitle": "Füge den Bot hinzu, verknüpfe ihn mit einem Code, und dein nächster großer Fund postet sich von selbst."
+    "subtitle": "Verknüpfe den Bot mit einem Code, und dein nächster großer Fund postet sich von selbst."
   }
 }

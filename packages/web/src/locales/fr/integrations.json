@@ -12,7 +12,7 @@
   },
   "channelSettings": {
     "heading": "Salons",
-    "description": "Où publier chaque scan, chaque erreur ou alerte et chaque nouvelle offre d'échange. Seuls les propriétaires et les admins peuvent les modifier.",
+    "description": "Où publier les scans, les alertes et les offres d'échange. Seuls les propriétaires et les admins peuvent les modifier.",
     "scan": "Chaque scan",
     "error": "Erreurs et alertes",
     "trade": "Offres d'échange",
@@ -22,13 +22,13 @@
     "scanRole": "Rôle à mentionner pour les scans",
     "errorRole": "Rôle à mentionner pour les erreurs",
     "tradeRole": "Rôle à mentionner pour les offres d'échange",
-    "roleHint": "Choisissez un rôle à mentionner dans chaque publication, y compris dans les salons des remplacements de collection. Le bot doit pouvoir mentionner ce rôle.",
+    "roleHint": "Choisissez un rôle à mentionner dans chaque publication. Le bot doit pouvoir le mentionner.",
     "saved": "Salon enregistré.",
     "saveFailed": "Impossible d'enregistrer le salon."
   },
   "overrides": {
     "heading": "Exceptions par collection",
-    "description": "Envoie les scans ou les erreurs d'une collection dans un autre salon. Les collections sans exception utilisent les salons ci-dessus.",
+    "description": "Envoie les scans ou les erreurs d'une collection dans un autre salon.",
     "add": "Ajouter une exception",
     "empty": "Aucune exception. Chaque collection utilise les salons ci-dessus.",
     "collection": "Collection",
@@ -56,11 +56,11 @@
   },
   "notifications": {
     "heading": "Notifications",
-    "description": "Active ou désactive le fil de chaque scan, et envoie un message de test pour vérifier tes salons."
+    "description": "Active ou désactive le fil de chaque scan, ou envoie un message de test."
   },
   "rules": {
     "heading": "Règles de notification",
-    "description": "Publie une carte dans un salon quand elle correspond à une règle. Chaque règle correspondante publie, une carte peut donc aller dans plusieurs salons, mais chaque salon ne la reçoit qu'une fois.",
+    "description": "Publie une carte dans un salon quand elle correspond à une règle. Chaque règle correspondante publie.",
     "add": "Ajouter une règle",
     "empty": "Aucune règle de notification pour l'instant.",
     "needsGame": "Choisis une collection avec un jeu pour ajouter des règles de notification.",
@@ -83,7 +83,7 @@
     "channel": "Salon",
     "channelPlaceholder": "Choisir un salon",
     "role": "Rôle à mentionner",
-    "roleHint": "Mentionne ce rôle quand une carte correspond. Le bot ne peut pas mentionner les rôles grisés : rends-les mentionnables dans Discord, ou donne au bot la permission \"Mentionner @everyone, @here et tous les rôles\".",
+    "roleHint": "Les rôles grisés doivent être mentionnables, ou le bot a besoin de la permission \"Mentionner @everyone, @here et tous les rôles\".",
     "enabled": "Activée",
     "conditions": "Conditions",
     "cancel": "Annuler",
@@ -96,7 +96,7 @@
   },
   "apiKeys": {
     "heading": "Clés API",
-    "description": "Permettez à vos propres systèmes, comme une boutique en ligne, de lire les cartes et les emplacements de cette organisation. Les clés appartiennent à l'organisation, pas à vous : elles continuent de fonctionner si vous la quittez.",
+    "description": "Permettez à vos propres systèmes de lire les cartes de cette organisation. Les clés restent valides si vous la quittez.",
     "docs": "Documentation de l'API",
     "create": "Créer une clé",
     "empty": "Aucune clé API pour l'instant.",
@@ -115,11 +115,11 @@
     "nameLabel": "Nom",
     "namePlaceholder": "Synchronisation de la boutique",
     "writeLabel": "Autoriser l'écriture",
-    "writeDescription": "Les clés en lecture seule peuvent lister les cartes, les collections et les emplacements. Les clés avec accès en écriture peuvent aussi retirer des cartes de leur boîte, les déplacer dans une autre boîte et les supprimer.",
+    "writeDescription": "Les clés avec accès en écriture peuvent aussi déplacer des cartes, les retirer de leur boîte et les supprimer.",
     "writeDescriptionWithCollections": "Les clés en lecture seule peuvent lister les cartes, les collections et les emplacements. Les clés avec accès en écriture peuvent aussi créer des collections, retirer des cartes de leur boîte, les déplacer dans une autre boîte et les supprimer.",
     "createFailed": "Impossible de créer la clé API.",
     "revealTitle": "Copiez votre clé API",
-    "revealDescription": "C'est la seule fois que la clé complète est affichée. Conservez-la en lieu sûr, par exemple dans les paramètres secrets de votre boutique.",
+    "revealDescription": "La clé complète n'est affichée que cette fois. Conservez-la en lieu sûr.",
     "revealDone": "Je l'ai copiée",
     "copied": "Clé API copiée.",
     "copyFailed": "Impossible de copier la clé API.",
@@ -133,15 +133,15 @@
   },
   "api": {
     "heading": "API",
-    "subtitle": "Permettez à vos propres systèmes, comme une boutique en ligne, de savoir dans quelle boîte se trouve chaque carte."
+    "subtitle": "Permettez à vos propres systèmes de savoir dans quelle boîte se trouve chaque carte."
   },
   "webhooks": {
     "heading": "Webhooks",
-    "description": "Mault envoie un événement à votre URL quand des cartes sont scannées ou rangées dans un emplacement. Chaque webhook a son propre secret de signature pour vérifier qu'une requête vient bien de Mault.",
+    "description": "Mault prévient votre URL quand des cartes sont scannées ou rangées. Un secret de signature prouve que c'est Mault.",
     "add": "Ajouter un webhook",
     "addTitle": "Ajouter un webhook",
     "editTitle": "Modifier le webhook",
-    "dialogDescription": "Mault envoie une requête POST signée avec un corps JSON à cette URL. Elle doit être une adresse https:// publique.",
+    "dialogDescription": "Mault envoie ici des requêtes POST JSON signées. Utilisez une adresse https:// publique.",
     "save": "Enregistrer",
     "saved": "Webhook enregistré.",
     "saveFailed": "Impossible d'enregistrer le webhook.",
@@ -181,7 +181,7 @@
     "deleteConfirmTitle": "Supprimer ce webhook ?",
     "deleteConfirmDescription": "Mault cesse immédiatement d'envoyer des événements à cette URL. Cette action est irréversible.",
     "secretTitle": "Copiez votre secret de signature",
-    "secretDescription": "Utilisez-le pour vérifier l'en-tête X-Mault-Signature de chaque requête. Il n'est affiché qu'une seule fois.",
+    "secretDescription": "Utilisez-le pour vérifier l'en-tête X-Mault-Signature. Il n'est affiché qu'une seule fois.",
     "copySecret": "Copier le secret",
     "secretCopied": "Secret de signature copié.",
     "copyFailed": "Impossible de copier le secret.",
@@ -191,7 +191,7 @@
   "statsSync": {
     "key": {
       "heading": "Synchronisation des statistiques auto-hébergées",
-      "description": "Tu fais tourner Mault sur ton propre serveur ? Génère une clé ici et saisis-la sur ton serveur dans Paramètres > Intégrations. Ton serveur envoie alors ses totaux de scans ici une fois par jour, en commençant par tous les jours déjà scannés. Seuls les nombres de scans quotidiens sont envoyés, jamais les cartes, photos ou collections. Les scans synchronisés apparaissent dans le classement marqués comme auto-hébergés, et chacun peut les masquer.",
+      "description": "Génère une clé et saisis-la sur ton serveur. Seuls les nombres de scans quotidiens sont envoyés et apparaissent dans le classement.",
       "generate": "Générer une clé",
       "regenerate": "Remplacer la clé",
       "revoke": "Révoquer",
@@ -207,19 +207,19 @@
       "syncedScans_one": "{{formattedCount}} scan synchronisé",
       "syncedScans_other": "{{formattedCount}} scans synchronisés",
       "revealTitle": "Copie ta clé de synchronisation",
-      "revealDescription": "C'est la seule fois où la clé complète est affichée. Colle-la sur ton serveur auto-hébergé dans Paramètres > Intégrations.",
+      "revealDescription": "La clé complète n'est affichée que cette fois. Colle-la sur ton serveur dans Paramètres > Intégrations.",
       "revealDone": "Je l'ai copiée",
       "copy": "Copier la clé",
       "copied": "Clé de synchronisation copiée.",
       "copyFailed": "Impossible de copier la clé de synchronisation.",
       "regenerateConfirmTitle": "Remplacer la clé de synchronisation ?",
-      "regenerateConfirmDescription": "La clé actuelle cesse de fonctionner immédiatement. Ton serveur ne pourra plus synchroniser tant que tu n'y auras pas saisi la nouvelle clé. Les scans déjà synchronisés restent.",
+      "regenerateConfirmDescription": "La clé actuelle cesse de fonctionner immédiatement. Ton serveur ne synchronisera plus tant que tu n'y auras pas saisi la nouvelle.",
       "revokeConfirmTitle": "Révoquer la clé de synchronisation ?",
       "revokeConfirmDescription": "Ton serveur arrête immédiatement la synchronisation. Les scans déjà synchronisés restent dans le classement."
     },
     "connection": {
       "heading": "Synchroniser les statistiques avec Mault",
-      "description": "Ajoute les nombres de scans de cette organisation aux classements Mault. Crée une organisation sur {{url}}, génère une clé de synchronisation dans Paramètres > Intégrations et colle-la ici. Tous tes scans passés sont envoyés d'abord, puis les nouveaux totaux une fois par jour. Seuls les nombres de scans quotidiens sont envoyés, jamais les cartes, photos ou collections.",
+      "description": "Rejoins les classements Mault : colle une clé de synchronisation de {{url}} (Paramètres > Intégrations). Seuls les nombres de scans quotidiens sont envoyés.",
       "keyLabel": "Clé de synchronisation",
       "keyPlaceholder": "mvstats_...",
       "keyDescription": "Générée par ton organisation sur le site principal de Mault.",
@@ -231,7 +231,7 @@
       "disconnected": "Synchronisation des statistiques déconnectée.",
       "disconnectFailed": "Impossible de déconnecter la synchronisation.",
       "disconnectConfirmTitle": "Arrêter la synchronisation ?",
-      "disconnectConfirmDescription": "Les nouveaux scans ne sont plus envoyés. Les scans déjà synchronisés restent sur le site principal jusqu'à ce que la clé y soit révoquée.",
+      "disconnectConfirmDescription": "Les nouveaux scans ne sont plus envoyés. Les scans synchronisés restent sur le site principal jusqu'à la révocation de la clé.",
       "loadFailed": "Impossible de charger les paramètres de synchronisation.",
       "managersOnly": "Seuls les propriétaires et administrateurs de l'organisation peuvent gérer la synchronisation.",
       "notConnected": "Cette organisation ne synchronise pas ses statistiques.",
@@ -248,7 +248,7 @@
   },
   "manapool": {
     "heading": "Mana Pool",
-    "description": "Associe ton compte vendeur Mana Pool pour envoyer les cartes Magic marquées Prête à mettre en vente et transformer tes ventes Mana Pool en préparations. Chaque envoi ajoute les exemplaires à ta quantité sur Mana Pool à leur prix de vente en dollars américains, puis les marque En vente sur Mana Pool pour qu'ils ne soient jamais envoyés deux fois.",
+    "description": "Associe ton compte vendeur pour envoyer les cartes marquées Prête à mettre en vente et transformer tes ventes en préparations.",
     "connect": "Associer Mana Pool",
     "connectHint": "Mana Pool te demande d'autoriser Mault, puis te ramène ici.",
     "connectFailed": "Impossible de lancer l'association avec Mana Pool.",
@@ -265,7 +265,7 @@
     "actionsTitle": "Mana Pool",
     "disconnect": "Dissocier",
     "disconnectConfirmTitle": "Dissocier Mana Pool ?",
-    "disconnectConfirmDescription": "Mault arrête d'envoyer vers ce compte Mana Pool et renonce à son accès. Les cartes déjà sur Mana Pool y restent en vente. Pour retirer complètement Mault de ton compte, déconnecte-le aussi sur Mana Pool dans Apps & API > Connected apps.",
+    "disconnectConfirmDescription": "Mault arrête les envois et renonce à son accès. Les cartes déjà sur Mana Pool y restent en vente.",
     "disconnected": "Compte Mana Pool dissocié.",
     "disconnectFailed": "Impossible de dissocier Mana Pool.",
     "cancel": "Annuler",
@@ -283,10 +283,10 @@
     "noOrdersImported": "Aucune commande importée pour l'instant",
     "importedOrderCount_one": "{{formattedCount}} commande importée jusqu'ici",
     "importedOrderCount_other": "{{formattedCount}} commandes importées jusqu'ici",
-    "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées.",
+    "uploadHint": "Sélectionne des cartes dans une collection ou un emplacement de rangement, puis choisis Envoyer sur Mana Pool.",
     "linkExpiry": "Mana Pool met fin à cette association le {{date}} si Mault ne l'utilise pas d'ici là. Envoyer des cartes, importer des commandes ou recevoir une nouvelle vente la prolonge chaque fois de 90 jours. Ensuite, associe Mana Pool à nouveau.",
     "linkLifetime": "Mana Pool met fin à une association que Mault n'utilise pas pendant 90 jours : envoie des cartes ou importe des commandes au moins aussi souvent.",
-    "csvHint": "Vous ne voulez pas associer votre compte ? Importez un CSV de vos commandes Mana Pool pour les préparer ici.",
+    "csvHint": "Ou importez un CSV de vos commandes Mana Pool pour les préparer sans associer votre compte.",
     "importCsv": "Importer un CSV de commandes"
   }
 }

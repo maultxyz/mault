@@ -50,7 +50,7 @@
   },
   "discordBot": {
     "heading": "Discord Bot",
-    "description": "Link a Discord server to this organization so anyone in it can check collection stats and look up cards with slash commands.",
+    "description": "Link a Discord server so its members can check collection stats and look up cards.",
     "linked": "Linked to a Discord server",
     "unlink": "Unlink",
     "unlinkSuccess": "Discord server unlinked.",
@@ -76,7 +76,7 @@
     "emailPlaceholder": "someone@example.com",
     "roleLabel": "Role",
     "revealTitle": "Share this invite link",
-    "revealDescription": "This wasn't emailed automatically. Send it to them yourself. You won't see it again after closing this.",
+    "revealDescription": "It wasn't emailed, so send it yourself. You won't see it again after closing this.",
     "revealDescriptionEmailed": "We've also emailed this to them, but here's the link too just in case. You won't see it again after closing this.",
     "revealDone": "Done",
     "copied": "Copied to clipboard",

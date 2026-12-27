@@ -16,7 +16,7 @@
   "published": {
     "heading": "Sichtbarkeit",
     "label": "Veröffentlicht",
-    "description": "Alle mit dem Link können deine Profilseite sehen. Schalte dies aus, um sie zu verbergen."
+    "description": "Alle mit dem Link können deine Profilseite sehen, solange dies an ist."
   },
   "link": {
     "heading": "Link",
@@ -39,7 +39,7 @@
       "heading": "Mault-Adresse",
       "notReady": "Deine Mault-Adresse ist noch nicht bereit. Versuch es gleich noch einmal.",
       "label": "Subdomain",
-      "description": "Beginnt mit dem Namen deiner Organisation. Du kannst sie ändern, aber Links mit der alten Adresse funktionieren dann nicht mehr.",
+      "description": "Wenn du sie änderst, funktionieren Links mit der alten Adresse nicht mehr.",
       "preview": "Deine Adresse: {{hostname}}",
       "save": "Speichern",
       "saved": "Subdomain gespeichert.",
@@ -49,7 +49,7 @@
     "catalog": {
       "label": "Auf deiner Domain angezeigt",
       "profileOption": "Profilseite",
-      "description": "Wähle einen öffentlichen Shop-Katalog, der auf deiner Domain geöffnet wird. Deine Profilseite liegt dort dann, falls veröffentlicht, unter /@handle.",
+      "description": "Wähle einen öffentlichen Shop-Katalog, der hier geöffnet wird. Eine veröffentlichte Profilseite liegt dann unter /@handle.",
       "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite oder, falls sie nicht veröffentlicht ist, eine Demnächst-Seite.",
       "save": "Speichern",
       "saved": "Gespeichert.",
@@ -59,8 +59,8 @@
       "heading": "Eigene Domain",
       "label": "Domain",
       "placeholder": "shop.example.com",
-      "description": "Nutze eine Domain, die dir gehört, z. B. shop.samplecardstore.com. Du legst dafür einen DNS-Eintrag bei deinem Domainanbieter an.",
-      "rootDomainNote": "{{hostname}} ist eine Hauptdomain. Gib @ als Namen des Eintrags ein. Nicht jeder DNS-Anbieter erlaubt hier einen CNAME-artigen Eintrag: Suche nach CNAME-Flattening, ALIAS oder ANAME. Falls deiner das nicht kann, füge stattdessen www.{{hostname}} hinzu und leite {{hostname}} bei deinem Anbieter dorthin weiter.",
+      "description": "Nutze eine Domain, die dir gehört, mit einem DNS-Eintrag bei deinem Domainanbieter.",
+      "rootDomainNote": "Gib für {{hostname}} @ als Namen des Eintrags ein (CNAME-Flattening, ALIAS oder ANAME). Falls dein Anbieter das nicht kann, füge www.{{hostname}} hinzu und leite {{hostname}} dorthin weiter.",
       "notReady": "Deine Mault-Adresse muss bereit sein, bevor du eine Domain hinzufügst.",
       "add": "Domain hinzufügen",
       "added": "Domain hinzugefügt. Lege die DNS-Einträge an, um sie zu verbinden.",
@@ -180,7 +180,7 @@
   },
   "lookingFor": {
     "heading": "Suchliste",
-    "description": "Karten, die du am meisten suchst, in deiner Reihenfolge. Besucher sehen sie auf deinen Tauschlinks und Shop-Katalogen. {{current}} von {{max}} Karten.",
+    "description": "Für Besucher auf deinen Tauschlinks und Shop-Katalogen sichtbar, in dieser Reihenfolge. {{current}} von {{max}} Karten.",
     "empty": "Noch keine Karten. Suche eine Karte, um sie hinzuzufügen.",
     "listFull": "Die Liste ist voll ({{max}} Karten). Entferne eine Karte, um eine weitere hinzuzufügen.",
     "managersOnly": "Nur Inhaber und Admins der Organisation können die Suchliste ändern.",
@@ -204,7 +204,7 @@
     },
     "page": {
       "open": "Suchliste öffnen",
-      "description": "Verwalte die Karten, die du suchst, auf einer eigenen Seite. Andere sehen sie auf deinen Tauschlinks und Shop-Katalogen."
+      "description": "Verwalte die Karten, die du suchst. Andere sehen sie auf deinen Tauschlinks und Shop-Katalogen."
     }
   }
 }

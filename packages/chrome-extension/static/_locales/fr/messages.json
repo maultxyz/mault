@@ -21,7 +21,7 @@
     "message": "Saisissez une clé API."
   },
   "connectIntro": {
-    "message": "Connectez votre compte Mault avec une clé API. Utilisez une clé en lecture et écriture pour que l'extension retienne les cartes déjà mises en vente."
+    "message": "Connectez-vous avec une clé API en lecture et écriture, pour mémoriser les cartes déjà mises en vente."
   },
   "connectKeyLabel": {
     "message": "Clé API"
@@ -108,13 +108,13 @@
     "message": "Télécharger le CSV"
   },
   "sendHint_csvImport": {
-    "message": "Ouvre le portail vendeur TCGplayer et joint le fichier à son import CSV. Vous terminez l'import sur TCGplayer."
+    "message": "Joint le fichier à l'import CSV de TCGplayer. Vous terminez l'import là-bas."
   },
   "sendHint_checklist": {
-    "message": "Ouvre chaque carte dans le portail vendeur de TCGplayer. Vous la saisissez et l'enregistrez, et Mault passe à la carte suivante."
+    "message": "Ouvre chaque carte dans le portail vendeur TCGplayer, à vous de la saisir et de l'enregistrer."
   },
   "sendHint_autofill": {
-    "message": "Ouvre chaque carte dans le portail vendeur de TCGplayer avec le prix et la quantité remplis. Appuyez sur Enregistrer et suivant pour chaque carte, ou sur Exécuter automatiquement pour que Mault les enregistre l'une après l'autre."
+    "message": "Remplit chaque carte sur TCGplayer. Appuyez sur Enregistrer et suivant ou Exécuter automatiquement."
   },
   "methodLegend": {
     "message": "Comment mettre en vente"
@@ -135,7 +135,7 @@
     "message": "Une carte à la fois, remplie pour vous"
   },
   "method_autofill_hint": {
-    "message": "Tous niveaux de vendeur. Mault remplit le prix et la quantité. Vous vérifiez et appuyez sur Enregistrer et suivant, ou vous le laissez s'exécuter automatiquement."
+    "message": "Tous niveaux de vendeur. Mault remplit prix et quantité, vous enregistrez ou le laissez faire."
   },
   "handTitle": {
     "message": "Mise en vente sur TCGplayer"

@@ -1,7 +1,7 @@
 {
   "gamesManager": {
     "heading": "Spiele",
-    "description": "Lege fest, welche Trading Card Games gescannt werden können und wie ihre Karten mit Fach-Regeln abgeglichen werden.",
+    "description": "Lege fest, welche Spiele gescannt werden können und wie ihre Karten zu Fach-Regeln passen.",
     "loading": "Wird geladen...",
     "fieldCount_one": "{{count}} Feld",
     "fieldCount_other": "{{count}} Felder",
@@ -10,7 +10,7 @@
     "deleteTitle": "Löschen",
     "deleteDialog": {
       "title": "Spiel löschen",
-      "description": "„{{name}}“ löschen? Sammlungen, die dieses Spiel verwenden, behalten ihre gescannten Karten, aber es können keine neuen Karten mehr damit abgeglichen werden."
+      "description": "„{{name}}“ löschen? Sammlungen behalten ihre gescannten Karten, aber neue Karten können nicht mehr abgeglichen werden."
     },
     "toasts": {
       "createError": "Spiel konnte nicht erstellt werden",
@@ -30,8 +30,8 @@
     "import": "Aus Datei importieren",
     "confirmDialog": {
       "title": "Vorhandene Spiele überschreiben?",
-      "description_one": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
-      "description_other": "Diese Datei ersetzt die Einstellungen und Felddefinitionen von {{count}} Spielen: {{names}}. Fach-, Sound- und Benachrichtigungsregeln, die ein Feld verwenden, das in der Datei fehlt, greifen nicht mehr.",
+      "description_one": "Dies ersetzt die Einstellungen und Felder von {{names}}. Regeln mit einem Feld, das in der Datei fehlt, greifen nicht mehr.",
+      "description_other": "Dies ersetzt die Einstellungen und Felder von {{count}} Spielen: {{names}}. Regeln mit einem Feld, das in der Datei fehlt, greifen nicht mehr.",
       "creates_one": "Außerdem wird {{names}} hinzugefügt.",
       "creates_other": "Außerdem werden {{count}} neue Spiele hinzugefügt: {{names}}.",
       "confirm_one": "Spiel importieren",
@@ -56,11 +56,11 @@
     },
     "physical": {
       "heading": "Karten",
-      "description": "Physische Karteneigenschaften, genutzt für Foil-Optionen und um zu bestimmen, wann ein Fach voll ist."
+      "description": "Für Foil-Optionen und um zu bestimmen, wann ein Fach voll ist."
     },
     "cardBack": {
       "heading": "Kartenrückseite",
-      "description": "Ein Foto der Kartenrückseite dieses Spiels, gerade und auf die Karte zugeschnitten. Scans, die ihr ähneln, gelten als verdeckt liegende Karten und überspringen die vollständige Suche, sodass sie viel schneller im Sammelfach landen.",
+      "description": "Ein gerades, auf die Karte zugeschnittenes Foto. Verdeckte Karten landen dann schneller im Sammelfach.",
       "upload": "Rückseite hochladen",
       "replace": "Ersetzen",
       "uploading": "Wird hochgeladen...",
@@ -83,7 +83,7 @@
     "apiDocsUrlPlaceholder": "https://scryfall.com/docs/api/cards/id",
     "cardThicknessLabel": "Kartenstärke (mm)",
     "cardThicknessPlaceholder": "z. B. 0.3",
-    "cardThicknessDescription": "Wird zusammen mit der kalibrierten Höhe jedes Fachs (unter Sortierer einrichten festgelegt) verwendet, um automatisch zu bestimmen, wann ein Fach voll ist.",
+    "cardThicknessDescription": "Bestimmt zusammen mit der kalibrierten Höhe jedes Fachs, wann es voll ist.",
     "validation": {
       "required": "Erforderlich",
       "keyFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche",
@@ -95,7 +95,7 @@
   },
   "fieldMapping": {
     "heading": "Feldzuordnung",
-    "description": "Suche nach einer echten Karte und klicke unten auf einen Wert, um ihn als Feld hinzuzufügen.",
+    "description": "Suche nach einer echten Karte und klicke auf einen Wert, um ihn als Feld hinzuzufügen.",
     "queryPlaceholder": "Nach einer Karte suchen (z. B. Pikachu)",
     "search": "Suchen",
     "loading": "Wird gesucht…",
@@ -134,7 +134,7 @@
   },
   "gameCoverage": {
     "heading": "Kartenabdeckung",
-    "description": "Welche Sammelkartenspiele unterstützt werden und wie viele Karten für jedes in der Datenbank vorhanden sind.",
+    "description": "Unterstützte Spiele und wie viele Karten die Datenbank für jedes enthält.",
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
     "lastUpdated": "Aktualisiert am {{date}}"

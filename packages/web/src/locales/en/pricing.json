@@ -6,7 +6,7 @@
   "getStarted": "Get started free",
   "hero": {
     "title": "Start free. Add more when you need it.",
-    "description": "Every plan uses the same app. See exactly what changes between Free, Enthusiast and Business before you choose.",
+    "description": "Every plan uses the same app. See exactly what changes before you choose.",
     "compare": "Compare every feature"
   },
   "plansHeading": "Plans",
@@ -95,7 +95,7 @@
       },
       "orderSort": {
         "title": "TCGplayer RI order",
-        "description": "Split the cards on a TCGplayer Direct invoice across your bins in packing slip order."
+        "description": "Sort a TCGplayer Direct invoice into your bins in packing slip order."
       },
       "collections": {
         "title": "Collections",
@@ -127,7 +127,7 @@
       },
       "exportRules": {
         "title": "Export by rules",
-        "description": "Set rules for color, rarity, price and more, and export only the cards that match."
+        "description": "Export only the cards that match your rules for color, rarity, price and more."
       },
       "customCsvExports": {
         "title": "Custom CSV exports",
@@ -247,7 +247,7 @@
       },
       "pricingRules": {
         "title": "Pricing rules",
-        "description": "Set sell prices with rules: undercut the market, keep a minimum or protect your margin."
+        "description": "Set rules to undercut the market, keep a minimum or protect your margin."
       },
       "nightlyRepricing": {
         "title": "Automatic repricing",
@@ -311,7 +311,7 @@
       },
       "marketplaceSync": {
         "title": "Marketplace stock sync",
-        "description": "Take a card off your other marketplaces when it sells or is set aside, or get a checklist."
+        "description": "Take sold or set-aside cards off your other marketplaces, or get a checklist."
       },
       "manapoolSync": {
         "title": "Mana Pool connection",
@@ -359,7 +359,7 @@
       },
       "apiKeys": {
         "title": "API access",
-        "description": "Let your shop or tools look up cards and their box positions, or move them."
+        "description": "Let your shop or tools find cards and their box positions, or move them."
       },
       "webhooks": {
         "title": "Webhooks",
@@ -367,7 +367,7 @@
       },
       "marketplaceOverview": {
         "title": "Marketplaces page",
-        "description": "See what is ready to list, listed and still to take down on every marketplace."
+        "description": "See what's ready to list, listed or due to come down on every marketplace."
       }
     }
   },

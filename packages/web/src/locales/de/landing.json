@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Jede Karte, <br></br><highlight>schön dort, wo sie hingehört.</highlight>",
-    "subtitle": "Mach aus Kisten voller vergessener Karten eine Sammlung, mit der du wirklich spielst. Mault scannt jede Karte, legt sie ins richtige Fach und merkt sich, wo sie liegt und was sie wert ist.",
+    "subtitle": "Mault scannt jede Karte, legt sie ins richtige Fach und merkt sich, wo sie liegt.",
     "seeFeatures": "Funktionen ansehen",
     "photoAlt": "Zwei 3D-gedruckte Mault-Kartensortierer auf einer Werkbank, einer schwarz und einer in Pink, Gelb und Türkis.",
     "demoTitle": "Sieh zu, wie ein Stapel sortiert wird",
@@ -41,10 +41,10 @@
   "customPcbGroupBuy": {
     "eyebrow": "Sammelbestellung: Ziel erreicht",
     "title": "Eigene Sortierer-Platine",
-    "description": "Eine Platine, die den Großteil der Verkabelung ersetzt: weniger Teile zum Kaufen und weniger Verbindungen, die schiefgehen können. Bestell sie vor, und sie wird verschickt, sobald die Platinen gefertigt sind.",
+    "description": "Eine Platine ersetzt den Großteil der Verkabelung. Bestell sie vor, und sie wird nach der Fertigung verschickt.",
     "preOrderLabel": "Vorbestellung",
     "goalLabel": "Ziel erreicht",
-    "goalReachedNote": "Die Sammelbestellung hat ihr Ziel von {{goal}} erreicht, die Platinen werden also gefertigt. Du kannst weiterhin eine vorbestellen, sie wird zusammen mit den anderen verschickt.",
+    "goalReachedNote": "Das Ziel von {{goal}} ist erreicht, die Platinen werden gefertigt. Du kannst weiterhin eine vorbestellen.",
     "cta": "Platine vorbestellen",
     "replacesHeading": "Sie ersetzt",
     "replacedParts": [
@@ -56,7 +56,7 @@
   },
   "customPcbGoalMet": {
     "title": "Die eigene Sortierer-Platine kommt",
-    "description": "Danke an alle, die vorbestellt haben. Wir haben das Ziel von {{goal}} erreicht und bestellen die Platinen in Kürze."
+    "description": "Danke an alle, die vorbestellt haben. Das Ziel von {{goal}} ist erreicht, wir bestellen die Platinen in Kürze."
   },
   "stats": {
     "platform": {
@@ -76,8 +76,8 @@
     "heading": "Sortiert jedes Sammelkartenspiel, das du liebst",
     "cardsIndexed_one": "{{formatted}} Karte indexiert",
     "cardsIndexed_other": "{{formatted}} Karten indexiert",
-    "pauseHint": "Drücke die Leertaste, um die laufende Liste anzuhalten. Mit den Pfeiltasten links und rechts kannst du sie verschieben.",
-    "pausedHint": "Angehalten. Drücke die Leertaste, um die laufende Liste fortzusetzen. Mit den Pfeiltasten links und rechts kannst du sie verschieben.",
+    "pauseHint": "Leertaste hält die Liste an. Mit den Pfeiltasten links und rechts verschiebst du sie.",
+    "pausedHint": "Angehalten. Leertaste setzt die Liste fort. Mit den Pfeiltasten links und rechts verschiebst du sie.",
     "showGrid": "Alle Spiele anzeigen",
     "showScrolling": "Als laufende Liste anzeigen"
   },
@@ -87,19 +87,19 @@
     "items": {
       "rules": {
         "title": "Finde die guten Karten in deiner Massenware",
-        "description": "Lege eine Regel einmal fest und jede passende Karte landet in ihrem eigenen Fach. Nutze Preis, Seltenheit, Farbe, Set, Typ und mehr."
+        "description": "Lege eine Regel einmal fest und jede passende Karte landet in ihrem eigenen Fach."
       },
       "insights": {
         "title": "Sieh, was deine Sammlung heute wert ist",
-        "description": "Preise werden täglich aktualisiert. So siehst du, wie sich der Gesamtwert bewegt und welche Karten dahinterstecken."
+        "description": "Preise werden täglich aktualisiert. So siehst du, welche Karten den Gesamtwert bewegen."
       },
       "storage": {
         "title": "Eine Deckidee? Sieh, was du schon hast",
-        "description": "Füge eine Deckliste ein und Mault zeigt dir Box und Position jeder eingelagerten Karte. So suchst du nur noch nach denen, die dir fehlen."
+        "description": "Füge eine Deckliste ein und sieh Box und Position jeder eingelagerten Karte."
       },
       "trades": {
         "title": "Tauschen, das sich fair anfühlt",
-        "description": "Teile einen Link, damit Freunde sich Karten aussuchen, oder erfasse einen Tausch am Tisch. Du siehst, was beide Seiten wert sind, bevor jemand zusagt."
+        "description": "Teile einen Link oder erfasse einen Tausch und sieh vorher, was beide Seiten wert sind."
       }
     },
     "new": "Neu",
@@ -141,38 +141,38 @@
     },
     "more": {
       "heading": "Und noch viel mehr",
-      "description": "Karten für Decklisten heraussuchen, von A bis Z sortieren, Repacks bauen, eigene Sounds für deine besten Funde, Importe aus anderen Apps und mehr. Lies, wie jede Funktion arbeitet, wie du sie einrichtest und welche Pläne sie enthalten.",
+      "description": "Karten für Decklisten, Sortieren von A bis Z, Repacks, eigene Sounds und mehr. Sieh dir an, wie alles funktioniert.",
       "cta": "Alle Funktionen ansehen"
     },
     "stores": {
       "title": "Du hast einen Laden?",
-      "description": "Kaufe Sammlungen an der Theke an, stelle Onlinebestellungen zusammen und zeige deinen Bestand, alles in derselben App.",
+      "description": "Kaufe Sammlungen an, stelle Onlinebestellungen zusammen und zeige deinen Bestand, alles in derselben App.",
       "cta": "Funktionen für Läden ansehen"
     }
   },
   "openSource": {
     "heading": "Vollständig Open Source",
-    "subtitle": "Die Software und der physische Sortierer sind beide frei zum Nachbauen, Erkunden und Herumtüfteln. Hol dir den Code und druck dir deinen eigenen.",
+    "subtitle": "Software und Sortierer sind beide frei zum Nachbauen, Erkunden und Herumtüfteln.",
     "sourceCode": {
       "title": "Quellcode",
-      "description": "Die Web-App, die API und die Sortierer-Firmware wohnen alle gemeinsam in einem Repository, unter einer offenen Lizenz.",
+      "description": "Web-App, API und Sortierer-Firmware liegen in einem Repository, unter einer offenen Lizenz.",
       "cta": "Auf GitHub ansehen"
     },
     "printableSorter": {
       "title": "3D-druckbarer Sortierer",
-      "description": "Druck dir deinen eigenen Kartensortierer zu Hause aus - Fusion-360- und 3MF-Dateien liegen direkt im Repository bereit.",
+      "description": "Druck dir deinen eigenen Kartensortierer mit den Fusion-360- und 3MF-Dateien im Repository.",
       "getModel": "3D-Modell herunterladen",
       "buildGuide": "Bauanleitung lesen"
     },
     "community": {
       "title": "Community",
-      "description": "Tritt dem Discord bei, um deinen Build zu zeigen, dir bei Bedarf Hilfe zu holen und dich mit anderen auszutauschen, die ihren eigenen Sortierer betreiben.",
+      "description": "Tritt dem Discord bei, um deinen Build zu zeigen, Hilfe zu holen und dich mit anderen auszutauschen.",
       "cta": "Discord beitreten"
     }
   },
   "pricing": {
     "heading": "Einfache, transparente Preise",
-    "subtitle": "Dieselbe App in jedem Tarif. Wähle, was zu deiner Art zu sortieren passt, und wechsle jederzeit.",
+    "subtitle": "Dieselbe App in jedem Tarif. Wähle, was passt, und wechsle jederzeit.",
     "loadFailed": "Die Tarifdetails konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "retrying": "Wird erneut versucht…",
@@ -263,7 +263,7 @@
   },
   "cta": {
     "heading": "Lass uns deine Karten sortieren.",
-    "subtitle": "Richte deine erste Sammlung in ein paar Minuten ein und lass Mault ab da für Ordnung sorgen."
+    "subtitle": "Richte deine erste Sammlung in ein paar Minuten ein und lass Mault für Ordnung sorgen."
   },
   "getStartedFree": "Kostenlos starten"
 }
