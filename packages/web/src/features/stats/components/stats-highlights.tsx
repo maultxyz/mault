@@ -1,6 +1,5 @@
 import { IconBadge } from "@/components/icon-badge";
 import { STATS_HIGHLIGHT_TILE_CLASS } from "@/lib/constants/stats";
-import { MEASURE_TINT_CLASS } from "@/lib/constants/ui";
 import type { StatsHighlightsProps } from "@/lib/interfaces/stats";
 import { cn } from "@/lib/utils";
 import { IconChevronRight } from "@tabler/icons-react";
@@ -17,11 +16,10 @@ export function StatsHighlights({ insights, heading, dataTour }: StatsHighlights
       <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5">
         {insights.map((insight) => {
           const InsightIcon = insight.icon;
-          const tileClassName = cn(STATS_HIGHLIGHT_TILE_CLASS, MEASURE_TINT_CLASS[insight.tone]);
           const content = (
             <>
               <span className="flex items-center justify-between gap-2">
-                <IconBadge aria-hidden tone={insight.tone} size="compact">
+                <IconBadge aria-hidden>
                   <InsightIcon className="size-4" />
                 </IconBadge>
                 {insight.to && <IconChevronRight aria-hidden className="size-4 shrink-0 text-foreground/70" />}
@@ -38,14 +36,14 @@ export function StatsHighlights({ insights, heading, dataTour }: StatsHighlights
                 <Link
                   to={insight.to}
                   className={cn(
-                    tileClassName,
-                    "transition-colors hover:bg-foreground/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    STATS_HIGHLIGHT_TILE_CLASS,
+                    "transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   )}
                 >
                   {content}
                 </Link>
               ) : (
-                <div className={tileClassName}>{content}</div>
+                <div className={STATS_HIGHLIGHT_TILE_CLASS}>{content}</div>
               )}
             </li>
           );

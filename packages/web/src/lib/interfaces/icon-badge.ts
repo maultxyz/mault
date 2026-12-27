@@ -1,4 +1,3 @@
-import type { MeasureTone } from "@magic-vault/shared";
 import type { ComponentProps } from "react";
 
 export type IconBadgeSize = "compact" | "sm" | "default" | "lg" | "xl" | "2xl";
@@ -8,8 +7,7 @@ export type IconBadgeTone =
   | "primary"
   | "destructive"
   | "warning"
-  | "success"
-  | MeasureTone;
+  | "success";
 
 export interface IconBadgeProps extends ComponentProps<"span"> {
   size?: IconBadgeSize;

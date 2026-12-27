@@ -236,15 +236,14 @@ export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
       {totals ? (
         <View style={{ gap: SPACING.sm }}>
           <StatGroup>
-            <StatTile icon="store" tone="cards" label={t("business.sales.totals.sold")} {...compactCount(totals.saleCount)} />
-            <StatTile icon="coins" tone="value" label={t("business.sales.totals.revenue")} {...money(totals.revenue)} />
+            <StatTile icon="store" label={t("business.sales.totals.sold")} {...compactCount(totals.saleCount)} />
+            <StatTile icon="coins" label={t("business.sales.totals.revenue")} {...money(totals.revenue)} />
           </StatGroup>
           {showProfit && totals.cost != null && totals.profit != null ? (
             <StatGroup>
-              <StatTile tone="activity" label={t("business.sales.totals.costOfSold")} {...money(totals.cost)} />
-              <StatTile tone="value" label={t("business.sales.totals.profit")} {...money(totals.profit)} />
+              <StatTile label={t("business.sales.totals.costOfSold")} {...money(totals.cost)} />
+              <StatTile label={t("business.sales.totals.profit")} {...money(totals.profit)} />
               <StatTile
-                tone="value"
                 label={t("business.sales.totals.margin")}
                 value={totals.marginPercent != null ? percent(totals.marginPercent) : MISSING_PRICE_TEXT}
                 exactValue={totals.marginPercent != null ? undefined : t("business.buy.performance.notAvailable")}

@@ -58,28 +58,24 @@ export default function SortersPage() {
     {
       key: "sorters",
       icon: IconCpu,
-      tone: "cards",
       label: t("stations.overview.stats.sorters"),
       value: totalCount,
     },
     {
       key: "connected",
       icon: IconPlugConnected,
-      tone: "cards",
       label: t("stations.overview.stats.connected"),
       value: connectedSorters.length + connectedLinkedPiCount,
     },
     {
       key: "sorting",
       icon: IconCards,
-      tone: sortingCount > 0 ? "activity" : undefined,
       label: t("stations.overview.stats.sorting"),
       value: sortingCount,
     },
     {
       key: "attention",
       icon: IconAlertTriangle,
-      tone: attentionCount > 0 ? "attention" : undefined,
       label: t("stations.overview.stats.attention"),
       value: attentionCount,
     },

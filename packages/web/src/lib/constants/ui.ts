@@ -1,4 +1,3 @@
-import type { MeasureTone } from "@magic-vault/shared";
 import type { KeyboardViewport } from "@/lib/interfaces/keyboard-viewport";
 
 export const KEYBOARD_MIN_HEIGHT_PX = 100;
@@ -60,11 +59,6 @@ export const PROGRESS_SIZE_CLASS = {
 export const PROGRESS_TONE_CLASS = {
   primary: "bg-primary",
   warning: "bg-warning",
-  cards: "bg-measure-cards",
-  value: "bg-measure-value",
-  activity: "bg-measure-activity",
-  special: "bg-measure-special",
-  attention: "bg-measure-attention",
 } as const;
 
 export const ICON_BADGE_SIZE_CLASS = {
@@ -82,44 +76,7 @@ export const ICON_BADGE_TONE_CLASS = {
   destructive: "bg-destructive/10 text-destructive",
   warning: "bg-warning-muted text-warning-foreground",
   success: "bg-success-muted text-success-foreground",
-  cards: "bg-measure-cards text-measure-icon",
-  value: "bg-measure-value text-measure-icon",
-  activity: "bg-measure-activity text-measure-icon",
-  special: "bg-measure-special text-measure-icon",
-  attention: "bg-measure-attention text-measure-attention-icon",
 } as const;
-
-export const MEASURE_TINT_CLASS: Record<MeasureTone, string> = {
-  cards: "bg-measure-cards/8 dark:bg-measure-cards/16",
-  value: "bg-measure-value/8 dark:bg-measure-value/16",
-  activity: "bg-measure-activity/8 dark:bg-measure-activity/16",
-  special: "bg-measure-special/8 dark:bg-measure-special/16",
-  attention: "bg-measure-attention/8 dark:bg-measure-attention/16",
-};
-
-export const MEASURE_LINE_CLASS: Record<MeasureTone, string> = {
-  cards: "text-measure-cards",
-  value: "text-measure-value",
-  activity: "text-measure-activity",
-  special: "text-measure-special",
-  attention: "text-measure-attention",
-};
-
-export const MEASURE_FILL_CLASS: Record<MeasureTone, string> = {
-  cards: "bg-measure-cards",
-  value: "bg-measure-value",
-  activity: "bg-measure-activity",
-  special: "bg-measure-special",
-  attention: "bg-measure-attention",
-};
-
-export const MEASURE_SOFT_FILL_CLASS: Record<MeasureTone, string> = {
-  cards: "bg-measure-cards/35 dark:bg-measure-cards/45",
-  value: "bg-measure-value/35 dark:bg-measure-value/45",
-  activity: "bg-measure-activity/35 dark:bg-measure-activity/45",
-  special: "bg-measure-special/35 dark:bg-measure-special/45",
-  attention: "bg-measure-attention/35 dark:bg-measure-attention/45",
-};
 
 export const FOIL_GRADIENT_CLASS =
   "bg-gradient-to-br from-fuchsia-400 via-cyan-400 to-amber-300";
@@ -148,7 +105,7 @@ export const STAT_TILE_CLASS =
   "flex min-w-0 flex-col items-start p-3 text-left shadow-[1px_1px_0_var(--border)] md:px-2.5 md:py-2";
 
 export const STAT_TILE_LINK_CLASS =
-  "cursor-pointer transition-colors hover:bg-foreground/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+  "cursor-pointer transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 export const OVERLAY_BACKDROP_CLASS = "bg-black/50 supports-backdrop-filter:backdrop-blur-xs";
 

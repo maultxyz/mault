@@ -1,7 +1,5 @@
 import { IconBadge } from "@/components/icon-badge";
-import { HOME_HIGHLIGHT_ROW_TONE_CLASS } from "@/lib/constants/home";
 import type { HomeHighlightRowProps } from "@/lib/interfaces/home";
-import { cn } from "@/lib/utils";
 import { IconChevronRight } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 
@@ -9,10 +7,7 @@ export function HomeHighlightRow({ icon: RowIcon, tone, title, description, to }
   return (
     <Link
       to={to}
-      className={cn(
-        "flex items-center gap-3 rounded-card border p-4 transition-colors hover:bg-foreground/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-2.5",
-        HOME_HIGHLIGHT_ROW_TONE_CLASS[tone],
-      )}
+      className="flex items-center gap-3 rounded-card border bg-card p-4 md:p-2.5 transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <IconBadge aria-hidden tone={tone}>
         <RowIcon className="size-4" />

@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode, RefObject } from "react";
 import type { AccessibilityValue, RefreshControlProps, StyleProp, TextInput, TextProps, ViewStyle } from "react-native";
-import type { MeasureTone, CardReviewStatus, PlayingCard, ScanRegion } from "@magic-vault/shared";
+import type { CardReviewStatus, PlayingCard, ScanRegion } from "@magic-vault/shared";
 import type { ICONS } from "@/lib/constants/icons";
 import type { LiveCorners } from "@/lib/interfaces/scanner";
 import type { SwipeRowAction } from "@/lib/interfaces/search";
@@ -270,7 +270,6 @@ export interface StatTileProps {
   secondaryHint?: string;
   dotColor?: string;
   icon?: IconName;
-  tone?: MeasureTone;
   onPress?: () => void;
 }
 
@@ -535,7 +534,7 @@ export interface StepperRowProps {
 
 export interface IconBadgeProps {
   name: IconName;
-  tone?: "neutral" | "primary" | "destructive" | "success" | "warning" | MeasureTone;
+  tone?: "neutral" | "primary" | "destructive" | "success" | "warning";
   size?: number;
 }
 

@@ -1,11 +1,9 @@
 import { STATS_AREA_CHART, STATS_CHART_GRID_FRACTIONS } from "@/lib/constants/stats";
-import { MEASURE_FILL_CLASS, MEASURE_LINE_CLASS } from "@/lib/constants/ui";
 import type { AreaChartProps } from "@/lib/interfaces/stats";
-import { cn } from "@/lib/utils";
 import { indexAtX, niceCeiling, smoothLinePath } from "@magic-vault/shared";
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 
-export function AreaChart({ data, formatValue, formatAxisValue, ariaLabel, endLabel, tone = "cards" }: AreaChartProps) {
+export function AreaChart({ data, formatValue, formatAxisValue, ariaLabel, endLabel }: AreaChartProps) {
   const fillId = useId();
   const [selected, setSelected] = useState<number | null>(null);
   if (data.length === 0) return null;
@@ -68,11 +66,11 @@ export function AreaChart({ data, formatValue, formatAxisValue, ariaLabel, endLa
           aria-hidden
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
-          className={cn("absolute inset-0 size-full overflow-visible", MEASURE_LINE_CLASS[tone])}
+          className="absolute inset-0 size-full overflow-visible text-primary"
         >
           <defs>
             <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="currentColor" stopOpacity={0.36} />
+              <stop offset="0" stopColor="currentColor" stopOpacity={0.28} />
               <stop offset="1" stopColor="currentColor" stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -125,15 +123,12 @@ export function AreaChart({ data, formatValue, formatAxisValue, ariaLabel, endLa
         ))}
         <span
           aria-hidden
-          className={cn(
-            "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card",
-            MEASURE_FILL_CLASS[tone],
-          )}
+          className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-card dark:bg-sidebar-primary"
           style={{ left: `${xPercent}%`, top: `${yPercent}%` }}
         />
         <span
           aria-hidden
-          className="absolute -translate-x-1/2 rounded-full bg-foreground px-2 py-0.5 text-2xs font-semibold whitespace-nowrap text-background tabular-nums"
+          className="absolute -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-2xs font-semibold whitespace-nowrap text-primary-foreground tabular-nums"
           style={{
             left: `${Math.max(pillEdgePercent, Math.min(100 - pillEdgePercent, xPercent))}%`,
             top: `calc(${yPercent}% - 2rem)`,

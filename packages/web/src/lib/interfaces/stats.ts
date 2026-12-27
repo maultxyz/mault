@@ -8,7 +8,6 @@ import type {
   STATS_COLLECTION_TABLE_COLUMNS,
 } from "@/lib/constants/stats";
 import type {
-  MeasureTone,
   LeaderboardMetric,
   OrgOverviewCard,
   StatsCollectionRow,
@@ -28,7 +27,6 @@ export interface StatsCollectionSort {
 }
 
 export interface BarListRowProps {
-  tone?: MeasureTone;
   item: BarListItem;
   max: number;
 }
@@ -41,7 +39,6 @@ export interface ColumnChartDatum {
 }
 
 export interface ColumnChartProps {
-  tone?: MeasureTone;
   data: ColumnChartDatum[];
   formatValue: (value: number) => string;
   formatColumnValue?: (value: number) => string;
@@ -51,7 +48,6 @@ export interface ColumnChartProps {
 }
 
 export interface AreaChartProps {
-  tone?: MeasureTone;
   data: ColumnChartDatum[];
   formatValue: (value: number) => string;
   formatAxisValue: (value: number) => string;
@@ -89,7 +85,6 @@ export interface ValueHeroProps {
 export interface StatsInsight {
   key: string;
   icon: Icon;
-  tone: MeasureTone;
   title: string;
   detail: string;
   to?: string;
@@ -119,7 +114,6 @@ export interface BarListItem {
 }
 
 export interface BarListProps {
-  tone?: MeasureTone;
   items: BarListItem[];
   emptyLabel?: string;
 }

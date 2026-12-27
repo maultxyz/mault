@@ -51,7 +51,6 @@ export function BusinessOverviewStock({ overview }: BusinessOverviewSectionProps
           {
             key: "stockValue",
             icon: IconCoins,
-            tone: "value" as const,
             to: STATS_PATH,
             label: t("overview.stock.value"),
             value: report ? (
@@ -63,7 +62,6 @@ export function BusinessOverviewStock({ overview }: BusinessOverviewSectionProps
           {
             key: "profitIfSold",
             icon: IconTrendingUp,
-            tone: "value" as const,
             label: t("overview.stock.profitIfSold"),
             value: margin ? (
               <CompactPrice value={margin.unrealizedProfit} />
@@ -86,7 +84,6 @@ export function BusinessOverviewStock({ overview }: BusinessOverviewSectionProps
           {
             key: "inStock",
             icon: IconCards,
-            tone: "cards" as const,
             to: STATS_PATH,
             label: t("overview.stock.inStock"),
             value: stockCardCount ?? <Skeleton className="my-1 h-5 w-20" />,
@@ -102,7 +99,6 @@ export function BusinessOverviewStock({ overview }: BusinessOverviewSectionProps
           {
             key: "aging",
             icon: IconHourglass,
-            tone: workflow.agingCardCount > 0 ? ("attention" as const) : undefined,
             label: t("overview.stock.aging"),
             value: workflow.agingCardCount,
             detail: t("overview.stock.agingDetail", { days: BUSINESS_AGING_STOCK_DAYS }),
@@ -110,7 +106,6 @@ export function BusinessOverviewStock({ overview }: BusinessOverviewSectionProps
           {
             key: "bought",
             icon: IconShoppingBag,
-            tone: "activity" as const,
             to: INTAKE_PATH,
             label: t("overview.stock.bought", { days: BUSINESS_OVERVIEW_SALES_DAYS }),
             value: workflow.bought.cardCount,

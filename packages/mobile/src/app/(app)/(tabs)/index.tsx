@@ -228,7 +228,7 @@ export default function HomeScreen() {
                 <HomeHighlightRow
                   key={entry.host.guid}
                   icon={entry.statusKey === "attention" ? "warning" : "sorter"}
-                  tone={entry.statusKey === "attention" ? "attention" : "success"}
+                  tone={entry.statusKey === "attention" ? "warning" : "success"}
                   title={t(`home.raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
                   description={t("home.raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
                   actionLabel={t("machines.hub.open", { name: entry.host.name })}
@@ -241,7 +241,7 @@ export default function HomeScreen() {
                   <HomeHighlightRow
                     key={collectionGuid}
                     icon="live"
-                    tone="attention"
+                    tone="warning"
                     title={t("home.live.title", {
                       name: lock.displayName,
                       collection: collectionNames.get(collectionGuid) ?? t("widgets.scanner.unknownCollection"),
@@ -262,7 +262,7 @@ export default function HomeScreen() {
               {reviewCount > 0 ? (
                 <HomeHighlightRow
                   icon="help"
-                  tone="attention"
+                  tone="warning"
                   title={t("home.review.title", { count: reviewCount })}
                   description={t("home.review.description")}
                   actionLabel={t("home.review.open")}
@@ -272,7 +272,7 @@ export default function HomeScreen() {
               {pendingTradeOfferList.length > 0 ? (
                 <HomeHighlightRow
                   icon="transfer"
-                  tone="cards"
+                  tone="primary"
                   title={t("home.trades.title", { count: pendingTradeOfferList.length })}
                   description={t("home.trades.description")}
                   actionLabel={t("home.trades.open")}
@@ -286,7 +286,7 @@ export default function HomeScreen() {
               {priceUpdateCardCount > 0 ? (
                 <HomeHighlightRow
                   icon="refresh"
-                  tone="attention"
+                  tone="warning"
                   title={t("home.priceUpdates.title", { count: priceUpdateCardCount })}
                   description={t("home.priceUpdates.description")}
                   actionLabel={t("home.priceUpdates.open")}
@@ -335,7 +335,6 @@ export default function HomeScreen() {
                   <ScanCalendarHeatmap days={overviewData.scanCalendar} />
                 ) : (
                   <ColumnChart
-                    tone="activity"
                     data={overviewData.scansByDay.map((day) => ({
                       key: day.date,
                       label: new Date(`${day.date}T00:00:00Z`).toLocaleDateString(locale, {

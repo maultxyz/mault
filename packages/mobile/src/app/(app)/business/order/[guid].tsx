@@ -428,11 +428,11 @@ export default function OrderScreen() {
             <Pill label={t(`business.status.${detail.status}`)} tone={BUSINESS_STATUS_TONES[detail.status]} />
           </View>
           <StatGroup>
-            <StatTile tone="cards" label={t("business.order.stats.quantity")} {...compactCount(detail.quantity)} />
-            <StatTile tone="cards" label={t("business.order.stats.allocated")} {...compactCount(detail.allocated)} />
-            <StatTile tone="cards" label={t("business.order.stats.picked")} {...compactCount(detail.picked)} />
+            <StatTile label={t("business.order.stats.quantity")} {...compactCount(detail.quantity)} />
+            <StatTile label={t("business.order.stats.allocated")} {...compactCount(detail.allocated)} />
+            <StatTile label={t("business.order.stats.picked")} {...compactCount(detail.picked)} />
             {detail.revenue != null ? (
-              <StatTile tone="value" label={t("business.order.stats.revenue")} value={format(detail.revenue)} />
+              <StatTile label={t("business.order.stats.revenue")} value={format(detail.revenue)} />
             ) : null}
           </StatGroup>
           {shortLineCount > 0 ? (

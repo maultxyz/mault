@@ -1,4 +1,3 @@
-import type { MeasureTone } from "@magic-vault/shared";
 import type { THEME_PREFERENCES } from "@/lib/constants/ui";
 import type { ReactNode } from "react";
 
@@ -56,19 +55,6 @@ export interface ThemeColors {
   popoverShadow: string;
   appleSignIn: string;
   onAppleSignIn: string;
-  heroFrom: string;
-  heroTo: string;
-  onHeroSecondary: string;
-  heroDivider: string;
-  heroPill: string;
-  measures: Record<MeasureTone, MeasureColors>;
-}
-
-export interface MeasureColors {
-  fill: string;
-  softFill: string;
-  tint: string;
-  icon: string;
 }
 
 export type FontSize = keyof typeof FONT_SIZE;

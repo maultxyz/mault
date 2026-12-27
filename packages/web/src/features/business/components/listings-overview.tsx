@@ -85,7 +85,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
     {
       key: "notReady",
       icon: IconCards,
-      tone: "cards" as const,
       label: t("listings.columns.notReady"),
       value: notReadyCardCount,
       detail: t("listings.figures.notReady"),
@@ -97,7 +96,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
     {
       key: "ready",
       icon: IconChecks,
-      tone: "cards" as const,
       label: t("listings.columns.ready"),
       value: readyCardCount,
       detail: t("listings.figures.ready"),
@@ -109,7 +107,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
     {
       key: "listed",
       icon: IconBuildingStore,
-      tone: "value" as const,
       label: t("listings.columns.listed"),
       value: listedCardCount,
       detail: t("listings.figures.listed", {
@@ -123,7 +120,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
           {
             key: "pricesToSend",
             icon: IconUpload,
-            tone: (priceUpdates.data?.totalUpdateCount ?? 0) > 0 ? ("attention" as const) : undefined,
             label: t("listings.columns.pricesToSend"),
             value: priceUpdates.data?.totalUpdateCount ?? null,
             detail: t("listings.figures.pricesToSend"),
@@ -136,7 +132,6 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
           {
             key: "takeDown",
             icon: IconArchive,
-            tone: takeDownCardCount > 0 ? ("attention" as const) : undefined,
             label: t("listings.columns.takeDown"),
             value: statuses ? takeDownCardCount : null,
             detail: t("listings.figures.takeDown"),

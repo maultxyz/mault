@@ -1,7 +1,7 @@
 import { collectionViewPath } from "@/lib/constants/collections";
 import { collectionReviewPath, collectionCardPath } from "@/lib/constants/scanner";
 import type { StatsInsight } from "@/lib/interfaces/stats";
-import { buildStatsInsightFacts, STATS_INSIGHT_TONES, type StatsInsightFact, type StatsReport } from "@magic-vault/shared";
+import { buildStatsInsightFacts, type StatsInsightFact, type StatsReport } from "@magic-vault/shared";
 import { IconAlbum, IconCoins, IconCrown, IconFlame, IconHelpCircle } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 
@@ -20,7 +20,6 @@ function toInsight(
     case "topCard":
       return {
         key: fact.kind,
-        tone: STATS_INSIGHT_TONES[fact.kind],
         icon: IconCrown,
         to: isMobile
           ? collectionCardPath(fact.collectionGuid, fact.scanId)
@@ -31,7 +30,6 @@ function toInsight(
     case "highValue":
       return {
         key: fact.kind,
-        tone: STATS_INSIGHT_TONES[fact.kind],
         icon: IconCoins,
         title: t("insights.highValue.title", { count: fact.count, percent: fact.percent }),
         detail: t("insights.highValue.detail", { min: formatPrice(fact.minPrice) }),
@@ -39,7 +37,6 @@ function toInsight(
     case "topCollection":
       return {
         key: fact.kind,
-        tone: STATS_INSIGHT_TONES[fact.kind],
         icon: IconAlbum,
         to: collectionViewPath(fact.collectionGuid),
         title: t("insights.topCollection.title", { name: fact.name }),
@@ -48,7 +45,6 @@ function toInsight(
     case "busiest":
       return {
         key: fact.kind,
-        tone: STATS_INSIGHT_TONES[fact.kind],
         icon: IconFlame,
         title: t(`insights.busiest.title.${fact.bucket}`, { date: formatDay(fact.start, locale) }),
         detail: t("insights.busiest.detail", { count: fact.count }),
@@ -56,7 +52,6 @@ function toInsight(
     case "review":
       return {
         key: fact.kind,
-        tone: STATS_INSIGHT_TONES[fact.kind],
         icon: IconHelpCircle,
         to: !fact.collectionGuidWithMostCardsToReview
           ? undefined

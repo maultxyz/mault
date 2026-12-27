@@ -53,18 +53,6 @@ export const LIGHT_COLORS: ThemeColors = {
   popoverShadow: "rgba(16, 24, 40, 0.14)",
   appleSignIn: "#000000",
   onAppleSignIn: "#ffffff",
-  heroFrom: "#4d4ad3",
-  heroTo: "#2c079d",
-  onHeroSecondary: "rgba(255, 255, 255, 0.85)",
-  heroDivider: "rgba(255, 255, 255, 0.2)",
-  heroPill: "rgba(0, 0, 0, 0.2)",
-  measures: {
-    cards: { fill: "#6366f1", softFill: "rgba(99, 102, 241, 0.35)", tint: "rgba(99, 102, 241, 0.08)", icon: "#ffffff" },
-    value: { fill: "#12a594", softFill: "rgba(18, 165, 148, 0.35)", tint: "rgba(18, 165, 148, 0.08)", icon: "#ffffff" },
-    activity: { fill: "#e8590c", softFill: "rgba(232, 89, 12, 0.35)", tint: "rgba(232, 89, 12, 0.08)", icon: "#ffffff" },
-    special: { fill: "#a8125a", softFill: "rgba(168, 18, 90, 0.35)", tint: "rgba(168, 18, 90, 0.08)", icon: "#ffffff" },
-    attention: { fill: "#f5a50b", softFill: "rgba(245, 165, 11, 0.35)", tint: "rgba(245, 165, 11, 0.08)", icon: "#3b2300" },
-  },
 };
 
 export const DARK_COLORS: ThemeColors = {
@@ -119,22 +107,7 @@ export const DARK_COLORS: ThemeColors = {
   popoverShadow: "rgba(0, 0, 0, 0.5)",
   appleSignIn: "#ffffff",
   onAppleSignIn: "#000000",
-  heroFrom: "#4d4ad3",
-  heroTo: "#2c079d",
-  onHeroSecondary: "rgba(255, 255, 255, 0.85)",
-  heroDivider: "rgba(255, 255, 255, 0.2)",
-  heroPill: "rgba(0, 0, 0, 0.2)",
-  measures: {
-    cards: { fill: "#6d70f5", softFill: "rgba(109, 112, 245, 0.45)", tint: "rgba(109, 112, 245, 0.16)", icon: "#000000" },
-    value: { fill: "#1fb5a3", softFill: "rgba(31, 181, 163, 0.45)", tint: "rgba(31, 181, 163, 0.16)", icon: "#000000" },
-    activity: { fill: "#ec6a1c", softFill: "rgba(236, 106, 28, 0.45)", tint: "rgba(236, 106, 28, 0.16)", icon: "#000000" },
-    special: { fill: "#d63c80", softFill: "rgba(214, 60, 128, 0.45)", tint: "rgba(214, 60, 128, 0.16)", icon: "#000000" },
-    attention: { fill: "#f5a50b", softFill: "rgba(245, 165, 11, 0.45)", tint: "rgba(245, 165, 11, 0.16)", icon: "#000000" },
-  },
 };
-
-export const HERO_FROM_MAX_LIGHTNESS = 0.5;
-export const HERO_TO_MAX_LIGHTNESS = 0.34;
 
 export const RADIUS = Platform.select({
   ios: { sm: 6, md: 12, lg: 20, xl: 28, full: 999 },

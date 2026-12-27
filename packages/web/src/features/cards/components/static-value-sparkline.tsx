@@ -7,7 +7,7 @@ export function StaticValueSparkline({ values, dimensions }: StaticValueSparklin
   const { width, height, verticalPadding, strokeWidth } = dimensions;
   const paths = sparklinePaths(values, width, height - verticalPadding * 2, verticalPadding);
   return (
-    <svg aria-hidden width={width} height={height} className="shrink-0 overflow-visible text-measure-value">
+    <svg aria-hidden width={width} height={height} className="shrink-0 overflow-visible text-primary">
       <defs>
         <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="currentColor" stopOpacity={0.22} />

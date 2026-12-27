@@ -182,14 +182,13 @@ export default function SpotCheckScreen() {
         ) : null}
       </View>
       <StatGroup heading={t("business.accuracy.progress")}>
-        <StatTile tone="activity" label={t("business.accuracy.checked")} value={`${check.checked}/${check.sampleSize}`} />
-        <StatTile tone={check.incorrect > 0 ? "attention" : undefined} label={t("business.accuracy.wrong")} value={String(check.incorrect)} />
+        <StatTile label={t("business.accuracy.checked")} value={`${check.checked}/${check.sampleSize}`} />
+        <StatTile label={t("business.accuracy.wrong")} value={String(check.incorrect)} />
         <StatTile
-          tone="cards"
           label={t("business.accuracy.estimate")}
           value={formatAccuracyPercent(check.estimate?.accuracy, locale)}
         />
-        <StatTile tone="cards" label={t("business.accuracy.range")} value={formatAccuracyRange(check.estimate, locale)} />
+        <StatTile label={t("business.accuracy.range")} value={formatAccuracyRange(check.estimate, locale)} />
       </StatGroup>
       {sample ? (
         <View style={{ gap: SPACING.md }}>

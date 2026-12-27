@@ -180,7 +180,7 @@ export function HomeDashboard() {
                 <HomeHighlightRow
                   key={entry.host.guid}
                   icon={entry.statusKey === "attention" ? IconAlertTriangle : IconCpu}
-                  tone={entry.statusKey === "attention" ? "attention" : "success"}
+                  tone={entry.statusKey === "attention" ? "warning" : "success"}
                   title={t(`raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
                   description={t("raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
                   to={isMobile ? machinesPagePath(linkedPiMachineId(entry.host.guid)) : SORTERS_OVERVIEW_PATH}
@@ -203,7 +203,7 @@ export function HomeDashboard() {
               {reviewCount > 0 && firstReviewCard && (
                 <HomeHighlightRow
                   icon={IconHelpCircle}
-                  tone="attention"
+                  tone="warning"
                   title={t("review.title", { count: reviewCount })}
                   description={t("review.description")}
                   to={collectionReviewPath(firstReviewCard.collectionGuid, isMobile)}
@@ -212,7 +212,7 @@ export function HomeDashboard() {
               {pendingTradeOffers.length > 0 && (
                 <HomeHighlightRow
                   icon={IconArrowsExchange}
-                  tone="cards"
+                  tone="primary"
                   title={t("trades.title", { count: pendingTradeOffers.length })}
                   description={t("trades.description")}
                   to={pendingTradeOffers.length === 1 ? tradeOfferPath(pendingTradeOffers[0].guid) : TRADES_PATH}
@@ -221,7 +221,7 @@ export function HomeDashboard() {
               {priceUpdateCardCount > 0 && (
                 <HomeHighlightRow
                   icon={IconTag}
-                  tone="attention"
+                  tone="warning"
                   title={t("priceUpdates.title", { count: priceUpdateCardCount })}
                   description={t("priceUpdates.description")}
                   to={PRICING_UPDATES_PATH}
@@ -317,7 +317,6 @@ export function HomeDashboard() {
                   <ScanCalendarHeatmap days={overviewData.scanCalendar} />
                 ) : (
                   <ColumnChart
-                    tone="activity"
                     ariaLabel={t("activity.chartLabel")}
                     data={overviewData.scansByDay.map((day) => ({
                       key: day.date,

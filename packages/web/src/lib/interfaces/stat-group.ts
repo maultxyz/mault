@@ -1,4 +1,3 @@
-import type { MeasureTone } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
@@ -10,7 +9,6 @@ export interface StatGroupTile {
   detail?: string | null;
   secondaryDetail?: string;
   icon?: Icon;
-  tone?: MeasureTone;
   onClick?: () => void;
   to?: string;
   action?: ReactNode;

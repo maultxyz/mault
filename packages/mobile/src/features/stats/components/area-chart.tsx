@@ -8,9 +8,8 @@ import { STATS_AREA_CHART, STATS_CHART_GRID_FRACTIONS } from "@/lib/constants/st
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { AreaChartProps } from "@/lib/interfaces/stats";
 
-export function AreaChart({ data, formatValue, formatAxisValue, accessibilityLabel, endLabel, tone = "cards" }: AreaChartProps) {
+export function AreaChart({ data, formatValue, formatAxisValue, accessibilityLabel, endLabel }: AreaChartProps) {
   const colors = useTheme();
-  const measureColor = colors.measures[tone].fill;
   const gradientId = useId();
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -70,8 +69,8 @@ export function AreaChart({ data, formatValue, formatAxisValue, accessibilityLab
           <Svg width={width} height={height} style={{ position: "absolute" }}>
             <Defs>
               <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={measureColor} stopOpacity={fillOpacity} />
-                <Stop offset="1" stopColor={measureColor} stopOpacity={0} />
+                <Stop offset="0" stopColor={colors.primaryText} stopOpacity={fillOpacity} />
+                <Stop offset="1" stopColor={colors.primaryText} stopOpacity={0} />
               </LinearGradient>
             </Defs>
             {STATS_CHART_GRID_FRACTIONS.map((fraction) => (
@@ -88,11 +87,11 @@ export function AreaChart({ data, formatValue, formatAxisValue, accessibilityLab
             {area && line ? (
               <>
                 <Path d={area} fill={`url(#${gradientId})`} />
-                <Path d={line} fill="none" stroke={measureColor} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+                <Path d={line} fill="none" stroke={colors.primaryText} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
               </>
             ) : null}
-            <Line x1={points[index].x} x2={points[index].x} y1={points[index].y} y2={baseline} stroke={measureColor} strokeWidth={1} strokeOpacity={0.6} />
-            <Circle cx={points[index].x} cy={points[index].y} r={dotRadius} fill={measureColor} stroke={colors.card} strokeWidth={2} />
+            <Line x1={points[index].x} x2={points[index].x} y1={points[index].y} y2={baseline} stroke={colors.primaryText} strokeWidth={1} strokeOpacity={0.6} />
+            <Circle cx={points[index].x} cy={points[index].y} r={dotRadius} fill={colors.primaryText} stroke={colors.card} strokeWidth={2} />
           </Svg>
         ) : null}
         {STATS_CHART_GRID_FRACTIONS.filter((fraction) => fraction > 0).map((fraction) => (
@@ -117,10 +116,10 @@ export function AreaChart({ data, formatValue, formatAxisValue, accessibilityLab
               paddingHorizontal: SPACING.sm,
               borderRadius: RADIUS.full,
               justifyContent: "center",
-              backgroundColor: colors.foreground,
+              backgroundColor: colors.primary,
             }}
           >
-            <AppText size="2xs" weight="semibold" numberOfLines={1} style={{ color: colors.background }}>
+            <AppText size="2xs" weight="semibold" numberOfLines={1} style={{ color: colors.primaryForeground }}>
               {formatAxisValue(current.value)}
             </AppText>
           </View>

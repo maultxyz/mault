@@ -1,6 +1,7 @@
 import { CompactCount } from "@/components/compact-value";
 import { STATS_HERO_SPARKLINE } from "@/lib/constants/stats";
 import type { ValueHeroProps } from "@/lib/interfaces/stats";
+import { cn } from "@/lib/utils";
 import { sparklinePaths } from "@magic-vault/shared";
 import { IconArrowDownRight, IconArrowUpRight } from "@tabler/icons-react";
 import { useId } from "react";
@@ -13,15 +14,21 @@ export function ValueHero({ label, value, stats, sparklineValues, change }: Valu
   return (
     <section
       aria-label={label}
-      className="@container flex flex-col overflow-hidden rounded-card bg-linear-to-br from-hero-from to-hero-to text-white"
+      className="@container flex flex-col overflow-hidden rounded-card border bg-card"
     >
       <div className="flex min-h-0 flex-1 flex-col @2xl:flex-row @2xl:items-stretch">
         <div className="flex shrink-0 flex-col gap-0.5 p-4 md:p-3 @2xl:min-w-64">
-          <p className="text-sm font-medium text-white/85">{label}</p>
+          <p className="text-sm font-medium text-foreground/70">{label}</p>
           <p className="text-3xl font-semibold tracking-tight proportional-nums md:text-2xl">{value}</p>
           {change && (
-            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-white/85">
-              <span className="flex items-center gap-1 rounded-full bg-black/20 px-1.5 py-0.5 font-semibold text-white tabular-nums">
+            <p className="flex flex-wrap items-center gap-x-1 text-xs text-foreground/70">
+              <span
+                className={cn(
+                  "flex items-center gap-1 font-semibold tabular-nums",
+                  change.change.direction === "up" && "text-success-foreground",
+                  change.change.direction === "down" && "text-destructive",
+                )}
+              >
                 {change.change.direction === "up" ? (
                   <IconArrowUpRight aria-hidden className="size-3.5" />
                 ) : change.change.direction === "down" ? (
@@ -38,11 +45,11 @@ export function ValueHero({ label, value, stats, sparklineValues, change }: Valu
             aria-hidden
             viewBox={`0 0 ${width} ${height}`}
             preserveAspectRatio="none"
-            className="pointer-events-none h-16 w-full min-w-0 flex-1 text-white @2xl:h-auto @2xl:w-0"
+            className="pointer-events-none h-16 w-full min-w-0 flex-1 text-primary @2xl:h-auto @2xl:w-0"
           >
             <defs>
               <linearGradient id={fillId} x1="0" y1="0" x2="0" y2={height} gradientUnits="userSpaceOnUse">
-                <stop offset="0" stopColor="currentColor" stopOpacity={0.28} />
+                <stop offset="0" stopColor="currentColor" stopOpacity={0.16} />
                 <stop offset="1" stopColor="currentColor" stopOpacity={0} />
               </linearGradient>
             </defs>
@@ -58,10 +65,10 @@ export function ValueHero({ label, value, stats, sparklineValues, change }: Valu
           </svg>
         )}
       </div>
-      <dl className="grid shrink-0 grid-cols-3 divide-x divide-white/20 border-t border-white/20">
+      <dl className="grid shrink-0 grid-cols-3 divide-x border-t">
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-w-0 flex-col-reverse justify-end px-4 py-2 md:px-3 md:py-1.5">
-            <dt className="text-xs text-white/85">{stat.label}</dt>
+            <dt className="text-xs text-foreground/70">{stat.label}</dt>
             <dd className="text-base font-semibold whitespace-nowrap tabular-nums">
               {typeof stat.value === "number" ? <CompactCount value={stat.value} /> : stat.value}
             </dd>

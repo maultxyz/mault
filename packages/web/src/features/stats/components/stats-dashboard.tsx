@@ -105,7 +105,6 @@ function StatsActivitySection({ report }: StatsActivitySectionProps) {
       }
     >
       <AreaChart
-        tone={metric === "count" ? "activity" : "value"}
         ariaLabel={t(`activity.metrics.${metric}`)}
         data={report.activity.map((bucket) => ({
           key: bucket.start,
@@ -301,7 +300,6 @@ function StatsCollectionsSection({
     >
       <div className="md:hidden">
         <BarList
-          tone={metric === "totalValue" ? "value" : "cards"}
           items={ranked.map((row) => ({
             key: row.guid,
             label: row.name,
@@ -440,7 +438,6 @@ export function StatsDashboard({
           tiles={[
             {
               key: "scanned",
-              tone: "activity",
               icon: IconScan,
               label: t(`tiles.scanned.${report.range}`),
               value: totals.scansInRange,
@@ -450,7 +447,6 @@ export function StatsDashboard({
             },
             {
               key: "priced",
-              tone: "value",
               icon: IconCoins,
               label: t("tiles.priced"),
               value: totals.priceableCount,
@@ -460,7 +456,6 @@ export function StatsDashboard({
             },
             {
               key: "foils",
-              tone: "special",
               icon: IconSparkles,
               label: t("tiles.foils"),
               value: totals.foilCount,
@@ -470,7 +465,6 @@ export function StatsDashboard({
             },
             {
               key: "needsReview",
-              tone: totals.needsReviewCount > 0 ? "attention" : undefined,
               icon: IconHelpCircle,
               label: t("tiles.needsReview"),
               value: totals.needsReviewCount,
@@ -492,7 +486,6 @@ export function StatsDashboard({
         >
           <ColumnChart
             data={priceColumns}
-            tone="value"
             ariaLabel={t("prices.title")}
             formatValue={(value) => t("cardCount", { count: value })}
             formatColumnValue={(value) => formatCompactNumber(value, locale)}
@@ -533,7 +526,6 @@ export function StatsDashboard({
         {isOrg && report.games.length > 1 && (
           <SettingsSection heading={t("games.title")}>
             <BarList
-              tone="value"
               items={report.games.map((game) => ({
                 key: game.key ?? "none",
                 label: game.name ?? t("games.none"),
@@ -548,7 +540,6 @@ export function StatsDashboard({
         {breakdown && breakdown.sets.length > 0 && (
           <SettingsSection heading={t("sets.title")}>
             <BarList
-              tone="value"
               items={breakdown.sets
                 .slice(0, STATS_BAR_LIST_LIMIT)
                 .map((set) => ({
@@ -565,7 +556,6 @@ export function StatsDashboard({
         {breakdown && breakdown.foilTypes.length > 0 && (
           <SettingsSection heading={t("foils.title")}>
             <BarList
-              tone="special"
               items={breakdown.foilTypes.map((foil) => ({
                 key: foil.key,
                 label: foil.label,

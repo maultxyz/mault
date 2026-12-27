@@ -43,7 +43,6 @@ export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
       }
     >
       <AreaChart
-        tone={shownMetric === "revenue" ? "value" : "cards"}
         ariaLabel={t(`overview.sales.metrics.${shownMetric}`)}
         data={sales.history.map((day) => ({
           key: day.day,
@@ -80,7 +79,6 @@ export function BusinessInventoryValueChart({ report }: BusinessInventoryValueCh
         />
       ) : (
         <AreaChart
-          tone="value"
           ariaLabel={t("overview.stock.chartTitle")}
           formatValue={format}
           formatAxisValue={formatCompact}

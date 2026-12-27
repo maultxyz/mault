@@ -18,18 +18,16 @@ export function SessionStats({ recap, onOpenSummary }: SessionStatsProps) {
     <View style={{ gap: SPACING.md, paddingBottom: SPACING.md }}>
       <StatGroup>
         <StatTile
-          tone="value"
           label={t("scan.stats.value")}
           value={stats?.hasPricing ? pricing.formatCompact(stats.totalValue) : MISSING_PRICE_TEXT}
           exactValue={stats?.hasPricing ? pricing.format(stats.totalValue) : undefined}
         />
         <StatTile
-          tone="activity"
           label={t("scan.stats.pace")}
           value={recap.cardsPerHour != null ? String(recap.cardsPerHour) : MISSING_PRICE_TEXT}
         />
-        <StatTile tone="cards" label={t("scan.stats.unique")} value={String(stats?.uniqueCount ?? 0)} />
-        <StatTile tone={recap.unmatchedCount > 0 ? "attention" : undefined} label={t("scan.stats.unmatched")} value={String(recap.unmatchedCount)} />
+        <StatTile label={t("scan.stats.unique")} value={String(stats?.uniqueCount ?? 0)} />
+        <StatTile label={t("scan.stats.unmatched")} value={String(recap.unmatchedCount)} />
       </StatGroup>
       {recap.topCards.length > 0 ? (
         <Surface style={{ gap: SPACING.xs }}>

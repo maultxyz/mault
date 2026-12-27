@@ -7,7 +7,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { BarListItem, BarListProps } from "@/lib/interfaces/stats";
 
-export function BarList({ items, collapsedCount, tone = "cards" }: BarListProps) {
+export function BarList({ items, collapsedCount }: BarListProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -51,7 +51,7 @@ export function BarList({ items, collapsedCount, tone = "cards" }: BarListProps)
             height: "100%",
             width: `${max > 0 ? (item.value / max) * 100 : 0}%` as `${number}%`,
             borderRadius: RADIUS.full,
-            backgroundColor: colors.measures[tone].fill,
+            backgroundColor: colors.primaryText,
           }}
         />
       </View>

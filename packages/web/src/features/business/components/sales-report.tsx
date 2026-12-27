@@ -123,14 +123,12 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
           {
             key: "count",
             icon: IconCards,
-            tone: "cards" as const,
             label: t("overview.tiles.soldCards"),
             value: totals.saleCount,
           },
           {
             key: "revenue",
             icon: IconCoins,
-            tone: "value" as const,
             label: t("overview.tiles.revenue"),
             value: <CompactPrice value={totals.revenue} />,
           },
@@ -139,21 +137,18 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
                 {
                   key: "cost",
                   icon: IconReceipt,
-                  tone: "activity" as const,
                   label: t("sales.costOfSold"),
                   value: totals.cost == null ? null : <CompactPrice value={totals.cost} />,
                 },
                 {
                   key: "profit",
                   icon: IconTrendingUp,
-                  tone: "value" as const,
                   label: t("sales.profit"),
                   value: totals.profit == null ? null : <CompactPrice value={totals.profit} />,
                 },
                 {
                   key: "margin",
                   icon: IconPercentage,
-                  tone: "value" as const,
                   label: t("sales.margin"),
                   value:
                     totals.marginPercent == null

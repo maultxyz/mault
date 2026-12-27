@@ -1,4 +1,3 @@
-import { IconBadge } from "@/components/icon-badge";
 import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { usePhonePricing } from "@/features/business/api/use-phone-pricing";
 import { BusinessOverviewInProgress } from "@/features/business/components/business-overview-in-progress";
@@ -54,9 +53,7 @@ export function BusinessOverviewTodo({ overview, counts }: BusinessOverviewCount
               return (
                 <li key={key}>
                   <Link to={pathOf(key)} className={BUSINESS_OVERVIEW_ROW_CLASS}>
-                    <IconBadge aria-hidden size="compact" tone="attention" className="md:size-6">
-                      <TaskIcon className="size-4 md:size-3.5" />
-                    </IconBadge>
+                    <TaskIcon aria-hidden className="size-4 shrink-0 text-foreground/70" />
                     <span className="min-w-0 flex-1 text-sm font-medium">
                       {t(`overview.todo.tasks.${key}`, {
                         count,

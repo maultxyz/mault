@@ -19,7 +19,7 @@ export function BusinessOverviewTasks({ tasks, onOpenTask }: BusinessOverviewTas
           tasks.map(({ key, count }) => (
             <ListRow
               key={key}
-              leading={<IconBadge name={BUSINESS_TASK_ICONS[key]} tone="attention" size={LIST_ROW_ICON_SIZE} />}
+              leading={<IconBadge name={BUSINESS_TASK_ICONS[key]} tone="warning" size={LIST_ROW_ICON_SIZE} />}
               title={t(`business.overview.todo.tasks.${key}`, {
                 count,
                 formattedCount: count.toLocaleString(i18n.language),

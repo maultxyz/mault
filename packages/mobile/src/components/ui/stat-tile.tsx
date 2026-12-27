@@ -15,7 +15,6 @@ export function StatTile({
   secondaryHint,
   dotColor,
   icon,
-  tone,
   onPress,
 }: StatTileProps) {
   const colors = useTheme();
@@ -27,7 +26,7 @@ export function StatTile({
     gap: SPACING.md,
     borderRadius: SURFACE_RADIUS,
     borderCurve: "continuous",
-    backgroundColor: tone ? colors.measures[tone].tint : colors.card,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
   } as const;
@@ -35,7 +34,7 @@ export function StatTile({
     <>
       {icon || onPress ? (
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          {icon ? <IconBadge name={icon} tone={tone ?? "neutral"} /> : <View />}
+          {icon ? <IconBadge name={icon} tone="primary" /> : <View />}
           {onPress ? <Icon name="chevron" size={18} color={colors.foregroundSecondary} /> : null}
         </View>
       ) : null}

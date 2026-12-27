@@ -1,5 +1,3 @@
-import type { MeasureTone } from "../interfaces/measure-tone.interface";
-import type { StatsInsightFact } from "../interfaces/stats.interface";
 export const STATS_RANGES = ["7d", "30d", "90d", "1y"] as const;
 export const STATS_DEFAULT_RANGE = "30d";
 export const STATS_RANGE_DAYS: Record<(typeof STATS_RANGES)[number], number> = {
@@ -19,11 +17,3 @@ export const STATS_PRICE_BUCKETS = [
 ] as const;
 export const STATS_HIGH_VALUE_MIN_PRICE = 20;
 export const STATS_SPARKLINE_MIN_POINTS = 2;
-
-export const STATS_INSIGHT_TONES: Record<StatsInsightFact["kind"], MeasureTone> = {
-  topCard: "special",
-  highValue: "value",
-  topCollection: "cards",
-  busiest: "activity",
-  review: "attention",
-};

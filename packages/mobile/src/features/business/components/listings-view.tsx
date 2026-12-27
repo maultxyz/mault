@@ -93,21 +93,18 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
       <StatGroup heading={t("business.listings.figures.heading")}>
         <StatTile
           icon="tag"
-          tone="cards"
           label={t("business.listings.columns.notReady")}
           {...compactCount(readiness?.notReadyCardCount ?? 0)}
           secondaryHint={t("business.listings.figures.notReady")}
         />
         <StatTile
           icon="flag"
-          tone="cards"
           label={t("business.listings.columns.ready")}
           {...compactCount(readyCardCount)}
           secondaryHint={t("business.listings.figures.ready")}
         />
         <StatTile
           icon="store"
-          tone="value"
           label={t("business.listings.columns.listed")}
           {...compactCount(listedCardCount)}
           secondaryHint={t("business.listings.figures.listed", {
@@ -119,7 +116,6 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
         {showsPriceUpdates && priceUpdates.data ? (
           <StatTile
             icon="refresh"
-            tone={priceUpdates.data.totalUpdateCount > 0 ? "attention" : undefined}
             label={t("business.listings.columns.pricesToSend")}
             {...compactCount(priceUpdates.data.totalUpdateCount)}
             secondaryHint={t("business.listings.figures.pricesToSend")}
@@ -129,7 +125,6 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
         {showsActivity && statuses ? (
           <StatTile
             icon="download"
-            tone={takeDownCardCount > 0 ? "attention" : undefined}
             label={t("business.listings.columns.takeDown")}
             {...compactCount(takeDownCardCount)}
             secondaryHint={t("business.listings.figures.takeDown")}

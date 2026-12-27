@@ -32,7 +32,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
           {
             key: "revenue",
             icon: IconCoins,
-            tone: "value" as const,
             to: SALES_PATH,
             label: t("overview.tiles.revenue"),
             value: (
@@ -52,7 +51,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
           {
             key: "profit",
             icon: IconTrendingUp,
-            tone: "value" as const,
             to: SALES_PATH,
             label: t("overview.tiles.profit"),
             value: hasCosts ? (
@@ -72,7 +70,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
           {
             key: "margin",
             icon: IconPercentage,
-            tone: "value" as const,
             label: t("overview.tiles.margin"),
             value: hasCosts
               ? formatPercent(salesMarginPercent(sales.profit, sales.costOfSold ?? 0) / 100)
@@ -89,7 +86,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
     {
       key: "soldCards",
       icon: IconCards,
-      tone: "cards" as const,
       to: SALES_PATH,
       label: t("overview.tiles.soldCards"),
       value: (
@@ -107,7 +103,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
           {
             key: "sellThrough",
             icon: IconRepeat,
-            tone: "activity" as const,
             label: t("overview.tiles.sellThrough"),
             value:
               workflow.sellThroughPercent === null
@@ -118,7 +113,6 @@ export function BusinessOverviewPerformance({ overview }: BusinessOverviewSectio
           {
             key: "averageDaysToSell",
             icon: IconClock,
-            tone: "activity" as const,
             label: t("overview.tiles.averageDaysToSell"),
             value:
               workflow.averageDaysToSell === null

@@ -127,20 +127,17 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
         tiles={[
           {
             key: "checked",
-            tone: "activity",
             label: t("accuracy.checked"),
             value: `${check.checked}/${check.sampleSize}`,
           },
-          { key: "wrong", tone: check.incorrect > 0 ? "attention" : undefined, label: t("accuracy.wrong"), value: check.incorrect },
+          { key: "wrong", label: t("accuracy.wrong"), value: check.incorrect },
           {
             key: "accuracy",
-            tone: "cards",
             label: t("accuracy.estimate"),
             value: formatPercent(check.estimate?.accuracy),
           },
           {
             key: "range",
-            tone: "cards",
             label: t("accuracy.range"),
             value: check.estimate
               ? `${formatPercent(check.estimate.low)} - ${formatPercent(check.estimate.high)}`

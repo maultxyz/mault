@@ -126,28 +126,24 @@ export default function CollectionsPage() {
     {
       key: "collections",
       icon: IconAlbum,
-      tone: "cards",
       label: t("page.stats.collections"),
       value: collections.length,
     },
     {
       key: "live",
       icon: IconBroadcast,
-      tone: liveCount > 0 ? "activity" : undefined,
       label: t("page.stats.live"),
       value: liveCount,
     },
     {
       key: "cards",
       icon: IconCards,
-      tone: "cards",
       label: t("page.stats.cards"),
       value: collections.reduce((sum, c) => sum + c.cardCount, 0),
     },
     {
       key: "games",
       icon: IconDeviceGamepad2,
-      tone: "special",
       label: t("page.stats.games"),
       value: new Set(collections.flatMap((c) => (c.game ? [c.game.guid] : [])))
         .size,

@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
-  MEASURE_TINT_CLASS,
   STAT_TILE_CLASS,
   STAT_TILE_GRID_CLASS,
   STAT_TILE_LINK_CLASS,
@@ -17,7 +16,7 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
     <>
       <div className="flex max-w-full flex-col items-start gap-2 md:flex-row md:items-center md:gap-1.5">
         {TileIcon && (
-          <IconBadge aria-hidden size="compact" tone={tile.tone ?? "neutral"} className="md:size-5">
+          <IconBadge aria-hidden size="compact" className="md:size-5">
             <TileIcon className="size-4 md:size-3" />
           </IconBadge>
         )}
@@ -84,10 +83,9 @@ export function StatGroup({
       </div>
       {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
       <div className={cn(STAT_TILE_GRID_CLASS, "flex-1", gridClassName)}>
-        {tiles.map((tile) => {
-          const tileClassName = cn(STAT_TILE_CLASS, tile.tone && MEASURE_TINT_CLASS[tile.tone]);
-          return tile.to ? (
-            <Link key={tile.key} to={tile.to} className={cn(tileClassName, STAT_TILE_LINK_CLASS)}>
+        {tiles.map((tile) =>
+          tile.to ? (
+            <Link key={tile.key} to={tile.to} className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}>
               <StatTileContent tile={tile} prominent={prominent} />
             </Link>
           ) : tile.onClick ? (
@@ -95,17 +93,17 @@ export function StatGroup({
               key={tile.key}
               type="button"
               onClick={tile.onClick}
-              className={cn(tileClassName, STAT_TILE_LINK_CLASS)}
+              className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}
             >
               <StatTileContent tile={tile} prominent={prominent} />
             </button>
           ) : (
-            <div key={tile.key} className={tileClassName}>
+            <div key={tile.key} className={STAT_TILE_CLASS}>
               <StatTileContent tile={tile} prominent={prominent} />
               {tile.action}
             </div>
-          );
-        })}
+          ),
+        )}
       </div>
     </section>
   );

@@ -12,13 +12,13 @@ export function IntakeOfferFigures({ lot, isLive }: IntakeOfferFiguresProps) {
   const tiles = [
     ...(isMobile && lot.sourceType === "vendor"
       ? []
-      : [{ key: "cards", tone: "cards" as const, label: t("intake.stats.cards"), value: lot.cardCount }]),
-    { key: "market", tone: "value" as const, label: t("intake.stats.market"), value: money(lot.marketTotal) },
+      : [{ key: "cards", label: t("intake.stats.cards"), value: lot.cardCount }]),
+    { key: "market", label: t("intake.stats.market"), value: money(lot.marketTotal) },
     ...(lot.sourceType !== "opened"
-      ? [{ key: "cash", tone: "activity" as const, label: t("intake.stats.cash"), value: money(lot.cashOffer) }]
+      ? [{ key: "cash", label: t("intake.stats.cash"), value: money(lot.cashOffer) }]
       : []),
     ...(lot.sourceType === "customer"
-      ? [{ key: "credit", tone: "activity" as const, label: t("intake.stats.credit"), value: money(lot.creditOffer) }]
+      ? [{ key: "credit", label: t("intake.stats.credit"), value: money(lot.creditOffer) }]
       : []),
   ];
   return (

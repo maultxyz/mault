@@ -39,13 +39,13 @@ export function CardsStatsPanel() {
 
   const metrics = scanMetrics.data;
   const allTimeTiles = [
-    { key: "totalScanned", tone: "activity" as const, ...formatCount(metrics?.totalScanned) },
-    { key: "matched", tone: "cards" as const, ...formatCount(metrics?.matched) },
-    { key: "unidentified", tone: metrics?.unidentified ? ("attention" as const) : undefined, ...formatCount(metrics?.unidentified) },
-    { key: "matchRate", tone: "cards" as const, ...formatPercent(metrics?.matchRate) },
-    { key: "averageMatchPercent", tone: "cards" as const, ...formatPercent(metrics?.averageMatchPercent) },
-    { key: "corrected", tone: "special" as const, ...formatCount(metrics?.corrected) },
-    { key: "multipleMatches", tone: "special" as const, ...formatCount(metrics?.multipleMatches) },
+    { key: "totalScanned", ...formatCount(metrics?.totalScanned) },
+    { key: "matched", ...formatCount(metrics?.matched) },
+    { key: "unidentified", ...formatCount(metrics?.unidentified) },
+    { key: "matchRate", ...formatPercent(metrics?.matchRate) },
+    { key: "averageMatchPercent", ...formatPercent(metrics?.averageMatchPercent) },
+    { key: "corrected", ...formatCount(metrics?.corrected) },
+    { key: "multipleMatches", ...formatCount(metrics?.multipleMatches) },
   ];
 
   const vectorizeTotal = (vectorizeStats.data?.server ?? 0) + (vectorizeStats.data?.web ?? 0);
@@ -72,7 +72,7 @@ export function CardsStatsPanel() {
       {hasError ? <Callout tone="destructive" title={t("admin.cards.stats.loadFailed")} /> : null}
       <StatGroup heading={t("admin.cards.stats.active.heading")}>
         {activeTiles.map((tile) => (
-          <StatTile key={tile.key} tone="activity" label={tile.label} value={tile.value} exactValue={tile.exactValue} />
+          <StatTile key={tile.key} label={tile.label} value={tile.value} exactValue={tile.exactValue} />
         ))}
       </StatGroup>
       {hasStaffTools ? (
@@ -89,7 +89,6 @@ export function CardsStatsPanel() {
         {allTimeTiles.map((tile) => (
           <StatTile
             key={tile.key}
-            tone={tile.tone}
             label={t(`admin.cards.stats.allTime.${tile.key}`)}
             value={tile.value}
             exactValue={tile.exactValue}
@@ -98,7 +97,7 @@ export function CardsStatsPanel() {
       </StatGroup>
       <StatGroup heading={t("admin.cards.stats.vectorize.heading")}>
         {vectorizeTiles.map((tile) => (
-          <StatTile key={tile.key} tone="cards" label={tile.label} value={tile.value} exactValue={tile.exactValue} hint={tile.hint} />
+          <StatTile key={tile.key} label={tile.label} value={tile.value} exactValue={tile.exactValue} hint={tile.hint} />
         ))}
       </StatGroup>
     </View>

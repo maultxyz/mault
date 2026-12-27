@@ -134,38 +134,33 @@ export function AccuracyReportView({
           <ReportFigures
             heading={t("accuracy.batchHeading")}
             tiles={[
-              { key: "cards", tone: "cards", label: t("accuracy.stats.cards"), value: stats.cardCount },
+              { key: "cards", label: t("accuracy.stats.cards"), value: stats.cardCount },
               {
                 key: "corrected",
-                tone: "special",
                 label: t("accuracy.stats.corrected"),
                 value: stats.corrected,
                 detail: rate(stats.corrected),
               },
               {
                 key: "low",
-                tone: stats.lowConfidence > 0 ? "attention" : undefined,
                 label: t("accuracy.stats.lowConfidence"),
                 value: stats.lowConfidence,
                 detail: rate(stats.lowConfidence),
               },
               {
                 key: "alternatives",
-                tone: "cards",
                 label: t("accuracy.stats.alternatives"),
                 value: stats.withAlternatives,
                 detail: rate(stats.withAlternatives),
               },
               {
                 key: "reviewed",
-                tone: "cards",
                 label: t("accuracy.stats.reviewed"),
                 value: stats.reviewed,
                 detail: rate(stats.reviewed),
               },
               {
                 key: "unmatched",
-                tone: stats.unmatched > 0 ? "attention" : undefined,
                 label: t("accuracy.stats.unmatched"),
                 value: stats.unmatched,
               },
