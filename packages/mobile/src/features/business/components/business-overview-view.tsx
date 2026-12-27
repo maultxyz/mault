@@ -98,17 +98,19 @@ export function BusinessOverviewView({ stages, onOpenView, onOpenReadyPicks }: B
         <BusinessOverviewOpenWork overview={data} />
       </View>
       <View style={{ gap: BUSINESS_OVERVIEW_SECTION_GAP }}>
-        <BusinessOverviewSales
-          overview={data}
-          canViewCosts={canViewCosts}
-          onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
-        />
+        {data.areSalesHidden ? null : (
+          <BusinessOverviewSales
+            overview={data}
+            canViewCosts={canViewCosts}
+            onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
+          />
+        )}
         <BusinessOverviewStock
           overview={data}
           canViewCosts={canViewCosts}
           onOpenIntakes={() => onOpenView(BUSINESS_INTAKE_VIEW)}
         />
-        {data.workflow ? (
+        {data.workflow && !data.areSalesHidden ? (
           <BusinessRecentSales
             sales={data.workflow.recentSales}
             onOpenSales={() => onOpenView(BUSINESS_SALES_VIEW)}
@@ -119,7 +121,7 @@ export function BusinessOverviewView({ stages, onOpenView, onOpenReadyPicks }: B
         <>
           <BusinessOverviewSetup
             listingReadiness={data.listingReadiness}
-            canManageCatalogs={!!access.data?.canManageSettings}
+            canManageCatalogs={!!access.data?.canManageCatalogs}
             onOpenCardsToList={() => setIsListingSheetOpen(true)}
             onOpenCatalogs={() => onOpenView(BUSINESS_CATALOGS_VIEW)}
           />

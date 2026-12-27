@@ -39,7 +39,7 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
   const { t, i18n } = useTranslation("business");
   const { orgId, access } = useBusinessAccess();
   const marketplaces = useReleasedMarketplaces();
-  const canManage = access?.canManageSettings ?? false;
+  const canManage = access?.canManageListings ?? false;
   const showsPriceUpdates = useMarketplacePriceUpdatesEnabled() && canManage;
   const isSyncEnabled = useFeatureFlag("marketplaceSync");
   const showsActivity = isSyncEnabled && (canManage || (access?.canFulfilOrders ?? false));

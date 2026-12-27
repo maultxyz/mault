@@ -40,7 +40,7 @@ const router = new Hono<AppEnv>().get(
         parseStatsRange(c.req.query("range")),
         c.req.query("collection") || null,
       ),
-      authQuery(jwtClaims, (tx) => loadBusinessAccess(tx, orgId, c.get("orgRole"))),
+      authQuery(jwtClaims, (tx) => loadBusinessAccess(tx, orgId, c.get("orgRole"), c.get("userId"))),
     ]);
     if (!loaded) {
       return c.json(

@@ -75,7 +75,7 @@ export function AccuracyReportView({
     stats && stats.cardCount ? formatPercent(value / stats.cardCount) : "-";
 
   const openCheck = report?.checks.find((check) => check.status === "open");
-  const canStart = !!selected && !access?.isLocked && !!stats?.cardCount;
+  const canStart = !!selected && !!access?.canRunSpotChecks && !access.isLocked && !!stats?.cardCount;
 
   return (
     <div className={REPORT_PAGE_STACK_CLASS}>

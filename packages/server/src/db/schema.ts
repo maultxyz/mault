@@ -2242,6 +2242,7 @@ export const orgSettings = pgTable(
     buylistConfig: jsonb("buylist_config"),
     sellConfig: jsonb("sell_config"),
     businessPermissions: jsonb("business_permissions"),
+    employeeTitles: jsonb("employee_titles"),
     lookingForCards: jsonb("looking_for_cards"),
     subdomain: text("subdomain"),
     domainShopCatalogId: integer("domain_shop_catalog_id"),

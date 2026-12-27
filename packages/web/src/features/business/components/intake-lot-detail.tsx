@@ -229,7 +229,7 @@ export function IntakeLotDetail({
     ? "none"
     : isOpen
       ? usesOffers
-        ? canScan
+        ? canScan && access?.canEditCosts
           ? "editOffer"
           : "showOffer"
         : "none"
@@ -526,7 +526,7 @@ export function IntakeLotDetail({
                                 className="py-0 text-right"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <IntakeOfferEditor card={entry} />
+                                {access?.canEditCosts ? <IntakeOfferEditor card={entry} /> : (money(entry.offer) ?? "-")}
                               </TableCell>
                             ) : (
                               <TableCell className="text-right font-medium tabular-nums">

@@ -175,7 +175,8 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const showOrderGroups = orderRefs.length > 0;
   const splitsIntoSeveralPiles =
     pickWalkPileCount(order.pullSheet.map((entry) => ({ ...entry, orderGuid: order.guid }))) > 1;
-  const canDelete = !isOpen && (access?.canFulfilOrders ?? false);
+  const canCancelPicks = access?.canCancelPicks ?? false;
+  const canDelete = !isOpen && canCancelPicks;
   const canPrintPackingSlip = (!isMobile || hasMobileShopTools) && order.status !== "cancelled";
   const hasMoreActions = hasSellingTools || canAct || canPrintPackingSlip || canDelete;
   const reservationRequestGuids = order.reservationRequestGuids ?? [];
@@ -625,11 +626,15 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                 {t("orders.assignment.unassign")}
               </DropdownMenuItem>
             )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
-              <IconX />
-              {t("orders.cancel")}
-            </DropdownMenuItem>
+            {canCancelPicks && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
+                  <IconX />
+                  {t("orders.cancel")}
+                </DropdownMenuItem>
+              </>
+            )}
           </>
         )}
         {order.status === "fulfilled" && startReopening && (
@@ -759,7 +764,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             pickedScanIds={pickedSet}
             onPickedChange={changePicked}
             canPick={canPick}
-            completedCount={allPicked ? 1 : 0}
+            completedCount={allPicked && access?.canCompletePicks ? 1 : 0}
             completeLabel={t("orders.fulfil")}
             isCompleting={pending}
             onComplete={() => setFulfilOpen(true)}

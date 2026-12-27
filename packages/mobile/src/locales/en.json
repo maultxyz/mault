@@ -4410,7 +4410,7 @@
     },
     "business": {
       "description": "Choose what members can see and do.",
-      "managersOnly": "Only owners and admins can change these settings.",
+      "managersOnly": "Your role can't change these settings.",
       "buylist": {
         "tiers": "Price tiers",
         "minPrice": "Market price from",
@@ -4431,6 +4431,77 @@
       "permissions": {
         "heading": "Member permissions",
         "description": "What members can do. Owners and admins can always do everything.",
+        "requires": "Turn on “{{permission}}” first.",
+        "openIntake": {
+          "label": "Start intakes",
+          "description": "Open a new intake for a seller or product."
+        },
+        "viewCosts": {
+          "label": "See intake offers and costs",
+          "description": "Offers, costs and margins."
+        },
+        "editCosts": {
+          "label": "Change offers and costs",
+          "description": "Edit what a card costs or was bought for."
+        },
+        "acceptIntake": {
+          "label": "Finish intakes",
+          "description": "Accept an intake and move its cards into inventory."
+        },
+        "cancelIntake": {
+          "label": "Cancel and delete intakes",
+          "description": "Also reopens cancelled intakes."
+        },
+        "setSellPrices": {
+          "label": "Set card prices",
+          "description": "Give single cards a fixed sell price."
+        },
+        "managePricing": {
+          "label": "Manage pricing",
+          "description": "Price rules, buy offers, repricing and price approvals."
+        },
+        "manageListings": {
+          "label": "Update marketplaces",
+          "description": "Send new prices and stock changes to marketplaces."
+        },
+        "manageCatalogs": {
+          "label": "Manage shop catalogs",
+          "description": "Create, edit and delete catalogs and the shop photo."
+        },
+        "fulfilOrders": {
+          "label": "Create and pick orders",
+          "description": "Create, edit and pick orders."
+        },
+        "completePicks": {
+          "label": "Complete picks",
+          "description": "Completing a pick removes its cards from inventory."
+        },
+        "cancelPicks": {
+          "label": "Cancel and delete picks",
+          "description": "Also reopens finished or cancelled picks."
+        },
+        "assignPicks": {
+          "label": "Assign picks to others",
+          "description": "Give picks to people and change picks they hold."
+        },
+        "manageReservations": {
+          "label": "Handle reservations",
+          "description": "Release, reopen and hand over reserved cards."
+        },
+        "viewSales": {
+          "label": "See sales",
+          "description": "The sales report and its export."
+        },
+        "runSpotChecks": {
+          "label": "Run spot checks",
+          "description": "Start, record and finish spot checks."
+        },
+        "viewActivity": {
+          "label": "See staff activity",
+          "description": "Throughput per person and the activity log."
+        }
+      },
+      "basicPermissions": {
         "viewCosts": {
           "label": "See intake offers and costs",
           "description": "Offers, costs and margins."
@@ -4447,12 +4518,33 @@
           "label": "See staff activity",
           "description": "Throughput per person and the activity log."
         }
+      },
+      "employeeTitles": {
+        "heading": "Employee titles",
+        "description": "Give members a title with its own permissions, like Manager or Front clerk.",
+        "add": "Add title",
+        "editTitle": "Edit title",
+        "name": "Name",
+        "namePlaceholder": "For example Manager",
+        "permissions": "Permissions",
+        "people": "People with this title",
+        "noPeople": "Invite members first, then give them a title here.",
+        "nobody": "Nobody has this title yet",
+        "currentTitle": "Now {{name}}",
+        "noPermissions": "No extra permissions",
+        "empty": "No titles yet. Everyone uses the member permissions above.",
+        "ownersOnly": "Only owners can change employee titles.",
+        "save": "Save title",
+        "deleteConfirm": "Delete title",
+        "deleteTitle": "Delete {{name}}?",
+        "deleteDescription": "People with this title go back to the member permissions.",
+        "granted": "{{stage}} {{granted}} of {{total}}"
       }
     },
     "shopCatalogs": {
       "heading": "Shop catalogs",
       "description": "Let customers browse chosen stock through a link that works until you reset it.",
-      "managersOnly": "Only owners and admins can manage shop catalogs.",
+      "managersOnly": "Your role can't manage shop catalogs.",
       "add": "New catalog",
       "addTitle": "New shop catalog",
       "editTitle": "Edit shop catalog",
@@ -9083,7 +9175,10 @@
         "intakeCollectionChanged": "Intake collection changed",
         "intakeReopened": "Intake reopened",
         "orderReopened": "Pick reopened",
-        "reservationReopened": "Reservation reopened"
+        "reservationReopened": "Reservation reopened",
+        "employeeTitleCreated": "Employee title added",
+        "employeeTitleUpdated": "Employee title changed",
+        "employeeTitleDeleted": "Employee title deleted"
       },
       "messages": {
         "cardCorrected": "Corrected {{from}} to {{to}}",
@@ -9130,7 +9225,10 @@
         "intakeCollectionChanged": "Changed the collection of the intake for {{summary}}",
         "intakeReopened": "Reopened the intake for {{summary}}",
         "orderReopened": "Reopened the pick {{summary}}",
-        "reservationReopened": "Reopened the reservation of {{summary}}"
+        "reservationReopened": "Reopened the reservation of {{summary}}",
+        "employeeTitleCreated": "Added the employee title {{summary}}",
+        "employeeTitleUpdated": "Changed the employee title {{summary}}",
+        "employeeTitleDeleted": "Deleted the employee title {{summary}}"
       }
     },
     "stages": {

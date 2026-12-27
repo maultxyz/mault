@@ -67,6 +67,8 @@ import type {
   PricingRuleFormValues,
   PricingTestCard,
   RepriceScope,
+  BusinessPermissionKey,
+  BusinessPermissions,
   SetPricesTab,
 } from "@magic-vault/shared";
 import type {
@@ -370,9 +372,22 @@ export interface PickSortGroupsProps {
   onUnpick: (scanId: string) => void;
 }
 
+export interface PermissionSwitchGroupsProps {
+  permissions: BusinessPermissions;
+  disabled?: boolean;
+  onChange: (permissions: BusinessPermissions) => void;
+}
+
+export interface PermissionSwitchRowProps extends PermissionSwitchGroupsProps {
+  permission: BusinessPermissionKey;
+  isBasic?: boolean;
+}
+
 export interface PickSelectionBarProps {
   selection: PickSelection;
   canAct: boolean;
+  canComplete: boolean;
+  canCancel: boolean;
 }
 
 export interface OrdersViewProps extends BusinessListViewProps {
@@ -523,6 +538,7 @@ export interface PickWalkNextCardProps {
 export interface BusinessSettingsDraft {
   control: Control<BusinessSettingsDraftValues>;
   canManage: boolean;
+  canManagePermissions: boolean;
   hasBusinessTools: boolean;
   isLoading: boolean;
   isLoadError: boolean;

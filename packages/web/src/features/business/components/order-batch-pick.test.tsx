@@ -105,7 +105,7 @@ vi.mock("@/features/business/api/business", () => ({
 }));
 
 vi.mock("@/features/business/api/use-business", () => ({
-  useBusinessAccess: () => ({ access: { canFulfilOrders: true } }),
+  useBusinessAccess: () => ({ access: { canFulfilOrders: true, canCompletePicks: true } }),
   useBusinessAction:
     () =>
     async <T,>(action: () => Promise<T>) =>

@@ -5,6 +5,11 @@ export const BUSINESS_UPGRADE_MESSAGE =
   "Buy and sell is not part of your plan. Higher plans include it.";
 export const BUSINESS_FORBIDDEN_MESSAGE =
   "Your organization role doesn't allow this.";
+export const EMPLOYEE_TITLE_OWNER_ONLY_MESSAGE = "Only owners can change employee titles.";
+export const EMPLOYEE_TITLE_INVALID_MESSAGE = "Invalid employee title.";
+export const EMPLOYEE_TITLE_NOT_FOUND_MESSAGE = "Employee title not found.";
+export const EMPLOYEE_TITLE_NAME_TAKEN_MESSAGE = "Another employee title already has this name.";
+export const EMPLOYEE_TITLES_LIMIT_MESSAGE = "You've reached the limit of employee titles.";
 export const BUSINESS_MANAGER_ROLES: OrgRole[] = ["owner", "admin"];
 export const DEVICE_LAST_SEEN_THROTTLE_MS = 60_000;
 export const INVENTORY_SNAPSHOT_INTERVAL_MS = 60 * 60 * 1000;

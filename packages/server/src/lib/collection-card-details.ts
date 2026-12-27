@@ -122,9 +122,10 @@ export async function loadCollectionCardDetails(
   tx: Transaction,
   orgId: string,
   orgRole: OrgRole,
+  userId: string,
   scanId: string,
 ): Promise<LoadedCollectionCardDetails | null> {
-  const canViewCosts = await canViewCardCosts(tx, orgId, orgRole);
+  const canViewCosts = await canViewCardCosts(tx, orgId, orgRole, userId);
   const [row] = await tx
     .select({
       diagnostics: collectionCards.diagnostics,

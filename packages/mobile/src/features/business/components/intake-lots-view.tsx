@@ -89,7 +89,7 @@ export function IntakeLotsView({ canAct }: BusinessListViewProps) {
   const [statusFilter, setStatusFilter] = useState<IntakeLotStatus | null>(null);
   const lots = useInfiniteQuery(intakeLotsQueryOptions(orgId, true, debouncedSearch, statusFilter));
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const unmoved = useQuery(unmovedBuysQueryOptions(orgId, canAct && !!access.data?.canAcceptIntake));
+  const unmoved = useQuery(unmovedBuysQueryOptions(orgId, !!access.data?.canAcceptIntake && !access.data.isLocked));
   const unmovedCallout =
     unmoved.data && unmoved.data.length > 0 ? <UnmovedBuysCallout buys={unmoved.data} /> : null;
   const searchInput = (

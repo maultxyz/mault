@@ -58,7 +58,7 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
     const marketplaces = await enabledMarketplaces(c);
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked || !marketplaces) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageListings) return BUSINESS_FORBIDDEN_RESULT;
       const data = await marketplacePriceUpdatesCache.get(orgId, JSON.stringify(marketplaces), () =>
         loadMarketplacePriceUpdates(tx, orgId, marketplaces),
       );
@@ -73,10 +73,10 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
     async (c) => {
       const marketplaces = await enabledMarketplaces(c);
       const access = await authQuery(c.get("jwtClaims"), (tx) =>
-        loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole")),
+        loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"), c.get("userId")),
       );
       if (access.isLocked || !marketplaces) return c.json(BUSINESS_UPGRADE_REQUIRED_RESULT);
-      if (!access.canManageSettings) return c.json(BUSINESS_FORBIDDEN_RESULT);
+      if (!access.canManageListings) return c.json(BUSINESS_FORBIDDEN_RESULT);
       const outcomes = [];
       for (const marketplace of marketplaces) {
         const outcome = await MARKETPLACE_PRICE_UPDATERS[marketplace]?.(c.get("orgId"));
@@ -99,9 +99,9 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
       (await isBusinessWorkflowEnabled(c)) && (await enabledMarketplaces(c))?.includes(marketplace) === true;
     const queuedFile = cardExportQueue.tryRun(orgId, async () => {
       const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
-        const access = await loadBusinessAccess(tx, orgId, c.get("orgRole"));
+        const access = await loadBusinessAccess(tx, orgId, c.get("orgRole"), c.get("userId"));
         if (access.isLocked || !isAvailable) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-        if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+        if (!access.canManageListings) return BUSINESS_FORBIDDEN_RESULT;
         return { success: true as const, ...(await loadMarketplacePriceFileCopies(tx, orgId, marketplace)) };
       });
       if (!("copies" in loaded)) return loaded;
@@ -124,7 +124,7 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
         (await isBusinessWorkflowEnabled(c)) && (await enabledMarketplaces(c))?.includes(marketplace) === true;
       return businessQuery(c, async (tx, access) => {
         if (access.isLocked || !isAvailable) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-        if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+        if (!access.canManageListings) return BUSINESS_FORBIDDEN_RESULT;
         const { updated } = await recordMarketplaceSentPrices(
           tx,
           orgId,

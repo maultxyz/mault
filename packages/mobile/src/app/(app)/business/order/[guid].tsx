@@ -96,6 +96,8 @@ export default function OrderScreen() {
   const canFulfilOrders = !!access.data?.canFulfilOrders;
   const canAct = canFulfilOrders && assignment.canManage;
   const canPick = canAct && assignment.canPick;
+  const canCancelPicks = !!access.data?.canCancelPicks;
+  const canCompletePicks = !!access.data?.canCompletePicks;
   const [lineActionsFor, setLineActionsFor] = useState<number | null>(null);
   const pickedByLine = new Map<number, number>();
   const copiesByLine = new Map<number, PullSheetEntry[]>();
@@ -283,8 +285,10 @@ export default function OrderScreen() {
               ]
             : []),
           { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
-        ]
-      : [
+        ].filter((option) => canCancelPicks || option.value !== ORDER_ACTION_CANCEL)
+      : !canCancelPicks
+        ? []
+        : [
           ...(detail?.status === "fulfilled" && detail.reopen
             ? [{ value: ORDER_ACTION_REOPEN, label: t("business.orders.reopen.button") }]
             : []),
@@ -359,7 +363,7 @@ export default function OrderScreen() {
     : [];
 
   const pinnedAction =
-    detail && isOpen && canPick && detail.pullSheet.length > 0 ? (
+    detail && isOpen && canPick && detail.pullSheet.length > 0 && (canCompletePicks || !isFullyPicked) ? (
       isFullyPicked ? (
         <Button
           size="lg"

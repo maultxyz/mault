@@ -96,6 +96,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   const entries = buildPickWalk(openOrders);
   const completedOrders = fullyPickedOrders(openOrders, pickedSet);
   const canAct = access?.canFulfilOrders ?? false;
+  const canComplete = access?.canCompletePicks ?? false;
   const isPending = orderQueries.some((query) => query.isPending);
   const failedQuery = orderQueries.find((query) => query.isError);
 
@@ -209,7 +210,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
       )}
       {phonePickButton}
       {moreActionsMenu}
-      {canAct && (
+      {canComplete && (
         <Button
           variant={isEveryCardPicked ? "default" : "outline"}
           disabled={completedOrders.length === 0 || isCompleting}
@@ -314,7 +315,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
               pickedScanIds={pickedSet}
               onPickedChange={pickProgress.changePicked}
               canPick={canAct}
-              completedCount={completedOrders.length}
+              completedCount={canComplete ? completedOrders.length : 0}
               isCompleting={isCompleting}
               onComplete={() => setCompleteOpen(true)}
             />

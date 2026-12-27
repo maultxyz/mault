@@ -53,7 +53,7 @@ async function answerForManagers(c: Context<AppEnv>, load: (tx: Transaction, aud
   if (!isEnabled) return c.json(notFound(PRICING_PIPELINE_DISABLED_MESSAGE));
   return businessQuery(c, async (tx, access, audit) => {
     if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-    if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
     return { success: true, data: await load(tx, audit) };
   });
 }

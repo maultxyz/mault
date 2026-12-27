@@ -112,6 +112,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/raspberry-pi-link" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-setup" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-rename" options={sheetOptions} />
+          <Stack.Screen name="settings/employee-title" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-connect" options={sheetOptions} />
           <Stack.Screen name="settings/sound-clip-name" options={sheetOptions} />

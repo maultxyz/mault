@@ -319,3 +319,5 @@ export const LISTED_CARDS_SKELETON_ROW_COUNT = 6;
 export const PICK_IMPORT_ROUTE = "/business/pick-import";
 export const BUSINESS_STAGE_ROW_HEIGHT = 52;
 export const BUSINESS_STAGE_CONNECTOR_GAP = 3;
+
+export const EMPLOYEE_TITLE_ROUTE = "/settings/employee-title";

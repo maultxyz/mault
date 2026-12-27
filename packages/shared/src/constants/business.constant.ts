@@ -9,6 +9,9 @@ import { DEFAULT_PRICE_WARNING_SETTINGS } from "./price-warnings.constant";
 import type {
   ActivityAction,
   BuylistConfig,
+  BasicBusinessPermissionKey,
+  BusinessPermissionGroup,
+  BusinessPermissionKey,
   BusinessPermissions,
   IntakePayoutMethod,
   OrderSource,
@@ -33,16 +36,102 @@ export const BUYLIST_CREDIT_BONUS_MAX = 200;
 export const BUYLIST_PREVIEW_PRICES = [0.25, 2, 10, 50] as const;
 
 export const BUSINESS_PERMISSION_KEYS = [
+  "openIntake",
+  "viewCosts",
+  "editCosts",
+  "acceptIntake",
+  "cancelIntake",
+  "setSellPrices",
+  "managePricing",
+  "manageListings",
+  "manageCatalogs",
+  "fulfilOrders",
+  "completePicks",
+  "cancelPicks",
+  "assignPicks",
+  "manageReservations",
+  "viewSales",
+  "runSpotChecks",
+  "viewActivity",
+] as const;
+
+export const BUSINESS_BASIC_PERMISSION_KEYS = [
   "viewCosts",
   "acceptIntake",
   "fulfilOrders",
   "viewActivity",
-] as const;
+] as const satisfies readonly BusinessPermissionKey[];
+
+export const BUSINESS_PERMISSION_GROUPS: readonly BusinessPermissionGroup[] = [
+  { stage: "intake", permissions: ["openIntake", "viewCosts", "editCosts", "acceptIntake", "cancelIntake"] },
+  { stage: "pricing", permissions: ["setSellPrices", "managePricing"] },
+  { stage: "listings", permissions: ["manageListings", "manageCatalogs"] },
+  {
+    stage: "orders",
+    permissions: ["fulfilOrders", "completePicks", "cancelPicks", "assignPicks", "manageReservations"],
+  },
+  { stage: "reports", permissions: ["viewSales", "runSpotChecks", "viewActivity"] },
+];
+
+export const BUSINESS_PERMISSION_FOLLOWS: Partial<
+  Record<BusinessPermissionKey, readonly BasicBusinessPermissionKey[]>
+> = {
+  editCosts: ["viewCosts"],
+  cancelIntake: ["acceptIntake"],
+  completePicks: ["fulfilOrders"],
+  cancelPicks: ["fulfilOrders"],
+  manageReservations: ["fulfilOrders"],
+  viewSales: ["fulfilOrders", "viewCosts"],
+};
+
+export const BUSINESS_PERMISSION_REQUIRES: Partial<Record<BusinessPermissionKey, BusinessPermissionKey>> = {
+  editCosts: "viewCosts",
+  managePricing: "viewCosts",
+  completePicks: "fulfilOrders",
+  cancelPicks: "fulfilOrders",
+  assignPicks: "fulfilOrders",
+};
+
+export const EMPLOYEE_TITLES_MAX = 20;
+export const EMPLOYEE_TITLE_NAME_MAX_LENGTH = 40;
 
 export const DEFAULT_BUSINESS_PERMISSIONS: BusinessPermissions = {
+  openIntake: true,
   viewCosts: false,
+  editCosts: false,
   acceptIntake: false,
+  cancelIntake: false,
+  setSellPrices: false,
+  managePricing: false,
+  manageListings: false,
+  manageCatalogs: false,
   fulfilOrders: true,
+  completePicks: true,
+  cancelPicks: true,
+  assignPicks: false,
+  manageReservations: true,
+  viewSales: true,
+  runSpotChecks: true,
+  viewActivity: false,
+};
+
+export const NEW_EMPLOYEE_TITLE_PERMISSIONS: BusinessPermissions = {
+  openIntake: false,
+  viewCosts: false,
+  editCosts: false,
+  acceptIntake: false,
+  cancelIntake: false,
+  setSellPrices: false,
+  managePricing: false,
+  manageListings: false,
+  manageCatalogs: false,
+  fulfilOrders: false,
+  completePicks: false,
+  cancelPicks: false,
+  assignPicks: false,
+  manageReservations: false,
+  viewSales: false,
+  runSpotChecks: false,
   viewActivity: false,
 };
 
@@ -183,6 +272,9 @@ export const ACTIVITY_ACTIONS = [
   "guest.blocked",
   "guest.unblocked",
   "guest.reported",
+  "employeeTitle.created",
+  "employeeTitle.updated",
+  "employeeTitle.deleted",
 ] as const;
 
 export const ACTIVITY_PAGE_SIZE = 50;
@@ -252,6 +344,9 @@ export const ACTIVITY_ACTION_KEYS: Record<ActivityAction, string> = {
   "guest.blocked": "guestBlocked",
   "guest.unblocked": "guestUnblocked",
   "guest.reported": "guestReported",
+  "employeeTitle.created": "employeeTitleCreated",
+  "employeeTitle.updated": "employeeTitleUpdated",
+  "employeeTitle.deleted": "employeeTitleDeleted",
 };
 export const BUSINESS_LIST_SEARCH_PARAM = "q";
 export const BUSINESS_LIST_STATUS_PARAM = "status";

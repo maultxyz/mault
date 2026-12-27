@@ -122,7 +122,7 @@ export function PricingRulesSettings({
       {rulesChanged && !hasUnsavedChanges && (
         <Callout variant="warning">{t("pricingRules.changedSinceReprice")}</Callout>
       )}
-      {isMobile && access?.canManageSettings && (
+      {isMobile && access?.canManagePricing && (
         <div className="flex flex-col items-start gap-1">
           <PricingRepriceButton isDirty={hasUnsavedChanges} />
           <p className="text-xs text-foreground/70">

@@ -71,8 +71,9 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const view = isRequestedViewHidden ? BUSINESS_OVERVIEW_VIEW : requestedView;
   const access = useQuery(businessAccessQueryOptions(orgId));
   const isLocked = !!access.data?.isLocked;
-  const canCreateIntake = !!access.data && !isLocked;
+  const canCreateIntake = !!access.data?.canOpenIntakes && !isLocked;
   const canCreatePick = !!access.data?.canFulfilOrders && !isLocked;
+  const canManageReservations = !!access.data?.canManageReservations && !isLocked;
   const isIntake = view === BUSINESS_INTAKE_VIEW;
   const isPicks = view === BUSINESS_PICKS_VIEW;
   const isOverview = view === BUSINESS_OVERVIEW_VIEW;
@@ -82,7 +83,7 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const pickSelection = usePickSelection();
   const isSelectingPicks = isPicks && pickSelection.isSelecting;
   const reservationSelection = useReservationSelection();
-  const canSelectReservations = useBusinessWorkflowEnabled() && isSellingToolsEnabled && canCreatePick;
+  const canSelectReservations = useBusinessWorkflowEnabled() && isSellingToolsEnabled && canManageReservations;
   const isReservations = view === BUSINESS_RESERVATIONS_VIEW;
   const isSelectingReservations = isReservations && reservationSelection.isSelecting;
   const openView = (nextView: BusinessView | BusinessStageView) => {
@@ -144,9 +145,14 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
       onRefresh={() => queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY })}
       footer={
         isSelectingPicks ? (
-          <PickSelectionBar selection={pickSelection} canAct={!!access.data?.canFulfilOrders} />
+          <PickSelectionBar
+            selection={pickSelection}
+            canAct={!!access.data?.canFulfilOrders}
+            canComplete={!!access.data?.canCompletePicks}
+            canCancel={!!access.data?.canCancelPicks}
+          />
         ) : isSelectingReservations ? (
-          <ReservationSelectionBar selection={reservationSelection} canAct={canCreatePick} />
+          <ReservationSelectionBar selection={reservationSelection} canAct={canManageReservations} />
         ) : undefined
       }
       header={header}
@@ -162,8 +168,8 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
         <ShopCatalogsView />
       ) : isReservations ? (
         <ReservationsView
-          canAct={canCreatePick}
-          onOpenCatalogs={access.data?.canManageSettings ? () => openView(BUSINESS_CATALOGS_VIEW) : undefined}
+          canAct={canManageReservations}
+          onOpenCatalogs={access.data?.canManageCatalogs ? () => openView(BUSINESS_CATALOGS_VIEW) : undefined}
           selection={canSelectReservations ? reservationSelection : undefined}
         />
       ) : view === BUSINESS_SALES_VIEW ? (

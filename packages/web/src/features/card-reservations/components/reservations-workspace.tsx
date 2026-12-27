@@ -186,7 +186,7 @@ export function ReservationsWorkspace() {
     listedGroups.find((group) => group.requestGuid === requestedGuid) ?? listedGroups[0] ?? null;
   const selectRequest = (requestGuid: string) =>
     setSearchParams({ [CARD_RESERVATION_REQUEST_PARAM]: requestGuid }, { replace: true });
-  const canAct = !!access?.canFulfilOrders && !access.isLocked;
+  const canAct = !!access?.canManageReservations && !access.isLocked;
   const handlers = {
     canAct,
     busyKey,

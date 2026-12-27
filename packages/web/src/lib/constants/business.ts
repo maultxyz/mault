@@ -412,3 +412,5 @@ export const PRICE_CHANGE_TEXT_CLASS: Record<ValueChange["direction"], string> =
   down: "text-destructive",
   flat: "text-foreground/70",
 };
+
+export const EMPLOYEE_TITLE_FORM_ID = "employee-title-form";

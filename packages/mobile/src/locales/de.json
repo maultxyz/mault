@@ -4410,7 +4410,7 @@
     },
     "business": {
       "description": "Bestimme, was Mitglieder sehen und tun dürfen.",
-      "managersOnly": "Nur Inhaber und Admins können diese Einstellungen ändern.",
+      "managersOnly": "Deine Rolle darf diese Einstellungen nicht ändern.",
       "buylist": {
         "tiers": "Preisstufen",
         "minPrice": "Marktwert ab",
@@ -4431,6 +4431,77 @@
       "permissions": {
         "heading": "Rechte für Mitglieder",
         "description": "Was Mitglieder tun dürfen. Inhaber und Admins dürfen immer alles.",
+        "requires": "Schalte zuerst „{{permission}}“ ein.",
+        "openIntake": {
+          "label": "Wareneingänge starten",
+          "description": "Einen neuen Wareneingang für Verkäufer oder Produkte öffnen."
+        },
+        "viewCosts": {
+          "label": "Angebote im Wareneingang und Kosten sehen",
+          "description": "Angebote, Einkaufspreise und Margen."
+        },
+        "editCosts": {
+          "label": "Angebote und Kosten ändern",
+          "description": "Ankaufsangebot oder Einkaufspreis einer Karte bearbeiten."
+        },
+        "acceptIntake": {
+          "label": "Wareneingänge abschließen",
+          "description": "Einen Wareneingang annehmen und seine Karten in den Bestand übernehmen."
+        },
+        "cancelIntake": {
+          "label": "Wareneingänge abbrechen und löschen",
+          "description": "Öffnet auch abgebrochene Wareneingänge wieder."
+        },
+        "setSellPrices": {
+          "label": "Kartenpreise festlegen",
+          "description": "Einzelnen Karten einen festen Verkaufspreis geben."
+        },
+        "managePricing": {
+          "label": "Preise verwalten",
+          "description": "Preisregeln, Ankaufsangebote, Neuberechnung und Preisfreigaben."
+        },
+        "manageListings": {
+          "label": "Marktplätze aktualisieren",
+          "description": "Neue Preise und Bestandsänderungen an Marktplätze senden."
+        },
+        "manageCatalogs": {
+          "label": "Shop-Kataloge verwalten",
+          "description": "Kataloge und das Shop-Foto erstellen, bearbeiten und löschen."
+        },
+        "fulfilOrders": {
+          "label": "Picks erstellen und picken",
+          "description": "Picks anlegen, bearbeiten und Karten picken."
+        },
+        "completePicks": {
+          "label": "Picks abschließen",
+          "description": "Beim Abschließen werden die Karten aus dem Bestand entfernt."
+        },
+        "cancelPicks": {
+          "label": "Picks abbrechen und löschen",
+          "description": "Öffnet auch abgeschlossene oder abgebrochene Picks wieder."
+        },
+        "assignPicks": {
+          "label": "Picks anderen zuweisen",
+          "description": "Picks verteilen und Picks anderer Personen ändern."
+        },
+        "manageReservations": {
+          "label": "Reservierungen bearbeiten",
+          "description": "Reservierte Karten freigeben, wieder öffnen und übergeben."
+        },
+        "viewSales": {
+          "label": "Verkäufe sehen",
+          "description": "Der Verkaufsbericht und sein Export."
+        },
+        "runSpotChecks": {
+          "label": "Stichproben durchführen",
+          "description": "Stichproben starten, erfassen und abschließen."
+        },
+        "viewActivity": {
+          "label": "Aktivität des Teams sehen",
+          "description": "Durchsatz pro Person und das Aktivitätsprotokoll."
+        }
+      },
+      "basicPermissions": {
         "viewCosts": {
           "label": "Angebote im Wareneingang und Kosten sehen",
           "description": "Angebote, Einkaufspreise und Margen."
@@ -4447,12 +4518,33 @@
           "label": "Aktivität des Teams sehen",
           "description": "Durchsatz pro Person und das Aktivitätsprotokoll."
         }
+      },
+      "employeeTitles": {
+        "heading": "Mitarbeiterrollen",
+        "description": "Gib Mitgliedern eine Rolle mit eigenen Berechtigungen, etwa Filialleitung oder Kasse.",
+        "add": "Rolle hinzufügen",
+        "editTitle": "Rolle bearbeiten",
+        "name": "Name",
+        "namePlaceholder": "Zum Beispiel Filialleitung",
+        "permissions": "Berechtigungen",
+        "people": "Personen mit dieser Rolle",
+        "noPeople": "Lade zuerst Mitglieder ein und gib ihnen dann hier eine Rolle.",
+        "nobody": "Noch niemand hat diese Rolle",
+        "currentTitle": "Derzeit {{name}}",
+        "noPermissions": "Keine zusätzlichen Berechtigungen",
+        "empty": "Noch keine Rollen. Für alle gelten die Mitgliederrechte oben.",
+        "ownersOnly": "Nur Inhaber können Mitarbeiterrollen ändern.",
+        "save": "Rolle speichern",
+        "deleteConfirm": "Rolle löschen",
+        "deleteTitle": "{{name}} löschen?",
+        "deleteDescription": "Für Personen mit dieser Rolle gelten wieder die Mitgliederrechte.",
+        "granted": "{{stage}} {{granted}} von {{total}}"
       }
     },
     "shopCatalogs": {
       "heading": "Shop-Kataloge",
       "description": "Lass Kunden ausgewählten Bestand über einen Link durchsuchen, der funktioniert, bis du ihn zurücksetzt.",
-      "managersOnly": "Nur Inhaber und Admins können Shop-Kataloge verwalten.",
+      "managersOnly": "Deine Rolle darf Shop-Kataloge nicht verwalten.",
       "add": "Neuer Katalog",
       "addTitle": "Neuer Shop-Katalog",
       "editTitle": "Shop-Katalog bearbeiten",
@@ -9083,7 +9175,10 @@
         "intakeCollectionChanged": "Sammlung des Wareneingangs geändert",
         "intakeReopened": "Wareneingang wieder geöffnet",
         "orderReopened": "Pick wieder geöffnet",
-        "reservationReopened": "Reservierung wieder geöffnet"
+        "reservationReopened": "Reservierung wieder geöffnet",
+        "employeeTitleCreated": "Mitarbeiterrolle hinzugefügt",
+        "employeeTitleUpdated": "Mitarbeiterrolle geändert",
+        "employeeTitleDeleted": "Mitarbeiterrolle gelöscht"
       },
       "messages": {
         "cardCorrected": "{{from}} zu {{to}} korrigiert",
@@ -9130,7 +9225,10 @@
         "intakeCollectionChanged": "Sammlung des Wareneingangs für {{summary}} geändert",
         "intakeReopened": "Wareneingang für {{summary}} wieder geöffnet",
         "orderReopened": "Pick {{summary}} wieder geöffnet",
-        "reservationReopened": "Reservierung von {{summary}} wieder geöffnet"
+        "reservationReopened": "Reservierung von {{summary}} wieder geöffnet",
+        "employeeTitleCreated": "Hat die Mitarbeiterrolle {{summary}} hinzugefügt",
+        "employeeTitleUpdated": "Hat die Mitarbeiterrolle {{summary}} geändert",
+        "employeeTitleDeleted": "Hat die Mitarbeiterrolle {{summary}} gelöscht"
       }
     },
     "stages": {

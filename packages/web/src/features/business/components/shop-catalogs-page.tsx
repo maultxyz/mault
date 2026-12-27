@@ -61,7 +61,7 @@ export function ShopCatalogsPage() {
   const headerAction = catalogs.length > 0 ? newCatalogButton : null;
 
   const content =
-    access && !access.canManageSettings ? (
+    access && !access.canManageCatalogs ? (
       <Callout variant="info">{t("shopCatalogs.managersOnly")}</Callout>
     ) : isError ? (
       <LoadErrorCallout message={t("shopCatalogs.loadFailed")} onRetry={() => void refetch()} />

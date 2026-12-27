@@ -17,7 +17,7 @@ export const collectionCardDetailsRoute = new Hono<AppEnv>().get(
     const scanId = c.req.param("scanId");
     if (!isUuid(scanId)) return c.json({ success: false, message: "Card not found." });
     const loaded = await authReadQuery(c.get("jwtClaims"), (tx) =>
-      loadCollectionCardDetails(tx, c.get("orgId"), c.get("orgRole"), scanId),
+      loadCollectionCardDetails(tx, c.get("orgId"), c.get("orgRole"), c.get("userId"), scanId),
     );
     if (!loaded) return c.json({ success: false, message: "Card not found." });
     const data: CollectionCardDetails = {

@@ -19,7 +19,7 @@ import { Link } from "react-router-dom";
 export function PricingReviewUpdates() {
   const { t, i18n } = useTranslation("business");
   const { orgId, access } = useBusinessAccess();
-  const canManage = access?.canManageSettings ?? false;
+  const canManage = access?.canManageListings ?? false;
   const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const [search, setSearch] = useState("");

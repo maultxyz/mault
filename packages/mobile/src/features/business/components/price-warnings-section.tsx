@@ -71,8 +71,8 @@ export function PriceWarningsSection() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const canView = !!access.data && !access.data.isLocked && access.data.canViewActivity;
-  const canReview = canView && access.data?.canManageSettings === true;
+  const canView = !!access.data && !access.data.isLocked && access.data.canViewPriceReviews;
+  const canReview = canView && access.data?.canManagePricing === true;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const warnings = useInfiniteQuery(priceWarningsQueryOptions(orgId, canView, debouncedSearch));

@@ -631,3 +631,5 @@ export * from "./active-scan-sessions";
 export * from "./settings-search";
 export * from "./constants/settings-search.constant";
 export * from "./interfaces/settings-search.interface";
+export * from "./interfaces/employee-title.interface";
+export * from "./employee-titles";

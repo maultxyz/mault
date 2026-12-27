@@ -213,7 +213,7 @@ export function SalesReportPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isCustomRange, setIsCustomRange] = useState(false);
   const range = isCustomRange ? SALES_CUSTOM_RANGE : salesRangeOf(filters);
-  const canSeeSales = !!access && (access.canViewCosts || access.canFulfilOrders);
+  const canSeeSales = !!access?.canViewSales;
 
   const setParamValues = (values: Record<string, string | null>) =>
     setParams(

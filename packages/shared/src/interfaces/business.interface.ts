@@ -17,6 +17,7 @@ import type {
 } from "../constants/business.constant";
 import type {
   ACTIVITY_ACTIONS,
+  BUSINESS_BASIC_PERMISSION_KEYS,
   BUSINESS_PERMISSION_KEYS,
   BUSINESS_STAGES,
   CARD_PRICE_CHANGE_SOURCES,
@@ -44,7 +45,14 @@ export interface BuylistConfig {
 
 export type BusinessPermissionKey = (typeof BUSINESS_PERMISSION_KEYS)[number];
 
+export type BasicBusinessPermissionKey = (typeof BUSINESS_BASIC_PERMISSION_KEYS)[number];
+
 export type BusinessPermissions = Record<BusinessPermissionKey, boolean>;
+
+export interface BusinessPermissionGroup {
+  stage: BusinessStage;
+  permissions: readonly BusinessPermissionKey[];
+}
 
 export interface SellPriceConfig {
   rules: PricingRule[];
@@ -85,6 +93,20 @@ export interface BusinessAccess {
   canAcceptIntake: boolean;
   canFulfilOrders: boolean;
   canViewActivity: boolean;
+  canOpenIntakes: boolean;
+  canEditCosts: boolean;
+  canCancelIntakes: boolean;
+  canSetSellPrices: boolean;
+  canManagePricing: boolean;
+  canViewPriceReviews: boolean;
+  canManageListings: boolean;
+  canManageCatalogs: boolean;
+  canCompletePicks: boolean;
+  canCancelPicks: boolean;
+  canAssignPicks: boolean;
+  canManageReservations: boolean;
+  canViewSales: boolean;
+  canRunSpotChecks: boolean;
   priceSource: PriceSource;
 }
 
@@ -868,6 +890,7 @@ export interface BusinessOverview {
   };
   reservations: BusinessOverviewReservations | null;
   sales: BusinessOverviewSales;
+  areSalesHidden?: true;
   marketplaceListings?: BusinessOverviewMarketplaceListings[];
   listingReadiness?: BusinessOverviewListingReadiness;
   salesChannels?: BusinessOverviewSalesChannel[];

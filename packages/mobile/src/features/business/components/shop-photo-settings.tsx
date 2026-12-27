@@ -26,7 +26,7 @@ export function ShopPhotoSettings() {
   const orgId = useActiveOrgId();
   const access = useQuery(businessAccessQueryOptions(orgId));
   const locked = !!access.data?.isLocked;
-  const canEdit = !!access.data?.canManageSettings && !locked;
+  const canEdit = !!access.data?.canManageCatalogs && !locked;
   const photo = useQuery(shopPhotoQueryOptions(orgId, true));
   const [notice, setNotice] = useState<SettingsNotice | null>(null);
 

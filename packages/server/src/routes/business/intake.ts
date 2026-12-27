@@ -134,7 +134,7 @@ import {
 function intakeGoneCardAccess(access: BusinessAccess): IntakeGoneCardAccess {
   return {
     canViewCosts: access.canViewCosts,
-    canViewSales: !access.isLocked && (access.canViewCosts || access.canFulfilOrders),
+    canViewSales: !access.isLocked && access.canViewSales,
   };
 }
 
@@ -278,6 +278,7 @@ export const intakeRoute = new Hono<AppEnv>()
     let createdCollection = false;
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canOpenIntakes) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const creationLimitMessage = validNew ? await collectionCreationLimitMessage(tx, orgId) : null;
       if (creationLimitMessage) return { success: false, message: creationLimitMessage };
@@ -363,7 +364,7 @@ export const intakeRoute = new Hono<AppEnv>()
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       const data: IntakeLotDetail = {
         ...(await loadIntakeLotDetail(tx, orgId, row, access.canViewCosts)),
-        ...(canReopenIntakes && row.status === "cancelled" && access.canAcceptIntake
+        ...(canReopenIntakes && row.status === "cancelled" && access.canCancelIntakes
           ? { reopen: await loadIntakeReopenPreview(tx, orgId, row) }
           : {}),
       };
@@ -796,7 +797,7 @@ export const intakeRoute = new Hono<AppEnv>()
     let imageKeys: (string | null)[] = [];
     let committed = false;
     const response = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelIntakes) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -913,7 +914,7 @@ export const intakeRoute = new Hono<AppEnv>()
     if (!(await isBusinessWorkflowEnabled(c))) return c.json(notFound(INTAKE_LOT_NOT_FOUND_MESSAGE));
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelIntakes) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -927,7 +928,7 @@ export const intakeRoute = new Hono<AppEnv>()
   })
   .delete("/intake/:guid", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {
-      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelIntakes) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);

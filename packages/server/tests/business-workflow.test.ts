@@ -17,6 +17,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import type { Transaction } from "../src/db";
 import * as schema from "../src/db/schema";
 import {
+  businessOverviewWithoutSales,
   businessWorkflowForAccess,
   loadBusinessWorkflow,
   loadPricingWork,
@@ -35,7 +36,7 @@ const NO_PRICING = { includesPricingAttention: false, includesPriceWarnings: fal
 before(async () => {
   await client.exec(`
     CREATE TABLE org_settings (org_id text, price_source text, condition_multipliers jsonb,
-      buylist_config jsonb, sell_config jsonb, business_permissions jsonb);
+      buylist_config jsonb, sell_config jsonb, business_permissions jsonb, employee_titles jsonb);
     CREATE TABLE games (id int, key text);
     CREATE TABLE collections (id int, guid uuid DEFAULT gen_random_uuid(), name text, game_id int DEFAULT 1,
       lang text DEFAULT 'en', is_private boolean DEFAULT false, is_deleted boolean DEFAULT false);
@@ -224,14 +225,34 @@ const workflow: BusinessOverviewWorkflow = {
 };
 
 test("members see pricing work and money only with the matching permission", () => {
-  assert.deepEqual(businessWorkflowForAccess(workflow, { canManageSettings: true, canViewCosts: true }), workflow);
-  const hidden = businessWorkflowForAccess(workflow, { canManageSettings: false, canViewCosts: false });
+  assert.deepEqual(businessWorkflowForAccess(workflow, { canManagePricing: true, canViewCosts: true }), workflow);
+  const hidden = businessWorkflowForAccess(workflow, { canManagePricing: false, canViewCosts: false });
   assert.equal(hidden.pricing, null);
   assert.deepEqual(hidden.bought, { intakeCount: 1, cardCount: 2, paidTotal: null });
   assert.deepEqual(hidden.previousSales, { cardCount: 1, total: null, profit: null });
   assert.equal(hidden.recentSales[0]?.salePrice, null);
   assert.equal(hidden.stockCardCount, 100);
   assert.equal(workflow.recentSales[0]?.salePrice, 2);
+});
+
+test("people who can't see sales get no sold cards, amounts or channels", () => {
+  const overview = {
+    sales: {
+      cardCount: 4, total: 9, costOfSold: 3, profit: 6, costedCount: 4, currency: "USD",
+      history: [{ day: "2026-12-26", cardCount: 4, revenue: 9 }],
+    },
+    salesChannels: [{ channel: null, revenue: 9, cardCount: 4, orderCount: 1 }],
+    workflow,
+  } as unknown as BusinessOverview;
+  const hidden = businessOverviewWithoutSales(overview);
+  assert.equal(hidden.areSalesHidden, true);
+  assert.equal(hidden.sales.cardCount, 0);
+  assert.equal(hidden.sales.total, null);
+  assert.deepEqual(hidden.sales.history.map(({ cardCount, revenue }) => [cardCount, revenue]), [[0, null]]);
+  assert.equal(hidden.salesChannels, undefined);
+  assert.deepEqual(hidden.workflow?.recentSales, []);
+  assert.equal(hidden.workflow?.sellThroughPercent, null);
+  assert.equal(hidden.workflow?.stockCardCount, 100);
 });
 
 test("sell-through is the share of copies that left", () => {

@@ -99,6 +99,7 @@ export default function IntakeLotScreen() {
   const startReview = useStartIntakeReview(guid);
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
   const canAccept = !!access.data?.canAcceptIntake;
+  const canCancel = !!access.data?.canCancelIntakes;
   const showMoney = !!access.data?.canViewCosts;
   const cardItems = cards.data?.pages.flatMap((page) => page.items) ?? [];
   const canTransfer =
@@ -116,7 +117,7 @@ export default function IntakeLotScreen() {
     : isOpen
       ? isOpenedProduct
         ? "none"
-        : canEditCards
+        : canEditCards && access.data?.canEditCosts
           ? "editOffer"
           : "showOffer"
       : "showCost";
@@ -213,8 +214,8 @@ export default function IntakeLotScreen() {
     ...(canChangeLot && canAccept && isWorkflowEnabled && !access.data?.isLocked
       ? [{ value: "changeCollection", label: t("business.transfer.change.button") }]
       : []),
-    ...(canChangeLot && canAccept ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
-    ...(!isOpen && canAccept ? [{ value: "delete", label: t("business.delete") }] : []),
+    ...(canChangeLot && canCancel ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
+    ...(!isOpen && canCancel ? [{ value: "delete", label: t("business.delete") }] : []),
     ...(lot && isMobileShopToolsEnabled && access.data && !access.data.isLocked
       ? [{ value: "priceLabels", label: t("business.priceLabels.printForLot") }]
       : []),

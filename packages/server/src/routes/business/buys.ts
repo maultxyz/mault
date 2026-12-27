@@ -202,11 +202,10 @@ const SALE_SELECT = sql`
 
 function salesAccessResult(access: {
   isLocked: boolean;
-  canViewCosts: boolean;
-  canFulfilOrders: boolean;
+  canViewSales: boolean;
 }): BusinessResult | null {
   if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-  if (!access.canViewCosts && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+  if (!access.canViewSales) return BUSINESS_FORBIDDEN_RESULT;
   return null;
 }
 

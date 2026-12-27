@@ -7,6 +7,11 @@ import type {
   StaffReport,
   ActivityPage,
   Collection,
+  BusinessPermissionKey,
+  BusinessPermissions,
+  EmployeeTitle,
+  EmployeeTitleInput,
+  EmployeeTitleMember,
 } from "@magic-vault/shared";
 import type {
   AutoRepriceRun,
@@ -108,6 +113,25 @@ export interface BuylistSettingsProps {
 export interface BusinessPermissionsSettingsProps {
   control: Control<BusinessSettingsDraftValues>;
   disabled: boolean;
+}
+
+export interface PermissionSwitchGroupsProps {
+  permissions: BusinessPermissions;
+  disabled?: boolean;
+  onChange: (permissions: BusinessPermissions) => void;
+}
+
+export interface PermissionSwitchRowProps extends PermissionSwitchGroupsProps {
+  permission: BusinessPermissionKey;
+  isBasic?: boolean;
+}
+
+export interface EmployeeTitleDialogProps {
+  title: EmployeeTitle | null;
+  titles: EmployeeTitle[];
+  members: EmployeeTitleMember[];
+  onOpenChange: (open: boolean) => void;
+  onSave: (title: EmployeeTitle | null, input: EmployeeTitleInput) => Promise<boolean>;
 }
 
 export interface StatusBadgeProps {

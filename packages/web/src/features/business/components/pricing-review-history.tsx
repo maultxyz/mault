@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 export function PricingReviewHistory() {
   const { t } = useTranslation("business");
   const { orgId, access } = useBusinessAccess();
-  const canView = access?.canViewActivity ?? false;
+  const canView = access?.canViewPriceReviews ?? false;
   const [page, setPage] = useState(1);
   const [source, setSource] = useState<CardPriceChangeSource | null>(null);
   const [search, setSearch] = useState("");

@@ -31,7 +31,7 @@ function BusinessOverviewBody({ overview }: BusinessOverviewSectionProps) {
       <div className="flex flex-col gap-8 md:gap-5">
         <BusinessOverviewFlow overview={overview} counts={counts} />
         <BusinessOverviewTodo overview={overview} counts={counts} />
-        <BusinessOverviewPerformance overview={overview} />
+        {!overview.areSalesHidden && <BusinessOverviewPerformance overview={overview} />}
         <BusinessOverviewStock overview={overview} />
       </div>
     </SettingsSectionHeadingLevelContext>

@@ -10,8 +10,8 @@ export function usePriceReviewViews(): PricingReviewView[] {
   const { canReviewPrices } = usePhonePricing();
   return PRICING_WORKSPACE_REVIEW_VIEWS.filter((view) => {
     if (!views.includes(view)) return false;
-    if (view === "review") return !!access?.canViewActivity;
-    if (view === "updates") return !!access?.canManageSettings;
+    if (view === "review") return !!access?.canViewPriceReviews;
+    if (view === "updates") return !!access?.canManageListings;
     return canReviewPrices;
   });
 }

@@ -60,6 +60,7 @@ export const SETTINGS_SEARCH_DEFINITIONS: readonly SettingsSearchDefinition[] = 
   { area: "settings", page: "sounds", featureFlag: "ledRulesTransfer", headingKey: "led-rules:transfer.heading" },
   { area: "settings", page: "pricing", headingKey: "settings:pricing.heading" },
   { area: "settings", page: "pricing", headingKey: "settings:conditionPricing.heading" },
+  { area: "settings", page: "business", featureFlag: "employeeTitles", condition: "businessTools", headingKey: "business:settings.employeeTitles.heading" },
   { area: "settings", page: "business", textKeys: ["business:settings.permissions.viewCosts.label"], headingKey: "business:settings.permissions.heading" },
   { area: "settings", page: "notifications", headingKey: "integrations:discord.connection" },
   { area: "settings", page: "notifications", textKeys: ["integrations:channelSettings.scan", "integrations:channelSettings.error", "integrations:channelSettings.trade"], headingKey: "integrations:channelSettings.heading" },

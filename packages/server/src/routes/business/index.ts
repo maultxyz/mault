@@ -3,6 +3,7 @@ import type { AppEnv } from "../../middleware/auth";
 import { accuracyRoute } from "./accuracy";
 import { activityRoute } from "./activity";
 import { autoRepriceAlertRoute } from "./auto-reprice-alert";
+import { employeeTitlesRoute } from "./employee-titles";
 import { fleetRoute } from "./fleet";
 import { buysRoute } from "./buys";
 import { intakeRoute } from "./intake";
@@ -26,6 +27,7 @@ import { shopCatalogsRoute } from "./shop-catalogs";
 
 const router = new Hono<AppEnv>()
   .route("/", businessSettingsRoute)
+  .route("/", employeeTitlesRoute)
   .route("/", buysRoute)
   .route("/", intakeRoute)
   .route("/", ordersRoute)

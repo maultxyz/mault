@@ -34,8 +34,8 @@ import {
 
 async function canManageBulkJob(c: Context<AppEnv>, tx: Transaction, row: BulkJobRow): Promise<boolean> {
   if (!isIntakeBulkJob(row) && !isPricingBulkJob(row)) return true;
-  const access = await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"));
-  return isIntakeBulkJob(row) ? access.canAcceptIntake : access.canManageSettings;
+  const access = await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"), c.get("userId"));
+  return isIntakeBulkJob(row) ? access.canAcceptIntake : access.canManagePricing;
 }
 
 export const bulkJobsRouter = new Hono<AppEnv>()

@@ -39,7 +39,7 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
   const overview = useQuery(businessOverviewQueryOptions(orgId));
   const access = useQuery(businessAccessQueryOptions(orgId));
   const isUsable = !!access.data && !access.data.isLocked;
-  const canManage = isUsable && access.data.canManageSettings;
+  const canManage = isUsable && access.data.canManageListings;
   const showsPriceUpdates = useMarketplacePriceUpdatesEnabled() && canManage;
   const showsActivity = useMarketplaceSyncEnabled() && isUsable && (canManage || access.data.canFulfilOrders);
   const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, showsPriceUpdates));
@@ -165,7 +165,7 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
       {rows.length > 0 ? (
         <View style={{ gap: SPACING.sm }}>
           <SectionHeader title={t("business.listings.marketplaces.heading")} />
-          <ListingMarketplaceRows rows={rows} canManage={canManage} canOpenSettings={showsActivity} />
+          <ListingMarketplaceRows rows={rows} canManage={isUsable && access.data.canManageSettings} canOpenSettings={showsActivity} />
           {showsActivity || listedCardCount > 0 ? (
             <ListGroup>
               {listedCardCount > 0 ? (

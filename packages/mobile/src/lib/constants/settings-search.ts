@@ -34,6 +34,7 @@ export const SETTINGS_SEARCH_DEFINITIONS: readonly SettingsSearchDefinition[] = 
   { path: "/settings/pricing", titleKey: "settings.pricing.heading" },
   { path: "/settings/pricing", titleKey: "settings.conditionPricing.heading" },
   { path: "/settings/business", titleKey: "settings.business.permissions.heading" },
+  { path: "/settings/business", titleKey: "settings.business.employeeTitles.heading", featureFlag: "employeeTitles", condition: "businessTools" },
   { path: "/settings/notifications", featureFlag: "pushNotifications", titleKey: "settings.pushNotifications.heading" },
   { path: "/settings/notifications", titleKey: "settings.discord.bot.heading" },
   { path: "/settings/notifications", textKeys: ["settings.discord.channelSettings.scan", "settings.discord.channelSettings.error", "settings.discord.channelSettings.trade"], titleKey: "settings.discord.channelSettings.heading" },

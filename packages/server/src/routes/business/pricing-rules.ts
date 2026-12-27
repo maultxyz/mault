@@ -57,7 +57,7 @@ export const pricingRulesRoute = new Hono<AppEnv>()
     const allowsCollections = isFeatureEnabled("pricingByCollection", viewer);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
       return saveRules(tx, audit, c, ({ rules }) => {
         const stored = rules.find((entry) => entry.id === ruleId)?.match ?? EMPTY_PRICING_RULE_MATCH;
         const sent = pricingRuleSchema.parse(withPricingRuleMatchDefaults(body, stored));
@@ -83,7 +83,7 @@ export const pricingRulesRoute = new Hono<AppEnv>()
     }
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
       return saveRules(tx, audit, c, ({ rules }) => ({ rules: rules.filter((entry) => entry.id !== ruleId) }));
     });
   });

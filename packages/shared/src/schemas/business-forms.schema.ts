@@ -54,15 +54,17 @@ export const buylistConfigDraftSchema = z.object({
   creditBonusPercent: buylistPercentSchema(BUYLIST_CREDIT_BONUS_MAX),
 });
 
+export const businessPermissionsSchema = z.object(
+  Object.fromEntries(BUSINESS_PERMISSION_KEYS.map((key) => [key, z.boolean()])) as Record<
+    (typeof BUSINESS_PERMISSION_KEYS)[number],
+    z.ZodBoolean
+  >,
+);
+
 export const businessSettingsDraftSchema = z.object({
   sell: sellPriceConfigSchema,
   buylist: buylistConfigDraftSchema,
-  permissions: z.object(
-    Object.fromEntries(BUSINESS_PERMISSION_KEYS.map((key) => [key, z.boolean()])) as Record<
-      (typeof BUSINESS_PERMISSION_KEYS)[number],
-      z.ZodBoolean
-    >,
-  ),
+  permissions: businessPermissionsSchema,
 });
 
 export type BusinessSettingsDraftValues = z.infer<typeof businessSettingsDraftSchema>;

@@ -4410,7 +4410,7 @@
     },
     "business": {
       "description": "Choisissez ce que les membres peuvent voir et faire.",
-      "managersOnly": "Seuls les propriétaires et les admins peuvent modifier ces réglages.",
+      "managersOnly": "Votre rôle ne permet pas de modifier ces réglages.",
       "buylist": {
         "tiers": "Paliers de prix",
         "minPrice": "Prix du marché à partir de",
@@ -4431,6 +4431,77 @@
       "permissions": {
         "heading": "Droits des membres",
         "description": "Ce que les membres peuvent faire. Les propriétaires et les admins peuvent toujours tout faire.",
+        "requires": "Activez d'abord « {{permission}} ».",
+        "openIntake": {
+          "label": "Commencer des entrées de stock",
+          "description": "Ouvrir une entrée de stock pour un vendeur ou un produit."
+        },
+        "viewCosts": {
+          "label": "Voir les offres des entrées de stock et les coûts",
+          "description": "Offres, coûts d'achat et marges."
+        },
+        "editCosts": {
+          "label": "Modifier les offres et les coûts",
+          "description": "Changer l'offre ou le coût d'achat d'une carte."
+        },
+        "acceptIntake": {
+          "label": "Terminer les entrées de stock",
+          "description": "Accepter une entrée et ajouter ses cartes au stock."
+        },
+        "cancelIntake": {
+          "label": "Annuler et supprimer les entrées de stock",
+          "description": "Permet aussi de rouvrir les entrées annulées."
+        },
+        "setSellPrices": {
+          "label": "Fixer le prix des cartes",
+          "description": "Donner un prix de vente fixe à certaines cartes."
+        },
+        "managePricing": {
+          "label": "Gérer les prix",
+          "description": "Règles de prix, offres d'achat, recalcul et validation des prix."
+        },
+        "manageListings": {
+          "label": "Mettre à jour les places de marché",
+          "description": "Envoyer les nouveaux prix et les changements de stock."
+        },
+        "manageCatalogs": {
+          "label": "Gérer les catalogues boutique",
+          "description": "Créer, modifier et supprimer les catalogues et la photo."
+        },
+        "fulfilOrders": {
+          "label": "Créer et préparer les commandes",
+          "description": "Créer, modifier et préparer les commandes."
+        },
+        "completePicks": {
+          "label": "Terminer les préparations",
+          "description": "Terminer une préparation retire ses cartes du stock."
+        },
+        "cancelPicks": {
+          "label": "Annuler et supprimer les préparations",
+          "description": "Permet aussi de rouvrir les préparations terminées ou annulées."
+        },
+        "assignPicks": {
+          "label": "Attribuer des préparations",
+          "description": "Répartir les préparations et modifier celles des autres."
+        },
+        "manageReservations": {
+          "label": "Gérer les réservations",
+          "description": "Libérer, rouvrir et remettre les cartes réservées."
+        },
+        "viewSales": {
+          "label": "Voir les ventes",
+          "description": "Le rapport des ventes et son export."
+        },
+        "runSpotChecks": {
+          "label": "Faire des contrôles ponctuels",
+          "description": "Commencer, remplir et terminer les contrôles."
+        },
+        "viewActivity": {
+          "label": "Voir l'activité de l'équipe",
+          "description": "Rendement par personne et journal d'activité."
+        }
+      },
+      "basicPermissions": {
         "viewCosts": {
           "label": "Voir les offres des entrées de stock et les coûts",
           "description": "Offres, coûts d'achat et marges."
@@ -4447,12 +4518,33 @@
           "label": "Voir l'activité de l'équipe",
           "description": "Rendement par personne et journal d'activité."
         }
+      },
+      "employeeTitles": {
+        "heading": "Postes",
+        "description": "Donnez aux membres un poste avec ses propres autorisations, comme Responsable ou Caisse.",
+        "add": "Ajouter un poste",
+        "editTitle": "Modifier le poste",
+        "name": "Nom",
+        "namePlaceholder": "Par exemple Responsable",
+        "permissions": "Autorisations",
+        "people": "Personnes à ce poste",
+        "noPeople": "Invitez d'abord des membres, puis donnez-leur un poste ici.",
+        "nobody": "Personne n'occupe encore ce poste",
+        "currentTitle": "Actuellement {{name}}",
+        "noPermissions": "Aucune autorisation supplémentaire",
+        "empty": "Aucun poste pour l'instant. Tout le monde a les autorisations des membres ci-dessus.",
+        "ownersOnly": "Seuls les propriétaires peuvent modifier les postes.",
+        "save": "Enregistrer le poste",
+        "deleteConfirm": "Supprimer le poste",
+        "deleteTitle": "Supprimer {{name}} ?",
+        "deleteDescription": "Les personnes à ce poste retrouvent les autorisations des membres.",
+        "granted": "{{stage}} {{granted}} sur {{total}}"
       }
     },
     "shopCatalogs": {
       "heading": "Catalogues boutique",
       "description": "Laissez vos clients parcourir le stock choisi via un lien valable jusqu'à sa réinitialisation.",
-      "managersOnly": "Seuls les propriétaires et les admins peuvent gérer les catalogues boutique.",
+      "managersOnly": "Votre rôle ne permet pas de gérer les catalogues boutique.",
       "add": "Nouveau catalogue",
       "addTitle": "Nouveau catalogue boutique",
       "editTitle": "Modifier le catalogue boutique",
@@ -9083,7 +9175,10 @@
         "intakeCollectionChanged": "Collection de l'entrée de stock changée",
         "intakeReopened": "Entrée de stock rouverte",
         "orderReopened": "Préparation rouverte",
-        "reservationReopened": "Réservation rouverte"
+        "reservationReopened": "Réservation rouverte",
+        "employeeTitleCreated": "Poste ajouté",
+        "employeeTitleUpdated": "Poste modifié",
+        "employeeTitleDeleted": "Poste supprimé"
       },
       "messages": {
         "cardCorrected": "{{from}} corrigée en {{to}}",
@@ -9130,7 +9225,10 @@
         "intakeCollectionChanged": "Collection de l'entrée de stock de {{summary}} changée",
         "intakeReopened": "Entrée de stock de {{summary}} rouverte",
         "orderReopened": "Préparation {{summary}} rouverte",
-        "reservationReopened": "Réservation de {{summary}} rouverte"
+        "reservationReopened": "Réservation de {{summary}} rouverte",
+        "employeeTitleCreated": "A ajouté le poste {{summary}}",
+        "employeeTitleUpdated": "A modifié le poste {{summary}}",
+        "employeeTitleDeleted": "A supprimé le poste {{summary}}"
       }
     },
     "stages": {

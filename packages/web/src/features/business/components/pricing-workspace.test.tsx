@@ -49,7 +49,7 @@ vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({ useFeatureFlag
 vi.mock("@/features/business/api/use-business", () => ({
   useBusinessAccess: () => ({
     orgId: "org-1",
-    access: { canManageSettings: true },
+    access: { canManagePricing: true, canManageListings: true },
     settings: { sell: { rulesUpdatedAt: null, lastRepricedAt: "2026-12-20T04:00:00.000Z" } },
   }),
 }));

@@ -96,6 +96,7 @@ export default function IntakePage() {
       />
     </div>
   );
+  const canOpenIntakes = !!access && !access.isLocked && access.canOpenIntakes;
   const [createOpen, setCreateOpen] = useState(false);
   const selectedGuid = isMobile
     ? (selectedParam ?? undefined)
@@ -158,7 +159,7 @@ export default function IntakePage() {
     <BuyStartDialog open={createOpen} onOpenChange={setCreateOpen} onStarted={select} />
   );
   const newIntakeButton = (
-    <Button disabled={access?.isLocked} onClick={() => setCreateOpen(true)}>
+    <Button disabled={!canOpenIntakes} onClick={() => setCreateOpen(true)}>
       <IconPlus />
       {t("intake.new")}
     </Button>
@@ -245,7 +246,7 @@ export default function IntakePage() {
                 className={MOBILE_CIRCLE_BUTTON_CLASS}
                 aria-label={t("intake.new")}
                 data-tour="intake-new"
-                disabled={access?.isLocked}
+                disabled={!canOpenIntakes}
                 onClick={() => setCreateOpen(true)}
               >
                 <IconPlus />
@@ -305,7 +306,7 @@ export default function IntakePage() {
             <BusinessTour tour={BUSINESS_BUYS_TOUR} />
             <Button
               data-tour="intake-new"
-              disabled={access?.isLocked}
+              disabled={!canOpenIntakes}
               onClick={() => setCreateOpen(true)}
             >
               <IconPlus />

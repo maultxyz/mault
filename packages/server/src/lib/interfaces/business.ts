@@ -1,4 +1,6 @@
 import type {
+  BusinessSettings,
+  EmployeeTitleSettings,
   AccuracySampleResult,
   ActivityAction,
   DeviceAlertType,
@@ -168,3 +170,11 @@ export interface SaleQueryRow {
   buy_name: string | null;
 }
 
+export interface StoredBusinessSettings extends BusinessSettings {
+  employeeTitles: EmployeeTitleSettings;
+}
+
+export interface AssignableEmployee {
+  userId: string;
+  name: string;
+}

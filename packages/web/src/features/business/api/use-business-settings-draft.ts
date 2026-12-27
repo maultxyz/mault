@@ -68,7 +68,8 @@ export function useBusinessSettingsDraft() {
   return {
     form,
     control: form.control,
-    canManage: access?.canManageSettings ?? false,
+    canManage: access?.canManagePricing ?? false,
+    canManagePermissions: access?.canManageSettings ?? false,
     isLoading,
     isDirty: form.formState.isDirty,
     isSaving: form.formState.isSubmitting,

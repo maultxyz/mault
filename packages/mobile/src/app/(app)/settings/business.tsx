@@ -4,6 +4,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
 import { BusinessPermissionsSettings } from "@/features/business/components/business-permissions-settings";
+import { EmployeeTitlesSettings } from "@/features/business/components/employee-titles-settings";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { useActiveOrgId } from "@/hooks/use-org";
 
@@ -12,9 +13,11 @@ export default function BusinessSettingsScreen() {
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
   const draft = useBusinessSettingsDraft();
-  const disabled = draft.isSaving || !draft.canManage;
+  const disabled = draft.isSaving || !draft.canManagePermissions;
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["business", "settings", orgId] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["business", "settings", orgId] }).then(() =>
+    queryClient.invalidateQueries({ queryKey: ["business", "employee-titles", orgId] }),
+  );
 
   return (
     <SettingsPage
@@ -33,8 +36,9 @@ export default function BusinessSettingsScreen() {
       <AppText size="sm" tone="secondary">
         {t("settings.business.description")}
       </AppText>
-      {!draft.canManage ? <Callout tone="info" title={t("settings.business.managersOnly")} /> : null}
+      {!draft.canManagePermissions ? <Callout tone="info" title={t("settings.business.managersOnly")} /> : null}
       <BusinessPermissionsSettings control={draft.control} disabled={disabled} />
+      <EmployeeTitlesSettings />
     </SettingsPage>
   );
 }

@@ -368,6 +368,10 @@
       "marketplaceOverview": {
         "title": "Page Places de marché",
         "description": "Voyez ce qui est prêt, en vente ou à retirer sur chaque place de marché."
+      },
+      "employeeTitles": {
+        "title": "Postes",
+        "description": "Créez des postes comme Responsable ou Caisse, chacun avec ses autorisations."
       }
     }
   },

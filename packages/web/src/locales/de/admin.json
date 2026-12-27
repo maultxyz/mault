@@ -1634,6 +1634,10 @@
       "storagePlanBins": {
         "name": "Fächer für Lagerorte",
         "description": "Lagerorte für bestimmte Fächer reservieren. Diese füllen sie zuerst, und kein anderes Fach nutzt sie."
+      },
+      "employeeTitles": {
+        "name": "Mitarbeiterrollen",
+        "description": "Feinere Rechte für An- & Verkauf und Mitarbeiterrollen, die Inhaber anlegen und vergeben."
       }
     }
   },

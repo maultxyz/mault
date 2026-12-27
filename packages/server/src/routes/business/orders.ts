@@ -372,7 +372,7 @@ export const ordersRoute = new Hono<AppEnv>()
     if (!(await isPickAssignmentEnabled(c))) return c.json(notFound(PICK_NOT_FOUND_MESSAGE));
     const assignees = await loadPickAssignees(c.get("orgId"));
     return businessQuery(c, async (_tx, access) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canAssignPicks) return BUSINESS_FORBIDDEN_RESULT;
       const data: PickAssignee[] = assignees;
       return { success: true, data };
     });
@@ -419,7 +419,7 @@ export const ordersRoute = new Hono<AppEnv>()
           row.status === "open" ? await reservationRequestGuidsOfPick(tx, orgId, row.id) : [],
         orderBins: toOrderBins(row.orderBins, lines),
         binCount: computeBinCount(await getModuleCount(tx, orgId)),
-        ...(canReopenPicks && row.status !== "open" && access.canFulfilOrders
+        ...(canReopenPicks && row.status !== "open" && access.canCancelPicks
           ? { reopen: await loadOrderReopenPreview(tx, orgId, row) }
           : {}),
       };
@@ -537,7 +537,7 @@ export const ordersRoute = new Hono<AppEnv>()
     let committed = false;
     const assignmentEnabled = await isPickAssignmentEnabled(c);
     const response = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCompletePicks) return BUSINESS_FORBIDDEN_RESULT;
       const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
@@ -750,7 +750,7 @@ export const ordersRoute = new Hono<AppEnv>()
   .post("/orders/:guid/cancel", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelPicks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -765,7 +765,7 @@ export const ordersRoute = new Hono<AppEnv>()
     const assignmentEnabled = await isPickAssignmentEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelPicks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -781,7 +781,7 @@ export const ordersRoute = new Hono<AppEnv>()
   .delete("/orders/:guid", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canCancelPicks) return BUSINESS_FORBIDDEN_RESULT;
       const row = await findOrder(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       const failure =
@@ -862,6 +862,7 @@ export const ordersRoute = new Hono<AppEnv>()
       if (!action || orderGuids.length === 0 || orderGuids.length > ORDER_BULK_ACTION_MAX) {
         return { success: false, message: "Invalid bulk pick request." };
       }
+      if (action !== "allocate" && !access.canCancelPicks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const rows = await tx.query.fulfilmentOrders.findMany({
         where: and(

@@ -24,7 +24,7 @@ export function usePriceReviewWork(): PriceReviewWork {
   const { canReviewPrices } = useMobilePricing();
   const { isAvailable: canSendPrices } = usePriceUpdatesQuery();
   const canViewWarnings =
-    isPriceWarningsEnabled && !access.data?.isLocked && access.data?.canViewActivity === true;
+    isPriceWarningsEnabled && !access.data?.isLocked && access.data?.canViewPriceReviews === true;
   const warnings = useQuery(priceWarningSummaryQueryOptions(orgId, canViewWarnings));
   const summary = useQuery(pricingInventorySummaryQueryOptions(orgId, canReviewPrices));
   const priceUpdateCardCount = usePriceUpdateCardCount();

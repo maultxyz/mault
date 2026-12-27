@@ -71,7 +71,7 @@ export function IntakeLotHeader({
   const showsReviewItem = isMobile && canReview;
   const showsAddCardItem = isMobile && canScan && lot.cardCount > 0;
   const showsChangeCollectionItem = isWorkflowEnabled && isOpen && !isAccepting && canAccept;
-  const showsClosingItem = canAccept && !isAccepting;
+  const showsClosingItem = (access?.canCancelIntakes ?? false) && !isAccepting;
   const hasMenuItemsAboveClosing =
     showsReviewItem ||
     showsAddCardItem ||

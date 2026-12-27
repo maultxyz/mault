@@ -24,8 +24,8 @@ export function PricingReviewWarnings({ onShowAllChanges }: PricingReviewWarning
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const trimmedSearch = search.trim();
-  const canView = access?.canViewActivity ?? false;
-  const canManage = access?.canManageSettings ?? false;
+  const canView = access?.canViewPriceReviews ?? false;
+  const canManage = access?.canManagePricing ?? false;
   const { data, isError, refetch } = useQuery({
     ...priceWarningsQueryOptions(orgId, page, trimmedSearch),
     enabled: !!orgId && canView,

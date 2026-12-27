@@ -1634,6 +1634,10 @@
       "storagePlanBins": {
         "name": "Bacs pour les emplacements",
         "description": "Réserver des emplacements à certains bacs. Ils les remplissent d'abord et aucun autre bac ne les utilise."
+      },
+      "employeeTitles": {
+        "name": "Postes",
+        "description": "Droits d'achat et de vente plus précis, et postes créés et attribués par les propriétaires."
       }
     }
   },

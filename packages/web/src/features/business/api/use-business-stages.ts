@@ -9,6 +9,8 @@ import {
   BUSINESS_LABELS_VIEW,
   BUSINESS_LISTINGS_VIEW,
   BUSINESS_PAGE_VIEW_PATHS,
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_SALES_VIEW,
   BUSINESS_STAFF_VIEW,
   BUSINESS_STAGE_VIEWS,
 } from "@/lib/constants/business";
@@ -28,7 +30,9 @@ export function useBusinessStages(): AvailableBusinessStage[] {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const isViewAvailable = (view: BusinessStageView) => {
     if (view === BUSINESS_LISTINGS_VIEW) return isWorkflowEnabled && canListOnMarketplaces;
-    if (view === BUSINESS_CATALOGS_VIEW) return !isMobile || !!access?.canManageSettings;
+    if (view === BUSINESS_CATALOGS_VIEW) return !isMobile || !!access?.canManageCatalogs;
+    if (view === BUSINESS_SALES_VIEW) return !access || access.isLocked || access.canViewSales;
+    if (view === BUSINESS_RESERVATIONS_VIEW) return !access || access.isLocked || access.canManageReservations;
     if (view === BUSINESS_LABELS_VIEW) return !isMobile || hasMobileShopTools;
     if (view === BUSINESS_ACCURACY_VIEW) return !isMobile || hasMobileShopTools;
     if (view === BUSINESS_STAFF_VIEW) return showsStaffReport;

@@ -3,6 +3,8 @@ import { pageRequestParams } from "@/lib/api/page-request";
 import {
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
+  EmployeeTitleInput,
+  EmployeeTitlesResponse,
 } from "@magic-vault/shared";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
@@ -121,6 +123,8 @@ export const businessKeys = {
   root: () => ["business"] as const,
   settings: (orgId: string | undefined) =>
     [...businessKeys.root(), "settings", orgId] as const,
+  employeeTitles: (orgId: string | undefined) =>
+    [...businessKeys.root(), "employee-titles", orgId] as const,
   cardCost: (orgId: string | undefined, scanId: string | undefined) =>
     [...businessKeys.root(), "card-cost", orgId, scanId] as const,
   cardPricing: (orgId: string | undefined, scanId: string | undefined) =>
@@ -385,6 +389,23 @@ export function deletePricingRule(ruleId: string) {
 
 export function saveBusinessSettings(settings: BusinessSettingsUpdate) {
   return apiPut<Result<BusinessSettings>>("/api/business/settings", settings);
+}
+
+export const employeeTitlesQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: businessKeys.employeeTitles(orgId),
+    queryFn: () => apiGet<Result<EmployeeTitlesResponse>>("/api/business/employee-titles").then(unwrap),
+    enabled: !!orgId,
+  });
+
+export function saveEmployeeTitle(guid: string | null, input: EmployeeTitleInput) {
+  return guid
+    ? apiPut<Result<EmployeeTitlesResponse>>(`/api/business/employee-titles/${guid}`, input)
+    : apiPost<Result<EmployeeTitlesResponse>>("/api/business/employee-titles", input);
+}
+
+export function deleteEmployeeTitle(guid: string) {
+  return apiDelete<Result<EmployeeTitlesResponse>>(`/api/business/employee-titles/${guid}`);
 }
 
 export const marketplacePriceUpdatesQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>

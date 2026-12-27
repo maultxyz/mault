@@ -158,6 +158,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "salesChannels", planFeature: "businessTools", releaseFlags: ["salesChannels"] },
       { key: "spotChecks", planFeature: "businessTools" },
       { key: "staffReport", planFeature: "businessTools" },
+      { key: "employeeTitles", planFeature: "businessTools", releaseFlags: ["employeeTitles"] },
     ],
   },
   {

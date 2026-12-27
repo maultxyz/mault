@@ -1,6 +1,7 @@
 import {
   BUSINESS_OVERVIEW_RECENT_SALES,
   type BusinessAccess,
+  type BusinessOverview,
   type BusinessOverviewBought,
   type BusinessOverviewPricingWork,
   type BusinessOverviewRecentSale,
@@ -143,11 +144,39 @@ export async function loadBusinessWorkflow(
   };
 }
 
+export function businessOverviewWithoutSales(overview: BusinessOverview): BusinessOverview {
+  return {
+    ...overview,
+    salesChannels: undefined,
+    areSalesHidden: true,
+    sales: {
+      cardCount: 0,
+      total: null,
+      costOfSold: null,
+      profit: null,
+      costedCount: 0,
+      currency: overview.sales.currency,
+      history: overview.sales.history.map((day) => ({ ...day, cardCount: 0, revenue: null })),
+    },
+    ...(overview.workflow
+      ? {
+          workflow: {
+            ...overview.workflow,
+            previousSales: { cardCount: 0, total: null, profit: null },
+            sellThroughPercent: null,
+            averageDaysToSell: null,
+            recentSales: [],
+          },
+        }
+      : {}),
+  };
+}
+
 export function businessWorkflowForAccess(
   workflow: BusinessOverviewWorkflow,
-  { canManageSettings, canViewCosts }: Pick<BusinessAccess, "canManageSettings" | "canViewCosts">,
+  { canManagePricing, canViewCosts }: Pick<BusinessAccess, "canManagePricing" | "canViewCosts">,
 ): BusinessOverviewWorkflow {
-  const visible = canManageSettings ? workflow : { ...workflow, pricing: null };
+  const visible = canManagePricing ? workflow : { ...workflow, pricing: null };
   if (canViewCosts) return visible;
   return {
     ...visible,

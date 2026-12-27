@@ -48,7 +48,7 @@ export function AccuracyReport({ header }: BusinessHubPageProps) {
   const stats = report.data?.stats;
   const locale = i18n.language;
   const rate = (value: number) => (stats?.cardCount ? formatAccuracyPercent(value / stats.cardCount, locale) : undefined);
-  const canStart = !!selected && !!stats?.cardCount && !!access.data && !access.data.isLocked;
+  const canStart = !!selected && !!stats?.cardCount && !!access.data?.canRunSpotChecks && !access.data.isLocked;
 
   return (
     <Screen

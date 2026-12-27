@@ -11,6 +11,7 @@ import {
   type FeatureFlagKey,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { isEmployeeTitlesEnabled } from "../../lib/business-access";
 import { bulkJobForSubjectSql } from "../../lib/bulk-jobs/jobs";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
@@ -20,7 +21,11 @@ import {
   BUSINESS_OVERVIEW_CACHE_TTL_MS,
 } from "../../lib/constants/business-overview";
 import type { BusinessOverviewParts } from "../../lib/interfaces/business-overview";
-import { businessWorkflowForAccess, loadBusinessWorkflow } from "../../lib/business-workflow";
+import {
+  businessOverviewWithoutSales,
+  businessWorkflowForAccess,
+  loadBusinessWorkflow,
+} from "../../lib/business-workflow";
 import { loadSalesWindows, overviewWindowStartSql } from "../../lib/business-workflow-sales";
 import { loadInventoryOverview } from "../../lib/business-workflow-stock";
 import { createOrgReadCache } from "../../lib/org-read-cache";
@@ -207,7 +212,7 @@ function overviewParts(orgId: string, isStaff: boolean, access: BusinessAccess):
   const isEnabled = (key: FeatureFlagKey) => isFeatureEnabled(key, { orgId, isStaff });
   const includesMarketplaceListings = isEnabled("marketplaceListings");
   return {
-    includesReservations: access.canFulfilOrders,
+    includesReservations: access.canManageReservations,
     includesMarketplaceListings,
     includesSalesChannels: isEnabled("salesChannels"),
     workflow: isEnabled("businessWorkflow")
@@ -229,6 +234,7 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
   return businessQuery(c, async (tx, access) => {
     const orgId = c.get("orgId");
     const parts = overviewParts(orgId, isStaff, access);
+    const hidesSales = !access.canViewSales && (await isEmployeeTitlesEnabled(orgId, c.get("userId")));
     const overview = await businessOverviewCache.get(orgId, JSON.stringify(parts), () =>
       loadBusinessOverview(tx, orgId, parts),
     );
@@ -257,11 +263,12 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
               }
             : {}),
         };
+    const visibleData = hidesSales ? businessOverviewWithoutSales(data) : data;
     return {
       success: true,
-      data: data.workflow
-        ? { ...data, workflow: businessWorkflowForAccess(data.workflow, access) }
-        : data,
+      data: visibleData.workflow
+        ? { ...visibleData, workflow: businessWorkflowForAccess(visibleData.workflow, access) }
+        : visibleData,
     };
   });
 });

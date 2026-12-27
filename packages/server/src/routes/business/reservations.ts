@@ -71,7 +71,7 @@ async function releaseSelected(c: Context<AppEnv>) {
   const selection = reservationSelection(c);
   let releasedCount = 0;
   const response = await businessQuery(c, async (tx, access, audit) => {
-    if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
     releasedCount = selection
       ? await releaseCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection })
       : 0;
@@ -103,7 +103,7 @@ async function collectSelected(c: Context<AppEnv>) {
   const selection = reservationSelection(c);
   const outcome: { collected: CollectedCardReservationsResult | null } = { collected: null };
   const response = await businessQuery(c, async (tx, access, audit) => {
-    if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
     if (!selection) return notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE);
     const result = await collectCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection });
     switch (result.status) {
@@ -135,7 +135,7 @@ async function reopenSelected(c: Context<AppEnv>) {
   const selection = reservationSelection(c);
   return businessQuery(c, async (tx, access, audit) => {
     if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-    if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
     if (!selection) return notFound(CARD_RESERVATION_CLOSED_NOT_FOUND_MESSAGE);
     const result = await reopenCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection });
     switch (result.status) {
@@ -167,7 +167,7 @@ function moderateReservationGuest(c: Context<AppEnv>, action: GuestModerationAct
     changedPayload: changed,
     forbiddenResponse: BUSINESS_FORBIDDEN_RESULT,
     canModerate: async (tx) =>
-      (await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"))).canFulfilOrders,
+      (await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"), c.get("userId"))).canManageReservations,
   });
 }
 
@@ -181,7 +181,7 @@ export const reservationsRoute = new Hono<AppEnv>()
     const isGuestModerationOn = await isGuestModerationEnabled(c);
     const showsReopenable = await isBusinessWorkflowEnabled(c);
     return businessQuery(c, async (tx, access) => {
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
       const reservations = await listOwnerCardReservations(tx, c.get("orgId"), view, search, showsReopenable);
       return {
         success: true,
@@ -200,7 +200,7 @@ export const reservationsRoute = new Hono<AppEnv>()
     const requestGuids = [...new Set(parsed.data.requestGuids)];
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const { updatedCount, collected, restoredCards } = await runCardReservationBulkAction(tx, audit, {
         action: parsed.data.action,
@@ -241,7 +241,7 @@ export const reservationsRoute = new Hono<AppEnv>()
     let createdPick = false;
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageReservations) return BUSINESS_FORBIDDEN_RESULT;
       const data = await createCardReservationPick(tx, audit, {
         orgId,
         userId: c.get("userId"),

@@ -25,7 +25,7 @@ export default function ShopCatalogLinkScreen() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const list = useQuery(shopCatalogsQueryOptions(orgId, !!access.data?.canManageSettings));
+  const list = useQuery(shopCatalogsQueryOptions(orgId, !!access.data?.canManageCatalogs));
   const catalog = list.data?.find((candidate) => candidate.guid === guid) ?? null;
   const linkUrl = catalog ? buildShopCatalogUrl(catalog) : null;
 

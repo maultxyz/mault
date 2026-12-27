@@ -368,6 +368,10 @@
       "marketplaceOverview": {
         "title": "Marktplatz-Seite",
         "description": "Sieh, was auf jedem Marktplatz bereit, angeboten oder noch zu entfernen ist."
+      },
+      "employeeTitles": {
+        "title": "Mitarbeiterrollen",
+        "description": "Lege Rollen wie Filialleitung oder Kasse mit eigenen Berechtigungen an."
       }
     }
   },

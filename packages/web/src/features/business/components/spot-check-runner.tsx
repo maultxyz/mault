@@ -6,7 +6,7 @@ import {
   completeAccuracyCheck,
   recordAccuracySample,
 } from "@/features/business/api/business";
-import { useBusinessAction } from "@/features/business/api/use-business";
+import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { BusinessDetailHeader } from "@/features/business/components/business-detail-header";
 import { BusinessNextStep } from "@/features/business/components/business-next-step";
@@ -36,6 +36,7 @@ import { Link } from "react-router-dom";
 export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
   const { t } = useTranslation("business");
   const run = useBusinessAction();
+  const { access } = useBusinessAccess();
   const listingsPath = useBusinessStages().find(({ stage }) => stage === "listings")?.path;
   const { data: check, isLoading } = useQuery(accuracyCheckQueryOptions(guid));
   const [index, setIndex] = useState<number | null>(null);
@@ -50,6 +51,7 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
   );
   const sample = check.samples[current];
   const isOpen = check.status === "open";
+  const canRecord = isOpen && (access?.canRunSpotChecks ?? false);
   const wrong = check.samples.filter((s) => s.result === "incorrect");
 
   const record = async (result: AccuracySampleResult) => {
@@ -97,7 +99,7 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
           </>
         }
         actions={
-          isOpen && (
+          canRecord && (
             <Button
               variant={check.checked < check.sampleSize ? "outline" : "default"}
               disabled={pending || check.checked === 0}
@@ -219,7 +221,7 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
                     variant={sample.result === "incorrect" ? "destructive" : "outline"}
                     className="flex-1"
                     aria-pressed={sample.result === "incorrect"}
-                    disabled={pending}
+                    disabled={pending || !canRecord}
                     onClick={() => void record("incorrect")}
                   >
                     <IconX />
@@ -229,7 +231,7 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
                     variant={sample.result === "correct" ? "default" : "outline"}
                     className="flex-1"
                     aria-pressed={sample.result === "correct"}
-                    disabled={pending}
+                    disabled={pending || !canRecord}
                     onClick={() => void record("correct")}
                   >
                     <IconCheck />

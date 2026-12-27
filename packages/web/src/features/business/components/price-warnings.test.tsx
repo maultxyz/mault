@@ -12,7 +12,7 @@ const LATEST_WARNED_AT = "2026-12-22T04:00:00.000Z";
 const SCAN_ID = "11111111-1111-4111-8111-111111111111";
 const apiGet = vi.fn();
 const apiPost = vi.fn();
-const state = { isMobile: false, canManageSettings: true, isFlagOn: true };
+const state = { isMobile: false, canManagePricing: true, isFlagOn: true };
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({
@@ -28,7 +28,7 @@ vi.mock("@/features/companies/api/use-organization", () => ({
 vi.mock("@/features/business/api/use-business", () => ({
   useBusinessAccess: () => ({
     orgId: "org-1",
-    access: { canViewActivity: true, canManageSettings: state.canManageSettings },
+    access: { canViewPriceReviews: true, canManagePricing: state.canManagePricing },
   }),
 }));
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => state.isMobile }));
@@ -77,7 +77,7 @@ function SettingsForm() {
 
 describe("price warnings", () => {
   beforeEach(() => {
-    Object.assign(state, { isMobile: false, canManageSettings: true, isFlagOn: true });
+    Object.assign(state, { isMobile: false, canManagePricing: true, isFlagOn: true });
     apiGet.mockReset().mockImplementation((path: string) =>
       Promise.resolve({
         success: true,
@@ -109,8 +109,8 @@ describe("price warnings", () => {
     );
   });
 
-  it("hides the review buttons from people who can't manage settings", async () => {
-    state.canManageSettings = false;
+  it("hides the review buttons from people who can't manage pricing", async () => {
+    state.canManagePricing = false;
     renderWithClient(<PricingReviewWarnings />);
     expect(await screen.findByText("Lightning Bolt")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /mark/i })).toBeNull();

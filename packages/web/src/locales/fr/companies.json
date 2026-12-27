@@ -36,7 +36,8 @@
     "deleteCancelsSubscription": "La supprimer résilie aussi immédiatement son abonnement. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
     "memberLimitReached_one": "Ton offre inclut {{count}} membre par organisation, invitations en attente comprises. Passe à une offre supérieure pour inviter plus de monde.",
     "memberLimitReached_other": "Ton offre inclut {{count}} membres par organisation, invitations en attente comprises. Passe à une offre supérieure pour inviter plus de monde.",
-    "memberLimitUpgrade": "Voir les offres"
+    "memberLimitUpgrade": "Voir les offres",
+    "employeeTitlesLink": "Configurer les postes"
   },
   "orgSwitcher": {
     "switchFrom": "{{name}}, changer d'organisation",

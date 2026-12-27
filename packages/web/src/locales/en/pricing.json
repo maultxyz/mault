@@ -368,6 +368,10 @@
       "marketplaceOverview": {
         "title": "Marketplaces page",
         "description": "See what's ready to list, listed or due to come down on every marketplace."
+      },
+      "employeeTitles": {
+        "title": "Employee titles",
+        "description": "Create titles like Manager or Front clerk, each with its own permissions."
       }
     }
   },

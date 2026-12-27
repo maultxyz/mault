@@ -1634,6 +1634,10 @@
       "storagePlanBins": {
         "name": "Bins for storage locations",
         "description": "Reserve storage locations for chosen bins, which fill them first. No other bin uses them."
+      },
+      "employeeTitles": {
+        "name": "Employee titles",
+        "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
       }
     }
   },
