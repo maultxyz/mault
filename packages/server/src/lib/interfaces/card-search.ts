@@ -257,6 +257,7 @@ export interface TextRankedPrinting extends TextRankedPrintingEvidence {
   cardId: string;
   lang: string;
   setCode: string;
+  collectorNumber: string | null;
   printedSetCode: string;
   printingMarkGroups: PrintingMarkGroups | null;
 }

@@ -21,6 +21,11 @@ export interface PrintingMarkCandidate {
   groups: PrintingMarkGroups | null;
 }
 
+export interface PrintingMarkPrinting extends PrintingMarkCandidate {
+  setCode: string;
+  collectorNumber: string | null;
+}
+
 export interface PrintingMarkRanking {
   winnerCardId: string | null;
   diagnostics: PrintingMarkMatch;
