@@ -208,9 +208,7 @@
         "readyForPickup_one": "abholbereit",
         "readyForPickup_other": "abholbereit",
         "sold_one": "in {{days}} Tagen verkauft",
-        "sold_other": "in {{days}} Tagen verkauft",
-        "waiting_one": "offen",
-        "waiting_other": "offen"
+        "sold_other": "in {{days}} Tagen verkauft"
       }
     },
     "inProgress": {

@@ -2,7 +2,6 @@ import type {
   BusinessOverviewCardCounts,
   BusinessOverviewTask,
   BusinessStageFact,
-  BusinessStageHeadline,
   BusinessStageSummary,
 } from "./interfaces/business-overview-tasks.interface";
 import type { BusinessOverview, BusinessStage } from "./interfaces/business.interface";
@@ -64,11 +63,6 @@ export function businessStageSummaries(
       ],
       true,
     ),
-    reports: { total: sales.cardCount, facts: [{ key: "sold", count: sales.cardCount }] },
+    reports: stageSummary([{ key: "sold", count: sales.cardCount }], false),
   };
-}
-
-export function businessStageHeadline({ total, facts }: BusinessStageSummary): BusinessStageHeadline | null {
-  if (!total) return null;
-  return { count: total, label: facts.find(({ count }) => count === total)?.key ?? "waiting" };
 }

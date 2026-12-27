@@ -7587,9 +7587,7 @@
           "readyForPickup_one": "prête à retirer",
           "readyForPickup_other": "prêtes à retirer",
           "sold_one": "vendue en {{days}} jours",
-          "sold_other": "vendues en {{days}} jours",
-          "waiting_one": "en attente",
-          "waiting_other": "en attente"
+          "sold_other": "vendues en {{days}} jours"
         },
         "heading": "Étapes"
       },

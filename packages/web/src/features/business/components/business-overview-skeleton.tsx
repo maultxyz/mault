@@ -1,6 +1,7 @@
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  BUSINESS_OVERVIEW_FLOW_CLASS,
   BUSINESS_OVERVIEW_FLOW_GRID_CLASS,
   BUSINESS_OVERVIEW_LIST_CLASS,
   BUSINESS_OVERVIEW_PANEL_GRID_CLASS,
@@ -63,17 +64,18 @@ export function BusinessOverviewSkeleton() {
     <SkeletonStatus className="flex flex-col gap-8 md:gap-5">
       <div
         className={cn(
-          "grid rounded-card border bg-card p-1.5 md:p-1",
+          BUSINESS_OVERVIEW_FLOW_CLASS,
           BUSINESS_OVERVIEW_FLOW_GRID_CLASS[BUSINESS_STAGES.length],
         )}
       >
         {BUSINESS_STAGES.map((stage) => (
-          <div key={stage} className="flex items-center gap-3 px-2 py-2 md:flex-col md:items-start md:gap-2">
-            <Skeleton className="size-8 shrink-0 rounded-full md:size-7" />
-            <div className="flex flex-1 items-center justify-between gap-3 md:flex-col md:items-start md:gap-1.5 md:py-0.5">
-              <Skeleton className="h-3.5 w-20" />
-              <Skeleton className="h-3 w-24" />
-            </div>
+          <div
+            key={stage}
+            className="flex items-center justify-between gap-3 px-3 py-3 md:flex-col md:items-start md:gap-2 md:px-4 md:py-3"
+          >
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-24 md:h-6" />
+            <Skeleton className="h-3 w-28 max-md:hidden" />
           </div>
         ))}
       </div>

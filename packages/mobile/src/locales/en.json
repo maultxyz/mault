@@ -7587,9 +7587,7 @@
           "readyForPickup_one": "ready for pickup",
           "readyForPickup_other": "ready for pickup",
           "sold_one": "sold in {{days}} days",
-          "sold_other": "sold in {{days}} days",
-          "waiting_one": "waiting",
-          "waiting_other": "waiting"
+          "sold_other": "sold in {{days}} days"
         },
         "heading": "Stages"
       },

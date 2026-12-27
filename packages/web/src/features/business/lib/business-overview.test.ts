@@ -94,7 +94,18 @@ describe("businessStageSummaries", () => {
     expect(summaries.pricing.total).toBeNull();
     expect(summaries.listings.total).toBeNull();
     expect(summaries.orders).toEqual({ total: 0, facts: [] });
-    expect(summaries.reports).toEqual({ total: 0, facts: [{ key: "sold", count: 0 }] });
+    expect(summaries.reports).toEqual({ total: null, facts: [] });
+  });
+
+  it("lists what waits in a stage one fact at a time", () => {
+    const { orders, intake } = businessStageSummaries(busyOverview, NO_COUNTS);
+    expect(orders.facts).toEqual([
+      { key: "toPick", count: 3 },
+      { key: "readyForPickup", count: 1 },
+      { key: "readyToComplete", count: 2 },
+      { key: "toPull", count: 3 },
+    ]);
+    expect(intake.facts[0]).toEqual({ key: "openIntakes", count: 2 });
   });
 });
 

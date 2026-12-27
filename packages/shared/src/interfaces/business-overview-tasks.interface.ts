@@ -46,8 +46,3 @@ export interface BusinessStageSummary {
   total: number | null;
   facts: BusinessStageFact[];
 }
-
-export interface BusinessStageHeadline {
-  count: number;
-  label: BusinessStageFact["key"] | "waiting";
-}

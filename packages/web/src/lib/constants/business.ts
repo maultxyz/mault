@@ -162,6 +162,10 @@ export const BUSINESS_OVERVIEW_PANEL_GRID_CLASS: Readonly<Record<number, string>
   2: "grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
   3: "grid-cols-1 md:grid-cols-2 max-xl:[&>*:first-child]:md:col-span-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]",
 };
+export const BUSINESS_OVERVIEW_FLOW_CLASS =
+  "grid rounded-card border bg-card max-md:divide-y md:divide-x";
+export const BUSINESS_OVERVIEW_FLOW_STAGE_CLASS =
+  "grid h-full grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-3 gap-y-0.5 px-3 py-3 transition-colors group-first/stage:rounded-t-card group-last/stage:rounded-b-card hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:grid-cols-1 md:gap-y-1 md:px-4 md:py-2.5 md:group-first/stage:rounded-l-card md:group-first/stage:rounded-tr-none md:group-last/stage:rounded-r-card md:group-last/stage:rounded-bl-none";
 export const BUSINESS_OVERVIEW_FLOW_GRID_CLASS: Readonly<Record<number, string>> = {
   3: "md:grid-cols-3",
   4: "md:grid-cols-4",
