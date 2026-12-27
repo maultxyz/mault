@@ -1,4 +1,9 @@
 {
+  "search": {
+    "thisPage": "Diese Seite durchsuchen",
+    "resultCount_one": "{{count}} Einstellung gefunden",
+    "resultCount_other": "{{count}} Einstellungen gefunden"
+  },
   "mobileMenu": {
     "searchPlaceholder": "Einstellungen durchsuchen",
     "noResults": "Keine Einstellungen passen zu „{{query}}“"

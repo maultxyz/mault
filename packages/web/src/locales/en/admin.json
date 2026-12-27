@@ -37,7 +37,7 @@
     "cards": "Games and cards",
     "users": "Organizations",
     "plans": "Plans",
-    "discord": "Discord",
+    "discord": "Notifications",
     "sounds": "Sounds",
     "shortLinks": "Short links",
     "appSettings": "App settings",
@@ -1438,6 +1438,10 @@
       "scanSecondAttempt": {
         "name": "Pause on unsure scans",
         "description": "Settings > Scanning switches that stop an automatic sorter before sorting an unidentified card or an unsure match, so the card can be straightened and scanned again, or sorted anyway. Browser stations, Pi hosts and the mobile app."
+      },
+      "settingsSearch": {
+        "name": "Settings search",
+        "description": "A search bar that finds single settings on the page it is on (settings, admin and Sorter setup) and opens the right tab. On the Settings and Admin overviews, and in the settings menu on phones and in the mobile app, it searches every page listed there."
       },
       "settingsRegroup": {
         "name": "Regrouped settings",

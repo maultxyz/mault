@@ -1,0 +1,1 @@
+export const SETTINGS_SEARCH_MAX_RESULTS = 12;

@@ -1,7 +1,6 @@
 import { SaveBarGroup } from "@/components/save-bar-group";
 import { SettingsGroup } from "@/components/settings-group";
-import { SettingsJumpList } from "@/components/settings-jump-list";
-import { SettingsSections } from "@/components/settings-section";
+import { SettingsGroups } from "@/components/settings-groups";
 import { ShopPhotoSection } from "@/features/business/components/shop-photo-section";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { BlockedGuestsSection } from "@/features/guest-moderation/components/blocked-guests-section";
@@ -33,8 +32,7 @@ export default function SettingsPublicPage() {
 
   return (
     <SaveBarGroup>
-      <SettingsSections>
-        <SettingsJumpList items={groups} />
+      <SettingsGroups items={groups}>
         <SettingsGroup id={PUBLIC_PAGE_SETTINGS_GROUP_IDS.profile} heading={t("settingsGroups.profile")}>
           <OrgProfileSettings />
         </SettingsGroup>
@@ -52,7 +50,7 @@ export default function SettingsPublicPage() {
             <BlockedGuestsSection />
           </SettingsGroup>
         )}
-      </SettingsSections>
+      </SettingsGroups>
     </SaveBarGroup>
   );
 }

@@ -80,7 +80,7 @@ export function GamesManager() {
       }
     >
       {!!gamesQuery.data?.length && (
-        <div className="px-4 pt-2.5">
+        <div className="px-4 pt-2.5 md:px-0 md:pt-0">
           <ListSearchInput
             value={search}
             onChange={changeSearch}
@@ -95,7 +95,7 @@ export function GamesManager() {
           </p>
         )}
         {gamesPagination.pageItems.map((game) => (
-          <div key={game.guid} className="flex items-center gap-3 px-4 py-2.5">
+          <div key={game.guid} className="flex items-center gap-3 px-4 py-2.5 md:px-0">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium truncate">{game.name}</p>

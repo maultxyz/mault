@@ -1,4 +1,9 @@
 {
+  "search": {
+    "thisPage": "Search this page",
+    "resultCount_one": "{{count}} setting found",
+    "resultCount_other": "{{count}} settings found"
+  },
   "mobileMenu": {
     "searchPlaceholder": "Search settings",
     "noResults": "No settings match \"{{query}}\""

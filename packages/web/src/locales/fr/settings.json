@@ -1,4 +1,9 @@
 {
+  "search": {
+    "thisPage": "Rechercher sur cette page",
+    "resultCount_one": "{{count}} paramètre trouvé",
+    "resultCount_other": "{{count}} paramètres trouvés"
+  },
   "mobileMenu": {
     "searchPlaceholder": "Rechercher dans les paramètres",
     "noResults": "Aucun paramètre ne correspond à « {{query}} »"

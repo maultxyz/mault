@@ -12,6 +12,13 @@ export const LIBRARY_NAV_ITEMS_PER_GROUP = 2;
 
 export const SIDEBAR_IDLE_ITEM_CLASS =
   "text-sidebar-foreground hover:bg-sidebar-accent dark:hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent";
+export const TAB_CLASS =
+  "relative -mb-px flex h-7 max-md:h-11 min-w-0 max-md:shrink-0 items-center justify-center gap-1.5 border-b-2 border-transparent px-0.5 text-control font-medium whitespace-nowrap transition-colors rounded-t-sm outline-none focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+export const TAB_ACTIVE_CLASS = "text-foreground";
+export const TAB_INACTIVE_CLASS =
+  "text-foreground/70 hover:border-border hover:text-foreground";
+export const TAB_INDICATOR_CLASS =
+  "absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-primary";
 export const PAGE_TITLE_CLASS =
   "font-heading text-lg font-bold tracking-tight text-foreground";
 export const SIDEBAR_SELECTED_ITEM_CLASS =

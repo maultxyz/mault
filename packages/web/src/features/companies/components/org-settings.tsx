@@ -491,7 +491,7 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
             )}
 
             {showsDangerZone && isOwner && (
-              <div className="flex flex-col gap-3 md:gap-2 bg-destructive rounded-lg p-4 text-destructive-foreground">
+              <div className="flex flex-col items-start gap-3 border-t pt-4 md:gap-2">
                 <h3 className="font-heading text-sm font-semibold">
                   {t("orgSettings.dangerZoneHeading")}
                 </h3>
@@ -505,7 +505,7 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   <Button
-                    variant="secondary"
+                    variant="destructive"
                     onClick={() => setDeleteOrgOpen(true)}
                   >
                     {t("orgSettings.deleteOrganization")}

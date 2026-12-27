@@ -2,27 +2,27 @@ import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SettingsSection } from "@/components/settings-section";
-import { ViewTabs } from "@/components/view-tabs";
+import { SettingsHeaderTabs } from "@/components/settings-header-tabs";
+import { useSettingsTab } from "@/hooks/use-settings-tab";
 import { contentReportsQueryOptions } from "@/features/admin/api/content-reports";
 import { ContentReportRow } from "@/features/admin/components/content-report-row";
 import {
   CONTENT_REPORT_SKELETON_LINES,
   CONTENT_REPORT_SKELETON_TRAILING,
 } from "@/lib/constants/skeletons";
-import { CONTENT_REPORT_STATUSES, type ContentReportStatus } from "@magic-vault/shared";
+import { CONTENT_REPORT_STATUSES } from "@magic-vault/shared";
 import { IconFlag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function ContentReportsManager() {
   const { t } = useTranslation("admin");
-  const [status, setStatus] = useState<ContentReportStatus>("open");
+  const [status, setStatus] = useSettingsTab(CONTENT_REPORT_STATUSES);
   const { data: reports, isPending, isError, refetch } = useQuery(contentReportsQueryOptions(status));
 
   return (
     <SettingsSection heading={t("contentReports.heading")} description={t("contentReports.description")}>
-      <ViewTabs
+      <SettingsHeaderTabs
         items={CONTENT_REPORT_STATUSES.map((key) => ({ key, label: t(`contentReports.status.${key}`) }))}
         value={status}
         onChange={setStatus}

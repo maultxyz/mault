@@ -37,7 +37,7 @@
     "cards": "Jeux et cartes",
     "users": "Organisations",
     "plans": "Offres",
-    "discord": "Discord",
+    "discord": "Notifications",
     "sounds": "Sons",
     "shortLinks": "Liens courts",
     "appSettings": "Réglages de l'app",
@@ -1438,6 +1438,10 @@
       "scanSecondAttempt": {
         "name": "Pause sur les scans incertains",
         "description": "Interrupteurs dans Paramètres > Scan qui arrêtent une trieuse automatique avant de trier une carte non identifiée ou une correspondance incertaine, pour pouvoir redresser la carte et la scanner à nouveau, ou la trier quand même. Stations navigateur, hôtes Pi et application mobile."
+      },
+      "settingsSearch": {
+        "name": "Recherche dans les paramètres",
+        "description": "Une barre de recherche qui trouve un réglage précis sur la page où elle se trouve (paramètres, administration et configuration de la trieuse) et ouvre le bon onglet. Dans les vues d'ensemble des paramètres et de l'administration, ainsi que dans le menu des paramètres sur téléphone et dans l'application, elle cherche dans toutes les pages affichées."
       },
       "settingsRegroup": {
         "name": "Paramètres regroupés",

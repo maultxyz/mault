@@ -37,7 +37,7 @@
     "cards": "Spiele und Karten",
     "users": "Organisationen",
     "plans": "Tarife",
-    "discord": "Discord",
+    "discord": "Benachrichtigungen",
     "sounds": "Sounds",
     "shortLinks": "Kurzlinks",
     "appSettings": "App-Einstellungen",
@@ -1438,6 +1438,10 @@
       "scanSecondAttempt": {
         "name": "Bei unsicheren Scans pausieren",
         "description": "Schalter unter Einstellungen > Scannen, die einen automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte oder eines unsicheren Treffers anhalten, damit die Karte gerade gerückt und erneut gescannt oder trotzdem sortiert werden kann. Browser-Stationen, Pi-Hosts und die mobile App."
+      },
+      "settingsSearch": {
+        "name": "Einstellungssuche",
+        "description": "Eine Suchleiste, die einzelne Einstellungen auf der jeweiligen Seite findet (Einstellungen, Verwaltung und Sortierer-Einrichtung) und den richtigen Tab öffnet. In den Übersichten von Einstellungen und Verwaltung sowie im Einstellungsmenü auf dem Handy und in der App durchsucht sie alle dort aufgeführten Seiten."
       },
       "settingsRegroup": {
         "name": "Neu gruppierte Einstellungen",

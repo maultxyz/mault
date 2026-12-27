@@ -628,3 +628,6 @@ export * from "./schemas/games-transfer.schema";
 export * from "./app-settings-form";
 export * from "./constants/app-settings-form.constant";
 export * from "./active-scan-sessions";
+export * from "./settings-search";
+export * from "./constants/settings-search.constant";
+export * from "./interfaces/settings-search.interface";

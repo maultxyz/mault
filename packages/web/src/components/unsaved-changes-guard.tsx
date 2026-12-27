@@ -13,6 +13,7 @@ import type {
   UnsavedChangesGuardProps,
 } from "@/lib/interfaces/save-bar";
 import { SaveBarGroupContext } from "@/lib/save-bar-group";
+import { SettingsTabSlotContext } from "@/lib/settings-section-context";
 import { useContext, useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -44,7 +45,11 @@ export function UnsavedChangesGuardView({
   allowsSearchParamChanges,
 }: UnsavedChangesGuardProps) {
   const { t } = useTranslation("common");
-  const blocker = useUnsavedChangesGuard(isDirty, allowsSearchParamChanges);
+  const keepsDraftsAcrossTabs = useContext(SettingsTabSlotContext) !== undefined;
+  const blocker = useUnsavedChangesGuard(
+    isDirty,
+    allowsSearchParamChanges ?? keepsDraftsAcrossTabs,
+  );
   const open = blocker.state === "blocked";
 
   return (

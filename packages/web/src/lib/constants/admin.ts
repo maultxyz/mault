@@ -19,7 +19,7 @@ import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-dis
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
 import {
   IconStack2,
-  IconBrandDiscord,
+  IconBell,
   IconBug,
   IconCards,
   IconCreditCard,
@@ -100,19 +100,19 @@ export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
 export const ADMIN_SECTION_GROUPS = ["content", "accounts", "messages", "system"] as const;
 
 export const ADMIN_CARDS_GROUP_IDS = {
-  activity: "admin-cards-activity",
-  cardData: "admin-cards-data",
-  automation: "admin-cards-automation",
+  activity: "games",
+  cardData: "card-data",
+  automation: "automation",
 } as const;
 
 export const ADMIN_PLANS_GROUP_IDS = {
-  subscriptions: "admin-plans-subscriptions",
-  contents: "admin-plans-contents",
+  subscriptions: "subscriptions",
+  contents: "features",
 } as const;
 
 export const ADMIN_DISCORD_GROUP_IDS = {
-  server: "admin-discord-server",
-  inApp: "admin-discord-in-app",
+  server: "discord",
+  inApp: "in-app",
 } as const;
 
 export const FEATURE_FLAG_VIEWS: FeatureFlagView[] = ["flags", "removal"];
@@ -166,7 +166,7 @@ export const ADMIN_SECTIONS = [
   },
   {
     path: "discord",
-    icon: IconBrandDiscord,
+    icon: IconBell,
     labelKey: "sections.discord",
     introKey: "sectionIntros.discord",
     group: "messages",

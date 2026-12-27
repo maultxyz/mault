@@ -114,7 +114,7 @@ export function LocalOrgSettings() {
         />
 
         {isOwner && (
-          <div className="flex flex-col gap-3 md:gap-2 bg-destructive rounded-lg p-4 text-destructive-foreground">
+          <div className="flex flex-col items-start gap-3 border-t pt-4 md:gap-2">
             <h3 className="font-heading text-sm font-semibold">
               {t("orgSettings.dangerZoneHeading")}
             </h3>
@@ -122,7 +122,7 @@ export function LocalOrgSettings() {
               {t("orgSettings.deleteWarning", { name: activeOrg.name })}
             </p>
             <Button
-              variant="secondary"
+              variant="destructive"
               onClick={() => setDeleteOrgOpen(true)}
             >
               {t("orgSettings.deleteOrganization")}
