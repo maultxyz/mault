@@ -15,6 +15,7 @@ export function ColumnChart({
   endLabel,
   columnGap = 2,
   labelEachColumn = false,
+  tone = "cards",
 }: ColumnChartProps) {
   const colors = useTheme();
   const [selected, setSelected] = useState<number | null>(null);
@@ -87,7 +88,7 @@ export function ColumnChart({
                     height: Math.max((datum.value / yMax) * plotHeight, 2),
                     borderTopLeftRadius: columnRadius,
                     borderTopRightRadius: columnRadius,
-                    backgroundColor: isSelected ? colors.primaryText : colors.primaryMuted,
+                    backgroundColor: isSelected ? colors.measures[tone].fill : colors.measures[tone].softFill,
                   }}
                 />
               </Pressable>

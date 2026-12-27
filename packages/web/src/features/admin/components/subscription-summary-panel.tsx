@@ -34,6 +34,7 @@ export function SubscriptionSummaryPanel() {
   const subscriberTiles = [
     ...shownTiers.map((tier) => ({
       key: tier.plan,
+      tone: "cards" as const,
       label: t(`plans.planNames.${tier.plan}`),
       value: tier.subscriberCount,
       detail:
@@ -45,6 +46,7 @@ export function SubscriptionSummaryPanel() {
     })),
     {
       key: "total",
+      tone: "cards" as const,
       label: t("subscriptionSummary.total"),
       value: summary?.totalSubscriberCount,
       detail: undefined,
@@ -54,11 +56,13 @@ export function SubscriptionSummaryPanel() {
   const revenueTiles = [
     ...shownTiers.map((tier) => ({
       key: tier.plan,
+      tone: "value" as const,
       label: t(`plans.planNames.${tier.plan}`),
       value: formatRevenue(tier.monthlyRecurringRevenue),
     })),
     {
       key: "total",
+      tone: "value" as const,
       label: t("subscriptionSummary.total"),
       value: formatRevenue(summary?.totalMonthlyRecurringRevenue),
     },

@@ -9,8 +9,8 @@ export interface StoragePlanRow {
   capacity: number | null;
   remainingSlots: number | null;
   fillPercent: number | null;
-  fillingBinNumber: number | null;
-  assignedBinNumber: number | null;
+  fillingBinNumbers: number[];
+  assignedBinNumbers: number[];
   status: StoragePlanLocationStatus;
 }
 
@@ -34,5 +34,5 @@ export interface StorageLocationPresetUse {
   isActive: boolean;
   planPosition: number;
   planLength: number;
-  fillingBinNumber: number | null;
+  fillingBinNumbers: number[];
 }

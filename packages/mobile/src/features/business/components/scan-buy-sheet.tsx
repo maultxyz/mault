@@ -127,9 +127,10 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
         ) : null}
         {bulkJob ? <BulkJobSection job={bulkJob} /> : null}
         <StatGroup heading={isOpenedProduct ? t("business.intake.summary") : t("business.intake.liveOffer")}>
-          <StatTile label={t("business.intake.stats.cards")} {...compactCount(lot.cardCount)} />
+          <StatTile tone="cards" label={t("business.intake.stats.cards")} {...compactCount(lot.cardCount)} />
           {showMoney && lot.marketTotal != null ? (
             <StatTile
+              tone="value"
               label={t("business.intake.stats.market")}
               value={formatCompact(lot.marketTotal)}
               exactValue={format(lot.marketTotal)}
@@ -137,6 +138,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
           ) : null}
           {showMoney && !isOpenedProduct && lot.cashOffer != null ? (
             <StatTile
+              tone="activity"
               label={t("business.intake.stats.cash")}
               value={formatCompact(lot.cashOffer)}
               exactValue={format(lot.cashOffer)}
@@ -144,6 +146,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
           ) : null}
           {showMoney && !isOpenedProduct && lot.creditOffer != null ? (
             <StatTile
+              tone="activity"
               label={t("business.intake.stats.credit")}
               value={formatCompact(lot.creditOffer)}
               exactValue={format(lot.creditOffer)}

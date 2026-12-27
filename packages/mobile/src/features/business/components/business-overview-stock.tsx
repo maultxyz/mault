@@ -56,6 +56,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
           {stockTotals ? (
             <StatTile
               icon="coins"
+              tone="value"
               label={t("business.overview.stock.value")}
               value={formatCompact(stockTotals.totalValue)}
               exactValue={format(stockTotals.totalValue)}
@@ -67,6 +68,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
             <>
               <StatTile
                 icon="storage"
+                tone="activity"
                 label={t("business.overview.margin.costBasis")}
                 value={formatCompact(costedMargin.costBasis)}
                 exactValue={format(costedMargin.costBasis)}
@@ -74,6 +76,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
               />
               <StatTile
                 icon="sparkles"
+                tone="value"
                 label={t("business.overview.margin.unrealizedProfit")}
                 value={formatCompact(costedMargin.unrealizedProfit)}
                 exactValue={format(costedMargin.unrealizedProfit)}
@@ -89,6 +92,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
             <>
               <StatTile
                 icon="collections"
+                tone="cards"
                 label={t("business.overview.stock.inStock")}
                 {...compactCount(workflow.stockCardCount)}
                 secondaryHint={
@@ -97,12 +101,14 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
               />
               <StatTile
                 icon="clock"
+                tone={workflow.agingCardCount > 0 ? "attention" : undefined}
                 label={t("business.overview.stock.aging")}
                 {...compactCount(workflow.agingCardCount)}
                 secondaryHint={t("business.overview.stock.agingDetail", { days: BUSINESS_AGING_STOCK_DAYS })}
               />
               <StatTile
                 icon="download"
+                tone="activity"
                 label={t("business.overview.stock.bought", { days: BUSINESS_OVERVIEW_SALES_DAYS })}
                 {...compactCount(workflow.bought.cardCount)}
                 onPress={onOpenIntakes}
@@ -120,6 +126,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
           {listingReadiness ? (
             <StatTile
               icon="flag"
+              tone="cards"
               label={t("business.overview.tiles.readyToList")}
               {...compactCount(listingReadiness.readyCardCount)}
               hint={t("business.overview.tiles.notReadyToList", { count: listingReadiness.notReadyCardCount })}
@@ -133,6 +140,7 @@ export function BusinessOverviewStock({ overview, canViewCosts, onOpenIntakes }:
           <SectionHeader title={t("business.overview.stock.chartTitle")} />
           <Surface>
             <AreaChart
+              tone="value"
               accessibilityLabel={t("business.overview.stock.chartTitle")}
               data={valueHistory.map((point) => ({
                 key: point.day,

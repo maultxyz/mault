@@ -30,7 +30,7 @@ import {
 import type { ListingsOverviewProps } from "@/lib/interfaces/listings";
 import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS } from "@magic-vault/shared";
-import { IconBuildingStore, IconTag } from "@tabler/icons-react";
+import { IconArchive, IconBuildingStore, IconCards, IconChecks, IconTag, IconUpload } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -84,6 +84,8 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
   const figures: StatGroupTile[] = [
     {
       key: "notReady",
+      icon: IconCards,
+      tone: "cards" as const,
       label: t("listings.columns.notReady"),
       value: notReadyCardCount,
       detail: t("listings.figures.notReady"),
@@ -94,6 +96,8 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
     },
     {
       key: "ready",
+      icon: IconChecks,
+      tone: "cards" as const,
       label: t("listings.columns.ready"),
       value: readyCardCount,
       detail: t("listings.figures.ready"),
@@ -104,6 +108,8 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
     },
     {
       key: "listed",
+      icon: IconBuildingStore,
+      tone: "value" as const,
       label: t("listings.columns.listed"),
       value: listedCardCount,
       detail: t("listings.figures.listed", {
@@ -116,6 +122,8 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
       ? [
           {
             key: "pricesToSend",
+            icon: IconUpload,
+            tone: (priceUpdates.data?.totalUpdateCount ?? 0) > 0 ? ("attention" as const) : undefined,
             label: t("listings.columns.pricesToSend"),
             value: priceUpdates.data?.totalUpdateCount ?? null,
             detail: t("listings.figures.pricesToSend"),
@@ -127,6 +135,8 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
       ? [
           {
             key: "takeDown",
+            icon: IconArchive,
+            tone: takeDownCardCount > 0 ? ("attention" as const) : undefined,
             label: t("listings.columns.takeDown"),
             value: statuses ? takeDownCardCount : null,
             detail: t("listings.figures.takeDown"),

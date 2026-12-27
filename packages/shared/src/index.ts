@@ -14,6 +14,7 @@ export * from "./interfaces/collections.interface";
 export * from "./interfaces/org-overview.interface";
 export * from "./interfaces/widget-summary.interface";
 export * from "./interfaces/stats.interface";
+export * from "./interfaces/measure-tone.interface";
 export * from "./interfaces/firmware.interface";
 export * from "./interfaces/games.interface";
 export * from "./interfaces/scan-settings.interface";

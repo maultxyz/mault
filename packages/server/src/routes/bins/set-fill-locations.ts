@@ -9,7 +9,7 @@ import { UUID_PATTERN } from "../../lib/constants/validation";
 import { isValidBinNumber } from "../../lib/bin-set-limits";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
-import { reclaimFillLocations } from "../../lib/storage-fill-claims";
+import { assignedBinNumbers, reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { loadSets } from "./shared";
 
@@ -37,7 +37,9 @@ export const setFillLocationsRoute = new Hono<AppEnv>().put(
       binNumbersByLocationGuid !== undefined &&
       (typeof binNumbersByLocationGuid !== "object" ||
         binNumbersByLocationGuid === null ||
-        !Object.values(binNumbersByLocationGuid).every(isValidBinNumber))
+        !Object.values(binNumbersByLocationGuid).every(
+          (binNumbers) => Array.isArray(binNumbers) && binNumbers.every(isValidBinNumber),
+        ))
     ) {
       return c.json({ success: false, message: "Invalid bins." }, 400);
     }
@@ -82,15 +84,15 @@ export const setFillLocationsRoute = new Hono<AppEnv>().put(
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
       const requestedBinNumbers = new Map(
-        assignsBins ? Object.entries(binNumbersByLocationGuid as Record<string, number>) : [],
+        assignsBins ? Object.entries(binNumbersByLocationGuid as Record<string, number[]>) : [],
       );
       const fillStorageLocationBins = Object.fromEntries(
         requestedGuids.flatMap((locationGuid) => {
           const locationId = idsByGuid.get(locationGuid)!;
-          const binNumber = assignsBins
-            ? requestedBinNumbers.get(locationGuid)
-            : target.fillStorageLocationBins[locationId];
-          return binNumber == null ? [] : [[locationId, binNumber]];
+          const binNumbers = assignsBins
+            ? [...new Set(requestedBinNumbers.get(locationGuid) ?? [])]
+            : assignedBinNumbers(target.fillStorageLocationBins, locationId);
+          return binNumbers.length === 0 ? [] : [[locationId, binNumbers]];
         }),
       );
       await tx

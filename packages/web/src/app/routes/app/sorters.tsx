@@ -1,3 +1,4 @@
+import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { usePiHostState } from "@/hooks/use-pi-host";
 import { PageHeader } from "@/components/page-header";
 import { StatGroup } from "@/components/stat-group";
@@ -16,13 +17,7 @@ import { ConnectSorterMenuOptions } from "@/features/scanner/components/connect-
 import { StationOverviewGrid } from "@/features/scanner/components/station-overview-grid";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
-import {
-  IconCheckbox,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconPlus,
-  IconSearch,
-} from "@tabler/icons-react";
+import { IconAlertTriangle, IconCards, IconCheckbox, IconCpu, IconPlayerPause, IconPlayerPlay, IconPlugConnected, IconPlugConnectedX, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -59,29 +54,38 @@ export default function SortersPage() {
     resumableKeys.has(key),
   );
 
-  const stats = [
+  const stats: StatGroupTile[] = [
     {
       key: "sorters",
+      icon: IconCpu,
+      tone: "cards",
       label: t("stations.overview.stats.sorters"),
       value: totalCount,
     },
     {
       key: "connected",
+      icon: IconPlugConnected,
+      tone: "cards",
       label: t("stations.overview.stats.connected"),
       value: connectedSorters.length + connectedLinkedPiCount,
     },
     {
       key: "sorting",
+      icon: IconCards,
+      tone: sortingCount > 0 ? "activity" : undefined,
       label: t("stations.overview.stats.sorting"),
       value: sortingCount,
     },
     {
       key: "attention",
+      icon: IconAlertTriangle,
+      tone: attentionCount > 0 ? "attention" : undefined,
       label: t("stations.overview.stats.attention"),
       value: attentionCount,
     },
     {
       key: "offline",
+      icon: IconPlugConnectedX,
       label: t("stations.overview.stats.offline"),
       value: offlineDevices.length + offlineLinkedPiCount,
     },

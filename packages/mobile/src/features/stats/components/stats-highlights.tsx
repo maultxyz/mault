@@ -25,14 +25,14 @@ export function StatsHighlights({ insights, heading }: StatsHighlightsProps) {
             padding: SPACING.lg,
             borderRadius: SURFACE_RADIUS,
             borderCurve: "continuous",
-            backgroundColor: colors.card,
+            backgroundColor: colors.measures[insight.tone].tint,
             borderWidth: 1,
             borderColor: colors.border,
           } as const;
           const content = (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <IconBadge name={insight.icon} tone="primary" />
+                <IconBadge name={insight.icon} tone={insight.tone} />
                 {onPress ? <Icon name="chevron" size={18} color={colors.foregroundSecondary} /> : null}
               </View>
               <View style={{ flex: 1, justifyContent: "flex-end", gap: 2 }}>

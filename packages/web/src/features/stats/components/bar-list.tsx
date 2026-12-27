@@ -1,7 +1,7 @@
 import { Progress } from "@/components/ui/progress";
 import type { BarListProps, BarListRowProps } from "@/lib/interfaces/stats";
 
-function BarListRow({ item, max }: BarListRowProps) {
+function BarListRow({ item, max, tone = "cards" }: BarListRowProps) {
   const content = (
     <>
       <div className="flex items-baseline justify-between gap-3">
@@ -24,7 +24,7 @@ function BarListRow({ item, max }: BarListRowProps) {
           )}
         </span>
       </div>
-      <Progress decorative value={item.value} max={max} />
+      <Progress decorative tone={tone} value={item.value} max={max} />
     </>
   );
 
@@ -44,7 +44,7 @@ function BarListRow({ item, max }: BarListRowProps) {
   return <li className="flex flex-col gap-1.5 py-1.5">{content}</li>;
 }
 
-export function BarList({ items, emptyLabel }: BarListProps) {
+export function BarList({ items, emptyLabel, tone }: BarListProps) {
   const max = Math.max(...items.map((item) => item.value), 0);
 
   if (items.length === 0) {
@@ -56,7 +56,7 @@ export function BarList({ items, emptyLabel }: BarListProps) {
   return (
     <ul className="flex flex-col gap-1">
       {items.map((item) => (
-        <BarListRow key={item.key} item={item} max={max} />
+        <BarListRow key={item.key} item={item} max={max} tone={tone} />
       ))}
     </ul>
   );

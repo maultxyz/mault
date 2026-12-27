@@ -59,7 +59,17 @@ import {
   SALES_REPORT_FROM_PARAM,
   SALES_REPORT_TO_PARAM,
 } from "@magic-vault/shared";
-import { IconDownload, IconLoader2, IconLock, IconReceipt, IconReportMoney } from "@tabler/icons-react";
+import {
+  IconCards,
+  IconCoins,
+  IconDownload,
+  IconLoader2,
+  IconLock,
+  IconPercentage,
+  IconReceipt,
+  IconReportMoney,
+  IconTrendingUp,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -110,9 +120,17 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
         heading={t("sales.totals")}
         dataTour="sales-totals"
         tiles={[
-          { key: "count", label: t("overview.tiles.soldCards"), value: totals.saleCount },
+          {
+            key: "count",
+            icon: IconCards,
+            tone: "cards" as const,
+            label: t("overview.tiles.soldCards"),
+            value: totals.saleCount,
+          },
           {
             key: "revenue",
+            icon: IconCoins,
+            tone: "value" as const,
             label: t("overview.tiles.revenue"),
             value: <CompactPrice value={totals.revenue} />,
           },
@@ -120,16 +138,22 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
             ? [
                 {
                   key: "cost",
+                  icon: IconReceipt,
+                  tone: "activity" as const,
                   label: t("sales.costOfSold"),
                   value: totals.cost == null ? null : <CompactPrice value={totals.cost} />,
                 },
                 {
                   key: "profit",
+                  icon: IconTrendingUp,
+                  tone: "value" as const,
                   label: t("sales.profit"),
                   value: totals.profit == null ? null : <CompactPrice value={totals.profit} />,
                 },
                 {
                   key: "margin",
+                  icon: IconPercentage,
+                  tone: "value" as const,
                   label: t("sales.margin"),
                   value:
                     totals.marginPercent == null

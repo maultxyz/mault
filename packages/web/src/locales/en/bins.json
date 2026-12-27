@@ -560,7 +560,6 @@
       "actions": "Actions"
     },
     "status": {
-      "filling": "Bin {{number}}",
       "full": "Full",
       "waiting": "Waiting"
     },
@@ -596,12 +595,15 @@
       "submit_other": "Add {{count}} locations"
     },
     "assign": {
-      "description": "Each bin fills the locations assigned to it first, in this order, then the next one open to any bin. A bin pauses as full when its location is full, and emptying it stores the cards there.",
-      "column": "For bin",
-      "label": "Bin for {{name}}",
+      "description": "Each bin fills the locations assigned to it first, in this order, then the next one open to any bin. Bins assigned to the same location fill it together. A bin pauses as full when its location is full, and emptying it stores the cards there.",
+      "column": "For bins",
+      "label": "Bins for {{name}}",
       "anyBin": "Any bin",
-      "unusedBin": "This bin doesn't fill storage now",
-      "addFor": "Use them for"
+      "addFor": "Use them for",
+      "bins_one": "Bin {{numbers}}",
+      "bins_other": "Bins {{numbers}}",
+      "unusedBins_one": "Bin {{numbers}} doesn't fill storage now",
+      "unusedBins_other": "Bins {{numbers}} don't fill storage now"
     }
   },
   "deprecatedRuleField": {

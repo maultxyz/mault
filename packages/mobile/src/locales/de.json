@@ -2510,8 +2510,9 @@
       "batch": "Stapel {{size}}",
       "status": {
         "full": "Voll",
-        "filling": "Füllt Fach {{number}}",
-        "waiting": "Wartet"
+        "waiting": "Wartet",
+        "filling_one": "Füllt Fach {{numbers}}",
+        "filling_other": "Füllt Fächer {{numbers}}"
       },
       "rowHint": "Wählt den Ort aus, um ihn zu verschieben, zu bearbeiten oder zu entfernen",
       "actions": "Ortsaktionen",
@@ -2532,12 +2533,16 @@
       "claim_one": "{{name}} · {{count}} frei",
       "claim_other": "{{name}} · {{count}} frei",
       "assign": {
-        "description": "Jedes Fach füllt zuerst die ihm zugewiesenen Lagerorte in dieser Reihenfolge, danach den nächsten, der für alle Fächer offen ist. Ist der Lagerort voll, hält das Fach als voll an, und beim Leeren werden die Karten dort eingelagert.",
-        "label": "Fach für {{name}}",
+        "description": "Jedes Fach füllt zuerst die ihm zugewiesenen Lagerorte in dieser Reihenfolge, danach den nächsten, der für alle Fächer offen ist. Fächer mit demselben Lagerort füllen ihn gemeinsam. Ist der Lagerort voll, hält das Fach als voll an, und beim Leeren werden die Karten dort eingelagert.",
+        "label": "Fächer für {{name}}",
         "anyBin": "Jedes Fach",
-        "unusedBin": "Dieses Fach füllt gerade kein Lager",
         "addFor": "Verwenden für",
-        "forBin": "nur für Fach {{number}}"
+        "bins_one": "Fach {{numbers}}",
+        "bins_other": "Fächer {{numbers}}",
+        "unusedBins_one": "Fach {{numbers}} füllt gerade kein Lager",
+        "unusedBins_other": "Fächer {{numbers}} füllen gerade kein Lager",
+        "forBins_one": "nur für Fach {{numbers}}",
+        "forBins_other": "nur für Fächer {{numbers}}"
       }
     },
     "builder": {
@@ -3520,8 +3525,9 @@
       "title": "Von Sortierregeln verwendet",
       "empty": "In keinem Lagerplan",
       "position": "Position {{position}} von {{total}}",
-      "filling": "Füllt Fach {{bin}}",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "filling_one": "Fach {{bins}} füllt diesen Ort",
+      "filling_other": "Fächer {{bins}} füllen diesen Ort"
     },
     "inPlans_one": "In {{count}} Plan",
     "inPlans_other": "In {{count}} Plänen",

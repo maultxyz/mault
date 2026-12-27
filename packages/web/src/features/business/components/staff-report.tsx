@@ -45,7 +45,15 @@ import {
   STATS_RANGES,
   type ActivityAction,
 } from "@magic-vault/shared";
-import { IconHistory, IconLock, IconUsers } from "@tabler/icons-react";
+import {
+  IconHistory,
+  IconListCheck,
+  IconLock,
+  IconPencil,
+  IconScan,
+  IconTargetArrow,
+  IconUsers,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -125,19 +133,31 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
           <ReportFigures
             heading={t("reports.staff.throughput")}
             tiles={[
-              { key: "scans", label: t("table.scans"), value: scanCount },
+              {
+                key: "scans",
+                icon: IconScan,
+                tone: "activity",
+                label: t("table.scans"),
+                value: scanCount,
+              },
               {
                 key: "matched",
+                icon: IconTargetArrow,
+                tone: "cards",
                 label: t("table.matchRate"),
                 value: formatPercent(scanCount ? matchedCount / scanCount : null),
               },
               {
                 key: "corrected",
+                icon: IconPencil,
+                tone: "special",
                 label: t("table.corrected"),
                 value: rows.reduce((total, row) => total + row.corrected, 0),
               },
               {
                 key: "actions",
+                icon: IconListCheck,
+                tone: "cards",
                 label: t("table.actions"),
                 value: rows.reduce((total, row) => total + row.actions, 0),
               },

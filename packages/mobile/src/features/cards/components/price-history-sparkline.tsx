@@ -57,8 +57,8 @@ export function PriceHistorySparkline({
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.primaryText} stopOpacity={0.22} />
-            <Stop offset="1" stopColor={colors.primaryText} stopOpacity={0} />
+            <Stop offset="0" stopColor={colors.measures.value.fill} stopOpacity={0.22} />
+            <Stop offset="1" stopColor={colors.measures.value.fill} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         {paths ? (
@@ -67,7 +67,7 @@ export function PriceHistorySparkline({
             <Path
               d={paths.line}
               fill="none"
-              stroke={colors.primaryText}
+              stroke={colors.measures.value.fill}
               strokeWidth={strokeWidth}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -79,7 +79,7 @@ export function PriceHistorySparkline({
             cx={selectedPoint.x}
             cy={selectedPoint.y}
             r={dotRadius}
-            fill={colors.primaryText}
+            fill={colors.measures.value.fill}
             stroke={colors.card}
             strokeWidth={1.5}
           />

@@ -182,10 +182,10 @@ export function StoragePlanPanel() {
                       <TableCell>
                         <StoragePlanBinSelect
                           label={t("storagePlan.assign.label", { name: row.location.name })}
-                          binNumber={row.assignedBinNumber}
+                          assignedBinNumbers={row.assignedBinNumbers}
                           binNumbers={binNumbers}
                           disabled={plan.disabled || plan.isLocked}
-                          onChange={(binNumber) => plan.assign(row.location.guid, binNumber)}
+                          onChange={(assigned) => plan.assign(row.location.guid, assigned)}
                         />
                       </TableCell>
                     )}

@@ -1,3 +1,4 @@
+import { IconBadge } from "@/components/icon-badge";
 import { BUSINESS_OVERVIEW_ROW_CLASS } from "@/lib/constants/business";
 import type { BusinessOverviewRowProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,9 @@ export function BusinessOverviewRow({
   return (
     <li>
       <Link to={to} className={BUSINESS_OVERVIEW_ROW_CLASS}>
-        <RowIcon aria-hidden className="size-4 shrink-0 text-foreground/70" />
+        <IconBadge aria-hidden size="compact" tone="cards" className="md:size-6">
+          <RowIcon className="size-4 md:size-3.5" />
+        </IconBadge>
         <span
           className={cn("flex min-w-0 flex-1", stacksMeta ? "flex-col" : "items-center gap-3")}
         >

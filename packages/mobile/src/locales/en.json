@@ -2510,8 +2510,9 @@
       "batch": "batch {{size}}",
       "status": {
         "full": "Full",
-        "filling": "Filling bin {{number}}",
-        "waiting": "Waiting"
+        "waiting": "Waiting",
+        "filling_one": "Filling bin {{numbers}}",
+        "filling_other": "Filling bins {{numbers}}"
       },
       "rowHint": "Selects the location to move, edit or remove it",
       "actions": "Location actions",
@@ -2532,12 +2533,16 @@
       "claim_one": "{{name}} · {{count}} left",
       "claim_other": "{{name}} · {{count}} left",
       "assign": {
-        "description": "Each bin fills the locations assigned to it first, in this order, then the next one open to any bin. A bin pauses as full when its location is full, and emptying it stores the cards there.",
-        "label": "Bin for {{name}}",
+        "description": "Each bin fills the locations assigned to it first, in this order, then the next one open to any bin. Bins assigned to the same location fill it together. A bin pauses as full when its location is full, and emptying it stores the cards there.",
+        "label": "Bins for {{name}}",
         "anyBin": "Any bin",
-        "unusedBin": "This bin doesn't fill storage now",
         "addFor": "Use them for",
-        "forBin": "for bin {{number}} only"
+        "bins_one": "Bin {{numbers}}",
+        "bins_other": "Bins {{numbers}}",
+        "unusedBins_one": "Bin {{numbers}} doesn't fill storage now",
+        "unusedBins_other": "Bins {{numbers}} don't fill storage now",
+        "forBins_one": "for bin {{numbers}} only",
+        "forBins_other": "for bins {{numbers}} only"
       }
     },
     "builder": {
@@ -3520,8 +3525,9 @@
       "title": "Used by sorting rules",
       "empty": "Not in any storage plan",
       "position": "Position {{position}} of {{total}}",
-      "filling": "Filling bin {{bin}}",
-      "active": "Active"
+      "active": "Active",
+      "filling_one": "Filling bin {{bins}}",
+      "filling_other": "Filling bins {{bins}}"
     },
     "inPlans_one": "In {{count}} plan",
     "inPlans_other": "In {{count}} plans",

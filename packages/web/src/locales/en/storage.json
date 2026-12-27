@@ -415,11 +415,12 @@
     "none": "Not in any storage plan",
     "active": "Active",
     "position": "Position {{position}} of {{total}} in the plan",
-    "filling": "Filling bin {{bin}}",
     "rowBadge_one": "In {{count}} plan",
     "rowBadge_other": "In {{count}} plans",
     "deleteWarning_one": "{{locations}} is in the storage plan of {{presets}}. Deleting it removes it from that plan.",
-    "deleteWarning_other": "{{locations}} are in the storage plan of {{presets}}. Deleting them removes them from those plans."
+    "deleteWarning_other": "{{locations}} are in the storage plan of {{presets}}. Deleting them removes them from those plans.",
+    "filling_one": "Filling bin {{bins}}",
+    "filling_other": "Filling bins {{bins}}"
   },
   "privateLocation": {
     "label": "Private location",

@@ -42,6 +42,7 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
       tiles={[
         {
           key: "paid",
+          tone: "activity",
           label:
             lot.sourceType === "customer" && lot.payoutMethod
               ? t(`intake.performance.paidIn.${lot.payoutMethod}`)
@@ -54,6 +55,7 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
         },
         {
           key: "sold",
+          tone: "cards",
           to: toSales,
           label: t("intake.performance.sold"),
           value: t("intake.performance.soldOf", {
@@ -63,18 +65,21 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
         },
         {
           key: "revenue",
+          tone: "value",
           to: toSales,
           label: t("intake.performance.revenue"),
           value: <CompactPrice value={data.revenue} />,
         },
         {
           key: "profit",
+          tone: "value",
           label: t("intake.performance.profit"),
           value: <CompactPrice value={data.profit} />,
           detail: t("intake.performance.profitDetail", { cost: format(data.costOfSold) }),
         },
         {
           key: "paidBack",
+          tone: "value",
           label: t("intake.performance.paidBack"),
           value:
             data.returnPercent == null
@@ -84,6 +89,7 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
         },
         {
           key: "remaining",
+          tone: "cards",
           label: t("intake.performance.remaining"),
           value: data.remainingCount,
           detail: t("intake.performance.remainingDetail", {

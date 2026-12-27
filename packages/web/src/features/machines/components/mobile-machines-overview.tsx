@@ -115,9 +115,9 @@ export function MobileMachinesOverview() {
     })),
   ];
   const stats = [
-    { key: "connected", value: overview.connectedCount },
-    { key: "sorting", value: overview.sortingCount },
-    { key: "attention", value: overview.attentionCount },
+    { key: "connected", tone: "cards" as const, value: overview.connectedCount },
+    { key: "sorting", tone: overview.sortingCount > 0 ? ("activity" as const) : undefined, value: overview.sortingCount },
+    { key: "attention", tone: overview.attentionCount > 0 ? ("attention" as const) : undefined, value: overview.attentionCount },
     { key: "offline", value: overview.offlineCount },
   ].map((stat) => ({ ...stat, label: t(`overview.stats.${stat.key}`) }));
 

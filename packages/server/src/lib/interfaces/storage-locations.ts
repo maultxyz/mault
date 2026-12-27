@@ -90,4 +90,10 @@ export interface FillClaimBin {
   binNumber: number;
   claimedStorageLocationId: number | null;
   canClaim: boolean;
+  cardCount?: number;
+}
+
+export interface BinCardCountRow {
+  bin_number: number;
+  card_count: number;
 }

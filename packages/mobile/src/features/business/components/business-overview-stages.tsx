@@ -63,7 +63,7 @@ export function BusinessOverviewStages({ stages, summaries, onOpenView }: Busine
                     backgroundColor: index > 0 ? colors.border : "transparent",
                   }}
                 />
-                <IconBadge name={BUSINESS_STAGE_ICONS[stage]} tone={headline ? "primary" : "neutral"} />
+                <IconBadge name={BUSINESS_STAGE_ICONS[stage]} tone={headline ? "cards" : "neutral"} />
                 <View
                   style={{
                     flex: 1,

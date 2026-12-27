@@ -20,6 +20,7 @@ import {
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { loadBinEmptiedTimes } from "../../lib/bin-emptying";
 import {
+  assignedBinNumbers,
   loadFillLocations,
   toClaimedStorageLocation,
 } from "../../lib/storage-fill-claims";
@@ -247,7 +248,7 @@ function toBinSet(row: {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationIds: number[];
-  fillStorageLocationBins: Record<string, number>;
+  fillStorageLocationBins: Record<string, number | number[]>;
   description: string;
   createdAt: Date;
   updatedAt: Date;
@@ -297,8 +298,8 @@ function toBinSet(row: {
           fillStorageLocationBins: Object.fromEntries(
             row.fillStorageLocationIds.flatMap((id) => {
               const guid = fillLocations.get(id)?.guid;
-              const binNumber = row.fillStorageLocationBins[id];
-              return guid == null || binNumber == null ? [] : [[guid, binNumber]];
+              const binNumbers = assignedBinNumbers(row.fillStorageLocationBins, id);
+              return guid == null || binNumbers.length === 0 ? [] : [[guid, binNumbers]];
             }),
           ),
         }

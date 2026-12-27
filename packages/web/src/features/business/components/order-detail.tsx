@@ -734,15 +734,16 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
       <ReportFigures
         heading={t("orders.summary")}
         tiles={[
-          { key: "lines", label: t("orders.stats.lines"), value: order.lineCount },
-          { key: "quantity", label: t("orders.stats.quantity"), value: order.quantity },
+          { key: "lines", tone: "cards" as const, label: t("orders.stats.lines"), value: order.lineCount },
+          { key: "quantity", tone: "cards" as const, label: t("orders.stats.quantity"), value: order.quantity },
           isOpen
-            ? { key: "allocated", label: t("orders.stats.allocated"), value: order.allocated }
-            : { key: "picked", label: t("orders.stats.picked"), value: order.picked },
+            ? { key: "allocated", tone: "cards" as const, label: t("orders.stats.allocated"), value: order.allocated }
+            : { key: "picked", tone: "cards" as const, label: t("orders.stats.picked"), value: order.picked },
           ...(showsRevenue
             ? [
                 {
                   key: "revenue",
+                  tone: "value" as const,
                   label: t("orders.stats.revenue"),
                   value: order.revenue == null ? null : <CompactPrice value={order.revenue} />,
                 },

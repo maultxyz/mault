@@ -561,11 +561,11 @@ export interface StoragePlanStatusBadgeProps {
 export interface StoragePlanBinSelectProps {
   id?: string;
   label?: string;
-  binNumber: number | null;
+  assignedBinNumbers: number[];
   binNumbers: number[];
   disabled?: boolean;
   className?: string;
-  onChange: (binNumber: number | null) => void;
+  onChange: (binNumbers: number[]) => void;
 }
 
 export interface StoragePlanFillProps {
@@ -600,7 +600,7 @@ export interface AddStorageLocationsDialogProps {
   onOpenChange: (open: boolean) => void;
   locations: StorageLocation[];
   binNumbers: number[] | null;
-  onAdd: (locationGuids: string[], binNumber: number | null) => void;
+  onAdd: (locationGuids: string[], assignedBinNumbers: number[]) => void;
 }
 
 export type BinDrafts = Record<number, BinConfigFormValues>;

@@ -56,7 +56,7 @@ export function ScanCalendarHeatmap({ days }: ScanCalendarHeatmapProps) {
   ]
     .filter(Boolean)
     .join(" ");
-  const cellColorOf = (level: number) => (level === 0 ? colors.tonal : colors.primaryText);
+  const cellColorOf = (level: number) => (level === 0 ? colors.tonal : colors.measures.activity.fill);
   const cellStyle = (level: number, size = cellSize) => ({
     width: size,
     height: size,

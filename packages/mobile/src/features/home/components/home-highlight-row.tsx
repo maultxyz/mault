@@ -8,6 +8,8 @@ import type { HomeHighlightRowProps } from "@/lib/interfaces/home";
 
 export function HomeHighlightRow({ icon, tone, title, description, actionLabel, onPress }: HomeHighlightRowProps) {
   const colors = useTheme();
+  const rowColor =
+    tone === "neutral" ? colors.card : tone === "success" ? colors.successMuted : colors.measures[tone].tint;
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,7 +23,7 @@ export function HomeHighlightRow({ icon, tone, title, description, actionLabel, 
         padding: SPACING.lg,
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
-        backgroundColor: colors.card,
+        backgroundColor: rowColor,
         borderWidth: 1,
         borderColor: colors.border,
         transform: [{ scale: pressed ? 0.98 : 1 }],

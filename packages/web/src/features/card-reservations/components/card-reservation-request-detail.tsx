@@ -86,11 +86,13 @@ export function CardReservationRequestDetail({
             ? [
                 {
                   key: "ready",
+                  tone: "cards",
                   label: t("reservations.stages.readyForPickup"),
                   value: group.readyForPickupCount,
                 },
                 {
                   key: "pull",
+                  tone: group.toPullCount > 0 ? "attention" : undefined,
                   label: t(
                     group.toPullCount === 0 && group.beingPickedCount > 0
                       ? "reservations.stages.beingPicked"
@@ -98,9 +100,10 @@ export function CardReservationRequestDetail({
                   ),
                   value: group.toPullCount + group.beingPickedCount,
                 },
-                { key: "waiting", label: t("reservations.stages.waiting"), value: group.waitingCount },
+                { key: "waiting", tone: "activity", label: t("reservations.stages.waiting"), value: group.waitingCount },
                 {
                   key: "total",
+                  tone: "value",
                   label: t("reservations.figures.heldTotal"),
                   value:
                     group.heldCount > 0 && priceSource
@@ -112,8 +115,8 @@ export function CardReservationRequestDetail({
                 },
               ]
             : [
-                { key: "cards", label: t("orders.stats.quantity"), value: group.reservations.length },
-                { key: "collected", label: t("reservations.stages.collected"), value: collectedCount },
+                { key: "cards", tone: "cards", label: t("orders.stats.quantity"), value: group.reservations.length },
+                { key: "collected", tone: "cards", label: t("reservations.stages.collected"), value: collectedCount },
               ]
         }
       />

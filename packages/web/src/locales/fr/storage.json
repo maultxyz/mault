@@ -415,11 +415,12 @@
     "none": "Dans aucun plan de stockage",
     "active": "Actif",
     "position": "Position {{position}} sur {{total}} dans le plan",
-    "filling": "Le bac {{bin}} remplit cet emplacement",
     "rowBadge_one": "Dans {{count}} plan",
     "rowBadge_other": "Dans {{count}} plans",
     "deleteWarning_one": "{{locations}} fait partie du plan de stockage de {{presets}}. Le supprimer le retire de ce plan.",
-    "deleteWarning_other": "{{locations}} font partie du plan de stockage de {{presets}}. Les supprimer les retire de ces plans."
+    "deleteWarning_other": "{{locations}} font partie du plan de stockage de {{presets}}. Les supprimer les retire de ces plans.",
+    "filling_one": "Le bac {{bins}} remplit cet emplacement",
+    "filling_other": "Les bacs {{bins}} remplissent cet emplacement"
   },
   "privateLocation": {
     "label": "Emplacement privé",

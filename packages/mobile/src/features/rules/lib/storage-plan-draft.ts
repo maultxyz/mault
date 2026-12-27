@@ -35,9 +35,9 @@ export function setStoragePlanDraftLocations(locationGuids: string[]): void {
   update({ ...draft, locationGuids: locationGuids.slice(0, PRESET_FILL_STORAGE_LOCATIONS_MAX) });
 }
 
-export function assignStoragePlanDraftLocations(locationGuids: string[], binNumber: number | null): void {
+export function assignStoragePlanDraftLocations(locationGuids: string[], binNumbers: number[]): void {
   if (!draft.isOpen) return;
-  update({ ...draft, binAssignments: assignStoragePlanLocations(draft.binAssignments, locationGuids, binNumber) });
+  update({ ...draft, binAssignments: assignStoragePlanLocations(draft.binAssignments, locationGuids, binNumbers) });
 }
 
 export function appendToStoragePlanDraft(locationGuids: string[]): void {

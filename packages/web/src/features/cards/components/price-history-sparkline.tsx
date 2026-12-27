@@ -63,7 +63,7 @@ export function PriceHistorySparkline({
       className="relative flex-1 touch-pan-y rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       style={{ minWidth, height }}
     >
-      <svg aria-hidden width={width} height={height} className="absolute inset-0 overflow-visible text-primary">
+      <svg aria-hidden width={width} height={height} className="absolute inset-0 overflow-visible text-measure-value">
         <defs>
           <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="currentColor" stopOpacity={0.22} />

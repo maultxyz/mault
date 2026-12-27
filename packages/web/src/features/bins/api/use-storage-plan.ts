@@ -40,11 +40,11 @@ export function useStoragePlan() {
     stageMode({
       fillStorageLocationGuids: next.slice(0, PRESET_FILL_STORAGE_LOCATIONS_MAX),
     });
-  const add = (guids: string[], binNumber: number | null = null) => {
+  const add = (guids: string[], binNumbers: number[] = []) => {
     const addedGuids = guids.filter((guid) => !locationGuids.includes(guid));
     stageMode({
       fillStorageLocationGuids: [...locationGuids, ...addedGuids].slice(0, PRESET_FILL_STORAGE_LOCATIONS_MAX),
-      fillStorageLocationBins: assignStoragePlanLocations(binAssignments, addedGuids, binNumber),
+      fillStorageLocationBins: assignStoragePlanLocations(binAssignments, addedGuids, binNumbers),
     });
   };
   const refreshClaims = () =>
@@ -64,8 +64,8 @@ export function useStoragePlan() {
     isLoading,
     disabled: isPresetMutating || isSavingMode,
     add,
-    assign: (guid: string, binNumber: number | null) =>
-      stageMode({ fillStorageLocationBins: assignStoragePlanLocations(binAssignments, [guid], binNumber) }),
+    assign: (guid: string, binNumbers: number[]) =>
+      stageMode({ fillStorageLocationBins: assignStoragePlanLocations(binAssignments, [guid], binNumbers) }),
     move: (guid: string, offset: number) => {
       const listedGuids = rows.map((row) => row.location.guid);
       setLocationGuids(

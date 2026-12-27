@@ -1,3 +1,4 @@
+import { MEASURE_FILL_CLASS, MEASURE_SOFT_FILL_CLASS } from "@/lib/constants/ui";
 import type { ColumnChartProps } from "@/lib/interfaces/stats";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -9,6 +10,7 @@ export function ColumnChart({
   ariaLabel,
   endLabel,
   labelEachColumn = false,
+  tone = "cards",
 }: ColumnChartProps) {
   const [selected, setSelected] = useState<number | null>(null);
   if (data.length === 0) return null;
@@ -62,9 +64,7 @@ export function ColumnChart({
             <span
               className={cn(
                 "min-h-0.5 w-full rounded-t-sm transition-colors motion-reduce:transition-none",
-                i === index
-                  ? "bg-primary dark:bg-sidebar-primary"
-                  : "bg-primary/15 dark:bg-primary/25",
+                i === index ? MEASURE_FILL_CLASS[tone] : MEASURE_SOFT_FILL_CLASS[tone],
               )}
               style={{ height: `${(datum.value / max) * (formatColumnValue ? 82 : 100)}%` }}
             />

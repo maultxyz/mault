@@ -515,7 +515,7 @@ export const binSets = pgTable(
       .notNull()
       .default(sql`'{}'::integer[]`),
     fillStorageLocationBins: jsonb("fill_storage_location_bins")
-      .$type<Record<string, number>>()
+      .$type<Record<string, number | number[]>>()
       .notNull()
       .default({}),
     orgId: text("org_id").notNull(),

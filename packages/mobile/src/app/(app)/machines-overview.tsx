@@ -35,10 +35,10 @@ export default function MachinesOverviewScreen() {
   const connectedCount = onlineEntries.length + otherConnectedDevices.length;
   const offlineCount = offlineEntries.length + offlineDevices.length;
   const stats = [
-    { key: "connected", value: overview.connectedCount },
-    { key: "sorting", value: overview.sortingCount },
-    { key: "attention", value: overview.attentionCount },
-    { key: "offline", value: overview.offlineCount },
+    { key: "connected", tone: "cards" as const, value: overview.connectedCount },
+    { key: "sorting", tone: overview.sortingCount > 0 ? ("activity" as const) : undefined, value: overview.sortingCount },
+    { key: "attention", tone: overview.attentionCount > 0 ? ("attention" as const) : undefined, value: overview.attentionCount },
+    { key: "offline", tone: undefined, value: overview.offlineCount },
   ];
 
   const deviceDetails = (deviceGuid: string | null) => {
@@ -79,7 +79,7 @@ export default function MachinesOverviewScreen() {
           <StatGroup>
             {stats.map((stat) => (
               <View key={stat.key} style={{ width: MACHINES_STAT_TILE_WIDTH, paddingHorizontal: SPACING.xs }}>
-                <StatTile label={t(`machines.overview.stats.${stat.key}`)} value={String(stat.value)} />
+                <StatTile tone={stat.tone} label={t(`machines.overview.stats.${stat.key}`)} value={String(stat.value)} />
               </View>
             ))}
           </StatGroup>

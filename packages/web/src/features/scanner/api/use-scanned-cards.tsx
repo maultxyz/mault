@@ -327,13 +327,19 @@ export function ScannedCardsProvider({
     }
     return count;
   }, []);
-  const isBinFullLocally = useCallback(
+  const binCapacityLocally = useCallback(
     (binNumber: number) => {
       const level = binFillLevelsRef.current.find(
         (l) => l.binNumber === binNumber,
       );
-      if (!level?.capacity) return false;
-      return level.count + countPendingCards(binNumber) >= level.capacity;
+      const capacity = level?.capacity ?? null;
+      const shared = level?.sharedStorage;
+      if (capacity == null || shared?.room == null) return capacity;
+      const pendingInOtherBins = shared.binNumbers.reduce(
+        (sum, other) => sum + countPendingCards(other),
+        0,
+      );
+      return Math.min(capacity, shared.room - pendingInOtherBins);
     },
     [countPendingCards],
   );
@@ -348,13 +354,16 @@ export function ScannedCardsProvider({
   );
   const binRoomLocally = useCallback(
     (binNumber: number) => {
-      const level = binFillLevelsRef.current.find(
-        (l) => l.binNumber === binNumber,
-      );
-      if (!level?.capacity) return Number.POSITIVE_INFINITY;
-      return level.capacity - countCardsLocally(binNumber);
+      const capacity = binCapacityLocally(binNumber);
+      return capacity == null
+        ? Number.POSITIVE_INFINITY
+        : capacity - countCardsLocally(binNumber);
     },
-    [countCardsLocally],
+    [binCapacityLocally, countCardsLocally],
+  );
+  const isBinFullLocally = useCallback(
+    (binNumber: number) => binRoomLocally(binNumber) <= 0,
+    [binRoomLocally],
   );
   const trackPendingBinCard = useCallback(
     (scanId: string, binNumber: number, scannedAt: number, unsaved = false) => {

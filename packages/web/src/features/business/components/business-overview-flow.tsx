@@ -42,7 +42,7 @@ export function BusinessOverviewFlow({ overview, counts }: BusinessOverviewCount
               >
                 <IconBadge
                   size="compact"
-                  tone={headline ? "primary" : "neutral"}
+                  tone={headline ? "cards" : "neutral"}
                   className="[&>svg]:size-4"
                 >
                   <StageIcon aria-hidden />

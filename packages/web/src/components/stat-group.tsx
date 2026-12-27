@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
+  MEASURE_TINT_CLASS,
   STAT_TILE_CLASS,
   STAT_TILE_GRID_CLASS,
   STAT_TILE_LINK_CLASS,
@@ -14,15 +15,17 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
   const TileIcon = tile.icon;
   return (
     <>
-      {TileIcon && (
-        <IconBadge aria-hidden size="compact" className="mb-2 md:hidden">
-          <TileIcon className="size-4" />
-        </IconBadge>
-      )}
-      <p className="flex items-center gap-1.5 text-xs text-foreground/70">
-        {tile.labelAdornment}
-        {tile.label}
-      </p>
+      <div className="flex max-w-full flex-col items-start gap-2 md:flex-row md:items-center md:gap-1.5">
+        {TileIcon && (
+          <IconBadge aria-hidden size="compact" tone={tile.tone ?? "neutral"} className="md:size-5">
+            <TileIcon className="size-4 md:size-3" />
+          </IconBadge>
+        )}
+        <p className="flex min-w-0 items-center gap-1.5 text-xs text-foreground/70">
+          {tile.labelAdornment}
+          {tile.label}
+        </p>
+      </div>
       <div
         className={cn(
           "font-semibold tabular-nums text-foreground",
@@ -80,10 +83,11 @@ export function StatGroup({
         )}
       </div>
       {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
-      <div className={cn(STAT_TILE_GRID_CLASS, gridClassName)}>
-        {tiles.map((tile) =>
-          tile.to ? (
-            <Link key={tile.key} to={tile.to} className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}>
+      <div className={cn(STAT_TILE_GRID_CLASS, "flex-1", gridClassName)}>
+        {tiles.map((tile) => {
+          const tileClassName = cn(STAT_TILE_CLASS, tile.tone && MEASURE_TINT_CLASS[tile.tone]);
+          return tile.to ? (
+            <Link key={tile.key} to={tile.to} className={cn(tileClassName, STAT_TILE_LINK_CLASS)}>
               <StatTileContent tile={tile} prominent={prominent} />
             </Link>
           ) : tile.onClick ? (
@@ -91,17 +95,17 @@ export function StatGroup({
               key={tile.key}
               type="button"
               onClick={tile.onClick}
-              className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}
+              className={cn(tileClassName, STAT_TILE_LINK_CLASS)}
             >
               <StatTileContent tile={tile} prominent={prominent} />
             </button>
           ) : (
-            <div key={tile.key} className={STAT_TILE_CLASS}>
+            <div key={tile.key} className={tileClassName}>
               <StatTileContent tile={tile} prominent={prominent} />
               {tile.action}
             </div>
-          ),
-        )}
+          );
+        })}
       </div>
     </section>
   );

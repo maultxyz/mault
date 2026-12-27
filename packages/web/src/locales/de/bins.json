@@ -560,7 +560,6 @@
       "actions": "Aktionen"
     },
     "status": {
-      "filling": "Fach {{number}}",
       "full": "Voll",
       "waiting": "Wartet"
     },
@@ -596,12 +595,15 @@
       "submit_other": "{{count}} Lagerorte hinzufügen"
     },
     "assign": {
-      "description": "Jedes Fach füllt zuerst die ihm zugewiesenen Lagerorte in dieser Reihenfolge, danach den nächsten, der für alle Fächer offen ist. Ist der Lagerort voll, hält das Fach als voll an, und beim Leeren werden die Karten dort eingelagert.",
-      "column": "Für Fach",
-      "label": "Fach für {{name}}",
+      "description": "Jedes Fach füllt zuerst die ihm zugewiesenen Lagerorte in dieser Reihenfolge, danach den nächsten, der für alle Fächer offen ist. Fächer mit demselben Lagerort füllen ihn gemeinsam. Ist der Lagerort voll, hält das Fach als voll an, und beim Leeren werden die Karten dort eingelagert.",
+      "column": "Für Fächer",
+      "label": "Fächer für {{name}}",
       "anyBin": "Jedes Fach",
-      "unusedBin": "Dieses Fach füllt gerade kein Lager",
-      "addFor": "Verwenden für"
+      "addFor": "Verwenden für",
+      "bins_one": "Fach {{numbers}}",
+      "bins_other": "Fächer {{numbers}}",
+      "unusedBins_one": "Fach {{numbers}} füllt gerade kein Lager",
+      "unusedBins_other": "Fächer {{numbers}} füllen gerade kein Lager"
     }
   },
   "deprecatedRuleField": {

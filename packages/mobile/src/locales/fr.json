@@ -2510,8 +2510,9 @@
       "batch": "lot {{size}}",
       "status": {
         "full": "Plein",
-        "filling": "Rempli par le bac {{number}}",
-        "waiting": "En attente"
+        "waiting": "En attente",
+        "filling_one": "Rempli par le bac {{numbers}}",
+        "filling_other": "Rempli par les bacs {{numbers}}"
       },
       "rowHint": "Sélectionne l'emplacement pour le déplacer, le modifier ou le retirer",
       "actions": "Actions de l'emplacement",
@@ -2532,12 +2533,16 @@
       "claim_one": "{{name}} · {{count}} libre",
       "claim_other": "{{name}} · {{count}} libres",
       "assign": {
-        "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
-        "label": "Bac pour {{name}}",
+        "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Les bacs attribués au même emplacement le remplissent ensemble. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
+        "label": "Bacs pour {{name}}",
         "anyBin": "Tous les bacs",
-        "unusedBin": "Ce bac ne remplit pas de rangement actuellement",
         "addFor": "Les utiliser pour",
-        "forBin": "pour le bac {{number}} seulement"
+        "bins_one": "Bac {{numbers}}",
+        "bins_other": "Bacs {{numbers}}",
+        "unusedBins_one": "Le bac {{numbers}} ne remplit pas de rangement actuellement",
+        "unusedBins_other": "Les bacs {{numbers}} ne remplissent pas de rangement actuellement",
+        "forBins_one": "pour le bac {{numbers}} seulement",
+        "forBins_other": "pour les bacs {{numbers}} seulement"
       }
     },
     "builder": {
@@ -3520,8 +3525,9 @@
       "title": "Utilisé par les règles de tri",
       "empty": "Dans aucun plan de rangement",
       "position": "Position {{position}} sur {{total}}",
-      "filling": "Remplit le bac {{bin}}",
-      "active": "Actif"
+      "active": "Actif",
+      "filling_one": "Le bac {{bins}} remplit cet emplacement",
+      "filling_other": "Les bacs {{bins}} remplissent cet emplacement"
     },
     "inPlans_one": "Dans {{count}} plan",
     "inPlans_other": "Dans {{count}} plans",

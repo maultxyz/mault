@@ -45,6 +45,7 @@ export function SubscriptionSummaryPanel() {
           <StatGroup heading={t("admin.plans.subscriptions.subscribersHeading")}>
             {summary.tiers.map((tier) => (
               <StatTile
+                tone="value"
                 key={tier.plan}
                 label={planName(tier.plan)}
                 {...compactCount(tier.subscriberCount)}
@@ -55,17 +56,19 @@ export function SubscriptionSummaryPanel() {
                 }
               />
             ))}
-            <StatTile label={t("admin.plans.subscriptions.total")} {...compactCount(summary.totalSubscriberCount)} />
+            <StatTile tone="value" label={t("admin.plans.subscriptions.total")} {...compactCount(summary.totalSubscriberCount)} />
           </StatGroup>
           <StatGroup heading={t("admin.plans.subscriptions.revenueHeading")}>
             {summary.tiers.map((tier) => (
               <StatTile
+                tone="value"
                 key={tier.plan}
                 label={planName(tier.plan)}
                 value={formatMonthlyRecurringRevenue(tier.monthlyRecurringRevenue, i18n.language)}
               />
             ))}
             <StatTile
+                tone="value"
               label={t("admin.plans.subscriptions.total")}
               value={formatMonthlyRecurringRevenue(summary.totalMonthlyRecurringRevenue, i18n.language)}
             />

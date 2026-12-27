@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type {
+import type { MeasureTone,
   CardStatsAggregate,
   OrgOverviewCard,
   StatsCollectionRow,
@@ -19,6 +19,7 @@ export interface ColumnChartDatum {
 }
 
 export interface ColumnChartProps {
+  tone?: MeasureTone;
   data: ColumnChartDatum[];
   formatValue: (value: number) => string;
   accessibilityLabel: string;
@@ -29,6 +30,7 @@ export interface ColumnChartProps {
 }
 
 export interface AreaChartProps {
+  tone?: MeasureTone;
   data: ColumnChartDatum[];
   formatValue: (value: number) => string;
   formatAxisValue: (value: number) => string;
@@ -62,6 +64,7 @@ export interface BarListItem {
 }
 
 export interface BarListProps {
+  tone?: MeasureTone;
   items: BarListItem[];
   collapsedCount?: number;
 }
@@ -69,6 +72,7 @@ export interface BarListProps {
 export interface StatsInsight {
   key: string;
   icon: IconName;
+  tone: MeasureTone;
   title: string;
   detail: string;
   onPress?: () => void;

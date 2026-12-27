@@ -560,7 +560,6 @@
       "actions": "Actions"
     },
     "status": {
-      "filling": "Bac {{number}}",
       "full": "Plein",
       "waiting": "En attente"
     },
@@ -596,12 +595,15 @@
       "submit_other": "Ajouter {{count}} emplacements"
     },
     "assign": {
-      "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
-      "column": "Pour le bac",
-      "label": "Bac pour {{name}}",
+      "description": "Chaque bac remplit d'abord les emplacements qui lui sont attribués, dans cet ordre, puis le prochain ouvert à tous les bacs. Les bacs attribués au même emplacement le remplissent ensemble. Un bac se met en pause quand son emplacement est plein, et le vider range les cartes à cet endroit.",
+      "column": "Pour les bacs",
+      "label": "Bacs pour {{name}}",
       "anyBin": "Tous les bacs",
-      "unusedBin": "Ce bac ne remplit pas de rangement actuellement",
-      "addFor": "Les utiliser pour"
+      "addFor": "Les utiliser pour",
+      "bins_one": "Bac {{numbers}}",
+      "bins_other": "Bacs {{numbers}}",
+      "unusedBins_one": "Le bac {{numbers}} ne remplit pas de rangement actuellement",
+      "unusedBins_other": "Les bacs {{numbers}} ne remplissent pas de rangement actuellement"
     }
   },
   "deprecatedRuleField": {

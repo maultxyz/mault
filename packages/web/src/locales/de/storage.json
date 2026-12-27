@@ -415,11 +415,12 @@
     "none": "In keinem Lagerplan",
     "active": "Aktiv",
     "position": "Position {{position}} von {{total}} im Plan",
-    "filling": "Fach {{bin}} füllt diesen Ort",
     "rowBadge_one": "In {{count}} Plan",
     "rowBadge_other": "In {{count}} Plänen",
     "deleteWarning_one": "{{locations}} ist im Lagerplan von {{presets}}. Beim Löschen wird der Ort aus diesem Plan entfernt.",
-    "deleteWarning_other": "{{locations}} sind im Lagerplan von {{presets}}. Beim Löschen werden sie aus diesen Plänen entfernt."
+    "deleteWarning_other": "{{locations}} sind im Lagerplan von {{presets}}. Beim Löschen werden sie aus diesen Plänen entfernt.",
+    "filling_one": "Fach {{bins}} füllt diesen Ort",
+    "filling_other": "Fächer {{bins}} füllen diesen Ort"
   },
   "privateLocation": {
     "label": "Privater Lagerort",

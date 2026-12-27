@@ -7,8 +7,8 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { bins, binSets, collectionCards, storageLocations } from "../db/schema";
-import type { FillClaimBin, FillLocationRow, FillLocationSqlRow } from "./interfaces/storage-locations";
+import { bins, binSets, collectionCards, storageLocations, unmatchedCards } from "../db/schema";
+import type { BinCardCountRow, FillClaimBin, FillLocationRow, FillLocationSqlRow } from "./interfaces/storage-locations";
 
 export async function loadFillLocations(
   tx: Transaction,
@@ -55,45 +55,86 @@ export function toClaimedStorageLocation(
   };
 }
 
+export function assignedBinNumbers(
+  assignments: Record<string, number | number[]>,
+  locationId: number,
+): number[] {
+  const assigned = assignments[locationId];
+  return assigned == null ? [] : [assigned].flat();
+}
+
 export function planFillClaims(
   bins: FillClaimBin[],
   orderedLocations: FillLocationRow[],
-  binNumbersByLocationId: Record<string, number>,
+  assignments: Record<string, number | number[]>,
 ): Map<number, number | null> {
   const locationsById = new Map(orderedLocations.map((location) => [location.id, location]));
+  const isAssigned = (location: FillLocationRow) => assignedBinNumbers(assignments, location.id).length > 0;
   const ownLocations = (bin: FillClaimBin) =>
-    orderedLocations.filter((location) => binNumbersByLocationId[location.id] === bin.binNumber);
-  const sharedLocations = orderedLocations.filter((location) => binNumbersByLocationId[location.id] == null);
-  const claimed = new Set<number>();
-  const claims = new Map<number, number | null>();
+    orderedLocations.filter((location) => assignedBinNumbers(assignments, location.id).includes(bin.binNumber));
+  const openLocations = orderedLocations.filter((location) => !isAssigned(location));
+  const claims = new Map<number, number | null>(bins.map((bin) => [bin.id, bin.claimedStorageLocationId]));
+  const hasRoomFor = (bin: FillClaimBin, location: FillLocationRow) => {
+    const cardsInOtherBins = bins
+      .filter((other) => other.id !== bin.id && claims.get(other.id) === location.id)
+      .reduce((sum, other) => sum + (other.cardCount ?? 0), 0);
+    return storageLocationHasRoom({ ...location, usedSlots: location.usedSlots + cardsInOtherBins });
+  };
+  const claimedOpenLocations = new Set<number>();
 
   for (const bin of bins) {
     const location = bin.claimedStorageLocationId == null ? undefined : locationsById.get(bin.claimedStorageLocationId);
-    const assignedBinNumber = location && binNumbersByLocationId[location.id];
     const keepsClaim =
       bin.canClaim &&
       location != null &&
-      !claimed.has(location.id) &&
-      storageLocationHasRoom(location) &&
-      (assignedBinNumber == null
-        ? !ownLocations(bin).some(storageLocationHasRoom)
-        : assignedBinNumber === bin.binNumber);
-    if (keepsClaim) claimed.add(location.id);
-    claims.set(bin.id, keepsClaim ? location.id : null);
+      hasRoomFor(bin, location) &&
+      (isAssigned(location)
+        ? ownLocations(bin).includes(location)
+        : !claimedOpenLocations.has(location.id) &&
+          !ownLocations(bin).some((own) => hasRoomFor(bin, own)));
+    if (!keepsClaim) claims.set(bin.id, null);
+    else if (!isAssigned(location)) claimedOpenLocations.add(location.id);
   }
   for (const bin of bins) {
     if (!bin.canClaim || claims.get(bin.id) != null) continue;
-    const next = nextFillLocation(ownLocations(bin), claimed) ?? nextFillLocation(sharedLocations, claimed);
+    const own = ownLocations(bin).find((location) => hasRoomFor(bin, location));
+    const next = own ?? nextFillLocation(openLocations, claimedOpenLocations);
     if (!next) continue;
-    claimed.add(next.id);
+    if (!own) claimedOpenLocations.add(next.id);
     claims.set(bin.id, next.id);
   }
   return claims;
 }
 
+async function countCardsInBins(tx: Transaction, collectionId: number): Promise<Map<number, number>> {
+  const result = await tx.execute(sql`
+    SELECT stacked.bin_number, count(*)::int AS card_count
+    FROM (
+      SELECT cc.bin_number
+      FROM ${collectionCards} cc
+      WHERE cc.collection_id = ${collectionId}
+        AND cc.bin_number IS NOT NULL
+        AND cc.location_id IS NULL
+        AND cc.bin_emptied_at IS NULL
+      UNION ALL
+      SELECT u.bin_number
+      FROM ${unmatchedCards} u
+      WHERE u.collection_id = ${collectionId}
+        AND u.bin_number IS NOT NULL
+        AND u.is_deleted = false
+        AND u.bin_emptied_at IS NULL
+    ) stacked
+    GROUP BY stacked.bin_number
+  `);
+  return new Map(
+    (result.rows as unknown as BinCardCountRow[]).map((row) => [Number(row.bin_number), Number(row.card_count)]),
+  );
+}
+
 export async function reclaimFillLocations(
   tx: Transaction,
   binSetId: number,
+  collectionId?: number,
 ): Promise<void> {
   const set = await tx.query.binSets.findFirst({
     where: (t, { eq, and }) => and(eq(t.id, binSetId), eq(t.isDeleted, false)),
@@ -117,12 +158,18 @@ export async function reclaimFillLocations(
     .map((id) => locations.get(id))
     .filter((location): location is FillLocationRow => location != null);
 
+  const sharesLocations = orderedLocations.some(
+    (location) => assignedBinNumbers(set.fillStorageLocationBins, location.id).length > 1,
+  );
+  const cardCounts =
+    collectionId != null && sharesLocations ? await countCardsInBins(tx, collectionId) : new Map<number, number>();
   const claims = planFillClaims(
     setBins.map((bin) => ({
       id: bin.id,
       binNumber: bin.binNumber,
       claimedStorageLocationId: bin.claimedStorageLocationId,
       canClaim: canBinClaimFillLocation(bin, set),
+      cardCount: cardCounts.get(bin.binNumber) ?? 0,
     })),
     orderedLocations,
     set.fillStorageLocationBins,

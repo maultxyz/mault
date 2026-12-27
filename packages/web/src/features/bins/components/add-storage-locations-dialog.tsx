@@ -27,13 +27,13 @@ export function AddStorageLocationsDialog({
   const { t } = useTranslation("bins");
   const { t: tStorage } = useTranslation("storage");
   const [query, setQuery] = useState("");
-  const [binNumber, setBinNumber] = useState<number | null>(null);
+  const [assignedBinNumbers, setAssignedBinNumbers] = useState<number[]>([]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     if (open) {
       setQuery("");
-      setBinNumber(null);
+      setAssignedBinNumbers([]);
       setSelected(new Set());
     }
   }, [open]);
@@ -125,9 +125,9 @@ export function AddStorageLocationsDialog({
                 <Label htmlFor={ADD_STORAGE_LOCATIONS_BIN_ID}>{t("storagePlan.assign.addFor")}</Label>
                 <StoragePlanBinSelect
                   id={ADD_STORAGE_LOCATIONS_BIN_ID}
-                  binNumber={binNumber}
+                  assignedBinNumbers={assignedBinNumbers}
                   binNumbers={binNumbers}
-                  onChange={setBinNumber}
+                  onChange={setAssignedBinNumbers}
                   className="w-36 shrink-0"
                 />
               </div>
@@ -145,7 +145,7 @@ export function AddStorageLocationsDialog({
                 locations
                   .filter((location) => selected.has(location.guid))
                   .map((location) => location.guid),
-                binNumber,
+                assignedBinNumbers,
               );
               onOpenChange(false);
             }}

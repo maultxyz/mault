@@ -33,7 +33,7 @@ export interface HomeCardRailProps {
 
 export interface HomeHighlightRowProps {
   icon: IconName;
-  tone: "warning" | "success" | "primary" | "neutral";
+  tone: "attention" | "success" | "cards" | "neutral";
   title: string;
   description: string;
   actionLabel: string;

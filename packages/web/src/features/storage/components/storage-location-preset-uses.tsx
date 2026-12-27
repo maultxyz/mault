@@ -54,8 +54,11 @@ export function StorageLocationPresetUses({
                   position: use.planPosition,
                   total: use.planLength,
                 }),
-                use.fillingBinNumber != null
-                  ? t("planUses.filling", { bin: use.fillingBinNumber })
+                use.fillingBinNumbers.length > 0
+                  ? t("planUses.filling", {
+                      count: use.fillingBinNumbers.length,
+                      bins: use.fillingBinNumbers.join(", "),
+                    })
                   : null,
               ]
                 .filter(Boolean)

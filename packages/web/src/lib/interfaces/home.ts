@@ -1,9 +1,11 @@
 import type { CardPriceChange, Collection, OrgOverviewCard, OrgOverviewDay, ValueChange } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 
+export type HomeHighlightTone = "attention" | "success" | "cards";
+
 export interface HomeHighlightRowProps {
   icon: Icon;
-  tone: "warning" | "success" | "primary";
+  tone: HomeHighlightTone;
   title: string;
   description: string;
   to: string;

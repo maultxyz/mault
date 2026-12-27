@@ -94,7 +94,7 @@ export interface BinConfig {
   emptyIntoCollectionGuid?: string | null;
 }
 
-export type StoragePlanBinAssignments = Record<string, number>;
+export type StoragePlanBinAssignments = Record<string, number[]>;
 
 export interface ClaimedStorageLocation {
   guid: string;

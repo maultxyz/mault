@@ -24,6 +24,7 @@ export function MarketplaceListingTiles({ listings }: MarketplaceListingTilesPro
     <StatTile
       key={marketplace}
       icon="send"
+      tone="value"
       label={t("business.overview.tiles.marketplaceListed", {
         marketplace: marketplaceByKey(marketplace)?.name ?? marketplace,
       })}

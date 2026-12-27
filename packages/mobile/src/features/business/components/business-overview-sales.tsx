@@ -50,6 +50,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
           {sales.total != null ? (
             <StatTile
               icon="stats"
+              tone="value"
               label={t("business.overview.tiles.revenue")}
               onPress={onOpenSales}
               {...money(sales.total)}
@@ -64,6 +65,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
             <>
               <StatTile
                 icon="trophy"
+                tone="value"
                 label={t("business.overview.tiles.profit")}
                 onPress={onOpenSales}
                 {...(hasCosts ? money(sales.profit) : notAvailable)}
@@ -76,6 +78,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
               {hasCosts ? (
                 <StatTile
                   icon="coins"
+                  tone="value"
                   label={t("business.overview.tiles.margin")}
                   value={`${formatDecimal(salesMarginPercent(sales.profit, sales.costOfSold ?? 0))}%`}
                   secondaryHint={t("business.overview.tiles.marginCards", {
@@ -89,6 +92,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
           {showsSoldCards ? (
             <StatTile
               icon="store"
+              tone="cards"
               label={t("business.overview.tiles.soldCards")}
               onPress={onOpenSales}
               {...compactCount(sales.cardCount)}
@@ -103,6 +107,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
             <>
               <StatTile
                 icon="transfer"
+                tone="activity"
                 label={t("business.overview.tiles.sellThrough")}
                 {...(workflow.sellThroughPercent === null
                   ? notAvailable
@@ -111,6 +116,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
               />
               <StatTile
                 icon="clock"
+                tone="activity"
                 label={t("business.overview.tiles.averageDaysToSell")}
                 {...(workflow.averageDaysToSell === null
                   ? notAvailable
@@ -127,6 +133,7 @@ export function BusinessOverviewSales({ overview, canViewCosts, onOpenSales }: B
         </StatGroup>
         <Surface>
           <AreaChart
+            tone={showsRevenue ? "value" : "cards"}
             accessibilityLabel={t(`business.overview.sales.metrics.${showsRevenue ? "revenue" : "count"}`)}
             data={sales.history.map((day) => ({
               key: day.day,

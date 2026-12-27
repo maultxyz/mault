@@ -25,19 +25,21 @@ export function BuyPerformanceSection({ performance }: BuyPerformanceSectionProp
       </AppText>
       <StatGroup>
         {performance.paidTotal != null ? (
-          <StatTile icon="coins" label={t("business.buy.performance.paid")} {...money(performance.paidTotal)} />
+          <StatTile icon="coins" tone="activity" label={t("business.buy.performance.paid")} {...money(performance.paidTotal)} />
         ) : null}
         <StatTile
           icon="store"
+          tone="cards"
           label={t("business.buy.performance.sold")}
           {...compactCount(performance.soldCount)}
           hint={t("business.buy.performance.revenueHint", { amount: format(performance.revenue) })}
         />
       </StatGroup>
       <StatGroup>
-        <StatTile label={t("business.buy.performance.costOfSold")} {...money(performance.costOfSold)} />
-        <StatTile label={t("business.buy.performance.profit")} {...money(performance.profit)} />
+        <StatTile tone="activity" label={t("business.buy.performance.costOfSold")} {...money(performance.costOfSold)} />
+        <StatTile tone="value" label={t("business.buy.performance.profit")} {...money(performance.profit)} />
         <StatTile
+          tone="value"
           label={t("business.buy.performance.paidBack")}
           value={performance.returnPercent != null ? `${percent(performance.returnPercent)}%` : MISSING_PRICE_TEXT}
           exactValue={performance.returnPercent != null ? undefined : t("business.buy.performance.notAvailable")}
@@ -46,6 +48,7 @@ export function BuyPerformanceSection({ performance }: BuyPerformanceSectionProp
       <StatGroup>
         <StatTile
           icon="storage"
+          tone="cards"
           label={t("business.buy.performance.cardsLeft")}
           {...compactCount(performance.remainingCount)}
           hint={t("business.buy.performance.cardsLeftHint", {

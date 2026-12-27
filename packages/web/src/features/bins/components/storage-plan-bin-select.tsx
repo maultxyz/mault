@@ -7,27 +7,35 @@ import { useTranslation } from "react-i18next";
 export function StoragePlanBinSelect({
   id,
   label,
-  binNumber,
+  assignedBinNumbers,
   binNumbers,
   disabled,
   className,
   onChange,
 }: StoragePlanBinSelectProps) {
   const { t } = useTranslation("bins");
-  const isUnusedBin = binNumber != null && !binNumbers.includes(binNumber);
-  const options = isUnusedBin ? [...binNumbers, binNumber].sort((left, right) => left - right) : binNumbers;
+  const unusedBinNumbers = assignedBinNumbers.filter((binNumber) => !binNumbers.includes(binNumber));
+  const options = [...binNumbers, ...unusedBinNumbers].sort((left, right) => left - right);
+  const isAnyBin = assignedBinNumbers.length === 0;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <Select
-        value={binNumber == null ? ANY_BIN_VALUE : String(binNumber)}
+        multiple
+        value={isAnyBin ? [ANY_BIN_VALUE] : assignedBinNumbers.map(String)}
         disabled={disabled}
-        onValueChange={(value) => {
-          if (value) onChange(value === ANY_BIN_VALUE ? null : Number(value));
+        onValueChange={(values) => {
+          const choosesAnyBin = !isAnyBin && values.includes(ANY_BIN_VALUE);
+          onChange(choosesAnyBin ? [] : values.filter((value) => value !== ANY_BIN_VALUE).map(Number));
         }}
       >
         <SelectTrigger id={id} aria-label={label} className="w-full min-w-24">
           <SelectValue>
-            {binNumber == null ? t("storagePlan.assign.anyBin") : t("binLabel", { number: binNumber })}
+            {isAnyBin
+              ? t("storagePlan.assign.anyBin")
+              : t("storagePlan.assign.bins", {
+                  count: assignedBinNumbers.length,
+                  numbers: assignedBinNumbers.join(", "),
+                })}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -39,8 +47,13 @@ export function StoragePlanBinSelect({
           ))}
         </SelectContent>
       </Select>
-      {isUnusedBin && (
-        <span className="text-xs text-warning-foreground">{t("storagePlan.assign.unusedBin")}</span>
+      {unusedBinNumbers.length > 0 && (
+        <span className="text-xs text-warning-foreground">
+          {t("storagePlan.assign.unusedBins", {
+            count: unusedBinNumbers.length,
+            numbers: unusedBinNumbers.join(", "),
+          })}
+        </span>
       )}
     </div>
   );

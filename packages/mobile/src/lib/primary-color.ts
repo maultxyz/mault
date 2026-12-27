@@ -1,6 +1,8 @@
 import { LIGHT_PRIMARY_TEXT_MAX_OKLAB_LIGHTNESS, type OrgThemeColor } from "@magic-vault/shared";
 import {
   DARK_PRIMARY_TEXT_MIN_LIGHTNESS,
+  HERO_FROM_MAX_LIGHTNESS,
+  HERO_TO_MAX_LIGHTNESS,
   PRIMARY_MUTED_ALPHA,
   PRIMARY_PRESSED_LIGHTNESS_SCALE,
   PRIMARY_SELECTED_ALPHA,
@@ -79,6 +81,8 @@ export function applyPrimaryColor(base: ThemeColors, color: OrgThemeColor | null
       ? withMinLightness(color.value, DARK_PRIMARY_TEXT_MIN_LIGHTNESS)
       : withMaxLightness(color.value, LIGHT_PRIMARY_TEXT_MAX_OKLAB_LIGHTNESS),
     primaryMuted: withAlpha(color.value, dark ? PRIMARY_MUTED_ALPHA.dark : PRIMARY_MUTED_ALPHA.light),
+    heroFrom: withMaxLightness(color.value, HERO_FROM_MAX_LIGHTNESS),
+    heroTo: withMaxLightness(color.value, HERO_TO_MAX_LIGHTNESS),
     primarySelected: withAlpha(color.value, dark ? PRIMARY_SELECTED_ALPHA.dark : PRIMARY_SELECTED_ALPHA.light),
   };
 }

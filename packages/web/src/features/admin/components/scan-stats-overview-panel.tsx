@@ -63,6 +63,7 @@ export function ScanStatsOverviewPanel() {
     ] as const
   ).map(([key, value]) => ({
     key,
+    tone: "activity" as const,
     label: t(`activeScanning.${key}`, { minutes }),
     value,
     onClick:
@@ -72,16 +73,17 @@ export function ScanStatsOverviewPanel() {
   }));
 
   const allTimeTiles = [
-    { key: "totalScanned", value: metrics?.totalScanned },
-    { key: "matched", value: metrics?.matched },
-    { key: "unidentified", value: metrics?.unidentified },
-    { key: "matchRate", value: percent(metrics?.matchRate) },
+    { key: "totalScanned", tone: "activity" as const, value: metrics?.totalScanned },
+    { key: "matched", tone: "cards" as const, value: metrics?.matched },
+    { key: "unidentified", tone: metrics?.unidentified ? ("attention" as const) : undefined, value: metrics?.unidentified },
+    { key: "matchRate", tone: "cards" as const, value: percent(metrics?.matchRate) },
     {
       key: "averageMatchPercent",
+      tone: "cards" as const,
       value: percent(metrics?.averageMatchPercent),
     },
-    { key: "corrected", value: metrics?.corrected },
-    { key: "multipleMatches", value: metrics?.multipleMatches },
+    { key: "corrected", tone: "special" as const, value: metrics?.corrected },
+    { key: "multipleMatches", tone: "special" as const, value: metrics?.multipleMatches },
   ].map((tile) => ({
     ...tile,
     label: t(`metricsStats.${tile.key}Label`),
@@ -92,6 +94,7 @@ export function ScanStatsOverviewPanel() {
     const count = vectorize?.[key];
     return {
       key,
+      tone: "cards" as const,
       label: t(`scanVectorizeStats.${key}Label`),
       value: count,
       detail:

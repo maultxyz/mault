@@ -41,6 +41,7 @@ export function SalesChart({ history, currency }: SalesChartProps) {
       }
     >
       <AreaChart
+        tone={shownMetric === "revenue" ? "value" : "cards"}
         ariaLabel={`${t("overview.sales.title")}: ${t(`overview.sales.metrics.${shownMetric}`)}`}
         data={history.map((day) => ({
           key: day.day,

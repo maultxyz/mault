@@ -90,6 +90,7 @@ function StatsActivitySection({ report }: StatsActivitySectionProps) {
         )}
       </View>
       <AreaChart
+        tone={metric === "count" ? "activity" : "value"}
         accessibilityLabel={t(`stats.activity.metrics.${metric}`)}
         data={report.activity.map((bucket) => ({
           key: bucket.start,
@@ -129,6 +130,7 @@ function StatsCollectionsSection({ collections, onSelectCollection }: StatsColle
       }
     >
       <BarList
+        tone={metric === "totalValue" ? "value" : "cards"}
         items={ranked.map((row) => ({
           key: row.guid,
           label: row.name,
@@ -287,24 +289,28 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
       <StatGroup heading={t("stats.tiles.heading")}>
         <StatTile
           icon="scan"
+          tone="activity"
           label={t(`stats.tiles.scanned.${report.range}`)}
           {...compactCount(totals.scansInRange)}
           hint={t("stats.tiles.valueAddedHint", { value: pricing.formatCompact(totals.valueAddedInRange) })}
         />
         <StatTile
           icon="coins"
+          tone="value"
           label={t("stats.tiles.priced")}
           {...compactCount(totals.priceableCount)}
           hint={t("stats.tiles.shareHint", { percent: statsSharePercent(totals.priceableCount, totals.cardCount) })}
         />
         <StatTile
           icon="sparkles"
+          tone="special"
           label={t("stats.tiles.foils")}
           {...compactCount(totals.foilCount)}
           hint={t("stats.tiles.shareHint", { percent: statsSharePercent(totals.foilCount, totals.cardCount) })}
         />
         <StatTile
           icon="help"
+          tone={totals.needsReviewCount > 0 ? "attention" : undefined}
           label={t("stats.tiles.needsReview")}
           {...compactCount(totals.needsReviewCount)}
           hint={t("stats.tiles.correctedHint", { count: totals.correctedCount })}
@@ -321,6 +327,7 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
 
       <StatsSection title={t("stats.prices.title")} description={t("stats.prices.description")}>
         <ColumnChart
+          tone="value"
           data={priceColumns}
           formatValue={(value) => t("stats.cardCount", { count: value })}
           formatColumnValue={compactNumber}
@@ -345,6 +352,7 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
       {isOrg && report.games.length > 1 ? (
         <StatsSection title={t("stats.games.title")}>
           <BarList
+            tone="value"
             items={report.games.map((game) => ({
               key: game.key ?? "none",
               label: game.name ?? t("stats.games.none"),
@@ -361,6 +369,7 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
       {breakdown && breakdown.sets.length > 0 ? (
         <StatsSection title={t("stats.sets.title")}>
           <BarList
+            tone="value"
             items={breakdown.sets.slice(0, STATS_BAR_LIST_LIMIT).map((set) => ({
               key: set.code,
               label: set.name || set.code.toUpperCase(),
@@ -377,6 +386,7 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
       {breakdown && breakdown.foilTypes.length > 0 ? (
         <StatsSection title={t("stats.foils.title")}>
           <BarList
+            tone="special"
             items={breakdown.foilTypes.map((foil) => ({
               key: foil.key,
               label: foil.label,
