@@ -11,6 +11,7 @@ import {
   SETTINGS_FLAT_STACK_CLASS_NAME,
   SETTINGS_GROUPED_ITEM_CLASS_NAME,
 } from "@/lib/constants/settings";
+import { useSettingsSearchTarget } from "@/hooks/use-settings-search-target";
 import { cn } from "@/lib/utils";
 import { useContext } from "react";
 
@@ -47,9 +48,13 @@ export function SettingsSection({
   const layout = useContext(SettingsSectionLayoutContext);
   const Heading = useContext(SettingsSectionHeadingLevelContext) === 3 ? "h3" : "h2";
 
+  const sectionRef = useSettingsSearchTarget<HTMLElement>(heading);
+
   const title = (
     <div className="flex flex-wrap items-center gap-2">
-      <Heading className="font-heading text-sm font-semibold">
+      <Heading
+        className="font-heading text-sm font-semibold"
+      >
         {heading}
       </Heading>
       {badge}
@@ -61,12 +66,13 @@ export function SettingsSection({
 
   return (
     <section
+      ref={sectionRef}
       data-tour={dataTour}
       className={cn(
-        "flex flex-col gap-4 md:gap-2",
+        "flex scroll-mt-32 flex-col gap-4 outline-offset-4 outline-ring focus:outline-2 md:gap-2",
         layout === "flat" && cn("md:gap-3", SETTINGS_FLAT_ITEM_CLASS_NAME),
         layout === "grouped" && SETTINGS_GROUPED_ITEM_CLASS_NAME,
-        layout === "card" && "rounded-card bg-card p-5 md:p-2.5",
+        layout === "card" && "rounded-card border bg-card p-5 md:p-2.5",
         className,
       )}
     >
@@ -81,7 +87,11 @@ export function SettingsSection({
           </div>
         )}
       </div>
-      {children}
+      {layout === "flat" && children ? (
+        <div className="flex min-w-0 flex-col gap-4 md:gap-3">{children}</div>
+      ) : (
+        children
+      )}
     </section>
   );
 }

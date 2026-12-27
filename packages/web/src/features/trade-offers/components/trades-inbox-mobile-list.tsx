@@ -70,7 +70,7 @@ function TradesInboxMobileSection({
       <h2 id={headingId} className="font-heading text-sm font-semibold">
         {title}
       </h2>
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {items.map((item) => (
           <li key={item.key}>
             {item.kind === "reservations" ? (

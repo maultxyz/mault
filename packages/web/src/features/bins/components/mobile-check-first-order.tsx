@@ -78,7 +78,7 @@ export function MobileCheckFirstOrder() {
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {orderedBins.map((config, index) => (
           <li key={config.binNumber} className="flex items-center gap-3 px-3 py-3">
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

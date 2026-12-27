@@ -7,6 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CollectionExportDialog } from "@/features/cards/components/collection-export-dialog";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { EditCollectionDialog } from "@/features/collections/components/edit-collection-dialog";
 import { EmptyCollectionDialog } from "@/features/collections/components/empty-collection-dialog";
@@ -20,7 +21,7 @@ import { releaseScanLock } from "@/features/collections/api/collections";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useCollectionLocks } from "@/lib/app-stream";
 import { toast } from "@/lib/toast";
-import { IconDots, IconEdit, IconEraser, IconLockOpen, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconDownload, IconEdit, IconEraser, IconLockOpen, IconTrash } from "@tabler/icons-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +30,8 @@ export function MobileCollectionActionsMenu({
   collectionGuid,
 }: MobileCollectionActionsMenuProps) {
   const { t } = useTranslation("collections");
+  const { t: tCards } = useTranslation("cards");
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const navigate = useNavigate();
   const { collections, isMutating, deleteCollection, emptyCollection } =
     useCollections();
@@ -99,6 +102,12 @@ export function MobileCollectionActionsMenu({
               <DropdownMenuSeparator />
             </>
           )}
+          {!!collection?.cardCount && (
+            <DropdownMenuItem onClick={() => setIsExportOpen(true)}>
+              <IconDownload />
+              {tCards("cardToolbar.export")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => setEditTarget(collection ?? null)}>
             <IconEdit />
             {t("page.edit")}
@@ -117,6 +126,9 @@ export function MobileCollectionActionsMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {collection && (
+        <CollectionExportDialog open={isExportOpen} onOpenChange={setIsExportOpen} collection={collection} />
+      )}
       <EditCollectionDialog
         collection={editTarget}
         onClose={() => setEditTarget(null)}

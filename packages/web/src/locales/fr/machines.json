@@ -5,7 +5,7 @@
   "machinePicker": "{{name}}, choisir une autre machine",
   "empty": {
     "title": "Aucune machine en ligne",
-    "description": "Une machine apparaît ici tant que sa trieuse est connectée dans Mault sur un ordinateur, ou qu'un Raspberry Pi scanne."
+    "description": "Les machines apparaissent quand une trieuse est connectée à un ordinateur ou qu'un Raspberry Pi scanne."
   },
   "runState": {
     "running": "Tri en cours",
@@ -33,7 +33,7 @@
     "emergencyStopHint": "Arrête tous les moteurs de cette machine",
     "failed": "La machine n'a pas répondu. Vérifie qu'elle est toujours en ligne.",
     "sent": "Envoyé à {{name}}",
-    "remoteNote": "Les commandes à distance exigent que la machine soit en ligne. Garde un moyen de couper le courant sur la machine."
+    "remoteNote": "Fonctionne seulement si la machine est en ligne. Garde un moyen de couper le courant sur place."
   },
   "preset": {
     "label": "Règles de tri",
@@ -107,7 +107,7 @@
     "cameraOffline": "La caméra s'affiche dès que le Pi est de nouveau en ligne",
     "run": {
       "title": "Lancer un tri sur {{name}}",
-      "description": "Le Pi charge et trie les cartes tout seul. Vous pouvez le suivre et l'arrêter d'ici.",
+      "description": "Le Pi charge et trie tout seul. Suivez-le ou arrêtez-le d'ici.",
       "start": "Lancer",
       "collectionLabel": "Collection",
       "collectionPlaceholder": "Choisir une collection",

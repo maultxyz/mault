@@ -1,24 +1,14 @@
-import { useTranslation } from "react-i18next";
-import { LANDING_STAT_DIVIDER_CLASS } from "@/lib/constants/landing";
-import type { LandingStatRowProps } from "@/lib/interfaces/landing";
-import { cn } from "@/lib/utils";
 import { useLandingStats } from "@/features/landing/api/use-landing-stats";
+import type { LandingStatRowProps } from "@/lib/interfaces/landing";
+import { useTranslation } from "react-i18next";
 
-function LandingStatRow({ stats, phoneColumnsClassName, isEmphasized }: LandingStatRowProps) {
+function LandingStatRow({ stats }: LandingStatRowProps) {
   return (
-    <dl className={cn("grid gap-x-2 gap-y-4 md:flex md:justify-center", phoneColumnsClassName)}>
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
       {stats.map((stat) => (
-        <div
-          key={stat.key}
-          className={cn("relative flex flex-col items-center gap-1 text-center md:px-8", LANDING_STAT_DIVIDER_CLASS)}
-        >
-          <dt className="text-sm text-foreground/70">{stat.label}</dt>
-          <dd
-            className={cn(
-              "order-first font-heading text-3xl font-semibold tracking-tight tabular-nums md:text-4xl",
-              isEmphasized ? "text-primary" : "text-foreground",
-            )}
-          >
+        <div key={stat.key} className="flex flex-col-reverse justify-end gap-1">
+          <dt className="text-sm text-foreground/75">{stat.label}</dt>
+          <dd className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
             {stat.value}
           </dd>
         </div>
@@ -32,17 +22,13 @@ export function LandingPlatformStats() {
   const { platformStats } = useLandingStats();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4">
-      <LandingStatRow
-        phoneColumnsClassName="grid-cols-3"
-        isEmphasized={false}
-        stats={platformStats.map((stat) => ({
-          key: stat.key,
-          label: t(`stats.platform.${stat.key}`),
-          value: stat.value,
-        }))}
-      />
-    </div>
+    <LandingStatRow
+      stats={platformStats.map((stat) => ({
+        key: stat.key,
+        label: t(`stats.platform.${stat.key}`),
+        value: stat.value,
+      }))}
+    />
   );
 }
 
@@ -51,25 +37,17 @@ export function LandingCommunityStats() {
   const { communityStats } = useLandingStats();
 
   return (
-    <section
-      aria-labelledby="community-stats-heading"
-      className="mx-auto w-full max-w-3xl px-4"
-    >
-      <h2
-        id="community-stats-heading"
-        className="mb-4 text-center font-heading text-sm font-medium text-foreground/70"
-      >
+    <>
+      <h2 id="community-stats-heading" className="sr-only">
         {t("stats.community.heading")}
       </h2>
       <LandingStatRow
-        phoneColumnsClassName="grid-cols-2"
-        isEmphasized
         stats={communityStats.map((stat) => ({
           key: stat.key,
           label: t(`stats.community.${stat.key}`),
           value: stat.value,
         }))}
       />
-    </section>
+    </>
   );
 }

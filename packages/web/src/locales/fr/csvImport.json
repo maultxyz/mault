@@ -74,7 +74,7 @@
     }
   },
   "pickImport": {
-    "description": "Transformez un export TCGplayer ou Shopify, n'importe quel CSV avec une colonne de nom de carte, ou une simple liste de cartes en préparation.",
+    "description": "Transformez un export TCGplayer ou Shopify, un CSV ou une liste de cartes en préparation.",
     "back": "Retour aux préparations",
     "stepsLabel": "Étapes de l'import",
     "stepDone": "(terminé)",
@@ -90,11 +90,11 @@
       "review": "Vérifier et créer"
     },
     "intros": {
-      "source": "Importez un fichier ou collez son contenu. Une simple liste comme \"4 Lightning Bolt\" fonctionne aussi.",
-      "columns": "Choisissez quelle colonne contient chaque information. Seul le nom de la carte est obligatoire ; laissez ce que votre fichier n'a pas sur \"Absent de ce fichier\".",
+      "source": "Importez un fichier, ou collez son contenu ou une liste comme \"4 Lightning Bolt\".",
+      "columns": "Choisissez quelle colonne contient chaque information. Seul le nom de la carte est obligatoire.",
       "review": "Vérifiez comment les lignes deviennent des commandes, puis créez la préparation."
     },
-    "noAccess": "Votre rôle ne peut pas créer de préparations. Demandez à un propriétaire ou un admin de l'autoriser dans Paramètres > Business.",
+    "noAccess": "Votre rôle ne peut pas créer de préparations. Demandez à un propriétaire ou un admin de l'autoriser dans Paramètres > Achat & vente.",
     "source": {
       "dropTitle": "Déposez un fichier CSV ici",
       "dropHint": "ou cliquez pour choisir un fichier",
@@ -139,8 +139,8 @@
       "condition": "NM, LP, MP, HP ou DMG, ou des mots comme Near Mint.",
       "foil": "Foil ou non. Oui/Non, Foil/Normal et similaires fonctionnent.",
       "language": "Langue de la carte, comme Anglais ou EN.",
-      "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version et complète le nom s'il manque.",
-      "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version et complète le nom s'il manque.",
+      "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version.",
+      "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version.",
       "unitPrice": "Prix de vente par carte, pour le chiffre d'affaires."
     },
     "review": {
@@ -151,7 +151,7 @@
         "referenceHint": "Les lignes avec le même numéro de commande vont ensemble.",
         "referenceDisabled": "Associez la colonne de référence de commande à l'étape précédente pour utiliser cette option.",
         "masterdetail": "Des lignes d'en-tête commencent chaque commande",
-        "masterdetailHint": "Une ligne avec des infos de commande mais sans carte commence une nouvelle commande, et les lignes de cartes en dessous en font partie.",
+        "masterdetailHint": "Une ligne avec des infos de commande mais sans carte commence une nouvelle commande.",
         "single": "Tout le fichier est une seule commande",
         "singleHint": "Toutes les lignes vont dans une seule commande."
       },
@@ -182,7 +182,9 @@
       "next": "Suivant",
       "create_one": "Créer la préparation",
       "create_other": "Créer {{count}} préparations"
-    }
+    },
+    "descriptionWithManapool": "Transformez un export TCGplayer, Shopify ou Mana Pool, un CSV avec une colonne de noms de cartes ou une simple liste de cartes en préparation.",
+    "manapoolHint": "Ajoutez le CSV de vos commandes Mana Pool. Enregistrez la mise en page pour le prochain fichier."
   },
   "lookingForFieldHints": {
     "name": "La carte que vous recherchez.",

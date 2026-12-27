@@ -43,7 +43,7 @@ export const marketplacesRoute = new Hono<AppEnv>()
     const links = marketplaces ? await loadMarketplaceLinks(orgId, marketplaces) : new Map();
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked || !marketplaces) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageListings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const data: MarketplaceStatusList = {
         canManage: access.canManageSettings,
         marketplaces: await loadMarketplaceStatuses(tx, orgId, marketplaces, links),
@@ -78,7 +78,7 @@ export const marketplacesRoute = new Hono<AppEnv>()
     const marketplaces = await marketplacesForSync(c);
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked || !marketplaces) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageListings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const marketplace = syncedMarketplaceKey(marketplaces, c.req.param("key"));
       if (!marketplace) return BUSINESS_FORBIDDEN_RESULT;
       const copies = await loadStockRemovalCopies(tx, orgId, marketplace, MARKETPLACE_STOCK_REMOVALS_MAX_ROWS);
@@ -99,7 +99,7 @@ export const marketplacesRoute = new Hono<AppEnv>()
     const marketplaces = await marketplacesForSync(c);
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked || !marketplaces) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageListings && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const marketplace = syncedMarketplaceKey(marketplaces, c.req.param("key"));
       if (!marketplace) return BUSINESS_FORBIDDEN_RESULT;
       const removedCount = await deleteStockRemovals(tx, orgId, marketplace, removalIds);
@@ -111,9 +111,9 @@ export const marketplacesRoute = new Hono<AppEnv>()
   .post("/marketplaces/:key/stock-sync", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const marketplaces = await marketplacesForSync(c);
-    const access = await authQuery(c.get("jwtClaims"), (tx) => loadBusinessAccess(tx, orgId, c.get("orgRole")));
+    const access = await authQuery(c.get("jwtClaims"), (tx) => loadBusinessAccess(tx, orgId, c.get("orgRole"), c.get("userId")));
     if (access.isLocked || !marketplaces) return c.json(BUSINESS_UPGRADE_REQUIRED_RESULT);
-    if (!access.canManageSettings) return c.json(BUSINESS_FORBIDDEN_RESULT);
+    if (!access.canManageListings) return c.json(BUSINESS_FORBIDDEN_RESULT);
     const marketplace = syncedMarketplaceKey(marketplaces, c.req.param("key"));
     if (!marketplace) return c.json(BUSINESS_FORBIDDEN_RESULT);
     const results = await syncMarketplaceStock(orgId);

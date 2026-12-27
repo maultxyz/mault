@@ -1,4 +1,4 @@
-import { MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { intakeReceiptLines, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { PACKING_SLIP_PAGE_MARGIN_MM } from "@/lib/constants/packing-slips";
 import { PRINT_FONT_STACK } from "@/lib/constants/printing";
 import { escapeHtml } from "@/lib/html";
@@ -23,17 +23,17 @@ export function buildIntakeReceiptHtml({
     receipt.payoutMethod === "credit" && receipt.cashOffer != null && receipt.paidTotal != null
       ? Math.round((receipt.paidTotal - receipt.cashOffer) * 100) / 100
       : null;
-  const rows = receipt.cards
+  const rows = intakeReceiptLines(receipt)
     .map((entry) => {
-      const name = `${entry.card.name}${entry.isFoil ? ` (${strings.foil})` : ""}`;
+      const name = `${entry.name}${entry.isFoil ? ` (${strings.foil})` : ""}`;
       const price = showsMoney
         ? `<td class="number">${escapeHtml(money(isAccepted ? entry.acquisitionCost : entry.offer))}</td>`
         : "";
-      return `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(`${entry.card.set.toUpperCase()} ${entry.card.collectorNumber}`)}</td><td>${escapeHtml(entry.condition ?? "")}</td>${price}</tr>`;
+      return `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml([entry.setCode?.toUpperCase(), entry.collectorNumber].filter(Boolean).join(" "))}</td><td>${escapeHtml(entry.condition ?? "")}</td>${price}</tr>`;
     })
     .join("");
   const totals = [
-    totalRowHtml(strings.cards, String(receipt.cardCount)),
+    totalRowHtml(strings.cards, String(receipt.cardCount + (receipt.goneCards?.length ?? 0))),
     showsMoney && isAccepted && creditBonus !== null
       ? totalRowHtml(strings.cardsTotal, money(receipt.cashOffer), "line") +
         totalRowHtml(strings.creditBonus, money(creditBonus))

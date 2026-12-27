@@ -14,7 +14,7 @@ export function useBulkPickAssignment(orders: FulfilmentOrder[]) {
   const access = useQuery(businessAccessQueryOptions(activeOrgId));
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const { run } = useBusinessAction();
-  const isManager = access.data?.canManageSettings ?? false;
+  const isManager = access.data?.canAssignPicks ?? false;
   const isTracked = billing.data?.featureFlags?.pickAssignment === true;
   const assignees = useQuery(pickAssigneesQueryOptions(activeOrgId, isTracked && isManager));
   const changeableOrders = isTracked

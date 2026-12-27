@@ -1,6 +1,9 @@
 import {
   ACCURACY_CONFIDENCE_Z,
+  BUSINESS_BASIC_PERMISSION_KEYS,
+  BUSINESS_PERMISSION_FOLLOWS,
   BUSINESS_PERMISSION_KEYS,
+  BUSINESS_PERMISSION_REQUIRES,
   BUYLIST_CREDIT_BONUS_MAX,
   BUYLIST_PERCENT_MAX,
   BUYLIST_PRICE_MAX,
@@ -12,6 +15,7 @@ import type {
   AccuracyEstimate,
   BuylistConfig,
   BuylistTier,
+  BusinessPermissionKey,
   BusinessPermissions,
 } from "./interfaces/business.interface";
 
@@ -71,14 +75,61 @@ export function sortBuylistTiers(tiers: BuylistTier[]): BuylistTier[] {
   return [...tiers].sort((a, b) => b.minPrice - a.minPrice);
 }
 
+const BASIC_PERMISSION_KEYS: ReadonlySet<BusinessPermissionKey> = new Set(BUSINESS_BASIC_PERMISSION_KEYS);
+const DETAILED_PERMISSION_KEYS = BUSINESS_PERMISSION_KEYS.filter((key) => !BASIC_PERMISSION_KEYS.has(key));
+
+function permissionThatFollows(permissions: BusinessPermissions, key: BusinessPermissionKey): boolean {
+  const followed = BUSINESS_PERMISSION_FOLLOWS[key];
+  return followed ? followed.some((source) => permissions[source]) : DEFAULT_BUSINESS_PERMISSIONS[key];
+}
+
+function permissionInput(value: unknown): Partial<Record<string, unknown>> {
+  return value && typeof value === "object" ? (value as Partial<Record<string, unknown>>) : {};
+}
+
 export function toBusinessPermissions(value: unknown): BusinessPermissions {
-  const input =
-    value && typeof value === "object"
-      ? (value as Partial<Record<string, unknown>>)
-      : {};
+  const input = permissionInput(value);
   const result = { ...DEFAULT_BUSINESS_PERMISSIONS };
+  for (const key of BUSINESS_BASIC_PERMISSION_KEYS) {
+    if (typeof input[key] === "boolean") result[key] = input[key];
+  }
+  for (const key of DETAILED_PERMISSION_KEYS) {
+    const chosen = input[key];
+    result[key] = typeof chosen === "boolean" ? chosen : permissionThatFollows(result, key);
+  }
+  return result;
+}
+
+export function basicBusinessPermissions(
+  permissions: Partial<BusinessPermissions>,
+): Partial<BusinessPermissions> {
+  return Object.fromEntries(BUSINESS_BASIC_PERMISSION_KEYS.map((key) => [key, permissions[key]]));
+}
+
+export function mergeBusinessPermissionsUpdate(stored: BusinessPermissions, value: unknown): BusinessPermissions {
+  const input = permissionInput(value);
+  const result = { ...stored };
+  for (const key of BUSINESS_BASIC_PERMISSION_KEYS) {
+    if (typeof input[key] === "boolean") result[key] = input[key];
+  }
+  for (const key of DETAILED_PERMISSION_KEYS) {
+    const chosen = input[key];
+    const followsAChange = BUSINESS_PERMISSION_FOLLOWS[key]?.some((source) => stored[source] !== result[source]);
+    if (typeof chosen === "boolean") result[key] = chosen;
+    else if (followsAChange) result[key] = permissionThatFollows(result, key);
+  }
+  return result;
+}
+
+export function isPermissionBlocked(permissions: BusinessPermissions, key: BusinessPermissionKey): boolean {
+  const required = BUSINESS_PERMISSION_REQUIRES[key];
+  return required !== undefined && !permissions[required];
+}
+
+export function effectiveBusinessPermissions(permissions: BusinessPermissions): BusinessPermissions {
+  const result = { ...permissions };
   for (const key of BUSINESS_PERMISSION_KEYS) {
-    if (typeof input[key] === "boolean") result[key] = input[key] as boolean;
+    if (isPermissionBlocked(permissions, key)) result[key] = false;
   }
   return result;
 }

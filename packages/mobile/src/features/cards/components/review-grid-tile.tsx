@@ -51,7 +51,7 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
   return (
     <Surface
       padded={false}
-      style={[{ padding: SPACING.md, gap: SPACING.md }, isAutoChecking ? { borderWidth: 2, borderColor: colors.primary } : null]}
+      style={{ padding: SPACING.md, gap: SPACING.md }}
     >
       {isAutoChecking ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }} accessibilityLiveRegion="polite">

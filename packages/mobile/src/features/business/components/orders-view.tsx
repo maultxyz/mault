@@ -102,9 +102,9 @@ export function OrdersView({ canAct, initialFilter = null, selection }: OrdersVi
     isSelected: isSelecting ? selectedGuids.has(order.guid) : undefined,
   });
   const { run: runAction } = useBusinessAction();
-  const isManager = access.data?.canManageSettings ?? false;
+  const isManager = access.data?.canAssignPicks ?? false;
   const canCancel = (order: FulfilmentOrder) =>
-    canAct && order.status === "open" && (isManager || pickAssignmentState(order, user?.id ?? null) !== "someoneElse");
+    !!access.data?.canCancelPicks && order.status === "open" && (isManager || pickAssignmentState(order, user?.id ?? null) !== "someoneElse");
   const confirmCancel = (order: FulfilmentOrder) =>
     Alert.alert(t("business.order.cancelTitle"), t("business.order.cancelDescription"), [
       { text: t("business.back"), style: "cancel" },

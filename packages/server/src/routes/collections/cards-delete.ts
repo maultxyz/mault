@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
+import { keepCardsLeavingIntakes } from "../../lib/removed-cards";
 import { deleteScanImages } from "../../lib/scan-images";
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -15,6 +16,7 @@ export const deleteCollectionCardRoute = new Hono<AppEnv>().delete(
     const orgId = c.get("orgId");
     const { guid, scanId } = c.req.param();
     const result = await auditedQuery(c, async (tx, audit) => {
+      await keepCardsLeavingIntakes(tx, audit, sql`cc.guid = ${scanId}::uuid`);
       const deleted = await tx
         .delete(collectionCards)
         .where(

@@ -37,7 +37,7 @@ export function WatcherStack({ watchers }: { watchers: SessionViewer[] }) {
         )}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="w-48 p-1.5">
-        <p className="text-2xs font-medium text-muted-foreground uppercase tracking-wide px-1.5 pb-1.5">
+        <p className="text-2xs font-medium text-muted-foreground px-1.5 pb-1.5">
           {t("a11y.watching")}
         </p>
         {watchers.map((w) => (

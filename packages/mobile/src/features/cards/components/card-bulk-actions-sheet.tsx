@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { BULK_MOVE_RULES_FLAG, CARD_CONDITIONS, EXPORT_RULES_FLAG, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -10,6 +10,9 @@ import { Sheet } from "@/components/ui/sheet";
 import { useMobilePricing } from "@/features/business/api/use-mobile-pricing";
 import { rememberSetPricesSelection } from "@/features/business/lib/set-prices-selection-store";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
+import { useScanPhotoZip } from "@/features/cards/api/use-scan-photo-zip";
+import { ScanPhotoZipRow } from "@/features/cards/components/scan-photo-zip-row";
+import { setExportRulesSelection } from "@/features/cards/lib/export-rules-selection-store";
 import { setBulkMoveSelection } from "@/features/cards/lib/bulk-move-selection-store";
 import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
 import { ExportedCardsSheet } from "@/features/cards/components/exported-cards-sheet";
@@ -19,7 +22,7 @@ import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SET_PRICES_ROUTE } from "@/lib/constants/business";
-import { BULK_MOVE_ROUTE } from "@/lib/constants/cards";
+import { BULK_EXPORT_ROUTE, BULK_MOVE_ROUTE } from "@/lib/constants/cards";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
 import { privateTitleIcon } from "@/lib/private-title-icon";
@@ -54,6 +57,9 @@ export function CardBulkActionsSheet({
     billing.data?.featureFlags?.[BULK_MOVE_RULES_FLAG] === true &&
     bulk.ruleGameGuid !== null &&
     ((canUseStorage && moveTargets.length > 0) || bulk.targetCollections.length > 0);
+  const photoZip = useScanPhotoZip({ exportName, onStarted: onFinished });
+  const canExportByRules =
+    billing.data?.featureFlags?.[EXPORT_RULES_FLAG] === true && bulk.ruleGameGuid !== null;
   const unmatchedCount = unmatchedActions?.count ?? 0;
   const manapool = useManapoolActions();
   const canSetPrices = useMobilePricing().setPricesTabs.length > 0;
@@ -97,7 +103,7 @@ export function CardBulkActionsSheet({
         ) : null}
         {count > 0 ? (
           <ListGroup>
-            {bulk.exportAdapters.length > 0 ? (
+            {bulk.exportAdapters.length > 0 || photoZip.isOffered ? (
               <ListRow icon="upload" title={t("export.button")} disabled={bulk.isPending} onPress={() => setPicker("export")} />
             ) : null}
             {bulk.foilOptions ? (
@@ -220,6 +226,29 @@ export function CardBulkActionsSheet({
           cardCount={count}
           onExport={(run) => choose(() => bulk.exportCsv(run))}
         />
+        {photoZip.isOffered || canExportByRules ? (
+          <ListGroup>
+            {photoZip.isOffered ? (
+              <ScanPhotoZipRow
+                isPlanLocked={photoZip.isPlanLocked}
+                disabled={photoZip.isStarting}
+                onPress={() => choose(() => photoZip.startZip(references.map((reference) => reference.scanId)))}
+              />
+            ) : null}
+            {canExportByRules ? (
+              <ListRow
+                icon="rules"
+                title={t("export.byRules")}
+                onPress={() =>
+                  choose(() => {
+                    setExportRulesSelection({ references, storageLocationGuid, exportName, onFinished });
+                    router.push(BULK_EXPORT_ROUTE);
+                  })
+                }
+              />
+            ) : null}
+          </ListGroup>
+        ) : null}
       </Sheet>
       <OptionSheet
         visible={picker === "foil"}

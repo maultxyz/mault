@@ -78,10 +78,10 @@ export function selfHostStepNumbers(
 ): Record<string, string> {
   const numbers: Record<string, string> = {};
   sections.forEach((section, sectionIndex) => {
-    const sectionNumber = String(sectionIndex + 2).padStart(2, "0");
+    const sectionNumber = sectionIndex + 2;
     selfHostChecklistSteps(section).forEach((step, stepIndex) => {
       numbers[selfHostStepKey(section.key, step.key)] =
-        `${sectionNumber}.${String(stepIndex + 1).padStart(2, "0")}`;
+        `${sectionNumber}.${stepIndex + 1}`;
     });
   });
   return numbers;

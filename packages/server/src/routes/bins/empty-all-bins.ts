@@ -233,7 +233,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
           );
         }
       }
-      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id);
+      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id, collection?.id);
 
       if (resetAutoAssignedRules && shownBinSet?.autoAssignField) {
         await snapshotBinSet(tx, audit, shownBinSet.id, shownBinSet.guid!, orgId);

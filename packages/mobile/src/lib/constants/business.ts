@@ -6,6 +6,9 @@ import type {
   AccuracyCheckStatus,
   BuySourceType,
   BuyStartFormValues,
+  BusinessOverviewTaskKey,
+  BusinessStage,
+  CardReservationBulkAction,
   CardReservationStage,
   FulfilmentOrderStatus,
   IntakeLotStatus,
@@ -34,15 +37,14 @@ export const BUSINESS_SALES_VIEW = "sales";
 export const BUSINESS_CATALOGS_VIEW = "catalogs";
 export const BUSINESS_PRICING_PATH = "/business/pricing";
 export const BUSINESS_TAB_PATHNAME = "/buy-and-sell";
-export const BUSINESS_PRICING_SECTION = "pricing";
-export const BUSINESS_LABELS_SECTION = "labels";
-export const BUSINESS_ACCURACY_SECTION = "accuracy";
-export const BUSINESS_STAFF_SECTION = "staff";
-export const BUSINESS_STAFF_PATH = "/business/staff";
+export const BUSINESS_PRICING_VIEW = "pricing";
+export const BUSINESS_LISTINGS_VIEW = "listings";
+export const BUSINESS_LABELS_VIEW = "labels";
+export const BUSINESS_ACCURACY_VIEW = "accuracy";
+export const BUSINESS_STAFF_VIEW = "staff";
 export const STOCK_VALUE_CHART_MIN_POINTS = 2;
 export const STAFF_ACTIVITY_ALL = "all";
 export const INTAKE_RECEIPT_FILE_NAME_PREFIX = "receipt";
-export const BUSINESS_ACCURACY_PATH = "/business/accuracy";
 export const BUSINESS_ACCURACY_START_PATH = "/business/accuracy-start";
 export const BUSINESS_ACCURACY_CHECK_PATH = "/business/accuracy-check/[guid]";
 export const BUSINESS_ACCURACY_QUERY_KEY = [...BUSINESS_QUERY_KEY, "accuracy"] as const;
@@ -53,32 +55,38 @@ export const ACCURACY_STATUS_TONES: Record<AccuracyCheckStatus, NonNullable<Pill
 export const ACCURACY_STAT_TILE_COUNT = 6;
 export const ACCURACY_PROGRESS_TILE_COUNT = 4;
 export const ACCURACY_MISSING_VALUE_TEXT = "-";
+export const BUSINESS_STAGE_VIEWS = {
+  intake: [BUSINESS_INTAKE_VIEW],
+  pricing: [BUSINESS_PRICING_VIEW],
+  listings: [BUSINESS_LISTINGS_VIEW, BUSINESS_CATALOGS_VIEW, BUSINESS_LABELS_VIEW],
+  orders: [BUSINESS_PICKS_VIEW, BUSINESS_RESERVATIONS_VIEW],
+  reports: [BUSINESS_SALES_VIEW, BUSINESS_STAFF_VIEW, BUSINESS_ACCURACY_VIEW],
+} as const satisfies Record<BusinessStage, readonly string[]>;
+export const BUSINESS_STAGE_ICONS = {
+  intake: "coins",
+  pricing: "tag",
+  listings: "store",
+  orders: "checkAll",
+  reports: "stats",
+} as const satisfies Record<BusinessStage, IconName>;
 export const BUSINESS_VIEWS = [
   BUSINESS_OVERVIEW_VIEW,
   BUSINESS_INTAKE_VIEW,
+  BUSINESS_LISTINGS_VIEW,
+  BUSINESS_CATALOGS_VIEW,
+  BUSINESS_LABELS_VIEW,
   BUSINESS_PICKS_VIEW,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
-  BUSINESS_CATALOGS_VIEW,
+  BUSINESS_STAFF_VIEW,
+  BUSINESS_ACCURACY_VIEW,
 ] as const;
-export const BUSINESS_HUB_SECTIONS = [
-  BUSINESS_OVERVIEW_VIEW,
-  BUSINESS_INTAKE_VIEW,
-  BUSINESS_PICKS_VIEW,
-  BUSINESS_RESERVATIONS_VIEW,
-  BUSINESS_SALES_VIEW,
-  BUSINESS_PRICING_SECTION,
-  BUSINESS_LABELS_SECTION,
-  BUSINESS_ACCURACY_SECTION,
-  BUSINESS_STAFF_SECTION,
-  BUSINESS_CATALOGS_VIEW,
-] as const;
-export const BUSINESS_PAGE_SECTIONS = [
-  BUSINESS_PRICING_SECTION,
-  BUSINESS_LABELS_SECTION,
-  BUSINESS_ACCURACY_SECTION,
-  BUSINESS_STAFF_SECTION,
-] as const;
+export const BUSINESS_FEATURE_GATED_VIEWS: readonly (typeof BUSINESS_VIEWS)[number][] = [
+  BUSINESS_LISTINGS_VIEW,
+  BUSINESS_LABELS_VIEW,
+  BUSINESS_STAFF_VIEW,
+  BUSINESS_ACCURACY_VIEW,
+];
 export const BUSINESS_SALES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "sales"] as const;
 export const BUSINESS_INVENTORY_MARGIN_QUERY_KEY = [...BUSINESS_QUERY_KEY, "inventory-margin"] as const;
 export const SALES_RANGES = ["7", "30", "90", "all"] as const;
@@ -97,16 +105,21 @@ export const MARKETPLACE_PRICE_UPDATES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "mark
 export const AUTO_REPRICE_ALERT_QUERY_KEY = [...BUSINESS_QUERY_KEY, "auto-reprice-alert"] as const;
 export const PRICE_WARNINGS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "price-warnings"] as const;
 export const PRICE_CHANGES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "price-changes"] as const;
-export const BUSINESS_ATTENTION_ICONS = {
+export const BUSINESS_TASK_ICONS = {
   readyForPickup: "bookmark",
   readyToComplete: "checkAll",
   toPull: "upload",
-  openIntake: "coins",
+  takeDown: "download",
+  heldPrices: "clock",
+  priceWarnings: "warning",
+  noPrice: "tag",
   priceUpdates: "refresh",
-} as const;
+  readyToList: "flag",
+} as const satisfies Record<BusinessOverviewTaskKey, IconName>;
 export const BUSINESS_RESERVATIONS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reservations"] as const;
 export const CARD_RESERVATION_ACTION_COLLECT = "collect";
 export const CARD_RESERVATION_ACTION_RELEASE = "release";
+export const CARD_RESERVATION_ACTION_REOPEN = "reopen";
 export const CARD_RESERVATION_STAGE_TONES: Record<CardReservationStage, NonNullable<PillProps["tone"]>> = {
   readyForPickup: "success",
   beingPicked: "info",
@@ -125,6 +138,7 @@ export const ORDER_LINE_ACTION_REMOVE = "remove";
 export const ORDER_ACTION_REALLOCATE = "reallocate";
 export const ORDER_ACTION_CANCEL = "cancel";
 export const ORDER_ACTION_DELETE = "delete";
+export const ORDER_ACTION_REOPEN = "reopen";
 export const BUY_START_DEFAULT_VALUES: BuyStartFormValues = {
   sourceType: "customer",
   name: "",
@@ -145,6 +159,7 @@ export const ORDER_ACTION_PACKING_SLIP = "packingSlip";
 export const ORDER_ACTION_EDIT = "edit";
 export const ORDER_ACTION_PULL_SHEET = "pullSheet";
 export const ORDER_ACTION_COPY_LIST = "copyList";
+export const CARD_RESERVATION_BULK_MENU_ACTIONS = ["collect", "reopen", "release"] as const satisfies readonly CardReservationBulkAction[];
 export const ORDER_BULK_ACTION_COMPLETE = "complete";
 export const ORDER_BULK_ACTION_ASSIGN = "assign";
 export const ORDER_BULK_ACTION_PACKING_SLIPS = "packingSlips";
@@ -228,7 +243,9 @@ export const BUSINESS_TIPS: Record<(typeof BUSINESS_TIPS_TOPICS)[number], Busine
   ],
 };
 
-export const BUSINESS_TIPS_TOPIC_BY_VIEW: Record<(typeof BUSINESS_VIEWS)[number], (typeof BUSINESS_TIPS_TOPICS)[number]> = {
+export const BUSINESS_TIPS_TOPIC_BY_VIEW: Partial<
+  Record<(typeof BUSINESS_VIEWS)[number], (typeof BUSINESS_TIPS_TOPICS)[number]>
+> = {
   [BUSINESS_OVERVIEW_VIEW]: "overview",
   [BUSINESS_INTAKE_VIEW]: "buys",
   [BUSINESS_PICKS_VIEW]: "picks",
@@ -240,6 +257,11 @@ export const BUSINESS_OVERVIEW_BAND_GAP = SPACING.xxl + SPACING.lg;
 export const BUSINESS_OVERVIEW_SECTION_GAP = SPACING.xl;
 export const BUSINESS_OVERVIEW_SKELETON_SALES_TILE_COUNT = 2;
 export const BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT = 2;
+export const LISTINGS_SKELETON_TILE_COUNT = 4;
+export const LISTINGS_SKELETON_MARKETPLACE_ROW_COUNT = 3;
+export const SALE_ACTION_CARD = "card";
+export const SALE_ACTION_INTAKE = "intake";
+export const SALE_ACTION_PICK = "pick";
 
 export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
@@ -256,17 +278,28 @@ export const PRICING_RULE_TEMPLATE_ICONS: Record<PricingRuleTemplateKey, IconNam
 };
 export const PRICING_RULE_NEW_ID = "new";
 export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const REPRICE_ALL_COLLECTIONS_OPTION = "all";
+export const NO_PRICED_COLLECTIONS: readonly string[] = [];
 export const PRICING_RULE_NO_INPUT_OPTION = "none";
 export const PRICING_RULE_COST_FLOOR_OPTION = "cost";
 export const PRICING_TEST_DEBOUNCE_MS = 250;
 export const PRICING_TEST_THUMBNAIL_WIDTH = 48;
 export const PRICE_REVIEW_ROUTE = "/business/price-review";
+export const PRICE_WARNINGS_REVIEW_VIEW = "review";
+export const PRICE_UPDATES_REVIEW_VIEW = "updates";
+export const PRICE_REVIEW_VIEWS = [
+  PRICE_WARNINGS_REVIEW_VIEW,
+  "held",
+  "noPrice",
+  "atLimit",
+  PRICE_UPDATES_REVIEW_VIEW,
+] as const;
 export const SET_PRICES_ROUTE = "/business/set-prices";
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
 export const PRICING_UPDATES_TAB = "updates";
 export const PRICING_CHANGES_TAB = "changes";
 export const PRICE_WARNINGS_PARAM_VALUE = "1";
-export const PRICING_SETTINGS_TABS = ["market", "selling", "buying", PRICING_UPDATES_TAB, PRICING_CHANGES_TAB] as const;
+export const PRICING_SETTINGS_TABS = ["selling", "buying", "market", PRICING_CHANGES_TAB] as const;
 export const PRICE_UPDATES_TOAST_DURATION_MS = 10_000;
 
 export const PRICE_CHANGE_TONE: Record<ValueChange["direction"], TextTone> = {
@@ -280,3 +313,11 @@ export const PRICE_CHANGE_ARROW: Record<ValueChange["direction"], string> = {
   down: "↓",
   flat: "→",
 };
+export const LISTED_CARDS_ROUTE = "/business/listed-cards";
+export const LISTED_CARDS_FILTER_ALL = "all";
+export const LISTED_CARDS_SKELETON_ROW_COUNT = 6;
+export const PICK_IMPORT_ROUTE = "/business/pick-import";
+export const BUSINESS_STAGE_ROW_HEIGHT = 52;
+export const BUSINESS_STAGE_CONNECTOR_GAP = 3;
+
+export const EMPLOYEE_TITLE_ROUTE = "/settings/employee-title";

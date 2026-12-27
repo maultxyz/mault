@@ -108,6 +108,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         ...(isFeatureEnabled("customCsvExports", { orgId, isStaff })
           ? { customCsvExports: planHasFeature(plan, "customCsvExports") }
           : {}),
+        ...(isFeatureEnabled("scanPhotoZips", { orgId, isStaff })
+          ? { scanPhotoZips: planHasFeature(plan, "scanPhotoZips") }
+          : {}),
         shareLinkLengths: billingShareLinkLengths(getShareLinkLengths()),
         ...(shortLinkDomains ? { shortLinkDomains } : {}),
         featureFlags: featureFlagsWithDataSections(resolvedFeatureFlags({ orgId, isStaff })),

@@ -514,6 +514,10 @@ export const binSets = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::integer[]`),
+    fillStorageLocationBins: jsonb("fill_storage_location_bins")
+      .$type<Record<string, number | number[]>>()
+      .notNull()
+      .default({}),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedAt: timestamp("deleted_at"),
@@ -2238,6 +2242,7 @@ export const orgSettings = pgTable(
     buylistConfig: jsonb("buylist_config"),
     sellConfig: jsonb("sell_config"),
     businessPermissions: jsonb("business_permissions"),
+    employeeTitles: jsonb("employee_titles"),
     lookingForCards: jsonb("looking_for_cards"),
     subdomain: text("subdomain"),
     domainShopCatalogId: integer("domain_shop_catalog_id"),

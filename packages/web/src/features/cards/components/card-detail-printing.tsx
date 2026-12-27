@@ -21,7 +21,7 @@ export function CardDetailPrinting({ card }: CardDetailPrintingProps) {
         {setName}
       </span>
       {setName !== setCode && (
-        <span className="shrink-0 font-semibold uppercase text-foreground/70">
+        <span className="shrink-0 font-semibold text-foreground/70">
           {setCode}
         </span>
       )}

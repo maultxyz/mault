@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/features/business/lib/format";
 import { CardReservationCardSummary } from "@/features/card-reservations/components/card-reservation-card-summary";
 import { tradeOfferPlacementLines } from "@/features/trade-offers/lib/placement-lines";
+import { picksPath } from "@/lib/constants/business";
 import { CARD_RESERVATION_STAGE_BADGE_VARIANTS } from "@/lib/constants/card-reservations";
 import type { CardReservationRowProps } from "@/lib/interfaces/card-reservations";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ import {
   isActiveCardReservationStatus,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function CardReservationRow({
   reservation,
@@ -22,6 +24,7 @@ export function CardReservationRow({
   busyKey,
   onCollect,
   onRelease,
+  onReopen,
 }: CardReservationRowProps) {
   const { t } = useTranslation("business");
   const { t: tCommon } = useTranslation("common");
@@ -62,45 +65,65 @@ export function CardReservationRow({
           )}
         </div>
       </div>
-      {timing && <p className="text-xs text-foreground/70">{timing}</p>}
-      {stage === "beingPicked" && reservation.pickOrderName && (
-        <p className="text-xs text-foreground/70">
-          {t("reservations.inPick", { name: reservation.pickOrderName })}
-        </p>
-      )}
-      {placementLines.map((line) => (
-        <p
-          key={line.text}
-          className={cn(
-            "text-xs",
-            line.isMissing ? "text-warning-foreground" : "text-foreground/70",
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          {timing && <p className="text-xs text-foreground/70">{timing}</p>}
+          {stage === "beingPicked" && reservation.pickOrderName && (
+            <p className="text-xs text-foreground/70">
+              {reservation.pickOrderGuid ? (
+                <Link className="underline underline-offset-2" to={picksPath(reservation.pickOrderGuid)}>
+                  {t("reservations.inPick", { name: reservation.pickOrderName })}
+                </Link>
+              ) : (
+                t("reservations.inPick", { name: reservation.pickOrderName })
+              )}
+            </p>
           )}
-        >
-          {line.text}
-        </p>
-      ))}
-      {isActive && canAct && showsCardActions && (
-        <div className="flex flex-wrap gap-1.5">
-          {reservation.status === "ready" && (
-            <Button
-              variant="outline"
-              disabled={busyKey !== null}
-              aria-label={t("reservations.pickedUpCard", { card: reservation.card.name })}
-              onClick={() => onCollect(target)}
+          {placementLines.map((line) => (
+            <p
+              key={line.text}
+              className={cn(
+                "text-xs",
+                line.isMissing ? "text-warning-foreground" : "text-foreground/70",
+              )}
             >
-              {t("reservations.pickedUp")}
-            </Button>
-          )}
+              {line.text}
+            </p>
+          ))}
+        </div>
+        {onReopen && reservation.canReopen && (
           <Button
             variant="ghost"
             disabled={busyKey !== null}
-            aria-label={t("reservations.releaseCard", { card: reservation.card.name })}
-            onClick={() => onRelease(target)}
+            aria-label={t("reservations.reopen.card", { card: reservation.card.name })}
+            onClick={() => onReopen(target)}
           >
-            {t("reservations.release")}
+            {t("reservations.reopen.button")}
           </Button>
-        </div>
-      )}
+        )}
+        {isActive && canAct && showsCardActions && (
+          <div className="flex flex-wrap gap-1.5">
+            {reservation.status === "ready" && (
+              <Button
+                variant="outline"
+                disabled={busyKey !== null}
+                aria-label={t("reservations.pickedUpCard", { card: reservation.card.name })}
+                onClick={() => onCollect(target)}
+              >
+                {t("reservations.pickedUp")}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              disabled={busyKey !== null}
+              aria-label={t("reservations.releaseCard", { card: reservation.card.name })}
+              onClick={() => onRelease(target)}
+            >
+              {t("reservations.release")}
+            </Button>
+          </div>
+        )}
+      </div>
     </li>
   );
 }

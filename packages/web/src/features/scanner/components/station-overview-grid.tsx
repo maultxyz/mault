@@ -25,6 +25,8 @@ import {
   COLLECTION_SELECTION_ISLAND_CLASS,
   COLLECTIONS_SKELETON_COUNT,
 } from "@/lib/constants/collections";
+import { CARD_GRID_SELECTION_GROUP_CLASS } from "@/lib/constants/card-grid";
+import { cn } from "@/lib/utils";
 import { SORTER_TILE_PRIORITY, SORTERS_GRID_CLASS } from "@/lib/constants/scanner";
 import { RASPBERRY_PI_HUB_TILE_STATUS } from "@/lib/constants/raspberry-pis";
 import { raspberryPiHubStatus } from "@magic-vault/shared";
@@ -172,7 +174,7 @@ export function StationOverviewGrid({
 
   return (
     <>
-      <div className={SORTERS_GRID_CLASS}>
+      <div className={cn(SORTERS_GRID_CLASS, CARD_GRID_SELECTION_GROUP_CLASS)}>
         {orderedLiveTiles.map((tile) =>
           tile.station ? (
             <div

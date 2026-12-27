@@ -28,6 +28,7 @@ export interface ExportContext {
   tcgplayerSkusByEntryKey?: Record<string, TcgplayerSkuMatch>;
   pricing?: OrgPricing;
   listingPricesByEntryKey?: Record<string, number>;
+  addsNoCopies?: boolean;
 }
 
 export interface GroupedEntry {

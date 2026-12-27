@@ -38,7 +38,7 @@ export function ServoControl({
 }: ServoControlProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  const positionLabel = (position: string) => t(`calibration.positions.${position}`).toUpperCase();
+  const positionLabel = (position: string) => t(`calibration.positions.${position}`);
   const sliderDisabled = !canCalibrate || !activePosition;
   const showPusherWarning =
     servo.name === "pusher" &&

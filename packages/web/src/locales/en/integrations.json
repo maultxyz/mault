@@ -12,7 +12,7 @@
   },
   "channelSettings": {
     "heading": "Channels",
-    "description": "Where every scan, every error or alert and every new trade offer gets posted. Only owners and admins can change these.",
+    "description": "Where scans, alerts and trade offers get posted. Only owners and admins can change these.",
     "scan": "Every scan",
     "error": "Errors and alerts",
     "trade": "Trade offers",
@@ -22,13 +22,13 @@
     "scanRole": "Ping role for scans",
     "errorRole": "Ping role for errors",
     "tradeRole": "Ping role for trade offers",
-    "roleHint": "Pick a role to mention with each post, including posts to collection override channels. The role must be mentionable by the bot.",
+    "roleHint": "Pick a role to mention with every post. The bot must be able to mention it.",
     "saved": "Channel saved.",
     "saveFailed": "Couldn't save the channel."
   },
   "overrides": {
     "heading": "Collection overrides",
-    "description": "Send one collection's scans or errors to a different channel. Collections without an override use the channels above.",
+    "description": "Send one collection's scans or errors to a different channel.",
     "add": "Add override",
     "empty": "No overrides. Every collection uses the channels above.",
     "collection": "Collection",
@@ -56,11 +56,11 @@
   },
   "notifications": {
     "heading": "Notifications",
-    "description": "Turn the every-scan feed on or off, and send a test message to check your channels."
+    "description": "Turn the every-scan feed on or off, or send a test message."
   },
   "rules": {
     "heading": "Notification rules",
-    "description": "Post a card to a channel when it matches a rule. Every matching rule posts, so one card can go to several channels, but each channel gets it once.",
+    "description": "Post a card to a channel when it matches a rule. Every matching rule posts.",
     "add": "Add rule",
     "empty": "No notification rules yet.",
     "needsGame": "Pick a collection with a game to add notification rules.",
@@ -83,7 +83,7 @@
     "channel": "Channel",
     "channelPlaceholder": "Choose a channel",
     "role": "Ping role",
-    "roleHint": "Mentions this role when a card matches. Greyed-out roles can't be pinged by the bot: make them mentionable in Discord, or give the bot the \"Mention @everyone, @here, and All Roles\" permission.",
+    "roleHint": "Greyed-out roles must be mentionable, or give the bot \"Mention @everyone, @here, and All Roles\" permission.",
     "enabled": "Enabled",
     "conditions": "Conditions",
     "cancel": "Cancel",
@@ -96,7 +96,7 @@
   },
   "apiKeys": {
     "heading": "API keys",
-    "description": "Let your own systems, like an online shop, read this organization's cards and storage locations. Keys belong to the organization, not to you, so they keep working if you leave.",
+    "description": "Let your own systems read this organization's cards. Keys keep working if you leave.",
     "docs": "API documentation",
     "create": "Create key",
     "empty": "No API keys yet.",
@@ -115,11 +115,11 @@
     "nameLabel": "Name",
     "namePlaceholder": "Online shop sync",
     "writeLabel": "Allow write access",
-    "writeDescription": "Read-only keys can list cards, collections and storage locations. Keys with write access can also take cards out of their box, move them to another box and delete them.",
+    "writeDescription": "Keys with write access can also move cards, take them out of boxes and delete them.",
     "writeDescriptionWithCollections": "Read-only keys can list cards, collections and storage locations. Keys with write access can also create collections, take cards out of their box, move them to another box and delete them.",
     "createFailed": "Couldn't create the API key.",
     "revealTitle": "Copy your API key",
-    "revealDescription": "This is the only time the full key is shown. Store it somewhere safe, like your shop's secret settings.",
+    "revealDescription": "The full key is only shown this once. Store it somewhere safe.",
     "revealDone": "I've copied it",
     "copied": "API key copied.",
     "copyFailed": "Couldn't copy the API key.",
@@ -133,15 +133,15 @@
   },
   "api": {
     "heading": "API",
-    "subtitle": "Let your own systems, like an online shop, look up which box every card is in."
+    "subtitle": "Let your own systems look up which box every card is in."
   },
   "webhooks": {
     "heading": "Webhooks",
-    "description": "Mault posts an event to your URL when cards are scanned or put away into a storage location. Each webhook has its own signing secret so you can check a request really came from Mault.",
+    "description": "Mault notifies your URL when cards are scanned or stored. A signing secret proves it's Mault.",
     "add": "Add webhook",
     "addTitle": "Add webhook",
     "editTitle": "Edit webhook",
-    "dialogDescription": "Mault sends a signed POST request with a JSON body to this URL. It must be a public https:// address.",
+    "dialogDescription": "Mault sends signed JSON POST requests here. Use a public https:// address.",
     "save": "Save",
     "saved": "Webhook saved.",
     "saveFailed": "Couldn't save the webhook.",
@@ -181,7 +181,7 @@
     "deleteConfirmTitle": "Delete this webhook?",
     "deleteConfirmDescription": "Mault stops sending events to this URL right away. This can't be undone.",
     "secretTitle": "Copy your signing secret",
-    "secretDescription": "Use it to verify the X-Mault-Signature header on every request. This is the only time it's shown.",
+    "secretDescription": "Use it to verify the X-Mault-Signature header. It's only shown this once.",
     "copySecret": "Copy secret",
     "secretCopied": "Signing secret copied.",
     "copyFailed": "Couldn't copy the secret.",
@@ -191,7 +191,7 @@
   "statsSync": {
     "key": {
       "heading": "Self-hosted stats sync",
-      "description": "Running Mault on your own server? Generate a key here and enter it on your server under Settings > Integrations. Your server then sends its scan totals here once a day, starting with every day you've already scanned. Only daily scan counts are sent, never cards, photos or collections. Synced scans show on the leaderboard marked as self-hosted, and viewers can hide them.",
+      "description": "Generate a key and enter it on your server. Only daily scan counts are sent, and they show on the leaderboard.",
       "generate": "Generate key",
       "regenerate": "Replace key",
       "revoke": "Revoke",
@@ -207,19 +207,19 @@
       "syncedScans_one": "{{formattedCount}} synced scan",
       "syncedScans_other": "{{formattedCount}} synced scans",
       "revealTitle": "Copy your stats sync key",
-      "revealDescription": "This is the only time the full key is shown. Paste it into your self-hosted server under Settings > Integrations.",
+      "revealDescription": "The full key is only shown once. Paste it on your server under Settings > Integrations.",
       "revealDone": "I've copied it",
       "copy": "Copy key",
       "copied": "Stats sync key copied.",
       "copyFailed": "Couldn't copy the stats sync key.",
       "regenerateConfirmTitle": "Replace the stats sync key?",
-      "regenerateConfirmDescription": "The current key stops working right away, so your server can't sync until you enter the new key there. Scans already synced stay.",
+      "regenerateConfirmDescription": "The current key stops working right away. Syncing resumes once your server has the new one.",
       "revokeConfirmTitle": "Revoke the stats sync key?",
       "revokeConfirmDescription": "Your server stops syncing right away. Scans already synced stay on the leaderboard."
     },
     "connection": {
       "heading": "Sync stats to Mault",
-      "description": "Add this organization's scan counts to the Mault leaderboards. Create an organization on {{url}}, generate a stats sync key under Settings > Integrations and paste it here. Every scan you've made so far is sent first, then new totals once a day. Only daily scan counts are sent, never cards, photos or collections.",
+      "description": "Join the Mault leaderboards: paste a stats sync key from {{url}}, under Settings > Integrations. Only daily scan counts are sent.",
       "keyLabel": "Stats sync key",
       "keyPlaceholder": "mvstats_...",
       "keyDescription": "Generated by your organization on the main Mault site.",
@@ -231,7 +231,7 @@
       "disconnected": "Stats sync disconnected.",
       "disconnectFailed": "Couldn't disconnect stats sync.",
       "disconnectConfirmTitle": "Stop syncing stats?",
-      "disconnectConfirmDescription": "New scans stop being sent. Scans already synced stay on the main site until the key is revoked there.",
+      "disconnectConfirmDescription": "New scans aren't sent. Synced ones stay on the main site until you revoke the key.",
       "loadFailed": "Couldn't load the stats sync settings.",
       "managersOnly": "Only organization owners and admins can manage stats sync.",
       "notConnected": "This organization doesn't sync its stats.",
@@ -248,7 +248,7 @@
   },
   "manapool": {
     "heading": "Mana Pool",
-    "description": "Link your Mana Pool seller account to upload Magic cards tagged Ready to list and to turn Mana Pool sales into picks. Each upload adds the copies to your Mana Pool quantity at their sell price in US dollars, then tags them Listed on Mana Pool so they are never sent twice.",
+    "description": "Link your seller account to upload cards tagged Ready to list and turn sales into picks.",
     "connect": "Link Mana Pool",
     "connectHint": "Mana Pool asks you to approve Mault, then brings you back here.",
     "connectFailed": "Couldn't start linking Mana Pool.",
@@ -265,7 +265,7 @@
     "actionsTitle": "Mana Pool",
     "disconnect": "Unlink",
     "disconnectConfirmTitle": "Unlink Mana Pool?",
-    "disconnectConfirmDescription": "Mault stops uploading to this Mana Pool account and gives up its access. Cards already on Mana Pool stay listed there. To remove Mault from your account completely, also disconnect it on Mana Pool under Apps & API > Connected apps.",
+    "disconnectConfirmDescription": "Mault stops uploading and gives up its access. Cards already on Mana Pool stay listed there.",
     "disconnected": "Mana Pool account unlinked.",
     "disconnectFailed": "Couldn't unlink Mana Pool.",
     "cancel": "Cancel",
@@ -276,15 +276,17 @@
       "missingScope": "Mana Pool didn't allow Mault to change your inventory, so nothing was linked.",
       "unavailable": "Mana Pool could not be reached. Try again in a moment."
     },
-    "ordersAutomatic": "New Mana Pool sales become picks automatically. Import orders on the Picks page catches any that were missed.",
-    "ordersManual": "Mana Pool can't send new sales to this server. Use Import orders on the Picks page to bring them in.",
+    "ordersAutomatic": "New Mana Pool sales become picks automatically. Import orders under Orders > Picks catches any that were missed.",
+    "ordersManual": "Mana Pool can't send new sales to this server. Use Import orders under Orders > Picks to bring them in.",
     "ordersNeedRelink": "Unlink, then link Mana Pool again to turn its sales into picks.",
     "lastOrderImported": "Last order imported {{date}}",
     "noOrdersImported": "No orders imported yet",
     "importedOrderCount_one": "{{formattedCount}} order imported so far",
     "importedOrderCount_other": "{{formattedCount}} orders imported so far",
-    "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked.",
+    "uploadHint": "Select cards in a collection or storage location, then choose Upload to Mana Pool.",
     "linkExpiry": "Mana Pool ends this link on {{date}} unless Mault uses it before then. Uploading cards, importing orders or a new sale arriving each keep it for another 90 days. After that, link Mana Pool again.",
-    "linkLifetime": "Mana Pool ends a link that Mault doesn't use for 90 days, so upload cards or import orders at least that often."
+    "linkLifetime": "Mana Pool ends a link that Mault doesn't use for 90 days, so upload cards or import orders at least that often.",
+    "csvHint": "Or import a CSV of your Mana Pool orders to pick them without linking.",
+    "importCsv": "Import orders CSV"
   }
 }

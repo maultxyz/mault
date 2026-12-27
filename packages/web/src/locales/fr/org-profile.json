@@ -16,7 +16,7 @@
   "published": {
     "heading": "Visibilité",
     "label": "Publiée",
-    "description": "Toute personne disposant du lien peut voir votre page de profil. Désactivez cette option pour la masquer."
+    "description": "Toute personne disposant du lien peut voir votre page de profil tant que cette option est activée."
   },
   "link": {
     "heading": "Lien",
@@ -39,7 +39,7 @@
       "heading": "Adresse Mault",
       "notReady": "Votre adresse Mault n'est pas encore prête. Réessayez dans un instant.",
       "label": "Sous-domaine",
-      "description": "Il reprend le nom de votre organisation. Vous pouvez le modifier, mais les liens avec l'ancienne adresse ne fonctionneront plus.",
+      "description": "Si vous la modifiez, les liens avec l'ancienne adresse ne fonctionneront plus.",
       "preview": "Votre adresse : {{hostname}}",
       "save": "Enregistrer",
       "saved": "Sous-domaine enregistré.",
@@ -49,7 +49,7 @@
     "catalog": {
       "label": "Affiché sur votre domaine",
       "profileOption": "Page de profil",
-      "description": "Choisissez un catalogue public à ouvrir sur votre domaine. Votre page de profil, si elle est publiée, se trouve alors à /@handle.",
+      "description": "Choisissez un catalogue public à ouvrir ici. Une page de profil publiée se trouve alors à /@handle.",
       "noPublicCatalogs": "Rendez un catalogue public pour l'afficher sur votre domaine. En attendant, votre domaine affiche votre page de profil, ou une page « bientôt disponible » si elle n'est pas publiée.",
       "save": "Enregistrer",
       "saved": "Enregistré.",
@@ -59,8 +59,8 @@
       "heading": "Votre propre domaine",
       "label": "Domaine",
       "placeholder": "shop.example.com",
-      "description": "Utilisez un domaine qui vous appartient, comme shop.samplecardstore.com. Vous ajoutez un enregistrement DNS chez votre fournisseur de domaine.",
-      "rootDomainNote": "{{hostname}} est un domaine racine. Saisissez @ comme nom de l'enregistrement. Tous les fournisseurs DNS n'acceptent pas un enregistrement de type CNAME ici : cherchez CNAME flattening, ALIAS ou ANAME. Si le vôtre ne le permet pas, ajoutez plutôt www.{{hostname}} et redirigez {{hostname}} vers celui-ci chez votre fournisseur.",
+      "description": "Utilisez un domaine qui vous appartient en ajoutant un enregistrement DNS chez votre fournisseur.",
+      "rootDomainNote": "Pour {{hostname}}, saisissez @ comme nom de l'enregistrement (CNAME flattening, ALIAS ou ANAME). Sinon, ajoutez www.{{hostname}} et redirigez {{hostname}} vers celui-ci.",
       "notReady": "Votre adresse Mault doit être prête avant d'ajouter un domaine.",
       "add": "Ajouter le domaine",
       "added": "Domaine ajouté. Ajoutez les enregistrements DNS pour le connecter.",
@@ -180,7 +180,7 @@
   },
   "lookingFor": {
     "heading": "Recherché",
-    "description": "Les cartes que vous recherchez le plus, dans votre ordre. Les visiteurs les voient sur vos liens d'échange et vos catalogues boutique. {{current}} sur {{max}} cartes.",
+    "description": "Visibles sur vos liens d'échange et vos catalogues boutique, dans cet ordre. {{current}} sur {{max}} cartes.",
     "empty": "Aucune carte pour l'instant. Recherchez une carte pour l'ajouter.",
     "listFull": "La liste est pleine ({{max}} cartes). Retirez une carte pour en ajouter une autre.",
     "managersOnly": "Seuls les propriétaires et admins de l'organisation peuvent modifier la liste de recherche.",
@@ -204,7 +204,7 @@
     },
     "page": {
       "open": "Ouvrir la liste de recherche",
-      "description": "Gérez les cartes que vous recherchez sur leur propre page. Elles sont visibles sur vos liens d'échange et vos catalogues boutique."
+      "description": "Gérez les cartes que vous recherchez. Elles sont visibles sur vos liens d'échange et vos catalogues boutique."
     }
   }
 }

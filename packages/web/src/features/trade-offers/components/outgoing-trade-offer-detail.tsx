@@ -49,7 +49,7 @@ export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProp
   const description = t("tradeOffers.sent.detailDescription", { date: formatDate(offer.createdAt) });
 
   const sideClassName = (side: TradeOfferSide) =>
-    cn("rounded-card bg-card p-3 md:p-2.5", visibleSide !== side && "max-md:hidden");
+    cn("rounded-card border bg-card p-3 md:p-2.5", visibleSide !== side && "max-md:hidden");
 
   const counter = isTradeOfferCountered(offer) ? (offer.counter ?? null) : null;
 
@@ -57,7 +57,7 @@ export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProp
     <>
       {counter && <OutgoingTradeOfferCounter offer={offer} counter={counter} />}
       {counter && <h2 className="font-heading text-sm font-semibold">{t("tradeOffers.sent.counter.originalTitle")}</h2>}
-      <div className="flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5">
+      <div className="flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5">
         <p className="flex flex-wrap items-center gap-1.5 text-control">
           {counter ? (
             <Badge variant="info">{t("tradeOffers.sent.counter.status")}</Badge>

@@ -11,9 +11,22 @@ import type {
   PickImportFormValues,
   PickSortGroup,
   StaffReport,
+  ListedCard,
 } from "@magic-vault/shared";
 import type { PICK_WALK_VIEWS, SALES_CUSTOM_RANGE } from "@/lib/constants/business";
-import type { BusinessOverviewSalesChannel } from "@magic-vault/shared";
+import type {
+  BusinessOverview,
+  BusinessOverviewListingCollection,
+  BusinessOverviewMarketplaceListings,
+  BusinessOverviewRecentSale,
+  BusinessOverviewSalesChannel,
+  BusinessOverviewTask,
+  BusinessOverviewTaskKey,
+  BusinessStage,
+  BusinessStageSummary,
+  Marketplace,
+  MarketplaceStatus,
+} from "@magic-vault/shared";
 import type { ReactNode } from "react";
 import type { Control, FieldPath } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -34,6 +47,7 @@ import type {
   FulfilmentOrderDetail,
   FulfilmentOrderListFilter,
   IntakeLot,
+  IntakeGoneCard,
   IntakeLotCard,
   IntakeLotDetail,
   OrderLine,
@@ -45,7 +59,6 @@ import type {
   UnmovedBuy,
   MarketplaceKey,
   MarketplacePricing,
-  PricingAttentionCounts,
   PricingAttentionEntry,
   PricingAttentionView,
   PricingInput,
@@ -54,18 +67,53 @@ import type {
   PricingRuleFormValues,
   PricingTestCard,
   RepriceScope,
+  BusinessPermissionKey,
+  BusinessPermissions,
   SetPricesTab,
 } from "@magic-vault/shared";
 import type {
-  BUSINESS_HUB_SECTIONS,
+  BUSINESS_OVERVIEW_VIEW,
+  BUSINESS_STAGE_VIEWS,
   BUSINESS_TIPS_TOPICS,
   BUSINESS_VIEWS,
+  PRICE_REVIEW_VIEWS,
   PRICING_SETTINGS_TABS,
   SALES_RANGES,
 } from "@/lib/constants/business";
 import type { IconName, OptionItem } from "@/lib/interfaces/ui";
 
 export type BusinessView = (typeof BUSINESS_VIEWS)[number];
+
+export type BusinessStageView = (typeof BUSINESS_STAGE_VIEWS)[BusinessStage][number];
+
+export type BusinessStageTab = BusinessStage | typeof BUSINESS_OVERVIEW_VIEW;
+
+export interface AvailableBusinessStage {
+  stage: BusinessStage;
+  views: BusinessStageView[];
+}
+
+export interface BusinessStageSwitcherProps {
+  view: BusinessView;
+  stages: AvailableBusinessStage[];
+  onOpenView: (view: BusinessView | BusinessStageView) => void;
+}
+
+export interface BusinessHubPageProps {
+  header: ReactNode;
+}
+
+export interface BusinessNextStepsProps {
+  steps: BusinessNextStep[];
+}
+
+export interface BusinessNextStep {
+  key: string;
+  icon: IconName;
+  title: string;
+  description?: string;
+  onPress: () => void;
+}
 
 export type SalesRange = (typeof SALES_RANGES)[number] | typeof SALES_CUSTOM_RANGE;
 
@@ -78,11 +126,13 @@ export interface SalesReportFilter {
 
 export interface SalesViewProps {
   buyGuid: string | null;
+  onOpenPicks: () => void;
 }
 
 export interface SaleRowItemProps {
   sale: SaleRow;
   showProfit: boolean;
+  onOpenOptions: () => void;
 }
 
 export interface BuyStartDefaults {
@@ -92,7 +142,6 @@ export interface BuyStartDefaults {
 }
 
 export interface BuyPerformanceSectionProps {
-  buyGuid: string;
   performance: BuyPerformance;
 }
 
@@ -103,8 +152,6 @@ export interface UnmovedBuysCalloutProps {
 export interface BusinessHubProps {
   onBack?: () => void;
 }
-
-export type BusinessHubSection = (typeof BUSINESS_HUB_SECTIONS)[number];
 
 export interface PickWalk {
   openOrders: FulfilmentOrderDetail[];
@@ -124,12 +171,97 @@ export interface PickWalk {
 }
 
 export interface BusinessOverviewViewProps {
-  onOpenView: (view: BusinessView) => void;
+  stages: AvailableBusinessStage[];
+  onOpenView: (view: BusinessView | BusinessStageView) => void;
   onOpenReadyPicks: () => void;
+}
+
+export interface BusinessOverviewStagesProps {
+  stages: AvailableBusinessStage[];
+  summaries: Record<BusinessStage, BusinessStageSummary>;
+  onOpenView: (view: BusinessStageView) => void;
+}
+
+export interface BusinessOverviewTasksProps {
+  tasks: BusinessOverviewTask[];
+  onOpenTask: (key: BusinessOverviewTaskKey) => void;
+}
+
+export interface BusinessOverviewOpenWorkProps {
+  overview: BusinessOverview;
+}
+
+export interface BusinessOverviewSalesProps {
+  overview: BusinessOverview;
+  canViewCosts: boolean;
+  onOpenSales: () => void;
+}
+
+export interface BusinessOverviewSetupProps {
+  listingReadiness: BusinessOverview["listingReadiness"];
+  canManageCatalogs: boolean;
+  onOpenCardsToList: () => void;
+  onOpenCatalogs: () => void;
+}
+
+export interface CardsToListSheetProps {
+  collections: BusinessOverviewListingCollection[];
+  visible: boolean;
+  onClose: () => void;
+}
+
+export interface ListingCollectionRowsProps {
+  collections: BusinessOverviewListingCollection[];
+  onOpenCollection: (guid: string) => void;
+}
+
+export interface ListingsViewProps {
+  onOpenIntakes: () => void;
+}
+
+export interface ListingMarketplaceRow {
+  marketplace: Marketplace;
+  listedCardCount: number;
+  recentlyListedCardCount: number;
+  priceUpdateCount: number | null;
+  status: MarketplaceStatus | null;
+}
+
+export interface ListingMarketplaceRowsInput {
+  marketplaces: readonly Marketplace[];
+  overview: BusinessOverview;
+  priceUpdates: MarketplacePriceUpdates | null;
+  statuses: readonly MarketplaceStatus[] | null;
+}
+
+export interface ListingMarketplaceRowsProps {
+  rows: ListingMarketplaceRow[];
+  canManage: boolean;
+  canOpenSettings: boolean;
+}
+
+export interface BusinessOverviewStockProps {
+  overview: BusinessOverview;
+  canViewCosts: boolean;
+  onOpenIntakes: () => void;
+}
+
+export interface BusinessRecentSalesProps {
+  sales: BusinessOverviewRecentSale[];
+  onOpenSales: () => void;
+}
+
+export interface MarketplaceListingTilesProps {
+  listings: BusinessOverviewMarketplaceListings[];
 }
 
 export interface BusinessListViewProps {
   canAct: boolean;
+}
+
+export interface ReservationsViewProps extends BusinessListViewProps {
+  onOpenCatalogs?: () => void;
+  selection?: ReservationSelection;
 }
 
 export interface PickImportColumns {
@@ -211,6 +343,27 @@ export interface PickSelection {
   toggle: (order: FulfilmentOrder) => void;
 }
 
+export interface CardReservationGroups {
+  groups: CardReservationRequestGroup[];
+  isPending: boolean;
+  isError: boolean;
+  isRefetching: boolean;
+  refetch: () => void;
+}
+
+export interface ReservationSelection {
+  isSelecting: boolean;
+  groups: CardReservationRequestGroup[];
+  start: (group?: CardReservationRequestGroup) => void;
+  stop: () => void;
+  toggle: (group: CardReservationRequestGroup) => void;
+}
+
+export interface ReservationSelectionBarProps {
+  selection: ReservationSelection;
+  canAct: boolean;
+}
+
 export type PickWalkView = (typeof PICK_WALK_VIEWS)[number];
 
 export interface PickSortGroupsProps {
@@ -219,9 +372,22 @@ export interface PickSortGroupsProps {
   onUnpick: (scanId: string) => void;
 }
 
+export interface PermissionSwitchGroupsProps {
+  permissions: BusinessPermissions;
+  disabled?: boolean;
+  onChange: (permissions: BusinessPermissions) => void;
+}
+
+export interface PermissionSwitchRowProps extends PermissionSwitchGroupsProps {
+  permission: BusinessPermissionKey;
+  isBasic?: boolean;
+}
+
 export interface PickSelectionBarProps {
   selection: PickSelection;
   canAct: boolean;
+  canComplete: boolean;
+  canCancel: boolean;
 }
 
 export interface OrdersViewProps extends BusinessListViewProps {
@@ -252,17 +418,20 @@ export interface CardReservationGroupActions {
   onOpenPick: (orderGuid: string) => void;
   onCollect: (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => void;
   onRelease: (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => void;
+  onReopen: (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => void;
 }
 
 export interface CardReservationGroupProps {
   group: CardReservationRequestGroup;
   actions?: CardReservationGroupActions;
+  selection?: ReservationSelection;
 }
 
 export interface CardReservationRequestSectionProps {
   title: string;
   groups: CardReservationRequestGroup[];
   actions?: CardReservationGroupActions;
+  selection?: ReservationSelection;
 }
 
 export interface CardReservationCardActionsTarget {
@@ -281,6 +450,14 @@ export interface IntakeLotRowProps {
 }
 
 export type IntakeLotCardAmountMode = "editOffer" | "showOffer" | "showCost" | "none";
+
+export interface IntakeGoneCardsProps {
+  lotGuid: string;
+}
+
+export interface IntakeGoneCardRowProps {
+  card: IntakeGoneCard;
+}
 
 export interface IntakeLotCardRowProps {
   card: IntakeLotCard;
@@ -361,6 +538,7 @@ export interface PickWalkNextCardProps {
 export interface BusinessSettingsDraft {
   control: Control<BusinessSettingsDraftValues>;
   canManage: boolean;
+  canManagePermissions: boolean;
   hasBusinessTools: boolean;
   isLoading: boolean;
   isLoadError: boolean;
@@ -371,6 +549,7 @@ export interface BusinessSettingsDraft {
   saveError: boolean;
   savedSell: SellPriceConfig;
   save: () => void;
+  findInvalidField: () => Promise<string | null>;
   discard: () => void;
 }
 
@@ -437,6 +616,14 @@ export interface PricingRuleNumberFieldProps {
 export interface LabelledControlProps {
   label: string;
   children: ReactNode;
+}
+
+export interface IntakeCollectionFieldProps {
+  label: string;
+  value: string | null;
+  disabled: boolean;
+  onPress: () => void;
+  onAddCollection?: () => void;
 }
 
 export interface OptionPickerFieldProps {
@@ -524,7 +711,18 @@ export interface PricingAttentionSectionProps {
 }
 
 export interface PricingReviewLinkProps {
-  counts: PricingAttentionCounts;
+  views: readonly PriceReviewView[];
+  counts: PriceReviewCounts;
+}
+
+export type PriceReviewView = (typeof PRICE_REVIEW_VIEWS)[number];
+
+export type PriceReviewCounts = Partial<Record<PriceReviewView, number>>;
+
+export interface PriceReviewWork {
+  views: PriceReviewView[];
+  counts: PriceReviewCounts;
+  isLoading: boolean;
 }
 
 export interface PricingAttentionRowProps {
@@ -628,16 +826,6 @@ export interface BusinessTipsState {
   close: () => void;
 }
 
-export interface PriceUpdatesAlertProps {
-  cardCount: number;
-  onOpenPriceUpdates: () => void;
-}
-
-export interface ReservationRequestsAlertsProps {
-  groups: CardReservationRequestGroup[];
-  onOpenReservations: () => void;
-}
-
 export interface BusinessDetailSkeletonProps {
   pillCount: number;
   statTileCount: number;
@@ -650,7 +838,6 @@ export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
 export interface PricingSettingsPageProps {
   title: string;
   initialTab?: PricingSettingsTab;
-  opensPriceWarnings?: boolean;
 }
 
 
@@ -688,26 +875,19 @@ export interface AutoRepriceAlertState {
   markSeen: (run: AutoRepriceRun) => void;
 }
 
-export interface AutoRepriceAlertProps {
-  alert: AutoRepriceRun | null;
-  onOpenPriceChanges: () => void;
-}
-
-export interface PriceWarningsAlertProps {
-  cardCount: number;
-  onOpenPriceWarnings: () => void;
-}
-
 export interface PriceWarningRowProps {
   warning: PriceWarning;
   isReviewing: boolean;
   onMarkReviewed: (() => void) | null;
 }
 
-export interface PriceWarningsSectionProps {
-  onShowAllChanges: (() => void) | null;
-}
-
 export interface PriceChangeRowProps {
   change: CardSellPriceChange;
 }
+
+export interface ListedCardRowProps {
+  card: ListedCard;
+  currency: string;
+}
+
+export type ListedCardsFilterSheet = "marketplace" | "collection" | "sort";

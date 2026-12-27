@@ -24,7 +24,7 @@ export function BinListSkeleton() {
     <div role="status" aria-busy="true" className="flex flex-col gap-2">
       <span className="sr-only">{t("a11y.loading")}</span>
       <Skeleton className="h-7 w-full rounded-lg max-md:h-10" />
-      <div className="grid grid-cols-2 overflow-hidden rounded-card bg-card">
+      <div className="grid grid-cols-2 overflow-hidden rounded-card border bg-card">
         {Array.from({ length: BIN_LIST_SKELETON_PAIRED_CELLS }).map((_, index) => (
           <BinCardSkeleton
             key={index}

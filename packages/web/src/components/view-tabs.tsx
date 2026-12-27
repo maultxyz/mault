@@ -1,4 +1,10 @@
 import { useTabListKeyboard } from "@/hooks/use-tab-list-keyboard";
+import {
+  TAB_ACTIVE_CLASS,
+  TAB_CLASS,
+  TAB_INACTIVE_CLASS,
+  TAB_INDICATOR_CLASS,
+} from "@/lib/constants/nav";
 import type { ViewTabsProps } from "@/lib/interfaces/nav";
 import { slideActiveIndicatorFromPreviousItem } from "@/lib/slide-active-indicator";
 import { cn } from "@/lib/utils";
@@ -44,18 +50,16 @@ export function ViewTabs<T extends string>({
             onKeyDown={onKeyDown}
             onClick={() => onChange(item.key)}
             className={cn(
-              "relative -mb-px flex h-7 max-md:h-11 min-w-0 items-center justify-center gap-1.5 border-b-2 px-0.5 text-control font-medium whitespace-nowrap transition-colors rounded-t-sm outline-none focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+              TAB_CLASS,
               fill && "flex-1",
-              active
-                ? "border-transparent text-foreground"
-                : "border-transparent text-foreground/70 hover:border-border hover:text-foreground",
+              active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS,
             )}
           >
             {active && (
               <span
                 aria-hidden
                 data-slot="tab-indicator"
-                className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-primary"
+                className={TAB_INDICATOR_CLASS}
               />
             )}
             <span className="truncate">{item.label}</span>

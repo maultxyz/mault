@@ -23,8 +23,8 @@ export function OrderListContextMenu({ order, children }: OrderListContextMenuPr
   const [isCancelling, setIsCancelling] = useState(false);
   const canCancel =
     order.status === "open" &&
-    (access?.canFulfilOrders ?? false) &&
-    ((access?.canManageSettings ?? false) ||
+    (access?.canCancelPicks ?? false) &&
+    ((access?.canAssignPicks ?? false) ||
       pickAssignmentState(order, session?.user?.id ?? null) !== "someoneElse");
 
   if (!canCancel) return children;

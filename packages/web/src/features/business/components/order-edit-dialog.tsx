@@ -34,7 +34,7 @@ import {
   type OrderEditFormValues,
 } from "@magic-vault/shared";
 import { IconLoader2, IconPlus, IconTrash } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { useOnOpen } from "@/hooks/use-on-open";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -58,15 +58,14 @@ export function OrderEditDialog({
   const cardsToAdd = useWatch({ control: form.control, name: "cardsToAdd" });
   const linesToAdd = parseOrderImport(cardsToAdd ?? "").lines;
 
-  useEffect(() => {
-    if (!open) return;
+  useOnOpen(open, () =>
     form.reset({
       name: order.name,
       salesChannel: isSalesChannel(order.salesChannel) ? order.salesChannel : null,
       lines: order.lines.map(toOrderLineInput),
       cardsToAdd: "",
-    });
-  }, [open, order, form]);
+    }),
+  );
 
   const addCards = () => {
     if (linesToAdd.length === 0) return;

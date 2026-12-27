@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 function TradeOfferSideSkeleton({ className }: TradeOfferSideSkeletonProps) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5", className)}>
+    <div className={cn("flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5", className)}>
       <div className="flex flex-col gap-0.5">
         <div className="flex h-5 items-center">
           <Skeleton className="h-3.5 w-32" />
@@ -45,7 +45,7 @@ export function TradeOfferDetailSkeleton({ hasValueSummary = true }: TradeOfferD
   return (
     <SkeletonStatus className="flex flex-col gap-5 md:gap-2">
       <div className="flex flex-col gap-3 md:gap-2">
-        <div className="flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5">
+        <div className="flex flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
             {Array.from({ length: 2 }).map((_, index) => (
               <div key={index} className="contents">

@@ -44,6 +44,9 @@ import {
   gameSortMatchGameKeys,
   rememberBinsEmptiedLocally,
   withBinsEmptiedLocally,
+  isSameStoragePlan,
+  storagePlanBinAssignmentsFor,
+  type StoragePlanBinAssignments,
 } from "@magic-vault/shared";
 
 import {
@@ -320,6 +323,7 @@ export function BinConfigsProvider({
     isResortMode: selectedSet?.isResortMode ?? false,
     matchGameKeys: presetMatchGameKeys(selectedSet),
     fillStorageLocationGuids: selectedSet?.fillStorageLocationGuids ?? [],
+    fillStorageLocationBins: selectedSet?.fillStorageLocationBins ?? {},
   };
   const effectiveMode = modeDraft ?? modeBaseline;
   const draftAlphabetIgnoredWords = alphabetIgnoredWordsFromText(
@@ -343,8 +347,7 @@ export function BinConfigsProvider({
       modeDraft.skipSaving !== modeBaseline.skipSaving ||
       modeDraft.isResortMode !== modeBaseline.isResortMode ||
       modeDraft.matchGameKeys.join() !== modeBaseline.matchGameKeys.join() ||
-      modeDraft.fillStorageLocationGuids.join() !==
-        modeBaseline.fillStorageLocationGuids.join());
+      !isSameStoragePlan(modeDraft, modeBaseline));
 
   const saveBinMutation = useMutation({
     mutationFn: saveBinConfigAction,
@@ -694,10 +697,12 @@ export function BinConfigsProvider({
     mutationFn: ({
       guid,
       storageLocationGuids,
+      binNumbersByLocationGuid,
     }: {
       guid: string;
       storageLocationGuids: string[];
-    }) => setFillStorageLocationsAction(guid, storageLocationGuids),
+      binNumbersByLocationGuid: StoragePlanBinAssignments;
+    }) => setFillStorageLocationsAction(guid, storageLocationGuids, binNumbersByLocationGuid),
     ...presetsMutationHandlers("useBinConfigs.toasts.fillLocationsFailed", {
       showServerMessage: true,
     }),
@@ -1006,12 +1011,15 @@ export function BinConfigsProvider({
         });
       }
       if (
-        modeDraft.fillStorageLocationGuids.join() !==
-        modeBaseline.fillStorageLocationGuids.join()
+        !isSameStoragePlan(modeDraft, modeBaseline)
       ) {
         await setFillStorageLocationsMutation.mutateAsync({
           guid: selectedSet.guid,
           storageLocationGuids: modeDraft.fillStorageLocationGuids,
+          binNumbersByLocationGuid: storagePlanBinAssignmentsFor(
+            modeDraft.fillStorageLocationGuids,
+            modeDraft.fillStorageLocationBins,
+          ),
         });
       }
       if (

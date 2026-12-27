@@ -8,8 +8,8 @@ import { useActiveOrgId } from "@/hooks/use-org";
 export function useReservationRequestsToPull(): CardReservationRequestGroup[] {
   const orgId = useActiveOrgId();
   const { data: access } = useQuery(businessAccessQueryOptions(orgId));
-  const canFulfilOrders = !!access && !access.isLocked && access.canFulfilOrders;
-  const { data } = useQuery(cardReservationsQueryOptions(orgId, "active", canFulfilOrders));
+  const canManageReservations = !!access && !access.isLocked && access.canManageReservations;
+  const { data } = useQuery(cardReservationsQueryOptions(orgId, "active", canManageReservations));
   return useMemo(
     () => groupCardReservationsByRequest(data ?? []).filter((group) => group.toPullCount > 0),
     [data],

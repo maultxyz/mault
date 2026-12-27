@@ -61,7 +61,7 @@ import {
   LEGACY_STORAGE_VIEW_PARAM,
   STORAGE_PICK_LIST_PATH,
   STORAGE_REVIEW_SEARCH_PARAM,
-  STORAGE_PANEL_PADDING_TOP,
+  STORAGE_PANEL_PADDING,
   STORAGE_TOOLBAR_TOP_CSS_VARIABLE,
 } from "@/lib/constants/storage";
 import { writeStorageSelectionSearchParams } from "@/features/storage/lib/storage-search-params";
@@ -303,7 +303,7 @@ function DesktopStoragePage() {
             />
           </section>
         ) : (
-          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
+          <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3">
             {!isLoading && hasLocations && (
               <DeferredSearchInput
                 value={searchQuery}
@@ -379,10 +379,10 @@ function DesktopStoragePage() {
           </section>
         ) : (
           <section
-            className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9"
+            className="col-span-8 flex max-h-full flex-col gap-4 overflow-y-auto [container-type:size] p-4 md:gap-2 md:px-3 md:py-2 lg:col-span-9"
             style={
               {
-                [STORAGE_TOOLBAR_TOP_CSS_VARIABLE]: `calc(${locationHeaderHeight}px - ${STORAGE_PANEL_PADDING_TOP})`,
+                [STORAGE_TOOLBAR_TOP_CSS_VARIABLE]: `calc(${locationHeaderHeight}px - ${STORAGE_PANEL_PADDING})`,
               } as CSSProperties
             }
           >

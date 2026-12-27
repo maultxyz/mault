@@ -28,6 +28,7 @@ const undercutRule: PricingRule = {
   isEnabled: true,
   match: {
     gameKeys: [],
+    collectionGuids: [],
     setCodes: [],
     rarities: [],
     finish: "any",

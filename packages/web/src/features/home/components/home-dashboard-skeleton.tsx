@@ -26,7 +26,7 @@ export function HomeDashboardSkeleton() {
         <div className="flex h-6 items-center md:h-5">
           <Skeleton className="h-4 w-24 md:h-3.5" />
         </div>
-        <div className="flex flex-col gap-4 rounded-card bg-card p-5 md:gap-2 md:p-2.5">
+        <div className="flex flex-col gap-4 rounded-card border bg-card p-5 md:gap-2 md:p-2.5">
           <div className="flex gap-8">
             {Array.from({ length: 2 }).map((_, index) => (
               <div key={index} className="flex flex-col gap-1">

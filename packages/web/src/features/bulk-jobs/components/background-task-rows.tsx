@@ -27,16 +27,16 @@ export function BulkJobTrayRow({ job, detail, onDismiss }: BulkJobTrayRowProps) 
 
   if (job.hasFailed) {
     return (
-      <li className="flex items-start gap-2 rounded-md p-2 hover:bg-foreground/6">
+      <li className="flex items-start gap-2.5 rounded-md p-2 hover:bg-foreground/6">
         <IconAlertTriangle
           aria-hidden
-          className={cn("mt-0.5 size-3.5 shrink-0", ALERT_SEVERITY_ICON_CLASS.danger)}
+          className={cn("mt-0.5 size-4 shrink-0", ALERT_SEVERITY_ICON_CLASS.danger)}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-foreground">{t("bulkJobs.failedTitle", { task })}</span>
+          <span className="text-sm text-foreground">{t("bulkJobs.failedTitle", { task })}</span>
           <span className="text-xs text-foreground/70 tabular-nums">{counts}</span>
           {detail && <span className="text-xs text-foreground/70">{detail}</span>}
-          <StoppedBulkJobActions job={job} onDismiss={onDismiss} />
+          {onDismiss && <StoppedBulkJobActions job={job} onDismiss={onDismiss} />}
         </div>
       </li>
     );
@@ -44,20 +44,20 @@ export function BulkJobTrayRow({ job, detail, onDismiss }: BulkJobTrayRowProps) 
 
   const isWaiting = isBulkJobWaiting(job);
   return (
-    <li className="flex items-start gap-2 rounded-md p-2">
+    <li className="flex items-start gap-2.5 rounded-md p-2">
       {isWaiting ? (
-        <IconClock aria-hidden className="mt-0.5 size-3.5 shrink-0 text-foreground/70" />
+        <IconClock aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground/70" />
       ) : (
         <IconLoader2
           aria-hidden
           className={cn(
-            "mt-0.5 size-3.5 shrink-0 animate-spin motion-reduce:animate-none",
+            "mt-0.5 size-4 shrink-0 animate-spin motion-reduce:animate-none",
             ALERT_SEVERITY_ICON_CLASS.info,
           )}
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="text-foreground">{task}</span>
+        <span className="text-sm text-foreground">{task}</span>
         {isWaiting ? (
           <span className="text-xs text-foreground/70">{t("bulkJobs.tray.waiting")}</span>
         ) : (
@@ -86,10 +86,10 @@ export function BulkJobNoticeTrayRow({ notice, onDismiss, onOpen }: BulkJobNotic
   const task = t(`bulkJobs.finished.${label}`, names);
   const count = finishedBulkJobCount(job);
   return (
-    <li className="flex items-start gap-2 rounded-md p-2 hover:bg-foreground/6">
-      <IconCircleCheck aria-hidden className="mt-0.5 size-3.5 shrink-0 text-success-foreground" />
+    <li className="flex items-start gap-2.5 rounded-md p-2 hover:bg-foreground/6">
+      <IconCircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success-foreground" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="text-foreground">{task}</span>
+        <span className="text-sm text-foreground">{task}</span>
         <span className="text-xs text-foreground/70 tabular-nums">
           {t(label === "reprice" ? "bulkJobs.tray.pricesChanged" : "bulkJobs.finishedDescription", { count })}{" "}
           {formatDateTime(finishedAt)}

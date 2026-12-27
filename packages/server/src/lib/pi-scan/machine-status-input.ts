@@ -2,6 +2,7 @@ import {
   MACHINE_NAME_MAX_LENGTH,
   binFillDisplayCapacity,
   machineBinFillFromCounts,
+  claimedLocationBesideOtherBins,
   scanBinCapacity,
   type MachineAttention,
   type MachineRunState,
@@ -34,6 +35,16 @@ function runStateOf(state: PiScanSessionState): {
 }
 
 function binFillOf(context: PiScanRunContext) {
+  const stackOf = (binNumber: number) => ({
+    cardCount: context.counts.get(binNumber) ?? 0,
+    storageBatchStarts: context.storageBatchStarts?.get(binNumber) ?? [],
+  });
+  const binInSharedLocation = (binNumber: number) => {
+    const bin = context.configs.find((config) => config.binNumber === binNumber);
+    return bin
+      ? { ...bin, claimedStorageLocation: claimedLocationBesideOtherBins(bin, context.configs, stackOf) }
+      : { isCatchAll: false };
+  };
   return machineBinFillFromCounts(
     context.configs,
     (binNumber) => context.counts.get(binNumber) ?? 0,
@@ -43,8 +54,8 @@ function binFillOf(context: PiScanRunContext) {
           context.heights.get(binNumber),
           context.cardThickness,
           context.set,
-          context.configs.find((bin) => bin.binNumber === binNumber) ?? { isCatchAll: false },
-          context.storageBatchStarts?.get(binNumber) ?? [],
+          binInSharedLocation(binNumber),
+          stackOf(binNumber).storageBatchStarts,
         ),
         context.set,
         context.configs,

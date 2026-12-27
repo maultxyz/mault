@@ -8,6 +8,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import {
+  PUBLIC_NAV_ACTIVE_CLASS,
   PUBLIC_NAV_DRAWER_LINK_CLASS,
   PUBLIC_NAV_VISIBLE_ENTRIES,
   PUBLIC_NAV_MENU_LINK_CLASS,
@@ -18,13 +19,14 @@ import type {
   PublicNavLinksProps,
   PublicNavMenuLinkProps,
 } from "@/lib/interfaces/nav";
+import { isPublicNavGroupActive, isPublicNavLinkActive } from "@/lib/public-nav";
 import { cn } from "@/lib/utils";
 import { IconExternalLink } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 function linkClassName(baseClassName: string, active: boolean): string {
-  return cn(baseClassName, active ? "text-foreground" : "text-foreground/70");
+  return cn(baseClassName, active ? PUBLIC_NAV_ACTIVE_CLASS : "text-foreground/70");
 }
 
 function NavLinkItem({ link, baseClassName, onNavigate }: PublicNavLinkItemProps) {
@@ -47,7 +49,7 @@ function NavLinkItem({ link, baseClassName, onNavigate }: PublicNavLinkItemProps
       </a>
     );
   }
-  const active = pathname === link.to;
+  const active = isPublicNavLinkActive(link, pathname);
   return (
     <Link
       to={link.to}
@@ -84,7 +86,7 @@ function NavigationMenuPageLink({
   }
   return (
     <NavigationMenuLink
-      active={pathname === link.to}
+      active={isPublicNavLinkActive(link, pathname)}
       className={className}
       render={<Link to={link.to} />}
     >
@@ -100,7 +102,7 @@ export function DesktopPublicNavLinks() {
   return (
     <NavigationMenu
       aria-label={t("publicNav.pagesAria")}
-      className="hidden md:flex"
+      className="hidden lg:flex"
     >
       <NavigationMenuList className="gap-1">
         {PUBLIC_NAV_VISIBLE_ENTRIES.map((entry) => (
@@ -116,11 +118,10 @@ export function DesktopPublicNavLinks() {
             ) : (
               <>
                 <NavigationMenuTrigger
+                  aria-current={isPublicNavGroupActive(entry.links, pathname) ? true : undefined}
                   className={cn(
                     PUBLIC_NAV_MENU_TRIGGER_CLASS,
-                    entry.links.some(
-                      (link) => !link.external && link.to === pathname,
-                    ) && "text-foreground",
+                    isPublicNavGroupActive(entry.links, pathname) && PUBLIC_NAV_ACTIVE_CLASS,
                   )}
                 >
                   {t(`publicNav.groups.${entry.key}`)}

@@ -6,13 +6,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRetryBulkJob } from "@/features/bulk-jobs/api/use-retry-bulk-job";
+import { useScanPhotoZipDownload } from "@/features/bulk-jobs/api/use-scan-photo-zip-download";
 import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { bulkJobPath } from "@/features/bulk-jobs/lib/bulk-job-path";
 import type { BackgroundTaskMenuProps } from "@/lib/interfaces/bulk-jobs";
-import { canDismissFailedBulkJob, finishedBulkJobCount } from "@magic-vault/shared";
+import { canDismissFailedBulkJob, finishedBulkJobCount, hasScanPhotoZipDownload } from "@magic-vault/shared";
 import {
   IconArrowBackUp,
   IconDots,
+  IconDownload,
   IconExternalLink,
   IconRefresh,
   IconX,
@@ -24,6 +26,7 @@ export function BackgroundTaskMenu({ job, task, onDismiss }: BackgroundTaskMenuP
   const { t } = useTranslation("common");
   const { isRetrying, retry } = useRetryBulkJob(job.guid);
   const undoReprice = useUndoReprice();
+  const photoZipDownload = useScanPhotoZipDownload();
   const path = job.hasFailed ? null : bulkJobPath(job);
   const undoRunId = job.hasFailed ? null : job.undoRunId;
   const label = t("bulkJobs.page.actionsFor", { task });
@@ -46,6 +49,15 @@ export function BackgroundTaskMenu({ job, task, onDismiss }: BackgroundTaskMenuP
           <DropdownMenuItem render={<Link to={path} />}>
             <IconExternalLink />
             {t("bulkJobs.open")}
+          </DropdownMenuItem>
+        )}
+        {hasScanPhotoZipDownload(job) && (
+          <DropdownMenuItem
+            disabled={photoZipDownload.isPending}
+            onClick={() => photoZipDownload.mutate(job.guid)}
+          >
+            <IconDownload />
+            {t("bulkJobs.download")}
           </DropdownMenuItem>
         )}
         {undoRunId && (

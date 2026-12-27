@@ -3,6 +3,8 @@ import { pageRequestParams } from "@/lib/api/page-request";
 import {
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
+  EmployeeTitleInput,
+  EmployeeTitlesResponse,
 } from "@magic-vault/shared";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
@@ -34,6 +36,11 @@ import type {
   PricingAttentionView,
   ResolvedHeldPrices,
   MarketplacePriceUpdates,
+  ListedCardsPage,
+  ListedCardsQuery,
+  MarketplaceKey,
+  MarketplacePriceFile,
+  MarketplacePriceFileSent,
   MarketplacePriceUpdateResult,
   CardCostRequest,
   CardPricesUpdateResult,
@@ -58,8 +65,12 @@ import type {
   IntakeAcceptInput,
   BulkJobQueued,
   IntakeCancelInput,
+  IntakeCreated,
+  IntakeReopenResult,
+  OrderReopenResult,
   IntakeCardContext,
   IntakeLot,
+  IntakeGoneCardPage,
   IntakeLotCard,
   IntakeLotDetail,
   IntakeLotReceipt,
@@ -112,6 +123,8 @@ export const businessKeys = {
   root: () => ["business"] as const,
   settings: (orgId: string | undefined) =>
     [...businessKeys.root(), "settings", orgId] as const,
+  employeeTitles: (orgId: string | undefined) =>
+    [...businessKeys.root(), "employee-titles", orgId] as const,
   cardCost: (orgId: string | undefined, scanId: string | undefined) =>
     [...businessKeys.root(), "card-cost", orgId, scanId] as const,
   cardPricing: (orgId: string | undefined, scanId: string | undefined) =>
@@ -120,6 +133,8 @@ export const businessKeys = {
     [...businessKeys.root(), "card-sell-prices", orgId, scanIds] as const,
   overview: (orgId: string | undefined) =>
     [...businessKeys.root(), "overview", orgId] as const,
+  listedCards: (orgId: string | undefined, query: ListedCardsQuery) =>
+    [...businessKeys.root(), "listed-cards", orgId, query] as const,
   marketplacePriceUpdates: (orgId: string | undefined) =>
     [...businessKeys.root(), "marketplace-price-updates", orgId] as const,
   reprice: (orgId: string | undefined, scope: RepriceScope) =>
@@ -139,6 +154,8 @@ export const businessKeys = {
     [...businessKeys.intakeRoot(), "lot", guid] as const,
   intakeLotCards: (guid: string | undefined, page: number) =>
     [...businessKeys.intakeRoot(), "lot-cards", guid, page] as const,
+  intakeGoneCards: (guid: string | undefined, page: number) =>
+    [...businessKeys.intakeRoot(), "gone-cards", guid, page] as const,
   intakeLotReceipt: (guid: string | undefined) =>
     [...businessKeys.intakeRoot(), "receipt", guid] as const,
   intakeCard: (
@@ -374,6 +391,23 @@ export function saveBusinessSettings(settings: BusinessSettingsUpdate) {
   return apiPut<Result<BusinessSettings>>("/api/business/settings", settings);
 }
 
+export const employeeTitlesQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: businessKeys.employeeTitles(orgId),
+    queryFn: () => apiGet<Result<EmployeeTitlesResponse>>("/api/business/employee-titles").then(unwrap),
+    enabled: !!orgId,
+  });
+
+export function saveEmployeeTitle(guid: string | null, input: EmployeeTitleInput) {
+  return guid
+    ? apiPut<Result<EmployeeTitlesResponse>>(`/api/business/employee-titles/${guid}`, input)
+    : apiPost<Result<EmployeeTitlesResponse>>("/api/business/employee-titles", input);
+}
+
+export function deleteEmployeeTitle(guid: string) {
+  return apiDelete<Result<EmployeeTitlesResponse>>(`/api/business/employee-titles/${guid}`);
+}
+
 export const marketplacePriceUpdatesQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
   queryOptions({
     queryKey: businessKeys.marketplacePriceUpdates(orgId),
@@ -385,6 +419,31 @@ export const marketplacePriceUpdatesQueryOptions = (orgId: string | undefined, i
 export function updateMarketplacePrices() {
   return apiPost<Result<MarketplacePriceUpdateResult>>("/api/business/marketplace-price-updates", {});
 }
+
+export function createMarketplacePriceFile(marketplace: MarketplaceKey) {
+  return apiPost<Result<MarketplacePriceFile>>("/api/business/marketplace-price-updates/file", { marketplace });
+}
+
+export function confirmMarketplacePriceFileSent({ marketplace, sentPrices }: MarketplacePriceFile) {
+  return apiPost<Result<MarketplacePriceFileSent>>("/api/business/marketplace-price-updates/file/sent", {
+    marketplace,
+    sentPrices,
+  });
+}
+
+export const listedCardsQueryOptions = (orgId: string | undefined, query: ListedCardsQuery) =>
+  queryOptions({
+    queryKey: businessKeys.listedCards(orgId, query),
+    queryFn: () => {
+      const params = new URLSearchParams({ sort: query.sort, page: String(query.page) });
+      if (query.search) params.set("search", query.search);
+      if (query.marketplace) params.set("marketplace", query.marketplace);
+      if (query.collectionGuid) params.set("collection", query.collectionGuid);
+      return apiGet<Result<ListedCardsPage>>(`/api/business/listed-cards?${params.toString()}`).then(unwrap);
+    },
+    enabled: !!orgId,
+    placeholderData: keepPreviousData,
+  });
 
 export const businessOverviewQueryOptions = (orgId: string | undefined) =>
   queryOptions({
@@ -442,6 +501,19 @@ export const intakeLotCardsQueryOptions = (
         })}`,
       ).then(unwrap),
     enabled: !!guid,
+    placeholderData: keepPreviousData,
+  });
+
+export const intakeGoneCardsQueryOptions = (guid: string, page: number) =>
+  queryOptions({
+    queryKey: businessKeys.intakeGoneCards(guid, page),
+    queryFn: () =>
+      apiGet<Result<IntakeGoneCardPage>>(
+        `/api/business/intake/${guid}/gone-cards?${new URLSearchParams({
+          page: String(page),
+          limit: String(INTAKE_LOT_CARDS_PAGE_SIZE),
+        })}`,
+      ).then(unwrap),
     placeholderData: keepPreviousData,
   });
 
@@ -505,7 +577,7 @@ export function fetchNextUnreviewedIntakeCard(
 }
 
 export function createIntakeLot(input: IntakeLotInput) {
-  return apiPost<Result<{ guid: string }>>("/api/business/intake", input);
+  return apiPost<Result<IntakeCreated>>("/api/business/intake", input);
 }
 
 export async function acceptIntakeLot(guid: string, input: IntakeAcceptInput) {
@@ -527,6 +599,10 @@ export async function cancelIntakeLot(guid: string, input: IntakeCancelInput) {
   return announceQueuedBulkJob(
     await apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/cancel`, input),
   );
+}
+
+export function reopenIntakeLot(guid: string) {
+  return apiPost<Result<IntakeReopenResult>>(`/api/business/intake/${guid}/reopen`);
 }
 
 export function deleteIntakeLot(guid: string) {
@@ -589,6 +665,10 @@ export function substituteOrderLine(orderGuid: string, input: OrderLineSubstitut
 
 export function runOrderBulkAction(input: OrderBulkActionInput) {
   return apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk", input);
+}
+
+export function reopenOrder(guid: string) {
+  return apiPost<Result<OrderReopenResult>>(`/api/business/orders/${guid}/reopen`);
 }
 
 export function allocateOrder(guid: string) {

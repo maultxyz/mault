@@ -42,12 +42,12 @@ function GuideTocList({ entries, activeEntryId, onNavigate }: GuideTocListProps)
                 "flex items-center gap-2.5 rounded-md px-2 py-1 text-sm transition-colors hover:bg-foreground/6 motion-reduce:transition-none aria-[current=location]:bg-foreground/6 aria-[current=location]:text-foreground",
                 entry.depth === 0
                   ? "font-medium"
-                  : "pl-10 text-foreground/70 hover:text-foreground",
+                  : "pl-8.5 text-foreground/70 hover:text-foreground",
               )}
             >
               {entry.number !== undefined && (
-                <span className="w-6 shrink-0 font-heading text-sm font-semibold text-primary tabular-nums">
-                  {String(entry.number).padStart(2, "0")}
+                <span className="w-4 shrink-0 font-heading text-sm font-semibold text-primary tabular-nums">
+                  {entry.number}
                 </span>
               )}
               <span className="min-w-0 flex-1 truncate">{entry.label}</span>
@@ -145,7 +145,7 @@ export function GuideTableOfContents({
       <nav
         ref={inlineRef}
         aria-label={t("guide.contents")}
-        className="mt-8 max-w-2xl rounded-card bg-card p-1.5 lg:hidden"
+        className="mt-8 max-w-2xl rounded-card border bg-card p-1.5 lg:hidden"
       >
         <p className="mb-1 border-b px-2 pt-1 pb-2 font-heading text-sm font-medium text-foreground/70">
           {t("guide.contents")}

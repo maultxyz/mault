@@ -20,7 +20,7 @@ export function PublicOrgProfileShopCatalogs({ catalogs }: PublicOrgProfileShopC
           <li key={catalog.url}>
             <a
               href={IS_ORG_STOREFRONT_HOST ? catalog.path : catalog.url}
-              className="flex items-center gap-3 rounded-card bg-card p-3 transition-colors outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              className="flex items-center gap-3 rounded-card border bg-card p-3 transition-colors outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
               <IconBadge aria-hidden>
                 <IconBuildingStore className="size-4" />

@@ -7,6 +7,8 @@ export const CONDITION_MULTIPLIER_INPUT_WIDTH = 96;
 
 export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
 export const MARKETPLACES_SETTINGS_KEY = "marketplaces";
+export const MARKETPLACES_SETTINGS_PATH = "/settings/marketplaces";
+export const INTEGRATIONS_SETTINGS_PATH = "/settings/integrations";
 
 export const SETTINGS_SECTION_GROUPS = ["organization", "scanning", "selling", "connections"] as const;
 

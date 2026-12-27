@@ -40,7 +40,7 @@ export function OrderSortPanel() {
   return (
     <section
       aria-labelledby={ORDER_SORT_HEADING_ID}
-      className="flex flex-col gap-4 rounded-card bg-card p-3 md:gap-2 md:p-2.5"
+      className="flex flex-col gap-4 rounded-card border bg-card p-3 md:gap-2 md:p-2.5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">

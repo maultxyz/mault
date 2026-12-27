@@ -20,7 +20,7 @@ export function PickImportOrderRow({
     t("orders.quantity", { count: quantity }),
   ].join(" · ");
   return (
-    <li className="rounded-card bg-card px-3 py-2">
+    <li className="rounded-card border bg-card px-3 py-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {isNameEditable ? (
           <Controller

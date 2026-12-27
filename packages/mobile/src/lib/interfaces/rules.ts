@@ -17,6 +17,7 @@ import type {
   SortTestGroupCheck,
   RepackSlot,
   RuleWarning,
+  StoragePlanBinAssignments,
 } from "@magic-vault/shared";
 
 export interface BinSaveInput {
@@ -239,6 +240,7 @@ export interface BinSetHistoryEntry {
 export interface StoragePlanDraft {
   isOpen: boolean;
   locationGuids: string[];
+  binAssignments: StoragePlanBinAssignments;
 }
 
 export interface RuleGroupSkeletonProps {

@@ -44,7 +44,7 @@ export interface CollectionsContextValue {
   refetch: () => void;
   isActivating: boolean;
   isMutating: boolean;
-  createCollection: (values: CreateCollectionRequest) => Promise<boolean>;
+  createCollection: (values: CreateCollectionRequest) => Promise<Collection | null>;
   updateCollection: (
     guid: string,
     values: EditCollectionFormValues,
@@ -63,6 +63,10 @@ export interface CreateCollectionDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   prefill?: CreateCollectionPrefill | null;
+  locksPrefilledGame?: boolean;
+  offersAllGames?: boolean;
+  activatesCreated?: boolean;
+  onCreated?: (collection: Collection) => void;
 }
 
 export interface CreateCollectionPrefill {

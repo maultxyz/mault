@@ -1,18 +1,18 @@
 {
   "page": {
     "title": "Storage",
-    "subtitle": "Where your sorted cards are kept, box by box, in the order they went in.",
+    "subtitle": "Where your sorted cards are kept, in the order they went in.",
     "newLocation": "New location",
     "emptyTitle": "No storage locations yet",
     "loadFailed": "Couldn't load your storage locations.",
-    "emptyDescription": "When you empty a bin from the scanner's Bin Levels, or when a full bin pauses scanning, pick or create a location to record where its cards went.",
+    "emptyDescription": "Create a location when you empty a bin to record where its cards went.",
     "cardCount_one": "{{count, compact}} card",
     "cardCount_other": "{{count, compact}} cards",
     "edit": "Edit location",
     "delete": "Delete location",
     "actions": "Actions for {{name}}",
     "deleteTitle": "Delete {{name}}?",
-    "deleteDescription": "The cards stay in your collections, but they lose this location and their position in it.",
+    "deleteDescription": "Cards stay in your collections but lose this location and their position.",
     "summary_one": "{{count, compact}} card · {{value}} total",
     "summary_other": "{{count, compact}} cards · {{value}} total",
     "goToBinLevels": "Go to Bin levels",
@@ -38,7 +38,7 @@
   },
   "emptyDialog": {
     "title": "Empty bin {{bin}}",
-    "description": "Pick where you're putting this bin's cards. Each card is recorded there in the order it was scanned, so you can find it later.",
+    "description": "Pick where this bin's cards go. They're recorded in scan order.",
     "locationLabel": "Storage location",
     "placeholder": "Choose a location",
     "newLocation": "New location…",
@@ -47,13 +47,13 @@
     "newLocationPlaceholder": "e.g. Box 12",
     "cancel": "Cancel",
     "confirm": "Empty bin",
-    "allFullDescription": "Every bin is full, so scanning is paused. Take the cards out of bin {{bin}} and pick where they're going. Each card is recorded there in the order it was scanned.",
+    "allFullDescription": "All bins are full. Take out bin {{bin}}'s cards and pick where they go.",
     "notNow": "Not now",
     "stepTitle": "Empty bin {{bin}} ({{index}} of {{total}})",
     "confirmNext": "Empty bin, next",
     "confirmResume": "Empty bin and resume",
-    "packDescription": "Take the pack out of bin {{bin}}. Packs aren't put in a storage location, so this only resets the bin's count to zero.",
-    "lockedDescription": "This resets bin {{bin}}'s fill counter to zero. Make sure you've taken the cards out first.",
+    "packDescription": "Take the pack out of bin {{bin}}. This only resets its count to zero.",
+    "lockedDescription": "Take the cards out first. This resets bin {{bin}}'s count to zero.",
     "claimedHint": "Suggested because this bin fills {{location}}.",
     "claimOverflow": "This bin holds {{count}} cards but {{location}} only has room for {{room}}.",
     "locationFill": "{{used}}/{{capacity}}",
@@ -116,9 +116,9 @@
   "removeDialog": {
     "title": "Remove {{name}} from {{location}}?",
     "thisCard": "this card",
-    "description": "Use this when you've taken the card out of the box. Its position in the box is left empty.",
+    "description": "Use this after taking the card out. Its position stays empty.",
     "confirm": "Remove",
-    "choiceDescription": "Remove it from the location only if you moved it, for example into a deck. Remove it from {{collection}} too if it's gone for good, for example because you sold it. Its position in the box is left empty either way.",
+    "choiceDescription": "Remove it from the location if you moved it, and from {{collection}} too if it's gone.",
     "removeFromLocation": "Remove from location",
     "removeFromLocationAndCollection": "Remove from location and collection"
   },
@@ -156,8 +156,8 @@
   },
   "emptyAllDialog": {
     "title": "Empty all bins",
-    "description_one": "Mark every bin as emptied. Pick where the {{count}} card went so you can find it later.",
-    "description_other": "Mark every bin as emptied. Pick where the {{count}} cards went so you can find them later.",
+    "description_one": "Marks every bin as emptied. Pick where the {{count}} card went.",
+    "description_other": "Marks every bin as emptied. Pick where the {{count}} cards went.",
     "resetAutoAssign": "Clear auto-detected sorting rules",
     "resetAutoAssignDescription": "Bins learn new values from the next scans.",
     "perBin": "Choose a location for each bin",
@@ -170,10 +170,10 @@
     "title_other": "Move {{count}} cards to a location",
     "titleAnyTarget_one": "Move card",
     "titleAnyTarget_other": "Move {{count}} cards",
-    "description_one": "The card is added to the end of the location you pick. If it was stored somewhere else, it leaves that location.",
-    "description_other": "The cards are added to the end of the location you pick, in the order you selected them. Cards stored somewhere else leave their old location.",
-    "collectionDescription_one": "The card leaves this collection and joins the one you pick. It keeps its storage location and leaves its bin.",
-    "collectionDescription_other": "The cards leave this collection and join the one you pick. They keep their storage locations and leave their bins.",
+    "description_one": "The card moves to the end of the location you pick.",
+    "description_other": "The cards move to the end of the location you pick, in selection order.",
+    "collectionDescription_one": "The card moves to the collection you pick. It keeps its location but leaves its bin.",
+    "collectionDescription_other": "The cards move to the collection you pick. They keep their locations but leave their bins.",
     "targetLabel": "Move to",
     "locationsGroup": "Storage locations",
     "collectionsGroup": "Collections",
@@ -183,7 +183,7 @@
   "moveRules": {
     "useRules": "Use rules",
     "useRulesDescription": "Send cards to different places depending on what they are.",
-    "description": "Each card goes to the first rule it matches. The examples use your most recent cards.",
+    "description": "Each card goes to the first rule it matches. Examples use recent cards.",
     "rule": "Rule {{number}}",
     "conditions": "Conditions of rule {{number}}",
     "moveUp": "Move rule {{number}} up",
@@ -205,10 +205,24 @@
       "loadFailed": "Couldn't load your recent cards."
     }
   },
+  "exportRules": {
+    "title": "Export cards that match rules",
+    "description_one": "A card is exported if it matches any of these rules. {{count}} card selected.",
+    "description_other": "A card is exported if it matches any of these rules. {{count}} cards selected.",
+    "export": "Export",
+    "checking": "Checking cards",
+    "none": "None of the selected cards match these rules.",
+    "failed": "Couldn't check the cards. Try again.",
+    "preview": {
+      "landsHere_one": "{{count}} of your last {{total}} cards would be exported",
+      "landsHere_other": "{{count}} of your last {{total}} cards would be exported",
+      "none": "None of your last {{total}} cards would be exported."
+    }
+  },
   "pickList": {
     "open": "Pick list",
     "title": "Pick list",
-    "description": "Paste a decklist to see where each card is stored, then tick cards off as you pull them.",
+    "description": "Paste a decklist to find each card, then tick cards off as you pull them.",
     "decklistLabel": "Cards to pull",
     "decklistPlaceholder": "4 Lightning Bolt\n2 Counterspell",
     "decklistHint": "One card per line. Quantities, set codes and section headers are fine.",
@@ -266,32 +280,32 @@
     "truncated": "Only the first {{max}} cards in this location can be verified.",
     "complete": "Every card in this location is verified.",
     "notInLocationTitle": "Scanned but not stored here",
-    "notInLocationDescription": "These cards aren't recorded in this location. Put them where they belong, or move them here.",
+    "notInLocationDescription": "Put these cards where they belong, or move them here.",
     "scan": {
       "button": "Scan to verify",
       "stop": "Stop scanning",
       "verified": "Verified {{name}}, position {{position}}",
       "alreadyVerified": "Every copy of {{name}} in this location is already verified.",
       "notInLocation": "{{name}} isn't stored in this location.",
-      "hint": "Hold one card from this location in front of the camera and press Scan card."
+      "hint": "Hold a card from this location up to the camera and press Scan card."
     }
   },
   "shareLink": {
     "trigger": "Share location",
     "title": "Share storage location",
-    "description": "Anyone with this link or QR code can see the cards in this location without logging in. They can't change anything.",
+    "description": "Anyone with the link can view these cards without logging in, but not change them.",
     "revoked": "Every shared link for this location has stopped working."
   },
   "sharedPage": {
     "invalidTitle": "This link doesn't work anymore",
-    "invalidDescription": "It may have expired or been revoked. Ask the person who shared it for a new link.",
+    "invalidDescription": "It may have expired or been revoked. Ask whoever shared it for a new one.",
     "empty": "This location has no cards yet."
   },
   "labels": {
     "printLabel": "Print label",
     "page": {
       "title": "Storage labels",
-      "description": "Print QR labels for your boxes and binders. Scan one with the MAULT app to open that location's cards."
+      "description": "Print QR labels that open a location's cards in the MAULT app."
     },
     "form": {
       "locations_one": "{{count}} location selected",
@@ -311,18 +325,18 @@
       "pageDescription": "Label sheet page {{page}}: {{names}}"
     },
     "dividers": {
-      "formDescription": "Card-width dividers, one per batch, that stand taller than your cards so the batch shows above them.",
+      "formDescription": "Card-width dividers, one per batch, that stand taller than your cards.",
       "printTip": "Print on Letter cardstock at 100% scale (actual size) with margins set to None. Cut along the corner marks. The dashed line marks the top of your cards.",
       "slotRange": "Slots {{first}} to {{last}}",
       "emptyTitle": "No batch dividers",
-      "emptyDescription": "Type custom divider text, or select a location with a capacity and a batch size.",
+      "emptyDescription": "Type custom text, or select a location with a capacity and batch size.",
       "skipped_one": "{{names}} has no capacity or batch size, so it gets no batch dividers.",
       "skipped_other": "{{count}} locations have no capacity or batch size, so they get no batch dividers: {{names}}",
       "truncated": "Showing the first {{shown}} of {{total}} dividers. Select fewer locations to print the rest.",
       "pageDescription": "Batch divider page {{page}}: {{names}}",
       "customLabel": "Custom dividers",
       "customPlaceholder": "Commons\nRares\nTrade binder",
-      "customDescription": "One divider per line. Each prints once for every selected location, before its batch dividers, or on its own when no location is selected.",
+      "customDescription": "One divider per line, printed once for every selected location.",
       "batchTitle": "Batch {{batch}}",
       "showLocationName": "Show location name under the label"
     }
@@ -347,7 +361,7 @@
     "batchSizeLabel": "Batch size",
     "noLimit": "No limit",
     "noBatches": "No batches",
-    "description": "Capacity is how many cards fit. With a batch size, slots read as batch and card, such as 2-17.",
+    "description": "Capacity is how many cards fit. Batches number slots like 2-17.",
     "fill": "{{used, compact}} of {{capacity, compact}} used"
   },
   "bulk": {
@@ -367,7 +381,7 @@
     "delete": "Delete",
     "sizesTitle_one": "Set size of {{count}} location",
     "sizesTitle_other": "Set size of {{count}} locations",
-    "sizesDescription": "Tick what to change. Leaving a ticked field empty removes it from every selected location.",
+    "sizesDescription": "Tick what to change. A ticked empty field is cleared on every selected location.",
     "changeCapacity": "Change capacity",
     "changeBatchSize": "Change batch size",
     "emptyClearsCapacity": "Empty removes the capacity",
@@ -378,7 +392,7 @@
     "sizesUpdated_other": "Updated {{count}} locations",
     "addToPlanTitle_one": "Add {{count}} location to a storage plan",
     "addToPlanTitle_other": "Add {{count}} locations to a storage plan",
-    "addToPlanDescription": "The locations go to the end of the preset's storage plan, in name order. Ones already in the plan stay where they are.",
+    "addToPlanDescription": "Adds new locations to the end of the preset's storage plan, by name.",
     "removeFromPlanTitle_one": "Remove {{count}} location from a storage plan",
     "removeFromPlanTitle_other": "Remove {{count}} locations from a storage plan",
     "removeFromPlanDescription": "Bins filling a removed location move on to the next location in the plan.",
@@ -391,8 +405,8 @@
     "removedFromPlan_other": "Removed {{count}} locations from {{preset}}",
     "deleteTitle_one": "Delete {{count}} location",
     "deleteTitle_other": "Delete {{count}} locations",
-    "deleteDescription_one": "The location is deleted and its cards no longer have a storage location. The cards stay in their collections.",
-    "deleteDescription_other": "The locations are deleted and their cards no longer have a storage location. The cards stay in their collections.",
+    "deleteDescription_one": "The location is deleted. Its cards stay in their collections without a storage location.",
+    "deleteDescription_other": "The locations are deleted. Their cards stay in their collections without a storage location.",
     "deleted_one": "Deleted {{count}} location",
     "deleted_other": "Deleted {{count}} locations"
   },
@@ -401,14 +415,15 @@
     "none": "Not in any storage plan",
     "active": "Active",
     "position": "Position {{position}} of {{total}} in the plan",
-    "filling": "Filling bin {{bin}}",
     "rowBadge_one": "In {{count}} plan",
     "rowBadge_other": "In {{count}} plans",
     "deleteWarning_one": "{{locations}} is in the storage plan of {{presets}}. Deleting it removes it from that plan.",
-    "deleteWarning_other": "{{locations}} are in the storage plan of {{presets}}. Deleting them removes them from those plans."
+    "deleteWarning_other": "{{locations}} are in the storage plan of {{presets}}. Deleting them removes them from those plans.",
+    "filling_one": "Filling bin {{bins}}",
+    "filling_other": "Filling bins {{bins}}"
   },
   "privateLocation": {
     "label": "Private location",
-    "description": "Keep cards stored here out of Buy and sell. They are never picked for orders, repriced, listed on marketplaces, offered in trades or shown in shop catalogs."
+    "description": "Cards stored here are never picked, repriced, listed, traded or shown in shop catalogs."
   }
 }

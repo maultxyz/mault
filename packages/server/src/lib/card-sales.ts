@@ -1,3 +1,4 @@
+import { isSaleChannel, type SaleChannel } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
 import type { cardSales } from "../db/schema";
@@ -61,4 +62,9 @@ export function soldCardSaleValues(
     intakeLotId: card.intake_lot_id,
     collectionName: card.collection_name,
   };
+}
+
+export function saleChannelOf(row: { sold_through: string | null; order_id: number | null }): SaleChannel {
+  if (isSaleChannel(row.sold_through)) return row.sold_through;
+  return row.order_id === null ? "reservation" : "pick";
 }

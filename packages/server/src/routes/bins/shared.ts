@@ -20,6 +20,7 @@ import {
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { loadBinEmptiedTimes } from "../../lib/bin-emptying";
 import {
+  assignedBinNumbers,
   loadFillLocations,
   toClaimedStorageLocation,
 } from "../../lib/storage-fill-claims";
@@ -247,6 +248,7 @@ function toBinSet(row: {
   isResortMode: boolean;
   matchGameKeys: string[];
   fillStorageLocationIds: number[];
+  fillStorageLocationBins: Record<string, number | number[]>;
   description: string;
   createdAt: Date;
   updatedAt: Date;
@@ -291,6 +293,17 @@ function toBinSet(row: {
     fillStorageLocationGuids: row.fillStorageLocationIds
       .map((id) => fillLocations.get(id)?.guid)
       .filter((guid): guid is string => guid != null),
+    ...(Object.keys(row.fillStorageLocationBins).length > 0
+      ? {
+          fillStorageLocationBins: Object.fromEntries(
+            row.fillStorageLocationIds.flatMap((id) => {
+              const guid = fillLocations.get(id)?.guid;
+              const binNumbers = assignedBinNumbers(row.fillStorageLocationBins, id);
+              return guid == null || binNumbers.length === 0 ? [] : [[guid, binNumbers]];
+            }),
+          ),
+        }
+      : {}),
     description: row.description,
     bins: row.bins.map((bin) => toBinConfig(bin, emptiedTimes, fillLocations)),
     game: row.game
@@ -334,6 +347,7 @@ const binSetQuery = {
     isResortMode: true,
     matchGameKeys: true,
     fillStorageLocationIds: true,
+    fillStorageLocationBins: true,
     description: true,
     createdAt: true,
     updatedAt: true,

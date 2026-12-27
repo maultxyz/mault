@@ -5,6 +5,11 @@ export const BUSINESS_UPGRADE_MESSAGE =
   "Buy and sell is not part of your plan. Higher plans include it.";
 export const BUSINESS_FORBIDDEN_MESSAGE =
   "Your organization role doesn't allow this.";
+export const EMPLOYEE_TITLE_OWNER_ONLY_MESSAGE = "Only owners can change employee titles.";
+export const EMPLOYEE_TITLE_INVALID_MESSAGE = "Invalid employee title.";
+export const EMPLOYEE_TITLE_NOT_FOUND_MESSAGE = "Employee title not found.";
+export const EMPLOYEE_TITLE_NAME_TAKEN_MESSAGE = "Another employee title already has this name.";
+export const EMPLOYEE_TITLES_LIMIT_MESSAGE = "You've reached the limit of employee titles.";
 export const BUSINESS_MANAGER_ROLES: OrgRole[] = ["owner", "admin"];
 export const DEVICE_LAST_SEEN_THROTTLE_MS = 60_000;
 export const INVENTORY_SNAPSHOT_INTERVAL_MS = 60 * 60 * 1000;
@@ -68,3 +73,20 @@ export const ORDER_PICK_PROGRESS_PATH_PATTERN = /\/orders\/(?:[^/]+\/picked|pick
 
 export const ORDER_PATHS_WITHOUT_RESERVATION_CHANGES_PATTERN =
   /\/orders\/(?:[^/]+\/(?:picked|assignee|order-bins)|picked-cards|bulk-assignee)$/;
+
+export const PICK_ALREADY_OPEN_MESSAGE = "This pick is already open.";
+export const PICK_SOLD_CARDS_NOT_KEPT_MESSAGE =
+  "This pick was completed before Mault kept its sold cards, so they can't be put back. Create a new pick instead.";
+export const PICK_RESERVATIONS_CLOSED_MESSAGE =
+  "The reservations of this pick are closed. Reopen the reservation, then create a new pick for it.";
+export const REOPEN_COLLECTION_GONE_MESSAGE =
+  "The collection these cards came from was deleted, so they can't be put back.";
+
+export const INTAKE_NOT_CANCELLED_MESSAGE = "Only a cancelled intake can be reopened.";
+export const INTAKE_COLLECTION_HAS_OPEN_LOT_MESSAGE =
+  "That collection already has an open intake. Finish or cancel it first.";
+export const INTAKE_COLLECTION_GONE_MESSAGE =
+  "The collection of this intake was deleted, so it can't be reopened. Start a new intake instead.";
+export const INTAKE_TARGET_HAS_NO_GAME_MESSAGE = "Choose a collection for one game.";
+export const INTAKE_COLLECTION_IS_SCANNING_MESSAGE =
+  "Stop scanning into this intake before changing its collection.";

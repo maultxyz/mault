@@ -18,7 +18,7 @@ export function LandingCustomPcbGroupBuy() {
   return (
     <div className={cn(MARKETING_CARD_CLASS, "w-full max-w-4xl gap-6 text-left md:flex-row md:items-center md:gap-10")}>
       <div className="flex flex-1 flex-col gap-3">
-        <p className="inline-flex items-center gap-2 font-heading text-sm font-medium tracking-widest text-primary uppercase">
+        <p className="inline-flex items-center gap-2 font-heading text-sm font-medium text-primary">
           <IconCpu aria-hidden className="size-5" />
           {t("customPcbGroupBuy.eyebrow")}
         </p>

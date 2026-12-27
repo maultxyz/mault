@@ -1,8 +1,10 @@
-import { MARKETING_HERO_TITLE_CLASS } from "@/lib/constants/marketing-pages";
-import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { LandingFooter } from "@/features/landing/components/footer";
-import { PublicBackdrop } from "@/components/public-backdrop";
-import { PublicNav } from "@/components/public-nav";
+import {
+  MARKETING_CONTAINER_CLASS,
+  MARKETING_HERO_TITLE_CLASS,
+  MARKETING_PANEL_TITLE_CLASS,
+} from "@/lib/constants/marketing-pages";
+import { cn } from "@/lib/utils";
+import { MarketingPage } from "@/components/marketing-page";
 import { LEGAL_EFFECTIVE_DATE as EFFECTIVE_DATE } from "@/lib/constants/legal";
 import { CONTACT_EMAIL } from "@/lib/constants/links";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -30,39 +32,34 @@ export function LegalPage({ page }: { page: "privacy" | "terms" }) {
   }).format(new Date(EFFECTIVE_DATE));
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground">
-      <PublicBackdrop />
-      <PublicNav />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
-        <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 md:pt-24 md:pb-24">
-          <div className="max-w-3xl">
-            <h1 className={MARKETING_HERO_TITLE_CLASS}>
-              {t(`${page}.title`)}
-            </h1>
-            <p className="mt-4 font-heading text-sm tracking-widest text-foreground/70 uppercase">
-              {t("effectiveDateLabel", { date: updatedDate })}
-            </p>
-            <div className="mt-8 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
-              {intro.map((paragraph, i) => (
-                <p key={i}>{withContactEmail(paragraph)}</p>
-              ))}
-            </div>
-            {sections.map((section) => (
-              <section key={section.heading} className="mt-10">
-                <h2 className="font-heading text-2xl font-semibold tracking-tight">
-                  {section.heading}
-                </h2>
-                <div className="mt-3 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
-                  {section.body.map((paragraph, i) => (
-                    <p key={i}>{withContactEmail(paragraph)}</p>
-                  ))}
-                </div>
-              </section>
+    <MarketingPage>
+      <div className={cn(MARKETING_CONTAINER_CLASS, "pt-14 pb-16 md:pt-24 md:pb-24")}>
+        <div className="max-w-3xl">
+          <h1 className={MARKETING_HERO_TITLE_CLASS}>
+            {t(`${page}.title`)}
+          </h1>
+          <p className="mt-4 text-base text-foreground/70">
+            {t("effectiveDateLabel", { date: updatedDate })}
+          </p>
+          <div className="mt-8 flex max-w-xl flex-col gap-4 text-base/relaxed text-pretty text-foreground/75">
+            {intro.map((paragraph, i) => (
+              <p key={i}>{withContactEmail(paragraph)}</p>
             ))}
           </div>
+          {sections.map((section) => (
+            <section key={section.heading} className="mt-12">
+              <h2 className={MARKETING_PANEL_TITLE_CLASS}>
+                {section.heading}
+              </h2>
+              <div className="mt-4 flex max-w-xl flex-col gap-4 text-base/relaxed text-pretty text-foreground/75">
+                {section.body.map((paragraph, i) => (
+                  <p key={i}>{withContactEmail(paragraph)}</p>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-      </main>
-      <LandingFooter />
-    </div>
+      </div>
+    </MarketingPage>
   );
 }

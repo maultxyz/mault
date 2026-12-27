@@ -68,7 +68,7 @@ export function ServoControl({
   const { t } = useTranslation("calibration");
   const { t: tCommon } = useTranslation("common");
   const positionLabel = (position: string) =>
-    t(`moduleCalibrationGrid.positions.${position}`).toUpperCase();
+    t(`moduleCalibrationGrid.positions.${position}`);
 
   const showPusherOffsetWarning =
     servo.name === "pusher" &&
@@ -349,7 +349,7 @@ export function PushTestControl({
             className="flex-1"
           >
             <IconPlayerPlay />
-            {t(`moduleCalibrationGrid.positions.${direction}`).toUpperCase()}
+            {t(`moduleCalibrationGrid.positions.${direction}`)}
           </Button>
         ))}
       </ButtonGroup>

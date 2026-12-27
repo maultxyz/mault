@@ -64,6 +64,22 @@ export const MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS = 24;
 
 export const MARKETPLACE_PRICE_UPDATES_MAX_ROWS = 50;
 
+export const MARKETPLACE_PRICE_FILES = {
+  tcgplayer: { format: "tcgplayer", addsNoCopies: true },
+  manapool: { format: "tcgplayer", addsNoCopies: true },
+  cardmarket: { format: "powertools-cardmarket", addsNoCopies: false },
+} as const;
+
+export const MARKETPLACE_PRICE_FILE_MAX_COPIES = 100_000;
+
+export const MARKETPLACE_MAX_PRICE = 1_000_000;
+
+export const LISTED_CARDS_PAGE_SIZE = 50;
+
+export const LISTED_CARDS_SEARCH_MAX_LENGTH = 100;
+
+export const LISTED_CARD_SORTS = ["newest", "oldest", "name", "priceHigh", "priceLow"] as const;
+
 export const MARKETPLACE_PRICE_UPDATE_ERROR_CODES = [
   "reconnectNeeded",
   "rateLimited",

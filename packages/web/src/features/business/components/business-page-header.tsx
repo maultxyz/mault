@@ -1,11 +1,9 @@
 import { PageHeader } from "@/components/page-header";
 import { ViewTabs } from "@/components/view-tabs";
+import { useBusinessStages } from "@/features/business/api/use-business-stages";
+import { BusinessStageLinks } from "@/features/business/components/business-stage-links";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
-import {
-  BUSINESS_PAGE_VIEW_PATHS,
-  BUSINESS_PAGE_VIEWS,
-  ORDERS_PATH,
-} from "@/lib/constants/business";
+import { BUSINESS_PAGE_VIEW_PATHS, ORDERS_PATH } from "@/lib/constants/business";
 import type { BusinessPageHeaderProps, BusinessPageView } from "@/lib/interfaces/business";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -14,23 +12,31 @@ export function BusinessPageHeader({ view, description, actions, children }: Bus
   const { t } = useTranslation("business");
   const navigate = useNavigate();
   const { planLockFor } = usePlanLockedPath();
-  const title = t("overview.title");
+  const stages = useBusinessStages();
+  const isLocked = !!planLockFor(ORDERS_PATH);
+  const currentStage = stages.find(({ views }) => views.some((candidate) => candidate === view));
+  const title = currentStage ? t(`stages.${currentStage.stage}`) : t("overview.title");
   return (
     <PageHeader
       title={title}
       description={description}
-      actions={actions}
+      actions={
+        <>
+          {!isLocked && <BusinessStageLinks view={view} />}
+          {actions}
+        </>
+      }
       spansFullWidth
       tabs={
-        planLockFor(ORDERS_PATH) ? undefined : (
+        !isLocked && currentStage && currentStage.views.length > 1 ? (
           <ViewTabs<BusinessPageView>
             label={title}
             className="border-b-0"
-            items={BUSINESS_PAGE_VIEWS.map((key) => ({ key, label: t(`views.${key}`) }))}
+            items={currentStage.views.map((key) => ({ key, label: t(`views.${key}`) }))}
             value={view}
             onChange={(next) => navigate(BUSINESS_PAGE_VIEW_PATHS[next])}
           />
-        )
+        ) : undefined
       }
     >
       {children}

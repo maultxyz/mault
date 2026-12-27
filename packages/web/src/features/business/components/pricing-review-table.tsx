@@ -62,7 +62,7 @@ export function PricingReviewTable({
               <>
                 <TableHead className="text-right">{previousLabel}</TableHead>
                 <TableHead className="text-right">{nextLabel}</TableHead>
-                <TableHead className="text-right">
+                <TableHead className={cn("text-right", actionLabel && "max-xl:hidden")}>
                   {changeLabel ?? t("reports.pricing.columns.change")}
                 </TableHead>
               </>
@@ -125,7 +125,7 @@ export function PricingReviewTable({
                     <TableCell className="text-right font-medium tabular-nums">
                       <PriceChangePrice price={row.nextPrice} currency={row.currency} />
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell className={cn("text-right tabular-nums", actionLabel && "max-xl:hidden")}>
                       {row.previousPrice === row.nextPrice ? (
                         t("priceWarnings.noChange")
                       ) : (
@@ -139,7 +139,7 @@ export function PricingReviewTable({
                 </TableCell>
                 {actionLabel && (
                   <TableCell className="text-right">
-                    <div className="relative z-10 flex justify-end gap-1.5">{row.action}</div>
+                    <div className="relative z-10 flex justify-end gap-1.5 max-xl:flex-col max-xl:items-end">{row.action}</div>
                   </TableCell>
                 )}
               </TableRow>

@@ -15,7 +15,7 @@ export function ScannerBuyStartBar({ onStart }: ScannerBuyStartBarProps) {
     <section
       aria-label={t("scannerBuy.startPrompt.title")}
       data-tour="scanner-buy-start"
-      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-3 rounded-card bg-card p-4 md:gap-2 md:p-2.5"
+      className="mx-2 mt-2 flex shrink-0 flex-wrap items-center gap-3 rounded-card border bg-card p-4 md:gap-2 md:p-2.5"
     >
       <IconBadge aria-hidden size="compact">
         <IconCash className="size-4" />

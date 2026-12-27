@@ -51,7 +51,7 @@ export function CardFilterPanel(props: CardFilterPanelProps) {
           <section key={group} aria-labelledby={`${groupIdPrefix}-${group}`} className="flex flex-col">
             <h3
               id={`${groupIdPrefix}-${group}`}
-              className="text-2xs font-semibold tracking-wide text-foreground/70 uppercase"
+              className="text-2xs font-semibold text-foreground/70"
             >
               {t(`cardFilters.groups.${group}`)}
             </h3>

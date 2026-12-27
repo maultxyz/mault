@@ -21,6 +21,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "moveTargetRequired",
   "emailInvalid",
   "currentPasswordRequired",
+  "passwordRequired",
   "passwordTooShort",
   "passwordMismatch",
   "webhookUrlInvalid",

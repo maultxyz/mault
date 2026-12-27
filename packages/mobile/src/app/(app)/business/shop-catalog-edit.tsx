@@ -66,7 +66,7 @@ export default function ShopCatalogEditScreen() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const list = useQuery(shopCatalogsQueryOptions(orgId, !!access.data?.canManageSettings));
+  const list = useQuery(shopCatalogsQueryOptions(orgId, !!access.data?.canManageCatalogs));
   const catalog = guid ? (list.data?.find((candidate) => candidate.guid === guid) ?? null) : null;
   const isNew = !guid;
   const collections = useQuery(collectionsQueryOptions(orgId));
@@ -82,7 +82,7 @@ export default function ShopCatalogEditScreen() {
     void storageLocations.refetch();
     if (isNew) return;
     void access.refetch();
-    if (access.data?.canManageSettings) void list.refetch();
+    if (access.data?.canManageCatalogs) void list.refetch();
   };
   const savedValues = useMemo(() => toShopCatalogFormValues(catalog), [catalog]);
   const form = useForm<ShopCatalogFormValues>({

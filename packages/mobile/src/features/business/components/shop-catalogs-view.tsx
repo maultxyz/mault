@@ -27,7 +27,7 @@ export function ShopCatalogsView() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const canManage = !!access.data?.canManageSettings;
+  const canManage = !!access.data?.canManageCatalogs;
   const locked = !!access.data?.isLocked;
   const list = useQuery(shopCatalogsQueryOptions(orgId, canManage));
   const [actionsFor, setActionsFor] = useState<ShopCatalog | null>(null);

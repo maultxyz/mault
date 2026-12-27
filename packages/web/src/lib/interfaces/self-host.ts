@@ -59,7 +59,7 @@ export interface SelfHostOption<T extends string> {
 
 export interface SelfHostSectionProps {
   section: SelfHostSection;
-  step: string;
+  step: number;
   checked: Record<string, boolean>;
   toggle: (key: string) => void;
   stepNumbers: Record<string, string>;
@@ -84,5 +84,5 @@ export type SelfHostCommandReferenceCopy = "board" | "cli";
 export interface SelfHostCommandReferenceProps {
   groups: SelfHostCommandGroup[];
   copyKey: SelfHostCommandReferenceCopy;
-  step: string;
+  step: number;
 }

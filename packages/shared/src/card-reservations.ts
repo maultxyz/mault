@@ -9,6 +9,9 @@ import {
 import type {
   CardReservation,
   CardReservationActiveStatus,
+  CardReservationBulkTargets,
+  CardReservationGroupSections,
+  CardReservationListFilter,
   CardReservationOpenStage,
   CardReservationStage,
   CardReservationHoldDays,
@@ -132,6 +135,71 @@ export function groupCardReservationsByRequest(
     groups.set(reservation.requestGuid, group);
   }
   return [...groups.values()];
+}
+
+export function mergeCardReservationLists(
+  active: CardReservation[],
+  closed: CardReservation[],
+): CardReservation[] {
+  const activeGuids = new Set(active.map((reservation) => reservation.guid));
+  return [...active, ...closed.filter((reservation) => !activeGuids.has(reservation.guid))];
+}
+
+export function isClosedCardReservationGroup(
+  group: Pick<CardReservationRequestGroup, "heldCount" | "waitingCount">,
+): boolean {
+  return group.heldCount + group.waitingCount === 0;
+}
+
+export function closedReservationCountOf(
+  group: Pick<CardReservationRequestGroup, "reservations" | "heldCount" | "waitingCount">,
+): number {
+  return group.reservations.length - group.heldCount - group.waitingCount;
+}
+
+export function matchesCardReservationListFilter(
+  group: CardReservationRequestGroup,
+  filter: CardReservationListFilter | null,
+): boolean {
+  if (filter === null) return true;
+  if (filter === "closed") return isClosedCardReservationGroup(group);
+  if (filter === "open") return !isClosedCardReservationGroup(group);
+  return cardReservationGroupStage(group) === filter;
+}
+
+export function cardReservationGroupSections(
+  groups: CardReservationRequestGroup[],
+): CardReservationGroupSections {
+  const sections: CardReservationGroupSections = { ready: [], pull: [], waiting: [], closed: [] };
+  for (const group of groups) {
+    const stage = cardReservationGroupStage(group);
+    if (stage === "readyForPickup") sections.ready.push(group);
+    else if (stage === "toPull" || stage === "beingPicked") sections.pull.push(group);
+    else if (stage === "waiting") sections.waiting.push(group);
+    else sections.closed.push(group);
+  }
+  return sections;
+}
+
+export function cardReservationBulkTargets(
+  groups: CardReservationRequestGroup[],
+): CardReservationBulkTargets {
+  return {
+    pull: groups.filter((group) => group.toPullCount > 0 || group.pickOrders.length > 0),
+    collect: groups.filter(
+      (group) => group.heldCount > 0 && group.readyForPickupCount === group.heldCount,
+    ),
+    release: groups.filter((group) => !isClosedCardReservationGroup(group)),
+    reopen: groups.filter(
+      (group) => isClosedCardReservationGroup(group) && reopenableReservationsOf(group).length > 0,
+    ),
+  };
+}
+
+export function reopenableReservationsOf(
+  group: Pick<CardReservationRequestGroup, "reservations">,
+): CardReservation[] {
+  return group.reservations.filter((reservation) => reservation.canReopen === true);
 }
 
 export function groupReservationsByRequestGuid<T extends { requestGuid: string }>(

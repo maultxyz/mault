@@ -45,7 +45,7 @@ export function StorefrontSignInCallbackPage() {
       className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-4 outline-none"
     >
       <BrandMark />
-      <div className="flex w-full max-w-sm flex-col gap-4 rounded-card bg-card p-4 md:p-5">
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-card border bg-card p-4 md:p-5">
         <h1 className="font-heading text-lg font-semibold">{t("storefrontSignIn.callbackFailedTitle")}</h1>
         <p role="alert" className="text-sm text-foreground/70">
           {t("storefrontSignIn.callbackFailedDescription")}

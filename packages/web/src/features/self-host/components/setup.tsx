@@ -13,7 +13,10 @@ import {
   SELF_HOST_SETUP_ANCHOR,
 } from "@/lib/constants/self-host";
 import { useTranslation } from "react-i18next";
-import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
+import {
+  GUIDE_SECTION_CLASS,
+  GUIDE_SECTION_DESCRIPTION_CLASS,
+} from "@/lib/constants/guide";
 
 export function SelfHostSetup() {
   const { t } = useTranslation("selfhost");
@@ -27,17 +30,16 @@ export function SelfHostSetup() {
     >
       <GuideSectionHeader
         id={SELF_HOST_SETUP_ANCHOR}
-        step="01"
-        eyebrow={t("setup.label")}
+        step={1}
         heading={t("setup.title")}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
           {t("setup.description")}
         </p>
       </GuideSectionHeader>
 
       <div className="mt-6 flex flex-col">
-        <GuideSetupStep step={1} label={t("setup.host.label")}>
+        <GuideSetupStep label={t("setup.host.label")}>
           <div
             role="radiogroup"
             aria-label={t("setup.host.label")}
@@ -61,7 +63,7 @@ export function SelfHostSetup() {
           </div>
         </GuideSetupStep>
         {isBoardHost && (
-          <GuideSetupStep step={2} label={t("setup.sorter.label")}>
+          <GuideSetupStep label={t("setup.sorter.label")}>
             <div
               role="radiogroup"
               aria-label={t("setup.sorter.label")}
@@ -81,7 +83,7 @@ export function SelfHostSetup() {
           </GuideSetupStep>
         )}
         {isBoardHost && sorter === "gpio" && (
-          <GuideSetupStep step={3} label={t("setup.board.label")}>
+          <GuideSetupStep label={t("setup.board.label")}>
             <div
               role="radiogroup"
               aria-label={t("setup.board.label")}
@@ -102,7 +104,6 @@ export function SelfHostSetup() {
         )}
         {host !== "linked" && (
           <GuideSetupStep
-            step={host === "pi" ? (sorter === "gpio" ? 4 : 3) : 2}
             label={t("setup.auth.label")}
           >
             <div

@@ -37,7 +37,7 @@
     "cards": "Games and cards",
     "users": "Organizations",
     "plans": "Plans",
-    "discord": "Discord",
+    "discord": "Notifications",
     "sounds": "Sounds",
     "shortLinks": "Short links",
     "appSettings": "App settings",
@@ -51,7 +51,7 @@
   "kitTest": {
     "board": {
       "heading": "Board",
-      "description": "Connect a kit board and flash firmware if it's new. Connecting here skips the automatic self-test, so a bare board with nothing plugged in still works.",
+      "description": "Connect a kit board and flash firmware if it's new. No self-test runs.",
       "connect": "Connect",
       "connectUsb": "USB",
       "connectBluetooth": "Bluetooth",
@@ -64,7 +64,7 @@
     },
     "servos": {
       "heading": "Servo bench",
-      "description": "Plug a servo into a channel, run it through its range, then mark it as passed or failed. Center puts it in the middle of its range, ready for fitting the horn.",
+      "description": "Run a servo through its range, then mark it as passed or failed.",
       "reset": "Reset tally",
       "channel": "Channel",
       "sweep": "Sweep",
@@ -73,7 +73,7 @@
       "max": "Max",
       "release": "Release",
       "pulse": "Pulse",
-      "centerHint": "Center is pulse {{pulse}}. Release cuts power so the servo can be turned by hand.",
+      "centerHint": "Center is pulse {{pulse}}. Release cuts power so you can turn the servo by hand.",
       "verdictPrompt": "Servo on channel {{channel}}:",
       "pass": "Pass",
       "fail": "Fail",
@@ -85,9 +85,9 @@
     },
     "stress": {
       "heading": "Stress test",
-      "description": "Cycle servos between min and max nonstop to find out how long they last. Point a webcam at the servos and the test spots the ones that stop moving, or watch them yourself and mark each one when it stops.",
+      "description": "Cycle servos nonstop between min and max to find out how long they last.",
       "channels": "Channels",
-      "hint": "Pick one or more channels. The test ends when every servo is marked, when you press Stop, or when the board stops answering. Stopped servos are released at once.",
+      "hint": "Pick one or more channels. It ends when every servo is marked or you press Stop.",
       "start": "Start",
       "stop": "Stop",
       "running": "Running",
@@ -110,7 +110,7 @@
       "cameraStoppedAfter": "Camera: stopped after {{elapsed}}",
       "camera": {
         "heading": "Watch with a camera",
-        "description": "Fix a webcam so it sees the servo horns, then draw a box around each horn. The first cycle learns what changes when each servo moves. After that, a servo whose box stops changing for 3 moves in a row is marked stopped. Slow changes in light are followed as the test runs.",
+        "description": "Fix a webcam on the servo horns and box each one to spot stopped servos.",
         "camera": "Camera",
         "pickCamera": "Pick a camera",
         "noCameras": "No cameras found",
@@ -123,7 +123,7 @@
         "channelWithBox": "Channel {{channel}} (boxed)",
         "clearBox": "Clear box",
         "editorLabel": "Camera preview, drawing the box for channel {{channel}}",
-        "editorHint": "Drag on the preview to draw a box around the horn, or use the buttons to place and size it. Channels without a box are watched by you.",
+        "editorHint": "Drag or use the buttons to box the horn. Watch channels without a box yourself.",
         "reached": "Camera: {{percent}}% movement",
         "status": {
           "learning": "Camera: learning positions",
@@ -142,7 +142,7 @@
         }
       },
       "channelButton": "Channel {{channel}}, {{role}}",
-      "calibrationHint": "Module servos move between their calibrated positions for this sorter, and the other channels use the full range. A module's side paddle and pusher can't run together, because the firmware lowers the paddle before every pusher move.",
+      "calibrationHint": "Module servos stay within their calibrated positions. A module's paddle and pusher can't run together.",
       "calibrationHintWithFeeder": "Module servos move between their calibrated positions for this sorter, and the other channels use the full range. A module's side paddle and pusher can't run together, because the firmware lowers the paddle before every pusher move. Channel {{channel}} is the feeder, which spins instead of holding a position, so it can't be stress tested.",
       "defaultCalibration": "No sorter is saved for this board, so module servos use the default calibration. Calibrate the sorter first if its linkages are fitted.",
       "role": {
@@ -161,7 +161,7 @@
     },
     "leds": {
       "heading": "LED strip",
-      "description": "One 8-LED RGBW strip on GPIO 14. Pick an LED to switch it on or off and set its red, green, blue and white levels and brightness, or switch a whole strip at once.",
+      "description": "Set the color and brightness of one LED or a whole strip on GPIO 14.",
       "reload": "Reload from board",
       "needsFirmware": "The LED strip needs firmware {{version}} or newer. Flash the board to use it.",
       "strip": "Strip {{strip}}",
@@ -191,7 +191,7 @@
     },
     "rawCommands": {
       "heading": "Raw commands",
-      "description": "Send any JSON command straight to the board, one line at a time. Raw pulses skip calibration, so start near the center and watch the linkage. Stop all cuts power to every servo; send Neutral to recover.",
+      "description": "Send JSON straight to the board. Raw pulses skip calibration, so start near the center. Stop all cuts servo power.",
       "presets": "Examples",
       "preset": {
         "servoPulse": "Servo pulse",
@@ -202,7 +202,7 @@
         "status": "Status"
       },
       "command": "Command (JSON)",
-      "commandHint": "One JSON object, for example {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Pulses run from 120 to 490. See firmware/PROTOCOL.md for every command.",
+      "commandHint": "For example {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Pulses run from 120 to 490. Commands: firmware/PROTOCOL.md.",
       "send": "Send",
       "stopAll": "Stop all",
       "history": "Replies",
@@ -234,7 +234,7 @@
     "startSyncButton": "Start Sync",
     "startOnComputerButton": "Start on this computer",
     "browserStopped": "Browser vectorization stopped",
-    "browserStoppedHint": "The browser could not run the image model. Reload this page before trying again. Saved cards are kept.",
+    "browserStoppedHint": "The image model failed. Reload this page and try again. Saved cards are kept.",
     "browserWorking": "This computer is vectorizing up to {{count}} cards at a time. Keep this page open.",
     "browserReadingPrintingMarks": "This computer is reading printing marks for up to {{count}} cards at a time. Keep this page open.",
     "ratePerMinute": "{{count}}/min",
@@ -277,17 +277,17 @@
   "syncCardById": {
     "cardIdLabel": "Card ID",
     "heading": "Sync Card by ID",
-    "description": "Fetch and vectorize a single card, adding it if it isn't in the database yet",
+    "description": "Fetch and vectorize a single card, adding it if missing",
     "cardIdPlaceholder": "Card ID...",
     "syncButton": "Sync",
     "syncingButton": "Syncing..."
   },
   "syncApiKeys": {
     "heading": "Sync API keys",
-    "description": "Keys that let scripts and schedulers start card database syncs without signing in. Each key only does what its permissions allow.",
+    "description": "Let scripts and schedulers start card database syncs without signing in.",
     "create": "Create key",
     "createTitle": "Create sync API key",
-    "createDescription": "Pick what this key may do. You can't change permissions later, so revoke and recreate the key instead.",
+    "createDescription": "Pick what this key may do. Permissions can't be changed later.",
     "nameLabel": "Name",
     "namePlaceholder": "Nightly sync",
     "permissionsLabel": "Permissions",
@@ -310,7 +310,7 @@
       },
       "prices_synced": {
         "label": "Report new prices",
-        "description": "Tell the server that new market prices are in, so it runs nightly repricing and price warnings."
+        "description": "Starts nightly repricing and price warnings once new market prices are in."
       }
     },
     "empty": "No sync API keys yet",
@@ -359,7 +359,7 @@
     "viewAuditLog": "View impersonation audit log",
     "confirmDialog": {
       "title": "Impersonate this user?",
-      "description": "You'll see the app exactly as {{email}} does, including their organizations and data. This is logged. You can exit impersonation at any time from the banner at the top of the screen.",
+      "description": "You'll see the app as {{email}} does, including their organizations and data. This is logged.",
       "confirm": "Start Impersonating"
     },
     "toasts": {
@@ -368,7 +368,7 @@
   },
   "subscriptionSummary": {
     "heading": "Subscriptions",
-    "description": "Organizations with a paid subscription, by plan. Monthly recurring revenue uses each plan's list price, with yearly plans spread over 12 months, before discounts and taxes. Trials count as subscribers but add no revenue.",
+    "description": "Paid subscriptions by plan. Revenue uses list prices before discounts and taxes, without trials.",
     "subscribersHeading": "Subscribers",
     "revenueHeading": "Monthly recurring revenue",
     "total": "Total",
@@ -380,7 +380,7 @@
   },
   "metricsStats": {
     "heading": "Scan stats",
-    "description": "App-wide scan activity across every organization, and whether each scan was vectorized on the server or in the browser. Someone counts as actively scanning while they've saved a scan in the last {{minutes}} minutes.",
+    "description": "Scans across every organization. Active means a scan saved in the last {{minutes}} minutes.",
     "allTimeHeading": "All time",
     "totalScannedLabel": "Total scanned",
     "matchedLabel": "Matched",
@@ -422,7 +422,7 @@
   },
   "errorReportingTest": {
     "heading": "Test Better Stack",
-    "description": "Send a test error to Better Stack from the client and/or the server to confirm error reporting is wired up",
+    "description": "Send a test error to check that error reporting works",
     "testClientButton": "Test Client",
     "testServerButton": "Test Server",
     "testingButton": "Sending...",
@@ -433,7 +433,7 @@
   },
   "serverCaches": {
     "heading": "Server caches",
-    "description": "Clear the API's in-memory caches so the next requests read fresh data: all of them, one organization's entries, one cache or single keys. Only the server process that handles the request is affected.",
+    "description": "Clear in-memory caches so the next requests read fresh data. Affects one server process only.",
     "clearButton": "Clear all caches",
     "clearingButton": "Clearing...",
     "reloadMatchIndexButton": "Reload card match index",
@@ -450,7 +450,7 @@
     },
     "org": {
       "heading": "One organization",
-      "description": "Deletes every cached entry whose key contains this id (org reads, memberships, member seats, pricing, plan) and marks the organization's reads stale.",
+      "description": "Deletes every cached entry for this organization and marks its reads stale.",
       "idLabel": "Organization id",
       "idPlaceholder": "Paste an organization id",
       "clearButton": "Clear organization caches"
@@ -472,7 +472,7 @@
     },
     "keys": {
       "title": "Keys in {{name}}",
-      "description": "Keys held by the server process that answered. Parts of a key are separated by a middle dot.",
+      "description": "Keys held by the server process that answered.",
       "searchLabel": "Filter keys",
       "searchPlaceholder": "Text the key contains",
       "shownCount": "Showing {{shown}} of {{count}} matching keys.",
@@ -503,9 +503,9 @@
       "legacyBusiness": "Business (legacy)"
     },
     "featuresHeading": "Features",
-    "featuresDescription": "Which plans can use each feature. Features are defined in code, so a new one shows up here once it's built.",
+    "featuresDescription": "Which plans can use each feature.",
     "limitsHeading": "Limits",
-    "limitsDescription": "How much of each thing an organization on each plan can have. Turn on Unlimited to remove a limit.",
+    "limitsDescription": "How much an organization on each plan can have.",
     "restoreDefaults": "Restore defaults",
     "unlimited": "Unlimited",
     "billingDisabled": "Billing is turned off on this server, so every organization gets every feature with no limits. These settings take effect once billing is on.",
@@ -518,11 +518,11 @@
     "features": {
       "chaosSort": {
         "label": "Chaos sort",
-        "description": "Fill bins in order, ignoring rules. Turning it off only stops new presets from switching it on."
+        "description": "Fill bins in order, ignoring rules. Turning it off only affects new presets."
       },
       "orderSort": {
         "label": "RI order sort",
-        "description": "Split the cards on a TCGplayer RI across the bins in packing slip order. Turning it off only stops new presets from switching it on."
+        "description": "Sort a TCGplayer RI in packing slip order. Turning it off only affects new presets."
       },
       "storage": {
         "label": "Storage locations",
@@ -530,39 +530,43 @@
       },
       "apiAccess": {
         "label": "API access",
-        "description": "Create organization API keys and read cards and storage locations through the public API. Revoking existing keys always works."
+        "description": "Create API keys to read cards and storage locations. Existing keys can always be revoked."
       },
       "businessTools": {
         "label": "Buy and sell",
-        "description": "Intakes with buylist offers, order import and fulfilment, sales, cost and margin reports, and spot checks. Existing records stay viewable either way."
+        "description": "Intakes, orders, sales, reports and spot checks. Existing records always stay viewable."
       },
       "reviewAutoCheck": {
         "label": "Review auto-check",
-        "description": "The Auto-check button in the review grid. It rescans the photos of cards waiting for review with high accuracy, accepts the ones that match and flags the rest."
+        "description": "Rescans photos of cards waiting for review, accepts matches and flags the rest."
       },
       "repacks": {
         "label": "Repacks",
-        "description": "Build repacks from bin slots. Turning it off only stops presets from switching it on. Presets that already build repacks keep working."
+        "description": "Build repacks from bin slots. Presets already building repacks keep working when off."
       },
       "customSounds": {
         "label": "Custom sounds",
-        "description": "Upload custom sound clips for sound rules. Turning it off only stops new uploads. Clips already uploaded keep playing."
+        "description": "Upload clips for sound rules. Existing clips keep playing when off."
       },
       "fleetHealth": {
         "label": "Fleet health",
-        "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
+        "description": "Sorter status, cards sorted and alert history. Alerts are still sent when off."
       },
       "longShareLinks": {
         "label": "Longer view links",
-        "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+        "description": "View links can use the longer day lengths set in Admin > Share links."
       },
       "fullResolutionScanPhotos": {
         "label": "Full-resolution scan photos",
-        "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
+        "description": "Save scan photos at full camera resolution. Photos already saved stay when off."
       },
       "customCsvExports": {
         "label": "Custom CSV exports",
-        "description": "Create export templates in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
+        "description": "Create export templates. Existing templates keep exporting when off."
+      },
+      "scanPhotoZips": {
+        "label": "Scan photo ZIPs",
+        "description": "Download the scan photos of selected cards as one ZIP file."
       }
     },
     "limits": {
@@ -588,11 +592,11 @@
       },
       "organizations": {
         "label": "Organization memberships",
-        "description": "How many organizations with a limit a member can use. Memberships count in join order, and an organization on this plan is locked for anyone who already has this many earlier memberships in organizations with a limit. Leave it unlimited for plans that don't count, like Business. Memberships used while the organizationMembershipLimit flag was off, or while the organization had no limit, stay unlocked."
+        "description": "How many organizations with a limit a member can use. Later ones they joined are locked."
       },
       "membersPerOrg": {
         "label": "Members per organization",
-        "description": "Members per organization, counted owners first, then by join date. Members past the limit are locked out until the plan is upgraded or members are removed."
+        "description": "Members past the limit are locked out, counting owners first, then by join date."
       },
       "collections": {
         "label": "Collections",
@@ -601,7 +605,7 @@
     },
     "preview": {
       "heading": "Preview a plan",
-      "description": "See the app as an organization on another plan would: limits, locked features and the billing page all follow the plan you pick. Only affects your own requests on this browser.",
+      "description": "See the app as an organization on another plan would. Only affects you in this browser.",
       "off": "Off"
     },
     "pricingMode": {
@@ -611,24 +615,24 @@
       "saveFailed": "Couldn't update the pricing mode.",
       "legacy": {
         "badge": "Old pricing",
-        "description": "Only Free and the original Business plan are on sale, at the legacy Business prices. New Business subscribers get the legacy Business tier.",
+        "description": "Only Free and the original Business plan are on sale, at the legacy prices.",
         "switch": "Switch to new pricing",
         "confirmTitle": "Switch to the new pricing?",
-        "confirmDescription": "Enthusiast and the new Business plan go on sale right away, using the STRIPE_PRICE_ID_ENTHUSIAST and STRIPE_PRICE_ID_BUSINESS prices. Current Business subscribers keep their plan and start seeing it labelled as legacy."
+        "confirmDescription": "Enthusiast and the new Business plan go on sale now. Current Business subscribers keep their plan."
       },
       "tiered": {
         "badge": "New pricing",
-        "description": "Free, Enthusiast and Business are on sale. Existing subscribers to the original Business plan keep it as the legacy tier.",
+        "description": "Free, Enthusiast and Business are on sale. Original Business subscribers keep their legacy tier.",
         "switch": "Switch back to old pricing",
         "confirmTitle": "Switch back to the old pricing?",
-        "confirmDescription": "Enthusiast and the new Business plan stop being sold, and Business checkout goes back to the legacy prices. People who already subscribed to a new plan keep it."
+        "confirmDescription": "Enthusiast and the new Business plan stop selling. Legacy prices return, and existing subscribers keep their plan."
       }
     },
     "loadFailed": "Couldn't load plan settings."
   },
   "deletedItems": {
     "typeLabel": "Item type",
-    "description": "Everything deleted here, except scanned cards. Restoring puts an item back exactly as it was.",
+    "description": "Restore anything deleted here, except scanned cards.",
     "searchPlaceholder": "Search by name",
     "allTypes": "All types",
     "empty": "Nothing has been deleted",
@@ -675,7 +679,7 @@
       },
       "devices": {
         "label": "Calibrated devices",
-        "description": "Calibrated sorters: at least one module saved with servo values other than the defaults. Deleted ones are excluded."
+        "description": "Sorters with at least one module saved with non-default servo values."
       },
       "users": {
         "label": "Users",
@@ -691,7 +695,7 @@
       }
     },
     "scheduleHeading": "Schedule",
-    "scheduleDescription": "Posts are sent when this command runs. Add it as a scheduled task in Coolify on the server app, with whatever cron you want.",
+    "scheduleDescription": "Posts are sent when this command runs. Schedule it in Coolify on the server app.",
     "postNow": "Post now",
     "lastPosted": "Last posted {{date}}.",
     "neverPosted": "Not posted yet.",
@@ -711,15 +715,15 @@
     "channels": {
       "stats": {
         "heading": "Platform stats",
-        "description": "Where the platform stats are posted, and which numbers each post includes. Leave the channel empty to stop posting stats."
+        "description": "Where platform stats are posted, and which numbers. Leave the channel empty to stop."
       },
       "donations": {
         "heading": "Donations",
-        "description": "Where each Buy Me a Coffee donation is posted. Leave it empty to stop posting donations."
+        "description": "Where each Buy Me a Coffee donation is posted. Leave empty to stop."
       },
       "pricing": {
         "heading": "Price updates",
-        "description": "Where a summary is posted whenever the price sync pulls new prices. Leave it empty to stop posting price updates."
+        "description": "Where a summary of each price sync is posted. Leave empty to stop."
       }
     },
     "priceSyncCommand": "Prices are pulled when this command runs. Add it as a scheduled task in Coolify on the server app, every few hours. It only downloads what changed upstream.",
@@ -728,7 +732,7 @@
     "saveFailed": "Couldn't save the Discord channels.",
     "linkedRole": {
       "heading": "Linked account role",
-      "description": "Members of this server who link their Mault account with /link-account get this role, and lose it when they unlink. The bot needs Manage Roles, and its own role must sit above this one.",
+      "description": "Given to members who link their Mault account. Bot needs Manage Roles and a higher role.",
       "role": "Role",
       "saved": "Linked account role saved.",
       "saveFailed": "Couldn't save the linked account role."
@@ -737,13 +741,13 @@
   },
   "systemSoundClips": {
     "heading": "System sound clips",
-    "description": "Clips every organization can use in its sound rules. Organizations can play them but can't rename or delete them.",
+    "description": "Every organization can use these clips in sound rules, but can't rename or delete them.",
     "empty": "No system sound clips yet.",
     "loadFailed": "Couldn't load system sounds."
   },
   "apiUsage": {
     "heading": "API usage",
-    "description": "Requests per API key and per public route, so you can spot polling. Counts are written about once a minute while the database is awake, so the newest requests can take a little while to show.",
+    "description": "Requests per API key and public route. New requests can take a while to show.",
     "daysLabel": "Period",
     "dayOption_one": "Last {{count}} day",
     "dayOption_other": "Last {{count}} days",
@@ -765,7 +769,7 @@
   "shortLinks": {
     "domainLabel": "Show links on",
     "heading": "Custom short links",
-    "description": "Short links on your short link domain that redirect anywhere, such as a Discord invite or a promo page.",
+    "description": "Short links on your domain that redirect anywhere.",
     "create": "Add short link",
     "createTitle": "Add short link",
     "editTitle": "Edit short link",
@@ -780,7 +784,7 @@
     "updated": "Short link updated.",
     "loadFailed": "Couldn't load short links.",
     "disabledTitle": "Short links are off",
-    "disabledDescription": "Set SHORT_LINK_BASE_URL on the API and run the shortener service to create custom short links.",
+    "disabledDescription": "Set SHORT_LINK_BASE_URL on the API and run the shortener service.",
     "empty": "No custom short links yet.",
     "updatedOn": "Updated {{date}}",
     "clicks_one": "{{count}} click",
@@ -803,7 +807,7 @@
   },
   "shortLinkDomains": {
     "heading": "Short link domains",
-    "description": "The domain each kind of link uses unless someone picks another. Links already shared keep working on every domain. The list comes from SHORT_LINK_BASE_URL on the API.",
+    "description": "The default domain for each kind of link. Links already shared keep working.",
     "uses": {
       "share": {
         "label": "Shared collections, storage and cards",
@@ -821,19 +825,19 @@
   },
   "shareLinkLengths": {
     "heading": "Share link lengths",
-    "description": "How long new monitor and trade links last. A shorter length also cuts links that are already shared. A longer one applies to links made after you save.",
+    "description": "How long monitor and trade links last. A shorter length also cuts links already shared.",
     "fields": {
       "tradeLinkHours": {
         "label": "Trade link choices (hours)",
-        "description": "The lengths people can pick for trade links, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+        "description": "Up to {{maxOptions}} choices of 1 to {{max}} hours, separated by commas. The longest also caps shared links."
       },
       "restrictedShareLinkHours": {
         "label": "Short view link choices (hours)",
-        "description": "The lengths plans without longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+        "description": "For plans without longer view links: up to {{maxOptions}} choices of 1 to {{max}} hours, separated by commas. The longest also caps shared links."
       },
       "monitorLinkExpiryDays": {
         "label": "View link choices (days)",
-        "description": "The lengths plans with longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
+        "description": "For plans with longer view links: up to {{maxOptions}} choices of 1 to {{max}} days, separated by commas. The longest also caps shared links."
       }
     }
   },
@@ -846,7 +850,7 @@
   },
   "appLimits": {
     "heading": "Limits",
-    "description": "Caps that apply to every organization. Lowering a limit never removes anything: organizations already over it just can't add more.",
+    "description": "Caps for every organization. Lowering one never removes anything, it only stops new additions.",
     "fields": {
       "storageLocationsPerOrg": {
         "label": "Storage locations per organization",
@@ -856,50 +860,50 @@
   },
   "dataSections": {
     "heading": "Data and storage",
-    "description": "Turn off parts of the app this server doesn't need, so less is saved to the database. Useful on small database plans such as the Neon free tier. Turning a section off stops it saving new data and hides it on the web and in the mobile app. Data already saved stays until you delete it.",
+    "description": "Turn off parts you don't need to save database space. Data already saved stays.",
     "clearStarted": "Deleting the stored data. This runs in the background and can take a few minutes.",
     "clearFailed": "Couldn't start deleting the stored data.",
     "clearConfirmLabel": "Delete",
     "sections": {
       "scanPhotos": {
         "label": "Scan photos",
-        "description": "Keeps the camera photo of every scanned card, front and back, for reviewing scans. Without object storage these photos are saved in the database and take up the most space. When off, cards show their catalog image and unmatched scans have no photo.",
+        "description": "Keeps the camera photo of every scan. When off, cards show their catalog image.",
         "clear": "Delete stored scan photos",
         "clearConfirm": "Every saved scan photo is deleted, including photos of unmatched scans. This can't be undone."
       },
       "scanDiagnostics": {
         "label": "Scan diagnostics",
-        "description": "Keeps the technical details of how each card was identified, used to troubleshoot matching. When off, new scans have no diagnostics.",
+        "description": "Keeps technical details of how each card was identified, for troubleshooting.",
         "clear": "Delete stored scan diagnostics",
         "clearConfirm": "Diagnostics are removed from every saved scan. This can't be undone."
       },
       "changeHistory": {
         "label": "Change history",
-        "description": "Keeps a log of changes to cards, presets, calibration and business activity, with history views and rollbacks. When off, history views, card activity and the staff report are hidden. Price changes from repricing are still kept so a reprice can be undone.",
+        "description": "Logs changes for rollbacks. When off, history, card activity and the staff report are hidden.",
         "clear": "Delete stored change history",
         "clearConfirm": "The change history of every organization is deleted, except price changes from repricing. This can't be undone."
       },
       "priceHistory": {
         "label": "Price history",
-        "description": "Records each card's market price every day for price charts and price movement. When off, price charts are hidden and current prices still update.",
+        "description": "Records daily market prices for price charts. When off, only current prices update.",
         "clear": "Delete stored price history",
         "clearConfirm": "Every recorded daily price is deleted. Current prices are kept. This can't be undone."
       },
       "scanStats": {
         "label": "Scan statistics",
-        "description": "Keeps one record per scan for the staff report, leaderboards and admin metrics. When off, the staff report is hidden. Scan limits keep working.",
+        "description": "Records each scan for the staff report, leaderboards and metrics. Scan limits work either way.",
         "clear": "Delete stored scan statistics",
         "clearConfirm": "Every per-scan record is deleted, so leaderboards and admin metrics start over. This can't be undone."
       },
       "restorableDeletes": {
         "label": "Restorable deletes",
-        "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
+        "description": "Keeps deleted items for a week. When off, they're gone for good after about 30 seconds.",
         "clear": "Remove deleted items now",
         "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
       },
       "matchValidation": {
         "label": "Match validation",
-        "description": "Lets signed-in users check whether scans were matched to the right card, and keeps their answers to improve matching. When off, the Validate matches page and its top bar button are hidden and no new answers are saved.",
+        "description": "Signed-in users check scan matches, and their answers are kept to improve matching.",
         "clear": "Delete stored match checks",
         "clearConfirm": "Every saved match check is deleted, and scan photos kept only for match checks are removed. This can't be undone."
       }
@@ -907,7 +911,7 @@
   },
   "visionWork": {
     "heading": "Card recognition",
-    "description": "Choose where the heavy card recognition work runs. Client moves the load off this server and onto the computer that is checking or scanning cards. Phones and the mobile app always leave this work to the server.",
+    "description": "Where recognition runs. Client uses the computer checking or scanning cards; phones always use the server.",
     "locations": {
       "client": "Client",
       "server": "Server"
@@ -915,17 +919,17 @@
     "kinds": {
       "embedding": {
         "label": "Image embeddings",
-        "description": "Where auto-check makes the image embedding for each stored scan photo. Client uses the browser or desktop app on a computer. Scanning always makes embeddings on the scanning device."
+        "description": "Where auto-check makes image embeddings for stored scan photos."
       },
       "ocr": {
         "label": "Card text reading (OCR)",
-        "description": "Where card text is read during scanning and auto-check. Client reads it in the browser or desktop app on a computer (the desktop app is faster); phones always leave it to the server. The first scans after a page load still go to the server while the text models download."
+        "description": "Where card text is read. Client uses a computer; phones always use the server."
       }
     }
   },
   "featureHighlights": {
     "heading": "Feature highlights",
-    "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
+    "description": "Shown to every user after sign-in. Release highlights don't appear here.",
     "add": "Add highlight",
     "loadFailed": "Couldn't load highlights.",
     "empty": "No highlights yet.",
@@ -949,7 +953,7 @@
       "description": "Each slide shows media, a title, text and an optional link.",
       "publishedAt": "Publish date",
       "published": "Published",
-      "publishHint": "Users see a published highlight from its publish date until it is older than 45 days.",
+      "publishHint": "Shown from the publish date until it is older than 45 days.",
       "slideHeading": "Slide {{number}}",
       "moveUp": "Move slide {{number}} up",
       "moveDown": "Move slide {{number}} down",
@@ -972,7 +976,7 @@
       "saving": "Saving...",
       "discord": {
         "postToDiscord": "Post to Discord",
-        "hint": "Posts the highlight to a Discord channel when you save it, optionally pinging a role.",
+        "hint": "Posts to a Discord channel when you save, optionally pinging a role.",
         "publishFirst": "Publish the highlight to post it to Discord.",
         "pingRole": "Role to ping",
         "loadFailed": "Couldn't load the Discord servers."
@@ -1007,7 +1011,7 @@
       "flags": "Flags",
       "removal": "Ready to remove"
     },
-    "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
+    "description": "Turn new features on for staff, chosen organizations or everyone.",
     "searchPlaceholder": "Search feature flags",
     "noMatches": "No feature flags match your search and filter.",
     "readOnlyNote": "Only admins can change feature flags.",
@@ -1039,8 +1043,8 @@
     },
     "removalReport": {
       "heading": "Ready to remove",
-      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
-      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "description_one": "On for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "On for everyone for at least {{count}} days. Delete each key and its checks.",
       "empty": "No flags have been on for everyone long enough to remove yet.",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
@@ -1061,557 +1065,585 @@
     "flags": {
       "documentScannerSpeedups": {
         "name": "Faster document scanner",
-        "description": "Recognizes a document scanner card while it drops into the sorter, scans the face only at 200 DPI in a narrower strip learned from earlier cards, reads each page once and fetches the next card early without a sorter (desktop web and app)."
+        "description": "Recognizes cards while they drop into the sorter and scans pages faster."
       },
       "documentScannerContinuousFeed": {
         "name": "Continuous document scanner feed",
-        "description": "Keeps one feeder scan job open for the whole session instead of starting a new one for every card, cutting the scanner's per-card startup time (desktop app). Needs testing on each scanner model."
+        "description": "Cuts the scanner's startup time per card (desktop app). Needs testing on each scanner model."
       },
       "documentScannerEarlyFeed": {
         "name": "Early document scanner feed",
-        "description": "Feeds the next card from the document scanner as soon as module 1 is clear, instead of waiting for the routed card to reach its bin (desktop web and app, firmware 2.16.0 or later)."
+        "description": "Feeds the next card as soon as module 1 is clear. Needs firmware 2.16.0 or later."
       },
       "rollerCleaning": {
         "name": "Roller cleaning",
-        "description": "A Clean rollers button in the Sorter setup toolbar that spins the feeder until you stop it, so the rollers can be wiped (web, mobile app and Raspberry Pi host)."
+        "description": "A Sorter setup button that spins the feeder so you can wipe the rollers."
       },
       "marketplaceListings": {
         "name": "Marketplace listings",
-        "description": "Ready to list, listed badges, tags and filters, the Buy and sell listing panel, and the Mault Pricing Tool extension's API."
+        "description": "Ready to list, listed badges and filters, the listing panel and the extension's API."
       },
       "accountDeletion": {
         "name": "Account deletion",
-        "description": "Delete account on the Account page of the web app and the mobile app, through Neon Auth's own delete user endpoint."
+        "description": "Adds Delete account to the Account page on the web and in the app."
       },
       "thermalRollLabels": {
         "name": "Thermal roll labels",
-        "description": "Adds the 40 x 30 mm thermal roll to the label type on the storage labels and price labels pages."
+        "description": "Adds a 40 x 30 mm thermal roll for storage and price labels."
       },
       "priceChangeHistory": {
         "name": "Price change history",
-        "description": "Adds the Pricing tab to the Buy and sell overview, listing each card's sell price changes from repricing, new cards and prices set by hand."
+        "description": "Adds a Pricing tab to the Buy and sell overview, listing every sell price change."
       },
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
-        "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
+        "description": "Adds a Show scanned photos switch to share links, trade links and shop catalogs."
       },
       "shortLinkDomainChoice": {
         "name": "Short link domain choice",
-        "description": "Adds a short link domain picker to share links, trade links and shop catalogs, and default domains per link type in App settings. Only shows when SHORT_LINK_BASE_URL lists more than one domain."
+        "description": "Pick the short link domain per link. Needs more than one domain in SHORT_LINK_BASE_URL."
       },
       "shareLinkStatsVisibility": {
         "name": "Stats visibility on share links",
-        "description": "Adds a Show stats switch when creating a collection or trade link for a collection. Turning it off hides the totals, value, most valuable card and rarity counts beside the shared cards while card prices stay visible. Links made before it keep showing stats."
+        "description": "Adds a Show stats switch to new collection links. Card prices stay visible when off."
       },
       "unmatchedExportCardsWarning": {
         "name": "Warning for unmatched cards in exports",
-        "description": "After an export for TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools or the Card Kingdom buylist, lists the cards Mault couldn't match to a TCGplayer, Cardmarket or Card Kingdom product and offers that list as a CSV (web, mobile web and mobile app). The export file itself doesn't change."
+        "description": "After a marketplace export, lists the cards that couldn't be matched to a product."
       },
       "shareLinkEditing": {
         "name": "Edit share links",
-        "description": "Adds Edit to share and trade links on the web and in the app, to change the label, short link domain and what visitors can see or must fill in. People who already have the link get the new settings."
+        "description": "Edit share and trade links after creating them. Links already sent get the new settings."
       },
       "cardActivity": {
         "name": "Card activity",
-        "description": "Adds an Activity section to card details listing when the card was added, edited, moved, priced, listed, reserved or received in a trade."
+        "description": "Adds an Activity section to card details with everything that happened to the card."
       },
       "cardHoverActions": {
         "name": "Card quick actions",
-        "description": "Shows a small action bar when hovering over or focusing a card in a collection grid on desktop: mark correct, condition, finish, tags, copy share link, move and remove."
+        "description": "Shows an action bar when hovering over or focusing a card in a collection grid."
       },
       "systemBenchmark": {
         "name": "System benchmark",
-        "description": "Adds a System benchmark section to the calibration Camera tab (web and the mobile app). It times card detection, embeddings and the connection to the server on this device, plus server embedding, matching and text reading on a Raspberry Pi host, and explains what makes scanning slow or fast."
+        "description": "Adds a benchmark to the calibration Camera tab that explains what slows scanning down."
       },
       "cardCorrectionConfirmation": {
         "name": "Correction confirmation",
-        "description": "Adds a scanning setting (web and the mobile app) that asks before a card is corrected to a different match, from search, similar matches or review."
+        "description": "Adds a setting that asks before a card is corrected to a different match."
       },
       "guestModeration": {
         "name": "Report and block",
-        "description": "Lets shops report and block the people who send them trade offers and reservations, on the web and in the mobile app. Reports appear on the admin Reports page. Organization settings list everyone who is blocked, with Unblock."
+        "description": "Shops can report and block people who send them trade offers and reservations."
       },
       "scanCalendar": {
         "name": "Scan calendar",
-        "description": "Shows a year of daily scans as a calendar heatmap in the Scan activity section of Home, on the web and in the mobile app."
+        "description": "Shows a year of daily scans as a calendar heatmap on Home."
       },
       "captureStillCardTimeout": {
         "name": "Still card timeout",
-        "description": "A Still card timeout slider on the Camera calibration page: after the capture settle delay, how long the web and desktop scanner keep waiting for the card to hold still before capturing anyway (not used by the mobile app or Raspberry Pi host)."
+        "description": "Sets how long the web and desktop scanner waits for a still card before capturing anyway."
       },
       "sorterLeds": {
         "name": "Sorter LED lights",
-        "description": "LED brightness calibration on the Camera calibration page, and turning the sorter's LED strip on only while a scan is running (web, mobile app and Raspberry Pi host)."
+        "description": "Adds LED brightness calibration and lights the sorter's strip only during scans."
       },
       "ledRules": {
         "name": "LED rules",
-        "description": "Settings page for rules that flash the sorter's LED strip in a color and effect when a scanned card matches or a scanner event happens (web, mobile app and Raspberry Pi host). Needs firmware 2.15.0 and the Sorter LED lights flag."
+        "description": "Flash the LED strip on cards or scanner events. Needs firmware 2.15.0 and Sorter LED lights."
       },
       "foilLightingCalibration": {
         "name": "Foil detection calibration",
-        "description": "Calibration tool on the Camera page that runs a stack of foil cards and a stack of non-foil cards through the sorter and recommends which LEDs and color shift threshold the LED foil check should use; the chosen settings are saved per sorter and used by scans (desktop web only)."
+        "description": "Finds the best LED foil check settings per sorter from foil and non-foil stacks."
       },
       "foilCalibrationWizard": {
         "name": "Foil calibration wizard",
-        "description": "Step-by-step guide inside the foil detection calibration on the Camera page: checks the camera and sorter are ready, walks through the foil and non-foil stacks and explains the result before the settings are applied (desktop web only)."
+        "description": "Guides you step by step through the foil detection calibration."
       },
       "foilLightingDetection": {
         "name": "Foil detection by LED color shift",
-        "description": "Adds a Check foils by LED color shift switch to Scanning settings. During sorter scans it lights single LEDs of the strip one after another, photographs the card under each and marks it foil when its colors change from one LED to the next (desktop web only). Only runs on sorters with saved foil detection calibration, so it also needs the Foil detection calibration flag. Adds a few seconds per card. Needs firmware 2.14.0 and the camera's exposure set by hand."
+        "description": "Detects foils with the LED strip, adding seconds per card. Needs the Foil detection calibration flag, a calibrated sorter, firmware 2.14.0 and manual camera exposure."
       },
       "cameraExposureLock": {
         "name": "Camera exposure and white balance lock",
-        "description": "Exposure and white balance controls on the Camera calibration page, each with an Auto switch and a slider, for webcams and the Raspberry Pi camera (desktop web only). Locked values are kept per camera and reapplied when it starts."
+        "description": "Lock exposure and white balance per camera on the Camera calibration page."
       },
       "mobileSetupGuide": {
         "name": "Mobile setup guide",
-        "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from the menu > Setup guide."
+        "description": "A setup wizard shown once on phones to new organizations with no cards."
       },
       "missingNumbersAsZero": {
         "name": "Missing numbers count as 0",
-        "description": "Adds an option to numeric game fields (admin game editor, web and app) so cards without a value count as 0 in greater-than and less-than rules, for example Pokémon cards without HP. Fields without the option keep sending such cards to other bins."
+        "description": "Adds an option to numeric game fields so missing values count as 0 in rules."
       },
       "repackDuplicates": {
         "name": "Repack duplicates",
-        "description": "Lets repack presets allow a set number of extra copies of each card per pack, on the web and in the mobile app."
+        "description": "Repack presets can allow a set number of extra copies per card in each pack."
       },
       "yugiohEditions": {
         "name": "Yu-Gi-Oh editions",
-        "description": "Lets people set a Yu-Gi-Oh card's edition (1st Edition, Unlimited or Limited Edition) in card details and review, priced from TCGplayer, on the web and in the mobile app."
+        "description": "Set a Yu-Gi-Oh card's edition, priced from TCGplayer."
       },
       "backgroundBulkActions": {
         "name": "Background bulk actions",
-        "description": "Runs large actions (more than 500 cards) in the background in steps, with live progress: finishing, moving and cancelling intakes, bulk card edits in collections (condition, finish, tags, move, accept reviews, remove) and storing a whole collection in a location. Off runs them in one request like before."
+        "description": "Runs actions on more than 500 cards in the background, with live progress."
       },
       "sortingRulesBuilder": {
         "name": "Sorting rules builder",
-        "description": "The reworked sorting rules page: plain-language conditions, one draft for all bins, a live preview with recent cards, rule warnings and a visible check order (web and mobile app)."
+        "description": "The reworked sorting rules page with plain-language conditions and a live preview."
       },
       "sortingPasses": {
         "name": "Sorting passes",
-        "description": "Multi-stage presets shown as pass tabs on the sorting rules page (desktop web): add a pass with Sort again, manage passes in a dialog, and presets used as passes are hidden from the preset picker. Off keeps the separate multi-stage page."
+        "description": "Shows multi-stage presets as pass tabs on the sorting rules page (desktop web)."
       },
       "desktopSetupChecklist": {
         "name": "Desktop setup checklist",
-        "description": "A Get set up card at the top of Home on desktop web: collection, first scan, sorter and sorting rules, ticked from real progress and hideable. Mobile web and the app keep the setup guide."
+        "description": "A Get set up card on Home that tracks the first setup steps (desktop web)."
       },
       "shareLinkLabels": {
         "name": "Share link labels",
-        "description": "An optional label when creating a collection or storage share link, shown in the link list so owners can tell links apart. Guests never see it."
+        "description": "An optional label to tell share links apart. Guests never see it."
       },
       "tradeReceivedCards": {
         "name": "Add received trade cards",
-        "description": "After accepting a trade link offer, owners can add the offered cards to a collection once from the offer page (desktop and mobile web). The Expo app doesn't show it yet."
+        "description": "Owners can add the cards from an accepted trade offer to a collection."
       },
       "tradeCardLanguages": {
         "name": "Received card languages",
-        "description": "Recording an in-person trade lets owners pick the language of each received card, which saves that language's printing (desktop, mobile web and the Expo app)."
+        "description": "Pick the language of each card received in an in-person trade."
+      },
+      "pricingByCollection": {
+        "name": "Pricing by collection",
+        "description": "Limit pricing rules or a reprice to certain collections."
       },
       "pricingRuleLanguages": {
         "name": "Pricing rule languages",
-        "description": "Pricing rules can match cards by language, using each copy's language (rule editor on desktop web)."
+        "description": "Pricing rules can match cards by each copy's language."
       },
       "repriceReview": {
         "name": "Reprice review and undo",
-        "description": "In the reprice preview (desktop and mobile web), untick cards to keep their current price as a fixed price, and undo a whole reprice from its success message, which puts every changed card back at its old price as a fixed price."
+        "description": "Keep chosen cards' prices in a reprice, or undo it. Both set fixed prices."
       },
       "shortLinkClicks": {
         "name": "Short link clicks",
-        "description": "Shows how many times each share link's short link was opened, in the share link lists on the web and in the mobile app. Link previews from chat apps and bots don't count."
+        "description": "Shows how often each share link's short link was opened, without link previews or bots."
       },
       "pickAssignment": {
         "name": "Pick assignment",
-        "description": "Picks are assigned to the person picking them. Open picks need Assign to me before picking, owners and admins can assign anyone, and the picks list has an Assigned to me switch. Picking together claims unassigned picks and leaves out other people's. Web and mobile app."
+        "description": "Picks must be assigned to someone before picking. Owners and admins can assign anyone."
       },
       "routeReasons": {
         "name": "Route reasons",
-        "description": "Saves why each sorted card went to its bin (the rule it matched, an override, an overflow, a copy limit, no matching rule, a low match, a pick list, auto-assign or the sort mode). Card details show the reason under the bin location, and scan tiles show a Rerouted badge when a full or copy-limited bin sent the card elsewhere. Only cards scanned while the flag is on have a reason. Web, Pi host and mobile app."
+        "description": "Shows why each card went to its bin. Only for cards scanned while this is on."
       },
       "gridPriceChange": {
         "name": "Price change in grids",
-        "description": "Card grids show how much each copy's price has moved since it was scanned, next to its current price (green up, red down, with a + or - sign). Hovering shows the price at scan, and the sort menu gains Price change since scan by percent and by amount (cards without a scan price last). Collection and storage grids on desktop and mobile web and in the mobile app."
+        "description": "Card grids show and sort by each copy's price change since it was scanned."
       },
       "lookingForList": {
         "name": "Looking for list",
-        "description": "Owners and admins build a list of cards they want under Settings, Looking for (up to 60 catalog cards, in their own order). Trade links and shop catalogs show it to visitors, and someone making a trade offer can add a wanted card to their offer in one tap. Desktop and mobile web and the mobile app. Public pages only show the list once the flag is on for that organization, not for staff alone."
+        "description": "Shows up to 60 wanted cards on trade links and shop catalogs. Organizations only, not staff."
       },
       "lookingForPage": {
         "name": "Looking for page",
-        "description": "Looking for gets its own page in the Library (desktop web, mobile web and the app) with no card limit, up to 10 most wanted cards, search, sorting and bulk removal. Trade links and shop catalogs show the most wanted cards large and the rest as a searchable list. Needs Looking for list. Public pages only change once the flag is on for that organization, not for staff alone. Off keeps the old editor in Settings, which shows the first 60 cards."
+        "description": "A Library page for wanted cards without a limit. Needs Looking for list. Public pages: organizations only."
       },
       "alphabetIgnoredWords": {
         "name": "Ignore leading words in alphabetical sort",
-        "description": "Alphabetical presets get a list of words to skip at the start of card names (such as The), so The Ur-Dragon sorts under U. Desktop and mobile web and the mobile app; the sorter, Pi host and rule preview all route with the list."
+        "description": "Alphabetical presets can skip words such as The at the start of card names."
       },
       "sortTestCardSearch": {
         "name": "Search for a card in the sort test",
-        "description": "The preset page's sort test opens with a card search, so you can test the card you have in mind, with a Random card button for the old behaviour. Desktop and mobile web."
+        "description": "Search for the card you want to test, or still use a random one."
       },
       "cardPrintingsTable": {
         "name": "Other printings table",
-        "description": "Adds a table of every printing of a card with its price to the card details page in the web app and the mobile app. Selecting one changes the copy to that printing, and hovering a thumbnail on desktop shows a larger image."
+        "description": "Lists every printing of a card with its price. Selecting one changes the copy."
       },
       "collectionCopyRules": {
         "name": "Collection copy rules",
-        "description": "Adds sorting rule conditions for how many copies of a card the collection holds, counting the card being scanned (same printing or same name), so \"at most 4\" keeps four copies and sends the rest to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+        "description": "Sort by how many copies of a card the collection holds."
       },
       "cardKingdomBuylistRules": {
         "name": "Card Kingdom buylist sorting rules",
-        "description": "Adds two Magic conditions to sorting rules: On Card Kingdom buylist (yes or no) and Card Kingdom buylist price (USD), so cards Card Kingdom is buying can go to bins by what it pays. A card counts as on the buylist only while Card Kingdom is buying copies in that finish, and the price is for Near Mint. Works on the web app, the mobile app and Raspberry Pi hosts. Turn it on after a price sync has run on this version: until then cards match neither yes nor no."
+        "description": "Sort Magic cards by Card Kingdom buylist status and price. Turn on after a price sync."
       },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",
-        "description": "Offers the Collector number (numeric) sorting rule condition for every game with collector numbers, not only Magic, so a rule like 1 to 5 can send Yu-Gi-Oh! EN001 to EN005 or Pokémon 1 to 5 to one bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+        "description": "Sort by collector number in every game that has them, not only Magic."
       },
       "orderSort": {
         "name": "TCGplayer RI order sort",
-        "description": "A sorting mode that imports a TCGplayer Direct RI packing slip CSV and splits the chosen sections across the bins in RI order, with refeed passes, a stop for cards not on the RI and a list of what is missing. Desktop and mobile web, the mobile app and the Pi host."
+        "description": "Sorts cards into bins in the order of an imported TCGplayer Direct RI."
       },
       "organizationMembershipLimit": {
         "name": "Organization membership limit",
-        "description": "Each member can use as many organizations outside the Business plan as the plans' Organization memberships limit allows (one by default), plus any number of Business organizations. Organizations past the limit stay locked for that member until they move to Business, and memberships used before the flag turned on keep working. Desktop and mobile web, the mobile app and the Pi host."
+        "description": "Locks organizations past a member's plan limit until they move to Business. Memberships already used keep working."
       },
       "advancedCardFilters": {
         "name": "Advanced card filters",
-        "description": "Card grids and lists gain color match modes (includes any, includes all, exactly, at most), filters on any card property of the game (type, mana value, power, rules text, artist and more) and a Then by sort. Collections, storage and live monitor lists on desktop web, mobile web and the mobile app; public catalog and share link filters are not included."
+        "description": "Adds color match modes, filters on any card property and a second sort."
       },
       "duplicatesSort": {
         "name": "Sort by duplicates",
-        "description": "The sort menu on collection grids gains Duplicates, which orders cards by how many copies share the same printing, finish, stamp, condition and language (the number on a grouped tile), counted within the current search and filters. Cards with the same count are listed by name. Desktop and mobile web and the mobile app; storage lists are not included."
+        "description": "Sort collection grids by how many identical copies there are."
       },
       "linkedPiDevices": {
         "name": "Linked Pis on Machines",
-        "description": "A Raspberry Pi linked to mault.xyz appears on the Machines page while it runs a scan, with its camera, progress, bin fill, pause, resume and emergency stop. Works even when no browser has the scanner open. Desktop and mobile web and the mobile app. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+        "description": "Watch and control a linked Raspberry Pi's scan from Machines. Organizations only, not the staff stage."
       },
       "linkedPiCameraCalibration": {
         "name": "Linked Pi camera calibration",
-        "description": "On Calibrate > Camera, a sorter run by a linked Raspberry Pi shows that Pi's camera, and focus and zoom change on the Pi. Desktop web and the desktop app; the Pi needs a matching update. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+        "description": "Calibrate a linked Pi's camera from the web. Needs a Pi update. Organizations only, not staff."
       },
       "linkedPiLocalCalibration": {
         "name": "Calibrate on the Pi's own page",
-        "description": "A linked Raspberry Pi's own web page offers the calibrate pages to anyone on its network, without signing in. Changes save to the organization on mault.xyz and are recorded in the history as made by the Pi. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+        "description": "Anyone on a linked Pi's network can calibrate it without signing in. Organizations only, not staff."
       },
       "gameSortCollections": {
         "name": "Sort by game collections",
-        "description": "Adds an All games collection type that only sorts cards into bins by game, on the web app and the mobile app, without identifying or saving cards."
+        "description": "A collection type that only sorts cards by game, without identifying or saving them."
       },
       "cardBackDetection": {
         "name": "Card back detection",
-        "description": "Recognizes face-down cards from the card back photos staff upload on each game, so they skip the full search and text reading and are marked unmatched right away, on the web app, the mobile app and Raspberry Pi hosts."
+        "description": "Marks face-down cards unmatched right away. Needs card back photos uploaded for each game."
       },
       "cardLanguageRules": {
         "name": "Language sorting rules",
-        "description": "Adds a Language condition to sorting rules, so cards can go to a bin per language (for example English, French and Japanese). The language comes from the matched card, so the collection needs Match cards in every language turned on. Works on the web app, the mobile app and Raspberry Pi hosts."
+        "description": "Sort cards by language. The collection needs Match cards in every language turned on."
       },
       "dataSectionSwitches": {
         "name": "Data and storage switches",
-        "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
+        "description": "Admins can turn off stored data such as scan photos to save database space."
       },
       "salesChannels": {
         "name": "Sales channels",
-        "description": "Picks ask where the order was sold (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, in store or other), and the Buy and sell overview shows a sales channel mix for the last 30 days: item sales and share, orders and average card per channel (web and app). Imported TCGplayer, Shopify and Mana Pool picks and reservation pickups fill it in automatically; existing picks were backfilled the same way. Store app versions without the field keep creating picks with no channel."
+        "description": "Picks ask where the order was sold, and the overview shows sales per channel."
       },
       "kioskCatalogs": {
         "name": "Kiosk catalogs",
-        "description": "Adds a Kiosk mode switch to shop catalogs that take reservations (web and app). A kiosk catalog hides logging in, ignores any signed-in account, and keeps nothing on the device: each reservation gets a one-time guest key, so it isn't listed or cancellable from that device. Customers' names and contact details are still sent to the store. Checked for the catalog's organization."
+        "description": "Lets shop catalogs take anonymous reservations on a shared device, without logging in."
       },
       "storefrontSignIn": {
         "name": "Sign in on shop domains",
-        "description": "Lets customers sign in on an organization's subdomain or custom domain without leaving it. They confirm once on the main app, which hands the shop a one-time code (bound to that domain and the browser that asked) that it swaps for a one-hour customer token. That token only works for sending trade offers and reserving cards on that domain. Needs orgDomains and IMPERSONATION_SECRET. Roll out by organization: the flag is checked for the shop's organization, not the customer."
+        "description": "Customers can sign in on an organization's own domain. Needs orgDomains and IMPERSONATION_SECRET."
       },
       "orgDomains": {
         "name": "Profile domains",
-        "description": "Adds a Domains section to the profile page settings (web and app). Every organization with a published profile page gets an address like name.maultsorter.com; Business organizations can also connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
+        "description": "Gives organizations a public subdomain, or their own domain on Business. Hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME."
       },
       "publicShareLinks": {
         "name": "Public share links",
-        "description": "A Public link switch when creating a collection or storage share link: the link opens at /watch/<link id> or /shared/storage/<link id> with no token in the URL, and revoking or expiry still ends it. Private links (the default and what store app versions create) keep the signed ?t= token."
+        "description": "Collection and storage share links can be public, with a URL that has no token."
       },
       "phoneUnmatchedScans": {
         "name": "Phone unmatched scans",
-        "description": "On phones (the mobile app and mobile web): while connected to a sorter, scanning pauses after 2 cards in a row don't match, so the user can check the card position, lighting or collection before going on (a matched card resets the count). While hand-scanning with no sorter, unmatched cards are ignored: nothing is saved or listed, and the user just tries again."
+        "description": "On phones, sorting pauses after 2 unmatched cards in a row. Hand scans ignore unmatched cards."
       },
       "desktopNativeInference": {
         "name": "Desktop native card recognition",
-        "description": "In the Mault desktop app (Windows, macOS, Linux), card detection and card matching embeddings run natively on the computer instead of in the browser runtime. It is several times faster, lifts the one-sorter limit of the WASM backend and gives the same embeddings as the server. Falls back to the browser runtime if the native runtime fails."
+        "description": "Recognizes cards on the computer in the desktop app, several times faster than in the browser."
       },
       "desktopLocalOcr": {
         "name": "Desktop local text reading",
-        "description": "In the Mault desktop app, card text (name, set line, number) is read on the computer and sent with the text search, so the server skips its own text reading queue. The server still checks the readout and reads the text itself when it is missing or for another game."
+        "description": "Reads card text on the computer in the desktop app instead of waiting for the server."
       },
       "desktopVersionInfo": {
         "name": "Desktop version in the footer",
-        "description": "Shows the desktop app and web app versions in the footer of the desktop app. Clicking them copies the details for a bug report."
+        "description": "Shows the desktop and web app versions in the footer, ready to copy for bug reports."
       },
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
-        "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
+        "description": "Closing the desktop window during a scan hides it to the tray, so sorting continues."
       },
       "clientVisionWork": {
         "name": "Client or server card recognition",
-        "description": "Adds a Card recognition section to the admin App settings page (desktop web), where admins choose whether image embeddings and card text reading run on the server or on the computer doing the work. While this flag is off, everything runs as before."
+        "description": "Admins choose in App settings whether card recognition runs on the server or the user's computer."
       },
       "manapoolSync": {
         "name": "Mana Pool uploads",
-        "description": "Organizations with Buy and sell can link a Mana Pool seller account under Settings > API & webhooks and upload Magic cards tagged Ready to list, and their Mana Pool sales become picks. Also shows the Listed on Mana Pool card tag, filter and overview counts. Needs Marketplace listings on as well."
+        "description": "List Magic cards on Mana Pool and import sales as picks. Needs Marketplace listings."
       },
       "marketplacePriceUpdates": {
         "name": "Marketplace price updates",
-        "description": "Adds a Price updates tab to the Pricing page listing cards whose sell price changed since it was last sent to each marketplace they're on, with an Update prices button for marketplaces Mault can update directly, and a to-do on the Buy and sell overview counting them. Needs Marketplace listings on as well."
+        "description": "Shows listed cards whose sell price changed and sends the new prices. Needs Marketplace listings."
       },
       "deprecatedRuleFields": {
         "name": "Deprecated rule fields",
-        "description": "Adds a Deprecated option to game fields (admin game editor, web and app). Deprecated fields disappear from the field pickers in sorting rules, so new conditions cannot use them, while rules that already use one keep working and show a note asking to pick another field. Use it for fields like a catalog Price (USD) that ignores the scanned finish."
+        "description": "Hides outdated game fields from new sorting rules. Rules already using them keep working."
       },
       "piQuickSetup": {
         "name": "Raspberry Pi quick setup",
-        "description": "Adds Set up a Raspberry Pi to Settings, Raspberry Pis (web and app). Mault makes a one-time setup code and a setup file with the Wi-Fi details for the SD card, so a new Pi joins the network and links itself to the organization without showing or typing a link code. The setup code can also be entered on the Mault-Setup Wi-Fi network a board opens when it starts without a network."
+        "description": "Sets up a new Raspberry Pi from a file on its SD card. No link code."
       },
       "sorterHub": {
         "name": "Raspberry Pi hub",
-        "description": "Linked Raspberry Pis show as tiles on Sorters and as pages on Machines, with camera, bins, run controls and Start a run, plus Home rows while a Pi sorts."
+        "description": "Shows linked Raspberry Pis on Sorters, Machines and Home, with their camera, bins and run controls."
       },
       "sortersPage": {
         "name": "Sorters page",
-        "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
+        "description": "Adds a Sorters page that shows sorters needing you first, with what to do."
       },
       "scanPile": {
         "name": "Phone scan pile",
-        "description": "On phones (the mobile app and mobile web): hand scans with no sorter go into a pile kept on the phone instead of a collection. The scan screen picks a game and language, and when the user is done they file the pile into a collection (one per language) and an optional storage location."
+        "description": "Hand scans on phones go into a pile first, then get filed into a collection."
       },
       "unmatchedCardActions": {
         "name": "Unmatched card actions",
-        "description": "Right-click or long-press an unmatched scan in the collection grid or the unmatched cards list to identify, select, retry or remove it, like a normal card. Works on desktop web, mobile web and the mobile app."
+        "description": "Right-click or long-press an unmatched scan to identify, select, retry or remove it."
       },
       "marketplaceSync": {
         "name": "Marketplace sync",
-        "description": "Settings > Marketplaces shows what Mault does on each marketplace (listing, price updates, order import, stock sync) and when each last ran. Keep stock in sync takes copies off other marketplaces when they sell elsewhere, are set aside for a pick, trade or reservation, or are deleted: automatically on Mana Pool, as a checklist (web, app and Chrome extension) for TCGplayer. Picks with a marketplace sales channel skip orders already imported."
+        "description": "Takes sold, held or deleted copies off other marketplaces: automatic on Mana Pool, checklist for TCGplayer."
       },
       "reservationCatalogsHideListedCards": {
         "name": "Hide listed cards from reservation catalogs",
-        "description": "Shop catalogs that take reservations stop showing copies tagged as listed on a marketplace (TCGplayer, Mana Pool and others), so a customer can't reserve a card that could sell online. Untagging a copy shows it again. Catalogs without reservations are unchanged. Checked for the catalog's organization."
+        "description": "Hides copies listed on a marketplace from shop catalogs that take reservations."
       },
       "cardSyncQueue": {
         "name": "Card sync queue",
-        "description": "Admins can queue up to two more card image vector syncs while one runs. Each starts on its own when the one before it ends, failed or cancelled ones included. The queue lives in the server process, so a restart empties it."
+        "description": "Admins can queue two more card image syncs. A server restart clears the queue."
       },
       "tradePicks": {
         "name": "Trades as picks",
-        "description": "On Business, accepting a trade offer asks whether to make a pick order: yes puts the cards they want in an ordinary pick linked to the trade, no removes them from inventory right away. Without Business, accepting removes the cards from inventory right away. Completing it records the cards as sold through Trade at their trade value. Trades already being picked keep their pick list. Works on the web and in the mobile app."
+        "description": "With Business, accepted trades can become picks. Otherwise accepting removes the cards from inventory right away."
       },
       "catalogTradeOffers": {
         "name": "Trade offers on shop catalogs",
-        "description": "Adds an Accept trade offers switch to shop catalogs, so customers can send a trade offer from the catalog page as well as reserve cards. Offers arrive in Trades like trade link offers. Checked for the catalog's organization. Works on the web and in the mobile app."
+        "description": "Lets customers send trade offers from shop catalogs that accept them."
       },
       "tradeCounterOffers": {
         "name": "Trade counter offers",
-        "description": "Owners can counter a trade offer from a signed-in sender on desktop. The sender accepts or declines it on the web or in the app, and accepting completes the trade."
+        "description": "Owners can counter trade offers from signed-in senders. Accepting the counter completes the trade."
       },
       "tradeDeclineAlerts": {
         "name": "Declined trade alerts",
-        "description": "Signed-in senders see a notification in the bell when a shop declines their trade offer. Opening the offer or dismissing the notification clears it."
+        "description": "Notifies signed-in senders in the bell when a shop declines their trade offer."
       },
       "tradeLinksList": {
         "name": "Trade links list",
-        "description": "A Trade links button on the Trades page lists every active trade link in the organization, with copy, QR code and revoke."
+        "description": "Lists every active trade link on the Trades page, with copy, QR code and revoke."
       },
       "sorterLedControls": {
         "name": "Sorter light controls",
-        "description": "A Settings > Scanning switch to scan without the sorter's LED strip, and a button on the scanner to turn the lights on or off. When play turns the lights on, the first card is fed half a second later."
+        "description": "Scan without the sorter's LED strip, or turn its lights on and off from the scanner."
       },
       "fullResolutionScanPhotos": {
         "name": "Full-resolution scan photos",
-        "description": "A Settings > Scanning switch for plans with Full-resolution scan photos (set per plan in Admin > Plans) that saves each scan photo at the camera's full resolution, cut out along the card's edges, instead of the 448 px square."
+        "description": "Saves scan photos at the camera's full resolution, on plans that include it."
       },
       "scanImageWatermarkSetting": {
         "name": "Scan photo watermark setting",
-        "description": "A Settings > General switch (owners and admins) that turns off the Mault strip on downloaded scan photos, in the app and on public links, so the stored photo downloads as it was saved."
+        "description": "Owners and admins can remove the Mault strip from downloaded scan photos, public links included."
       },
       "scanSecondAttempt": {
         "name": "Pause on unsure scans",
-        "description": "Settings > Scanning switches that stop an automatic sorter before sorting an unidentified card or an unsure match, so the card can be straightened and scanned again, or sorted anyway. Browser stations, Pi hosts and the mobile app."
+        "description": "Pauses automatic sorters on unidentified or unsure cards, to scan again or sort anyway."
+      },
+      "settingsSearch": {
+        "name": "Settings search",
+        "description": "Adds a search bar for finding single settings in settings, admin and Sorter setup."
       },
       "settingsRegroup": {
         "name": "Regrouped settings",
-        "description": "Settings split into clearer pages (Preferences, Organization, Members, Public page, Scanning, Sorter) with group headings in the menu and a jump list on long pages. Old settings addresses redirect to the new pages."
+        "description": "Splits settings into clearer pages with group headings. Old addresses redirect to the new pages."
       },
       "customCsvExports": {
         "name": "Custom CSV exports",
-        "description": "Settings page (desktop web) for export templates with your own columns, order and headers, listed in every CSV export menu of their game (web, mobile web and mobile app). Plan feature customCsvExports."
+        "description": "Export templates with your own columns, order and headers. Plan feature customCsvExports."
+      },
+      "scanPhotoZips": {
+        "name": "Scan photo ZIPs",
+        "description": "Exports selected cards' scan photos as a ZIP. Needs queuedOperations, backgroundBulkActions and plan feature scanPhotoZips."
+      },
+      "exportRules": {
+        "name": "Export by rules",
+        "description": "Exports only the selected cards that match your rules."
       },
       "soundAndLightRules": {
         "name": "Sound and light rules",
-        "description": "Sound rules and light rules become one list in Settings > Sounds and lights: each rule plays a sound, lights the sorter, or both, for a scanned card or a scanner event (web, mobile web, mobile app and Pi hosts). Needs LED rules on as well."
+        "description": "Combines sound and light rules, so one rule can do both. Needs LED rules."
       },
       "listSellPrices": {
         "name": "Sell prices in card lists",
-        "description": "Adds a Sell price column to the collection list view and the storage location card list for Buy and sell organizations (desktop web). Plan feature businessTools."
+        "description": "Adds sell prices to collection and storage card lists on desktop. Plan feature businessTools."
       },
       "exportSellPrices": {
         "name": "Sell prices in marketplace exports",
-        "description": "TCGplayer, TCG Quick Ship, Sort Swift and TCG Powertools CSV exports list each card at its sell price for Buy and sell organizations whose price source uses the same currency as the format (USD for TCGplayer, Quick Ship and Sort Swift, EUR for Powertools). Built on the server, so web, mobile web and the mobile app all get it. Plan feature businessTools."
+        "description": "Marketplace CSV exports use your sell prices when the currencies match. Plan feature businessTools."
       },
       "binCopyRules": {
         "name": "Bin copy limits as rules",
-        "description": "Rules gain Copies in bin with same printing, name or any card field conditions, counted including the scanned card. A card that fails one goes to the next matching bin or the catch-all. Opening a bin turns its old Copies limit N into is less than N+1, saved when the bin is saved; bins with an overflow bin keep the old limit. Web, mobile web, the mobile app and the Pi host. Older app versions never match a bin saved with these conditions."
+        "description": "Rules can limit copies by printing, name or field. Older app versions never fill these bins."
       },
       "mobileGiveUpSession": {
         "name": "Give up session on phones",
-        "description": "Adds Give up session to the collection menu on mobile web and in the mobile app, so you can release a collection you're scanning into without waiting for the lock to expire."
+        "description": "Release a collection you're scanning into from a phone, without waiting for its lock to expire."
       },
       "sorterOnlyScanLocks": {
         "name": "Only sorters lock collections",
-        "description": "Hand scans, phone scans and piles filed into a collection no longer lock it or count as a connected sorter. Only scans from a connected sorter lock the collection. Someone else's sorter lock still keeps other members' saves out."
+        "description": "Only scans from a connected sorter lock a collection. Hand and phone scans no longer do."
       },
       "pushNotifications": {
         "name": "Push notifications",
-        "description": "The mobile app can register for push notifications. Each person picks which ones they get in the app under Settings > Notifications: new trade offers, counter offers and declined offers they sent, reservation requests, new marketplace sales and sorter alerts. Mobile app only."
+        "description": "Mobile app push notifications for trades, reservations, marketplace sales and sorter alerts. Each person picks theirs."
       },
       "mobileShopTools": {
         "name": "Shop tools on phones",
-        "description": "Brings spot checks, counter offers, price labels and packing slips to the mobile app and mobile web. Counter offers also need Counter offers on, and thermal roll labels need Thermal roll labels."
+        "description": "Price labels, packing slips and spot checks. Counter offers and thermal labels need their flags."
       },
       "ledRulesTransfer": {
         "name": "Export and import light rules",
-        "description": "Copy, export and import light rules as a file on Sounds and lights settings (web and mobile app), to move them to another organization or keep a backup."
+        "description": "Copy light rules to another organization, or back them up, as a file."
       },
       "sorterConnectFlow": {
         "name": "Easier sorter connecting",
-        "description": "Desktop web: a first setup step to name a new sorter and keep it reconnecting automatically, a Reconnect automatically toggle in the sorter menu, a one-click Connect button for the last sorter, and sorter tabs in the top bar (G then 1 to 3) when several are connected."
+        "description": "Name new sorters, reconnect them automatically and switch between several from the top bar. Desktop web."
       },
       "feederSetupPrompt": {
         "name": "Feeder setup prompt",
-        "description": "Desktop app: opens the feeder card setup (sheet side, feed edge and card orientation) the first time a document scanner is used in feeder mode, like the flatbed card position step."
+        "description": "Opens the card setup the first time a document scanner is used in feeder mode."
       },
       "phoneVideoFrameCapture": {
         "name": "Phone video frame capture",
-        "description": "In the mobile app scan tab: identify cards from the camera video frame instead of taking a photo. Hand scans use the exact frame that passed the hold-still check, so there is no photo delay and no second card detection."
+        "description": "Identifies cards from the phone's video instead of a photo, so there is no photo delay."
       },
       "handScanRepeatTap": {
         "name": "Tap to add repeat cards",
-        "description": "While hand-scanning: when a card is the same printing as the last saved card, it is not saved automatically. On phones a notice names it and tapping the camera (or Add copy) adds another copy; on desktop the Add again button does. A card left in view is never added over and over."
+        "description": "When hand-scanning, a repeat of the last card is only added after a tap or click."
       },
       "handScanCardTracking": {
         "name": "Scan cards as they are put down",
-        "description": "While hand-scanning (desktop web, mobile web and the app): cards can be dropped one after another and each is scanned once. A card left in view, nudged or covered by a hand isn't scanned again, and another copy of the same printing is added without a tap, so this replaces Tap to add repeat cards. On the web, cards put down while an earlier one is being identified wait in a short queue; the app does the same when Phone video frame capture is also on."
+        "description": "Put hand-scanned cards down one after another, repeats included. Replaces Tap to add repeat cards."
       },
       "scanCardMarking": {
         "name": "Mark cards while scanning",
-        "description": "On the desktop scanner without a sorter: a bar shows the card just scanned, with buttons and shortcut keys for its condition (1 to 5) and finish (F). Only that card changes, and an open intake's offer updates to match."
+        "description": "Set the condition and finish of the card just scanned, on desktop without a sorter."
       },
       "scanPileSwipeActions": {
         "name": "Swipe actions in the pile",
-        "description": "On phones (app and mobile web): swipe a card in the pile to the left to remove it or open its actions, without opening each card first. Tapping a card still opens its actions."
+        "description": "Swipe a pile card left on phones to remove it or open its actions."
       },
       "batchScanRedetect": {
         "name": "Find a photo scan card again",
-        "description": "In the mobile app's photo scan review: a card's fix sheet offers Find this card again, which looks for the card's corners in the photo again and matches it again. Useful when the outline or match came out wrong."
+        "description": "Finds and matches a photo scan card again when its outline or match is wrong."
       },
       "scanPileFinish": {
         "name": "Finish in the pile",
-        "description": "On phones (app and mobile web): a pile card's actions include its finish, so a card can be set to non-foil or any finish its printing comes in before the pile is filed. The finish shows under the card's name."
+        "description": "Set a pile card's finish on phones before filing the pile."
       },
       "scanModelDownloadStatus": {
         "name": "Model download progress while scanning",
-        "description": "On the web scanner (desktop and mobile web): once the camera is on, the card recognition models, and the text reading models when text is read in the browser, start downloading at once, and the scan status shows how far each download has got. Models already saved in the browser, or run by the desktop app, show nothing."
+        "description": "Shows download progress for the recognition models on the web scanner."
       },
       "handScanDing": {
         "name": "Ding after every hand scan",
-        "description": "While hand-scanning (desktop web, mobile web and the app): a short ding plays as soon as each card is identified, so you can put down the next card without looking at the screen. Cards that aren't identified keep their own lower sound."
+        "description": "Plays a ding when a hand-scanned card is identified, so you needn't watch the screen."
       },
       "autoRepriceAlerts": {
         "name": "Automatic repricing alerts",
-        "description": "When the nightly automatic repricing changes sell prices, people who can see the price change history get a notification in the bell (desktop web, mobile web and the app) and, if they turned it on, a push notification in the app. Opening it shows Buy and sell > Pricing > Price changes, which this also adds on phones. Needs Price change history on as well."
+        "description": "Notifies people when nightly repricing changes sell prices. Needs Price change history."
       },
       "privateInventory": {
         "name": "Private collections and locations",
-        "description": "Buy and sell orgs can mark a collection or storage location as private (switch in the add and edit dialogs on desktop web, mobile web and the app). Private cards are left out of pick allocation, repricing, marketplace listings and price updates, trades, shop catalogs and the Buy and sell overview. Private collections and locations show a lock icon next to their name."
+        "description": "Buy and sell organizations can keep collections and locations out of sales, trades, catalogs and repricing."
       },
       "binEmptyIntoCollection": {
         "name": "Move bin cards to a collection when emptied",
-        "description": "Each sorting bin can name a collection its cards move to when the bin is emptied (bin settings on desktop web, mobile web and the app). Cards stay in the scanned collection while they sit in the bin, so copy counts and bin levels keep working. Useful for sending extra copies to a selling collection."
+        "description": "Each bin can name a collection its cards move to when it's emptied."
       },
       "overlappingRoutes": {
         "name": "Ludicrous speed",
-        "description": "A sorter switch (Calibrate > Connection, desktop web, mobile web and the app) that keeps several cards moving at once: the next card is fed as soon as the last one has dropped past module 1, and its route starts while the last one is still being pushed out. Needs firmware 2.17.0 or Pi controller pi-0.5.0. Off for every sorter until switched on."
+        "description": "Sorters can move several cards at once. Needs firmware 2.17.0 or Pi controller pi-0.5.0."
       },
       "priceWarnings": {
         "name": "Price warnings",
-        "description": "Buy and sell > Pricing > Selling gets limits, in percent and as an amount, for price changes. After the nightly price update, cards past a limit show an alert on the Pricing page and in the notifications, send a push notification and can be reviewed in a filtered list. Desktop web, mobile web and the app. Push notifications also need the push notifications flag."
+        "description": "Alerts you when nightly price changes pass your limits. Push notifications also need their own flag."
       },
       "pricingPipeline": {
         "name": "Pricing workspace",
-        "description": "Buy and sell > Pricing on desktop web becomes one workspace for owners and admins: a side list with prices to review, sell price rules, buy prices and limits, rules edited in place, and a card tester that prices any owned card from unsaved settings. Mobile web and the app keep their tabs."
+        "description": "Puts price reviews, rules and a card tester in one desktop workspace for owners and admins."
       },
       "priceChangeApprovals": {
         "name": "Price change approvals",
-        "description": "In the pricing workspace, the nightly reprice can hold changes past the price warning limit until someone approves them or keeps the current price. Adds the To approve, At a limit and No price lists. Needs the pricing workspace and price warnings flags."
+        "description": "Holds large nightly price changes for approval. Needs the pricing workspace and price warnings flags."
       },
       "marketplacePricing": {
         "name": "Marketplace pricing",
-        "description": "In the pricing workspace, raise or lower listing prices per marketplace by a percentage, and send new prices to Mana Pool automatically after a reprice. Needs the pricing workspace and marketplace price updates flags."
+        "description": "Adjusts listing prices per marketplace. Needs the pricing workspace and marketplace price updates flags."
       },
       "exportListingChoice": {
         "name": "Mark cards as listed when exporting",
-        "description": "On every CSV export of cards, whatever the format, ask whether it's going to a marketplace and mark the cards as listed on the one picked (web, mobile web and mobile app). Adds Cardmarket as a marketplace. Needs the marketplace listings flag. While off, the TCGplayer format marks cards without asking."
+        "description": "Asks on every CSV export which marketplace to mark cards as listed on. Needs marketplace listings."
       },
       "queuedOperations": {
         "name": "Queue and notices for large operations",
-        "description": "Large repricing (and undoing it), card imports and taking cards out of storage join the same queue as background bulk actions. Everyone gets a list of background work in their notifications, and the person who started it gets a notice and a push notification when it finishes or stops. Needs Background bulk actions."
+        "description": "Runs large repricing, imports and storage removals in the background, with notices. Needs Background bulk actions."
       },
       "bulkMoveRules": {
         "name": "Move cards by rules",
-        "description": "When moving several selected cards, people can switch on Use rules and build rules with the same builder as sorting rules, each with its own storage location or collection. They see how many cards go where before anything moves."
+        "description": "Use rules to send selected cards to different locations or collections, with a preview first."
       },
       "apiCollectionCreation": {
         "name": "Create collections through the API",
-        "description": "API keys with write access can create an empty collection with POST /v1/collections. The collection people are scanning into stays selected. The API key dialogs (web and mobile app) mention it too."
+        "description": "API keys with write access can create empty collections."
       },
       "mobileCatchUp": {
         "name": "Phone inventory and pick tools",
-        "description": "Phone app: empty collections into storage, review the cards of a buy, remove cards below the minimum, show picks that are ready to complete and resume picking together."
+        "description": "Empty collections into storage, review buys and resume picking together in the phone app."
       },
       "mobilePricing": {
         "name": "Phone pricing tools",
-        "description": "Phone app and mobile web: create, edit, order and test pricing rules, review held price changes, set prices or cost for several cards at once, adjust prices per marketplace and see sell prices in card lists. Testing and reviewing also need the pricing workspace and price approval features."
+        "description": "Edit prices and pricing rules on phones. Testing and reviewing need pricing workspace and price approvals."
       },
       "mobileSellingTools": {
         "name": "Phone selling tools",
-        "description": "Phone app and mobile web: assign, print, re-allocate, cancel or delete several picks at once, edit a pick, share its pull sheet, see the staff report and activity log, search trades and pick all reservations together. The phone app also gets pick file import, picks sorted by order, buy receipts, sales export with custom dates and the stock value chart."
+        "description": "Manage picks in bulk, search trades and see staff reports on phones."
       },
       "mobileScanTools": {
         "name": "Phone scan and card tools",
-        "description": "Phone app and mobile web: live session stats with a session summary, bin levels while scanning and quick add. The phone app also gets a warning when many cards don't match, choosing photos in batch scan, a next step after exporting, fixing import rows, previous and next on card details, more long-press actions and storage label printing. Marking the last scan also needs that feature on."
+        "description": "Adds session stats, bin levels and quick add. Marking the last scan needs its own flag."
       },
       "mobileSorterTools": {
         "name": "Phone sorter tools",
-        "description": "Phone app and mobile web: testing sorting rules with a card, ordering the bins checked first, sorting again with another pass, and searching, counting and pausing every machine at once with sorter health alerts. The phone app also gets example cards for a bin, pick list progress per card, calibration history, copying and importing calibration, editing calibration without a connected sorter, firmware and channel layout notices, Raspberry Pi camera calibration and printing control cards. Raspberry Pi camera calibration also needs its own flag. Sorting again also needs Sorting passes on."
+        "description": "Test rules, manage every machine and calibrate on phones. Pi camera calibration and Sorting passes need their own flags."
       },
       "mobileCameraTools": {
         "name": "Phone camera tools",
-        "description": "Phone app and mobile web: set the scan camera's zoom and focus, and score a frame against a known printing."
+        "description": "Set the scan camera's zoom and focus, and compare a frame with a known printing."
       },
       "phoneSorterScanSpeedups": {
         "name": "Faster phone sorter scans",
-        "description": "Phone app with a sorter: capture as soon as the card holds still, and route a card before its text is read when every close match goes to the same bin."
+        "description": "Captures and sorts cards sooner when the phone app runs a sorter."
       },
       "mobileAccountTools": {
         "name": "Phone account and export tools",
-        "description": "Phone app and mobile web: build custom CSV export templates and create another organization from the organization switcher. The phone app also gets email verification, dismissing notices in the bell, and, on self-hosted servers, invite links, the activity log and personal API keys. Export templates also need Custom CSV exports on."
+        "description": "Create organizations and CSV export templates on phones. Templates also need Custom CSV exports."
       },
       "mobileStaffTools": {
         "name": "Phone staff tools",
-        "description": "Phone app and mobile web: guest reports and app settings for staff. The phone app also gets browsing organizations with their users and deleted items, active scan sessions, and searching, importing and exporting games."
+        "description": "Gives staff guest reports, app settings, organizations, scan sessions and games on phones."
       },
       "collectionMatchLanguages": {
         "name": "Choose which languages to match",
-        "description": "A collection with Match cards in every language on can be limited to the languages picked, for example English and Japanese. The choice is in the collection's settings and in the scan options, and scans never match a printing in another language."
+        "description": "Limits a collection that matches every language to only the languages you pick."
+      },
+      "businessWorkflow": {
+        "name": "Buy and sell workflow",
+        "description": "Adds the Listings page and overview figures. Closed picks, reservations and cancelled intakes can be reopened."
+      },
+      "storagePlanBins": {
+        "name": "Bins for storage locations",
+        "description": "Reserve storage locations for chosen bins, which fill them first. No other bin uses them."
+      },
+      "employeeTitles": {
+        "name": "Employee titles",
+        "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
       }
     }
   },
   "organizations": {
     "heading": "All organizations",
-    "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
+    "description": "Find an organization to see its users or restore deleted items. Search by organization or member.",
     "searchPlaceholder": "Search organizations or members...",
     "loadFailed": "Couldn't load organizations.",
     "empty": "No organizations found",
@@ -1629,7 +1661,7 @@
   },
   "contentReports": {
     "heading": "Guest reports",
-    "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
+    "description": "Shops' reports about people who sent them trade offers or reservations.",
     "statusLabel": "Report status",
     "status": {
       "open": "Open",
@@ -1682,12 +1714,12 @@
     },
     "tasks": {
       "heading": "Background tasks",
-      "description": "Large operations people started. Each organization runs one at a time, and finished tasks leave this list.",
+      "description": "Large operations people started. Each organization runs one at a time.",
       "empty": "No background tasks right now"
     },
     "priceSync": {
       "heading": "Nightly price sync",
-      "description": "Each organization's repricing, price warnings and value history after the latest price sync. In progress also covers the few minutes before another try.",
+      "description": "Each organization's repricing, price warnings and value history after the latest price sync.",
       "empty": "No price sync has queued any organization yet",
       "status": {
         "failed": "Failed",

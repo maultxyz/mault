@@ -21,7 +21,7 @@
     "message": "Enter an API key."
   },
   "connectIntro": {
-    "message": "Connect your Mault account with an API key. Use a read and write key so the extension can remember which cards it has already listed."
+    "message": "Connect with a read and write API key, so listed cards are remembered."
   },
   "connectKeyLabel": {
     "message": "API key"
@@ -108,13 +108,13 @@
     "message": "Download CSV"
   },
   "sendHint_csvImport": {
-    "message": "Opens TCGplayer's seller portal and attaches the file to its CSV import. You finish the import on TCGplayer."
+    "message": "Attaches the file to TCGplayer's CSV import. You finish the import there."
   },
   "sendHint_checklist": {
-    "message": "Opens each card in TCGplayer's seller portal. You enter and save it, and Mault moves on to the next card."
+    "message": "Opens each card in TCGplayer's seller portal for you to enter and save."
   },
   "sendHint_autofill": {
-    "message": "Opens each card in TCGplayer's seller portal with the price and quantity filled in. Press Save and next for each card, or Run automatically to let Mault save them one after another."
+    "message": "Fills in each card on TCGplayer. Press Save and next, or Run automatically."
   },
   "methodLegend": {
     "message": "How to list"
@@ -135,7 +135,7 @@
     "message": "One card at a time, filled in for you"
   },
   "method_autofill_hint": {
-    "message": "Any seller level. Mault fills in the price and quantity. You check them and press Save and next, or let it run automatically."
+    "message": "Any seller level. Mault fills in price and quantity, you save or let it run."
   },
   "handTitle": {
     "message": "Listing on TCGplayer"

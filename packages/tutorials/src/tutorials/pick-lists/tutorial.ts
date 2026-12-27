@@ -18,20 +18,22 @@ export default defineTutorial({
       .filter({ hasText: ui("business:orders.assignment.rowUnassigned") })
       .first();
     const assigneePicker = page.getByRole("combobox", { name: ui("business:orders.assignment.assignee") });
-    const assignmentTitle = (key: string) =>
-      page.getByText(ui(`business:orders.assignment.${key}`)).filter({ visible: true }).first();
+    const unassignedNote = page
+      .getByText(ui("business:orders.assignment.unassignedTitle"))
+      .filter({ visible: true })
+      .first();
 
     await tutorial.step("openPick", async () => {
       await tutorial.click(unassignedPick);
     });
 
     await tutorial.step("unassigned", async () => {
-      await tutorial.hover(assignmentTitle("unassignedTitle"), { zoomsIn: true });
+      await tutorial.hover(unassignedNote, { zoomsIn: true });
     });
 
     await tutorial.step("assignToMe", async () => {
       await tutorial.click(page.getByRole("button", { name: ui("business:orders.assignment.assignToMe"), exact: true }));
-      await assignmentTitle("mineTitle").waitFor();
+      await unassignedNote.waitFor({ state: "hidden" });
     });
 
     await tutorial.step("assignee", async () => {
@@ -41,12 +43,12 @@ export default defineTutorial({
 
     await tutorial.step("unassign", async () => {
       await tutorial.click(page.getByRole("option", { name: ui("business:orders.assignment.nobody"), exact: true }));
-      await assignmentTitle("unassignedTitle").waitFor();
+      await unassignedNote.waitFor();
     });
 
     await tutorial.step("onlyMine", async () => {
       if (tutorial.isMobile) await tutorial.goto(PICKS_PAGE_PATH);
-      await tutorial.hover(page.getByRole("switch", { name: ui("business:orders.assignment.onlyMine") }), {
+      await tutorial.hover(page.getByRole("button", { name: ui("business:orders.assignment.onlyMine") }), {
         zoomsIn: true,
       });
     });

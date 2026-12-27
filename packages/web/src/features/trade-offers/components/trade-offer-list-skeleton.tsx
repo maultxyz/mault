@@ -24,7 +24,7 @@ export function TradeOfferListSkeleton({ hasHeading = false }: TradeOfferListSke
   return (
     <SkeletonStatus className="flex flex-col gap-2 md:gap-1.5">
       {hasHeading && <Skeleton className="h-3.5 w-20" />}
-      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {Array.from({ length: TRADE_OFFERS_SKELETON_ROWS }).map((_, index) => {
           const titleWidthClass =
             LIST_SKELETON_TITLE_WIDTH_CLASSES[index % LIST_SKELETON_TITLE_WIDTH_CLASSES.length];

@@ -45,7 +45,7 @@ async function handleReprice(c: Context<AppEnv>, apply: boolean) {
   const jobs = new BulkJobStarter();
   const response = await businessQuery(c, async (tx, access, audit) => {
     if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-    if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
     const orgId = c.get("orgId");
     const pricing = await loadOrgPricing(tx, orgId);
     const config = await loadSellPriceConfig(tx, orgId);
@@ -122,7 +122,7 @@ export const repriceRoute = new Hono<AppEnv>()
     const jobs = new BulkJobStarter();
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
       if (await findBulkJobForSubject(tx, orgId, runId, ["repriceUndo"])) {
         return { success: false, message: BULK_JOB_IN_PROGRESS_MESSAGE };
       }

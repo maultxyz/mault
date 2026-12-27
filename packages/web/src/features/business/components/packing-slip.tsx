@@ -30,7 +30,7 @@ export function PackingSlip({
   return (
     <section
       aria-label={t("orders.packingSlips.slipLabel", { order: slip.orderRef ?? slip.pickName })}
-      className="flex flex-col gap-4 rounded-card bg-card p-6 print:break-after-page print:rounded-none print:last:break-after-auto"
+      className="flex flex-col gap-4 rounded-card border bg-card p-6 print:break-after-page print:rounded-none print:last:break-after-auto"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2.5">

@@ -7,6 +7,7 @@ import type {
   PublicCard,
   PublicCardReservation,
 } from "@magic-vault/shared";
+import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type { ReactNode } from "react";
 
 export interface CardReservationsContextValue {
@@ -79,6 +80,7 @@ export interface CardReservationActionHandlers {
   onCollect: (target: CardReservationActionTarget) => void;
   onRelease: (target: CardReservationActionTarget) => void;
   onCreatePick: (group: CardReservationRequestGroup) => void;
+  onReopen?: (target: CardReservationActionTarget) => void;
 }
 
 export interface CardReservationRowProps extends CardReservationActionHandlers {
@@ -87,18 +89,74 @@ export interface CardReservationRowProps extends CardReservationActionHandlers {
   showsCardActions: boolean;
 }
 
-export interface CardReservationRequestCardProps extends CardReservationActionHandlers {
+export interface CardReservationGroups {
+  groups: CardReservationRequestGroup[];
+  isPending: boolean;
+  isError: boolean;
+  refetch: () => void;
+}
+
+export interface CheckedCardReservations {
+  checkedGroups: CardReservationRequestGroup[];
+  checkedGuids: ReadonlySet<string>;
+  toggle: (requestGuid: string, options: SelectToggleOptions) => void;
+  clear: () => void;
+}
+
+export interface CardReservationCheckHandlers {
+  checkedGuids?: ReadonlySet<string>;
+  onToggleChecked?: (requestGuid: string, options: SelectToggleOptions) => void;
+}
+
+export interface CardReservationCheckboxProps {
+  group: CardReservationRequestGroup;
+  checkedGuids: ReadonlySet<string>;
+  onToggle: (requestGuid: string, options: SelectToggleOptions) => void;
+}
+
+export interface CardReservationSelectionBarProps {
+  checkedGroups: CardReservationRequestGroup[];
+  isBusy: boolean;
+  onPickTogether: (groups: CardReservationRequestGroup[]) => void;
+  onClear: () => void;
+  className?: string;
+}
+
+export interface CardReservationRequestCardProps
+  extends CardReservationActionHandlers,
+    CardReservationCheckHandlers {
   group: CardReservationRequestGroup;
 }
 
-export interface CardReservationRequestSectionProps extends CardReservationActionHandlers {
+export interface CardReservationRequestDetailProps extends CardReservationActionHandlers {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationRequestActionsProps
+  extends Omit<CardReservationActionHandlers, "canAct" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationNextStepProps
+  extends Pick<CardReservationActionHandlers, "busyKey" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationReopenButtonProps
+  extends Pick<CardReservationActionHandlers, "busyKey" | "onReopen"> {
+  group: CardReservationRequestGroup;
+}
+
+export interface CardReservationRequestSectionProps
+  extends CardReservationActionHandlers,
+    CardReservationCheckHandlers {
   title: string;
   description?: string;
   groups: CardReservationRequestGroup[];
 }
 
 export type CardReservationConfirmation = {
-  action: "collect" | "release";
+  action: "collect" | "release" | "reopen";
   target: CardReservationActionTarget;
 } | null;
 
@@ -109,10 +167,11 @@ export interface CardReservationConfirmText {
   success: string;
 }
 
-export interface CardReservationRequestListProps {
+export interface CardReservationRequestListProps extends CardReservationCheckHandlers {
   title: string;
   groups: CardReservationRequestGroup[];
   selectedRequestGuid: string | null;
+  showsStage?: boolean;
   onSelect: (requestGuid: string) => void;
 }
 
@@ -137,11 +196,6 @@ export interface MyCardReservationTilesProps {
   newGuids: ReadonlySet<string>;
 }
 
-export interface MyCardReservationTraySectionProps {
-  alerts: MyCardReservation[];
-  onNavigate: () => void;
-}
-
 export type GuestCardReservationCancelTarget =
   | { kind: "reservation"; reservationGuid: string }
   | { kind: "request"; requestGuid: string };
@@ -153,11 +207,6 @@ export interface GuestReservationRequestHeaderProps {
   isCancellingAll: boolean;
   onCancelAll: () => void;
   actions?: ReactNode;
-}
-
-export interface ReservationRequestsTraySectionProps {
-  groups: CardReservationRequestGroup[];
-  onNavigate: () => void;
 }
 
 export interface ReservationCartCardProps {

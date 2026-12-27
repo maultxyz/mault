@@ -112,7 +112,7 @@ export function LookingForListedSection({
         <EmptyState
           size="compact"
           icon={isFiltered ? IconSearch : IconCards}
-          className="rounded-card bg-card"
+          className="rounded-card border bg-card"
           title={t(isFiltered ? "lookingFor.list.noResults" : "lookingFor.manage.listEmpty")}
           action={
             canEdit && !isFiltered ? (

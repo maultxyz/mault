@@ -526,10 +526,10 @@ export function CardFilterFields({
                 }
                 className={cn(
                   chipBase,
-                  "flex items-center gap-1 px-2 h-7 max-md:h-9 max-md:px-3 uppercase bg-primary text-primary-foreground border-primary",
+                  "flex items-center gap-1 px-2 h-7 max-md:h-9 max-md:px-3 bg-primary text-primary-foreground border-primary",
                 )}
               >
-                {setCode}
+                {setCode.toUpperCase()}
                 <IconX className="size-3" />
               </button>
             ))}

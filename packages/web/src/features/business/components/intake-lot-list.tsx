@@ -20,6 +20,7 @@ export function IntakeLotList({
   onSelect,
   search = "",
   isFiltered = false,
+  emptyAction,
 }: IntakeLotListProps) {
   const { t } = useTranslation("business");
 
@@ -44,14 +45,15 @@ export function IntakeLotList({
         size="compact"
         icon={IconCash}
         title={t("intake.emptyTitle")}
-        description={t("intake.emptyDescription")}
+        description={emptyAction ? t("intake.emptyDescription") : undefined}
+        action={emptyAction}
       />
     );
   }
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto max-md:gap-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
         {lots.map((lot) => {
           const total =
             lot.status === "accepted"
@@ -85,7 +87,6 @@ export function IntakeLotList({
               </span>
               <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
                 <span className="min-w-0 truncate">
-                  {lot.collectionGameName && `${lot.collectionGameName} · `}
                   {t("intake.cardCount", { count: lot.cardCount })} ·{" "}
                   {formatDay(lot.createdAt)}
                 </span>

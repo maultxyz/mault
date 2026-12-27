@@ -39,7 +39,8 @@
       "reviewAutoCheck": "Automatische Prüfung",
       "longShareLinks": "Ansichtslinks bis 30 Tage",
       "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
-      "customCsvExports": "Eigene CSV-Exporte"
+      "customCsvExports": "Eigene CSV-Exporte",
+      "scanPhotoZips": "Scan-Fotos als ZIP"
     },
     "unlimited": "Unbegrenzt",
     "included": "Enthalten",
@@ -61,7 +62,7 @@
   "portalError": "Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut.",
   "supportPrompt": {
     "title": "Gefällt dir Mault?",
-    "description": "Mault wird unabhängig entwickelt. Wenn es dir Zeit spart, kannst du helfen, es am Laufen zu halten.",
+    "description": "Mault wird unabhängig entwickelt. Wenn es dir Zeit spart, hilf mit, es am Laufen zu halten.",
     "starOnGithub": "Kostenlos helfen: Gib Mault einen Stern auf GitHub",
     "support": "Spendiere uns einen Kaffee",
     "subscribe": "Abonnieren",
@@ -72,5 +73,5 @@
   },
   "upgradeTo": "Auf {{plan}} upgraden",
   "changePlanInPortal": "Tarif wechseln oder Abrechnungszeitraum ändern kannst du im Abrechnungsportal.",
-  "legacyPlanNote": "Du nutzt den ursprünglichen Business-Tarif, der nicht mehr angeboten wird. Du behältst ihn mit allem, was dazugehört, solange dein Abo aktiv bleibt. Ein Wechsel zu einem anderen Tarif oder eine Kündigung lässt sich nicht rückgängig machen."
+  "legacyPlanNote": "Du behältst den ursprünglichen Business-Tarif, solange dein Abo aktiv bleibt. Ein Wechsel oder eine Kündigung lässt sich nicht rückgängig machen."
 }

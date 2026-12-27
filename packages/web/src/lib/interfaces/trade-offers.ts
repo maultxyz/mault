@@ -70,6 +70,7 @@ export interface OutgoingTradeOfferDetailProps {
 }
 
 export interface TradeOfferProviderProps {
+  isActive: boolean;
   draftLinkToken: string | null;
   onOpenComposer: () => void;
   children: ReactNode;
@@ -220,11 +221,6 @@ export interface SendTradeOfferCounterInput {
 
 export interface TradeOfferCounterFormProps {
   offer: TradeOffer;
-}
-
-export interface DeclinedTradeOfferTraySectionProps {
-  offers: OutgoingTradeOffer[];
-  onNavigate: () => void;
 }
 
 export interface TradeOfferCounterCashProps {

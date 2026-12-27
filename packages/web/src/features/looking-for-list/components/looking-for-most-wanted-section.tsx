@@ -42,7 +42,7 @@ export function LookingForMostWantedSection({
         <EmptyState
           size="compact"
           icon={IconStar}
-          className="rounded-card bg-card"
+          className="rounded-card border bg-card"
           title={t("lookingFor.manage.mostWantedEmpty")}
           description={canEdit ? t("lookingFor.manage.mostWantedEmptyHint") : undefined}
         />

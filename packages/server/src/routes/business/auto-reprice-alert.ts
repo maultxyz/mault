@@ -55,7 +55,7 @@ export const autoRepriceAlertRoute = new Hono<AppEnv>()
     const userId = c.get("userId");
     if (!(await isAutoRepriceAlertEnabled(orgId, userId))) return c.json(NO_AUTO_REPRICE_ALERT_RESULT);
     return businessQuery(c, async (tx, access) => {
-      if (access.isLocked || !access.canViewActivity) return NO_AUTO_REPRICE_ALERT_RESULT;
+      if (access.isLocked || !access.canViewPriceReviews) return NO_AUTO_REPRICE_ALERT_RESULT;
       return { success: true, data: await loadUnseenAutoRepriceRun(tx, orgId, userId) };
     });
   })

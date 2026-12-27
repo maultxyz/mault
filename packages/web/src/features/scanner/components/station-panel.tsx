@@ -40,7 +40,7 @@ export function StationPanel({ layout }: { layout: StationPanelLayout }) {
       />
       <div
         ref={setControlsContainer}
-        className="sticky top-0 z-40 -mx-2 -my-1 flex-none bg-sidebar/95 px-2 py-1 backdrop-blur-sm empty:hidden"
+        className="sticky top-0 z-40 -mx-2 -my-1 flex-none bg-background/95 px-2 py-1 backdrop-blur-sm empty:hidden"
       />
       <ActiveCollectionUnmatchedCardsPanel />
       <BinStatusMeter />

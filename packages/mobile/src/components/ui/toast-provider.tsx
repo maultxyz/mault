@@ -172,6 +172,8 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   paddingVertical: SPACING.md,
                   borderRadius: SURFACE_RADIUS,
                   borderCurve: "continuous",
+                  borderWidth: 1,
+                  borderColor: colors.border,
                   backgroundColor: colors.card,
                   shadowColor: colors.popoverShadow,
                   shadowOffset: { width: 0, height: 6 },

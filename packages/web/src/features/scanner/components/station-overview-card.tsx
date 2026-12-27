@@ -13,6 +13,7 @@ import {
   COLLECTION_TILE_LIVE_CLASS,
   COLLECTION_TILE_SELECTED_CLASS,
 } from "@/lib/constants/collections";
+import { CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS } from "@/lib/constants/card-grid";
 import {
   STATION_STATUS_BADGE_VARIANTS,
   STATION_TILE_ATTENTION_CLASS,
@@ -106,15 +107,6 @@ export function StationOverviewCard({
       {bins}
       <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {onToggleSelect && (
-            <span className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm">
-              <Checkbox
-                checked={selected}
-                onCheckedChange={onToggleSelect}
-                aria-label={t("stations.overview.select", { name })}
-              />
-            </span>
-          )}
           <Badge
             variant={STATION_STATUS_BADGE_VARIANTS[status]}
             className="shadow-sm"
@@ -122,6 +114,20 @@ export function StationOverviewCard({
             <StationStatusDot status={status} />
             {statusLabel ?? defaultStatusLabel}
           </Badge>
+          {onToggleSelect && (
+            <span
+              className={cn(
+                "pointer-events-auto flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm",
+                CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+              )}
+            >
+              <Checkbox
+                checked={selected}
+                onCheckedChange={onToggleSelect}
+                aria-label={t("stations.overview.select", { name })}
+              />
+            </span>
+          )}
         </div>
         <Badge
           variant="outline"

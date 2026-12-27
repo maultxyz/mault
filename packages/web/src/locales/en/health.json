@@ -12,7 +12,7 @@
   "pausedDuringSync": "Paused while a database sync is running",
   "ocrRegions": {
     "heading": "OCR regions",
-    "description": "Where text is read on each game's cards when OCR is on, shown over a sample card from the database. Solid boxes are read first; dashed fallbacks are only read when the first pass doesn't find the card. Printing marks are compared against each printing's catalog image to tell printings of the same card apart.",
+    "description": "Where text is read on each game's cards. Dashed boxes are only read as a fallback.",
     "fallback": "fallback",
     "multiline": "multiline",
     "printingMark": "printing mark",
@@ -22,7 +22,7 @@
   },
   "cardLookup": {
     "heading": "Card lookup",
-    "description": "Check whether a card is in the card database. Search by name, set code or collector number (e.g. MH3 123).",
+    "description": "Check the card database by name, set code or collector number (e.g. MH3 123).",
     "game": "Game",
     "language": "Language",
     "noGames": "No synced games",

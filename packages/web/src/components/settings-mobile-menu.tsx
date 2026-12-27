@@ -2,6 +2,8 @@ import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { EmptyState } from "@/components/empty-state";
 import { MobileSection } from "@/components/mobile-section";
 import { PlanLockTag } from "@/components/plan-lock-tag";
+import { MobileSettingsSearchResults } from "@/components/mobile-settings-search-results";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useSettingsSections } from "@/hooks/use-settings-sections";
 import { cn } from "@/lib/utils";
@@ -22,6 +24,7 @@ export function SettingsMobileMenu() {
   const allSections = useSettingsSections();
   const { planLockFor } = usePlanLockedPath();
   const [searchQuery, setSearchQuery] = useState("");
+  const findsSingleSettings = useFeatureFlag("settingsSearch");
   const needle = searchQuery.trim().toLowerCase();
   const sections = needle
     ? allSections.filter((section) =>
@@ -29,15 +32,28 @@ export function SettingsMobileMenu() {
       )
     : allSections;
 
+  const searchInput = (
+    <DeferredSearchInput
+      value={searchQuery}
+      onValueChange={setSearchQuery}
+      placeholder={t("mobileMenu.searchPlaceholder")}
+      delayMs={0}
+      variant="mobile"
+    />
+  );
+
+  if (findsSingleSettings && needle) {
+    return (
+      <div className="flex flex-col gap-4">
+        {searchInput}
+        <MobileSettingsSearchResults query={searchQuery} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <DeferredSearchInput
-        value={searchQuery}
-        onValueChange={setSearchQuery}
-        placeholder={t("mobileMenu.searchPlaceholder")}
-        delayMs={0}
-        variant="mobile"
-      />
+      {searchInput}
       {sections.length === 0 && (
         <div role="status">
           <EmptyState

@@ -93,6 +93,13 @@ import {
   LEGACY_PICKS_VIEW,
   LEGACY_PICKS_VIEW_PARAM,
   ORDER_PARAM,
+  BUSINESS_ACCURACY_PATH,
+  BUSINESS_ACCURACY_VIEW,
+  BUSINESS_OVERVIEW_VIEW_PARAM,
+  BUSINESS_STAFF_PATH,
+  BUSINESS_STAFF_VIEW,
+  LISTED_CARDS_PATH,
+  LISTINGS_PATH,
   ORDERS_PATH,
   PICK_IMPORT_PATH,
   PACKING_SLIPS_PATH,
@@ -415,6 +422,10 @@ const IntakePage = lazyRoute(() => import("@/app/routes/app/intake"));
 const PicksPage = lazyRoute(() => import("@/app/routes/app/picks"));
 const PriceLabelsPage = lazyRoute(() => import("@/app/routes/app/price-labels"));
 const ReservationsPage = lazyRoute(() => import("@/app/routes/app/reservations"));
+const BusinessStaffPage = lazyRoute(() => import("@/app/routes/app/business-staff"));
+const BusinessAccuracyPage = lazyRoute(() => import("@/app/routes/app/business-accuracy"));
+const BusinessListedCardsPage = lazyRoute(() => import("@/app/routes/app/business-listed-cards"));
+const BusinessListingsPage = lazyRoute(() => import("@/app/routes/app/business-listings"));
 const SalesPage = lazyRoute(() => import("@/app/routes/app/sales"));
 const BusinessPricingPage = lazyRoute(() => import("@/app/routes/app/business-pricing"));
 const ShopCatalogsPage = lazyRoute(() => import("@/app/routes/app/shop-catalogs"));
@@ -522,6 +533,20 @@ function LegacyMonitorRedirect({ toPhoneCamera = false }: LegacyMonitorRedirectP
   return <Navigate to={{ pathname, search }} replace />;
 }
 
+function BusinessOverviewRoute() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const legacyView = params.get(BUSINESS_OVERVIEW_VIEW_PARAM);
+  params.delete(BUSINESS_OVERVIEW_VIEW_PARAM);
+  if (legacyView === BUSINESS_STAFF_VIEW) {
+    return <Navigate to={{ pathname: BUSINESS_STAFF_PATH, search: params.toString() }} replace />;
+  }
+  if (legacyView === BUSINESS_ACCURACY_VIEW) {
+    return <Navigate to={{ pathname: BUSINESS_ACCURACY_PATH, search: params.toString() }} replace />;
+  }
+  return <BusinessOverviewPage />;
+}
+
 function LegacyIntakeRedirect() {
   const { search } = useLocation();
   const params = new URLSearchParams(search);
@@ -569,6 +594,14 @@ const marketingPageRoutes: RouteObject[] = [
     path: MARKETING_PAGE_PATHS.build,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.build} />,
   },
+  ...(IS_HOSTED_INSTANCE
+    ? [
+        {
+          path: MARKETING_PAGE_PATHS.pricing,
+          element: <MarketingRoute path={MARKETING_PAGE_PATHS.pricing} />,
+        },
+      ]
+    : []),
   {
     path: MARKETING_PAGE_PATHS.selfHost,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.selfHost} />,
@@ -606,6 +639,7 @@ const hiddenMarketingPageRoutes: RouteObject[] = [
   ...[
     MARKETING_PAGE_PATHS.features,
     MARKETING_PAGE_PATHS.build,
+    MARKETING_PAGE_PATHS.pricing,
     MARKETING_PAGE_PATHS.selfHost,
     MARKETING_PAGE_PATHS.discordBot,
     MARKETING_PAGE_PATHS.chromeExtension,
@@ -1012,7 +1046,23 @@ export const routes: RouteObject[] = [
               },
               {
                 path: ORDERS_PATH,
-                element: <BusinessOverviewPage />,
+                element: <BusinessOverviewRoute />,
+              },
+              {
+                path: BUSINESS_STAFF_PATH,
+                element: <BusinessStaffPage />,
+              },
+              {
+                path: BUSINESS_ACCURACY_PATH,
+                element: <BusinessAccuracyPage />,
+              },
+              {
+                path: LISTINGS_PATH,
+                element: <BusinessListingsPage />,
+              },
+              {
+                path: LISTED_CARDS_PATH,
+                element: <BusinessListedCardsPage />,
               },
               {
                 path: INTAKE_PATH,

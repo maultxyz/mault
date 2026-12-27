@@ -14,6 +14,7 @@ import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { usePricedCollectionOptions } from "@/features/business/api/use-priced-collection-options";
 import { CommaListField } from "@/features/business/components/comma-list-field";
 import { LabelledControl } from "@/features/business/components/labelled-control";
 import { OptionPickerField } from "@/features/business/components/option-picker-field";
@@ -30,6 +31,12 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const { data: billing } = useQuery(billingQueryOptions(useActiveOrgId()));
   const canMatchLanguages = billing?.featureFlags?.pricingRuleLanguages === true;
+  const gameKey = useWatch({ control, name: "gameKey" });
+  const collectionGuids = useWatch({ control, name: "collectionGuids" });
+  const { isEnabled: canMatchCollections, options: collectionOptions } = usePricedCollectionOptions(
+    gameKey,
+    collectionGuids,
+  );
   const coversAllCards = useWatch({ control, name: "coversAllCards" });
   const moreFilters = useWatch({
     control,
@@ -77,6 +84,30 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
               />
             )}
           />
+          {canMatchCollections ? (
+            <Controller
+              control={control}
+              name="collectionGuids"
+              render={({ field }) => (
+                <OptionPickerField
+                  label={t("business.pricingRules.editor.cards.collections")}
+                  placeholder={t("business.reprice.allCollections")}
+                  hint={t("business.pricingRules.editor.cards.collectionsHint")}
+                  searchPlaceholder={t("business.pricingRules.editor.cards.collectionsSearch")}
+                  options={collectionOptions}
+                  selected={field.value}
+                  staysOpenOnSelect
+                  onSelect={(value) =>
+                    field.onChange(
+                      field.value.includes(value)
+                        ? field.value.filter((guid) => guid !== value)
+                        : [...field.value, value],
+                    )
+                  }
+                />
+              )}
+            />
+          ) : null}
           <Controller
             control={control}
             name="finish"

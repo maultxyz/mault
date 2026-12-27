@@ -30,7 +30,10 @@ import {
   IconTool,
 } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
-import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
+import {
+  GUIDE_SECTION_CLASS,
+  GUIDE_SECTION_DESCRIPTION_CLASS,
+} from "@/lib/constants/guide";
 
 export function BuildSetup() {
   const { t } = useTranslation("build");
@@ -58,7 +61,6 @@ export function BuildSetup() {
     i * 2 + 2,
     i * 2 + 1,
   ]);
-  const moduleStep = isEsp32 && !usingKit ? 4 : 3;
 
   return (
     <section
@@ -67,11 +69,10 @@ export function BuildSetup() {
     >
       <GuideSectionHeader
         id={BUILD_SETUP_ANCHOR}
-        step="01"
-        eyebrow={t("hero.nav.setup")}
+        step={1}
         heading={t("setup.heading")}
       >
-        <p className="max-w-md text-sm/relaxed text-foreground/70">
+        <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
           {t("setup.description")}
         </p>
       </GuideSectionHeader>
@@ -96,7 +97,7 @@ export function BuildSetup() {
       </div>
 
       <div className="mt-6 flex flex-col">
-        <GuideSetupStep step={1} label={t("setup.source.label")}>
+        <GuideSetupStep label={t("setup.source.label")}>
           <div
             role="radiogroup"
             aria-label={t("setup.source.label")}
@@ -121,8 +122,8 @@ export function BuildSetup() {
         </GuideSetupStep>
 
         {usingKit ? (
-          <GuideSetupStep step={2} label={t("setup.board.label")}>
-            <p className="flex max-w-2xl items-start gap-2 rounded-lg bg-card px-3 py-2 text-sm/relaxed">
+          <GuideSetupStep label={t("setup.board.label")}>
+            <p className="flex max-w-2xl items-start gap-2 rounded-lg border bg-card px-3 py-2 text-sm/relaxed">
               <IconLock
                 aria-hidden
                 className="mt-0.5 size-4 shrink-0 text-foreground/70"
@@ -140,7 +141,7 @@ export function BuildSetup() {
             </p>
           </GuideSetupStep>
         ) : (
-          <GuideSetupStep step={2} label={t("setup.board.label")}>
+          <GuideSetupStep label={t("setup.board.label")}>
             <div
               role="radiogroup"
               aria-label={t("setup.board.label")}
@@ -166,7 +167,7 @@ export function BuildSetup() {
         )}
 
         {isEsp32 && !usingKit && (
-          <GuideSetupStep step={3} label={t("setup.mount.label")}>
+          <GuideSetupStep label={t("setup.mount.label")}>
             <div
               role="radiogroup"
               aria-label={t("setup.mount.label")}
@@ -192,7 +193,6 @@ export function BuildSetup() {
         )}
 
         <GuideSetupStep
-          step={moduleStep}
           label={t("setup.modules.label")}
           hint={t("setup.modules.description", { bins: catchAllBin })}
         >
@@ -253,7 +253,7 @@ export function BuildSetup() {
               </div>
             </div>
 
-            <p className="max-w-md text-sm/relaxed text-foreground/70">
+            <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
               <Trans
                 t={t}
                 i18nKey="hero.modulesIntro"
@@ -268,7 +268,6 @@ export function BuildSetup() {
         </GuideSetupStep>
 
         <GuideSetupStep
-          step={moduleStep + 1}
           label={t("setup.feeder.label")}
           hint={t("setup.feeder.hint")}
         >

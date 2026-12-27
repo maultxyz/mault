@@ -47,7 +47,7 @@ export function MobilePresetSelector() {
       <div
         role="status"
         aria-busy="true"
-        className="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-3 py-2"
+        className="flex min-h-14 w-full items-center gap-3 rounded-card border bg-card px-3 py-2"
       >
         <span className="sr-only">{t("a11y.loading", { ns: "common" })}</span>
         <Skeleton className="size-8 shrink-0 rounded-full" />
@@ -72,7 +72,7 @@ export function MobilePresetSelector() {
         type="button"
         disabled={isActivating}
         onClick={() => setSheetOpen(true)}
-        className="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-3 py-2 text-left transition-colors active:bg-foreground/6 disabled:opacity-50"
+        className="flex min-h-14 w-full items-center gap-3 rounded-card border bg-card px-3 py-2 text-left transition-colors active:bg-foreground/6 disabled:opacity-50"
       >
         <MobileIconBadge tone="primary">
           {isActivating ? (

@@ -103,7 +103,7 @@ export default function HealthPage() {
             </Callout>
           )}
 
-          <div className="divide-y divide-border overflow-hidden rounded-card bg-card">
+          <div className="divide-y divide-border overflow-hidden rounded-card border bg-card">
             {isLoading && (
               <div className="p-4 text-sm text-foreground/70">
                 {t("loading")}

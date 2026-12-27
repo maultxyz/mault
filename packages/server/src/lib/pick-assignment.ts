@@ -5,7 +5,7 @@ import { authProvider } from "../auth";
 import { db, type Transaction } from "../db";
 import { fulfilmentOrders } from "../db/schema";
 import { logActivity } from "./activity-log";
-import { loadBusinessSettings } from "./business-access";
+import { loadBusinessSettings, memberPermissionsOf } from "./business-access";
 import {
   BUSINESS_MANAGER_ROLES,
   PICK_ASSIGNED_TO_SOMEONE_ELSE_MESSAGE,
@@ -31,7 +31,7 @@ export function pickAssignmentFailure(
   access: BusinessAccess,
 ): string | null {
   if (!row.assignedToUserId || row.assignedToUserId === userId) return null;
-  if (purpose === "manage" && access.canManageSettings) return null;
+  if (purpose === "manage" && access.canAssignPicks) return null;
   return PICK_ASSIGNED_TO_SOMEONE_ELSE_MESSAGE;
 }
 
@@ -42,7 +42,7 @@ export function pickAssigneeChangeFailure(
   access: BusinessAccess,
   assignees: PickAssignee[],
 ): string | null {
-  if (!access.canManageSettings) {
+  if (!access.canAssignPicks) {
     if (assignedToUserId !== null && assignedToUserId !== userId) return PICK_ASSIGNMENT_FORBIDDEN_MESSAGE;
     const failure = pickAssignmentFailure(row, userId, "pick", access);
     if (failure) return failure;
@@ -100,14 +100,17 @@ export async function withPickAssignee<Order extends FulfilmentOrder>(
 }
 
 export async function loadPickAssignees(orgId: string): Promise<PickAssignee[]> {
-  const { permissions } = await loadBusinessSettings(db, orgId);
+  const settings = await loadBusinessSettings(db, orgId);
   const managerRoles: readonly string[] = BUSINESS_MANAGER_ROLES;
   const members = await authProvider.listOrganisationUsers(orgId);
-  return members
-    .filter((member) => {
+  const canFulfilOrders = await Promise.all(
+    members.map(async (member) => {
       const role = member.orgs.find((org) => org.id === orgId)?.role ?? "";
-      return managerRoles.includes(role) || permissions.fulfilOrders;
-    })
+      return managerRoles.includes(role) || (await memberPermissionsOf(settings, orgId, member.id)).fulfilOrders;
+    }),
+  );
+  return members
+    .filter((_, index) => canFulfilOrders[index])
     .map((member) => ({ userId: member.id, name: member.name ?? member.email.split("@")[0] }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

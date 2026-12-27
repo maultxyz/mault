@@ -4,7 +4,11 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "@/components/ui/toast-provider";
 import { usePriceUpdatesQuery } from "@/features/business/api/use-price-updates-query";
 import { useActiveOrgId } from "@/hooks/use-org";
-import { BUSINESS_PRICING_PATH, PRICE_UPDATES_TOAST_DURATION_MS, PRICING_UPDATES_TAB } from "@/lib/constants/business";
+import {
+  PRICE_REVIEW_ROUTE,
+  PRICE_UPDATES_REVIEW_VIEW,
+  PRICE_UPDATES_TOAST_DURATION_MS,
+} from "@/lib/constants/business";
 import { NOTIFIED_PRICE_UPDATE_COUNT_KEY_PREFIX } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
 
@@ -26,7 +30,7 @@ export function PriceUpdateToasts() {
       durationMs: PRICE_UPDATES_TOAST_DURATION_MS,
       action: {
         label: t("business.priceUpdatesAlert.trayReview"),
-        onPress: () => router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } }),
+        onPress: () => router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } }),
       },
     });
   }, [orgId, cardCount, showToast, t]);

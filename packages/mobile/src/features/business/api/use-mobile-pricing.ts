@@ -13,7 +13,7 @@ export function useMobilePricing(): MobilePricingAccess {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const flags = billing?.featureFlags;
   const isFlagOn = flags?.mobilePricing === true;
-  const isEnabled = isFlagOn && !!access && !access.isLocked && access.canManageSettings;
+  const isEnabled = isFlagOn && !!access && !access.isLocked && access.canManagePricing;
   const canTestCards = isEnabled && flags?.pricingPipeline === true;
   const canHoldPrices = isEnabled && flags?.priceChangeApprovals === true;
   return {

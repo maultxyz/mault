@@ -259,7 +259,7 @@ function DesktopCollectionPage() {
           <SessionErrorsPanel errors={session.errors} />
         </div>
       )}
-      <section className="flex flex-1 min-h-0 flex-col overflow-y-auto @container">
+      <section className="flex flex-1 min-h-0 flex-col overflow-y-auto [container-type:size]">
         <ViewedCollectionContext value={collection}>
           {unmatchedView.isOpen ? (
             <UnmatchedCardsBrowser

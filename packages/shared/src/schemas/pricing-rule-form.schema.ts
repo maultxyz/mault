@@ -48,6 +48,7 @@ export const pricingRuleFormSchema = z
     isEnabled: z.boolean(),
     coversAllCards: z.boolean(),
     gameKey: z.string(),
+    collectionGuids: z.array(z.uuid()).max(PRICING_RULE_MATCH_VALUES_MAX),
     setCodes: matchValues,
     rarities: matchValues,
     finish: z.enum(PRICING_RULE_FINISHES),

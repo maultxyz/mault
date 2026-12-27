@@ -19,12 +19,13 @@ import { useBusinessAccess } from "@/features/business/api/use-business";
 import { formatDateTime } from "@/features/business/lib/format";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { IconPrinter } from "@tabler/icons-react";
+import { intakeReceiptLines, intakeReference } from "@magic-vault/shared";
+import { IconArrowLeft, IconPrinter } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useRef } from "react";
-import { RECEIPT_PRINT_PARAM } from "@/lib/constants/business";
+import { intakeLotPath, RECEIPT_PRINT_PARAM } from "@/lib/constants/business";
 import { RECEIPT_SKELETON_COLUMNS, RECEIPT_SKELETON_ROWS } from "@/lib/constants/skeletons";
 
 function IntakeReceipt() {
@@ -51,35 +52,36 @@ function IntakeReceipt() {
 
   if (isLoading || !lot) {
     return (
-      <div className="mx-auto w-full max-w-3xl p-4 md:px-3 md:py-2">
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="mx-auto w-full max-w-3xl p-4 outline-none md:px-3 md:py-2"
+      >
+        <h1 className="sr-only">{t("receipt.title")}</h1>
         {isError ? (
           <LoadErrorCallout
             message={t("errors.loadFailed")}
             onRetry={() => void refetch()}
           />
         ) : (
-          <SkeletonStatus className="flex flex-col gap-6 md:gap-2">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col">
-                <div className="flex h-7 items-center">
-                  <Skeleton className="h-4 w-40" />
-                </div>
-                <div className="flex h-5 items-center">
-                  <Skeleton className="h-3.5 w-28" />
-                </div>
-              </div>
+          <SkeletonStatus className="flex flex-col gap-6 md:gap-4">
+            <div className="flex items-center justify-between gap-2 border-b pb-3 md:pb-2">
+              <Skeleton className="h-10 w-36 rounded-lg md:h-7" />
               <Skeleton className="h-10 w-20 rounded-lg md:h-7" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-3.5 w-32" />
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-3.5 w-28" />
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <Skeleton className="h-3 w-12" />
+              <div className="flex flex-col items-end gap-1.5">
                 <Skeleton className="h-3.5 w-36" />
                 <Skeleton className="h-3 w-24" />
               </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-3.5 w-32" />
             </div>
             <TableSkeleton columns={RECEIPT_SKELETON_COLUMNS} rows={RECEIPT_SKELETON_ROWS} />
             <div className="ml-auto flex w-full max-w-xs flex-col gap-2">
@@ -94,11 +96,12 @@ function IntakeReceipt() {
             </div>
           </SkeletonStatus>
         )}
-      </div>
+      </main>
     );
   }
 
   const showMoney = access?.canViewCosts ?? false;
+  const lines = intakeReceiptLines(lot);
   const isAccepted = lot.status === "accepted";
   const money = (value: number | null) => (value == null ? "-" : format(value));
   const creditBonus =
@@ -112,39 +115,49 @@ function IntakeReceipt() {
       tabIndex={-1}
       className="min-h-dvh bg-card text-foreground outline-none"
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 md:gap-2 p-4 md:px-3 md:py-2 print:p-0">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className={PAGE_TITLE_CLASS}>
-              {activeOrg?.name ?? t("receipt.title")}
-            </h1>
-            <p className="text-sm text-foreground/70">
-              {t(isAccepted ? "receipt.title" : "receipt.quoteTitle")}
-            </p>
-          </div>
-          <Button className="print:hidden" onClick={() => window.print()}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:gap-4 md:px-3 md:py-2 print:p-0">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b pb-3 md:pb-2 print:hidden">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            role="link"
+            render={<Link to={intakeLotPath(lot.guid)} />}
+          >
+            <IconArrowLeft />
+            {t("receipt.backToIntake")}
+          </Button>
+          <Button onClick={() => window.print()}>
             <IconPrinter />
             {t("receipt.print")}
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-xs text-foreground/70">
-              {t("receipt.customer")}
-            </p>
-            <p className="font-medium">{lot.customerName}</p>
-            {lot.customerContact && <p>{lot.customerContact}</p>}
+        <div className="flex items-start justify-between gap-4 text-sm">
+          <div className="min-w-0">
+            <h1 className={PAGE_TITLE_CLASS}>{activeOrg?.name ?? t("receipt.title")}</h1>
+            {activeOrg?.name && (
+              <p className="text-foreground/70">
+                {t(isAccepted ? "receipt.title" : "receipt.quoteTitle")}
+              </p>
+            )}
           </div>
-          <div className="text-right">
-            <p className="text-xs text-foreground/70">{t("receipt.date")}</p>
+          <div className="shrink-0 text-right">
             <p className="font-medium">
+              <span className="sr-only">{t("receipt.date")}: </span>
               {formatDateTime(lot.acceptedAt ?? lot.createdAt)}
             </p>
             <p className="text-xs text-foreground/70">
-              {t("receipt.reference", { reference: lot.guid.slice(0, 8) })}
+              {t("receipt.reference", { reference: intakeReference(lot.guid) })}
             </p>
           </div>
+        </div>
+
+        <div className="text-sm">
+          <p className="text-xs text-foreground/70">
+            {t(`intake.sourceTypes.${lot.sourceType}`)}
+          </p>
+          <p className="font-medium wrap-anywhere">{lot.customerName}</p>
+          {lot.customerContact && <p className="wrap-anywhere">{lot.customerContact}</p>}
         </div>
 
         <Table>
@@ -159,14 +172,14 @@ function IntakeReceipt() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {lot.cards.map((entry) => (
-              <TableRow key={entry.scanId}>
+            {lines.map((entry) => (
+              <TableRow key={entry.key}>
                 <TableCell className="whitespace-normal">
-                  {entry.card.name}
+                  {entry.name}
                   {entry.isFoil ? ` (${t("table.foil")})` : ""}
                 </TableCell>
-                <TableCell>
-                  {entry.card.set.toUpperCase()} {entry.card.collectorNumber}
+                <TableCell className="max-md:whitespace-normal">
+                  {entry.setCode?.toUpperCase()} {entry.collectorNumber}
                 </TableCell>
                 <TableCell>{entry.condition}</TableCell>
                 {showMoney && (
@@ -182,7 +195,7 @@ function IntakeReceipt() {
         <div className="ml-auto flex w-full max-w-xs flex-col gap-1 text-sm">
           <div className="flex justify-between">
             <span>{t("receipt.cards")}</span>
-            <span className="tabular-nums">{lot.cardCount}</span>
+            <span className="tabular-nums">{lot.cardCount + (lot.goneCards?.length ?? 0)}</span>
           </div>
           {showMoney && isAccepted && creditBonus != null && (
             <>

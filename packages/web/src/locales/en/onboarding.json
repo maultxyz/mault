@@ -197,19 +197,19 @@
       },
       "sales": {
         "title": "Last 30 days",
-        "content": "What you sold, the revenue and the profit, with a chart of each day."
+        "content": "What you sold, the revenue and the profit compared with the 30 days before, with a chart of each day, your sales channels and your latest sales."
       },
       "stock": {
         "title": "Your stock",
-        "content": "What your cards are worth now, the profit you would make selling them at your prices, and how many are ready to list or already listed."
-      },
-      "views": {
-        "title": "Staff and accuracy",
-        "content": "Switch tabs to see what each team member did and how accurate your scans are."
+        "content": "What your cards are worth now, the profit you would make selling them at your prices, which cards have been waiting a long time, and where they are listed."
       },
       "nav": {
         "title": "Always one click away",
         "content": "The Buy and sell pages are also in the sidebar, so you can switch between them from anywhere."
+      },
+      "flow": {
+        "title": "The five stages",
+        "content": "Every card moves from intake to pricing, listings, orders and reports. Each stage shows what is waiting there. Click one to open it."
       }
     },
     "buys": {
@@ -241,6 +241,10 @@
       "performance": {
         "title": "How the intake did",
         "content": "For finished intakes, see what the cards have earned so far compared with what you paid."
+      },
+      "nextStep": {
+        "title": "What to do next",
+        "content": "This line always names the next step for the intake: scan the cards, check and finish them, then price, label and list what you bought."
       }
     },
     "picks": {
@@ -259,7 +263,7 @@
       },
       "views": {
         "title": "Pick your way",
-        "content": "The guide shows the next card to pull. Expand it to go one card at a time, or hide it to see just the list. Open a box from its heading to see everything in it, and split the pulled cards by order when you're done."
+        "content": "The next card to pull is always at the top, with where to find it. Use the buttons above it to go one card at a time or to see just the list. Open a box from its heading to see everything in it, and split the pulled cards by order when you're done."
       },
       "phone": {
         "title": "Pick on your phone",
@@ -277,8 +281,8 @@
         "content": "Customers can reserve cards from your shop catalog. You hold the cards for them until they pick them up."
       },
       "lists": {
-        "title": "Open and history",
-        "content": "Open shows the reservations you still need to handle. History shows the ones that are done."
+        "title": "Find a reservation",
+        "content": "Search by customer or choose a status. Open shows what you still need to handle. Closed shows the ones that are done."
       },
       "stages": {
         "title": "Where each request is",
@@ -320,11 +324,11 @@
       "triggerTooltip": "How the sales report works",
       "welcome": {
         "title": "Your sales",
-        "content": "Every card you sell through a pick or a reservation shows up here."
+        "content": "Every card you sell through a pick, a reservation or a trade shows up here. Staff and Spot checks are the other two reports."
       },
       "filters": {
         "title": "Pick a date range",
-        "content": "Choose the dates to report on. When you open sales from an intake, the report only shows cards from that intake."
+        "content": "Choose the last 7, 30 or 90 days, all sales, or Custom for your own dates. When you open sales from an intake, the report only shows cards from that intake."
       },
       "totals": {
         "title": "Totals",
@@ -332,7 +336,7 @@
       },
       "table": {
         "title": "Every sale",
-        "content": "Each row is one card sold, with its price and, if known, its cost."
+        "content": "Each row is one card sold, with its price and, if known, its cost. Links take you to the intake it came from and the pick it left with."
       },
       "export": {
         "title": "Export",
@@ -371,7 +375,7 @@
       }
     },
     "pricingRules": {
-      "triggerTooltip": "How pricing rules work",
+      "triggerTooltip": "How pricing works",
       "welcome": {
         "title": "Pricing rules set your prices",
         "content": "Each rule picks some cards and says how to price them. Mault uses your rules to set the sell price of every card in your inventory."
@@ -382,7 +386,7 @@
       },
       "controls": {
         "title": "Switch, reorder and edit",
-        "content": "Use the switch to turn a rule on or off, the arrows to move it up or down, and the pencil to open it in the editor."
+        "content": "Use the switch to turn a rule on or off and the arrows to move it up or down. Open a rule to change how it prices cards."
       },
       "everythingElse": {
         "title": "Everything else",
@@ -394,11 +398,15 @@
       },
       "autoReprice": {
         "title": "Reprice automatically",
-        "content": "When this is on, your rules run on all inventory after the nightly price update. Every price change shows up in Buy and sell, on the Pricing tab."
+        "content": "When this is on, your rules run on all inventory after the nightly price update. Every change is listed under Price changes."
       },
       "reprice": {
         "title": "Reprice now",
         "content": "Apply your rules to all inventory right away. You see what changes before anything is updated. Save your changes first."
+      },
+      "review": {
+        "title": "Decide here first",
+        "content": "Cards that need a look from you: big price moves, changes waiting for approval, cards without a price, and prices to send to a marketplace."
       }
     },
     "pricingRuleEditor": {
@@ -476,12 +484,12 @@
     "continue": "Continue",
     "welcome": {
       "title": "Welcome to Mault",
-      "description": "Scan cards with your phone to identify them, see what they're worth and keep every collection in one place. Setup takes about a minute.",
+      "description": "Scan cards with your phone to identify them and see what they're worth.",
       "start": "Get started"
     },
     "collection": {
       "title": "Create your first collection",
-      "description": "Collections keep your cards organized, for example one per game, binder or box. Your scans save to a collection.",
+      "description": "Your scans save to a collection, for example one per game, binder or box.",
       "create": "New collection",
       "createdDescription": "Your scans save here. You can add more collections at any time.",
       "created": "{{name}} is ready"
@@ -495,7 +503,7 @@
     },
     "done": {
       "title": "You're ready to scan",
-      "description": "Lay a card flat in good light and hold your phone above it. Mault identifies the card and saves it to your collection.",
+      "description": "Lay a card flat in good light and hold your phone above it.",
       "startScanning": "Start scanning"
     }
   }

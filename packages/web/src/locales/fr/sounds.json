@@ -6,7 +6,7 @@
   "subtitleWithLightsNoGame": "Les règles de lumière pour les événements s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
   "library": {
     "heading": "Clips sonores",
-    "description": "Importe des clips courts (MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum) à utiliser dans tes règles.",
+    "description": "Importe des clips pour tes règles : MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum.",
     "upload": "Importer un clip",
     "uploading": "Import en cours...",
     "uploaded": "Clip sonore importé.",
@@ -21,7 +21,7 @@
     "play": "Écouter {{name}}",
     "delete": "Supprimer {{name}}",
     "deleteConfirmTitle": "Supprimer ce clip sonore ?",
-    "deleteConfirmDescription": "« {{name}} » sera supprimé et les règles sonores qui le jouent ne joueront plus de son.",
+    "deleteConfirmDescription": "« {{name}} » sera supprimé et les règles sonores qui le jouent resteront muettes.",
     "rename": "Renommer {{name}}",
     "nameLabel": "Nom du clip",
     "saveName": "Enregistrer le nom",
@@ -33,7 +33,7 @@
   },
   "rules": {
     "heading": "Règles sonores",
-    "description": "Les règles sont vérifiées de haut en bas pour chaque carte triée, et la première qui correspond joue son son.",
+    "description": "La première règle qui correspond à une carte triée joue son son.",
     "add": "Ajouter une règle",
     "needsClip": "Importe d'abord un clip sonore, puis ajoute une règle qui le joue.",
     "empty": "Aucune règle sonore pour l'instant.",

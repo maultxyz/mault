@@ -49,7 +49,7 @@ export function BuildStepRow({
     >
       <div
         className={cn(
-          "grid gap-2",
+          "grid grid-cols-1 gap-2",
           hasMedia &&
             "@xl:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] @xl:gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] @4xl:gap-6",
         )}
@@ -103,13 +103,15 @@ export function BuildStepRow({
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-2"
+                    className="mt-2 max-w-full"
                     onClick={() => onWatchChapter(videoChapter)}
                   >
                     <IconPlayerPlay />
-                    {t("assembly.watchChapter", {
-                      chapter: t(`assembly.videoChapters.${videoChapter.key}`),
-                    })}
+                    <span className="min-w-0 truncate">
+                      {t("assembly.watchChapter", {
+                        chapter: t(`assembly.videoChapters.${videoChapter.key}`),
+                      })}
+                    </span>
                     <span className="font-mono text-foreground/70">
                       {formatVideoTimestamp(videoChapter.startSeconds)}
                     </span>

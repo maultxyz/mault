@@ -235,7 +235,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     let storedKey: string | null = null;
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const stored = await storeShopPhoto(orgId, photo);
       storedKey = stored.shopPhotoKey;
       const previousKey = await saveShopPhotoRow(tx, orgId, stored);
@@ -250,7 +250,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .delete("/shop-photo", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const previousKey = await saveShopPhotoRow(tx, orgId, {
         shopPhotoKey: null,
         shopPhotoDataUrl: null,
@@ -265,7 +265,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .get("/shop-catalogs", requireAuth, requireOrg, async (c) => {
     const switches = await catalogFeatureSwitches(c);
     return businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const rows = await tx
         .select()
         .from(shopCatalogs)
@@ -289,7 +289,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const switches = await catalogFeatureSwitches(c);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const creationLimitMessage = await shopCatalogCreationLimitMessage(tx, orgId);
       if (creationLimitMessage) return { success: false, message: creationLimitMessage };
@@ -337,7 +337,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const switches = await catalogFeatureSwitches(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);
@@ -388,7 +388,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     const guid = c.req.param("guid");
     const switches = await catalogFeatureSwitches(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);
@@ -420,7 +420,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   .delete("/shop-catalogs/:guid", requireAuth, requireOrg, async (c) => {
     const guid = c.req.param("guid");
     const result = await businessQuery(c, async (tx, access, audit) => {
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageCatalogs) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);

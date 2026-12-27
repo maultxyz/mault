@@ -12,6 +12,7 @@ import type {
   PickListFoundResult,
   Result,
   ScanOnlyConfig,
+  StoragePlanBinAssignments,
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPut, apiRequest, unwrap } from "@/lib/api/client";
 import { OrderSortSaveError } from "@/lib/api/order-sort-save-error";
@@ -111,8 +112,14 @@ export function setMatchGames(guid: string, gameKeys: string[]): Promise<BinSet[
   return unwrap(apiPut<Result<BinSet[]>>(`/api/bins/${guid}/match-games`, { gameKeys }));
 }
 
-export function setFillStorageLocations(guid: string, storageLocationGuids: string[]): Promise<BinSet[]> {
-  return unwrap(apiPut<Result<BinSet[]>>(`/api/bins/${guid}/fill-locations`, { storageLocationGuids }));
+export function setFillStorageLocations(
+  guid: string,
+  storageLocationGuids: string[],
+  binNumbersByLocationGuid?: StoragePlanBinAssignments,
+): Promise<BinSet[]> {
+  return unwrap(
+    apiPut<Result<BinSet[]>>(`/api/bins/${guid}/fill-locations`, { storageLocationGuids, binNumbersByLocationGuid }),
+  );
 }
 
 export function setSkipSaving(guid: string, skipSaving: boolean): Promise<BinSet[]> {

@@ -8,6 +8,7 @@ export const TOUR_JOYRIDE_OPTIONS = {
   showProgress: true,
   skipBeacon: true,
   zIndex: 10000,
+  scrollOffset: 72,
   arrowColor: "var(--popover)",
   overlayColor: "rgba(0, 0, 0, 0.8)",
 };

@@ -39,7 +39,7 @@ export function LabelSetupPanel({ printTip, children }: LabelSetupPanelProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-card bg-card p-4 md:gap-2 md:p-3"
+      className="flex flex-col gap-3 rounded-card border bg-card p-4 md:gap-2 md:p-3"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id={headingId} className="text-sm font-medium">

@@ -26,7 +26,7 @@ export function ScannerBuyFinishedSummary({
   const { format } = usePriceSource();
   const { access } = useBusinessAccess();
   const { data: lot } = useQuery(intakeLotQueryOptions(guid));
-  const canStartBuy = !!access && !access.isLocked;
+  const canStartBuy = !!access && !access.isLocked && access.canOpenIntakes;
 
   if (!lot) {
     return (

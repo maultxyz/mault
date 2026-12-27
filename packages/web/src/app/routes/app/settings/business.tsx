@@ -7,16 +7,17 @@ import {
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
 import { BusinessPermissionsSettings } from "@/features/business/components/business-permissions-settings";
+import { EmployeeTitlesSettings } from "@/features/business/components/employee-titles-settings";
 import { useTranslation } from "react-i18next";
 
 export default function SettingsBusinessPage() {
   const { t } = useTranslation("business");
   const draft = useBusinessSettingsDraft();
-  const disabled = draft.isLoading || draft.isSaving || !draft.canManage;
+  const disabled = draft.isLoading || draft.isSaving || !draft.canManagePermissions;
 
   return (
     <SettingsSections>
-      {!draft.isLoading && !draft.canManage && (
+      {!draft.isLoading && !draft.canManagePermissions && (
         <Callout variant="info">{t("settings.managersOnly")}</Callout>
       )}
       <SettingsSection
@@ -28,6 +29,7 @@ export default function SettingsBusinessPage() {
           disabled={disabled}
         />
       </SettingsSection>
+      <EmployeeTitlesSettings />
       <SaveBar
         show={draft.isDirty}
         isSaving={draft.isSaving}

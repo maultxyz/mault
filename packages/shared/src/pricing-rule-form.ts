@@ -12,6 +12,7 @@ import type { PricingRuleFormValues } from "./schemas/pricing-rule-form.schema";
 function hasMatchFilters(match: PricingRuleMatch): boolean {
   return (
     match.gameKeys.length > 0 ||
+    match.collectionGuids.length > 0 ||
     match.setCodes.length > 0 ||
     match.rarities.length > 0 ||
     match.finish !== "any" ||
@@ -35,6 +36,7 @@ export function pricingRuleToFormValues(rule: PricingRule): PricingRuleFormValue
     isEnabled: rule.isEnabled,
     coversAllCards: !hasMatchFilters(match),
     gameKey: match.gameKeys[0] ?? "",
+    collectionGuids: match.collectionGuids,
     setCodes: match.setCodes,
     rarities: match.rarities,
     finish: match.finish,
@@ -74,6 +76,7 @@ export function formValuesToPricingRule(id: string, values: PricingRuleFormValue
     isEnabled: values.isEnabled,
     match: {
       gameKeys: filters.gameKey ? [filters.gameKey] : [],
+      collectionGuids: filters.collectionGuids,
       setCodes: filters.setCodes,
       rarities: filters.rarities,
       finish: filters.finish,

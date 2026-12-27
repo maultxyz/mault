@@ -14,7 +14,7 @@ export function BrandMark({
   return (
     <Link to="/" className={cn("flex shrink-0 items-center gap-2", className)}>
       <BrandIcon
-        className={cn(isSmall ? "size-3.5" : "size-10", "text-primary")}
+        className={cn(isSmall ? "size-3.5" : "size-10", "text-brand-purple")}
       />
       <span
         className={cn(

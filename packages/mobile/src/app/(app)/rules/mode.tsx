@@ -45,7 +45,7 @@ import { applyMode } from "@/features/rules/lib/apply-mode";
 import { orderSortSaveErrorMessage } from "@/features/rules/lib/order-sort";
 import { OrderSortSaveError } from "@/lib/api/order-sort-save-error";
 import { modeSchema } from "@/features/rules/lib/mode-schema";
-import { AUTO_ASSIGN_EXCLUDED_FIELD_TYPES, binSetMode } from "@magic-vault/shared";
+import { AUTO_ASSIGN_EXCLUDED_FIELD_TYPES, binSetMode, isSameStoragePlan } from "@magic-vault/shared";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { upgradeRequiredMessage } from "@/lib/api/upgrade-required-error";
@@ -96,6 +96,7 @@ export default function SortingModeScreen() {
             skipSaving: !!activeSet.skipSaving,
             isResortMode: !!activeSet.isResortMode,
             fillStorageLocationGuids: activeSet.fillStorageLocationGuids ?? [],
+            fillStorageLocationBins: activeSet.fillStorageLocationBins ?? {},
           }
         : undefined,
     [activeSet, catchAll],
@@ -125,9 +126,13 @@ export default function SortingModeScreen() {
         });
   useEffect(() => {
     if (!storagePlanDraft.isOpen) return;
-    const current = form.getValues("fillStorageLocationGuids");
-    if (current.join() !== storagePlanDraft.locationGuids.join()) {
-      form.setValue("fillStorageLocationGuids", storagePlanDraft.locationGuids, { shouldDirty: true });
+    const draft = {
+      fillStorageLocationGuids: storagePlanDraft.locationGuids,
+      fillStorageLocationBins: storagePlanDraft.binAssignments,
+    };
+    if (!isSameStoragePlan(form.getValues(), draft)) {
+      form.setValue("fillStorageLocationGuids", draft.fillStorageLocationGuids, { shouldDirty: true });
+      form.setValue("fillStorageLocationBins", draft.fillStorageLocationBins, { shouldDirty: true });
     }
   }, [form, storagePlanDraft]);
   useEffect(() => closeStoragePlanDraft, []);
@@ -427,7 +432,7 @@ export default function SortingModeScreen() {
                 subtitle={storageLocked ? t("rules.mode.storagePlan.locked") : storagePlanSubtitle}
                 disabled={!editable || storageLocked}
                 onPress={() => {
-                  openStoragePlanDraft(fillStorageLocationGuids);
+                  openStoragePlanDraft(fillStorageLocationGuids, form.getValues("fillStorageLocationBins"));
                   router.push("/storage-plan");
                 }}
               />

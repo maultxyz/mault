@@ -44,7 +44,7 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             .join(", "),
         })}
         className={cn(
-          "flex flex-1 cursor-pointer flex-col rounded-card bg-card p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex flex-1 cursor-pointer flex-col rounded-card border bg-card p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isWanted && "ring-2 ring-primary",
         )}
       >

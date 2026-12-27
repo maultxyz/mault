@@ -7,7 +7,7 @@
     "label": "Community scan validation progress",
     "valueText": "{{done}} of {{total}} reviews done",
     "percent": "{{percent}}% done",
-    "description": "Check whether other people's scans matched the right card. Every review makes card matching better for everyone.",
+    "description": "Check other people's scans to make card matching better for everyone.",
     "start": "Start validating"
   },
   "nav": {
@@ -53,7 +53,6 @@
       "trayHeading": "Pricing",
       "message_one": "Automatic repricing changed {{count}} sell price.",
       "message_other": "Automatic repricing changed {{count}} sell prices.",
-      "view": "View price changes",
       "dismissLabel": "Dismiss the automatic repricing alert"
     },
     "dismiss": "Dismiss",
@@ -63,7 +62,13 @@
       "empty": "You're all caught up.",
       "refresh": "Refresh notifications",
       "refreshed": "Notifications refreshed",
-      "refreshFailed": "Couldn't refresh notifications"
+      "refreshFailed": "Couldn't refresh notifications",
+      "needsAction": "Needs your attention",
+      "inProgress": "In progress",
+      "updates": "Updates",
+      "clearAll": "Clear all",
+      "dismissAnnouncement": "Dismiss this announcement",
+      "dismissed": "Notification dismissed"
     },
     "priceWarnings": {
       "message_one": "{{count}} card changed in price by more than your limit.",
@@ -123,8 +128,8 @@
     "healthIssues_other": "{{count}} issues detected",
     "healthIssuesTooltip": "Having trouble: {{names}}. Click for details.",
     "noCardGames": "No card games",
-    "noCardGamesTooltip": "No card game has cards yet, so scans can't match anything. Click to sync one.",
-    "noCardGamesMemberTooltip": "No card game has cards yet, so scans can't match anything. Ask an admin to sync one.",
+    "noCardGamesTooltip": "Scans can't match anything yet. Click to sync a card game.",
+    "noCardGamesMemberTooltip": "Scans can't match anything yet. Ask an admin to sync a card game.",
     "health": "Health",
     "healthOk": "All systems normal",
     "healthOkTooltip": "The database is reachable. Click for details.",
@@ -163,7 +168,7 @@
   },
   "settingScope": {
     "device": "This device",
-    "deviceDescription": "Saved in this browser only. Your other computers and phones, and everyone else in your organization, keep their own setting."
+    "deviceDescription": "Saved in this browser only. Other devices and members keep their own setting."
   },
   "deleteDialog": {
     "typeDeleteToConfirm": "Type \"delete\" to confirm",
@@ -229,6 +234,7 @@
   "footer": {
     "donate": "Donate",
     "donateAriaLabel": "Support Mault on Buy Me a Coffee",
+    "discord": "Discord",
     "openSource": "Open source",
     "reportIssue": "Report an issue",
     "signIn": "Sign in",
@@ -246,7 +252,7 @@
       "selfHost": "Self-host",
       "discordBot": "Discord Bot",
       "chromeExtension": "Chrome Extension",
-      "download": "Download",
+      "download": "Desktop App",
       "shop": "Shop",
       "makerWorld": "MakerWorld"
     },
@@ -267,10 +273,11 @@
     "title": "Keyboard shortcuts",
     "description": "Shortcuts are ignored while you're typing in a field or a dialog is open.",
     "then": "then",
+    "or": "or",
     "off": "Off",
     "singleKey": {
       "label": "Single-key shortcuts",
-      "hint": "When off, only shortcuts with Ctrl or Cmd, Escape, Enter, Delete and the arrow keys work. Saved in this browser."
+      "hint": "When off, only Ctrl or Cmd shortcuts, Escape, Enter, Delete and arrow keys work."
     },
     "keys": {
       "space": "Space",
@@ -423,6 +430,7 @@
     }
   },
   "validation": {
+    "fixHighlighted": "Some fields need a look. Check the highlighted ones, then save again.",
     "nameRequired": "Enter a name.",
     "nameTooLong": "Keep it to {{max}} characters or fewer.",
     "ruleNameRequired": "Give the rule a name.",
@@ -440,6 +448,7 @@
     "moveTargetRequired": "Choose where these cards go.",
     "emailInvalid": "Enter a valid email address.",
     "currentPasswordRequired": "Enter your current password.",
+    "passwordRequired": "Enter your password.",
     "passwordTooShort": "Must be at least {{min}} characters.",
     "passwordMismatch": "Passwords don't match.",
     "webhookUrlInvalid": "Enter a public https:// URL.",
@@ -503,18 +512,18 @@
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",
-    "description_one": "The plan of {{name}} includes {{count}} member, and your seat is past that limit. Ask an owner to upgrade the plan or remove members.",
-    "description_other": "The plan of {{name}} includes {{count}} members, and your seat is past that limit. Ask an owner to upgrade the plan or remove members.",
+    "description_one": "{{name}}'s plan includes {{count}} member. Ask an owner to upgrade the plan or remove members.",
+    "description_other": "{{name}}'s plan includes {{count}} members. Ask an owner to upgrade the plan or remove members.",
     "switchOrganization": "Switch to another organization",
     "tryAgain": "Try again",
     "signOut": "Sign out"
   },
   "organizationMembershipLock": {
     "title": "This organization is locked for you",
-    "description_one": "You can be in {{count}} organization outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organization, so it stays locked for you.",
-    "description_other": "You can be in {{count}} organizations outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organizations, so it stays locked for you.",
-    "ownerHint": "Move {{name}} to the Business plan to unlock it, or leave your other organization that isn't on Business.",
-    "memberHint": "Ask an owner of {{name}} to move it to the Business plan, or leave your other organization that isn't on Business.",
+    "description_one": "{{name}} is past your limit of {{count}} organization outside the Business plan.",
+    "description_other": "{{name}} is past your limit of {{count}} organizations outside the Business plan.",
+    "ownerHint": "Move {{name}} to the Business plan, or leave your other non-Business organization.",
+    "memberHint": "Ask an owner to move {{name}} to the Business plan, or leave your other non-Business organization.",
     "seePlans": "See plans"
   },
   "planLock": {
@@ -583,8 +592,8 @@
     "durationDays_one": "{{count}} day",
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
-    "monitorShortLengthNote": "Your plan includes view links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Your plan includes view links that last up to {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthNote": "View links last {{duration}} on your plan, up to {{longestDuration}} on Enthusiast and Business.",
+    "monitorShortLengthChoicesNote": "View links last up to {{duration}} on your plan, up to {{longestDuration}} on Enthusiast and Business.",
     "create": "Create link",
     "linkLabel": "Link",
     "copy": "Copy link",
@@ -611,17 +620,17 @@
     "monitorType": "View link",
     "tradeType": "Trade link",
     "monitorTypeDescription": "A view of the cards, live while you scan. Visitors can't send offers.",
-    "tradeTypeDescription": "Visitors can pick cards and send you trade offers, which show up in your notifications.",
+    "tradeTypeDescription": "Visitors can pick cards and send you trade offers.",
     "checkFailedTitle": "Couldn't open this link",
     "checkFailedDescription": "Check your connection and try again.",
     "shortLinkInvalidTitle": "This link doesn't work",
-    "shortLinkInvalidDescription": "Check that it was copied in full, or ask whoever shared it for a new link.",
+    "shortLinkInvalidDescription": "Check that it was copied in full, or ask for a new link.",
     "poweredBy": "Powered by",
     "poweredByLabel": "Powered by {{site}} (opens in a new tab)",
     "requireGuestAccount": "Require an account",
     "requireGuestAccountDescription": "Only people who log in can send an offer.",
     "displayTitle": "TV display",
-    "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
+    "displayDescription": "Shows each card big on a TV or large screen as it's scanned.",
     "copyDisplay": "Copy TV display link",
     "openDisplay": "Open display",
     "showScans": "Show scanned photos",
@@ -631,7 +640,7 @@
     "labelDescription": "Only you and your team see this, to tell links apart.",
     "shortDomainLabel": "Short link domain",
     "publicLink": "Public link",
-    "publicLinkDescription": "Opens without a key in the address. Revoking it or letting it expire still closes it.",
+    "publicLinkDescription": "Opens without a key in the address until it's revoked or expires.",
     "optionsLabel": "Options",
     "open": "Open"
   },
@@ -672,7 +681,6 @@
     "trayMessageCash": "{{name}} wants {{wanted}} for {{cash}}",
     "trayMessageCardsAndCash": "{{name}} wants {{wanted}} for {{offered}} of theirs plus {{cash}}",
     "trayMessageNothing": "{{name}} asks for {{wanted}} with nothing in return",
-    "review": "Review",
     "newOfferToast": "New trade offer from {{name}}",
     "theyGetValue": "They get",
     "youGetValue": "You get",
@@ -691,7 +699,7 @@
       "rowDetails": "{{source}} · {{wanted}} wanted · {{offered}} offered",
       "loadFailed": "Couldn't load trade offers.",
       "emptyTitle": "No trade offers yet",
-      "emptyDescription": "Offers arrive when someone opens one of your trade links and picks cards. Create a trade link from the share menu of a collection or storage location.",
+      "emptyDescription": "To get offers, share a trade link from a collection or storage location.",
       "status": {
         "pending": "Pending",
         "accepted": "Accepted",
@@ -712,7 +720,7 @@
       "noMatchesSearch": "No trades match \"{{query}}\".",
       "noMatchesDescription": "No trades have this status.",
       "selectTitle": "Select a trade",
-      "selectDescription": "Choose a trade from the list to see what they want and what they offer."
+      "selectDescription": "Choose a trade to see what they want and offer."
     },
     "cardList": {
       "cardCount_one": "{{count}} card",
@@ -726,7 +734,7 @@
         "set": "Set"
       },
       "groupByLocation": "Group by location",
-      "groupByLocationHint": "Cards in storage are listed in box order, so you can pull them in one pass.",
+      "groupByLocationHint": "Lists stored cards in box order so you can pull them in one pass.",
       "filterLabel": "Filter cards",
       "filterPlaceholder": "Name or set",
       "filterResults_one": "{{count}} card matches",
@@ -759,11 +767,11 @@
     },
     "pickList": {
       "started": "Trade accepted. Tick off the cards they want as you pick them.",
-      "acceptHint": "Accepting gives you a pick list. Each card they want is removed from your inventory when you tick it off.",
-      "acceptDescription_one": "You get a pick list for the {{count}} card they want. It's removed from your inventory a few seconds after you tick it off.",
-      "acceptDescription_other": "You get a pick list for the {{count}} cards they want. Each one is removed from your inventory a few seconds after you tick it off.",
+      "acceptHint": "Accepting gives you a pick list. Ticked cards are removed from your inventory.",
+      "acceptDescription_one": "Gives you a pick list for {{count}} card. It leaves your inventory once ticked.",
+      "acceptDescription_other": "Gives you a pick list for {{count}} cards. Each leaves your inventory once ticked.",
       "title": "Pick list",
-      "hint": "Tick each card as you pull it. A ticked card is removed from your inventory after a few seconds, and you can undo it until then.",
+      "hint": "Tick each card you pull. It leaves your inventory after a few seconds unless you undo.",
       "pickedUndoable": "Picked {{name}}. It leaves your inventory in a few seconds.",
       "undo": "Undo",
       "progress": "{{picked}} of {{count}} picked",
@@ -821,9 +829,9 @@
         "accept": "Accept counter",
         "decline": "Decline counter",
         "acceptTitle": "Accept this counter offer?",
-        "acceptDescription": "The trade with {{name}} is agreed with these cards and cash. Contact them to arrange the swap.",
+        "acceptDescription": "Agrees the trade with these cards and cash. Contact {{name}} to arrange the swap.",
         "declineTitle": "Decline this counter offer?",
-        "declineDescription": "The trade with {{name}} ends. You can send a new offer from their trade link.",
+        "declineDescription": "Ends the trade with {{name}}. You can send a new offer from their trade link.",
         "accepted": "Counter offer accepted",
         "declined": "Counter offer declined",
         "failed": "Couldn't answer the counter offer. Try again.",
@@ -834,8 +842,6 @@
       "declineAlerts": {
         "trayHeading": "Trade offers you sent",
         "message": "{{name}} declined your trade offer.",
-        "view": "View offer",
-        "dismiss": "Dismiss",
         "dismissFor": "Dismiss declined trade offer to {{name}}"
       },
       "yourDetails": "Your details"
@@ -847,7 +853,7 @@
       "inPerson": "In-person trade",
       "inPersonHint": "Fill out both sides yourself and record a trade you made.",
       "linkTitle": "Create a trade link",
-      "linkDescription": "Pick what the trade link shows. People who open it can choose cards and send you an offer.",
+      "linkDescription": "Choose what the link shows. Visitors can pick cards and send you an offer.",
       "sourceLabel": "Share from",
       "sourcePlaceholder": "Choose a collection or storage location",
       "collections": "Collections",
@@ -858,7 +864,7 @@
     },
     "inPerson": {
       "title": "In-person trade",
-      "description": "Record a trade you made in person. Cards you give leave your inventory and cards you get are added to a collection.",
+      "description": "Cards you give leave your inventory. Cards you get are added to a collection.",
       "detailsTitle": "Trade partner",
       "detailsDescription": "Optional, to remember who you traded with",
       "partnerName": "Name (optional)",
@@ -917,7 +923,7 @@
     "received": {
       "title_one": "Add the card you got",
       "title_other": "Add the {{count}} cards you got",
-      "description": "Put the cards from this trade into a collection so they count as inventory. You can only do this once.",
+      "description": "Add the cards from this trade to a collection. You can only do this once.",
       "collection": "Collection",
       "add_one": "Add {{count}} card",
       "add_other": "Add {{count}} cards",
@@ -929,17 +935,17 @@
     "pickName": "Trade: {{name}}",
     "pickCreated": "Trade accepted. Its cards are in a new pick.",
     "openPick": "Open pick",
-    "acceptChoiceHint": "When you accept, choose whether the cards they want go into a pick or leave your inventory right away.",
-    "acceptRemovesHint": "Accepting removes the cards they want from your inventory and records them as sold through Trade.",
+    "acceptChoiceHint": "When you accept, choose whether the cards go into a pick or leave your inventory now.",
+    "acceptRemovesHint": "Accepting removes the cards they want from your inventory and records them as sold.",
     "acceptPickQuestion": "Make a pick order for these cards?",
     "acceptPickYes": "Yes, make a pick",
     "acceptPickNo": "No, remove them now",
-    "removeAcceptDescription_one": "The {{count}} card they want leaves your inventory now and is recorded as sold through Trade.",
-    "removeAcceptDescription_other": "The {{count}} cards they want leave your inventory now and are recorded as sold through Trade.",
+    "removeAcceptDescription_one": "{{count}} card leaves your inventory now and is recorded as sold through Trade.",
+    "removeAcceptDescription_other": "{{count}} cards leave your inventory now and are recorded as sold through Trade.",
     "acceptedRemoved_one": "Trade accepted. {{count}} card removed from your inventory.",
     "acceptedRemoved_other": "Trade accepted. {{count}} cards removed from your inventory.",
-    "pickAcceptDescription_one": "The {{count}} card they want goes into a new pick. It leaves your inventory when you complete the pick.",
-    "pickAcceptDescription_other": "The {{count}} cards they want go into a new pick. They leave your inventory when you complete the pick.",
+    "pickAcceptDescription_one": "{{count}} card goes into a new pick and leaves your inventory when you complete it.",
+    "pickAcceptDescription_other": "{{count}} cards go into a new pick and leave your inventory when you complete it.",
     "pickStatus": {
       "open": "Pick open",
       "fulfilled": "Pick completed",
@@ -955,7 +961,7 @@
       "button": "Counter",
       "title": "Counter offer to {{name}}",
       "titleFallback": "Counter offer",
-      "description": "Change what you give and what you ask for. {{name}} can accept it or decline it.",
+      "description": "Change what you give and ask for. {{name}} can accept or decline.",
       "getDescription": "Cards you want from {{name}}",
       "getEmpty": "Search to add cards you want from {{name}}.",
       "searchCollection": "Search cards from",
@@ -971,7 +977,7 @@
       "readyHint": "Check both sides, then send it to {{name}}.",
       "emptyHint": "Add cards or cash to make a counter offer.",
       "waitingTitle": "You sent a counter offer",
-      "waitingDescription": "Sent on {{date}}. Waiting for {{name}} to accept or decline it. Declining the trade withdraws your counter.",
+      "waitingDescription": "Sent on {{date}}, waiting for {{name}}. Declining the trade withdraws your counter.",
       "yourNote": "Your message: “{{note}}”",
       "badge": "Countered",
       "tabs": {
@@ -1012,8 +1018,8 @@
     "tradeLinks": {
       "button": "Trade links",
       "title": "Trade links",
-      "description": "Every active trade link in this organization. Copy one, show its QR code or revoke it.",
-      "qrDescription": "Share this link or let someone scan the QR code to open the trade page.",
+      "description": "Copy, show the QR code of or revoke your organization's active trade links.",
+      "qrDescription": "Share the link or QR code to open the trade page.",
       "back": "All trade links",
       "loadFailed": "Couldn't load trade links.",
       "emptyTitle": "No active trade links",
@@ -1023,7 +1029,7 @@
   "labelSheets": {
     "template": "Label type",
     "startPosition": "Start at label",
-    "startPositionHint": "Skip labels already used on a partial sheet. Labels count left to right, top to bottom.",
+    "startPositionHint": "Skip used labels on a partial sheet, counted left to right, top to bottom.",
     "print": "Print",
     "printTips": "Printing tips",
     "setupTitle": "Labels",
@@ -1086,8 +1092,7 @@
     "newReservationToast_other": "{{name}} reserved {{count}} cards",
     "trayHeading": "Reservations",
     "trayToPull_one": "{{name}} reserved {{count}} card to pull",
-    "trayToPull_other": "{{name}} reserved {{count}} cards to pull",
-    "trayReview": "Review"
+    "trayToPull_other": "{{name}} reserved {{count}} cards to pull"
   },
   "myReservations": {
     "new": "New",
@@ -1101,7 +1106,6 @@
     "open": "Open",
     "past": "Past",
     "trayHeading": "Your reservations",
-    "view": "View reservations",
     "alerts": {
       "held": "{{card}} is now held for you at {{catalog}}",
       "readyForPickup": "{{card}} is ready for pickup at {{catalog}}",
@@ -1109,7 +1113,6 @@
       "released": "{{catalog}} released your reservation of {{card}}",
       "unavailable": "{{card}} at {{catalog}} is no longer available"
     },
-    "dismiss": "Dismiss",
     "dismissFor": "Dismiss the update about {{card}}",
     "stagesLabel": "Reservation status"
   },
@@ -1135,7 +1138,7 @@
   "managersOnlySetting": "Only organization owners and admins can change this.",
   "piLinkSetup": {
     "title": "Link this sorter to Mault",
-    "intro": "This sorter keeps its cards in your Mault account. Link it once and it shows up in Mault on all your devices.",
+    "intro": "Link once to save its cards to your account and see it on every device.",
     "signInStep": "Sign in to Mault as an owner or admin of your organization.",
     "signInButton": "Sign in to Mault",
     "linkStep": "Select Link this sorter. Mault opens Settings, Raspberry Pis with this code filled in.",
@@ -1169,7 +1172,7 @@
     "unblocked": "Unblocked {{name}}",
     "blockFailed": "Couldn't change the block. Try again.",
     "reportTitle": "Report {{name}}",
-    "reportDescription": "Mault staff review every report and act on abuse. To stop hearing from this person, block them too.",
+    "reportDescription": "Mault staff review every report. Block this person too to stop hearing from them.",
     "reasonLabel": "Reason",
     "reasons": {
       "spam": "Spam",
@@ -1210,6 +1213,9 @@
     "finishedDescription_other": "{{count}} cards done.",
     "failedToastDescription": "Cards already done stay done. Try again to finish the rest.",
     "open": "Open",
+    "download": "Download",
+    "downloadFor": "Download: {{task}}",
+    "downloadFailed": "Couldn't download the ZIP. Try again.",
     "progressLabel": "Background update progress",
     "counts": "{{processed}} of {{total}} cards done",
     "leaveHint": "You can leave this page. You'll get a notice when it's finished.",
@@ -1227,6 +1233,7 @@
       "cardsToLocation": "Moving cards to {{name}}",
       "cardsFromLocation": "Taking cards out of storage",
       "moveByRules": "Moving cards by rules",
+      "scanPhotoZip": "Making photo ZIP {{name}}",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
       "repriceUndo": "Undoing a reprice"
@@ -1245,6 +1252,7 @@
       "cardsToLocation": "Moving cards to {{name}}: {{percent}}%",
       "cardsFromLocation": "Taking cards out {{percent}}%",
       "moveByRules": "Moving cards by rules: {{percent}}%",
+      "scanPhotoZip": "Making photo ZIP: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing the reprice {{percent}}%"
@@ -1263,6 +1271,7 @@
       "cardsToLocation": "Storing {{percent}}%",
       "cardsFromLocation": "Removing {{percent}}%",
       "moveByRules": "Moving {{percent}}%",
+      "scanPhotoZip": "Zipping {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
       "repriceUndo": "Undoing {{percent}}%"
@@ -1281,6 +1290,7 @@
       "cardsToLocation": "Putting the selected cards into {{name}} in scan order.",
       "cardsFromLocation": "Taking the selected cards out of their storage locations.",
       "moveByRules": "Moving each selected card to the place your rules give it.",
+      "scanPhotoZip": "Collecting the scan photos of the selected cards. You can keep working.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
       "repriceUndo": "Putting back the prices from before the reprice."
@@ -1299,12 +1309,12 @@
       "cardsToLocation": "Cards stored in {{name}}",
       "cardsFromLocation": "Cards taken out of storage",
       "moveByRules": "Cards moved by rules",
+      "scanPhotoZip": "Photo ZIP {{name}} is ready",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
       "repriceUndo": "Reprice undone"
     },
     "tray": {
-      "heading": "In the background",
       "waiting": "Waiting for its turn",
       "waitingFor": "Waiting: {{task}}",
       "dismiss": "Dismiss",
@@ -1325,7 +1335,7 @@
       "seeAll": "See all background tasks",
       "loadFailed": "Couldn't load background tasks.",
       "empty": "Nothing in the queue",
-      "emptyDescription": "Large operations, like repricing or importing thousands of cards, show up here while they run.",
+      "emptyDescription": "Large operations, like repricing thousands of cards, show up here while they run.",
       "status": {
         "running": "Running",
         "waiting": "Waiting",
@@ -1341,7 +1351,7 @@
       "ahead_one": "{{count}} task ahead",
       "ahead_other": "{{count}} tasks ahead",
       "you": "You",
-      "finishedHint": "Finished tasks are ones you started. They stay for {{days}} days or until you dismiss them.",
+      "finishedHint": "Finished tasks you started stay for {{days}} days or until you dismiss them.",
       "columns": {
         "status": "Status",
         "task": "Task",
@@ -1378,15 +1388,15 @@
   },
   "exportListing": {
     "title": "Is this export going to a marketplace?",
-    "description_one": "Pick the marketplace and this card gets marked as listed there. You can remove the tag later.",
-    "description_other": "Pick the marketplace and these {{count}} cards get marked as listed there. You can remove the tag later.",
+    "description_one": "Pick one and this card gets tagged as listed there. The tag is removable later.",
+    "description_other": "Pick one and these {{count}} cards get tagged as listed there. The tag is removable later.",
     "yes": "Yes, {{marketplace}}",
     "no": "No, just export"
   },
   "unmatchedExportCards": {
     "title_one": "{{count}} card has no {{source}} match",
     "title_other": "{{count}} cards have no {{source}} match",
-    "description": "The export is done, but Mault couldn't match these cards to a {{source}} product with the details saved in Mault, so {{source}} may skip them or pick the wrong card. Check each one and add it by hand.",
+    "description": "No {{source}} product matched these cards, so {{source}} may skip or mix them up. Add them by hand.",
     "listLabel": "Cards without a match",
     "quantity": "{{quantity}}×",
     "downloadList": "Download list",
@@ -1394,7 +1404,11 @@
   },
   "exportFormats": {
     "builtIn": "Built in",
-    "custom": "Custom"
+    "custom": "Custom",
+    "scanPhotosZip": "Scan photos (ZIP)",
+    "scanPhotosZipLocked": "Higher plans",
+    "scanPhotosZipFailed": "Couldn't start the photo ZIP. Try again.",
+    "byRules": "Only cards that match rules"
   },
   "localVision": {
     "recognition": {

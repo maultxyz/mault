@@ -146,10 +146,10 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
             </div>
             <div className="rounded-lg bg-foreground/6 px-3 py-2">
               <dt className="text-xs text-foreground/70">{t("reprice.listedValue")}</dt>
-              <dd className="flex items-center gap-1 text-sm font-semibold tabular-nums">
-                {format(summary.totalBefore)}
-                <IconArrowRight aria-label={t("reprice.becomes")} className="size-3.5" />
-                {format(summary.totalAfter)}
+              <dd className="flex flex-wrap items-center gap-x-1 text-sm font-semibold tabular-nums">
+                <span className="whitespace-nowrap">{format(summary.totalBefore)}</span>
+                <IconArrowRight aria-label={t("reprice.becomes")} className="size-3.5 shrink-0" />
+                <span className="whitespace-nowrap">{format(summary.totalAfter)}</span>
               </dd>
             </div>
           </dl>

@@ -231,7 +231,7 @@ export function HomeDashboard() {
           )}
 
           {isAwaitingFirstScan && (
-            <div className="rounded-card bg-card px-4">
+            <div className="rounded-card border bg-card px-4">
               <EmptyState
                 icon={IconScan}
                 title={t("firstRun.title")}
@@ -248,7 +248,7 @@ export function HomeDashboard() {
           )}
 
           {isFirstRun && (
-            <div className="rounded-card bg-card px-4">
+            <div className="rounded-card border bg-card px-4">
               <EmptyState
                 icon={IconAlbum}
                 title={t("firstRun.title")}
@@ -294,7 +294,7 @@ export function HomeDashboard() {
           {overviewData.cardCount > 0 && (
             <section className="flex flex-col gap-2">
               <h2 className="font-heading text-base font-semibold text-foreground md:text-sm">{t("activity.title")}</h2>
-              <div className="flex flex-col gap-4 md:gap-2 rounded-card bg-card p-5 md:p-2.5">
+              <div className="flex flex-col gap-4 md:gap-2 rounded-card border bg-card p-5 md:p-2.5">
                 <dl className="flex gap-8">
                   <div className="flex flex-col-reverse">
                     <dt className="text-xs text-foreground/70">

@@ -7,7 +7,6 @@ import { PublicOrgProfileSkeleton } from "@/features/org-profile/components/publ
 import { isPublicCardsUnavailableError } from "@/features/public-cards/api/public-cards";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
-import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 import type { OrgProfilePageContentProps } from "@/lib/interfaces/org-profile";
 import { toConditionMultipliers, type OrgPricing } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +14,6 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 export function OrgProfilePageContent({ handle }: OrgProfilePageContentProps) {
-  usePublicPageRootClass();
   const { t } = useTranslation("org-profile");
   const source = useMemo(() => orgProfileSource(handle), [handle]);
   const { data: info, isPending, isFetching, error, refetch } = useQuery(

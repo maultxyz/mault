@@ -10,21 +10,21 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary font-semibold tracking-wide text-primary-foreground uppercase [a]:hover:bg-primary-hover",
+          "bg-primary text-primary-foreground [a]:hover:bg-primary-hover",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "bg-destructive/10 font-semibold tracking-wide text-destructive uppercase focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
+          "border-destructive/20 bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
         outline:
           "border-border bg-card text-foreground dark:bg-border/30 [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
         success:
-          "bg-success-muted font-semibold tracking-wide text-success-foreground uppercase focus-visible:ring-success/20 [a]:hover:bg-success-border/40",
+          "border-success-border/50 bg-success-muted text-success-foreground focus-visible:ring-success/20 [a]:hover:bg-success-border/40",
         warning:
-          "bg-warning-muted font-semibold tracking-wide text-warning-foreground uppercase focus-visible:ring-warning/20 [a]:hover:bg-warning-border/40",
-        info: "bg-info-muted font-semibold tracking-wide text-info-foreground uppercase focus-visible:ring-info/20 [a]:hover:bg-info-border/40",
+          "border-warning-border/50 bg-warning-muted text-warning-foreground focus-visible:ring-warning/20 [a]:hover:bg-warning-border/40",
+        info: "border-info-border/50 bg-info-muted text-info-foreground focus-visible:ring-info/20 [a]:hover:bg-info-border/40",
       },
     },
     defaultVariants: {

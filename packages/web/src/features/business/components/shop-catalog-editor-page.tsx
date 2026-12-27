@@ -22,7 +22,11 @@ import { useBusinessAccess } from "@/features/business/api/use-business";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShopCatalogs } from "@/features/business/api/use-shop-catalogs";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
-import { ShopCatalogSourceChecklist } from "@/features/business/components/shop-catalog-source-checklist";
+import { ShopCatalogActions } from "@/features/business/components/shop-catalog-actions";
+import { ShopCatalogBadges } from "@/features/business/components/shop-catalog-badges";
+import { ShopCatalogLinkDialog } from "@/features/business/components/shop-catalog-link-dialog";
+import { shopCatalogSourceSummary } from "@/features/business/lib/shop-catalogs";
+import { SourceChecklist } from "@/features/business/components/source-checklist";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
@@ -98,255 +102,258 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
   );
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 md:gap-2">
-      <SettingsSections>
-        <SettingsSection heading={t("shopCatalogs.editor.detailsHeading")}>
-          <Field data-invalid={!!errors.name}>
-            <FieldLabel htmlFor={nameId}>{t("shopCatalogs.nameLabel")}</FieldLabel>
-            <Input
-              id={nameId}
-              placeholder={t("shopCatalogs.namePlaceholder")}
-              {...form.register("name")}
-            />
-            <FieldError errors={[errors.name]} />
-          </Field>
-        </SettingsSection>
-
-        <SettingsSection heading={t("shopCatalogs.editor.visibilityHeading")}>
-          <Controller
-            control={form.control}
-            name="showsPrices"
-            render={({ field }) => (
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldLabel htmlFor={showPricesId}>{t("shopCatalogs.showPrices")}</FieldLabel>
-                  <FieldDescription id={showPricesDescriptionId}>
-                    {t("shopCatalogs.showPricesDescription")}
-                  </FieldDescription>
-                </FieldContent>
-                <Switch
-                  id={showPricesId}
-                  aria-describedby={showPricesDescriptionId}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </Field>
-            )}
-          />
-          {canChooseScanVisibility && (
-            <Controller
-              control={form.control}
-              name="showsScans"
-              render={({ field }) => (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor={showsScansId}>{t("shopCatalogs.showScans")}</FieldLabel>
-                    <FieldDescription id={showsScansDescriptionId}>
-                      {t("shopCatalogs.showScansDescription")}
-                    </FieldDescription>
-                  </FieldContent>
-                  <Switch
-                    id={showsScansId}
-                    aria-describedby={showsScansDescriptionId}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </Field>
-              )}
-            />
-          )}
-          <Controller
-            control={form.control}
-            name="isPublic"
-            render={({ field }) => (
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldLabel htmlFor={isPublicId}>{t("shopCatalogs.isPublic")}</FieldLabel>
-                  <FieldDescription id={isPublicDescriptionId}>
-                    {t("shopCatalogs.isPublicDescription")}
-                  </FieldDescription>
-                </FieldContent>
-                <Switch
-                  id={isPublicId}
-                  aria-describedby={isPublicDescriptionId}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </Field>
-            )}
-          />
-          <Controller
-            control={form.control}
-            name="shortDomain"
-            render={({ field }) => (
-              <ShortLinkDomainField use="catalog" value={field.value} onChange={field.onChange} />
-            )}
-          />
-        </SettingsSection>
-
-        <SettingsSection heading={t("shopCatalogs.editor.reservationsHeading")}>
-          <Controller
-            control={form.control}
-            name="allowsReservations"
-            render={({ field }) => (
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldLabel htmlFor={allowsReservationsId}>
-                    {t("shopCatalogs.allowsReservations")}
-                  </FieldLabel>
-                  <FieldDescription id={allowsReservationsDescriptionId}>
-                    {t("shopCatalogs.allowsReservationsDescription")}
-                  </FieldDescription>
-                </FieldContent>
-                <Switch
-                  id={allowsReservationsId}
-                  aria-describedby={allowsReservationsDescriptionId}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </Field>
-            )}
-          />
-          {allowsReservations && (
-            <Controller
-              control={form.control}
-              name="reservationHoldDays"
-              render={({ field }) => (
-                <Field>
-                  <span className="text-control font-medium">
-                    {t("shopCatalogs.reservationHoldLabel")}
-                  </span>
-                  <ResponsiveSegmented
-                    label={t("shopCatalogs.reservationHoldLabel")}
-                    items={CARD_RESERVATION_HOLD_DAY_CHOICES.map((days) => ({
-                      key: String(days),
-                      label: t("shopCatalogs.reservationHoldDays", { count: days }),
-                    }))}
-                    value={String(field.value)}
-                    onChange={(days) => field.onChange(Number(days))}
-                  />
-                  <FieldDescription>{t("shopCatalogs.reservationHoldDescription")}</FieldDescription>
-                </Field>
-              )}
-            />
-          )}
-          {allowsReservations && canUseKiosk && (
-            <Controller
-              control={form.control}
-              name="isKiosk"
-              render={({ field }) => (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor={isKioskId}>{t("shopCatalogs.isKiosk")}</FieldLabel>
-                    <FieldDescription id={isKioskDescriptionId}>
-                      {t("shopCatalogs.isKioskDescription")}
-                    </FieldDescription>
-                  </FieldContent>
-                  <Switch
-                    id={isKioskId}
-                    aria-describedby={isKioskDescriptionId}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </Field>
-              )}
-            />
-          )}
-          {allowsReservations && !isKiosk && (
-            <Controller
-              control={form.control}
-              name="reservationsRequireAccount"
-              render={({ field }) => (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor={reservationsRequireAccountId}>
-                      {t("shopCatalogs.reservationsRequireAccount")}
-                    </FieldLabel>
-                    <FieldDescription id={reservationsRequireAccountDescriptionId}>
-                      {t("shopCatalogs.reservationsRequireAccountDescription")}
-                    </FieldDescription>
-                  </FieldContent>
-                  <Switch
-                    id={reservationsRequireAccountId}
-                    aria-describedby={reservationsRequireAccountDescriptionId}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </Field>
-              )}
-            />
-          )}
-        </SettingsSection>
-
-        {canAcceptTradeOffers && !isKiosk && (
-          <SettingsSection heading={t("shopCatalogs.editor.tradeOffersHeading")}>
-            <Controller
-              control={form.control}
-              name="acceptsTradeOffers"
-              render={({ field }) => (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor={acceptsTradeOffersId}>
-                      {t("shopCatalogs.acceptsTradeOffers")}
-                    </FieldLabel>
-                    <FieldDescription id={acceptsTradeOffersDescriptionId}>
-                      {t("shopCatalogs.acceptsTradeOffersDescription")}
-                    </FieldDescription>
-                  </FieldContent>
-                  <Switch
-                    id={acceptsTradeOffersId}
-                    aria-describedby={acceptsTradeOffersDescriptionId}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </Field>
-              )}
-            />
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-4 md:gap-2">
+      <div className="grid flex-1 content-start grid-cols-1 items-start gap-4 md:gap-2 lg:grid-cols-2">
+        <SettingsSections>
+          <SettingsSection heading={t("shopCatalogs.editor.detailsHeading")}>
+            <Field data-invalid={!!errors.name}>
+              <FieldLabel htmlFor={nameId}>{t("shopCatalogs.nameLabel")}</FieldLabel>
+              <Input
+                id={nameId}
+                placeholder={t("shopCatalogs.namePlaceholder")}
+                {...form.register("name")}
+              />
+              <FieldError errors={[errors.name]} />
+            </Field>
           </SettingsSection>
-        )}
 
-        <SettingsSection
-          heading={t("shopCatalogs.editor.contentsHeading")}
-          description={t("shopCatalogs.dialogDescription")}
-        >
-          <Field data-invalid={!!errors.collectionGuids}>
+          <SettingsSection
+            heading={t("shopCatalogs.editor.contentsHeading")}
+            description={t("shopCatalogs.dialogDescription")}
+          >
+            <Field data-invalid={!!errors.collectionGuids}>
+              <Controller
+                control={form.control}
+                name="collectionGuids"
+                render={({ field }) => (
+                  <SourceChecklist
+                    idPrefix={`${sourcesId}-collection`}
+                    label={t("shopCatalogs.collectionsLabel")}
+                    options={collections.map((collection) => ({
+                      guid: collection.guid,
+                      name: collection.name,
+                    }))}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <FieldError errors={[errors.collectionGuids]} />
+            </Field>
             <Controller
               control={form.control}
-              name="collectionGuids"
+              name="storageLocationGuids"
               render={({ field }) => (
-                <ShopCatalogSourceChecklist
-                  idPrefix={`${sourcesId}-collection`}
-                  label={t("shopCatalogs.collectionsLabel")}
-                  options={collections.map((collection) => ({
-                    guid: collection.guid,
-                    name: collection.name,
+                <SourceChecklist
+                  idPrefix={`${sourcesId}-location`}
+                  label={t("shopCatalogs.storageLocationsLabel")}
+                  options={storageLocations.map((location) => ({
+                    guid: location.guid,
+                    name: location.name,
                   }))}
                   value={field.value}
                   onChange={field.onChange}
                 />
               )}
             />
-            <FieldError errors={[errors.collectionGuids]} />
-          </Field>
-          <Controller
-            control={form.control}
-            name="storageLocationGuids"
-            render={({ field }) => (
-              <ShopCatalogSourceChecklist
-                idPrefix={`${sourcesId}-location`}
-                label={t("shopCatalogs.storageLocationsLabel")}
-                options={storageLocations.map((location) => ({
-                  guid: location.guid,
-                  name: location.name,
-                }))}
-                value={field.value}
-                onChange={field.onChange}
+            <p className="text-xs text-foreground/70">{t("shopCatalogs.inventoryNote")}</p>
+          </SettingsSection>
+        </SettingsSections>
+        <SettingsSections>
+          <SettingsSection heading={t("shopCatalogs.editor.visibilityHeading")}>
+            <Controller
+              control={form.control}
+              name="showsPrices"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={showPricesId}>{t("shopCatalogs.showPrices")}</FieldLabel>
+                    <FieldDescription id={showPricesDescriptionId}>
+                      {t("shopCatalogs.showPricesDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={showPricesId}
+                    aria-describedby={showPricesDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+            {canChooseScanVisibility && (
+              <Controller
+                control={form.control}
+                name="showsScans"
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor={showsScansId}>{t("shopCatalogs.showScans")}</FieldLabel>
+                      <FieldDescription id={showsScansDescriptionId}>
+                        {t("shopCatalogs.showScansDescription")}
+                      </FieldDescription>
+                    </FieldContent>
+                    <Switch
+                      id={showsScansId}
+                      aria-describedby={showsScansDescriptionId}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </Field>
+                )}
               />
             )}
-          />
-          <p className="text-xs text-foreground/70">{t("shopCatalogs.inventoryNote")}</p>
-        </SettingsSection>
-      </SettingsSections>
+            <Controller
+              control={form.control}
+              name="isPublic"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={isPublicId}>{t("shopCatalogs.isPublic")}</FieldLabel>
+                    <FieldDescription id={isPublicDescriptionId}>
+                      {t("shopCatalogs.isPublicDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={isPublicId}
+                    aria-describedby={isPublicDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="shortDomain"
+              render={({ field }) => (
+                <ShortLinkDomainField use="catalog" value={field.value} onChange={field.onChange} />
+              )}
+            />
+          </SettingsSection>
+
+          <SettingsSection heading={t("shopCatalogs.editor.reservationsHeading")}>
+            <Controller
+              control={form.control}
+              name="allowsReservations"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={allowsReservationsId}>
+                      {t("shopCatalogs.allowsReservations")}
+                    </FieldLabel>
+                    <FieldDescription id={allowsReservationsDescriptionId}>
+                      {t("shopCatalogs.allowsReservationsDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={allowsReservationsId}
+                    aria-describedby={allowsReservationsDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+            {allowsReservations && (
+              <Controller
+                control={form.control}
+                name="reservationHoldDays"
+                render={({ field }) => (
+                  <Field>
+                    <span className="text-control font-medium">
+                      {t("shopCatalogs.reservationHoldLabel")}
+                    </span>
+                    <ResponsiveSegmented
+                      label={t("shopCatalogs.reservationHoldLabel")}
+                      items={CARD_RESERVATION_HOLD_DAY_CHOICES.map((days) => ({
+                        key: String(days),
+                        label: t("shopCatalogs.reservationHoldDays", { count: days }),
+                      }))}
+                      value={String(field.value)}
+                      onChange={(days) => field.onChange(Number(days))}
+                    />
+                    <FieldDescription>{t("shopCatalogs.reservationHoldDescription")}</FieldDescription>
+                  </Field>
+                )}
+              />
+            )}
+            {allowsReservations && canUseKiosk && (
+              <Controller
+                control={form.control}
+                name="isKiosk"
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor={isKioskId}>{t("shopCatalogs.isKiosk")}</FieldLabel>
+                      <FieldDescription id={isKioskDescriptionId}>
+                        {t("shopCatalogs.isKioskDescription")}
+                      </FieldDescription>
+                    </FieldContent>
+                    <Switch
+                      id={isKioskId}
+                      aria-describedby={isKioskDescriptionId}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </Field>
+                )}
+              />
+            )}
+            {allowsReservations && !isKiosk && (
+              <Controller
+                control={form.control}
+                name="reservationsRequireAccount"
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor={reservationsRequireAccountId}>
+                        {t("shopCatalogs.reservationsRequireAccount")}
+                      </FieldLabel>
+                      <FieldDescription id={reservationsRequireAccountDescriptionId}>
+                        {t("shopCatalogs.reservationsRequireAccountDescription")}
+                      </FieldDescription>
+                    </FieldContent>
+                    <Switch
+                      id={reservationsRequireAccountId}
+                      aria-describedby={reservationsRequireAccountDescriptionId}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </Field>
+                )}
+              />
+            )}
+          </SettingsSection>
+
+          {canAcceptTradeOffers && !isKiosk && (
+            <SettingsSection heading={t("shopCatalogs.editor.tradeOffersHeading")}>
+              <Controller
+                control={form.control}
+                name="acceptsTradeOffers"
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor={acceptsTradeOffersId}>
+                        {t("shopCatalogs.acceptsTradeOffers")}
+                      </FieldLabel>
+                      <FieldDescription id={acceptsTradeOffersDescriptionId}>
+                        {t("shopCatalogs.acceptsTradeOffersDescription")}
+                      </FieldDescription>
+                    </FieldContent>
+                    <Switch
+                      id={acceptsTradeOffersId}
+                      aria-describedby={acceptsTradeOffersDescriptionId}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </Field>
+                )}
+              />
+            </SettingsSection>
+          )}
+        </SettingsSections>
+      </div>
 
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-1.5 border-t bg-background/80 px-4 py-2.5 backdrop-blur-2xl md:-mx-3 md:px-3">
         <Button type="button" variant="outline" onClick={() => navigate(SHOP_CATALOGS_PATH)}>
@@ -354,7 +361,7 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
         </Button>
         <Button type="submit" disabled={isSaving}>
           {isSaving && <IconLoader2 className="animate-spin motion-reduce:animate-none" />}
-          {catalog ? t("shopCatalogs.save") : t("shopCatalogs.add")}
+          {catalog ? t("shopCatalogs.save") : t("shopCatalogs.create")}
         </Button>
       </div>
       <UnsavedChangesGuard
@@ -370,11 +377,27 @@ export function ShopCatalogEditorPage() {
   const isMobile = useIsMobile();
   const { access } = useBusinessAccess();
   const { [SHOP_CATALOG_GUID_PARAM]: catalogGuid } = useParams();
-  const { catalogs, canManage, isLoading, isError, refetch, create, update } = useShopCatalogs();
+  const { catalogs, canManage, isLocked, isLoading, isError, refetch, create, update, resetLink } =
+    useShopCatalogs();
+  const navigate = useNavigate();
+  const [isLinkOpen, setIsLinkOpen] = useState(false);
   const isNew = !catalogGuid;
   const catalog = catalogs.find((candidate) => candidate.guid === catalogGuid) ?? null;
-  const title = isNew ? t("shopCatalogs.addTitle") : t("shopCatalogs.editTitle");
-  const description = t("shopCatalogs.description");
+  const title = isNew ? t("shopCatalogs.addTitle") : (catalog?.name ?? t("shopCatalogs.columns.catalog"));
+  const description = catalog
+    ? shopCatalogSourceSummary(catalog) || t("shopCatalogs.noLiveSources")
+    : isNew
+      ? t("shopCatalogs.description")
+      : undefined;
+  const actions = catalog && (
+    <ShopCatalogActions
+      catalog={catalog}
+      isLocked={isLocked}
+      isEditing
+      onShowLink={() => setIsLinkOpen(true)}
+      onDeleted={() => navigate(SHOP_CATALOGS_PATH)}
+    />
+  );
 
   const content = access?.isLocked ? (
     <BusinessUpgradeCallout />
@@ -401,21 +424,33 @@ export function ShopCatalogEditorPage() {
   );
 
   return (
-    <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
+    <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
-        <MobilePageHeader title={title} subtitle={description} backTo={SHOP_CATALOGS_PATH} />
+        <MobilePageHeader
+          title={title}
+          subtitle={description}
+          subtitleLeading={catalog && <ShopCatalogBadges catalog={catalog} />}
+          backTo={SHOP_CATALOGS_PATH}
+          actions={actions}
+        />
       ) : (
         <PageHeader
           title={title}
+          titleAccessory={catalog && <ShopCatalogBadges catalog={catalog} />}
           description={description}
           backTo={SHOP_CATALOGS_PATH}
           backLabel={t("views.catalogs")}
-          maxWidthClassName="max-w-4xl"
+          actions={actions}
+          spansFullWidth
         />
       )}
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">
-        {content}
-      </div>
+      <div className="flex w-full flex-1 flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">{content}</div>
+      <ShopCatalogLinkDialog
+        catalog={isLinkOpen ? catalog : null}
+        onOpenChange={setIsLinkOpen}
+        isResetting={resetLink.isPending}
+        onResetLink={(target) => resetLink.mutate(target.guid)}
+      />
     </div>
   );
 }

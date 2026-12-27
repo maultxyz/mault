@@ -46,7 +46,7 @@ export function HomeCollectionRail({ collections }: HomeCollectionRailProps) {
             <li key={collection.guid} className="w-44 shrink-0 snap-start">
               <Link
                 to={collectionViewPath(collection.guid)}
-                className="flex flex-col gap-3 rounded-card bg-card p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex flex-col gap-3 rounded-card border bg-card p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span aria-hidden className="flex h-14 items-center">
                   {previews.length === 0 ? (

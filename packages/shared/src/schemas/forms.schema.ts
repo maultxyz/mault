@@ -52,7 +52,9 @@ import {
   WEBHOOK_URL_MAX_LENGTH,
 } from "../constants/webhooks.constant";
 import { isConditionMultiplier } from "../card-condition";
+import { EMPLOYEE_TITLE_NAME_MAX_LENGTH } from "../constants/business.constant";
 import { formValidationMessage } from "../form-validation";
+import { businessPermissionsSchema } from "./business-forms.schema";
 import { PI_HOST_NAME_MAX_LENGTH, PI_SETUP_WIFI_COUNTRY_PATTERN } from "../constants/pi-link.constant";
 import { wifiPasswordSchema, wifiSsidSchema } from "../sorter-wifi";
 import { isPiPairingCode, normalizePiPairingCode } from "../pi-link";
@@ -177,6 +179,12 @@ export const raspberryPiRunFormSchema = z.object({
 
 export const piHostNameFormSchema = z.object({
   name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
+});
+
+export const employeeTitleFormSchema = z.object({
+  name: nameSchema(EMPLOYEE_TITLE_NAME_MAX_LENGTH),
+  permissions: businessPermissionsSchema,
+  memberUserIds: z.array(z.string().min(1)),
 });
 
 export const piHostSetupFormSchema = z
@@ -576,6 +584,7 @@ export const presetDetailsFormSchema = presetDescriptionFormSchema.extend({
 export type PresetDetailsFormValues = z.infer<typeof presetDetailsFormSchema>;
 export type PiHostClaimFormInput = z.input<typeof piHostClaimFormSchema>;
 export type PiHostClaimFormValues = z.output<typeof piHostClaimFormSchema>;
+export type EmployeeTitleFormValues = z.infer<typeof employeeTitleFormSchema>;
 export type PiHostNameFormValues = z.infer<typeof piHostNameFormSchema>;
 export type RaspberryPiRunFormValues = z.infer<typeof raspberryPiRunFormSchema>;
 export type PiHostSetupFormInput = z.input<typeof piHostSetupFormSchema>;

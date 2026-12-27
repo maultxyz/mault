@@ -51,7 +51,7 @@ export default function PricingRulePage() {
       </SkeletonStatus>,
     );
   }
-  if (!access || access.isLocked || !access.canManageSettings) {
+  if (!access || access.isLocked || !access.canManagePricing) {
     return fallbackBody(<Callout variant="info">{t("settings.managersOnly")}</Callout>);
   }
   if (!isNew && !rule) {

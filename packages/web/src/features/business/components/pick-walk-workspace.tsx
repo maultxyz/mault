@@ -2,6 +2,8 @@ import { Callout } from "@/components/callout";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { DynamicPopover } from "@/components/ui/responsive-popover";
+import { HotkeyHint } from "@/components/hotkey-hint";
 import { ScanCardsPanel } from "@/features/storage/components/scan-cards-panel";
 import { updateOrder } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
@@ -32,10 +34,12 @@ import {
   type PickWalkStop,
 } from "@magic-vault/shared";
 import {
+  IconArrowsMaximize,
   IconArrowsSplit2,
   IconCamera,
   IconCameraOff,
-  IconLayoutNavbarExpand,
+  IconInfoCircle,
+  IconLayoutNavbarCollapse,
   IconListDetails,
   IconPackageExport,
 } from "@tabler/icons-react";
@@ -54,7 +58,7 @@ export function PickWalkWorkspace({
   headingLevel,
   isProgressSticky = true,
   linesView,
-  showsCompleteBelowCards = true,
+  showsAllPickedNote = true,
 }: PickWalkWorkspaceProps) {
   const { t } = useTranslation("business");
   const run = useBusinessAction();
@@ -133,6 +137,19 @@ export function PickWalkWorkspace({
   const canScanToPick = isMobile && canPick && nextEntry != null;
   const showsScanner = canScanToPick && isScanning;
 
+  const iconViews: { key: PickWalkWorkspaceView; label: string; icon: ReactNode }[] =
+    isMobile || (nextEntry == null && view === "pick")
+      ? []
+      : [
+          { key: "focus", label: t("orders.pickWalk.expand"), icon: <IconArrowsMaximize /> },
+          {
+            key: "list",
+            label: t("orders.pickWalk.collapse"),
+            icon: <IconLayoutNavbarCollapse />,
+          },
+        ];
+  const showsWalkKeys = !isMobile && canPick && (view === "pick" || view === "list");
+
   const viewHintKey =
     view === "sort" && canPick && !isMobile ? "sortWithSorter" : view;
 
@@ -148,43 +165,89 @@ export function PickWalkWorkspace({
       <div
         className={cn(
           isProgressSticky &&
-            "sticky top-0 z-10 -mx-4 border-b bg-background/80 px-4 py-2 backdrop-blur-2xl md:-mx-3 md:px-3",
+            "max-md:sticky max-md:top-0 max-md:z-10 max-md:-mx-4 max-md:border-b max-md:bg-background/80 max-md:px-4 max-md:py-2 max-md:backdrop-blur-2xl",
         )}
       >
         <div
-          className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
           data-tour="pick-views"
         >
-          <div className="min-w-0">
-            <p className="text-sm font-medium tabular-nums" role="status" aria-live="polite">
+          <div className="flex min-w-min flex-1 items-center gap-3 md:max-w-sm">
+            <p className="shrink-0 text-sm font-medium whitespace-nowrap tabular-nums" role="status" aria-live="polite">
               {t("orders.pickWalk.progress", { picked: pickedCount, total: entries.length })}
             </p>
-            <Progress decorative size="sm" className="mt-1" value={pickedCount} max={entries.length} />
+            <Progress decorative size="sm" className="min-w-10 flex-1" value={pickedCount} max={entries.length} />
           </div>
-          {toggleViews.length > 0 && (
-            <div
-              role="group"
-              aria-label={t("orders.batch.viewLabel")}
-              className="flex shrink-0 flex-wrap gap-1.5 md:ms-auto"
-            >
-              {toggleViews.map((item) => (
+          <div
+            role="group"
+            aria-label={t("orders.batch.viewLabel")}
+            className="flex shrink-0 flex-wrap items-center gap-1.5"
+          >
+            <DynamicPopover
+              align="end"
+              contentClassName="flex w-80 flex-col gap-2 max-md:w-auto"
+              trigger={
                 <Button
-                  key={item.key}
-                  variant={view === item.key ? "selected" : "outline"}
-                  aria-pressed={view === item.key}
-                  onClick={() => setView(view === item.key ? "pick" : item.key)}
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("orders.pickWalk.aboutView")}
+                  title={t("orders.pickWalk.aboutView")}
                 >
-                  {item.icon}
-                  {item.label}
+                  <IconInfoCircle />
                 </Button>
-              ))}
-            </div>
-          )}
+              }
+            >
+              <p className="text-control">{t(`orders.batch.viewHints.${viewHintKey}`)}</p>
+              {showsWalkKeys && (
+                <dl className="flex flex-col gap-1 text-xs text-foreground/70">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt>{t("orders.walkKeys.move")}</dt>
+                    <dd>
+                      <HotkeyHint id="pickNext" />
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt>{t("orders.walkKeys.pick")}</dt>
+                    <dd>
+                      <HotkeyHint id="pickToggle" />
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt>{t("orders.walkKeys.missing")}</dt>
+                    <dd>
+                      <HotkeyHint id="pickMissing" />
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </DynamicPopover>
+            {iconViews.map((item) => (
+              <Button
+                key={item.key}
+                variant={view === item.key ? "selected" : "ghost"}
+                size="icon"
+                aria-pressed={view === item.key}
+                aria-label={item.label}
+                title={item.label}
+                onClick={() => setView(view === item.key ? "pick" : item.key)}
+              >
+                {item.icon}
+              </Button>
+            ))}
+            {toggleViews.map((item) => (
+              <Button
+                key={item.key}
+                variant={view === item.key ? "selected" : "outline"}
+                aria-pressed={view === item.key}
+                onClick={() => setView(view === item.key ? "pick" : item.key)}
+              >
+                {item.icon}
+                {item.label}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
-      <p className="text-xs text-foreground/70">
-        {t(`orders.batch.viewHints.${viewHintKey}`)}
-      </p>
 
       {view === "lines" && linesView ? (
         linesView.content
@@ -225,29 +288,9 @@ export function PickWalkWorkspace({
           {view === "pick" && showsScanner && (
             <ScanCardsPanel source={scanSource} mode="orderPick" />
           )}
-          {view === "pick" && nextEntry ? (
-            <PickWalkNextUp
-              entry={nextEntry}
-              showOrderName={showOrderName}
-              canPick={canPick}
-              isReleasing={isReleasing}
-              onPicked={() => onPickedChange([nextEntry.scanId], true)}
-              onMissing={() => setMissingEntry(nextEntry)}
-              onExpand={isMobile ? undefined : () => setView("focus")}
-              onCollapse={isMobile ? undefined : () => setView("list")}
-            />
-          ) : view === "pick" ? (
+          {view === "pick" && !nextEntry && showsAllPickedNote && (
             <Callout variant="success">{t("orders.pickWalk.allPicked")}</Callout>
-          ) : nextEntry ? (
-            <Button
-              variant="outline"
-              className="self-start"
-              onClick={() => setView("pick")}
-            >
-              <IconLayoutNavbarExpand />
-              {t("orders.pickWalk.showGuide")}
-            </Button>
-          ) : null}
+          )}
           <PickWalkStopList
             entries={entries}
             pickedScanIds={pickedScanIds}
@@ -260,8 +303,23 @@ export function PickWalkWorkspace({
             }
             onSorterPick={setSorterPickStop}
             onOpenBox={isMobile ? undefined : openBox}
+            nextUpScanId={nextEntry?.scanId}
+            renderNextUp={
+              view === "pick" && nextEntry
+                ? (isCurrent) => (
+                    <PickWalkNextUp
+                      entry={nextEntry}
+                      showOrderName={showOrderName}
+                      canPick={canPick}
+                      isReleasing={isReleasing}
+                      isCurrent={isCurrent}
+                      onPicked={() => onPickedChange([nextEntry.scanId], true)}
+                      onMissing={() => setMissingEntry(nextEntry)}
+                    />
+                  )
+                : undefined
+            }
           />
-          {showsCompleteBelowCards && !isMobile && completeButton}
         </>
       )}
 
@@ -270,7 +328,7 @@ export function PickWalkWorkspace({
           {canScanToPick && (
             <Button
               size="lg"
-              variant={completeButton ? "outline" : "default"}
+              variant="outline"
               aria-pressed={isScanning}
               onClick={() => {
                 setView("pick");

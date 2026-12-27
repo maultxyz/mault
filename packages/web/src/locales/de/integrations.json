@@ -12,7 +12,7 @@
   },
   "channelSettings": {
     "heading": "Kanäle",
-    "description": "Wohin jeder Scan, jeder Fehler oder jede Warnung und jedes neue Tauschangebot gepostet wird. Nur Inhaber und Admins können das ändern.",
+    "description": "Wohin Scans, Warnungen und Tauschangebote gepostet werden. Nur Inhaber und Admins können das ändern.",
     "scan": "Jeder Scan",
     "error": "Fehler und Warnungen",
     "trade": "Tauschangebote",
@@ -22,13 +22,13 @@
     "scanRole": "Rolle bei Scans pingen",
     "errorRole": "Rolle bei Fehlern pingen",
     "tradeRole": "Rolle bei Tauschangeboten pingen",
-    "roleHint": "Wähle eine Rolle, die bei jedem Beitrag erwähnt wird, auch in Kanälen von Sammlungsüberschreibungen. Der Bot muss die Rolle erwähnen können.",
+    "roleHint": "Wähle eine Rolle, die bei jedem Beitrag erwähnt wird. Der Bot muss sie erwähnen können.",
     "saved": "Kanal gespeichert.",
     "saveFailed": "Der Kanal konnte nicht gespeichert werden."
   },
   "overrides": {
     "heading": "Abweichungen pro Sammlung",
-    "description": "Sende die Scans oder Fehler einer Sammlung in einen anderen Kanal. Sammlungen ohne Abweichung nutzen die Kanäle oben.",
+    "description": "Sende die Scans oder Fehler einer Sammlung in einen anderen Kanal.",
     "add": "Abweichung hinzufügen",
     "empty": "Keine Abweichungen. Jede Sammlung nutzt die Kanäle oben.",
     "collection": "Sammlung",
@@ -56,11 +56,11 @@
   },
   "notifications": {
     "heading": "Benachrichtigungen",
-    "description": "Schalte den Feed für jeden Scan ein oder aus und sende eine Testnachricht, um deine Kanäle zu prüfen."
+    "description": "Schalte den Feed für jeden Scan ein oder aus oder sende eine Testnachricht."
   },
   "rules": {
     "heading": "Benachrichtigungsregeln",
-    "description": "Poste eine Karte in einen Kanal, wenn sie einer Regel entspricht. Jede passende Regel postet, eine Karte kann also in mehreren Kanälen landen, aber jeder Kanal bekommt sie nur einmal.",
+    "description": "Poste eine Karte in einen Kanal, wenn sie einer Regel entspricht. Jede passende Regel postet.",
     "add": "Regel hinzufügen",
     "empty": "Noch keine Benachrichtigungsregeln.",
     "needsGame": "Wähle eine Sammlung mit einem Spiel, um Benachrichtigungsregeln hinzuzufügen.",
@@ -83,7 +83,7 @@
     "channel": "Kanal",
     "channelPlaceholder": "Kanal auswählen",
     "role": "Rolle pingen",
-    "roleHint": "Erwähnt diese Rolle, wenn eine Karte passt. Ausgegraute Rollen kann der Bot nicht pingen: Mach sie in Discord erwähnbar oder gib dem Bot die Berechtigung \"@everyone, @here und alle Rollen erwähnen\".",
+    "roleHint": "Ausgegraute Rollen müssen erwähnbar sein, oder der Bot braucht die Berechtigung \"@everyone, @here und alle Rollen erwähnen\".",
     "enabled": "Aktiviert",
     "conditions": "Bedingungen",
     "cancel": "Abbrechen",
@@ -96,7 +96,7 @@
   },
   "apiKeys": {
     "heading": "API-Schlüssel",
-    "description": "Lass deine eigenen Systeme, etwa einen Onlineshop, die Karten und Lagerorte dieser Organisation lesen. Schlüssel gehören der Organisation, nicht dir, und funktionieren daher weiter, wenn du sie verlässt.",
+    "description": "Lass deine eigenen Systeme die Karten dieser Organisation lesen. Schlüssel funktionieren weiter, wenn du sie verlässt.",
     "docs": "API-Dokumentation",
     "create": "Schlüssel erstellen",
     "empty": "Noch keine API-Schlüssel.",
@@ -115,11 +115,11 @@
     "nameLabel": "Name",
     "namePlaceholder": "Onlineshop-Abgleich",
     "writeLabel": "Schreibzugriff erlauben",
-    "writeDescription": "Schlüssel mit Lesezugriff können Karten, Sammlungen und Lagerorte abrufen. Schlüssel mit Schreibzugriff können Karten außerdem aus ihrer Box nehmen, in eine andere Box verschieben und löschen.",
+    "writeDescription": "Schlüssel mit Schreibzugriff können Karten auch verschieben, aus ihrer Box nehmen und löschen.",
     "writeDescriptionWithCollections": "Schlüssel mit Lesezugriff können Karten, Sammlungen und Lagerorte abrufen. Schlüssel mit Schreibzugriff können außerdem Sammlungen anlegen sowie Karten aus ihrer Box nehmen, in eine andere Box verschieben und löschen.",
     "createFailed": "Der API-Schlüssel konnte nicht erstellt werden.",
     "revealTitle": "API-Schlüssel kopieren",
-    "revealDescription": "Der vollständige Schlüssel wird nur dieses eine Mal angezeigt. Bewahre ihn sicher auf, etwa in den geheimen Einstellungen deines Shops.",
+    "revealDescription": "Der vollständige Schlüssel wird nur dieses eine Mal angezeigt. Bewahre ihn sicher auf.",
     "revealDone": "Ich habe ihn kopiert",
     "copied": "API-Schlüssel kopiert.",
     "copyFailed": "Der API-Schlüssel konnte nicht kopiert werden.",
@@ -133,15 +133,15 @@
   },
   "api": {
     "heading": "API",
-    "subtitle": "Lass deine eigenen Systeme, etwa einen Onlineshop, nachschlagen, in welcher Box jede Karte liegt."
+    "subtitle": "Lass deine eigenen Systeme nachschlagen, in welcher Box jede Karte liegt."
   },
   "webhooks": {
     "heading": "Webhooks",
-    "description": "Mault sendet ein Ereignis an deine URL, wenn Karten gescannt oder in einen Lagerort einsortiert werden. Jeder Webhook hat ein eigenes Signaturgeheimnis, mit dem du prüfen kannst, dass eine Anfrage wirklich von Mault kommt.",
+    "description": "Mault benachrichtigt deine URL, wenn Karten gescannt oder eingelagert werden. Ein Signaturgeheimnis belegt, dass es Mault ist.",
     "add": "Webhook hinzufügen",
     "addTitle": "Webhook hinzufügen",
     "editTitle": "Webhook bearbeiten",
-    "dialogDescription": "Mault sendet eine signierte POST-Anfrage mit JSON-Inhalt an diese URL. Sie muss eine öffentliche https://-Adresse sein.",
+    "dialogDescription": "Mault sendet signierte JSON-POST-Anfragen hierher. Nutze eine öffentliche https://-Adresse.",
     "save": "Speichern",
     "saved": "Webhook gespeichert.",
     "saveFailed": "Der Webhook konnte nicht gespeichert werden.",
@@ -181,7 +181,7 @@
     "deleteConfirmTitle": "Diesen Webhook löschen?",
     "deleteConfirmDescription": "Mault sendet sofort keine Ereignisse mehr an diese URL. Das lässt sich nicht rückgängig machen.",
     "secretTitle": "Signaturgeheimnis kopieren",
-    "secretDescription": "Prüfe damit den X-Mault-Signature-Header jeder Anfrage. Es wird nur dieses eine Mal angezeigt.",
+    "secretDescription": "Prüfe damit den X-Mault-Signature-Header. Es wird nur dieses eine Mal angezeigt.",
     "copySecret": "Geheimnis kopieren",
     "secretCopied": "Signaturgeheimnis kopiert.",
     "copyFailed": "Das Geheimnis konnte nicht kopiert werden.",
@@ -191,7 +191,7 @@
   "statsSync": {
     "key": {
       "heading": "Statistik-Sync für Selbsthoster",
-      "description": "Du betreibst Mault auf deinem eigenen Server? Erstelle hier einen Schlüssel und gib ihn auf deinem Server unter Einstellungen > Integrationen ein. Dein Server schickt dann einmal täglich seine Scan-Summen hierher, beginnend mit jedem Tag, an dem du schon gescannt hast. Es werden nur tägliche Scan-Zahlen gesendet, nie Karten, Fotos oder Sammlungen. Synchronisierte Scans erscheinen in der Rangliste als selbst gehostet gekennzeichnet, und Betrachter können sie ausblenden.",
+      "description": "Erstelle einen Schlüssel und gib ihn auf deinem Server ein. Nur tägliche Scan-Zahlen werden gesendet und erscheinen in der Rangliste.",
       "generate": "Schlüssel erstellen",
       "regenerate": "Schlüssel ersetzen",
       "revoke": "Widerrufen",
@@ -207,19 +207,19 @@
       "syncedScans_one": "{{formattedCount}} synchronisierter Scan",
       "syncedScans_other": "{{formattedCount}} synchronisierte Scans",
       "revealTitle": "Statistik-Sync-Schlüssel kopieren",
-      "revealDescription": "Nur jetzt wird der vollständige Schlüssel angezeigt. Füge ihn auf deinem selbst gehosteten Server unter Einstellungen > Integrationen ein.",
+      "revealDescription": "Der vollständige Schlüssel wird nur dieses eine Mal angezeigt. Füge ihn auf deinem Server unter Einstellungen > Integrationen ein.",
       "revealDone": "Ich habe ihn kopiert",
       "copy": "Schlüssel kopieren",
       "copied": "Statistik-Sync-Schlüssel kopiert.",
       "copyFailed": "Der Statistik-Sync-Schlüssel konnte nicht kopiert werden.",
       "regenerateConfirmTitle": "Statistik-Sync-Schlüssel ersetzen?",
-      "regenerateConfirmDescription": "Der aktuelle Schlüssel funktioniert sofort nicht mehr. Dein Server kann erst wieder synchronisieren, wenn du dort den neuen Schlüssel eingibst. Bereits synchronisierte Scans bleiben erhalten.",
+      "regenerateConfirmDescription": "Der aktuelle Schlüssel funktioniert sofort nicht mehr. Dein Server synchronisiert erst wieder, wenn du den neuen eingibst.",
       "revokeConfirmTitle": "Statistik-Sync-Schlüssel widerrufen?",
       "revokeConfirmDescription": "Dein Server hört sofort auf zu synchronisieren. Bereits synchronisierte Scans bleiben in der Rangliste."
     },
     "connection": {
       "heading": "Statistiken mit Mault synchronisieren",
-      "description": "Füge die Scan-Zahlen dieser Organisation den Mault-Ranglisten hinzu. Erstelle eine Organisation auf {{url}}, erzeuge dort unter Einstellungen > Integrationen einen Statistik-Sync-Schlüssel und füge ihn hier ein. Zuerst werden alle bisherigen Scans gesendet, danach einmal täglich die neuen Summen. Es werden nur tägliche Scan-Zahlen gesendet, nie Karten, Fotos oder Sammlungen.",
+      "description": "Nimm an den Mault-Ranglisten teil: Füge einen Statistik-Sync-Schlüssel von {{url}} ein (Einstellungen > Integrationen). Nur tägliche Scan-Zahlen werden gesendet.",
       "keyLabel": "Statistik-Sync-Schlüssel",
       "keyPlaceholder": "mvstats_...",
       "keyDescription": "Von deiner Organisation auf der Mault-Hauptseite erstellt.",
@@ -231,7 +231,7 @@
       "disconnected": "Statistik-Sync getrennt.",
       "disconnectFailed": "Statistik-Sync konnte nicht getrennt werden.",
       "disconnectConfirmTitle": "Synchronisierung beenden?",
-      "disconnectConfirmDescription": "Neue Scans werden nicht mehr gesendet. Bereits synchronisierte Scans bleiben auf der Hauptseite, bis der Schlüssel dort widerrufen wird.",
+      "disconnectConfirmDescription": "Neue Scans werden nicht mehr gesendet. Synchronisierte Scans bleiben auf der Hauptseite, bis der Schlüssel dort widerrufen wird.",
       "loadFailed": "Die Statistik-Sync-Einstellungen konnten nicht geladen werden.",
       "managersOnly": "Nur Inhaber und Admins der Organisation können den Statistik-Sync verwalten.",
       "notConnected": "Diese Organisation synchronisiert ihre Statistiken nicht.",
@@ -248,7 +248,7 @@
   },
   "manapool": {
     "heading": "Mana Pool",
-    "description": "Verknüpfe dein Mana-Pool-Verkäuferkonto, um Magic-Karten mit dem Tag Bereit zum Einstellen hochzuladen und Mana-Pool-Verkäufe in Picks umzuwandeln. Jeder Upload erhöht deinen Mana-Pool-Bestand um diese Exemplare zu ihrem Verkaufspreis in US-Dollar und markiert sie dann als Auf Mana Pool eingestellt, damit sie nie doppelt gesendet werden.",
+    "description": "Verknüpfe dein Verkäuferkonto, um Karten mit dem Tag Bereit zum Einstellen hochzuladen und Verkäufe in Picks umzuwandeln.",
     "connect": "Mana Pool verknüpfen",
     "connectHint": "Mana Pool fragt, ob du Mault zulässt, und bringt dich dann hierher zurück.",
     "connectFailed": "Die Verknüpfung mit Mana Pool konnte nicht gestartet werden.",
@@ -265,7 +265,7 @@
     "actionsTitle": "Mana Pool",
     "disconnect": "Verknüpfung lösen",
     "disconnectConfirmTitle": "Mana-Pool-Verknüpfung lösen?",
-    "disconnectConfirmDescription": "Mault lädt nicht mehr zu diesem Mana-Pool-Konto hoch und gibt seinen Zugriff ab. Karten, die schon auf Mana Pool sind, bleiben dort eingestellt. Um Mault ganz aus deinem Konto zu entfernen, trenne es auch auf Mana Pool unter Apps & API > Connected apps.",
+    "disconnectConfirmDescription": "Mault lädt nicht mehr hoch und gibt seinen Zugriff ab. Karten auf Mana Pool bleiben dort eingestellt.",
     "disconnected": "Mana-Pool-Verknüpfung gelöst.",
     "disconnectFailed": "Die Mana-Pool-Verknüpfung konnte nicht gelöst werden.",
     "cancel": "Abbrechen",
@@ -276,15 +276,17 @@
       "missingScope": "Mana Pool hat Mault nicht erlaubt, deinen Bestand zu ändern, daher wurde nichts verknüpft.",
       "unavailable": "Mana Pool ist nicht erreichbar. Versuche es gleich noch einmal."
     },
-    "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren auf der Seite Picks holt verpasste nach.",
-    "ordersManual": "Mana Pool kann neue Verkäufe nicht an diesen Server senden. Hole sie mit Bestellungen importieren auf der Seite Picks.",
+    "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren unter Bestellungen > Picks holt verpasste nach.",
+    "ordersManual": "Mana Pool kann neue Verkäufe nicht an diesen Server senden. Hole sie mit Bestellungen importieren unter Bestellungen > Picks.",
     "ordersNeedRelink": "Löse die Verknüpfung und verknüpfe Mana Pool erneut, um Verkäufe in Picks umzuwandeln.",
     "lastOrderImported": "Letzte Bestellung importiert {{date}}",
     "noOrdersImported": "Noch keine Bestellungen importiert",
     "importedOrderCount_one": "{{formattedCount}} Bestellung bisher importiert",
     "importedOrderCount_other": "{{formattedCount}} Bestellungen bisher importiert",
-    "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden.",
+    "uploadHint": "Wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen.",
     "linkExpiry": "Mana Pool beendet diese Verknüpfung am {{date}}, wenn Mault sie bis dahin nicht nutzt. Karten hochladen, Bestellungen importieren oder ein neu eingehender Verkauf verlängern sie jeweils um 90 Tage. Danach verknüpfe Mana Pool erneut.",
-    "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen."
+    "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen.",
+    "csvHint": "Oder importiere eine CSV deiner Mana Pool-Bestellungen, um sie ohne Verknüpfung zu picken.",
+    "importCsv": "Bestell-CSV importieren"
   }
 }

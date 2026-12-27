@@ -47,7 +47,7 @@ function MachineRecentCardsStrip({ collectionGuid, fallback }: MachineRecentCard
       style={{ marginHorizontal: -SCREEN_GUTTER }}
     >
       {cards.map((entry) => {
-        const price = pricing.priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType ?? null }, entry.condition);
+        const price = pricing.priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType ?? null, stamp: entry.stamp }, entry.condition);
         const art = cardTileArtSources(entry.card.image);
         return (
           <Pressable
@@ -64,6 +64,8 @@ function MachineRecentCardsStrip({ collectionGuid, fallback }: MachineRecentCard
               padding: SPACING.md,
               borderRadius: SURFACE_RADIUS,
               backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor: colors.border,
               opacity: pressed ? 0.8 : 1,
             })}
           >

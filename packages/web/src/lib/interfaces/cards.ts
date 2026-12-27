@@ -1,3 +1,4 @@
+import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type {
   BinCondition,
   ScanRouteReason,
@@ -504,7 +505,54 @@ export interface StorageDeleteWarningProps {
   className?: string;
 }
 
-export type RunCardExport = (adapter: ExportAdapter, listedOn?: MarketplaceKey | null) => Promise<void>;
+export type RunCardExport = (
+  adapter: ExportAdapter,
+  listedOn?: MarketplaceKey | null,
+  scanIds?: string[],
+) => Promise<void>;
+
+export interface CardExportMenuItemsProps {
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter) => void;
+  onExportPhotos: () => void;
+}
+
+export interface CardExportMenuProps {
+  adapters: ExportAdapter[];
+  cardCount: number;
+  exportName: string;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  isExporting: boolean;
+  label: string;
+  exportingLabel: string;
+  buttonVariant?: "default" | "ghost";
+  buttonClassName?: string;
+  side?: "top" | "bottom";
+  onExportCsv: RunCardExport;
+  onPhotoZipStarted?: () => void;
+  nestedDialogs?: boolean;
+}
+
+export interface ExportByRulesFormProps {
+  scope: RuleFieldScope;
+  cardCount: number;
+  sourceCollectionGuids: string[];
+  loadScanIds: () => Promise<string[]>;
+  adapters: ExportAdapter[];
+  offersPhotoZip: boolean;
+  isPhotoZipLocked: boolean;
+  onExportCsv: (adapter: ExportAdapter, scanIds: string[]) => void;
+  onExportPhotos: (scanIds: string[]) => void;
+  onClose: () => void;
+}
+
+export interface ExportByRulesDialogProps extends Omit<ExportByRulesFormProps, "onClose"> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
 
 export interface ExportListingDialogProps {
   open: boolean;
@@ -517,7 +565,7 @@ export interface ExportListingDialogProps {
 }
 
 export interface ExportListingPrompt {
-  startExport: (adapter: ExportAdapter) => void;
+  startExport: (adapter: ExportAdapter, scanIds?: string[]) => void;
   dialog: ExportListingDialogProps;
 }
 
@@ -568,6 +616,7 @@ export interface ScannedCardItemProps {
   isReviewed?: boolean;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string | null;
   condition?: CardCondition;
   language?: string | null;
   isDownloaded?: boolean;
@@ -699,6 +748,12 @@ export interface ClearCardQueryButtonProps {
   activeFilterCount: number;
   onClear: () => void;
   className?: string;
+}
+
+export interface CollectionExportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  collection: Collection;
 }
 
 export interface SessionSummaryDialogProps {
@@ -993,6 +1048,8 @@ export interface CardResultsHeaderProps extends CardFilterPanelProps, CardSortSe
 }
 
 export interface CardFilterSidebarProps extends CardFilterPanelProps {
+  stickyTop: string;
+  scrollAreaPaddingBottom?: string;
   className?: string;
 }
 
@@ -1105,6 +1162,7 @@ export interface DebouncedSearchParamTextOptions {
 
 export interface CardThumbnailProps {
   image: PlayingCardImage | null | undefined;
+  previewName?: string;
   className?: string;
   loading?: "lazy" | "eager";
 }
@@ -1320,12 +1378,18 @@ export interface QuickAddDialogProps {
   onOpenChange: (open: boolean) => void;
   collectionGuid?: string;
   locationGuid?: string;
+  addsToIntakeLot?: boolean;
 }
 
 export interface QuickAddPanelProps {
   initialCollectionGuid?: string;
   initialLocationGuid?: string;
+  addsToIntakeLot?: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
+}
+
+export interface QuickAddCardsOptions {
+  addsToIntakeLot: boolean;
 }
 
 export interface QuickAddRequest {
@@ -1357,6 +1421,7 @@ export interface QuickAddOptionsProps {
   onCollectionChange: (collectionGuid: string) => void;
   locationGuid: string;
   onLocationChange: (locationGuid: string) => void;
+  showsCollections: boolean;
   showsLocations: boolean;
   condition: CardCondition;
   onConditionChange: (condition: CardCondition) => void;

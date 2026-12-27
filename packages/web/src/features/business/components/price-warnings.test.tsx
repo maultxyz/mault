@@ -1,6 +1,6 @@
-import { PriceWarningReport } from "@/features/business/components/price-warning-report";
 import { PriceWarningSettingsFields } from "@/features/business/components/price-warning-settings-fields";
 import { PriceWarningsCallout } from "@/features/business/components/price-warnings-callout";
+import { PricingReviewWarnings } from "@/features/business/components/pricing-review-warnings";
 import type { BusinessSettingsDraftValues, PriceWarning } from "@magic-vault/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -12,9 +12,9 @@ const LATEST_WARNED_AT = "2026-12-22T04:00:00.000Z";
 const SCAN_ID = "11111111-1111-4111-8111-111111111111";
 const apiGet = vi.fn();
 const apiPost = vi.fn();
-const state = { isMobile: false, canManageSettings: true, isFlagOn: true };
+const state = { isMobile: false, canManagePricing: true, isFlagOn: true };
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   apiGet: (path: string) => apiGet(path),
@@ -28,7 +28,7 @@ vi.mock("@/features/companies/api/use-organization", () => ({
 vi.mock("@/features/business/api/use-business", () => ({
   useBusinessAccess: () => ({
     orgId: "org-1",
-    access: { canViewActivity: true, canManageSettings: state.canManageSettings },
+    access: { canViewPriceReviews: true, canManagePricing: state.canManagePricing },
   }),
 }));
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => state.isMobile }));
@@ -77,7 +77,7 @@ function SettingsForm() {
 
 describe("price warnings", () => {
   beforeEach(() => {
-    Object.assign(state, { isMobile: false, canManageSettings: true, isFlagOn: true });
+    Object.assign(state, { isMobile: false, canManagePricing: true, isFlagOn: true });
     apiGet.mockReset().mockImplementation((path: string) =>
       Promise.resolve({
         success: true,
@@ -91,7 +91,7 @@ describe("price warnings", () => {
 
   it.each([false, true])("lists the cards and marks one reviewed (mobile: %s)", async (isMobile) => {
     state.isMobile = isMobile;
-    renderWithClient(<PriceWarningReport onShowAllChanges={null} />);
+    renderWithClient(<PricingReviewWarnings />);
     expect(await screen.findByText("Lightning Bolt")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "priceWarnings.markCardReviewed" }));
     await waitFor(() =>
@@ -100,7 +100,7 @@ describe("price warnings", () => {
   });
 
   it("marks everything up to the newest shown warning reviewed", async () => {
-    renderWithClient(<PriceWarningReport onShowAllChanges={null} />);
+    renderWithClient(<PricingReviewWarnings />);
     fireEvent.click(await screen.findByRole("button", { name: "priceWarnings.markAllReviewed" }));
     await waitFor(() =>
       expect(apiPost).toHaveBeenCalledWith("/api/business/price-warnings/reviewed", {
@@ -109,9 +109,9 @@ describe("price warnings", () => {
     );
   });
 
-  it("hides the review buttons from people who can't manage settings", async () => {
-    state.canManageSettings = false;
-    renderWithClient(<PriceWarningReport onShowAllChanges={null} />);
+  it("hides the review buttons from people who can't manage pricing", async () => {
+    state.canManagePricing = false;
+    renderWithClient(<PricingReviewWarnings />);
     expect(await screen.findByText("Lightning Bolt")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /mark/i })).toBeNull();
   });

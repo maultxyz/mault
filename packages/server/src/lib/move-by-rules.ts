@@ -23,7 +23,7 @@ import type {
   BulkJobPlanSettings,
   MoveByRulesJobPlan,
 } from "./interfaces/bulk-jobs";
-import type { CardToMoveByRules, MoveByRulesTargets } from "./interfaces/move-by-rules";
+import type { CardForRules, CardToMoveByRules, MoveByRulesTargets } from "./interfaces/move-by-rules";
 import { hydrateSavedCards, withCollectionLanguage } from "./saved-cards";
 import { emitCollectionCardsChanged, emitToOrg } from "./session-stream";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
@@ -72,7 +72,7 @@ export async function findMoveByRulesTargets(
   };
 }
 
-async function loadRuleFields(tx: Transaction, gameId: number): Promise<FieldMeta[]> {
+export async function loadRuleFields(tx: Transaction, gameId: number): Promise<FieldMeta[]> {
   const [game] = await tx
     .select({ key: games.key, fieldDefinitions: games.fieldDefinitions, foilTypes: games.foilTypes })
     .from(games)
@@ -87,12 +87,12 @@ async function loadRuleFields(tx: Transaction, gameId: number): Promise<FieldMet
   );
 }
 
-async function loadCardsByMoveTarget(
+export async function loadCardsForRules(
   tx: Transaction,
   orgId: string,
-  plan: BulkJobPlanSettings<MoveByRulesJobPlan>,
+  gameId: number,
   collectionCardIds: number[],
-): Promise<Map<string, CardToMoveByRules[]>> {
+): Promise<CardForRules[]> {
   const rows = await tx
     .select({
       id: collectionCards.id,
@@ -115,16 +115,28 @@ async function loadCardsByMoveTarget(
       and(
         sql`${collectionCards.id} = ANY(${integerArraySql(collectionCardIds)})`,
         eq(collectionCards.orgId, orgId),
-        eq(collections.gameId, plan.gameId),
+        eq(collections.gameId, gameId),
         eq(collections.isDeleted, false),
       ),
     );
-  const cardsByTarget = new Map<string, CardToMoveByRules[]>();
-  if (rows.length === 0) return cardsByTarget;
-  const fieldDefinitions = await loadRuleFields(tx, plan.gameId);
   const cards = await hydrateSavedCards(rows, { includeRaw: true });
-  rows.forEach((row, index) => {
-    const ruleCard = moveRuleCard(withCollectionLanguage(cards[index], row.lang), row);
+  return rows.map((row, index) => ({
+    row,
+    ruleCard: moveRuleCard(withCollectionLanguage(cards[index], row.lang), row),
+  }));
+}
+
+async function loadCardsByMoveTarget(
+  tx: Transaction,
+  orgId: string,
+  plan: BulkJobPlanSettings<MoveByRulesJobPlan>,
+  collectionCardIds: number[],
+): Promise<Map<string, CardToMoveByRules[]>> {
+  const cardsByTarget = new Map<string, CardToMoveByRules[]>();
+  const cards = await loadCardsForRules(tx, orgId, plan.gameId, collectionCardIds);
+  if (cards.length === 0) return cardsByTarget;
+  const fieldDefinitions = await loadRuleFields(tx, plan.gameId);
+  cards.forEach(({ row, ruleCard }) => {
     const target = moveTargetForCard(ruleCard, plan, fieldDefinitions);
     const targetCards = cardsByTarget.get(target);
     if (targetCards) targetCards.push(row);

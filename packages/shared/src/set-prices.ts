@@ -5,9 +5,9 @@ import type { SetPricesTab } from "./interfaces/set-prices.interface";
 export function setPricesTabsFor(access: BusinessAccess | null, offersRepriceTab: boolean): SetPricesTab[] {
   if (!access || access.isLocked) return [];
   const isAllowedByTab: Record<SetPricesTab, boolean> = {
-    sell: access.canManageSettings,
-    cost: access.canViewCosts,
-    reprice: access.canManageSettings && offersRepriceTab,
+    sell: access.canSetSellPrices,
+    cost: access.canEditCosts,
+    reprice: access.canManagePricing && offersRepriceTab,
   };
   return SET_PRICES_TABS.filter((tab) => isAllowedByTab[tab]);
 }

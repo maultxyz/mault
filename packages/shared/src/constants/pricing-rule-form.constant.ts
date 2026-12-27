@@ -21,6 +21,7 @@ export const PRICING_RULE_FORM_DEFAULT_VALUES: PricingRuleFormValues = {
   isEnabled: true,
   coversAllCards: true,
   gameKey: "",
+  collectionGuids: [],
   setCodes: [],
   rarities: [],
   finish: "any",

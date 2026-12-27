@@ -45,7 +45,7 @@ export function StatsHighlightTileSkeleton() {
   const colors = useTheme();
   return (
     <View style={{ width: "50%", paddingHorizontal: SPACING.xs }}>
-      <View style={{ padding: SPACING.lg, gap: SPACING.md, borderRadius: SURFACE_RADIUS, backgroundColor: colors.card }}>
+      <View style={{ padding: SPACING.lg, gap: SPACING.md, borderRadius: SURFACE_RADIUS, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
         <Skeleton width={ICON_BADGE_SIZE} height={ICON_BADGE_SIZE} radius={RADIUS.full} />
         <View style={{ gap: SPACING.xs }}>
           <Skeleton width="70%" height={FONT_SIZE.sm} />

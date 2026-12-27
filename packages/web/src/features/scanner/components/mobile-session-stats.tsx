@@ -28,8 +28,8 @@ export function MobileSessionStats({ entries, gameKey, collectionName }: MobileS
     () =>
       summarizeScanSessionRecap(
         entries,
-        ({ card, isFoil, foilType, condition }) =>
-          card ? priceOf(card, { isFoil, foilType }, condition) : null,
+        ({ card, isFoil, foilType, stamp, condition }) =>
+          card ? priceOf(card, { isFoil, foilType, stamp }, condition) : null,
         (rarity) => ({ label: rarityLabel(rarity), bg: rarityHexColor(rarity, gameKey) }),
         gameKey,
       ),

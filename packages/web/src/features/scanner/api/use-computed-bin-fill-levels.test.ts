@@ -56,3 +56,13 @@ it("limits a bin to the room left in the storage location it fills", () => {
   expect(claimed).toMatchObject({ binNumber: 1, count: 5, capacity: 5, percent: 100 });
   expect(unclaimed).toMatchObject({ binNumber: 2, count: 5, capacity: null });
 });
+
+it("takes cards in the other bins off the room of a shared storage location", () => {
+  const claimedStorageLocation = { guid: "location", name: "A1", capacity: 50, remainingSlots: 9 };
+  mocks.configs = mocks.configs.map((config) => ({ ...config, claimedStorageLocation }));
+  const { result } = renderHook(() => useComputedBinFillLevels());
+  expect(result.current.levels).toMatchObject([
+    { binNumber: 1, capacity: 4, sharedStorage: { binNumbers: [2], room: 4 } },
+    { binNumber: 2, capacity: 4, sharedStorage: { binNumbers: [1], room: 4 } },
+  ]);
+});

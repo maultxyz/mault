@@ -4,9 +4,8 @@
     "description": "Télécharge l'application de bureau Mault pour Windows et Linux. Le scan continue en arrière-plan, avec un aperçu flottant, des contrôles dans la barre des tâches et des notifications de bureau. Sous Windows, les scanners de documents sont détectés automatiquement."
   },
   "hero": {
-    "eyebrow": "Application de bureau",
     "title": "Continue à trier pendant que tu fais autre chose",
-    "description": "L'application de bureau Mault, c'est l'application web complète dans sa propre fenêtre. Le scan continue quand elle est réduite ou cachée par d'autres applications, et un aperçu flottant garde la trieuse en vue. Sous Windows, branche un scanner de documents et Mault le détecte automatiquement.",
+    "description": "L'application web complète dans sa propre fenêtre. Le scan continue en arrière-plan.",
     "downloadFor": "Télécharger pour {{platform}}",
     "otherPlatforms": "Autres plateformes",
     "choosePlatform": "Choisis ta plateforme",
@@ -14,7 +13,6 @@
     "note": "Gratuite, se connecte avec ton compte Mault existant et installe ses mises à jour toute seule."
   },
   "platforms": {
-    "eyebrow": "Téléchargement",
     "title": "Choisis ta plateforme",
     "description": "Chaque lien mène à la dernière version. Une fois installée, l'application se met à jour toute seule.",
     "download": "Télécharger",
@@ -35,29 +33,28 @@
     }
   },
   "features": {
-    "eyebrow": "Pourquoi l'application",
     "title": "Faite pour les longues sessions de tri",
-    "description": "Un navigateur met en pause les onglets qu'il ne voit pas. L'application de bureau garde la trieuse en marche et te permet de la surveiller depuis n'importe où sur ton écran.",
+    "description": "Les navigateurs mettent en pause les onglets cachés. L'application de bureau garde la trieuse en marche et en vue.",
     "items": [
       {
         "title": "Prise en charge automatique des scanners",
-        "description": "Sous Windows, branche un scanner à défilement ou à plat et Mault le détecte tout seul. Charge une pile de cartes et chacune est scannée, identifiée et enregistrée."
+        "description": "Sous Windows, branche un scanner de documents et Mault le détecte tout seul."
       },
       {
         "title": "Scanne en arrière-plan",
-        "description": "Réduis la fenêtre ou couvre-la avec d'autres applications : la trieuse continue de scanner et de trier les cartes."
+        "description": "Réduis ou couvre la fenêtre : la trieuse continue."
       },
       {
         "title": "Aperçu flottant",
-        "description": "Quand Mault passe en arrière-plan, une petite fenêtre toujours au premier plan affiche la caméra, l'état, le nombre de cartes et le chrono, avec lecture, pause, alimentation auto et tout éjecter."
+        "description": "Une petite fenêtre au premier plan affiche la caméra, l'état et les commandes quand Mault est en arrière-plan."
       },
       {
         "title": "Contrôles dans la barre des tâches",
-        "description": "Sous Windows, survole l'icône de la barre des tâches pour mettre en pause, reprendre, activer l'alimentation auto ou tout éjecter sans ouvrir l'application."
+        "description": "Sous Windows, mets en pause, reprends, active l'alimentation auto ou éjecte tout depuis la barre des tâches."
       },
       {
         "title": "Notifications de bureau",
-        "description": "Les erreurs et avertissements s'affichent comme notifications système pendant que tu travailles dans une autre application."
+        "description": "Les erreurs et avertissements s'affichent pendant que tu travailles dans une autre application."
       },
       {
         "title": "Toujours à jour",
@@ -66,18 +63,21 @@
     ]
   },
   "install": {
-    "eyebrow": "Installation",
     "title": "Installer l'application",
     "description": "Certaines plateformes demandent un clic de plus à la première ouverture.",
     "items": {
       "windows": {
         "title": "Windows",
-        "body": "Lance MAULT-windows.exe. Si Windows SmartScreen indique qu'il a protégé ton PC, choisis Informations complémentaires, puis Exécuter quand même. Mault s'ouvre une fois l'installation terminée et ajoute un raccourci au menu Démarrer."
+        "body": "Lance MAULT-windows.exe. Si SmartScreen s'affiche, choisis Informations complémentaires, puis Exécuter quand même."
       },
       "linux": {
         "title": "Linux",
-        "body": "Rends le fichier exécutable avec chmod +x MAULT-linux.AppImage, puis lance-le. Pour connecter une trieuse en USB, ton utilisateur doit peut-être faire partie du groupe dialout."
+        "body": "Exécute chmod +x MAULT-linux.AppImage, puis lance-le. Une trieuse USB peut nécessiter le groupe dialout."
       }
     }
+  },
+  "closing": {
+    "heading": "Charge une pile et profite de ta journée",
+    "subtitle": "Installe l'application, connecte-toi et laisse la trieuse travailler pendant que tu fais autre chose."
   }
 }

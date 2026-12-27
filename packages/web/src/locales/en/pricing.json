@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "title": "Pricing: Compare Every Plan | Mault",
+    "description": "Compare the Free, Enthusiast and Business plans side by side: scan limits, sorting, storage, buying and selling, reports, API access and more."
+  },
+  "getStarted": "Get started free",
+  "hero": {
+    "title": "Start free. Add more when you need it.",
+    "description": "Every plan uses the same app. See exactly what changes before you choose.",
+    "compare": "Compare every feature"
+  },
+  "plansHeading": "Plans",
+  "comparison": {
+    "heading": "Every difference, side by side",
+    "subtitle": "All limits and features, and which plans include them.",
+    "feature": "Feature",
+    "groupLinks": "Jump to a feature group",
+    "loading": "Loading plan details…",
+    "onlyDifferences": "Only show differences",
+    "shownCount": "Showing {{shown}} of {{total}} features",
+    "cells": {
+      "unlimited": "Unlimited",
+      "included": "Included",
+      "notIncluded": "Not included"
+    },
+    "groups": {
+      "scanning": "Scanning",
+      "sorting": "Sorting",
+      "collection": "Your collection",
+      "storage": "Storage",
+      "sharing": "Trading and sharing",
+      "alerts": "Sounds and alerts",
+      "buying": "Buying cards",
+      "selling": "Selling cards",
+      "marketplaces": "Marketplaces",
+      "reports": "Reports",
+      "team": "Team and integrations"
+    },
+    "rows": {
+      "dailyScans": {
+        "title": "Card scans per day",
+        "description": "How many cards you can scan each day, by sorter, phone or photo."
+      },
+      "connectedSorters": {
+        "title": "Sorters connected at once",
+        "description": "Run several sorters from one browser, each with its own camera and collection."
+      },
+      "games": {
+        "title": "Every supported card game",
+        "description": "Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece and all the others."
+      },
+      "recognition": {
+        "title": "Visual recognition",
+        "description": "Finds the exact printing from the picture, with text reading as a backup."
+      },
+      "phoneScanning": {
+        "title": "Phone scanning",
+        "description": "Scan by hand with the iOS or Android app, no sorter needed."
+      },
+      "desktopApp": {
+        "title": "Desktop app",
+        "description": "Keeps sorting while it's minimized, on Windows and Linux."
+      },
+      "fullResolutionScanPhotos": {
+        "title": "Full-resolution scan photos",
+        "description": "Save each card's photo at your camera's full resolution, ready for listings."
+      },
+      "sortingRules": {
+        "title": "Sorting rules",
+        "description": "Send cards to bins by color, rarity, set, type, price and more."
+      },
+      "alphabetSort": {
+        "title": "A to Z sorting",
+        "description": "Put a pile in alphabetical order over a few passes."
+      },
+      "deckPull": {
+        "title": "Decklist pulls",
+        "description": "Paste a decklist into a bin and pull those cards as you scan."
+      },
+      "controlCards": {
+        "title": "Control cards",
+        "description": "Printed QR cards that change the collection, rules or scan options mid-run."
+      },
+      "sortByGame": {
+        "title": "Sort by game",
+        "description": "Split a mixed pile into one bin per card game."
+      },
+      "repacks": {
+        "title": "Build repacks",
+        "description": "Every bin fills its own pack from the slots you define."
+      },
+      "chaosSort": {
+        "title": "Chaos sort",
+        "description": "Fill bins one after another without rules. Mault remembers where every card went."
+      },
+      "orderSort": {
+        "title": "TCGplayer RI order",
+        "description": "Sort a TCGplayer Direct invoice into your bins in packing slip order."
+      },
+      "collections": {
+        "title": "Collections",
+        "description": "How many separate collections you can keep."
+      },
+      "marketPrices": {
+        "title": "Daily market prices",
+        "description": "TCGplayer, Cardmarket or Card Kingdom prices, adjusted for condition."
+      },
+      "collectionStats": {
+        "title": "Collection stats",
+        "description": "Card counts, total value and charts for each collection."
+      },
+      "reviewQueue": {
+        "title": "Review of uncertain cards",
+        "description": "Mault flags the matches it isn't sure about, so you only check those."
+      },
+      "reviewAutoCheck": {
+        "title": "Review auto-check",
+        "description": "Rescans photos waiting for review with high accuracy and accepts the ones that match."
+      },
+      "bulkMoveRules": {
+        "title": "Move cards by rules",
+        "description": "Move a selection at once, with rules that pick where each card goes."
+      },
+      "importExport": {
+        "title": "Import and export",
+        "description": "Bring cards in from other apps and decklists, and export to common formats."
+      },
+      "exportRules": {
+        "title": "Export by rules",
+        "description": "Export only the cards that match your rules for color, rarity, price and more."
+      },
+      "customCsvExports": {
+        "title": "Custom CSV exports",
+        "description": "Build export templates with your own columns, order and headers."
+      },
+      "scanPhotoZips": {
+        "title": "Scan photos as a ZIP",
+        "description": "Download the photos of all selected cards, front and back, in one ZIP file."
+      },
+      "storageLocations": {
+        "title": "Storage locations",
+        "description": "Record which box every card is in, and its exact position."
+      },
+      "storageFill": {
+        "title": "Fill boxes from bins",
+        "description": "Empty a full bin into a box and keep the order of the stack."
+      },
+      "storagePlanBins": {
+        "title": "Assign boxes to bins",
+        "description": "Choose which storage locations each bin fills."
+      },
+      "storageSearch": {
+        "title": "Search every box",
+        "description": "Find a card across all your locations and see what each box is worth."
+      },
+      "storageLabels": {
+        "title": "Storage labels",
+        "description": "Print QR labels for your boxes."
+      },
+      "storageLinks": {
+        "title": "Shared boxes",
+        "description": "Share a read-only link to a single storage location."
+      },
+      "viewLinks": {
+        "title": "View links",
+        "description": "Let anyone watch a collection live without signing in."
+      },
+      "longShareLinks": {
+        "title": "View links up to 30 days",
+        "description": "Keep view links open for days instead of an hour."
+      },
+      "tradeLinks": {
+        "title": "Trade links and offers",
+        "description": "People pick the cards they want, and you accept or decline their offer."
+      },
+      "tradeCounterOffers": {
+        "title": "Counter offers",
+        "description": "Answer a trade offer with your own terms."
+      },
+      "inPersonTrades": {
+        "title": "In-person trades",
+        "description": "Record a trade at the table and Mault works out the balance."
+      },
+      "lookingForList": {
+        "title": "Looking for list",
+        "description": "Show visitors which cards you want, so they can offer them."
+      },
+      "profilePage": {
+        "title": "Profile page",
+        "description": "A public page at mault.xyz/@handle with the cards you want to show."
+      },
+      "shopSubdomain": {
+        "title": "Your own subdomain",
+        "description": "Your public pages at an address with your name in it."
+      },
+      "customDomain": {
+        "title": "Your own domain",
+        "description": "Connect a domain you own to your public pages."
+      },
+      "customSounds": {
+        "title": "Custom sound clips",
+        "description": "Upload your own clips to play when matching cards are sorted."
+      },
+      "soundRules": {
+        "title": "Sound rules",
+        "description": "Rules that decide which cards play which clip."
+      },
+      "ledRules": {
+        "title": "Light rules",
+        "description": "Rules that flash the sorter's lights for the cards you choose."
+      },
+      "discordPosts": {
+        "title": "Discord scan posts",
+        "description": "Post scanned cards to a channel on your server."
+      },
+      "discordBot": {
+        "title": "Discord bot commands",
+        "description": "Check stats and show off cards with slash commands."
+      },
+      "notificationRules": {
+        "title": "Discord notification rules",
+        "description": "Post only the cards that match, each rule to its own channel."
+      },
+      "pushNotifications": {
+        "title": "Push notifications",
+        "description": "Get trade offers, reservations and sorter alerts on your phone."
+      },
+      "fleetHealth": {
+        "title": "Fleet health",
+        "description": "See every sorter's status, cards sorted and alert history."
+      },
+      "buylistOffers": {
+        "title": "Live buylist offers",
+        "description": "Scan cards you're buying and watch the offer add up from your price tiers."
+      },
+      "storeCredit": {
+        "title": "Cash and store credit",
+        "description": "Offer both, with a bonus for customers who take credit."
+      },
+      "purchaseReceipts": {
+        "title": "Purchase receipts",
+        "description": "Print a receipt with every card and what you paid."
+      },
+      "costTracking": {
+        "title": "Cost tracking",
+        "description": "Keep what you paid for each card, from intakes or set by hand."
+      },
+      "pricingRules": {
+        "title": "Pricing rules",
+        "description": "Set rules to undercut the market, keep a minimum or protect your margin."
+      },
+      "nightlyRepricing": {
+        "title": "Automatic repricing",
+        "description": "Reprice your stock every night after market prices update."
+      },
+      "priceWarnings": {
+        "title": "Price warnings",
+        "description": "Get an alert when a card's price moves past your limit."
+      },
+      "priceApprovals": {
+        "title": "Price change approvals",
+        "description": "Hold large overnight price changes until someone approves them."
+      },
+      "priceLabels": {
+        "title": "Price labels",
+        "description": "Print price stickers for a collection, storage location or intake."
+      },
+      "orderPicks": {
+        "title": "Order picking",
+        "description": "Import online orders and see the box and position of every card to pull."
+      },
+      "packingSlips": {
+        "title": "Packing slips",
+        "description": "Print a slip for each order you pack."
+      },
+      "tradePicks": {
+        "title": "Trades as picks",
+        "description": "Turn an accepted trade into a pick list with box positions."
+      },
+      "reservations": {
+        "title": "Reservations",
+        "description": "Hold cards for customers, with a waiting line for the next one."
+      },
+      "shopCatalogs": {
+        "title": "Shop catalogs",
+        "description": "Show your stock on a tablet or your website, with or without prices."
+      },
+      "kioskCatalogs": {
+        "title": "Kiosk mode",
+        "description": "A catalog for a shared store tablet that keeps no customer details on it."
+      },
+      "catalogTradeOffers": {
+        "title": "Trade offers on catalogs",
+        "description": "Let customers offer cards or cash from your catalog."
+      },
+      "privateInventory": {
+        "title": "Private collections and locations",
+        "description": "Keep chosen cards out of picks, trades, catalogs and marketplaces."
+      },
+      "marketplaceListings": {
+        "title": "Marketplace listing tags",
+        "description": "Mark copies ready to list and see where each one is listed."
+      },
+      "marketplacePriceUpdates": {
+        "title": "Marketplace price updates",
+        "description": "See which listings have an old price, and update them."
+      },
+      "marketplacePricing": {
+        "title": "Prices per marketplace",
+        "description": "Raise or lower your prices by a percentage on each marketplace."
+      },
+      "marketplaceSync": {
+        "title": "Marketplace stock sync",
+        "description": "Take sold or set-aside cards off your other marketplaces, or get a checklist."
+      },
+      "manapoolSync": {
+        "title": "Mana Pool connection",
+        "description": "Upload Magic cards to Mana Pool and turn its sales into picks."
+      },
+      "salesReport": {
+        "title": "Sales history",
+        "description": "Every card you sold, with its price and date."
+      },
+      "profitReports": {
+        "title": "Profit and margins",
+        "description": "See what you made on sales and what your stock would make."
+      },
+      "valueHistory": {
+        "title": "Daily stock value",
+        "description": "Follow what your inventory is worth, day by day."
+      },
+      "salesChannels": {
+        "title": "Sales channel mix",
+        "description": "Compare what you sell on each marketplace and in store."
+      },
+      "spotChecks": {
+        "title": "Spot checks",
+        "description": "Check a random sample to estimate how accurate a batch is."
+      },
+      "staffReport": {
+        "title": "Staff activity",
+        "description": "See scans per person and a log of who did what."
+      },
+      "organizations": {
+        "title": "Organizations you can join",
+        "description": "How many organizations on this plan each member can belong to."
+      },
+      "membersPerOrg": {
+        "title": "Members per organization",
+        "description": "How many people can share one organization."
+      },
+      "memberRoles": {
+        "title": "Member roles",
+        "description": "Owners and admins manage settings, members scan and sort."
+      },
+      "staffPermissions": {
+        "title": "Staff permissions",
+        "description": "Choose whether members can see costs, accept intakes, complete picks and view activity."
+      },
+      "apiKeys": {
+        "title": "API access",
+        "description": "Let your shop or tools find cards and their box positions, or move them."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "description": "Get notified when cards are scanned or stored, or a sorter needs attention."
+      },
+      "marketplaceOverview": {
+        "title": "Marketplaces page",
+        "description": "See what's ready to list, listed or due to come down on every marketplace."
+      },
+      "employeeTitles": {
+        "title": "Employee titles",
+        "description": "Create titles like Manager or Front clerk, each with its own permissions."
+      }
+    }
+  },
+  "closing": {
+    "heading": "Try it with your own cards.",
+    "subtitle": "Start on Free and change plans whenever you like."
+  }
+}

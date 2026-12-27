@@ -1,7 +1,7 @@
 {
   "gamesManager": {
     "heading": "Jeux",
-    "description": "Configure quels jeux de cartes à collectionner peuvent être scannés et comment leurs cartes sont associées aux règles des bacs.",
+    "description": "Choisis quels jeux peuvent être scannés et comment leurs cartes correspondent aux règles des bacs.",
     "loading": "Chargement...",
     "fieldCount_one": "{{count}} champ",
     "fieldCount_other": "{{count}} champs",
@@ -10,7 +10,7 @@
     "deleteTitle": "Supprimer",
     "deleteDialog": {
       "title": "Supprimer le jeu",
-      "description": "Supprimer « {{name}} » ? Les collections utilisant ce jeu conserveront leurs cartes scannées, mais aucune nouvelle carte ne pourra y être associée."
+      "description": "Supprimer « {{name}} » ? Les collections conservent leurs cartes scannées, mais aucune nouvelle carte ne pourra être associée."
     },
     "toasts": {
       "createError": "Échec de la création du jeu",
@@ -30,8 +30,8 @@
     "import": "Importer depuis un fichier",
     "confirmDialog": {
       "title": "Remplacer les jeux existants ?",
-      "description_one": "Ce fichier remplace les paramètres et les définitions de champs de {{names}}. Les règles de bacs, de sons et de notifications qui utilisent un champ absent du fichier ne correspondront plus.",
-      "description_other": "Ce fichier remplace les paramètres et les définitions de champs de {{count}} jeux : {{names}}. Les règles de bacs, de sons et de notifications qui utilisent un champ absent du fichier ne correspondront plus.",
+      "description_one": "Ceci remplace les paramètres et les champs de {{names}}. Les règles utilisant un champ absent du fichier ne correspondront plus.",
+      "description_other": "Ceci remplace les paramètres et les champs de {{count}} jeux : {{names}}. Les règles utilisant un champ absent du fichier ne correspondront plus.",
       "creates_one": "Il ajoute aussi {{names}}.",
       "creates_other": "Il ajoute aussi {{count}} nouveaux jeux : {{names}}.",
       "confirm_one": "Importer le jeu",
@@ -56,11 +56,11 @@
     },
     "physical": {
       "heading": "Cartes",
-      "description": "Propriétés physiques des cartes, utilisées pour les options foil et pour savoir quand un bac est plein."
+      "description": "Pour les options foil et pour savoir quand un bac est plein."
     },
     "cardBack": {
       "heading": "Dos de carte",
-      "description": "Une photo du dos des cartes de ce jeu, droite et recadrée sur la carte. Les scans qui lui ressemblent sont traités comme des cartes face cachée et sautent la recherche complète, ce qui les envoie bien plus vite dans le bac fourre-tout.",
+      "description": "Une photo droite, recadrée sur la carte. Les cartes face cachée vont alors plus vite dans le bac fourre-tout.",
       "upload": "Importer le dos",
       "replace": "Remplacer",
       "uploading": "Importation...",
@@ -83,7 +83,7 @@
     "apiDocsUrlPlaceholder": "https://scryfall.com/docs/api/cards/id",
     "cardThicknessLabel": "Épaisseur de carte (mm)",
     "cardThicknessPlaceholder": "ex. 0.3",
-    "cardThicknessDescription": "Utilisée avec la hauteur calibrée de chaque bac (définie dans Réglage du trieur) pour déterminer automatiquement quand un bac est plein.",
+    "cardThicknessDescription": "Utilisée avec la hauteur calibrée de chaque bac pour savoir quand il est plein.",
     "validation": {
       "required": "Obligatoire",
       "keyFormat": "Lettres minuscules, chiffres et tirets uniquement",
@@ -95,7 +95,7 @@
   },
   "fieldMapping": {
     "heading": "Association des champs",
-    "description": "Recherche une vraie carte et clique sur une valeur ci-dessous pour l'ajouter comme champ.",
+    "description": "Recherche une vraie carte, puis clique sur une valeur pour l'ajouter comme champ.",
     "queryPlaceholder": "Rechercher une carte (ex. Pikachu)",
     "search": "Rechercher",
     "loading": "Recherche…",
@@ -134,7 +134,7 @@
   },
   "gameCoverage": {
     "heading": "Couverture des cartes",
-    "description": "Quels jeux de cartes à collectionner sont pris en charge et combien de cartes se trouvent dans la base de données pour chacun.",
+    "description": "Les jeux pris en charge et le nombre de cartes de chacun dans la base de données.",
     "cardCount_one": "{{count}} carte",
     "cardCount_other": "{{count}} cartes",
     "lastUpdated": "Mis à jour le {{date}}"

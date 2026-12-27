@@ -65,7 +65,7 @@
     "viewOptions": "Ansicht",
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
-    "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
+    "catalogCardRemovedDescription": "{{name}} wurde wegen fehlerhafter Daten entfernt. Suche die richtige Druckversion, damit der Preis aktuell bleibt.",
     "catalogCardRemovedAction": "Richtige Karte suchen",
     "pricePaidSaveFailed": "Der Einkaufspreis konnte nicht gespeichert werden.",
     "markCorrect": "Als korrekt markieren",
@@ -82,7 +82,7 @@
     "matchedCard": "Übereinstimmende Karte",
     "enlargeImage": "Zum Vergrößern klicken",
     "similarMatches": "Karten, die dein Scan sein könnte",
-    "similarMatchesHint": "Dein Scan sah aus wie mehr als eine Karte. Die mit Aktueller Treffer markierte Karte wurde gespeichert. Falls sie falsch ist, wähle hier die richtige Karte.",
+    "similarMatchesHint": "Die mit Aktueller Treffer markierte Karte wurde gespeichert. Falls sie falsch ist, wähle die richtige.",
     "currentMatch": "Aktueller Treffer",
     "largerMatchCards": "Größere Karten",
     "searchForCorrectVersion": "Deine gescannte Karte - suche unten nach der richtigen Version",
@@ -181,15 +181,15 @@
     "exportSelectedFailed": "Die ausgewählten Karten konnten nicht exportiert werden",
     "exportedDeleteTitle_one": "Exportierte Karte löschen?",
     "exportedDeleteTitle_other": "Die {{count}} exportierten Karten löschen?",
-    "exportedDeleteDescription_one": "Dein Export wird heruntergeladen. Du kannst diese Karte jetzt aus der Sammlung löschen oder sie hier behalten. Löschen kann nicht rückgängig gemacht werden.",
-    "exportedDeleteDescription_other": "Dein Export wird heruntergeladen. Du kannst diese {{count}} Karten jetzt aus der Sammlung löschen oder sie hier behalten. Löschen kann nicht rückgängig gemacht werden.",
+    "exportedDeleteDescription_one": "Dein Export wird heruntergeladen. Diese Karte auch aus der Sammlung löschen? Das kann nicht rückgängig gemacht werden.",
+    "exportedDeleteDescription_other": "Dein Export wird heruntergeladen. Diese {{count}} Karten auch aus der Sammlung löschen? Das kann nicht rückgängig gemacht werden.",
     "exportedDeleteConfirm_one": "Karte löschen",
     "exportedDeleteConfirm_other": "{{count}} Karten löschen",
     "exportedKeep": "Karten behalten",
     "deleteCardsTitle_one": "{{count}} Karte löschen?",
     "deleteCardsTitle_other": "{{count}} Karten löschen?",
-    "deleteCardsDescription_one": "Dadurch wird die ausgewählte Karte dauerhaft aus deiner Sammlung entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
-    "deleteCardsDescription_other": "Dadurch werden die ausgewählten Karten dauerhaft aus deiner Sammlung entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteCardsDescription_one": "Entfernt die ausgewählte Karte dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
+    "deleteCardsDescription_other": "Entfernt die ausgewählten Karten dauerhaft aus deiner Sammlung. Das kann nicht rückgängig gemacht werden.",
     "downloadedHidden_one": "1 heruntergeladene Karte wird vom Download-Filter ausgeblendet.",
     "downloadedHidden_other": "{{count}} heruntergeladene Karten werden vom Download-Filter ausgeblendet.",
     "moveToLocation": "Verschieben",
@@ -286,7 +286,7 @@
     "needsCheck": "Prüfen",
     "multipleMatchesTooltip": "Mehrere ähnliche Treffer - zum Überprüfen tippen",
     "multipleMatchesResolvedTooltip": "Mehrere ähnliche Treffer, geprüft",
-    "lowConfidenceTooltip": "Unsicherer Treffer: nur über den Kartennamen erkannt oder der Bildtreffer lag unter der Schwelle für schwache Treffer. Zum Prüfen tippen",
+    "lowConfidenceTooltip": "Unsicherer Treffer. Zum Prüfen tippen",
     "lowConfidenceResolvedTooltip": "Unsicherer Treffer, geprüft",
     "reviewedTooltip": "Geprüft",
     "matchTooltip": "Wie genau das gescannte Bild mit dieser Karte übereinstimmt, basierend auf visueller Ähnlichkeitssuche",
@@ -311,7 +311,7 @@
     "sellPrice": "Verkaufspreis"
   },
   "sessionSummaryDialog": {
-    "title": "Sitzungsübersicht",
+    "title": "Karten exportieren",
     "totalCards": "Karten gesamt",
     "unique": "Einzigartig",
     "totalValue": "Gesamtwert",
@@ -519,12 +519,12 @@
     "acceptAll_other": "Diese {{count}} bestätigen",
     "acceptAllConfirmTitle_one": "{{count}} Karte bestätigen?",
     "acceptAllConfirmTitle_other": "Diese {{count}} Karten bestätigen?",
-    "acceptAllConfirmDescription": "Jede angezeigte Karte wird mit ihrem aktuellen Treffer als geprüft markiert. Auch Karten, die du dir nicht angesehen hast, werden bestätigt. Karten, die hier nicht angezeigt werden, bleiben in der Prüfung.",
+    "acceptAllConfirmDescription": "Markiert alle angezeigten Karten mit ihrem aktuellen Treffer als geprüft, auch nicht angesehene.",
     "acceptEverything_one": "Alle {{count}} bestätigen",
     "acceptEverything_other": "Alle {{count}} bestätigen",
     "acceptEverythingConfirmTitle_one": "{{count}} wartende Karte bestätigen?",
     "acceptEverythingConfirmTitle_other": "Alle {{count}} wartenden Karten bestätigen?",
-    "acceptEverythingConfirmDescription": "Jede Karte, die auf Prüfung wartet, wird mit ihrem aktuellen Treffer als geprüft markiert, auch Karten, die auf dieser Seite nicht geladen sind. Deine Änderungen an den hier angezeigten Karten bleiben erhalten.",
+    "acceptEverythingConfirmDescription": "Markiert alle Karten, die auf Prüfung warten, als geprüft, auch auf dieser Seite nicht geladene.",
     "acceptEverythingFailed": "Nicht alle wartenden Karten konnten geladen werden. Es wurde nichts bestätigt. Versuche es erneut.",
     "accept": "Stimmt",
     "correct": "Korrigieren",
@@ -584,8 +584,8 @@
   "exportedDialog": {
     "title_one": "1 Karte exportiert",
     "title_other": "{{count}} Karten exportiert",
-    "description_one": "Dein Export wird heruntergeladen. Lege die Karte in einen Lagerort, damit du sie später wiederfindest, oder lösche sie aus der Sammlung.",
-    "description_other": "Dein Export wird heruntergeladen. Lege die {{count}} Karten in einen Lagerort, damit du sie später wiederfindest, oder lösche sie aus der Sammlung.",
+    "description_one": "Dein Export wird heruntergeladen. Lege die Karte in einen Lagerort oder lösche sie aus der Sammlung.",
+    "description_other": "Dein Export wird heruntergeladen. Lege die {{count}} Karten in einen Lagerort oder lösche sie aus der Sammlung.",
     "move": "In Lagerort verschieben",
     "delete_one": "Karte löschen",
     "delete_other": "{{count}} Karten löschen"
@@ -609,10 +609,10 @@
   "quickAdd": {
     "button": "Schnell hinzufügen",
     "title": "Karten schnell hinzufügen",
-    "description": "Gib eine Karte ein und drücke Enter, um sie hinzuzufügen. Das Feld wird sofort geleert, damit du die nächste Karte tippen kannst.",
+    "description": "Gib eine Karte ein und drücke Enter, um sie hinzuzufügen.",
     "searchLabel": "Hinzuzufügende Karte",
     "placeholder": "4x Lightning Bolt (m10) 146 *f*",
-    "syntaxHint": "Beginne mit einer Anzahl (4x), ergänze einen Setcode in Klammern (m10) und eine Sammlernummer oder *f* für Foil. Mit Pfeil hoch und runter wählst du einen Druck, Enter fügt ihn hinzu.",
+    "syntaxHint": "4x für Anzahl, (m10) für Set, Sammlernummer, *f* für Foil. Pfeil hoch und runter wählt einen Druck.",
     "collection": "Sammlung",
     "location": "Lagerort",
     "noLocation": "Kein Lagerort",
@@ -636,12 +636,13 @@
     "addedAnnouncement_one": "{{name}} hinzugefügt",
     "addedAnnouncement_other": "{{count}} Exemplare von {{name}} hinzugefügt",
     "failedAnnouncement": "{{name}} konnte nicht hinzugefügt werden",
-    "undoneAnnouncement": "{{name}} wieder entfernt"
+    "undoneAnnouncement": "{{name}} wieder entfernt",
+    "intakeDescription": "Gib eine Karte ein und drücke Enter, um sie diesem Wareneingang hinzuzufügen."
   },
   "externalCardDrop": {
     "overlayTitle": "Ablegen, um Karten hinzuzufügen",
     "overlayDescription": "Karten und Deck-Links von Scryfall, Moxfield oder Archidekt werden zu {{collection}} hinzugefügt.",
-    "hint": "Du kannst auch eine Karte aus Scryfall, Moxfield oder Archidekt auf die Sammlung ziehen, um sie hinzuzufügen. Lege einen Deck-Link ab, um das ganze Deck zu importieren.",
+    "hint": "Oder zieh eine Karte oder einen Deck-Link aus Scryfall, Moxfield oder Archidekt auf die Sammlung.",
     "finding_one": "Karte wird gesucht...",
     "finding_other": "{{count}} Karten werden gesucht...",
     "unrecognized": "Ziehe eine Karte aus Scryfall, Moxfield oder Archidekt hierher, um sie hinzuzufügen.",
@@ -650,7 +651,7 @@
   "importScans": {
     "button": "Scans importieren",
     "title": "Gescannte Bilder importieren",
-    "description": "Füge Karten von einem Dokumentenscanner oder aus gespeicherten Fotos hinzu. Jedes Bild wird erkannt und dieser Sammlung hinzugefügt.",
+    "description": "Erkenne und füge Karten von einem Dokumentenscanner oder aus gespeicherten Fotos hinzu.",
     "tip": "Scanne nur die Vorderseite jeder Karte und speichere die Bilder als JPEG oder PNG. Die Dateien werden nach Namen sortiert importiert, damit die Sammlung die Reihenfolge deines Stapels behält. Bilder ohne Treffer landen zur Prüfung bei den nicht erkannten Scans.",
     "dropZone": "Bilder hier ablegen oder Dateien auswählen",
     "dropZoneHint": "JPEG, PNG oder WebP",
@@ -729,7 +730,7 @@
     },
     "button": "Karten importieren",
     "title": "Karten aus CSV oder Deck-Link importieren",
-    "description": "Lade einen Sammlungsexport von Moxfield, Archidekt, ManaBox, Deckbox, Dragon Shield, TCGplayer oder eine beliebige CSV mit einer Spalte für den Kartennamen hoch.",
+    "description": "Lade einen Export aus einer anderen Sammlungs-App oder eine CSV mit Kartennamen-Spalte hoch.",
     "detectedFormat": "Format: {{format}}.",
     "genericFormat": "allgemeine CSV",
     "skipped_one": "{{count, compact}} Zeile ohne Kartennamen oder Anzahl wurde übersprungen.",
@@ -818,7 +819,7 @@
     "cardLoadFailed": "Diese Karte konnte nicht geladen werden.",
     "referenceImage": "Referenzbild",
     "backToCards": "Zurück zu den Karten",
-    "tradeHint": "Tippe auf + bei einer Karte oder öffne sie, um sie zum Tauschangebot hinzuzufügen",
+    "tradeHint": "Tippe auf + bei einer Karte, um sie zum Tauschangebot hinzuzufügen",
     "catalogModeLabel": "Was möchtest du tun?",
     "catalogModeReserve": "Karten reservieren",
     "catalogModeTrade": "Tauschangebot machen",
@@ -872,7 +873,7 @@
     "quickAdd": "{{name}} zum Tauschangebot hinzufügen",
     "quickRemove": "{{name}} aus dem Tauschangebot entfernen",
     "wantedLimit": "Ein Tauschangebot kann bis zu {{max}} Karten anfragen.",
-    "pageDescription": "Wähle die Karten aus {{source}}, die du möchtest, füge hinzu, was du dafür gibst, und sende das Angebot. Der Besitzer nimmt an oder lehnt ab.",
+    "pageDescription": "Wähle Karten aus {{source}}, füge hinzu, was du dafür gibst, und sende das Angebot.",
     "getTitle_one": "Du bekommst ({{count}})",
     "getTitle_other": "Du bekommst ({{count}})",
     "getDescription": "Karten aus {{source}}",
@@ -894,7 +895,7 @@
     "yourOffers_one": "Deine gesendeten Angebote ({{count}})",
     "yourOffers_other": "Deine gesendeten Angebote ({{count}})",
     "account": {
-      "logInHint": "Melde dich an, um deine gesendeten Angebote im Blick zu behalten. Sie erscheinen in deinem Konto unter Tausch > Gesendet.",
+      "logInHint": "Melde dich an, um gesendete Angebote unter Tausch > Gesendet zu verfolgen.",
       "signedInHint": "Gesendete Angebote erscheinen in deinem Konto unter Tausch > Gesendet.",
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du ein Tauschangebot sendest.",
       "sentLogInPrompt": "Melde dich an, um Updates zu deinem Angebot zu bekommen und es auf jedem Gerät zu sehen."
@@ -903,8 +904,8 @@
     "sendDescription": "Damit {{source}} weiß, wer du bist und wie du erreichbar bist.",
     "nothingInReturn": {
       "title": "Ohne Gegenleistung senden?",
-      "description_one": "Du möchtest {{count}} Karte von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
-      "description_other": "Du möchtest {{count}} Karten von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "description_one": "Du möchtest {{count}} Karte von {{source}}. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "description_other": "Du möchtest {{count}} Karten von {{source}}. Angebote mit Karten oder Bargeld werden eher angenommen.",
       "confirm": "Trotzdem senden",
       "cancel": "Etwas hinzufügen"
     },
@@ -951,7 +952,7 @@
     "sharedPage": {
       "readOnly": "Geteilte Karte · Nur ansehen",
       "invalidTitle": "Dieser Link funktioniert nicht mehr",
-      "invalidDescription": "Er wurde vielleicht widerrufen, oder die Karte wurde entfernt. Bitte die Person, die ihn geteilt hat, um einen neuen Link."
+      "invalidDescription": "Bitte die Person, die ihn geteilt hat, um einen neuen Link."
     }
   },
   "downloadScanImage": {
@@ -962,7 +963,7 @@
     "reserveNote_one": "Der Laden legt sie {{count}} Tag für dich zurück.",
     "reserveNote_other": "Der Laden legt sie {{count}} Tage für dich zurück.",
     "reservedNote_one": "{{count}} Person hat diese Karte reserviert. Du bekommst sie, wenn sie nicht abgeholt wird.",
-    "reservedNote_other": "{{count}} Personen stehen für diese Karte an. Du bekommst sie, wenn sie nicht abgeholt wird.",
+    "reservedNote_other": "{{count}} Personen haben diese Karte reserviert. Du bekommst sie, wenn sie nicht abgeholt wird.",
     "youReserved": "Diese Karte ist für dich reserviert",
     "youAreInLine": "Du bist Nummer {{position}} in der Reihe für diese Karte",
     "held": "Der Laden legt sie für dich zurück.",
@@ -1006,13 +1007,13 @@
     "quickRemove": "{{name}} aus der Reservierung entfernen",
     "cartLimit": "Du kannst bis zu {{max}} Karten gleichzeitig reservieren.",
     "composerTitle": "Karten reservieren",
-    "composerDescription_one": "Reserviere Karten aus {{source}} und hol sie im Laden ab. Der Laden legt jede Karte {{count}} Tag zurück.",
-    "composerDescription_other": "Reserviere Karten aus {{source}} und hol sie im Laden ab. Der Laden legt jede Karte {{count}} Tage zurück.",
+    "composerDescription_one": "Hol Karten aus {{source}} im Laden ab. Jede Karte wird {{count}} Tag zurückgelegt.",
+    "composerDescription_other": "Hol Karten aus {{source}} im Laden ab. Jede Karte wird {{count}} Tage zurückgelegt.",
     "detailsTitle": "Deine Angaben",
     "detailsDescription": "Damit der Laden weiß, für wen die Karten sind.",
     "cardsTitle_one": "Karten zum Reservieren (1)",
     "cardsTitle_other": "Karten zum Reservieren ({{count}})",
-    "cardsDescription": "Hat schon jemand eine Karte reserviert, stellst du dich an und bekommst sie, wenn sie nicht abgeholt wird.",
+    "cardsDescription": "Ist eine Karte schon reserviert, stellst du dich dafür an.",
     "cartEmpty": "Füge Karten aus dem Katalog mit der +-Schaltfläche hinzu.",
     "browseCards": "Karten durchsuchen",
     "addMoreCards": "Weitere Karten hinzufügen",
@@ -1064,7 +1065,7 @@
     "cancelAllFor_one": "Deine Reservierung bei {{name}} stornieren",
     "cancelAllFor_other": "Alle {{count}} offenen Reservierungen bei {{name}} stornieren",
     "account": {
-      "logInHint": "Melde dich an, um deine Reservierungen im Blick zu behalten. Sie erscheinen in deinem Konto unter Tausch > Meine Reservierungen.",
+      "logInHint": "Melde dich an, um deine Reservierungen unter Tausch > Meine Reservierungen zu verfolgen.",
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du Karten reservierst.",
       "signedInHint": "Deine Reservierungen erscheinen in deinem Konto unter Tausch > Meine Reservierungen.",
       "sentLogInPrompt": "Melde dich an, um Updates zu deiner Reservierung zu bekommen und sie auf jedem Gerät zu sehen."
@@ -1188,10 +1189,10 @@
     "manage": {
       "description": "Karten, die du suchst. Andere sehen sie auf deinen Tauschlinks und Shop-Katalogen.",
       "addCards": "Karten hinzufügen",
-      "addDescription": "Suche eine Karte und füge sie hinzu. Mit dem Stern zählt sie zu deinen meistgesuchten Karten.",
+      "addDescription": "Suche eine Karte, um sie hinzuzufügen. Markiere deine meistgesuchten mit dem Stern.",
       "done": "Fertig",
       "mostWantedCount": "{{current}} von {{max}}",
-      "mostWantedDescription": "Bis zu {{max}} Karten, groß oben in der Liste auf deinen Links.",
+      "mostWantedDescription": "Bis zu {{max}} Karten, groß oben auf deinen Links.",
       "mostWantedEmpty": "Noch keine meistgesuchten Karten",
       "mostWantedEmptyHint": "Drücke den Stern neben einer Karte, um sie zuerst zu zeigen.",
       "addMostWanted": "Meistgesuchte Karte hinzufügen",
@@ -1216,7 +1217,7 @@
     "import": {
       "button": "Liste importieren",
       "title": "Wunschliste importieren",
-      "description": "Tippe oder füge eine Kartenliste ein oder lade eine CSV hoch. Mengen werden ignoriert: Jede Karte steht einmal auf der Liste.",
+      "description": "Tippe oder füge eine Kartenliste ein oder lade eine CSV hoch. Mengen werden ignoriert.",
       "ready_one": "{{count, compact}} neue Karte zum Hinzufügen.",
       "ready_other": "{{count, compact}} neue Karten zum Hinzufügen.",
       "alreadyListed_one": "{{count, compact}} Karte steht schon auf deiner Liste.",
@@ -1233,7 +1234,7 @@
         "review": "Prüfen und hinzufügen"
       },
       "intros": {
-        "source": "Wähle das Spiel und lade dann eine Datei hoch oder füge ihren Inhalt ein. Eine einfache Liste wie \"Lightning Bolt\" mit einer Karte pro Zeile geht auch.",
+        "source": "Wähle das Spiel, dann lade eine Datei hoch oder füge eine Liste ein, eine Karte pro Zeile.",
         "columns": "Wähle, welche Spalte welche Angabe enthält. Nur der Kartenname ist nötig.",
         "review": "Prüfe die gefundenen Karten und füge sie dann deiner Liste hinzu."
       },
@@ -1249,8 +1250,8 @@
   },
   "cardPrintings": {
     "title": "Andere Drucke",
-    "description_one": "{{count}} Druck dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für jede Ausführung im Zustand dieses Exemplars.",
-    "description_other": "{{count}} Drucke dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für jede Ausführung im Zustand dieses Exemplars.",
+    "description_one": "{{count}} Druck. Wähle einen aus, um dieses Exemplar zu ändern. Preise gelten für dessen Zustand.",
+    "description_other": "{{count}} Drucke. Wähle einen aus, um dieses Exemplar zu ändern. Preise gelten für dessen Zustand.",
     "columns": {
       "printing": "Druck",
       "price": "Preis"

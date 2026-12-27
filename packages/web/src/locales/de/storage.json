@@ -1,18 +1,18 @@
 {
   "page": {
     "title": "Lager",
-    "subtitle": "Wo deine sortierten Karten liegen, Box für Box, in der Reihenfolge, in der sie hineinkamen.",
+    "subtitle": "Wo deine sortierten Karten liegen, in der Reihenfolge, in der sie hineinkamen.",
     "newLocation": "Neuer Lagerort",
     "emptyTitle": "Noch keine Lagerorte",
     "loadFailed": "Deine Lagerorte konnten nicht geladen werden.",
-    "emptyDescription": "Wenn du ein Fach über die Füllstände im Scanner leerst oder ein volles Fach das Scannen pausiert, wähle oder erstelle einen Lagerort, um festzuhalten, wohin die Karten kamen.",
+    "emptyDescription": "Erstelle beim Leeren eines Fachs einen Lagerort, um festzuhalten, wohin die Karten kamen.",
     "cardCount_one": "{{count, compact}} Karte",
     "cardCount_other": "{{count, compact}} Karten",
     "edit": "Lagerort bearbeiten",
     "delete": "Lagerort löschen",
     "actions": "Aktionen für {{name}}",
     "deleteTitle": "{{name}} löschen?",
-    "deleteDescription": "Die Karten bleiben in deinen Sammlungen, verlieren aber diesen Lagerort und ihre Position darin.",
+    "deleteDescription": "Die Karten bleiben in deinen Sammlungen, verlieren aber Lagerort und Position.",
     "summary_one": "{{count, compact}} Karte · {{value}} gesamt",
     "summary_other": "{{count, compact}} Karten · {{value}} gesamt",
     "goToBinLevels": "Zu den Füllständen",
@@ -38,7 +38,7 @@
   },
   "emptyDialog": {
     "title": "Fach {{bin}} leeren",
-    "description": "Wähle, wohin die Karten dieses Fachs kommen. Jede Karte wird dort in der Reihenfolge gespeichert, in der sie gescannt wurde, damit du sie später findest.",
+    "description": "Wähle, wohin die Karten dieses Fachs kommen. Sie werden in Scan-Reihenfolge gespeichert.",
     "locationLabel": "Lagerort",
     "placeholder": "Lagerort wählen",
     "newLocation": "Neuer Lagerort…",
@@ -47,13 +47,13 @@
     "newLocationPlaceholder": "z. B. Kiste 12",
     "cancel": "Abbrechen",
     "confirm": "Fach leeren",
-    "allFullDescription": "Alle Fächer sind voll, deshalb ist das Scannen pausiert. Nimm die Karten aus Fach {{bin}} und wähle, wohin sie kommen. Jede Karte wird dort in der Reihenfolge erfasst, in der sie gescannt wurde.",
+    "allFullDescription": "Alle Fächer sind voll. Nimm die Karten aus Fach {{bin}} und wähle, wohin sie kommen.",
     "notNow": "Nicht jetzt",
     "stepTitle": "Fach {{bin}} leeren ({{index}} von {{total}})",
     "confirmNext": "Fach leeren, weiter",
     "confirmResume": "Fach leeren und fortsetzen",
-    "packDescription": "Nimm das Pack aus Fach {{bin}}. Packs kommen an keinen Lagerort, daher wird nur der Zähler des Fachs auf null gesetzt.",
-    "lockedDescription": "Damit wird der Füllzähler von Fach {{bin}} auf null gesetzt. Nimm die Karten vorher heraus.",
+    "packDescription": "Nimm das Pack aus Fach {{bin}}. Dabei wird nur der Zähler auf null gesetzt.",
+    "lockedDescription": "Nimm zuerst die Karten heraus. Der Füllzähler von Fach {{bin}} wird auf null gesetzt.",
     "claimedHint": "Vorgeschlagen, weil dieses Fach {{location}} füllt.",
     "claimOverflow": "Dieses Fach enthält {{count}} Karten, aber {{location}} hat nur Platz für {{room}}.",
     "locationFill": "{{used}}/{{capacity}}",
@@ -116,9 +116,9 @@
   "removeDialog": {
     "title": "{{name}} aus {{location}} entfernen?",
     "thisCard": "Diese Karte",
-    "description": "Nutze das, wenn du die Karte aus der Box genommen hast. Ihr Platz in der Box bleibt leer.",
+    "description": "Nutze das, nachdem du die Karte herausgenommen hast. Ihr Platz bleibt leer.",
     "confirm": "Entfernen",
-    "choiceDescription": "Entferne sie nur aus dem Lagerort, wenn du sie woanders hingelegt hast, zum Beispiel in ein Deck. Entferne sie auch aus {{collection}}, wenn sie endgültig weg ist, zum Beispiel weil du sie verkauft hast. Ihr Platz in der Box bleibt in beiden Fällen leer.",
+    "choiceDescription": "Entferne sie aus dem Lagerort, wenn sie woanders liegt, und auch aus {{collection}}, wenn sie weg ist.",
     "removeFromLocation": "Aus Lagerort entfernen",
     "removeFromLocationAndCollection": "Aus Lagerort und Sammlung entfernen"
   },
@@ -156,8 +156,8 @@
   },
   "emptyAllDialog": {
     "title": "Alle Fächer leeren",
-    "description_one": "Markiert alle Fächer als geleert. Wähle, wohin die {{count}} Karte gekommen ist, damit du sie später wiederfindest.",
-    "description_other": "Markiert alle Fächer als geleert. Wähle, wohin die {{count}} Karten gekommen sind, damit du sie später wiederfindest.",
+    "description_one": "Markiert alle Fächer als geleert. Wähle, wohin die {{count}} Karte gekommen ist.",
+    "description_other": "Markiert alle Fächer als geleert. Wähle, wohin die {{count}} Karten gekommen sind.",
     "resetAutoAssign": "Automatisch erkannte Sortierregeln löschen",
     "resetAutoAssignDescription": "Die Fächer lernen ab den nächsten Scans neue Werte.",
     "perBin": "Für jedes Fach einen Lagerort wählen",
@@ -170,10 +170,10 @@
     "title_other": "{{count}} Karten in einen Lagerort verschieben",
     "titleAnyTarget_one": "Karte verschieben",
     "titleAnyTarget_other": "{{count}} Karten verschieben",
-    "description_one": "Die Karte wird ans Ende des gewählten Lagerorts gelegt. War sie woanders gelagert, verlässt sie diesen Ort.",
-    "description_other": "Die Karten werden in der Reihenfolge deiner Auswahl ans Ende des gewählten Lagerorts gelegt. Karten, die woanders gelagert waren, verlassen ihren alten Ort.",
-    "collectionDescription_one": "Die Karte verlässt diese Sammlung und kommt in die gewählte. Sie behält ihren Lagerort und verlässt ihr Fach.",
-    "collectionDescription_other": "Die Karten verlassen diese Sammlung und kommen in die gewählte. Sie behalten ihre Lagerorte und verlassen ihre Fächer.",
+    "description_one": "Die Karte kommt ans Ende des gewählten Lagerorts.",
+    "description_other": "Die Karten kommen in Auswahlreihenfolge ans Ende des gewählten Lagerorts.",
+    "collectionDescription_one": "Die Karte kommt in die gewählte Sammlung. Sie behält ihren Lagerort, verlässt aber ihr Fach.",
+    "collectionDescription_other": "Die Karten kommen in die gewählte Sammlung. Sie behalten ihre Lagerorte, verlassen aber ihre Fächer.",
     "targetLabel": "Verschieben nach",
     "locationsGroup": "Lagerorte",
     "collectionsGroup": "Sammlungen",
@@ -183,7 +183,7 @@
   "moveRules": {
     "useRules": "Regeln verwenden",
     "useRulesDescription": "Verteile Karten je nach ihren Eigenschaften auf verschiedene Orte.",
-    "description": "Jede Karte folgt der ersten Regel, die auf sie zutrifft. Die Beispiele zeigen deine neuesten Karten.",
+    "description": "Jede Karte folgt der ersten passenden Regel. Die Beispiele zeigen neue Karten.",
     "rule": "Regel {{number}}",
     "conditions": "Bedingungen von Regel {{number}}",
     "moveUp": "Regel {{number}} nach oben",
@@ -205,10 +205,24 @@
       "loadFailed": "Deine neuesten Karten konnten nicht geladen werden."
     }
   },
+  "exportRules": {
+    "title": "Karten nach Regeln exportieren",
+    "description_one": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karte ausgewählt.",
+    "description_other": "Eine Karte wird exportiert, wenn sie zu einer dieser Regeln passt. {{count}} Karten ausgewählt.",
+    "export": "Exportieren",
+    "checking": "Karten werden geprüft",
+    "none": "Keine der ausgewählten Karten passt zu diesen Regeln.",
+    "failed": "Die Karten konnten nicht geprüft werden. Versuche es erneut.",
+    "preview": {
+      "landsHere_one": "{{count}} deiner letzten {{total}} Karten würde exportiert",
+      "landsHere_other": "{{count}} deiner letzten {{total}} Karten würden exportiert",
+      "none": "Keine deiner letzten {{total}} Karten würde exportiert."
+    }
+  },
   "pickList": {
     "open": "Pickliste",
     "title": "Pickliste",
-    "description": "Füge eine Deckliste ein, um zu sehen, wo jede Karte gelagert ist, und hake die Karten beim Heraussuchen ab.",
+    "description": "Füge eine Deckliste ein, um jede Karte zu finden, und hake sie beim Heraussuchen ab.",
     "decklistLabel": "Herauszusuchende Karten",
     "decklistPlaceholder": "4 Lightning Bolt\n2 Counterspell",
     "decklistHint": "Eine Karte pro Zeile. Anzahlen, Set-Codes und Abschnittsüberschriften sind erlaubt.",
@@ -266,7 +280,7 @@
     "truncated": "Nur die ersten {{max}} Karten an diesem Lagerort können geprüft werden.",
     "complete": "Alle Karten an diesem Lagerort sind geprüft.",
     "notInLocationTitle": "Gescannt, aber nicht hier gelagert",
-    "notInLocationDescription": "Diese Karten sind nicht an diesem Lagerort erfasst. Lege sie an ihren Platz zurück oder verschiebe sie hierher.",
+    "notInLocationDescription": "Lege diese Karten an ihren Platz zurück oder verschiebe sie hierher.",
     "scan": {
       "button": "Zum Prüfen scannen",
       "stop": "Scannen beenden",
@@ -279,19 +293,19 @@
   "shareLink": {
     "trigger": "Lagerort teilen",
     "title": "Lagerort teilen",
-    "description": "Jeder mit diesem Link oder QR-Code kann die Karten an diesem Lagerort ohne Anmeldung sehen. Ändern kann er nichts.",
+    "description": "Jeder mit dem Link kann diese Karten ohne Anmeldung sehen, aber nicht ändern.",
     "revoked": "Alle geteilten Links für diesen Lagerort funktionieren nicht mehr."
   },
   "sharedPage": {
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
-    "invalidDescription": "Er ist möglicherweise abgelaufen oder wurde widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen Link.",
+    "invalidDescription": "Er ist möglicherweise abgelaufen oder widerrufen. Bitte die Person, die ihn geteilt hat, um einen neuen.",
     "empty": "An diesem Lagerort sind noch keine Karten."
   },
   "labels": {
     "printLabel": "Etikett drucken",
     "page": {
       "title": "Lagerort-Etiketten",
-      "description": "Drucke QR-Etiketten für deine Boxen und Ordner. Scanne eines mit der MAULT-App, um die Karten dieses Lagerorts zu öffnen."
+      "description": "Drucke QR-Etiketten, die die Karten eines Lagerorts in der MAULT-App öffnen."
     },
     "form": {
       "locations_one": "{{count}} Lagerort ausgewählt",
@@ -311,18 +325,18 @@
       "pageDescription": "Etikettenbogen Seite {{page}}: {{names}}"
     },
     "dividers": {
-      "formDescription": "Trenner in Kartenbreite, einer pro Stapel, die höher als deine Karten sind, sodass der Stapel darüber sichtbar ist.",
+      "formDescription": "Trenner in Kartenbreite, einer pro Stapel, höher als deine Karten.",
       "printTip": "Drucke auf Karton im Format Letter mit 100 % Skalierung (tatsächliche Größe) und Rändern auf Keine. Schneide entlang der Eckmarken. Die gestrichelte Linie markiert die Oberkante deiner Karten.",
       "slotRange": "Plätze {{first}} bis {{last}}",
       "emptyTitle": "Keine Stapeltrenner",
-      "emptyDescription": "Gib eigenen Trennertext ein oder wähle einen Lagerort mit Kapazität und Stapelgröße.",
+      "emptyDescription": "Gib eigenen Text ein oder wähle einen Lagerort mit Kapazität und Stapelgröße.",
       "skipped_one": "{{names}} hat keine Kapazität oder Stapelgröße und bekommt daher keine Stapeltrenner.",
       "skipped_other": "{{count}} Lagerorte haben keine Kapazität oder Stapelgröße und bekommen daher keine Stapeltrenner: {{names}}",
       "truncated": "Die ersten {{shown}} von {{total}} Trennern werden angezeigt. Wähle weniger Lagerorte, um den Rest zu drucken.",
       "pageDescription": "Stapeltrenner Seite {{page}}: {{names}}",
       "customLabel": "Eigene Trenner",
       "customPlaceholder": "Häufige\nSeltene\nTauschordner",
-      "customDescription": "Ein Trenner pro Zeile. Jeder wird für jeden ausgewählten Lagerort vor dessen Stapeltrennern gedruckt, oder einzeln, wenn kein Lagerort ausgewählt ist.",
+      "customDescription": "Ein Trenner pro Zeile, einmal für jeden ausgewählten Lagerort gedruckt.",
       "batchTitle": "Stapel {{batch}}",
       "showLocationName": "Lagerortnamen unter der Beschriftung anzeigen"
     }
@@ -347,7 +361,7 @@
     "batchSizeLabel": "Stapelgröße",
     "noLimit": "Kein Limit",
     "noBatches": "Keine Stapel",
-    "description": "Die Kapazität gibt an, wie viele Karten hineinpassen. Mit einer Stapelgröße lauten Plätze Stapel und Karte, etwa 2-17.",
+    "description": "Die Kapazität gibt an, wie viele Karten hineinpassen. Mit Stapeln heißen Plätze etwa 2-17.",
     "fill": "{{used, compact}} von {{capacity, compact}} belegt"
   },
   "bulk": {
@@ -367,7 +381,7 @@
     "delete": "Löschen",
     "sizesTitle_one": "Größe von {{count}} Lagerort festlegen",
     "sizesTitle_other": "Größe von {{count}} Lagerorten festlegen",
-    "sizesDescription": "Hake an, was geändert werden soll. Ein angehaktes leeres Feld entfernt den Wert bei allen ausgewählten Lagerorten.",
+    "sizesDescription": "Hake an, was geändert werden soll. Angehakte leere Felder werden bei allen ausgewählten Lagerorten gelöscht.",
     "changeCapacity": "Kapazität ändern",
     "changeBatchSize": "Stapelgröße ändern",
     "emptyClearsCapacity": "Leer entfernt die Kapazität",
@@ -378,7 +392,7 @@
     "sizesUpdated_other": "{{count}} Lagerorte aktualisiert",
     "addToPlanTitle_one": "{{count}} Lagerort zu einem Lagerplan hinzufügen",
     "addToPlanTitle_other": "{{count}} Lagerorte zu einem Lagerplan hinzufügen",
-    "addToPlanDescription": "Die Lagerorte kommen in Namensreihenfolge ans Ende des Lagerplans der Vorlage. Bereits enthaltene bleiben an ihrer Stelle.",
+    "addToPlanDescription": "Fügt neue Lagerorte nach Namen ans Ende des Lagerplans der Vorlage an.",
     "removeFromPlanTitle_one": "{{count}} Lagerort aus einem Lagerplan entfernen",
     "removeFromPlanTitle_other": "{{count}} Lagerorte aus einem Lagerplan entfernen",
     "removeFromPlanDescription": "Fächer, die einen entfernten Lagerort füllen, wechseln zum nächsten Lagerort im Plan.",
@@ -391,8 +405,8 @@
     "removedFromPlan_other": "{{count}} Lagerorte aus {{preset}} entfernt",
     "deleteTitle_one": "{{count}} Lagerort löschen",
     "deleteTitle_other": "{{count}} Lagerorte löschen",
-    "deleteDescription_one": "Der Lagerort wird gelöscht und seine Karten haben keinen Lagerort mehr. Die Karten bleiben in ihren Sammlungen.",
-    "deleteDescription_other": "Die Lagerorte werden gelöscht und ihre Karten haben keinen Lagerort mehr. Die Karten bleiben in ihren Sammlungen.",
+    "deleteDescription_one": "Der Lagerort wird gelöscht. Seine Karten bleiben ohne Lagerort in ihren Sammlungen.",
+    "deleteDescription_other": "Die Lagerorte werden gelöscht. Ihre Karten bleiben ohne Lagerort in ihren Sammlungen.",
     "deleted_one": "{{count}} Lagerort gelöscht",
     "deleted_other": "{{count}} Lagerorte gelöscht"
   },
@@ -401,14 +415,15 @@
     "none": "In keinem Lagerplan",
     "active": "Aktiv",
     "position": "Position {{position}} von {{total}} im Plan",
-    "filling": "Fach {{bin}} füllt diesen Ort",
     "rowBadge_one": "In {{count}} Plan",
     "rowBadge_other": "In {{count}} Plänen",
     "deleteWarning_one": "{{locations}} ist im Lagerplan von {{presets}}. Beim Löschen wird der Ort aus diesem Plan entfernt.",
-    "deleteWarning_other": "{{locations}} sind im Lagerplan von {{presets}}. Beim Löschen werden sie aus diesen Plänen entfernt."
+    "deleteWarning_other": "{{locations}} sind im Lagerplan von {{presets}}. Beim Löschen werden sie aus diesen Plänen entfernt.",
+    "filling_one": "Fach {{bins}} füllt diesen Ort",
+    "filling_other": "Fächer {{bins}} füllen diesen Ort"
   },
   "privateLocation": {
     "label": "Privater Lagerort",
-    "description": "Hier gelagerte Karten bleiben aus An- & Verkauf heraus. Sie werden nie für Bestellungen gepickt, neu bepreist, auf Marktplätzen gelistet, in Tauschangeboten angeboten oder in Shopkatalogen gezeigt."
+    "description": "Karten hier werden nie gepickt, neu bepreist, gelistet, getauscht oder in Shopkatalogen gezeigt."
   }
 }

@@ -35,7 +35,7 @@ export async function businessQuery(
 ) {
   try {
     const result = await auditedQuery(c, async (tx, audit) =>
-      run(tx, await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole")), audit),
+      run(tx, await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"), c.get("userId")), audit),
     );
     return c.json(result);
   } catch (err) {

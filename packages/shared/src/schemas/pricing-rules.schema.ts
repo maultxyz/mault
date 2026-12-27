@@ -41,6 +41,7 @@ const isOrderedRange = (min: number | null, max: number | null) =>
 export const pricingRuleMatchSchema = z
   .object({
     gameKeys: matchValuesSchema,
+    collectionGuids: z.array(z.uuid()).max(PRICING_RULE_MATCH_VALUES_MAX),
     setCodes: matchValuesSchema,
     rarities: matchValuesSchema,
     finish: z.enum(PRICING_RULE_FINISHES),

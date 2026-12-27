@@ -16,7 +16,7 @@ export function StatusMessagesSwitch({ kind }: StatusMessagesSwitchProps) {
   const { isDiscordLinked } = settings.data;
 
   return (
-    <Field orientation="horizontal" className="rounded-card bg-card p-3 md:p-2.5">
+    <Field orientation="horizontal" className="rounded-card border bg-card p-3 md:p-2.5">
       <FieldContent>
         <FieldLabel htmlFor={switchId}>{t(`statusMessages.${kind}.label`)}</FieldLabel>
         <FieldDescription id={descriptionId}>

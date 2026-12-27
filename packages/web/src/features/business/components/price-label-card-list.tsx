@@ -13,7 +13,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useClientPagination } from "@/hooks/use-client-pagination";
-import { PRICE_LABEL_CARD_LIST_PAGE_SIZE } from "@/lib/constants/price-labels";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import {
+  PRICE_LABEL_CARD_LIST_MOBILE_PAGE_SIZE,
+  PRICE_LABEL_CARD_LIST_PAGE_SIZE,
+} from "@/lib/constants/price-labels";
 import type { PriceLabelCardListProps } from "@/lib/interfaces/price-labels";
 import { useController, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -21,6 +25,7 @@ import { useTranslation } from "react-i18next";
 export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices }: PriceLabelCardListProps) {
   const { t } = useTranslation("business");
   const { t: tCards } = useTranslation("cards");
+  const isMobile = useIsMobile();
   const { field: deselectedField } = useController({
     control: form.control,
     name: "deselectedScanIds",
@@ -30,7 +35,10 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
     name: "customPrices",
   });
   const { errors } = useFormState({ control: form.control, name: "customPrices" });
-  const cardsPagination = useClientPagination(items, PRICE_LABEL_CARD_LIST_PAGE_SIZE);
+  const cardsPagination = useClientPagination(
+    items,
+    isMobile ? PRICE_LABEL_CARD_LIST_MOBILE_PAGE_SIZE : PRICE_LABEL_CARD_LIST_PAGE_SIZE,
+  );
   const deselected = new Set(deselectedField.value);
   const selectedCount = items.filter((item) => !deselected.has(item.card.scanId)).length;
   const allSelected = selectedCount === items.length;
@@ -73,7 +81,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
             <TableHead>{t("priceLabels.cards.card")}</TableHead>
             {showsPrices && (
               <>
-                <TableHead className="text-right">{t("priceLabels.cards.market")}</TableHead>
+                <TableHead className="text-right max-md:hidden">{t("priceLabels.cards.market")}</TableHead>
                 <TableHead className="w-28">{t("priceLabels.cards.customPrice")}</TableHead>
                 <TableHead className="text-right">{t("priceLabels.cards.labelPrice")}</TableHead>
               </>
@@ -95,7 +103,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
                     onCheckedChange={(checked) => toggle(card.scanId, checked === true)}
                   />
                 </TableCell>
-                <TableCell className="min-w-0">
+                <TableCell className="w-full max-w-0">
                   <label htmlFor={checkboxId} className="flex min-w-0 flex-col">
                     <span className="truncate font-medium">{card.name}</span>
                     <span className="truncate text-xs text-foreground/70">
@@ -113,7 +121,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
                 </TableCell>
                 {showsPrices && (
                 <>
-                <TableCell className="text-right">
+                <TableCell className="text-right max-md:hidden">
                   {card.marketPrice === null ? (
                     <span className="text-foreground/70"><MissingPrice /></span>
                   ) : (

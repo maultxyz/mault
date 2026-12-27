@@ -46,6 +46,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS } from "@/lib/constants/card-grid";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { PrivateLockIcon } from "@/components/private-lock-icon";
 
@@ -107,7 +108,10 @@ export function CollectionTile({
         </div>
         <span
           role="presentation"
-          className="pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/95 shadow-sm"
+          className={cn(
+            "pointer-events-auto flex size-6 items-center justify-center rounded-md bg-card/95 shadow-sm",
+            CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+          )}
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();

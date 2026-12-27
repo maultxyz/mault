@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SkeletonStatus } from "@/components/skeleton-status";
@@ -22,9 +23,11 @@ function TestCardOption({ card, onSelect }: PricingTestCardOptionProps) {
         onClick={onSelect}
         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <span className="aspect-[5/7] w-6 shrink-0 overflow-hidden rounded-sm">
-          <CardImage src={card.imageUrl ?? undefined} alt="" />
-        </span>
+        <CardImagePreview image={{ small: card.imageUrl }} name={card.cardName} side="left">
+          <span className="block aspect-[5/7] w-6 overflow-hidden rounded-sm">
+            <CardImage src={card.imageUrl ?? undefined} alt="" />
+          </span>
+        </CardImagePreview>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-medium">{card.cardName}</span>
           <span className="truncate text-xs text-foreground/70">
@@ -75,7 +78,7 @@ export function PricingCardTester({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-4"
     >
       <div className="flex flex-col gap-0.5">
         <h2 id={headingId} className="font-heading text-base font-semibold">

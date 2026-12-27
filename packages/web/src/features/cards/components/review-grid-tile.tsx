@@ -64,9 +64,8 @@ export function ReviewGridTile({
       ref={tileRef}
       aria-busy={isAutoChecking}
       className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-card bg-card p-2 animate-in fade-in-0 motion-reduce:animate-none",
+        "flex min-w-0 flex-col gap-2 rounded-card border bg-card p-2 animate-in fade-in-0 motion-reduce:animate-none",
         REVIEW_GRID_TILE_OFFSCREEN_SKIP_CLASS,
-        isAutoChecking && "ring-2 ring-primary",
       )}
     >
       {isAutoChecking && (

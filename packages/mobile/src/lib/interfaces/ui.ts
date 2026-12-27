@@ -140,6 +140,7 @@ export interface TitleIcon {
 
 export interface ListRowProps {
   title: string;
+  titleNumberOfLines?: number;
   titleIcon?: TitleIcon;
   subtitle?: string;
   icon?: IconName;

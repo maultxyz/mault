@@ -44,10 +44,10 @@ export function CardPricingBlock({
   const costInputId = useId();
   const [sellDialogOpen, setSellDialogOpen] = useState(false);
   const ruleKind = sellRuleKindOf(pricing.sellRule, pricing.currency);
-  const canEditSellPrice = !!access?.canManageSettings && !access.isLocked;
+  const canEditSellPrice = !!access?.canSetSellPrices && !access.isLocked;
   const isInOpenedProductBuy = pricing.isInOpenIntake && !pricing.openBuyUsesOffers;
   const canSeeCost = !!access?.canViewCosts && !isInOpenedProductBuy;
-  const canEditCost = canSeeCost && !access?.isLocked;
+  const canEditCost = canSeeCost && !!access?.canEditCosts && !access.isLocked;
   const costLabel = t(
     pricing.isInOpenIntake ? "cardPricing.intakeOfferLabel" : "cardPricing.costLabel",
     { currency: pricing.currency },

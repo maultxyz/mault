@@ -36,7 +36,7 @@ export function StorageLabelSelection({ form, locations }: StorageLabelSelection
         )}
       </div>
       {printsBatchDividers && (
-        <Field className="rounded-card bg-card p-4 md:p-3">
+        <Field className="rounded-card border bg-card p-4 md:p-3">
           <FieldLabel htmlFor="storage-label-custom-dividers">
             {t("labels.dividers.customLabel")}
           </FieldLabel>
@@ -64,7 +64,7 @@ export function StorageLabelSelection({ form, locations }: StorageLabelSelection
               field.onChange(locations.map((location) => location.guid).filter((guid) => next.has(guid)));
             };
             return (
-              <fieldset className="flex flex-col gap-1 rounded-card bg-card p-2">
+              <fieldset className="flex flex-col gap-1 rounded-card border bg-card p-2">
                 <div className="flex items-center justify-between gap-1.5 pl-2">
                   <legend className="text-sm font-medium tabular-nums">
                     {t("labels.form.locations", { count: selectedGuids.size })}

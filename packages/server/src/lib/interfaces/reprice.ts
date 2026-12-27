@@ -45,6 +45,7 @@ export interface RepriceCardRow extends Record<string, unknown> {
   stamp?: string | null;
   condition: string | null;
   copy_language?: string | null;
+  collection_guid?: string | null;
   sell_markup_percent: number | null;
   sell_price_fixed: number | null;
   sell_price_currency: string | null;

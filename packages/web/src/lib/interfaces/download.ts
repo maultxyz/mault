@@ -7,8 +7,3 @@ export interface DesktopDownload {
   icon: Icon;
   href: string;
 }
-
-export interface DesktopDownloadFeature {
-  title: string;
-  description: string;
-}

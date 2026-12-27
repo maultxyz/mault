@@ -67,7 +67,7 @@ export function PriceChangesSection() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const canViewPriceChanges = !!access.data && !access.data.isLocked && access.data.canViewActivity;
+  const canViewPriceChanges = !!access.data && !access.data.isLocked && access.data.canViewPriceReviews;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const [source, setSource] = useState<CardPriceChangeSource | null>(null);

@@ -55,7 +55,7 @@ export function DiscordIntegration() {
           <IconBrandDiscord size={24} />
         </span>
         <p className="min-w-0 flex-1 truncate text-sm text-foreground/70">
-          {guild ? t("discord.connectedTo", { server: guild.name }) : null}
+          {guild ? t("discord.connectedTo", { server: guild.name }) : "Discord"}
         </p>
         <Badge variant={isLinked ? "secondary" : "outline"}>
           {isLinked ? t("discord.statusLinked") : t("discord.statusNotLinked")}

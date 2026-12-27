@@ -106,7 +106,7 @@ export function WatchDisplay({
           <section aria-labelledby={latestHeadingId} className="flex min-h-0 flex-col gap-3 2xl:gap-5">
             <h2
               id={latestHeadingId}
-              className="text-sm font-semibold tracking-wide text-foreground/70 uppercase 2xl:text-2xl"
+              className="text-sm font-semibold text-foreground/70 2xl:text-2xl"
             >
               {t("watchDisplay.latest")}
             </h2>
@@ -118,7 +118,7 @@ export function WatchDisplay({
           <section aria-labelledby={recentHeadingId} className="flex min-h-0 flex-col gap-3 2xl:gap-5">
             <h2
               id={recentHeadingId}
-              className="text-sm font-semibold tracking-wide text-foreground/70 uppercase 2xl:text-2xl"
+              className="text-sm font-semibold text-foreground/70 2xl:text-2xl"
             >
               {t("watchDisplay.recent")}
             </h2>

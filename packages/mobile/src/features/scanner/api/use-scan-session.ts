@@ -11,6 +11,7 @@ import {
   prepareUnmatchedScanPlan,
   scanCompletionPauseReason,
   applyPickListFound,
+  claimedLocationBesideOtherBins,
   scanBinCapacity,
   binFillPercent,
   type BinFillLevel,
@@ -687,6 +688,18 @@ export function useScanSession({
     [],
   );
 
+  const stackInBin = useCallback((binNumber: number) => {
+    const cardCount = binCountsRef.current.get(binNumber) ?? 0;
+    return {
+      cardCount,
+      storageBatchStarts: binStorageBatchStarts(
+        binStorageBatchStartsRef.current.get(binNumber),
+        cardCount,
+        storageBatchStartBinsRef.current.has(binNumber),
+      ),
+    };
+  }, []);
+
   const binCapacity = useCallback((binNumber: number): number | null => {
     const {
       set: binSet,
@@ -701,14 +714,10 @@ export function useScanSession({
       height,
       activeCollection?.game?.cardThickness,
       binSet,
-      bin,
-      binStorageBatchStarts(
-        binStorageBatchStartsRef.current.get(binNumber),
-        binCountsRef.current.get(binNumber) ?? 0,
-        storageBatchStartBinsRef.current.has(binNumber),
-      ),
+      { ...bin, claimedStorageLocation: claimedLocationBesideOtherBins(bin, binConfigs, stackInBin) },
+      stackInBin(binNumber).storageBatchStarts,
     );
-  }, []);
+  }, [stackInBin]);
 
   const isBinFull = useCallback(
     (binNumber: number) => {
@@ -2108,28 +2117,33 @@ export function useScanSession({
     [],
   );
 
-  const binFillLevels = useMemo(
-    () =>
-      configs
+  const binFillLevels = useMemo(() => {
+    const stackOf = (binNumber: number) => {
+      const cardCount = shownBinCounts.get(binNumber) ?? 0;
+      return {
+        cardCount,
+        storageBatchStarts: binStorageBatchStarts(
+          binStorageBatchStartsRef.current.get(binNumber),
+          cardCount,
+          storageBatchStartBinsRef.current.has(binNumber),
+        ),
+      };
+    };
+    return configs
         .map((bin): BinFillLevel => {
           const count = shownBinCounts.get(bin.binNumber) ?? 0;
           const capacity = scanBinCapacity(
             binHeights?.find((height) => height.binNumber === bin.binNumber)?.height,
             collection?.game?.cardThickness,
             set,
-            bin,
-            binStorageBatchStarts(
-              binStorageBatchStartsRef.current.get(bin.binNumber),
-              count,
-              storageBatchStartBinsRef.current.has(bin.binNumber),
-            ),
+            { ...bin, claimedStorageLocation: claimedLocationBesideOtherBins(bin, configs, stackOf) },
+            stackOf(bin.binNumber).storageBatchStarts,
           );
           return { binNumber: bin.binNumber, count, capacity, percent: binFillPercent(count, capacity) };
         })
         .filter((level) => level.count > 0 || !configs.find((bin) => bin.binNumber === level.binNumber)?.isDisabled)
-        .sort((first, second) => first.binNumber - second.binNumber),
-    [binHeights, collection?.game?.cardThickness, configs, set, shownBinCounts],
-  );
+        .sort((first, second) => first.binNumber - second.binNumber);
+  }, [binHeights, collection?.game?.cardThickness, configs, set, shownBinCounts]);
 
   const scanOnce = useCallback(() => {
     if (runningRef.current || capturesInProgressRef.current > 0) return;

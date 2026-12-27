@@ -1,6 +1,5 @@
 import { SettingsGroup } from "@/components/settings-group";
-import { SettingsJumpList } from "@/components/settings-jump-list";
-import { SettingsSections } from "@/components/settings-section";
+import { SettingsGroups } from "@/components/settings-groups";
 import { PlanPreviewSection } from "@/features/admin/components/plan-preview-section";
 import { PricingModeSection } from "@/features/admin/components/pricing-mode-section";
 import { PlanSettingsManager } from "@/features/admin/components/plan-settings-manager";
@@ -14,13 +13,12 @@ export default function AdminPlansPage() {
   const contentsLabel = t("pageGroups.planContents");
 
   return (
-    <SettingsSections>
-      <SettingsJumpList
-        items={[
-          { id: ADMIN_PLANS_GROUP_IDS.subscriptions, label: subscriptionsLabel },
-          { id: ADMIN_PLANS_GROUP_IDS.contents, label: contentsLabel },
-        ]}
-      />
+    <SettingsGroups
+      items={[
+        { id: ADMIN_PLANS_GROUP_IDS.subscriptions, label: subscriptionsLabel },
+        { id: ADMIN_PLANS_GROUP_IDS.contents, label: contentsLabel },
+      ]}
+    >
       <SettingsGroup id={ADMIN_PLANS_GROUP_IDS.subscriptions} heading={subscriptionsLabel}>
         <SubscriptionSummaryPanel />
         <PricingModeSection />
@@ -29,6 +27,6 @@ export default function AdminPlansPage() {
       <SettingsGroup id={ADMIN_PLANS_GROUP_IDS.contents} heading={contentsLabel}>
         <PlanSettingsManager />
       </SettingsGroup>
-    </SettingsSections>
+    </SettingsGroups>
   );
 }

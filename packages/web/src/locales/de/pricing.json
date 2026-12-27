@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "title": "Preise: Alle Tarife im Vergleich | Mault",
+    "description": "Vergleiche Free, Enthusiast und Business: Scan-Limits, Sortieren, Lager, An- und Verkauf, Berichte, API-Zugriff und mehr."
+  },
+  "getStarted": "Kostenlos starten",
+  "hero": {
+    "title": "Starte kostenlos. Hol dir mehr, wenn du es brauchst.",
+    "description": "Jeder Tarif nutzt dieselbe App. Sieh vor der Wahl genau, was sich unterscheidet.",
+    "compare": "Alle Funktionen vergleichen"
+  },
+  "plansHeading": "Tarife",
+  "comparison": {
+    "heading": "Jeder Unterschied auf einen Blick",
+    "subtitle": "Alle Limits und Funktionen und welche Tarife sie enthalten.",
+    "feature": "Funktion",
+    "groupLinks": "Zu einer Funktionsgruppe springen",
+    "loading": "Tarifdetails werden geladen…",
+    "onlyDifferences": "Nur Unterschiede zeigen",
+    "shownCount": "{{shown}} von {{total}} Funktionen",
+    "cells": {
+      "unlimited": "Unbegrenzt",
+      "included": "Enthalten",
+      "notIncluded": "Nicht enthalten"
+    },
+    "groups": {
+      "scanning": "Scannen",
+      "sorting": "Sortieren",
+      "collection": "Deine Sammlung",
+      "storage": "Lager",
+      "sharing": "Tauschen und Teilen",
+      "alerts": "Sounds und Meldungen",
+      "buying": "Karten ankaufen",
+      "selling": "Karten verkaufen",
+      "marketplaces": "Marktplätze",
+      "reports": "Berichte",
+      "team": "Team und Anbindungen"
+    },
+    "rows": {
+      "dailyScans": {
+        "title": "Kartenscans pro Tag",
+        "description": "Wie viele Karten du täglich scannen kannst, per Sortierer, Handy oder Foto."
+      },
+      "connectedSorters": {
+        "title": "Gleichzeitig verbundene Sortierer",
+        "description": "Steuere mehrere Sortierer aus einem Browser, jeden mit eigener Kamera und Sammlung."
+      },
+      "games": {
+        "title": "Jedes unterstützte Kartenspiel",
+        "description": "Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece und alle anderen."
+      },
+      "recognition": {
+        "title": "Visuelle Erkennung",
+        "description": "Erkennt den genauen Druck am Bild und liest zur Sicherheit den Text."
+      },
+      "phoneScanning": {
+        "title": "Scannen mit dem Handy",
+        "description": "Scanne von Hand mit der iOS- oder Android-App, ganz ohne Sortierer."
+      },
+      "desktopApp": {
+        "title": "Desktop-App",
+        "description": "Sortiert auch minimiert weiter, unter Windows und Linux."
+      },
+      "fullResolutionScanPhotos": {
+        "title": "Scanfotos in voller Auflösung",
+        "description": "Speichere das Foto jeder Karte in der vollen Auflösung deiner Kamera, bereit für Angebote."
+      },
+      "sortingRules": {
+        "title": "Sortierregeln",
+        "description": "Verteile Karten nach Farbe, Seltenheit, Set, Typ, Preis und mehr auf Fächer."
+      },
+      "alphabetSort": {
+        "title": "Sortierung von A bis Z",
+        "description": "Bring einen Stapel in wenigen Durchgängen in alphabetische Reihenfolge."
+      },
+      "deckPull": {
+        "title": "Decklisten ziehen",
+        "description": "Füge eine Deckliste in ein Fach ein und zieh diese Karten beim Scannen raus."
+      },
+      "controlCards": {
+        "title": "Steuerkarten",
+        "description": "Gedruckte QR-Karten, die Sammlung, Regeln oder Scan-Optionen mitten im Lauf umschalten."
+      },
+      "sortByGame": {
+        "title": "Nach Spiel sortieren",
+        "description": "Teile einen gemischten Stapel auf, ein Fach pro Kartenspiel."
+      },
+      "repacks": {
+        "title": "Repacks erstellen",
+        "description": "Jedes Fach füllt sein eigenes Pack aus den Slots, die du festlegst."
+      },
+      "chaosSort": {
+        "title": "Chaos-Sortierung",
+        "description": "Fülle die Fächer ohne Regeln nacheinander. Mault merkt sich, wo jede Karte liegt."
+      },
+      "orderSort": {
+        "title": "TCGplayer-RI-Reihenfolge",
+        "description": "Sortiere eine TCGplayer-Direct-Rechnung in Packzettel-Reihenfolge in deine Fächer."
+      },
+      "collections": {
+        "title": "Sammlungen",
+        "description": "Wie viele getrennte Sammlungen du führen kannst."
+      },
+      "marketPrices": {
+        "title": "Tägliche Marktpreise",
+        "description": "Preise von TCGplayer, Cardmarket oder Card Kingdom, an den Zustand angepasst."
+      },
+      "collectionStats": {
+        "title": "Sammlungsstatistiken",
+        "description": "Kartenanzahl, Gesamtwert und Diagramme für jede Sammlung."
+      },
+      "reviewQueue": {
+        "title": "Prüfung unsicherer Karten",
+        "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
+      },
+      "reviewAutoCheck": {
+        "title": "Automatische Prüfung",
+        "description": "Prüft die Fotos wartender Karten erneut mit hoher Genauigkeit und bestätigt passende Karten."
+      },
+      "bulkMoveRules": {
+        "title": "Karten nach Regeln verschieben",
+        "description": "Verschiebe eine Auswahl auf einmal. Regeln bestimmen, wohin jede Karte kommt."
+      },
+      "importExport": {
+        "title": "Import und Export",
+        "description": "Hol Karten aus anderen Apps und Decklisten und exportiere sie in gängige Formate."
+      },
+      "exportRules": {
+        "title": "Export nach Regeln",
+        "description": "Exportiere nur Karten, die zu deinen Regeln für Farbe, Seltenheit, Preis und mehr passen."
+      },
+      "customCsvExports": {
+        "title": "Eigene CSV-Exporte",
+        "description": "Erstelle Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften."
+      },
+      "scanPhotoZips": {
+        "title": "Scan-Fotos als ZIP",
+        "description": "Lade die Fotos aller ausgewählten Karten, Vorder- und Rückseite, in einer ZIP-Datei herunter."
+      },
+      "storageLocations": {
+        "title": "Lagerorte",
+        "description": "Halte fest, in welcher Box jede Karte liegt und an welcher Stelle genau."
+      },
+      "storageFill": {
+        "title": "Boxen aus Fächern füllen",
+        "description": "Leere ein volles Fach in eine Box, die Reihenfolge im Stapel bleibt gespeichert."
+      },
+      "storagePlanBins": {
+        "title": "Boxen Fächern zuweisen",
+        "description": "Lege fest, welche Lagerorte jedes Fach füllt."
+      },
+      "storageSearch": {
+        "title": "Alle Boxen durchsuchen",
+        "description": "Finde eine Karte in allen Lagerorten und sieh, was jede Box wert ist."
+      },
+      "storageLabels": {
+        "title": "Lageretiketten",
+        "description": "Drucke QR-Etiketten für deine Boxen."
+      },
+      "storageLinks": {
+        "title": "Geteilte Boxen",
+        "description": "Teile einen Link nur zum Ansehen für einen einzelnen Lagerort."
+      },
+      "viewLinks": {
+        "title": "Ansichtslinks",
+        "description": "Lass andere eine Sammlung live ansehen, ohne Anmeldung."
+      },
+      "longShareLinks": {
+        "title": "Ansichtslinks bis 30 Tage",
+        "description": "Lass Ansichtslinks tagelang offen statt nur eine Stunde."
+      },
+      "tradeLinks": {
+        "title": "Tausch-Links und Angebote",
+        "description": "Andere suchen sich Karten aus, und du nimmst ihr Angebot an oder lehnst es ab."
+      },
+      "tradeCounterOffers": {
+        "title": "Gegenangebote",
+        "description": "Antworte auf ein Tauschangebot mit deinen eigenen Bedingungen."
+      },
+      "inPersonTrades": {
+        "title": "Tausch vor Ort",
+        "description": "Erfasse einen Tausch am Tisch, und Mault berechnet die Differenz."
+      },
+      "lookingForList": {
+        "title": "Suchliste",
+        "description": "Zeig Besuchern, welche Karten du suchst, damit sie sie anbieten können."
+      },
+      "profilePage": {
+        "title": "Profilseite",
+        "description": "Eine öffentliche Seite unter mault.xyz/@handle mit den Karten, die du zeigen willst."
+      },
+      "shopSubdomain": {
+        "title": "Eigene Subdomain",
+        "description": "Deine öffentlichen Seiten unter einer Adresse mit deinem Namen."
+      },
+      "customDomain": {
+        "title": "Eigene Domain",
+        "description": "Verbinde deine eigene Domain mit deinen öffentlichen Seiten."
+      },
+      "customSounds": {
+        "title": "Eigene Soundclips",
+        "description": "Lade eigene Clips hoch, die beim Sortieren passender Karten abgespielt werden."
+      },
+      "soundRules": {
+        "title": "Soundregeln",
+        "description": "Regeln, die festlegen, welche Karten welchen Clip abspielen."
+      },
+      "ledRules": {
+        "title": "Lichtregeln",
+        "description": "Regeln, die bei ausgewählten Karten die Lichter des Sortierers blinken lassen."
+      },
+      "discordPosts": {
+        "title": "Discord-Scan-Posts",
+        "description": "Poste gescannte Karten in einen Kanal auf deinem Server."
+      },
+      "discordBot": {
+        "title": "Discord-Bot-Befehle",
+        "description": "Ruf mit Slash-Befehlen Statistiken ab und zeig Karten her."
+      },
+      "notificationRules": {
+        "title": "Discord-Benachrichtigungsregeln",
+        "description": "Poste nur passende Karten, jede Regel in ihren eigenen Kanal."
+      },
+      "pushNotifications": {
+        "title": "Push-Benachrichtigungen",
+        "description": "Erhalte Tauschangebote, Reservierungen und Sortierer-Meldungen auf dem Handy."
+      },
+      "fleetHealth": {
+        "title": "Flottenzustand",
+        "description": "Sieh Status, sortierte Karten und Alarmverlauf jedes Sortierers."
+      },
+      "buylistOffers": {
+        "title": "Live-Ankaufsangebote",
+        "description": "Scanne angekaufte Karten und sieh zu, wie das Angebot aus deinen Preisstufen wächst."
+      },
+      "storeCredit": {
+        "title": "Bargeld und Guthaben",
+        "description": "Biete beides an, mit einem Bonus für Kunden, die Guthaben nehmen."
+      },
+      "purchaseReceipts": {
+        "title": "Ankaufsbelege",
+        "description": "Drucke einen Beleg mit jeder Karte und dem gezahlten Betrag."
+      },
+      "costTracking": {
+        "title": "Einkaufspreise",
+        "description": "Halte fest, was du für jede Karte bezahlt hast, aus Ankäufen oder von Hand."
+      },
+      "pricingRules": {
+        "title": "Preisregeln",
+        "description": "Lege Regeln fest: Markt unterbieten, Mindestpreis halten oder Marge schützen."
+      },
+      "nightlyRepricing": {
+        "title": "Automatische Preisanpassung",
+        "description": "Bepreise deinen Bestand jede Nacht neu, sobald die Marktpreise aktualisiert sind."
+      },
+      "priceWarnings": {
+        "title": "Preiswarnungen",
+        "description": "Werde gewarnt, wenn sich der Preis einer Karte über dein Limit hinaus bewegt."
+      },
+      "priceApprovals": {
+        "title": "Freigabe von Preisänderungen",
+        "description": "Halte große nächtliche Preisänderungen zurück, bis jemand sie freigibt."
+      },
+      "priceLabels": {
+        "title": "Preisetiketten",
+        "description": "Drucke Preisaufkleber für eine Sammlung, einen Lagerort oder einen Wareneingang."
+      },
+      "orderPicks": {
+        "title": "Bestellungen picken",
+        "description": "Importiere Onlinebestellungen und sieh Box und Position jeder Karte, die du ziehst."
+      },
+      "packingSlips": {
+        "title": "Packzettel",
+        "description": "Drucke einen Packzettel für jede Bestellung."
+      },
+      "tradePicks": {
+        "title": "Tausch als Pick",
+        "description": "Mach aus einem angenommenen Tausch eine Pickliste mit Positionen in den Boxen."
+      },
+      "reservations": {
+        "title": "Reservierungen",
+        "description": "Halte Karten für Kunden zurück, mit Warteliste für die nächsten."
+      },
+      "shopCatalogs": {
+        "title": "Shop-Kataloge",
+        "description": "Zeig deinen Bestand auf einem Tablet oder deiner Website, mit oder ohne Preise."
+      },
+      "kioskCatalogs": {
+        "title": "Kiosk-Modus",
+        "description": "Ein Katalog für ein gemeinsames Tablet im Laden, das keine Kundendaten behält."
+      },
+      "catalogTradeOffers": {
+        "title": "Tauschangebote in Katalogen",
+        "description": "Lass Kunden direkt im Katalog Karten oder Geld anbieten."
+      },
+      "privateInventory": {
+        "title": "Private Sammlungen und Lagerorte",
+        "description": "Halte ausgewählte Karten aus Picks, Tausch, Katalogen und Marktplätzen heraus."
+      },
+      "marketplaceListings": {
+        "title": "Marktplatz-Markierungen",
+        "description": "Markiere Exemplare als bereit und sieh, wo jedes angeboten wird."
+      },
+      "marketplacePriceUpdates": {
+        "title": "Preisupdates für Marktplätze",
+        "description": "Sieh, welche Angebote einen alten Preis haben, und aktualisiere sie."
+      },
+      "marketplacePricing": {
+        "title": "Preise pro Marktplatz",
+        "description": "Erhöhe oder senke deine Preise auf jedem Marktplatz um einen Prozentsatz."
+      },
+      "marketplaceSync": {
+        "title": "Bestandsabgleich der Marktplätze",
+        "description": "Nimm verkaufte oder reservierte Karten von anderen Marktplätzen oder erhalte eine Checkliste."
+      },
+      "manapoolSync": {
+        "title": "Mana-Pool-Anbindung",
+        "description": "Lade Magic-Karten zu Mana Pool hoch und mach aus Verkäufen Picks."
+      },
+      "salesReport": {
+        "title": "Verkaufsverlauf",
+        "description": "Jede verkaufte Karte mit Preis und Datum."
+      },
+      "profitReports": {
+        "title": "Gewinn und Margen",
+        "description": "Sieh, was du an Verkäufen verdient hast und was dein Bestand bringen würde."
+      },
+      "valueHistory": {
+        "title": "Täglicher Bestandswert",
+        "description": "Verfolge Tag für Tag, was dein Bestand wert ist."
+      },
+      "salesChannels": {
+        "title": "Verkaufskanäle im Vergleich",
+        "description": "Vergleiche, was du auf jedem Marktplatz und im Laden verkaufst."
+      },
+      "spotChecks": {
+        "title": "Stichproben",
+        "description": "Prüfe eine Zufallsauswahl, um die Genauigkeit eines Stapels zu schätzen."
+      },
+      "staffReport": {
+        "title": "Teamaktivität",
+        "description": "Sieh Scans pro Person und ein Protokoll, wer was gemacht hat."
+      },
+      "organizations": {
+        "title": "Organisationen, denen du beitreten kannst",
+        "description": "Wie vielen Organisationen in diesem Tarif jedes Mitglied angehören kann."
+      },
+      "membersPerOrg": {
+        "title": "Mitglieder pro Organisation",
+        "description": "Wie viele Personen sich eine Organisation teilen können."
+      },
+      "memberRoles": {
+        "title": "Mitgliederrollen",
+        "description": "Inhaber und Admins verwalten die Einstellungen, Mitglieder scannen und sortieren."
+      },
+      "staffPermissions": {
+        "title": "Teamberechtigungen",
+        "description": "Lege fest, ob Mitglieder Kosten sehen, Ankäufe annehmen, Picks abschließen und Aktivitäten ansehen dürfen."
+      },
+      "apiKeys": {
+        "title": "API-Zugriff",
+        "description": "Lass deinen Shop oder deine Tools Karten und ihre Plätze finden oder sie verschieben."
+      },
+      "webhooks": {
+        "title": "Webhooks",
+        "description": "Werde benachrichtigt, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Hilfe braucht."
+      },
+      "marketplaceOverview": {
+        "title": "Marktplatz-Seite",
+        "description": "Sieh, was auf jedem Marktplatz bereit, angeboten oder noch zu entfernen ist."
+      },
+      "employeeTitles": {
+        "title": "Mitarbeiterrollen",
+        "description": "Lege Rollen wie Filialleitung oder Kasse mit eigenen Berechtigungen an."
+      }
+    }
+  },
+  "closing": {
+    "heading": "Probier es mit deinen eigenen Karten.",
+    "subtitle": "Starte mit Free und wechsle den Tarif, wann du willst."
+  }
+}

@@ -9,6 +9,7 @@ import {
   useStoragePlan,
   useStoragePlanDialogs,
 } from "@/features/bins/api/use-storage-plan";
+import { StoragePlanBinSelect } from "@/features/bins/components/storage-plan-bin-select";
 import { StoragePlanBinsStrip } from "@/features/bins/components/storage-plan-bins-strip";
 import { StoragePlanDialogs } from "@/features/bins/components/storage-plan-dialogs";
 import { StoragePlanFill } from "@/features/bins/components/storage-plan-fill";
@@ -25,10 +26,11 @@ export function MobileStoragePlan() {
   const { isModeDirty, isSavingMode, saveMode, discardMode } = useBinConfigs();
   const plan = useStoragePlan();
   const dialogs = useStoragePlanDialogs();
+  const binNumbers = plan.assignableBinNumbers;
 
   return (
     <>
-      <p className="text-sm text-foreground/70">{t("storagePlan.description")}</p>
+      <p className="text-sm text-foreground/70">{t(binNumbers ? "storagePlan.assign.description" : "storagePlan.description")}</p>
       {plan.isLocked && plan.rows.length === 0 ? (
         <PlanNotice message={t("storagePlan.notInPlan")} />
       ) : (
@@ -61,7 +63,7 @@ export function MobileStoragePlan() {
               icon={IconBox}
               title={t("storagePlan.empty.title")}
               description={t("storagePlan.empty.description")}
-              className="rounded-card bg-card"
+              className="rounded-card border bg-card"
             />
           ) : (
             <ol className={MOBILE_LIST_CLASS} aria-label={t("storagePlan.heading")}>
@@ -83,6 +85,15 @@ export function MobileStoragePlan() {
                         ? tStorage("sizes.noBatches")
                         : t("storagePlan.batchOf", { count: row.location.batchSize })}
                     </span>
+                    {binNumbers && (
+                      <StoragePlanBinSelect
+                        label={t("storagePlan.assign.label", { name: row.location.name })}
+                        assignedBinNumbers={row.assignedBinNumbers}
+                        binNumbers={binNumbers}
+                        disabled={plan.disabled || plan.isLocked}
+                        onChange={(assigned) => plan.assign(row.location.guid, assigned)}
+                      />
+                    )}
                   </div>
                   <StoragePlanRowActions
                     row={row}

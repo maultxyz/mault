@@ -13,6 +13,7 @@ import type { ListRowProps } from "@/lib/interfaces/ui";
 
 export function ListRow({
   title,
+  titleNumberOfLines = 1,
   titleIcon,
   subtitle,
   icon,
@@ -76,7 +77,7 @@ export function ListRow({
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
           <AppText
             weight="medium"
-            numberOfLines={1}
+            numberOfLines={titleNumberOfLines}
             style={[{ flexShrink: 1 }, destructive ? { color: colors.destructiveForeground } : selected ? { color: colors.primaryText } : undefined]}
           >
             {title}

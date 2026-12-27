@@ -836,6 +836,7 @@ export interface SecondAttemptActionsProps {
   onTryAgain: () => void;
   onSortAnyway: () => void;
   disabled?: boolean;
+  actionClassName?: string;
 }
 
 export interface ScanSecondAttemptHoldControls

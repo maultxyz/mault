@@ -12,12 +12,16 @@ import {
   BUILD_ASSEMBLY_ANCHOR,
   BUILD_COMPLETION_ANCHOR,
 } from "@/lib/constants/build";
-import { GUIDE_SECTION_CLASS } from "@/lib/constants/guide";
+import {
+  GUIDE_SECTION_CLASS,
+  GUIDE_SECTION_DESCRIPTION_CLASS,
+} from "@/lib/constants/guide";
 import { DISCORD_URL } from "@/lib/constants/links";
 import type {
   BuildVideoChapter,
   PhaseVideoSelection,
 } from "@/lib/interfaces/build";
+import { cn } from "@/lib/utils";
 import { IconBrandDiscord, IconExternalLink } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -70,15 +74,14 @@ export function BuildAssembly() {
     <section id={BUILD_ASSEMBLY_ANCHOR} className={GUIDE_SECTION_CLASS}>
       <GuideSectionHeader
         id={BUILD_ASSEMBLY_ANCHOR}
-        step="03"
-        eyebrow={t("hero.nav.assembly")}
+        step={3}
         heading={t("assembly.heading")}
       >
-        <p className="max-w-md text-sm/relaxed text-foreground/70">
+        <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>
           {t("assembly.description")}
         </p>
       </GuideSectionHeader>
-      <p className="mt-1 max-w-md text-sm/relaxed text-foreground/70">
+      <p className={cn(GUIDE_SECTION_DESCRIPTION_CLASS, "mt-3")}>
         <Trans
           t={t}
           i18nKey="assembly.helpText"
@@ -106,7 +109,7 @@ export function BuildAssembly() {
         />
       </div>
 
-      <div className="mt-4 flex flex-col gap-4">
+      <div className="mt-6 flex flex-col gap-8 md:gap-12">
         {phases.map((phase, index) => (
           <BuildPhaseSection
             key={phase.key}

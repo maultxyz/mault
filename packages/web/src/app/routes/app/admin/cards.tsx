@@ -1,7 +1,6 @@
 import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SettingsGroup } from "@/components/settings-group";
-import { SettingsJumpList } from "@/components/settings-jump-list";
-import { SettingsSections } from "@/components/settings-section";
+import { SettingsGroups } from "@/components/settings-groups";
 import { CardSyncProvider } from "@/features/admin/api/use-card-sync";
 import { CardDatabaseManager } from "@/features/admin/components/card-database-manager";
 import { CardSyncPanel } from "@/features/admin/components/card-sync-panel";
@@ -33,14 +32,13 @@ export default function AdminCardsPage() {
 
   return (
     <CardSyncProvider>
-      <SettingsSections>
-        <SettingsJumpList
-          items={[
-            { id: ADMIN_CARDS_GROUP_IDS.activity, label: activityLabel },
-            { id: ADMIN_CARDS_GROUP_IDS.cardData, label: cardDataLabel },
-            { id: ADMIN_CARDS_GROUP_IDS.automation, label: automationLabel },
-          ]}
-        />
+      <SettingsGroups
+        items={[
+          { id: ADMIN_CARDS_GROUP_IDS.activity, label: activityLabel },
+          { id: ADMIN_CARDS_GROUP_IDS.cardData, label: cardDataLabel },
+          { id: ADMIN_CARDS_GROUP_IDS.automation, label: automationLabel },
+        ]}
+      >
         <SettingsGroup id={ADMIN_CARDS_GROUP_IDS.activity} heading={activityLabel}>
           <ScanStatsOverviewPanel />
           <GamesManager />
@@ -54,7 +52,7 @@ export default function AdminCardsPage() {
           <SyncApiKeysManager />
           <DumpCardDatabasePanel />
         </SettingsGroup>
-      </SettingsSections>
+      </SettingsGroups>
     </CardSyncProvider>
   );
 }

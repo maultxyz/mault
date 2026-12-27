@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,13 @@ export function PricingRulePanel({
   return (
     <PricingPanel
       heading={isFallback ? t("pricingRules.everythingElse") : rule.name}
+      badge={
+        isFallback ? (
+          <Badge variant="secondary">{t("pricingRules.alwaysLast")}</Badge>
+        ) : (
+          !rule.isEnabled && <Badge variant="outline">{t("pricingRules.off")}</Badge>
+        )
+      }
       description={
         isFallback
           ? t("pricingWorkspace.rule.fallbackDescription")
@@ -66,7 +74,7 @@ export function PricingRulePanel({
       }
       action={
         !isFallback && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" data-tour="pricing-rule-row-controls">
             <Controller
               control={control}
               name="isEnabled"

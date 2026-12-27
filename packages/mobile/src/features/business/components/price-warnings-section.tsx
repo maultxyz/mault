@@ -21,7 +21,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BUSINESS_LIST_SEARCH_DEBOUNCE_MS, BUSINESS_LIST_SKELETON_ROWS } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { PriceWarningRowProps, PriceWarningsSectionProps } from "@/lib/interfaces/business";
+import type { PriceWarningRowProps } from "@/lib/interfaces/business";
 
 function PriceWarningRow({ warning, isReviewing, onMarkReviewed }: PriceWarningRowProps) {
   const { t } = useTranslation();
@@ -67,12 +67,12 @@ function PriceWarningRow({ warning, isReviewing, onMarkReviewed }: PriceWarningR
   );
 }
 
-export function PriceWarningsSection({ onShowAllChanges }: PriceWarningsSectionProps) {
+export function PriceWarningsSection() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const canView = !!access.data && !access.data.isLocked && access.data.canViewActivity;
-  const canReview = canView && access.data?.canManageSettings === true;
+  const canView = !!access.data && !access.data.isLocked && access.data.canViewPriceReviews;
+  const canReview = canView && access.data?.canManagePricing === true;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const warnings = useInfiniteQuery(priceWarningsQueryOptions(orgId, canView, debouncedSearch));
@@ -138,7 +138,7 @@ export function PriceWarningsSection({ onShowAllChanges }: PriceWarningsSectionP
   })();
 
   return (
-    <SettingsSection title={t("business.priceWarnings.heading")} description={t("business.priceWarnings.description")}>
+    <SettingsSection title={t("business.pricingWorkspace.views.review")} description={t("business.priceWarnings.description")}>
       <View style={{ gap: SPACING.sm }}>
         <BusinessListSearch
           value={search}
@@ -148,15 +148,9 @@ export function PriceWarningsSection({ onShowAllChanges }: PriceWarningsSectionP
         {canReview && latestWarnedAt ? (
           <Button
             label={t("business.priceWarnings.markAllReviewed")}
+            variant="secondary"
             loading={isReviewing}
             onPress={() => markReviewed({ warnedUpTo: latestWarnedAt })}
-          />
-        ) : null}
-        {onShowAllChanges ? (
-          <Button
-            label={t("business.priceWarnings.showAllChanges")}
-            variant="secondary"
-            onPress={onShowAllChanges}
           />
         ) : null}
       </View>

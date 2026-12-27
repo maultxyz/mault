@@ -1,6 +1,7 @@
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
   heldPricesRequestSchema,
+  PRICING_ATTENTION_VIEWS,
   pricingAttentionViewSchema,
   pricingPipelineRequestSchema,
   type PricingInventorySummary,
@@ -52,7 +53,7 @@ async function answerForManagers(c: Context<AppEnv>, load: (tx: Transaction, aud
   if (!isEnabled) return c.json(notFound(PRICING_PIPELINE_DISABLED_MESSAGE));
   return businessQuery(c, async (tx, access, audit) => {
     if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-    if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+    if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
     return { success: true, data: await load(tx, audit) };
   });
 }
@@ -70,7 +71,9 @@ export const pricingPipelineRoute = new Hono<AppEnv>()
     const showsAttention = await arePriceApprovalsEnabled(c);
     return answerForManagers(c, async (tx): Promise<PricingInventorySummary> => ({
       ...(await loadPricingInventorySummary(tx, c.get("orgId"))),
-      ...(showsAttention ? { attention: await loadPricingAttentionCounts(tx, c.get("orgId")) } : {}),
+      ...(showsAttention
+        ? { attention: await loadPricingAttentionCounts(tx, c.get("orgId"), PRICING_ATTENTION_VIEWS) }
+        : {}),
     }));
   })
   .get("/pricing-pipeline/attention", requireAuth, requireOrg, async (c) => {

@@ -1,4 +1,9 @@
 {
+  "search": {
+    "thisPage": "Rechercher sur cette page",
+    "resultCount_one": "{{count}} paramètre trouvé",
+    "resultCount_other": "{{count}} paramètres trouvés"
+  },
   "mobileMenu": {
     "searchPlaceholder": "Rechercher dans les paramètres",
     "noResults": "Aucun paramètre ne correspond à « {{query}} »"
@@ -49,7 +54,7 @@
   },
   "pricing": {
     "heading": "Prix",
-    "description": "Choisis les prix de quelle place de marché ton organisation utilise pour les cartes, la valeur des collections et les messages Discord. Card Kingdom ne fournit des prix que pour Magic: The Gathering.",
+    "description": "Choisis les prix de quelle place de marché ton organisation utilise. Card Kingdom ne couvre que Magic: The Gathering.",
     "sources": {
       "tcgplayer": "TCGplayer",
       "cardmarket": "Cardmarket",
@@ -58,7 +63,7 @@
   },
   "conditionPricing": {
     "heading": "Prix selon l'état",
-    "description": "La part du prix Near Mint que vaut une carte dans chaque état. Les valeurs des cartes, les totaux des collections, les statistiques et les valeurs de stockage les utilisent.",
+    "description": "La part du prix Near Mint que vaut une carte dans chaque état.",
     "baseNote": "Near Mint correspond toujours au prix du marché complet. Les valeurs par défaut sont celles de la plupart des grands vendeurs."
   },
   "sessionWrapped": {
@@ -68,29 +73,29 @@
   },
   "ocr": {
     "heading": "Reconnaissance de texte (OCR)",
-    "description": "Quand un scan n'est pas une correspondance sûre, le nom et la ligne d'extension de la carte sont lus pour la trouver. S'applique à tous les scanners de cette organisation, pour les jeux dont les zones de texte sont configurées.",
+    "description": "Lit le nom et la ligne d'extension quand un scan est incertain, sur tous les scanners.",
     "toggleLabel": "Activer la reconnaissance de texte",
     "highAccuracyToggleLabel": "Scans plus précis",
-    "highAccuracyDescription": "Lit le texte de chaque carte, pas seulement des correspondances incertaines, pour que l'extension et le numéro corrigent une correspondance sûre mais fausse. Les scans prennent un peu plus de temps."
+    "highAccuracyDescription": "Lit le texte de chaque carte pour repérer les fausses correspondances. Les scans prennent un peu plus de temps."
   },
   "foilDetection": {
     "heading": "Détection des foils",
-    "description": "Marque automatiquement un scan comme foil. Uniquement pour les impressions qui existent en foil et en non-foil, et seulement quand le réglage foil du scanner est désactivé.",
+    "description": "Marque les foils automatiquement quand le réglage foil du scanner est désactivé, pour les impressions aux deux finitions.",
     "starToggleLabel": "Lire l'étoile foil de Magic",
-    "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire.",
+    "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★.",
     "lightingToggleLabel": "Vérifier les foils par variation de couleur LED",
-    "lightingToggleDescription": "Nécessite un trieur avec une bande LED, le firmware 2.14.0 ou plus récent, une exposition de caméra verrouillée et une détection foil calibrée sur la page Caméra. Des LED isolées éclairent la carte l'une après l'autre pendant qu'elle reste immobile, et une carte dont les couleurs changent d'une LED à l'autre comme un foil est enregistrée en foil. Seules les impressions qui existent dans les deux finitions sont vérifiées. Elle ne fonctionne pas sur un hôte Raspberry Pi. Ajoute quelques secondes par carte.",
+    "lightingToggleDescription": "Nécessite une bande LED, le firmware 2.14.0 ou plus récent, une exposition verrouillée et une calibration foil sur la page Caméra. Pas sur un hôte Raspberry Pi. Ralentit chaque carte.",
     "lightingNotCalibrated": "Les foils ne sont pas encore vérifiés sur {{sorters}}. Lancez d'abord le calibrage de la détection foil sur la page Caméra pour chaque trieur.",
     "badge": "Aperçu"
   },
   "sorterLeds": {
     "heading": "Éclairage du trieur",
-    "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
+    "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. La luminosité se règle lors de l'étalonnage de la caméra.",
     "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
   },
   "fullResolutionScanPhotos": {
     "heading": "Photos de scan haute qualité",
-    "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+    "description": "Enregistre chaque photo à la pleine résolution de la caméra. Prend plus de stockage et ralentit un peu les scans.",
     "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
   },
   "draft": {
@@ -99,14 +104,14 @@
   },
   "correctionConfirmation": {
     "heading": "Confirmation des corrections",
-    "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
+    "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour éviter les erreurs.",
     "toggleLabel": "Demander avant de corriger une carte"
   },
   "correctionAutoClose": {
     "heading": "Invite après correction",
     "promptToggleLabel": "Me demander de déplacer les cartes corrigées",
-    "promptToggleDescription": "Désactivez cette option si vous laissez les cartes corrigées là où elles ont été triées. La carte garde son bac actuel et aucune invite ne s'affiche.",
-    "description": "Après avoir corrigé ou identifié une carte, une invite indique dans quel bac elle se trouve et dans quel bac elle va. La fermeture automatique considère la carte comme déplacée à la fin du délai, sans clic.",
+    "promptToggleDescription": "Désactivez cette option si vous laissez les cartes corrigées dans le bac où elles ont été triées.",
+    "description": "Indique où va une carte corrigée. La fermeture automatique la considère comme déplacée à la fin du délai.",
     "toggleLabel": "Fermer automatiquement et marquer comme déplacée",
     "secondsLabel": "Fermer après",
     "seconds_one": "{{count}} seconde",
@@ -114,47 +119,47 @@
   },
   "secondAttempt": {
     "heading": "Scans incertains",
-    "description": "Avec une trieuse automatique, s'arrêter avant de trier une carte dont le scan est incertain. La carte reste dans le module 1 : vous pouvez la redresser et réessayer, ou la trier quand même.",
+    "description": "Les trieuses automatiques s'arrêtent avant de trier un scan incertain. Vous pouvez réessayer ou trier quand même.",
     "unidentifiedLabel": "Mettre en pause sur les cartes non identifiées",
     "ambiguousLabel": "Mettre en pause sur les correspondances incertaines"
   },
   "deployPause": {
     "heading": "Mises à jour",
-    "description": "Pendant une mise à jour de Mault, les trieuses en cours de scan sont mises en pause et une invite en explique la raison, pour qu'aucune carte ne soit perdue si un enregistrement échoue pendant la mise à jour. Vous pouvez reprendre immédiatement depuis l'invite.",
+    "description": "Met le scan en pause pendant une mise à jour de Mault, pour ne perdre aucune carte. Vous pouvez reprendre immédiatement.",
     "toggleLabel": "Mettre le scan en pause pendant les mises à jour"
   },
   "leaderboard": {
     "heading": "Classement",
-    "description": "Chaque organisation est classée selon le nombre de cartes scannées dans le classement des statistiques et dans le bot Discord. Les organisations qui ne l'activent pas apparaissent anonymement.",
+    "description": "Classe les organisations par cartes scannées, dans les statistiques et Discord. Sans votre accord, la vôtre reste anonyme.",
     "toggleLabel": "Afficher le nom de mon organisation dans le classement"
   },
   "scanImageWatermark": {
     "heading": "Téléchargement des photos de scan",
-    "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+    "description": "Ajoute une bande Mault aux photos de scan téléchargées, y compris depuis vos liens partagés et pages de boutique.",
     "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
   },
   "sectionIntros": {
-    "general": "Ta langue, ta couleur d'accent et la disposition du scanner, et si le nom de ton organisation apparaît dans le classement.",
+    "general": "Ta langue, ta couleur d'accent, la disposition du scanner et ta visibilité dans le classement.",
     "organization": "Renomme ton organisation, invite des personnes et choisis ce que chaque membre peut faire.",
     "billing": "Consulte ton forfait et ton utilisation, et gère ou améliore ton abonnement.",
-    "scanning": "Choisis comment les cartes sont identifiées, imprime des cartes de contrôle et décide de ce qui se passe quand un scan doit être corrigé.",
-    "pricing": "Choisissez d'où viennent les prix des cartes, la valeur de chaque état et comment vous fixez le prix des cartes que vous vendez et achetez.",
-    "sounds": "Joue un son quand une carte scannée correspond à une règle, par exemple pour les cartes de valeur.",
-    "notifications": "Choisis quels scans, alertes et mises à jour clients sont envoyés, et où. Relie ton serveur Discord pour les y publier.",
-    "integrations": "Crée des clés API et des webhooks pour que ta boutique ou d'autres outils sachent où tes cartes sont rangées.",
+    "scanning": "Choisis comment les cartes sont identifiées et corrigées, et imprime des cartes de contrôle.",
+    "pricing": "Choisissez la source des prix, la valeur des états et vos prix de vente et d'achat.",
+    "sounds": "Joue un son quand une carte scannée correspond à une règle.",
+    "notifications": "Choisis quels scans, alertes et mises à jour clients sont envoyés, et où.",
+    "integrations": "Crée des clés API et des webhooks pour connecter ta boutique ou d'autres outils.",
     "business": "Choisissez ce que les membres peuvent voir et faire.",
-    "raspberry-pis": "Associez un trieur Raspberry Pi à cette organisation, puis lancez et arrêtez ses scans depuis cette page.",
+    "raspberry-pis": "Associez un trieur Raspberry Pi et contrôlez ses scans depuis cette page.",
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
-    "soundsAndLights": "Joue un son ou allume le trieur quand une carte scannée correspond à une règle ou quand un événement survient pendant le scan.",
+    "soundsAndLights": "Joue un son ou allume le trieur selon les cartes et les événements de scan.",
     "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique.",
-    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres.",
+    "marketplaces": "Vois ce que Mault fait sur chaque place de marché et garde le stock aligné.",
     "preferences": "Votre couleur d'accent, la disposition du scanner et la langue.",
     "organizationRegrouped": "Renommez votre organisation, choisissez ce qu'elle partage hors de l'app, et supprimez-la.",
-    "members": "Voyez qui fait partie de votre organisation, invitez des personnes et choisissez ce que chaque membre peut faire.",
-    "public-page": "Votre page de profil publique, les cartes que vous recherchez, vos domaines et votre photo de boutique, et les invités que vous avez bloqués.",
-    "scanningRegrouped": "Choisissez comment les cartes sont identifiées et photographiées, comment les foils sont vérifiées et ce qui se passe quand un scan doit être corrigé.",
+    "members": "Invitez des personnes et choisissez ce que chaque membre peut faire.",
+    "public-page": "Votre profil public, cartes recherchées, domaines, photo de boutique et invités bloqués.",
+    "scanningRegrouped": "Choisissez comment les cartes sont identifiées, photographiées, vérifiées pour le foil et corrigées.",
     "sorter": "L'éclairage et les cartes de contrôle de votre trieuse, la pause pendant les mises à jour de l'app et les Raspberry Pi liés.",
-    "exports": "Crée tes propres modèles d'export CSV : choisis les colonnes, leur ordre et leurs en-têtes, puis choisis le modèle depuis n'importe quel menu d'export."
+    "exports": "Crée tes propres modèles d'export CSV pour tous les menus d'export."
   },
   "invites": {
     "heading": "Invitations"
@@ -164,16 +169,16 @@
   },
   "controlCards": {
     "heading": "Cartes de contrôle",
-    "description": "Imprime des cartes QR qui changent la collection, le préréglage de règles, le type de foil, l'extension, l'état ou les options de scan quand le trieur les lit. Fais passer une carte en cours de session et elle va là où vont les cartes non reconnues.",
+    "description": "Imprime des cartes QR qui changent la collection, le préréglage ou les options de scan en cours de session.",
     "action": "Créer des cartes de contrôle"
   },
   "raspberryPis": {
     "heading": "Raspberry Pi associés",
-    "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez ses scans depuis Trier sur un ordinateur.",
+    "description": "Les Pi associés enregistrent les cartes dans cette organisation. Lancez les scans depuis Trier sur un ordinateur.",
     "link": "Associer un Raspberry Pi",
     "linkWithCode": "Associer avec un code",
     "linkTitle": "Associer un Raspberry Pi",
-    "linkDescription": "Allumez le Pi et configurez-le avec Mault. Il affiche un code de 8 caractères : saisissez-le ici.",
+    "linkDescription": "Configurez le Pi avec Mault, puis saisissez le code de 8 caractères affiché.",
     "codeLabel": "Code affiché sur le Pi",
     "codePlaceholder": "ABCD-2345",
     "codeDescription": "Ouvrez http://mault.local sur le réseau du Pi pour revoir son code.",
@@ -189,7 +194,7 @@
     "lastSeen": "vu pour la dernière fois le {{date}}",
     "remove": "Retirer",
     "removeConfirmTitle": "Retirer {{name}} ?",
-    "removeConfirmDescription": "Le Pi ne scanne plus pour cette organisation et il lui faut un nouveau code pour être associé à nouveau. Les cartes déjà enregistrées sont conservées.",
+    "removeConfirmDescription": "Il ne scanne plus ici et exige un nouveau code pour être associé. Les cartes enregistrées restent.",
     "removed": "Raspberry Pi retiré",
     "removeFailed": "Impossible de retirer le Raspberry Pi.",
     "offlineHint": "Vérifiez que le Pi est allumé et connecté à Internet.",
@@ -228,14 +233,14 @@
     "setup": {
       "open": "Configurer un Raspberry Pi",
       "title": "Configurer un Raspberry Pi",
-      "description": "Mault prépare un fichier de configuration pour la carte SD du Pi. Le Pi rejoint votre Wi-Fi et s'associe tout seul à cette organisation, sans code à saisir.",
+      "description": "Créez un fichier pour la carte SD qui connecte le Pi au Wi-Fi et à cette organisation.",
       "emptyDescription": "Configurez-en un ici : Mault prépare un fichier de configuration et le Pi s'associe tout seul.",
       "wifiNameLabel": "Réseau Wi-Fi",
       "wifiNameDescription": "Laissez vide si le Pi utilise un câble Ethernet.",
       "wifiPasswordLabel": "Mot de passe Wi-Fi",
       "wifiPasswordDescription": "Il va uniquement dans le fichier de configuration sur cet appareil, jamais chez Mault.",
       "wifiCountryLabel": "Pays",
-      "wifiCountryDescription": "Code à deux lettres du pays où se trouve le Pi, par exemple FR, BE, CH ou CA.",
+      "wifiCountryDescription": "Code à deux lettres du pays où se trouve le Pi, par exemple FR.",
       "create": "Préparer le fichier",
       "createFailed": "Impossible de créer un code de configuration.",
       "stepImage": "Téléchargez l'image de carte SD Mault et écrivez-la sur une carte microSD (16 Go ou plus) avec Raspberry Pi Imager. Passez l'écran de personnalisation d'Imager.",
@@ -260,7 +265,7 @@
   },
   "timing": {
     "heading": "Diagnostic des durées de scan",
-    "description": "Enregistrer temporairement les étapes pour analyser les scans lents. Désactivé par défaut. Les modifications sont enregistrées immédiatement pour cette organisation. Les scanners du navigateur les adoptent à la réouverture ou au retour au premier plan.",
+    "description": "Enregistrer temporairement les étapes pour analyser les scans lents. Les modifications s'appliquent immédiatement à cette organisation.",
     "retention": "Les {{count}} derniers enregistrements restent en mémoire sur le serveur. La journalisation est désactivée et les rapports sont effacés au redémarrage du serveur ou à la suppression du cache de diagnostic.",
     "reportTitle": "Rapport des durées de scan",
     "reportDescription": "Choisissez une session pour comparer les étapes et examiner chaque carte.",
@@ -378,8 +383,8 @@
     "neverRan": "Pas encore lancé",
     "syncStock": "Garder le stock aligné",
     "syncStockDescriptions": {
-      "automatic": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault baisse sa quantité sur {{marketplace}}.",
-      "checklist": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault l'ajoute à une liste d'exemplaires à retirer de {{marketplace}}. L'extension Chrome affiche la même liste."
+      "automatic": "Baisse la quantité sur {{marketplace}} quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté ou supprimé.",
+      "checklist": "Liste les exemplaires en vente sur {{marketplace}} à retirer de {{marketplace}} car vendus ailleurs, mis de côté ou supprimés."
     },
     "pending_one": "{{count}} exemplaire attend d'être retiré de {{marketplace}}.",
     "pending_other": "{{count}} exemplaires attendent d'être retirés de {{marketplace}}.",
@@ -433,7 +438,7 @@
   "csvExports": {
     "list": {
       "heading": "Modèles d'export",
-      "description": "Chaque modèle appartient à un jeu et apparaît dans les menus d'export des collections et des emplacements de ce jeu, sur le web et dans l'application mobile.",
+      "description": "Chaque modèle apparaît dans les menus d'export de son jeu.",
       "add": "Nouveau modèle",
       "emptyTitle": "Aucun modèle d'export pour l'instant",
       "emptyDescription": "Crées-en un pour exporter exactement les colonnes dont ton tableur ou ta boutique a besoin.",
@@ -451,13 +456,13 @@
     "dialog": {
       "addTitle": "Nouveau modèle d'export",
       "editTitle": "Modifier le modèle d'export",
-      "description": "Choisis les colonnes du fichier CSV dans l'ordre où elles doivent apparaître. Laisse un en-tête vide pour utiliser celui affiché.",
+      "description": "Choisis les colonnes et leur ordre. Un en-tête vide utilise celui affiché.",
       "name": "Nom",
       "game": "Jeu",
       "gameLocked": "Le jeu d'un modèle ne peut pas être modifié.",
       "marketplace": "Place de marché",
       "marketplaceNone": "Aucune",
-      "marketplaceDescription": "Quand tu exportes avec ce modèle, cette place de marché est proposée pour marquer les cartes comme en vente.",
+      "marketplaceDescription": "Proposée pour marquer les cartes comme en vente lors d'un export avec ce modèle.",
       "columnsHeading": "Colonnes",
       "columnsDescription": "Chaque ligne est une colonne du fichier, de gauche à droite.",
       "headerFor": "En-tête pour {{column}}",
