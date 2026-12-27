@@ -70,6 +70,7 @@ code {
   --secondary: #eff0f3;
   --secondary-foreground: #1f2430;
   --muted: #f3f4f6;
+  --loading-logo: #d3d7de;
   --muted-foreground: #5c6573;
   --accent: #eff0f3;
   --accent-foreground: #1f2430;
@@ -151,6 +152,7 @@ code {
   --secondary: #1f2124;
   --secondary-foreground: #e3e4e8;
   --muted: #1a1b1e;
+  --loading-logo: #36393f;
   --muted-foreground: #9ea3ad;
   --accent: #26282c;
   --accent-foreground: #e3e4e8;
@@ -446,6 +448,7 @@ code {
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  --color-loading-logo: var(--loading-logo);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -580,20 +583,6 @@ code {
   71%,
   100% {
     transform: translateY(0) rotate(-360deg) scale(1, 1);
-  }
-}
-
-@keyframes loading-logo-shadow {
-  0%,
-  6%,
-  56%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.9;
-  }
-  32% {
-    transform: scaleX(0.7);
-    opacity: 0.45;
   }
 }
 
