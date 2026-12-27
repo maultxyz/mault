@@ -233,14 +233,18 @@ function cardmarketCopyPrices(
 ): PlayingCardCardmarketPrice | null | undefined {
   const details = row.details ?? {};
   const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType } = details;
+  const pricing = ADAPTERS_BY_GAME_KEY[row.game_key]?.cardmarket;
   if (row.stamp || (!isFoil && foilOnlyFoilType)) return null;
   if (isFoil && foilOnlyFoilType && row.foil_type?.trim() === foilOnlyFoilType) {
     return foilOnlyCardmarketPrice(
-      ADAPTERS_BY_GAME_KEY[row.game_key]?.cardmarket,
+      pricing,
       details,
       cardmarketPrice,
       cardmarketPriceFoil,
     );
+  }
+  if (isFoil && pricing?.foilColumnFoilType && row.foil_type?.trim() === pricing.foilColumnFoilType) {
+    return cardmarketPriceFoil;
   }
   if (!mainPriceAppliesToRow(row, isFoil)) return null;
   return isFoil ? cardmarketPriceFoil : cardmarketPrice;

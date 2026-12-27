@@ -95,6 +95,49 @@ function isPricedByEdition(card: PlayingCard): boolean {
   return !!card.stampPrices?.[FIRST_EDITION_STAMP] && !!card.stampPrices[UNLIMITED_EDITION_STAMP];
 }
 
+function knownFoilTypes(card: PlayingCard): Set<string> {
+  return new Set([
+    ...(card.foilTypes ?? []),
+    ...(card.mainFoilTypes ?? []),
+    ...Object.keys(card.finishPrices ?? {}),
+    ...(card.foilOnlyFoilType ? [card.foilOnlyFoilType] : []),
+  ]);
+}
+
+function withFoilTypePriceEur(
+  card: PlayingCard,
+  foilType: string,
+  priceEurFoil: number,
+): PlayingCard["finishPrices"] {
+  return {
+    ...card.finishPrices,
+    [foilType]: { ...card.finishPrices?.[foilType], priceEurFoil },
+  };
+}
+
+function withFoilColumnPrices<T extends PlayingCard>(
+  card: T,
+  foilType: string,
+  regular: PlayingCardCardmarketPrice | undefined,
+  foil: PlayingCardCardmarketPrice | undefined,
+): T {
+  const foilTypes = knownFoilTypes(card);
+  const comesInFoilType = foilTypes.has(foilType) && card.foilOnlyFoilType !== foilType;
+  const cardmarketPriceFoil = comesInFoilType ? foil : undefined;
+  const priceEurFoil = cardmarketMarketPrice(cardmarketPriceFoil);
+  return {
+    ...card,
+    priceEur: cardmarketMarketPrice(regular),
+    priceEurFoil: foilTypes.size === 1 ? priceEurFoil : null,
+    finishPrices:
+      priceEurFoil == null
+        ? card.finishPrices
+        : withFoilTypePriceEur(card, foilType, priceEurFoil),
+    cardmarketPrice: regular ?? card.cardmarketPrice,
+    cardmarketPriceFoil,
+  };
+}
+
 export async function applyCardmarketPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
@@ -135,35 +178,26 @@ export async function applyCardmarketPrices<T extends PlayingCard>(
     };
     const regular = hasPrice(regularPrice) ? regularPrice : undefined;
     const foil = hasPrice(foilPrice) ? foilPrice : undefined;
-    const priceEur = cardmarketMarketPrice(regular);
-    const priceEurFoil = cardmarketMarketPrice(foil);
-    if (card.foilOnlyFoilType) {
-      const onlyFinish = foilOnlyCardmarketPrice(pricing, card, regular, foil);
-      const onlyFinishPrice = cardmarketMarketPrice(onlyFinish);
-      return {
-        ...card,
-        priceEur: null,
-        priceEurFoil,
-        finishPrices:
-          onlyFinishPrice == null
-            ? card.finishPrices
-            : {
-                ...card.finishPrices,
-                [card.foilOnlyFoilType]: {
-                  ...card.finishPrices?.[card.foilOnlyFoilType],
-                  priceEurFoil: onlyFinishPrice,
-                },
-              },
-        cardmarketPrice: regular ?? card.cardmarketPrice,
-        cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
-      };
-    }
+    const priced = pricing.foilColumnFoilType
+      ? withFoilColumnPrices(card, pricing.foilColumnFoilType, regular, foil)
+      : {
+          ...card,
+          priceEur: cardmarketMarketPrice(regular),
+          priceEurFoil: cardmarketMarketPrice(foil),
+          cardmarketPrice: regular ?? card.cardmarketPrice,
+          cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+        };
+    if (!card.foilOnlyFoilType) return priced;
+    const onlyFinishPrice = cardmarketMarketPrice(
+      foilOnlyCardmarketPrice(pricing, card, regular, foil),
+    );
     return {
-      ...card,
-      priceEur,
-      priceEurFoil,
-      cardmarketPrice: regular ?? card.cardmarketPrice,
-      cardmarketPriceFoil: foil ?? card.cardmarketPriceFoil,
+      ...priced,
+      priceEur: null,
+      finishPrices:
+        onlyFinishPrice == null
+          ? priced.finishPrices
+          : withFoilTypePriceEur(priced, card.foilOnlyFoilType, onlyFinishPrice),
     };
   });
 }

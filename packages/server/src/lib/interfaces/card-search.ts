@@ -89,6 +89,7 @@ export interface CardmarketPricing {
   siteGamePath?: string;
   listsFoilOnlyCardsAsRegular?: "always" | "whenSoleFinish";
   hasOneProductForAllEditions?: boolean;
+  foilColumnFoilType?: string;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productNames?(card: PlayingCard): string[];

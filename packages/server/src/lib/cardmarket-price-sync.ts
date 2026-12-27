@@ -12,6 +12,7 @@ import { CARDMARKET_CATALOG_URL } from "./constants/urls";
 import type {
   CardmarketPriceGuideEntry,
   CardmarketPriceGuideFile,
+  CardmarketPriceGuideMeasure,
   CardmarketProduct,
   CardmarketSyncResult,
 } from "./interfaces/cardmarket";
@@ -29,6 +30,32 @@ function positive(value: number | null | undefined): number | null {
   return value != null && value > 0 ? value : null;
 }
 
+function foilColumnPrice(
+  entry: CardmarketPriceGuideEntry,
+  measure: CardmarketPriceGuideMeasure,
+): number | null {
+  return positive(entry[`${measure}-foil`] ?? entry[`${measure}-holo`]);
+}
+
+export function cardmarketPriceRow(gameId: number, entry: CardmarketPriceGuideEntry) {
+  return {
+    productId: entry.idProduct,
+    gameId,
+    low: positive(entry.low),
+    trend: positive(entry.trend),
+    avg: positive(entry.avg),
+    avg1: positive(entry.avg1),
+    avg7: positive(entry.avg7),
+    avg30: positive(entry.avg30),
+    lowFoil: foilColumnPrice(entry, "low"),
+    trendFoil: foilColumnPrice(entry, "trend"),
+    avgFoil: foilColumnPrice(entry, "avg"),
+    avg1Foil: foilColumnPrice(entry, "avg1"),
+    avg7Foil: foilColumnPrice(entry, "avg7"),
+    avg30Foil: foilColumnPrice(entry, "avg30"),
+  };
+}
+
 async function upsertPrices(
   gameId: number,
   entries: CardmarketPriceGuideEntry[],
@@ -37,24 +64,7 @@ async function upsertPrices(
     const batch = entries.slice(i, i + CARDMARKET_PRICE_UPSERT_BATCH_SIZE);
     await db
       .insert(cardmarketPrices)
-      .values(
-        batch.map((e) => ({
-          productId: e.idProduct,
-          gameId,
-          low: positive(e.low),
-          trend: positive(e.trend),
-          avg: positive(e.avg),
-          avg1: positive(e.avg1),
-          avg7: positive(e.avg7),
-          avg30: positive(e.avg30),
-          lowFoil: positive(e["low-foil"]),
-          trendFoil: positive(e["trend-foil"]),
-          avgFoil: positive(e["avg-foil"]),
-          avg1Foil: positive(e["avg1-foil"]),
-          avg7Foil: positive(e["avg7-foil"]),
-          avg30Foil: positive(e["avg30-foil"]),
-        })),
-      )
+      .values(batch.map((entry) => cardmarketPriceRow(gameId, entry)))
       .onConflictDoUpdate({
         target: cardmarketPrices.productId,
         set: {

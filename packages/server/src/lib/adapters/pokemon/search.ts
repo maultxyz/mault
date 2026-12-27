@@ -1,6 +1,6 @@
 import { pokemonStampProducts, pokemonStamps } from "./stamps";
 import { pokemonPrintingMarkGroups } from "../../printing-marks/groups";
-import { type PlayingCard, proxiedImageUrl } from "@magic-vault/shared";
+import { POKEMON_FINISH_BASE_LABELS, type PlayingCard, proxiedImageUrl } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { fetchCardApi } from "../../card-search/fetch";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
@@ -147,6 +147,7 @@ export const pokemonAdapter: CardSearchAdapter = {
     siteGamePath: "Pokemon",
     listsFoilOnlyCardsAsRegular: "always",
     hasOneProductForAllEditions: true,
+    foilColumnFoilType: POKEMON_FINISH_BASE_LABELS.reverse,
     productIdFromRaw: (card) =>
       (card.raw as PokemonCardDetail).pricing?.cardmarket?.idProduct,
     productIdSql: sql`(data->'pricing'->'cardmarket'->>'idProduct')`,
