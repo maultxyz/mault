@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import { ViewTabs } from "@/components/view-tabs";
 import { useBusinessStages } from "@/features/business/api/use-business-stages";
-import { BusinessNextStageLink } from "@/features/business/components/business-next-stage-link";
+import { BusinessStageLinks } from "@/features/business/components/business-stage-links";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { BUSINESS_PAGE_VIEW_PATHS, ORDERS_PATH } from "@/lib/constants/business";
 import type { BusinessPageHeaderProps, BusinessPageView } from "@/lib/interfaces/business";
@@ -22,7 +22,7 @@ export function BusinessPageHeader({ view, description, actions, children }: Bus
       description={description}
       actions={
         <>
-          {!isLocked && <BusinessNextStageLink view={view} />}
+          {!isLocked && <BusinessStageLinks view={view} />}
           {actions}
         </>
       }

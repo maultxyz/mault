@@ -37,6 +37,17 @@ export function nextBusinessStage(
   );
 }
 
+export function previousBusinessStage(
+  stage: BusinessStage,
+  availableStages: readonly BusinessStage[] = BUSINESS_STAGES,
+): BusinessStage | null {
+  return (
+    BUSINESS_STAGES.slice(0, BUSINESS_STAGES.indexOf(stage))
+      .filter((candidate) => availableStages.includes(candidate))
+      .at(-1) ?? null
+  );
+}
+
 export function percentChange(current: number, previous: number): number | null {
   return previous > 0 ? Math.round(((current - previous) / previous) * 1000) / 10 : null;
 }

@@ -8,6 +8,7 @@ import {
   BUSINESS_STAGES,
   businessStageWork,
   nextBusinessStage,
+  previousBusinessStage,
   percentChange,
   type BusinessOverview,
   type BusinessOverviewWorkflow,
@@ -265,6 +266,12 @@ test("the next stage skips the ones a member can't open", () => {
   assert.equal(nextBusinessStage("pricing", ["intake", "pricing", "orders"]), "orders");
   assert.equal(nextBusinessStage(BUSINESS_STAGES[BUSINESS_STAGES.length - 1]!), null);
   assert.equal(nextBusinessStage("orders", ["intake", "orders"]), null);
+});
+
+test("the previous stage skips the ones a member can't open", () => {
+  assert.equal(previousBusinessStage("pricing"), "intake");
+  assert.equal(previousBusinessStage("orders", ["intake", "pricing", "orders"]), "pricing");
+  assert.equal(previousBusinessStage("intake"), null);
 });
 
 test("a change needs something to compare with", () => {

@@ -673,7 +673,7 @@ export interface AvailableBusinessStage {
   path: string;
 }
 
-export interface BusinessNextStageLinkProps {
+export interface BusinessStageLinksProps {
   view: BusinessPageView;
 }
 

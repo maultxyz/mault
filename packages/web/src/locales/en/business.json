@@ -2298,6 +2298,7 @@
     "reports": "Reports"
   },
   "workflow": {
+    "back": "Back: {{stage}}",
     "next": "Next: {{stage}}",
     "waiting_one": "{{count}} waiting",
     "waiting_other": "{{count}} waiting"
