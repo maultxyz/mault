@@ -96,6 +96,7 @@ export interface FoilFinishBadgeProps {
 
 export interface CardSearchResultTileProps {
   card: PlayingCard | PlayingCardWithDistance;
+  condition?: CardCondition;
   disabled?: boolean;
   isSelected?: boolean;
   selectedLabel?: string;

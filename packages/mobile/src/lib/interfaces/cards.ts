@@ -110,6 +110,7 @@ export interface MatchesOpenState {
 
 export interface CandidateStripProps {
   candidates: PlayingCard[];
+  condition: CardCondition;
   selectedId: string | undefined;
   selectedLabel: string;
   thumbWidth: number;

@@ -995,6 +995,7 @@ export function CardDetailPanel({
               <CardSearchResultTile
                 key={c.id}
                 card={c}
+                condition={currentCondition}
                 isSelected={c.id === selectedId}
                 selectedLabel={t("cardDetailPanel.currentMatch")}
                 isCompact={!showsLargeMatchCards}

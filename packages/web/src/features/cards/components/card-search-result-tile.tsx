@@ -12,6 +12,7 @@ import { cardFinishPricesFor, cardTileImageUrl, savedCardFinish } from "@magic-v
 
 export function CardSearchResultTile({
   card,
+  condition,
   disabled = false,
   isSelected = false,
   selectedLabel,
@@ -20,10 +21,10 @@ export function CardSearchResultTile({
   onClick,
   onKeyDown,
 }: CardSearchResultTileProps) {
-  const { source } = usePriceSource();
+  const { source, conditionMultipliers } = usePriceSource();
   const showsMatchConfidence = useShowsMatchConfidence();
   const finish = savedCardFinish(card);
-  const prices = cardFinishPricesFor(card, source);
+  const prices = cardFinishPricesFor(card, source, condition, conditionMultipliers);
   const matchPercent =
     showsMatchConfidence && "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const matchBadge = matchPercent != null && (

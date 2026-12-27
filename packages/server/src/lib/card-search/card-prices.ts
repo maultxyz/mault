@@ -256,16 +256,61 @@ export async function applyStoredPricesToScans<
   }));
 }
 
+function alternativeMatchScans(
+  scans: Partial<Pick<ScannedCard, "alternativeMatches">>[],
+): Pick<ScannedCard, "card">[] {
+  return scans.flatMap(({ alternativeMatches }) => (alternativeMatches ?? []).map((card) => ({ card })));
+}
+
+async function applyStoredPricesToAlternativeMatches<
+  T extends Partial<Pick<ScannedCard, "alternativeMatches">>,
+>(
+  scope: { gameKey: string | null | undefined; lang: string },
+  scans: T[],
+  stored: Map<string, StoredCardPrices> | null,
+): Promise<T[]> {
+  const priced = await applyStoredPricesToScans(scope, alternativeMatchScans(scans), stored);
+  let next = 0;
+  return scans.map((scan) =>
+    scan.alternativeMatches
+      ? { ...scan, alternativeMatches: scan.alternativeMatches.map(() => priced[next++].card) }
+      : scan,
+  );
+}
+
+export async function applyCardPricesToAlternativeMatches<
+  T extends Partial<Pick<ScannedCard, "alternativeMatches">>,
+>(
+  gameKey: string | null | undefined,
+  lang: string,
+  scans: T[],
+  reader: Pick<Transaction, "select"> = db,
+): Promise<T[]> {
+  const alternatives = alternativeMatchScans(scans);
+  if (alternatives.length === 0) return scans;
+  return applyStoredPricesToAlternativeMatches(
+    { gameKey, lang },
+    scans,
+    await loadStoredScanPrices(reader, gameKey, lang, alternatives),
+  );
+}
+
 export async function applyCardPricesToScans<
-  T extends Pick<ScannedCard, "card" | "language"> & Partial<Pick<ScannedCard, "stamp">>,
+  T extends Pick<ScannedCard, "card" | "language"> &
+    Partial<Pick<ScannedCard, "stamp" | "alternativeMatches">>,
 >(
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],
 ): Promise<T[]> {
-  return applyStoredPricesToScans(
-    { gameKey, lang },
-    scans,
-    await loadStoredScanPrices(db, gameKey, lang, scans),
+  const scope = { gameKey, lang };
+  const stored = await loadStoredScanPrices(db, gameKey, lang, [
+    ...scans,
+    ...alternativeMatchScans(scans),
+  ]);
+  return applyStoredPricesToAlternativeMatches(
+    scope,
+    await applyStoredPricesToScans(scope, scans, stored),
+    stored,
   );
 }

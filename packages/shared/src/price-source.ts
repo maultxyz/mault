@@ -225,17 +225,21 @@ export function cardKingdomPriceRecordFor(
   return (toCardFinish(finish).isFoil ? card.cardKingdomPriceFoil : card.cardKingdomPrice) ?? null;
 }
 
-export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardRegularAndFoilPrices {
-  const fields = PRICE_SOURCE_FIELDS[source];
+export function cardFinishPricesFor(
+  card: PlayingCard,
+  source: PriceSource,
+  condition?: CardCondition | null,
+  multipliers?: ConditionMultipliers,
+): CardRegularAndFoilPrices {
   const foilType = card.hasNoFoilPrinting
     ? null
     : correctedScanFoilType(card, { isFoil: true }, card.gameKey);
   const foil =
     foilType === null
       ? null
-      : cardPriceFor(card, { isFoil: true, foilType }, source);
+      : cardPriceFor(card, { isFoil: true, foilType }, source, condition, multipliers);
   return {
-    regular: card.foilOnlyFoilType ? null : (card[fields.price] ?? null),
+    regular: card.foilOnlyFoilType ? null : cardPriceFor(card, false, source, condition, multipliers),
     foil,
   };
 }

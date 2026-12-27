@@ -1179,6 +1179,7 @@ export default function CardDetailScreen() {
                     </View>
                     <CandidateStrip
                       candidates={candidates}
+                      condition={draftCondition}
                       thumbWidth={showsLargeCandidates ? CANDIDATE_THUMB_WIDTH : CANDIDATE_THUMB_SMALL_WIDTH}
                       selectedId={card?.id}
                       selectedLabel={t("cardDetail.currentMatch")}
