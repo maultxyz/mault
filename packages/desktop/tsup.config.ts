@@ -3,6 +3,7 @@ import { defineConfig } from "tsup";
 
 const desktopChannel = process.env.MAULT_DESKTOP_CHANNEL ?? "production";
 const baseAppId = process.env.MAULT_DESKTOP_APP_ID ?? "";
+const ownServerUrl = process.env.MAULT_DESKTOP_APP_URL ? new URL(process.env.MAULT_DESKTOP_APP_URL).origin : "";
 const appUserModelId = baseAppId && desktopChannel === "development" ? `${baseAppId}.dev` : baseAppId;
 
 export default defineConfig({
@@ -20,6 +21,7 @@ export default defineConfig({
   publicDir: "static",
   define: {
     "process.env.MAULT_DESKTOP_CHANNEL": JSON.stringify(desktopChannel),
+    "process.env.MAULT_DESKTOP_APP_URL": JSON.stringify(ownServerUrl),
     "process.env.MAULT_DESKTOP_APP_USER_MODEL_ID": JSON.stringify(appUserModelId),
   },
   external: ["electron", /^@koromix\//, "onnxruntime-node", "sharp"],

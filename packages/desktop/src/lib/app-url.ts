@@ -1,18 +1,17 @@
 import { app } from "electron";
 import {
-  APP_URL_ENV,
   DEFAULT_LOCALE,
   DESKTOP_STRINGS,
   DEVELOPMENT_APP_URL,
+  DEVELOPMENT_APP_URL_ENV,
   START_PATH,
 } from "./constants/desktop";
-import { CHANNEL_SETTINGS } from "./channel";
+import { PACKAGED_APP_URL } from "./channel";
 import type { DesktopLocale, DesktopStrings } from "./interfaces/desktop";
 
 export function getAppOrigin(): string {
-  const configured = process.env[APP_URL_ENV];
-  const url = configured || (app.isPackaged ? CHANNEL_SETTINGS.appUrl : DEVELOPMENT_APP_URL);
-  return new URL(url).origin;
+  if (app.isPackaged) return new URL(PACKAGED_APP_URL).origin;
+  return new URL(process.env[DEVELOPMENT_APP_URL_ENV] || DEVELOPMENT_APP_URL).origin;
 }
 
 export function getStartUrl(): string {

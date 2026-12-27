@@ -16,6 +16,10 @@ Not on the phone yet: firmware flashing, calibration history and import/export, 
 - [EAS CLI](https://docs.expo.dev/eas/) (`npm i -g eas-cli`). iOS builds run in the EAS cloud, so a Mac isn't needed.
 - Expo Go can't run this app (it uses native modules). Install a development build instead.
 
+## Your own server
+
+The store app only works with mault.xyz and has no address setting. To use the app with your own server, build it yourself with the variables below, your own bundle ID and your own EAS project.
+
 ## Configuration
 
 `app.config.ts` reads the root `.env` (when present), then these overrides:

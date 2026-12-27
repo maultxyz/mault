@@ -12,7 +12,9 @@ pnpm --filter @magic-vault/chrome-extension build
 2. Pick `packages/chrome-extension/dist`.
 3. Open the extension and connect it with a Mault API key (Settings > Integrations). Use a read and write key so it can record which cards were sent.
 
-The extension only talks to hosted Mault (`https://mault.xyz`): there is no address setting. For development against another server, build with `MAULT_EXTENSION_DEV_URL=http://localhost:5173 pnpm --filter @magic-vault/chrome-extension build`; that build is for local testing only and must never be published.
+The extension only talks to hosted Mault (`https://mault.xyz`): there is no address setting. For development against another server, build with `MAULT_EXTENSION_DEV_URL=http://localhost:5173 pnpm --filter @magic-vault/chrome-extension build`; that build must never be published to our store listing.
+
+To use it with your own server, build it the same way with your server's address and load `dist` unpacked.
 
 ## Release
 

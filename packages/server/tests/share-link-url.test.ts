@@ -28,7 +28,7 @@ test("reads a collection watch link", () => {
 
 test("reads a storage location link with other parameters", () => {
   assert.deepEqual(
-    parseShareLinkUrl(` https://dev.mault.xyz/shared/storage/${GUID.toUpperCase()}?card=x&t=a%2Bb `),
+    parseShareLinkUrl(` https://mault.dev/shared/storage/${GUID.toUpperCase()}?card=x&t=a%2Bb `),
     { kind: "storage", guid: GUID, token: "a+b" },
   );
 });

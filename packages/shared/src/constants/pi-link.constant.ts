@@ -66,7 +66,7 @@ export const PI_SETUP_LOCALE_REGION_PATTERN = /[-_]([A-Za-z]{2})(?=[-_@]|$)/;
 export const PI_SETUP_WIFI_COUNTRY_PATTERN = /^[A-Z]{2}$/;
 export const PI_SETUP_IMAGE_URL = "https://github.com/maultxyz/mault/releases/download/pi-latest/mault-pi.img.xz";
 export const PI_SETUP_DEV_IMAGE_URL = "https://github.com/maultxyz/mault/releases/download/pi-dev/mault-pi.img.xz";
-export const PI_SETUP_DEV_HOSTNAME = "dev.mault.xyz";
+export const PI_SETUP_DEV_HOSTNAME = "mault.dev";
 export const PI_LINK_MACHINE_ID_PREFIX = "pi-link-";
 export const RASPBERRY_PI_HUB_STATUS_KEYS = ["offline", "updating", "attention", "stopping", "sorting", "paused", "idle"] as const;
 export const RASPBERRY_PI_HUB_BUSY_STATUS_KEYS: readonly RaspberryPiHubStatusKey[] = ["attention", "stopping", "sorting", "paused"];
