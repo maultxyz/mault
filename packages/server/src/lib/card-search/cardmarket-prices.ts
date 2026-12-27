@@ -78,7 +78,7 @@ function hasPrice(price: PlayingCardCardmarketPrice): boolean {
 function cardmarketMarketPrice(
   price: PlayingCardCardmarketPrice | null | undefined,
 ): number | null {
-  return price?.avg ?? price?.trend ?? null;
+  return price?.trend ?? null;
 }
 
 export function foilOnlyCardmarketPrice(

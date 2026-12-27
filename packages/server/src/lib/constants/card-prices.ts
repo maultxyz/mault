@@ -56,7 +56,7 @@ export const SAVED_CARD_PRICE_KEYS = [
   ...CARD_PRICE_DETAIL_KEYS.filter((key) => key !== "foilOnlyFoilType"),
 ] as const;
 
-export const CARD_PRICE_RULES_VERSION = 6;
+export const CARD_PRICE_RULES_VERSION = 7;
 
 export const SHARE_LINK_HIDDEN_PRICE_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(CARD_PRICE_COLUMNS),
@@ -134,6 +134,8 @@ export const INVENTORY_PRICE_DETAIL_KEYS = [
   "mainFoilTypes",
   "hasSeveralFoilTypes",
   "stampPrices",
+  "priceByCondition",
+  "priceFoilByCondition",
 ] as const;
 
 export const INVENTORY_GROUP_SQL_COLUMNS = scannedCardSqlColumnsOfAlias(INVENTORY_GROUP_ALIAS);

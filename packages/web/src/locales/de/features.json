@@ -191,7 +191,7 @@
       "body": "Mit Business legen Regeln deine Verkaufspreise fest, und du siehst jede Änderung vor dem Neubepreisen.",
       "steps": [
         "Öffne Einstellungen, dann Preise, und wähle deine Preisquelle. Mit Business findest du sie unter An- & Verkauf, dann Preise.",
-        "Gespielte Karten sind dir mehr oder weniger wert? Pass Preise nach Zustand an.",
+        "Gespielte Karten nutzen den TCGplayer-Preis für ihren Zustand. Fehlt er, gelten deine Preise nach Zustand.",
         "Ein Strich heißt, dass es für genau diese Karte keinen Preis gibt. Prüfe Sprache, Ausführung und Auflage.",
         "Füge dort mit Business Regeln hinzu, um deine Verkaufspreise festzulegen.",
         "Klick auf Bestand neu bepreisen, prüf die Vorschau und übernimm sie."

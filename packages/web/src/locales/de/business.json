@@ -2310,6 +2310,7 @@
       "loadFailed": "Der Preis dieser Karte konnte nicht berechnet werden.",
       "nearMint": "Marktpreis in Near Mint",
       "condition": "{{condition}}, {{percent}} %",
+      "conditionMarket": "Marktpreis für {{condition}}",
       "raised": "Um {{amount}} erhöht",
       "lowered": "Um {{amount}} gesenkt",
       "limits": {

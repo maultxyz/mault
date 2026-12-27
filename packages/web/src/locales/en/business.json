@@ -2310,6 +2310,7 @@
       "loadFailed": "Couldn't price this card.",
       "nearMint": "Near mint market price",
       "condition": "{{condition}}, {{percent}}%",
+      "conditionMarket": "{{condition}} market price",
       "raised": "Raised by {{amount}}",
       "lowered": "Lowered by {{amount}}",
       "limits": {

@@ -1,5 +1,6 @@
 import {
   addDaysToUtcDay,
+  DEFAULT_CARD_CONDITION,
   PRICE_SOURCE_FIELDS,
   STATS_PRICE_BUCKETS,
   STATS_RANGE_DAYS,
@@ -174,7 +175,7 @@ export async function loadStatsReportSnapshot(
     ),
     card_keys AS MATERIALIZED (
       SELECT game_key, price_lang AS lang, card_id,
-        bool_or(is_foil OR stamp IS NOT NULL) AS needs_price_details
+        bool_or(is_foil OR stamp IS NOT NULL OR condition <> ${DEFAULT_CARD_CONDITION}::text) AS needs_price_details
       FROM card_rows
       GROUP BY 1, 2, 3
     ),

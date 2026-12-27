@@ -70,8 +70,8 @@ function finishPricesOf(
   card: Partial<Pick<PlayingCard, "finishPrices">>,
   { isFoil, foilType, stamp }: CardFinish,
 ): CardFinishPrices | undefined {
-  const specifiedFoilType = isFoil && !stamp ? specifiedFoilTypeOf(foilType) : null;
-  return specifiedFoilType ? card.finishPrices?.[specifiedFoilType] : undefined;
+  const foilTypeName = isFoil && !stamp ? foilType?.trim() : null;
+  return foilTypeName ? card.finishPrices?.[foilTypeName] : undefined;
 }
 
 export function tcgplayerConditionPriceFor(

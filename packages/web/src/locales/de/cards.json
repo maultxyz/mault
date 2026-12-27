@@ -47,7 +47,7 @@
     "tcgplayerMarketCondition": "TCGplayer Marktpreis ({{condition}})",
     "tcgplayerLowestListing": "TCGplayer niedrigstes Angebot",
     "tcgplayerLowestListingNote": "Das ist das günstigste aktuelle Angebot. TCGplayer hat keinen Marktpreis für diese Karte.",
-    "cardmarketAvg": "Cardmarket Durchschnitt",
+    "cardmarketTrend": "Cardmarket Trend",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Beim Scan {{price}}",
     "priceChangeSinceScan": "{{change}} seit dem Scan bei {{price}}",

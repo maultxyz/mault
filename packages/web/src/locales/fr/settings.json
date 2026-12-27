@@ -64,7 +64,7 @@
   "conditionPricing": {
     "heading": "Prix selon l'état",
     "description": "La part du prix Near Mint que vaut une carte dans chaque état.",
-    "baseNote": "Near Mint correspond toujours au prix du marché complet. Les valeurs par défaut sont celles de la plupart des grands vendeurs."
+    "baseNote": "Utilisé quand TCGplayer n'a pas de prix pour l'état de la carte. Near Mint reste au prix complet."
   },
   "sessionWrapped": {
     "heading": "Récap de session",

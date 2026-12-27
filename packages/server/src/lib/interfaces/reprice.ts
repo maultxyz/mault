@@ -62,6 +62,7 @@ export interface RepriceCardRow extends Record<string, unknown> {
   source_price_30_days_ago: number | string | null;
   tcg_price: number | string | null;
   tcg_price_foil: number | string | null;
+  cm_price_foil?: number | string | null;
   ck_price: number | string | null;
   ck_price_foil: number | string | null;
   details: RepriceCardPriceDetails | null;

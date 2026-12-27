@@ -62,21 +62,21 @@ test("the price guide's foil column is read under both of its names", () => {
 
 test("a French reverse holo copy has its own Cardmarket price", async (context) => {
   const card = await pricedFrenchCard(context, ["normal", "reverse"]);
-  assert.equal(euroPriceOf(card), 0.1);
-  assert.equal(euroPriceOf(card, "Reverse Holo"), 0.25);
-  assert.equal(euroPriceOf(card, null), 0.25);
+  assert.equal(euroPriceOf(card), 0.07);
+  assert.equal(euroPriceOf(card, "Reverse Holo"), 0.27);
+  assert.equal(euroPriceOf(card, null), 0.27);
   const pricesForOtherLanguages = { price: null, priceFoil: null, ...allLanguagesPricesOf(card) };
-  assert.equal(cardPriceFor(pricesForOtherLanguages, { isFoil: true, foilType: "Reverse Holo" }, "cardmarket"), 0.25);
+  assert.equal(cardPriceFor(pricesForOtherLanguages, { isFoil: true, foilType: "Reverse Holo" }, "cardmarket"), 0.27);
 });
 
 test("the reverse holo price never stands in for a holo", async (context) => {
   const holoRare = await pricedFrenchCard(context, ["holo", "reverse"]);
-  assert.equal(euroPriceOf(holoRare, "Holo"), 0.1);
-  assert.equal(euroPriceOf(holoRare, "Reverse Holo"), 0.25);
+  assert.equal(euroPriceOf(holoRare, "Holo"), 0.07);
+  assert.equal(euroPriceOf(holoRare, "Reverse Holo"), 0.27);
   assert.equal(euroPriceOf(holoRare, null), null);
   const allFinishes = await pricedFrenchCard(context, ["normal", "holo", "reverse"]);
   assert.equal(euroPriceOf(allFinishes, "Holo"), null);
-  assert.equal(euroPriceOf(allFinishes, "Reverse Holo"), 0.25);
+  assert.equal(euroPriceOf(allFinishes, "Reverse Holo"), 0.27);
 });
 
 test("cards without a separate reverse holo ignore the foil column", async (context) => {
@@ -86,11 +86,11 @@ test("cards without a separate reverse holo ignore the foil column", async (cont
     assert.equal(card.priceEurFoil, null);
     assert.equal(card.cardmarketPriceFoil, undefined);
   }
-  assert.equal(euroPriceOf(await pricedFrenchCard(context, ["reverse"]), "Reverse Holo"), 0.1);
+  assert.equal(euroPriceOf(await pricedFrenchCard(context, ["reverse"]), "Reverse Holo"), 0.07);
 });
 
 test("pricing rules read the reverse holo's Cardmarket prices", async (context) => {
-  const details = await pricedFrenchCard(context, ["holo", "reverse"]);
+  let details = await pricedFrenchCard(context, ["holo", "reverse"]);
   const inputsOf = (foilType: string) =>
     repriceInputsFromRow(
       {
@@ -98,6 +98,7 @@ test("pricing rules read the reverse holo's Cardmarket prices", async (context) 
         is_foil: true,
         foil_type: foilType,
         condition: "NM",
+        cm_price_foil: details.priceEurFoil,
         details,
       } as unknown as RepriceCardRow,
       { source: "cardmarket", conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS },
@@ -107,4 +108,6 @@ test("pricing rules read the reverse holo's Cardmarket prices", async (context) 
   assert.ok(pricesOf("Reverse Holo").includes(0.27));
   assert.ok(pricesOf("Holo").includes(0.07));
   assert.ok(!pricesOf("Holo").includes(0.27));
+  details = { ...details, foilOnlyFoilType: undefined, mainFoilTypes: ["Holo"] };
+  assert.equal(inputsOf("Holo").cmTrend, null);
 });

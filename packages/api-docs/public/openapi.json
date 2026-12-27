@@ -2538,14 +2538,14 @@
             ]
           },
           "eur": {
-            "description": "Cardmarket average sell price.",
+            "description": "Cardmarket price trend.",
             "type": [
               "string",
               "null"
             ]
           },
           "eur_foil": {
-            "description": "Cardmarket foil average sell price.",
+            "description": "Cardmarket foil price trend.",
             "type": [
               "string",
               "null"

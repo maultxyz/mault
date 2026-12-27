@@ -134,6 +134,19 @@ test("an example shows each step a card's price goes through", () => {
   assert.equal(example.buyPrice, 5.4);
 });
 
+test("an example says when a played card uses the real price for its condition", () => {
+  const example = pricingPipelineExample(
+    cardRow({ org_market: 7, tcg_price: 10, details: { priceByCondition: { LP: 7 } } }),
+    CARD,
+    { pricing: PRICING, config: configWithRule(true) },
+    DEFAULT_BUYLIST_CONFIG,
+    null,
+  );
+  assert.equal(example.usesConditionMarketPrice, true);
+  assert.equal(example.nearMintPrice, 10);
+  assert.equal(example.marketPrice, 7);
+});
+
 test("switching a rule off in the draft moves the example to the next rule", () => {
   const example = pricingPipelineExample(
     cardRow({}),

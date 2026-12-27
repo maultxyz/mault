@@ -227,7 +227,7 @@ test("a name shared by several Cardmarket products gives no price even when only
   }));
   assert.equal((await applyCardmarketPrices(adapter, [card]))[0].priceEur ?? null, null);
   products = products.slice(0, 1);
-  assert.equal((await applyCardmarketPrices(adapter, [card]))[0].priceEur, 3);
+  assert.equal((await applyCardmarketPrices(adapter, [card]))[0].priceEur, 2);
 });
 
 test("history starts a new price basis when a card moves to another Cardmarket product", () => {

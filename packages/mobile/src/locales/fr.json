@@ -3850,7 +3850,7 @@
     "conditionPricing": {
       "heading": "Prix selon l'état",
       "description": "La part du prix Near Mint que vaut une carte dans chaque état.",
-      "baseNote": "Near Mint correspond toujours au prix du marché complet. Les valeurs par défaut sont celles de la plupart des grands vendeurs."
+      "baseNote": "Utilisé quand TCGplayer n'a pas de prix pour l'état de la carte. Near Mint reste au prix complet."
     },
     "conditions": {
       "NM": "Near Mint (NM)",
@@ -5322,7 +5322,7 @@
     "tcgplayerMarketCondition": "Prix du marché TCGplayer ({{condition}})",
     "tcgplayerLowestListing": "Annonce la moins chère sur TCGplayer",
     "tcgplayerLowestListingNote": "C'est l'annonce actuelle la moins chère. TCGplayer n'a pas de prix du marché pour cette carte.",
-    "cardmarketAvg": "Moyenne Cardmarket",
+    "cardmarketTrend": "Tendance Cardmarket",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Au scan {{price}}",
     "priceChangeSinceScan": "{{change}} depuis le scan à {{price}}",
@@ -8851,6 +8851,7 @@
         "loadFailed": "Impossible de calculer le prix de cette carte.",
         "nearMint": "Prix du marché en Near Mint",
         "condition": "{{condition}}, {{percent}} %",
+        "conditionMarket": "Prix du marché en {{condition}}",
         "raised": "Augmenté de {{amount}}",
         "lowered": "Baissé de {{amount}}",
         "limits": {

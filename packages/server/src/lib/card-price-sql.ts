@@ -2,6 +2,7 @@ import {
   CARD_CONDITIONS,
   CARD_PRICE_AT_SCAN_KEYS,
   conditionFactor,
+  DEFAULT_CARD_CONDITION,
   FOIL_FINISH_LABEL,
   PRICE_SOURCE_FIELDS,
   type ConditionMultipliers,
@@ -64,6 +65,22 @@ function stampPriceSql(details: SQL, cols: CardFinishSqlColumns, key: CardPriceK
   return sql`(${details} -> 'stampPrices' -> ${cols.stamp} ->> ${key}::text)::float8`;
 }
 
+function tcgplayerConditionPriceSql(
+  details: SQL,
+  cols: CardFinishSqlColumns & Pick<ScannedCardSqlColumns, "condition">,
+  mainPriceApplies: SQL<boolean>,
+): SQL {
+  const stampPrices = sql`${details} -> 'stampPrices' -> ${cols.stamp}`;
+  const finishPrices = sql`${details} -> 'finishPrices' -> btrim(${cols.foilType})`;
+  return sql`(CASE WHEN ${cols.condition} <> ${DEFAULT_CARD_CONDITION}::text THEN (CASE
+      WHEN ${cols.stamp} IS NOT NULL
+        THEN CASE WHEN ${cols.isFoil} THEN ${stampPrices} -> 'priceFoilByCondition' ELSE ${stampPrices} -> 'priceByCondition' END
+      WHEN ${cols.isFoil} AND ${finishPrices} ->> 'priceFoil' IS NOT NULL THEN ${finishPrices} -> 'priceFoilByCondition'
+      WHEN ${mainPriceApplies}
+        THEN CASE WHEN ${cols.isFoil} THEN ${details} -> 'priceFoilByCondition' ELSE ${details} -> 'priceByCondition' END
+    END ->> ${cols.condition})::float8 END)`;
+}
+
 function isFoilTypeUnspecifiedSql(cols: CardFinishSqlColumns): SQL {
   return sql`(COALESCE(btrim(${cols.foilType}), '') = '' OR lower(btrim(${cols.foilType})) = ${FOIL_FINISH_LABEL.toLowerCase()}::text)`;
 }
@@ -121,7 +138,8 @@ function scannedPriceFrom(
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const details = sql.raw(`${cardPricesAlias}.details`);
-  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols, pricing.source)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
+  const mainPriceApplies = mainPriceAppliesSql(cardPricesAlias, cols, pricing.source);
+  const mainPrice = sql`CASE WHEN ${mainPriceApplies} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
   const stampPrice = sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`;
   const exactPrice = includesFinishAndStampPrices
     ? sql`CASE WHEN NOT ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)} THEN NULL
@@ -129,9 +147,14 @@ function scannedPriceFrom(
         WHEN ${cols.isFoil} THEN COALESCE(${finishPriceSql(details, cols, fields.priceFoil)}, ${mainPrice})
         ELSE ${mainPrice} END`
     : mainPrice;
-  return sql<
+  const priceForCondition = sql<
     number | null
   >`((${exactPrice}) * ${conditionFactorSql(cols.condition, pricing.conditionMultipliers)})`;
+  if (!includesFinishAndStampPrices || pricing.source !== "tcgplayer") return priceForCondition;
+  return sql<number | null>`COALESCE(
+    CASE WHEN ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)}
+      THEN ${tcgplayerConditionPriceSql(details, cols, mainPriceApplies)} END,
+    ${priceForCondition})`;
 }
 
 function currentMainPriceSql(
