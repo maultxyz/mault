@@ -61,6 +61,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "longShareLinks", planFeature: "longShareLinks" },
       { key: "tradeLinks" },
       { key: "tradeCounterOffers", releaseFlags: ["tradeCounterOffers"] },
+      { key: "tradeOfferConflicts", releaseFlags: ["tradeOfferConflicts"] },
       { key: "inPersonTrades" },
       { key: "lookingForList", releaseFlags: ["lookingForList"] },
       { key: "profilePage" },

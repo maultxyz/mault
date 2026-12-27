@@ -492,6 +492,7 @@ export * from "./card-tile-image";
 export * from "./trade-offer-card-option";
 export * from "./trade-offer-pick-list";
 export * from "./trade-offer-counters";
+export * from "./trade-offer-conflicts";
 export * from "./trade-offer-summary";
 export * from "./trades-inbox";
 export * from "./interfaces/card-reservations.interface";

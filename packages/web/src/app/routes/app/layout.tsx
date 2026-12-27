@@ -11,6 +11,7 @@ import { ImpersonationBanner } from "@/components/impersonation-banner";
 import { PlanPreviewBanner } from "@/components/plan-preview-banner";
 import { IntakeBanner } from "@/features/business/components/intake-banner";
 import { FeatureHighlightsHost } from "@/features/feature-highlights/components/feature-highlights-host";
+import { UnavailableTradeOffersHost } from "@/features/trade-offers/components/unavailable-trade-offers-host";
 import { GlobalSearchCommand } from "@/features/search/components/global-search-command";
 import { KeyboardShortcutsButton } from "@/components/keyboard-shortcuts-dialog";
 import { MobileNav } from "@/components/mobile-nav";
@@ -68,6 +69,7 @@ export default function AppLayout() {
       <DesktopFeatureSync />
       <PrivateMoveConfirmationHost />
       <UnmatchedExportCardsHost />
+      <UnavailableTradeOffersHost />
       {isMobile ? (
         <div
           className={cn(

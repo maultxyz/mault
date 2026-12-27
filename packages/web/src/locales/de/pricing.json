@@ -392,6 +392,10 @@
       "collectionShareLinksMenu": {
         "title": "Freigabelinks in der Sammlungsliste",
         "description": "Öffne oder kopiere aktive Links direkt aus deinen Sammlungen."
+      },
+      "tradeOfferConflicts": {
+        "title": "Konkurrierende Angebote",
+        "description": "Sieh, welche Angebote dieselben Karten möchten, und lehne überholte gemeinsam ab."
       }
     }
   },

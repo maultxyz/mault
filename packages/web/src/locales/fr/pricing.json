@@ -392,6 +392,10 @@
       "collectionShareLinksMenu": {
         "title": "Liens de partage dans la liste des collections",
         "description": "Ouvrez ou copiez vos liens actifs directement depuis vos collections."
+      },
+      "tradeOfferConflicts": {
+        "title": "Offres concurrentes",
+        "description": "Voyez les offres visant les mêmes cartes et refusez ensemble celles devenues impossibles."
       }
     }
   },

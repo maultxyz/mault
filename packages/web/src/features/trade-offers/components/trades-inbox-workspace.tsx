@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TradeOfferDetailSkeleton } from "@/features/trade-offers/components/trade-offer-detail-skeleton";
 import { TradesInboxDetail } from "@/features/trade-offers/components/trades-inbox-detail";
 import { TradesInboxFilters } from "@/features/trade-offers/components/trades-inbox-filters";
+import { UnavailableTradeOffersNotice } from "@/features/trade-offers/components/unavailable-trade-offers-notice";
 import { TradesInboxRowContent } from "@/features/trade-offers/components/trades-inbox-row-content";
 import {
   TRADE_OFFER_PARAM,
@@ -50,6 +51,7 @@ export function TradesInboxWorkspace({ inbox }: TradesInboxViewProps) {
         className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-muted/50 p-2 lg:col-span-3"
       >
         <TradesInboxFilters inbox={inbox} />
+        <UnavailableTradeOffersNotice offers={inbox.items.flatMap((item) => (item.kind === "received" ? [item.offer] : []))} />
         {inbox.failures.map((failure) => (
           <LoadErrorCallout
             key={failure.kind}

@@ -1659,6 +1659,10 @@
       "collectionShareLinksMenu": {
         "name": "Share links in the collection list",
         "description": "Each collection lists its active share links in a menu."
+      },
+      "tradeOfferConflicts": {
+        "name": "Trade offer conflicts",
+        "description": "Shows offers wanting the same cards and declines the ones that can't go through."
       }
     }
   },

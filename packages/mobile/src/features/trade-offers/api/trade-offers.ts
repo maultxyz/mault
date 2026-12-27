@@ -1,4 +1,5 @@
-import type { AddedTradeOfferOfferedCards, Result, TradeOffer, TradeOfferAcceptResult, TradeOfferPickResult } from "@magic-vault/shared";
+import { DECLINE_UNAVAILABLE_TRADE_OFFERS_API_PATH } from "@magic-vault/shared";
+import type { DeclinedUnavailableTradeOffers, AddedTradeOfferOfferedCards, Result, TradeOffer, TradeOfferAcceptResult, TradeOfferPickResult } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet, apiPost, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
@@ -42,6 +43,12 @@ export function addTradeOfferOfferedCards(guid: string, collectionGuid: string):
 
 export function declineTradeOffer(guid: string): Promise<unknown> {
   return unwrap(apiPost<Result<unknown>>(`/api/trade-offers/${guid}/decline`));
+}
+
+export function declineUnavailableTradeOffers(guids: string[]): Promise<DeclinedUnavailableTradeOffers> {
+  return unwrap(
+    apiPost<Result<DeclinedUnavailableTradeOffers>>(DECLINE_UNAVAILABLE_TRADE_OFFERS_API_PATH, { guids }),
+  );
 }
 
 export function markTradeOfferCardsPicked(guid: string, scanIds: string[]): Promise<TradeOfferPickResult> {

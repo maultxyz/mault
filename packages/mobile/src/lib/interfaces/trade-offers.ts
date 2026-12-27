@@ -92,6 +92,11 @@ export interface TradeOfferReviewProps {
   offer: TradeOffer;
 }
 
+export interface TradeOfferConflictNoticesProps {
+  offer: TradeOffer;
+  canCounter: boolean;
+}
+
 export interface OutgoingTradeOfferReviewProps {
   offer: OutgoingTradeOffer;
 }

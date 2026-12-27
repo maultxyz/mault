@@ -7180,6 +7180,27 @@
       "added_other": "{{count}} cartes ajoutées",
       "failed": "Impossible d'ajouter les cartes",
       "noCollection": "Créez d'abord une collection pour ce jeu, puis revenez ajouter ces cartes."
+    },
+    "conflicts": {
+      "badge": "Plus possible",
+      "wantedByOthers_one": "{{count}} autre offre demande des cartes de celle-ci",
+      "wantedByOthers_other": "{{count}} autres offres demandent des cartes de celle-ci",
+      "cardsUnavailable_one": "{{count}} carte de cette offre est partie ou réservée",
+      "cardsUnavailable_other": "{{count}} cartes de cette offre sont parties ou réservées",
+      "counterOrDecline": "Vous ne pouvez pas l'accepter pour le moment. Refusez-la ou proposez d'autres cartes.",
+      "declineOnly": "Cette offre n'est pas possible pour le moment. Vous pouvez la refuser.",
+      "blockedTitle_one": "{{count}} offre d'échange n'est plus possible",
+      "blockedTitle_other": "{{count}} offres d'échange ne sont plus possibles",
+      "blockedDescription": "Des cartes demandées sont parties ou réservées.",
+      "unavailableOfTotal_one": "{{count}} carte demandée sur {{total}} indisponible",
+      "unavailableOfTotal_other": "{{count}} cartes demandées sur {{total}} indisponibles",
+      "review": "Voir",
+      "keep": "Garder pour l'instant",
+      "decline_one": "Refuser {{count}} offre",
+      "decline_other": "Refuser {{count}} offres",
+      "declined_one": "{{count}} offre d'échange refusée",
+      "declined_other": "{{count}} offres d'échange refusées",
+      "declineFailed": "Impossible de refuser les offres d'échange."
     }
   },
   "trade": {

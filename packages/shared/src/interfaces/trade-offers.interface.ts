@@ -132,6 +132,7 @@ export interface TradeOffer extends PublicTradeOffer {
   linkKind: TradeOfferLinkKind;
   sourceName: string | null;
   counter?: TradeOfferCounter | null;
+  unavailableWantedScanIds?: string[];
 }
 
 export interface OutgoingTradeOffer extends PublicTradeOffer {
@@ -283,6 +284,10 @@ export interface TradeOfferCounterRequestInput {
 export interface TradeOfferAcceptModeInput {
   tradePicksEnabled: boolean;
   hasBusinessTools: boolean;
+}
+
+export interface DeclinedUnavailableTradeOffers {
+  declinedCount: number;
 }
 
 export interface TradeOfferAcceptResult {

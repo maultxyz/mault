@@ -1659,6 +1659,10 @@
       "collectionShareLinksMenu": {
         "name": "Freigabelinks in der Sammlungsliste",
         "description": "Jede Sammlung zeigt ihre aktiven Freigabelinks in einem Menü."
+      },
+      "tradeOfferConflicts": {
+        "name": "Konflikte bei Tauschangeboten",
+        "description": "Zeigt Angebote für dieselben Karten und lehnt nicht mehr mögliche gemeinsam ab."
       }
     }
   },

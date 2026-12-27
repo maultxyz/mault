@@ -7180,6 +7180,27 @@
       "added_other": "{{count}} Karten hinzugefügt",
       "failed": "Karten konnten nicht hinzugefügt werden",
       "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
+    },
+    "conflicts": {
+      "badge": "Nicht mehr möglich",
+      "wantedByOthers_one": "{{count}} weiteres Angebot möchte Karten aus diesem Angebot",
+      "wantedByOthers_other": "{{count}} weitere Angebote möchten Karten aus diesem Angebot",
+      "cardsUnavailable_one": "{{count}} Karte in diesem Angebot ist weg oder reserviert",
+      "cardsUnavailable_other": "{{count}} Karten in diesem Angebot sind weg oder reserviert",
+      "counterOrDecline": "Du kannst es gerade nicht annehmen. Lehne es ab oder mach ein Gegenangebot mit anderen Karten.",
+      "declineOnly": "Dieses Angebot ist gerade nicht möglich. Du kannst es ablehnen.",
+      "blockedTitle_one": "{{count}} Tauschangebot ist nicht mehr möglich",
+      "blockedTitle_other": "{{count}} Tauschangebote sind nicht mehr möglich",
+      "blockedDescription": "Gewünschte Karten sind weg oder reserviert.",
+      "unavailableOfTotal_one": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "unavailableOfTotal_other": "{{count}} von {{total}} gewünschten Karten nicht verfügbar",
+      "review": "Ansehen",
+      "keep": "Vorerst behalten",
+      "decline_one": "{{count}} Angebot ablehnen",
+      "decline_other": "{{count}} Angebote ablehnen",
+      "declined_one": "{{count}} Tauschangebot abgelehnt",
+      "declined_other": "{{count}} Tauschangebote abgelehnt",
+      "declineFailed": "Die Tauschangebote konnten nicht abgelehnt werden."
     }
   },
   "trade": {

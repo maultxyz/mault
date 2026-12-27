@@ -342,6 +342,19 @@ export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
 
 export type { TradeOfferAcceptChoice } from "@magic-vault/shared";
 
+export interface UnavailableTradeOffersDialogProps {
+  guids: string[];
+}
+
+export interface UnavailableTradeOffersNoticeProps {
+  offers: readonly TradeOffer[];
+}
+
+export interface TradeOfferConflictNoticesProps {
+  offer: TradeOffer;
+  canCounter: boolean;
+}
+
 export interface RespondToTradeOfferInput {
   guid: string;
   accepts: boolean;

@@ -7180,6 +7180,27 @@
       "added_other": "Added {{count}} cards",
       "failed": "Couldn't add the cards",
       "noCollection": "Make a collection for this game first, then come back to add these cards."
+    },
+    "conflicts": {
+      "badge": "Can't go through",
+      "wantedByOthers_one": "{{count}} other offer wants cards from this one",
+      "wantedByOthers_other": "{{count}} other offers want cards from this one",
+      "cardsUnavailable_one": "{{count}} card in this offer is gone or on hold",
+      "cardsUnavailable_other": "{{count}} cards in this offer are gone or on hold",
+      "counterOrDecline": "You can't accept it now. Decline it, or counter with other cards.",
+      "declineOnly": "This offer can't go through now. You can decline it.",
+      "blockedTitle_one": "{{count}} trade offer can't go through",
+      "blockedTitle_other": "{{count}} trade offers can't go through",
+      "blockedDescription": "Cards they want are gone or on hold.",
+      "unavailableOfTotal_one": "{{count}} of {{total}} wanted cards unavailable",
+      "unavailableOfTotal_other": "{{count}} of {{total}} wanted cards unavailable",
+      "review": "Review",
+      "keep": "Keep for now",
+      "decline_one": "Decline {{count}} offer",
+      "decline_other": "Decline {{count}} offers",
+      "declined_one": "{{count}} trade offer declined",
+      "declined_other": "{{count}} trade offers declined",
+      "declineFailed": "Couldn't decline the trade offers."
     }
   },
   "trade": {
