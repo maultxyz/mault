@@ -341,7 +341,12 @@
     "editDescription": "Les changements s'appliquent aussi aux personnes qui ont déjà le lien.",
     "save": "Enregistrer",
     "updateFailed": "Impossible de mettre à jour le lien.",
-    "updated": "Lien mis à jour."
+    "updated": "Lien mis à jour.",
+    "collectionMenuLabel_one": "{{count}} lien de partage pour {{name}}",
+    "collectionMenuLabel_other": "{{count}} liens de partage pour {{name}}",
+    "collectionMenuTitle": "Liens de partage",
+    "collectionMenuDescription": "Touchez un lien pour le copier.",
+    "manageLinks": "Gérer les liens"
   },
   "cards": {
     "foil": "Foil",

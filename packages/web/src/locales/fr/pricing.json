@@ -388,6 +388,10 @@
       "profileContact": {
         "title": "Coordonnées",
         "description": "Affichez votre e-mail, téléphone et adresse sur votre page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Liens de partage dans la liste des collections",
+        "description": "Ouvrez ou copiez vos liens actifs directement depuis vos collections."
       }
     }
   },

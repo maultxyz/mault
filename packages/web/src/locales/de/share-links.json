@@ -43,5 +43,9 @@
   "statsShown": "Statistiken sichtbar",
   "scansShown": "Gescannte Fotos sichtbar",
   "contactRequired": "Kontaktdaten erforderlich",
-  "accountRequired": "Konto erforderlich"
+  "accountRequired": "Konto erforderlich",
+  "collectionMenuLabel_one": "{{count}} Freigabelink für {{name}}",
+  "collectionMenuLabel_other": "{{count}} Freigabelinks für {{name}}",
+  "collectionMenuTitle": "Freigabelinks",
+  "manageLinks": "Links verwalten"
 }

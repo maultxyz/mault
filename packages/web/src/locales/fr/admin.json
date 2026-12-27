@@ -1655,6 +1655,10 @@
       "profileContact": {
         "name": "Coordonnées du profil",
         "description": "Les organisations affichent e-mail, téléphone et adresse sur leur page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Liens de partage dans la liste des collections",
+        "description": "Chaque collection affiche ses liens de partage actifs dans un menu."
       }
     }
   },

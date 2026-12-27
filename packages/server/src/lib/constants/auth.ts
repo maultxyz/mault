@@ -1,6 +1,5 @@
 export const IMPERSONATION_ISSUER = "magic-vault-impersonation";
-export const MONITOR_LINK_ISSUER = "magic-vault-monitor-link";
-export const STORAGE_SHARE_LINK_ISSUER = "magic-vault-storage-share-link";
+export { MONITOR_LINK_ISSUER, STORAGE_SHARE_LINK_ISSUER } from "@magic-vault/shared";
 export const CARD_SHARE_LINK_ISSUER = "magic-vault-card-share-link";
 export const SHOP_CATALOG_ISSUER = "magic-vault-shop-catalog";
 export const IMPERSONATION_TTL_SECONDS = 60 * 60;

@@ -1655,6 +1655,10 @@
       "profileContact": {
         "name": "Profile contact details",
         "description": "Organizations show an email, phone number and address on their profile page."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Share links in the collection list",
+        "description": "Each collection lists its active share links in a menu."
       }
     }
   },

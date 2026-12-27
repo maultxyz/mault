@@ -34,6 +34,8 @@ const LinkNotFoundPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/link-not-found"), ["common"]),
 );
 
+export const SHARE_LINK_PAGE_BY_KIND = { collection: WatchPage, storage: SharedStoragePage } as const;
+
 export const publicLinkPageRoutes: RouteObject[] = [
   { path: "/watch/:collectionGuid", element: <WatchPage /> },
   { path: WATCH_DISPLAY_ROUTE_PATH, element: <WatchPage /> },

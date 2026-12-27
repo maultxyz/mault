@@ -388,6 +388,10 @@
       "profileContact": {
         "title": "Contact details",
         "description": "Show your email, phone number and address on your profile page."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Share links in the collection list",
+        "description": "Open or copy any active link straight from your collections."
       }
     }
   },

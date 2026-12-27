@@ -344,6 +344,7 @@ export interface HomeCollectionRowProps {
   onLongPress?: () => void;
   longPressLabel?: string;
   swipeDestructiveAction?: SwipeRowAction;
+  sideAction?: ReactNode;
 }
 
 export interface CardDetailsListProps {

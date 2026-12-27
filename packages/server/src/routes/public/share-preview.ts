@@ -1,8 +1,14 @@
 import {
   ORG_STOREFRONT_HOST_HEADER,
+  SHARE_LINK_TOKEN_PARAM,
+  bareShareLinkGuid,
+  bareShareLinkPath,
   httpsOriginFor,
   normalizeHostname,
   orgProfilePath,
+  publicShareLinkPath,
+  shareLinkKindOfToken,
+  shareLinkPath,
   shopCatalogPath,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
@@ -37,6 +43,27 @@ async function storefrontRootPreviewRequest(
   return { request, pageUrl: opensOnAppHost ? null : `${httpsOriginFor(storefrontHost)}/` };
 }
 
+async function bareShareLinkPreviewRequest(
+  linkGuid: string,
+  token: string | null,
+  storefrontHost: string | null,
+): Promise<{ request: SharePreviewRequest; pageUrl: string | null } | null> {
+  const kind = token
+    ? shareLinkKindOfToken(token)
+    : ((await findPublicShareLinkTarget(linkGuid))?.kind ?? null);
+  if (!kind) return null;
+  const request = parseSharePreviewPath(
+    token ? shareLinkPath(kind, linkGuid, token) : publicShareLinkPath(kind, linkGuid),
+  );
+  if (!request) return null;
+  return {
+    request,
+    pageUrl: storefrontHost
+      ? `${httpsOriginFor(storefrontHost)}${bareShareLinkPath(linkGuid, token)}`
+      : null,
+  };
+}
+
 export const sharePreviewRoute = new Hono<AppEnv>().get(
   `${SHARE_PREVIEW_ROUTE_PATH}/*`,
   async (c) => {
@@ -44,11 +71,17 @@ export const sharePreviewRoute = new Hono<AppEnv>().get(
     const prefixEnd = url.pathname.indexOf(SHARE_PREVIEW_ROUTE_PATH) + SHARE_PREVIEW_ROUTE_PATH.length;
     const sharePath = url.pathname.slice(prefixEnd);
     const storefrontHost = normalizeHostname(c.req.header(ORG_STOREFRONT_HOST_HEADER) ?? "");
-    const storefrontRoot =
-      storefrontHost && (sharePath === "" || sharePath === "/")
+    const bareLinkGuid = bareShareLinkGuid(sharePath);
+    const resolvedPreview = bareLinkGuid
+      ? await bareShareLinkPreviewRequest(
+          bareLinkGuid,
+          url.searchParams.get(SHARE_LINK_TOKEN_PARAM),
+          storefrontHost,
+        )
+      : storefrontHost && (sharePath === "" || sharePath === "/")
         ? await storefrontRootPreviewRequest(storefrontHost)
         : null;
-    const parsedRequest = storefrontRoot?.request ?? parseSharePreviewPath(`${sharePath}${url.search}`);
+    const parsedRequest = resolvedPreview?.request ?? parseSharePreviewPath(`${sharePath}${url.search}`);
     if (!parsedRequest) return c.body(null, 204);
     const request = await withPublicShareLinkCredentials(parsedRequest);
     const preview = await loadSharePreview(request);
@@ -58,7 +91,7 @@ export const sharePreviewRoute = new Hono<AppEnv>().get(
         preview,
         getWebUrl(),
         getPublicApiBaseUrl(),
-        storefrontRoot?.pageUrl ?? null,
+        resolvedPreview?.pageUrl ?? null,
       ),
     );
   },

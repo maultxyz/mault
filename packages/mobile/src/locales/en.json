@@ -341,7 +341,12 @@
     "editDescription": "Changes also apply for people who already have the link.",
     "save": "Save changes",
     "updateFailed": "Couldn't update the link.",
-    "updated": "Link updated."
+    "updated": "Link updated.",
+    "collectionMenuLabel_one": "{{count}} share link for {{name}}",
+    "collectionMenuLabel_other": "{{count}} share links for {{name}}",
+    "collectionMenuTitle": "Share links",
+    "collectionMenuDescription": "Tap a link to copy it.",
+    "manageLinks": "Manage links"
   },
   "cards": {
     "foil": "Foil",

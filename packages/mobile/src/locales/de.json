@@ -341,7 +341,12 @@
     "editDescription": "Änderungen gelten auch für alle, die den Link schon haben.",
     "save": "Änderungen speichern",
     "updateFailed": "Der Link konnte nicht aktualisiert werden.",
-    "updated": "Link aktualisiert."
+    "updated": "Link aktualisiert.",
+    "collectionMenuLabel_one": "{{count}} Freigabelink für {{name}}",
+    "collectionMenuLabel_other": "{{count}} Freigabelinks für {{name}}",
+    "collectionMenuTitle": "Freigabelinks",
+    "collectionMenuDescription": "Tippe auf einen Link, um ihn zu kopieren.",
+    "manageLinks": "Links verwalten"
   },
   "cards": {
     "foil": "Foil",

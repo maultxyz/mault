@@ -1655,6 +1655,10 @@
       "profileContact": {
         "name": "Kontaktdaten im Profil",
         "description": "Organisationen zeigen E-Mail, Telefonnummer und Adresse auf ihrer Profilseite."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Freigabelinks in der Sammlungsliste",
+        "description": "Jede Sammlung zeigt ihre aktiven Freigabelinks in einem Menü."
       }
     }
   },

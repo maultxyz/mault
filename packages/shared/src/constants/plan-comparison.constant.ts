@@ -56,6 +56,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
     key: "sharing",
     rows: [
       { key: "viewLinks" },
+      { key: "collectionShareLinksMenu", releaseFlags: ["collectionShareLinksMenu"] },
       { key: "publicCardFinding", releaseFlags: ["publicCardFinding"] },
       { key: "longShareLinks", planFeature: "longShareLinks" },
       { key: "tradeLinks" },

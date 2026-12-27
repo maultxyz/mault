@@ -13,6 +13,7 @@ import { closeMonitorLinkStreams, forgetVerifiedMonitorLinks } from "../../lib/m
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
+  listOrgCollectionShareLinks,
   listOrgTradeShareLinks,
   listSubjectShareLinks,
   revokeShareLink,
@@ -65,6 +66,18 @@ export const shareLinksRouter = new Hono<AppEnv>()
       return c.json({ success: false, message: "Not found." }, 404);
     }
     const links = await authQuery(c.get("jwtClaims"), (tx) => listOrgTradeShareLinks(tx, orgId));
+    const data = await withShortLinkClickCounts(links, { orgId, isStaff });
+    return c.json({ success: true, data });
+  })
+  .get("/collections", requireAuth, requireOrg, async (c) => {
+    const orgId = c.get("orgId");
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    if (!isFeatureEnabled("collectionShareLinksMenu", { orgId, isStaff })) {
+      return c.json({ success: false, message: "Not found." }, 404);
+    }
+    const links = await authQuery(c.get("jwtClaims"), (tx) =>
+      listOrgCollectionShareLinks(tx, orgId),
+    );
     const data = await withShortLinkClickCounts(links, { orgId, isStaff });
     return c.json({ success: true, data });
   })

@@ -388,6 +388,10 @@
       "profileContact": {
         "title": "Kontaktdaten",
         "description": "Zeig E-Mail, Telefonnummer und Adresse auf deiner Profilseite."
+      },
+      "collectionShareLinksMenu": {
+        "title": "Freigabelinks in der Sammlungsliste",
+        "description": "Öffne oder kopiere aktive Links direkt aus deinen Sammlungen."
       }
     }
   },

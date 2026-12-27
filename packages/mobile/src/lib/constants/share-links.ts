@@ -12,6 +12,7 @@ export const SHARE_LINKS_QUERY_KEY = "share-links";
 export const SHARE_LINK_SUBJECT_GUID_PARAM = "subjectGuid";
 export const SHORT_LINK_QUERY_KEY = "short-link";
 export const PUBLIC_SHARE_LINK_QUERY_KEY = "public-share-link";
+export const COLLECTION_SHARE_LINKS_MANAGE_OPTION = "manage";
 export const SHARED_CARD_LINKS_QUERY_SEGMENT = "cards";
 
 export const DEFAULT_SHARE_LINK_OPTIONS: ShareLinkEditableOptions = {

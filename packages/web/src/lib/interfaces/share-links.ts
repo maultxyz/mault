@@ -14,6 +14,14 @@ import type { Control, UseFormReturn } from "react-hook-form";
 
 export type CreatedShareLink = MonitorLink & Pick<OrgShareLink, "kind" | "subjectGuid">;
 
+export interface ShareLinkPageProps {
+  subjectParam?: string;
+}
+
+export interface BareShareLinkPageProps {
+  linkGuid: string;
+}
+
 export interface ShareLinkOptions {
   purpose: ShareLinkPurpose;
   expiresInDays: number;
