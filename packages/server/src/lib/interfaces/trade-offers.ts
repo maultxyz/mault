@@ -85,6 +85,12 @@ export type RespondToTradeOfferResult =
   | { status: "cards-held"; heldScanIds: string[] }
   | { status: "cards-gone"; goneScanIds: string[] };
 
+export interface DeclineUnavailableTradeOffersInput {
+  orgId: string;
+  userId: string;
+  tradeOfferGuids: string[];
+}
+
 export interface PickTradeOfferCardsInput {
   orgId: string;
   userId: string;

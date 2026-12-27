@@ -17,6 +17,7 @@ import { TradeOfferValueSummary } from "@/features/trade-offers/components/trade
 import { TradeOfferBalanceLine } from "@/features/trade-offers/components/trade-offer-balance-line";
 import { TradeOfferExchangeBoard } from "@/features/trade-offers/components/trade-offer-exchange-board";
 import { TradeOfferPartnerBar } from "@/features/trade-offers/components/trade-offer-partner-bar";
+import { TradeOfferConflictNotices } from "@/features/trade-offers/components/trade-offer-conflict-notices";
 import { TradeOfferRowBadge } from "@/features/trade-offers/components/trade-offer-row-badge";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MOBILE_PAGE_BODY_CLASS } from "@/lib/constants/nav";
@@ -240,6 +241,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
 
   const statusDetails = (
     <>
+      <TradeOfferConflictNotices offer={offer} canCounter={canCounter} />
       {isPending && offer.counter ? (
         <Callout
           variant="info"

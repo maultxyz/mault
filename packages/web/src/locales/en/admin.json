@@ -658,7 +658,8 @@
       "accuracyCheck": "Spot check",
       "shopCatalog": "Shop catalog",
       "featureHighlight": "What's new highlight",
-      "csvExportTemplate": "Export template"
+      "csvExportTemplate": "Export template",
+      "orgEvent": "Event"
     },
     "toasts": {
       "restored": "Restored {{name}}",
@@ -1638,6 +1639,34 @@
       "employeeTitles": {
         "name": "Employee titles",
         "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
+      },
+      "publicCardFinding": {
+        "name": "Easier card finding on shared pages",
+        "description": "Filter counts follow the search, and shoppers see other copies and other games."
+      },
+      "shopLogos": {
+        "name": "Shop logos",
+        "description": "Shops upload logos for light and dark mode on their public pages."
+      },
+      "publicEvents": {
+        "name": "Event calendar",
+        "description": "Organizations show a calendar of events on their public profile page."
+      },
+      "profileContact": {
+        "name": "Profile contact details",
+        "description": "Organizations show an email, phone number and address on their profile page."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Share links in the collection list",
+        "description": "Each collection lists its active share links in a menu."
+      },
+      "tradeOfferConflicts": {
+        "name": "Trade offer conflicts",
+        "description": "Shows offers wanting the same cards and declines the ones that can't go through."
+      },
+      "catalogReservationPolicy": {
+        "name": "Reservation policy",
+        "description": "Lets shops write a policy that customers see when reserving from a catalog."
       }
     }
   },

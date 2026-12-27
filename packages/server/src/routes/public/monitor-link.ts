@@ -2,6 +2,7 @@ import { EMPTY_CARD_FILTERS, type MonitorLinkInfo } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { db } from "../../db";
 import { verifyMonitorLink } from "../../lib/monitor-links";
+import { loadProfileLinkInfo } from "../../lib/org-profiles";
 import { loadOrgPricing } from "../../lib/price-source";
 import { shareLinkRateLimit } from "../../lib/share-link-rate-limit";
 import type { MonitorLinkClaims } from "../../lib/interfaces/monitor-links";
@@ -53,6 +54,7 @@ export const publicMonitorLinkRoute = new Hono<AppEnv>()
         const claims = await claimsFor(c);
         return claims ? collectionShareLinkScope(claims) : null;
       },
+      infoExtras: async (_c, orgId) => ({ ...(await loadProfileLinkInfo(orgId)) }),
     }),
   )
   .get("/monitor-link", async (c) => {

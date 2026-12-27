@@ -3,12 +3,15 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { ShopLogosSettings } from "@/features/business/components/shop-logos-settings";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { useLookingForListDraft } from "@/features/looking-for/api/use-looking-for-list-draft";
 import { useLookingForListEnabled } from "@/features/looking-for/api/use-looking-for-list-enabled";
 import { useLookingForPageEnabled } from "@/features/looking-for/api/use-looking-for-page-enabled";
 import { LookingForSettingsSections } from "@/features/looking-for/components/looking-for-settings-sections";
+import { usePublicEventsEnabled } from "@/features/org-events/api/use-public-events-enabled";
+import { OrgEventsSettings } from "@/features/org-events/components/org-events-settings";
 import { useOrgProfileDraft } from "@/features/org-profile/api/use-org-profile-draft";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
@@ -26,6 +29,7 @@ export default function PublicPageSettingsScreen() {
   const isLookingForPageEnabled = useLookingForPageEnabled();
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isGuestModerationEnabled = billing.data?.featureFlags?.guestModeration === true;
+  const isPublicEventsEnabled = usePublicEventsEnabled();
   const isProfileDirty = profile.canEdit && profile.isDirty;
   const isLookingForDirty = isLookingForListEnabled && lookingFor.canEdit && lookingFor.isDirty;
   const save = () => {
@@ -55,6 +59,15 @@ export default function PublicPageSettingsScreen() {
     >
       <SettingsGroupHeader title={t("settings.settingsGroups.profile")} />
       <OrgProfileSettingsSections draft={profile} />
+      {isPublicEventsEnabled ? (
+        <>
+          <SettingsGroupHeader title={t("settings.settingsGroups.events")} />
+          <OrgEventsSettings
+            canEdit={profile.canEdit}
+            isProfilePublished={profile.savedProfile?.isPublished === true}
+          />
+        </>
+      ) : null}
       {isLookingForListEnabled ? (
         <>
           <SettingsGroupHeader title={t("settings.settingsGroups.lookingFor")} />
@@ -75,6 +88,7 @@ export default function PublicPageSettingsScreen() {
       <SettingsGroupHeader title={t("settings.settingsGroups.domains")} />
       <OrgProfileDomainsSection />
       <ShopPhotoSettings />
+      <ShopLogosSettings />
       {isGuestModerationEnabled ? <SettingsGroupHeader title={t("settings.settingsGroups.guests")} /> : null}
       <BlockedGuestsSettings />
     </SettingsPage>

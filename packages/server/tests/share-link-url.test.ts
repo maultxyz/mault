@@ -4,7 +4,11 @@ import {
   buildShareLinkDisplayUrl,
   buildShareLinkUrl,
   buildShopCatalogLinkUrl,
+  bareShareLinkGuid,
+  bareShareLinkPath,
+  MONITOR_LINK_ISSUER,
   parsePublicShareLinkUrl,
+  STORAGE_SHARE_LINK_ISSUER,
   buildShortenerUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
@@ -24,7 +28,7 @@ test("reads a collection watch link", () => {
 
 test("reads a storage location link with other parameters", () => {
   assert.deepEqual(
-    parseShareLinkUrl(` https://dev.mault.xyz/shared/storage/${GUID.toUpperCase()}?card=x&t=a%2Bb `),
+    parseShareLinkUrl(` https://mault.dev/shared/storage/${GUID.toUpperCase()}?card=x&t=a%2Bb `),
     { kind: "storage", guid: GUID, token: "a+b" },
   );
 });
@@ -65,6 +69,21 @@ test("public links open at the link's own guid with no token", () => {
   assert.deepEqual(parsePublicShareLinkUrl(`https://mault.xyz/shared/storage/${LINK}?q=x`), { kind: "storage", linkGuid: LINK });
   assert.equal(parsePublicShareLinkUrl(`https://mault.xyz/watch/${LINK}?t=abc`), null);
   assert.equal(parsePublicShareLinkUrl(`https://mault.xyz/shared/card/${LINK}`), null);
+});
+
+test("links on an organization's own domain need only a guid", () => {
+  const tokenFrom = (iss: string) => `h.${Buffer.from(JSON.stringify({ iss })).toString("base64url")}.s`;
+  const collectionToken = tokenFrom(MONITOR_LINK_ISSUER);
+  const storageToken = tokenFrom(STORAGE_SHARE_LINK_ISSUER);
+  assert.equal(bareShareLinkPath(GUID, null), `/${GUID}`);
+  const url = `https://demo.maultsorter.com${bareShareLinkPath(GUID, collectionToken)}`;
+  assert.deepEqual(parseShareLinkUrl(url), { kind: "collection", guid: GUID, token: collectionToken });
+  assert.equal(parseShareLinkUrl(`https://demo.maultsorter.com/${GUID}?t=${storageToken}`)?.kind, "storage");
+  assert.equal(parseShareLinkUrl(`https://demo.maultsorter.com/${GUID}?t=abc`), null);
+  assert.deepEqual(parsePublicShareLinkUrl(`https://demo.maultsorter.com/${GUID}`), { kind: null, linkGuid: GUID });
+  assert.equal(bareShareLinkGuid(`/${GUID.toUpperCase()}/`), GUID);
+  assert.equal(bareShareLinkGuid(`/watch/${GUID}`), null);
+  assert.equal(bareShareLinkGuid("/@demo"), null);
 });
 
 test("reads legacy /s short links on any host", () => {

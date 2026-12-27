@@ -10,6 +10,7 @@ import {
   formatTradeOfferCash,
   isTradeOfferBeingPicked,
   isTradeOfferCountered,
+  tradeOffersBlockedByAcceptedOffer,
   tradeOfferOfferKind,
   tradeOfferOfferedCardCount,
   tradeOfferPickProgress,
@@ -28,16 +29,20 @@ import { TabStrip } from "@/components/ui/tab-strip";
 import {
   acceptTradeOffer,
   declineTradeOffer,
+  tradeOffersQueryOptions,
 } from "@/features/trade-offers/api/trade-offers";
 import { useTradeOfferPicking } from "@/features/trade-offers/api/use-trade-offer-picking";
 import { useTradeOfferAcceptMode } from "@/features/trade-offers/api/use-trade-offer-accept-mode";
 import { useTradeOfferCountersEnabled } from "@/features/trade-offers/api/use-trade-offer-counters-enabled";
 import { TradeLookingForUpdate } from "@/features/looking-for/components/trade-looking-for-update";
 import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
+import { useUnavailableTradeOffersPrompt } from "@/features/trade-offers/api/use-unavailable-trade-offers-prompt";
+import { TradeOfferConflictNotices } from "@/features/trade-offers/components/trade-offer-conflict-notices";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
 import { TradeOfferPickList } from "@/features/trade-offers/components/trade-offer-pick-list";
 import { TradeOfferReceivedCards } from "@/features/trade-offers/components/trade-offer-received-cards";
 import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-offer-review-side";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import {
@@ -53,6 +58,8 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const queryClient = useQueryClient();
+  const orgId = useActiveOrgId();
+  const promptUnavailableOffers = useUnavailableTradeOffersPrompt();
   const { width } = useWindowDimensions();
   const showsTwoColumns = width >= TRADE_OFFER_TWO_COLUMN_MIN_WINDOW_WIDTH;
   const [visibleSide, setVisibleSide] = useState<TradeOfferSide>("wanted");
@@ -80,7 +87,7 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
             removesCardsNow,
           )
         : (await declineTradeOffer(offer.guid), null),
-    onSuccess: (result, { accepts, removesCardsNow }) => {
+    onSuccess: async (result, { accepts, removesCardsNow }) => {
       const pickGuid = result?.pickGuid ?? null;
       AccessibilityInfo.announceForAccessibility(
         !accepts
@@ -92,8 +99,19 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
               : t("tradeOffers.pickList.started"),
       );
       void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
-      if (!accepts) router.back();
-      else if (pickGuid) openPick(pickGuid);
+      if (!accepts) {
+        router.back();
+        return;
+      }
+      const openCreatedPick = () => {
+        if (pickGuid) openPick(pickGuid);
+      };
+      const offers = await queryClient
+        .fetchQuery({ ...tradeOffersQueryOptions(orgId), staleTime: 0 })
+        .catch(() => []);
+      const blockedOffers = tradeOffersBlockedByAcceptedOffer(offer.guid, offers);
+      if (blockedOffers.length > 0) promptUnavailableOffers(blockedOffers, openCreatedPick);
+      else openCreatedPick();
     },
   });
 
@@ -278,6 +296,7 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
           {t(TRADE_OFFER_ACCEPT_HINT_KEYS[acceptMode])}
         </AppText>
       ) : null}
+      <TradeOfferConflictNotices offer={offer} canCounter={canCounter} />
       <TradeOfferReceivedCards offer={offer} />
       <TradeLookingForUpdate offer={offer} />
       {isPicking ? (

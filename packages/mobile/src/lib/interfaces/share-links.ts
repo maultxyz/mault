@@ -66,6 +66,12 @@ export interface ExistingShareLinkProps {
   onClose: () => void;
 }
 
+export interface CollectionShareLinksSheetProps {
+  collectionGuid: string | null;
+  links: OrgShareLink[];
+  onClose: () => void;
+}
+
 export interface ShareLinkListProps {
   links: OrgShareLink[];
   onSelect: (link: OrgShareLink) => void;

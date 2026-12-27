@@ -61,7 +61,7 @@ export interface ShareableLink {
 }
 
 export interface ParsedPublicShareLinkUrl {
-  kind: "collection" | "storage";
+  kind: "collection" | "storage" | null;
   linkGuid: string;
 }
 

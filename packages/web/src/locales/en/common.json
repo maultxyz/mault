@@ -203,15 +203,7 @@
     "revert": "Revert"
   },
   "loadingGate": {
-    "loadingVault": "Loading your vault…",
-    "quips": {
-      "shuffling": "Shuffling the deck…",
-      "feeding": "Feeding the sorter…",
-      "polishing": "Polishing the foils…",
-      "counting": "Counting your cards…",
-      "pricing": "Checking today's prices…",
-      "sorting": "Sorting it all out…"
-    }
+    "loadingVault": "Loading your vault…"
   },
   "notFound": {
     "title": "Page not found",
@@ -508,7 +500,14 @@
     "rangeInvalid": "Make this at least the lower value.",
     "salesChannelRequired": "Choose where this order was sold.",
     "ruleOutputRequired": "Pick a sound or turn on the lights.",
-    "priceWarningLimitRequired": "Enter a percentage, an amount or both."
+    "priceWarningLimitRequired": "Enter a percentage, an amount or both.",
+    "eventDateRequired": "Pick a date.",
+    "eventTimeInvalid": "Enter a time like 18:30.",
+    "eventStartTimeRequired": "Add a start time first.",
+    "eventRepeatEndTooEarly": "Pick a date after the first one.",
+    "eventEndDateInvalid": "Pick a last day after the first, within {{max}} days.",
+    "eventMaxPlayersInvalid": "Enter a whole number, like 32.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",
@@ -1024,6 +1023,27 @@
       "loadFailed": "Couldn't load trade links.",
       "emptyTitle": "No active trade links",
       "emptyDescription": "Make one with New trade, then Trade link."
+    },
+    "conflicts": {
+      "badge": "Can't go through",
+      "wantedByOthers_one": "{{count}} other offer wants cards from this one",
+      "wantedByOthers_other": "{{count}} other offers want cards from this one",
+      "cardsUnavailable_one": "{{count}} card in this offer is gone or on hold",
+      "cardsUnavailable_other": "{{count}} cards in this offer are gone or on hold",
+      "counterOrDecline": "You can't accept it now. Decline it, or counter with other cards.",
+      "declineOnly": "This offer can't go through now. You can decline it.",
+      "blockedTitle_one": "{{count}} trade offer can't go through",
+      "blockedTitle_other": "{{count}} trade offers can't go through",
+      "blockedDescription": "Cards they want are gone or on hold.",
+      "unavailableOfTotal_one": "{{count}} of {{total}} wanted cards unavailable",
+      "unavailableOfTotal_other": "{{count}} of {{total}} wanted cards unavailable",
+      "review": "Review",
+      "keep": "Keep for now",
+      "decline_one": "Decline {{count}} offer",
+      "decline_other": "Decline {{count}} offers",
+      "declined_one": "{{count}} trade offer declined",
+      "declined_other": "{{count}} trade offers declined",
+      "declineFailed": "Couldn't decline the trade offers."
     }
   },
   "labelSheets": {

@@ -27,6 +27,7 @@ export const PICK_ASSIGNED_TO_SOMEONE_ELSE_MESSAGE =
 export const PICK_ASSIGNEE_NOT_ALLOWED_MESSAGE = "That person can't be assigned picks.";
 export const PICK_ASSIGNMENT_FORBIDDEN_MESSAGE = "Only owners and admins can assign picks to other people.";
 export const SHOP_CATALOG_NOT_FOUND_MESSAGE = "Shop catalog not found.";
+export const SHOP_LOGO_NOT_FOUND_MESSAGE = "Logo not found";
 export const SHOP_PHOTO_MISSING_MESSAGE = "Choose a photo to upload.";
 export const SHOP_PHOTO_TYPE_MESSAGE = "Upload a JPEG, PNG or WebP photo.";
 export const SHOP_PHOTO_TOO_LARGE_MESSAGE = "That photo is too large. Upload one under 10 MB.";

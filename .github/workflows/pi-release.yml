@@ -29,7 +29,7 @@ env:
   LATEST_TAG: pi-latest
   DEV_TAG: pi-dev
   PRODUCTION_LINK_URL: https://mault.xyz/api
-  DEV_LINK_URL: https://dev.mault.xyz/api
+  DEV_LINK_URL: https://mault.dev/api
   WEEKLY_IMAGE_CRON: "17 4 * * 0"
 
 jobs:
@@ -330,7 +330,7 @@ jobs:
             --target "${{ github.sha }}" \
             --prerelease \
             --title "Mault for Raspberry Pi v${VERSION} (dev)" \
-            --notes "Dev build from ${{ github.sha }}. Dev installs update from this release and link to dev.mault.xyz; the next dev build replaces it and keeps the newest dev SD image."
+            --notes "Dev build from ${{ github.sha }}. Dev installs update from this release and link to mault.dev; the next dev build replaces it and keeps the newest dev SD image."
 
       # The versioned release holds the bundle and image. pi-latest only holds
       # the manifest (pointing at this release's bundle) and the installer, so

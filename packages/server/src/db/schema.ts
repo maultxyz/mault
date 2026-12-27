@@ -14,6 +14,11 @@ import {
   type CsvImportMapping,
   type FoilLightingExposureProfile,
   type OrderSortList,
+  EMPTY_ORG_EVENT_DETAILS,
+  type OrgEventDetails,
+  type OrgEventKind,
+  type OrgEventRepeats,
+  type OrgProfileContact,
   type OrgProfileLink,
   type OrgCustomDomainDnsRecord,
   type OrgCustomDomainStatus,
@@ -1606,6 +1611,7 @@ export const shopCatalogs = pgTable(
     acceptsTradeOffers: boolean("accepts_trade_offers").notNull().default(false),
     isKiosk: boolean("is_kiosk").notNull().default(false),
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
+    reservationPolicy: text("reservation_policy").notNull().default(""),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
     shortCode: text("short_code").notNull(),
     shortDomain: text("short_domain"),
@@ -1635,6 +1641,10 @@ export const orgProfiles = pgTable(
     subdomain: text("subdomain"),
     displayName: text("display_name").notNull(),
     bio: text("bio").notNull().default(""),
+    contact: jsonb("contact")
+      .$type<OrgProfileContact>()
+      .notNull()
+      .default(sql`'{"email":"","phone":"","address":""}'::jsonb`),
     links: jsonb("links").$type<OrgProfileLink[]>().notNull().default(sql`'[]'::jsonb`),
     showcaseCollectionCardIds: integer("showcase_collection_card_ids")
       .array()
@@ -2124,6 +2134,41 @@ export const csvExportTemplates = pgTable(
   ],
 ).enableRLS();
 
+export const orgEvents = pgTable(
+  "org_events",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").notNull().defaultRandom(),
+    kind: text("kind").$type<OrgEventKind>().notNull().default("other"),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    location: text("location").notNull().default(""),
+    url: text("url"),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    endsOn: date("ends_on", { mode: "string" }),
+    startTime: text("start_time"),
+    endTime: text("end_time"),
+    timeZone: text("time_zone").notNull(),
+    repeats: text("repeats").$type<OrgEventRepeats>().notNull().default("none"),
+    repeatsUntil: date("repeats_until", { mode: "string" }),
+    details: jsonb("details").$type<OrgEventDetails>().notNull().default(EMPTY_ORG_EVENT_DETAILS),
+    orgId: text("org_id").notNull(),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    deletedAt: timestamp("deleted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("org_events_guid_idx").on(table.guid),
+    index("org_events_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const soundRules = pgTable(
   "sound_rules",
   {
@@ -2196,6 +2241,10 @@ export const orgSettings = pgTable(
     primaryColor: text("primary_color"),
     shopPhotoKey: text("shop_photo_key"),
     shopPhotoDataUrl: text("shop_photo_data_url"),
+    shopLogoLightKey: text("shop_logo_light_key"),
+    shopLogoLightDataUrl: text("shop_logo_light_data_url"),
+    shopLogoDarkKey: text("shop_logo_dark_key"),
+    shopLogoDarkDataUrl: text("shop_logo_dark_data_url"),
     scannerLayout: text("scanner_layout"),
     discordNotifyOnScan: boolean("discord_notify_on_scan")
       .notNull()

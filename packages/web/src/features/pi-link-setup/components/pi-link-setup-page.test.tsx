@@ -29,14 +29,14 @@ beforeEach(() => {
 
 it("shows the link code and opens Raspberry Pis with it filled in", () => {
   const { container } = renderPage({
-    status: { state: "pairing", code: "ABCD2345", expiresAt: null, appUrl: "https://dev.mault.xyz" },
+    status: { state: "pairing", code: "ABCD2345", expiresAt: null, appUrl: "https://mault.dev" },
     isUnreachable: false,
   });
   expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   expect(screen.getByText("ABCD-2345")).toBeInTheDocument();
   const hrefs = anchorHrefs(container);
-  expect(hrefs).toContain("https://dev.mault.xyz/auth/sign-in");
-  expect(hrefs).toContain("https://dev.mault.xyz/app/settings/raspberry-pis?linkCode=ABCD2345");
+  expect(hrefs).toContain("https://mault.dev/auth/sign-in");
+  expect(hrefs).toContain("https://mault.dev/app/settings/raspberry-pis?linkCode=ABCD2345");
 });
 
 it("never shows a code once the board is linked", () => {

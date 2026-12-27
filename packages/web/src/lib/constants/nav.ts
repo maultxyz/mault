@@ -147,7 +147,7 @@ export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
     kind: "group",
     key: "software",
     links: [
-      { key: "download", to: DOWNLOAD_PATH },
+      { key: "download", to: DOWNLOAD_PATH, isHostedOnly: true },
       { key: "selfHost", to: SELF_HOST_PATH },
       { key: "discordBot", to: "/discord-bot" },
       { key: "chromeExtension", to: "/chrome-extension", isHostedOnly: true },

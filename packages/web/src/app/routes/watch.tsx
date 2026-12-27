@@ -13,14 +13,16 @@ import {
 } from "@magic-vault/shared";
 import { publicQueryClient } from "@/lib/query-client";
 import type { WatchLinkState } from "@/lib/interfaces/collections";
+import type { ShareLinkPageProps } from "@/lib/interfaces/share-links";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch, useParams } from "react-router-dom";
 
-function WatchPageContent() {
+function WatchPageContent({ subjectParam: givenSubjectParam }: ShareLinkPageProps) {
   const { t } = useTranslation("scanner");
-  const { collectionGuid: subjectParam } = useParams<{ collectionGuid: string }>();
+  const params = useParams<{ collectionGuid: string }>();
+  const subjectParam = givenSubjectParam ?? params.collectionGuid;
   const isDisplay = !!useMatch(WATCH_DISPLAY_ROUTE_PATH);
   const credentials = usePublicShareLinkCredentials("collection", subjectParam);
   const collectionGuid = credentials.status === "ready" ? credentials.subjectGuid : undefined;
@@ -127,10 +129,10 @@ function WatchPageContent() {
   );
 }
 
-export default function WatchPage() {
+export default function WatchPage(props: ShareLinkPageProps) {
   return (
     <QueryClientProvider client={publicQueryClient}>
-      <WatchPageContent />
+      <WatchPageContent {...props} />
     </QueryClientProvider>
   );
 }

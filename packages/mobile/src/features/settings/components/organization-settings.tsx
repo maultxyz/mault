@@ -13,6 +13,7 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { TextField } from "@/components/ui/text-field";
 import { useEmployeeTitles } from "@/features/business/api/use-employee-titles";
+import { ShopLogosSettings } from "@/features/business/components/shop-logos-settings";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
@@ -182,6 +183,7 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
       {part === "all" ? <OrgProfileDomainsSection /> : null}
 
       {part === "all" ? <ShopPhotoSettings /> : null}
+      {part === "all" ? <ShopLogosSettings /> : null}
 
       {showsMembers ? (
         <SettingsSection title={t("settings.org.membersHeading")}>

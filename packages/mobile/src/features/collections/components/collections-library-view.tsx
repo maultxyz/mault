@@ -22,6 +22,8 @@ import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary
 import { isPreviousDayYesterday, matchLanguagesSummary, valueChangeOf } from "@magic-vault/shared";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
+import { CollectionShareLinksSheet } from "@/features/collections/components/collection-share-links-sheet";
+import { collectionShareLinksQueryOptions } from "@/features/share-links/api/share-links";
 import { LibrarySummary } from "@/features/collections/components/library-summary";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
@@ -54,6 +56,11 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const orgId = useActiveOrgId();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const showsMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
+  const showsShareLinks = billing?.featureFlags?.collectionShareLinksMenu === true;
+  const { data: collectionShareLinks } = useQuery(collectionShareLinksQueryOptions(orgId, showsShareLinks));
+  const shareLinksOf = (guid: string) =>
+    showsShareLinks ? (collectionShareLinks ?? []).filter((link) => link.subjectGuid === guid) : [];
+  const [shareLinksGuid, setShareLinksGuid] = useState<string | null>(null);
   const prefetchCollectionFirstPage = usePrefetchCollectionFirstPage();
   const { user } = useSession();
   const [search, setSearch] = useState("");
@@ -320,6 +327,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
               const value = overviewData?.collectionValues[collection.guid];
               const lock = locks[collection.guid];
               const change = rowChange(collection.guid);
+              const shareLinkCount = shareLinksOf(collection.guid).length;
               const isScanTarget = collection.guid === scanTargetGuid;
               const statusLabel = lock
                 ? lock.userId === user?.id
@@ -334,6 +342,19 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                   name={collection.name}
                   isPrivate={collection.isPrivate}
+                  sideAction={
+                    shareLinkCount > 0 && !isSelecting ? (
+                      <IconButton
+                        icon="link"
+                        variant="plain"
+                        accessibilityLabel={t("shareLinks.collectionMenuLabel", {
+                          count: shareLinkCount,
+                          name: collection.name,
+                        })}
+                        onPress={() => setShareLinksGuid(collection.guid)}
+                      />
+                    ) : undefined
+                  }
                   previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
                   isScanTarget={isScanTarget}
                   isLive={!!lock}
@@ -393,6 +414,11 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           </ListGroup>
         </View>
       )}
+      <CollectionShareLinksSheet
+        collectionGuid={shareLinksGuid}
+        links={shareLinksGuid ? shareLinksOf(shareLinksGuid) : []}
+        onClose={() => setShareLinksGuid(null)}
+      />
       <OptionSheet
         visible={listMenuOpen}
         title={title}

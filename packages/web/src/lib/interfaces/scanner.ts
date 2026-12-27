@@ -1827,12 +1827,6 @@ export interface ScannerStatusBarProps {
   onHandScanBinsChange: (enabled: boolean) => void;
 }
 
-export interface SessionStatsPanelProps {
-  stats: ScanStats | null;
-  totalCards: number;
-  isBordered?: boolean;
-}
-
 export interface DebugCardSet {
   mockCards: PlayingCardWithDistance[];
   multiMatch: {

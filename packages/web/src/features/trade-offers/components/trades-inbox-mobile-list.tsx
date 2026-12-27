@@ -13,6 +13,7 @@ import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tool
 import { MyCardReservationRequest } from "@/features/card-reservations/components/my-card-reservation-request";
 import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { TradeOfferListSkeleton } from "@/features/trade-offers/components/trade-offer-list-skeleton";
+import { UnavailableTradeOffersNotice } from "@/features/trade-offers/components/unavailable-trade-offers-notice";
 import { TradesInboxRowContent } from "@/features/trade-offers/components/trades-inbox-row-content";
 import {
   sentTradeOfferPath,
@@ -131,6 +132,9 @@ export function TradesInboxMobileList({ inbox }: TradesInboxViewProps) {
       )}
       {kind === "sent" && <StatusMessagesSwitch kind="tradeOffers" />}
       {kind === "reservations" && <StatusMessagesSwitch kind="cardReservations" />}
+      {(kind === null || kind === "received") && (
+        <UnavailableTradeOffersNotice offers={inbox.items.flatMap((item) => (item.kind === "received" ? [item.offer] : []))} />
+      )}
       {inbox.failures.map((failure) => (
         <LoadErrorCallout
           key={failure.kind}

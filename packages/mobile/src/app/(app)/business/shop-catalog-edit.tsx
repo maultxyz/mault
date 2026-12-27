@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import {
   CARD_RESERVATION_HOLD_DAY_CHOICES,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   shopCatalogFormSchema,
   toShopCatalogFormValues,
   type ShopCatalogFormValues,
@@ -26,6 +27,7 @@ import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/us
 import { ShortLinkDomainField } from "@/features/share-links/components/short-link-domain-field";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
+import { useCatalogReservationPolicyEnabled } from "@/features/business/api/use-catalog-reservation-policy-enabled";
 import { useKioskCatalogsEnabled } from "@/features/business/api/use-kiosk-catalogs-enabled";
 import { useCatalogTradeOffersEnabled } from "@/features/business/api/use-catalog-trade-offers-enabled";
 import { createShopCatalog, shopCatalogsQueryOptions, updateShopCatalog } from "@/features/business/api/shop-catalogs";
@@ -91,6 +93,7 @@ export default function ShopCatalogEditScreen() {
     resetOptions: { keepDirtyValues: true },
   });
   const allowsReservations = form.watch("allowsReservations");
+  const canWriteReservationPolicy = useCatalogReservationPolicyEnabled();
   const canUseKiosk = useKioskCatalogsEnabled();
   const isKiosk = form.watch("isKiosk") && canUseKiosk;
   const canAcceptTradeOffers = useCatalogTradeOffersEnabled();
@@ -245,6 +248,29 @@ export default function ShopCatalogEditScreen() {
                     />
                     <AppText size="xs" tone="secondary">
                       {t("settings.shopCatalogs.reservationHoldDescription")}
+                    </AppText>
+                  </>
+                )}
+              />
+            ) : null}
+            {allowsReservations && canWriteReservationPolicy ? (
+              <Controller
+                control={form.control}
+                name="reservationPolicy"
+                render={({ field, fieldState }) => (
+                  <>
+                    <TextField
+                      label={t("settings.shopCatalogs.reservationPolicyLabel")}
+                      placeholder={t("settings.shopCatalogs.reservationPolicyPlaceholder")}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onChangeText={field.onChange}
+                      multiline
+                      maxLength={SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH}
+                      error={translateFormErrorMessage(t, fieldState.error?.message)}
+                    />
+                    <AppText size="xs" tone="secondary">
+                      {t("settings.shopCatalogs.reservationPolicyDescription")}
                     </AppText>
                   </>
                 )}

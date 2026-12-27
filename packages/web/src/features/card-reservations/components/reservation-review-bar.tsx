@@ -1,19 +1,20 @@
-import { Button } from "@/components/ui/button";
+import { PublicSelectionBar } from "@/features/public-cards/components/public-selection-bar";
 import { useCardReservationsContext } from "@/lib/card-reservations-context";
+import type { ReservationReviewBarProps } from "@/lib/interfaces/card-reservations";
 import { IconBookmark } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-export function ReservationReviewBar() {
+export function ReservationReviewBar({ showsPrices }: ReservationReviewBarProps) {
   const { t } = useTranslation("cards");
   const reservations = useCardReservationsContext();
-  const count = reservations?.cart.length ?? 0;
-  if (!reservations || count === 0) return null;
+  if (!reservations) return null;
   return (
-    <div className="shrink-0 border-t bg-background p-2">
-      <Button size="lg" className="w-full" onClick={reservations.openComposer}>
-        <IconBookmark />
-        {t("reservations.reviewBar", { count })}
-      </Button>
-    </div>
+    <PublicSelectionBar
+      icon={IconBookmark}
+      label={t("reservations.reviewBar", { count: reservations.cart.length })}
+      cards={reservations.cart}
+      showsPrices={showsPrices}
+      onOpen={reservations.openComposer}
+    />
   );
 }

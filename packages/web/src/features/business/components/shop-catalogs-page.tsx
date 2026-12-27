@@ -24,6 +24,7 @@ import {
   SHOP_CATALOG_SKELETON_ROWS,
 } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
+import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { SHOP_CATALOGS_SKELETON_COLUMNS } from "@/lib/constants/shop-catalogs";
 import { cn } from "@/lib/utils";
 import { IconBookmark, IconBuildingStore, IconPlus } from "@tabler/icons-react";
@@ -103,6 +104,15 @@ export function ShopCatalogsPage() {
             action={newCatalogButton}
           />
         )}
+        <p className="text-sm text-foreground/70">
+          {t("shopCatalogs.profilePageQuestion")}{" "}
+          <Link
+            to={SETTINGS_PATHS.profile}
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            {t("shopCatalogs.editProfilePage")}
+          </Link>
+        </p>
       </>
     );
 

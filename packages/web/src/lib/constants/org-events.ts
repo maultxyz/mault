@@ -1,0 +1,5 @@
+export const ORG_EVENTS_QUERY_KEY = "org-events";
+export const PUBLIC_EVENTS_ANY_SUNDAY = "2023-01-01";
+export const PUBLIC_EVENTS_UPCOMING_SHOWN = 3;
+export const PUBLIC_EVENTS_UPCOMING_MAX = 12;
+export const PUBLIC_EVENTS_MONTHS_AHEAD = 12;

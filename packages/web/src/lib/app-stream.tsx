@@ -289,6 +289,7 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
             (e as MessageEvent).data,
           ) as CardReservationsChangedEvent;
           queryClient.invalidateQueries({ queryKey: cardReservationsKeys.root() });
+          queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
           queryClient.invalidateQueries({ queryKey: businessKeys.overview(orgId) });
           queryClient.invalidateQueries({ queryKey: businessKeys.salesRoot() });
           queryClient.invalidateQueries({ queryKey: businessKeys.buyPerformanceRoot() });

@@ -24,6 +24,16 @@ export const tradeShareLinksQueryOptions = (orgId: string | undefined) =>
     enabled: !!orgId,
   });
 
+export const collectionShareLinksQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: [...SHARE_LINKS_QUERY_KEY, orgId, "collections"] as const,
+    queryFn: () =>
+      apiGet<Result<OrgShareLink[]>>("/api/share-links/collections").then(
+        (result) => result.data ?? [],
+      ),
+    enabled: !!orgId,
+  });
+
 export function updateShareLink(
   guid: string,
   settings: ShareLinkUpdateRequest,

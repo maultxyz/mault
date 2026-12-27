@@ -34,6 +34,7 @@ import IconSun from "@tabler/icons-react-native/IconSun";
 import IconSunOff from "@tabler/icons-react-native/IconSunOff";
 import IconStar from "@tabler/icons-react-native/IconStar";
 import IconStarFilled from "@tabler/icons-react-native/IconStarFilled";
+import IconCalendarEvent from "@tabler/icons-react-native/IconCalendarEvent";
 import IconClock from "@tabler/icons-react-native/IconClock";
 import IconLock from "@tabler/icons-react-native/IconLock";
 import IconArrowsShuffle from "@tabler/icons-react-native/IconArrowsShuffle";
@@ -112,6 +113,7 @@ import IconX from "@tabler/icons-react-native/IconX";
 export const ICONS = {
   account: IconUserCircle,
   clock: IconClock,
+  calendar: IconCalendarEvent,
   lock: IconLock,
   adjust: IconAdjustments,
   connection: IconPlugConnected,
