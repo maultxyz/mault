@@ -1970,11 +1970,16 @@ export function ScannedCardsProvider({
       const previous = sessionScans
         .getSnapshot()
         .filter((entry) => scanIdSet.has(entry.scanId));
-      for (const entry of previous)
-        sessionScans.update(entry.scanId, typeof patch === "function" ? patch(entry) : patch);
+      const restores = previous.map((entry) => {
+        const applied = typeof patch === "function" ? patch(entry) : patch;
+        sessionScans.update(entry.scanId, applied);
+        const restore = Object.fromEntries(
+          Object.keys(applied).map((key) => [key, entry[key as keyof SessionScanEntryPatch]]),
+        ) as SessionScanEntryPatch;
+        return { scanId: entry.scanId, restore };
+      });
       return () => {
-        for (const { scanId, condition, cardmarketCondition, isFoil, foilType } of previous)
-          sessionScans.update(scanId, { condition, cardmarketCondition, isFoil, foilType });
+        for (const { scanId, restore } of restores) sessionScans.update(scanId, restore);
       };
     },
     [sessionScans],
