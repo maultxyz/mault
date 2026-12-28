@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { CollectionPreviewFan } from "@/features/collections/components/collection-preview-fan";
+import { ValueChangeLine } from "@/features/collections/components/value-change-line";
 import { longPressProps } from "@/lib/long-press";
 import { useTheme } from "@/hooks/use-theme";
 import { LIBRARY_PREVIEW_FAN_WIDTH } from "@/lib/constants/library";
@@ -17,11 +18,12 @@ export function HomeCollectionRow({
   name,
   isPrivate = false,
   subtitle,
-  caption,
+  status,
   value,
   exactValue,
-  trailing,
-  trailingAccessibilityLabel,
+  change,
+  changeAccessibilityLabel,
+  shareLinksLabel,
   previewImageUrls = [],
   isScanTarget,
   isLive = false,
@@ -31,7 +33,6 @@ export function HomeCollectionRow({
   onLongPress,
   longPressLabel,
   swipeDestructiveAction,
-  sideAction,
 }: HomeCollectionRowProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -41,16 +42,17 @@ export function HomeCollectionRow({
       moreAction={onLongPress ? { label: longPressLabel ?? t("listRow.moreActions"), onPress: onLongPress } : undefined}
       destructiveAction={swipeDestructiveAction}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", paddingRight: sideAction ? SPACING.sm : 0 }}>
         <Pressable
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
           accessibilityState={checked === undefined ? undefined : { checked }}
           accessibilityLabel={[
             name,
             isPrivate ? t("collections.private") : null,
+            shareLinksLabel,
+            status,
             subtitle,
-            caption,
-            trailing ? trailingAccessibilityLabel : (exactValue ?? value),
+            exactValue ?? value,
+            changeAccessibilityLabel,
           ]
             .filter(Boolean)
             .join(", ")}
@@ -58,7 +60,6 @@ export function HomeCollectionRow({
           onPressIn={onPressIn}
           {...longPressHandlers}
           style={({ pressed }) => ({
-            flex: 1,
             flexDirection: "row",
             alignItems: "center",
             gap: SPACING.md,
@@ -80,31 +81,42 @@ export function HomeCollectionRow({
               />
             )}
           </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-              <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
-                {name}
-              </AppText>
-              {isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+              <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+                <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {name}
+                </AppText>
+                {isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+                {shareLinksLabel ? <Icon name="link" size={14} color={colors.foregroundSecondary} /> : null}
+              </View>
+              {value ? (
+                <AppText weight="semibold" numberOfLines={1}>
+                  {value}
+                </AppText>
+              ) : null}
             </View>
-            <AppText size="xs" tone="secondary" numberOfLines={1}>
-              {subtitle}
-            </AppText>
-            {caption ? (
-              <AppText size="xs" tone="secondary" numberOfLines={1}>
-                {caption}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+              <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+                {status ? (
+                  <AppText
+                    size="xs"
+                    weight="medium"
+                    style={{ color: isLive ? colors.warningForeground : colors.primaryText }}
+                  >
+                    {status}
+                  </AppText>
+                ) : null}
+                {status ? ` · ${subtitle}` : subtitle}
               </AppText>
-            ) : null}
+              {change ? (
+                <View style={{ flexShrink: 0 }}>
+                  <ValueChangeLine change={change} />
+                </View>
+              ) : null}
+            </View>
           </View>
-          {trailing ??
-            (value ? (
-              <AppText weight="semibold" numberOfLines={1}>
-                {value}
-              </AppText>
-            ) : null)}
         </Pressable>
-        {sideAction}
-      </View>
     </SwipeRowActions>
   );
 }

@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Linking, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useCameraPermission } from "react-native-vision-camera";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -15,17 +16,21 @@ import { Screen } from "@/components/ui/screen";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { SetupGuideStepLayout } from "@/features/onboarding/components/setup-guide-step-layout";
 import { markSetupGuideCompleted } from "@/features/onboarding/lib/setup-guide-storage";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { STEP_BACK_ENTERING, STEP_FORWARD_ENTERING } from "@/lib/constants/motion";
 import { SETUP_GUIDE_STEP_ICONS } from "@/lib/constants/onboarding";
 import { SPACING } from "@/lib/constants/theme";
 
 export function SetupGuide() {
+  const whenMotionAllowed = useLayoutMotion();
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const collections = useQuery(collectionsQueryOptions(orgId));
   const cameraPermission = useCameraPermission();
   const [steps, setSteps] = useState<MobileSetupStep[] | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
+  const [isGoingBack, setIsGoingBack] = useState(false);
 
   if (!steps && collections.data) {
     setSteps(planMobileSetupSteps({ hasCollectionAtStart: collections.data.length > 0 }));
@@ -43,7 +48,14 @@ export function SetupGuide() {
     if (stepIndex > 0 && step) AccessibilityInfo.announceForAccessibility(t(`setupGuide.${step}.title`));
   }, [stepIndex, step, t]);
 
-  const goToNextStep = () => setStepIndex((index) => index + 1);
+  const goToNextStep = () => {
+    setIsGoingBack(false);
+    setStepIndex((index) => index + 1);
+  };
+  const goToPreviousStep = () => {
+    setIsGoingBack(true);
+    setStepIndex((index) => index - 1);
+  };
   const leaveSetupGuide = () => router.back();
   const startScanning = () => {
     router.back();
@@ -138,6 +150,7 @@ export function SetupGuide() {
             icon={SETUP_GUIDE_STEP_ICONS.done}
             title={t("setupGuide.done.title")}
             description={t("setupGuide.done.description")}
+            celebrates
           />
         );
       default:
@@ -153,7 +166,7 @@ export function SetupGuide() {
         <PageHeader
           title={t("setupGuide.title")}
           subtitle={progressLabel}
-          onBack={stepIndex > 0 ? () => setStepIndex((index) => index - 1) : undefined}
+          onBack={stepIndex > 0 ? goToPreviousStep : undefined}
         />
       }
       footer={footer}
@@ -168,7 +181,9 @@ export function SetupGuide() {
               accessibilityValue={{ min: 1, max: steps.length, now: stepIndex + 1, text: progressLabel ?? undefined }}
             />
           </View>
-          {stepContent}
+          <Animated.View key={step} entering={whenMotionAllowed(isGoingBack ? STEP_BACK_ENTERING : STEP_FORWARD_ENTERING)}>
+            {stepContent}
+          </Animated.View>
         </View>
       ) : (
         <PageLoading />

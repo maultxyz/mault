@@ -7559,14 +7559,10 @@
         "cards": "Kartenanzahl"
       }
     },
-    "noChange": "Noch kein Verlauf",
     "changeLoadFailed": "Wertänderungen konnten nicht geladen werden",
     "sortCurrent": "Sortiert nach {{sort}}",
     "collectionsCount_one": "{{count, compact}} Sammlung",
     "collectionsCount_other": "{{count, compact}} Sammlungen",
-    "addedToday_one": "+{{count, compact}} heute",
-    "addedToday_other": "+{{count, compact}} heute",
-    "updatedAgo": "Aktualisiert {{time}}",
     "summary": {
       "scannedToday_one": "{{count, compact}} heute gescannt",
       "scannedToday_other": "{{count, compact}} heute gescannt"

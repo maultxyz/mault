@@ -1,18 +1,20 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import { AccessibilityInfo, Platform, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useTheme } from "@/hooks/use-theme";
+import { RISE_ENTERING, RISE_EXITING } from "@/lib/constants/motion";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { TRANSIENT_ENTER_MS } from "@/lib/constants/ui";
 import { playSuccessHaptic } from "@/lib/haptics";
 import type { SaveBarProps } from "@/lib/interfaces/ui";
 
 export function SaveBar({ visible, saving, onSave, onDiscard, errorMessage }: SaveBarProps) {
+  const whenMotionAllowed = useLayoutMotion();
   const { t } = useTranslation();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
@@ -30,7 +32,8 @@ export function SaveBar({ visible, saving, onSave, onDiscard, errorMessage }: Sa
   if (!visible) return null;
   return (
     <Animated.View
-      entering={FadeInDown.duration(TRANSIENT_ENTER_MS)}
+      entering={whenMotionAllowed(RISE_ENTERING)}
+      exiting={whenMotionAllowed(RISE_EXITING)}
       style={{
         gap: SPACING.sm,
         paddingHorizontal: SCREEN_GUTTER,

@@ -36,13 +36,12 @@ export function TextField({ label, error, autoComplete, multiline, prefix, secur
     <TextInput
       {...props}
       ref={inputRef}
-      onFocus={(event) => {
+      onFocus={() => {
         setIsFocused(true);
-        props.onFocus?.(event);
       }}
-      onBlur={(event) => {
+      onBlur={() => {
         setIsFocused(false);
-        props.onBlur?.(event);
+        props.onBlur?.();
       }}
       accessibilityLabel={label}
       accessibilityHint={error}

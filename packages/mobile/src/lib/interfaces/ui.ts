@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode, RefObject } from "react";
 import type { AccessibilityValue, RefreshControlProps, StyleProp, TextInput, TextProps, ViewStyle } from "react-native";
-import type { CardReviewStatus, PlayingCard, ScanRegion } from "@magic-vault/shared";
+import type { CardReviewStatus, PlayingCard, ScanRegion, ValueChange } from "@magic-vault/shared";
 import type { ICONS } from "@/lib/constants/icons";
 import type { LiveCorners } from "@/lib/interfaces/scanner";
 import type { SwipeRowAction } from "@/lib/interfaces/search";
@@ -120,6 +120,7 @@ export interface EmptyStateProps {
   title: string;
   description?: string;
   action?: ReactNode;
+  celebrates?: boolean;
 }
 
 export interface QueryErrorStateProps {
@@ -340,9 +341,10 @@ export interface HomeCollectionRowProps {
   subtitle: string;
   value?: string | null;
   exactValue?: string | null;
-  trailing?: ReactNode;
-  trailingAccessibilityLabel?: string;
-  caption?: string | null;
+  change?: ValueChange | null;
+  changeAccessibilityLabel?: string | null;
+  status?: string | null;
+  shareLinksLabel?: string | null;
   previewImageUrls?: string[];
   isScanTarget: boolean;
   isLive?: boolean;
@@ -352,7 +354,6 @@ export interface HomeCollectionRowProps {
   onLongPress?: () => void;
   longPressLabel?: string;
   swipeDestructiveAction?: SwipeRowAction;
-  sideAction?: ReactNode;
 }
 
 export interface CardDetailsListProps {

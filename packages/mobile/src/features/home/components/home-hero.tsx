@@ -2,7 +2,9 @@ import { useId, useState } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { AppText } from "@/components/ui/app-text";
+import { DrawInReveal } from "@/components/ui/draw-in-reveal";
 import { Icon } from "@/components/ui/icon";
+import { RollingText } from "@/components/ui/rolling-text";
 import { useTheme } from "@/hooks/use-theme";
 import { HOME_HERO_SPARKLINE } from "@/lib/constants/home";
 import { sparklinePaths } from "@magic-vault/shared";
@@ -55,16 +57,14 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
         <AppText size="sm" tone="secondary">
           {label}
         </AppText>
-        <AppText
+        <RollingText
+          value={value}
           size="display"
+          maxWidth={panelWidth}
           heading
           weight="bold"
-          numberOfLines={1}
-          adjustsFontSizeToFit
           style={{ fontVariant: ["proportional-nums"] }}
-        >
-          {value}
-        </AppText>
+        />
         {changeText ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.xs }}>
             {changeIcon ? <Icon name={changeIcon} size={14} color={changeColor} /> : null}
@@ -79,28 +79,30 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
       </View>
 
       {sparkline ? (
-        <Svg
-          pointerEvents="none"
-          style={{ marginHorizontal: -SCREEN_GUTTER }}
-          width={sparklineWidth}
-          height={HOME_HERO_SPARKLINE.height}
-        >
-          <Defs>
-            <LinearGradient id={sparklineFillId} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={HOME_HERO_SPARKLINE.height}>
-              <Stop offset="0" stopColor={colors.primaryText} stopOpacity={HOME_HERO_SPARKLINE.fillOpacity} />
-              <Stop offset="1" stopColor={colors.primaryText} stopOpacity={0} />
-            </LinearGradient>
-          </Defs>
-          <Path d={sparkline.area} fill={`url(#${sparklineFillId})`} />
-          <Path
-            d={sparkline.line}
-            fill="none"
-            stroke={colors.primaryText}
-            strokeWidth={HOME_HERO_SPARKLINE.strokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
+        <DrawInReveal width={sparklineWidth} coverColor={colors.background} style={{ marginHorizontal: -SCREEN_GUTTER }}>
+          <Svg
+            width={sparklineWidth}
+            height={HOME_HERO_SPARKLINE.height}
+          >
+            <Defs>
+              <LinearGradient id={sparklineFillId} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={HOME_HERO_SPARKLINE.height}>
+                <Stop offset="0" stopColor={colors.primaryText} stopOpacity={HOME_HERO_SPARKLINE.fillOpacity} />
+                <Stop offset="1" stopColor={colors.primaryText} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Path d={sparkline.area} fill={`url(#${sparklineFillId})`} />
+            <Path
+              d={sparkline.line}
+              fill="none"
+              stroke={colors.primaryText}
+              strokeWidth={HOME_HERO_SPARKLINE.strokeWidth}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </DrawInReveal>
+      ) : sparklineValues.length >= 2 && panelWidth === 0 ? (
+        <View style={{ height: HOME_HERO_SPARKLINE.height }} />
       ) : null}
 
       <View style={{ flexDirection: "row", gap: SPACING.md }}>

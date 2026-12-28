@@ -1,4 +1,4 @@
-import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
+import { valueChangeOf } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -25,16 +25,11 @@ export function useCollectionChanges(enabled = true) {
       : null;
     return {
       values: trend ? [...trend.valueHistory.map((point) => point.totalValue), trend.totalValue] : [],
-      baseline: trend?.previousValue ?? null,
       change,
       label: exactChange
         ? `${exactChange.change}, ${exactChange.percent}`
         : t("library.noChange"),
       isLoading,
-      addedToday:
-        trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
-          ? trend.cardCount - trend.previousCardCount
-          : 0,
     };
   };
 }

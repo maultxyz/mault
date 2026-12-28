@@ -7559,14 +7559,10 @@
         "cards": "Card count"
       }
     },
-    "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes",
     "sortCurrent": "Sort by {{sort}}",
     "collectionsCount_one": "{{count, compact}} collection",
     "collectionsCount_other": "{{count, compact}} collections",
-    "addedToday_one": "+{{count, compact}} today",
-    "addedToday_other": "+{{count, compact}} today",
-    "updatedAgo": "Updated {{time}}",
     "summary": {
       "scannedToday_one": "{{count, compact}} scanned today",
       "scannedToday_other": "{{count, compact}} scanned today"

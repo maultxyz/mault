@@ -16,8 +16,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { EmptyState } from "@/components/ui/empty-state";
+import Animated from "react-native-reanimated";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { QueryErrorState } from "@/components/ui/query-error-state";
@@ -58,9 +60,11 @@ import {
 } from "@/lib/constants/home";
 import type { NewTradeSheet } from "@/lib/interfaces/trade-offers";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
+import { CONTENT_REVEAL_ENTERING } from "@/lib/constants/motion";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 
 export default function HomeScreen() {
+  const whenMotionAllowed = useLayoutMotion();
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const orgId = useActiveOrgId();
@@ -148,7 +152,7 @@ export default function HomeScreen() {
           </SectionSkeleton>
         </View>
       ) : overviewData ? (
-        <>
+        <Animated.View entering={whenMotionAllowed(CONTENT_REVEAL_ENTERING)} style={{ gap: SPACING.lg + SPACING.xs }}>
           <HomeHero
             label={t("home.hero.value")}
             value={
@@ -358,7 +362,7 @@ export default function HomeScreen() {
             cards={overviewData.recentCards}
             captionOf={(card) => card.collectionName}
           />
-        </>
+        </Animated.View>
       ) : null}
       <FeatureHighlightsPrompt isHomeLoaded={isHomeLoaded} />
       <NewTradeSheets openSheet={newTradeSheet} onOpenSheetChange={setNewTradeSheet} />
