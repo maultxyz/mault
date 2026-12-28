@@ -76,6 +76,7 @@ import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { buildCardExport, cardExportResponse } from "../../lib/card-export";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import {
   isCsvExportTemplatesEnabledFor,
   loadCsvExportTemplateForFormat,
@@ -889,6 +890,7 @@ const router = new Hono<AppEnv>()
     }
     const { location, customTemplate, cards, gameKeys, game, pricing, marketplaceListing, listingPricesByEntryKey } = loaded;
     const result = await buildCardExport({
+      writesCardmarketConditions: acceptsCardmarketConditions({ orgId, isStaff }),
       format: input.data.format,
       customTemplate,
       combineDuplicates: input.data.combineDuplicates,

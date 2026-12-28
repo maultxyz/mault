@@ -7,6 +7,9 @@ import {
   cardmarketConditionFromText,
   cardmarketConditionOfUsCondition,
   cardmarketConditionsOfUsCondition,
+  conditionActivityValue,
+  conditionFieldsOfActivityValue,
+  parseCollectionCsv,
   conditionFieldsOfGrade,
   conditionGradeOf,
   conditionGradeOptions,
@@ -107,4 +110,72 @@ test("cardmarket conditions: text from Cardmarket tools reads on the Cardmarket 
   assert.equal(cardmarketConditionFromText("Poor"), "PO");
   assert.equal(cardmarketConditionFromText("Moderately Played"), null);
   assert.equal(cardmarketConditionFromText(""), null);
+});
+
+const POWERTOOLS_CSV = [
+  "cardmarketId,quantity,name,set,condition,language,isSigned,price,comment,finishType,buyPrice,location",
+  "260009,2,Totally Lost,Gatecrash,LP,English,false,0.12,,Regular,,",
+  "260009,1,Totally Lost,Gatecrash,EX,English,false,0.12,,Foil,,",
+  "260009,1,Totally Lost,Gatecrash,MT,English,false,0.12,,Regular,,",
+].join("\n");
+
+test("cardmarket conditions: Powertools files import their grades 1:1", () => {
+  const parsed = parseCollectionCsv(POWERTOOLS_CSV, { cardmarketConditions: true });
+  assert.equal(parsed.format, "powertools");
+  assert.deepEqual(
+    parsed.rows.map(({ condition, cardmarketCondition, quantity, isFoil, setName }) => ({
+      condition,
+      cardmarketCondition,
+      quantity,
+      isFoil,
+      setName,
+    })),
+    [
+      { condition: "MP", cardmarketCondition: "LP", quantity: 2, isFoil: null, setName: "Gatecrash" },
+      { condition: "LP", cardmarketCondition: "EX", quantity: 1, isFoil: true, setName: "Gatecrash" },
+      { condition: "NM", cardmarketCondition: "MT", quantity: 1, isFoil: null, setName: "Gatecrash" },
+    ],
+  );
+});
+
+test("cardmarket conditions: with the flag off files read exactly as before", () => {
+  const parsed = parseCollectionCsv(POWERTOOLS_CSV);
+  assert.equal(parsed.format, "generic");
+  assert.ok(parsed.rows.every((row) => !("cardmarketCondition" in row)));
+  const manabox = parseCollectionCsv("Name,Set code,Scryfall ID,Quantity,Condition\nBolt,lea,abc,1,light_played");
+  assert.equal(manabox.rows[0].condition, "LP");
+});
+
+test("cardmarket conditions: ManaBox and Dragon Shield grades are Cardmarket grades", () => {
+  const manabox = parseCollectionCsv("Name,Set code,Scryfall ID,Quantity,Condition\nBolt,lea,abc,1,light_played", {
+    cardmarketConditions: true,
+  });
+  assert.deepEqual([manabox.rows[0].condition, manabox.rows[0].cardmarketCondition], ["MP", "LP"]);
+  const dragonShield = parseCollectionCsv("Folder Name,Card Name,Quantity,Condition\nMain,Bolt,1,Excellent", {
+    cardmarketConditions: true,
+  });
+  assert.deepEqual([dragonShield.rows[0].condition, dragonShield.rows[0].cardmarketCondition], ["LP", "EX"]);
+});
+
+test("cardmarket conditions: generic files follow the organization's scale", () => {
+  const csv = "Name,Quantity,Condition\nBolt,1,LP";
+  assert.deepEqual(
+    [parseCollectionCsv(csv, { cardmarketConditions: true }).rows[0].condition],
+    ["LP"],
+  );
+  const cardmarketRow = parseCollectionCsv(csv, { cardmarketConditions: true, conditionScale: "cardmarket" }).rows[0];
+  assert.deepEqual([cardmarketRow.condition, cardmarketRow.cardmarketCondition], ["MP", "LP"]);
+  const usCode = parseCollectionCsv("Name,Quantity,Condition\nBolt,1,DMG", {
+    cardmarketConditions: true,
+    conditionScale: "cardmarket",
+  }).rows[0];
+  assert.deepEqual([usCode.condition, usCode.cardmarketCondition], ["DMG", undefined]);
+});
+
+test("cardmarket conditions: change history keeps the two LP grades apart", () => {
+  assert.equal(conditionActivityValue({ condition: "MP", cardmarketCondition: "LP" }), "cardmarket:LP");
+  assert.equal(conditionActivityValue({ condition: "LP", cardmarketCondition: null }), "LP");
+  assert.deepEqual(conditionFieldsOfActivityValue("cardmarket:LP"), { condition: "MP", cardmarketCondition: "LP" });
+  assert.deepEqual(conditionFieldsOfActivityValue("LP"), { condition: "LP", cardmarketCondition: null });
+  assert.equal(conditionFieldsOfActivityValue("cardmarket:DMG"), null);
 });

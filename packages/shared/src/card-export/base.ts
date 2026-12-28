@@ -1,4 +1,5 @@
 import { toCardCondition } from "../card-condition";
+import { effectiveCardmarketCondition } from "../card-condition-scales";
 import { scanLanguage } from "../card-language";
 import {
   CONDITION_EXPORT_LABELS,
@@ -63,11 +64,13 @@ export function storageStackLabel(
 }
 
 export function exportEntryKey(
-  entry: Pick<GroupedEntry, "isFoil" | "foilType" | "stamp" | "condition" | "language"> & {
-    card: Pick<PlayingCard, "id">;
-  },
+  entry: Pick<GroupedEntry, "isFoil" | "foilType" | "stamp" | "condition" | "language"> &
+    Partial<Pick<GroupedEntry, "cardmarketCondition">> & {
+      card: Pick<PlayingCard, "id">;
+    },
 ): string {
-  return `${entry.card.id}:${entry.isFoil}:${entry.foilType ?? ""}:${entry.stamp ?? ""}:${entry.condition}:${entry.language}`;
+  const condition = entry.cardmarketCondition ?? effectiveCardmarketCondition(entry);
+  return `${entry.card.id}:${entry.isFoil}:${entry.foilType ?? ""}:${entry.stamp ?? ""}:${condition}:${entry.language}`;
 }
 
 export function groupExportCards(
@@ -84,6 +87,7 @@ export function groupExportCards(
       foilType: entry.foilType,
       stamp: entry.stamp,
       condition: toCardCondition(entry.condition),
+      cardmarketCondition: effectiveCardmarketCondition(entry),
       language: scanLanguage(entry),
       binNumber: entry.binNumber,
       storageStack: storageStackLabel(entry.storageLocation),
@@ -92,6 +96,7 @@ export function groupExportCards(
   for (const entry of cards) {
     const isFoil = !!entry.isFoil;
     const condition = toCardCondition(entry.condition);
+    const cardmarketCondition = effectiveCardmarketCondition(entry);
     const language = scanLanguage(entry);
     const storageStack = storageStackLabel(entry.storageLocation);
     const cardKey =
@@ -102,9 +107,10 @@ export function groupExportCards(
             foilType: entry.foilType,
             stamp: entry.stamp,
             condition,
+            cardmarketCondition,
             language,
           })
-        : `${entry.card.id}:${entry.stamp ?? ""}:${condition}:${language}`;
+        : `${entry.card.id}:${entry.stamp ?? ""}:${cardmarketCondition}:${language}`;
     const key = splitByStorageStack ? `${cardKey}:${storageStack}` : cardKey;
     const existing = grouped.get(key);
     if (existing) existing.quantity++;
@@ -116,6 +122,7 @@ export function groupExportCards(
         foilType: entry.foilType,
         stamp: entry.stamp,
         condition,
+        cardmarketCondition,
         language,
         storageStack,
       });

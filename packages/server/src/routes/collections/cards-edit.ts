@@ -2,7 +2,11 @@ import {
   correctedScanFoilType,
   isCardCondition,
   isCardLanguage,
+  isCardmarketCondition,
   pickedCardLanguage,
+  resolveCardConditionWrite,
+  toCardCondition,
+  toCardmarketCondition,
   tokenBackOf,
   type CardCondition,
   type PlayingCardWithDistance,
@@ -18,6 +22,7 @@ import { markScanCorrected } from "../../lib/scan-stats";
 import { emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { toScannedCard } from "./shared";
+import { requestAcceptsCardmarketConditions } from "../../lib/condition-scale";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { findFoilPrintings } from "../../lib/card-search/foil-printing";
 import { findLanguagePrinting } from "../../lib/card-search/language-printing";
@@ -39,6 +44,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
       foilType,
       stamp,
       condition,
+      cardmarketCondition,
       language,
       confirmed,
       reviewed,
@@ -51,9 +57,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
       foilType?: string | null;
       stamp?: string | null;
       condition?: CardCondition;
+      cardmarketCondition?: string | null;
       language?: string;
     }>();
-    if (condition !== undefined && !isCardCondition(condition)) {
+    const acceptsCardmarketConditions = await requestAcceptsCardmarketConditions(c);
+    if (
+      (condition !== undefined && !isCardCondition(condition)) ||
+      (acceptsCardmarketConditions && cardmarketCondition != null && !isCardmarketCondition(cardmarketCondition))
+    ) {
       return c.json({ success: false, message: "Invalid condition." }, 400);
     }
     if (language !== undefined && !isCardLanguage(language)) {
@@ -77,6 +88,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             foilType: true,
             stamp: true,
             condition: true,
+            cardmarketCondition: true,
             language: true,
             isCorrected: true,
             lowConfidenceMatch: true,
@@ -172,7 +184,15 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           !tokenBackOf(newCard, existing.stamp);
         if (stamp !== undefined) updates.stamp = stamp;
         else if (losesTokenBack) updates.stamp = null;
-        if (condition !== undefined) updates.condition = condition;
+        const conditionWrite = resolveCardConditionWrite(
+          { condition, cardmarketCondition },
+          { condition: toCardCondition(existing.condition), cardmarketCondition: toCardmarketCondition(existing.cardmarketCondition) },
+          acceptsCardmarketConditions,
+        );
+        if (conditionWrite) {
+          updates.condition = conditionWrite.condition;
+          updates.cardmarketCondition = conditionWrite.cardmarketCondition;
+        }
         if (language !== undefined) updates.language = language;
         else if (card !== undefined) updates.language = pickedCardLanguage(card);
 
@@ -207,7 +227,8 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             isFoil: updates.isFoil ?? existing.isFoil,
             foilType: updates.foilType !== undefined ? updates.foilType : existing.foilType,
             stamp: updates.stamp !== undefined ? updates.stamp : existing.stamp,
-            condition: condition ?? existing.condition,
+            condition: conditionWrite?.condition ?? existing.condition,
+            cardmarketCondition: conditionWrite ? conditionWrite.cardmarketCondition : existing.cardmarketCondition,
             language:
               language ??
               (card !== undefined ? pickedCardLanguage(card) : existing.language),

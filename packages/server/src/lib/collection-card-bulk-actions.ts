@@ -2,6 +2,7 @@ import {
   cardTagChanges,
   type BulkJob,
   type CardCondition,
+  type CardmarketCondition,
   type CardTag,
   type CardTagsChangedEvent,
   type CardsReviewedEvent,
@@ -48,16 +49,26 @@ function scanIdsWhere(orgId: string, scanIds: string[]) {
 export async function setCardsCondition(
   tx: Transaction,
   audit: AuditRecorder,
-  input: { orgId: string; collectionGuid: string; scanIds: string[]; condition: CardCondition },
+  input: {
+    orgId: string;
+    collectionGuid: string;
+    scanIds: string[];
+    condition: CardCondition;
+    cardmarketCondition: CardmarketCondition | null;
+  },
 ): Promise<AfterBulkJobCommit> {
   const where = scanIdsWhere(input.orgId, input.scanIds);
   await withCardAudit(tx, audit, { where }, () =>
-    tx.update(collectionCards).set({ condition: input.condition }).where(where),
+    tx
+      .update(collectionCards)
+      .set({ condition: input.condition, cardmarketCondition: input.cardmarketCondition })
+      .where(where),
   );
   return () => {
     emitToSession(input.orgId, input.collectionGuid, "cards_condition_changed", {
       scanIds: input.scanIds,
       condition: input.condition,
+      ...(input.cardmarketCondition && { cardmarketCondition: input.cardmarketCondition }),
     });
     priceUnpricedCardsSoon(input.orgId);
   };
@@ -312,8 +323,13 @@ export async function logBulkCardsActivity(
   if (action.action === "condition") {
     await logActivity(audit, {
       action: "cards.condition",
-      summary: action.condition,
-      details: { count: input.count, collectionGuid: input.collectionGuid, condition: action.condition },
+      summary: action.cardmarketCondition ?? action.condition,
+      details: {
+        count: input.count,
+        collectionGuid: input.collectionGuid,
+        condition: action.condition,
+        ...(action.cardmarketCondition && { cardmarketCondition: action.cardmarketCondition }),
+      },
     });
   } else if (action.action === "move") {
     await logActivity(audit, {
@@ -345,7 +361,13 @@ async function runCollectionCardsChunk(
   const collectionGuid = plan.collectionGuid;
   switch (plan.action) {
     case "condition":
-      return setCardsCondition(tx, audit, { orgId, collectionGuid, scanIds, condition: plan.condition });
+      return setCardsCondition(tx, audit, {
+        orgId,
+        collectionGuid,
+        scanIds,
+        condition: plan.condition,
+        cardmarketCondition: plan.cardmarketCondition ?? null,
+      });
     case "foil":
       return setCardsFoil(tx, audit, {
         orgId,

@@ -78,3 +78,5 @@ export const CARDMARKET_CONDITION_TEXT_PATTERNS: readonly {
   { pattern: /^(played|pl)$/i, condition: "PL" },
   { pattern: /^(poor|po)$/i, condition: "PO" },
 ];
+
+export const CARDMARKET_CONDITION_ACTIVITY_PREFIX = "cardmarket:";

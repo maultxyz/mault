@@ -34,6 +34,7 @@ export async function buildCardExport({
   exportName,
   pricing,
   listingPricesByEntryKey,
+  writesCardmarketConditions,
 }: CardExportInput): Promise<CardExportResult> {
   const adapter = customTemplate
     ? customExportAdapter(customTemplate)
@@ -49,6 +50,7 @@ export async function buildCardExport({
     gameName: game?.name,
     pricing,
     listingPricesByEntryKey,
+    writesCardmarketConditions,
   };
   if (adapter.usesTcgplayerSkus) {
     const entries = groupExportCards(cards, adapter.groupBy, combineDuplicates);

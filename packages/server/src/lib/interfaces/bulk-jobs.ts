@@ -4,6 +4,7 @@ import type {
   BulkJobKind,
   BulkJobOutcome,
   CardCondition,
+  CardmarketCondition,
   CardTag,
   IntakePayoutMethod,
   OrgPricing,
@@ -55,7 +56,7 @@ export interface IntakeCancelJobPlan {
 }
 
 export type CollectionCardsJobAction =
-  | { action: "condition"; condition: CardCondition }
+  | { action: "condition"; condition: CardCondition; cardmarketCondition?: CardmarketCondition | null }
   | { action: "foil"; foilType: string | null; scope: CollectionMatchScope | null }
   | { action: "tags"; tags: CardTag[]; enabled: boolean }
   | { action: "move"; sourceCollectionId: number; targetCollectionId: number; targetCollectionGuid: string }
@@ -100,6 +101,7 @@ export interface CsvImportJobItem {
   isFoil: boolean;
   foilType: string | null;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   language: string | null;
   cost: number | null;
 }

@@ -33,6 +33,7 @@ import {
   LISTING_READINESS_FILTERS,
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
+  DEFAULT_CONDITION_SCALE,
 } from "@magic-vault/shared";
 import { storedScanPricesFromRows } from "../../lib/card-search/card-prices";
 import { and, eq, sql, type SQL } from "drizzle-orm";
@@ -40,6 +41,7 @@ import { z } from "zod";
 import type { Transaction } from "../../db";
 import { collections, games, orgSettings } from "../../db/schema";
 import { toScannedCard } from "./shared";
+import { cardmarketConditionSql, conditionGradeSql } from "../../lib/condition-scale";
 import { matchesEnglishCardNameSql } from "../../lib/english-card-name-search";
 import type {
   CachedGroupedCardRanking,
@@ -167,6 +169,7 @@ export function parseCardsQuery(
     filters,
     grouped: params.grouped === "1",
     unreviewed: params.unreviewed === "1",
+    ...(params.conditionScale === "cardmarket" && { conditionScale: "cardmarket" as const }),
   };
 }
 
@@ -274,7 +277,7 @@ const COLOR_IDENTITY = CATALOG_CC_ALIAS_COLUMNS.colorIdentity;
 
 const FOIL_LABEL = sql`COALESCE(cc.foil_type, CASE WHEN cc.is_foil THEN 'Foil' END)`;
 
-const DUPLICATE_KEY = sql`(cc.card_id || ':' || cc.is_foil::text || ':' || COALESCE(cc.foil_type, '') || ':' || COALESCE(cc.stamp, '') || ':' || cc.condition || ':' || COALESCE(cc.language, cc.card_lang, 'en'))`;
+const DUPLICATE_KEY = sql`(cc.card_id || ':' || cc.is_foil::text || ':' || COALESCE(cc.foil_type, '') || ':' || COALESCE(cc.stamp, '') || ':' || ${cardmarketConditionSql("cc")} || ':' || COALESCE(cc.language, cc.card_lang, 'en'))`;
 
 function isCardPriceKey(path: string): path is CardPriceKey {
   return path in CARD_PRICE_COLUMNS;
@@ -317,7 +320,7 @@ export function collectionCardFilterSql(
 }
 
 export function cardFilterSql(
-  { filters, search, unreviewed }: CollectionCardsQuery,
+  { filters, search, unreviewed, conditionScale }: CollectionCardsQuery,
   keepScanId?: string,
   pricing: OrgPricing | null = null,
   searchGameKey?: string | null,
@@ -378,7 +381,7 @@ export function cardFilterSql(
   }
 
   if (filters.conditions.length > 0) {
-    conditions.push(sql`cc.condition = ${anyOf(filters.conditions)}`);
+    conditions.push(sql`${conditionGradeSql("cc", conditionScale ?? DEFAULT_CONDITION_SCALE)} = ${anyOf(filters.conditions)}`);
   }
 
   if (filters.languages.length > 0) {
@@ -698,7 +701,7 @@ function cardRowColumns(
   return sql`
   cc.guid, cc.card, ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
   cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
-  cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
+  cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.cardmarket_condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
   ${countsAlternativeMatches ? ALTERNATIVE_MATCH_COUNT_COLUMNS : ALTERNATIVE_MATCH_COLUMNS}, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
   cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size${storedPricesColumnSql(collectionWithStoredPrices)}`;
@@ -717,6 +720,7 @@ function toCard(row: CollectionCardRow) {
     foilType: row.foil_type,
     stamp: row.stamp,
     condition: row.condition,
+    cardmarketCondition: row.cardmarket_condition,
     language: row.language,
     isDownloaded: row.is_downloaded,
     marketplaceListings: row.marketplace_listings,
@@ -1078,7 +1082,7 @@ export async function loadAllCards(
     SELECT cc.guid, (${cardWithoutSavedPricesSql(sql`cc.card`)} || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
-      cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
+      cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.cardmarket_condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
       ${includesAlternativeMatches ? sql`cc.alternative_matches` : sql`NULL::jsonb`} AS alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
       cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size
@@ -1161,6 +1165,13 @@ function cardStatsJsonSql(source: SQL): SQL {
         GROUP BY condition
       ) cd
     ),
+    'cardmarketConditions', (
+      SELECT COALESCE(json_agg(cmd), '[]'::json) FROM (
+        SELECT cardmarket_condition AS key, count(*)::int AS count
+        FROM ${source}
+        GROUP BY cardmarket_condition
+      ) cmd
+    ),
     'languages', (
       SELECT COALESCE(json_agg(lg), '[]'::json) FROM (
         SELECT language AS key, count(*)::int AS count
@@ -1216,7 +1227,7 @@ function cardStatsCtesSql(
     SELECT cc.card_id AS card_key, cc.card_name AS name, cc.card_set AS set_code,
       ${CATALOG_CC_ALIAS_COLUMNS.setName} AS set_name, ${CATALOG_CC_ALIAS_COLUMNS.rarity} AS rarity,
       ${CATALOG_CC_ALIAS_COLUMNS.colorIdentity} AS colors,
-      cc.is_foil, cc.foil_type, cc.scanned_at, cc.condition,
+      cc.is_foil, cc.foil_type, cc.scanned_at, cc.condition, ${cardmarketConditionSql("cc")} AS cardmarket_condition,
       COALESCE(cc.language, cc.card_lang, ${source.scope.lang}) AS language,
       ${price} AS price, (${filter}) AS in_filter
     FROM collection_cards cc

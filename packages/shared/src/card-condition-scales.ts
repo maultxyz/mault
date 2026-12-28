@@ -1,6 +1,7 @@
 import { isCardCondition } from "./card-condition";
 import {
   CARD_CONDITIONS,
+  CARDMARKET_CONDITION_ACTIVITY_PREFIX,
   CARDMARKET_CONDITION_OF_US_CONDITION,
   CARDMARKET_CONDITION_TEXT_PATTERNS,
   CARDMARKET_CONDITIONS,
@@ -115,4 +116,32 @@ export function cardmarketConditionFromText(value: string | null | undefined): C
 export function conditionFieldsFromCardmarketText(value: string | null | undefined): CardConditionFields | null {
   const grade = cardmarketConditionFromText(value);
   return grade ? { condition: usConditionOfCardmarketCondition(grade), cardmarketCondition: grade } : null;
+}
+
+export function conditionActivityValue(copy: { condition: string; cardmarketCondition: string | null }): string {
+  return isCardmarketCondition(copy.cardmarketCondition)
+    ? `${CARDMARKET_CONDITION_ACTIVITY_PREFIX}${copy.cardmarketCondition}`
+    : copy.condition;
+}
+
+export function conditionFieldsOfActivityValue(value: string): CardConditionFields | null {
+  if (value.startsWith(CARDMARKET_CONDITION_ACTIVITY_PREFIX)) {
+    const grade = value.slice(CARDMARKET_CONDITION_ACTIVITY_PREFIX.length);
+    return isCardmarketCondition(grade)
+      ? { condition: usConditionOfCardmarketCondition(grade), cardmarketCondition: grade }
+      : null;
+  }
+  return isCardCondition(value) ? { condition: value, cardmarketCondition: null } : null;
+}
+
+export function newCopyConditionFields(
+  request: CardConditionWriteRequest,
+  acceptsCardmarketConditions: boolean,
+): CardConditionFields {
+  return (
+    resolveCardConditionWrite(request, null, acceptsCardmarketConditions) ?? {
+      condition: DEFAULT_CARD_CONDITION,
+      cardmarketCondition: null,
+    }
+  );
 }

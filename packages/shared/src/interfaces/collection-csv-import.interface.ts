@@ -1,5 +1,5 @@
 import type { BulkJobQueued } from "./bulk-jobs.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition, ConditionScale } from "./card-condition.interface";
 import type { CardLanguage } from "./card-language.interface";
 
 export type CollectionCsvFormatKey =
@@ -12,6 +12,7 @@ export type CollectionCsvFormatKey =
   | "deckbox"
   | "archidekt"
   | "moxfield"
+  | "powertools"
   | "generic";
 
 export type CollectionCsvImportField =
@@ -31,6 +32,13 @@ export interface CollectionCsvFormat {
   label: string;
   detectHeaders: readonly string[];
   columns: Partial<Record<CollectionCsvImportField, readonly string[]>>;
+  conditionScale?: ConditionScale;
+  needsCardmarketConditions?: boolean;
+}
+
+export interface CollectionCsvParseOptions {
+  cardmarketConditions?: boolean;
+  conditionScale?: ConditionScale;
 }
 
 export interface CollectionCsvImportRow {
@@ -43,6 +51,7 @@ export interface CollectionCsvImportRow {
   quantity: number;
   isFoil: boolean | null;
   condition: CardCondition | null;
+  cardmarketCondition?: CardmarketCondition | null;
   language: CardLanguage | null;
   cost: number | null;
 }

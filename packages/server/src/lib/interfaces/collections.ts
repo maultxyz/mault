@@ -85,6 +85,7 @@ export interface CollectionCardRow {
   foil_type: string | null;
   stamp: string | null;
   condition: string;
+  cardmarket_condition: string | null;
   language: string | null;
   is_downloaded: boolean;
   marketplace_listings: unknown;

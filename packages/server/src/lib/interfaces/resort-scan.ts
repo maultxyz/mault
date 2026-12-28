@@ -14,6 +14,7 @@ export interface CardToResort {
   foilType: string | null;
   stamp: string | null;
   condition: string;
+  cardmarketCondition: string | null;
   hasCapturedImage: boolean;
   scannedAt: Date;
   scannedByUserId: string | null;

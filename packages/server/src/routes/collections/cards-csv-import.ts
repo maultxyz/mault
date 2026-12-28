@@ -3,6 +3,7 @@ import {
   COLLECTION_CSV_IMPORT_UNMATCHED_ROWS_MAX,
   collectionCsvImportRequestSchema,
   DEFAULT_CARD_CONDITION,
+  newCopyConditionFields,
   pickedCardLanguage,
   type CollectionCsvImportResult,
   type PlayingCard,
@@ -30,6 +31,7 @@ import {
 import { pricingCurrency } from "../../lib/card-pricing";
 import type { CsvImportJobItem } from "../../lib/interfaces/bulk-jobs";
 import { loadOrgPricing } from "../../lib/price-source";
+import { requestAcceptsCardmarketConditions } from "../../lib/condition-scale";
 import type { ResolvedCollectionCsvImport } from "../../lib/interfaces/collection-csv-import";
 import { savedCardCatalogKeys, slimSavedCardSnapshots } from "../../lib/saved-cards";
 import { emitCollectionCardsChanged } from "../../lib/session-stream";
@@ -176,6 +178,7 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
       ]),
     );
 
+    const acceptsCardmarketConditions = await requestAcceptsCardmarketConditions(c);
     const items: CsvImportJobItem[] = matched.map(({ row, card }) => {
       const isFoil = row.isFoil ?? !!card.foilOnlyFoilType;
       return {
@@ -183,7 +186,10 @@ export const collectionCsvImportRoute = new Hono<AppEnv>()
         card: snapshotByPrinting.get(printingKey(card)) ?? card,
         isFoil,
         foilType: isFoil ? (card.foilOnlyFoilType ?? null) : null,
-        condition: row.condition ?? DEFAULT_CARD_CONDITION,
+        ...newCopyConditionFields(
+          { condition: row.condition ?? DEFAULT_CARD_CONDITION, cardmarketCondition: row.cardmarketCondition },
+          acceptsCardmarketConditions,
+        ),
         language: row.language ?? pickedCardLanguage(card),
         cost: row.cost ?? null,
       };

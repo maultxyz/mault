@@ -17,6 +17,7 @@ export interface CardExportInput {
   exportName: string;
   pricing: OrgPricing;
   listingPricesByEntryKey?: Record<string, number>;
+  writesCardmarketConditions?: boolean;
 }
 
 export type CardExportResult =

@@ -61,6 +61,7 @@ export interface CardAuditSnapshot {
   cardSet: string | null;
   cardCollectorNumber: string | null;
   condition: string;
+  cardmarketCondition: string | null;
   isFoil: boolean;
   foilType: string | null;
   language: string | null;

@@ -22,6 +22,7 @@ export async function findCardToResort(
       foilType: collectionCards.foilType,
       stamp: collectionCards.stamp,
       condition: collectionCards.condition,
+      cardmarketCondition: collectionCards.cardmarketCondition,
       hasCapturedImage: sql<boolean>`(${collectionCards.capturedImageKey} IS NOT NULL OR ${collectionCards.capturedImageDataUrl} IS NOT NULL)`,
       scannedAt: collectionCards.scannedAt,
       scannedByUserId: collectionCards.scannedByUserId,
