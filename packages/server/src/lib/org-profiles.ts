@@ -29,6 +29,7 @@ import type {
 import {
   forgetOrgStorefrontHosts,
   loadOrgPublicSite,
+  orgProfilesOrigin,
   orgShopCatalogPublicPath,
   orgShopCatalogPublicUrl,
 } from "./org-domains";
@@ -79,7 +80,7 @@ export function forgetOrgProfile(handle: string): void {
 }
 
 export function orgProfileShortTarget(handle: string): ShortenerLink {
-  return { code: handle, targetPath: orgProfilePath(handle), targetOrigin: null, expiresAt: null };
+  return { code: handle, targetPath: orgProfilePath(handle), targetOrigin: orgProfilesOrigin(), expiresAt: null };
 }
 
 export async function syncOrgProfileShortLink(
@@ -293,6 +294,11 @@ async function loadShowcaseCards(
   }));
 }
 
+function orgProfileUrlOnProfilesHost(handle: string): string | null {
+  const origin = orgProfilesOrigin();
+  return origin && buildOrgProfileUrl(origin, { handle, shortUrl: null });
+}
+
 export async function toOrgProfile(
   tx: Transaction,
   row: OrgProfileRow,
@@ -314,7 +320,7 @@ export async function toOrgProfile(
     }),
     showsPrices: row.showsPrices,
     isPublished: row.isPublished,
-    shortUrl: null,
+    shortUrl: orgProfileUrlOnProfilesHost(row.handle),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -337,6 +343,7 @@ export async function loadOrgProfileSettings(
     profile: row ? await toOrgProfile(tx, row, showsContact) : null,
     canEdit,
     shopCatalogChoices,
+    profileOrigin: orgProfilesOrigin() ?? getWebUrl(),
   };
 }
 
@@ -416,7 +423,7 @@ export async function loadProfileLinkInfo(
   if (cached) return cached;
   const [profile] = await loadPublishedOrgProfileHandles(orgId);
   const link = profile
-    ? { profileUrl: buildOrgProfileUrl(getWebUrl(), { handle: profile.handle, shortUrl: null }) }
+    ? { profileUrl: buildOrgProfileUrl(orgProfilesOrigin() ?? getWebUrl(), { handle: profile.handle, shortUrl: null }) }
     : {};
   publishedProfileLinks.set(orgId, link);
   return link;

@@ -1,6 +1,8 @@
 import { BareShareLinkPage } from "@/app/routes/bare-share-link";
 import NotFoundPage from "@/app/routes/not-found";
+import OrgStorefrontAppRedirect from "@/app/routes/org-storefront-app-redirect";
 import { OrgProfilePageContent } from "@/features/org-profile/components/org-profile-page-content";
+import { OPENS_PROFILES_ON_OTHER_HOST, ORG_PROFILES_ORIGIN } from "@/lib/constants/org-domains";
 import { ORG_PROFILE_ROUTE_SEGMENT_PARAM } from "@/lib/constants/org-profile";
 import { publicQueryClient } from "@/lib/query-client";
 import { bareShareLinkGuid, parseOrgProfileHandleFromPath } from "@magic-vault/shared";
@@ -14,6 +16,7 @@ export default function OrgProfilePage() {
   if (linkGuid) return <BareShareLinkPage linkGuid={linkGuid} />;
   const handle = parseOrgProfileHandleFromPath(segment);
   if (!handle) return <NotFoundPage />;
+  if (OPENS_PROFILES_ON_OTHER_HOST) return <OrgStorefrontAppRedirect origin={ORG_PROFILES_ORIGIN} />;
   return (
     <QueryClientProvider client={publicQueryClient}>
       <OrgProfilePageContent handle={handle} />

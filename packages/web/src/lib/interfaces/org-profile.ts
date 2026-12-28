@@ -175,6 +175,7 @@ export interface OrgProfileCopyValueProps {
 }
 
 export interface OrgStorefrontAppRedirectProps {
+  origin?: string | null;
   pathname?: string;
 }
 
