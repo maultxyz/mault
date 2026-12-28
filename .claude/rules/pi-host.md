@@ -1,0 +1,63 @@
+---
+paths:
+  - "scripts/pi/**"
+  - "packages/**/pi-*"
+  - "packages/**/pi-*/**"
+  - "packages/**/*raspberry*"
+  - "packages/**/*raspberry*/**"
+  - "packages/**/scan-host/**"
+  - "packages/**/machines/**"
+  - "packages/**/*machines*"
+  - ".github/workflows/pi-*.yml"
+---
+
+# Pi host
+
+Scanning:
+
+- `piHost` is true when `PI_HOST=1` or the device-tree model is a Raspberry Pi; `PI_HOST=0` forces it off. One host session per org.
+- `PI_SORTER=1` selects the built-in GPIO/I2C controller (one station, other connections blocked); USB stays on `/pi-serial` with exclusive per-port claims (`lib/pi-serial-port.ts`). A missing selection never falls back to another device.
+- Internal route calls use `SERVER_SCAN_ACTOR` and still run membership/RLS/plan checks; never persist bearer tokens.
+- Browser scan-status polling is single-flight with a five-second deadline across host lookup, authentication and response reading; scope changes or the last unsubscribe abort it, and late results never replace current state.
+- Host scans keep their collection lock across browser releases; only host cleanup releases it.
+- Automatic browser attachment must never move servos or run the self-test.
+- Host prefetch may run side-effect-free `matchFrame` early, used only while `piMatchInputsKey` is unchanged; QR commands, removal and disposition never run speculatively.
+- Browser-mode vectorizing (`vectorizeOn: "browser"`) is offered only with `piHost`; `crypto.subtle` is missing on plain HTTP, so hashing falls back to `fast-sha256`.
+- Browser vectorization also backfills printing marks from original-size portrait pixels through the shared catalog sampler, with version/shape validation and server-owned groups; cards and reference sums persist together in batches of 250, and only persisted cards count as read.
+- Host Bluetooth uses BlueZ/Bleak through the system Python helper; keep NUS UUIDs in shared.
+- The GPIO controller starts without a PCA9685 (or I2C bus) and reports `servoDriver: "missing"`; driver setup runs lazily and again after a power loss (MODE1 sleep bit), so never initialize it unconditionally at startup.
+- The Pi scan session never imports `db`, routes or server-only state: it goes through `piScanApi()` (`lib/pi-scan/existing-routes.ts`), in process (`local-api.ts`) or to mault.xyz (`remote-api.ts`, `/pi-link/device/api/*`). Session-only work (context, matching, OCR, control-card targets, host locks, events) lives in the unmounted `/scan-host` router, reached only through `requestAsScanActor`; the hosted proxy accepts only `PI_LINK_ALLOWED_ROUTES` as `pi_hosts.active_scan_user_id`, so a new session call needs a `/scan-host` route or an allowlist entry.
+
+Linked Pis (hosted mode, in progress; memory `project_pi_hosted_mode`):
+
+- Pair through `POST /public/pi-link/pairings` (poll secret in `X-Pi-Pairing-Secret`, never the query), an owner/admin claims at `POST /pi-hosts/claim`, and the next poll receives the `mvpi_` token once (only `pi_hosts.token_hash` is stored). Quick setup (flag `piQuickSetup`) reverses it: an owner/admin makes a setup code (`POST /pi-hosts/setup-codes`, only its hash stored in `pi_host_setup_codes`), clients build `mault-config.txt` with shared `buildPiSetupConfigFile` (the Wi-Fi password never leaves the device), root `boot-config.py`/`setup-hotspot.py` hand the code over in `/var/lib/mault-system/setup-code`, and the Pi redeems it before falling back to a link code. A new Pi reaches clients only through its first `PI_HOST_STATUS_EVENT` (`isUnknownPiHostStatusEvent` refetches the list). Pairings and token lookups use plain `db` (`pi_host_pairings` has no policies); the Pi authenticates with `requirePiHostToken`. Every plan can link; scans use the org's normal limits.
+- Control: with `MAULT_LINK_URL` in the Pi's `.env`, `run-api.sh` starts `dist/pi-link.js` (`src/pi-link-main.ts`) instead of the API: no Postgres or migrations, price sync skipped. The Pi pairs (code at `GET /pi-link/local` and in the log), stores its token in the Mault state dir (`pi-link.json`), switches `piScanApi()` to the remote API and keeps an outgoing command WebSocket (`/pi-link/device/commands`). Members drive it through `/pi-hosts/:guid/scan-session`, which sets `active_scan_user_id` only when no scan is running and restores it if the start fails; the Pi clears it with `ended` or a first `state` with `sessionActive: false`. Local `/scan-session` and relayed commands share `runPiScanAction`.
+- `pi-link-main.ts` must never import `db`, `auth` or app routes (`pi-link-runtime.test.ts` walks its imports): pass DB-backed facts in from the full server (e.g. `startPiUpdate(activeScanSessions)`). `piScanApi()` has no default; `index.ts` sets `localPiScanApi`.
+- Hosting choice: `.env` `MAULT_HOSTING=hosted|self` (written by `install-mode.py`, hosted also writes `MAULT_LINK_URL`, defaulting to the bundle's `release.json` `linkUrl`: dev builds link to mault.dev, and mault.dev offers the `pi-dev` image through shared `piSetupImageUrl`). Existing installs (`setup-complete` marker or `--migrate-from`) default to self and are never switched implicitly; SD image first boot reads `hosting=` via root `boot-config.py --print-hosting` (missing means hosted). Hosted setup disables Postgres and the price timer but keeps both installed; switch with `sudo mault hosting`.
+- In the apps: hosted-only settings section `raspberry-pis` (web `features/raspberry-pis`, Expo `settings/raspberry-pis` + `raspberry-pi-link` sheet). Live state comes only from the relay's `PI_HOST_STATUS_EVENT` (listed in `ORG_EVENTS_WITHOUT_DATA_CHANGES`, or every Pi state push flushes org read caches) and `GET /pi-hosts` merges it in memory: never poll. Control rules live in shared `piHostScanControls`.
+- Camera: viewers open `/pi-hosts/:guid/camera` (WebSocket, `?token=&orgId=`); the relay asks the Pi for frames only while someone watches, and the Pi sends sharp-downscaled JPEGs as base64 over the command socket. Sorter: the Pi registers its sorter as a sorter-link device (`POST /pi-link/device/sorter-link`) and bridges relay lines to the port (`sorter-bridge.ts`), so calibration uses the ordinary cloud transport; the bridge claims the port only on use, releases it before a scan starts and answers `busy` during scans.
+- Safety: `/api/pi-link/local` (pairing code) answers only addresses on the board's own networks (private ranges or an interface's prefix, so public IPv6 LANs work), checked by the API from nginx's `X-Real-IP` (`local-network.ts`); a Pi is bound to the first sorter id it registers (`pi_hosts.sorter_hardware_id`, reset by re-linking); scan starts are serialized per Pi (`beginPiHostScanStart`); the relay releases a Pi's host-held collection lock when it returns without a session or stays offline 10 minutes; camera viewers are closed every 10 minutes with `PI_HOST_CAMERA_CLOSE_REFRESH` so they re-authenticate; frames are dropped, never queued, when a socket is backed up; every WebSocket route shares `WEBSOCKET_MAX_MESSAGE_BYTES`.
+- Linked Pis on Sorters and Machines (flag `sorterHub`): desktop `/app/sorters` shows a tile per linked Pi (`useSorterOverview`, which hides the Pi's bound sorter from the offline devices), and mobile web and Expo Machines list every linked Pi through shared `machinesPageEntries` (idle Pis send no machine status, so entries come from `PiHostSummary` joined by `linkedPiMachineId`; `?machine=` opens one). Both carry the run controls and Start a run (`POST /pi-hosts/:guid/scan-session`, Expo `raspberry-pi-run` sheet). The relay publishes a linked Pi's machine status when `sorterHub` or `linkedPiDevices` is on for the org (`isStaff: false`, so roll it out by organization). Status keys come from shared `raspberryPiHubStatus`.
+- Capabilities: the Pi announces what it supports in a `hello` message (`PI_LINK_DEVICE_CAPABILITIES`), listed on `PiHostSummary.capabilities` only while `linkedPiCameraCalibration` is on. A route needing a newer Pi checks the capability and answers 409 `updateRequired`: an old Pi drops unknown commands, so never wait out the 120 s command timeout.
+- Camera calibration (flag `linkedPiCameraCalibration`): Calibrate > Camera claims the linked Pi's camera through `claimLinkedPiCalibrationCamera`; the viewer socket asks for `quality=calibration` (full-size frames within `PI_LINK_CAMERA_CALIBRATION_FRAME_MAX_BYTES`, 4 per second, from the chosen `cameraId`), and camera list, health, focus and zoom go to the Pi's helper as the `camera` command through `/pi-hosts/:guid/camera-helper/*` (10 s timeout, refused while scanning).
+- Local calibration (flag `linkedPiLocalCalibration`): `routes/pi-link/local-calibration.ts` serves the calibrate pages' API to the Pi's own page without sign-in, behind `requireLocalNetworkClient` (LAN address, a local `Host` against DNS rebinding, same-origin `Origin` on writes and WebSockets). It forwards to `/pi-link/device/calibration/*` with the Pi token, which never reaches the browser; mault.xyz runs those as `pi_hosts.paired_by` for RLS, audits them as actor `piHost`, allows only `PI_LINK_CALIBRATION_DEVICE_ROUTES` on the Pi's bound sorter and only `PI_LINK_CALIBRATION_DEVICE_EDIT_FIELDS` in device edits, and refuses writes while a scan runs. A local sorter socket takes the port from the cloud bridge and is closed when a scan starts. `lib/public-api/rate-limit.ts` is used by the linked runtime, so its constants live in `constants/rate-limit.ts`, away from `db`.
+
+Camera:
+
+- The camera helper (`scripts/pi/camera-ctl.py`, `127.0.0.1:8765`) is exposed only through the authenticated `/api/pi-camera`; the web server must not proxy to it directly. Frames are re-encoded to JFIF.
+- Pi browser previews request the next JPEG publication (`frame?fresh=1`) with a deadline covering auth, response headers and body; failed frames retry independently of host scanning.
+- Desktop Pi MJPEG relays are acquired only while calibration, overview or picture-in-picture consumers claim them; releasing a relay never stops the host camera or scan.
+- Camera calibration previews never persist: Discard/unmount restores the saved camera and focus; await restoration before leaving.
+- UVC focus readback can lie: force manual writes through an adjacent value and reapply after a startup settle.
+- Exposure and white balance locks (flag `cameraExposureLock`, desktop web) apply and persist at once like zoom, outside the camera draft: browser webcams per device in localStorage, Pi cameras in the helper's state file (`POST image-control`), restored at camera start so headless scans keep them.
+- The camera helper stops ffmpeg after `IDLE_STOP_AFTER_S` with no requests or open streams and restarts it on the next request (a few seconds with focus restore and warmup), so callers on the Pi wait at least `PI_CAMERA_FRAME_TIMEOUT_MS` for a frame.
+
+Install, updates and privileges:
+
+- The API listens on loopback; remote clients go through nginx (`scripts/pi/nginx-mault.conf`).
+- Installs are prebuilt release bundles (`scripts/pi/build-bundle.sh`, `pi-release.yml`), never a git checkout or on-device build. Releases unpack to `/opt/mault/releases/<version>` with `current` pointing at the running one; a release is never modified in place. Mutable state lives in `/var/lib/mault`.
+- Services are systemd user units of `mault-service`, rendered through `scripts/pi/install-services.mjs`; never copy the templates directly.
+- Root only runs root-owned code: `/opt/mault` is root-owned and read-only to the service; root state lives in `/var/lib/mault-system`; root never writes, chowns or executes anything under `/var/lib/mault`. Root helpers are copied into `/usr/local/lib/mault`, never symlinked into a release, and release code runs as root only after `trusted-tree.py` passes. Root scripts pin `PATH` and call Python with `-I`.
+- The API triggers updates only by dropping an empty file in `/var/lib/mault-system/requests/`; root `mault-update.path` does the rest. Updates refuse active scans, motion, sorter connections and sync jobs.
+- Host update availability offers the manifest version whenever it differs (never only when higher), so rollbacks move boards back.
+- Images get login, SSH, Wi-Fi and a setup code from boot-partition `mault-config.txt` (`boot-config.py`); it applies Wi-Fi only while `wifi_password` is filled in, because applied passwords are erased. A board with no network after boot opens the `Mault-Setup-XXXX` hotspot (`setup-hotspot.py`, page reached through nginx only on 10.42.0.1). A newly linked Pi requests an update and downloads its scan models at once. OS patching is `unattended-upgrades`, never auto-rebooting.
