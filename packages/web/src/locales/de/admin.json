@@ -1731,7 +1731,37 @@
     "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
     "deletedTitle": "Gelöschte Elemente in {{name}}",
     "platform": "Plattform",
-    "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen"
+    "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen",
+    "filter": {
+      "label": "Welche Organisationen angezeigt werden",
+      "all": "Alle",
+      "sandboxes": "Sandboxes"
+    },
+    "sandbox": {
+      "badge": "Sandbox",
+      "status": {
+        "copying": "Karten werden kopiert",
+        "copyFailed": "Kopieren fehlgeschlagen",
+        "deleting": "Wird gelöscht",
+        "deleteFailed": "Löschen fehlgeschlagen"
+      },
+      "empty": "Noch keine Sandboxes",
+      "createLabel": "Als Sandbox duplizieren: {{name}}",
+      "createConfirm": "Als Sandbox duplizieren",
+      "createTitle": "{{name}} duplizieren?",
+      "createDescription": "Erstellt eine eigene Kopie, die nur du öffnen kannst. Das Original bleibt unverändert.",
+      "leftOut": "Mitglieder, Zahlungsdaten, Änderungsverlauf, Freigabelinks und verbundene Dienste werden nicht kopiert.",
+      "creating": "Wird dupliziert...",
+      "created": "{{name}} erstellt. Die Karten werden im Hintergrund kopiert.",
+      "createFailed": "Die Organisation konnte nicht dupliziert werden.",
+      "open": "Öffnen",
+      "deleteLabel": "Sandbox löschen: {{name}}",
+      "deleteConfirm": "Sandbox löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteDescription": "Löscht die Sandbox mit allem darin endgültig. Das Original bleibt unberührt.",
+      "deleteQueued": "Die Sandbox wird im Hintergrund gelöscht.",
+      "deleteFailed": "Die Sandbox konnte nicht gelöscht werden."
+    }
   },
   "contentReports": {
     "heading": "Meldungen über Gäste",

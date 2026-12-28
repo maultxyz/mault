@@ -118,6 +118,13 @@ export interface ActiveScanSessionsDrawerProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export type AdminOrganizationFilter = "all" | "sandboxes";
+
+export interface SandboxOrganizationDialogProps {
+  organization: AdminOrganizationSummary | null;
+  onClose: () => void;
+}
+
 export interface ImpersonationStartDialogProps {
   target: AdminUserSummary | null;
   organizationId: string | null;

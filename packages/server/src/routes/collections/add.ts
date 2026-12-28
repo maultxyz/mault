@@ -4,13 +4,14 @@ import { authQuery } from "../../db";
 import { collections } from "../../db/schema";
 import {
   collectionCreationLimitMessage,
+  collectionPlanLimitForUser,
   countLiveCollections,
   isValidCollectionName,
 } from "../../lib/collection-limit";
 import { emitToOrg } from "../../lib/session-stream";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { collectionNameTaken, loadCollections } from "./shared";
-import { orgHasFeature, orgPlanLimit } from "../../lib/plan-config";
+import { orgHasFeature } from "../../lib/plan-config";
 import { collectionLimitMessage } from "../../lib/plan-limit-messages";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { GAME_SORT_PRESET_NAME } from "../../lib/constants/game-sort";
@@ -59,7 +60,7 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
     }
 
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const limit = await orgPlanLimit(tx, orgId, "collections");
+      const limit = await collectionPlanLimitForUser(tx, orgId, isStaff);
       if (limit != null && (await countLiveCollections(tx, orgId)) >= limit) {
         return {
           success: false,
@@ -67,7 +68,7 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
           upgradeRequired: true,
         };
       }
-      const creationLimitMessage = await collectionCreationLimitMessage(tx, orgId);
+      const creationLimitMessage = isStaff ? null : await collectionCreationLimitMessage(tx, orgId);
       if (creationLimitMessage) {
         return { success: false, message: creationLimitMessage };
       }

@@ -1731,7 +1731,37 @@
     "usersLoadFailed": "Impossible de charger les utilisateurs de cette organisation.",
     "deletedTitle": "Éléments supprimés de {{name}}",
     "platform": "Plateforme",
-    "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
+    "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces",
+    "filter": {
+      "label": "Organisations à afficher",
+      "all": "Toutes",
+      "sandboxes": "Bacs à sable"
+    },
+    "sandbox": {
+      "badge": "Bac à sable",
+      "status": {
+        "copying": "Copie des cartes",
+        "copyFailed": "Échec de la copie",
+        "deleting": "Suppression",
+        "deleteFailed": "Échec de la suppression"
+      },
+      "empty": "Aucun bac à sable",
+      "createLabel": "Dupliquer en bac à sable : {{name}}",
+      "createConfirm": "Dupliquer en bac à sable",
+      "createTitle": "Dupliquer {{name}} ?",
+      "createDescription": "Crée une copie séparée que toi seul peux ouvrir. L'original reste inchangé.",
+      "leftOut": "Les membres, le paiement, l'historique, les liens de partage et les services connectés ne sont pas copiés.",
+      "creating": "Duplication...",
+      "created": "{{name}} créée. Les cartes sont copiées en arrière-plan.",
+      "createFailed": "Impossible de dupliquer l'organisation.",
+      "open": "Ouvrir",
+      "deleteLabel": "Supprimer le bac à sable : {{name}}",
+      "deleteConfirm": "Supprimer le bac à sable",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteDescription": "Supprime définitivement le bac à sable et tout son contenu. L'original n'est pas touché.",
+      "deleteQueued": "Le bac à sable est supprimé en arrière-plan.",
+      "deleteFailed": "Impossible de supprimer le bac à sable."
+    }
   },
   "contentReports": {
     "heading": "Signalements d'invités",

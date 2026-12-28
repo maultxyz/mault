@@ -6710,7 +6710,19 @@
       "usersLoadFailed": "Couldn't load this organization's users.",
       "platform": "Platform",
       "platformDetail": "Items that belong to no organization, such as games and announcements",
-      "users": "Users"
+      "users": "Users",
+      "filter": {
+        "all": "All",
+        "sandboxes": "Sandboxes"
+      },
+      "sandbox": {
+        "ready": "Sandbox",
+        "copying": "Sandbox, copying cards",
+        "empty": "No sandboxes yet",
+        "copyFailed": "Sandbox, copy failed",
+        "deleting": "Sandbox, deleting",
+        "deleteFailed": "Sandbox, delete failed"
+      }
     },
     "appSettings": {
       "restoreDefaults": "Restore defaults",
@@ -10142,7 +10154,9 @@
       "scanPhotoZip": "Making photo ZIP {{name}}",
       "csvImport": "Importing cards into {{name}}",
       "reprice": "Repricing your cards",
-      "repriceUndo": "Undoing a reprice"
+      "repriceUndo": "Undoing a reprice",
+      "sandboxCopy": "Copying {{name}}",
+      "sandboxDelete": "Deleting {{name}}"
     },
     "running": {
       "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
@@ -10161,7 +10175,9 @@
       "scanPhotoZip": "Making photo ZIP: {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing the reprice {{percent}}%"
+      "repriceUndo": "Undoing the reprice {{percent}}%",
+      "sandboxCopy": "Copying {{name}}: {{percent}}%",
+      "sandboxDelete": "Deleting {{name}}: {{percent}}%"
     },
     "status": {
       "intakeAccept": "Finishing {{percent}}%",
@@ -10180,7 +10196,9 @@
       "scanPhotoZip": "Zipping {{percent}}%",
       "csvImport": "Importing {{percent}}%",
       "reprice": "Repricing {{percent}}%",
-      "repriceUndo": "Undoing {{percent}}%"
+      "repriceUndo": "Undoing {{percent}}%",
+      "sandboxCopy": "Copying {{percent}}%",
+      "sandboxDelete": "Deleting {{percent}}%"
     },
     "steps": {
       "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
@@ -10199,7 +10217,9 @@
       "scanPhotoZip": "Collecting the scan photos of the selected cards. You can keep working.",
       "csvImport": "Adding the cards from your import.",
       "reprice": "Applying your price rules to each card.",
-      "repriceUndo": "Putting back the prices from before the reprice."
+      "repriceUndo": "Putting back the prices from before the reprice.",
+      "sandboxCopy": "Copying cards and photos into the sandbox. You can already open it.",
+      "sandboxDelete": "Deleting the sandbox and everything in it."
     },
     "finished": {
       "intakeAccept": "Intake for {{name}} finished",
@@ -10218,7 +10238,9 @@
       "scanPhotoZip": "Photo ZIP {{name}} is ready",
       "csvImport": "Cards imported into {{name}}",
       "reprice": "Repricing finished",
-      "repriceUndo": "Reprice undone"
+      "repriceUndo": "Reprice undone",
+      "sandboxCopy": "The copy of {{name}} is ready",
+      "sandboxDelete": "{{name}} is deleted"
     },
     "tray": {
       "waiting": "Waiting for its turn",

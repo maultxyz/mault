@@ -3,20 +3,11 @@ import {
   PLATFORM_MODERATOR_ROLE,
   PLATFORM_STAFF_ROLES,
   impersonationStartRequestSchema,
-  type ImpersonationStartResult,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authProvider } from "../../auth";
-import { proxiedClientAddress } from "../../lib/client-address";
-import {
-  IMPERSONATION_PASSWORD_INVALID_MESSAGE,
-  IMPERSONATION_PASSWORD_RATE_LIMIT_MAX_ENTRIES,
-  IMPERSONATION_PASSWORD_RATE_LIMIT_REQUESTS,
-  IMPERSONATION_PASSWORD_RATE_LIMIT_WINDOW_MS,
-  IMPERSONATION_PASSWORD_TOO_MANY_ATTEMPTS_MESSAGE,
-} from "../../lib/constants/auth";
 import { startImpersonationSession } from "../../lib/impersonation-sessions";
-import { createRateLimiter } from "../../lib/public-api/rate-limit";
+import { staffPasswordRefusal } from "../../lib/staff-password";
 import {
   getUserContact,
   getUserRole,
@@ -25,12 +16,6 @@ import {
   signImpersonationToken,
   type AppEnv,
 } from "../../middleware/auth";
-
-const consumePasswordAttempt = createRateLimiter({
-  requests: IMPERSONATION_PASSWORD_RATE_LIMIT_REQUESTS,
-  windowMs: IMPERSONATION_PASSWORD_RATE_LIMIT_WINDOW_MS,
-  maxEntries: IMPERSONATION_PASSWORD_RATE_LIMIT_MAX_ENTRIES,
-});
 
 export const startImpersonationRoute = new Hono<AppEnv>().post(
   "/impersonate/:userId",
@@ -78,31 +63,8 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
     }
 
     if (allowsEdits) {
-      if (!consumePasswordAttempt(adminUserId).allowed) {
-        const refused: ImpersonationStartResult = {
-          success: false,
-          errorCode: "tooManyAttempts",
-          message: IMPERSONATION_PASSWORD_TOO_MANY_ATTEMPTS_MESSAGE,
-        };
-        return c.json(refused);
-      }
-      const isVerified =
-        !!password &&
-        !!admin.email &&
-        (await authProvider.isCurrentPassword({
-          userId: adminUserId,
-          email: admin.email,
-          password,
-          clientAddress: proxiedClientAddress(c),
-        }));
-      if (!isVerified) {
-        const refused: ImpersonationStartResult = {
-          success: false,
-          errorCode: "invalidPassword",
-          message: IMPERSONATION_PASSWORD_INVALID_MESSAGE,
-        };
-        return c.json(refused);
-      }
+      const refused = await staffPasswordRefusal(c, password);
+      if (refused) return c.json(refused);
     }
 
     const sessionGuid = await startImpersonationSession({

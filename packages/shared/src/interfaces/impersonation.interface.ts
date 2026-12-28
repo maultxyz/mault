@@ -4,10 +4,26 @@ export interface ImpersonationOrgSummary {
   role: string;
 }
 
+export type SandboxStatus = "copying" | "copyFailed" | "ready" | "deleting" | "deleteFailed";
+
+export interface OrganizationSandboxInfo {
+  sourceOrganizationName: string | null;
+  createdAt: string;
+  status: SandboxStatus;
+}
+
 export interface AdminOrganizationSummary {
   id: string;
   name: string;
   memberCount: number;
+  sandbox?: OrganizationSandboxInfo;
+}
+
+export interface SandboxOrganizationResult {
+  success: boolean;
+  message?: string;
+  errorCode?: StaffPasswordErrorCode;
+  data?: { id: string; name: string };
 }
 
 export interface AdminUserSummary {
@@ -32,12 +48,12 @@ export interface ImpersonationStartRequest {
   password?: string;
 }
 
-export type ImpersonationStartErrorCode = "invalidPassword" | "tooManyAttempts";
+export type StaffPasswordErrorCode = "invalidPassword" | "tooManyAttempts";
 
 export interface ImpersonationStartResult {
   success: boolean;
   message?: string;
-  errorCode?: ImpersonationStartErrorCode;
+  errorCode?: StaffPasswordErrorCode;
   data?: ImpersonationSession;
 }
 

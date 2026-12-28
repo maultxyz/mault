@@ -2430,6 +2430,23 @@ export const impersonationAudit = pgTable(
   ],
 ).enableRLS();
 
+export const sandboxOrganizations = pgTable(
+  "sandbox_organizations",
+  {
+    orgId: text("org_id").primaryKey(),
+    sourceOrgId: text("source_org_id").notNull(),
+    createdByUserId: text("created_by_user_id").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  () => [
+    crudPolicy({
+      role: authenticatedRole,
+      read: false,
+      modify: false,
+    }),
+  ],
+).enableRLS();
+
 export const platformSyncApiKeys = pgTable(
   "platform_sync_api_keys",
   {

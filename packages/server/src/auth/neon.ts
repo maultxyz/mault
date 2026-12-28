@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
@@ -11,6 +12,7 @@ import {
   NEON_MANAGEMENT_API_URL,
 } from "../lib/constants/auth";
 import type { AccountDeletionMembership, AuthProvider } from "../lib/interfaces/auth";
+import { textArraySql } from "../lib/sql-arrays";
 
 let jwks: ReturnType<typeof jose.createRemoteJWKSet> | undefined;
 function getJwks() {
@@ -142,13 +144,13 @@ export const neonAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
-  async searchOrganisations(query, limit) {
+  async searchOrganisations(query, limit, onlyOrgIds) {
     const pattern = `%${query}%`;
     const rows = await db.execute<{ id: string; name: string; memberCount: number }>(sql`
       SELECT o.id, o.name,
         (SELECT count(*)::int FROM neon_auth.member m WHERE m."organizationId" = o.id) AS "memberCount"
       FROM neon_auth.organization o
-      WHERE ${
+      WHERE (${
         query
           ? sql`o.name ILIKE ${pattern} OR EXISTS (
               SELECT 1
@@ -158,11 +160,33 @@ export const neonAuthProvider: AuthProvider = {
                 AND (ou.name ILIKE ${pattern} OR ou.email ILIKE ${pattern})
             )`
           : sql`true`
-      }
+      })
+      AND ${onlyOrgIds ? sql`o.id::text = ANY(${textArraySql(onlyOrgIds)})` : sql`true`}
       ORDER BY o.name
       LIMIT ${limit}
     `);
     return rows.rows;
+  },
+
+  async createOrganisation(tx, { name, ownerUserId }) {
+    const id = randomUUID();
+    await tx.execute(sql`
+      INSERT INTO neon_auth.organization (id, name, slug, "createdAt")
+      VALUES (${id}, ${name}, ${`sandbox-${id}`}, now())
+    `);
+    await tx.execute(sql`
+      INSERT INTO neon_auth.member (id, "organizationId", "userId", role, "createdAt")
+      VALUES (${randomUUID()}, ${id}, ${ownerUserId}, 'owner', now())
+    `);
+    return id;
+  },
+
+  async removeAllMembers(tx, orgId) {
+    await tx.execute(sql`DELETE FROM neon_auth.member WHERE "organizationId"::text = ${orgId}`);
+  },
+
+  async deleteOrganisation(tx, orgId) {
+    await tx.execute(sql`DELETE FROM neon_auth.organization WHERE id::text = ${orgId}`);
   },
 
   async listOrganisationUsers(orgId) {

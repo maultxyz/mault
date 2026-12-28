@@ -8,7 +8,7 @@ import {
   subscribeImpersonation,
 } from "@/lib/auth/impersonation";
 import type {
-  ImpersonationStartErrorCode,
+  StaffPasswordErrorCode,
   ImpersonationStartRequest,
 } from "@magic-vault/shared";
 import { useMemo, useSyncExternalStore } from "react";
@@ -17,7 +17,7 @@ async function start(
   userId: string,
   preferredOrgId: string | null,
   request: ImpersonationStartRequest,
-): Promise<ImpersonationStartErrorCode | null> {
+): Promise<StaffPasswordErrorCode | null> {
   const result = await startImpersonation(userId, request);
   if (result.errorCode) return result.errorCode;
   if (!result.success || !result.data) {

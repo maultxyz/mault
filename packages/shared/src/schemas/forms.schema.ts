@@ -614,6 +614,15 @@ export const impersonationStartRequestSchema = z.object({
   password: z.string().max(IMPERSONATION_PASSWORD_MAX_LENGTH).optional(),
 });
 
+export const sandboxOrganizationRequestSchema = z.object({
+  password: z
+    .string()
+    .min(1, formValidationMessage("currentPasswordRequired"))
+    .max(IMPERSONATION_PASSWORD_MAX_LENGTH),
+});
+
+export type SandboxOrganizationFormValues = z.infer<typeof sandboxOrganizationRequestSchema>;
+
 export const personalApiKeyFormSchema = z.object({
   name: z.string().trim().min(1, formValidationMessage("nameRequired")),
 });

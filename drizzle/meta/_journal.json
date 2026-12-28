@@ -2304,6 +2304,13 @@
       "when": 1798495865722,
       "tag": "0328_impersonation_access",
       "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1798497223925,
+      "tag": "0329_sandbox_organizations",
+      "breakpoints": true
     }
   ]
 }
