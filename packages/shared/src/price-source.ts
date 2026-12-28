@@ -208,7 +208,7 @@ function exactFinishPrice(
   const fields = PRICE_SOURCE_FIELDS[source];
   if (finish.stamp) {
     if (source === "cardkingdom") return null;
-    const stampPrices = stampPricesFor(card, finish.stamp);
+    const stampPrices: CardPricesAtScan | null = stampPricesFor(card, finish.stamp);
     return stampPrices?.[finish.isFoil ? fields.priceFoil : fields.price] ?? null;
   }
   const finishPrice = finishPricesOf(card, finish)?.[fields.priceFoil];
