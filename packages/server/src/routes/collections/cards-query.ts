@@ -443,16 +443,25 @@ export function cardFilterSql(
   return conditions.length > 0 ? sql.join(conditions, sql` AND `) : sql`TRUE`;
 }
 
-export function cardQueryUsesCatalog(
-  { filters, search, sort }: CollectionCardsQuery,
-  sortScope: CardSortScope,
-): boolean {
+export function cardFilterUsesCatalog({
+  filters,
+  search,
+}: Pick<CollectionCardsQuery, "filters" | "search">): boolean {
   return (
     filters.colors.length > 0 ||
     filters.rarities.length > 0 ||
     cardQueryFiltersByFields({ filters }) ||
-    !!search ||
-    parseCardSorts(sort, sortScope).some((parsed) => parsed.kind === "field")
+    !!search
+  );
+}
+
+export function cardQueryUsesCatalog(
+  query: CollectionCardsQuery,
+  sortScope: CardSortScope,
+): boolean {
+  return (
+    cardFilterUsesCatalog(query) ||
+    parseCardSorts(query.sort, sortScope).some((parsed) => parsed.kind === "field")
   );
 }
 
@@ -739,10 +748,6 @@ function toCard(row: CollectionCardRow) {
   return row.alternative_match_count == null
     ? scanned
     : { ...scanned, alternativeMatchCount: Number(row.alternative_match_count) };
-}
-
-function cardFilterUsesCatalog({ filters, search }: CollectionCardsQuery): boolean {
-  return filters.colors.length > 0 || filters.rarities.length > 0 || !!search;
 }
 
 async function loadUngroupedCardsPage(
