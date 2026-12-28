@@ -105,7 +105,7 @@ export function ShopCatalogsPage() {
           />
         )}
         <p className="text-sm text-foreground/70">
-          {t("shopCatalogs.profilePageQuestion")}{" "}
+          {!isMobile && `${t("shopCatalogs.profilePageQuestion")} `}
           <Link
             to={SETTINGS_PATHS.profile}
             className="font-medium text-primary underline underline-offset-4"

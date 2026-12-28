@@ -15,7 +15,7 @@ export function ShareLinkQrSkeleton() {
         <TextLineSkeleton size="lg" width="45%" />
         <TextLineSkeleton size="xs" width="60%" />
       </View>
-      <Skeleton width={qrSize} height={qrSize} radius={RADIUS.md} />
+      <Skeleton width={qrSize} height={qrSize} radius={RADIUS.lg} />
       <TextLineSkeleton size="sm" width="80%" />
     </Surface>
   );

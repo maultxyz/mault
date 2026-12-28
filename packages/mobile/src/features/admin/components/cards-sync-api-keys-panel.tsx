@@ -75,7 +75,7 @@ export function CardsSyncApiKeysPanel() {
       {rawKey ? (
         <SettingsSection title={t("admin.cards.syncApiKeys.revealTitle")} description={t("admin.cards.syncApiKeys.revealDescription")}>
           <Surface style={{ gap: SPACING.md }}>
-            <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+            <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal }}>
               <AppText mono selectable>
                 {rawKey}
               </AppText>
@@ -83,7 +83,7 @@ export function CardsSyncApiKeysPanel() {
             <AppText size="xs" tone="secondary">
               {t("admin.cards.syncApiKeys.exampleLabel")}
             </AppText>
-            <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+            <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal }}>
               <AppText size="2xs" mono selectable>
                 {exampleCommand}
               </AppText>

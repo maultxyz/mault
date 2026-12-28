@@ -82,6 +82,11 @@
     "codeInstructions": "Exécute /link-account <code> sur un serveur où se trouve le bot Mault, ou en message privé avec lui.",
     "expiresIn": "Expire dans {{seconds}}s"
   },
+  "discordPresence": {
+    "heading": "Statut Discord",
+    "description": "Affiche sur ton profil Discord le jeu et le nombre de cartes que tu scannes.",
+    "label": "Afficher le scan sur Discord"
+  },
   "tooltips": {
     "heading": "Info-bulles",
     "description": "Affiche des indications au survol des boutons et des icônes. Enregistré sur cet appareil.",

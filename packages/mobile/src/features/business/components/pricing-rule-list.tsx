@@ -59,7 +59,7 @@ export function PricingRuleList({ control, disabled, hasUnsavedChanges }: Pricin
         <ListRow
           title={`${rules.length + 1}. ${t("business.pricingRules.everythingElse")}`}
           subtitle={[t("business.pricingRules.alwaysLast"), pricingRuleSummaryText(describe(fallbackRule))].join("\n")}
-          subtitleNumberOfLines={5}
+          subtitleNumberOfLines={canOpen ? 3 : 5}
           onPress={canOpen ? () => openRule(FALLBACK_PRICING_RULE_ID) : undefined}
         />
       </ListGroup>

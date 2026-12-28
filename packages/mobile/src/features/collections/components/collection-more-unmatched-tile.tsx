@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, SPACING } from "@/lib/constants/theme";
@@ -17,10 +18,10 @@ export const CollectionMoreUnmatchedTile = memo(function CollectionMoreUnmatched
   const colors = useTheme();
   return (
     <View style={{ width }}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         onPress={onOpen}
-        style={({ pressed }) => ({
+        style={{
           width: "100%",
           aspectRatio: CARD_ASPECT_RATIO,
           borderRadius: CARD_ART_RADIUS,
@@ -32,14 +33,13 @@ export const CollectionMoreUnmatchedTile = memo(function CollectionMoreUnmatched
           justifyContent: "center",
           gap: SPACING.xs,
           padding: SPACING.sm,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
-        })}
+        }}
       >
         <Icon name="help" size={20} color={colors.destructiveForeground} />
         <AppText size="xs" weight="medium" style={{ textAlign: "center" }}>
           {t("collection.moreUnmatched", { count: hiddenCount })}
         </AppText>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 });

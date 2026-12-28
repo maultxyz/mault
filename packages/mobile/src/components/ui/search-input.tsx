@@ -37,8 +37,6 @@ export function SearchInput({
         style={{
           height: SEARCH_INPUT_HEIGHT,
           borderRadius: CONTROL_RADIUS,
-          borderWidth: 1,
-          borderColor: colors.input,
           backgroundColor: colors.inputBackground,
           color: colors.foreground,
           paddingLeft: CONTROL_PADDING_HORIZONTAL + 28,

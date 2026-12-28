@@ -3,12 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
-import { IconBadge } from "@/components/ui/icon-badge";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { longPressProps } from "@/lib/long-press";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { DISABLED_OPACITY, LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
+import { DISABLED_OPACITY, LIST_ROW_GLYPH_SIZE, LIST_ROW_GLYPH_SLOT_WIDTH, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { ListRowProps } from "@/lib/interfaces/ui";
 
 export function ListRow({
@@ -72,7 +71,11 @@ export function ListRow({
         paddingVertical: SPACING.sm,
       }}
     >
-      {leading ?? (icon ? <IconBadge name={icon} tone={destructive ? "destructive" : "neutral"} size={LIST_ROW_ICON_SIZE} /> : null)}
+      {leading ?? (icon ? (
+        <View style={{ width: LIST_ROW_GLYPH_SLOT_WIDTH, alignItems: "center" }}>
+          <Icon name={icon} size={LIST_ROW_GLYPH_SIZE} color={destructive ? colors.destructiveForeground : colors.foreground} />
+        </View>
+      ) : null)}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
           <AppText

@@ -2,7 +2,6 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
-import { GradientBurst } from "@/components/ui/gradient-burst";
 import { CalibrationTargetProvider } from "@/features/calibration/api/use-calibration-target";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { PushNotificationSync } from "@/features/push-notifications/components/push-notification-sync";
@@ -10,6 +9,7 @@ import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift
 import { StoredCalibrationPrompt } from "@/features/sorter/components/stored-calibration-prompt";
 import { useConnectivityAnnouncements } from "@/hooks/use-connectivity-announcements";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { PopoverColorScope } from "@/components/ui/popover-color-scope";
 import { useShellPanelStyle } from "@/hooks/use-shell-panel-style";
 import { useTheme } from "@/hooks/use-theme";
 import { useOrgAccessLock } from "@/lib/api/org-access-lock";
@@ -29,7 +29,7 @@ export default function AppLayout() {
     headerShown: false,
     sheetAllowedDetents: [1],
     sheetGrabberVisible: true,
-    contentStyle: { ...modalStyle, bottom: 0 },
+    contentStyle: { backgroundColor: colors.popover, bottom: 0 },
   };
   const showsShellChrome = !!accessLock;
 
@@ -37,12 +37,11 @@ export default function AppLayout() {
     <View
       style={{
         flex: 1,
-        backgroundColor: showsShellChrome ? colors.shell : colors.background,
+        backgroundColor: colors.background,
         paddingTop: showsShellChrome ? insets.top : 0,
       }}
     >
       <PushNotificationSync />
-      {showsShellChrome ? <GradientBurst /> : null}
       {showsShellChrome ? <AppTopBar /> : null}
       {accessLock ? (
         <View style={panelStyle}>
@@ -53,8 +52,10 @@ export default function AppLayout() {
         <CalibrationTargetProvider>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
-          screenLayout={({ route, children }) =>
-            UNFRAMED_STACK_ROUTE_NAMES.has(route.name) ? (
+          screenLayout={({ route, options, children }) =>
+            options.presentation === "formSheet" ? (
+              <PopoverColorScope>{children}</PopoverColorScope>
+            ) : UNFRAMED_STACK_ROUTE_NAMES.has(route.name) ? (
               children
             ) : (
               <View collapsable={false} style={panelStyle}>

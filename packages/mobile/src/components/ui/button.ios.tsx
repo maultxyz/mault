@@ -13,6 +13,7 @@ import {
   controlSize,
   disabled as disabledModifier,
   foregroundStyle,
+  font,
   frame,
   lineLimit,
   opacity,
@@ -27,9 +28,11 @@ import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
 import { SPACING } from "@/lib/constants/theme";
 import {
   BUTTON_HEIGHTS,
+  BUTTON_PADDING_HORIZONTAL,
   IOS_BUTTON_CONTROL_SIZES,
   IOS_BUTTON_ICON_SIZE,
   IOS_BUTTON_LABEL_FONT_SIZES,
+  IOS_BUTTON_LABEL_MIN_HEIGHTS,
   IOS_BUTTON_STYLES,
 } from "@/lib/constants/ui";
 import type { ButtonProps } from "@/lib/interfaces/ui";
@@ -51,7 +54,7 @@ export function Button({
   const colorScheme = useNativeColorScheme();
   const appearance = {
     primary: { tintColor: colors.primary, foregroundColor: colors.primaryForeground },
-    secondary: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
+    secondary: { tintColor: colors.foreground, foregroundColor: colors.foreground },
     destructive: { tintColor: colors.destructive, foregroundColor: colors.onDestructive },
     ghost: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
     apple: { tintColor: colors.appleSignIn, foregroundColor: colors.onAppleSignIn },
@@ -66,7 +69,7 @@ export function Button({
       style={[
         {
           minHeight: Math.max(BUTTON_HEIGHTS[size], nativeContentHeight),
-          paddingHorizontal: size === "sm" ? SPACING.md + 2 : SPACING.xl,
+          paddingHorizontal: BUTTON_PADDING_HORIZONTAL[size],
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
@@ -111,7 +114,8 @@ export function Button({
           <HStack
             spacing={SPACING.xs + 2}
             modifiers={[
-              frame({ maxWidth: Number.POSITIVE_INFINITY }),
+              font({ size: IOS_BUTTON_LABEL_FONT_SIZES[size], weight: "semibold" }),
+              frame({ maxWidth: Number.POSITIVE_INFINITY, minHeight: IOS_BUTTON_LABEL_MIN_HEIGHTS[size] }),
               foregroundStyle(labelColor),
             ]}
           >
@@ -134,7 +138,7 @@ export function Button({
           style={[
             StyleSheet.absoluteFill,
             {
-              paddingHorizontal: size === "sm" ? SPACING.md + 2 : SPACING.xl,
+              paddingHorizontal: BUTTON_PADDING_HORIZONTAL[size],
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",

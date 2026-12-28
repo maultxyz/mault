@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatGroup } from "@/components/ui/stat-group";
 import { Surface } from "@/components/ui/surface";
 import { StatTileSkeleton } from "@/components/ui/stat-tile-skeleton";
-import { useTheme } from "@/hooks/use-theme";
 import {
   STATS_AREA_CHART,
   STATS_CHART_HEIGHT,
@@ -18,7 +18,6 @@ import {
   STATS_SKELETON_TILE_COUNT,
 } from "@/lib/constants/stats";
 import { FONT_SIZE, RADIUS, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
-import { ICON_BADGE_SIZE } from "@/lib/constants/ui";
 import type { StatsSectionSkeletonProps, StatsTextLineSkeletonProps } from "@/lib/interfaces/stats";
 
 function TextLineSkeleton({ width }: StatsTextLineSkeletonProps) {
@@ -41,21 +40,6 @@ export function StatsSectionSkeleton({ title, children }: StatsSectionSkeletonPr
   );
 }
 
-export function StatsHighlightTileSkeleton() {
-  const colors = useTheme();
-  return (
-    <View style={{ width: "50%", paddingHorizontal: SPACING.xs }}>
-      <View style={{ padding: SPACING.lg, gap: SPACING.md, borderRadius: SURFACE_RADIUS, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
-        <Skeleton width={ICON_BADGE_SIZE} height={ICON_BADGE_SIZE} radius={RADIUS.full} />
-        <View style={{ gap: SPACING.xs }}>
-          <Skeleton width="70%" height={FONT_SIZE.sm} />
-          <Skeleton width="90%" height={FONT_SIZE["2xs"]} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
 export function StatsDashboardSkeleton() {
   const { t } = useTranslation();
   return (
@@ -63,11 +47,7 @@ export function StatsDashboardSkeleton() {
       <Skeleton height={STATS_SKELETON_HERO_HEIGHT} radius={SURFACE_RADIUS} />
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("stats.highlights.title")} />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -SPACING.xs, rowGap: SPACING.sm }}>
-          {Array.from({ length: STATS_SKELETON_HIGHLIGHT_COUNT }).map((_, index) => (
-            <StatsHighlightTileSkeleton key={index} />
-          ))}
-        </View>
+        <ListSkeleton rows={STATS_SKELETON_HIGHLIGHT_COUNT} hasSubtitle hasTrailing={false} />
       </View>
       <StatGroup heading={t("stats.tiles.heading")}>
         {Array.from({ length: STATS_SKELETON_TILE_COUNT }).map((_, index) => (

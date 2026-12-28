@@ -36,7 +36,7 @@ export function CardAttributeChip({
   );
   if (!onPress) {
     return (
-      <View accessible accessibilityLabel={accessibilityLabel} style={[chipStyle, { backgroundColor: colors.card }]}>
+      <View accessible accessibilityLabel={accessibilityLabel} style={[chipStyle, { backgroundColor: colors.tonal }]}>
         {content}
       </View>
     );
@@ -53,7 +53,7 @@ export function CardAttributeChip({
       onPress={onPress}
       style={({ pressed }) => [
         chipStyle,
-        { backgroundColor: pressed ? colors.tonalPressed : colors.card, opacity: disabled ? DISABLED_OPACITY : 1 },
+        { backgroundColor: pressed ? colors.tonalPressed : colors.tonal, opacity: disabled ? DISABLED_OPACITY : 1 },
       ]}
     >
       {content}

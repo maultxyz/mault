@@ -19,7 +19,8 @@
     "emptyBinHere": "Vider un bac ici",
     "locationsCount_one": "{{count, compact}} emplacement",
     "locationsCount_other": "{{count, compact}} emplacements",
-    "usedAgo": "Utilisé {{time}}"
+    "usedAgo": "Utilisé {{time}}",
+    "moreActions": "Plus d'actions"
   },
   "sort": {
     "label": "Trier les emplacements par",
@@ -288,7 +289,8 @@
       "alreadyVerified": "Tous les exemplaires de {{name}} dans cet emplacement sont déjà vérifiés.",
       "notInLocation": "{{name}} n'est pas rangée dans cet emplacement.",
       "hint": "Tenez une carte de cet emplacement devant la caméra et appuyez sur Scanner la carte."
-    }
+    },
+    "start": "Vérifier les cartes"
   },
   "shareLink": {
     "trigger": "Partager l'emplacement",
@@ -362,7 +364,8 @@
     "noLimit": "Sans limite",
     "noBatches": "Sans lots",
     "description": "La capacité est le nombre de cartes qui tiennent. Les lots numérotent les places, par exemple 2-17.",
-    "fill": "{{used, compact}} sur {{capacity, compact}} utilisés"
+    "fill": "{{used, compact}} sur {{capacity, compact}} utilisés",
+    "cardsOfCapacity": "{{used, compact}} cartes sur {{capacity, compact}}"
   },
   "bulk": {
     "select": "Sélectionner {{name}}",
@@ -408,7 +411,8 @@
     "deleteDescription_one": "L'emplacement est supprimé. Ses cartes restent dans leurs collections, sans emplacement.",
     "deleteDescription_other": "Les emplacements sont supprimés. Leurs cartes restent dans leurs collections, sans emplacement.",
     "deleted_one": "{{count}} emplacement supprimé",
-    "deleted_other": "{{count}} emplacements supprimés"
+    "deleted_other": "{{count}} emplacements supprimés",
+    "selectLocations": "Sélectionner des emplacements"
   },
   "planUses": {
     "heading": "Utilisé par des règles de tri",

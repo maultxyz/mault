@@ -34,7 +34,7 @@ export function RuleGroupEditor({
   const [combinatorOpen, setCombinatorOpen] = useState(false);
   const [editing, setEditing] = useState<{ target: ConditionEditTarget; condition: BinCondition } | null>(null);
   const nested = depth > 0;
-  const cardColor = nested ? colors.card : colors.muted;
+  const cardColor = nested ? colors.card : colors.tonal;
 
   const update = (index: number, next: BinCondition | BinRuleGroup) => {
     const conditions = [...group.conditions];
@@ -98,7 +98,7 @@ export function RuleGroupEditor({
         ) : null}
       </View>
 
-      <View style={{ borderRadius: RADIUS.md, backgroundColor: cardColor, overflow: "hidden", paddingVertical: SPACING.xs }}>
+      <View style={{ borderRadius: RADIUS.lg, backgroundColor: cardColor, overflow: "hidden", paddingVertical: SPACING.xs }}>
         {group.conditions.map((item, index) => (
           <View key={item.id}>
             {isRuleGroup(item) ? (

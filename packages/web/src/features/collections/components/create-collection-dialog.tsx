@@ -30,6 +30,7 @@ import {
   gamesQueryOptions,
 } from "@/features/games/api/games";
 import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
+import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -327,7 +328,7 @@ export function CreateCollectionDialog({
               name="matchAllLanguages"
               control={form.control}
               render={({ field }) => (
-                <div className="flex flex-col gap-1">
+                <div className={cn("flex flex-col gap-1", gameLanguages.length === 1 && "max-md:hidden")}>
                   <label className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-xs font-medium">
                       {t("createDialog.matchAllLanguagesLabel")}
@@ -378,7 +379,10 @@ export function CreateCollectionDialog({
                 name="lang"
                 control={form.control}
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid || undefined}>
+                  <Field
+                    data-invalid={fieldState.invalid || undefined}
+                    className={cn(gameLanguages.length === 1 && "max-md:hidden")}
+                  >
                     <FieldLabel htmlFor="collection-lang">
                       {t("createDialog.langLabel")}
                     </FieldLabel>

@@ -156,16 +156,19 @@ async function accessTokenFor(sessionToken: string): Promise<string | null> {
     const body = (await tokenResponse.json()) as { token?: string };
     if (body.token) return body.token;
   }
-  if (tokenResponse.status === 401) return null;
   const sessionResponse = await fetch(`${NEON_AUTH_URL}/get-session`, {
     credentials: "omit",
     headers: neonHeaders(sessionToken),
   });
-  if (sessionResponse.status === 401) return null;
+  if (tokenResponse.status === 401 && sessionResponse.status === 401) return null;
   if (!sessionResponse.ok) {
     throw new Error(`Session refresh failed (${sessionResponse.status})`);
   }
-  return sessionResponse.headers.get("set-auth-jwt");
+  const jwt = sessionResponse.headers.get("set-auth-jwt");
+  if (jwt) return jwt;
+  const body = (await sessionResponse.json()) as { session?: unknown } | null;
+  if (tokenResponse.status === 401 && !body?.session) return null;
+  throw new Error(`Session refresh returned no access token (${tokenResponse.status})`);
 }
 
 export const neonBackend: AuthBackend = {

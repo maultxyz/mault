@@ -26,7 +26,7 @@ export function PricingRuleListRow({
       subtitle={[rule.isEnabled ? null : t("business.pricingRules.off"), pricingRuleSummaryText(describe(rule))]
         .filter(Boolean)
         .join("\n")}
-      subtitleNumberOfLines={5}
+      subtitleNumberOfLines={canOpen ? 2 : 5}
       accessibilityHint={canOpen ? t("business.pricingRules.edit", { name: rule.name }) : undefined}
       onPress={canOpen ? onOpen : undefined}
       rightIsInteractive

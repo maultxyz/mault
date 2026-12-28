@@ -4,6 +4,8 @@ import {
   OWNED_CARD_SEARCH_OFFSET_PARAM,
   type CardSearchPage,
   type CreatedInPersonTrade,
+  type InPersonTradeGivenCopiesRequest,
+  type InPersonTradeGivenCopy,
   type InPersonTradeQuoteRequest,
   type InPersonTradeRequest,
   type OwnedCardSearchResult,
@@ -73,6 +75,12 @@ export const inPersonCatalogSearchQueryOptions = (collectionGuid: string | null,
     enabled: !!collectionGuid && query.length >= IN_PERSON_TRADE_SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
   });
+
+export function findInPersonTradeGivenCopies(
+  request: InPersonTradeGivenCopiesRequest,
+): Promise<InPersonTradeGivenCopy[]> {
+  return unwrap(apiPost<Result<InPersonTradeGivenCopy[]>>("/api/trade-offers/in-person/given-copies", request));
+}
 
 export function recordInPersonTrade(request: InPersonTradeRequest): Promise<CreatedInPersonTrade> {
   return unwrap(apiPost<Result<CreatedInPersonTrade>>("/api/trade-offers/in-person", request));

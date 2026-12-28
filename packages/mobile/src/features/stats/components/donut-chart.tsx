@@ -74,7 +74,7 @@ export function DonutChart({ segments, centerValue, centerLabel, formatShare }: 
                 paddingVertical: SPACING.xs,
                 paddingHorizontal: SPACING.sm,
                 marginHorizontal: -SPACING.sm,
-                borderRadius: RADIUS.md,
+                borderRadius: RADIUS.lg,
                 backgroundColor: isSelected ? colors.primarySelected : pressed ? colors.tonal : "transparent",
               })}
             >

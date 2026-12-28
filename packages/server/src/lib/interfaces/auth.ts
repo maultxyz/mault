@@ -2,6 +2,7 @@ import type { AdminOrganizationSummary, AdminUserSummary, OrgRole } from "@magic
 
 export interface AuthProvider {
   verifyToken(token: string): Promise<{ sub: string } | null>;
+  keepAppSessionSignedIn(userId: string, sessionToken: string): Promise<void>;
   getUserRole(userId: string): Promise<string>;
   resolveOrgMembership(
     userId: string,

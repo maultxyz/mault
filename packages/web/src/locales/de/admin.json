@@ -1070,6 +1070,10 @@
       "days_other": "{{count}} Tagen"
     },
     "flags": {
+      "tradeScanning": {
+        "name": "Beide Seiten eines Tauschs scannen",
+        "description": "Beim Erfassen eines Tauschs vor Ort lassen sich gegebene und erhaltene Karten mit der Kamera scannen, und für erhaltene Karten wird eine Sammlung vorgeschlagen (Desktop, mobiles Web und Expo-App)."
+      },
       "documentScannerSpeedups": {
         "name": "Schnellerer Dokumentenscanner",
         "description": "Erkennt Karten, während sie in den Sortierer fallen, und scannt Seiten schneller."
@@ -1357,6 +1361,10 @@
       "desktopVersionInfo": {
         "name": "Desktop-Version in der Fußzeile",
         "description": "Zeigt die Versionen von Desktop- und Web-App in der Fußzeile, zum Kopieren für Fehlerberichte."
+      },
+      "discordRichPresence": {
+        "name": "Discord-Status in der Desktop-App",
+        "description": "Nutzer können auf ihrem Discord-Profil zeigen, was sie scannen (Desktop-App)."
       },
       "desktopCloseToTray": {
         "name": "Desktop-App beim Scannen in den Infobereich schließen",

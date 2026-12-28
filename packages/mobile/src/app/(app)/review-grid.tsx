@@ -389,6 +389,7 @@ export default function ReviewGridScreen() {
             ) : review.isError ? undefined : (
               <EmptyState
                 icon="success"
+                celebrates={acceptedCount > 0}
                 title={t("reviewGrid.doneTitle")}
                 description={
                   acceptedCount > 0

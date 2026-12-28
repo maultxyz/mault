@@ -12,7 +12,7 @@ export function CardsProgressBar({ accessibilityLabel, done, total }: CardsProgr
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: total, now: done }}
-      style={{ height: 8, borderRadius: RADIUS.full, backgroundColor: colors.muted, overflow: "hidden" }}
+      style={{ height: 8, borderRadius: RADIUS.full, backgroundColor: colors.tonal, overflow: "hidden" }}
     >
       <View style={{ height: "100%", width: `${percent}%`, backgroundColor: colors.foreground }} />
     </View>

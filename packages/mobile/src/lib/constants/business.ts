@@ -25,8 +25,6 @@ export const BUSINESS_PICK_STATUS_PARAM = "pickStatus";
 export const ACTIVE_PICK_BATCH_MIN_ORDERS = 2;
 export const BUSINESS_CARD_PRICING_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-pricing"] as const;
 export const BUSINESS_LIST_PAGE_SIZE = 30;
-export const BUSINESS_STATUS_FILTER_ALL = "all";
-export const BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS = 4;
 export const INTAKE_LOT_CARDS_PAGE_SIZE = 50;
 export const BUSINESS_OVERVIEW_VIEW = "overview";
 export const BUSINESS_INTAKE_VIEW = "intake";
@@ -198,7 +196,6 @@ export const BUSINESS_TIPS: Record<(typeof BUSINESS_TIPS_TOPICS)[number], Busine
   overview: [
     { key: "what", icon: "store" },
     { key: "attention", icon: "warning" },
-    { key: "rightNow", icon: "live" },
     { key: "sales", icon: "stats" },
     { key: "sections", icon: "menu" },
   ],
@@ -214,7 +211,7 @@ export const BUSINESS_TIPS: Record<(typeof BUSINESS_TIPS_TOPICS)[number], Busine
     { key: "create", icon: "plus" },
     { key: "together", icon: "group" },
     { key: "walk", icon: "storage" },
-    { key: "phone", icon: "qrCode" },
+    { key: "phone", icon: "camera" },
     { key: "complete", icon: "checkAll" },
   ],
   reservations: [
@@ -257,7 +254,7 @@ export const BUSINESS_OVERVIEW_BAND_GAP = SPACING.xxl + SPACING.lg;
 export const BUSINESS_OVERVIEW_SECTION_GAP = SPACING.xl;
 export const BUSINESS_OVERVIEW_SKELETON_SALES_TILE_COUNT = 2;
 export const BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT = 2;
-export const LISTINGS_SKELETON_TILE_COUNT = 4;
+export const LISTINGS_SKELETON_TILE_COUNT = 3;
 export const LISTINGS_SKELETON_MARKETPLACE_ROW_COUNT = 3;
 export const SALE_ACTION_CARD = "card";
 export const SALE_ACTION_INTAKE = "intake";
@@ -317,7 +314,5 @@ export const LISTED_CARDS_ROUTE = "/business/listed-cards";
 export const LISTED_CARDS_FILTER_ALL = "all";
 export const LISTED_CARDS_SKELETON_ROW_COUNT = 6;
 export const PICK_IMPORT_ROUTE = "/business/pick-import";
-export const BUSINESS_STAGE_ROW_HEIGHT = 52;
-export const BUSINESS_STAGE_CONNECTOR_GAP = 3;
 
 export const EMPLOYEE_TITLE_ROUTE = "/settings/employee-title";

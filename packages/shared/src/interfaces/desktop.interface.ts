@@ -191,9 +191,16 @@ export interface DesktopDocumentScanArchiveRequest {
   images: DesktopDocumentScanArchiveImage[];
 }
 
+export interface DesktopDiscordPresence {
+  details: string;
+  state?: string;
+  startedAt?: number;
+}
+
 export interface DesktopAppInfo {
   version: string;
   channel: "production" | "development";
+  supportsDiscordPresence?: boolean;
 }
 
 export interface DesktopBridge {
@@ -229,4 +236,5 @@ export interface DesktopBridge {
   readCardText?: (request: DesktopCardTextRequest) => Promise<OcrRegionReadouts | null>;
   setCloseToTray?: (enabled: boolean) => void;
   getAppInfo?: () => Promise<DesktopAppInfo | null>;
+  setDiscordPresence?: (presence: DesktopDiscordPresence | null) => void;
 }

@@ -82,7 +82,7 @@ export default function OrderScreen() {
   const { format } = usePricing();
   const order = useQuery(orderQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const tips = useBusinessTips("picks", !!access.data && !access.data.isLocked);
+  const tips = useBusinessTips("picks");
   const actions = usePickActions();
   const { run: runAction, announce } = useBusinessAction();
   const isSellingToolsEnabled = useMobileSellingToolsEnabled();
@@ -362,8 +362,9 @@ export default function OrderScreen() {
       ]
     : [];
 
+  const canStartPicking = canPick || (canFulfilOrders && assignment.state === "unassigned");
   const pinnedAction =
-    detail && isOpen && canPick && detail.pullSheet.length > 0 && (canCompletePicks || !isFullyPicked) ? (
+    detail && isOpen && canStartPicking && detail.pullSheet.length > 0 && (canCompletePicks || !isFullyPicked) ? (
       isFullyPicked ? (
         <Button
           size="lg"
@@ -413,7 +414,7 @@ export default function OrderScreen() {
       }
     >
       {order.isPending ? (
-        <BusinessDetailSkeleton pillCount={1} statTileCount={4}>
+        <BusinessDetailSkeleton pillCount={0} statTileCount={3} hasCompactStats>
           <SectionSkeleton>
             <ListSkeleton rows={4} hasSubtitle hasTrailing={false} />
           </SectionSkeleton>
@@ -428,15 +429,29 @@ export default function OrderScreen() {
         />
       ) : (
         <>
-          <View style={{ flexDirection: "row" }}>
-            <Pill label={t(`business.status.${detail.status}`)} tone={BUSINESS_STATUS_TONES[detail.status]} />
-          </View>
+          {isOpen ? null : (
+            <View style={{ flexDirection: "row" }}>
+              <Pill label={t(`business.status.${detail.status}`)} tone={BUSINESS_STATUS_TONES[detail.status]} />
+            </View>
+          )}
           <StatGroup>
-            <StatTile label={t("business.order.stats.quantity")} {...compactCount(detail.quantity)} />
-            <StatTile label={t("business.order.stats.allocated")} {...compactCount(detail.allocated)} />
-            <StatTile label={t("business.order.stats.picked")} {...compactCount(detail.picked)} />
+            {isOpen ? (
+              <>
+                <StatTile
+                  isCompact
+                  label={t("business.order.stats.picked")}
+                  value={t("business.order.stats.pickedOf", { picked: detail.picked, total: detail.quantity })}
+                />
+                <StatTile isCompact label={t("business.order.stats.allocated")} {...compactCount(detail.allocated)} />
+              </>
+            ) : (
+              <>
+                <StatTile isCompact label={t("business.order.stats.quantity")} {...compactCount(detail.quantity)} />
+                <StatTile isCompact label={t("business.order.stats.picked")} {...compactCount(detail.picked)} />
+              </>
+            )}
             {detail.revenue != null ? (
-              <StatTile label={t("business.order.stats.revenue")} value={format(detail.revenue)} />
+              <StatTile isCompact label={t("business.order.stats.revenue")} value={format(detail.revenue)} />
             ) : null}
           </StatGroup>
           {shortLineCount > 0 ? (

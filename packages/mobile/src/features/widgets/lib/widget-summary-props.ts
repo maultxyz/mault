@@ -1,6 +1,4 @@
 import {
-  WIDGET_SUMMARY_TOP_CARDS_PER_COLLECTION,
-  cardPriceChangeInLatestUpdateOf,
   formatCompactNumber,
   valueChangeOf,
   type OrgOverviewCard,
@@ -8,115 +6,77 @@ import {
   type WidgetValuePoint,
   type WidgetValueTrend,
 } from "@magic-vault/shared";
+import { allTopCardsOf, mostValuableCardsOf, priceMoversOf, showcaseCardOf, toWidgetCard } from "@/features/widgets/lib/widget-cards";
 import {
-  COLLECTION_VALUE_WIDGET_URL,
-  REVIEW_WIDGET_URL,
-  TOTAL_CARDS_WIDGET_MIN_DIGITS,
+  EMPTY_WIDGET_CHANGE,
+  HOME_WIDGET_URL,
   WIDGET_ALL_COLLECTIONS_SCOPE,
   WIDGET_CHART_BASELINE,
   WIDGET_ONE_DAY_MS,
+  WIDGET_PRICE_MOVERS_LIMIT,
   WIDGET_TOP_COLLECTION_SCOPE,
+  WIDGET_VALUE_CARDS_LIMIT,
 } from "@/lib/constants/widgets";
 import type {
   CardReviewWidgetProps,
   CollectionValueWidgetProps,
   CollectionValueWidgetScope,
-  TotalCardsWidgetProps,
-  WidgetCard,
   WidgetCardListProps,
   WidgetCardListScope,
+  WidgetChange,
   WidgetCollectionOptions,
   WidgetSummaryPropsOptions,
 } from "@/lib/interfaces/widgets";
-import { absoluteUrl } from "@/lib/url";
 
 function collectionUrl(collectionGuid: string): string {
   return `mault:///collection/${collectionGuid}`;
 }
 
-function cardDetailUrl(card: OrgOverviewCard, isReview: boolean): string {
-  const params = new URLSearchParams({ guid: card.collectionGuid });
-  if (isReview) params.set("review", "1");
-  return `mault:///card/${card.scanId}?${params.toString()}`;
-}
-
-function clockTime(now: number, locale: string): string {
-  return new Date(now).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-}
-
-export function widgetCardImageUrl(card: OrgOverviewCard): string | null {
-  return absoluteUrl(card.card.image?.small ?? card.card.image?.normal);
-}
-
-export function widgetLargeCardImageUrl(card: OrgOverviewCard): string | null {
-  return absoluteUrl(card.card.image?.normal ?? card.card.image?.small);
-}
-
-export function widgetSummaryImageUrls({ summary }: Pick<WidgetSummaryPropsOptions, "summary">): string[] {
-  const cards = [
-    ...summary.all.cardsOfTheDay,
-    ...summary.review.cards,
-    ...summary.collections.flatMap((collection) => [...collection.topCards, ...collection.cardsOfTheDay]),
-  ];
-  const firstCardsOfTheDay = [summary.all, ...summary.collections].flatMap((scope) => scope.cardsOfTheDay.slice(0, 1));
-  return [
-    ...cards.flatMap((card) => widgetCardImageUrl(card) ?? []),
-    ...firstCardsOfTheDay.flatMap((card) => widgetLargeCardImageUrl(card) ?? []),
-  ];
-}
-
-function toWidgetCard(
-  card: OrgOverviewCard,
-  detail: string,
-  { formatPrice, cardImageUris }: WidgetSummaryPropsOptions,
-  isReview = false,
-  detailDirection: WidgetCard["detailDirection"] = "",
-): WidgetCard {
-  const imageUrl = widgetCardImageUrl(card);
-  const price = card.price == null ? "" : formatPrice(card.price);
-  return {
-    scanId: card.scanId,
-    collectionGuid: card.collectionGuid,
-    name: card.card.name,
-    detail,
-    detailDirection,
-    price,
-    imageUri: imageUrl ? (cardImageUris.get(imageUrl) ?? "") : "",
-    largeImageUri: "",
-    url: cardDetailUrl(card, isReview),
-    accessibilityText: [card.card.name, detail, price].filter(Boolean).join(", "),
-  };
-}
-
-function setAndCollection(card: OrgOverviewCard): string {
-  return [card.card.setName, card.collectionName].filter(Boolean).join(" · ");
-}
-
 function scopeEntries<T>(
-  options: WidgetSummaryPropsOptions,
-  buildAll: () => T,
+  { summary }: WidgetSummaryPropsOptions,
+  allScope: T,
   buildCollection: (collection: WidgetCollectionSummary) => T,
 ): Record<string, T> {
   return {
-    [WIDGET_ALL_COLLECTIONS_SCOPE]: buildAll(),
-    ...Object.fromEntries(options.summary.collections.map((collection) => [collection.guid, buildCollection(collection)])),
+    [WIDGET_ALL_COLLECTIONS_SCOPE]: allScope,
+    ...Object.fromEntries(summary.collections.map((collection) => [collection.guid, buildCollection(collection)])),
   };
 }
 
-function previousLine(
-  previousDay: string | null,
-  formattedValue: string,
-  { t, locale, now }: WidgetSummaryPropsOptions,
-): string {
+function changeSince(
+  totalValue: number,
+  previousValue: number | null,
+  label: string,
+  { formatCompactPrice, locale }: WidgetSummaryPropsOptions,
+): WidgetChange {
+  const change = valueChangeOf({ totalValue, previousValue }, formatCompactPrice, locale);
+  return change
+    ? { direction: change.direction, percent: change.percent, amount: change.change, label }
+    : EMPTY_WIDGET_CHANGE;
+}
+
+function previousDayLabel(previousDay: string | null, { t, locale, now }: WidgetSummaryPropsOptions): string {
   if (!previousDay) return "";
   const yesterday = new Date(now - WIDGET_ONE_DAY_MS).toISOString().slice(0, 10);
-  if (previousDay === yesterday) return t("widgets.value.previousYesterday", { value: formattedValue });
+  if (previousDay === yesterday) return t("widgets.value.sinceYesterday");
   const date = new Date(`${previousDay}T00:00:00Z`).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
   });
-  return t("widgets.value.previousOn", { value: formattedValue, date });
+  return t("widgets.value.sinceDay", { date });
+}
+
+function periodChangeOf(
+  totalValue: number,
+  history: WidgetValuePoint[],
+  options: WidgetSummaryPropsOptions,
+): WidgetChange {
+  const first = history[0];
+  const last = history[history.length - 1];
+  if (!first || !last || first === last) return EMPTY_WIDGET_CHANGE;
+  const dayCount = Math.round((Date.parse(last.day) - Date.parse(first.day)) / WIDGET_ONE_DAY_MS);
+  return changeSince(totalValue, first.totalValue, options.t("widgets.value.inDays", { count: dayCount }), options);
 }
 
 function chartValuesOf(history: WidgetValuePoint[]): number[] {
@@ -125,98 +85,91 @@ function chartValuesOf(history: WidgetValuePoint[]): number[] {
   const min = Math.min(...values);
   const range = Math.max(...values) - min;
   return values.map((value) =>
-    range > 0 ? WIDGET_CHART_BASELINE + ((value - min) / range) * (1 - WIDGET_CHART_BASELINE) : 1,
+    range > 0 ? WIDGET_CHART_BASELINE + ((value - min) / range) * (1 - WIDGET_CHART_BASELINE) : 0.5,
   );
 }
 
 function valueScope(
-  title: string,
-  url: string,
+  scope: Pick<CollectionValueWidgetScope, "title" | "url">,
   trend: WidgetValueTrend,
   history: WidgetValuePoint[],
+  cards: OrgOverviewCard[],
   options: WidgetSummaryPropsOptions,
 ): CollectionValueWidgetScope {
   const { t, locale, formatPrice, formatCompactPrice } = options;
-  const totalValue = formatCompactPrice(trend.totalValue);
-  const exactTotalValue = formatPrice(trend.totalValue);
-  const chartValues = chartValuesOf(history);
-  if (trend.previousValue === null) {
-    return {
-      title,
-      badge: "",
-      chartValues,
-      url,
-      totalValue,
-      previousValue: "",
-      changeDirection: "none",
-      change: "",
-      changePercent: "",
-      cardCount: formatCompactNumber(trend.cardCount, locale),
-      previousCardCount: "",
-      accessibilityText: [title, exactTotalValue].join(", "),
-    };
-  }
-  const { direction: changeDirection, change, percent: changePercent } = valueChangeOf(trend, formatCompactPrice, locale) ?? {
-    direction: "flat" as const,
-    change: "",
-    percent: "",
-  };
-  const exactChange = valueChangeOf(trend, formatPrice, locale)?.change ?? "";
-  const previousValue = previousLine(trend.previousDay, formatCompactPrice(trend.previousValue), options);
-  const exactPreviousValue = previousLine(trend.previousDay, formatPrice(trend.previousValue), options);
+  const dayChange = changeSince(trend.totalValue, trend.previousValue, previousDayLabel(trend.previousDay, options), options);
+  const periodChange = periodChangeOf(trend.totalValue, history, options);
+  const hasDayChange = dayChange.direction === "up" || dayChange.direction === "down";
+  const change = hasDayChange || periodChange.direction === "none" ? dayChange : periodChange;
+  const movers = priceMoversOf(cards);
+  const shownCards = movers.length > 0 ? movers : mostValuableCardsOf(cards);
   return {
-    title,
+    ...scope,
     badge: "",
-    chartValues,
-    url,
-    totalValue,
-    previousValue,
-    changeDirection,
+    totalValue: formatCompactPrice(trend.totalValue),
+    cardCount: t("widgets.value.cardCount", {
+      count: trend.cardCount,
+      formattedCount: formatCompactNumber(trend.cardCount, locale),
+    }),
+    chartValues: chartValuesOf(history),
     change,
-    changePercent,
-    cardCount: formatCompactNumber(trend.cardCount, locale),
-    previousCardCount:
-      trend.previousCardCount === null
-        ? ""
-        : previousLine(trend.previousDay, formatCompactNumber(trend.previousCardCount, locale), options),
+    periodChange: change === periodChange ? EMPTY_WIDGET_CHANGE : periodChange,
+    cardsLabel: t(movers.length > 0 ? "widgets.movers.title" : "widgets.movers.mostValuable"),
+    cards: shownCards.slice(0, WIDGET_VALUE_CARDS_LIMIT).map((card) => toWidgetCard(card, options)),
     accessibilityText: [
-      title,
-      exactTotalValue,
-      t(`widgets.value.direction.${changeDirection}`, { change: exactChange, percent: changePercent }),
-      exactPreviousValue,
-    ].join(", "),
+      scope.title,
+      formatPrice(trend.totalValue),
+      change.direction === "none"
+        ? ""
+        : `${t(`widgets.value.direction.${change.direction}`, { change: change.amount, percent: change.percent })} ${change.label}`,
+    ]
+      .filter(Boolean)
+      .join(", "),
   };
 }
 
+function scopeCardsOf(collection: WidgetCollectionSummary): OrgOverviewCard[] {
+  return [...collection.cardsOfTheDay, ...collection.topCards];
+}
+
+function allScopeCardsOf({ summary }: WidgetSummaryPropsOptions): OrgOverviewCard[] {
+  return [...summary.all.cardsOfTheDay, ...summary.collections.flatMap(scopeCardsOf)];
+}
+
 export function buildCollectionValueWidgetProps(options: WidgetSummaryPropsOptions): CollectionValueWidgetProps {
-  const { t, locale, now, summary } = options;
+  const { t, logo, summary } = options;
+  const collectionScope = (collection: WidgetCollectionSummary) =>
+    valueScope(
+      { title: collection.name, url: collectionUrl(collection.guid) },
+      collection,
+      collection.valueHistory ?? [],
+      scopeCardsOf(collection),
+      options,
+    );
   const bestCollection = [...summary.collections].sort((first, second) => second.totalValue - first.totalValue)[0];
   return {
+    kind: "collectionValue",
     status: "ready",
-    logo: options.logo,
-    url: COLLECTION_VALUE_WIDGET_URL,
+    logo,
+    url: HOME_WIDGET_URL,
     title: t("widgets.collectionValueTitle"),
     message: "",
-    updated: t("widgets.asOf", { time: clockTime(now, locale) }),
-    cardsLabel: t("widgets.value.cards"),
-    changeLabel: t("widgets.value.change"),
     scopes: {
       ...scopeEntries(
         options,
-        () => valueScope(t("widgets.allCollections"), COLLECTION_VALUE_WIDGET_URL, summary.all, summary.all.valueHistory, options),
-        (collection) =>
-          valueScope(collection.name, collectionUrl(collection.guid), collection, collection.valueHistory ?? [], options),
+        valueScope(
+          { title: t("widgets.allCollections"), url: HOME_WIDGET_URL },
+          summary.all,
+          summary.all.valueHistory,
+          allScopeCardsOf(options),
+          options,
+        ),
+        collectionScope,
       ),
       ...(bestCollection
         ? {
             [WIDGET_TOP_COLLECTION_SCOPE]: {
-              ...valueScope(
-                bestCollection.name,
-                collectionUrl(bestCollection.guid),
-                bestCollection,
-                bestCollection.valueHistory ?? [],
-                options,
-              ),
+              ...collectionScope(bestCollection),
               badge: t("widgets.value.bestPerforming"),
             },
           }
@@ -225,112 +178,78 @@ export function buildCollectionValueWidgetProps(options: WidgetSummaryPropsOptio
   };
 }
 
-export function buildTotalCardsWidgetProps(options: WidgetSummaryPropsOptions): TotalCardsWidgetProps {
-  const { t, locale, now, summary } = options;
-  const scope = (title: string, url: string, cardCount: number) => ({
-    title,
-    url,
-    digits:
-      String(cardCount).length > TOTAL_CARDS_WIDGET_MIN_DIGITS
-        ? formatCompactNumber(cardCount, locale)
-        : String(cardCount).padStart(TOTAL_CARDS_WIDGET_MIN_DIGITS, "0"),
-    accessibilityText: `${title}: ${t("collection.cardsCount", { count: cardCount })}`,
-  });
+export function buildPriceMoversWidgetProps(options: WidgetSummaryPropsOptions): WidgetCardListProps {
+  const { t, logo } = options;
+  const moversScope = (title: string, url: string, cards: OrgOverviewCard[]): WidgetCardListScope => {
+    const movers = priceMoversOf(cards);
+    const moverScanIds = new Set(movers.map((card) => card.scanId));
+    const otherCards = mostValuableCardsOf(cards).filter((card) => !moverScanIds.has(card.scanId));
+    return {
+      title: movers.length > 0 ? title : t("widgets.movers.mostValuable"),
+      url,
+      cards: [...movers, ...otherCards].slice(0, WIDGET_PRICE_MOVERS_LIMIT).map((card) => toWidgetCard(card, options)),
+    };
+  };
   return {
+    kind: "priceMovers",
     status: "ready",
-    logo: options.logo,
-    url: COLLECTION_VALUE_WIDGET_URL,
-    title: t("widgets.totalCards.title"),
+    logo,
+    url: HOME_WIDGET_URL,
+    title: t("widgets.movers.title"),
     message: "",
-    updated: t("widgets.asOf", { time: clockTime(now, locale) }),
-    caption: t("widgets.totalCards.caption"),
+    emptyMessage: t("widgets.movers.empty"),
     scopes: scopeEntries(
       options,
-      () => scope(t("widgets.allCollections"), COLLECTION_VALUE_WIDGET_URL, summary.all.cardCount),
-      (collection) => scope(collection.name, collectionUrl(collection.guid), collection.cardCount),
+      moversScope(t("widgets.allCollections"), HOME_WIDGET_URL, allScopeCardsOf(options)),
+      (collection) => moversScope(collection.name, collectionUrl(collection.guid), scopeCardsOf(collection)),
     ),
   };
 }
 
-export function buildTopCardsWidgetProps(options: WidgetSummaryPropsOptions): WidgetCardListProps {
-  const { t, summary } = options;
-  const allScope: WidgetCardListScope = {
-    title: t("widgets.topCards.onePerCollection"),
-    url: COLLECTION_VALUE_WIDGET_URL,
-    cards: summary.collections
-      .flatMap((collection) => collection.topCards.slice(0, 1))
-      .sort((first, second) => (second.price ?? 0) - (first.price ?? 0))
-      .slice(0, WIDGET_SUMMARY_TOP_CARDS_PER_COLLECTION)
-      .map((card) => toWidgetCard(card, card.collectionName, options)),
+export function buildShowcaseWidgetProps(options: WidgetSummaryPropsOptions): WidgetCardListProps {
+  const { t, logo, now, summary } = options;
+  const showcaseScope = (
+    title: string,
+    url: string,
+    topCards: OrgOverviewCard[],
+    fallbackCards: OrgOverviewCard[],
+  ): WidgetCardListScope => {
+    const card = showcaseCardOf(topCards, fallbackCards, now);
+    return { title, url, cards: card ? [toWidgetCard(card, options, { includesLargeImage: true })] : [] };
   };
   return {
+    kind: "showcase",
     status: "ready",
-    url: COLLECTION_VALUE_WIDGET_URL,
-    logo: options.logo,
-    title: t("widgets.topCards.title"),
+    logo,
+    url: HOME_WIDGET_URL,
+    title: t("widgets.showcase.title"),
     message: "",
-    emptyMessage: t("widgets.topCards.empty"),
+    emptyMessage: t("widgets.showcase.empty"),
     scopes: scopeEntries(
       options,
-      () => allScope,
-      (collection) => ({
-        title: collection.name,
-        url: collectionUrl(collection.guid),
-        cards: collection.topCards.map((card) => toWidgetCard(card, card.card.setName, options)),
-      }),
-    ),
-  };
-}
-
-function toCardOfTheDayWidgetCard(
-  card: OrgOverviewCard,
-  indexInScope: number,
-  fallbackDetail: string,
-  options: WidgetSummaryPropsOptions,
-): WidgetCard {
-  const priceChange = cardPriceChangeInLatestUpdateOf(card, options.formatPrice, options.locale);
-  const widgetCard = priceChange
-    ? toWidgetCard(card, priceChange.change, options, false, priceChange.direction)
-    : toWidgetCard(card, fallbackDetail, options);
-  const largeImageUrl = indexInScope === 0 ? widgetLargeCardImageUrl(card) : null;
-  return { ...widgetCard, largeImageUri: largeImageUrl ? (options.cardImageUris.get(largeImageUrl) ?? "") : "" };
-}
-
-export function buildCardOfTheDayWidgetProps(options: WidgetSummaryPropsOptions): WidgetCardListProps {
-  const { t, summary } = options;
-  return {
-    status: "ready",
-    url: COLLECTION_VALUE_WIDGET_URL,
-    logo: options.logo,
-    title: t("widgets.cardOfTheDay.title"),
-    message: "",
-    emptyMessage: t("widgets.cardOfTheDay.empty"),
-    scopes: scopeEntries(
-      options,
-      () => ({
-        title: t("widgets.allCollections"),
-        url: COLLECTION_VALUE_WIDGET_URL,
-        cards: summary.all.cardsOfTheDay.map((card, index) => toCardOfTheDayWidgetCard(card, index, setAndCollection(card), options)),
-      }),
-      (collection) => ({
-        title: collection.name,
-        url: collectionUrl(collection.guid),
-        cards: collection.cardsOfTheDay.map((card, index) => toCardOfTheDayWidgetCard(card, index, card.card.setName, options)),
-      }),
+      showcaseScope(t("widgets.allCollections"), HOME_WIDGET_URL, allTopCardsOf(summary), summary.all.cardsOfTheDay),
+      (collection) =>
+        showcaseScope(collection.name, collectionUrl(collection.guid), collection.topCards, collection.cardsOfTheDay),
     ),
   };
 }
 
 export function buildCardReviewWidgetProps(options: WidgetSummaryPropsOptions): CardReviewWidgetProps {
-  const { t, summary, pendingAcceptedScanIds } = options;
+  const { t, logo, summary, pendingAcceptedScanIds } = options;
   const cards = summary.review.cards
     .filter((card) => !pendingAcceptedScanIds.has(card.scanId))
-    .map((card) => toWidgetCard(card, setAndCollection(card), options, true));
+    .map((card) =>
+      toWidgetCard(card, options, {
+        detail: [card.card.setName, card.collectionName].filter(Boolean).join(" · "),
+        opensReview: true,
+      }),
+    );
   const firstCard = cards[0];
   return {
+    kind: "review",
     status: "ready",
-    logo: options.logo,
-    url: firstCard ? `mault:///review-grid?guid=${firstCard.collectionGuid}` : REVIEW_WIDGET_URL,
+    logo,
+    url: firstCard ? `mault:///review-grid?guid=${firstCard.collectionGuid}` : HOME_WIDGET_URL,
     title: t("widgets.review.title"),
     message: "",
     needsReviewCount: Math.max(0, summary.review.needsReviewCount - pendingAcceptedScanIds.size),
@@ -346,13 +265,13 @@ export function buildCardReviewWidgetProps(options: WidgetSummaryPropsOptions): 
   };
 }
 
-export function buildWidgetCollectionOptions(options: WidgetSummaryPropsOptions): WidgetCollectionOptions {
-  const allCollections = { name: options.t("widgets.allCollections"), value: WIDGET_ALL_COLLECTIONS_SCOPE };
-  const collections = options.summary.collections.map((collection) => ({ name: collection.name, value: collection.guid }));
+export function buildWidgetCollectionOptions({ t, summary }: WidgetSummaryPropsOptions): WidgetCollectionOptions {
+  const allCollections = { name: t("widgets.allCollections"), value: WIDGET_ALL_COLLECTIONS_SCOPE };
+  const collections = summary.collections.map((collection) => ({ name: collection.name, value: collection.guid }));
   return {
     collectionValue: [
       allCollections,
-      ...(collections.length > 0 ? [{ name: options.t("widgets.value.bestPerforming"), value: WIDGET_TOP_COLLECTION_SCOPE }] : []),
+      ...(collections.length > 0 ? [{ name: t("widgets.value.bestPerforming"), value: WIDGET_TOP_COLLECTION_SCOPE }] : []),
       ...collections,
     ],
     other: [allCollections, ...collections],

@@ -44,6 +44,7 @@ import { OrderBinsDialog } from "@/features/business/components/order-bins-dialo
 import { OrderEditDialog } from "@/features/business/components/order-edit-dialog";
 import { PickSortPresetDialog } from "@/features/business/components/pick-sort-preset-dialog";
 import { PickReservationPrompt } from "@/features/business/components/pick-reservation-prompt";
+import { MobilePickAssignment } from "@/features/business/components/mobile-pick-assignment";
 import { PickAssigneeSelect } from "@/features/business/components/pick-assignee-select";
 import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
 import { PickWalkWorkspace } from "@/features/business/components/pick-walk-workspace";
@@ -657,7 +658,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     <div className="flex flex-col gap-4 md:gap-3">
       <BusinessDetailHeader
         title={order.name}
-        badges={<StatusBadge status={order.status} />}
+        badges={(!isMobile || !isOpen) && <StatusBadge status={order.status} />}
         meta={
           <>
             {order.salesChannel === TRADE_SALES_CHANNEL ? (
@@ -684,7 +685,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
         }
         actions={
           <>
-            <PickAssigneeSelect order={order} />
+            {!isMobile && <PickAssigneeSelect order={order} />}
             {canAct && !isMobile && splitsIntoSeveralPiles && (
               <Button
                 variant="outline"
@@ -724,6 +725,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
         }
       />
 
+      {isMobile && <MobilePickAssignment order={order} canAct={canAct} />}
       <OrderNextStep
         order={order}
         canAct={canAct}
@@ -739,8 +741,20 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
       <ReportFigures
         heading={t("orders.summary")}
         tiles={[
-          { key: "lines", label: t("orders.stats.lines"), value: order.lineCount },
-          { key: "quantity", label: t("orders.stats.quantity"), value: order.quantity },
+          ...(isMobile
+            ? isOpen
+              ? [
+                  {
+                    key: "pickedOf",
+                    label: t("orders.stats.picked"),
+                    value: t("orders.pickWalk.stopProgress", { picked: livePicked.length, total: order.quantity }),
+                  },
+                ]
+              : [{ key: "quantity", label: t("orders.stats.quantity"), value: order.quantity }]
+            : [
+                { key: "lines", label: t("orders.stats.lines"), value: order.lineCount },
+                { key: "quantity", label: t("orders.stats.quantity"), value: order.quantity },
+              ]),
           isOpen
             ? { key: "allocated", label: t("orders.stats.allocated"), value: order.allocated }
             : { key: "picked", label: t("orders.stats.picked"), value: order.picked },

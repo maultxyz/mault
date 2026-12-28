@@ -45,7 +45,8 @@ import {
   type BuyStartFormValues,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IconLoader2 } from "@tabler/icons-react";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { IconChevronDown, IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useOnOpen } from "@/hooks/use-on-open";
 import { useEffect, useState } from "react";
@@ -87,6 +88,7 @@ export function BuyStartDialog({
   );
 
   const memory = open ? readBuyStartMemory(orgId) : null;
+  const isMobile = useIsMobile();
   const hasCollection = (guid: string | undefined) =>
     collections.some((collection) => collection.guid === guid);
   const initialCollectionGuid =
@@ -145,6 +147,39 @@ export function BuyStartDialog({
     if (opensScannerAfterStart) navigate(SCANNER_PATH);
   };
 
+  const contactField = sourceType === "customer" && (
+    <Controller
+      name="contact"
+      control={form.control}
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid || undefined}>
+          <FieldLabel htmlFor="buy-contact">{t("intake.customerContact")}</FieldLabel>
+          <Input
+            {...field}
+            id="buy-contact"
+            placeholder={t("intake.customerContactPlaceholder")}
+            aria-invalid={fieldState.invalid}
+          />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
+      )}
+    />
+  );
+  const notesField = (
+    <Controller
+      name="notes"
+      control={form.control}
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid || undefined}>
+          <FieldLabel htmlFor="buy-notes">{t("intake.notes")}</FieldLabel>
+          <Textarea {...field} id="buy-notes" rows={3} aria-invalid={fieldState.invalid} />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
+      )}
+    />
+  );
+  const hasErrorInDetails = !!form.formState.errors.contact || !!form.formState.errors.notes;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -192,24 +227,7 @@ export function BuyStartDialog({
               </Field>
             )}
           />
-          {sourceType === "customer" && (
-            <Controller
-              name="contact"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid || undefined}>
-                  <FieldLabel htmlFor="buy-contact">{t("intake.customerContact")}</FieldLabel>
-                  <Input
-                    {...field}
-                    id="buy-contact"
-                    placeholder={t("intake.customerContactPlaceholder")}
-                    aria-invalid={fieldState.invalid}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-          )}
+          {!isMobile && contactField}
           <Controller
             name="collectionGuid"
             control={form.control}
@@ -265,17 +283,23 @@ export function BuyStartDialog({
               </Field>
             )}
           />
-          <Controller
-            name="notes"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid || undefined}>
-                <FieldLabel htmlFor="buy-notes">{t("intake.notes")}</FieldLabel>
-                <Textarea {...field} id="buy-notes" rows={3} aria-invalid={fieldState.invalid} />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
+          {isMobile ? (
+            <details className="group" open={hasErrorInDetails || undefined}>
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-sm text-sm font-medium [&::-webkit-details-marker]:hidden">
+                {t("intake.contactAndNotes")}
+                <IconChevronDown
+                  aria-hidden
+                  className="size-4 text-foreground/70 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <div className="flex flex-col gap-3 pt-2">
+                {contactField}
+                {notesField}
+              </div>
+            </details>
+          ) : (
+            notesField
+          )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

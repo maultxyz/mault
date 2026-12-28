@@ -1070,6 +1070,10 @@
       "days_other": "{{count}} jours"
     },
     "flags": {
+      "tradeScanning": {
+        "name": "Scanner les deux côtés d'un échange",
+        "description": "En enregistrant un échange en personne, on peut scanner avec la caméra les cartes données et reçues, et une collection est proposée pour les cartes reçues (ordinateur, web mobile et app Expo)."
+      },
       "documentScannerSpeedups": {
         "name": "Scanner de documents plus rapide",
         "description": "Reconnaît les cartes pendant qu'elles tombent dans le trieur et numérise les pages plus vite."
@@ -1357,6 +1361,10 @@
       "desktopVersionInfo": {
         "name": "Version de bureau dans le pied de page",
         "description": "Affiche les versions de l'application de bureau et web dans le pied de page, à copier pour un rapport de bug."
+      },
+      "discordRichPresence": {
+        "name": "Statut Discord dans l'app de bureau",
+        "description": "Chacun peut afficher ce qu'il scanne sur son profil Discord (app de bureau)."
       },
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",

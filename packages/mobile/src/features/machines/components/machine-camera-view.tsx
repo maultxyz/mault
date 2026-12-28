@@ -1,14 +1,16 @@
 import { machineShowsLiveCamera } from "@magic-vault/shared";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMachineCameraFrame } from "@/features/machines/api/use-machine-camera-frame";
 import { useMachineCommand } from "@/features/machines/api/use-machine-command";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
+import { PRESS_SCALE_SMALL_CONTROL } from "@/lib/constants/motion";
 import { MACHINE_CAMERA_ASPECT_RATIO, MACHINE_CONTROL_BUTTON_SIZE } from "@/lib/constants/machines";
 import { RADIUS, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import { DISABLED_OPACITY, SHUTTER_ICON_SIZE } from "@/lib/constants/ui";
@@ -88,13 +90,14 @@ export function MachineCameraView({ machine, isVisible }: MachineCameraViewProps
           <View />
         )}
         {canToggle ? (
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={toggleLabel}
             accessibilityState={{ disabled: command.isPending }}
             disabled={command.isPending}
             onPress={() => command.mutate({ machine, command: machine.canPause ? "pause" : "resume" })}
-            style={({ pressed }) => ({
+            pressedScale={PRESS_SCALE_SMALL_CONTROL}
+            style={{
               width: MACHINE_CONTROL_BUTTON_SIZE,
               height: MACHINE_CONTROL_BUTTON_SIZE,
               borderRadius: RADIUS.full,
@@ -102,11 +105,10 @@ export function MachineCameraView({ machine, isVisible }: MachineCameraViewProps
               justifyContent: "center",
               backgroundColor: machine.canPause ? colors.destructive : colors.primary,
               opacity: command.isPending ? DISABLED_OPACITY : 1,
-              transform: [{ scale: pressed ? 0.94 : 1 }],
-            })}
+            }}
           >
             <Icon name={machine.canPause ? "pause" : "play"} size={SHUTTER_ICON_SIZE} color={colors.onCamera} />
-          </Pressable>
+          </PressableScale>
         ) : null}
       </View>
     </View>

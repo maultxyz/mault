@@ -14,10 +14,11 @@ import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { QueryErrorState } from "@/components/ui/query-error-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { IconButton } from "@/components/ui/icon-button";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatTileSkeleton } from "@/components/ui/stat-tile-skeleton";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { fetchSalesReportCsv, intakeLotQueryOptions, salesReportQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
@@ -42,6 +43,7 @@ import {
   SALES_RANGES_WITH_CUSTOM,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
+import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import { isoDayFromDate } from "@/lib/dates";
 import type { SaleRowItemProps, SalesRange, SalesReportFilter, SalesViewProps } from "@/lib/interfaces/business";
 
@@ -161,6 +163,9 @@ export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
     }
   };
 
+  const hasSales = (totals?.saleCount ?? 0) > 0;
+  const isEmptyWithoutSearch = !!sales.data && !hasSales && !search.trim() && !debouncedSearch;
+
   const filters = (
     <View style={{ gap: SPACING.sm }}>
       {buyGuid ? (
@@ -175,15 +180,30 @@ export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
           <ListRow title={t("business.sales.openIntake")} onPress={() => openIntake(buyGuid)} />
         </ListGroup>
       ) : null}
-      <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.salesPlaceholder")} />
-      <SegmentedControl<SalesRange>
+      {isEmptyWithoutSearch ? null : (
+        <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.salesPlaceholder")} />
+      )}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm, minHeight: MIN_TOUCH_TARGET }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+      <TabStrip<SalesRange>
+        inline
         value={range}
         onChange={setRange}
-        options={(isSellingToolsEnabled ? SALES_RANGES_WITH_CUSTOM : SALES_RANGES).map((value) => ({
+        items={(isSellingToolsEnabled ? SALES_RANGES_WITH_CUSTOM : SALES_RANGES).map((value) => ({
           value,
           label: t(`business.sales.ranges.${value}`),
         }))}
       />
+      </View>
+        {isSellingToolsEnabled && items.length > 0 ? (
+          <IconButton
+            icon="share"
+            accessibilityLabel={t("business.sales.export")}
+            disabled={isExporting}
+            onPress={() => void exportSales()}
+          />
+        ) : null}
+      </View>
       {isCustomRange ? (
         <>
           <DayField
@@ -209,8 +229,9 @@ export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
       <View style={{ gap: SPACING.md }}>
         {filters}
         <StatGroup>
-          <StatTileSkeleton hasHint={false} />
-          <StatTileSkeleton hasHint={false} />
+          <StatTileSkeleton isCompact />
+          <StatTileSkeleton isCompact />
+          <StatTileSkeleton isCompact />
         </StatGroup>
         <ListSkeleton rows={BUSINESS_LIST_SKELETON_ROWS} leading="thumbnail" hasSubtitle subtitleLines={2} />
       </View>
@@ -233,38 +254,30 @@ export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
   return (
     <View style={{ gap: SPACING.md }}>
       {filters}
-      {totals ? (
+      {totals && hasSales ? (
         <View style={{ gap: SPACING.sm }}>
           <StatGroup>
-            <StatTile icon="store" label={t("business.sales.totals.sold")} {...compactCount(totals.saleCount)} />
-            <StatTile icon="coins" label={t("business.sales.totals.revenue")} {...money(totals.revenue)} />
-          </StatGroup>
-          {showProfit && totals.cost != null && totals.profit != null ? (
-            <StatGroup>
-              <StatTile label={t("business.sales.totals.costOfSold")} {...money(totals.cost)} />
-              <StatTile label={t("business.sales.totals.profit")} {...money(totals.profit)} />
+            <StatTile isCompact label={t("business.sales.totals.sold")} {...compactCount(totals.saleCount)} />
+            <StatTile isCompact label={t("business.sales.totals.revenue")} {...money(totals.revenue)} />
+            {showProfit && totals.cost != null && totals.profit != null ? (
+              <>
+              <StatTile isCompact label={t("business.sales.totals.profit")} {...money(totals.profit)} />
+              <StatTile isCompact label={t("business.sales.totals.costOfSold")} {...money(totals.cost)} />
               <StatTile
+                isCompact
                 label={t("business.sales.totals.margin")}
                 value={totals.marginPercent != null ? percent(totals.marginPercent) : MISSING_PRICE_TEXT}
                 exactValue={totals.marginPercent != null ? undefined : t("business.buy.performance.notAvailable")}
               />
-            </StatGroup>
-          ) : null}
+              </>
+            ) : null}
+          </StatGroup>
           {showProfit && totals.saleCount > totals.costedCount ? (
             <AppText size="xs" tone="secondary">
               {t("business.sales.uncostedNote", { count: totals.saleCount - totals.costedCount })}
             </AppText>
           ) : null}
         </View>
-      ) : null}
-      {isSellingToolsEnabled && items.length > 0 ? (
-        <Button
-          variant="secondary"
-          icon="share"
-          label={t("business.sales.export")}
-          loading={isExporting}
-          onPress={() => void exportSales()}
-        />
       ) : null}
       {items.length === 0 && debouncedSearch ? (
         <EmptyState

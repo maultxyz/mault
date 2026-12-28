@@ -7,7 +7,7 @@ export const LISTINGS_TAKE_DOWN_SECTION_ID = "listings-take-down";
 export const LISTINGS_FIGURES_GRID_CLASSES: Record<number, string> = {
   3: "grid-cols-3",
   4: "grid-cols-2 md:grid-cols-4",
-  5: "grid-cols-2 max-md:[&>*:last-child]:col-span-2 md:grid-cols-5",
+  5: "grid-cols-2 md:grid-cols-5",
 };
 
 export const LISTINGS_SECTION_HEADING_CLASS =

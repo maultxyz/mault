@@ -53,7 +53,7 @@ export function DiscordAnnouncementRow({ announcement, onPress }: DiscordAnnounc
         minHeight: LIST_ROW_MIN_HEIGHT,
         paddingHorizontal: SCREEN_GUTTER,
         paddingVertical: SPACING.sm,
-        backgroundColor: pressed ? colors.muted : "transparent",
+        backgroundColor: pressed ? colors.tonal : "transparent",
       })}
     >
       <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>

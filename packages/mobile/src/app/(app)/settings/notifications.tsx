@@ -422,7 +422,7 @@ export default function NotificationsSettingsScreen() {
             <AppText size="xs" tone="secondary">
               {t("settings.discord.bot.codeInstructions")}
             </AppText>
-            <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+            <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal }}>
               <AppText mono selectable size="lg" weight="semibold">
                 {`/link ${linkCode.code}`}
               </AppText>

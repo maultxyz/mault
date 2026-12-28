@@ -214,6 +214,14 @@
     "description": "Une erreur inattendue s'est produite. Essaie de recharger la page.",
     "reload": "Recharger la page"
   },
+  "discordPresence": {
+    "scanning": "Scanne des cartes",
+    "scanningGame": "Scanne des cartes {{game}}",
+    "paused": "Scan en pause",
+    "idle": "Range des cartes",
+    "cardsScanned_one": "{{count}} carte scannée",
+    "cardsScanned_other": "{{count}} cartes scannées"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Bureau v{{version}}",
@@ -862,6 +870,28 @@
       "goToCollections": "Aller aux collections"
     },
     "inPerson": {
+      "scanGiven": "Scanner les cartes que vous donnez",
+      "scanGet": "Scanner les cartes que vous recevez",
+      "giveEmptyScan": "Scannez ou cherchez vos cartes pour ajouter ce que vous donnez.",
+      "getEmptyScan": "Scannez ou cherchez pour ajouter les cartes que vous recevez.",
+      "scanAddedGiven": "{{name}} ajoutée aux cartes que vous donnez",
+      "scanNotOwned": "Vous n'avez plus d'exemplaire de {{name}} à donner",
+      "scanGiveHint": "Placez une carte que vous donnez dans le cadre et scannez-la.",
+      "scanUnsure": "Correspondance incertaine. Vérifiez l'impression.",
+      "scanUndo": "Annuler",
+      "chooseCopyTitle": "Quel exemplaire donnez-vous ?",
+      "chooseCopyDescription": "Vous possédez des exemplaires différents, ou seulement une autre impression.",
+      "copiesOwned_one": "{{count}} exemplaire",
+      "copiesOwned_other": "{{count}} exemplaires",
+      "scanCards": "Scanner des cartes",
+      "closeScanner": "Fermer le scanner",
+      "scanSide": "Côté à scanner",
+      "scanButton": "Scanner la carte",
+      "scanAdded": "{{name}} ajoutée aux cartes que vous recevez",
+      "scanGetHint": "Placez une carte que vous recevez devant la caméra et scannez-la.",
+      "scanNoMatch": "Aucune correspondance. Tenez la carte à plat et réessayez.",
+      "scanFailed": "Impossible de scanner la carte. Réessayez.",
+      "cameraFailed": "La caméra n'a pas pu démarrer. Vérifiez que ce navigateur est autorisé à l'utiliser.",
       "title": "Échange en personne",
       "description": "Les cartes données quittent votre inventaire. Les cartes reçues sont ajoutées à une collection.",
       "detailsTitle": "Partenaire d'échange",

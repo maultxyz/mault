@@ -5,13 +5,13 @@ import type { FONT_SIZE } from "@/lib/constants/theme";
 
 export interface ThemeColors {
   background: string;
-  shell: string;
-  shellAccent: string;
   tonal: string;
   tonalPressed: string;
   foreground: string;
   foregroundSecondary: string;
   card: string;
+  popover: string;
+  popoverCard: string;
   muted: string;
   loadingLogo: string;
   mutedForeground: string;
@@ -25,22 +25,18 @@ export interface ThemeColors {
   destructive: string;
   destructiveStrong: string;
   destructiveMuted: string;
-  destructiveBorder: string;
   destructiveForeground: string;
   success: string;
   successStrong: string;
   successMuted: string;
-  successBorder: string;
   successForeground: string;
   warning: string;
   warningStrong: string;
   warningMuted: string;
-  warningBorder: string;
   warningForeground: string;
   info: string;
   infoStrong: string;
   infoMuted: string;
-  infoBorder: string;
   infoForeground: string;
   overlay: string;
   input: string;

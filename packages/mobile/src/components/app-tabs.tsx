@@ -1,7 +1,7 @@
 import { usePathname } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useTranslation } from "react-i18next";
-import { useColorScheme, View } from "react-native";
+import { Platform, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { OfflineBanner } from "@/components/ui/offline-banner";
@@ -26,6 +26,7 @@ export function AppTabs() {
       {pathname === SCAN_TAB_PATHNAME ? null : <OfflineBanner />}
       <OfflineBannerHostContext.Provider value>
       <NativeTabs
+        backgroundColor={Platform.OS === "android" ? colors.background : undefined}
         unstable_nativeProps={{ colorScheme: colorScheme === "dark" ? "dark" : "light" }}
         tintColor={colors.primaryText}
         indicatorColor={colors.primarySelected}

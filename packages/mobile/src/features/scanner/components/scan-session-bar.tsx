@@ -30,7 +30,7 @@ export function ScanSessionBar({ summary, waitingToUploadCount, formattedValue, 
         justifyContent: "center",
         paddingHorizontal: SPACING.md,
         paddingVertical: SPACING.xs,
-        borderRadius: RADIUS.md,
+        borderRadius: RADIUS.lg,
         backgroundColor: colors.cameraScrim,
         opacity: pressed ? PRESSED_OPACITY : 1,
       })}

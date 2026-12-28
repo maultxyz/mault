@@ -14,9 +14,11 @@ import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
 import { ScanMarkRow } from "@/features/scanner/components/scan-mark-row";
 import { ScanResultAlternatives } from "@/features/scanner/components/scan-result-alternatives";
 import { ScanSaveStateLine } from "@/features/scanner/components/scan-save-state-line";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { cardArtSources } from "@/lib/card-art";
+import { POP_ENTERING, RISE_ENTERING, ROW_EXITING } from "@/lib/constants/motion";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import {
   SCAN_RESULT_PANEL_ART_WIDTH,
@@ -47,6 +49,7 @@ export function ScanResultPanel({
   onOpenCard,
   marking,
 }: ScanResultPanelProps) {
+  const whenMotionAllowed = useLayoutMotion();
   const { t } = useTranslation();
   const colors = useTheme();
   const pricing = usePricing();
@@ -104,129 +107,133 @@ export function ScanResultPanel({
   }));
 
   return (
-    <Animated.View
-      style={[swipeStyle, {
-        gap: SPACING.sm,
-        padding: SPACING.md,
-        borderRadius: RADIUS.md,
-        backgroundColor: colors.cameraScrim,
-        borderWidth: 2,
-        borderColor: isUnsure || !card ? colors.warning : "transparent",
-      }]}
-    >
-      {isUnsure || !card ? (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-          <Icon name="warning" size={16} color={colors.warning} />
-          <AppText size="sm" weight="semibold" style={{ color: colors.onCamera }}>
-            {card ? t("scan.result.checkMatch") : t("scan.panel.unmatchedTitle")}
-          </AppText>
-        </View>
-      ) : null}
-      <GestureDetector gesture={swipeToDismiss}>
-        <Pressable
-          accessible
-          accessibilityRole={card && onOpenCard ? "button" : undefined}
-          accessibilityHint={card && onOpenCard ? t("scan.panel.openCardHint") : undefined}
-          disabled={!card || !onOpenCard}
-          onPress={onOpenCard}
-          accessibilityLabel={[
-            card ? card.name : t("scan.panel.unmatchedTitle"),
-            printingText,
-            detailText,
-            binLabel,
-            t(`scan.panel.saveState.${entry.saveState}`),
-          ]
-            .filter(Boolean)
-            .join(", ")}
-          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? PRESSED_OPACITY : 1 })}
-        >
-          <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
-            {card ? (
-              <CardArt {...art} accessible={false} contentFit="cover" style={artStyle} />
-            ) : (
-              <ScanPhoto imageUrl={art.imageUrl} style={artStyle} />
-            )}
-          </ScanGiftWrap>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            {card ? (
-              <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera }}>
-                {card.name}
-              </AppText>
-            ) : null}
-            <AppText size="xs" numberOfLines={card ? 1 : 2} style={{ color: colors.onCamera }}>
-              {printingText}
+    <Animated.View entering={whenMotionAllowed(RISE_ENTERING)} exiting={whenMotionAllowed(ROW_EXITING)}>
+      <Animated.View
+        style={[swipeStyle, {
+          gap: SPACING.sm,
+          padding: SPACING.md,
+          borderRadius: RADIUS.lg,
+          backgroundColor: colors.cameraScrim,
+          borderWidth: 2,
+          borderColor: isUnsure || !card ? colors.warning : "transparent",
+        }]}
+      >
+        {isUnsure || !card ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+            <Icon name="warning" size={16} color={colors.warning} />
+            <AppText size="sm" weight="semibold" style={{ color: colors.onCamera }}>
+              {card ? t("scan.result.checkMatch") : t("scan.panel.unmatchedTitle")}
             </AppText>
-            {detailText ? (
-              <AppText size="xs" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
-                {detailText}
-              </AppText>
-            ) : null}
-            <ScanSaveStateLine entry={entry} />
           </View>
-          {binLabel ? (
-            <View
-              style={{
-                paddingHorizontal: SPACING.md,
-                paddingVertical: SPACING.xs,
-                borderRadius: RADIUS.sm,
-                backgroundColor: colors.primary,
-              }}
-            >
-              <AppText size="xl" weight="bold" style={{ color: colors.primaryForeground, fontVariant: ["tabular-nums"] }}>
-                {binLabel}
+        ) : null}
+        <GestureDetector gesture={swipeToDismiss}>
+          <Pressable
+            accessible
+            accessibilityRole={card && onOpenCard ? "button" : undefined}
+            accessibilityHint={card && onOpenCard ? t("scan.panel.openCardHint") : undefined}
+            disabled={!card || !onOpenCard}
+            onPress={onOpenCard}
+            accessibilityLabel={[
+              card ? card.name : t("scan.panel.unmatchedTitle"),
+              printingText,
+              detailText,
+              binLabel,
+              t(`scan.panel.saveState.${entry.saveState}`),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? PRESSED_OPACITY : 1 })}
+          >
+            <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
+              {card ? (
+                <CardArt {...art} accessible={false} contentFit="cover" style={artStyle} />
+              ) : (
+                <ScanPhoto imageUrl={art.imageUrl} style={artStyle} />
+              )}
+            </ScanGiftWrap>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              {card ? (
+                <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera }}>
+                  {card.name}
+                </AppText>
+              ) : null}
+              <AppText size="xs" numberOfLines={card ? 1 : 2} style={{ color: colors.onCamera }}>
+                {printingText}
               </AppText>
+              {detailText ? (
+                <AppText size="xs" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
+                  {detailText}
+                </AppText>
+              ) : null}
+              <ScanSaveStateLine entry={entry} />
             </View>
-          ) : null}
-        </Pressable>
-      </GestureDetector>
-      {card && showsAlternatives && entry.alternatives.length > 0 ? (
-        <ScanResultAlternatives
-          alternatives={entry.alternatives}
-          disabled={!canChange}
-          onPick={onPickAlternative}
-          onSearch={onFix}
-        />
-      ) : null}
-      {card && marking?.isOpen ? (
-        <ScanMarkRow entry={entry} foilTypes={marking.foilTypes} onMark={marking.onMark} />
-      ) : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
-        {card ? (
-          <>
-            <CameraNoticeAction
-              label={t("scan.panel.fix")}
-              accessibilityHint={canChange ? t("scan.panel.fixHint") : t("scan.panel.waitForSave")}
-              disabled={!canChange}
-              onPress={onFix}
-            />
-            <CameraNoticeAction
-              label={t("scan.panel.undo")}
-              accessibilityHint={canChange ? t("scan.panel.undoHint") : t("scan.panel.waitForSave")}
-              disabled={!canChange}
-              onPress={onUndo}
-            />
-            {marking ? (
-              <CameraNoticeAction
-                label={t("scan.panel.mark")}
-                accessibilityHint={t("scan.panel.markHint")}
-                isExpanded={marking.isOpen}
-                onPress={() => marking.onOpenChange(!marking.isOpen)}
-              />
+            {binLabel ? (
+              <Animated.View
+                key={entry.scanId}
+                entering={whenMotionAllowed(POP_ENTERING)}
+                style={{
+                  paddingHorizontal: SPACING.md,
+                  paddingVertical: SPACING.xs,
+                  borderRadius: RADIUS.sm,
+                  backgroundColor: colors.primary,
+                }}
+              >
+                <AppText size="xl" weight="bold" style={{ color: colors.primaryForeground, fontVariant: ["tabular-nums"] }}>
+                  {binLabel}
+                </AppText>
+              </Animated.View>
             ) : null}
-          </>
-        ) : (
-          <>
-            {canRetry ? <CameraNoticeAction label={t("scan.unmatchedRecovery.retry")} onPress={onRetry} /> : null}
-            <CameraNoticeAction
-              label={t("scan.unmatchedRecovery.searchByName")}
-              disabled={!canFixScanInPlace(entry.saveState)}
-              accessibilityHint={canFixScanInPlace(entry.saveState) ? undefined : t("scan.panel.waitForSave")}
-              onPress={onSearchByName}
-            />
-          </>
-        )}
-        <CameraNoticeAction label={t("scan.panel.hide")} accessibilityHint={t("scan.panel.hideHint")} onPress={onDismiss} />
-      </View>
+          </Pressable>
+        </GestureDetector>
+        {card && showsAlternatives && entry.alternatives.length > 0 ? (
+          <ScanResultAlternatives
+            alternatives={entry.alternatives}
+            disabled={!canChange}
+            onPick={onPickAlternative}
+            onSearch={onFix}
+          />
+        ) : null}
+        {card && marking?.isOpen ? (
+          <ScanMarkRow entry={entry} foilTypes={marking.foilTypes} onMark={marking.onMark} />
+        ) : null}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+          {card ? (
+            <>
+              <CameraNoticeAction
+                label={t("scan.panel.fix")}
+                accessibilityHint={canChange ? t("scan.panel.fixHint") : t("scan.panel.waitForSave")}
+                disabled={!canChange}
+                onPress={onFix}
+              />
+              <CameraNoticeAction
+                label={t("scan.panel.undo")}
+                accessibilityHint={canChange ? t("scan.panel.undoHint") : t("scan.panel.waitForSave")}
+                disabled={!canChange}
+                onPress={onUndo}
+              />
+              {marking ? (
+                <CameraNoticeAction
+                  label={t("scan.panel.mark")}
+                  accessibilityHint={t("scan.panel.markHint")}
+                  isExpanded={marking.isOpen}
+                  onPress={() => marking.onOpenChange(!marking.isOpen)}
+                />
+              ) : null}
+            </>
+          ) : (
+            <>
+              {canRetry ? <CameraNoticeAction label={t("scan.unmatchedRecovery.retry")} onPress={onRetry} /> : null}
+              <CameraNoticeAction
+                label={t("scan.unmatchedRecovery.searchByName")}
+                disabled={!canFixScanInPlace(entry.saveState)}
+                accessibilityHint={canFixScanInPlace(entry.saveState) ? undefined : t("scan.panel.waitForSave")}
+                onPress={onSearchByName}
+              />
+            </>
+          )}
+          <CameraNoticeAction label={t("scan.panel.hide")} accessibilityHint={t("scan.panel.hideHint")} onPress={onDismiss} />
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 }

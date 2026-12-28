@@ -1,8 +1,10 @@
-import { SCAN_LOCK_TTL_MS } from "@/lib/constants/stream";
+import { formatCompactNumber } from "@magic-vault/shared";
 import {
-  SCANNER_ACTIVITY_WIDGET_MAX_LISTED_SCANNERS,
-  SCANNER_ACTIVITY_WIDGET_URL,
+  EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
+  MACHINES_WIDGET_URL,
+  WIDGET_SCAN_BAR_DAYS,
 } from "@/lib/constants/widgets";
+import { SCAN_LOCK_TTL_MS } from "@/lib/constants/stream";
 import type {
   ScannerActivityTimelineEntry,
   ScannerActivityTimelineOptions,
@@ -20,93 +22,82 @@ function isSameLocalDay(first: number, second: number): boolean {
 export function buildScannerActivityTimeline({
   t,
   locale,
-  title,
+  logo,
   locks,
   collectionNames,
   overview,
   scanActivity,
   latestDeviceAlert,
+  recentCards,
   now,
 }: ScannerActivityTimelineOptions): ScannerActivityTimelineEntry[] {
   const activeLocks = Object.entries(locks);
-  const scanActivityByCollection = new Map(scanActivity.map((activity) => [activity.collectionGuid, activity]));
-  const rateFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const activeScannerProgress = activeLocks.map(([collectionGuid]) => {
-    const activity = scanActivityByCollection.get(collectionGuid);
-    return activity
-      ? t("widgets.scanner.progress", {
-          count: activity.sessionScanCount,
-          rate: rateFormat.format(activity.scansPerMinute),
-        })
-      : "";
-  });
-  const alert = latestDeviceAlert
-    ? t("widgets.scanner.alert", {
-        title: latestDeviceAlert.title,
-        time: formatClockTime(new Date(latestDeviceAlert.createdAt).getTime(), locale),
-      })
-    : "";
-  const activeScanners = activeLocks.map(([collectionGuid, lock]) =>
-    t("widgets.scanner.scannerLine", {
-      name: lock.displayName,
-      collection: collectionNames.get(collectionGuid) ?? t("widgets.scanner.unknownCollection"),
-    }),
-  );
-  const lastScannedCard = overview.recentCards[0];
-  const lastScanTimestamp = lastScannedCard ? new Date(lastScannedCard.scannedAt).getTime() : null;
-  const lastScan =
-    lastScannedCard && lastScanTimestamp !== null
-      ? t("widgets.scanner.lastScan", {
-          card: lastScannedCard.card.name,
-          time: isSameLocalDay(lastScanTimestamp, now)
-            ? formatClockTime(lastScanTimestamp, locale)
-            : new Date(lastScanTimestamp).toLocaleDateString(locale, { month: "short", day: "numeric" }),
-        })
-      : "";
+  const runningCollectionGuids = new Set(activeLocks.map(([collectionGuid]) => collectionGuid));
+  const runs = scanActivity.filter((activity) => runningCollectionGuids.has(activity.collectionGuid));
+  const runCardCount = runs.reduce((sum, run) => sum + run.sessionScanCount, 0);
+  const scansPerMinute = runs.reduce((sum, run) => sum + run.scansPerMinute, 0);
+  const rate = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(scansPerMinute);
+  const days = overview.scansByDay.slice(-WIDGET_SCAN_BAR_DAYS);
+  const hasScansThisWeek = days.some((day) => day.count > 0);
+  const lastScanTimestamp = overview.recentCards[0] ? Date.parse(overview.recentCards[0].scannedAt) : null;
+  const lastScanTime =
+    lastScanTimestamp === null
+      ? ""
+      : isSameLocalDay(lastScanTimestamp, now)
+        ? formatClockTime(lastScanTimestamp, locale)
+        : new Date(lastScanTimestamp).toLocaleDateString(locale, { month: "short", day: "numeric" });
 
-  const base: ScannerActivityWidgetProps = {
+  const idle: ScannerActivityWidgetProps = {
+    ...EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
     status: "ready",
-    url: SCANNER_ACTIVITY_WIDGET_URL,
-    title,
-    message: "",
-    activityState: "idle",
-    headline: t("widgets.scanner.idle"),
-    activeScanners: [],
-    activeScannerProgress: [],
-    alert,
-    moreScannersAfterFirst: "",
-    moreScannersAfterList: "",
-    scansToday: t("widgets.scansToday", { count: overview.scansToday }),
-    lastScan,
-    updated: t("widgets.scanner.updated", { time: formatClockTime(now, locale) }),
+    logo,
+    title: t("widgets.scanner.title"),
+    figure: new Intl.NumberFormat(locale).format(overview.scansToday),
+    figureCaption: t("widgets.scanner.todayCaption"),
+    detail: lastScanTime ? t("widgets.scanner.lastScan", { time: lastScanTime }) : "",
+    weekLabel: t("widgets.scanner.week", {
+      count: overview.scansThisWeek,
+      formattedCount: formatCompactNumber(overview.scansThisWeek, locale),
+    }),
+    bars: hasScansThisWeek
+      ? days.map((day, index) => ({ value: day.count, isLatest: index === days.length - 1 }))
+      : [],
+    alert: latestDeviceAlert
+      ? t("widgets.scanner.alert", {
+          title: latestDeviceAlert.title,
+          time: formatClockTime(Date.parse(latestDeviceAlert.createdAt), locale),
+        })
+      : "",
+    recentCardsLabel: t("widgets.scanner.justScanned"),
+    recentCards,
   };
 
-  if (activeScanners.length === 0) return [{ date: new Date(now), props: base }];
+  if (activeLocks.length === 0) return [{ date: new Date(now), props: idle }];
 
-  const scanningUntil = now + SCAN_LOCK_TTL_MS;
-  const scannersBeyondList = activeScanners.length - SCANNER_ACTIVITY_WIDGET_MAX_LISTED_SCANNERS;
+  const [firstCollectionGuid, firstLock] = activeLocks[0];
   return [
     {
       date: new Date(now),
       props: {
-        ...base,
+        ...idle,
+        url: MACHINES_WIDGET_URL,
         activityState: "scanning",
-        headline: t("widgets.scanner.scanning", { count: activeScanners.length }),
-        activeScanners: activeScanners.slice(0, SCANNER_ACTIVITY_WIDGET_MAX_LISTED_SCANNERS),
-        activeScannerProgress: activeScannerProgress.slice(0, SCANNER_ACTIVITY_WIDGET_MAX_LISTED_SCANNERS),
-        moreScannersAfterFirst:
-          activeScanners.length > 1 ? t("widgets.scanner.more", { count: activeScanners.length - 1 }) : "",
-        moreScannersAfterList: scannersBeyondList > 0 ? t("widgets.scanner.more", { count: scannersBeyondList }) : "",
+        ...(runs.length > 0
+          ? {
+              figure: new Intl.NumberFormat(locale).format(runCardCount),
+              figureCaption: t("widgets.scanner.runCaption", { rate }),
+            }
+          : {}),
+        headline: t("widgets.scanner.scanning", { count: activeLocks.length }),
+        detail:
+          activeLocks.length === 1
+            ? `${firstLock.displayName} · ${collectionNames.get(firstCollectionGuid) ?? t("widgets.scanner.unknownCollection")}`
+            : activeLocks.map(([, lock]) => lock.displayName).join(", "),
       },
     },
     {
-      date: new Date(scanningUntil),
-      props: {
-        ...base,
-        activityState: "unknown",
-        headline: t("widgets.scanner.unknown"),
-        message: t("widgets.scanner.openToRefresh"),
-      },
+      date: new Date(now + SCAN_LOCK_TTL_MS),
+      props: { ...idle, activityState: "unknown", detail: t("widgets.scanner.openToRefresh") },
     },
   ];
 }

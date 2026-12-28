@@ -31,7 +31,8 @@ export function LibrarySummary({
       </ListGroup>
     );
   }
-  const changeText = change ? `${change.change} (${change.percent}) ${changeCaption}`.trim() : null;
+  const shownChange = change && change.direction !== "flat" ? change : null;
+  const changeText = shownChange ? `${shownChange.change} (${shownChange.percent}) ${changeCaption}`.trim() : null;
   const details = [
     cardCount != null ? t("collection.cardsCount", { count: cardCount }) : null,
     scansToday ? t("library.summary.scannedToday", { count: scansToday }) : null,
@@ -43,21 +44,21 @@ export function LibrarySummary({
       <View
         accessible
         accessibilityLabel={[totalValue, changeText, details].filter(Boolean).join(", ")}
-        style={{ gap: 2, paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm, minHeight: LIST_ROW_MIN_HEIGHT }}
+        style={{ gap: 2, justifyContent: "center", paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm, minHeight: LIST_ROW_MIN_HEIGHT }}
       >
-        <View style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACING.sm }}>
+        <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", columnGap: SPACING.md }}>
           {totalValue ? (
             <AppText size="lg" weight="semibold" numberOfLines={1}>
               {totalValue}
             </AppText>
           ) : null}
-          {change ? <ValueChangeLine change={change} caption={changeCaption} /> : null}
+          {details ? (
+            <AppText size="xs" tone="secondary" numberOfLines={1}>
+              {details}
+            </AppText>
+          ) : null}
         </View>
-        {details ? (
-          <AppText size="xs" tone="secondary" numberOfLines={1}>
-            {details}
-          </AppText>
-        ) : null}
+        {shownChange ? <ValueChangeLine change={shownChange} caption={changeCaption} /> : null}
       </View>
       {reviewCount > 0 ? (
         <ListRow

@@ -141,8 +141,8 @@ export function RepricePreview({ scope, header, onDone }: RepricePreviewProps) {
       {preview.isLoading ? (
         <View style={{ gap: SPACING.md }}>
           <StatGroup>
-            <StatTileSkeleton hasIcon={false} hasHint={false} />
-            <StatTileSkeleton hasIcon={false} hasHint={false} />
+            <StatTileSkeleton hasHint={false} />
+            <StatTileSkeleton hasHint={false} />
           </StatGroup>
           <ListSkeleton />
         </View>
@@ -158,8 +158,6 @@ export function RepricePreview({ scope, header, onDone }: RepricePreviewProps) {
           <StatGroup>
             <StatTile label={t("business.reprice.cardCount")} value={String(summary.cardCount)} />
             <StatTile label={t("business.reprice.changedCount")} value={String(summary.changedCount)} />
-          </StatGroup>
-          <StatGroup>
             <StatTile label={t("business.reprice.unmatchedCount")} value={String(summary.unmatchedCount)} />
             <StatTile
               label={t("business.reprice.listedValue")}

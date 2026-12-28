@@ -35,7 +35,8 @@ export function LibrarySummary() {
   const overviewData = overview.data;
   if (!overviewData) return null;
   const summaryData = summary.data;
-  const change = summaryData ? valueChangeOf(summaryData.all, format, locale) : null;
+  const valueChange = summaryData ? valueChangeOf(summaryData.all, format, locale) : null;
+  const change = valueChange?.direction === "flat" ? null : valueChange;
   const previousDay = summaryData?.all.previousDay;
   const changeCaption = !previousDay
     ? ""
@@ -60,13 +61,13 @@ export function LibrarySummary() {
   return (
     <div className={MOBILE_LIST_CLASS}>
       <div className="flex min-h-12 flex-col justify-center gap-0.5 py-2">
-        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <span className="text-lg font-semibold tabular-nums">
             {overviewData.isValuePending ? t("hero.valueCalculating") : format(overviewData.totalValue)}
           </span>
-          {change && <ValueChangeText change={change} caption={changeCaption} />}
+          <span className="text-xs text-foreground/70 tabular-nums">{details}</span>
         </p>
-        <p className="truncate text-xs text-foreground/70 tabular-nums">{details}</p>
+        {change && <ValueChangeText change={change} caption={changeCaption} />}
       </div>
       {reviewCount > 0 && firstReviewCard && (
         <Link to={collectionReviewPath(firstReviewCard.collectionGuid, true)} className={MOBILE_LIST_ROW_CLASS}>

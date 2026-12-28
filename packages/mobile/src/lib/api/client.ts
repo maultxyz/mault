@@ -10,6 +10,7 @@ import {
   getSessionToken,
   isRejectedSessionUnrecoverable,
   refreshAccessTokenRejectedByApi,
+  refreshProfileAfterForbidden,
   signOutBecause,
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
@@ -38,7 +39,7 @@ export async function getAuthHeaders(orgId?: string | null): Promise<Record<stri
 
 export function handleForbidden(res: Response): void {
   if (res.status !== 403) return;
-  void signOutBecause("access-revoked");
+  refreshProfileAfterForbidden();
   throw new ApiStatusError(403);
 }
 

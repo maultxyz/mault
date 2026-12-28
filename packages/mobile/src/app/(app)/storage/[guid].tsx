@@ -28,7 +28,6 @@ import { ListGroupItem } from "@/components/ui/list-group-item";
 import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
-import { TabStrip } from "@/components/ui/tab-strip";
 import { Screen } from "@/components/ui/screen";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
@@ -50,6 +49,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { useCardSelection } from "@/features/cards/api/use-card-selection";
 import { CardBulkActionsSheet } from "@/features/cards/components/card-bulk-actions-sheet";
 import { CardSelectionBar } from "@/features/cards/components/card-selection-bar";
+import { CardListFigures } from "@/features/collections/components/card-list-figures";
 import { CardQuickFilters } from "@/features/collections/components/card-quick-filters";
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
@@ -57,6 +57,7 @@ import { CardViewOptionsSheet } from "@/features/collections/components/card-vie
 import { cardSortOptions, cardThenSortOptions } from "@/features/collections/lib/card-query";
 import { toStatsBreakdown } from "@/features/stats/lib/stats-breakdown";
 import { StorageLocationVerify } from "@/features/storage/components/storage-location-verify";
+import { storageLocationFillLabel } from "@/features/storage/lib/storage-location-fill";
 import { StorageLocationPlanUses } from "@/features/storage/components/storage-location-plan-uses";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { shareCsv } from "@/features/cards/lib/share-csv";
@@ -79,8 +80,7 @@ import { BUSINESS_QUERY_KEY } from "@/lib/constants/business";
 import type { CardExportRun, CardSelectionReference } from "@/lib/interfaces/cards";
 import type { CardViewMode } from "@/lib/interfaces/collections";
 import { readKv, writeKv } from "@/lib/storage/kv";
-import { STORAGE_LOCATION_DEFAULT_CARDS_QUERY, STORAGE_LOCATION_TABS } from "@/lib/constants/storage";
-import type { StorageLocationTab } from "@/lib/interfaces/storage";
+import { STORAGE_LOCATION_DEFAULT_CARDS_QUERY } from "@/lib/constants/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { readReviewLayout } from "@/lib/review-layout";
 import { cardTileArtSources } from "@/lib/card-art";
@@ -89,7 +89,6 @@ import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listing
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
-import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -98,7 +97,7 @@ export default function StorageLocationScreen() {
   const pricing = usePricing();
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [tab, setTab] = useState<StorageLocationTab>("cards");
+  const [isVerifying, setIsVerifying] = useState(false);
   const orgId = useActiveOrgId();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const showsPriceChangeSinceScan = billing?.featureFlags?.gridPriceChange === true;
@@ -234,6 +233,7 @@ export default function StorageLocationScreen() {
   const hasCards = !!location && location.cardCount > 0;
   const menuOptions = [
     ...(hasCards && !isStorageLocked ? [{ value: "review", label: t("storage.review.start") }] : []),
+    ...(hasCards && !isVerifying ? [{ value: "verify", label: t("storage.verify.scan.title") }] : []),
     ...(hasCards ? [{ value: "export", label: t("export.button") }] : []),
     ...(isStorageLocked ? [] : locationActions.options),
   ];
@@ -242,6 +242,11 @@ export default function StorageLocationScreen() {
     setMenuOpen(false);
     if (action === "review") {
       void startReview();
+      return;
+    }
+    if (action === "verify") {
+      selection.stopSelecting();
+      setIsVerifying(true);
       return;
     }
     if (action === "export") {
@@ -271,21 +276,16 @@ export default function StorageLocationScreen() {
       header={
         <PageHeader
           title={location?.name ?? t("storage.title")}
-          titleAccessory={location?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("storage.private")} /> : undefined}
-          subtitle={
-            location
-              ? [
-                  t("storage.summary", { count: location.cardCount, value: pricing.formatCompact(location.totalValue) }),
-                  ...(location.capacity != null
-                    ? [t("storage.slotsUsed", { used: location.usedSlots ?? 0, capacity: location.capacity })]
-                    : []),
-                ].join(" · ")
-              : null
-          }
           onBack={() => router.back()}
           actions={
             <>
-              {hasCards && tab === "cards" ? (
+              {isVerifying ? (
+                <IconButton
+                  icon="close"
+                  accessibilityLabel={t("storage.verify.done")}
+                  onPress={() => setIsVerifying(false)}
+                />
+              ) : hasCards ? (
                 <IconButton
                   icon={selection.isSelecting ? "close" : "checkAll"}
                   accessibilityLabel={selection.isSelecting ? t("cardBulk.doneSelecting") : t("cardBulk.select")}
@@ -297,17 +297,10 @@ export default function StorageLocationScreen() {
               )}
             </>
           }
-          tabs={
-            <TabStrip<StorageLocationTab>
-              value={tab}
-              onChange={setTab}
-              items={STORAGE_LOCATION_TABS.map((value) => ({ value, label: t(`storage.verify.tabs.${value}`) }))}
-            />
-          }
         />
       }
     >
-      {tab === "verify" && location ? (
+      {isVerifying && location ? (
         <StorageLocationVerify key={location.guid} location={location} />
       ) : (
         <>
@@ -320,13 +313,6 @@ export default function StorageLocationScreen() {
               searchAccessibilityLabel={t("storage.searchCardsPlaceholder")}
               activeSortAndFilterCount={activeSortAndFilterCount}
               onOpenViewOptions={() => setViewOptionsOpen(true)}
-            />
-            <CardQuickFilters
-              filters={filters}
-              onChange={setFilters}
-              activeFilterCount={countActiveCardFilters(filters)}
-              onClear={() => setFilters(EMPTY_CARD_FILTERS)}
-              breakdown={breakdown}
             />
             {selection.isSelecting ? (
               <CardSelectionBar
@@ -342,11 +328,11 @@ export default function StorageLocationScreen() {
         ) : null}
         <FlatList
           key={viewMode}
-          style={{ marginHorizontal: -SPACING.sm }}
+          style={{ marginHorizontal: -SCREEN_GUTTER }}
           data={items}
           keyExtractor={(entry) => entry.scanId}
           numColumns={isGrid ? CARD_GRID_COLUMNS : 1}
-          columnWrapperStyle={isGrid ? { gap: CARD_GRID_GAP_X, paddingHorizontal: SPACING.sm } : undefined}
+          columnWrapperStyle={isGrid ? { gap: CARD_GRID_GAP_X, paddingHorizontal: SCREEN_GUTTER } : undefined}
           contentContainerStyle={{ paddingBottom: SPACING.xxl, gap: isGrid ? CARD_GRID_GAP_Y : undefined }}
           onEndReachedThreshold={LIST_END_THRESHOLD}
           windowSize={CARD_GRID_LIST_WINDOW_SIZE}
@@ -359,7 +345,27 @@ export default function StorageLocationScreen() {
             />
           }
           ListHeaderComponent={
-            <View style={{ gap: SPACING.lg, paddingHorizontal: SPACING.sm, paddingBottom: SPACING.lg }}>
+            <View style={{ gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingBottom: isGrid ? SPACING.xs : SPACING.md }}>
+              {hasCards ? (
+                <>
+                  <CardQuickFilters
+                    filters={filters}
+                    onChange={setFilters}
+                    activeFilterCount={countActiveCardFilters(filters)}
+                    onClear={() => setFilters(EMPTY_CARD_FILTERS)}
+                    breakdown={breakdown}
+                  />
+                  <CardListFigures
+                    figures={
+                      isQueryActive
+                        ? [t("collection.cardsCount", { count: totalMatchingCards })]
+                        : [storageLocationFillLabel(location, t), pricing.format(location.totalValue)]
+                    }
+                    privateLabel={location.isPrivate ? t("storage.private") : null}
+                    trailing={isStorageLocked ? null : <StorageLocationPlanUses locationGuid={location.guid} />}
+                  />
+                </>
+              ) : null}
               <BulkJobSections subjectGuid={guid} />
               {remove.isError ? (
                 <Callout
@@ -393,12 +399,11 @@ export default function StorageLocationScreen() {
                 />
               ) : null}
               {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
-              {location && !isStorageLocked ? <StorageLocationPlanUses locationGuid={location.guid} /> : null}
             </View>
           }
           ListEmptyComponent={
             cards.isPending ? (
-              <View style={{ paddingHorizontal: SPACING.sm }}>
+              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
                 {isGrid ? <CollectionGridSkeleton tileWidth={tileWidth} /> : <ListSkeleton rows={5} leading="thumbnail" hasSubtitle />}
               </View>
             ) : (
@@ -490,7 +495,7 @@ export default function StorageLocationScreen() {
             }
             const sellPrice = sellPriceOf(entry.scanId);
             return (
-              <View style={{ paddingHorizontal: SPACING.sm }}>
+              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
                 <ListGroupItem index={index} count={items.length}>
                   <CardRow
                     name={entry.card.name}

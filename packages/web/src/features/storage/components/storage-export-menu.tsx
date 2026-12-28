@@ -24,7 +24,7 @@ import { storageLocationExportSummaryQueryOptions } from "@/features/storage/api
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
 import type { StorageExportMenuProps } from "@/lib/interfaces/storage";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { MOBILE_PILL_BUTTON_SM_CLASS } from "@/lib/constants/nav";
+import { MOBILE_CIRCLE_BUTTON_CLASS } from "@/lib/constants/nav";
 import { IconChevronDown, IconDownload, IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
@@ -75,8 +75,9 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
           render={
             <Button
               disabled={exporting}
-              variant={isMobile ? "secondary" : "outline"}
-              className={isMobile ? MOBILE_PILL_BUTTON_SM_CLASS : undefined}
+              variant={isMobile ? "ghost" : "outline"}
+              className={isMobile ? MOBILE_CIRCLE_BUTTON_CLASS : undefined}
+              aria-label={isMobile ? (exporting ? t("export.exporting") : t("export.button")) : undefined}
             />
           }
         >
@@ -85,8 +86,12 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
           ) : (
             <IconDownload />
           )}
-          {exporting ? t("export.exporting") : t("export.button")}
-          <IconChevronDown />
+          {!isMobile && (
+            <>
+              {exporting ? t("export.exporting") : t("export.button")}
+              <IconChevronDown />
+            </>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuCheckboxItem

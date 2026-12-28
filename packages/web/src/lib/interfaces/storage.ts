@@ -1,3 +1,4 @@
+import type { ScanOutcome } from "@/lib/interfaces/scanner";
 import type { ReactNode } from "react";
 import type { RuleFieldScope } from "@/lib/interfaces/bins";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
@@ -186,6 +187,8 @@ export interface StorageLocationActionHandlers {
 
 export interface StorageLocationActionsMenuProps extends StorageLocationActionHandlers {
   location: StorageLocation;
+  onReview?: () => void;
+  onVerify?: () => void;
   disabled?: boolean;
   className?: string;
 }
@@ -482,6 +485,23 @@ export interface ScanCards {
   ) => Promise<void>;
 }
 
+export interface IdentifyVideoCardInput {
+  collectionGuid: string | null;
+  onIdentified: (outcome: ScanOutcome, isCurrent: () => boolean) => void | Promise<void>;
+  onFailed: () => void;
+}
+
+export type IdentifyVideoCard = Pick<ScanCards, "isScanning" | "scanVideoFrame">;
+
+export interface CardScanCameraProps {
+  canScan: boolean;
+  isScanning: boolean;
+  scanLabel: string;
+  cameraFailedMessage: string;
+  videoClassName: string;
+  onScan: (video: HTMLVideoElement, canvas: HTMLCanvasElement) => void;
+}
+
 export interface ScanCardsPanelProps {
   source: ScanCardsSource;
   mode: ScanCardsMode;
@@ -534,6 +554,11 @@ export interface StorageLocationVerifyProps {
 }
 
 export type StorageLocationView = "cards" | "verify";
+
+export interface StorageLocationViewState {
+  view: StorageLocationView;
+  changeView: (view: StorageLocationView) => void;
+}
 
 export interface StorageLocationDialogsState {
   createOpen: boolean;

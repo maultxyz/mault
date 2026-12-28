@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { StorageLocationActionsMenuProps } from "@/lib/interfaces/storage";
 import { storageLabelsPath } from "@/lib/constants/storage";
-import { IconDots, IconEdit, IconPrinter, IconShare, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconEdit, IconListCheck, IconPrinter, IconScan, IconShare, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -16,6 +16,8 @@ export function StorageLocationActionsMenu({
   location,
   disabled = false,
   className,
+  onReview,
+  onVerify,
   onShare,
   onRename,
   onDelete,
@@ -38,6 +40,19 @@ export function StorageLocationActionsMenu({
         }
       />
       <DropdownMenuContent align="end">
+        {onReview && (
+          <DropdownMenuItem onClick={onReview}>
+            <IconListCheck />
+            {t("review.start")}
+          </DropdownMenuItem>
+        )}
+        {onVerify && (
+          <DropdownMenuItem onClick={onVerify}>
+            <IconScan />
+            {t("verify.start")}
+          </DropdownMenuItem>
+        )}
+        {(onReview || onVerify) && <DropdownMenuSeparator />}
         <DropdownMenuItem onClick={() => onShare(location)}>
           <IconShare />
           {t("shareLink.trigger")}

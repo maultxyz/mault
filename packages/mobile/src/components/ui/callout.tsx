@@ -37,7 +37,7 @@ export function Callout({ tone = "info", title, description: givenDescription, e
         alignItems: "flex-start",
         gap: SPACING.sm,
         paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.sm,
+        paddingVertical: SPACING.sm + 2,
         borderRadius: RADIUS.lg,
         borderCurve: "continuous",
         backgroundColor: bg,
@@ -55,8 +55,9 @@ export function Callout({ tone = "info", title, description: givenDescription, e
             {description}
           </AppText>
         ) : null}
+        {action && description ? <View style={{ alignItems: "flex-start", paddingTop: SPACING.xs + 2 }}>{action}</View> : null}
       </View>
-      {action ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
+      {action && !description ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
     </Animated.View>
   );
 }

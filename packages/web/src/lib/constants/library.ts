@@ -1,5 +1,4 @@
 export const COLLECTION_HEADER_VALUE_SPARKLINE = { width: 96, height: 28, verticalPadding: 3, strokeWidth: 1.5 } as const;
-export const LIBRARY_CHANGE_SPARKLINE = { width: 56, height: 22, strokeWidth: 1.5, baselineDash: "1 3" } as const;
 export const LIBRARY_COLLECTION_SKELETON_ROWS = 4;
 export const LIBRARY_COLLECTION_SORTS = ["recent", "name", "value", "cards"] as const;
 export const LIBRARY_COLLECTION_SORT_STORAGE_KEY = "mault:library-collection-sort";

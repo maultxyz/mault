@@ -1,8 +1,4 @@
-import {
-  MOBILE_HERO_LABEL_CLASS,
-  MOBILE_HERO_VALUE_CLASS,
-  MOBILE_NAV_SCROLL_PADDING_CLASS,
-} from "@/lib/constants/nav";
+import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MobileCardDetailDrawer } from "@/features/scanner/components/mobile-card-detail-drawer";
@@ -14,17 +10,12 @@ import {
 } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { MobileMonitorCards } from "@/features/scanner/components/mobile-monitor-cards";
-import { CollectionLanguages } from "@/features/collections/components/collection-languages";
-import { MostValuableCardButton } from "@/features/collections/components/most-valuable-card-button";
-import { usePriceSource } from "@/hooks/use-price-source";
-import { useScrollCollapse } from "@/hooks/use-scroll-collapse";
 import type { MobileSessionMonitorProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatCompactNumber, toReviewGridCard } from "@magic-vault/shared";
-import { CompactCount, CompactPrice } from "@/components/compact-value";
+import { toReviewGridCard } from "@magic-vault/shared";
 import { useReviewLayout } from "@/features/cards/api/use-card-view-preferences";
 import { ReviewGrid } from "@/features/cards/components/review-grid";
 import {
@@ -51,8 +42,7 @@ export function MobileSessionMonitor({
   canEditCards,
   backHref,
 }: MobileSessionMonitorProps) {
-  const { t, i18n } = useTranslation("scanner");
-  const { formatCompact } = usePriceSource();
+  const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
   const queryClient = useQueryClient();
   const [unmatchedOpen, setUnmatchedOpen] = useState(false);
@@ -64,14 +54,12 @@ export function MobileSessionMonitor({
   const reviewingGrid = reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const reviewing = reviewParam !== null && !reviewingGrid;
   const [reviewLayout, setReviewLayout] = useReviewLayout();
-  const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
-  const heroCollapsed = useScrollCollapse(scrollRoot);
   const { collection, status, unmatchedCount, errors } = session;
   const { collections } = useCollections();
-  const collectionWithCurrentLanguages =
+  const currentCollection =
     collections.find((candidate) => candidate.guid === collectionGuid) ?? collection;
-  const { stats, cardCount, openScanId, setOpenScanId } = cards;
-  const hasPricing = !!stats?.hasPricing;
+  const { openScanId, setOpenScanId } = cards;
+  const isDisconnected = status === "error" || status === "closed";
 
   const showCardAndReview = useCallback(
     (scanId: string | null, review: string | null) => {
@@ -155,29 +143,9 @@ export function MobileSessionMonitor({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <MobilePageHeader
         title={collection ? collection.name : <Skeleton className="h-6 w-40 rounded-sm" />}
-        subtitle={[
-          t(`mobileMonitor.status.${status}`),
-          collection?.game?.name,
-          heroCollapsed &&
-            (hasPricing && stats
-              ? formatCompact(stats.totalValue)
-              : `${formatCompactNumber(cardCount, i18n.language)} ${t("mobileMonitor.cards")}`),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-        subtitleLeading={
-          <span
-            className={cn(
-              "size-2 shrink-0 rounded-full",
-              status === "connected" &&
-                "bg-success animate-pulse motion-reduce:animate-none",
-              status === "connecting" && "bg-warning",
-              (status === "error" || status === "closed") && "bg-destructive",
-            )}
-          />
-        }
+        subtitle={isDisconnected ? t(`mobileMonitor.status.${status}`) : undefined}
+        subtitleLeading={<span className="size-2 shrink-0 rounded-full bg-destructive" />}
         backTo={backHref}
-        collapsed={heroCollapsed || reviewingGrid}
         actions={
           (header || toolbarLeading) && (
             <>
@@ -186,42 +154,7 @@ export function MobileSessionMonitor({
             </>
           )
         }
-      >
-        <div className="flex flex-col gap-0.5">
-          <p className={MOBILE_HERO_LABEL_CLASS}>
-            {hasPricing
-              ? t("sessionStatsPanel.value")
-              : t("mobileMonitor.cards")}
-          </p>
-          <p className={MOBILE_HERO_VALUE_CLASS}>
-            {stats?.hasPricing ? (
-              <CompactPrice value={stats.totalValue} />
-            ) : (
-              <CompactCount value={cardCount} />
-            )}
-          </p>
-          <p className="text-sm text-foreground/70 tabular-nums">
-            {[
-              hasPricing &&
-                `${formatCompactNumber(cardCount, i18n.language)} ${t("mobileMonitor.cards")}`,
-              stats &&
-                `${formatCompactNumber(stats.uniqueCount, i18n.language)} ${t("unique")}`,
-            ]
-              .filter(Boolean)
-              .join(" · ") || " "}
-          </p>
-          {collectionWithCurrentLanguages && (
-            <CollectionLanguages collection={collectionWithCurrentLanguages} className="text-sm" />
-          )}
-          {hasPricing && stats?.mostValuable && (
-            <MostValuableCardButton
-              name={stats.mostValuable.name}
-              price={stats.mostValuable.price}
-              onSearch={cards.setSearchQuery}
-            />
-          )}
-        </div>
-      </MobilePageHeader>
+      />
 
       {reviewingGrid && canEditCards ? (
         <div
@@ -256,7 +189,6 @@ export function MobileSessionMonitor({
         </div>
       ) : (
         <div
-          ref={setScrollRoot}
           data-scroll-root
           className={cn(
             "min-h-0 flex-1 overflow-y-auto",
@@ -269,6 +201,8 @@ export function MobileSessionMonitor({
             </div>
           )}
           <MobileMonitorCards
+            collectionGuid={collectionGuid}
+            isPrivate={currentCollection?.isPrivate}
             cards={cards}
             status={status}
             binCount={binCount}

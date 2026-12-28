@@ -1,4 +1,4 @@
-import { hasAlternativeMatches, priceChangeSinceScan, cardTileImageUrl, needsTokenBackChoice, unresolvedFinishOptions } from "@magic-vault/shared";
+import { hasAlternativeMatches, MISSING_PRICE_TEXT, priceChangeSinceScan, cardTileImageUrl, needsTokenBackChoice, unresolvedFinishOptions } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { useLongPress } from "@/hooks/use-long-press";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 export const MobileCardTile = memo(function MobileCardTile({
   entry,
+  hasPricing = true,
   onOpen,
   onLongPress,
 }: MobileCardTileProps) {
@@ -119,7 +120,9 @@ export const MobileCardTile = memo(function MobileCardTile({
           )}
           {price != null
             ? format(price)
-            : `${entry.card.set.toUpperCase()} #${entry.card.collectorNumber}`}
+            : hasPricing
+              ? MISSING_PRICE_TEXT
+              : `${entry.card.set.toUpperCase()} #${entry.card.collectorNumber}`}
         </p>
       </div>
     </button>

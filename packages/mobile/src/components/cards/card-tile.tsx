@@ -1,12 +1,13 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { CardArt } from "@/components/cards/card-art";
 import { FoilGradient } from "@/components/cards/foil-gradient";
 import { FoilPill } from "@/components/cards/foil-pill";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO, NO_EXTRA_CAPTIONS, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
 import { FOIL_FRAME_WIDTH } from "@/lib/constants/ui";
@@ -57,7 +58,7 @@ export const CardTile = memo(function CardTile({
     .filter(Boolean)
     .join(", ");
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected, disabled }}
@@ -69,7 +70,7 @@ export const CardTile = memo(function CardTile({
       onPress={onPress}
       onPressIn={onPressIn}
       onLongPress={onLongPress}
-      style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+      style={{ flex: 1, minWidth: 0, gap: 6 }}
     >
       <View
         style={{
@@ -143,7 +144,7 @@ export const CardTile = memo(function CardTile({
               right: overlayInset,
               paddingHorizontal: SPACING.xs,
               borderRadius: CARD_ART_BADGE_RADIUS,
-              backgroundColor: colors.background,
+              backgroundColor: colors.card,
               opacity: 0.92,
             }}
           >
@@ -174,6 +175,6 @@ export const CardTile = memo(function CardTile({
           </AppText>
         ))}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 });

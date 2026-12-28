@@ -14,15 +14,14 @@ import { CreateCollectionDialog } from "@/features/collections/components/create
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
 import { useCollectionBulkActions } from "@/features/collections/api/use-collection-bulk-actions";
 import { useCollections } from "@/features/collections/api/use-collections";
-import { CollectionLanguages } from "@/features/collections/components/collection-languages";
 import { CollectionSelectionIsland } from "@/features/collections/components/collection-selection-island";
 import { EmptyCollectionDialog } from "@/features/collections/components/empty-collection-dialog";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useCollectionLocks } from "@/lib/app-stream";
 import { useCollectionChanges } from "@/features/library/api/use-collection-changes";
-import { CollectionChangeTrend } from "@/features/library/components/collection-change-trend";
 import { LibraryPreviewFan } from "@/features/library/components/library-preview-fan";
 import { LibrarySummary } from "@/features/library/components/library-summary";
+import { ValueChangeText } from "@/features/library/components/value-change-text";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import type { LibraryCollectionSort } from "@/lib/interfaces/library";
 import type { CollectionBulkAction } from "@/lib/interfaces/collections";
@@ -33,7 +32,6 @@ import {
   LIBRARY_COLLECTION_SORTS,
 } from "@/lib/constants/library";
 import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS, MOBILE_PILL_BUTTON_SM_CLASS } from "@/lib/constants/nav";
-import { relativeTimeLabel } from "@/lib/relative-time-label";
 import { cn } from "@/lib/utils";
 import type { Collection } from "@magic-vault/shared";
 import { IconAlbum, IconCheck, IconPlus, IconScan } from "@tabler/icons-react";
@@ -48,7 +46,7 @@ function parseCollectionSort(stored: string | null): LibraryCollectionSort {
 }
 
 export function LibraryCollectionList() {
-  const { t, i18n } = useTranslation("home");
+  const { t } = useTranslation("home");
   const { t: tCollections } = useTranslation("collections");
   const { t: tScanner } = useTranslation("scanner");
   const { activeOrg } = useOrg();
@@ -90,7 +88,6 @@ export function LibraryCollectionList() {
   const filtered = query ? sorted.filter((c) => c.name.toLowerCase().includes(query)) : sorted;
   const liveSelectedGuids = sorted.filter((c) => selectedGuids.has(c.guid)).map((c) => c.guid);
   const allVisibleSelected = filtered.length > 0 && filtered.every((c) => selectedGuids.has(c.guid));
-  const now = Date.now();
 
   const stopSelecting = () => {
     setIsSelecting(false);
@@ -223,6 +220,14 @@ export function LibraryCollectionList() {
             const isActive = collection.guid === activeCollection?.guid;
             const value = overview?.collectionValues[collection.guid];
             const change = changeOf(collection.guid);
+            const hasValueChanged = change.change !== null && change.change.direction !== "flat";
+            const status = lock
+              ? isOwn
+                ? t("live.yourSession")
+                : t("live.scanning")
+              : isActive
+                ? tCollections("page.activeBadge")
+                : null;
             const isChecked = selectedGuids.has(collection.guid);
             const content = (
               <>
@@ -238,42 +243,41 @@ export function LibraryCollectionList() {
                   </span>
                 )}
                 <span className="flex w-10 shrink-0 justify-center">{rowLeading(collection)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex min-w-0 items-center gap-1">
-                    <span className="truncate">{collection.name}</span>
-                    <PrivateLockIcon isPrivate={collection.isPrivate} />
-                  </span>
-                  <span className="block truncate text-xs font-normal text-foreground/70">
-                    {[
-                      lock ? (isOwn ? t("live.yourSession") : t("live.scanning")) : isActive ? tCollections("page.activeBadge") : null,
-                      collection.game?.name,
-                      tScanner("cardCount", { count: collection.cardCount }),
-                      change.addedToday > 0 ? t("library.addedToday", { count: change.addedToday }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                  <CollectionLanguages collection={collection} />
-                  {!lock && (
-                    <span className="block truncate text-xs font-normal text-foreground/70">
-                      {t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center gap-3">
+                    <span className="flex min-w-0 flex-1 items-center gap-1">
+                      <span className="truncate">{collection.name}</span>
+                      <PrivateLockIcon isPrivate={collection.isPrivate} />
                     </span>
-                  )}
-                </span>
-                <span className="flex shrink-0 flex-col items-end gap-1">
-                  {value != null && (
-                    <span className="font-semibold tabular-nums">
-                      <CompactPrice value={value} />
+                    {value != null && (
+                      <span className="shrink-0 font-semibold tabular-nums">
+                        <CompactPrice value={value} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex items-center gap-3 text-xs font-normal text-foreground/70">
+                    <span className="min-w-0 flex-1 truncate">
+                      {status && (
+                        <>
+                          <span className={cn("font-medium", lock ? "text-warning-foreground" : "text-primary")}>
+                            {status}
+                          </span>
+                          {" · "}
+                        </>
+                      )}
+                      {[tScanner("cardCount", { count: collection.cardCount }), collection.game?.name]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
-                  )}
-                  <CollectionChangeTrend
-                    values={change.values}
-                    baseline={change.baseline}
-                    change={change.change}
-                    noChangeLabel={t("library.noChange")}
-                    label={change.label}
-                    isLoading={change.isLoading}
-                  />
+                    {hasValueChanged && change.change && (
+                      <span className="shrink-0">
+                        <span aria-hidden="true">
+                          <ValueChangeText change={change.change} />
+                        </span>
+                        <span className="sr-only">{change.label}</span>
+                      </span>
+                    )}
+                  </span>
                 </span>
               </>
             );

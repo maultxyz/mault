@@ -104,6 +104,8 @@ export const STAT_TILE_GRID_CLASS =
 export const STAT_TILE_CLASS =
   "flex min-w-0 flex-col items-start p-3 text-left shadow-[1px_1px_0_var(--border)] md:px-2.5 md:py-2";
 
+export const STAT_TILE_COMPACT_PHONE_GRID_CLASS = "max-md:grid-cols-3 max-md:*:px-2.5";
+
 export const STAT_TILE_LINK_CLASS =
   "cursor-pointer transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 

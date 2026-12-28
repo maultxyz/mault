@@ -21,7 +21,7 @@ export function PageHeader({ title, titleAccessory, subtitle, subtitleAccessory,
         gap: SPACING.sm + 2,
         paddingHorizontal: SCREEN_GUTTER,
         paddingTop: isPresentedAsSheet && Platform.OS === "ios" ? IOS_SHEET_TOP_PADDING : SPACING.sm + 2,
-        paddingBottom: tabs ? 0 : SPACING.sm + 2,
+        paddingBottom: SPACING.sm + 2,
       }}
     >
       {nativeHeader}
@@ -35,7 +35,7 @@ export function PageHeader({ title, titleAccessory, subtitle, subtitleAccessory,
               <View style={{ flex: 1 }} />
             ) : (
               <AppText
-                size="lg"
+                size={isPresentedAsSheet ? "lg" : "2xl"}
                 heading
                 weight="semibold"
                 numberOfLines={2}
@@ -57,7 +57,12 @@ export function PageHeader({ title, titleAccessory, subtitle, subtitleAccessory,
               }}
             >
               {subtitleAccessory}
-              <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+              <AppText
+                size="xs"
+                tone="secondary"
+                numberOfLines={isPresentedAsSheet ? 2 : 1}
+                style={{ flexShrink: 1, textAlign: isPresentedAsSheet ? "center" : "auto" }}
+              >
                 {subtitle}
               </AppText>
             </View>

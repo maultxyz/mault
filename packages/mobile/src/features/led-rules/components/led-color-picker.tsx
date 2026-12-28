@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { useTheme } from "@/hooks/use-theme";
 import { LED_RULE_COLOR_SWATCH_SIZE } from "@/lib/constants/led-rules";
-import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
+import { CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { LedColorPickerProps } from "@/lib/interfaces/led-rules";
 
@@ -35,9 +35,9 @@ export function LedColorPicker({ label, value, onChange }: LedColorPickerProps) 
                 gap: SPACING.sm,
                 paddingHorizontal: SPACING.md,
                 borderRadius: CONTROL_RADIUS,
-                borderWidth: selected ? 2 : 1,
-                borderColor: selected ? colors.foreground : colors.border,
-                backgroundColor: selected ? colors.primarySelected : colors.card,
+                borderWidth: 2,
+                borderColor: selected ? colors.foreground : "transparent",
+                backgroundColor: selected ? colors.primarySelected : colors.tonal,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
@@ -46,7 +46,7 @@ export function LedColorPicker({ label, value, onChange }: LedColorPickerProps) 
                 style={{
                   width: LED_RULE_COLOR_SWATCH_SIZE,
                   height: LED_RULE_COLOR_SWATCH_SIZE,
-                  borderRadius: CONTROL_RADIUS,
+                  borderRadius: RADIUS.full,
                   backgroundColor: LED_RULE_COLOR_SWATCHES[color],
                   borderWidth: 1,
                   borderColor: colors.border,

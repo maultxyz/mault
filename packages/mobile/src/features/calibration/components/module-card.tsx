@@ -46,8 +46,8 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
               accessibilityLabel={t("calibration.rawPulseToggleLabel")}
               value={showRaw}
               onValueChange={setShowRaw}
-              trackColor={{ false: colors.muted, true: colors.primary }}
-              thumbColor={colors.background}
+              trackColor={{ false: colors.input, true: colors.primary }}
+              thumbColor={colors.card}
             />
           </View>
         }

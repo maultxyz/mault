@@ -120,7 +120,7 @@ export function ShopLogosSettings() {
                   style={{
                     width: SHOP_PHOTO_PREVIEW_WIDTH,
                     height: SHOP_PHOTO_PREVIEW_HEIGHT,
-                    borderRadius: RADIUS.md,
+                    borderRadius: RADIUS.lg,
                     borderWidth: 1,
                     borderColor: colors.border,
                     overflow: "hidden",

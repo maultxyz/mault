@@ -61,6 +61,10 @@
         "title": "App de bureau",
         "description": "Continue de trier même réduite, sous Windows et Linux."
       },
+      "discordRichPresence": {
+        "title": "Statut Discord",
+        "description": "Montrez à vos amis ce que vous scannez, depuis l'app de bureau."
+      },
       "fullResolutionScanPhotos": {
         "title": "Photos de scan en pleine résolution",
         "description": "Enregistrez la photo de chaque carte à la pleine résolution de votre caméra, prête pour vos annonces."

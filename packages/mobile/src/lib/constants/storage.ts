@@ -1,6 +1,5 @@
 import { EMPTY_CARD_FILTERS, type CollectionCardsQuery, type StorageLocationSeriesFormValues } from "@magic-vault/shared";
 import type { StorageLocationBulkSizesFormValues as StorageBulkSizeFormValues } from "@magic-vault/shared";
-import type { StorageLocationTab } from "@/lib/interfaces/storage";
 
 export const STORAGE_LOCATION_DEFAULT_CARDS_QUERY: CollectionCardsQuery = {
   search: "",
@@ -11,7 +10,7 @@ export const STORAGE_LOCATION_DEFAULT_CARDS_QUERY: CollectionCardsQuery = {
 
 export const STORAGE_LOCATIONS_PAGE_SIZE = 50;
 
-export const STORAGE_LOCATION_TABS: readonly StorageLocationTab[] = ["cards", "verify"];
+export const STORAGE_ROW_FILL_BAR_WIDTH = 72;
 
 export const STORAGE_SERIES_DEFAULT_VALUES: StorageLocationSeriesFormValues = {
   prefix: "A",

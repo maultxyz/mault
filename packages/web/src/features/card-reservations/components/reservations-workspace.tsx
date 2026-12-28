@@ -370,7 +370,7 @@ export function ReservationsWorkspace() {
         <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
           <div className="flex flex-col gap-4 p-4">
             {access?.isLocked && <BusinessUpgradeCallout />}
-            {listFilters}
+            {!hasNoRequests && listFilters}
             {pickAllButton}
             <div data-tour="reservations-requests" className="flex flex-col gap-4">
               {content}

@@ -1,28 +1,22 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { AppText } from "@/components/ui/app-text";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
-import { SectionHeader } from "@/components/ui/section-header";
+import { PillButton } from "@/components/ui/pill-button";
+import { Sheet } from "@/components/ui/sheet";
 import { useStoragePlanUses } from "@/features/storage/api/use-storage-plan-uses";
-import { useTheme } from "@/hooks/use-theme";
-import { SPACING } from "@/lib/constants/theme";
 import type { StorageLocationPlanUsesProps } from "@/lib/interfaces/storage";
 
 export function StorageLocationPlanUses({ locationGuid }: StorageLocationPlanUsesProps) {
   const { t } = useTranslation();
-  const colors = useTheme();
-  const { usesOf, isPending } = useStoragePlanUses();
-  if (isPending) return null;
+  const { usesOf } = useStoragePlanUses();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const uses = usesOf(locationGuid);
+  if (uses.length === 0) return null;
   return (
-    <View style={{ gap: SPACING.sm }}>
-      <SectionHeader title={t("storage.planUses.title")} />
-      {uses.length === 0 ? (
-        <AppText size="sm" style={{ color: colors.mutedForeground }}>
-          {t("storage.planUses.empty")}
-        </AppText>
-      ) : (
+    <>
+      <PillButton icon="rules" label={t("storage.inPlans", { count: uses.length })} onPress={() => setIsSheetOpen(true)} />
+      <Sheet visible={isSheetOpen} onClose={() => setIsSheetOpen(false)} title={t("storage.planUses.title")}>
         <ListGroup>
           {uses.map((use) => (
             <ListRow
@@ -45,7 +39,7 @@ export function StorageLocationPlanUses({ locationGuid }: StorageLocationPlanUse
             />
           ))}
         </ListGroup>
-      )}
-    </View>
+      </Sheet>
+    </>
   );
 }

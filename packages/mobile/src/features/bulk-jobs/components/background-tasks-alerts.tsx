@@ -99,8 +99,6 @@ export function BulkJobAlert({ job, detail, onDismiss }: BulkJobAlertProps) {
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
       }}
     >
       <View style={{ flexDirection: "row", gap: SPACING.sm }}>
@@ -161,8 +159,6 @@ export function BulkJobNoticeAlert({ notice, onDismiss, onOpen }: BulkJobNoticeA
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
       }}
     >
       <View style={{ flexDirection: "row", gap: SPACING.sm }}>

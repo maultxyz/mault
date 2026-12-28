@@ -6,7 +6,7 @@ import { Surface } from "@/components/ui/surface";
 import { TextLineSkeleton } from "@/components/ui/text-line-skeleton";
 import { useTheme } from "@/hooks/use-theme";
 import { ADMIN_SYNC_LOG_VISIBLE_LINES } from "@/lib/constants/admin-cards";
-import { BADGE_RADIUS, CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
+import { BADGE_RADIUS, CONTROL_RADIUS, FIELD_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import { BUTTON_HEIGHTS, INPUT_HEIGHT, PILL_MIN_HEIGHT } from "@/lib/constants/ui";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 
@@ -14,7 +14,7 @@ function SelectFieldSkeleton() {
   return (
     <View style={{ gap: SPACING.xs + 2 }}>
       <TextLineSkeleton size="xs" width={96} />
-      <Skeleton height={INPUT_HEIGHT} radius={CONTROL_RADIUS} />
+      <Skeleton height={INPUT_HEIGHT} radius={FIELD_RADIUS} />
     </View>
   );
 }
@@ -35,7 +35,7 @@ export function CardsSyncPanelSkeleton() {
             <View style={{ flex: 1 }}>
               <TextLineSkeleton width="55%" />
             </View>
-            <Skeleton width={51} height={31} radius={CONTROL_RADIUS} />
+            <Skeleton width={51} height={31} radius={RADIUS.full} />
           </View>
           <View style={{ gap: SPACING.xs }}>
             <SelectFieldSkeleton />
@@ -49,7 +49,7 @@ export function CardsSyncPanelSkeleton() {
         description={t("admin.cards.sync.logDescription", { count: ADMIN_SYNC_LOG_VISIBLE_LINES })}
       >
         <Surface style={{ gap: SPACING.sm }}>
-          <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted, gap: 2 }}>
+          <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal, gap: 2 }}>
             <TextLineSkeleton size="2xs" width="70%" />
           </View>
         </Surface>

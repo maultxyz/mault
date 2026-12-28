@@ -34,7 +34,7 @@ export function ValidateMatchesTopBarButton() {
         alignItems: "center",
         justifyContent: "center",
         gap: 3,
-        backgroundColor: pressed ? colors.shellAccent : "transparent",
+        backgroundColor: pressed ? colors.tonal : "transparent",
       })}
     >
       <Icon name="success" size={percent == null ? 20 : 18} color={colors.foreground} />
@@ -45,7 +45,7 @@ export function ValidateMatchesTopBarButton() {
             width: TOP_BAR_PROGRESS_WIDTH,
             height: 3,
             borderRadius: RADIUS.full,
-            backgroundColor: colors.border,
+            backgroundColor: colors.tonalPressed,
             overflow: "hidden",
           }}
         >

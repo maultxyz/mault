@@ -79,9 +79,6 @@
       "value": "Value",
       "cards": "Card count"
     },
-    "addedToday_one": "+{{count, compact}} today",
-    "addedToday_other": "+{{count, compact}} today",
-    "updatedAgo": "Updated {{time}}",
     "scannedToday_one": "{{count, compact}} scanned today",
     "scannedToday_other": "{{count, compact}} scanned today",
     "select": "Select",

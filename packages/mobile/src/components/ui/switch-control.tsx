@@ -8,9 +8,9 @@ export function SwitchControl({ value }: SwitchControlProps) {
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
       <Switch
         value={value}
-        trackColor={{ false: colors.muted, true: colors.primary }}
-        thumbColor={colors.background}
-        ios_backgroundColor={colors.muted}
+        trackColor={{ false: colors.input, true: colors.primary }}
+        thumbColor={colors.card}
+        ios_backgroundColor={colors.input}
       />
     </View>
   );

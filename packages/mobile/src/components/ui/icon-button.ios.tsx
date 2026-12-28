@@ -4,6 +4,7 @@ import {
   accessibilityLabel as accessibilityLabelModifier,
   buttonBorderShape,
   buttonStyle,
+  controlSize,
   disabled as disabledModifier,
   foregroundStyle,
   frame,
@@ -31,7 +32,7 @@ export function IconButton({
   const size = isInHeaderBar ? IOS_HEADER_BAR_ICON_BUTTON_SIZE : requestedSize;
   const style = isInHeaderBar && variant === "neutral" ? "borderless" : IOS_ICON_BUTTON_STYLES[variant];
   const appearance = {
-    neutral: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
+    neutral: { tintColor: colors.foreground, foregroundColor: colors.foreground },
     primary: { tintColor: colors.primary, foregroundColor: colors.primaryForeground },
     plain: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
     camera: { tintColor: colors.onCamera, foregroundColor: colors.onCamera },
@@ -44,6 +45,7 @@ export function IconButton({
         modifiers={[
           buttonStyle(style),
           buttonBorderShape("circle"),
+          ...(variant === "camera" ? [] : [controlSize("mini")]),
           tint(appearance.tintColor),
           disabledModifier(disabled),
           accessibilityLabelModifier(accessibilityLabel),

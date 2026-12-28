@@ -15,6 +15,7 @@ import {
   reservationRequestsPath,
   salesPath,
 } from "@/lib/constants/business";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { OrderNextStepProps } from "@/lib/interfaces/business";
 import { isOrderClaimableForBatch, orderLineLabel } from "@magic-vault/shared";
 import {
@@ -46,6 +47,7 @@ export function OrderNextStep({
   onReopen,
 }: OrderNextStepProps) {
   const { t } = useTranslation("business");
+  const isMobile = useIsMobile();
   const { orgId } = useBusinessAccess();
   const { userId, isManager, state, assign } = usePickAssignment(order);
   const isCompleted = order.status === "fulfilled";
@@ -122,7 +124,7 @@ export function OrderNextStep({
 
   if (order.status !== "open") return null;
 
-  if (state === "unassigned") {
+  if (state === "unassigned" && !isMobile) {
     return (
       <BusinessNextStep
         icon={IconUserQuestion}
@@ -146,7 +148,7 @@ export function OrderNextStep({
             : "orders.assignment.someoneElseDescription",
         )}
         actions={
-          isManager && (
+          isManager && !isMobile && (
             <Button variant="outline" onClick={() => void assign(userId)}>
               {t("orders.assignment.assignToMe")}
             </Button>

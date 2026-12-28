@@ -23,7 +23,6 @@ import type {
   BusinessOverviewTask,
   BusinessOverviewTaskKey,
   BusinessStage,
-  BusinessStageSummary,
   Marketplace,
   MarketplaceStatus,
 } from "@magic-vault/shared";
@@ -174,12 +173,6 @@ export interface BusinessOverviewViewProps {
   stages: AvailableBusinessStage[];
   onOpenView: (view: BusinessView | BusinessStageView) => void;
   onOpenReadyPicks: () => void;
-}
-
-export interface BusinessOverviewStagesProps {
-  stages: AvailableBusinessStage[];
-  summaries: Record<BusinessStage, BusinessStageSummary>;
-  onOpenView: (view: BusinessStageView) => void;
 }
 
 export interface BusinessOverviewTasksProps {
@@ -395,13 +388,20 @@ export interface OrdersViewProps extends BusinessListViewProps {
   initialFilter?: FulfilmentOrderListFilter | null;
 }
 
+export interface BusinessExtraFilter {
+  key: string;
+  label: string;
+  isSelected: boolean;
+  onToggle: () => void;
+}
+
 export interface BusinessStatusFilterProps<T extends string> {
   statuses: readonly T[];
   value: T | null;
   onChange: (value: T | null) => void;
   labelOf: (status: T) => string;
   title?: string;
-  allLabel?: string;
+  extraFilters?: BusinessExtraFilter[];
 }
 
 export interface BusinessListSearchProps {
@@ -531,7 +531,6 @@ export interface PickWalkNextCardProps {
   entry: PickWalkEntry;
   showOrderName: boolean;
   canPick: boolean;
-  onPicked: () => void;
   onMissing: () => void;
 }
 
@@ -624,6 +623,15 @@ export interface IntakeCollectionFieldProps {
   disabled: boolean;
   onPress: () => void;
   onAddCollection?: () => void;
+}
+
+export interface OptionPickerChipProps {
+  label: string;
+  options: { value: string; label: string }[];
+  allValue: string;
+  selected: string;
+  onSelect: (value: string) => void;
+  searchPlaceholder?: string;
 }
 
 export interface OptionPickerFieldProps {
@@ -831,6 +839,7 @@ export interface BusinessDetailSkeletonProps {
   statTileCount: number;
   hasStatHeading?: boolean;
   children?: ReactNode;
+  hasCompactStats?: boolean;
 }
 
 export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];

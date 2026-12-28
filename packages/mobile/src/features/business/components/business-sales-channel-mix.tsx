@@ -30,20 +30,18 @@ export function BusinessSalesChannelMix({ channels }: BusinessSalesChannelMixPro
           {t("business.salesChannels.mix.description", { days: BUSINESS_OVERVIEW_SALES_DAYS })}
         </AppText>
       ) : null}
-      <StatGroup>
-        {total === 0 ? (
-          <View style={{ flexBasis: "100%", paddingHorizontal: SPACING.xs }}>
-            <Surface>
-              <View style={{ gap: SPACING.xs }}>
-                <AppText weight="medium">{t("business.salesChannels.mix.emptyTitle")}</AppText>
-                <AppText size="sm" tone="secondary">
-                  {t("business.salesChannels.mix.emptyDescription")}
-                </AppText>
-              </View>
-            </Surface>
+      {total === 0 ? (
+        <Surface>
+          <View style={{ gap: SPACING.xs }}>
+            <AppText weight="medium">{t("business.salesChannels.mix.emptyTitle")}</AppText>
+            <AppText size="sm" tone="secondary">
+              {t("business.salesChannels.mix.emptyDescription")}
+            </AppText>
           </View>
-        ) : (
-          rows
+        </Surface>
+      ) : (
+        <StatGroup>
+          {rows
             .filter((row) => row.value > 0)
             .map((row) => (
               <StatTile
@@ -72,9 +70,9 @@ export function BusinessSalesChannelMix({ channels }: BusinessSalesChannelMixPro
                     : []),
                 ].join(" · ")}
               />
-            ))
-        )}
-      </StatGroup>
+            ))}
+        </StatGroup>
+      )}
     </View>
   );
 }

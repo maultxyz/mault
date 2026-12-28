@@ -6,7 +6,10 @@ import { collectionsQueryOptions } from "@/features/collections/api/collections"
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
 import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
-import { usePriceUpdatesQuery } from "@/features/business/api/use-price-updates-query";
+import { businessOverviewQueryOptions } from "@/features/business/api/business";
+import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
+import { usePriceWarningSummary } from "@/features/business/api/use-price-warnings";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { registerBackgroundWidgetRefresh } from "@/features/widgets/api/background-widget-refresh";
 import { subscribeToCardReviewWidgetPresses, syncCardReviewWidget } from "@/features/widgets/api/card-review-widget-sync";
@@ -15,11 +18,12 @@ import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary
 import { buildHomeWidgetSnapshots, buildSignedOutHomeWidgetSnapshots } from "@/features/widgets/lib/home-widget-snapshots";
 import { cacheWidgetCardImages } from "@/features/widgets/lib/widget-card-images";
 import { cacheWidgetLogo } from "@/features/widgets/lib/widget-logo";
-import { buildCardReviewWidgetProps, widgetSummaryImageUrls } from "@/features/widgets/lib/widget-summary-props";
+import { widgetImageUrls } from "@/features/widgets/lib/widget-cards";
+import { buildCardReviewWidgetProps } from "@/features/widgets/lib/widget-summary-props";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
-import { MARKETPLACE_PRICE_UPDATES_QUERY_KEY } from "@/lib/constants/business";
+import { BUSINESS_OVERVIEW_QUERY_KEY, MARKETPLACE_PRICE_UPDATES_QUERY_KEY } from "@/lib/constants/business";
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import {
   EMPTY_CARD_REVIEW_WIDGET_PROPS,
@@ -39,8 +43,16 @@ export function useHomeWidgetSync(): void {
   const { data: overview } = useQuery({ ...orgOverviewQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const { data: tradeOffers } = useQuery({ ...pendingTradeOffersQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const alerts = useAppAlerts();
-  const priceUpdatesQuery = usePriceUpdatesQuery();
-  const priceUpdates = priceUpdatesQuery.isAvailable ? priceUpdatesQuery.data : null;
+  const priceUpdateCardCount = usePriceUpdateCardCount();
+  const priceWarningCardCount = usePriceWarningSummary()?.count ?? 0;
+  const businessAccess = useQuery({ ...businessAccessQueryOptions(orgId), enabled: isWidgetDataEnabled });
+  const isShopAvailable = !!businessAccess.data && !businessAccess.data.isLocked;
+  const businessOverviewQuery = useQuery({
+    ...businessOverviewQueryOptions(orgId),
+    enabled: isWidgetDataEnabled && isShopAvailable,
+  });
+  const isShopMissing = businessAccess.isError || businessOverviewQuery.isError || (businessAccess.isSuccess && !isShopAvailable);
+  const businessOverview = businessOverviewQuery.data ?? (isShopMissing ? null : undefined);
   const locks = useScanLocks();
   const { data: collections } = useQuery({ ...collectionsQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const isAnyScannerRunning = Object.keys(locks).length > 0;
@@ -85,6 +97,7 @@ export function useHomeWidgetSync(): void {
           void queryClient.invalidateQueries({ queryKey: [rootKey] });
         }
         void queryClient.invalidateQueries({ queryKey: MARKETPLACE_PRICE_UPDATES_QUERY_KEY });
+        void queryClient.invalidateQueries({ queryKey: BUSINESS_OVERVIEW_QUERY_KEY });
       }
     });
     return () => {
@@ -96,13 +109,14 @@ export function useHomeWidgetSync(): void {
   useEffect(() => {
     if (!widgetSummary) return;
     let cancelled = false;
-    void cacheWidgetCardImages(widgetSummaryImageUrls({ summary: widgetSummary })).then((uris) => {
+    const imageUrls = widgetImageUrls({ summary: widgetSummary, recentCards: overview?.recentCards ?? [], now: Date.now() });
+    void cacheWidgetCardImages(imageUrls).then((uris) => {
       if (!cancelled) setCardImageUris(uris);
     });
     return () => {
       cancelled = true;
     };
-  }, [widgetSummary]);
+  }, [widgetSummary, overview?.recentCards]);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -155,7 +169,9 @@ export function useHomeWidgetSync(): void {
         overview,
         tradeOffers,
         alerts,
-        priceUpdates,
+        businessOverview,
+        priceUpdateCardCount,
+        priceWarningCardCount,
         liveScanners: {
           locks,
           collectionNames: new Map((collections ?? []).map((collection) => [collection.guid, collection.name])),
@@ -171,7 +187,9 @@ export function useHomeWidgetSync(): void {
     overview,
     tradeOffers,
     alerts,
-    priceUpdates,
+    businessOverview,
+    priceUpdateCardCount,
+    priceWarningCardCount,
     locks,
     collections,
     widgetSummary,

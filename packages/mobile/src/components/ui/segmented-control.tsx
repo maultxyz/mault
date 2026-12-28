@@ -24,10 +24,10 @@ export function SegmentedControl<T extends string>({
               colors={{
                 activeContainerColor: colors.primarySelected,
                 activeContentColor: colors.primaryText,
-                activeBorderColor: colors.border,
-                inactiveContainerColor: "transparent",
+                activeBorderColor: "transparent",
+                inactiveContainerColor: colors.tonal,
                 inactiveContentColor: colors.foreground,
-                inactiveBorderColor: colors.border,
+                inactiveBorderColor: "transparent",
               }}
             >
               <SegmentedButton.Label>

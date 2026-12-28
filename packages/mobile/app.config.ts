@@ -141,34 +141,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           {
             name: "CollectionValue",
             displayName: "Collection value",
-            description: "Value of all collections, your best performing one, or one you pick, and how much it changed since the last day.",
+            description: "What your cards are worth, how that changed, and what moved it.",
             ios: {
-              supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
+              supportedFamilies: ["systemSmall", "systemMedium", "systemLarge", "accessoryRectangular", "accessoryInline"],
               configuration: collectionValueWidgetConfiguration,
             },
           },
           {
-            name: "TotalCards",
-            displayName: "Total cards",
-            description: "How many cards are in all collections or one.",
-            ios: {
-              supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
-              configuration: collectionWidgetConfiguration,
-            },
-          },
-          {
             name: "TopCards",
-            displayName: "Top cards",
-            description: "The most valuable card of each collection, or the top cards of one collection.",
+            displayName: "Price movers",
+            description: "Your cards with the biggest price changes in the latest update.",
             ios: {
-              supportedFamilies: ["systemSmall", "systemMedium"],
+              supportedFamilies: ["systemSmall", "systemMedium", "systemLarge", "accessoryRectangular"],
               configuration: collectionWidgetConfiguration,
             },
           },
           {
             name: "CardOfTheDay",
-            displayName: "Card of the day",
-            description: "A random card or two from your collections, new every day. The large size shows one card big enough to read. Great for deck ideas.",
+            displayName: "Card showcase",
+            description: "One of your most valuable cards, a different one every day.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium", "systemLarge"],
               configuration: collectionWidgetConfiguration,
@@ -177,31 +168,31 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           {
             name: "CardReview",
             displayName: "Card review",
-            description: "Accept scans that need review or save them for later.",
+            description: "Accept uncertain scans without opening the app.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
             },
           },
           {
             name: "Notifications",
-            displayName: "Notifications",
-            description: "Pending trade offers and alerts.",
+            displayName: "To do",
+            description: "Everything waiting for you, most urgent first.",
             ios: {
-              supportedFamilies: ["systemSmall", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+              supportedFamilies: ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
             },
           },
           {
             name: "PriceUpdates",
-            displayName: "Price updates",
-            description: "How many listed cards need a new price on each marketplace, so your listings stay current.",
+            displayName: "Shop",
+            description: "Your sales, plus the orders to pick and hand over.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
             },
           },
           {
             name: "ScannerActivity",
-            displayName: "Scanners",
-            description: "Which scanners are running, their progress and scan rate, and any sorter errors.",
+            displayName: "Scanning",
+            description: "Live progress while you scan, and your week when you don't.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
             },

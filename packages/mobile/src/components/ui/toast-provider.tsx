@@ -2,9 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Animated, Pressable, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Reanimated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import {
@@ -18,6 +20,7 @@ import {
   TOAST_SWIPE_DISMISS_DISTANCE,
   TOAST_SWIPE_DISMISS_VELOCITY,
 } from "@/lib/constants/ui";
+import { RISE_ENTERING, RISE_EXITING, TOAST_CHECK_ENTERING } from "@/lib/constants/motion";
 import { playErrorHaptic, playSuccessHaptic } from "@/lib/haptics";
 import type { ToastContextValue, ToastOptions, ToastProviderProps } from "@/lib/interfaces/ui";
 
@@ -28,6 +31,7 @@ interface VisibleToast extends ToastOptions {
 }
 
 export function ToastProvider({ children }: ToastProviderProps) {
+  const whenMotionAllowed = useLayoutMotion();
   const { t } = useTranslation();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
@@ -38,7 +42,6 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const remainingMsRef = useRef(0);
   const startedAtRef = useRef(0);
   const nextToastIdRef = useRef(1);
-  const opacity = useRef(new Animated.Value(0)).current;
   const swipeOffset = useRef(new Animated.Value(0)).current;
   const reduceMotionRef = useRef(false);
 
@@ -103,20 +106,11 @@ export function ToastProvider({ children }: ToastProviderProps) {
 
   useEffect(() => {
     if (!toast) return;
-    opacity.setValue(0);
     swipeOffset.setValue(0);
-    let animation: Animated.CompositeAnimation | null = null;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
       reduceMotionRef.current = reduced;
-      if (reduced) {
-        opacity.setValue(1);
-        return;
-      }
-      animation = Animated.timing(opacity, { toValue: 1, duration: TOAST_FADE_MS, useNativeDriver: true });
-      animation.start();
     });
-    return () => animation?.stop();
-  }, [toast, opacity, swipeOffset]);
+  }, [toast, swipeOffset]);
 
   useEffect(() => () => clearTimer(), []);
 
@@ -153,12 +147,15 @@ export function ToastProvider({ children }: ToastProviderProps) {
     <ToastContext.Provider value={value}>
       {children}
       {toast ? (
-        <View
+        <Reanimated.View
+          key={toast.toastId}
+          entering={whenMotionAllowed(RISE_ENTERING)}
+          exiting={whenMotionAllowed(RISE_EXITING)}
           pointerEvents="box-none"
           style={{ position: "absolute", left: SCREEN_GUTTER, right: SCREEN_GUTTER, bottom: insets.bottom + TOAST_BOTTOM_OFFSET }}
         >
           <GestureDetector gesture={swipeToDismiss}>
-            <Animated.View style={{ opacity, transform: [{ translateX: swipeOffset }] }}>
+            <Animated.View style={{ transform: [{ translateX: swipeOffset }] }}>
               <View
                 accessible={false}
                 onTouchStart={pauseTimer}
@@ -172,9 +169,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   paddingVertical: SPACING.md,
                   borderRadius: SURFACE_RADIUS,
                   borderCurve: "continuous",
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  backgroundColor: colors.card,
+                  backgroundColor: colors.popoverCard,
                   shadowColor: colors.popoverShadow,
                   shadowOffset: { width: 0, height: 6 },
                   shadowOpacity: 1,
@@ -182,6 +177,11 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   elevation: 6,
                 }}
               >
+                {toast.tone === "success" ? (
+                  <Reanimated.View entering={whenMotionAllowed(TOAST_CHECK_ENTERING)}>
+                    <Icon name="success" size={20} color={toneColor} />
+                  </Reanimated.View>
+                ) : null}
                 <AppText accessible size="sm" weight="medium" style={{ flex: 1, color: toneColor }}>
                   {toast.message}
                 </AppText>
@@ -227,7 +227,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
               </View>
             </Animated.View>
           </GestureDetector>
-        </View>
+        </Reanimated.View>
       ) : null}
     </ToastContext.Provider>
   );

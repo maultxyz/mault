@@ -3,7 +3,7 @@ import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, FlatList, Pressable, View } from "react-native";
+import { Alert, FlatList, View } from "react-native";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import { AppText } from "@/components/ui/app-text";
@@ -31,6 +31,7 @@ import { useUnmatchedBulkActions } from "@/features/collections/api/use-unmatche
 import { useUnmatchedScanSelection } from "@/features/collections/api/use-unmatched-scan-selection";
 import { useUnmatchedCardsInGrid } from "@/features/org/api/use-unmatched-cards-in-grid";
 import { usePanelWidth } from "@/hooks/use-panel-width";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CARD_ASPECT_RATIO,
@@ -234,7 +235,7 @@ export default function UnmatchedCardsScreen() {
           const imageUrl = absoluteUrl(item.capturedImageUrl);
           const isSelected = selection.isSelected(item.scanId);
           return (
-            <Pressable
+            <PressableScale
               accessibilityRole={selection.isSelecting ? "checkbox" : "button"}
               accessibilityLabel={
                 selection.isSelecting
@@ -253,7 +254,7 @@ export default function UnmatchedCardsScreen() {
                   : undefined,
                 t("cards.cardActions"),
               )}
-              style={({ pressed }) => ({ width: tileWidth, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+              style={{ width: tileWidth, gap: 6 }}
             >
               <View
                 style={{
@@ -275,7 +276,7 @@ export default function UnmatchedCardsScreen() {
               <AppText size="xs" tone="secondary" numberOfLines={1} style={{ paddingHorizontal: 2 }}>
                 {scannedAt}
               </AppText>
-            </Pressable>
+            </PressableScale>
           );
         }}
       />

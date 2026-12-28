@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CARD_CONDITIONS } from "../constants/card-condition.constant";
 import { CARD_LANGUAGES } from "../constants/card-language.constant";
+import { IN_PERSON_TRADE_SCANNED_NAME_MAX_LENGTH } from "../constants/in-person-trade-scan.constant";
 import {
   IN_PERSON_TRADE_CASH_DIRECTIONS,
   IN_PERSON_TRADE_GIVEN_CARDS_MAX,
@@ -86,6 +87,7 @@ const inPersonTradeReceivedCardSchema = tradeOfferOfferedCardInputSchema
     isFoil: true,
   })
   .extend({
+    lang: tradeOfferOfferedCardInputSchema.shape.lang.optional(),
     language: z.enum(CARD_LANGUAGES).optional(),
   });
 
@@ -104,6 +106,13 @@ export const inPersonTradeQuoteRequestSchema = z.object({
   givenScanIds: z.array(z.uuid()).max(IN_PERSON_TRADE_GIVEN_CARDS_MAX),
   receiveCollectionGuid: z.uuid().optional(),
   received: z.array(inPersonTradeReceivedCardSchema).max(IN_PERSON_TRADE_RECEIVED_CARDS_MAX),
+});
+
+export const inPersonTradeGivenCopiesRequestSchema = z.object({
+  gameKey: tradeOfferOfferedCardInputSchema.shape.gameKey,
+  cardId: tradeOfferOfferedCardInputSchema.shape.cardId,
+  cardName: z.string().trim().min(1).max(IN_PERSON_TRADE_SCANNED_NAME_MAX_LENGTH),
+  excludedScanIds: z.array(z.uuid()).max(IN_PERSON_TRADE_GIVEN_CARDS_MAX),
 });
 
 export const inPersonTradeRequestSchema = inPersonTradeFormSchema
@@ -165,6 +174,7 @@ export type TradeOfferCounterFormValues = z.infer<typeof tradeOfferCounterFormSc
 export type TradeOfferCounterRequest = z.infer<typeof tradeOfferCounterRequestSchema>;
 export type InPersonTradeFormValues = z.infer<typeof inPersonTradeFormSchema>;
 export type InPersonTradeQuoteRequest = z.infer<typeof inPersonTradeQuoteRequestSchema>;
+export type InPersonTradeGivenCopiesRequest = z.infer<typeof inPersonTradeGivenCopiesRequestSchema>;
 export type InPersonTradeRequest = z.infer<typeof inPersonTradeRequestSchema>;
 export type InPersonTradeReceivedCardInput = z.infer<typeof inPersonTradeReceivedCardSchema>;
 

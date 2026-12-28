@@ -17,23 +17,11 @@ export interface LibraryPageHeaderProps {
 
 export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];
 
-export interface CollectionChangeTrendProps {
-  values: number[];
-  baseline: number | null;
-  change: ValueChange | null;
-  noChangeLabel: string;
-  label: string;
-  isLoading?: boolean;
-  className?: string;
-}
-
 export interface CollectionChangeSummary {
   values: number[];
-  baseline: number | null;
   change: ValueChange | null;
   label: string;
   isLoading: boolean;
-  addedToday: number;
 }
 
 export interface LibraryPreviewFanProps {

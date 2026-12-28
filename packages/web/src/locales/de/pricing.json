@@ -61,6 +61,10 @@
         "title": "Desktop-App",
         "description": "Sortiert auch minimiert weiter, unter Windows und Linux."
       },
+      "discordRichPresence": {
+        "title": "Discord-Status",
+        "description": "Zeig Freunden über die Desktop-App, was du gerade scannst."
+      },
       "fullResolutionScanPhotos": {
         "title": "Scanfotos in voller Auflösung",
         "description": "Speichere das Foto jeder Karte in der vollen Auflösung deiner Kamera, bereit für Angebote."

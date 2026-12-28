@@ -33,6 +33,7 @@ import {
   INTAKE_STATUS_ICONS,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
+import { formatListDay } from "@/lib/dates";
 import type { BusinessListViewProps, IntakeLotRowProps } from "@/lib/interfaces/business";
 
 function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
@@ -45,7 +46,7 @@ function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
       title={lot.customerName}
       subtitle={t("business.intake.rowSummary", {
         count: lot.cardCount,
-        date: new Date(lot.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" }),
+        date: formatListDay(lot.createdAt, i18n.language),
       })}
       right={
         <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
@@ -64,7 +65,7 @@ function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
               tone="info"
               icon="refresh"
             />
-          ) : (
+          ) : lot.status === "accepted" ? null : (
             <Pill
               label={t(`business.status.${lot.status}`)}
               tone={BUSINESS_STATUS_TONES[lot.status]}

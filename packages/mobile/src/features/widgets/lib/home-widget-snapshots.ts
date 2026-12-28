@@ -1,98 +1,40 @@
-import {
-  marketplaceByKey,
-  TRADE_OFFER_TRAY_MESSAGE_KEYS,
-  tradeOfferMessageValues,
-  tradeOfferOfferKind,
-  type MarketplacePriceUpdates,
-} from "@magic-vault/shared";
-import type { TFunction } from "i18next";
+import { buildShopWidgetProps, buildWidgetTasks } from "@/features/widgets/lib/business-widget-props";
 import { buildScannerActivityTimeline } from "@/features/widgets/lib/scanner-activity-timeline";
+import { toWidgetCard } from "@/features/widgets/lib/widget-cards";
 import {
-  buildCardOfTheDayWidgetProps,
   buildCollectionValueWidgetProps,
-  buildTopCardsWidgetProps,
-  buildTotalCardsWidgetProps,
+  buildPriceMoversWidgetProps,
+  buildShowcaseWidgetProps,
   buildWidgetCollectionOptions,
 } from "@/features/widgets/lib/widget-summary-props";
 import {
-  EMPTY_CARD_LIST_WIDGET_PROPS,
   EMPTY_COLLECTION_VALUE_WIDGET_PROPS,
-  EMPTY_NOTIFICATIONS_WIDGET_PROPS,
-  EMPTY_PRICE_UPDATES_WIDGET_PROPS,
+  EMPTY_PRICE_MOVERS_WIDGET_PROPS,
   EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
-  EMPTY_TOTAL_CARDS_WIDGET_PROPS,
-  NOTIFICATIONS_WIDGET_URL,
+  EMPTY_SHOP_WIDGET_PROPS,
+  EMPTY_SHOWCASE_WIDGET_PROPS,
+  EMPTY_TASKS_WIDGET_PROPS,
+  WIDGET_RECENT_CARDS_LIMIT,
 } from "@/lib/constants/widgets";
 import type {
-  PriceUpdatesWidgetProps,
   HomeWidgetSnapshots,
   HomeWidgetSnapshotsOptions,
   SignedOutHomeWidgetSnapshotsOptions,
   WidgetSummaryPropsOptions,
 } from "@/lib/interfaces/widgets";
 
-function buildPriceUpdatesWidgetProps(
-  t: TFunction,
-  priceUpdates: MarketplacePriceUpdates | null,
-): PriceUpdatesWidgetProps {
-  const title = t("widgets.priceUpdates.title");
-  if (!priceUpdates) {
-    return { ...EMPTY_PRICE_UPDATES_WIDGET_PROPS, title, message: t("widgets.priceUpdates.unavailable") };
-  }
-  const count = priceUpdates.totalUpdateCount;
-  return {
-    ...EMPTY_PRICE_UPDATES_WIDGET_PROPS,
-    status: "ready",
-    title,
-    count,
-    countLabel: count > 0 ? t("widgets.priceUpdates.count", { count }) : t("widgets.priceUpdates.allCurrent"),
-    summary: priceUpdates.counts
-      .map(({ marketplace, copyCount }) =>
-        t("widgets.priceUpdates.marketplaceCount", {
-          marketplace: marketplaceByKey(marketplace)?.name ?? marketplace,
-          count: copyCount,
-        }),
-      )
-      .join(" · "),
-    hint: t("widgets.priceUpdates.hint"),
-  };
-}
-
 export function buildSignedOutHomeWidgetSnapshots({ t, logo }: SignedOutHomeWidgetSnapshotsOptions): HomeWidgetSnapshots {
-  const message = t("widgets.signedOut");
+  const signedOut = { status: "signed-out", logo, message: t("widgets.signedOut") } as const;
   return {
-    collectionValue: {
-      ...EMPTY_COLLECTION_VALUE_WIDGET_PROPS,
-      status: "signed-out",
-      logo,
-      title: t("widgets.collectionValueTitle"),
-      message,
-    },
-    totalCards: { ...EMPTY_TOTAL_CARDS_WIDGET_PROPS, status: "signed-out", logo, title: t("widgets.totalCards.title"), message },
-    topCards: { ...EMPTY_CARD_LIST_WIDGET_PROPS, status: "signed-out", logo, title: t("widgets.topCards.title"), message },
-    cardOfTheDay: {
-      ...EMPTY_CARD_LIST_WIDGET_PROPS,
-      status: "signed-out",
-      logo,
-      title: t("widgets.cardOfTheDay.title"),
-      message,
-    },
-    notifications: { ...EMPTY_NOTIFICATIONS_WIDGET_PROPS, status: "signed-out", title: t("alerts.title"), message },
-    priceUpdates: {
-      ...EMPTY_PRICE_UPDATES_WIDGET_PROPS,
-      status: "signed-out",
-      title: t("widgets.priceUpdates.title"),
-      message,
-    },
+    collectionValue: { ...EMPTY_COLLECTION_VALUE_WIDGET_PROPS, ...signedOut, title: t("widgets.collectionValueTitle") },
+    priceMovers: { ...EMPTY_PRICE_MOVERS_WIDGET_PROPS, ...signedOut, title: t("widgets.movers.title") },
+    showcase: { ...EMPTY_SHOWCASE_WIDGET_PROPS, ...signedOut, title: t("widgets.showcase.title") },
+    tasks: { ...EMPTY_TASKS_WIDGET_PROPS, ...signedOut, title: t("widgets.tasks.title") },
+    shop: { ...EMPTY_SHOP_WIDGET_PROPS, ...signedOut, title: t("widgets.shop.title") },
     scannerActivity: [
       {
         date: new Date(),
-        props: {
-          ...EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
-          status: "signed-out",
-          title: t("widgets.scanner.title"),
-          message,
-        },
+        props: { ...EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS, ...signedOut, title: t("widgets.scanner.title") },
       },
     ],
     collectionOptions: { collectionValue: [], other: [] },
@@ -107,25 +49,15 @@ export function buildHomeWidgetSnapshots({
   overview,
   tradeOffers,
   alerts,
-  priceUpdates,
+  businessOverview,
+  priceUpdateCardCount,
+  priceWarningCardCount,
   liveScanners,
   widgetSummary,
   cardImageUris,
   logo,
   now,
 }: HomeWidgetSnapshotsOptions): HomeWidgetSnapshots {
-  const notificationCount = tradeOffers.length + alerts.length;
-  const summaryParts = [
-    tradeOffers.length > 0 ? t("widgets.tradeOffersCount", { count: tradeOffers.length }) : null,
-    alerts.length > 0 ? t("widgets.alertsCount", { count: alerts.length }) : null,
-  ].filter((part): part is string => part !== null);
-  const latestTradeOffer = tradeOffers[0];
-  const latestMessage = latestTradeOffer
-    ? t(TRADE_OFFER_TRAY_MESSAGE_KEYS[tradeOfferOfferKind(latestTradeOffer)], {
-        name: latestTradeOffer.guestName,
-        ...tradeOfferMessageValues(latestTradeOffer),
-      })
-    : (alerts[0]?.message ?? "");
   const summaryPropsOptions: WidgetSummaryPropsOptions | null = widgetSummary
     ? {
         t,
@@ -140,33 +72,58 @@ export function buildHomeWidgetSnapshots({
       }
     : null;
   const valueWidgetPropsOptions = widgetSummary?.isValuePending ? null : summaryPropsOptions;
+  const tasks =
+    businessOverview === undefined || !widgetSummary
+      ? undefined
+      : buildWidgetTasks({
+          t,
+          locale,
+          tradeOffers,
+          alertCount: alerts.length,
+          businessOverview,
+          priceUpdateCardCount,
+          priceWarningCardCount,
+          widgetSummary,
+        });
 
   return {
     collectionValue: valueWidgetPropsOptions ? buildCollectionValueWidgetProps(valueWidgetPropsOptions) : undefined,
-    totalCards: summaryPropsOptions ? buildTotalCardsWidgetProps(summaryPropsOptions) : undefined,
-    topCards: valueWidgetPropsOptions ? buildTopCardsWidgetProps(valueWidgetPropsOptions) : undefined,
-    cardOfTheDay: valueWidgetPropsOptions ? buildCardOfTheDayWidgetProps(valueWidgetPropsOptions) : undefined,
-    notifications: {
+    priceMovers: valueWidgetPropsOptions ? buildPriceMoversWidgetProps(valueWidgetPropsOptions) : undefined,
+    showcase: valueWidgetPropsOptions ? buildShowcaseWidgetProps(valueWidgetPropsOptions) : undefined,
+    tasks: tasks && {
+      ...EMPTY_TASKS_WIDGET_PROPS,
       status: "ready",
-      url: NOTIFICATIONS_WIDGET_URL,
-      title: t("alerts.title"),
-      message: "",
-      count: notificationCount,
-      countLabel: t("widgets.notificationsCount", { count: notificationCount }),
-      summary: summaryParts.length > 0 ? summaryParts.join(" · ") : t("alerts.empty"),
-      latestMessage,
+      logo,
+      title: t("widgets.tasks.title"),
+      tasks,
+      countLabel: t("widgets.tasks.count", { count: tasks.length }),
+      doneTitle: t("widgets.review.doneTitle"),
+      doneMessage: t("widgets.tasks.doneMessage"),
     },
-    priceUpdates: priceUpdates === undefined ? undefined : buildPriceUpdatesWidgetProps(t, priceUpdates),
+    shop:
+      businessOverview === undefined
+        ? undefined
+        : businessOverview === null
+          ? {
+              ...EMPTY_SHOP_WIDGET_PROPS,
+              logo,
+              title: t("widgets.shop.title"),
+              message: t("widgets.shop.unavailable"),
+            }
+          : buildShopWidgetProps({ t, locale, logo, formatPrice, formatCompactPrice, businessOverview }),
     scannerActivity: liveScanners
       ? buildScannerActivityTimeline({
           t,
           locale,
-          title: t("widgets.scanner.title"),
+          logo,
           locks: liveScanners.locks,
           collectionNames: liveScanners.collectionNames,
           overview,
           scanActivity: widgetSummary?.scanActivity ?? [],
           latestDeviceAlert: widgetSummary?.latestDeviceAlert ?? null,
+          recentCards: overview.recentCards
+            .slice(0, WIDGET_RECENT_CARDS_LIMIT)
+            .map((card) => toWidgetCard(card, { t, locale, formatPrice, cardImageUris })),
           now,
         })
       : undefined,

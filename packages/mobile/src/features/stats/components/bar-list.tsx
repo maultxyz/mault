@@ -45,7 +45,7 @@ export function BarList({ items, collapsedCount }: BarListProps) {
           ) : null}
         </AppText>
       </View>
-      <View style={{ height: 8, borderRadius: RADIUS.full, backgroundColor: colors.muted, overflow: "hidden" }}>
+      <View style={{ height: 8, borderRadius: RADIUS.full, backgroundColor: colors.tonal, overflow: "hidden" }}>
         <View
           style={{
             height: "100%",
@@ -73,7 +73,7 @@ export function BarList({ items, collapsedCount }: BarListProps) {
               marginHorizontal: -SPACING.sm,
               paddingHorizontal: SPACING.sm,
               paddingVertical: 6,
-              borderRadius: RADIUS.md,
+              borderRadius: RADIUS.lg,
               backgroundColor: pressed ? colors.tonal : "transparent",
             })}
           >

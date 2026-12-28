@@ -10,6 +10,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "recognition" },
       { key: "phoneScanning" },
       { key: "desktopApp" },
+      { key: "discordRichPresence", releaseFlags: ["discordRichPresence"] },
       { key: "fullResolutionScanPhotos", planFeature: "fullResolutionScanPhotos" },
     ],
   },

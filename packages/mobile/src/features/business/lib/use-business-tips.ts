@@ -4,7 +4,7 @@ import { BUSINESS_TIPS_SEEN_KEY_PREFIX } from "@/lib/constants/storage-keys";
 import type { BusinessTipsState, BusinessTipsTopic } from "@/lib/interfaces/business";
 import { readKv, writeKv } from "@/lib/storage/kv";
 
-export function useBusinessTips(topic: BusinessTipsTopic, canShowAutomatically: boolean): BusinessTipsState {
+export function useBusinessTips(topic: BusinessTipsTopic, canShowAutomatically = false): BusinessTipsState {
   const focused = useIsFocused();
   const seenKey = `${BUSINESS_TIPS_SEEN_KEY_PREFIX}${topic}`;
   const [hasSeenTips, setHasSeenTips] = useState(() => readKv(seenKey) === "true");

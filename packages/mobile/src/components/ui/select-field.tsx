@@ -3,8 +3,8 @@ import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
-import { CONTROL_PADDING_HORIZONTAL, CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
-import { DISABLED_OPACITY, INPUT_HEIGHT } from "@/lib/constants/ui";
+import { CONTROL_PADDING_HORIZONTAL, FIELD_RADIUS, SPACING } from "@/lib/constants/theme";
+import { DISABLED_OPACITY, FIELD_OUTLINE_WIDTH, INPUT_HEIGHT } from "@/lib/constants/ui";
 import type { SelectFieldProps } from "@/lib/interfaces/ui";
 
 export function SelectField({ label, value, placeholder, accessibilityLabel, onPress, disabled = false, error }: SelectFieldProps) {
@@ -32,10 +32,11 @@ export function SelectField({ label, value, placeholder, accessibilityLabel, onP
           alignItems: "center",
           gap: SPACING.xs,
           paddingHorizontal: CONTROL_PADDING_HORIZONTAL,
-          borderRadius: CONTROL_RADIUS,
-          borderWidth: 1,
-          borderColor: error ? colors.destructive : colors.input,
-          backgroundColor: pressed ? colors.muted : colors.inputBackground,
+          borderRadius: FIELD_RADIUS,
+          borderCurve: "continuous",
+          borderWidth: FIELD_OUTLINE_WIDTH,
+          borderColor: error ? colors.destructive : "transparent",
+          backgroundColor: pressed ? colors.tonalPressed : colors.inputBackground,
           opacity: disabled ? DISABLED_OPACITY : 1,
         })}
       >

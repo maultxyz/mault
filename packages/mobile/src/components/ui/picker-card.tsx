@@ -25,7 +25,7 @@ export function PickerCard({ icon, label, value, placeholder, onPress, disabled 
         padding: SPACING.md + 2,
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
-        backgroundColor: pressed ? colors.muted : colors.card,
+        backgroundColor: pressed ? colors.tonal : colors.card,
         opacity: disabled ? DISABLED_OPACITY : 1,
       })}
     >
