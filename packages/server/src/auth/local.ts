@@ -5,6 +5,7 @@ import { db } from "../db";
 import { platformUserRoles } from "../db/schema";
 import { verifyLocalTokenThroughCache } from "./local-token-cache";
 import { getOwnAuth } from "./own-auth-instance";
+import { localAuthRateLimitContextStorage } from "./own-auth-rate-limits";
 import { APP_SESSION_LIFETIME_YEARS, APP_SESSION_RENEW_WHEN_YEARS_LEFT } from "../lib/constants/auth";
 import type { AuthProvider } from "../lib/interfaces/auth";
 
@@ -35,6 +36,20 @@ export const localAuthProvider: AuthProvider = {
       WHERE id = ${current.session.id}
         AND expires_at < now() + make_interval(years => ${APP_SESSION_RENEW_WHEN_YEARS_LEFT}::int)
     `);
+  },
+
+  async isCurrentPassword({ userId, email, password, clientAddress }) {
+    try {
+      const result = await localAuthRateLimitContextStorage.run({ clientAddress }, () =>
+        getOwnAuth().signInEmailPassword({ email, password }),
+      );
+      if (result.status === "mfa_required") return false;
+      await getOwnAuth().signOut(result.sessionToken);
+      return result.user.id === userId;
+    } catch (error) {
+      if (isAuthError(error)) return false;
+      throw error;
+    }
   },
 
   async getUserRole(userId) {

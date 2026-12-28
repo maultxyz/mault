@@ -359,6 +359,14 @@
     "viewAuditLog": "View impersonation audit log",
     "sessionEnded": "Your impersonation session ended. Start it again to continue.",
     "confirmDialog": {
+      "accessLabel": "Access",
+      "viewOnly": "View only",
+      "viewOnlyHint": "Look around safely. Nothing can be changed.",
+      "canEdit": "Can edit",
+      "canEditHint": "Changes affect this person's real data. Confirm it's you first.",
+      "passwordLabel": "Your own password",
+      "invalidPassword": "That password isn't correct.",
+      "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
       "title": "Impersonate this user?",
       "description": "You'll see the app as {{email}} does, including their organizations and data. This is logged.",
       "confirm": "Start Impersonating"
@@ -485,6 +493,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "View only",
+    "canEdit": "Can edit",
     "title": "Impersonation Audit Log",
     "empty": "No impersonation sessions yet",
     "active": "Active",

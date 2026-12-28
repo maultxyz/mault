@@ -359,6 +359,14 @@
     "viewAuditLog": "Imitations-Protokoll anzeigen",
     "sessionEnded": "Deine Imitationssitzung ist beendet. Starte sie erneut, um fortzufahren.",
     "confirmDialog": {
+      "accessLabel": "Zugriff",
+      "viewOnly": "Nur ansehen",
+      "viewOnlyHint": "Sieh dich gefahrlos um. Nichts kann geändert werden.",
+      "canEdit": "Darf bearbeiten",
+      "canEditHint": "Änderungen betreffen die echten Daten dieser Person. Bestätige zuerst, dass du es bist.",
+      "passwordLabel": "Dein eigenes Passwort",
+      "invalidPassword": "Dieses Passwort ist nicht richtig.",
+      "tooManyAttempts": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
       "title": "Als diesen Benutzer anmelden?",
       "description": "Du siehst die App wie {{email}}, einschließlich Organisationen und Daten. Dies wird protokolliert.",
       "confirm": "Imitation starten"
@@ -368,6 +376,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "Nur ansehen",
+    "canEdit": "Darf bearbeiten",
     "title": "Imitations-Protokoll",
     "empty": "Noch keine Imitationssitzungen",
     "active": "Aktiv",

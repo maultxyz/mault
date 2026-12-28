@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 export function ImpersonationBanner() {
   const { t } = useTranslation("common");
   const [isExiting, setIsExiting] = useState(false);
-  const { isImpersonating, impersonatedUser, stop } = useImpersonation();
+  const { isImpersonating, isViewOnly, impersonatedUser, stop } = useImpersonation();
 
   if (!isImpersonating || !impersonatedUser) return null;
 
@@ -20,7 +20,7 @@ export function ImpersonationBanner() {
     <div className="flex items-center justify-center gap-2 border-b border-info-border bg-info-muted px-4 py-1.5 text-xs text-info-foreground">
       <IconUserScan className="size-3.5 shrink-0" />
       <span>
-        {t("impersonation.banner", {
+        {t(isViewOnly ? "impersonation.bannerViewOnly" : "impersonation.bannerCanEdit", {
           name: impersonatedUser.name || impersonatedUser.email,
         })}
       </span>

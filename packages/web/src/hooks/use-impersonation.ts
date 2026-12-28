@@ -7,14 +7,24 @@ import {
   setImpersonationOrgId,
   subscribeImpersonation,
 } from "@/lib/auth/impersonation";
+import type {
+  ImpersonationStartErrorCode,
+  ImpersonationStartRequest,
+} from "@magic-vault/shared";
 import { useMemo, useSyncExternalStore } from "react";
 
-async function start(userId: string, preferredOrgId: string | null) {
-  const result = await startImpersonation(userId);
+async function start(
+  userId: string,
+  preferredOrgId: string | null,
+  request: ImpersonationStartRequest,
+): Promise<ImpersonationStartErrorCode | null> {
+  const result = await startImpersonation(userId, request);
+  if (result.errorCode) return result.errorCode;
   if (!result.success || !result.data) {
     throw new Error(result.message || "Failed to start impersonation.");
   }
   openAppAsImpersonatedUser(result.data, preferredOrgId);
+  return null;
 }
 
 async function stop() {
@@ -38,6 +48,7 @@ export function useImpersonation() {
   return useMemo(
     () => ({
       isImpersonating: !!state,
+      isViewOnly: !!state && !state.allowsEdits,
       impersonatedUser: state?.user ?? null,
       orgs: state?.orgs ?? [],
       activeOrgId: state?.activeOrgId ?? null,

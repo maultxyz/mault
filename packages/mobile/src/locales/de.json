@@ -6069,6 +6069,8 @@
         "empty": "Noch keine Imitationssitzungen",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Gestartet {{started}}, beendet {{ended}}",
+        "viewOnly": "Nur ansehen",
+        "canEdit": "Darf bearbeiten",
         "startedOnly": "Gestartet {{started}}",
         "active": "Aktiv"
       }

@@ -13,6 +13,9 @@ import {
   refreshAuthTokenRejectedByApi,
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
+import { IMPERSONATION_VIEW_ONLY_TOAST_ID } from "@/lib/constants/toast";
+import { toast } from "@/lib/toast";
+import i18n from "i18next";
 import { getLinkedPiLocalSession } from "@/lib/linked-pi-local-session";
 import type {
   ApiGetOptions,
@@ -24,6 +27,7 @@ import { AUTH_PROVIDER, SIGNED_OUT_PARAM, SIGN_IN_PATH } from "@/lib/constants/a
 import { setOrgAccessLock } from "@/lib/org-access-lock";
 import { getPlanPreview } from "@/lib/plan-preview";
 import {
+  IMPERSONATION_VIEW_ONLY_ERROR_CODE,
   ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
   readOrgAccessLock,
@@ -93,11 +97,23 @@ export async function handleForbidden(res: Response): Promise<void> {
   throw new ApiStatusError(403);
 }
 
+async function handleViewOnlyRefusal(res: Response): Promise<void> {
+  if (res.status !== 409) return;
+  const answer = (await res.clone().json().catch(() => null)) as { errorCode?: string } | null;
+  if (answer?.errorCode !== IMPERSONATION_VIEW_ONLY_ERROR_CODE) return;
+  const message = i18n.t("common:impersonation.viewOnlyBlocked");
+  if (navigator.userActivation?.isActive) {
+    toast.warning(message, { id: IMPERSONATION_VIEW_ONLY_TOAST_ID });
+  }
+  throw new Error(message);
+}
+
 async function checkResponse(
   res: Response,
   wasImpersonating: boolean,
 ): Promise<void> {
   if (res.status === 401 && wasImpersonating) leaveEndedImpersonation();
+  if (wasImpersonating) await handleViewOnlyRefusal(res);
   await handleForbidden(res);
   if (!res.ok) throw new Error(`API error: ${res.status}`);
 }

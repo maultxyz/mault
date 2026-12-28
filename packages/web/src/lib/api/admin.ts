@@ -12,7 +12,8 @@ import type {
   AdminOrganizationSummary,
   AdminUserSummary,
   ImpersonationAuditEntry,
-  ImpersonationSession,
+  ImpersonationStartRequest,
+  ImpersonationStartResult,
   BrowserSyncWorkCard,
   BrowserSyncWorkFailure,
   BrowserSyncWorkResult,
@@ -163,9 +164,11 @@ export async function listAdminOrganizationUsers(
 
 export async function startImpersonation(
   userId: string,
-): Promise<Result<ImpersonationSession>> {
-  return apiPost<Result<ImpersonationSession>>(
+  request: ImpersonationStartRequest,
+): Promise<ImpersonationStartResult> {
+  return apiPost<ImpersonationStartResult>(
     `/api/admin/impersonate/${encodeURIComponent(userId)}`,
+    request,
   );
 }
 

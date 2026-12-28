@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   refreshAuthTokenRejectedByApi: vi.fn(),
 }));
 
+vi.mock("i18next", () => ({ default: { t: (key: string) => key } }));
 vi.mock("@/lib/auth/client", () => ({ neon: { auth: { signOut: mocks.signOut } } }));
 vi.mock("@/lib/auth/session", () => ({
   getAuthSession: mocks.getAuthSession,
@@ -23,6 +24,7 @@ const originalLocation = window.location;
 function impersonationSession(expiresInMs = 60_000): ImpersonationSession {
   return {
     token: "impersonation-token",
+    allowsEdits: false,
     expiresAt: new Date(Date.now() + expiresInMs).toISOString(),
     user: { id: "user-1", name: "Shop owner", email: "owner@example.com", role: "user" },
     orgs: [
@@ -118,4 +120,14 @@ it("never starts a page with an expired session", async () => {
   const page = await loadPage();
   expect(page.isImpersonating()).toBe(false);
   expect(page.hasImpersonationEndedNotice()).toBe(true);
+});
+
+it("explains a refused change and keeps the view-only session open", async () => {
+  const page = await loadImpersonatedPage();
+  fetchMock.mockResolvedValue(
+    Response.json({ success: false, errorCode: "impersonation_view_only" }, { status: 409 }),
+  );
+  await expect(page.apiPut("/api/org-settings", {})).rejects.toThrow("common:impersonation.viewOnlyBlocked");
+  expect(page.isImpersonating()).toBe(true);
+  expect(assign).not.toHaveBeenCalled();
 });

@@ -14,6 +14,28 @@ export const IMPERSONATION_SESSION_CACHE_TTL_MS = 10_000;
 export const IMPERSONATION_SESSION_CACHE_MAX_ENTRIES = 500;
 export const ACCOUNT_CHANGES_BLOCKED_WHILE_IMPERSONATING_MESSAGE =
   "Keys, links, members, billing and data deletion can't be changed while impersonating.";
+export const IMPERSONATION_VIEW_ONLY_MESSAGE =
+  "This impersonation session is view only. Start one that can edit to make changes.";
+export const IMPERSONATION_PASSWORD_INVALID_MESSAGE = "That password isn't correct.";
+export const IMPERSONATION_PASSWORD_TOO_MANY_ATTEMPTS_MESSAGE =
+  "Too many attempts. Wait a few minutes and try again.";
+export const IMPERSONATION_PASSWORD_RATE_LIMIT_REQUESTS = 10;
+export const IMPERSONATION_PASSWORD_RATE_LIMIT_WINDOW_MS = 15 * 60_000;
+export const IMPERSONATION_PASSWORD_RATE_LIMIT_MAX_ENTRIES = 1_000;
+export const NEON_PASSWORD_CHECK_TIMEOUT_MS = 10_000;
+export const REQUEST_METHODS_WITHOUT_CHANGES: readonly string[] = ["GET", "HEAD", "OPTIONS"];
+export const VIEW_ONLY_IMPERSONATION_POST_PATHS: readonly RegExp[] = [
+  /^\/admin\/impersonate\/stop$/,
+  /^\/business\/cards\/sell-prices$/,
+  /^\/business\/pricing-pipeline$/,
+  /^\/business\/reprice\/preview$/,
+  /^\/collections\/[^/]+\/cards\/stored-count$/,
+  /^\/looking-for-list\/matches$/,
+  /^\/storage-locations\/pick-list$/,
+  /^\/trade-offers\/counter-quote$/,
+  /^\/trade-offers\/in-person\/quote$/,
+  /^\/trade-offers\/in-person\/given-copies$/,
+];
 export const MONITOR_LINK_GUEST_NAME = "Guest";
 export const DISPLAY_NAME_CACHE_TTL_MS = 5 * 60 * 1000;
 export const MAX_TIMER_DELAY_MS = 2_147_483_647;

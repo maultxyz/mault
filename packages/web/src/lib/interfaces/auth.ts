@@ -6,6 +6,7 @@ export interface ImpersonationState {
   user: { id: string; name: string | null; email: string; role?: string };
   orgs: ImpersonationOrgSummary[];
   activeOrgId: string | null;
+  allowsEdits: boolean;
 }
 
 export interface LocalAuthResult {

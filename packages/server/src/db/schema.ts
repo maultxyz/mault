@@ -2418,6 +2418,7 @@ export const impersonationAudit = pgTable(
     targetEmail: text("target_email"),
     startedAt: timestamp("started_at").defaultNow().notNull(),
     endedAt: timestamp("ended_at"),
+    allowsEdits: boolean("allows_edits"),
   },
   (table) => [
     unique("impersonation_audit_guid_idx").on(table.guid),

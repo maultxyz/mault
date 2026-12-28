@@ -357,8 +357,16 @@
     "cannotImpersonateModerator": "Impossible d'emprunter l'identité d'un autre modérateur",
     "impersonateButton": "Emprunter l'identité",
     "viewAuditLog": "Voir le journal d'audit des emprunts d'identité",
-    "sessionEnded": "Votre session d'emprunt d'identité est terminée. Relancez-la pour continuer.",
+    "sessionEnded": "Ta session d'emprunt d'identité est terminée. Relance-la pour continuer.",
     "confirmDialog": {
+      "accessLabel": "Accès",
+      "viewOnly": "Lecture seule",
+      "viewOnlyHint": "Consulte sans risque. Rien ne peut être modifié.",
+      "canEdit": "Modification autorisée",
+      "canEditHint": "Les modifications touchent les vraies données de cette personne. Confirme d'abord ton identité.",
+      "passwordLabel": "Ton propre mot de passe",
+      "invalidPassword": "Ce mot de passe est incorrect.",
+      "tooManyAttempts": "Trop de tentatives. Attends quelques minutes et réessaie.",
       "title": "Emprunter l'identité de cet utilisateur ?",
       "description": "Tu verras l'application comme {{email}}, y compris ses organisations et ses données. Ceci est journalisé.",
       "confirm": "Démarrer l'emprunt d'identité"
@@ -368,6 +376,8 @@
     }
   },
   "impersonationAuditDrawer": {
+    "viewOnly": "Lecture seule",
+    "canEdit": "Modification autorisée",
     "title": "Journal d'audit des emprunts d'identité",
     "empty": "Aucune session d'emprunt d'identité pour l'instant",
     "active": "Active",

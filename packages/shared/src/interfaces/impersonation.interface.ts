@@ -24,11 +24,27 @@ export interface ImpersonationAuditEntry {
   targetEmail: string | null;
   startedAt: string;
   endedAt: string | null;
+  allowsEdits: boolean | null;
+}
+
+export interface ImpersonationStartRequest {
+  allowsEdits: boolean;
+  password?: string;
+}
+
+export type ImpersonationStartErrorCode = "invalidPassword" | "tooManyAttempts";
+
+export interface ImpersonationStartResult {
+  success: boolean;
+  message?: string;
+  errorCode?: ImpersonationStartErrorCode;
+  data?: ImpersonationSession;
 }
 
 export interface ImpersonationSession {
   token: string;
   expiresAt: string;
+  allowsEdits: boolean;
   user: {
     id: string;
     name: string | null;

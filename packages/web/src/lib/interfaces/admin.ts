@@ -1,5 +1,6 @@
 import type {
   AdminOrganizationSummary,
+  AdminUserSummary,
   CustomShortLink,
   DataSections,
   DeletedItemType,
@@ -115,6 +116,12 @@ export interface CardSyncContextValue {
 export interface ActiveScanSessionsDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+export interface ImpersonationStartDialogProps {
+  target: AdminUserSummary | null;
+  organizationId: string | null;
+  onClose: () => void;
 }
 
 export interface ImpersonationAuditDrawerProps {

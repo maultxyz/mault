@@ -2,6 +2,7 @@ import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
 import { db } from "../db";
+import { isCurrentNeonPassword } from "./neon-password";
 import { neonSessionTokenOf } from "../lib/app-session-token";
 import {
   APP_SESSION_LIFETIME_YEARS,
@@ -45,6 +46,8 @@ export const neonAuthProvider: AuthProvider = {
         AND "expiresAt" < now() + make_interval(years => ${APP_SESSION_RENEW_WHEN_YEARS_LEFT}::int)
     `);
   },
+
+  isCurrentPassword: isCurrentNeonPassword,
 
   async getUserRole(userId) {
     const result = await db.execute(

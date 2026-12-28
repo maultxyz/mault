@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { API_KEY_NAME_MAX_LENGTH } from "../constants/api-keys.constant";
 import { SYNC_API_KEY_PERMISSIONS } from "../constants/sync-api-keys.constant";
+import { IMPERSONATION_PASSWORD_MAX_LENGTH } from "../constants/auth.constant";
 import { CARD_CONDITIONS } from "../constants/card-condition.constant";
 import {
   FEEDER_TEST_MAX_CARD_COUNT,
@@ -607,6 +608,11 @@ export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
       ? z.string().min(1, formValidationMessage("currentPasswordRequired"))
       : z.string(),
   });
+
+export const impersonationStartRequestSchema = z.object({
+  allowsEdits: z.boolean().default(false),
+  password: z.string().max(IMPERSONATION_PASSWORD_MAX_LENGTH).optional(),
+});
 
 export const personalApiKeyFormSchema = z.object({
   name: z.string().trim().min(1, formValidationMessage("nameRequired")),

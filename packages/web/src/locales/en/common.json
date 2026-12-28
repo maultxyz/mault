@@ -153,7 +153,9 @@
     "command": "Restart it when no scan is running; Mault starts again on its own:"
   },
   "impersonation": {
-    "banner": "You're viewing the app as {{name}}.",
+    "bannerViewOnly": "You're viewing the app as {{name}}. Nothing can be changed.",
+    "bannerCanEdit": "You're using the app as {{name}}. Changes are real.",
+    "viewOnlyBlocked": "This session is view only. Exit and start one that can edit to make changes.",
     "exitButton": "Exit Impersonation",
     "hardwareBlocked": "Sorters and cameras can't be connected while impersonating a user.",
     "scanningBlockedTitle": "Scanning is disabled while impersonating",

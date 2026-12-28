@@ -64,6 +64,7 @@ export function openAppAsImpersonatedUser(
     user: session.user,
     orgs: session.orgs,
     activeOrgId: activeOrg?.id ?? null,
+    allowsEdits: session.allowsEdits,
   };
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
   isSwitchingAccount = true;

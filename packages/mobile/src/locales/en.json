@@ -6069,6 +6069,8 @@
         "empty": "No impersonation sessions yet",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Started {{started}}, ended {{ended}}",
+        "viewOnly": "View only",
+        "canEdit": "Can edit",
         "startedOnly": "Started {{started}}",
         "active": "Active"
       }

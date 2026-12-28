@@ -3,6 +3,7 @@ import type { AdminOrganizationSummary, AdminUserSummary, OrgRole } from "@magic
 export interface AuthProvider {
   verifyToken(token: string): Promise<{ sub: string } | null>;
   keepAppSessionSignedIn(userId: string, sessionToken: string): Promise<void>;
+  isCurrentPassword(check: PasswordCheck): Promise<boolean>;
   getUserRole(userId: string): Promise<string>;
   resolveOrgMembership(
     userId: string,
@@ -59,6 +60,19 @@ export interface ImpersonationPayload {
 export interface ImpersonationSession {
   adminUserId: string;
   targetUserId: string;
+  allowsEdits: boolean | null;
+}
+
+export interface LiveImpersonation {
+  payload: ImpersonationPayload & { sub: string };
+  allowsEdits: boolean;
+}
+
+export interface PasswordCheck {
+  userId: string;
+  email: string;
+  password: string;
+  clientAddress: string | undefined;
 }
 
 export type RequestTokenVerifier = (token: string) => Promise<{ sub: string } | null>;

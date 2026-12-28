@@ -153,7 +153,9 @@
     "command": "Redémarrez-la quand aucun scan n'est en cours ; Mault redémarre ensuite tout seul :"
   },
   "impersonation": {
-    "banner": "Tu vois l'application comme {{name}}.",
+    "bannerViewOnly": "Tu vois l'application comme {{name}}. Rien ne peut être modifié.",
+    "bannerCanEdit": "Tu utilises l'application comme {{name}}. Les modifications sont réelles.",
+    "viewOnlyBlocked": "Cette session est en lecture seule. Quitte-la et démarres-en une avec modification pour changer quelque chose.",
     "exitButton": "Quitter l'emprunt d'identité",
     "hardwareBlocked": "Impossible de connecter des trieurs ou des caméras pendant l'emprunt d'identité d'un utilisateur.",
     "scanningBlockedTitle": "La numérisation est désactivée pendant l'emprunt d'identité",

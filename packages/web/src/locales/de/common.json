@@ -153,7 +153,9 @@
     "command": "Starte es neu, wenn kein Scan läuft; Mault startet danach von selbst:"
   },
   "impersonation": {
-    "banner": "Du siehst die App aus der Sicht von {{name}}.",
+    "bannerViewOnly": "Du siehst die App aus der Sicht von {{name}}. Nichts kann geändert werden.",
+    "bannerCanEdit": "Du nutzt die App als {{name}}. Änderungen sind echt.",
+    "viewOnlyBlocked": "Diese Sitzung ist nur zum Ansehen. Beende sie und starte eine mit Bearbeitung, um etwas zu ändern.",
     "exitButton": "Imitation beenden",
     "hardwareBlocked": "Sortierer und Kameras können nicht verbunden werden, während du einen Benutzer imitierst.",
     "scanningBlockedTitle": "Scannen ist während der Benutzer-Imitation deaktiviert",

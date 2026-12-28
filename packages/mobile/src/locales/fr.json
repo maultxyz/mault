@@ -6069,6 +6069,8 @@
         "empty": "Aucune session d'emprunt d'identité pour l'instant",
         "entryLabel": "{{admin}} → {{target}}",
         "startedAndEnded": "Démarrée le {{started}}, terminée le {{ended}}",
+        "viewOnly": "Lecture seule",
+        "canEdit": "Modification autorisée",
         "startedOnly": "Démarrée le {{started}}",
         "active": "Active"
       }

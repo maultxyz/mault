@@ -8,6 +8,7 @@ import {
   ACCOUNT_CHANGES_BLOCKED_WHILE_IMPERSONATING_MESSAGE,
   IMPERSONATION_ISSUER,
   IMPERSONATION_TTL_SECONDS,
+  IMPERSONATION_VIEW_ONLY_MESSAGE,
   SCANNING_BLOCKED_WHILE_IMPERSONATING_MESSAGE,
 } from "../lib/constants/auth";
 import { findOpenImpersonationSession } from "../lib/impersonation-sessions";
@@ -24,15 +25,17 @@ import {
 } from "../lib/org-read-cache";
 import { parsePreviewPlan, planPreviewStorage } from "../lib/plan-preview";
 import { findOrgAccessLock } from "../lib/org-access-lock";
+import { isRequestAllowedWhileViewOnly } from "../lib/view-only-impersonation";
 import { purgeDeletedItemsSoonWhenDeletesArePermanent } from "../lib/permanent-deletes";
 import {
+  IMPERSONATION_VIEW_ONLY_ERROR_CODE,
   ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
   PLAN_PREVIEW_ROLE,
   PLATFORM_STAFF_ROLES,
   type OrgRole,
 } from "@magic-vault/shared";
-import type { ImpersonationPayload } from "../lib/interfaces/auth";
+import type { ImpersonationPayload, LiveImpersonation } from "../lib/interfaces/auth";
 
 export type AppVariables = {
   jwtClaims: string;
@@ -100,14 +103,15 @@ function hasImpersonationIssuer(token: string): boolean {
 
 async function verifyImpersonationToken(
   token: string,
-): Promise<ImpersonationPayload | null> {
+): Promise<LiveImpersonation | null> {
   if (!hasImpersonationIssuer(token)) return null;
-  const impersonation = await readImpersonationToken(token);
-  const actorUserId = impersonation?.act?.sub;
-  if (!impersonation?.sub || !impersonation.jti || !actorUserId) return null;
-  return (await isLiveImpersonation(impersonation.jti, actorUserId, impersonation.sub))
-    ? impersonation
-    : null;
+  const payload = await readImpersonationToken(token);
+  const actorUserId = payload?.act?.sub;
+  if (!payload?.sub || !payload.jti || !actorUserId) return null;
+  const session = await findOpenImpersonationSession(payload.jti);
+  if (session?.adminUserId !== actorUserId || session.targetUserId !== payload.sub) return null;
+  if (!(await isPlatformStaff(actorUserId))) return null;
+  return { payload, allowsEdits: session.allowsEdits === true };
 }
 
 async function readImpersonationToken(
@@ -121,18 +125,6 @@ async function readImpersonationToken(
   } catch {
     return null;
   }
-}
-
-async function isLiveImpersonation(
-  sessionGuid: string,
-  actorUserId: string,
-  targetUserId: string,
-): Promise<boolean> {
-  const session = await findOpenImpersonationSession(sessionGuid);
-  if (!session) return false;
-  if (session.adminUserId !== actorUserId || session.targetUserId !== targetUserId) return false;
-  const staffRoles: readonly string[] = PLATFORM_STAFF_ROLES;
-  return staffRoles.includes(await getUserRole(actorUserId));
 }
 
 export async function getUserRole(userId: string): Promise<string> {
@@ -153,7 +145,7 @@ export async function verifyRequestToken(
   token: string,
 ): Promise<{ sub: string } | null> {
   const impersonation = await verifyImpersonationToken(token);
-  if (impersonation) return { sub: impersonation.sub };
+  if (impersonation) return { sub: impersonation.payload.sub };
   return verifyToken(token);
 }
 
@@ -220,8 +212,19 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   }
   const token = authHeader?.slice(7) ?? "";
 
-  const impersonation = actor ? null : await verifyImpersonationToken(token);
-  if (impersonation) {
+  const liveImpersonation = actor ? null : await verifyImpersonationToken(token);
+  if (liveImpersonation) {
+    const { payload: impersonation, allowsEdits } = liveImpersonation;
+    if (!allowsEdits && !isRequestAllowedWhileViewOnly(c.req.method, c.req.path)) {
+      return c.json(
+        {
+          success: false,
+          errorCode: IMPERSONATION_VIEW_ONLY_ERROR_CODE,
+          message: IMPERSONATION_VIEW_ONLY_MESSAGE,
+        },
+        409,
+      );
+    }
     startOrgMembershipLookup(impersonation.sub, c.req.header("X-Org-Id"));
     const role = await getUserRole(impersonation.sub);
     c.set(

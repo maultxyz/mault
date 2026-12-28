@@ -81,11 +81,20 @@ export function ImpersonationAuditDrawer({
                         target: entry.targetEmail ?? "?",
                       })}
                     </p>
-                    {!entry.endedAt && (
-                      <Badge variant="success" className="shrink-0">
-                        {t("impersonationAuditDrawer.active")}
-                      </Badge>
-                    )}
+                    <div className="flex shrink-0 gap-1.5">
+                      {entry.allowsEdits !== null && (
+                        <Badge variant={entry.allowsEdits ? "warning" : "outline"}>
+                          {t(
+                            entry.allowsEdits
+                              ? "impersonationAuditDrawer.canEdit"
+                              : "impersonationAuditDrawer.viewOnly",
+                          )}
+                        </Badge>
+                      )}
+                      {!entry.endedAt && (
+                        <Badge variant="success">{t("impersonationAuditDrawer.active")}</Badge>
+                      )}
+                    </div>
                   </div>
                   <p className="text-xs text-foreground/70">
                     {entry.endedAt
