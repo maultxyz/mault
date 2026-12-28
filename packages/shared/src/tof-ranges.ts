@@ -8,7 +8,7 @@ import type {
 } from "./interfaces/tof-ranges.interface";
 
 export const TOF_RANGE_MIN_MM = 4;
-export const TOF_RANGE_MAX_MM = 15;
+export const TOF_RANGE_MAX_MM = 20;
 export const TOF_RANGE_DEFAULT_LOWER_MM = 5;
 export const TOF_RANGE_DEFAULT_UPPER_MM = 8;
 export const TOF_NO_TARGET_MM_THRESHOLD = 8000;
