@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -28,10 +28,12 @@
         --foreground: #292d34;
         --muted: #f7f8f9;
         --border: #e3e5ea;
-        --primary: #7b68ee;
+        --primary: #6265f0;
+        --primary-ring: #6265f0;
+        --control-border: #767a83;
         --primary-foreground: #ffffff;
         --primary-hover: color-mix(in oklch, var(--primary), black 12%);
-        --primary-text: var(--primary);
+        --primary-text: #4943cc;
         --selected: color-mix(in oklch, var(--primary) 10%, transparent);
         --selected-hover: color-mix(in oklch, var(--primary) 15%, transparent);
         --outline-background: var(--background);
@@ -43,7 +45,9 @@
           --foreground: #e3e4e8;
           --muted: #2a2c30;
           --border: rgb(255 255 255 / 10%);
-          --primary-text: oklch(from var(--primary) max(l, 0.72) c h);
+          --primary-text: #a5adff;
+          --primary-ring: #8892ff;
+          --control-border: #787c85;
           --selected: color-mix(in oklch, var(--primary) 20%, transparent);
           --selected-hover: color-mix(in oklch, var(--primary) 25%, transparent);
           --outline-background: rgb(255 255 255 / 3%);
@@ -78,8 +82,12 @@
         line-height: 20px;
         font-weight: 500;
       }
+      main {
+        display: contents;
+      }
       ul {
         flex: 1;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -102,6 +110,10 @@
       li:hover {
         background: var(--muted);
       }
+      li:focus-visible {
+        outline: 2px solid var(--primary-ring);
+        outline-offset: -2px;
+      }
       li[aria-selected="true"] {
         background: var(--selected);
         color: var(--primary-text);
@@ -119,14 +131,16 @@
       }
       li[aria-selected="true"] small {
         color: inherit;
-        opacity: 0.8;
       }
       .empty {
-        padding: 6px 8px;
-        cursor: default;
+        flex: 1;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
       }
-      .empty:hover {
-        background: none;
+      [hidden] {
+        display: none;
       }
       footer {
         display: flex;
@@ -139,7 +153,7 @@
         justify-content: center;
         height: 24px;
         padding: 0 8px;
-        border: 1px solid var(--border);
+        border: 1px solid var(--control-border);
         border-radius: 8px;
         background: var(--outline-background);
         color: var(--foreground);
@@ -154,8 +168,8 @@
         background: var(--outline-hover);
       }
       button:focus-visible {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 30%, transparent);
+        outline: 2px solid var(--primary-ring);
+        outline-offset: 2px;
       }
       button.primary {
         border-color: transparent;
@@ -178,37 +192,63 @@
     </style>
   </head>
   <body>
-    <h1 id="title"></h1>
-    <ul id="list" role="listbox"></ul>
-    <footer>
-      <button id="cancel" type="button"></button>
-      <button id="connect" class="primary" type="button" disabled></button>
-    </footer>
+    <main>
+      <h1 id="title"></h1>
+      <p id="searching" class="empty" role="status"></p>
+      <ul id="list" role="listbox" aria-labelledby="title" hidden></ul>
+      <footer>
+        <button id="cancel" type="button"></button>
+        <button id="connect" class="primary" type="button" disabled></button>
+      </footer>
+    </main>
     <script>
       const title = document.getElementById("title");
       const list = document.getElementById("list");
+      const searching = document.getElementById("searching");
       const cancel = document.getElementById("cancel");
       const connect = document.getElementById("connect");
       let selected = null;
 
-      function render(state) {
+      function selectDevice(state, deviceId) {
+        selected = deviceId;
+        render(state, true);
+      }
+
+      function moveSelection(state, event) {
+        const lastIndex = state.devices.length - 1;
+        const index = state.devices.findIndex((device) => device.id === event.currentTarget.dataset.deviceId);
+        const nextIndex = {
+          ArrowDown: Math.min(index + 1, lastIndex),
+          ArrowUp: Math.max(index - 1, 0),
+          Home: 0,
+          End: lastIndex,
+          " ": index,
+        }[event.key];
+        if (nextIndex === undefined) return;
+        event.preventDefault();
+        selectDevice(state, state.devices[nextIndex].id);
+      }
+
+      function render(state, focusesSelected = false) {
+        const focusedDeviceId = document.activeElement?.dataset?.deviceId;
+        document.documentElement.lang = state.language;
         document.title = state.strings.title;
         title.textContent = state.strings.title;
         cancel.textContent = state.strings.cancel;
         connect.textContent = state.strings.connect;
         if (!state.devices.some((device) => device.id === selected)) selected = null;
         connect.disabled = selected === null;
+        const isSearching = state.devices.length === 0;
+        searching.hidden = !isSearching;
+        if (isSearching && searching.textContent !== state.strings.searching) searching.textContent = state.strings.searching;
+        list.hidden = isSearching;
         list.replaceChildren();
-        if (state.devices.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "empty";
-          empty.textContent = state.strings.searching;
-          list.append(empty);
-          return;
-        }
+        const tabbableDeviceId = selected ?? state.devices[0]?.id;
         for (const device of state.devices) {
           const item = document.createElement("li");
           item.setAttribute("role", "option");
+          item.dataset.deviceId = device.id;
+          item.tabIndex = device.id === tabbableDeviceId ? 0 : -1;
           item.setAttribute("aria-selected", String(device.id === selected));
           item.textContent = device.label;
           if (device.isNamePending) item.classList.add("name-pending");
@@ -217,13 +257,13 @@
             detail.textContent = device.detail;
             item.append(detail);
           }
-          item.addEventListener("click", () => {
-            selected = device.id;
-            render(state);
-          });
+          item.addEventListener("click", () => selectDevice(state, device.id));
+          item.addEventListener("keydown", (event) => moveSelection(state, event));
           item.addEventListener("dblclick", () => window.picker.choose(device.id));
           list.append(item);
+          if (device.id === (focusesSelected ? selected : focusedDeviceId)) item.focus();
         }
+        if (focusedDeviceId && !list.contains(document.activeElement)) list.firstElementChild?.focus();
       }
 
       cancel.addEventListener("click", () => window.picker.choose(""));
@@ -232,9 +272,11 @@
       });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") window.picker.choose("");
-        if (event.key === "Enter" && selected !== null) window.picker.choose(selected);
+        if (event.key === "Enter" && selected !== null && !(event.target instanceof HTMLButtonElement)) {
+          window.picker.choose(selected);
+        }
       });
-      window.picker.onState(render);
+      window.picker.onState((state) => render(state));
       window.picker.ready();
     </script>
   </body>

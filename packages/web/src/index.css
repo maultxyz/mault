@@ -769,6 +769,40 @@ code {
   }
 }
 
+@media (forced-colors: active) {
+  [aria-selected="true"],
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]),
+  [role="radio"][aria-checked="true"] {
+    outline: 2px solid SelectedItem !important;
+    outline-offset: -2px !important;
+  }
+  :focus-visible,
+  [data-slot="slider-thumb"]:has(:focus-visible) {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  [style*="background"],
+  [data-slot="progress-indicator"],
+  [data-slot="slider-indicator"],
+  [data-slot="switch-thumb"] {
+    forced-color-adjust: none;
+  }
+  [data-slot="progress"],
+  [data-slot="slider-track"],
+  [data-slot="switch"] {
+    border: 1px solid ButtonText !important;
+  }
+  [data-slot="progress-indicator"],
+  [data-slot="slider-indicator"],
+  [data-slot="switch-thumb"][data-checked] {
+    background: Highlight !important;
+  }
+  [data-slot="switch-thumb"][data-unchecked] {
+    background: ButtonText !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

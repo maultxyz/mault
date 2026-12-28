@@ -1,4 +1,5 @@
 import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { BaseProviders } from "@/app/providers";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -43,6 +44,7 @@ function IntakeReceipt() {
   const [searchParams] = useSearchParams();
   const autoPrint = searchParams.get(RECEIPT_PRINT_PARAM) === "1";
   const printedRef = useRef(false);
+  useDocumentTitle(t("receipt.title"));
 
   useEffect(() => {
     if (!autoPrint || !lot || printedRef.current) return;
