@@ -35,6 +35,7 @@
     "unitPrice": "Unit price",
     "language": "Language",
     "tcgplayerId": "TCGplayer ID",
+    "tcgplayerSkuId": "TCGplayer SKU",
     "cardmarketId": "Cardmarket ID"
   },
   "validation": {
@@ -132,6 +133,7 @@
     "fieldHints": {
       "name": "The card to pull. Variant text like \"- Foil\" is read too.",
       "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing.",
+      "tcgplayerSkuId": "TCGplayer SkuId. Pulls that exact printing, finish and condition.",
       "cardmarketId": "Cardmarket product ID. Pulls exactly that printing.",
       "quantity": "How many copies. Each row counts as 1 without it.",
       "orderRef": "Order number or name. Rows with the same value form one order.",

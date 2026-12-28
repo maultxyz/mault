@@ -9,8 +9,11 @@ import { WorkingGlow } from "@/components/working-glow";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { useReviewGridActions } from "@/features/cards/api/use-review-grid-actions";
 import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
+import { usePhoneReviewLayout, useSwipeReviewEnabled } from "@/features/cards/api/use-card-view-preferences";
+import { ReviewFixDialog } from "@/features/cards/components/review-fix-dialog";
 import { ReviewGridCorrectionDialog } from "@/features/cards/components/review-grid-correction-dialog";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
+import { ReviewSwipeDeck } from "@/features/cards/components/review-swipe-deck";
 import { REVIEW_GRID_CLASS } from "@/lib/constants/card-grid";
 import type { ReviewGridProps } from "@/lib/interfaces/cards";
 import { toast } from "@/lib/toast";
@@ -24,6 +27,7 @@ import {
   type ReviewGridCard,
 } from "@magic-vault/shared";
 import {
+  IconCards,
   IconChecks,
   IconLayoutGrid,
   IconListCheck,
@@ -50,6 +54,9 @@ export function ReviewGrid({
 }: ReviewGridProps) {
   const { t } = useTranslation("cards");
   const { acceptCards, correctCard } = useReviewGridActions();
+  const isSwipeReviewEnabled = useSwipeReviewEnabled();
+  const [phoneLayout, setPhoneLayout] = usePhoneReviewLayout();
+  const isSwiping = isSwipeReviewEnabled && phoneLayout === "swipe";
   const { requestCardCorrection, cardCorrectionConfirmationDialog } =
     useCardCorrectionConfirmation();
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
@@ -170,6 +177,13 @@ export function ReviewGrid({
     toast.error(t("reviewGrid.correctFailed"));
   };
 
+  const confirmCorrection = (card: ReviewGridCard, correctedCard: PlayingCard) =>
+    requestCardCorrection(
+      card.card,
+      correctedCard,
+      () => void applyCorrection(card, correctedCard),
+    );
+
   return (
     <div className="flex min-h-full shrink-0 flex-col">
       <WorkingGlow
@@ -201,19 +215,35 @@ export function ReviewGrid({
         {!isReviewDone && (
           <>
         <ButtonGroup>
-          <Button variant="outline-selected" aria-pressed>
+          {isSwipeReviewEnabled && (
+            <Button
+              variant={isSwiping ? "outline-selected" : "outline"}
+              aria-pressed={isSwiping}
+              onClick={() => setPhoneLayout("swipe")}
+            >
+              <IconCards />
+              {t("reviewGrid.layoutSwipe")}
+            </Button>
+          )}
+          <Button
+            variant={isSwiping ? "outline" : "outline-selected"}
+            aria-pressed={!isSwiping}
+            onClick={isSwipeReviewEnabled ? () => setPhoneLayout("grid") : undefined}
+          >
             <IconLayoutGrid />
             {t("reviewGrid.layoutGrid")}
           </Button>
-          <Button
-            variant="outline"
-            aria-pressed={false}
-            disabled={visibleCards.length === 0}
-            onClick={() => visibleCards[0] && onOpenOneByOne(visibleCards[0])}
-          >
-            <IconListCheck />
-            {t("reviewGrid.layoutOneByOne")}
-          </Button>
+          {!isSwipeReviewEnabled && (
+            <Button
+              variant="outline"
+              aria-pressed={false}
+              disabled={visibleCards.length === 0}
+              onClick={() => visibleCards[0] && onOpenOneByOne(visibleCards[0])}
+            >
+              <IconListCheck />
+              {t("reviewGrid.layoutOneByOne")}
+            </Button>
+          )}
         </ButtonGroup>
         {autoCheck.isAvailable &&
           (autoCheck.status === "running" || autoCheck.status === "pausing" ? (
@@ -242,28 +272,32 @@ export function ReviewGrid({
                 : t("reviewGrid.autoCheck")}
             </Button>
           ))}
-        <Button
-          disabled={visibleCards.length === 0}
-          onClick={() =>
-            visibleCards.length > 1
-              ? setIsConfirmingAcceptAll(true)
-              : void accept(visibleCards)
-          }
-        >
-          <IconChecks />
-          {t("reviewGrid.acceptAll", { count: visibleCards.length })}
-        </Button>
-        {canAcceptEverything && (
-          <Button
-            variant="outline"
-            disabled={isAcceptingEverything}
-            onClick={() => setIsConfirmingAcceptEverything(true)}
-          >
-            {isAcceptingEverything && (
-              <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+        {!isSwiping && (
+          <>
+            <Button
+              disabled={visibleCards.length === 0}
+              onClick={() =>
+                visibleCards.length > 1
+                  ? setIsConfirmingAcceptAll(true)
+                  : void accept(visibleCards)
+              }
+            >
+              <IconChecks />
+              {t("reviewGrid.acceptAll", { count: visibleCards.length })}
+            </Button>
+            {canAcceptEverything && (
+              <Button
+                variant="outline"
+                disabled={isAcceptingEverything}
+                onClick={() => setIsConfirmingAcceptEverything(true)}
+              >
+                {isAcceptingEverything && (
+                  <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+                )}
+                {t("reviewGrid.acceptEverything", { count: remaining })}
+              </Button>
             )}
-            {t("reviewGrid.acceptEverything", { count: remaining })}
-          </Button>
+          </>
         )}
           </>
         )}
@@ -287,7 +321,7 @@ export function ReviewGrid({
         ) : isLoading || (visibleCards.length === 0 && remaining > 0) ? (
           <div role="status" aria-busy="true" className={REVIEW_GRID_CLASS}>
             <span className="sr-only">{t("a11y.loading", { ns: "common" })}</span>
-            {Array.from({ length: 8 }).map((_, index) => (
+            {Array.from({ length: isSwiping ? 1 : 8 }).map((_, index) => (
               <div
                 key={index}
                 className="flex min-w-0 flex-col gap-2 rounded-card border bg-card p-2"
@@ -336,6 +370,15 @@ export function ReviewGrid({
                 {t("reviewGrid.done")}
               </Button>
             }
+          />
+        ) : isSwiping ? (
+          <ReviewSwipeDeck
+            cards={visibleCards}
+            attributesOf={attributesOf}
+            autoCheckOutcomes={autoCheck.outcomes}
+            checkingScanIds={autoCheck.checkingScanIds}
+            onApprove={(card) => void accept([card])}
+            onFix={setCorrectingCard}
           />
         ) : (
           <div className={REVIEW_GRID_CLASS}>
@@ -388,15 +431,22 @@ export function ReviewGrid({
           void acceptEverything();
         }}
       />
-      <ReviewGridCorrectionDialog
-        card={correctingCard}
-        onSelect={(card, correctedCard) =>
-          requestCardCorrection(
-            card.card,
-            correctedCard,
-            () => void applyCorrection(card, correctedCard),
-          )
+      <ReviewFixDialog
+        card={isSwiping ? correctingCard : null}
+        attributes={correctingCard && attributesOf(correctingCard)}
+        onAttributesChange={(card, attributes) =>
+          setAttributeDrafts((previous) => ({ ...previous, [card.scanId]: attributes }))
         }
+        onApprove={(card) => {
+          setCorrectingCard(null);
+          void accept([card]);
+        }}
+        onSelect={confirmCorrection}
+        onClose={() => setCorrectingCard(null)}
+      />
+      <ReviewGridCorrectionDialog
+        card={isSwiping ? null : correctingCard}
+        onSelect={confirmCorrection}
         onClose={() => setCorrectingCard(null)}
       />
       {cardCorrectionConfirmationDialog}

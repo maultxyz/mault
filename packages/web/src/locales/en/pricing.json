@@ -117,6 +117,10 @@
         "title": "Review of uncertain cards",
         "description": "Mault flags the matches it isn't sure about, so you only check those."
       },
+      "swipeReview": {
+        "title": "Swipe review on phones",
+        "description": "Swipe right to accept a card, or left to fix it."
+      },
       "tokenBackChoices": {
         "title": "Double-sided tokens",
         "description": "Choose what is on the back of a Magic token to get the right product and price."
@@ -140,6 +144,10 @@
       "exportRules": {
         "title": "Export by rules",
         "description": "Export only the cards that match your rules for color, rarity, price and more."
+      },
+      "scanPileExport": {
+        "title": "Export from the scan pile",
+        "description": "Export cards scanned on your phone without saving them to a collection."
       },
       "customCsvExports": {
         "title": "Custom CSV exports",
@@ -203,7 +211,7 @@
       },
       "profilePage": {
         "title": "Profile page",
-        "description": "A public page at mault.xyz/@handle with the cards you want to show."
+        "description": "A public page at maultsorter.com/@handle with the cards you want to show."
       },
       "shopSubdomain": {
         "title": "Your own subdomain",

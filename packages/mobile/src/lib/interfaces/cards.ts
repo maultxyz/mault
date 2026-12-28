@@ -26,6 +26,41 @@ import type {
 
 export type ReviewLayout = "grid" | "single";
 
+export type PhoneReviewLayout = "swipe" | "grid";
+
+export type ReviewSwipeDirection = "approve" | "fix";
+
+export interface ReviewSwipeExit {
+  scanId: string;
+  direction: ReviewSwipeDirection;
+}
+
+export interface ReviewSwipeBadgeProps {
+  direction: ReviewSwipeDirection;
+  offset: SharedValue<number>;
+}
+
+export interface ReviewSwipeCardProps {
+  card: ReviewGridCard;
+  attributes: ReviewGridAttributes;
+  autoCheckOutcome?: ReviewAutoCheckOutcome;
+  isAutoChecking: boolean;
+  areTokenBacksEnabled: boolean;
+  isTop: boolean;
+  exitDirection: ReviewSwipeDirection | null;
+  onSwipe: (direction: ReviewSwipeDirection) => void;
+}
+
+export interface ReviewSwipeDeckProps {
+  cards: ReviewGridCard[];
+  attributesOf: (card: ReviewGridCard) => ReviewGridAttributes;
+  autoCheckOutcomes: ReadonlyMap<string, ReviewAutoCheckOutcome>;
+  checkingScanIds: ReadonlySet<string>;
+  areTokenBacksEnabled: boolean;
+  onApprove: (card: ReviewGridCard) => void;
+  onFix: (card: ReviewGridCard) => void;
+}
+
 export interface ReviewGridData {
   cards: ReviewGridCard[];
   total: number;
@@ -182,6 +217,7 @@ export interface ExportSheetProps {
   combineDuplicates: boolean;
   onCombineDuplicatesChange: (value: boolean) => void;
   cardCount: number;
+  asksForMarketplace?: boolean;
   onExport: (run: CardExportRun) => void;
   onClose: () => void;
 }
@@ -190,6 +226,7 @@ export interface ExportFormatGroupsProps {
   adapters: ExportAdapter[];
   disabled?: boolean;
   cardCount: number;
+  asksForMarketplace?: boolean;
   onExport: (run: CardExportRun) => void;
 }
 
@@ -511,6 +548,12 @@ export interface CardNeighbourReference {
 export interface CardNeighbours {
   previous: CardNeighbourReference | null;
   next: CardNeighbourReference | null;
+}
+
+export interface CardSwipeNavigationProps {
+  neighbours: CardNeighbours | null;
+  onOpen: (card: CardNeighbourReference) => void;
+  children: ReactNode;
 }
 
 export interface CardNeighbourButtonsProps {

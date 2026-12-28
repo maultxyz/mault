@@ -9,6 +9,7 @@ import {
   toOrderLineCandidateRequest,
 } from "../src/lib/order-line-candidates";
 import { withOrderLineNames } from "../src/lib/order-line-products";
+import { isSkuIdOfLine } from "../src/lib/order-line-tcgplayer-ids";
 
 function line(overrides: Partial<OrderLineInput>): OrderLineInput {
   return {
@@ -56,7 +57,9 @@ test("order line candidates: requests keep the filters the old per-line query us
       name: "fire // ice",
       set_code: "mh2",
       set_name: null,
+      set_name_without_code: null,
       collector_number: "290a",
+      collector_number_key: "290a",
       condition: "LP",
       is_foil: false,
       language: null,
@@ -71,7 +74,9 @@ test("order line candidates: requests keep the filters the old per-line query us
       name: "brainstorm",
       set_code: null,
       set_name: "iceage",
+      set_name_without_code: null,
       collector_number: null,
+      collector_number_key: null,
       condition: null,
       is_foil: null,
       language: null,
@@ -102,6 +107,29 @@ test("order line candidates: a line with a product ID matches only the owned pri
   assert.equal(request.set_code, null);
   assert.equal(request.collector_number, null);
   assert.equal(request.condition, "NM");
+});
+
+test("order line candidates: set code prefixes, number totals and leading zeros are optional", () => {
+  const requestOf = (overrides: Partial<OrderLineInput>) => toOrderLineCandidateRequest(line(overrides), 0, 1);
+  const jolteon = requestOf({ setName: "SV: Prismatic Evolutions", collectorNumber: "029/131" });
+  assert.equal(jolteon.set_name_without_code, "prismaticevolutions");
+  assert.equal(jolteon.collector_number_key, "29");
+  assert.equal(requestOf({ setName: "SM - Cosmic Eclipse" }).set_name_without_code, "cosmiceclipse");
+  for (const setName of ["Promo Pack: Core Set 2020", "Commander: Kaldheim", "Kamigawa: Neon Dynasty", "Re:ZERO"]) {
+    assert.equal(requestOf({ setName }).set_name_without_code, null);
+  }
+  assert.equal(requestOf({ collectorNumber: "029/131" }).collector_number_key, null);
+});
+
+test("a TCGplayer ID is read as a SKU only when the names say so", () => {
+  assert.equal(isSkuIdOfLine("Village Rites", "Pikachu", "Village Rites"), true);
+  assert.equal(isSkuIdOfLine("Village Rites", undefined, "Village Rites"), true);
+  assert.equal(isSkuIdOfLine("Deoxys", undefined, "Deoxys - 032/086"), true);
+  assert.equal(isSkuIdOfLine("Village Rites", "Village Rites", "Pikachu"), false);
+  assert.equal(isSkuIdOfLine("Village Rites", "Pikachu", "Mewtwo"), false);
+  assert.equal(isSkuIdOfLine("", "Pikachu", "Village Rites"), false);
+  assert.equal(isSkuIdOfLine("", undefined, "Village Rites"), true);
+  assert.equal(isSkuIdOfLine("Village Rites", undefined, undefined), false);
 });
 
 test("order lines without a name take the product name, then a label of their IDs", () => {

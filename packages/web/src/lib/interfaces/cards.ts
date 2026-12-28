@@ -55,7 +55,7 @@ import type {
   MatchedScanDiagnostics,
   TokenBack,
 } from "@magic-vault/shared";
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
+import type { DOMAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
 import type { TFunction } from "i18next";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 
@@ -759,6 +759,13 @@ export interface CardActionDialogsProps {
   onMoveToLocationOpenChange: (open: boolean) => void;
 }
 
+export interface CardListLoadErrorProps {
+  message: string;
+  hasQuery: boolean;
+  onClearQuery: () => void;
+  onRetry: () => void;
+}
+
 export interface ClearCardQueryButtonProps {
   searchQuery: string;
   activeFilterCount: number;
@@ -950,6 +957,54 @@ export interface CardDetailPanelProps {
 }
 
 export type ReviewLayout = "grid" | "single";
+
+export type PhoneReviewLayout = "swipe" | "grid";
+
+export type ReviewSwipeDirection = "approve" | "fix";
+
+export interface ReviewSwipeExit {
+  scanId: string;
+  direction: ReviewSwipeDirection;
+}
+
+export interface ReviewSwipeCardProps {
+  card: ReviewGridCard;
+  attributes: ReviewGridAttributes;
+  autoCheckOutcome?: ReviewAutoCheckOutcome;
+  isAutoChecking: boolean;
+  isTop: boolean;
+  exitDirection: ReviewSwipeDirection | null;
+  onSwipe: (direction: ReviewSwipeDirection) => void;
+}
+
+export interface ReviewSwipeDeckProps {
+  cards: ReviewGridCard[];
+  attributesOf: (card: ReviewGridCard) => ReviewGridAttributes;
+  autoCheckOutcomes: ReadonlyMap<string, ReviewAutoCheckOutcome>;
+  checkingScanIds: ReadonlySet<string>;
+  onApprove: (card: ReviewGridCard) => void;
+  onFix: (card: ReviewGridCard) => void;
+}
+
+export interface ReviewSwipeOptions {
+  isEnabled: boolean;
+  exitDirection: ReviewSwipeDirection | null;
+  onSwipe: (direction: ReviewSwipeDirection) => void;
+}
+
+export interface ReviewSwipeState {
+  surfaceRef: RefObject<HTMLDivElement | null>;
+  surfaceHandlers: CardSwipeSurfaceHandlers & Pick<DOMAttributes<HTMLElement>, "onDragStart">;
+}
+
+export interface ReviewFixDialogProps {
+  card: ReviewGridCard | null;
+  attributes: ReviewGridAttributes | null;
+  onAttributesChange: (card: ReviewGridCard, attributes: ReviewGridAttributes) => void;
+  onApprove: (card: ReviewGridCard) => void;
+  onSelect: (card: ReviewGridCard, correctedCard: PlayingCard) => void;
+  onClose: () => void;
+}
 
 export interface ReviewGridProps {
   cards: ReviewGridCard[];
@@ -1588,3 +1643,21 @@ export interface CardBulkEditMenuProps {
   onSetCondition: (fields: CardConditionFields) => void;
   onSetTag: (tag: CardTag, enabled: boolean) => void;
 }
+
+export interface CardSwipeNavigationOptions {
+  isEnabled: boolean;
+  onPrevious?: () => void;
+  onNext?: () => void;
+}
+
+export interface CardSwipePointerStart {
+  pointerId: number;
+  x: number;
+  y: number;
+  axis: "x" | "y" | null;
+}
+
+export type CardSwipeSurfaceHandlers = Pick<
+  DOMAttributes<HTMLElement>,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onClickCapture"
+>;

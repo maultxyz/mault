@@ -48,11 +48,11 @@ export function PublicEvents({ events }: PublicEventsProps) {
     : upcoming.slice(0, showsAllUpcoming ? undefined : PUBLIC_EVENTS_UPCOMING_SHOWN);
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <h2 id={headingId} className={ORG_PROFILE_PUBLIC_HEADING_CLASS}>
         {t("public.eventsHeading")}
       </h2>
-      <div className="grid rounded-card border bg-card shadow-xs max-md:divide-y md:grid-cols-[19rem_minmax(0,1fr)] md:divide-x">
+      <div className="grid rounded-card border bg-card max-md:divide-y md:grid-cols-[19rem_minmax(0,1fr)] md:divide-x">
         <div className="p-3">
           <div className="md:sticky md:top-17">
             <PublicEventsMonth

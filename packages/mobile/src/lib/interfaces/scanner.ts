@@ -909,6 +909,7 @@ export interface ScanPileState {
   replace: (scanId: string, patch: Partial<ScanPileCard>) => void;
   remove: (scanIds: readonly string[]) => ScanPileCard[];
   restore: (cards: ScanPileCard[]) => void;
+  clear: () => void;
 }
 
 export interface ScanPileFilingGroup {

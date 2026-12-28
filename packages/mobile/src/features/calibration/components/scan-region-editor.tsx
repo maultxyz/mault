@@ -41,6 +41,7 @@ export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }
             isActive={active}
             outputs={liveFrameOutput ? [photoOutput, liveFrameOutput] : [photoOutput]}
             resizeMode="cover"
+            orientationSource="interface"
             zoom={cameraTuning.appliedZoom}
             onStarted={cameraTuning.onCameraStarted}
           />

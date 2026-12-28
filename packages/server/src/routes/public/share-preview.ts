@@ -15,7 +15,7 @@ import { Hono } from "hono";
 import { SHARE_PREVIEW_ROUTE_PATH } from "../../lib/constants/share-preview";
 import { getPublicApiBaseUrl, getWebUrl } from "../../lib/constants/urls";
 import type { SharePreviewRequest } from "../../lib/interfaces/share-preview";
-import { isOrgSubdomainHostname, resolveOrgStorefront } from "../../lib/org-domains";
+import { isOrgSubdomainHostname, orgProfilesOrigin, resolveOrgStorefront } from "../../lib/org-domains";
 import { findPublicShareLinkTarget } from "../../lib/share-links";
 import { loadSharePreview } from "../../lib/share-preview";
 import { parseSharePreviewPath, renderSharePreviewHtml } from "../../lib/share-preview-html";
@@ -85,13 +85,16 @@ export const sharePreviewRoute = new Hono<AppEnv>().get(
     if (!parsedRequest) return c.body(null, 204);
     const request = await withPublicShareLinkCredentials(parsedRequest);
     const preview = await loadSharePreview(request);
+    const profilesOrigin = request.kind === "profile" ? orgProfilesOrigin() : null;
+    const pageUrl =
+      resolvedPreview?.pageUrl ?? (profilesOrigin ? `${profilesOrigin}${request.pathWithQuery}` : null);
     c.header("Cache-Control", "no-store");
     return c.html(
       renderSharePreviewHtml(
         preview,
         getWebUrl(),
         getPublicApiBaseUrl(),
-        resolvedPreview?.pageUrl ?? null,
+        pageUrl,
       ),
     );
   },

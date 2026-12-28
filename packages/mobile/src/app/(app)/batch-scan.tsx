@@ -240,7 +240,7 @@ export default function BatchScanScreen() {
 
   if (isReviewing && batch.photo) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
         {focused ? <StatusBar style="auto" /> : null}
         <PageHeader
           title={t("batchScan.title")}
@@ -457,6 +457,7 @@ export default function BatchScanScreen() {
             isActive={active}
             outputs={[photoOutput]}
             resizeMode="cover"
+            orientationSource="interface"
             enableNativeTapToFocusGesture
             onStarted={torch.onCameraStarted}
           />

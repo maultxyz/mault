@@ -30,6 +30,7 @@ export type CsvImportField =
   | "unitPrice"
   | "language"
   | "tcgplayerId"
+  | "tcgplayerSkuId"
   | "cardmarketId";
 
 export interface CsvImportFieldSpec {

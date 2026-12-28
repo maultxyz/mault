@@ -35,6 +35,7 @@
     "unitPrice": "Einzelpreis",
     "language": "Sprache",
     "tcgplayerId": "TCGplayer-ID",
+    "tcgplayerSkuId": "TCGplayer-SKU",
     "cardmarketId": "Cardmarket-ID"
   },
   "validation": {
@@ -140,6 +141,7 @@
       "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
       "language": "Kartensprache, etwa Englisch oder EN.",
       "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version.",
+      "tcgplayerSkuId": "TCGplayer-SkuId. Zieht genau diese Version, Ausführung und Kartenzustand.",
       "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version.",
       "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
     },

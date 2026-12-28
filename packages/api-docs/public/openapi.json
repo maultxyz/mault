@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mault API",
-    "version": "1.0.252",
+    "version": "1.0.253",
     "description": "Look up where an organization's scanned cards are stored. With a read and write key, take them out of their box, move or delete them, and create collections. Lists are paged with has_more and next_page (at most 500 per page), and every object carries an object field naming its type, like Scryfall's API."
   },
   "servers": [

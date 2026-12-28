@@ -61,6 +61,7 @@ import {
 import type { NewTradeSheet } from "@/lib/interfaces/trade-offers";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import { CONTENT_REVEAL_ENTERING } from "@/lib/constants/motion";
+import { useSwipeReviewEnabled } from "@/features/cards/api/use-swipe-review-enabled";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 
 export default function HomeScreen() {
@@ -98,7 +99,8 @@ export default function HomeScreen() {
     .filter((entry) => RASPBERRY_PI_HUB_BUSY_STATUS_KEYS.includes(entry.statusKey));
   const raspberryPiCollectionGuids = new Set(busyRaspberryPis.map((entry) => entry.host.scanState?.collectionGuid));
   const liveScanners = Object.entries(locks).filter(([guid]) => !raspberryPiCollectionGuids.has(guid));
-  const openReview = () => openOrgReview(firstReviewCard);
+  const isSwipeReviewEnabled = useSwipeReviewEnabled();
+  const openReview = () => openOrgReview(firstReviewCard, isSwipeReviewEnabled);
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
   const priceUpdateCardCount = usePriceUpdateCardCount();
   const { pendingCount: pendingSaveCount } = usePendingSaves();

@@ -107,8 +107,11 @@ import {
   LARGE_MATCH_CARD_WIDTH_CLASS,
   SIMILAR_MATCHES_ACCORDION_VALUE,
   SMALL_MATCH_CARD_WIDTH_CLASS,
+  CARD_SWIPE_SURFACE_CLASS,
+  FOCUS_REVEALED_CLASS,
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useCardSwipeNavigation } from "@/features/cards/api/use-card-swipe-navigation";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
 import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
@@ -644,6 +647,12 @@ export function CardDetailPanel({
         }
       : null;
   const isViewing = !!currentCard && !editing;
+  const swipesBetweenCards = isMobile && !reviewMode;
+  const cardSwipeHandlers = useCardSwipeNavigation({
+    isEnabled: swipesBetweenCards && isViewing && !scanDraft.isDirty,
+    onPrevious: hasPrev ? onPrev : undefined,
+    onNext: hasNext ? onNext : undefined,
+  });
 
   const startEditing = () => setEditing(true);
   const openCorrection = reviewMode ? focusCorrectionSearch : startEditing;
@@ -1575,7 +1584,7 @@ export function CardDetailPanel({
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {!inCardDrawer && (
           <div className={CARD_DETAIL_TOP_BAR_CLASS}>
-            <ButtonGroup className="shrink-0">
+            <ButtonGroup className={cn("shrink-0", swipesBetweenCards && FOCUS_REVEALED_CLASS)}>
               <Button
                 size="icon"
                 variant="outline"
@@ -1643,7 +1652,11 @@ export function CardDetailPanel({
             </Button>
           </div>
         )}
-        <div ref={setScrollElement} className={CARD_DETAIL_SCROLL_CLASS}>
+        <div
+          ref={setScrollElement}
+          className={cn(CARD_DETAIL_SCROLL_CLASS, swipesBetweenCards && CARD_SWIPE_SURFACE_CLASS)}
+          {...cardSwipeHandlers}
+        >
           {inCardDrawer ? (
             <div className="flex flex-col gap-3">
               <CardDetailMobileHeader
@@ -1979,6 +1992,7 @@ export function CardDetailPanel({
               <Button
                 size="icon"
                 variant="outline"
+                className={cn(swipesBetweenCards && "not-focus-visible:sr-only")}
                 onClick={onPrev}
                 disabled={!hasPrev}
                 aria-label={t("cardDetailPanel.previousCard")}
@@ -2005,6 +2019,7 @@ export function CardDetailPanel({
               <Button
                 size="icon"
                 variant="outline"
+                className={cn(swipesBetweenCards && "not-focus-visible:sr-only")}
                 onClick={onNext}
                 disabled={!hasNext}
                 aria-label={t("cardDetailPanel.nextCard")}

@@ -65,6 +65,10 @@ export interface CardExportFile {
   unmatchedCards: UnmatchedExportCard[];
 }
 
+export interface ScanPileExportFile extends CardExportFile {
+  missingCardCount: number;
+}
+
 export type GroupBy = "card" | "card-foil";
 
 export type ExportableCard = Pick<ScannedCard, "card" | "isFoil" | "foilType" | "stamp" | "condition" | "language"> &

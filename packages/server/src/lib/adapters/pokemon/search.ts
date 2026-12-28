@@ -125,6 +125,7 @@ export const pokemonAdapter: CardSearchAdapter = {
     productIdFromRaw: (card) =>
       resolveTcgplayerId((card.raw as PokemonCardDetail).pricing),
     productIdSql: sql`coalesce(data->'pricing'->'tcgplayer'->'normal'->>'productId', data->'pricing'->'tcgplayer'->'holofoil'->>'productId', data->'pricing'->'tcgplayer'->'reverse-holofoil'->>'productId')`,
+    separateProductIdsSql: sql`jsonb_path_query_array(data, '$.variants_detailed[*].thirdParty.tcgplayer')`,
     finishProducts: pokemonFinishProducts,
     editionSubTypes: POKEMON_EDITION_SUBTYPES,
     stampProducts: (card) => pokemonStampProducts(card.raw as PokemonCardDetail),

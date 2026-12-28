@@ -11,6 +11,7 @@ import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   addScanPileCard,
+  clearScanPile,
   deleteUnusedScanPileImages,
   readScanPile,
   removeScanPileCards,
@@ -86,6 +87,11 @@ export function useScanPile(): ScanPileState {
     },
     [ownerKey],
   );
+  const clear = useCallback(() => {
+    if (ownerKey) {
+      clearScanPile(ownerKey);
+    }
+  }, [ownerKey]);
 
   return {
     isEnabled: billing?.featureFlags?.scanPile === true && ownerKey != null,
@@ -98,5 +104,6 @@ export function useScanPile(): ScanPileState {
     replace,
     remove,
     restore,
+    clear,
   };
 }

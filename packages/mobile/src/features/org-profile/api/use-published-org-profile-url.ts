@@ -8,5 +8,5 @@ export function usePublishedOrgProfileUrl(): string | null {
   const orgId = useActiveOrgId();
   const { data } = useQuery(orgProfileQueryOptions(orgId));
   const profile = data?.profile;
-  return profile?.isPublished ? buildOrgProfileUrl(WEB_URL, profile) : null;
+  return profile?.isPublished ? buildOrgProfileUrl(data.profileOrigin ?? WEB_URL, profile) : null;
 }

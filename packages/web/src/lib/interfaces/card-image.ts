@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 export interface CardImageProps {
   src: string | null | undefined;
-  placeholderSrc?: string;
+  placeholderSrc?: string | null;
   alt: string;
   className?: string;
   loading?: "lazy" | "eager";

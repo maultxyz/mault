@@ -1639,6 +1639,12 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Exporter la pile",
+    "exporting": "Export en cours",
+    "exportFailed": "Impossible d'exporter la pile.",
+    "combineDuplicates": "Regrouper les doublons",
+    "exportMissing_one": "{{count}} carte n'est plus dans le catalogue et a été exclue.",
+    "exportMissing_other": "{{count}} cartes ne sont plus dans le catalogue et ont été exclues.",
     "finish": "Finition",
     "finishButton": "Finition : {{finish}}",
     "nonFoil": "Non foil",

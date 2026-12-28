@@ -12,7 +12,7 @@ export function PublicOrgProfileContact({ contact, className }: PublicOrgProfile
   return (
     <ul
       aria-label={t("contact.heading")}
-      className={cn("flex max-w-full flex-col items-center gap-1 text-sm", className)}
+      className={cn("flex max-w-full flex-col items-center gap-2 text-sm md:flex-row md:flex-wrap md:items-start md:justify-center md:gap-x-6", className)}
     >
       {contact.address && (
         <li>

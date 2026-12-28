@@ -2022,6 +2022,9 @@
     "remaining_other": "{{count}} cartes à vérifier",
     "layoutGrid": "Grille",
     "layoutOneByOne": "Une par une",
+    "layoutSwipe": "Balayer",
+    "fix": "Corriger",
+    "swipeHint": "Balayez à droite si c'est bon, à gauche pour corriger.",
     "acceptAll_one": "Valider {{count}} carte",
     "acceptAll_other": "Valider ces {{count}}",
     "acceptAllConfirmTitle_one": "Valider {{count}} carte ?",
@@ -9172,6 +9175,7 @@
         "foil": "Foil ou non. Oui/Non, Foil/Normal et similaires fonctionnent.",
         "language": "Langue de la carte, comme Anglais ou EN.",
         "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version.",
+        "tcgplayerSkuId": "SkuId TCGplayer. Prélève exactement cette version, finition et état.",
         "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version.",
         "unitPrice": "Prix de vente par carte, pour le chiffre d'affaires."
       },
@@ -9225,6 +9229,7 @@
         "foil": "Foil",
         "language": "Langue",
         "tcgplayerId": "ID TCGplayer",
+        "tcgplayerSkuId": "SKU TCGplayer",
         "cardmarketId": "ID Cardmarket",
         "unitPrice": "Prix unitaire"
       },
@@ -10405,6 +10410,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Exporter la pile",
+    "exportMissing_one": "{{count}} carte n'est plus dans le catalogue et a été exclue.",
+    "exportMissing_other": "{{count}} cartes ne sont plus dans le catalogue et ont été exclues.",
     "finish": "Finition",
     "finishButton": "Finition : {{finish}}",
     "nonFoil": "Non foil",
@@ -10455,11 +10463,19 @@
     "undo": "Annuler",
     "remove": "Retirer de la pile",
     "swapDescription": "Choisissez la bonne carte, ou retirez-la de la pile.",
+     "deletePile": "Supprimer la pile",
+    "deletePileConfirmTitle": "Supprimer toute la pile?",
+    "deletePileConfirmDescription": "Cela supprimera tous les {{count}} carte(s) de la pile. Cela ne peut pas être annulé.",
+    "deletePileCancel": "Annuler",
+    "deletePileDelete": "Supprimer ({{countdown}})",
+    "deletePileDeleteReady": "Supprimer",
+    "deleted": "Pile supprimée",
     "noAlternatives": "Aucune autre correspondance pour cette carte.",
     "addBatchCards_one": "Ajouter {{count}} carte à la pile",
     "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
     "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
     "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
+
   },
   "units": {
     "milliseconds": "ms",

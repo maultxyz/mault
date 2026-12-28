@@ -1,4 +1,9 @@
-import type { OrderLineInput } from "@magic-vault/shared";
+import {
+  collectorNumberKey,
+  setNameKey,
+  setNameKeyWithoutCode,
+  type OrderLineInput,
+} from "@magic-vault/shared";
 import type {
   OrderLineCandidateDemand,
   OrderLineCandidateRequest,
@@ -9,10 +14,6 @@ import { ORDER_LINE_CARD_NAME_FACE_SEPARATOR } from "./constants/business";
 
 export function normalizeOrderLineCandidateName(name: string): string {
   return name.trim().toLowerCase();
-}
-
-function normalizeOrderLineSetName(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 export function orderLineCandidateOverlapKey(normalizedName: string): string {
@@ -37,13 +38,17 @@ export function toOrderLineCandidateRequest(
   productMatch?: OrderLineProductMatch,
 ): OrderLineCandidateRequest {
   const setCode = line.setCode?.toLowerCase() || null;
-  const setName = line.setName ? normalizeOrderLineSetName(line.setName) : null;
+  const setName = productMatch || setCode ? null : setNameKey(line.setName) || null;
+  const collectorNumber = productMatch ? null : line.collectorNumber?.toLowerCase() || null;
+  const isNumberTotalUnchecked = !setCode && !setName && !!collectorNumber?.includes("/");
   return {
     line_index: lineIndex,
     name: normalizeOrderLineCandidateName(line.name),
     set_code: productMatch ? null : setCode,
-    set_name: !productMatch && !setCode && setName ? setName : null,
-    collector_number: productMatch ? null : line.collectorNumber?.toLowerCase() || null,
+    set_name: setName,
+    set_name_without_code: setName ? setNameKeyWithoutCode(line.setName) : null,
+    collector_number: collectorNumber,
+    collector_number_key: isNumberTotalUnchecked ? null : collectorNumberKey(collectorNumber),
     condition: line.condition || null,
     is_foil: line.isFoil ?? null,
     language: line.language || null,

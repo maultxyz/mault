@@ -1,9 +1,9 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, FlatList, View } from "react-native";
+import { AccessibilityInfo, Alert, FlatList, ScrollView, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
@@ -37,18 +37,24 @@ import {
 } from "@/features/cards/api/review-grid";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { loadCardLanguagePrintingAvailability } from "@/features/collections/api/collection-cards";
+import { useSwipeReviewEnabled } from "@/features/cards/api/use-swipe-review-enabled";
 import { ReviewAutoCheckGlow } from "@/features/cards/components/review-auto-check-glow";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { ReviewGridTileSkeleton } from "@/features/cards/components/review-grid-tile-skeleton";
+import { ReviewSwipeDeck } from "@/features/cards/components/review-swipe-deck";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelWidth } from "@/hooks/use-panel-width";
-import { REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT, REVIEW_GRID_WIDE_MIN_WIDTH } from "@/lib/constants/cards";
+import {
+  REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT,
+  REVIEW_GRID_WIDE_MIN_WIDTH,
+  REVIEW_SWIPE_DECK_MAX_WIDTH,
+} from "@/lib/constants/cards";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import type { ReviewGridAttributePicker, ReviewLayout } from "@/lib/interfaces/cards";
+import type { PhoneReviewLayout, ReviewGridAttributePicker, ReviewLayout } from "@/lib/interfaces/cards";
 import { useConditionGrades } from "@/hooks/use-condition-grades";
-import { saveReviewLayout } from "@/lib/review-layout";
+import { readPhoneReviewLayout, savePhoneReviewLayout, saveReviewLayout } from "@/lib/review-layout";
 
 export default function ReviewGridScreen() {
   const {
@@ -63,8 +69,15 @@ export default function ReviewGridScreen() {
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const areTokenBacksEnabled = billing.data?.featureFlags?.tokenBackChoices === true;
+  const isSwipeReviewEnabled = useSwipeReviewEnabled();
+  const [phoneLayout, setPhoneLayout] = useState(readPhoneReviewLayout);
+  const isSwiping = isSwipeReviewEnabled && phoneLayout === "swipe";
+  const navigation = useNavigation();
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !isSwiping });
+  }, [navigation, isSwiping]);
   const width = usePanelWidth();
-  const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH ? 2 : 1;
+  const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH && !isSwiping ? 2 : 1;
   const collectionReview = useQuery({
     ...collectionReviewGridQueryOptions(guid ?? ""),
     enabled: !storageGuid && !intakeGuid,
@@ -190,6 +203,17 @@ export default function ReviewGridScreen() {
     );
   };
 
+  const switchPhoneLayout = (layout: PhoneReviewLayout) => {
+    savePhoneReviewLayout(layout);
+    setPhoneLayout(layout);
+  };
+
+  const fixCard = (card: ReviewGridCard) =>
+    router.push({
+      pathname: "/card/[scanId]",
+      params: { scanId: card.scanId, guid: card.collectionGuid, review: "1", fromDeck: "1" },
+    });
+
   const switchLayout = (layout: ReviewLayout) => {
     if (layout === "grid") return;
     const first = visibleCards[0];
@@ -280,6 +304,41 @@ export default function ReviewGridScreen() {
     setAttributePicker(null);
   };
 
+  const autoCheckButton =
+    autoCheck.isAvailable && (autoCheck.status === "running" || autoCheck.status === "pausing") ? (
+      <Button
+        variant="secondary"
+        icon="pause"
+        label={t("reviewGrid.autoCheckPause")}
+        loading={autoCheck.status === "pausing"}
+        disabled={autoCheck.status === "pausing"}
+        onPress={autoCheck.pause}
+      />
+    ) : autoCheck.isAvailable && visibleCards.length > 0 ? (
+      <Button
+        variant="secondary"
+        icon={autoCheck.status === "paused" ? "play" : "sparkles"}
+        label={autoCheck.status === "paused" ? t("reviewGrid.autoCheckResume") : t("reviewGrid.autoCheck")}
+        accessibilityHint={t("reviewGrid.autoCheckHint")}
+        disabled={!autoCheck.canRun}
+        onPress={() => void autoCheck.run()}
+      />
+    ) : null;
+  const notices = (
+    <>
+      {review.isError ? (
+        <Callout
+          tone="destructive"
+          title={t("reviewGrid.loadFailed")}
+          action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void review.refetch()} />}
+        />
+      ) : null}
+      {acceptFailedCount > 0 ? (
+        <Callout tone="destructive" title={t("reviewGrid.acceptFailed", { count: acceptFailedCount })} />
+      ) : null}
+    </>
+  );
+
   const tileWidth = (width - SCREEN_GUTTER * 2 - SPACING.md * (columns - 1)) / columns;
 
   return (
@@ -299,6 +358,16 @@ export default function ReviewGridScreen() {
         }
         onBack={() => router.back()}
         tabs={
+          isSwipeReviewEnabled ? (
+            <TabStrip<PhoneReviewLayout>
+              items={[
+                { value: "swipe", label: t("reviewGrid.layoutSwipe") },
+                { value: "grid", label: t("reviewGrid.layoutGrid") },
+              ]}
+              value={phoneLayout}
+              onChange={switchPhoneLayout}
+            />
+          ) : (
           <TabStrip<ReviewLayout>
             items={[
               { value: "grid", label: t("reviewGrid.layoutGrid") },
@@ -307,9 +376,30 @@ export default function ReviewGridScreen() {
             value="grid"
             onChange={switchLayout}
           />
+          )
         }
       />
       <View style={{ flex: 1 }}>
+        {isSwiping && visibleCards.length > 0 ? (
+          <ScrollView
+            contentContainerStyle={{ padding: SCREEN_GUTTER, paddingBottom: SPACING.xxl }}
+            refreshControl={<PullToRefreshControl onRefresh={() => review.refetch()} />}
+          >
+            <View style={{ width: "100%", maxWidth: REVIEW_SWIPE_DECK_MAX_WIDTH, alignSelf: "center", gap: SPACING.lg }}>
+              {notices}
+              <ReviewSwipeDeck
+                cards={visibleCards}
+                attributesOf={attributesOf}
+                autoCheckOutcomes={autoCheck.outcomes}
+                checkingScanIds={autoCheck.checkingScanIds}
+                areTokenBacksEnabled={areTokenBacksEnabled}
+                onApprove={(card) => void accept([card])}
+                onFix={fixCard}
+              />
+              {autoCheckButton}
+            </View>
+          </ScrollView>
+        ) : (
         <FlatList
           ref={listRef}
           key={columns}
@@ -328,25 +418,7 @@ export default function ReviewGridScreen() {
           }
           ListHeaderComponent={
             <View style={{ gap: SPACING.md }}>
-              {autoCheck.isAvailable && (autoCheck.status === "running" || autoCheck.status === "pausing") ? (
-                <Button
-                  variant="secondary"
-                  icon="pause"
-                  label={t("reviewGrid.autoCheckPause")}
-                  loading={autoCheck.status === "pausing"}
-                  disabled={autoCheck.status === "pausing"}
-                  onPress={autoCheck.pause}
-                />
-              ) : autoCheck.isAvailable && visibleCards.length > 0 ? (
-                <Button
-                  variant="secondary"
-                  icon={autoCheck.status === "paused" ? "play" : "sparkles"}
-                  label={autoCheck.status === "paused" ? t("reviewGrid.autoCheckResume") : t("reviewGrid.autoCheck")}
-                  accessibilityHint={t("reviewGrid.autoCheckHint")}
-                  disabled={!autoCheck.canRun}
-                  onPress={() => void autoCheck.run()}
-                />
-              ) : null}
+              {autoCheckButton}
               {visibleCards.length > 0 ? (
                 <Button
                   icon="checkAll"
@@ -363,22 +435,13 @@ export default function ReviewGridScreen() {
                   onPress={confirmAcceptEverything}
                 />
               ) : null}
-              {review.isError ? (
-                <Callout
-                  tone="destructive"
-                  title={t("reviewGrid.loadFailed")}
-                  action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void review.refetch()} />}
-                />
-              ) : null}
-              {acceptFailedCount > 0 ? (
-                <Callout tone="destructive" title={t("reviewGrid.acceptFailed", { count: acceptFailedCount })} />
-              ) : null}
+              {notices}
             </View>
           }
           ListEmptyComponent={
             review.isPending || isWaitingForMore ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.md }}>
-                {Array.from({ length: columns > 1 ? columns : REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT }).map((_, index) => (
+                {Array.from({ length: columns > 1 ? columns : isSwiping ? 1 : REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT }).map((_, index) => (
                   <View key={index} style={{ width: tileWidth }}>
                     <ReviewGridTileSkeleton />
                   </View>
@@ -417,6 +480,7 @@ export default function ReviewGridScreen() {
             </View>
           )}
         />
+        )}
         <ReviewAutoCheckGlow isActive={autoCheck.status === "running" || autoCheck.status === "pausing"} />
       </View>
       <OptionSheet

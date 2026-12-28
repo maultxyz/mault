@@ -3,6 +3,7 @@ import type { AppEnv } from "../../middleware/auth";
 import { imageProxyRoute } from "./image-proxy";
 import { netdeckImageRoute } from "./netdeck-image";
 import { deckLinkImportRoute } from "./deck-link";
+import { scanPileExportRoute } from "./scan-pile-export";
 import { searchByImageRoute } from "./search-by-image";
 import { searchByTextRoute } from "./search-by-text";
 import { printingScoreRoute } from "./printing-score";
@@ -31,6 +32,7 @@ const router = new Hono<AppEnv>()
   .route("/", cardPriceHistoryRoute)
   .route("/", imageProxyRoute)
   .route("/", netdeckImageRoute)
-  .route("/", deckLinkImportRoute);
+  .route("/", deckLinkImportRoute)
+  .route("/", scanPileExportRoute);
 
 export { router as cardRouter };

@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import { useQuery } from "@tanstack/react-query";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
@@ -7,7 +8,9 @@ import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast-provider";
+import { orgProfileQueryOptions } from "@/features/org-profile/api/org-profile";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { WEB_URL } from "@/lib/constants/config";
 import { ORG_PROFILE_HANDLE_PREFIX } from "@/lib/constants/org-profile";
 import { SPACING } from "@/lib/constants/theme";
@@ -19,11 +22,12 @@ export function OrgProfileLinkSection({ control, disabled, savedProfile }: OrgPr
   const { t } = useTranslation();
   const { showToast } = useToast();
   const handle = useWatch({ control, name: "handle" }).trim().toLowerCase();
-  const publishedUrl = savedProfile?.isPublished ? buildOrgProfileUrl(WEB_URL, savedProfile) : null;
+  const profileOrigin = useQuery(orgProfileQueryOptions(useActiveOrgId())).data?.profileOrigin ?? WEB_URL;
+  const publishedUrl = savedProfile?.isPublished ? buildOrgProfileUrl(profileOrigin, savedProfile) : null;
   const previewUrl =
     publishedUrl && savedProfile?.handle === handle
       ? publishedUrl
-      : buildOrgProfileUrl(WEB_URL, { handle: handle || t("settings.orgProfile.handlePlaceholder"), shortUrl: null });
+      : buildOrgProfileUrl(profileOrigin, { handle: handle || t("settings.orgProfile.handlePlaceholder"), shortUrl: null });
 
   const copyLink = async (url: string) => {
     await Clipboard.setStringAsync(url);

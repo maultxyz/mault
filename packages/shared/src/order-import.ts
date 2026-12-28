@@ -1,4 +1,5 @@
 import {
+  ORDER_CONDITION_FOIL_PATTERN,
   ORDER_CONDITION_PATTERNS,
   ORDER_FOIL_PATTERN,
   ORDER_IMPORT_HEADER_ALIASES,
@@ -13,8 +14,10 @@ import {
   ORDER_NON_FOIL_PATTERN,
   SHOPIFY_ORDER_HEADERS,
   TCGPLAYER_DETECT_HEADERS,
+  TCGPLAYER_PULL_SHEET_FOOTER_PATTERN,
 } from "./constants/business.constant";
 import { DECKLIST_PRINTING_SUFFIX_PATTERN } from "./constants/pick-list.constant";
+import { ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN } from "./constants/order-sort.constant";
 import type {
   OrderImport,
   OrderLine,
@@ -66,7 +69,11 @@ export function parseCsvRows(text: string): string[][] {
     row.push(field);
     rows.push(row);
   }
-  return rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+  return rows.filter(
+    (r) =>
+      r.some((cell) => cell.trim() !== "") &&
+      !TCGPLAYER_PULL_SHEET_FOOTER_PATTERN.test(r[0].trim()),
+  );
 }
 
 export function cleanText(value: string | undefined): string | null {
@@ -95,6 +102,12 @@ export function foilFromText(value: string | null | undefined): boolean | null {
   if (ORDER_NON_FOIL_PATTERN.test(text)) return false;
   if (ORDER_FOIL_PATTERN.test(text)) return true;
   return null;
+}
+
+export function foilFromCondition(value: string | null | undefined): boolean | null {
+  if (!value) return null;
+  if (ORDER_NON_FOIL_PATTERN.test(value)) return false;
+  return ORDER_CONDITION_FOIL_PATTERN.test(value) ? true : null;
 }
 
 export function parsePrice(value: string | undefined): number | null {
@@ -127,7 +140,10 @@ function findColumn(headers: string[], aliases: readonly string[]): number {
 export function stripNameSuffix(value: string): string {
   let name = value.trim();
   for (;;) {
-    const next = name.replace(DECKLIST_PRINTING_SUFFIX_PATTERN, "").trim();
+    const next = name
+      .replace(DECKLIST_PRINTING_SUFFIX_PATTERN, "")
+      .replace(ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN, "")
+      .trim();
     if (next === name || !next) return name;
     name = next;
   }
@@ -206,14 +222,14 @@ function parseMappedRows(headers: string[], rows: string[][]) {
     lines.push({
       name: name ?? "",
       tcgplayerProductId,
+      tcgplayerSkuId: parseProductId(cell(row, "tcgplayerSkuId")),
       cardmarketProductId,
       setCode: cleanText(cell(row, "setCode")),
       setName: cleanText(cell(row, "setName")),
       collectorNumber: cleanText(cell(row, "collectorNumber")),
       condition: conditionFromText(conditionText),
       isFoil:
-        foilFromText(cell(row, "foil")) ??
-        (conditionText && ORDER_FOIL_PATTERN.test(conditionText) ? true : null),
+        foilFromText(cell(row, "foil")) ?? foilFromCondition(conditionText),
       quantity: parseQuantity(cell(row, "quantity")),
       unitPrice: parsePrice(cell(row, "unitPrice")),
       orderRef: cleanText(cell(row, "orderRef")),
@@ -303,6 +319,7 @@ export function toOrderLineInput(line: OrderLine): OrderLineInput {
     unitPrice: line.unitPrice,
     orderRef: line.orderRef,
     tcgplayerProductId: line.tcgplayerProductId ?? null,
+    tcgplayerSkuId: line.tcgplayerSkuId ?? null,
     cardmarketProductId: line.cardmarketProductId ?? null,
   };
 }
@@ -319,6 +336,7 @@ export function orderLineIdentity(line: OrderLineInput): string {
     line.orderRef?.toLowerCase() ?? null,
     line.tcgplayerProductId ?? null,
     line.cardmarketProductId ?? null,
+    line.tcgplayerSkuId ?? null,
   ]);
 }
 

@@ -150,6 +150,7 @@ export const scryfallAdapter: CardSearchAdapter = {
     productIdFromRaw: (card) => (card.raw as ScryfallApiCard).tcgplayer_id,
     productIdSql: sql`(data->>'tcgplayer_id')`,
     tokenPairingsSql: sql`(data->'tcgtrackingTokenPairings')`,
+    separateProductIdsSql: sql`(jsonb_path_query_array(data, '$.tcgplayer_etched_id') || jsonb_path_query_array(data, '$.tcgtrackingFinishProducts[*].productId') || jsonb_path_query_array(data, '$.tcgtrackingTokenPairings[*].productId'))`,
     stampProducts: (card) =>
       (card.tokenBacks ?? []).flatMap(({ name, tcgplayerProductId }) => [
         {

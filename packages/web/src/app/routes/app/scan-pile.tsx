@@ -15,6 +15,7 @@ import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { MobileScanOptionSheet } from "@/features/scanner/components/mobile-scan-option-sheet";
+import { ScanPileExportMenu } from "@/features/scanner/components/scan-pile-export-menu";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_SCAN_PATH } from "@/lib/constants/nav";
@@ -56,6 +57,7 @@ export default function ScanPilePage() {
   const { t: tCommon } = useTranslation("common");
   const hasSwipeActions = useFeatureFlag("scanPileSwipeActions");
   const hasFinishChoice = useFeatureFlag("scanPileFinish");
+  const hasExport = useFeatureFlag("scanPileExport");
   const isMobile = useIsMobile();
   const scanPile = useScanPile();
   const filing = useScanPileFiling(scanPile);
@@ -132,7 +134,16 @@ export default function ScanPilePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <MobilePageHeader title={t("scanPile.title")} subtitle={summary} backTo={MOBILE_SCAN_PATH} />
+      <MobilePageHeader
+        title={t("scanPile.title")}
+        subtitle={summary}
+        backTo={MOBILE_SCAN_PATH}
+        actions={
+          hasExport && cards.length > 0 ? (
+            <ScanPileExportMenu cards={cards} disabled={filing.progress != null} />
+          ) : undefined
+        }
+      />
       <div className={cn("flex min-h-0 w-full flex-1 flex-col gap-4 p-4", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
         {cards.length === 0 ? (
           <EmptyState icon={IconCards} title={t("scanPile.emptyTitle")} description={t("scanPile.emptyDescription")} />
