@@ -147,7 +147,7 @@ export async function resolveOrderLineSkus(
       const card = cards.get(cardKeyOf(copy));
       if (!card) continue;
       const entry: GroupedEntry = {
-        card,
+        card: { ...card, distance: 0, confidence: 1 },
         quantity: 1,
         isFoil: !!copy.is_foil,
         foilType: copy.foil_type ?? undefined,
