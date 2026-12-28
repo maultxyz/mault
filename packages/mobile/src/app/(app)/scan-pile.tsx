@@ -1,6 +1,6 @@
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
 import {
@@ -43,7 +43,7 @@ import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
 import { useTheme } from "@/hooks/use-theme";
-import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
+import { NO_STORAGE_LOCATION_OPTION_VALUE, SCAN_PILE_DELETE_COUNTDOWN_SECONDS } from "@/lib/constants/scan-pile";
 import { NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
@@ -69,9 +69,26 @@ export default function ScanPileScreen() {
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
-  const choosingGroup =
-    filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
+  const choosingGroup = filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [deleteCountdown, setDeleteCountdown] = useState(SCAN_PILE_DELETE_COUNTDOWN_SECONDS);
+
+  useEffect(() => {
+    if (!deleteDialogVisible) return;
+    setDeleteCountdown(SCAN_PILE_DELETE_COUNTDOWN_SECONDS);
+    const interval = setInterval(() => {
+      setDeleteCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [deleteDialogVisible]);
   const selectedCard = pile.cards.find((card) => card.scanId === selectedScanId) ?? null;
   const correctingCard = pile.cards.find((card) => card.scanId === correctingScanId) ?? null;
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
@@ -106,6 +123,12 @@ export default function ScanPileScreen() {
       message: t("scanPile.removed", { name: card.card.name }),
       action: { label: t("scanPile.undo"), onPress: () => pile.restore(removed) },
     });
+  };
+
+  const handleDeletePile = () => {
+    pile.clear();
+    setDeleteDialogVisible(false);
+    showToast({ message: t("scanPile.deleted"), tone: "success" });
   };
 
   const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
@@ -205,13 +228,25 @@ export default function ScanPileScreen() {
         }
         onBack={() => router.back()}
         actions={
-          pileExport.isOffered ? (
-            <IconButton
-              icon="upload"
-              accessibilityLabel={t("scanPile.export")}
-              disabled={filing.progress != null}
-              onPress={pileExport.open}
-            />
+          pile.cards.length > 0 || pileExport.isOffered ? (
+            <>
+              {pileExport.isOffered ? (
+                <IconButton
+                  icon="upload"
+                  accessibilityLabel={t("scanPile.export")}
+                  disabled={filing.progress != null}
+                  onPress={pileExport.open}
+                />
+              ) : null}
+              {pile.cards.length > 0 ? (
+                <IconButton
+                  icon="trash"
+                  accessibilityLabel={t("scanPile.deletePile")}
+                  disabled={filing.progress != null}
+                  onPress={() => setDeleteDialogVisible(true)}
+                />
+              ) : null}
+            </>
           ) : undefined
         }
       />
@@ -423,6 +458,27 @@ export default function ScanPileScreen() {
             onSelect={(chosen) => correctCard(correctingCard, chosen)}
           />
         ) : null}
+      </Sheet>
+      <Sheet
+        visible={deleteDialogVisible}
+        onClose={() => setDeleteDialogVisible(false)}
+        title={t("scanPile.deletePileConfirmTitle")}
+        description={t("scanPile.deletePileConfirmDescription", { count: pile.cards.length })}
+      >
+        <View style={{ gap: SPACING.sm }}>
+          <Button
+            variant="destructive"
+            icon="trash"
+            label={
+              deleteCountdown === 0
+                ? t("scanPile.deletePileDeleteReady")
+                : t("scanPile.deletePileDelete", { countdown: deleteCountdown })
+            }
+            disabled={deleteCountdown > 0}
+            onPress={handleDeletePile}
+          />
+          <Button variant="secondary" label={t("scanPile.deletePileCancel")} onPress={() => setDeleteDialogVisible(false)} />
+        </View>
       </Sheet>
     </View>
   );
