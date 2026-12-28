@@ -357,6 +357,7 @@
     "cannotImpersonateModerator": "Can't impersonate another moderator",
     "impersonateButton": "Impersonate",
     "viewAuditLog": "View impersonation audit log",
+    "sessionEnded": "Your impersonation session ended. Start it again to continue.",
     "confirmDialog": {
       "title": "Impersonate this user?",
       "description": "You'll see the app as {{email}} does, including their organizations and data. This is logged.",

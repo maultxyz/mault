@@ -357,6 +357,7 @@
     "cannotImpersonateModerator": "Impossible d'emprunter l'identité d'un autre modérateur",
     "impersonateButton": "Emprunter l'identité",
     "viewAuditLog": "Voir le journal d'audit des emprunts d'identité",
+    "sessionEnded": "Votre session d'emprunt d'identité est terminée. Relancez-la pour continuer.",
     "confirmDialog": {
       "title": "Emprunter l'identité de cet utilisateur ?",
       "description": "Tu verras l'application comme {{email}}, y compris ses organisations et ses données. Ceci est journalisé.",

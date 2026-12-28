@@ -30,8 +30,12 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       );
     }
 
-    const target = await getUserContact(targetUserId);
-    const targetRole = await getUserRole(targetUserId);
+    const [target, targetRole, orgs, admin] = await Promise.all([
+      getUserContact(targetUserId),
+      getUserRole(targetUserId),
+      authProvider.listUserOrganisations(targetUserId),
+      getUserContact(adminUserId),
+    ]);
     if (!target.email) {
       return c.json({ success: false, message: "User not found." }, 404);
     }
@@ -51,9 +55,6 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       );
     }
 
-    const orgs = await authProvider.listUserOrganisations(targetUserId);
-
-    const admin = await getUserContact(adminUserId);
     const sessionGuid = await startImpersonationSession({
       adminUserId,
       adminEmail: admin.email,
@@ -71,7 +72,12 @@ export const startImpersonationRoute = new Hono<AppEnv>().post(
       data: {
         token,
         expiresAt: expiresAt.toISOString(),
-        user: { id: targetUserId, name: target.name, email: target.email },
+        user: {
+          id: targetUserId,
+          name: target.name,
+          email: target.email,
+          role: targetRole,
+        },
         orgs,
       },
     });

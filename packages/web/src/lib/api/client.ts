@@ -3,8 +3,8 @@ import { clearStorefrontAuthSession } from "@/lib/auth/storefront-session";
 import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import { neon } from "@/lib/auth/client";
 import {
-  clearImpersonation,
   getImpersonationState,
+  leaveEndedImpersonation,
 } from "@/lib/auth/impersonation";
 import { setLocalToken } from "@/lib/auth/local-token";
 import {
@@ -74,7 +74,9 @@ async function handleOrgAccessLock(res: Response): Promise<void> {
 export async function handleForbidden(res: Response): Promise<void> {
   await handleOrgAccessLock(res);
   if (res.status !== 403) return;
-  if (getLinkedPiLocalSession()) throw new ApiStatusError(403);
+  if (getLinkedPiLocalSession() || getImpersonationState()) {
+    throw new ApiStatusError(403);
+  }
   if (IS_ORG_STOREFRONT_HOST) {
     clearStorefrontAuthSession();
     throw new ApiStatusError(403);
@@ -95,10 +97,7 @@ async function checkResponse(
   res: Response,
   wasImpersonating: boolean,
 ): Promise<void> {
-  if ((res.status === 401 || res.status === 403) && wasImpersonating) {
-    clearImpersonation();
-    throw new Error(`API error: ${res.status}`);
-  }
+  if (res.status === 401 && wasImpersonating) leaveEndedImpersonation();
   await handleForbidden(res);
   if (!res.ok) throw new Error(`API error: ${res.status}`);
 }
@@ -113,7 +112,6 @@ export async function fetchWithAuthRetry(
   path: string,
   init: AuthenticatedRequestInit = {},
 ): Promise<AuthenticatedResponse> {
-  const wasImpersonating = !!getImpersonationState();
   init.signal?.throwIfAborted();
   const sendRequest = async (authHeaders: Record<string, string>) => {
     init.signal?.throwIfAborted();
@@ -125,8 +123,10 @@ export async function fetchWithAuthRetry(
     return response;
   };
   const authHeaders = (await getAuthHeaders()) as Record<string, string>;
-  const res = await sendRequest(authHeaders);
   const rejectedToken = authHeaders.Authorization?.slice("Bearer ".length);
+  const wasImpersonating =
+    !!rejectedToken && getImpersonationState()?.token === rejectedToken;
+  const res = await sendRequest(authHeaders);
   if (res.status !== 401 || wasImpersonating || !rejectedToken) {
     return { res, wasImpersonating };
   }

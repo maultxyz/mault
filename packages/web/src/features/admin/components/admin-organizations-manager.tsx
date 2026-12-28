@@ -8,6 +8,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ImpersonationAuditDrawer } from "@/features/admin/components/impersonation-audit-drawer";
 import { OrganizationDeletedItemsDrawer } from "@/features/admin/components/organization-deleted-items-drawer";
 import { OrganizationUsersDrawer } from "@/features/admin/components/organization-users-drawer";
+import {
+  clearImpersonationEndedNotice,
+  hasImpersonationEndedNotice,
+} from "@/lib/auth/impersonation";
+import { Callout } from "@/components/callout";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { searchAdminOrganizations } from "@/lib/api/admin";
 import { ADMIN_ORGANIZATIONS_QUERY_KEY } from "@/lib/constants/admin";
@@ -19,7 +24,7 @@ import {
 } from "@magic-vault/shared";
 import { IconBuilding, IconClockHour3, IconRestore, IconUsers } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function AdminOrganizationsManager() {
@@ -29,6 +34,9 @@ export function AdminOrganizationsManager() {
   const [usersOrganization, setUsersOrganization] = useState<AdminOrganizationSummary | null>(null);
   const [deletedOrganization, setDeletedOrganization] = useState<AdminOrganizationSummary | null>(null);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [didImpersonationEnd] = useState(hasImpersonationEndedNotice);
+
+  useEffect(clearImpersonationEndedNotice, []);
 
   const organizationsQuery = useQuery({
     queryKey: [...ADMIN_ORGANIZATIONS_QUERY_KEY, "search", search],
@@ -65,6 +73,9 @@ export function AdminOrganizationsManager() {
         </Tooltip>
       }
     >
+      {didImpersonationEnd && (
+        <Callout>{t("impersonationUsersManager.sessionEnded")}</Callout>
+      )}
       <Input
         placeholder={t("organizations.searchPlaceholder")}
         aria-label={t("organizations.searchPlaceholder")}

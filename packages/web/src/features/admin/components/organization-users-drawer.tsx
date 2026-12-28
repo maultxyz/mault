@@ -27,11 +27,9 @@ import { IconUserScan, IconUsers, IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 export function OrganizationUsersDrawer({ organization, onClose }: AdminOrganizationDrawerProps) {
   const { t } = useTranslation("admin");
-  const navigate = useNavigate();
   const { start, isImpersonating } = useImpersonation();
   const { isAdmin } = useRole();
   const [target, setTarget] = useState<AdminUserSummary | null>(null);
@@ -54,16 +52,12 @@ export function OrganizationUsersDrawer({ organization, onClose }: AdminOrganiza
     if (!target) return;
     setIsStarting(true);
     try {
-      await start(target.id);
-      setTarget(null);
-      onClose();
-      navigate("/app");
+      await start(target.id, organization?.id ?? null);
     } catch (err) {
+      setIsStarting(false);
       toast.error(
         err instanceof Error ? err.message : t("impersonationUsersManager.toasts.startError"),
       );
-    } finally {
-      setIsStarting(false);
     }
   }
 
@@ -145,7 +139,7 @@ export function OrganizationUsersDrawer({ organization, onClose }: AdminOrganiza
       <DynamicDialog
         open={!!target}
         onOpenChange={(open) => {
-          if (!open) setTarget(null);
+          if (!open && !isStarting) setTarget(null);
         }}
         title={t("impersonationUsersManager.confirmDialog.title")}
         description={t("impersonationUsersManager.confirmDialog.description", {
@@ -153,7 +147,7 @@ export function OrganizationUsersDrawer({ organization, onClose }: AdminOrganiza
         })}
         footer={
           <>
-            <Button variant="outline" onClick={() => setTarget(null)}>
+            <Button variant="outline" disabled={isStarting} onClick={() => setTarget(null)}>
               {t("cancel")}
             </Button>
             <Button disabled={isStarting} onClick={() => void handleConfirmImpersonate()}>

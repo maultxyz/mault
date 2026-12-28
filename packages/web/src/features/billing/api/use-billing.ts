@@ -1,4 +1,5 @@
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useImpersonation } from "@/hooks/use-impersonation";
 import { neon } from "@/lib/auth/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -14,8 +15,9 @@ export function useBilling() {
   const { t } = useTranslation("billing");
   const { activeOrg } = useOrg();
   const { data: activeMember } = neon.auth.useActiveMember();
-  const canManage =
-    activeMember?.role === "owner" || activeMember?.role === "admin";
+  const { isImpersonating, activeOrgRole } = useImpersonation();
+  const orgRole = isImpersonating ? activeOrgRole : activeMember?.role;
+  const canManage = orgRole === "owner" || orgRole === "admin";
 
   const { data, isLoading } = useQuery(billingQueryOptions(activeOrg?.id));
 

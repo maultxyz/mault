@@ -12,6 +12,7 @@ const openSessionCache = createKeyedCache<ImpersonationSession | null>(
   "auth.impersonationSessions",
   IMPERSONATION_SESSION_CACHE_TTL_MS,
   IMPERSONATION_SESSION_CACHE_MAX_ENTRIES,
+  { staleWhileRefreshingMs: IMPERSONATION_SESSION_CACHE_TTL_MS },
 );
 
 export function findOpenImpersonationSession(

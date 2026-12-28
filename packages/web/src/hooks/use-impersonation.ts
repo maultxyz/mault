@@ -1,45 +1,39 @@
 import { startImpersonation, stopImpersonation } from "@/lib/api/admin";
 import {
-  beginImpersonation,
-  clearImpersonation,
   getImpersonationState,
+  openAppAsImpersonatedUser,
+  openAppAsSelf,
+  prepareToLeaveImpersonation,
   setImpersonationOrgId,
   subscribeImpersonation,
 } from "@/lib/auth/impersonation";
-import { invalidateAppQueries } from "@/lib/query-client";
-import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+
+async function start(userId: string, preferredOrgId: string | null) {
+  const result = await startImpersonation(userId);
+  if (!result.success || !result.data) {
+    throw new Error(result.message || "Failed to start impersonation.");
+  }
+  openAppAsImpersonatedUser(result.data, preferredOrgId);
+}
+
+async function stop() {
+  if (!getImpersonationState()) return;
+  prepareToLeaveImpersonation();
+  try {
+    await stopImpersonation();
+  } catch (err) {
+    console.error("Failed to close out impersonation session:", err);
+  } finally {
+    openAppAsSelf();
+  }
+}
 
 export function useImpersonation() {
   const state = useSyncExternalStore(
     subscribeImpersonation,
     getImpersonationState,
   );
-  const queryClient = useQueryClient();
-
-  const start = useCallback(
-    async (userId: string) => {
-      const result = await startImpersonation(userId);
-      if (!result.success || !result.data) {
-        throw new Error(result.message || "Failed to start impersonation.");
-      }
-      beginImpersonation(result.data);
-      await invalidateAppQueries(queryClient);
-    },
-    [queryClient],
-  );
-
-  const stop = useCallback(async () => {
-    if (!getImpersonationState()) return;
-    try {
-      await stopImpersonation();
-    } catch (err) {
-      console.error("Failed to close out impersonation session:", err);
-    } finally {
-      clearImpersonation();
-      await invalidateAppQueries(queryClient);
-    }
-  }, [queryClient]);
 
   return useMemo(
     () => ({
@@ -47,10 +41,12 @@ export function useImpersonation() {
       impersonatedUser: state?.user ?? null,
       orgs: state?.orgs ?? [],
       activeOrgId: state?.activeOrgId ?? null,
+      activeOrgRole:
+        state?.orgs.find((org) => org.id === state.activeOrgId)?.role ?? null,
       setActiveOrgId: setImpersonationOrgId,
       start,
       stop,
     }),
-    [state, start, stop],
+    [state],
   );
 }

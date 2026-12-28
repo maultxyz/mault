@@ -92,6 +92,7 @@ export const MOBILE_FILTER_CHIP_IDLE_CLASS =
 export const MOBILE_CARD_CLASS = "overflow-hidden rounded-card border bg-card";
 export const THEME_OPTIONS = ["light", "dark", "system"] as const;
 export const HOME_PATH = "/app/home";
+export const ADMIN_ORGANIZATIONS_PATH = "/app/admin/users";
 export const LIBRARY_PATH = "/app/library";
 export const MOBILE_HOME_PATH = HOME_PATH;
 export const MOBILE_SCAN_PATH = "/app/scan";

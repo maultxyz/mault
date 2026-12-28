@@ -357,6 +357,7 @@
     "cannotImpersonateModerator": "Ein anderer Moderator kann nicht imitiert werden",
     "impersonateButton": "Anmelden als",
     "viewAuditLog": "Imitations-Protokoll anzeigen",
+    "sessionEnded": "Deine Imitationssitzung ist beendet. Starte sie erneut, um fortzufahren.",
     "confirmDialog": {
       "title": "Als diesen Benutzer anmelden?",
       "description": "Du siehst die App wie {{email}}, einschließlich Organisationen und Daten. Dies wird protokolliert.",

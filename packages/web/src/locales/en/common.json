@@ -158,7 +158,8 @@
     "hardwareBlocked": "Sorters and cameras can't be connected while impersonating a user.",
     "scanningBlockedTitle": "Scanning is disabled while impersonating",
     "scanningBlockedDescription": "Exit impersonation to scan cards, connect a sorter or use a camera.",
-    "calibrationReadOnly": "Calibration is read-only while impersonating. Exit impersonation to change it or connect a sorter."
+    "calibrationReadOnly": "Calibration is read-only while impersonating. Exit impersonation to change it or connect a sorter.",
+    "organizationBlocked": "The organization's name, members and deletion can't be managed while impersonating."
   },
   "theme": {
     "toggle": "Toggle theme",

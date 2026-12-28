@@ -1,19 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { useImpersonation } from "@/hooks/use-impersonation";
 import { IconUserScan } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 
 export function ImpersonationBanner() {
   const { t } = useTranslation("common");
-  const navigate = useNavigate();
+  const [isExiting, setIsExiting] = useState(false);
   const { isImpersonating, impersonatedUser, stop } = useImpersonation();
 
   if (!isImpersonating || !impersonatedUser) return null;
 
   async function handleExit() {
+    setIsExiting(true);
     await stop();
-    navigate("/app/admin/users");
   }
 
   return (
@@ -27,7 +27,8 @@ export function ImpersonationBanner() {
       <Button
         variant="outline"
         className="shrink-0 border-info-border bg-transparent text-info-foreground hover:bg-info-border/40"
-        onClick={handleExit}
+        disabled={isExiting}
+        onClick={() => void handleExit()}
       >
         {t("impersonation.exitButton")}
       </Button>

@@ -33,6 +33,7 @@ export interface ImpersonationSession {
     id: string;
     name: string | null;
     email: string;
+    role?: string;
   };
   orgs: ImpersonationOrgSummary[];
 }

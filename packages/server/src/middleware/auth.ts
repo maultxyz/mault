@@ -102,16 +102,22 @@ async function verifyImpersonationToken(
   token: string,
 ): Promise<ImpersonationPayload | null> {
   if (!hasImpersonationIssuer(token)) return null;
+  const impersonation = await readImpersonationToken(token);
+  const actorUserId = impersonation?.act?.sub;
+  if (!impersonation?.sub || !impersonation.jti || !actorUserId) return null;
+  return (await isLiveImpersonation(impersonation.jti, actorUserId, impersonation.sub))
+    ? impersonation
+    : null;
+}
+
+async function readImpersonationToken(
+  token: string,
+): Promise<ImpersonationPayload | null> {
   try {
     const { payload } = await jose.jwtVerify(token, impersonationSecret(), {
       issuer: IMPERSONATION_ISSUER,
     });
-    const impersonation = payload as ImpersonationPayload;
-    const actorUserId = impersonation.act?.sub;
-    if (!impersonation.sub || !impersonation.jti || !actorUserId) return null;
-    return (await isLiveImpersonation(impersonation.jti, actorUserId, impersonation.sub))
-      ? impersonation
-      : null;
+    return payload as ImpersonationPayload;
   } catch {
     return null;
   }
