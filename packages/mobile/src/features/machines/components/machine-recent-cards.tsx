@@ -53,7 +53,15 @@ function MachineRecentCardsStrip({ collectionGuid, fallback }: MachineRecentCard
           <Pressable
             key={entry.scanId}
             accessibilityRole="button"
-            accessibilityLabel={t("machines.recent.open", { name: entry.card.name })}
+            accessibilityLabel={[
+              entry.card.name,
+              entry.card.setName,
+              entry.binNumber != null ? t("machines.recent.bin", { number: entry.binNumber }) : null,
+              entry.lowConfidenceMatch ? t("machines.recent.lowConfidence") : null,
+              price != null ? pricing.format(price) : t("priceTable.noPrice"),
+            ]
+              .filter(Boolean)
+              .join(", ")}
             onPress={() =>
               router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: collectionGuid, review: "1" } })
             }

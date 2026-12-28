@@ -55,7 +55,7 @@ export function PublicCardPictures({ source, detail }: PublicCardPicturesProps) 
       <button
         type="button"
         onClick={() => setViewerOpen(true)}
-        aria-label={t("cardDetailPanel.enlargeImage")}
+        aria-label={`${card.name}, ${shown.label}: ${t("cardDetailPanel.enlargeImage")}`}
         className="relative aspect-[2.5/3.5] w-full cursor-zoom-in overflow-hidden rounded-xl bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         {shown.kind === "reference" ? (

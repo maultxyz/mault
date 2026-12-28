@@ -1,9 +1,11 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { cn } from "@/lib/utils"
 import type { TableProps } from "@/lib/interfaces/table"
 
 function Table({ className, stickyHeaderTop, ...props }: TableProps) {
   return (
     <div
+      ref={keyboardScrollable}
       data-slot="table-container"
       className={cn(
         "relative w-full rounded-card border bg-card",

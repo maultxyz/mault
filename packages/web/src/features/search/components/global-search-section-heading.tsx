@@ -2,9 +2,10 @@ import type { GlobalSearchSectionHeadingProps } from "@/lib/interfaces/search";
 import { cn } from "@/lib/utils";
 import { IconChevronDown } from "@tabler/icons-react";
 
-export function GlobalSearchSectionHeading({ label, isCollapsed, onToggle }: GlobalSearchSectionHeadingProps) {
+export function GlobalSearchSectionHeading({ id, label, isCollapsed, onToggle }: GlobalSearchSectionHeadingProps) {
   return (
     <button
+      id={id}
       type="button"
       aria-expanded={!isCollapsed}
       onClick={onToggle}

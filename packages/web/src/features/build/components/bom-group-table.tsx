@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/callout";
 import {
@@ -41,7 +42,7 @@ export function BomGroupTable({
         </h3>
         <AnchorLinkButton id={bomGroupAnchorId(group.key)} />
       </div>
-      <div className={BUILD_TABLE_FRAME_CLASS}>
+      <div ref={keyboardScrollable} className={BUILD_TABLE_FRAME_CLASS}>
         <table className="w-full min-w-120 border-collapse text-sm/relaxed">
           <thead>
             <tr className={BUILD_TABLE_HEADER_ROW_CLASS}>

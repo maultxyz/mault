@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { GUIDE_SECTION_DESCRIPTION_CLASS } from "@/lib/constants/guide";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -58,7 +59,7 @@ export function WireSwatch({ wire }: WireSwatchProps) {
 
 export function WiringTable({ columns, rows }: WiringTableProps) {
   return (
-    <div className={BUILD_TABLE_FRAME_CLASS}>
+    <div ref={keyboardScrollable} className={BUILD_TABLE_FRAME_CLASS}>
       <table className="w-full min-w-72 border-collapse text-sm/relaxed">
         <thead>
           <tr className={BUILD_TABLE_HEADER_ROW_CLASS}>

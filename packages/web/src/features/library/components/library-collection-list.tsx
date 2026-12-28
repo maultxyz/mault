@@ -283,7 +283,6 @@ export function LibraryCollectionList() {
                 type="button"
                 role="checkbox"
                 aria-checked={isChecked}
-                aria-label={tCollections("selection.select", { name: collection.name })}
                 className={cn(MOBILE_LIST_ROW_CLASS, "min-h-16")}
                 onClick={() => toggleSelected(collection.guid)}
               >

@@ -59,7 +59,7 @@ code {
   --card-foreground: #1f2430;
   --popover: #ffffff;
   --popover-foreground: #1f2430;
-  --primary: #6366f1;
+  --primary: #6265f0;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: oklch(from var(--primary) min(l, 0.48) c h);
@@ -75,6 +75,7 @@ code {
   --accent: #eff0f3;
   --accent-foreground: #1f2430;
   --destructive: oklch(0.55 0.235 27.325);
+  --destructive-text: oklch(0.505 0.213 27.518);
   --destructive-foreground: oklch(100% 0.00011 271.152);
   --border: #e4e6ea;
   --input: #767a83;
@@ -87,7 +88,7 @@ code {
   --radius: 0.375rem;
   --sidebar: #eceef2;
   --sidebar-foreground: #1f2430;
-  --sidebar-primary: #6366f1;
+  --sidebar-primary: #6265f0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #dfe2e8;
   --sidebar-selected: color-mix(in oklch, var(--primary) 14%, var(--sidebar));
@@ -142,7 +143,7 @@ code {
   --card-foreground: #e3e4e8;
   --popover: #17181b;
   --popover-foreground: #e3e4e8;
-  --primary: #6366f1;
+  --primary: #6265f0;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: oklch(from var(--primary) max(l, 0.72) c h);
@@ -157,6 +158,7 @@ code {
   --accent: #26282c;
   --accent-foreground: #e3e4e8;
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-text: var(--destructive);
   --destructive-foreground: #111214;
   --border: rgb(255 255 255 / 13%);
   --input: #787c85;
@@ -168,7 +170,7 @@ code {
   --chart-5: oklch(0.274 0.006 286.033);
   --sidebar: #131417;
   --sidebar-foreground: #e3e4e8;
-  --sidebar-primary: #6366f1;
+  --sidebar-primary: #6265f0;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #26282c;
   --sidebar-selected: color-mix(in oklch, var(--primary) 24%, var(--sidebar));
@@ -445,6 +447,7 @@ code {
   --shadow-kbd: inset 0 -1px 0 var(--border);
   --shadow-control-track: inset 0 1px 1px rgb(16 24 40 / 0.08);
   --text-color-primary: var(--primary-text);
+  --text-color-destructive: var(--destructive-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

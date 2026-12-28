@@ -161,7 +161,14 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
           <Pressable
             key={entry.scanId}
             accessibilityRole="button"
-            accessibilityLabel={`${t("stats.topCards.rank", { rank: index + 1 })}, ${entry.card.name}`}
+            accessibilityLabel={[
+              t("stats.topCards.rank", { rank: index + 1 }),
+              entry.card.name,
+              entry.price != null ? pricing.format(entry.price) : null,
+              entry.collectionName,
+            ]
+              .filter(Boolean)
+              .join(", ")}
             onPress={() =>
               router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } })
             }

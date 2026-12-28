@@ -64,7 +64,7 @@ it("marks only the last scanned card from the keyboard and the buttons", () => {
   render(<ScanMarkBar />);
   fireEvent.keyDown(document.body, { key: "2" });
   fireEvent.keyDown(document.body, { key: "f" });
-  fireEvent.click(screen.getByRole("button", { name: "condition.names.DMG" }));
+  fireEvent.click(screen.getByRole("button", { name: "DMG: condition.names.DMG" }));
   expect(mocks.mark.mock.calls).toEqual([
     ["latest", { condition: "LP" }],
     ["latest", { foilType: "Foil" }],

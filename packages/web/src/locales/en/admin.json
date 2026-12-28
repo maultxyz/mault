@@ -1726,7 +1726,7 @@
     "reportedOn": "Reported",
     "resolvedOn": "Resolved",
     "resolve": "Mark resolved",
-    "resolveFor": "Mark the report about {{name}} resolved",
+    "resolveFor": "Mark resolved: {{name}}",
     "resolved": "Report marked resolved",
     "resolveFailed": "Couldn't mark the report resolved",
     "reasons": {
