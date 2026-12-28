@@ -227,6 +227,7 @@ export default function StorageCardScanScreen() {
               isActive={active}
               outputs={[photoOutput]}
               resizeMode="cover"
+              orientationSource="interface"
               enableNativeTapToFocusGesture
               onStarted={torch.onCameraStarted}
             />

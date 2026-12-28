@@ -157,6 +157,7 @@ export default function DesktopCameraScreen() {
               isActive={active}
               outputs={[photoOutput, ...(liveFrameOutput ? [liveFrameOutput] : [])]}
               resizeMode="cover"
+              orientationSource="interface"
               zoom={cameraTuning.appliedZoom}
               enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
               onStarted={() => {

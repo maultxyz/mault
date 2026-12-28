@@ -677,6 +677,7 @@ Camera and inference:
 
 - Camera screens mount the `Camera` only through `useCameraMountReady` and unmount on blur: tearing a session down mid-configuration crashes natively. Keep `patches/react-native-vision-camera@5.2.3.patch` (upstream PR #4215) until a release includes it.
 - Captured photos go through `resizeAsync` before reading pixels (iOS orientation).
+- Every `Camera` sets `orientationSource="interface"`: the default follows the accelerometer, so frames turn 90° from the portrait-locked preview when the phone tilts over a table.
 - Live frames go through `useLiveFrameSource` (`takeSnapshot()` throws on iOS). Torch through `useCameraTorch` (re-applied on `onStarted`).
 - ONNX runs on the CPU provider only so embeddings match web and server.
 - iOS takes ONNX Runtime from our own mirror (`plugins/onnxruntime-c-mirror.json`); to change versions run `node scripts/mirror-onnxruntime-ios.mjs <version>`.
