@@ -82,6 +82,11 @@
     "codeInstructions": "Führe /link-account <code> auf einem Server mit dem Mault-Bot oder in einer Direktnachricht an ihn aus.",
     "expiresIn": "Läuft in {{seconds}}s ab"
   },
+  "discordPresence": {
+    "heading": "Discord-Status",
+    "description": "Zeigt auf deinem Discord-Profil das Spiel und die Anzahl der Karten, die du scannst.",
+    "label": "Scannen auf Discord anzeigen"
+  },
   "tooltips": {
     "heading": "Tooltips",
     "description": "Zeigt Hinweise, wenn du mit der Maus über Schaltflächen und Symbole fährst. Wird auf diesem Gerät gespeichert.",

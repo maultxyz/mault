@@ -1362,6 +1362,10 @@
         "name": "Desktop version in the footer",
         "description": "Shows the desktop and web app versions in the footer, ready to copy for bug reports."
       },
+      "discordRichPresence": {
+        "name": "Discord status in the desktop app",
+        "description": "People can show what they're scanning on their Discord profile (desktop app)."
+      },
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
         "description": "Closing the desktop window during a scan hides it to the tray, so sorting continues."

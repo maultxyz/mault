@@ -214,6 +214,14 @@
     "description": "Une erreur inattendue s'est produite. Essaie de recharger la page.",
     "reload": "Recharger la page"
   },
+  "discordPresence": {
+    "scanning": "Scanne des cartes",
+    "scanningGame": "Scanne des cartes {{game}}",
+    "paused": "Scan en pause",
+    "idle": "Range des cartes",
+    "cardsScanned_one": "{{count}} carte scannée",
+    "cardsScanned_other": "{{count}} cartes scannées"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Bureau v{{version}}",

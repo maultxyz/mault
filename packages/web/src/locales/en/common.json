@@ -214,6 +214,14 @@
     "description": "An unexpected error occurred. Try reloading the page.",
     "reload": "Reload page"
   },
+  "discordPresence": {
+    "scanning": "Scanning cards",
+    "scanningGame": "Scanning {{game}} cards",
+    "paused": "Scanning paused",
+    "idle": "Organizing cards",
+    "cardsScanned_one": "{{count}} card scanned",
+    "cardsScanned_other": "{{count}} cards scanned"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Desktop v{{version}}",

@@ -214,6 +214,14 @@
     "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu.",
     "reload": "Seite neu laden"
   },
+  "discordPresence": {
+    "scanning": "Scannt Karten",
+    "scanningGame": "Scannt Karten von {{game}}",
+    "paused": "Scannen pausiert",
+    "idle": "Ordnet Karten",
+    "cardsScanned_one": "{{count}} Karte gescannt",
+    "cardsScanned_other": "{{count}} Karten gescannt"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Desktop v{{version}}",

@@ -1362,6 +1362,10 @@
         "name": "Desktop-Version in der Fußzeile",
         "description": "Zeigt die Versionen von Desktop- und Web-App in der Fußzeile, zum Kopieren für Fehlerberichte."
       },
+      "discordRichPresence": {
+        "name": "Discord-Status in der Desktop-App",
+        "description": "Nutzer können auf ihrem Discord-Profil zeigen, was sie scannen (Desktop-App)."
+      },
       "desktopCloseToTray": {
         "name": "Desktop-App beim Scannen in den Infobereich schließen",
         "description": "Schließt man das Desktop-Fenster während eines Scans, verschwindet es im Infobereich und das Sortieren läuft weiter."

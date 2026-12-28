@@ -1362,6 +1362,10 @@
         "name": "Version de bureau dans le pied de page",
         "description": "Affiche les versions de l'application de bureau et web dans le pied de page, à copier pour un rapport de bug."
       },
+      "discordRichPresence": {
+        "name": "Statut Discord dans l'app de bureau",
+        "description": "Chacun peut afficher ce qu'il scanne sur son profil Discord (app de bureau)."
+      },
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
         "description": "Fermer la fenêtre de bureau pendant un scan la masque dans la zone de notification, et le tri continue."
