@@ -97,6 +97,7 @@ import {
   PUBLIC_CARDS_SEARCH_MAX_LENGTH,
   PUBLIC_CARD_SORTS,
   type PublicCardFilters,
+  toConditionScale,
   type PublicCardSort,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -104,8 +105,26 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
+import { ConditionScaleProvider } from "@/hooks/use-condition-scale";
 
-export function PublicCardBrowser({
+export function PublicCardBrowser(props: PublicCardBrowserProps) {
+  const conditionScale = toConditionScale(props.info.conditionScale);
+  const { source } = props;
+  const scaledSource = useMemo(
+    () =>
+      conditionScale === "cardmarket"
+        ? { ...source, linkParams: { ...source.linkParams, conditionScale } }
+        : source,
+    [conditionScale, source],
+  );
+  return (
+    <ConditionScaleProvider value={conditionScale}>
+      <PublicCardBrowserContent {...props} source={scaledSource} />
+    </ConditionScaleProvider>
+  );
+}
+
+function PublicCardBrowserContent({
   source,
   title,
   info,

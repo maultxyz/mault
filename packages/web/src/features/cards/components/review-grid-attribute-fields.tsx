@@ -10,15 +10,14 @@ import {
 } from "@/components/ui/select";
 import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { REVIEW_GRID_NO_SELECTION_VALUE } from "@/lib/constants/card-grid";
 import type { ReviewGridAttributeFieldsProps } from "@/lib/interfaces/cards";
 import {
-  CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
   cardStampLabelKeys,
   cardStampOptionsFor,
-  isCardCondition,
   isCardLanguage,
 } from "@magic-vault/shared";
 import { useId } from "react";
@@ -30,6 +29,7 @@ export function ReviewGridAttributeFields({
   onChange,
 }: ReviewGridAttributeFieldsProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const foilSelectId = useId();
   const stampSelectId = useId();
   const conditionSelectId = useId();
@@ -129,21 +129,19 @@ export function ReviewGridAttributeFields({
           {t("condition.label")}
         </Label>
         <Select
-          value={attributes.condition}
+          value={conditionGrades.gradeOf(attributes)}
           onValueChange={(value) => {
-            if (isCardCondition(value))
-              onChange({ ...attributes, condition: value });
+            const fields = value ? conditionGrades.fieldsOfGrade(value) : null;
+            if (fields) onChange({ ...attributes, ...fields });
           }}
         >
           <SelectTrigger id={conditionSelectId} className="w-full">
-            <SelectValue>
-              {t(`condition.names.${attributes.condition}`)}
-            </SelectValue>
+            <SelectValue>{conditionGrades.labelOf(attributes)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {CARD_CONDITIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`condition.names.${option}`)}
+            {conditionGrades.choices.map((choice) => (
+              <SelectItem key={choice.value} value={choice.value}>
+                {choice.label}
               </SelectItem>
             ))}
           </SelectContent>

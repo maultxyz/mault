@@ -10,14 +10,13 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useRaspberryPiScan } from "@/features/raspberry-pis/api/use-raspberry-pis";
 import { RASPBERRY_PI_RUN_FORM_ID } from "@/lib/constants/raspberry-pis";
 import type { RaspberryPiRunDialogProps } from "@/lib/interfaces/raspberry-pis";
 import {
-  CARD_CONDITIONS,
   DEFAULT_CARD_CONDITION,
   raspberryPiRunFormSchema,
-  type CardCondition,
   type RaspberryPiRunFormValues,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,12 +29,12 @@ import { PrivateName } from "@/components/private-name";
 
 export function RaspberryPiRunDialog({ host, open, onOpenChange }: RaspberryPiRunDialogProps) {
   const { t } = useTranslation("machines");
-  const { t: tCards } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const { collections, activeCollection } = useCollections();
   const scan = useRaspberryPiScan(host.guid);
   const defaultCollectionGuid = activeCollection?.guid ?? collections[0]?.guid ?? "";
   const values = useMemo<RaspberryPiRunFormValues>(
-    () => ({ collectionGuid: defaultCollectionGuid, condition: DEFAULT_CARD_CONDITION, autoFeed: true }),
+    () => ({ collectionGuid: defaultCollectionGuid, condition: DEFAULT_CARD_CONDITION, cardmarketCondition: null, autoFeed: true }),
     [defaultCollectionGuid],
   );
   const form = useForm<RaspberryPiRunFormValues>({
@@ -50,7 +49,9 @@ export function RaspberryPiRunDialog({ host, open, onOpenChange }: RaspberryPiRu
   }
 
   async function startRun(values: RaspberryPiRunFormValues) {
-    const started = await scan.mutateAsync({ kind: "start", body: values }).then(
+    const { cardmarketCondition, ...rest } = values;
+    const body = cardmarketCondition ? { ...rest, cardmarketCondition } : rest;
+    const started = await scan.mutateAsync({ kind: "start", body }).then(
       () => true,
       () => false,
     );
@@ -113,14 +114,24 @@ export function RaspberryPiRunDialog({ host, open, onOpenChange }: RaspberryPiRu
           render={({ field }) => (
             <Field>
               <FieldLabel htmlFor="raspberry-pi-run-condition">{t("hub.run.conditionLabel")}</FieldLabel>
-              <Select value={field.value} onValueChange={(condition) => field.onChange(condition as CardCondition)}>
+              <Select
+                value={conditionGrades.gradeOf({ condition: field.value, cardmarketCondition: form.watch("cardmarketCondition") })}
+                onValueChange={(grade) => {
+                  const fields = grade ? conditionGrades.fieldsOfGrade(grade) : null;
+                  if (!fields) return;
+                  field.onChange(fields.condition);
+                  form.setValue("cardmarketCondition", fields.cardmarketCondition, { shouldDirty: true });
+                }}
+              >
                 <SelectTrigger id="raspberry-pi-run-condition" className="w-full">
-                  <SelectValue>{tCards(`condition.names.${field.value}`)}</SelectValue>
+                  <SelectValue>
+                    {conditionGrades.labelOf({ condition: field.value, cardmarketCondition: form.watch("cardmarketCondition") })}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {CARD_CONDITIONS.map((condition) => (
-                    <SelectItem key={condition} value={condition}>
-                      {tCards(`condition.names.${condition}`)}
+                  {conditionGrades.choices.map((choice) => (
+                    <SelectItem key={choice.value} value={choice.value}>
+                      {choice.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

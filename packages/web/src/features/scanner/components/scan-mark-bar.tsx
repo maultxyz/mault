@@ -17,21 +17,21 @@ import { useSerial } from "@/features/scanner/api/use-serial";
 import { useSessionScans } from "@/features/scanner/api/use-session-scans";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { HOTKEY_PRIORITY_FALLBACK } from "@/lib/constants/hotkeys";
 import {
   FOIL_NONE_VALUE,
-  SCAN_MARK_CONDITION_HOTKEYS,
+  SCAN_MARK_GRADE_HOTKEYS,
   SCAN_MARK_FINISH_BUTTONS_MAX,
 } from "@/lib/constants/scanner";
 import type { ScanCardMark } from "@/lib/interfaces/scanner";
 import {
-  CARD_CONDITIONS,
+  conditionRequestFields,
   MARKABLE_SCAN_SAVE_STATES,
   MISSING_PRICE_TEXT,
   scanFinishChoices,
   toCardCondition,
-  type CardCondition,
 } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,6 +45,7 @@ export function ScanMarkBar() {
   const { activeCollection } = useCollections();
   const { markScannedCard } = useScannedCards();
   const { priceOf, format } = usePriceSource();
+  const conditionGrades = useConditionGrades();
   const foilOptions = useFoilOptions(activeCollection?.game?.foilTypes);
   const [announcement, setAnnouncement] = useState("");
   const latestScan = useSessionScans().find(
@@ -61,6 +62,7 @@ export function ScanMarkBar() {
       ? { ...latestScan, card }
       : null;
   const condition = toCardCondition(markedScan?.condition);
+  const currentGrade = markedScan ? conditionGrades.gradeOf(markedScan) : null;
   const foilType = markedScan?.isFoil
     ? (markedScan.foilType ?? tCards("foil"))
     : null;
@@ -77,18 +79,22 @@ export function ScanMarkBar() {
       t("scanMark.marked", { name: markedScan.card.name, value: label }),
     );
   };
-  const markCondition = (next: CardCondition) =>
-    mark({ condition: next }, tCards(`condition.names.${next}`));
+  const markGradeAt = (index: number) => {
+    const choice = conditionGrades.choices[index];
+    if (choice) mark(conditionRequestFields(choice.fields), choice.label);
+  };
   const markFinish = (next: string | null) =>
     mark({ foilType: next }, finishLabel(next));
 
   useHotkeys(
     {
-      scanMarkNM: () => markCondition("NM"),
-      scanMarkLP: () => markCondition("LP"),
-      scanMarkMP: () => markCondition("MP"),
-      scanMarkHP: () => markCondition("HP"),
-      scanMarkDMG: () => markCondition("DMG"),
+      scanMarkNM: () => markGradeAt(0),
+      scanMarkLP: () => markGradeAt(1),
+      scanMarkMP: () => markGradeAt(2),
+      scanMarkHP: () => markGradeAt(3),
+      scanMarkDMG: () => markGradeAt(4),
+      scanMarkGrade6: conditionGrades.choices.length > 5 ? () => markGradeAt(5) : undefined,
+      scanMarkGrade7: conditionGrades.choices.length > 6 ? () => markGradeAt(6) : undefined,
       scanMarkFinish:
         finishes.length > 0
           ? () => markFinish(nextCycledOption(finishes, foilType))
@@ -120,16 +126,16 @@ export function ScanMarkBar() {
         </p>
       </div>
       <ButtonGroup aria-label={tCards("condition.label")}>
-        {CARD_CONDITIONS.map((option) => (
+        {conditionGrades.choices.map((choice, index) => (
           <Button
-            key={option}
-            variant={condition === option ? "outline-selected" : "outline"}
-            aria-pressed={condition === option}
-            aria-label={tCards(`condition.names.${option}`)}
-            onClick={() => markCondition(option)}
+            key={choice.value}
+            variant={currentGrade === choice.value ? "outline-selected" : "outline"}
+            aria-pressed={currentGrade === choice.value}
+            aria-label={choice.label}
+            onClick={() => markGradeAt(index)}
           >
-            {option}
-            <HotkeyHint id={SCAN_MARK_CONDITION_HOTKEYS[option]} />
+            {choice.value}
+            <HotkeyHint id={SCAN_MARK_GRADE_HOTKEYS[index]} />
           </Button>
         ))}
       </ButtonGroup>

@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,6 @@ import {
   cardActivityActorMessage,
   cardActivityMessage,
   formatPriceInCurrency,
-  isCardCondition,
   uniqueCardActivityEvents,
   type CardActivityFormatters,
 } from "@magic-vault/shared";
@@ -32,6 +32,7 @@ export function CardActivityTimeline({
 }: CardActivityTimelineProps) {
   const { t } = useTranslation("cards");
   const { source } = usePriceSource();
+  const conditionGrades = useConditionGrades();
   const activity = useInfiniteQuery(cardActivityQueryOptions(collectionGuid, scanId));
   const formatters = useMemo<CardActivityFormatters>(
     () => ({
@@ -40,16 +41,13 @@ export function CardActivityTimeline({
           amount,
           currency ?? PRICE_SOURCE_FIELDS[source].currency,
         ),
-      condition: (condition) =>
-        isCardCondition(condition)
-          ? t(`condition.names.${condition}`)
-          : condition,
+      condition: conditionGrades.activityLabel,
       language: (language) => LANGUAGE_LABELS[language] ?? language,
       finish: (finish) =>
         finish === null ? t("foilNone") : finish === "foil" ? t("foil") : finish,
       stamp: (stamp) => stamp ?? t("stampNone"),
     }),
-    [t, source],
+    [t, source, conditionGrades],
   );
   const events = uniqueCardActivityEvents(activity.data?.pages ?? []);
 

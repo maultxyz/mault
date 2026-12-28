@@ -1,3 +1,4 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { ReserveCardSection } from "@/features/card-reservations/components/reserve-card-section";
@@ -22,7 +23,7 @@ import type {
 import { RarityGameKeyContext } from "@/lib/rarity-game-key-context";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
 import { cn } from "@/lib/utils";
-import { LANGUAGE_LABELS, isCardCondition, scanLanguage } from "@magic-vault/shared";
+import { LANGUAGE_LABELS, scanLanguage } from "@magic-vault/shared";
 import { IconArrowsExchange, IconCards, IconCheck } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -87,6 +88,7 @@ function PublicCardDetailContent({
   copies,
 }: PublicCardDetailContentProps) {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const isMobile = useIsMobile();
   const pageRarityGameKey = useRarityGameKey();
   const tradeOffer = useTradeOfferContext();
@@ -105,9 +107,7 @@ function PublicCardDetailContent({
   const copyFacts = [
     {
       label: t("condition.label"),
-      value: isCardCondition(detail.condition)
-        ? t(`condition.names.${detail.condition}`)
-        : detail.condition,
+      value: conditionGrades.labelOf(detail),
     },
     { label: t("foil"), value: detail.isFoil ? (detail.foilType ?? t("foil")) : t("foilNone") },
     { label: t("stamp"), value: detail.stamp },

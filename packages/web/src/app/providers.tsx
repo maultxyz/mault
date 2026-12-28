@@ -18,6 +18,7 @@ import { ScanGiftRevealHost } from "@/features/scanner/components/scan-gift-reve
 import { StationScope } from "@/features/scanner/components/station-scope";
 import { AppAlertsProvider } from "@/hooks/alerts/use-app-alerts";
 import { OrgPriceSourceProvider } from "@/hooks/use-price-source";
+import { OrgConditionScaleProvider } from "@/hooks/use-condition-scale";
 import { AppStreamProvider } from "@/lib/app-stream";
 import { BulkJobSync } from "@/features/bulk-jobs/components/bulk-job-sync";
 import { applyPrimaryColorName } from "@/lib/primary-color";
@@ -55,7 +56,9 @@ export function BaseProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={appQueryClient}>
       <OrgThemeApplier />
-      <OrgPriceSourceProvider>{children}</OrgPriceSourceProvider>
+      <OrgPriceSourceProvider>
+        <OrgConditionScaleProvider>{children}</OrgConditionScaleProvider>
+      </OrgPriceSourceProvider>
     </QueryClientProvider>
   );
 }

@@ -12,34 +12,37 @@ import {
   MOBILE_SCAN_SESSION_CHIP_CLASS,
 } from "@/lib/constants/scanner";
 import type { MobileScanSessionChipsProps } from "@/lib/interfaces/scanner";
-import { CARD_CONDITIONS, isCardCondition } from "@magic-vault/shared";
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { useTranslation } from "react-i18next";
 
 export function MobileScanSessionChips({ gameFoilTypes }: MobileScanSessionChipsProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
-  const { scanCondition, setScanCondition, forceFoilType, setForceFoilType } =
+  const { scanCondition, scanCardmarketCondition, setScanCondition, forceFoilType, setForceFoilType } =
     useScannedCards();
+  const conditionGrades = useConditionGrades();
+  const scanGrade = conditionGrades.gradeOf({ condition: scanCondition, cardmarketCondition: scanCardmarketCondition });
   const foilOptions = useFoilOptions(gameFoilTypes);
 
   return (
     <>
       <Select
-        value={scanCondition}
+        value={scanGrade}
         onValueChange={(value) => {
-          if (isCardCondition(value)) setScanCondition(value);
+          const fields = value ? conditionGrades.fieldsOfGrade(value) : null;
+          if (fields) setScanCondition(fields.condition, fields.cardmarketCondition);
         }}
       >
         <SelectTrigger
           aria-label={t("mobileScan.condition")}
           className={MOBILE_SCAN_SESSION_CHIP_CLASS}
         >
-          <SelectValue>{scanCondition}</SelectValue>
+          <SelectValue>{scanGrade}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {CARD_CONDITIONS.map((condition) => (
-            <SelectItem key={condition} value={condition}>
-              {tCards(`condition.names.${condition}`)}
+          {conditionGrades.choices.map((choice) => (
+            <SelectItem key={choice.value} value={choice.value}>
+              {choice.label}
             </SelectItem>
           ))}
         </SelectContent>

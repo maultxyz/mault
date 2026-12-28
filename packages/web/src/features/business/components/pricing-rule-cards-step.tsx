@@ -24,6 +24,7 @@ import { PRICING_RULE_ANY_GAME_OPTION } from "@/lib/constants/business";
 import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import {
   CARD_CONDITIONS,
+  cardmarketConditionsOfUsCondition,
   CARD_LANGUAGES,
   LANGUAGE_LABELS,
   PRICING_RULE_CARD_SCOPES,
@@ -35,9 +36,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useContext, useId, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useConditionScale } from "@/hooks/use-condition-scale";
 
 export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingRuleFormSectionProps) {
   const { t } = useTranslation("business");
+  const conditionScale = useConditionScale();
   const id = useId();
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const canMatchLanguages = useFeatureFlag("pricingRuleLanguages");
@@ -259,6 +262,12 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
                         />
                         <label htmlFor={checkboxId} className="text-control">
                           {t(`pricingRules.conditions.${condition}`)}
+                          {conditionScale === "cardmarket" && (
+                            <span className="text-foreground/70">
+                              {" "}
+                              ({cardmarketConditionsOfUsCondition(condition).join(", ")})
+                            </span>
+                          )}
                         </label>
                       </div>
                     );

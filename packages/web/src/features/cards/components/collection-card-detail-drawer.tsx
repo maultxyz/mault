@@ -59,6 +59,7 @@ function CollectionCardDetailBody({
         foilType={entry.foilType}
         stamp={entry.stamp}
         condition={entry.condition}
+        cardmarketCondition={entry.cardmarketCondition}
         language={entry.language}
         binNumber={entry.binNumber}
         isBinEmptied={entry.isBinEmptied}

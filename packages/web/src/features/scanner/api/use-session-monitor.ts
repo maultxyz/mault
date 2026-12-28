@@ -8,6 +8,7 @@ import type {
 import type { SessionViewer } from "@/lib/interfaces/collections";
 import {
   type CardCondition,
+  type CardmarketCondition,
   type CardsReviewedEvent,
   type CardTagsChangedEvent,
   withCardTags,
@@ -169,12 +170,12 @@ export function useSessionEvents(
     });
 
     on(scoped("cards_condition_changed"), (e) => {
-      const { scanIds, condition } = JSON.parse(
+      const { scanIds, condition, cardmarketCondition } = JSON.parse(
         (e as MessageEvent).data,
-      ) as { scanIds: string[]; condition: CardCondition };
+      ) as { scanIds: string[]; condition: CardCondition; cardmarketCondition?: CardmarketCondition };
       const ids = new Set(scanIds);
       setRecentCards((prev) =>
-        prev.map((c) => (ids.has(c.scanId) ? { ...c, condition } : c)),
+        prev.map((c) => (ids.has(c.scanId) ? { ...c, condition, cardmarketCondition } : c)),
       );
       cardsChanged();
     });

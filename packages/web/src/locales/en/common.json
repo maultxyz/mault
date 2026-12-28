@@ -370,8 +370,11 @@
       "pickToggle": "While picking: mark the card as picked",
       "pickMissing": "While picking: mark the card as not found",
       "tradeAccept": "On a trade offer: accept",
-      "tradeDecline": "On a trade offer: decline"
-    }
+      "tradeDecline": "On a trade offer: decline",
+      "scanMarkGrade6": "Mark last scan PL",
+      "scanMarkGrade7": "Mark last scan PO"
+    },
+    "markLastScanGrade": "Mark last scan {{grade}}"
   },
   "mobileMenu": {
     "back": "Back",

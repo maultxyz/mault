@@ -78,6 +78,7 @@ export interface MatchedScanRecordInput {
   alternativeMatches?: PlayingCardWithDistance[];
   foilType: string | null;
   condition?: import("./card-condition.interface").CardCondition;
+  cardmarketCondition?: import("./card-condition.interface").CardmarketCondition;
   lowConfidenceMatch?: boolean;
   routeReason?: import("./scan-route-reason.interface").ScanRouteReason;
   vectorizedOn?: import("./scanner.interface").ScanVectorizeSource;

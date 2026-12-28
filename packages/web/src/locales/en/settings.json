@@ -496,5 +496,20 @@
       "binNumber": "Bin number (only when copies aren't combined)",
       "cardId": "Card ID"
     }
+  },
+  "conditionScale": {
+    "heading": "Condition grades",
+    "description": "Which grading scale your team sees and picks for every copy.",
+    "switchNote": "Switching keeps every copy's grade. TCGplayer LP is Cardmarket EX, Cardmarket LP is TCGplayer MP.",
+    "scales": {
+      "tcgplayer": {
+        "name": "TCGplayer",
+        "grades": "NM, LP, MP, HP, DMG"
+      },
+      "cardmarket": {
+        "name": "Cardmarket",
+        "grades": "MT, NM, EX, GD, LP, PL, PO"
+      }
+    }
   }
 }

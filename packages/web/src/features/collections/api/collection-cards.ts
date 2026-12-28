@@ -46,6 +46,7 @@ export function cardsQueryParams(
   if (query.sort) params.set("sort", query.sort);
   if (query.grouped) params.set("grouped", "1");
   if (query.unreviewed) params.set("unreviewed", "1");
+  if (query.conditionScale) params.set("conditionScale", query.conditionScale);
   params.set("filters", JSON.stringify(query.filters));
   return params.toString();
 }

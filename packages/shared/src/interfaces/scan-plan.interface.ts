@@ -1,5 +1,5 @@
 import type { BinContentCard } from "./collection-cards.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition } from "./card-condition.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
 import type { FoilDetection } from "./foil-detection.interface";
 import type {
@@ -35,6 +35,7 @@ export interface MatchedScanPlanInput extends ScanPlanInput {
   isLightingFoilDetectionEnabled?: boolean;
   isFoilStarDetectionEnabled?: boolean;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   lowConfidenceMatch?: boolean;
   diagnostics?: MatchedScanDiagnostics;
 }

@@ -1,3 +1,4 @@
+import { useConditionScaleQuery } from "@/hooks/use-condition-scale";
 import { useCardQueryState } from "@/features/cards/api/use-card-filter-sort";
 import { useCardViewPreferences } from "@/features/cards/api/use-card-view-preferences";
 import { useLiveCollectionCardCaches } from "@/features/collections/api/use-live-collection-card-caches";
@@ -50,14 +51,16 @@ export function useMonitorCards(
   } = useCardViewPreferences();
 
   const debouncedSearch = queryState.searchQuery;
+  const conditionScaleQuery = useConditionScaleQuery();
   const cardsQuery = useMemo(
     () => ({
       search: debouncedSearch.toLowerCase().trim(),
       sort: queryState.sortKey,
       filters: queryState.filters,
       grouped: groupDuplicates,
+      ...conditionScaleQuery,
     }),
-    [debouncedSearch, queryState.sortKey, queryState.filters, groupDuplicates],
+    [debouncedSearch, queryState.sortKey, queryState.filters, groupDuplicates, conditionScaleQuery],
   );
 
   const [loadedPageCount, setLoadedPageCount] = useState(1);

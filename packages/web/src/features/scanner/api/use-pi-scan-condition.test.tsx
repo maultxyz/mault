@@ -58,7 +58,7 @@ describe("Pi scan condition settings", () => {
     const local = { ...options(), condition: "NM" as const, setCondition: vi.fn() };
     const { result } = renderHook(() => usePiScanSettings(local));
     act(() => result.current.setCondition("HP"));
-    expect(local.setCondition).toHaveBeenCalledWith("HP");
+    expect(local.setCondition).toHaveBeenCalledWith("HP", null);
     expect(updatePiScanSettings).toHaveBeenCalledExactlyOnceWith({ condition: "HP" });
     await waitFor(() => expect(applyPiScanState).toHaveBeenCalledWith(live));
   });
@@ -79,7 +79,7 @@ describe("Pi scan condition settings", () => {
     const { result } = renderHook(() => usePiScanSettings(local));
     expect(result.current.condition).toBe("NM");
     act(() => result.current.setCondition("MP"));
-    expect(local.setCondition).toHaveBeenCalledWith("MP");
+    expect(local.setCondition).toHaveBeenCalledWith("MP", null);
     expect(updatePiScanSettings).not.toHaveBeenCalled();
   });
 });

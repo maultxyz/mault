@@ -1,4 +1,6 @@
 import { ConditionMultipliersSetting } from "@/components/condition-multipliers-setting";
+import { ConditionScaleToggle } from "@/components/condition-scale-toggle";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { ManagersOnlyNote } from "@/components/managers-only-note";
 import { PriceSourceToggle } from "@/components/price-source-toggle";
 import { SettingsSection } from "@/components/settings-section";
@@ -13,6 +15,7 @@ import { useTranslation } from "react-i18next";
 export function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
   const { t } = useTranslation("settings");
   const disabled = draft.isLoading || draft.isSaving;
+  const hasCardmarketConditions = useFeatureFlag("cardmarketConditions");
 
   return (
     <>
@@ -37,6 +40,26 @@ export function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
           />
         )}
       </SettingsSection>
+      {hasCardmarketConditions && (
+        <SettingsSection heading={t("conditionScale.heading")} description={t("conditionScale.description")}>
+          {draft.isLoading ? (
+            <PriceSourceToggleSkeleton />
+          ) : (
+            <Controller
+              control={draft.control}
+              name="conditionScale"
+              render={({ field }) => (
+                <ConditionScaleToggle
+                  value={field.value}
+                  disabled={disabled || !draft.canManageOrgSettings}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          )}
+          <p className="text-xs text-pretty text-foreground/70">{t("conditionScale.switchNote")}</p>
+        </SettingsSection>
+      )}
       <SettingsSection
         heading={t("conditionPricing.heading")}
         description={t("conditionPricing.description")}

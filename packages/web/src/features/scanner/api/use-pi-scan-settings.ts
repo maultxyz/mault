@@ -1,5 +1,6 @@
 import type {
   CardCondition,
+  CardmarketCondition,
   PiScanSessionSettingsBody,
   PiScanSessionState,
 } from "@magic-vault/shared";
@@ -60,9 +61,9 @@ export function usePiScanSettings(options: PiScanSettingsOptions) {
   );
 
   const changeCondition = useCallback(
-    (value: CardCondition) => {
-      setCondition?.(value);
-      update({ condition: value });
+    (value: CardCondition, cardmarketCondition: CardmarketCondition | null = null) => {
+      setCondition?.(value, cardmarketCondition);
+      update(cardmarketCondition ? { condition: value, cardmarketCondition } : { condition: value });
     },
     [setCondition, update],
   );
@@ -73,6 +74,10 @@ export function usePiScanSettings(options: PiScanSettingsOptions) {
       live && state.condition !== undefined
         ? state.condition
         : options.condition,
+    cardmarketCondition:
+      live && state.condition !== undefined
+        ? (state.cardmarketCondition ?? null)
+        : (options.cardmarketCondition ?? null),
     setCondition: changeCondition,
     foilType:
       live && state.foilType !== undefined ? state.foilType : options.foilType,

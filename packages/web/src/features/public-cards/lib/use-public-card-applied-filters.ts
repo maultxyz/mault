@@ -1,10 +1,11 @@
+import { useConditionGrades } from "@/hooks/use-condition-scale";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { colorSwatch } from "@/lib/card-swatches";
 import type {
   PublicCardAppliedFilter,
   PublicCardAppliedFiltersOptions,
 } from "@/lib/interfaces/public-cards";
-import { LANGUAGE_LABELS, isCardCondition, rarityLabel } from "@magic-vault/shared";
+import { LANGUAGE_LABELS, rarityLabel } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function usePublicCardAppliedFilters({
@@ -15,6 +16,7 @@ export function usePublicCardAppliedFilters({
   onClearPrice,
 }: PublicCardAppliedFiltersOptions): PublicCardAppliedFilter[] {
   const { t } = useTranslation("cards");
+  const conditionGrades = useConditionGrades();
   const { format } = usePriceSource();
 
   const listFilters = (
@@ -66,9 +68,7 @@ export function usePublicCardAppliedFilters({
           },
         ]),
     ...listFilters("foilTypes", t("publicBrowse.foilTypeFilter"), (foilType) => foilType),
-    ...listFilters("conditions", t("condition.label"), (condition) =>
-      isCardCondition(condition) ? t(`condition.names.${condition}`) : condition,
-    ),
+    ...listFilters("conditions", t("condition.label"), conditionGrades.labelOfGrade),
     ...listFilters(
       "languages",
       t("publicBrowse.languageFilter"),

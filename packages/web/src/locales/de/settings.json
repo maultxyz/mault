@@ -496,5 +496,20 @@
       "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
       "cardId": "Karten-ID"
     }
+  },
+  "conditionScale": {
+    "heading": "Zustandsskala",
+    "description": "Welche Zustandsskala dein Team für jede Kopie sieht und auswählt.",
+    "switchNote": "Beim Wechsel behält jede Kopie ihren Zustand. TCGplayer LP ist Cardmarket EX, Cardmarket LP ist TCGplayer MP.",
+    "scales": {
+      "tcgplayer": {
+        "name": "TCGplayer",
+        "grades": "NM, LP, MP, HP, DMG"
+      },
+      "cardmarket": {
+        "name": "Cardmarket",
+        "grades": "MT, NM, EX, GD, LP, PL, PO"
+      }
+    }
   }
 }

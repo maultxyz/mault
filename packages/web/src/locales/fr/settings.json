@@ -496,5 +496,20 @@
       "binNumber": "Numéro de bac (seulement si les exemplaires ne sont pas regroupés)",
       "cardId": "ID de la carte"
     }
+  },
+  "conditionScale": {
+    "heading": "Échelle des états",
+    "description": "L'échelle d'états que votre équipe voit et choisit pour chaque copie.",
+    "switchNote": "Changer d'échelle garde l'état de chaque copie. LP chez TCGplayer est EX chez Cardmarket, LP chez Cardmarket est MP chez TCGplayer.",
+    "scales": {
+      "tcgplayer": {
+        "name": "TCGplayer",
+        "grades": "NM, LP, MP, HP, DMG"
+      },
+      "cardmarket": {
+        "name": "Cardmarket",
+        "grades": "MT, NM, EX, GD, LP, PL, PO"
+      }
+    }
   }
 }

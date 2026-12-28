@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { CARD_CONDITIONS, toCardCondition } from "@magic-vault/shared";
 import {
   IconBox,
   IconCheck,
@@ -156,11 +155,11 @@ export function CardHoverActions({
           </DropdownMenuGroup>
           <DropdownMenuRadioGroup
             value={actions.currentCondition}
-            onValueChange={(value) => actions.setCondition(toCardCondition(value))}
+            onValueChange={actions.setCondition}
           >
-            {CARD_CONDITIONS.map((option) => (
-              <DropdownMenuRadioItem key={option} value={option}>
-                {t(`condition.names.${option}`)}
+            {actions.conditionChoices.map((choice) => (
+              <DropdownMenuRadioItem key={choice.value} value={choice.value}>
+                {choice.label}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

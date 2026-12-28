@@ -150,6 +150,7 @@ export function StorageCardDetail({
         foilType={stored.foilType ?? undefined}
         stamp={stored.stamp ?? undefined}
         condition={stored.condition}
+        cardmarketCondition={stored.cardmarketCondition}
         language={stored.language ?? undefined}
         binNumber={scanned.binNumber}
         isBinEmptied

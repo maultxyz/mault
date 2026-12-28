@@ -24,6 +24,9 @@ import {
   useSingleKeyHotkeysEnabled,
 } from "@/lib/single-key-hotkeys-store";
 import { IconKeyboard } from "@tabler/icons-react";
+import { useConditionScale } from "@/hooks/use-condition-scale";
+import { CARDMARKET_ONLY_SCAN_MARK_HOTKEYS, SCAN_MARK_GRADE_HOTKEYS } from "@/lib/constants/scanner";
+import { CARDMARKET_CONDITIONS } from "@magic-vault/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -38,10 +41,18 @@ export function KeyboardShortcutsButton() {
 
   const canSwitchSorters = useFeatureFlag("sorterConnectFlow");
   const sorterSwitchIds: readonly HotkeyId[] = SORTER_SWITCH_HOTKEY_IDS;
+  const conditionScale = useConditionScale();
+  const scanMarkGradeIds: readonly HotkeyId[] = SCAN_MARK_GRADE_HOTKEYS;
+  const actionLabel = (id: HotkeyId) => {
+    const gradeIndex = scanMarkGradeIds.indexOf(id);
+    if (conditionScale !== "cardmarket" || gradeIndex < 0) return t(`hotkeys.actions.${id}`);
+    return t("hotkeys.markLastScanGrade", { grade: CARDMARKET_CONDITIONS[gradeIndex] });
+  };
   const ids = (Object.keys(HOTKEYS) as HotkeyId[]).filter(
     (id) =>
       (isStaff || id !== "goAdmin") &&
-      (canSwitchSorters || !sorterSwitchIds.includes(id)),
+      (canSwitchSorters || !sorterSwitchIds.includes(id)) &&
+      (conditionScale === "cardmarket" || !CARDMARKET_ONLY_SCAN_MARK_HOTKEYS.includes(id)),
   );
   const groups = HOTKEY_GROUP_ORDER.filter((group) =>
     ids.some((id) => HOTKEYS[id].group === group),
@@ -95,7 +106,7 @@ export function KeyboardShortcutsButton() {
                           key={id}
                           className="flex items-center justify-between gap-4 text-foreground/70"
                         >
-                          <span>{t(`hotkeys.actions.${id}`)}</span>
+                          <span>{actionLabel(id)}</span>
                           <span className="inline-flex items-center gap-1.5">
                             {isActive ? null : (
                               <Badge variant="outline">{t("hotkeys.off")}</Badge>
