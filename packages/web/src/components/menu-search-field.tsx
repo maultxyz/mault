@@ -1,3 +1,4 @@
+import { MENU_SEARCH_FIELD_MENU_KEYS } from "@/lib/constants/menu";
 import { Input } from "@/components/ui/input";
 import type { MenuSearchFieldProps } from "@/lib/interfaces/menu";
 import { IconSearch } from "@tabler/icons-react";
@@ -20,7 +21,7 @@ export function MenuSearchField({
         aria-label={placeholder}
         onChange={(event) => onValueChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Escape") return;
+          if (MENU_SEARCH_FIELD_MENU_KEYS.has(event.key)) return;
           event.stopPropagation();
           if (event.key === "Enter") {
             event.preventDefault();

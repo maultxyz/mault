@@ -184,7 +184,7 @@ export function buildPhases(
                     className="underline underline-offset-2 hover:text-foreground"
                   />
                 ),
-                source: (
+                modelSource: (
                   <a
                     href="https://github.com/maultxyz/mault/blob/master/3d%20model/Card%20Sorter.f3d"
                     target="_blank"

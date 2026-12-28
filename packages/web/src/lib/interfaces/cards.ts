@@ -151,6 +151,7 @@ export interface DetailSectionProps {
   title: string;
   children: ReactNode;
   className?: string;
+  headingLevel?: "h2" | "h3";
 }
 
 export interface CardPurchaseLinksProps {

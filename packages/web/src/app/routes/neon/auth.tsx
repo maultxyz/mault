@@ -11,6 +11,7 @@ import {
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { HOME_PATH } from "@/lib/constants/nav";
+import { useNamedPasswordToggles } from "@/hooks/use-named-password-toggles";
 import { neonAuthLocalization } from "@/lib/neon-auth-localization";
 import { cn } from "@/lib/utils";
 import { NEON_SOCIAL_PROVIDERS } from "@magic-vault/shared";
@@ -23,6 +24,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 export default function NeonAuthPage() {
   const { t } = useTranslation("auth");
+  const passwordToggles = useNamedPasswordToggles();
   const { path } = useParams();
   const [searchParams] = useSearchParams();
   const copyKeys =
@@ -73,31 +75,33 @@ export default function NeonAuthPage() {
           )
         }
       >
-        <AuthView
-          path={path}
-          socialLayout="grid"
-          classNames={{
-            base: "max-w-none gap-6 rounded-none border-0 bg-transparent py-0 text-foreground shadow-none",
-            header: "hidden",
-            content: "gap-6 px-0 [&_.grid-cols-2]:gap-1.5",
-            continueWith: "gap-3 [&>span]:text-foreground/70",
-            separator: "h-px bg-border",
-            footer: "justify-start px-0 text-sm text-foreground/75",
-            footerLink: cn(AUTH_PAGE_LINK_CLASS, "no-underline"),
-            form: {
-              base: "gap-4 [&_input+button]:h-full",
-              primaryButton: buttonVariants({ variant: "default", size: "marketing-lg" }),
-              providerButton: cn(
-                buttonVariants({ variant: "secondary", size: "marketing-lg" }),
-                "shadow-none",
-              ),
-              input: NEON_AUTH_INPUT_CLASS,
-              icon: "size-4",
-              forgotPasswordLink: AUTH_PAGE_LINK_CLASS,
-              label: "text-sm font-medium",
-            },
-          }}
-        />
+        <div ref={passwordToggles}>
+          <AuthView
+            path={path}
+            socialLayout="grid"
+            classNames={{
+              base: "max-w-none gap-6 rounded-none border-0 bg-transparent py-0 text-foreground shadow-none",
+              header: "hidden",
+              content: "gap-6 px-0 [&_.grid-cols-2]:gap-1.5",
+              continueWith: "gap-3 [&>span]:text-foreground/70",
+              separator: "h-px bg-border",
+              footer: "justify-start px-0 text-sm text-foreground/75",
+              footerLink: cn(AUTH_PAGE_LINK_CLASS, "no-underline"),
+              form: {
+                base: "gap-4 [&_input+button]:h-full",
+                primaryButton: buttonVariants({ variant: "default", size: "marketing-lg" }),
+                providerButton: cn(
+                  buttonVariants({ variant: "secondary", size: "marketing-lg" }),
+                  "shadow-none",
+                ),
+                input: NEON_AUTH_INPUT_CLASS,
+                icon: "size-4",
+                forgotPasswordLink: AUTH_PAGE_LINK_CLASS,
+                label: "text-sm font-medium",
+              },
+            }}
+          />
+        </div>
       </AuthPage>
     </NeonAuthUIProvider>
   );

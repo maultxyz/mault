@@ -776,7 +776,7 @@
     "previewFailed": "Impossible de vérifier le fichier.",
     "failed": "Impossible d'importer les cartes.",
     "pickCard": "Choisir la carte",
-    "pickCardFor": "Choisir la carte de la ligne {{line}}",
+    "pickCardFor": "Choisir la carte: ligne {{line}}",
     "pickCardTitle": "Ligne {{line}} : choisissez la carte pour {{name}}",
     "importedWithSkipped_one": "{{count, compact}} carte importée. Lignes non reconnues ignorées : {{skipped}}.",
     "importedWithSkipped_other": "{{count, compact}} cartes importées. Lignes non reconnues ignorées : {{skipped}}."
@@ -1098,8 +1098,8 @@
     "cancelAll_other": "Tout annuler ({{count}})",
     "requestTitle_one": "Réservation (1 carte)",
     "requestTitle_other": "Réservation ({{count}} cartes)",
-    "cancelAllFor_one": "Annuler votre réservation chez {{name}}",
-    "cancelAllFor_other": "Annuler les {{count}} réservations en cours chez {{name}}",
+    "cancelAllFor_one": "Annuler: {{name}}",
+    "cancelAllFor_other": "Tout annuler ({{count}}): {{name}}",
     "account": {
       "logInHint": "Connectez-vous pour suivre vos réservations sous Échanges > Mes réservations.",
       "logInRequiredHint": "Cette boutique vous demande de vous connecter avant de réserver des cartes.",
@@ -1204,7 +1204,6 @@
     "addedToOffer": "{{name}} ajoutée à votre offre",
     "openOffer": "Ouvrir l'offre",
     "offerThis": "Je l'ai",
-    "offerCard": "Proposer {{name}}",
     "openFullList_one": "Voir la carte de la liste",
     "openFullList_other": "Voir les {{count}} cartes de la liste",
     "list": {

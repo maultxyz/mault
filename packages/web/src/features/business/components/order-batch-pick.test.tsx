@@ -441,7 +441,7 @@ describe("OrderBatchPick", () => {
       await screen.findByText("Zulu"),
     ).toBeTruthy();
     const alphaRow = screen
-      .getByRole("button", { name: "orders.pickCopy" })
+      .getByRole("button", { name: /Alpha/, pressed: false })
       .closest("button")!;
     expect(alphaRow.getAttribute("aria-pressed")).toBe("false");
     const zuluRow = screen.getByText("Zulu").closest("button")!;

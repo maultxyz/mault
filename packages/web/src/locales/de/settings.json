@@ -400,7 +400,7 @@
       "heading": "Diese von {{marketplace}} nehmen",
       "markAllRemoved": "Alle als entfernt markieren",
       "markRemoved": "Als entfernt markieren",
-      "markRemovedLabel": "{{card}} als entfernt markieren",
+      "markRemovedLabel": "Als entfernt markieren: {{card}}",
       "markedRemoved_one": "{{count}} Exemplar als entfernt markiert.",
       "markedRemoved_other": "{{count}} Exemplare als entfernt markiert.",
       "markFailed": "Diese Exemplare konnten nicht als entfernt markiert werden.",

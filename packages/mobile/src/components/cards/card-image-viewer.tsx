@@ -109,7 +109,7 @@ export function CardImageViewer({ visible, images, initialIndex = 0, onClose }: 
       onRequestClose={close}
       onShow={() => AccessibilityInfo.announceForAccessibility(t("cardImageViewer.opened"))}
     >
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#000" }}>
+      <GestureHandlerRootView accessibilityViewIsModal style={{ flex: 1, backgroundColor: "#000" }}>
         <GestureDetector gesture={gesture}>
           <Animated.View
             style={[

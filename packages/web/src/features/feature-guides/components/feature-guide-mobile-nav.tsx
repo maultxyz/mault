@@ -33,6 +33,7 @@ export function FeatureGuideMobileNav({
           }
         />
         <PopoverContent
+          aria-label={t("sidebar.label")}
           align="start"
           sideOffset={8}
           className="max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-y-auto p-2"

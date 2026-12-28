@@ -1,3 +1,5 @@
+import { GLOBAL_SEARCH_SECTION_KEYS } from "@/lib/constants/search";
+import { cn } from "@/lib/utils";
 import { ownedCardSearchPlacementOf, savedCardFinish } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -29,13 +31,14 @@ import {
 import type { GlobalSearchSectionKey, OwnedCardSearchResult } from "@magic-vault/shared";
 import { IconAlbum, IconArchive, IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export function GlobalSearchCommand() {
   const { t } = useTranslation(["search", "settings"]);
+  const headingIdPrefix = useId();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
@@ -67,13 +70,18 @@ export function GlobalSearchCommand() {
     })}`;
   };
   const collectionPath = collectionViewPath;
+  const sectionHeadingId = (section: GlobalSearchSectionKey) => `${headingIdPrefix}-${section}`;
   const sectionHeading = (section: GlobalSearchSectionKey) => (
     <GlobalSearchSectionHeading
+      id={sectionHeadingId(section)}
       label={t(`sections.${section}`)}
       isCollapsed={collapsedSections.includes(section)}
       onToggle={() => toggleGlobalSearchSection(section)}
     />
   );
+
+  const hasNoResults =
+    !!results.query && results.resultCount === 0 && results.isSettled && !results.cardsFailed;
 
   return (
     <CommandDialog
@@ -97,21 +105,34 @@ export function GlobalSearchCommand() {
         <p role="status" className="sr-only">
           {results.query && results.isSettled ? t("resultsCount", { count: results.resultCount }) : ""}
         </p>
-        <CommandList>
-          {!results.query ? (
-            <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
-              <IconSearch aria-hidden="true" className="size-5 text-foreground/70" />
-              <p className="text-sm font-medium">{t("promptTitle")}</p>
-              <p className="text-xs text-foreground/70">{t("promptDescription")}</p>
-            </div>
-          ) : (
+        {!results.query && (
+          <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
+            <IconSearch aria-hidden="true" className="size-5 text-foreground/70" />
+            <p className="text-sm font-medium">{t("promptTitle")}</p>
+            <p className="text-xs text-foreground/70">{t("promptDescription")}</p>
+          </div>
+        )}
+        {results.query && results.cardsFailed && (
+          <div className="p-1">
+            <LoadErrorCallout message={t("loadFailed")} onRetry={results.retryCards} />
+          </div>
+        )}
+        {hasNoResults && (
+          <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
+            <p className="text-sm font-medium">{t("emptyTitle")}</p>
+            <p className="text-xs text-foreground/70">{t("emptyDescription")}</p>
+          </div>
+        )}
+        {results.resultCount > 0 && (
+          <div
+            role="group"
+            aria-label={t("gameFilterLabel")}
+            aria-owns={GLOBAL_SEARCH_SECTION_KEYS.map(sectionHeadingId).join(" ")}
+          />
+        )}
+        <CommandList className={cn((!results.query || hasNoResults) && "hidden")}>
+          {results.query && (
             <>
-              {results.cardsFailed && (
-                <div className="p-1">
-                  <LoadErrorCallout message={t("loadFailed")} onRetry={results.retryCards} />
-                </div>
-              )}
-
               {results.isLoadingCards ? (
                 <GlobalSearchLoadingGroup heading={t("sections.cards")} />
               ) : (
@@ -304,13 +325,6 @@ export function GlobalSearchCommand() {
                     </>
                   )}
                 </CommandGroup>
-              )}
-
-              {results.resultCount === 0 && results.isSettled && !results.cardsFailed && (
-                <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
-                  <p className="text-sm font-medium">{t("emptyTitle")}</p>
-                  <p className="text-xs text-foreground/70">{t("emptyDescription")}</p>
-                </div>
               )}
             </>
           )}

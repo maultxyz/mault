@@ -131,7 +131,7 @@ export function ScanMarkBar() {
             key={choice.value}
             variant={currentGrade === choice.value ? "outline-selected" : "outline"}
             aria-pressed={currentGrade === choice.value}
-            aria-label={choice.label}
+            aria-label={`${choice.value}: ${choice.label}`}
             onClick={() => markGradeAt(index)}
           >
             {choice.value}

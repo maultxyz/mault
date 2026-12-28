@@ -873,7 +873,7 @@ export function CardDetailPanel({
               setViewerOpen(true);
             }}
             disabled={!shownCapturedImageUrl}
-            aria-label={t("cardDetailPanel.enlargeImage")}
+            aria-label={`${t(showsCapturedBackSide ? "cardDetailPanel.capturedBackSideAlt" : "cardPicker.scannedAlt")}: ${t("cardDetailPanel.enlargeImage")}`}
             title={t("cardDetailPanel.enlargeImage")}
             className={cn(
               "relative aspect-[2.5/3.5] rounded-lg overflow-hidden border cursor-zoom-in disabled:cursor-default hover:border-primary/60 transition-colors",
@@ -1391,8 +1391,8 @@ export function CardDetailPanel({
       <dl className="flex flex-col gap-1.5 text-sm">
         {listedOnMarketplaces.map(({ marketplace, listedAt }) => (
           <div key={marketplace.key} className="flex items-center gap-2">
-            <IconTag className="size-4 shrink-0 text-foreground/70" />
-            <dt className="text-foreground/70">
+            <dt className="flex items-center gap-2 text-foreground/70">
+              <IconTag aria-hidden className="size-4 shrink-0" />
               {t("marketplaceListing.listed", { marketplace: marketplace.name })}
             </dt>
             <dd className="min-w-0 truncate font-medium">

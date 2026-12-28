@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { Button } from "@/components/ui/button";
 import { DetailSection } from "@/features/cards/components/detail-section";
 import { cardDiagnosticsQueryOptions } from "@/features/collections/api/collections";
@@ -96,7 +97,7 @@ export function CardTechnicalDetails({
             {t("technicalDetails.copyJson")}
           </Button>
         </div>
-        <pre className="max-h-96 overflow-auto rounded-lg bg-card p-3 font-mono text-xs">
+        <pre ref={keyboardScrollable} className="max-h-96 overflow-auto rounded-lg bg-card p-3 font-mono text-xs">
           {cardJson}
         </pre>
       </DetailSection>

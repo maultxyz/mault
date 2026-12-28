@@ -169,6 +169,7 @@ export function GuideTableOfContents({
               }
             />
             <PopoverContent
+              aria-label={t("guide.contents")}
               side="top"
               align="end"
               sideOffset={8}

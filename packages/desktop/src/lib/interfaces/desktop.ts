@@ -28,6 +28,7 @@ export interface PickerDevice {
 export interface PickerState {
   kind: PickerKind;
   devices: PickerDevice[];
+  language: DesktopLocale;
   strings: PickerStrings;
 }
 

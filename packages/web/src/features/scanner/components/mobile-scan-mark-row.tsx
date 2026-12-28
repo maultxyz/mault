@@ -27,7 +27,7 @@ export function MobileScanMarkRow({ entry, foilOptions, onMark }: MobileScanMark
           <MobileScanMarkChip
             key={choice.value}
             label={choice.value}
-            accessibleName={choice.label}
+            accessibleName={`${choice.value}: ${choice.label}`}
             isSelected={currentGrade === choice.value}
             onSelect={() => mark(conditionRequestFields(choice.fields), choice.label)}
           />

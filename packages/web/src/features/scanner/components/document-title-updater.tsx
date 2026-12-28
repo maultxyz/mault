@@ -42,6 +42,7 @@ export function DocumentTitleUpdater() {
 
   useEffect(() => {
     if (slides.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(
       () => setIndex((i) => (i + 1) % slides.length),
       CYCLE_MS,
@@ -51,7 +52,7 @@ export function DocumentTitleUpdater() {
 
   useEffect(() => {
     const slide = slides[index % slides.length];
-    document.title = [pageHeading, slide, DOCUMENT_TITLE_BASE]
+    document.title = [...new Set([pageHeading, slide, DOCUMENT_TITLE_BASE])]
       .filter(Boolean)
       .join(" - ");
   }, [slides, index, pageHeading]);
