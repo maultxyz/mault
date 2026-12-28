@@ -53,7 +53,7 @@ export async function setCardsCondition(
     orgId: string;
     collectionGuid: string;
     scanIds: string[];
-    condition: CardCondition;
+    condition?: CardCondition;
     cardmarketCondition?: CardmarketCondition | null;
   },
 ): Promise<AfterBulkJobCommit> {
@@ -63,7 +63,10 @@ export async function setCardsCondition(
       ? sql`CASE WHEN ${collectionCards.condition} = ${input.condition} THEN ${collectionCards.cardmarketCondition} ELSE NULL END`
       : input.cardmarketCondition;
   await withCardAudit(tx, audit, { where }, () =>
-    tx.update(collectionCards).set({ condition: input.condition, cardmarketCondition }).where(where),
+    tx
+      .update(collectionCards)
+      .set({ ...(input.condition && { condition: input.condition }), cardmarketCondition })
+      .where(where),
   );
   return () => {
     emitToSession(input.orgId, input.collectionGuid, "cards_condition_changed", {
@@ -324,7 +327,7 @@ export async function logBulkCardsActivity(
   if (action.action === "condition") {
     await logActivity(audit, {
       action: "cards.condition",
-      summary: action.cardmarketCondition ?? action.condition,
+      summary: action.cardmarketCondition ?? action.condition ?? "",
       details: {
         count: input.count,
         collectionGuid: input.collectionGuid,

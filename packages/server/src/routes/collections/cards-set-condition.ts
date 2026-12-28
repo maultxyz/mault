@@ -25,16 +25,21 @@ export const setCollectionCardsConditionRoute = new Hono<AppEnv>().post(
     const body = await c.req.json().catch(() => ({}));
     const scanIds = parseScanIds(body);
     const acceptsCardmarketConditions = await requestAcceptsCardmarketConditions(c);
-    const resolved = resolveCardConditionWrite(
-      { condition: body.condition, cardmarketCondition: body.cardmarketCondition ?? null },
-      null,
-      acceptsCardmarketConditions,
-    );
+    const clearsCardmarketConditionsOnly =
+      acceptsCardmarketConditions && body.condition === undefined && body.cardmarketCondition === null;
+    const resolved = clearsCardmarketConditionsOnly
+      ? { cardmarketCondition: null }
+      : resolveCardConditionWrite(
+          { condition: body.condition, cardmarketCondition: body.cardmarketCondition ?? null },
+          null,
+          acceptsCardmarketConditions,
+        );
     if (!resolved || !scanIds) {
       return c.json({ success: false, message: "Invalid condition." }, 400);
     }
     if (scanIds.length === 0) return c.json({ success: true, data: null });
-    const keepsMatchingCardmarketConditions = !acceptsCardmarketConditions || body.cardmarketCondition === undefined;
+    const keepsMatchingCardmarketConditions =
+      "condition" in resolved && (!acceptsCardmarketConditions || body.cardmarketCondition === undefined);
     const fields = keepsMatchingCardmarketConditions ? { condition: resolved.condition } : resolved;
     const action = { action: "condition" as const, ...fields };
     const inBackground =

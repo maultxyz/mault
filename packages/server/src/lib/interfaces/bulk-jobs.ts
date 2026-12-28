@@ -56,7 +56,7 @@ export interface IntakeCancelJobPlan {
 }
 
 export type CollectionCardsJobAction =
-  | { action: "condition"; condition: CardCondition; cardmarketCondition?: CardmarketCondition | null }
+  | { action: "condition"; condition?: CardCondition; cardmarketCondition?: CardmarketCondition | null }
   | { action: "foil"; foilType: string | null; scope: CollectionMatchScope | null }
   | { action: "tags"; tags: CardTag[]; enabled: boolean }
   | { action: "move"; sourceCollectionId: number; targetCollectionId: number; targetCollectionGuid: string }
