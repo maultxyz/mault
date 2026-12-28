@@ -51,7 +51,7 @@ export function PlansLimitRow({ plan, limit, control, fallbackLimit, disabled }:
                   disabled={disabled}
                   onValueChange={(checked) => field.onChange(checked ? null : fallbackLimit)}
                   trackColor={{ false: colors.input, true: colors.primary }}
-                  thumbColor={colors.background}
+                  thumbColor={colors.card}
                   ios_backgroundColor={colors.input}
                 />
               </View>

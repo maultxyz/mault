@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import {
   foldChartSegments,
   formatCompactNumber,
@@ -24,9 +24,13 @@ import { StatsHighlights } from "@/features/stats/components/stats-highlights";
 import { StatsSection } from "@/features/stats/components/stats-section";
 import { toStatsBreakdown } from "@/features/stats/lib/stats-breakdown";
 import { buildStatsInsights } from "@/features/stats/lib/stats-insights";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { usePricing } from "@/hooks/use-pricing";
+import { PressableScale } from "@/components/ui/pressable-scale";
+import Animated from "react-native-reanimated";
 import { useTheme } from "@/hooks/use-theme";
+import { CONTENT_REVEAL_ENTERING } from "@/lib/constants/motion";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import {
   STATS_ACTIVITY_METRICS,
@@ -158,18 +162,17 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
     <StatsSection title={t("stats.topCards.title")}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: SPACING.md, rowGap: SPACING.lg }}>
         {cards.map((entry, index) => (
-          <Pressable
+          <PressableScale
             key={entry.scanId}
             accessibilityRole="button"
             accessibilityLabel={`${t("stats.topCards.rank", { rank: index + 1 })}, ${entry.card.name}`}
             onPress={() =>
               router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } })
             }
-            style={({ pressed }) => ({
+            style={{
               width: `${100 / STATS_TOP_CARD_COLUMNS - 4}%` as `${number}%`,
               gap: 6,
-              transform: [{ scale: pressed ? 0.97 : 1 }],
-            })}
+            }}
           >
             <View
               style={{
@@ -218,7 +221,7 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
                   .join(" · ")}
               </AppText>
             </View>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
     </StatsSection>
@@ -226,6 +229,7 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
 }
 
 export function StatsDashboard({ report, onSelectCollection }: StatsDashboardProps) {
+  const whenMotionAllowed = useLayoutMotion();
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
   const colors = useTheme();
@@ -268,7 +272,7 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
   );
 
   return (
-    <View style={{ gap: SPACING.lg + SPACING.xs }}>
+    <Animated.View entering={whenMotionAllowed(CONTENT_REVEAL_ENTERING)} style={{ gap: SPACING.lg + SPACING.xs }}>
       <HomeHero
         label={t("stats.tiles.totalValue")}
         value={pricing.format(totals.totalValue)}
@@ -388,6 +392,6 @@ export function StatsDashboard({ report, onSelectCollection }: StatsDashboardPro
           />
         </StatsSection>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }

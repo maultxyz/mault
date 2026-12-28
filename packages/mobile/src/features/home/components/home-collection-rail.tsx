@@ -1,12 +1,13 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { usePrefetchCollectionFirstPage } from "@/hooks/use-prefetch-collection-first-page";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import {
   HOME_COLLECTION_RAIL_PREVIEW_COUNT,
@@ -41,7 +42,7 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
           const previews = collection.previewImages.slice(0, HOME_COLLECTION_RAIL_PREVIEW_COUNT);
           const cardCount = t("collection.cardsCount", { count: collection.cardCount });
           return (
-            <Pressable
+            <PressableScale
               key={collection.guid}
               accessibilityRole="button"
               accessibilityLabel={[
@@ -54,17 +55,14 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
                 .join(", ")}
               onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
               onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
-              style={({ pressed }) => ({
+              style={{
                 width: HOME_COLLECTION_RAIL_TILE_WIDTH,
                 gap: SPACING.md,
                 padding: SPACING.md,
                 borderRadius: SURFACE_RADIUS,
                 borderCurve: "continuous",
                 backgroundColor: colors.card,
-                borderWidth: 1,
-                borderColor: colors.border,
-                transform: [{ scale: pressed ? 0.98 : 1 }],
-              })}
+              }}
             >
               <View style={{ flexDirection: "row", height: previewHeight, alignItems: "center" }}>
                 {previews.length === 0 ? (
@@ -108,7 +106,7 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
                   {[collection.game?.name, cardCount].filter(Boolean).join(" · ")}
                 </AppText>
               </View>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </ScrollView>

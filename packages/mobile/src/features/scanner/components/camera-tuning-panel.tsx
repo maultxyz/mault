@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CameraTuningControls } from "@/features/scanner/components/camera-tuning-controls";
 import { useTheme } from "@/hooks/use-theme";
-import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
+import { SURFACE_RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CameraTuningPanelProps } from "@/lib/interfaces/scanner";
 
 export function CameraTuningPanel({ tuning, onCheckPrinting }: CameraTuningPanelProps) {
@@ -17,7 +17,7 @@ export function CameraTuningPanel({ tuning, onCheckPrinting }: CameraTuningPanel
         style={{
           gap: SPACING.md,
           padding: SPACING.md,
-          borderRadius: CONTROL_RADIUS,
+          borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
           backgroundColor: colors.cameraScrim,
         }}

@@ -34,8 +34,6 @@ function MachineBinTile({ fill, spansFullWidth }: MachineBinTileProps) {
         paddingVertical: SPACING.sm,
         borderRadius: RADIUS.lg,
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
       }}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: SPACING.sm }}>

@@ -71,9 +71,14 @@ export interface MobilePageHeaderProps {
   backRowContent?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
-  collapsed?: boolean;
 }
 
+
+export interface MobileFilterChipProps {
+  label: string;
+  isSelected: boolean;
+  onToggle: () => void;
+}
 
 export interface MobileIconBadgeProps {
   children: ReactNode;

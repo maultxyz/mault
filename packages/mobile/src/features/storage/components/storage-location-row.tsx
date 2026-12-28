@@ -3,20 +3,20 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
-import { IconBadge } from "@/components/ui/icon-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { storageLocationFillLabel } from "@/features/storage/lib/storage-location-fill";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
+import { STORAGE_ROW_FILL_BAR_WIDTH } from "@/lib/constants/storage";
+import { LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { StorageLocationRowProps } from "@/lib/interfaces/storage";
 import { longPressProps } from "@/lib/long-press";
 import { relativeTimeLabel } from "@/lib/relative-time-label";
 
 export function StorageLocationRow({
   location,
-  planCount,
+  showsLastUsed,
   value,
   exactValue,
   onPress,
@@ -26,58 +26,55 @@ export function StorageLocationRow({
 }: StorageLocationRowProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
-  const subtitle = storageLocationFillLabel(location, t, planCount);
+  const fillLabel = storageLocationFillLabel(location, t);
   const fillFraction = storageLocationFillFraction(location);
-  const lastUsed = location.lastUsedAt
-    ? t("storage.usedAgo", { time: relativeTimeLabel(location.lastUsedAt, t, i18n.language) })
-    : null;
+  const lastUsed =
+    showsLastUsed && location.lastUsedAt
+      ? t("storage.usedAgo", { time: relativeTimeLabel(location.lastUsedAt, t, i18n.language) })
+      : null;
+  const subtitle = [fillLabel, lastUsed].filter(Boolean).join(" · ");
   return (
     <SwipeRowActions
       moreAction={onLongPress ? { label: longPressLabel ?? t("listRow.moreActions"), onPress: onLongPress } : undefined}
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[location.name, location.isPrivate ? t("storage.private") : null, subtitle, lastUsed, exactValue]
+        accessibilityLabel={[location.name, location.isPrivate ? t("storage.private") : null, subtitle, exactValue]
           .filter(Boolean)
           .join(", ")}
         onPress={onPress}
         onPressIn={onPressIn}
         {...longPressProps(onLongPress, longPressLabel)}
         style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: SPACING.md,
+          justifyContent: "center",
+          gap: SPACING.xs,
           minHeight: LIST_ROW_MIN_HEIGHT,
           paddingHorizontal: SCREEN_GUTTER,
           paddingVertical: SPACING.sm,
           backgroundColor: pressed ? colors.tonal : "transparent",
         })}
       >
-        <IconBadge name="storage" size={LIST_ROW_ICON_SIZE} />
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+          <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
             <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {location.name}
             </AppText>
             {location.isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
           </View>
-          <AppText size="xs" tone="secondary" numberOfLines={1}>
+          <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 0 }}>
+            {value}
+          </AppText>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+          <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
             {subtitle}
           </AppText>
           {fillFraction != null ? (
-            <View style={{ flexDirection: "row", paddingVertical: 2 }}>
+            <View style={{ flexDirection: "row", width: STORAGE_ROW_FILL_BAR_WIDTH }}>
               <ProgressBar fraction={fillFraction} />
             </View>
           ) : null}
-          {lastUsed ? (
-            <AppText size="xs" tone="secondary" numberOfLines={1}>
-              {lastUsed}
-            </AppText>
-          ) : null}
         </View>
-        <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 0 }}>
-          {value}
-        </AppText>
       </Pressable>
     </SwipeRowActions>
   );

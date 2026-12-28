@@ -10,13 +10,6 @@ export interface LibraryViewProps {
 }
 
 
-export interface CollectionChangeTrendProps {
-  values: number[];
-  baseline: number | null;
-  change: ValueChange | null;
-  noChangeLabel: string;
-}
-
 export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];
 
 export interface CollectionPreviewFanProps {

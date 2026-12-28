@@ -1,10 +1,11 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
@@ -29,7 +30,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
   const selects = isSelecting && !!onToggleSelected;
   return (
     <View style={{ width }}>
-      <Pressable
+      <PressableScale
         accessibilityRole={selects ? "checkbox" : "button"}
         accessibilityLabel={
           selects
@@ -39,7 +40,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
         accessibilityState={selects ? { checked: isSelected } : undefined}
         onPress={() => (selects ? onToggleSelected(entry.scanId) : onOpen(entry.scanId))}
         {...longPressProps(!selects && onLongPress ? () => onLongPress(entry) : undefined, t("cards.cardActions"))}
-        style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+        style={{ flex: 1, minWidth: 0, gap: 6 }}
       >
         <View
           style={{
@@ -81,7 +82,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
             {scannedAt}
           </AppText>
         </View>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 });

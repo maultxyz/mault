@@ -16,10 +16,8 @@ import { Screen } from "@/components/ui/screen";
 import { SearchInput } from "@/components/ui/search-input";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
-import { isPreviousDayYesterday, matchLanguagesSummary, valueChangeOf } from "@magic-vault/shared";
+import { valueChangeOf } from "@magic-vault/shared";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
 import { CollectionShareLinksSheet } from "@/features/collections/components/collection-share-links-sheet";
@@ -27,8 +25,7 @@ import { collectionShareLinksQueryOptions } from "@/features/share-links/api/sha
 import { LibrarySummary } from "@/features/collections/components/library-summary";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
-import { relativeTimeLabel } from "@/lib/relative-time-label";
-import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
+import { LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
 import { LIBRARY_COLLECTION_SORT_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { absoluteUrl } from "@/lib/url";
@@ -55,7 +52,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const pricing = usePricing();
   const orgId = useActiveOrgId();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
-  const showsMatchLanguages = billing?.featureFlags?.collectionMatchLanguages === true;
   const showsShareLinks = billing?.featureFlags?.collectionShareLinksMenu === true;
   const { data: collectionShareLinks } = useQuery(collectionShareLinksQueryOptions(orgId, showsShareLinks));
   const shareLinksOf = (guid: string) =>
@@ -76,14 +72,10 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const rowExactValue = (value: number | undefined) => (value != null ? pricing.format(value) : null);
   const rowChange = (guid: string) => {
     const trend = trendsByGuid.get(guid);
-    const change = trend ? valueChangeOf(trend, pricing.format, i18n.language) : null;
-    const values = trend ? [...trend.valueHistory.map((point) => point.totalValue), trend.totalValue] : [];
-    const label = change ? `${change.change}, ${change.percent}` : t("library.noChange");
-    const addedToday =
-      trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
-        ? trend.cardCount - trend.previousCardCount
-        : 0;
-    return { change, values, baseline: trend?.previousValue ?? null, label, addedToday };
+    const shown = trend ? valueChangeOf(trend, pricing.formatCompact, i18n.language) : null;
+    const exact = trend ? valueChangeOf(trend, pricing.format, i18n.language) : null;
+    if (!shown || !exact || shown.direction === "flat") return null;
+    return { shown, label: `${exact.change}, ${exact.percent}` };
   };
   const scanTargetGuid = scanTarget?.guid;
   const [collectionSort, setCollectionSort] = useState<LibraryCollectionSort>(() => {
@@ -122,7 +114,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const overviewData = overview.data;
   const summaryData = widgetSummary.data;
   const orgChange = summaryData ? valueChangeOf(summaryData.all, pricing.format, i18n.language) : null;
-  const now = Date.now();
   const openNewCollection = () => router.push("/collection-new");
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -299,7 +290,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
       ) : null}
 
       {collectionsQuery.isPending ? (
-        <ListSkeleton rows={5} hasSubtitle />
+        <ListSkeleton rows={5} leading="thumbnail" hasSubtitle hasTrailing />
       ) : sorted.length === 0 ? (
         <EmptyState
           icon="collections"
@@ -342,60 +333,20 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                   name={collection.name}
                   isPrivate={collection.isPrivate}
-                  sideAction={
-                    shareLinkCount > 0 && !isSelecting ? (
-                      <IconButton
-                        icon="link"
-                        variant="plain"
-                        accessibilityLabel={t("shareLinks.collectionMenuLabel", {
-                          count: shareLinkCount,
-                          name: collection.name,
-                        })}
-                        onPress={() => setShareLinksGuid(collection.guid)}
-                      />
-                    ) : undefined
+                  shareLinksLabel={
+                    shareLinkCount > 0
+                      ? t("shareLinks.collectionMenuLabel", { count: shareLinkCount, name: collection.name })
+                      : null
                   }
                   previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
                   isScanTarget={isScanTarget}
                   isLive={!!lock}
                   value={rowValue(value)}
                   exactValue={rowExactValue(value)}
-                  caption={
-                    lock
-                      ? null
-                      : t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })
-                  }
-                  trailing={
-                    <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
-                      {rowValue(value) ? (
-                        <AppText weight="semibold" numberOfLines={1}>
-                          {rowValue(value)}
-                        </AppText>
-                      ) : null}
-                      {widgetSummary.isPending ? (
-                        <Skeleton width={LIBRARY_CHANGE_SPARKLINE.width + LIBRARY_CHANGE_PILL_MIN_WIDTH} height={LIBRARY_CHANGE_SPARKLINE.height} />
-                      ) : (
-                        <CollectionChangeTrend
-                          values={change.values}
-                          baseline={change.baseline}
-                          change={change.change}
-                          noChangeLabel={t("library.noChange")}
-                        />
-                      )}
-                    </View>
-                  }
-                  trailingAccessibilityLabel={[rowExactValue(value), widgetSummary.isPending ? null : change.label]
-                    .filter(Boolean)
-                    .join(", ")}
-                  subtitle={[
-                    statusLabel,
-                    collection.game?.name,
-                    showsMatchLanguages && collection.game
-                      ? matchLanguagesSummary(collection, t("collections.everyLanguage"))
-                      : null,
-                    t("collection.cardsCount", { count: collection.cardCount }),
-                    change.addedToday > 0 ? t("library.addedToday", { count: change.addedToday }) : null,
-                  ]
+                  change={change?.shown}
+                  changeAccessibilityLabel={change?.label}
+                  status={statusLabel}
+                  subtitle={[t("collection.cardsCount", { count: collection.cardCount }), collection.game?.name]
                     .filter(Boolean)
                     .join(" · ")}
                   checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
@@ -450,7 +401,11 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
         onSelect={(action) => {
           const collection = actionsCollection;
           setActionsCollection(null);
-          if (collection) collectionActions.runAction(collection, action);
+          if (collection && action === "share" && shareLinksOf(collection.guid).length > 0) {
+            setShareLinksGuid(collection.guid);
+          } else if (collection) {
+            collectionActions.runAction(collection, action);
+          }
         }}
         onClose={() => setActionsCollection(null)}
       />

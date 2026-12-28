@@ -34,9 +34,9 @@ export function LedStepChips({ steps, selectedStep, canAddStep, onSelect, onAdd 
                 gap: SPACING.sm,
                 paddingHorizontal: SPACING.md,
                 borderRadius: CONTROL_RADIUS,
-                borderWidth: selected ? 2 : 1,
-                borderColor: selected ? colors.foreground : colors.border,
-                backgroundColor: selected ? colors.primarySelected : colors.card,
+                borderWidth: 2,
+                borderColor: selected ? colors.foreground : "transparent",
+                backgroundColor: selected ? colors.primarySelected : colors.tonal,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
@@ -72,9 +72,7 @@ export function LedStepChips({ steps, selectedStep, canAddStep, onSelect, onAdd 
             alignItems: "center",
             justifyContent: "center",
             borderRadius: CONTROL_RADIUS,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: colors.card,
+            backgroundColor: colors.tonal,
             opacity: !canAddStep ? 0.4 : pressed ? 0.7 : 1,
           })}
         >

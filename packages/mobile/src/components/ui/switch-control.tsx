@@ -9,7 +9,7 @@ export function SwitchControl({ value }: SwitchControlProps) {
       <Switch
         value={value}
         trackColor={{ false: colors.input, true: colors.primary }}
-        thumbColor={colors.background}
+        thumbColor={colors.card}
         ios_backgroundColor={colors.input}
       />
     </View>

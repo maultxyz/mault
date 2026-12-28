@@ -3,14 +3,15 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Platform, Pressable, TextInput, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { useTheme } from "@/hooks/use-theme";
-import { CONTROL_PADDING_HORIZONTAL, CONTROL_RADIUS, FONT_FAMILY, FONT_SIZE, RADIUS, SPACING } from "@/lib/constants/theme";
-import { INPUT_HEIGHT, MIN_TOUCH_TARGET, MULTILINE_INPUT_MIN_HEIGHT } from "@/lib/constants/ui";
+import { CONTROL_PADDING_HORIZONTAL, FIELD_RADIUS, FONT_FAMILY, FONT_SIZE, SPACING } from "@/lib/constants/theme";
+import { FIELD_OUTLINE_WIDTH, INPUT_HEIGHT, MIN_TOUCH_TARGET, MULTILINE_INPUT_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { TextFieldProps } from "@/lib/interfaces/ui";
 
 export function TextField({ label, error, autoComplete, multiline, prefix, secureTextEntry, inputRef, ...props }: TextFieldProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const [isSecureTextRevealed, setIsSecureTextRevealed] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   useEffect(() => {
     if (error && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(error);
   }, [error]);
@@ -19,9 +20,10 @@ export function TextField({ label, error, autoComplete, multiline, prefix, secur
     ...(multiline
       ? { minHeight: MULTILINE_INPUT_MIN_HEIGHT, paddingVertical: SPACING.sm }
       : { minHeight: INPUT_HEIGHT }),
-    borderRadius: multiline ? RADIUS.lg : CONTROL_RADIUS,
-    borderWidth: 1,
-    borderColor: error ? colors.destructive : colors.input,
+    borderRadius: FIELD_RADIUS,
+    borderCurve: "continuous" as const,
+    borderWidth: FIELD_OUTLINE_WIDTH,
+    borderColor: error ? colors.destructive : isFocused ? colors.primary : "transparent",
     backgroundColor: colors.inputBackground,
     paddingHorizontal: CONTROL_PADDING_HORIZONTAL,
   };
@@ -34,6 +36,13 @@ export function TextField({ label, error, autoComplete, multiline, prefix, secur
     <TextInput
       {...props}
       ref={inputRef}
+      onFocus={() => {
+        setIsFocused(true);
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+        props.onBlur?.();
+      }}
       accessibilityLabel={label}
       accessibilityHint={error}
       autoComplete={autoComplete}
@@ -42,7 +51,7 @@ export function TextField({ label, error, autoComplete, multiline, prefix, secur
       placeholderTextColor={colors.mutedForeground}
       style={
         isInsideRow
-          ? { ...textStyle, flex: 1, minHeight: INPUT_HEIGHT - 2 }
+          ? { ...textStyle, flex: 1, minHeight: INPUT_HEIGHT - FIELD_OUTLINE_WIDTH * 2 }
           : { ...boxStyle, ...textStyle, ...(multiline ? { textAlignVertical: "top" as const } : null) }
       }
     />

@@ -16,7 +16,7 @@ export interface UserOrganization {
 
 export type SessionStatus = "loading" | "signed-out" | "signed-in";
 
-export type SignedOutReason = "session-expired" | "access-revoked";
+export type SignedOutReason = "session-expired";
 
 export interface SessionSnapshot {
   status: SessionStatus;

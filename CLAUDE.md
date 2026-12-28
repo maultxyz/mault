@@ -96,7 +96,7 @@ pnpm + Turborepo, one root `.env`:
 - `ORG_SETTINGS_MANAGER_ONLY_KEYS` are owner/admin only: `PUT /org-settings` refuses a member only when one actually changes (clients resend whole drafts).
 - Role/membership lookups are cached 10 s, then served stale up to one more TTL while refreshing: a revocation can last 20 s. Null results are never cached.
 - A 401 retries once with a fresh token: web `fetchWithAuthRetry` (all `api*` helpers), Expo `apiRequest`. Raw `fetch` with `getAuthHeaders` doesn't retry.
-- A 403 signs the web client out, so owner/admin checks on member-reachable pages are inline.
+- A 403 signs the web client (and Expo versions before app sessions were kept) out, so owner/admin checks on member-reachable pages are inline.
 - Impersonation tokens carry the `impersonation_audit` guid as `jti`. Routes that create credentials or lasting access, change members or billing, or delete org data use `rejectAccountChangesWhileImpersonating`; scanning and hardware use `rejectWhileImpersonating`.
 - Own-auth (`local`): `getOwnAuth()` stays lazy (`createOwnAuth()` throws in production without `OWN_AUTH_TOKEN_PEPPER`). `LocalEmailProvider.send()` never throws; invite links are captured via `inviteCaptureStorage`. The first account on a fresh instance becomes platform admin. Password-reset responses stay generic.
 - Neon on web: calls go through nginx's same-origin `/neon-auth/` proxy (Safari blocks Neon's third-party cookies); the proxy strips `X-Forwarded-*`/`Forwarded` (Neon returns `INVALID_HOSTNAME`). `link-social` fails here (`state_mismatch`): providers are added only by signing in under the same email.
@@ -587,7 +587,7 @@ Install, updates and privileges:
 - Card art: web `CardImage`, Expo `CardArt`/`CardThumbnail`; never a bare `img`/`Image`. Scan photos are stored square (the dewarped card squeezed to 448x448), so every scan photo renders through `ScanPhoto` (web `components/scan-photo.tsx`, Expo `components/cards/scan-photo.tsx`), which stretches it back to the card's aspect ratio.
 - Numbers use tabular figures by default. Counts and money in tight spots go through shared `formatCompactNumber`/`formatCompactPriceInCurrency`, never `notation: "compact"` (German has no short thousands).
 - Global search ranking lives in shared `global-search.ts`; catalog results load one query per game.
-- Shared components: page headers `PageHeader`; view switches web `ViewTabs`, Expo `TabStrip`; toggles in forms web `ResponsiveSegmented`, Expo `SegmentedControl`.
+- Shared components: page headers `PageHeader`; view switches web `ViewTabs`, Expo `TabStrip`; toggles in forms web `ResponsiveSegmented`, Expo `SegmentedControl`. On phones, list status filters are one scrolling row of chips (`BusinessStatusFilter`), figures sit three across (web `isCompactOnPhones`, Expo `isCompact`), and Buy and sell tours and tips open only from their help button.
 
 ### Web
 
@@ -657,8 +657,9 @@ Product rules:
 
 UI:
 
-- Native controls (Compose in base files, SwiftUI in `*.ios.tsx`) dressed in the web's style system: `theme.ts` colors mirror `web/src/index.css` (change both together) and radii go by role: `SURFACE_RADIUS` cards, `CONTROL_RADIUS` buttons, fields and chips, `BADGE_RADIUS` badges, `RADIUS.full` only for avatars, icon wells, dots, tracks, floating labels and camera buttons.
-- The background and cards are the same color (white, black in dark mode), so every `colors.card` panel needs a `colors.border` hairline. Inset wells and pressed rows are `colors.tonal`, image placeholders `colors.muted`, field and switch boundaries `colors.input`. `ListGroup`/`ListGroupItem` draw the dividers between rows and `StatGroup` is one divided strip, never separate cards. Sheets get the `popover` surface through `PopoverColorScope`; only the tab shell uses `colors.shell`.
+- Native controls (Compose in base files, SwiftUI in `*.ios.tsx`) in the app's own soft look, not the web's bordered one: `theme.ts` shares only brand, text and status colors with `web/src/index.css`. Radii go by role: `SURFACE_RADIUS` cards, `CONTROL_RADIUS` (pill) buttons, chips and search, `FIELD_RADIUS` form fields, `BADGE_RADIUS` badges.
+- Depth comes from fills, never outlines: borderless `colors.card` panels on the tinted `colors.background` (header, content and tab bar share it, no seams or gradient). Borders only mark selection, focus, errors and checkboxes. Fields, chips, wells and pressed rows use translucent `colors.tonal`/`inputBackground` so they read on both canvas and cards; anything over photos needs an opaque fill. `ListGroup`/`ListGroupItem` draw hairlines between rows, `StatGroup` is one undivided panel, and list rows show bare icons (`IconBadge` only for status). Sheets get the `popover` surface and `popoverCard` panels through `PopoverColorScope`.
+- Motion lives in `lib/constants/motion.ts`: frequent actions stay under 300 ms (tiles press through `PressableScale`), and `celebrates` bursts are only for rare finishes (setup done, review cleared). Entering, exiting and layout animations go through `useLayoutMotion`, since under reduced motion Reanimated can leave entering content invisible.
 - Loading is skeletons or `LoadingLogo`, never `ActivityIndicator`. A failed load with no data renders `QueryErrorState`, never defaults or an empty list.
 - Settings pages render through `SettingsPage` (native sections, draft `SaveBar`).
 - iOS sliders are the SwiftUI `Slider` (`slider.ios.tsx`): a JS `PanResponder` can never win against the navigation back swipe or a sheet drag.
@@ -669,8 +670,8 @@ UI:
 - Bottom sheets go through `Sheet`; iOS can't present a sheet while another animates away (`useQueuedSheetPresentation`). Drawer-like routes are native `formSheet`s (`SHEET_ROUTE_PATTERN`); Android form sheets can't host a pushed page.
 - `SheetContent` caps its height above the keyboard (`useKeyboardHeight`), or iOS pushes the top of a tall sheet off screen. Sheets with their own scroll view around inputs use `InputRevealingScrollView`.
 - iOS form sheets: `sheetOptions` adds `bottom: 0`, sheet screens keep their root `View` `collapsable={false}`, actions go in `PinnedActionsLayout`'s bottom bar, never a `KeyboardAvoidingView` root.
-- iOS widgets (`expo-widgets`): the `"widget"` layout runs in the extension and can reference only `@expo/ui` components, modifiers and `PlatformColor`, with pre-translated strings; shared layouts are imported by relative path. Keep system margins and flexible frames, never fixed heights.
-- iOS widgets get data only from the app (the extension never fetches): `useHomeWidgetSync` pushes while the app runs and once more as it goes to the background, and the `expo-background-task` task (`background-widget-refresh.ios.ts`, a `BGProcessingTask` the system schedules, 15 minutes at the soonest) refreshes them while it is closed through shared `buildHomeWidgetSnapshots`. The background task has no stream, so it never writes the scanner widget (`liveScanners: null`). Card of the day in the large size shows only its scope's first card, from the `normal` image (`WidgetCard.largeImageUri`); every other widget image is the `small` one.
+- iOS widgets (`expo-widgets`): the `"widget"` layout runs in the extension and can reference only `@expo/ui` components, modifiers and `PlatformColor`, with pre-translated strings; shared layouts are imported by relative path. Every widget renders through the one `mault-widget-layout.tsx` (switch on `props.kind`), so a new widget is a kind there plus a `createWidget` file and an `app.config.ts` entry. Keep system margins and flexible frames, never fixed heights; fills behind text turn `clear` outside `fullColor` rendering, since tinted Home Screens flatten fill and text to one color.
+- iOS widgets get data only from the app (the extension never fetches): `useHomeWidgetSync` pushes while the app runs and once more as it goes to the background, and the `expo-background-task` task (`background-widget-refresh.ios.ts`, a `BGProcessingTask` the system schedules, 15 minutes at the soonest) refreshes them while it is closed through shared `buildHomeWidgetSnapshots`. The background task has no stream, so it never writes the scanner widget (`liveScanners: null`). Card showcase uses the `normal` image (`WidgetCard.largeImageUri`); every other widget image is the `small` one. Widget names in code are the ones first released (`TopCards` is Price movers, `CardOfTheDay` Card showcase, `Notifications` To do, `PriceUpdates` Shop): renaming one removes it from people's Home Screens. Shop and To do read the business overview, `null` when Buy and sell isn't available.
 
 Camera and inference:
 
@@ -682,6 +683,7 @@ Camera and inference:
 
 Sign-in:
 
+- People stay signed in until they sign out: the app ends a session only when the auth server confirms it is gone (never on a 403, a failed request or an API 401 alone), and retries keychain reads that fail while the phone is locked (background launches). Each signed-in launch calls `POST /me/app-session`, which extends that one session to `APP_SESSION_LIFETIME_YEARS` (`AuthProvider.keepAppSessionSignedIn`); never extend web sessions that way, since their cookie is only renewed when the auth server renews the session.
 - Expo social sign-in relies on nginx redirects to `MOBILE_SOCIAL_SIGN_IN_APP_CALLBACK_URL` (hardcoded in `nginx.conf`, keep in step); it must be a server redirect (Android Custom Tabs).
 
 ### Chrome extension (`packages/chrome-extension`)

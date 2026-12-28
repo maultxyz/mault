@@ -20,6 +20,7 @@ import {
 } from "@/features/business/lib/listings";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { marketplaceStatusQueryOptions } from "@/features/marketplaces/api/marketplaces";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { INTAKE_PATH, LISTED_CARDS_PATH, PRICING_UPDATES_PATH } from "@/lib/constants/business";
 import {
   LISTINGS_COLLECTIONS_SECTION_ID,
@@ -37,6 +38,7 @@ import { Link } from "react-router-dom";
 
 export function ListingsOverview({ overview }: ListingsOverviewProps) {
   const { t, i18n } = useTranslation("business");
+  const isMobile = useIsMobile();
   const { orgId, access } = useBusinessAccess();
   const marketplaces = useReleasedMarketplaces();
   const canManage = access?.canManageListings ?? false;
@@ -115,7 +117,7 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
       }),
       to: LISTED_CARDS_PATH,
     },
-    ...(showsPriceUpdates
+    ...(showsPriceUpdates && !(isMobile && priceUpdates.data?.totalUpdateCount === 0)
       ? [
           {
             key: "pricesToSend",
@@ -127,7 +129,7 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
           },
         ]
       : []),
-    ...(showsActivity
+    ...(showsActivity && !(isMobile && statuses && takeDownCardCount === 0)
       ? [
           {
             key: "takeDown",
@@ -152,6 +154,7 @@ export function ListingsOverview({ overview }: ListingsOverviewProps) {
       <StatGroup
         heading={t("listings.figures.heading")}
         prominent
+        isCompactOnPhones
         gridClassName={LISTINGS_FIGURES_GRID_CLASSES[figures.length]}
         tiles={figures}
       />

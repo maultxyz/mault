@@ -80,8 +80,7 @@
     "legalAgreement": "By signing in or creating an account, you agree to the Terms of use and the Privacy policy. Objectionable content and abusive users aren't tolerated.",
     "signedOut": {
       "title": "You were signed out",
-      "session-expired": "Your session ended. Sign in again to continue.",
-      "access-revoked": "Your access changed, so you were signed out. Sign in again to continue."
+      "session-expired": "Your session ended. Sign in again to continue."
     },
     "orContinueWith": "Or continue with",
     "continueWithProvider": "Continue with {{provider}}",
@@ -1716,12 +1715,6 @@
     "cards": "Cards",
     "cardsCount_one": "{{count}} card",
     "cardsCount_other": "{{count}} cards",
-    "unique": "{{count}} unique",
-    "stats": {
-      "totalValue": "{{value}} total",
-      "mostValuable": "Top: {{name}}, {{price}}",
-      "mostValuableA11y": "Most valuable card: {{name}}, {{price}}. Searches for it."
-    },
     "searchPlaceholder": "Search cards",
     "noCardsYet": "No cards scanned yet",
     "noCardsYetDescription": "Scan cards, add one by name or import a list.",
@@ -3346,8 +3339,6 @@
     "newLocation": "New location",
     "emptyTitle": "No storage locations yet",
     "emptyDescription": "Create a location when you empty a bin to record where its cards went.",
-    "summary_one": "{{count}} card · {{value}} total",
-    "summary_other": "{{count}} cards · {{value}} total",
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
     "rename": "Rename location",
@@ -3430,10 +3421,6 @@
       "picked": "Picked"
     },
     "verify": {
-      "tabs": {
-        "cards": "Cards",
-        "verify": "Verify"
-      },
       "description": "Scan the cards in this location to check everything that should be here is.",
       "progress": "{{verified}} of {{total}} verified",
       "verified": "Verified",
@@ -3454,7 +3441,8 @@
         "hint": "Hold one card from this location in the frame and tap the shutter.",
         "title": "Verify cards",
         "remaining": "{{count}} left to verify"
-      }
+      },
+      "done": "Done verifying"
     },
     "share": "Share location",
     "shareWithCount_one": "Share location ({{count}} active)",
@@ -3479,6 +3467,7 @@
     "sizeHint": "Capacity is how many cards fit. Batches number places like A1-2-17.",
     "slotsUsed": "{{used}} of {{capacity}} used",
     "fillOfCapacity": "{{cards}} · {{used}} of {{capacity}} used",
+    "cardsOfCapacity": "{{used}} of {{capacity}} cards",
     "locationsCount_one": "{{count, compact}} location",
     "locationsCount_other": "{{count, compact}} locations",
     "usedAgo": "Used {{time}}",
@@ -3544,7 +3533,6 @@
     },
     "planUses": {
       "title": "Used by sorting rules",
-      "empty": "Not in any storage plan",
       "position": "Position {{position}} of {{total}}",
       "active": "Active",
       "filling_one": "Filling bin {{bins}}",
@@ -4670,7 +4658,6 @@
       "notFound": "This catalog no longer exists.",
       "showScans": "Show scanned photos",
       "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
-      "profilePageQuestion": "Looking for your profile page?",
       "editProfilePage": "Edit profile page"
     },
     "orgProfile": {
@@ -7345,41 +7332,19 @@
   },
   "widgets": {
     "collectionValueTitle": "Collection value",
-    "scansToday_one": "{{count}} scan today",
-    "scansToday_other": "{{count}} scans today",
-    "scansThisWeek_one": "{{count}} this week",
-    "scansThisWeek_other": "{{count}} this week",
     "signedOut": "Open Mault and sign in to see this widget.",
-    "notificationsCount_one": "{{count}} notification",
-    "notificationsCount_other": "{{count}} notifications",
-    "tradeOffersCount_one": "{{count}} trade offer",
-    "tradeOffersCount_other": "{{count}} trade offers",
-    "alertsCount_one": "{{count}} alert",
-    "alertsCount_other": "{{count}} alerts",
-    "scanner": {
-      "title": "Scanners",
-      "idle": "No scanners running",
-      "scanning_one": "Scanning now",
-      "scanning_other": "{{count}} scanners running",
-      "scannerLine": "{{name}} · {{collection}}",
-      "unknownCollection": "a collection",
-      "more_one": "+{{count}} more",
-      "more_other": "+{{count}} more",
-      "unknown": "Status unknown",
-      "openToRefresh": "Open Mault to refresh.",
-      "lastScan": "Last: {{card}} at {{time}}",
-      "updated": "Updated {{time}}",
-      "progress_one": "{{count}} card this run · {{rate}}/min",
-      "progress_other": "{{count}} cards this run · {{rate}}/min",
-      "alert": "{{title}} at {{time}}"
-    },
     "allCollections": "All collections",
-    "asOf": "as of {{time}}",
+    "cardChange": {
+      "up": "up {{change}}",
+      "down": "down {{change}}"
+    },
     "value": {
-      "cards": "Cards",
-      "change": "Change",
-      "previousYesterday": "{{value}} yesterday",
-      "previousOn": "{{value}} on {{date}}",
+      "cardCount_one": "{{formattedCount}} card",
+      "cardCount_other": "{{formattedCount}} cards",
+      "sinceYesterday": "since yesterday",
+      "sinceDay": "since {{date}}",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
       "direction": {
         "up": "up {{change}}, {{percent}}",
         "down": "down {{change}}, {{percent}}",
@@ -7387,18 +7352,15 @@
       },
       "bestPerforming": "Best performing"
     },
-    "totalCards": {
-      "title": "Total cards",
-      "caption": "Cards in your collection"
+    "movers": {
+      "title": "Price movers",
+      "mostValuable": "Most valuable",
+      "empty": "Scan some cards to follow their prices."
     },
-    "topCards": {
-      "title": "Top cards",
-      "onePerCollection": "Top card of each collection",
-      "empty": "No priced cards yet."
-    },
-    "cardOfTheDay": {
-      "title": "Card of the day",
-      "empty": "Scan some cards to get a card of the day."
+    "showcase": {
+      "title": "Card showcase",
+      "empty": "Scan some cards to see one here every day.",
+      "sinceScan": "{{amount}} since you scanned it"
     },
     "review": {
       "title": "Card review",
@@ -7409,15 +7371,50 @@
       "doneMessage": "No scans need review.",
       "moreInApp": "Open Mault to review the rest."
     },
-    "priceUpdates": {
-      "title": "Price updates",
-      "unavailable": "Shows here for owners and admins when Buy and sell is on.",
-      "count_one": "{{count}} card needs a new price",
-      "count_other": "{{count}} cards need a new price",
-      "allCurrent": "Every listed price is up to date",
-      "marketplaceCount_one": "{{marketplace}} {{count}} copy",
-      "marketplaceCount_other": "{{marketplace}} {{count}} copies",
-      "hint": "Open to review and send"
+    "tasks": {
+      "title": "To do",
+      "count_one": "{{count}} thing to do",
+      "count_other": "{{count}} things to do",
+      "doneMessage": "Nothing is waiting for you.",
+      "sorterAlert": "Sorter needs help",
+      "alerts": "Notices",
+      "cardsToPick": "Cards to pick",
+      "tradeOffers": "Trade offers",
+      "review": "Scans to review",
+      "readyForPickup": "Ready for pickup",
+      "readyToComplete": "Picks to finish",
+      "toPull": "Reservations to pull",
+      "takeDown": "Listings to remove",
+      "heldPrices": "Prices to approve",
+      "priceWarnings": "Big price changes",
+      "noPrice": "Without a price",
+      "priceUpdates": "Prices to send",
+      "readyToList": "Ready to list"
+    },
+    "shop": {
+      "title": "Shop",
+      "revenueCaption": "Sales in {{days}} days",
+      "soldCaption": "Cards sold in {{days}} days",
+      "openPicks": "Open picks",
+      "versusBefore": "vs. before",
+      "today": "Today",
+      "cardsToPick_one": "{{formattedCount}} card to pick",
+      "cardsToPick_other": "{{formattedCount}} cards to pick",
+      "unavailable": "Shows your sales and orders when you use Buy and sell."
+    },
+    "scanner": {
+      "title": "Scanning",
+      "todayCaption": "scanned today",
+      "runCaption": "this run · {{rate}}/min",
+      "week_one": "{{formattedCount}} this week",
+      "week_other": "{{formattedCount}} this week",
+      "justScanned": "Latest scans",
+      "scanning_one": "Scanning now",
+      "scanning_other": "{{count}} scanners running",
+      "unknownCollection": "a collection",
+      "openToRefresh": "Open Mault to refresh.",
+      "lastScan": "Last scan {{time}}",
+      "alert": "{{title}} at {{time}}"
     }
   },
   "sharedLink": {
@@ -7559,14 +7556,10 @@
         "cards": "Card count"
       }
     },
-    "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes",
     "sortCurrent": "Sort by {{sort}}",
     "collectionsCount_one": "{{count, compact}} collection",
     "collectionsCount_other": "{{count, compact}} collections",
-    "addedToday_one": "+{{count, compact}} today",
-    "addedToday_other": "+{{count, compact}} today",
-    "updatedAgo": "Updated {{time}}",
     "summary": {
       "scannedToday_one": "{{count, compact}} scanned today",
       "scannedToday_other": "{{count, compact}} scanned today"
@@ -7832,45 +7825,6 @@
           "flat": "now"
         }
       },
-      "flow": {
-        "nothingWaiting": "Nothing waiting",
-        "about": {
-          "intake": "Buy cards in",
-          "pricing": "Set your sell prices",
-          "listings": "Put cards up for sale",
-          "orders": "Pick and hand over",
-          "reports": "See what sold"
-        },
-        "facts": {
-          "openIntakes_one": "open",
-          "openIntakes_other": "open",
-          "openIntakeCards_one": "card",
-          "openIntakeCards_other": "cards",
-          "noPrice_one": "no price",
-          "noPrice_other": "no price",
-          "heldPrices_one": "to approve",
-          "heldPrices_other": "to approve",
-          "priceWarnings_one": "changed",
-          "priceWarnings_other": "changed",
-          "priceUpdates_one": "price to send",
-          "priceUpdates_other": "prices to send",
-          "readyToList_one": "ready to list",
-          "readyToList_other": "ready to list",
-          "takeDown_one": "to take down",
-          "takeDown_other": "to take down",
-          "toPick_one": "to pick",
-          "toPick_other": "to pick",
-          "readyToComplete_one": "to complete",
-          "readyToComplete_other": "to complete",
-          "toPull_one": "to pull",
-          "toPull_other": "to pull",
-          "readyForPickup_one": "ready for pickup",
-          "readyForPickup_other": "ready for pickup",
-          "sold_one": "sold in {{days}} days",
-          "sold_other": "sold in {{days}} days"
-        },
-        "heading": "Stages"
-      },
       "recentSales": {
         "title": "Recent sales",
         "all": "All sales",
@@ -8132,8 +8086,6 @@
       "rowCards_one": "{{count}} card",
       "rowCards_other": "{{count}} cards",
       "rowPicked": "{{picked}} of {{quantity}} picked",
-      "pickAllOpen_one": "Pick {{count}} open pick",
-      "pickAllOpen_other": "Pick all {{count}} open picks",
       "noPermission": "You can see this pick, but your role can't mark cards as picked.",
       "complete_one": "Complete pick",
       "complete_other": "Complete {{count}} picks",
@@ -8203,8 +8155,6 @@
         "changeHint": "Chooses who picks this",
         "unassign": "Unassign",
         "assignToMe": "Assign to me",
-        "unassignedTitle": "Nobody is picking this yet",
-        "unassignedDescription": "Assign it to yourself to start picking.",
         "someoneElseTitle": "Assigned to {{name}}",
         "someoneElseDescription": "Only they can pick it. Ask an owner or admin to reassign it.",
         "someoneElseManagerDescription": "Reassign it to yourself to pick it.",
@@ -8274,7 +8224,9 @@
         },
         "stillToPick_one": "{{count}} card still to pick",
         "stillToPick_other": "{{count}} cards still to pick"
-      }
+      },
+      "pickTogether_one": "Pick {{count}}",
+      "pickTogether_other": "Pick all {{count}}"
     },
     "order": {
       "title": "Pick",
@@ -8291,7 +8243,8 @@
         "quantity": "Cards",
         "allocated": "In stock",
         "picked": "Picked",
-        "revenue": "Revenue"
+        "revenue": "Revenue",
+        "pickedOf": "{{picked}} of {{total}}"
       },
       "shortLines_one": "{{count}} card on this pick isn't fully in stock.",
       "shortLines_other": "{{count}} cards on this pick aren't fully in stock.",
@@ -8517,7 +8470,6 @@
     },
     "filters": {
       "status": "Status",
-      "allStatuses": "All",
       "noMatchesDescription": "Nothing matches this status."
     },
     "search": {
@@ -8596,7 +8548,8 @@
         "row_other": "{{count}} cards in {{collection}}",
         "move": "Move into stock",
         "moveHint": "Opens the move for this intake"
-      }
+      },
+      "contactAndNotes": "Contact and notes"
     },
     "sales": {
       "fromBuy": "From {{name}}",
@@ -8953,7 +8906,6 @@
       "description": "Every time Mault sets or changes a card's sell price.",
       "searchPlaceholder": "Search by card name",
       "filterSource": "Filter by reason",
-      "allSources": "All changes",
       "sources": {
         "reprice": "Repriced",
         "autoReprice": "Automatic repricing",
@@ -9430,12 +9382,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "Listing status",
-        "notReady": "Not offered to any marketplace",
-        "ready": "Waiting to be listed",
-        "listed": "{{formattedCount}} listed in the last {{hours}} hours",
-        "pricesToSend": "Listed at an old price",
-        "takeDown": "Sold or set aside, still listed"
+        "heading": "Listing status"
       },
       "notLinked": "Not linked",
       "how": {
@@ -9864,10 +9811,6 @@
         "title": "What Buy and sell is",
         "description": "Bring cards in, pull sold cards from storage and track what you earn."
       },
-      "rightNow": {
-        "title": "Stages",
-        "description": "Each stage shows how much is waiting. Tap one to open it."
-      },
       "attention": {
         "title": "To do",
         "description": "Shows what to do next, like a pick to complete."
@@ -9912,7 +9855,7 @@
       "title": "How picks work",
       "create": {
         "title": "Create or import picks",
-        "description": "Paste the cards to pull, or import orders on the web."
+        "description": "Paste the cards to pull, or import an order file."
       },
       "together": {
         "title": "Pick several at once",
@@ -9923,8 +9866,8 @@
         "description": "Cards are listed in storage order, so you never double back."
       },
       "phone": {
-        "title": "Pick on your phone",
-        "description": "On the web, choose Pick on phone and scan its QR code here."
+        "title": "Scan to pick",
+        "description": "Scan each card to tick it off as you pull it."
       },
       "complete": {
         "title": "Complete the pick",

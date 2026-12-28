@@ -27,7 +27,7 @@ import { PickWalkEntryRow } from "@/features/business/components/pick-walk-entry
 import { PickWalkNextCard } from "@/features/business/components/pick-walk-next-card";
 import { PickWalkSkeleton } from "@/features/business/components/pick-walk-skeleton";
 import { clearActivePickBatch, writeActivePickBatch } from "@/features/business/lib/active-pick-batch";
-import { pickPlaceTitle } from "@/features/business/lib/pick-walk-labels";
+import { pickPlaceTitle, pickWalkSpotLabel } from "@/features/business/lib/pick-walk-labels";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { ACTIVE_PICK_BATCH_MIN_ORDERS, PICK_WALK_ORDERS_SEPARATOR, PICK_WALK_VIEWS } from "@/lib/constants/business";
@@ -53,7 +53,7 @@ export default function PickWalkScreen() {
     else clearActivePickBatch(orgId);
   }, [hasLoadedWalk, hasOpenOrders, orderGuids, orgId]);
   const access = useQuery(businessAccessQueryOptions(orgId));
-  const tips = useBusinessTips("picks", !!access.data && !access.data.isLocked);
+  const tips = useBusinessTips("picks");
   const actions = usePickActions();
   const canPick = !!access.data?.canFulfilOrders;
   const showOrderName = walk.openOrders.length > 1;
@@ -66,18 +66,37 @@ export default function PickWalkScreen() {
   const title = walk.openOrders.length === 1 ? walk.openOrders[0].name : t("business.picks.walk.title");
   const progressText = t("business.picks.walk.progress", { picked: walk.pickedCount, total });
 
+  const nextEntry = showsSortGroups ? null : walk.nextEntry;
   const canScan = canPick && !!walk.nextEntry;
   const canComplete = !!access.data?.canCompletePicks && walk.completedOrders.length > 0;
   const pinnedActions =
     canScan || canComplete ? (
       <>
         {canScan ? (
-          <Button
-            size="lg"
-            icon="camera"
-            label={t("business.picks.walk.scanToPick")}
-            onPress={() => router.push({ pathname: "/storage-card-scan", params: { pickOrders: ordersParam ?? "" } })}
-          />
+          <View style={{ flexDirection: "row", gap: SPACING.sm }}>
+            <Button
+              size="lg"
+              icon="camera"
+              variant={nextEntry ? "secondary" : "primary"}
+              style={nextEntry ? undefined : { flex: 1 }}
+              label={nextEntry ? t("business.intake.scanShort") : t("business.picks.walk.scanToPick")}
+              accessibilityLabel={t("business.picks.walk.scanToPick")}
+              onPress={() => router.push({ pathname: "/storage-card-scan", params: { pickOrders: ordersParam ?? "" } })}
+            />
+            {nextEntry ? (
+              <Button
+                size="lg"
+                icon="check"
+                style={{ flex: 1 }}
+                label={t("business.picks.walk.picked")}
+                accessibilityLabel={t("business.picks.walk.markPicked", {
+                  name: nextEntry.card.name,
+                  spot: `${nextEntry.locationName ?? nextEntry.collectionName}, ${pickWalkSpotLabel(nextEntry, t)}`,
+                })}
+                onPress={() => walk.setPicked([nextEntry.scanId], true)}
+              />
+            ) : null}
+          </View>
         ) : null}
         {canComplete ? (
           <Button
@@ -109,7 +128,6 @@ export default function PickWalkScreen() {
       header={
         <PageHeader
           title={title}
-          subtitle={total > 0 ? progressText : null}
           onBack={() => router.back()}
           actions={<BusinessTipsButton onPress={tips.open} />}
         />
@@ -180,7 +198,6 @@ export default function PickWalkScreen() {
                   entry={walk.nextEntry}
                   showOrderName={showOrderName}
                   canPick={canPick}
-                  onPicked={() => walk.nextEntry && walk.setPicked([walk.nextEntry.scanId], true)}
                   onMissing={() => walk.nextEntry && markMissing(walk.nextEntry.scanId)}
                 />
               ) : (

@@ -15,12 +15,12 @@ export function Callout({ tone = "info", title, description: givenDescription, e
   const description = givenDescription ?? (error != null ? errorReasonText(error, t) : undefined);
   const colors = useTheme();
   const palette = {
-    info: { bg: colors.infoMuted, border: colors.infoBorder, fg: colors.infoForeground, icon: "info" },
-    success: { bg: colors.successMuted, border: colors.successBorder, fg: colors.successForeground, icon: "success" },
-    warning: { bg: colors.warningMuted, border: colors.warningBorder, fg: colors.warningForeground, icon: "warning" },
-    destructive: { bg: colors.destructiveMuted, border: colors.destructiveBorder, fg: colors.destructiveForeground, icon: "error" },
+    info: { bg: colors.infoMuted, fg: colors.infoForeground, icon: "info" },
+    success: { bg: colors.successMuted, fg: colors.successForeground, icon: "success" },
+    warning: { bg: colors.warningMuted, fg: colors.warningForeground, icon: "warning" },
+    destructive: { bg: colors.destructiveMuted, fg: colors.destructiveForeground, icon: "error" },
   } as const;
-  const { bg, border, fg, icon } = palette[tone];
+  const { bg, fg, icon } = palette[tone];
   const announcesChanges = tone === "destructive";
   const announcement = [title, description].filter(Boolean).join(". ");
   useEffect(() => {
@@ -37,11 +37,9 @@ export function Callout({ tone = "info", title, description: givenDescription, e
         alignItems: "flex-start",
         gap: SPACING.sm,
         paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.sm,
+        paddingVertical: SPACING.sm + 2,
         borderRadius: RADIUS.lg,
         borderCurve: "continuous",
-        borderWidth: 1,
-        borderColor: border,
         backgroundColor: bg,
       }}
     >
@@ -57,8 +55,9 @@ export function Callout({ tone = "info", title, description: givenDescription, e
             {description}
           </AppText>
         ) : null}
+        {action && description ? <View style={{ alignItems: "flex-start", paddingTop: SPACING.xs + 2 }}>{action}</View> : null}
       </View>
-      {action ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
+      {action && !description ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
     </Animated.View>
   );
 }

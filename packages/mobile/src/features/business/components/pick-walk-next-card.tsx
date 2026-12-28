@@ -16,7 +16,7 @@ import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, SPACING } from "@/lib/constants/theme";
 import type { PickWalkNextCardProps } from "@/lib/interfaces/business";
 
-export function PickWalkNextCard({ entry, showOrderName, canPick, onPicked, onMissing }: PickWalkNextCardProps) {
+export function PickWalkNextCard({ entry, showOrderName, canPick, onMissing }: PickWalkNextCardProps) {
   const { t } = useTranslation();
   const where = entry.locationName ?? entry.collectionName;
   const spot = pickWalkSpotLabel(entry, t);
@@ -61,22 +61,14 @@ export function PickWalkNextCard({ entry, showOrderName, canPick, onPicked, onMi
           </View>
         </View>
         {canPick ? (
-          <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-            <Button
-              style={{ flex: 1 }}
-              variant="secondary"
-              label={t("business.picks.walk.cantFind")}
-              accessibilityLabel={t("business.picks.walk.cantFindCard", { name: entry.card.name })}
-              onPress={onMissing}
-            />
-            <Button
-              style={{ flex: 1 }}
-              icon="check"
-              label={t("business.picks.walk.picked")}
-              accessibilityLabel={t("business.picks.walk.markPicked", { name: entry.card.name, spot: `${where}, ${spot}` })}
-              onPress={onPicked}
-            />
-          </View>
+          <Button
+            size="sm"
+            variant="ghost"
+            style={{ alignSelf: "flex-end" }}
+            label={t("business.picks.walk.cantFind")}
+            accessibilityLabel={t("business.picks.walk.cantFindCard", { name: entry.card.name })}
+            onPress={onMissing}
+          />
         ) : null}
       </View>
     </Surface>

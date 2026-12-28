@@ -7,7 +7,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MOBILE_QUICK_FILTER_PICKER_MIN_OPTIONS } from "@/lib/constants/collections";
+import { MobileFilterChip } from "@/components/mobile-filter-chip";
+import {
+  MOBILE_FINISH_FILTER_CHIPS,
+  MOBILE_QUICK_FILTER_PICKER_MIN_OPTIONS,
+} from "@/lib/constants/collections";
 import {
   MOBILE_FILTER_CHIP_ACTIVE_CLASS,
   MOBILE_FILTER_CHIP_CLASS,
@@ -15,7 +19,7 @@ import {
 } from "@/lib/constants/nav";
 import type { MobileCardQuickFilterChipsProps } from "@/lib/interfaces/collections";
 import { cn } from "@/lib/utils";
-import { isPlayedConditionsFilter, PLAYED_CARD_CONDITIONS } from "@magic-vault/shared";
+import { EMPTY_CARD_FILTERS, isPlayedConditionsFilter, PLAYED_CARD_CONDITIONS } from "@magic-vault/shared";
 import { IconChevronDown } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -26,15 +30,22 @@ function toggled(list: string[], value: string): string[] {
 export function MobileCardQuickFilterChips({
   filters,
   onFiltersChange,
-  sets,
-  rarities,
+  stats,
+  offersNeedsReview = true,
 }: MobileCardQuickFilterChipsProps) {
   const { t } = useTranslation("collections");
+  const { t: tScanner } = useTranslation("scanner");
+  const hasPlayedCards =
+    !stats?.conditions.length ||
+    stats.conditions.some(
+      ({ key, count }) => count > 0 && PLAYED_CARD_CONDITIONS.some((played) => played === key),
+    );
+  const hasBothFinishes = !stats || stats.foilCount > 0 === stats.nonFoilCount > 0;
   const showsPlayed = isPlayedConditionsFilter(filters.conditions);
-  const setOptions = sets
+  const setOptions = (stats?.sets ?? [])
     .filter(({ code }) => !!code)
     .map(({ code, name, count }) => ({ value: code, label: name || code.toUpperCase(), count }));
-  const rarityOptions = rarities.map(({ key, label, count }) => ({ value: key, label, count }));
+  const rarityOptions = (stats?.rarities ?? []).map(({ key, label, count }) => ({ value: key, label, count }));
   const pickers = [
     {
       key: "sets" as const,
@@ -53,20 +64,43 @@ export function MobileCardQuickFilterChips({
   ];
   return (
     <>
-      <Button
-        variant="ghost"
-        aria-pressed={showsPlayed}
-        aria-label={t("quickFilters.playedDescription")}
-        className={cn(
-          MOBILE_FILTER_CHIP_CLASS,
-          showsPlayed ? MOBILE_FILTER_CHIP_ACTIVE_CLASS : MOBILE_FILTER_CHIP_IDLE_CLASS,
-        )}
-        onClick={() =>
-          onFiltersChange({ ...filters, conditions: showsPlayed ? [] : [...PLAYED_CARD_CONDITIONS] })
-        }
-      >
-        {t("quickFilters.played")}
-      </Button>
+      {(offersNeedsReview || filters.needsAttention) && (
+        <MobileFilterChip
+          label={tScanner("mobileMonitor.needsReview")}
+          isSelected={filters.needsAttention}
+          onToggle={() => onFiltersChange({ ...filters, needsAttention: !filters.needsAttention })}
+        />
+      )}
+      {(hasBothFinishes || filters.finish !== EMPTY_CARD_FILTERS.finish) &&
+        MOBILE_FINISH_FILTER_CHIPS.map((finish) => (
+          <MobileFilterChip
+            key={finish}
+            label={tScanner(`mobileMonitor.finishes.${finish}`)}
+            isSelected={filters.finish === finish}
+            onToggle={() =>
+              onFiltersChange({
+                ...filters,
+                finish: filters.finish === finish ? EMPTY_CARD_FILTERS.finish : finish,
+              })
+            }
+          />
+        ))}
+      {(hasPlayedCards || showsPlayed) && (
+        <Button
+          variant="ghost"
+          aria-pressed={showsPlayed}
+          aria-label={t("quickFilters.playedDescription")}
+          className={cn(
+            MOBILE_FILTER_CHIP_CLASS,
+            showsPlayed ? MOBILE_FILTER_CHIP_ACTIVE_CLASS : MOBILE_FILTER_CHIP_IDLE_CLASS,
+          )}
+          onClick={() =>
+            onFiltersChange({ ...filters, conditions: showsPlayed ? [] : [...PLAYED_CARD_CONDITIONS] })
+          }
+        >
+          {t("quickFilters.played")}
+        </Button>
+      )}
       {pickers.map((picker) => {
         if (picker.options.length < MOBILE_QUICK_FILTER_PICKER_MIN_OPTIONS && picker.selected.length === 0) {
           return null;

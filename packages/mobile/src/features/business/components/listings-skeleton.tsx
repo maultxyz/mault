@@ -13,7 +13,7 @@ export function ListingsSkeleton() {
     <View style={{ gap: SPACING.xl }}>
       <StatGroup heading={t("business.listings.figures.heading")}>
         {Array.from({ length: LISTINGS_SKELETON_TILE_COUNT }).map((_, index) => (
-          <StatTileSkeleton key={index} />
+          <StatTileSkeleton key={index} isCompact />
         ))}
       </StatGroup>
       <View style={{ gap: SPACING.sm }}>

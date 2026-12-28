@@ -15,6 +15,7 @@ import { PickSortView } from "@/features/business/components/pick-sort-view";
 import { PickWalkNextUp } from "@/features/business/components/pick-walk-next-up";
 import { PickWalkStopList } from "@/features/business/components/pick-walk-stop-list";
 import {
+  pickWalkPickLabel,
   pickWalkPlaceTitle,
   pickWalkSpotLabel,
 } from "@/features/business/lib/pick-walk-labels";
@@ -38,6 +39,7 @@ import {
   IconArrowsSplit2,
   IconCamera,
   IconCameraOff,
+  IconCheck,
   IconInfoCircle,
   IconLayoutNavbarCollapse,
   IconListDetails,
@@ -135,6 +137,7 @@ export function PickWalkWorkspace({
     setChecked: (scanId, checked) => onPickedChange([scanId], checked),
   };
   const canScanToPick = isMobile && canPick && nextEntry != null;
+  const showsPickedInFooter = canScanToPick && view === "pick";
   const showsScanner = canScanToPick && isScanning;
 
   const iconViews: { key: PickWalkWorkspaceView; label: string; icon: ReactNode }[] =
@@ -324,7 +327,7 @@ export function PickWalkWorkspace({
       )}
 
       {isMobile && (canScanToPick || completeButton) && (
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-1.5 border-t bg-background/80 px-4 py-2.5 backdrop-blur-2xl [&>*]:flex-1">
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-1.5 border-t bg-background/80 px-4 py-2.5 backdrop-blur-2xl flex-wrap [&>*]:flex-1">
           {canScanToPick && (
             <Button
               size="lg"
@@ -337,6 +340,17 @@ export function PickWalkWorkspace({
             >
               {isScanning ? <IconCameraOff /> : <IconCamera />}
               {isScanning ? t("orders.scanToPick.close") : t("orders.scanToPick.open")}
+            </Button>
+          )}
+          {showsPickedInFooter && nextEntry && (
+            <Button
+              size="lg"
+              className="flex-2"
+              aria-label={pickWalkPickLabel(nextEntry, t)}
+              onClick={() => onPickedChange([nextEntry.scanId], true)}
+            >
+              <IconCheck />
+              {t("orders.markPicked")}
             </Button>
           )}
           {completeButton}

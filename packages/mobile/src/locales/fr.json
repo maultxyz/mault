@@ -80,8 +80,7 @@
     "legalAgreement": "En vous connectant ou en créant un compte, vous acceptez les conditions d'utilisation et la politique de confidentialité. Les contenus répréhensibles et les utilisateurs abusifs ne sont pas tolérés.",
     "signedOut": {
       "title": "Vous avez été déconnecté",
-      "session-expired": "Votre session a pris fin. Reconnectez-vous pour continuer.",
-      "access-revoked": "Votre accès a changé, vous avez donc été déconnecté. Reconnectez-vous pour continuer."
+      "session-expired": "Votre session a pris fin. Reconnectez-vous pour continuer."
     },
     "orContinueWith": "Ou continuer avec",
     "continueWithProvider": "Continuer avec {{provider}}",
@@ -1716,12 +1715,6 @@
     "cards": "Cartes",
     "cardsCount_one": "{{count}} carte",
     "cardsCount_other": "{{count}} cartes",
-    "unique": "{{count}} différentes",
-    "stats": {
-      "totalValue": "{{value}} au total",
-      "mostValuable": "Top : {{name}}, {{price}}",
-      "mostValuableA11y": "Carte la plus chère : {{name}}, {{price}}. Lance une recherche."
-    },
     "searchPlaceholder": "Rechercher des cartes",
     "noCardsYet": "Aucune carte scannée pour le moment",
     "noCardsYetDescription": "Scannez des cartes, ajoutez-en une par nom ou importez une liste.",
@@ -3346,8 +3339,6 @@
     "newLocation": "Nouvel emplacement",
     "emptyTitle": "Aucun emplacement pour l'instant",
     "emptyDescription": "Créez un emplacement en vidant un bac pour enregistrer où vont ses cartes.",
-    "summary_one": "{{count}} carte · {{value}} au total",
-    "summary_other": "{{count}} cartes · {{value}} au total",
     "cardCount_one": "{{count}} carte",
     "cardCount_other": "{{count}} cartes",
     "rename": "Renommer l'emplacement",
@@ -3430,10 +3421,6 @@
       "picked": "Sortie"
     },
     "verify": {
-      "tabs": {
-        "cards": "Cartes",
-        "verify": "Vérifier"
-      },
       "description": "Scannez les cartes de cet emplacement pour vérifier que tout ce qui doit s'y trouver y est.",
       "progress": "{{verified}} sur {{total}} vérifiées",
       "verified": "Vérifiée",
@@ -3454,7 +3441,8 @@
         "hint": "Placez une carte de cet emplacement dans le cadre et appuyez sur le déclencheur.",
         "title": "Vérifier les cartes",
         "remaining": "Encore {{count}} à vérifier"
-      }
+      },
+      "done": "Terminer la vérification"
     },
     "share": "Partager l'emplacement",
     "shareWithCount_one": "Partager l'emplacement ({{count}} actif)",
@@ -3479,6 +3467,7 @@
     "sizeHint": "La capacité est le nombre de cartes qui tiennent. Les lots numérotent les places, par exemple A1-2-17.",
     "slotsUsed": "{{used}} sur {{capacity}} utilisées",
     "fillOfCapacity": "{{cards}} · {{used}} sur {{capacity}} utilisées",
+    "cardsOfCapacity": "{{used}} cartes sur {{capacity}}",
     "locationsCount_one": "{{count, compact}} emplacement",
     "locationsCount_other": "{{count, compact}} emplacements",
     "usedAgo": "Utilisé {{time}}",
@@ -3544,7 +3533,6 @@
     },
     "planUses": {
       "title": "Utilisé par les règles de tri",
-      "empty": "Dans aucun plan de rangement",
       "position": "Position {{position}} sur {{total}}",
       "active": "Actif",
       "filling_one": "Le bac {{bins}} remplit cet emplacement",
@@ -4670,7 +4658,6 @@
       "notFound": "Ce catalogue n'existe plus.",
       "showScans": "Afficher les photos scannées",
       "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
-      "profilePageQuestion": "Vous cherchez votre page de profil ?",
       "editProfilePage": "Modifier la page de profil"
     },
     "orgProfile": {
@@ -7345,41 +7332,19 @@
   },
   "widgets": {
     "collectionValueTitle": "Valeur de la collection",
-    "scansToday_one": "{{count}} scan aujourd'hui",
-    "scansToday_other": "{{count}} scans aujourd'hui",
-    "scansThisWeek_one": "{{count}} cette semaine",
-    "scansThisWeek_other": "{{count}} cette semaine",
-    "signedOut": "Ouvre Mault et connecte-toi pour voir ce widget.",
-    "notificationsCount_one": "{{count}} notification",
-    "notificationsCount_other": "{{count}} notifications",
-    "tradeOffersCount_one": "{{count}} offre d'échange",
-    "tradeOffersCount_other": "{{count}} offres d'échange",
-    "alertsCount_one": "{{count}} alerte",
-    "alertsCount_other": "{{count}} alertes",
-    "scanner": {
-      "title": "Scanners",
-      "idle": "Aucun scanner actif",
-      "scanning_one": "Scan en cours",
-      "scanning_other": "{{count}} scanners actifs",
-      "scannerLine": "{{name}} · {{collection}}",
-      "unknownCollection": "une collection",
-      "more_one": "+{{count}} autre",
-      "more_other": "+{{count}} autres",
-      "unknown": "Statut inconnu",
-      "openToRefresh": "Ouvrez Mault pour actualiser.",
-      "lastScan": "Dernier : {{card}} à {{time}}",
-      "updated": "Mis à jour à {{time}}",
-      "progress_one": "{{count}} carte pendant ce passage · {{rate}}/min",
-      "progress_other": "{{count}} cartes pendant ce passage · {{rate}}/min",
-      "alert": "{{title}} à {{time}}"
-    },
+    "signedOut": "Ouvrez Mault et connectez-vous pour voir ce widget.",
     "allCollections": "Toutes les collections",
-    "asOf": "à {{time}}",
+    "cardChange": {
+      "up": "en hausse de {{change}}",
+      "down": "en baisse de {{change}}"
+    },
     "value": {
-      "cards": "Cartes",
-      "change": "Variation",
-      "previousYesterday": "{{value}} hier",
-      "previousOn": "{{value}} le {{date}}",
+      "cardCount_one": "{{formattedCount}} carte",
+      "cardCount_other": "{{formattedCount}} cartes",
+      "sinceYesterday": "depuis hier",
+      "sinceDay": "depuis le {{date}}",
+      "inDays_one": "en {{count}} jour",
+      "inDays_other": "en {{count}} jours",
       "direction": {
         "up": "en hausse de {{change}}, {{percent}}",
         "down": "en baisse de {{change}}, {{percent}}",
@@ -7387,18 +7352,15 @@
       },
       "bestPerforming": "Meilleure collection"
     },
-    "totalCards": {
-      "title": "Total des cartes",
-      "caption": "Cartes dans votre collection"
+    "movers": {
+      "title": "Variations de prix",
+      "mostValuable": "Les plus chères",
+      "empty": "Scannez des cartes pour suivre leurs prix."
     },
-    "topCards": {
-      "title": "Meilleures cartes",
-      "onePerCollection": "Meilleure carte de chaque collection",
-      "empty": "Aucune carte avec un prix pour l'instant."
-    },
-    "cardOfTheDay": {
-      "title": "Carte du jour",
-      "empty": "Scannez des cartes pour obtenir une carte du jour."
+    "showcase": {
+      "title": "Carte en vedette",
+      "empty": "Scannez des cartes pour en voir une ici chaque jour.",
+      "sinceScan": "{{amount}} depuis votre scan"
     },
     "review": {
       "title": "Vérification des cartes",
@@ -7409,15 +7371,50 @@
       "doneMessage": "Aucun scan à vérifier.",
       "moreInApp": "Ouvrez Mault pour vérifier le reste."
     },
-    "priceUpdates": {
-      "title": "Mises à jour de prix",
-      "unavailable": "S'affiche ici pour les propriétaires et admins quand Achat et vente est activé.",
-      "count_one": "{{count}} carte a besoin d'un nouveau prix",
-      "count_other": "{{count}} cartes ont besoin d'un nouveau prix",
-      "allCurrent": "Tous les prix en vente sont à jour",
-      "marketplaceCount_one": "{{marketplace}} {{count}} exemplaire",
-      "marketplaceCount_other": "{{marketplace}} {{count}} exemplaires",
-      "hint": "Ouvre pour vérifier et envoyer"
+    "tasks": {
+      "title": "À faire",
+      "count_one": "{{count}} chose à faire",
+      "count_other": "{{count}} choses à faire",
+      "doneMessage": "Rien ne vous attend.",
+      "sorterAlert": "Trieur à vérifier",
+      "alerts": "Annonces",
+      "cardsToPick": "À préparer",
+      "tradeOffers": "Offres d'échange",
+      "review": "Scans à vérifier",
+      "readyForPickup": "Prêtes à retirer",
+      "readyToComplete": "À terminer",
+      "toPull": "Réservations à sortir",
+      "takeDown": "Cartes à retirer",
+      "heldPrices": "Prix à approuver",
+      "priceWarnings": "Fortes variations",
+      "noPrice": "Sans prix",
+      "priceUpdates": "Prix à envoyer",
+      "readyToList": "À mettre en vente"
+    },
+    "shop": {
+      "title": "Boutique",
+      "revenueCaption": "Ventes en {{days}} jours",
+      "soldCaption": "Vendues en {{days}} jours",
+      "openPicks": "Préparations en cours",
+      "versusBefore": "par rapport à avant",
+      "today": "Aujourd'hui",
+      "cardsToPick_one": "{{formattedCount}} carte à préparer",
+      "cardsToPick_other": "{{formattedCount}} cartes à préparer",
+      "unavailable": "Affiche vos ventes et commandes avec Achat et vente."
+    },
+    "scanner": {
+      "title": "Scans",
+      "todayCaption": "scannées aujourd'hui",
+      "runCaption": "ce passage · {{rate}}/min",
+      "week_one": "{{formattedCount}} cette semaine",
+      "week_other": "{{formattedCount}} cette semaine",
+      "justScanned": "Derniers scans",
+      "scanning_one": "Scan en cours",
+      "scanning_other": "{{count}} scanners actifs",
+      "unknownCollection": "une collection",
+      "openToRefresh": "Ouvrez Mault pour actualiser.",
+      "lastScan": "Dernier scan {{time}}",
+      "alert": "{{title}} à {{time}}"
     }
   },
   "sharedLink": {
@@ -7559,14 +7556,10 @@
         "cards": "Nombre de cartes"
       }
     },
-    "noChange": "Pas encore d'historique",
     "changeLoadFailed": "Impossible de charger les variations de valeur",
     "sortCurrent": "Trié par {{sort}}",
     "collectionsCount_one": "{{count, compact}} collection",
     "collectionsCount_other": "{{count, compact}} collections",
-    "addedToday_one": "+{{count, compact}} aujourd'hui",
-    "addedToday_other": "+{{count, compact}} aujourd'hui",
-    "updatedAgo": "Mise à jour {{time}}",
     "summary": {
       "scannedToday_one": "{{count, compact}} scannée aujourd'hui",
       "scannedToday_other": "{{count, compact}} scannées aujourd'hui"
@@ -7832,45 +7825,6 @@
           "flat": "maintenant"
         }
       },
-      "flow": {
-        "nothingWaiting": "Rien en attente",
-        "about": {
-          "intake": "Faire entrer des cartes",
-          "pricing": "Fixer vos prix de vente",
-          "listings": "Mettre des cartes en vente",
-          "orders": "Préparer et remettre",
-          "reports": "Suivre vos ventes"
-        },
-        "facts": {
-          "openIntakes_one": "ouverte",
-          "openIntakes_other": "ouvertes",
-          "openIntakeCards_one": "carte",
-          "openIntakeCards_other": "cartes",
-          "noPrice_one": "sans prix",
-          "noPrice_other": "sans prix",
-          "heldPrices_one": "à approuver",
-          "heldPrices_other": "à approuver",
-          "priceWarnings_one": "modifié",
-          "priceWarnings_other": "modifiés",
-          "priceUpdates_one": "prix à envoyer",
-          "priceUpdates_other": "prix à envoyer",
-          "readyToList_one": "prête à mettre en vente",
-          "readyToList_other": "prêtes à mettre en vente",
-          "takeDown_one": "à retirer de la vente",
-          "takeDown_other": "à retirer de la vente",
-          "toPick_one": "à préparer",
-          "toPick_other": "à préparer",
-          "readyToComplete_one": "à terminer",
-          "readyToComplete_other": "à terminer",
-          "toPull_one": "à sortir",
-          "toPull_other": "à sortir",
-          "readyForPickup_one": "prête à retirer",
-          "readyForPickup_other": "prêtes à retirer",
-          "sold_one": "vendue en {{days}} jours",
-          "sold_other": "vendues en {{days}} jours"
-        },
-        "heading": "Étapes"
-      },
       "recentSales": {
         "title": "Dernières ventes",
         "all": "Toutes les ventes",
@@ -8132,8 +8086,6 @@
       "rowCards_one": "{{count}} carte",
       "rowCards_other": "{{count}} cartes",
       "rowPicked": "{{picked}} sur {{quantity}} préparées",
-      "pickAllOpen_one": "Préparer {{count}} préparation ouverte",
-      "pickAllOpen_other": "Préparer les {{count}} préparations ouvertes",
       "noPermission": "Vous pouvez voir cette préparation, mais votre rôle ne permet pas de cocher des cartes.",
       "complete_one": "Terminer la préparation",
       "complete_other": "Terminer {{count}} préparations",
@@ -8203,8 +8155,6 @@
         "changeHint": "Choisit qui prépare cette préparation",
         "unassign": "Retirer l'attribution",
         "assignToMe": "M'attribuer",
-        "unassignedTitle": "Personne ne prépare encore cette préparation",
-        "unassignedDescription": "Attribuez-la-vous pour commencer la préparation.",
         "someoneElseTitle": "Attribuée à {{name}}",
         "someoneElseDescription": "Seule cette personne peut la préparer. Demandez à un propriétaire ou un admin de la réattribuer.",
         "someoneElseManagerDescription": "Attribuez-la-vous pour la préparer.",
@@ -8274,7 +8224,9 @@
         },
         "stillToPick_one": "{{count}} carte restant à prélever",
         "stillToPick_other": "{{count}} cartes restant à prélever"
-      }
+      },
+      "pickTogether_one": "Préparer {{count}}",
+      "pickTogether_other": "Tout préparer ({{count}})"
     },
     "order": {
       "title": "Préparation",
@@ -8291,7 +8243,8 @@
         "quantity": "Cartes",
         "allocated": "En stock",
         "picked": "Préparées",
-        "revenue": "Chiffre d'affaires"
+        "revenue": "Chiffre d'affaires",
+        "pickedOf": "{{picked}} sur {{total}}"
       },
       "shortLines_one": "{{count}} carte de cette préparation n'est pas entièrement en stock.",
       "shortLines_other": "{{count}} cartes de cette préparation ne sont pas entièrement en stock.",
@@ -8517,7 +8470,6 @@
     },
     "filters": {
       "status": "Statut",
-      "allStatuses": "Tous",
       "noMatchesDescription": "Rien ne correspond à ce statut."
     },
     "search": {
@@ -8596,7 +8548,8 @@
         "row_other": "{{count}} cartes dans {{collection}}",
         "move": "Mettre en stock",
         "moveHint": "Ouvre le déplacement pour cette entrée de stock"
-      }
+      },
+      "contactAndNotes": "Contact et notes"
     },
     "sales": {
       "fromBuy": "De {{name}}",
@@ -8953,7 +8906,6 @@
       "description": "Chaque fois que Mault fixe ou modifie le prix de vente d'une carte.",
       "searchPlaceholder": "Rechercher par nom de carte",
       "filterSource": "Filtrer par motif",
-      "allSources": "Tous les changements",
       "sources": {
         "reprice": "Prix recalculé",
         "autoReprice": "Recalcul automatique",
@@ -9430,12 +9382,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "État des annonces",
-        "notReady": "Proposées à aucune place de marché",
-        "ready": "En attente de mise en vente",
-        "listed": "{{formattedCount}} mises en vente ces {{hours}} dernières heures",
-        "pricesToSend": "En vente à un ancien prix",
-        "takeDown": "Vendues ou réservées, encore en vente"
+        "heading": "État des annonces"
       },
       "notLinked": "Non lié",
       "how": {
@@ -9864,10 +9811,6 @@
         "title": "Ce qu'est Achat et vente",
         "description": "Faites entrer des cartes, sortez les cartes vendues du stock et suivez vos gains."
       },
-      "rightNow": {
-        "title": "Étapes",
-        "description": "Chaque étape indique ce qui est en attente. Touchez-en une pour l’ouvrir."
-      },
       "attention": {
         "title": "À faire",
         "description": "Indique quoi faire ensuite, comme une préparation à terminer."
@@ -9912,7 +9855,7 @@
       "title": "Comment fonctionnent les préparations",
       "create": {
         "title": "Créer ou importer",
-        "description": "Collez les cartes à sortir, ou importez des commandes sur le web."
+        "description": "Collez les cartes à sortir, ou importez un fichier de commande."
       },
       "together": {
         "title": "Préparer plusieurs à la fois",
@@ -9923,8 +9866,8 @@
         "description": "Les cartes sont listées dans l'ordre du stockage, vous ne revenez jamais en arrière."
       },
       "phone": {
-        "title": "Préparer sur le téléphone",
-        "description": "Sur le web, choisissez Préparer sur le téléphone et scannez le code QR ici."
+        "title": "Scanner pour préparer",
+        "description": "Scannez chaque carte en la sortant pour la cocher."
       },
       "complete": {
         "title": "Terminer la préparation",

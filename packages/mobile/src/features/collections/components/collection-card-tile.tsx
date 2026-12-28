@@ -3,6 +3,7 @@ import {
   cardReviewStatus,
   hasAlternativeMatches,
   isUnexpectedScanRoute,
+  MISSING_PRICE_TEXT,
   priceChangeSinceScan,
   scanRouteReasonMessage,
   unresolvedFinishOptions,
@@ -19,6 +20,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
   item,
   width,
   pricing,
+  hasPricing = true,
   onOpen,
   onPrefetch,
   onShowActions,
@@ -50,7 +52,13 @@ export const CollectionCardTile = memo(function CollectionCardTile({
     <View style={{ width }}>
       <CardTile
         name={item.card.name}
-        caption={price != null ? pricing.format(price) : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`}
+        caption={
+          price != null
+            ? pricing.format(price)
+            : hasPricing
+              ? MISSING_PRICE_TEXT
+              : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`
+        }
         captionHighlight={
           changeSinceScan && priceAtScan != null
             ? {

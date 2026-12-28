@@ -806,6 +806,7 @@ export interface BusinessStatusFilterProps<T extends string> {
   value: T | null;
   onChange: (value: T | null) => void;
   labelOf: (status: T) => string;
+  leadingChips?: ReactNode;
 }
 
 export interface BusinessListFiltersProps {
@@ -1142,6 +1143,7 @@ export interface PricingReviewRow {
   detail: ReactNode;
   card: CollectionCardReference | null;
   action?: ReactNode;
+  phoneAction?: ReactNode;
 }
 
 export interface PricingReviewTableProps {
@@ -1315,6 +1317,11 @@ export interface SourceChecklistProps {
 
 export interface PickAssigneeSelectProps {
   order: FulfilmentOrder;
+}
+
+export interface MobilePickAssignmentProps {
+  order: FulfilmentOrderDetail;
+  canAct: boolean;
 }
 
 export interface OrderNextStepProps {

@@ -54,7 +54,6 @@ export default function StoragePickListScreen() {
   const header = (
     <PageHeader
       title={t("storage.pickList.title")}
-      subtitle={t("storage.pickList.description")}
       onBack={() => router.back()}
       actions={
         showForm ? null : (

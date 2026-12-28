@@ -43,9 +43,9 @@ export function LedPixelPicker({ value, color, onChange, error }: LedPixelPicker
                     justifyContent: "center",
                     gap: SPACING.xs,
                     borderRadius: CONTROL_RADIUS,
-                    borderWidth: isSelected ? 2 : 1,
-                    borderColor: isSelected ? colors.foreground : colors.border,
-                    backgroundColor: isSelected ? colors.primarySelected : colors.card,
+                    borderWidth: 2,
+                    borderColor: isSelected ? colors.foreground : "transparent",
+                    backgroundColor: isSelected ? colors.primarySelected : colors.tonal,
                     opacity: pressed ? 0.7 : 1,
                   })}
                 >

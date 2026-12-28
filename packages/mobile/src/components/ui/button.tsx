@@ -1,4 +1,4 @@
-import { Button as MaterialButton, FilledTonalButton, Host, Shape, TextButton } from "@expo/ui/jetpack-compose";
+import { Button as MaterialButton, FilledTonalButton, Host, TextButton } from "@expo/ui/jetpack-compose";
 import { fillMaxSize, semantics } from "@expo/ui/jetpack-compose/modifiers";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -7,8 +7,8 @@ import { LoadingLogo } from "@/components/ui/loading-logo";
 import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { LOADING_LOGO_INLINE_SIZE } from "@/lib/constants/loading";
-import { CONTROL_CORNER_RADII, SPACING } from "@/lib/constants/theme";
-import { BUTTON_HEIGHTS, DISABLED_OPACITY } from "@/lib/constants/ui";
+import { SPACING } from "@/lib/constants/theme";
+import { BUTTON_HEIGHTS, BUTTON_PADDING_HORIZONTAL, DISABLED_OPACITY } from "@/lib/constants/ui";
 import type { ButtonProps } from "@/lib/interfaces/ui";
 
 export function Button({
@@ -41,7 +41,7 @@ export function Button({
       style={[
         {
           minHeight: BUTTON_HEIGHTS[size],
-          paddingHorizontal: size === "sm" ? SPACING.md + 2 : SPACING.xl,
+          paddingHorizontal: BUTTON_PADDING_HORIZONTAL[size],
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
@@ -54,7 +54,6 @@ export function Button({
         <MaterialComponent
           onClick={onPress}
           enabled={!inactive}
-          shape={Shape.RoundedCorner({ cornerRadii: CONTROL_CORNER_RADII })}
           colors={{
             containerColor: appearance.container,
             contentColor: appearance.content,

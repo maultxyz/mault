@@ -11,3 +11,15 @@ export function storageLocationFillText(
     capacity: location.capacity,
   });
 }
+
+export function storageLocationCardsText(
+  location: Pick<StorageLocation, "capacity" | "usedSlots" | "cardCount">,
+  t: TFunction<"storage">,
+): string {
+  const cards = t("page.cardCount", { count: location.cardCount });
+  if (location.capacity == null) return cards;
+  const usedSlots = location.usedSlots ?? 0;
+  return usedSlots === location.cardCount
+    ? t("sizes.cardsOfCapacity", { used: usedSlots, capacity: location.capacity })
+    : `${cards} · ${storageLocationFillText(location, t)}`;
+}

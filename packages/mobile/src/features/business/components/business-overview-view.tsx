@@ -1,4 +1,4 @@
-import { businessOverviewTasks, businessStageSummaries, type BusinessOverviewTaskKey } from "@magic-vault/shared";
+import { businessOverviewTasks, type BusinessOverviewTaskKey } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -14,7 +14,6 @@ import { BusinessOverviewOpenWork } from "@/features/business/components/busines
 import { BusinessOverviewSales } from "@/features/business/components/business-overview-sales";
 import { BusinessOverviewSetup } from "@/features/business/components/business-overview-setup";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
-import { BusinessOverviewStages } from "@/features/business/components/business-overview-stages";
 import { BusinessOverviewStock } from "@/features/business/components/business-overview-stock";
 import { BusinessOverviewTasks } from "@/features/business/components/business-overview-tasks";
 import { BusinessRecentSales } from "@/features/business/components/business-recent-sales";
@@ -89,11 +88,6 @@ export function BusinessOverviewView({ stages, onOpenView, onOpenReadyPicks }: B
   return (
     <View style={{ gap: BUSINESS_OVERVIEW_BAND_GAP }}>
       <View style={{ gap: BUSINESS_OVERVIEW_SECTION_GAP }}>
-        <BusinessOverviewStages
-          stages={stages}
-          summaries={businessStageSummaries(data, counts)}
-          onOpenView={onOpenView}
-        />
         <BusinessOverviewTasks tasks={businessOverviewTasks(data, counts)} onOpenTask={(key) => openTask[key]()} />
         <BusinessOverviewOpenWork overview={data} />
       </View>

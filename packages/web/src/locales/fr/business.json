@@ -354,6 +354,7 @@
     "newTitle": "Démarrer une entrée de stock",
     "newDescription": "Les cartes scannées dans sa collection y sont ajoutées jusqu'à la fin ou l'annulation.",
     "customerContact": "Contact (facultatif)",
+    "contactAndNotes": "Contact et notes",
     "customerContactPlaceholder": "E-mail ou téléphone",
     "collection": "Scanner dans",
     "chooseCollection": "Choisir une collection",

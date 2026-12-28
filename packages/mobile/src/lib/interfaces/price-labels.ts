@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LabelSheetTemplate, PriceLabelItem } from "@magic-vault/shared";
 
-export type PriceLabelSheetKind = "source" | "sourceItem" | "template";
+export type PriceLabelSheetKind = "sourceItem" | "template";
 
 export interface PriceLabelSourceOption {
   value: string;

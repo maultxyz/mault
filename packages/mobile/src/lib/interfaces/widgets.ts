@@ -1,8 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import type {
-  MarketplacePriceUpdates,
+  BusinessOverview,
   OrgOverview,
+  OrgOverviewCard,
   TradeOffer,
   WidgetScanActivity,
   WidgetSummary,
@@ -20,51 +21,26 @@ export interface CollectionWidgetConfiguration {
   collection?: string | null;
 }
 
-export type WidgetValueChangeDirection = "up" | "down" | "flat" | "none";
+export type WidgetChangeDirection = "up" | "down" | "flat" | "none";
 
-export interface CollectionValueWidgetScope {
-  title: string;
-  badge: string;
-  chartValues: number[];
-  url: string;
-  totalValue: string;
-  previousValue: string;
-  changeDirection: WidgetValueChangeDirection;
-  change: string;
-  changePercent: string;
-  cardCount: string;
-  previousCardCount: string;
-  accessibilityText: string;
+export interface WidgetChange {
+  direction: WidgetChangeDirection;
+  percent: string;
+  amount: string;
+  label: string;
 }
 
-export interface CollectionValueWidgetProps {
+export interface WidgetBar {
+  value: number;
+  isLatest: boolean;
+}
+
+export interface HomeWidgetBaseProps {
   status: HomeWidgetStatus;
   logo: WidgetLogo;
   url: string;
   title: string;
   message: string;
-  updated: string;
-  cardsLabel: string;
-  changeLabel: string;
-  scopes: Record<string, CollectionValueWidgetScope>;
-}
-
-export interface TotalCardsWidgetScope {
-  title: string;
-  url: string;
-  digits: string;
-  accessibilityText: string;
-}
-
-export interface TotalCardsWidgetProps {
-  status: HomeWidgetStatus;
-  logo: WidgetLogo;
-  url: string;
-  title: string;
-  message: string;
-  updated: string;
-  caption: string;
-  scopes: Record<string, TotalCardsWidgetScope>;
 }
 
 export interface WidgetCard {
@@ -72,12 +48,33 @@ export interface WidgetCard {
   collectionGuid: string;
   name: string;
   detail: string;
-  detailDirection: "up" | "down" | "";
   price: string;
+  change: string;
+  changeDirection: "up" | "down" | "";
+  changeSinceScan: string;
   imageUri: string;
   largeImageUri: string;
   url: string;
   accessibilityText: string;
+}
+
+export interface CollectionValueWidgetScope {
+  title: string;
+  badge: string;
+  url: string;
+  totalValue: string;
+  cardCount: string;
+  chartValues: number[];
+  change: WidgetChange;
+  periodChange: WidgetChange;
+  cardsLabel: string;
+  cards: WidgetCard[];
+  accessibilityText: string;
+}
+
+export interface CollectionValueWidgetProps extends HomeWidgetBaseProps {
+  kind: "collectionValue";
+  scopes: Record<string, CollectionValueWidgetScope>;
 }
 
 export interface WidgetCardListScope {
@@ -86,22 +83,14 @@ export interface WidgetCardListScope {
   cards: WidgetCard[];
 }
 
-export interface WidgetCardListProps {
-  status: HomeWidgetStatus;
-  url: string;
-  logo: WidgetLogo;
-  title: string;
-  message: string;
+export interface WidgetCardListProps extends HomeWidgetBaseProps {
+  kind: "priceMovers" | "showcase";
   emptyMessage: string;
   scopes: Record<string, WidgetCardListScope>;
 }
 
-export interface CardReviewWidgetProps {
-  status: HomeWidgetStatus;
-  logo: WidgetLogo;
-  url: string;
-  title: string;
-  message: string;
+export interface CardReviewWidgetProps extends HomeWidgetBaseProps {
+  kind: "review";
   needsReviewCount: number;
   cards: WidgetCard[];
   queue: string[];
@@ -114,46 +103,74 @@ export interface CardReviewWidgetProps {
   moreInAppMessage: string;
 }
 
-export interface NotificationsWidgetProps {
-  status: HomeWidgetStatus;
+export interface WidgetTask {
+  key: string;
+  icon: WidgetTaskIcon;
+  label: string;
+  count: string;
   url: string;
-  title: string;
-  message: string;
-  count: number;
-  countLabel: string;
-  summary: string;
-  latestMessage: string;
+  isUrgent: boolean;
 }
 
-export interface PriceUpdatesWidgetProps {
-  status: HomeWidgetStatus;
-  url: string;
-  title: string;
-  message: string;
-  count: number;
+export type WidgetTaskIcon =
+  | "exclamationmark.triangle.fill"
+  | "bell.fill"
+  | "bag.fill"
+  | "shippingbox.fill"
+  | "checkmark.seal.fill"
+  | "tray.and.arrow.down.fill"
+  | "arrow.left.arrow.right"
+  | "minus.circle.fill"
+  | "tag.fill"
+  | "chart.line.uptrend.xyaxis"
+  | "paperplane.fill"
+  | "square.and.arrow.up.fill"
+  | "questionmark.circle.fill"
+  | "dollarsign.circle.fill";
+
+export interface TasksWidgetProps extends HomeWidgetBaseProps {
+  kind: "tasks";
+  tasks: WidgetTask[];
   countLabel: string;
-  summary: string;
-  hint: string;
+  doneTitle: string;
+  doneMessage: string;
+}
+
+export interface ShopWidgetProps extends HomeWidgetBaseProps {
+  kind: "shop";
+  figure: string;
+  caption: string;
+  change: WidgetChange;
+  bars: WidgetBar[];
+  figures: WidgetTask[];
+  cardsToPick: number;
+  cardsToPickLabel: string;
+  accessibilityText: string;
 }
 
 export type ScannerActivityState = "scanning" | "idle" | "unknown";
 
-export interface ScannerActivityWidgetProps {
-  status: HomeWidgetStatus;
-  url: string;
-  title: string;
-  message: string;
+export interface ScannerActivityWidgetProps extends HomeWidgetBaseProps {
+  kind: "scanning";
   activityState: ScannerActivityState;
+  figure: string;
+  figureCaption: string;
   headline: string;
-  activeScanners: string[];
-  activeScannerProgress: string[];
+  detail: string;
+  weekLabel: string;
+  bars: WidgetBar[];
   alert: string;
-  moreScannersAfterFirst: string;
-  moreScannersAfterList: string;
-  scansToday: string;
-  lastScan: string;
-  updated: string;
+  recentCardsLabel: string;
+  recentCards: WidgetCard[];
 }
+
+export type HomeWidgetProps =
+  | CollectionValueWidgetProps
+  | WidgetCardListProps
+  | CardReviewWidgetProps
+  | TasksWidgetProps
+  | ShopWidgetProps
+  | ScannerActivityWidgetProps;
 
 export interface ScannerActivityTimelineEntry {
   date: Date;
@@ -163,12 +180,13 @@ export interface ScannerActivityTimelineEntry {
 export interface ScannerActivityTimelineOptions {
   t: TFunction;
   locale: string;
-  title: string;
+  logo: WidgetLogo;
   locks: Record<string, ScanLockInfo>;
   collectionNames: Map<string, string>;
   overview: OrgOverview;
   scanActivity: WidgetScanActivity[];
   latestDeviceAlert: WidgetSummary["latestDeviceAlert"];
+  recentCards: WidgetCard[];
   now: number;
 }
 
@@ -184,11 +202,10 @@ export interface WidgetCollectionOptions {
 
 export interface HomeWidgetSnapshots {
   collectionValue?: CollectionValueWidgetProps;
-  totalCards?: TotalCardsWidgetProps;
-  topCards?: WidgetCardListProps;
-  cardOfTheDay?: WidgetCardListProps;
-  notifications: NotificationsWidgetProps;
-  priceUpdates?: PriceUpdatesWidgetProps;
+  priceMovers?: WidgetCardListProps;
+  showcase?: WidgetCardListProps;
+  tasks?: TasksWidgetProps;
+  shop?: ShopWidgetProps;
   scannerActivity?: ScannerActivityTimelineEntry[];
   collectionOptions: WidgetCollectionOptions;
 }
@@ -203,7 +220,13 @@ export interface HomeWidgetLiveScanners {
   collectionNames: Map<string, string>;
 }
 
-export interface HomeWidgetSnapshotsOptions {
+export interface HomeWidgetShopData {
+  businessOverview: BusinessOverview | null | undefined;
+  priceUpdateCardCount: number;
+  priceWarningCardCount: number;
+}
+
+export interface HomeWidgetSnapshotsOptions extends HomeWidgetShopData {
   t: TFunction;
   locale: string;
   formatPrice: (value: number) => string;
@@ -211,7 +234,6 @@ export interface HomeWidgetSnapshotsOptions {
   overview: OrgOverview;
   tradeOffers: TradeOffer[];
   alerts: Pick<AppAlert, "message">[];
-  priceUpdates: MarketplacePriceUpdates | null | undefined;
   liveScanners: HomeWidgetLiveScanners | null;
   widgetSummary: WidgetSummary | undefined;
   cardImageUris: Map<string, string>;
@@ -229,6 +251,40 @@ export interface WidgetSummaryPropsOptions {
   logo: WidgetLogo;
   pendingAcceptedScanIds: ReadonlySet<string>;
   now: number;
+}
+
+export interface WidgetCardOptions {
+  detail?: string;
+  opensReview?: boolean;
+  includesLargeImage?: boolean;
+}
+
+export type WidgetCardFormatOptions = Pick<WidgetSummaryPropsOptions, "t" | "locale" | "formatPrice" | "cardImageUris">;
+
+export interface WidgetImageUrlsOptions {
+  summary: WidgetSummary;
+  recentCards: OrgOverviewCard[];
+  now: number;
+}
+
+export interface WidgetTasksOptions {
+  t: TFunction;
+  locale: string;
+  tradeOffers: TradeOffer[];
+  alertCount: number;
+  businessOverview: BusinessOverview | null;
+  priceUpdateCardCount: number;
+  priceWarningCardCount: number;
+  widgetSummary: WidgetSummary | undefined;
+}
+
+export interface ShopWidgetOptions {
+  t: TFunction;
+  locale: string;
+  logo: WidgetLogo;
+  formatPrice: (value: number) => string;
+  formatCompactPrice: (value: number) => string;
+  businessOverview: BusinessOverview;
 }
 
 export interface PendingReviewAccept {

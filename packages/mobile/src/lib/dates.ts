@@ -41,3 +41,8 @@ export function localDateFromIsoDay(isoDay: string): Date {
   const [year, month, day] = isoDay.split("-").map(Number);
   return new Date(year, month - 1, day);
 }
+
+export function formatListDay(value: string | number | Date, locale?: string): string {
+  const isThisYear = new Date(value).getFullYear() === new Date().getFullYear();
+  return isThisYear ? formatShortDate(value, locale) : formatMediumDate(value, locale);
+}

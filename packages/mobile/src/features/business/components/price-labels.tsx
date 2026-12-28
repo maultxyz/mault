@@ -32,6 +32,7 @@ import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { SelectField } from "@/components/ui/select-field";
+import { TabStrip } from "@/components/ui/tab-strip";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useToast } from "@/components/ui/toast-provider";
 import { intakeLotsQueryOptions } from "@/features/business/api/business";
@@ -126,10 +127,8 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
     form.setValue("customPrices", {});
     setVisibleCount(PRICE_LABEL_CARD_LIST_PAGE_SIZE);
   };
-  const chooseSource = (value: string) => {
-    setOpenSheet(null);
-    const nextSource = toPriceLabelSource(value);
-    if (!nextSource || nextSource === source) return;
+  const chooseSource = (nextSource: PriceLabelSource) => {
+    if (nextSource === source) return;
     form.setValue("source", nextSource);
     form.setValue("sourceGuid", "");
     clearCardChoices();
@@ -268,7 +267,7 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
   return (
     <Screen
       header={header}
-      footer={
+      footer={!sourceGuid ? undefined : (
         <View style={{ flexDirection: "row", gap: SPACING.sm }}>
           <Button
             size="lg"
@@ -290,15 +289,19 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
             onPress={() => void run("print")}
           />
         </View>
-      }
+      )}
     >
       {isLocked ? <Callout tone="info" title={t("business.locked")} description={t("business.lockedDescription")} /> : null}
       <View style={{ gap: SPACING.md }}>
-        <SelectField
-          label={t("business.priceLabels.form.source")}
-          value={t(`business.priceLabels.sources.${source}`)}
-          placeholder={t("business.priceLabels.form.source")}
-          onPress={() => setOpenSheet("source")}
+        <TabStrip<PriceLabelSource>
+          inline
+          accessibilityLabel={t("business.priceLabels.form.source")}
+          value={source}
+          onChange={chooseSource}
+          items={PRICE_LABEL_SOURCES.map((value: PriceLabelSource) => ({
+            value,
+            label: t(`business.priceLabels.sources.${value}`),
+          }))}
         />
         <SelectField
           label={t(`business.priceLabels.sourceItems.${source}`)}
@@ -308,6 +311,7 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
         />
       </View>
       {cardsContent}
+      {sourceGuid ? (
       <View style={{ gap: SPACING.md }}>
         <SectionHeader title={t("business.priceLabels.setupTitle")} />
         <SelectField
@@ -369,17 +373,7 @@ export function PriceLabels({ header, initialSource, initialSourceGuid }: PriceL
           {t(isRoll ? "business.priceLabels.rollPrintTip" : "business.priceLabels.printTip")}
         </AppText>
       </View>
-      <OptionSheet
-        visible={openSheet === "source"}
-        title={t("business.priceLabels.form.source")}
-        options={PRICE_LABEL_SOURCES.map((value: PriceLabelSource) => ({
-          value,
-          label: t(`business.priceLabels.sources.${value}`),
-        }))}
-        selected={[source]}
-        onSelect={chooseSource}
-        onClose={() => setOpenSheet(null)}
-      />
+      ) : null}
       <OptionSheet
         visible={openSheet === "sourceItem"}
         title={t(`business.priceLabels.sourceItems.${source}`)}

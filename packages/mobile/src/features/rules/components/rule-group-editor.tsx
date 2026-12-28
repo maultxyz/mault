@@ -34,7 +34,7 @@ export function RuleGroupEditor({
   const [combinatorOpen, setCombinatorOpen] = useState(false);
   const [editing, setEditing] = useState<{ target: ConditionEditTarget; condition: BinCondition } | null>(null);
   const nested = depth > 0;
-  const cardColor = nested ? colors.card : colors.muted;
+  const cardColor = nested ? colors.card : colors.tonal;
 
   const update = (index: number, next: BinCondition | BinRuleGroup) => {
     const conditions = [...group.conditions];

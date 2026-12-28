@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import type {
   BinCondition,
   CardFilters,
@@ -15,11 +16,13 @@ import type { COLLECTION_EMPTY_MODES } from "@/lib/constants/collections";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { PriceFormatter } from "@/lib/interfaces/pricing";
 import type { StatsBreakdown } from "@/lib/interfaces/stats";
+import type { IconName } from "@/lib/interfaces/ui";
 
 export interface CollectionCardTileProps {
   item: GroupedScannedCard;
   width: number;
   pricing: PriceFormatter;
+  hasPricing?: boolean;
   onOpen: (scanId: string) => void;
   onPrefetch: (scanId: string) => void;
   onShowActions: (item: GroupedScannedCard) => void;
@@ -147,15 +150,18 @@ export interface CardQuickFiltersProps {
   activeFilterCount: number;
   onClear: () => void;
   breakdown?: StatsBreakdown | null;
+  offersNeedsReview?: boolean;
+  leadingChips?: ReactNode;
 }
 
 export type CardQuickFilterPicker = "sets" | "rarities";
 
-export interface CollectionStatsLineProps {
-  totalValue: string | null;
-  uniqueCount: number;
-  mostValuable: { name: string; price: string } | null;
-  onSearchCard: (name: string) => void;
+export interface CardListFiguresProps {
+  figures: (string | null)[];
+  privateLabel?: string | null;
+  accessibilityHint?: string;
+  onPress?: () => void;
+  trailing?: ReactNode;
 }
 
 export interface FilterChipProps {
@@ -164,6 +170,8 @@ export interface FilterChipProps {
   selected: boolean;
   selectionRole?: "checkbox" | "radio" | "button";
   swatch?: string;
+  tone?: "info" | "warning";
+  icon?: IconName;
   onPress: () => void;
 }
 

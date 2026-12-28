@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert } from "react-native";
 import type { ShopCatalog } from "@magic-vault/shared";
+import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
@@ -17,7 +18,6 @@ import {
   shopCatalogsQueryOptions,
 } from "@/features/business/api/shop-catalogs";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
-import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useActiveOrg } from "@/hooks/use-org";
 import type { SettingsNotice } from "@/lib/interfaces/settings";
 
@@ -95,10 +95,16 @@ export function ShopCatalogsView() {
       {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} error={list.error} /> : null}
       {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
 
-      <SettingsSection title={t("settings.shopCatalogs.heading")} description={t("settings.shopCatalogs.description")}>
         {list.isLoading ? <ListSkeleton rows={2} hasSubtitle hasTrailing={false} /> : null}
-        {list.data && catalogs.length === 0 ? <EmptyState icon="store" title={t("settings.shopCatalogs.empty")} /> : null}
-        {!list.isLoading && (catalogs.length > 0 || !locked) ? (
+        {list.data && catalogs.length === 0 ? (
+          <EmptyState
+            icon="store"
+            title={t("settings.shopCatalogs.empty")}
+            description={t("settings.shopCatalogs.description")}
+            action={locked ? undefined : <Button icon="plus" label={t("settings.shopCatalogs.add")} onPress={() => openEditor()} />}
+          />
+        ) : null}
+        {!list.isLoading && catalogs.length > 0 ? (
           <ListGroup>
             {catalogs.map((catalog) => (
               <ListRow
@@ -131,9 +137,6 @@ export function ShopCatalogsView() {
             {!locked ? <ListRow icon="plus" title={t("settings.shopCatalogs.add")} onPress={() => openEditor()} /> : null}
           </ListGroup>
         ) : null}
-      </SettingsSection>
-
-      <SettingsSection title={t("settings.shopCatalogs.profilePageQuestion")}>
         <ListGroup>
           <ListRow
             icon="share"
@@ -141,7 +144,6 @@ export function ShopCatalogsView() {
             onPress={() => router.push("/settings/profile-page")}
           />
         </ListGroup>
-      </SettingsSection>
 
       <OptionSheet
         visible={!!actionsFor}

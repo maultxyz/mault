@@ -78,7 +78,7 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const isPicks = view === BUSINESS_PICKS_VIEW;
   const isOverview = view === BUSINESS_OVERVIEW_VIEW;
   const tipsTopic = BUSINESS_TIPS_TOPIC_BY_VIEW[view];
-  const tips = useBusinessTips(tipsTopic ?? "overview", !!tipsTopic && !!access.data && !isLocked);
+  const tips = useBusinessTips(tipsTopic ?? "overview");
   const isSellingToolsEnabled = useMobileSellingToolsEnabled();
   const pickSelection = usePickSelection();
   const isSelectingPicks = isPicks && pickSelection.isSelecting;

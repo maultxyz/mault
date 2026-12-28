@@ -15,7 +15,7 @@ export function AccuracyReportSkeleton() {
       <SectionSkeleton>
         <StatGroup>
           {Array.from({ length: ACCURACY_STAT_TILE_COUNT }).map((_, index) => (
-            <StatTileSkeleton key={index} hasIcon={false} />
+            <StatTileSkeleton key={index} isCompact />
           ))}
         </StatGroup>
       </SectionSkeleton>
@@ -33,7 +33,7 @@ export function SpotCheckSkeleton() {
       <SectionSkeleton>
         <StatGroup>
           {Array.from({ length: ACCURACY_PROGRESS_TILE_COUNT }).map((_, index) => (
-            <StatTileSkeleton key={index} hasIcon={false} hasHint={false} />
+            <StatTileSkeleton key={index} hasHint={false} />
           ))}
         </StatGroup>
       </SectionSkeleton>

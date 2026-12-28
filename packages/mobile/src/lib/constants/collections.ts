@@ -19,6 +19,7 @@ export const NO_EXTRA_CAPTIONS: readonly string[] = [];
 export const CARD_GRID_GAP_X = 12;
 export const CARD_GRID_GAP_Y = 20;
 export const CARD_GRID_GUTTER = 16;
+export const SCAN_BUTTON_LABEL_HIDE_OFFSET = 48;
 
 export const CARD_VIEW_MODES: readonly CardViewMode[] = ["list", "grid"];
 export const SCAN_TIMELINE_LIST_HEADER_OFFSET = 1;

@@ -16,7 +16,6 @@ import {
   EMPTY_CARD_FILTERS,
   formatScanTimelineBucketLabel,
   groupCardsByScanTime,
-  matchLanguagesSummary,
   cardFilterableFields,
   countActiveCardFilters,
   type CardFilters,
@@ -31,7 +30,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
-import { PillButton } from "@/components/ui/pill-button";
 import { CardQuickFilters } from "@/features/collections/components/card-quick-filters";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
 import { useToast } from "@/components/ui/toast-provider";
@@ -50,7 +48,8 @@ import { CardActionsSheet } from "@/features/collections/components/card-actions
 import { CollectionCardTile } from "@/features/collections/components/collection-card-tile";
 import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CollectionCardListRow } from "@/features/collections/components/collection-card-list-row";
-import { CollectionStatsLine } from "@/features/collections/components/collection-stats-line";
+import { CardListFigures } from "@/features/collections/components/card-list-figures";
+import { FilterChip } from "@/features/collections/components/filter-chip";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { COLLECTION_CARD_VIEW_MODE_KEY } from "@/lib/constants/storage-keys";
 import { CollectionMoreUnmatchedTile } from "@/features/collections/components/collection-more-unmatched-tile";
@@ -98,6 +97,7 @@ import {
   CARD_GRID_LIST_WINDOW_SIZE,
   COLLECTION_SCAN_TIMELINE_KEY,
   LIST_END_THRESHOLD,
+  SCAN_BUTTON_LABEL_HIDE_OFFSET,
   SCAN_TIMELINE_HEADER_BLUR_INTENSITY,
   SCAN_TIMELINE_HEADER_BLUR_TINT,
   SCAN_TIMELINE_LIST_HEADER_OFFSET,
@@ -114,7 +114,6 @@ import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
-import { PrivateLockIcon } from "@/components/private-lock-icon";
 
 export default function CollectionScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -276,8 +275,10 @@ export default function CollectionScreen() {
     persistViewMemoryRef.current();
   }, [grouped, sort, scanTimeline]);
   useEffect(() => () => persistViewMemoryRef.current(), []);
+  const [isScanLabelShown, setIsScanLabelShown] = useState(true);
   const trackScrollOffset = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
+    setIsScanLabelShown(scrollOffsetRef.current < SCAN_BUTTON_LABEL_HIDE_OFFSET);
   };
   const restoreScrollPosition = (_contentWidth: number, contentHeight: number) => {
     const targetOffset = pendingScrollRestoreRef.current;
@@ -359,15 +360,6 @@ export default function CollectionScreen() {
 
   const hasPricing = !!stats && stats.priceableCount > 0;
   const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
-  const headerSummary = [
-    collection?.sortsByGame ? t("collections.gameSort.allGames") : collection?.game?.name,
-    featureFlags?.collectionMatchLanguages && collection?.game
-      ? matchLanguagesSummary(collection, t("collections.everyLanguage"))
-      : null,
-    totalCards != null ? t("collection.cardsCount", { count: totalCards }) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
   const scanIntoCollection = () => {
     setScanTargetGuid(guid);
     router.navigate("/scan");
@@ -382,6 +374,7 @@ export default function CollectionScreen() {
           params: { scanId: reviewFirstScanId ?? "", guid, review: "1" },
         });
 
+  const openStats = () => router.push({ pathname: "/stats", params: { collection: guid } });
   const openUnmatched = () => router.push({ pathname: "/unmatched/[guid]", params: { guid } });
   const openUnmatchedCard = useCallback(
     (scanId: string) => router.push({ pathname: "/unmatched-card", params: { guid, scanId } }),
@@ -415,6 +408,7 @@ export default function CollectionScreen() {
         item={item}
         width={tileWidth}
         pricing={pricing}
+        hasPricing={hasPricing}
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
@@ -431,6 +425,7 @@ export default function CollectionScreen() {
     [
       tileWidth,
       pricing,
+      hasPricing,
       openCard,
       prefetchCard,
       canListOnMarketplaces,
@@ -498,17 +493,48 @@ export default function CollectionScreen() {
       />
     ),
     ListHeaderComponent: (
-      <View style={{ gap: SPACING.md, paddingTop: SPACING.lg }}>
-        {stats && stats.totalCount > 0 ? (
-          <CollectionStatsLine
-            totalValue={hasPricing ? pricing.format(stats.totalValue) : null}
-            uniqueCount={stats.uniqueCount}
-            mostValuable={
-              hasPricing && stats.mostValuable
-                ? { name: stats.mostValuable.name, price: pricing.format(stats.mostValuable.price) }
-                : null
-            }
-            onSearchCard={setSearch}
+      <View style={{ gap: SPACING.md, paddingBottom: isListView ? SPACING.md : 0 }}>
+        <CardQuickFilters
+          filters={filters}
+          onChange={setFilters}
+          activeFilterCount={activeFilterCount}
+          onClear={clearFilters}
+          breakdown={breakdown}
+          offersNeedsReview={false}
+          leadingChips={
+            <>
+              {reviewFirstScanId ? (
+                <FilterChip
+                  tone="info"
+                  icon="check"
+                  selectionRole="button"
+                  selected={false}
+                  label={t("collection.reviewBadge", { count: reviewQueue.data?.total ?? 0 })}
+                  onPress={openReview}
+                />
+              ) : null}
+              {stream.unmatchedCount > 0 ? (
+                <FilterChip
+                  tone="warning"
+                  icon="help"
+                  selectionRole="button"
+                  selected={false}
+                  label={t("unmatchedCards.badge", { count: stream.unmatchedCount })}
+                  onPress={openUnmatched}
+                />
+              ) : null}
+            </>
+          }
+        />
+        {totalCards ? (
+          <CardListFigures
+            figures={[
+              t("collection.cardsCount", { count: totalCards }),
+              isUnfilteredView && hasPricing ? pricing.format(stats.totalValue) : null,
+            ]}
+            privateLabel={collection?.isPrivate ? t("collections.private") : null}
+            accessibilityHint={t("collection.viewStats")}
+            onPress={openStats}
           />
         ) : null}
         <BulkJobSections subjectGuid={guid} />
@@ -583,8 +609,6 @@ export default function CollectionScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
         title={collection?.name ?? (collectionsPending ? undefined : t("collections.title"))}
-        titleAccessory={collection?.isPrivate ? <PrivateLockIcon accessibilityLabel={t("collections.private")} /> : undefined}
-        subtitle={headerSummary}
         onBack={() => router.back()}
         actions={
           collection ? (
@@ -594,36 +618,11 @@ export default function CollectionScreen() {
                 accessibilityLabel={selection.isSelecting ? t("cardBulk.doneSelecting") : t("cardBulk.select")}
                 onPress={selection.isSelecting ? stopSelecting : selection.startSelecting}
               />
-              <IconButton
-                icon="stats"
-                accessibilityLabel={t("collection.viewStats")}
-                onPress={() => router.push({ pathname: "/stats", params: { collection: guid } })}
-              />
               <IconButton icon="more" accessibilityLabel={t("collections.actions")} onPress={() => setActionsOpen(true)} />
             </>
           ) : null
         }
       >
-        {reviewFirstScanId || stream.unmatchedCount > 0 ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
-            {reviewFirstScanId ? (
-              <PillButton
-                tone="info"
-                icon="check"
-                label={t("collection.reviewBadge", { count: reviewQueue.data?.total ?? 0 })}
-                onPress={openReview}
-              />
-            ) : null}
-            {stream.unmatchedCount > 0 ? (
-              <PillButton
-                tone="warning"
-                icon="help"
-                label={t("unmatchedCards.badge", { count: stream.unmatchedCount })}
-                onPress={openUnmatched}
-              />
-            ) : null}
-          </View>
-        ) : null}
         <CardToolbar
           search={search}
           onSearchChange={setSearch}
@@ -631,13 +630,6 @@ export default function CollectionScreen() {
           searchAccessibilityLabel={t("collections.search")}
           activeSortAndFilterCount={activeSortAndFilterCount}
           onOpenViewOptions={() => setViewOptionsOpen(true)}
-        />
-        <CardQuickFilters
-          filters={filters}
-          onChange={setFilters}
-          activeFilterCount={activeFilterCount}
-          onClear={clearFilters}
-          breakdown={breakdown}
         />
         {selection.isSelecting ? (
           <CardSelectionBar
@@ -777,13 +769,23 @@ export default function CollectionScreen() {
           pointerEvents="box-none"
           style={{ position: "absolute", right: SCREEN_GUTTER, bottom: SCREEN_GUTTER }}
         >
-          <Button
-            icon="scan"
-            label={t("collections.scan")}
-            accessibilityLabel={t("collections.scanInto")}
-            onPress={scanIntoCollection}
-            style={{ ...FLOATING_BUTTON_SHADOW, shadowColor: colors.popoverShadow }}
-          />
+          {isScanLabelShown ? (
+            <Button
+              icon="scan"
+              label={t("collections.scan")}
+              accessibilityLabel={t("collections.scanInto")}
+              onPress={scanIntoCollection}
+              style={{ ...FLOATING_BUTTON_SHADOW, shadowColor: colors.popoverShadow }}
+            />
+          ) : (
+            <IconButton
+              icon="scan"
+              variant="primary"
+              size={BUTTON_HEIGHTS.md}
+              accessibilityLabel={t("collections.scanInto")}
+              onPress={scanIntoCollection}
+            />
+          )}
         </Animated.View>
       ) : null}
       <CardViewOptionsSheet

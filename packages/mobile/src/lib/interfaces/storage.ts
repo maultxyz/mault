@@ -55,8 +55,6 @@ export interface StoragePickListFormProps {
   onCancel?: () => void;
 }
 
-export type StorageLocationTab = "cards" | "verify";
-
 export interface StorageLocationVerifyProps {
   location: StorageLocation;
 }
@@ -116,7 +114,7 @@ export interface ScanModelsReadyState {
 
 export interface StorageLocationRowProps {
   location: StorageLocation;
-  planCount: number;
+  showsLastUsed: boolean;
   value: string;
   exactValue: string;
   onPress: () => void;

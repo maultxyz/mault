@@ -5,6 +5,7 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { StatGroupSkeleton } from "@/components/stat-group-skeleton";
 import { buyPerformanceQueryOptions } from "@/features/business/api/business";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { INTAKE_PERFORMANCE_GRID_CLASS, salesPath } from "@/lib/constants/business";
 import type { BuyPerformanceSectionProps } from "@/lib/interfaces/business";
 import { formatCompactNumber } from "@magic-vault/shared";
@@ -14,6 +15,7 @@ import { useTranslation } from "react-i18next";
 export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
   const { t, i18n } = useTranslation("business");
   const { format } = usePriceSource();
+  const isMobile = useIsMobile();
   const performance = useQuery(buyPerformanceQueryOptions(lot.guid, true));
 
   if (performance.isPending) {
@@ -32,6 +34,7 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
     );
   }
   const data = performance.data;
+  if (isMobile && data.soldCount === 0) return null;
   const toSales = data.soldCount > 0 ? salesPath(lot.guid) : undefined;
 
   return (
@@ -39,6 +42,7 @@ export function BuyPerformanceSection({ lot }: BuyPerformanceSectionProps) {
       heading={t("intake.performance.heading")}
       dataTour="intake-performance"
       gridClassName={INTAKE_PERFORMANCE_GRID_CLASS}
+      isCompactOnPhones
       tiles={[
         {
           key: "paid",

@@ -6,17 +6,18 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   STAT_TILE_CLASS,
+  STAT_TILE_COMPACT_PHONE_GRID_CLASS,
   STAT_TILE_GRID_CLASS,
   STAT_TILE_LINK_CLASS,
 } from "@/lib/constants/ui";
 
-function StatTileContent({ tile, prominent }: StatTileContentProps) {
+function StatTileContent({ tile, prominent, isCompactOnPhones }: StatTileContentProps) {
   const TileIcon = tile.icon;
   return (
     <>
       <div className="flex max-w-full flex-col items-start gap-2 md:flex-row md:items-center md:gap-1.5">
         {TileIcon && (
-          <IconBadge aria-hidden size="compact" className="md:size-5">
+          <IconBadge aria-hidden size="compact" className={cn("md:size-5", isCompactOnPhones && "max-md:hidden")}>
             <TileIcon className="size-4 md:size-3" />
           </IconBadge>
         )}
@@ -29,6 +30,7 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
         className={cn(
           "font-semibold tabular-nums text-foreground",
           prominent ? "text-2xl md:text-xl" : "text-lg md:text-base",
+          isCompactOnPhones && "max-md:order-first max-md:text-base",
         )}
       >
         {typeof tile.value === "number" ? (
@@ -38,10 +40,12 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
         )}
       </div>
       {tile.detail !== undefined && (
-        <p className="text-2xs text-foreground/70">{tile.detail ?? "-"}</p>
+        <p className={cn("text-2xs text-foreground/70", isCompactOnPhones && "max-md:hidden")}>{tile.detail ?? "-"}</p>
       )}
       {tile.secondaryDetail && (
-        <p className="text-2xs text-foreground/70">{tile.secondaryDetail}</p>
+        <p className={cn("text-2xs text-foreground/70", isCompactOnPhones && "max-md:hidden")}>
+          {tile.secondaryDetail}
+        </p>
       )}
     </>
   );
@@ -54,6 +58,7 @@ export function StatGroup({
   tiles,
   live,
   prominent,
+  isCompactOnPhones,
   gridClassName = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
   dataTour,
 }: StatGroupProps) {
@@ -82,11 +87,11 @@ export function StatGroup({
         )}
       </div>
       {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
-      <div className={cn(STAT_TILE_GRID_CLASS, "flex-1", gridClassName)}>
+      <div className={cn(STAT_TILE_GRID_CLASS, "flex-1", gridClassName, isCompactOnPhones && STAT_TILE_COMPACT_PHONE_GRID_CLASS)}>
         {tiles.map((tile) =>
           tile.to ? (
             <Link key={tile.key} to={tile.to} className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}>
-              <StatTileContent tile={tile} prominent={prominent} />
+              <StatTileContent tile={tile} prominent={prominent} isCompactOnPhones={isCompactOnPhones} />
             </Link>
           ) : tile.onClick ? (
             <button
@@ -95,11 +100,11 @@ export function StatGroup({
               onClick={tile.onClick}
               className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}
             >
-              <StatTileContent tile={tile} prominent={prominent} />
+              <StatTileContent tile={tile} prominent={prominent} isCompactOnPhones={isCompactOnPhones} />
             </button>
           ) : (
             <div key={tile.key} className={STAT_TILE_CLASS}>
-              <StatTileContent tile={tile} prominent={prominent} />
+              <StatTileContent tile={tile} prominent={prominent} isCompactOnPhones={isCompactOnPhones} />
               {tile.action}
             </div>
           ),

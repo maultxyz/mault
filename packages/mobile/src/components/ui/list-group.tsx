@@ -13,8 +13,6 @@ export function ListGroup({ children }: ListGroupProps) {
     <View
       style={{
         backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
         overflow: "hidden",

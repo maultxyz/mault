@@ -99,28 +99,32 @@ export function AccuracyReport({ header }: BusinessHubPageProps) {
           ) : (
             <>
               <StatGroup heading={t("business.accuracy.batchHeading")}>
-                <StatTile label={t("business.accuracy.stats.cards")} value={String(stats.cardCount)} />
+                <StatTile isCompact label={t("business.accuracy.stats.cards")} value={String(stats.cardCount)} />
                 <StatTile
+                  isCompact
                   label={t("business.accuracy.stats.corrected")}
                   value={String(stats.corrected)}
                   hint={rate(stats.corrected)}
                 />
                 <StatTile
+                  isCompact
                   label={t("business.accuracy.stats.lowConfidence")}
                   value={String(stats.lowConfidence)}
                   hint={rate(stats.lowConfidence)}
                 />
                 <StatTile
+                  isCompact
                   label={t("business.accuracy.stats.alternatives")}
                   value={String(stats.withAlternatives)}
                   hint={rate(stats.withAlternatives)}
                 />
                 <StatTile
+                  isCompact
                   label={t("business.accuracy.stats.reviewed")}
                   value={String(stats.reviewed)}
                   hint={rate(stats.reviewed)}
                 />
-                <StatTile label={t("business.accuracy.stats.unmatched")} value={String(stats.unmatched)} />
+                <StatTile isCompact label={t("business.accuracy.stats.unmatched")} value={String(stats.unmatched)} />
               </StatGroup>
               <AppText size="xs" tone="secondary">
                 {t("business.accuracy.statsNote")}

@@ -146,7 +146,6 @@ export function PriceChangesSection() {
           onChange={setSource}
           labelOf={(value) => t(`business.priceChanges.sources.${value}`)}
           title={t("business.priceChanges.filterSource")}
-          allLabel={t("business.priceChanges.allSources")}
         />
       </View>
       {content}

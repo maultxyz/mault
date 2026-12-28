@@ -47,7 +47,7 @@
         "heading": "Information stored on your device",
         "body": [
           "Web app: we store your sign-in session, active organization, preferences, scans that are waiting to upload and downloaded recognition models in your browser's local storage, and our service worker caches the app so it loads quickly. Our authentication provider sets sign-in cookies through mault.xyz, and a short-lived cookie is used while you sign in to the mobile app with Google, GitHub, Discord or Apple. We don't use advertising cookies.",
-          "Mobile app: the app uses your camera to scan cards and read QR codes, and Bluetooth to connect to your sorter, only when you use those features. Card recognition runs on your phone, and photos are uploaded only when a scan is saved. The app keeps a cache of your data on the device so it opens quickly (cleared when you sign out or switch organizations), and on iOS its widgets and Live Activities show collection and scan data on your device. It doesn't use your location, contacts or photo library.",
+          "Mobile app: the app uses your camera to scan cards and read QR codes, and Bluetooth to connect to your sorter, only when you use those features. Card recognition runs on your phone, and photos are uploaded only when a scan is saved. The app keeps a cache of your data on the device so it opens quickly (cleared when you sign out or switch organizations), and on iOS its widgets and Live Activities show collection, scan, sales and order data on your device. It doesn't use your location, contacts or photo library.",
           "Desktop app: the desktop app checks GitHub for updates. If you choose a folder for document scanner copies, the images are saved only on your computer."
         ]
       },

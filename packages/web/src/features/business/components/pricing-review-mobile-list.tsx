@@ -17,7 +17,7 @@ export function PricingReviewMobileList({
       {rows.map((row) => {
         const { card } = row;
         return (
-          <li key={row.key} className="flex flex-col">
+          <li key={row.key} className={row.phoneAction ? "flex items-center pr-4 *:first:min-w-0 *:first:flex-1" : "flex flex-col"}>
             <MobileListRow
               label={row.cardName}
               description={[
@@ -32,10 +32,10 @@ export function PricingReviewMobileList({
                 <span className="flex flex-col text-xs font-normal text-foreground/70">
                   {!hidesPrices && (
                     <span className="flex flex-wrap gap-x-2 tabular-nums">
-                      <span className="whitespace-nowrap">
+                      <span>
                         {previousLabel} <PriceChangePrice price={row.previousPrice} currency={row.currency} />
                       </span>
-                      <span className="font-medium whitespace-nowrap text-foreground">
+                      <span className="font-medium text-foreground">
                         {nextLabel} <PriceChangePrice price={row.nextPrice} currency={row.currency} />
                       </span>
                     </span>
@@ -45,7 +45,8 @@ export function PricingReviewMobileList({
               }
               onClick={card ? () => onOpenCard(card) : undefined}
             />
-            {row.action && <div className="flex justify-end gap-1.5 px-4 pb-3">{row.action}</div>}
+            {row.phoneAction}
+            {row.action && !row.phoneAction && <div className="flex justify-end gap-1.5 px-4 pb-3">{row.action}</div>}
           </li>
         );
       })}

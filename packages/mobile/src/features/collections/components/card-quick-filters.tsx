@@ -13,10 +13,14 @@ function toggled(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-export function CardQuickFilters({ filters, onChange, activeFilterCount, onClear, breakdown }: CardQuickFiltersProps) {
+export function CardQuickFilters({ filters, onChange, activeFilterCount, onClear, breakdown, offersNeedsReview = true, leadingChips }: CardQuickFiltersProps) {
   const { t } = useTranslation();
   const [openPicker, setOpenPicker] = useState<CardQuickFilterPicker | null>(null);
   const showsPlayed = isPlayedConditionsFilter(filters.conditions);
+  const hasBothFinishes = !breakdown || breakdown.foilCount > 0 === breakdown.nonFoilCount > 0;
+  const hasPlayedCards =
+    !breakdown?.conditions.length ||
+    breakdown.conditions.some(({ key, count }) => count > 0 && PLAYED_CARD_CONDITIONS.some((played) => played === key));
   const setOptions = (breakdown?.sets ?? [])
     .filter(({ code }) => !!code)
     .map(({ code, name, count }) => ({
@@ -47,27 +51,36 @@ export function CardQuickFilters({ filters, onChange, activeFilterCount, onClear
         style={{ marginHorizontal: -SCREEN_GUTTER, flexGrow: 0 }}
         contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.sm, alignItems: "center" }}
       >
-        <FilterChip
-          label={t("collection.filters.finishes.foil")}
-          selected={filters.finish === "foil"}
-          onPress={() => onChange({ ...filters, finish: filters.finish === "foil" ? "all" : "foil" })}
-        />
-        <FilterChip
-          label={t("collection.filters.finishes.nonfoil")}
-          selected={filters.finish === "nonfoil"}
-          onPress={() => onChange({ ...filters, finish: filters.finish === "nonfoil" ? "all" : "nonfoil" })}
-        />
-        <FilterChip
-          label={t("collection.filters.needsReview")}
-          selected={filters.needsAttention}
-          onPress={() => onChange({ ...filters, needsAttention: !filters.needsAttention })}
-        />
-        <FilterChip
-          label={t("collection.filters.played")}
-          accessibilityLabel={t("collection.filters.playedDescription")}
-          selected={showsPlayed}
-          onPress={() => onChange({ ...filters, conditions: showsPlayed ? [] : [...PLAYED_CARD_CONDITIONS] })}
-        />
+        {leadingChips}
+        {offersNeedsReview || filters.needsAttention ? (
+          <FilterChip
+            label={t("collection.filters.needsReview")}
+            selected={filters.needsAttention}
+            onPress={() => onChange({ ...filters, needsAttention: !filters.needsAttention })}
+          />
+        ) : null}
+        {hasBothFinishes || filters.finish !== "all" ? (
+          <>
+            <FilterChip
+              label={t("collection.filters.finishes.foil")}
+              selected={filters.finish === "foil"}
+              onPress={() => onChange({ ...filters, finish: filters.finish === "foil" ? "all" : "foil" })}
+            />
+            <FilterChip
+              label={t("collection.filters.finishes.nonfoil")}
+              selected={filters.finish === "nonfoil"}
+              onPress={() => onChange({ ...filters, finish: filters.finish === "nonfoil" ? "all" : "nonfoil" })}
+            />
+          </>
+        ) : null}
+        {hasPlayedCards || showsPlayed ? (
+          <FilterChip
+            label={t("collection.filters.played")}
+            accessibilityLabel={t("collection.filters.playedDescription")}
+            selected={showsPlayed}
+            onPress={() => onChange({ ...filters, conditions: showsPlayed ? [] : [...PLAYED_CARD_CONDITIONS] })}
+          />
+        ) : null}
         {setOptions.length >= QUICK_FILTER_PICKER_MIN_OPTIONS || filters.sets.length > 0 ? (
           <FilterChip
             label={setLabel}

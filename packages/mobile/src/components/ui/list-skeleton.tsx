@@ -6,6 +6,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_THUMBNAIL_RADIUS, RADIUS, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import {
+  LIST_ROW_GLYPH_SLOT_WIDTH,
   LIST_ROW_ICON_SIZE,
   LIST_ROW_MIN_HEIGHT,
   LIST_SKELETON_SUBTITLE_WIDTHS,
@@ -23,7 +24,7 @@ export function ListSkeleton({
   const colors = useTheme();
   const shownSubtitleLines = hasSubtitle ? subtitleLines : 0;
   return (
-    <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: SURFACE_RADIUS }}>
+    <View style={{ backgroundColor: colors.card, borderRadius: SURFACE_RADIUS }}>
       {Array.from({ length: rows }).map((_, index) => (
         <Fragment key={index}>
         {index > 0 ? <ListDivider /> : null}
@@ -38,7 +39,7 @@ export function ListSkeleton({
           }}
         >
           {leading === "icon" ? (
-            <Skeleton width={LIST_ROW_ICON_SIZE} height={LIST_ROW_ICON_SIZE} radius={RADIUS.full} />
+            <Skeleton width={LIST_ROW_GLYPH_SLOT_WIDTH} height={LIST_ROW_GLYPH_SLOT_WIDTH} radius={RADIUS.sm} />
           ) : null}
           {leading === "thumbnail" ? (
             <Skeleton

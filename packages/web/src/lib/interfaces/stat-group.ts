@@ -17,6 +17,7 @@ export interface StatGroupTile {
 export interface StatTileContentProps {
   tile: StatGroupTile;
   prominent?: boolean;
+  isCompactOnPhones?: boolean;
 }
 
 export interface StatGroupProps {
@@ -26,6 +27,7 @@ export interface StatGroupProps {
   tiles: StatGroupTile[];
   live?: boolean;
   prominent?: boolean;
+  isCompactOnPhones?: boolean;
   gridClassName?: string;
   dataTour?: string;
 }

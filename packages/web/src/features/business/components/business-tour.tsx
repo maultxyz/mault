@@ -5,6 +5,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useTour } from "@/features/onboarding/api/use-tour";
 import { isTourCompleted } from "@/features/onboarding/lib/tour-storage";
 import { toTourStep } from "@/features/onboarding/lib/tour-steps";
@@ -24,8 +25,10 @@ function isOnPage(step: Step): boolean {
   return document.querySelector(step.target) !== null;
 }
 
-function BusinessTourButton({ tour, className, autoStart = true }: BusinessTourProps) {
+function BusinessTourButton({ tour, className, autoStart }: BusinessTourProps) {
   const { t } = useTranslation("onboarding");
+  const isMobile = useIsMobile();
+  const startsAutomatically = autoStart ?? !isMobile;
   const allSteps = useMemo(
     () => tour.steps.map((config) => toTourStep(config, t)),
     [tour, t],
@@ -48,7 +51,7 @@ function BusinessTourButton({ tour, className, autoStart = true }: BusinessTourP
   }, [startRequest, controls]);
 
   useEffect(() => {
-    if (!autoStart || isTourCompleted(tour.completedKey)) return;
+    if (!startsAutomatically || isTourCompleted(tour.completedKey)) return;
     const pageSteps = allSteps.filter((step) => step.target !== "body");
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
@@ -60,7 +63,7 @@ function BusinessTourButton({ tour, className, autoStart = true }: BusinessTourP
       }
     }, BUSINESS_TOUR_AUTO_START_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [autoStart, allSteps, tour.completedKey]);
+  }, [startsAutomatically, allSteps, tour.completedKey]);
 
   const tooltip = t(tour.triggerTooltipKey);
 

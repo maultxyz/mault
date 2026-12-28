@@ -6,5 +6,6 @@ export interface SetupGuideStepLayoutProps {
   iconTone?: IconBadgeProps["tone"];
   title: string;
   description: string;
+  celebrates?: boolean;
   children?: ReactNode;
 }

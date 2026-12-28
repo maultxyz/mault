@@ -80,8 +80,7 @@
     "legalAgreement": "Mit der Anmeldung oder dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu. Anstößige Inhalte und missbräuchliche Nutzer werden nicht toleriert.",
     "signedOut": {
       "title": "Du wurdest abgemeldet",
-      "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",
-      "access-revoked": "Dein Zugriff hat sich geändert, deshalb wurdest du abgemeldet. Melde dich erneut an, um fortzufahren."
+      "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren."
     },
     "orContinueWith": "Oder weiter mit",
     "continueWithProvider": "Weiter mit {{provider}}",
@@ -1716,12 +1715,6 @@
     "cards": "Karten",
     "cardsCount_one": "{{count}} Karte",
     "cardsCount_other": "{{count}} Karten",
-    "unique": "{{count}} verschiedene",
-    "stats": {
-      "totalValue": "{{value}} gesamt",
-      "mostValuable": "Top: {{name}}, {{price}}",
-      "mostValuableA11y": "Wertvollste Karte: {{name}}, {{price}}. Sucht nach ihr."
-    },
     "searchPlaceholder": "Karten suchen",
     "noCardsYet": "Noch keine Karten gescannt",
     "noCardsYetDescription": "Scanne Karten, füge eine per Name hinzu oder importiere eine Liste.",
@@ -3346,8 +3339,6 @@
     "newLocation": "Neuer Lagerort",
     "emptyTitle": "Noch keine Lagerorte",
     "emptyDescription": "Erstelle beim Leeren eines Fachs einen Lagerort, um festzuhalten, wohin die Karten kamen.",
-    "summary_one": "{{count}} Karte · {{value}} gesamt",
-    "summary_other": "{{count}} Karten · {{value}} gesamt",
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
     "rename": "Lagerort umbenennen",
@@ -3430,10 +3421,6 @@
       "picked": "Herausgesucht"
     },
     "verify": {
-      "tabs": {
-        "cards": "Karten",
-        "verify": "Prüfen"
-      },
       "description": "Scanne die Karten an diesem Lagerort, um zu prüfen, ob alles da ist, was hier sein sollte.",
       "progress": "{{verified}} von {{total}} geprüft",
       "verified": "Geprüft",
@@ -3454,7 +3441,8 @@
         "hint": "Halte eine Karte von diesem Lagerort in den Rahmen und tippe auf den Auslöser.",
         "title": "Karten prüfen",
         "remaining": "Noch {{count}} zu prüfen"
-      }
+      },
+      "done": "Prüfen beenden"
     },
     "share": "Lagerort teilen",
     "shareWithCount_one": "Lagerort teilen ({{count}} aktiv)",
@@ -3479,6 +3467,7 @@
     "sizeHint": "Die Kapazität gibt an, wie viele Karten hineinpassen. Mit Stapeln heißen Plätze etwa A1-2-17.",
     "slotsUsed": "{{used}} von {{capacity}} belegt",
     "fillOfCapacity": "{{cards}} · {{used}} von {{capacity}} belegt",
+    "cardsOfCapacity": "{{used}} von {{capacity}} Karten",
     "locationsCount_one": "{{count, compact}} Lagerort",
     "locationsCount_other": "{{count, compact}} Lagerorte",
     "usedAgo": "Zuletzt genutzt {{time}}",
@@ -3544,7 +3533,6 @@
     },
     "planUses": {
       "title": "Von Sortierregeln verwendet",
-      "empty": "In keinem Lagerplan",
       "position": "Position {{position}} von {{total}}",
       "active": "Aktiv",
       "filling_one": "Fach {{bins}} füllt diesen Ort",
@@ -4670,7 +4658,6 @@
       "notFound": "Diesen Katalog gibt es nicht mehr.",
       "showScans": "Gescannte Fotos zeigen",
       "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
-      "profilePageQuestion": "Suchst du deine Profilseite?",
       "editProfilePage": "Profilseite bearbeiten"
     },
     "orgProfile": {
@@ -7345,41 +7332,19 @@
   },
   "widgets": {
     "collectionValueTitle": "Sammlungswert",
-    "scansToday_one": "{{count}} Scan heute",
-    "scansToday_other": "{{count}} Scans heute",
-    "scansThisWeek_one": "{{count}} diese Woche",
-    "scansThisWeek_other": "{{count}} diese Woche",
     "signedOut": "Öffne Mault und melde dich an, um dieses Widget zu sehen.",
-    "notificationsCount_one": "{{count}} Benachrichtigung",
-    "notificationsCount_other": "{{count}} Benachrichtigungen",
-    "tradeOffersCount_one": "{{count}} Tauschangebot",
-    "tradeOffersCount_other": "{{count}} Tauschangebote",
-    "alertsCount_one": "{{count}} Hinweis",
-    "alertsCount_other": "{{count}} Hinweise",
-    "scanner": {
-      "title": "Scanner",
-      "idle": "Kein Scanner aktiv",
-      "scanning_one": "Scannt gerade",
-      "scanning_other": "{{count}} Scanner aktiv",
-      "scannerLine": "{{name}} · {{collection}}",
-      "unknownCollection": "eine Sammlung",
-      "more_one": "+{{count}} weiterer",
-      "more_other": "+{{count}} weitere",
-      "unknown": "Status unbekannt",
-      "openToRefresh": "Öffne Mault zum Aktualisieren.",
-      "lastScan": "Zuletzt: {{card}} um {{time}}",
-      "updated": "Aktualisiert {{time}}",
-      "progress_one": "{{count}} Karte in diesem Durchlauf · {{rate}}/min",
-      "progress_other": "{{count}} Karten in diesem Durchlauf · {{rate}}/min",
-      "alert": "{{title}} um {{time}}"
-    },
     "allCollections": "Alle Sammlungen",
-    "asOf": "Stand {{time}}",
+    "cardChange": {
+      "up": "gestiegen um {{change}}",
+      "down": "gesunken um {{change}}"
+    },
     "value": {
-      "cards": "Karten",
-      "change": "Änderung",
-      "previousYesterday": "{{value}} gestern",
-      "previousOn": "{{value}} am {{date}}",
+      "cardCount_one": "{{formattedCount}} Karte",
+      "cardCount_other": "{{formattedCount}} Karten",
+      "sinceYesterday": "seit gestern",
+      "sinceDay": "seit {{date}}",
+      "inDays_one": "in {{count}} Tag",
+      "inDays_other": "in {{count}} Tagen",
       "direction": {
         "up": "gestiegen um {{change}}, {{percent}}",
         "down": "gesunken um {{change}}, {{percent}}",
@@ -7387,18 +7352,15 @@
       },
       "bestPerforming": "Top-Sammlung"
     },
-    "totalCards": {
-      "title": "Karten gesamt",
-      "caption": "Karten in deiner Sammlung"
+    "movers": {
+      "title": "Preisbewegungen",
+      "mostValuable": "Am wertvollsten",
+      "empty": "Scanne Karten, um ihre Preise zu verfolgen."
     },
-    "topCards": {
-      "title": "Top-Karten",
-      "onePerCollection": "Top-Karte jeder Sammlung",
-      "empty": "Noch keine Karten mit Preis."
-    },
-    "cardOfTheDay": {
-      "title": "Karte des Tages",
-      "empty": "Scanne Karten, um eine Karte des Tages zu erhalten."
+    "showcase": {
+      "title": "Karten-Highlight",
+      "empty": "Scanne Karten, um hier täglich eine zu sehen.",
+      "sinceScan": "{{amount}} seit deinem Scan"
     },
     "review": {
       "title": "Kartenprüfung",
@@ -7409,15 +7371,50 @@
       "doneMessage": "Keine Scans müssen geprüft werden.",
       "moreInApp": "Öffne Mault, um den Rest zu prüfen."
     },
-    "priceUpdates": {
-      "title": "Preisaktualisierungen",
-      "unavailable": "Erscheint hier für Inhaber und Admins, wenn Kaufen und Verkaufen aktiv ist.",
-      "count_one": "{{count}} Karte braucht einen neuen Preis",
-      "count_other": "{{count}} Karten brauchen einen neuen Preis",
-      "allCurrent": "Alle gelisteten Preise sind aktuell",
-      "marketplaceCount_one": "{{marketplace}} {{count}} Exemplar",
-      "marketplaceCount_other": "{{marketplace}} {{count}} Exemplare",
-      "hint": "Öffnen, um zu prüfen und zu senden"
+    "tasks": {
+      "title": "Zu erledigen",
+      "count_one": "{{count}} Aufgabe",
+      "count_other": "{{count}} Aufgaben",
+      "doneMessage": "Nichts wartet auf dich.",
+      "sorterAlert": "Sortierer braucht Hilfe",
+      "alerts": "Hinweise",
+      "cardsToPick": "Zu picken",
+      "tradeOffers": "Tauschangebote",
+      "review": "Scans zu prüfen",
+      "readyForPickup": "Abholbereit",
+      "readyToComplete": "Abzuschließen",
+      "toPull": "Zu ziehen",
+      "takeDown": "Karten zu entfernen",
+      "heldPrices": "Preise freigeben",
+      "priceWarnings": "Große Preisänderungen",
+      "noPrice": "Ohne Preis",
+      "priceUpdates": "Preise zu senden",
+      "readyToList": "Bereit zum Einstellen"
+    },
+    "shop": {
+      "title": "Shop",
+      "revenueCaption": "Umsatz in {{days}} Tagen",
+      "soldCaption": "Verkauft in {{days}} Tagen",
+      "openPicks": "Offene Picks",
+      "versusBefore": "zum Vorzeitraum",
+      "today": "Heute",
+      "cardsToPick_one": "{{formattedCount}} Karte zu picken",
+      "cardsToPick_other": "{{formattedCount}} Karten zu picken",
+      "unavailable": "Zeigt Verkäufe und Bestellungen, wenn du Kaufen und Verkaufen nutzt."
+    },
+    "scanner": {
+      "title": "Scannen",
+      "todayCaption": "heute gescannt",
+      "runCaption": "im Durchlauf · {{rate}}/min",
+      "week_one": "{{formattedCount}} diese Woche",
+      "week_other": "{{formattedCount}} diese Woche",
+      "justScanned": "Letzte Scans",
+      "scanning_one": "Scannt gerade",
+      "scanning_other": "{{count}} Scanner aktiv",
+      "unknownCollection": "eine Sammlung",
+      "openToRefresh": "Öffne Mault zum Aktualisieren.",
+      "lastScan": "Letzter Scan {{time}}",
+      "alert": "{{title}} um {{time}}"
     }
   },
   "sharedLink": {
@@ -7559,14 +7556,10 @@
         "cards": "Kartenanzahl"
       }
     },
-    "noChange": "Noch kein Verlauf",
     "changeLoadFailed": "Wertänderungen konnten nicht geladen werden",
     "sortCurrent": "Sortiert nach {{sort}}",
     "collectionsCount_one": "{{count, compact}} Sammlung",
     "collectionsCount_other": "{{count, compact}} Sammlungen",
-    "addedToday_one": "+{{count, compact}} heute",
-    "addedToday_other": "+{{count, compact}} heute",
-    "updatedAgo": "Aktualisiert {{time}}",
     "summary": {
       "scannedToday_one": "{{count, compact}} heute gescannt",
       "scannedToday_other": "{{count, compact}} heute gescannt"
@@ -7832,45 +7825,6 @@
           "flat": "jetzt"
         }
       },
-      "flow": {
-        "nothingWaiting": "Nichts offen",
-        "about": {
-          "intake": "Karten ankaufen",
-          "pricing": "Verkaufspreise festlegen",
-          "listings": "Karten zum Verkauf anbieten",
-          "orders": "Picken und übergeben",
-          "reports": "Verkäufe auswerten"
-        },
-        "facts": {
-          "openIntakes_one": "offen",
-          "openIntakes_other": "offen",
-          "openIntakeCards_one": "Karte",
-          "openIntakeCards_other": "Karten",
-          "noPrice_one": "ohne Preis",
-          "noPrice_other": "ohne Preis",
-          "heldPrices_one": "freizugeben",
-          "heldPrices_other": "freizugeben",
-          "priceWarnings_one": "geändert",
-          "priceWarnings_other": "geändert",
-          "priceUpdates_one": "Preis zu senden",
-          "priceUpdates_other": "Preise zu senden",
-          "readyToList_one": "einstellbereit",
-          "readyToList_other": "einstellbereit",
-          "takeDown_one": "zu entfernen",
-          "takeDown_other": "zu entfernen",
-          "toPick_one": "zu picken",
-          "toPick_other": "zu picken",
-          "readyToComplete_one": "abzuschließen",
-          "readyToComplete_other": "abzuschließen",
-          "toPull_one": "zu ziehen",
-          "toPull_other": "zu ziehen",
-          "readyForPickup_one": "abholbereit",
-          "readyForPickup_other": "abholbereit",
-          "sold_one": "in {{days}} Tagen verkauft",
-          "sold_other": "in {{days}} Tagen verkauft"
-        },
-        "heading": "Schritte"
-      },
       "recentSales": {
         "title": "Letzte Verkäufe",
         "all": "Alle Verkäufe",
@@ -8132,8 +8086,6 @@
       "rowCards_one": "{{count}} Karte",
       "rowCards_other": "{{count}} Karten",
       "rowPicked": "{{picked}} von {{quantity}} gepickt",
-      "pickAllOpen_one": "{{count}} offenen Pick picken",
-      "pickAllOpen_other": "Alle {{count}} offenen Picks picken",
       "noPermission": "Du kannst diesen Pick sehen, aber deine Rolle darf keine Karten als gepickt markieren.",
       "complete_one": "Pick abschließen",
       "complete_other": "{{count}} Picks abschließen",
@@ -8203,8 +8155,6 @@
         "changeHint": "Wählt aus, wer diesen Pick pickt",
         "unassign": "Zuweisung aufheben",
         "assignToMe": "Mir zuweisen",
-        "unassignedTitle": "Diesen Pick hat noch niemand übernommen",
-        "unassignedDescription": "Weise ihn dir zu, um mit dem Picken zu beginnen.",
         "someoneElseTitle": "{{name}} zugewiesen",
         "someoneElseDescription": "Nur diese Person kann ihn picken. Bitte einen Inhaber oder Admin, ihn neu zuzuweisen.",
         "someoneElseManagerDescription": "Weise ihn dir zu, um ihn zu picken.",
@@ -8274,7 +8224,9 @@
         },
         "stillToPick_one": "{{count}} Karte noch zu picken",
         "stillToPick_other": "{{count}} Karten noch zu picken"
-      }
+      },
+      "pickTogether_one": "{{count}} picken",
+      "pickTogether_other": "Alle {{count}} picken"
     },
     "order": {
       "title": "Pick",
@@ -8291,7 +8243,8 @@
         "quantity": "Karten",
         "allocated": "Auf Lager",
         "picked": "Gepickt",
-        "revenue": "Umsatz"
+        "revenue": "Umsatz",
+        "pickedOf": "{{picked}} von {{total}}"
       },
       "shortLines_one": "{{count}} Karte in diesem Pick ist nicht vollständig auf Lager.",
       "shortLines_other": "{{count}} Karten in diesem Pick sind nicht vollständig auf Lager.",
@@ -8517,7 +8470,6 @@
     },
     "filters": {
       "status": "Status",
-      "allStatuses": "Alle",
       "noMatchesDescription": "Nichts passt zu diesem Status."
     },
     "search": {
@@ -8596,7 +8548,8 @@
         "row_other": "{{count}} Karten in {{collection}}",
         "move": "In den Bestand",
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
-      }
+      },
+      "contactAndNotes": "Kontakt und Notizen"
     },
     "sales": {
       "fromBuy": "Aus {{name}}",
@@ -8953,7 +8906,6 @@
       "description": "Jedes Mal, wenn Mault den Verkaufspreis einer Karte setzt oder ändert.",
       "searchPlaceholder": "Nach Kartenname suchen",
       "filterSource": "Nach Grund filtern",
-      "allSources": "Alle Änderungen",
       "sources": {
         "reprice": "Neu bepreist",
         "autoReprice": "Automatisch neu bepreist",
@@ -9430,12 +9382,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "Angebotsstatus",
-        "notReady": "Wird keinem Marktplatz angeboten",
-        "ready": "Warten auf das Einstellen",
-        "listed": "{{formattedCount}} in den letzten {{hours}} Stunden eingestellt",
-        "pricesToSend": "Zu einem alten Preis eingestellt",
-        "takeDown": "Verkauft oder zurückgelegt, noch eingestellt"
+        "heading": "Angebotsstatus"
       },
       "notLinked": "Nicht verknüpft",
       "how": {
@@ -9864,10 +9811,6 @@
         "title": "Was Kaufen und Verkaufen ist",
         "description": "Nimm Karten auf, ziehe verkaufte Karten aus dem Lager und behalte deine Einnahmen im Blick."
       },
-      "rightNow": {
-        "title": "Schritte",
-        "description": "Jeder Schritt zeigt, wie viel offen ist. Tippe darauf, um ihn zu öffnen."
-      },
       "attention": {
         "title": "Zu erledigen",
         "description": "Zeigt, was als Nächstes zu tun ist, etwa ein Pick zum Abschließen."
@@ -9912,7 +9855,7 @@
       "title": "So funktionieren Picks",
       "create": {
         "title": "Picks erstellen oder importieren",
-        "description": "Füge die Karten ein oder importiere Bestellungen im Web."
+        "description": "Füge die Karten ein oder importiere eine Bestelldatei."
       },
       "together": {
         "title": "Mehrere auf einmal picken",
@@ -9923,8 +9866,8 @@
         "description": "Die Karten stehen in Lagerreihenfolge, so läufst du nie zurück."
       },
       "phone": {
-        "title": "Auf dem Handy picken",
-        "description": "Wähle im Web Auf dem Handy picken und scanne den QR-Code hier."
+        "title": "Zum Picken scannen",
+        "description": "Scanne jede Karte beim Herausnehmen, um sie abzuhaken."
       },
       "complete": {
         "title": "Pick abschließen",

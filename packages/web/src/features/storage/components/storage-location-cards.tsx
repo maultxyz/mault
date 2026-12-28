@@ -19,6 +19,7 @@ import {
 import { useElementHeight } from "@/hooks/use-element-height";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { MobileCardQuickFilterChips } from "@/features/collections/components/mobile-card-quick-filter-chips";
 import { CardFilterSidebar } from "@/features/cards/components/card-filter-sidebar";
 import { CardResultsHeader } from "@/features/cards/components/card-results-header";
 import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
@@ -233,6 +234,15 @@ export function StorageLocationCards({
           onFilterSidebarOpenChange={hasFilterSidebar ? setIsFilterSidebarOpen : undefined}
         />
       </div>
+      {isMobile && (
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
+          <MobileCardQuickFilterChips
+            filters={cardQuery.filters}
+            onFiltersChange={cardQuery.setFilters}
+            stats={cardQuery.stats}
+          />
+        </div>
+      )}
       <div className="flex min-w-0 gap-3">
       {hasFilterSidebar && isFilterSidebarOpen && (
         <CardFilterSidebar
@@ -264,7 +274,7 @@ export function StorageLocationCards({
           filterFacets={cardQuery.stats ?? undefined}
         />
       )}
-      {!isLoading && entries.length > 0 && (
+      {!isMobile && !isLoading && entries.length > 0 && (
         <ListPagination
           alignsEnd
           pagination={{

@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
+import { useLayoutMotion } from "@/hooks/use-layout-motion";
 import { useTheme } from "@/hooks/use-theme";
+import { POP_ENTERING } from "@/lib/constants/motion";
 import { CARD_THUMBNAIL_RADIUS } from "@/lib/constants/theme";
-import { CHECK_MARK_ENTER_MS, CHECKBOX_INDICATOR_SIZE, DISABLED_OPACITY } from "@/lib/constants/ui";
+import { CHECKBOX_INDICATOR_SIZE, DISABLED_OPACITY } from "@/lib/constants/ui";
 import type { CheckboxIndicatorProps } from "@/lib/interfaces/ui";
 
 export function CheckboxIndicator({ checked, disabled = false }: CheckboxIndicatorProps) {
+  const whenMotionAllowed = useLayoutMotion();
   const colors = useTheme();
   const hasMountedRef = useRef(false);
   useEffect(() => {
@@ -28,7 +31,7 @@ export function CheckboxIndicator({ checked, disabled = false }: CheckboxIndicat
       }}
     >
       {checked ? (
-        <Animated.View entering={hasMountedRef.current ? ZoomIn.duration(CHECK_MARK_ENTER_MS) : undefined}>
+        <Animated.View entering={whenMotionAllowed(hasMountedRef.current ? POP_ENTERING : undefined)}>
           <Icon name="check" size={16} color={colors.primaryForeground} />
         </Animated.View>
       ) : null}

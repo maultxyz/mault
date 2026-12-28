@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { IntakeStatusBadge } from "@/features/business/components/intake-status-badge";
 import { formatDay } from "@/features/business/lib/format";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { BUSINESS_LIST_SKELETON_COUNT } from "@/lib/constants/business";
 import type { IntakeLotListProps } from "@/lib/interfaces/business";
 import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
@@ -23,6 +24,7 @@ export function IntakeLotList({
   emptyAction,
 }: IntakeLotListProps) {
   const { t } = useTranslation("business");
+  const isMobile = useIsMobile();
 
   if (isLoading) {
     return <SidebarListSkeleton rows={BUSINESS_LIST_SKELETON_COUNT} />;
@@ -81,7 +83,7 @@ export function IntakeLotList({
                       percent: bulkJobPercent(lot.bulkJob),
                     })}
                   </Badge>
-                ) : (
+                ) : isMobile && lot.status === "accepted" ? null : (
                   <IntakeStatusBadge status={lot.status} />
                 )}
               </span>

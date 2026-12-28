@@ -1,7 +1,9 @@
+import { FULFILMENT_ORDER_READY_FILTER } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
+import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -11,6 +13,7 @@ import { BUSINESS_STATUS_TONES } from "@/lib/constants/business";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { OrderRowProps } from "@/lib/interfaces/business";
+import { formatListDay } from "@/lib/dates";
 import { longPressProps } from "@/lib/long-press";
 
 export function OrderRow({
@@ -26,11 +29,14 @@ export function OrderRow({
   const { format } = usePricing();
   const isSelecting = isSelected !== undefined;
   const isOpen = order.status === "open";
-  const date = new Date(order.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" });
+  const date = formatListDay(order.createdAt, i18n.language);
   const status = t(`business.status.${order.status}`);
   const value = order.revenue == null ? null : format(order.revenue);
+  const isReady = isOpen && order.allocated > 0 && order.allocated >= order.quantity && order.picked >= order.allocated;
   const progress = isOpen
-    ? order.allocated < order.quantity
+    ? isReady
+      ? t(`business.status.${FULFILMENT_ORDER_READY_FILTER}`)
+      : order.allocated < order.quantity
       ? t("business.picks.rowProgress", { picked: order.picked, quantity: order.quantity, allocated: order.allocated })
       : t("business.picks.rowPicked", { picked: order.picked, quantity: order.quantity })
     : t("business.picks.rowCards", { count: order.quantity });
@@ -40,7 +46,7 @@ export function OrderRow({
         ? t("business.picks.assignment.rowAssignee", { name: order.assignedToName })
         : t("business.picks.assignment.rowUnassigned")
       : null;
-  const details = [progress, date].join(" · ");
+  const details = [progress, assignee, date].filter(Boolean).join(" · ");
 
   return (
     <SwipeRowActions
@@ -49,7 +55,7 @@ export function OrderRow({
       <Pressable
         accessibilityRole={isSelecting ? "checkbox" : "button"}
         accessibilityState={isSelecting ? { checked: isSelected } : undefined}
-        accessibilityLabel={[order.name, status, value, details, assignee].filter(Boolean).join(", ")}
+        accessibilityLabel={[order.name, status, value, details].filter(Boolean).join(", ")}
         accessibilityHint={isSelecting ? undefined : t("business.picks.openHint")}
         onPress={onPress}
         onPressIn={onPressIn}
@@ -76,20 +82,16 @@ export function OrderRow({
           ) : null}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
-          <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+          {isReady ? <Icon name="check" size={14} color={colors.successForeground} /> : null}
+          <AppText size="xs" tone={isReady ? "success" : "secondary"} numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
             {details}
           </AppText>
-          <Pill label={status} tone={BUSINESS_STATUS_TONES[order.status]} />
+          {isOpen ? null : <Pill label={status} tone={BUSINESS_STATUS_TONES[order.status]} />}
         </View>
-        {isOpen && order.quantity > 0 ? (
+        {isOpen && order.picked > 0 && !isReady ? (
           <View style={{ flexDirection: "row", paddingTop: SPACING.xs }}>
             <ProgressBar fraction={order.picked / order.quantity} />
           </View>
-        ) : null}
-        {assignee ? (
-          <AppText size="xs" tone="secondary" numberOfLines={1}>
-            {assignee}
-          </AppText>
         ) : null}
       </Pressable>
     </SwipeRowActions>

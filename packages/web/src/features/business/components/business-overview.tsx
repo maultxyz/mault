@@ -23,13 +23,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 function BusinessOverviewBody({ overview }: BusinessOverviewSectionProps) {
+  const isMobile = useIsMobile();
   const priceUpdateCardCount = usePriceUpdateCardCount();
   const priceWarnings = usePriceWarningSummary();
   const counts = { priceUpdateCardCount, priceWarningCardCount: priceWarnings?.count ?? 0 };
   return (
     <SettingsSectionHeadingLevelContext value={3}>
       <div className="flex flex-col gap-8 md:gap-5">
-        <BusinessOverviewFlow overview={overview} counts={counts} />
+        {!isMobile && <BusinessOverviewFlow overview={overview} counts={counts} />}
         <BusinessOverviewTodo overview={overview} counts={counts} />
         {!overview.areSalesHidden && <BusinessOverviewPerformance overview={overview} />}
         <BusinessOverviewStock overview={overview} />

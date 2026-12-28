@@ -108,6 +108,7 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
   const data = report.data;
   const { totals } = data;
   const uncostedCount = totals.saleCount - totals.costedCount;
+  const hidesFigures = isMobile && data.items.length === 0 && !filters.search;
   const history = salesHistoryFor({
     filters,
     salesByDay: data.salesByDay ?? [],
@@ -116,49 +117,51 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
 
   return (
     <>
-      <ReportFigures
-        heading={t("sales.totals")}
-        dataTour="sales-totals"
-        tiles={[
-          {
-            key: "count",
-            icon: IconCards,
-            label: t("overview.tiles.soldCards"),
-            value: totals.saleCount,
-          },
-          {
-            key: "revenue",
-            icon: IconCoins,
-            label: t("overview.tiles.revenue"),
-            value: <CompactPrice value={totals.revenue} />,
-          },
-          ...(showsCosts
-            ? [
-                {
-                  key: "cost",
-                  icon: IconReceipt,
-                  label: t("sales.costOfSold"),
-                  value: totals.cost == null ? null : <CompactPrice value={totals.cost} />,
-                },
-                {
-                  key: "profit",
-                  icon: IconTrendingUp,
-                  label: t("sales.profit"),
-                  value: totals.profit == null ? null : <CompactPrice value={totals.profit} />,
-                },
-                {
-                  key: "margin",
-                  icon: IconPercentage,
-                  label: t("sales.margin"),
-                  value:
-                    totals.marginPercent == null
-                      ? null
-                      : t("intake.performance.percent", { value: totals.marginPercent }),
-                },
-              ]
-            : []),
-        ]}
-      />
+      {!hidesFigures && (
+        <ReportFigures
+          heading={t("sales.totals")}
+          dataTour="sales-totals"
+          tiles={[
+            {
+              key: "count",
+              icon: IconCards,
+              label: t("overview.tiles.soldCards"),
+              value: totals.saleCount,
+            },
+            {
+              key: "revenue",
+              icon: IconCoins,
+              label: t("overview.tiles.revenue"),
+              value: <CompactPrice value={totals.revenue} />,
+            },
+            ...(showsCosts
+              ? [
+                  {
+                    key: "cost",
+                    icon: IconReceipt,
+                    label: t("sales.costOfSold"),
+                    value: totals.cost == null ? null : <CompactPrice value={totals.cost} />,
+                  },
+                  {
+                    key: "profit",
+                    icon: IconTrendingUp,
+                    label: t("sales.profit"),
+                    value: totals.profit == null ? null : <CompactPrice value={totals.profit} />,
+                  },
+                  {
+                    key: "margin",
+                    icon: IconPercentage,
+                    label: t("sales.margin"),
+                    value:
+                      totals.marginPercent == null
+                        ? null
+                        : t("intake.performance.percent", { value: totals.marginPercent }),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
       {showsCosts && uncostedCount > 0 && (
         <BusinessNextStep
           icon={IconReportMoney}
@@ -168,7 +171,7 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
           actionLabel={t("sales.uncosted.action")}
         />
       )}
-      {history && <SalesChart history={history} currency={data.currency} />}
+      {history && !hidesFigures && <SalesChart history={history} currency={data.currency} />}
       {data.items.length === 0 ? (
         <EmptyState
           icon={IconReceipt}
@@ -207,7 +210,7 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
 export function SalesReportPage() {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
-  const { access } = useBusinessAccess();
+  const { orgId, access } = useBusinessAccess();
   const [params, setParams] = useSearchParams();
   const filters = salesReportFiltersFrom(params);
   const [isExporting, setIsExporting] = useState(false);
@@ -250,13 +253,14 @@ export function SalesReportPage() {
   };
 
   const description = t("sales.description");
+  const firstPage = useQuery(salesReportQueryOptions(orgId, filters, 1, isMobile && canSeeSales));
+  const hidesSearch = isMobile && !filters.search && firstPage.data?.items.length === 0;
 
   return (
     <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
         <MobilePageHeader
           title={t("views.sales")}
-          subtitle={description}
           actions={
             <BusinessTour tour={BUSINESS_SALES_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
           }
@@ -279,7 +283,7 @@ export function SalesReportPage() {
           <>
             <ReportToolbar
               dataTour="sales-filters"
-              leading={
+              leading={hidesSearch ? undefined : (
                 <DeferredSearchInput
                   value={filters.search}
                   onValueChange={(value) =>
@@ -290,7 +294,7 @@ export function SalesReportPage() {
                   variant={isMobile ? "mobile" : "desktop"}
                   className={isMobile ? undefined : "w-64 flex-none"}
                 />
-              }
+              )}
               filters={
                 <>
                   <ReportRangeControl ranges={SALES_RANGES} value={range} onChange={chooseRange} />
