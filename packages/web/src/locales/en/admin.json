@@ -1693,6 +1693,10 @@
       "catalogReservationPolicy": {
         "name": "Reservation policy",
         "description": "Lets shops write a policy that customers see when reserving from a catalog."
+      },
+      "cardmarketConditions": {
+        "name": "Cardmarket conditions",
+        "description": "Organizations can grade copies with the seven Cardmarket conditions instead of TCGplayer ones."
       }
     }
   },

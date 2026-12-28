@@ -1693,6 +1693,10 @@
       "catalogReservationPolicy": {
         "name": "Reservierungsregeln",
         "description": "Läden können Regeln schreiben, die Kunden beim Reservieren aus einem Katalog sehen."
+      },
+      "cardmarketConditions": {
+        "name": "Cardmarket-Zustände",
+        "description": "Organisationen bewerten Kopien mit den sieben Cardmarket-Zuständen statt mit denen von TCGplayer."
       }
     }
   },
