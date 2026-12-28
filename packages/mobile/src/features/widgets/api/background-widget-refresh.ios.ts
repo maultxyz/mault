@@ -18,7 +18,7 @@ import { cacheWidgetCardImages } from "@/features/widgets/lib/widget-card-images
 import { cacheWidgetLogo } from "@/features/widgets/lib/widget-logo";
 import { widgetImageUrls } from "@/features/widgets/lib/widget-cards";
 import { buildCardReviewWidgetProps } from "@/features/widgets/lib/widget-summary-props";
-import { getSessionSnapshot, restoreSession } from "@/lib/auth/session";
+import { getSessionSnapshot, restoreSessionInBackground } from "@/lib/auth/session";
 import {
   BACKGROUND_WIDGET_REFRESH_MINIMUM_INTERVAL_MINUTES,
   BACKGROUND_WIDGET_REFRESH_TASK_NAME,
@@ -46,7 +46,7 @@ async function loadShopData(orgId: string): Promise<HomeWidgetShopData> {
 }
 
 async function refreshHomeWidgetsWhileAppIsInBackground(): Promise<void> {
-  if (getSessionSnapshot().status === "loading") await restoreSession();
+  await restoreSessionInBackground();
   const { status, activeOrgId: orgId } = getSessionSnapshot();
   if (status !== "signed-in" || !orgId) return;
 

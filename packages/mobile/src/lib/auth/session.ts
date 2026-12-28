@@ -1,9 +1,13 @@
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { localBackend } from "@/lib/auth/local-backend";
 import { neonBackend } from "@/lib/auth/neon-backend";
 import {
+  APP_SESSION_PATH,
   JWT_REFRESH_MARGIN_MS,
+  PROFILE_REFRESH_AFTER_FORBIDDEN_MIN_INTERVAL_MS,
+  SECURE_STORE_READ_MAX_FAILURES_WHILE_ACTIVE,
+  SECURE_STORE_READ_RETRY_WHILE_ACTIVE_MS,
   SESSION_RESTORE_RETRY_MAX_MS,
   SESSION_RESTORE_RETRY_MIN_MS,
 } from "@/lib/constants/auth";
@@ -51,6 +55,9 @@ let sessionToken: string | null = null;
 let cachedJwt: CachedJwt | null = null;
 let isCachedJwtFromStorage = false;
 let pendingJwt: Promise<string | null> | null = null;
+let pendingRestore: Promise<void> | null = null;
+let sessionTokenKeptSignedIn: string | null = null;
+let profileRefreshedAfterForbiddenAt = 0;
 const listeners = new Set<() => void>();
 
 function setSnapshot(next: Partial<SessionSnapshot>): void {
@@ -174,11 +181,31 @@ async function loadProfile(): Promise<boolean> {
     fetchMe<UserOrganization[]>("/api/me/organizations", token),
   ]);
   if (sessionToken !== sessionTokenAtStart) return true;
-  if (!user) return false;
+  if (!user) {
+    if (isCachedJwtFromStorage) return false;
+    if (cachedJwt?.token === token) cachedJwt = null;
+    if (await isRejectedSessionUnrecoverable()) return false;
+    throw new Error("The API refused a valid session");
+  }
   const orgs = organizations ?? [];
   writeKvJson(SESSION_PROFILE_KEY, { user, organizations: orgs } satisfies CachedSessionProfile);
   applySignedInProfile({ user, organizations: orgs });
+  if (sessionToken) void keepAppSessionSignedIn(sessionToken, token);
   return true;
+}
+
+async function keepAppSessionSignedIn(forSessionToken: string, accessToken: string): Promise<void> {
+  if (sessionTokenKeptSignedIn === forSessionToken) return;
+  sessionTokenKeptSignedIn = forSessionToken;
+  const wasKept = await fetch(`${API_BASE}${APP_SESSION_PATH}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionToken: forSessionToken }),
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
+  if (!wasKept && sessionTokenKeptSignedIn === forSessionToken) sessionTokenKeptSignedIn = null;
 }
 
 function applySignedInProfile(profile: CachedSessionProfile): void {
@@ -210,11 +237,57 @@ function clearLocalSession(signedOutReason: SignedOutReason | null = null): void
   setSnapshot({ status: "signed-out", user: null, organizations: [], signedOutReason });
 }
 
-export async function restoreSession(): Promise<void> {
-  const [storedSessionToken, storedAccessToken] = await Promise.all([
-    readSecure(SESSION_TOKEN_KEY),
-    readSecure(ACCESS_TOKEN_KEY),
-  ]);
+export function restoreSession(): Promise<void> {
+  pendingRestore ??= restoreStoredSession().finally(() => {
+    pendingRestore = null;
+  });
+  return pendingRestore;
+}
+
+export async function restoreSessionInBackground(): Promise<void> {
+  if (snapshot.status !== "loading") return;
+  await Promise.race([restoreSession(), delay(SESSION_RESTORE_RETRY_MAX_MS)]);
+}
+
+function waitForRetryOrAppActive(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      subscription.remove();
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") finish();
+    });
+  });
+}
+
+function sessionRestoreRetryDelayMs(attempt: number): number {
+  return Math.min(SESSION_RESTORE_RETRY_MIN_MS * 2 ** attempt, SESSION_RESTORE_RETRY_MAX_MS);
+}
+
+async function readStoredSessionTokens(): Promise<[string | null, string | null]> {
+  let failuresWhileActive = 0;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await Promise.all([
+        readSecure(SESSION_TOKEN_KEY),
+        readSecure(ACCESS_TOKEN_KEY).catch(() => null),
+      ]);
+    } catch (error) {
+      console.warn("Reading the stored session failed", error);
+      if (AppState.currentState === "active") failuresWhileActive += 1;
+      if (failuresWhileActive >= SECURE_STORE_READ_MAX_FAILURES_WHILE_ACTIVE) return [null, null];
+      await waitForRetryOrAppActive(
+        failuresWhileActive > 0 ? SECURE_STORE_READ_RETRY_WHILE_ACTIVE_MS : sessionRestoreRetryDelayMs(attempt),
+      );
+    }
+  }
+}
+
+async function restoreStoredSession(): Promise<void> {
+  const [storedSessionToken, storedAccessToken] = await readStoredSessionTokens();
   sessionToken = storedSessionToken;
   if (!sessionToken) {
     writeKv(SESSION_PROFILE_KEY, null);
@@ -222,10 +295,13 @@ export async function restoreSession(): Promise<void> {
     setSnapshot({ status: "signed-out" });
     return;
   }
+  const restoredSessionToken = sessionToken;
+  void writeSecure(SESSION_TOKEN_KEY, restoredSessionToken).catch(() => undefined);
   restoreStoredAccessToken(sessionToken, storedAccessToken);
   const cachedProfile = readCachedSessionProfile();
   if (cachedProfile) applySignedInProfile(cachedProfile);
   for (let attempt = 0; ; attempt++) {
+    if (sessionToken !== restoredSessionToken) return;
     try {
       if (!(await loadProfile())) {
         if (isCachedJwtFromStorage) {
@@ -239,12 +315,7 @@ export async function restoreSession(): Promise<void> {
       return;
     } catch (error) {
       console.warn("Session restore failed, retrying", error);
-      await delay(
-        Math.min(
-          SESSION_RESTORE_RETRY_MIN_MS * 2 ** attempt,
-          SESSION_RESTORE_RETRY_MAX_MS,
-        ),
-      );
+      await waitForRetryOrAppActive(sessionRestoreRetryDelayMs(attempt));
     }
   }
 }
@@ -312,6 +383,12 @@ export async function signOutBecause(signedOutReason: SignedOutReason): Promise<
 export function setActiveOrg(orgId: string): void {
   writeKv(ACTIVE_ORG_KEY, orgId);
   setSnapshot({ activeOrgId: orgId });
+}
+
+export function refreshProfileAfterForbidden(): void {
+  if (Date.now() - profileRefreshedAfterForbiddenAt < PROFILE_REFRESH_AFTER_FORBIDDEN_MIN_INTERVAL_MS) return;
+  profileRefreshedAfterForbiddenAt = Date.now();
+  void refreshOrganizations().catch(() => undefined);
 }
 
 export async function refreshOrganizations(): Promise<void> {

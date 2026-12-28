@@ -96,7 +96,7 @@ pnpm + Turborepo, one root `.env`:
 - `ORG_SETTINGS_MANAGER_ONLY_KEYS` are owner/admin only: `PUT /org-settings` refuses a member only when one actually changes (clients resend whole drafts).
 - Role/membership lookups are cached 10 s, then served stale up to one more TTL while refreshing: a revocation can last 20 s. Null results are never cached.
 - A 401 retries once with a fresh token: web `fetchWithAuthRetry` (all `api*` helpers), Expo `apiRequest`. Raw `fetch` with `getAuthHeaders` doesn't retry.
-- A 403 signs the web client out, so owner/admin checks on member-reachable pages are inline.
+- A 403 signs the web client (and Expo versions before app sessions were kept) out, so owner/admin checks on member-reachable pages are inline.
 - Impersonation tokens carry the `impersonation_audit` guid as `jti`. Routes that create credentials or lasting access, change members or billing, or delete org data use `rejectAccountChangesWhileImpersonating`; scanning and hardware use `rejectWhileImpersonating`.
 - Own-auth (`local`): `getOwnAuth()` stays lazy (`createOwnAuth()` throws in production without `OWN_AUTH_TOKEN_PEPPER`). `LocalEmailProvider.send()` never throws; invite links are captured via `inviteCaptureStorage`. The first account on a fresh instance becomes platform admin. Password-reset responses stay generic.
 - Neon on web: calls go through nginx's same-origin `/neon-auth/` proxy (Safari blocks Neon's third-party cookies); the proxy strips `X-Forwarded-*`/`Forwarded` (Neon returns `INVALID_HOSTNAME`). `link-social` fails here (`state_mismatch`): providers are added only by signing in under the same email.
@@ -683,6 +683,7 @@ Camera and inference:
 
 Sign-in:
 
+- People stay signed in until they sign out: the app ends a session only when the auth server confirms it is gone (never on a 403, a failed request or an API 401 alone), and retries keychain reads that fail while the phone is locked (background launches). Each signed-in launch calls `POST /me/app-session`, which extends that one session to `APP_SESSION_LIFETIME_YEARS` (`AuthProvider.keepAppSessionSignedIn`); never extend web sessions that way, since their cookie is only renewed when the auth server renews the session.
 - Expo social sign-in relies on nginx redirects to `MOBILE_SOCIAL_SIGN_IN_APP_CALLBACK_URL` (hardcoded in `nginx.conf`, keep in step); it must be a server redirect (Android Custom Tabs).
 
 ### Chrome extension (`packages/chrome-extension`)

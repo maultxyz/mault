@@ -1,6 +1,10 @@
 export const JWT_REFRESH_MARGIN_MS = 60_000;
 export const SESSION_RESTORE_RETRY_MIN_MS = 2_000;
 export const SESSION_RESTORE_RETRY_MAX_MS = 30_000;
+export const SECURE_STORE_READ_RETRY_WHILE_ACTIVE_MS = 500;
+export const SECURE_STORE_READ_MAX_FAILURES_WHILE_ACTIVE = 5;
+export const PROFILE_REFRESH_AFTER_FORBIDDEN_MIN_INTERVAL_MS = 30_000;
+export const APP_SESSION_PATH = "/api/me/app-session";
 export const EMAIL_IN_USE_ERROR = "email-in-use";
 export const VERIFY_EMAIL_ERROR = "verify-email";
 export const SIGN_UP_FAILED_ERROR = "sign-up-failed";

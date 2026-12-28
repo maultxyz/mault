@@ -80,8 +80,7 @@
     "legalAgreement": "En vous connectant ou en créant un compte, vous acceptez les conditions d'utilisation et la politique de confidentialité. Les contenus répréhensibles et les utilisateurs abusifs ne sont pas tolérés.",
     "signedOut": {
       "title": "Vous avez été déconnecté",
-      "session-expired": "Votre session a pris fin. Reconnectez-vous pour continuer.",
-      "access-revoked": "Votre accès a changé, vous avez donc été déconnecté. Reconnectez-vous pour continuer."
+      "session-expired": "Votre session a pris fin. Reconnectez-vous pour continuer."
     },
     "orContinueWith": "Ou continuer avec",
     "continueWithProvider": "Continuer avec {{provider}}",

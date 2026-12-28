@@ -80,8 +80,7 @@
     "legalAgreement": "By signing in or creating an account, you agree to the Terms of use and the Privacy policy. Objectionable content and abusive users aren't tolerated.",
     "signedOut": {
       "title": "You were signed out",
-      "session-expired": "Your session ended. Sign in again to continue.",
-      "access-revoked": "Your access changed, so you were signed out. Sign in again to continue."
+      "session-expired": "Your session ended. Sign in again to continue."
     },
     "orContinueWith": "Or continue with",
     "continueWithProvider": "Continue with {{provider}}",

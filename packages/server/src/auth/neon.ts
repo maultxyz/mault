@@ -2,7 +2,13 @@ import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
 import { db } from "../db";
-import { NEON_JWT_CLOCK_TOLERANCE_SECONDS, NEON_MANAGEMENT_API_URL } from "../lib/constants/auth";
+import { neonSessionTokenOf } from "../lib/app-session-token";
+import {
+  APP_SESSION_LIFETIME_YEARS,
+  APP_SESSION_RENEW_WHEN_YEARS_LEFT,
+  NEON_JWT_CLOCK_TOLERANCE_SECONDS,
+  NEON_MANAGEMENT_API_URL,
+} from "../lib/constants/auth";
 import type { AccountDeletionMembership, AuthProvider } from "../lib/interfaces/auth";
 
 let jwks: ReturnType<typeof jose.createRemoteJWKSet> | undefined;
@@ -26,6 +32,18 @@ export const neonAuthProvider: AuthProvider = {
     } catch {
       return null;
     }
+  },
+
+  async keepAppSessionSignedIn(userId, sessionToken) {
+    await db.execute(sql`
+      UPDATE neon_auth.session
+      SET "expiresAt" = now() + make_interval(years => ${APP_SESSION_LIFETIME_YEARS}::int)
+      WHERE token = ${neonSessionTokenOf(sessionToken)}
+        AND "userId" = ${userId}
+        AND "impersonatedBy" IS NULL
+        AND "expiresAt" > now()
+        AND "expiresAt" < now() + make_interval(years => ${APP_SESSION_RENEW_WHEN_YEARS_LEFT}::int)
+    `);
   },
 
   async getUserRole(userId) {

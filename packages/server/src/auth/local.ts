@@ -5,6 +5,7 @@ import { db } from "../db";
 import { platformUserRoles } from "../db/schema";
 import { verifyLocalTokenThroughCache } from "./local-token-cache";
 import { getOwnAuth } from "./own-auth-instance";
+import { APP_SESSION_LIFETIME_YEARS, APP_SESSION_RENEW_WHEN_YEARS_LEFT } from "../lib/constants/auth";
 import type { AuthProvider } from "../lib/interfaces/auth";
 
 async function verifyLocalToken(token: string): Promise<{ sub: string } | null> {
@@ -23,6 +24,17 @@ async function verifyLocalToken(token: string): Promise<{ sub: string } | null> 
 export const localAuthProvider: AuthProvider = {
   verifyToken(token) {
     return verifyLocalTokenThroughCache(token, verifyLocalToken);
+  },
+
+  async keepAppSessionSignedIn(userId, sessionToken) {
+    const current = await getOwnAuth().getCurrentSession(sessionToken);
+    if (current?.user.id !== userId) return;
+    await db.execute(sql`
+      UPDATE own_auth_sessions
+      SET expires_at = now() + make_interval(years => ${APP_SESSION_LIFETIME_YEARS}::int)
+      WHERE id = ${current.session.id}
+        AND expires_at < now() + make_interval(years => ${APP_SESSION_RENEW_WHEN_YEARS_LEFT}::int)
+    `);
   },
 
   async getUserRole(userId) {

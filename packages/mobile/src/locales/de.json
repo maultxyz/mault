@@ -80,8 +80,7 @@
     "legalAgreement": "Mit der Anmeldung oder dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu. Anstößige Inhalte und missbräuchliche Nutzer werden nicht toleriert.",
     "signedOut": {
       "title": "Du wurdest abgemeldet",
-      "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",
-      "access-revoked": "Dein Zugriff hat sich geändert, deshalb wurdest du abgemeldet. Melde dich erneut an, um fortzufahren."
+      "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren."
     },
     "orContinueWith": "Oder weiter mit",
     "continueWithProvider": "Weiter mit {{provider}}",
