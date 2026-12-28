@@ -78,8 +78,8 @@ function ReviewQueueRow({
         >
           {entry.card.name}
         </span>
-        <span className="truncate text-xs uppercase text-foreground/70 tabular-nums">
-          {entry.card.set} #{entry.card.collectorNumber}
+        <span className="truncate text-xs text-foreground/70 tabular-nums">
+          {entry.card.set.toUpperCase()} #{entry.card.collectorNumber}
         </span>
       </div>
     </button>
@@ -106,7 +106,7 @@ export function ReviewQueueList({
   const notShownCount = Math.max(0, totalCards - cards.length);
 
   return (
-    <div className="flex size-full flex-col bg-sidebar">
+    <div className="flex size-full flex-col bg-muted/50">
       <div className="flex shrink-0 items-start gap-2 border-b p-2">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-heading text-sm font-semibold">

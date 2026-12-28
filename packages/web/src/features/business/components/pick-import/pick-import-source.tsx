@@ -28,7 +28,7 @@ export function PickImportSource({
       <button
         type="button"
         className={cn(
-          "flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border px-4 text-center text-sm text-foreground/70 transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none",
+          "flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-input px-4 text-center text-sm text-foreground/70 transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground motion-reduce:transition-none",
           isDraggingOver && "border-primary/50 bg-primary/5 text-foreground",
         )}
         onClick={() => fileInputRef.current?.click()}

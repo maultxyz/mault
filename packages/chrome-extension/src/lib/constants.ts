@@ -15,7 +15,7 @@ export const PREVIEW_ROW_LIMIT = 25;
 export const ALL_COLLECTIONS_OPTION = "";
 export const CSV_MIME_TYPE = "text/csv";
 export const BANNER_HOST_ID = "mault-tcgplayer-banner";
-export const AUTOFILL_HIGHLIGHT_OUTLINE = "3px solid #4f46e5";
+export const AUTOFILL_HIGHLIGHT_OUTLINE = "3px solid #6366f1";
 
 export const STORAGE_KEYS = {
   connection: "connection",

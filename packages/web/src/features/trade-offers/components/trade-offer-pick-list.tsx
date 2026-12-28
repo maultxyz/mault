@@ -1,6 +1,7 @@
 import { MissingPrice } from "@/components/missing-price";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { tradeOfferPlacementLines } from "@/features/trade-offers/lib/placement-lines";
@@ -36,11 +37,13 @@ function TradeOfferPickListRow({ item, priceSource, onPicked }: TradeOfferPickLi
         }}
       />
       <label htmlFor={checkboxId} className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
-        <CardImage
-          src={card.imageUrl ?? undefined}
-          alt=""
-          className={cn("aspect-[2.5/3.5] w-9 shrink-0 rounded-sm max-md:w-11", item.isPicked && "opacity-60")}
-        />
+        <CardImagePreview image={{ small: card.imageUrl }} name={card.name}>
+          <CardImage
+            src={card.imageUrl ?? undefined}
+            alt=""
+            className={cn("aspect-[2.5/3.5] w-9 shrink-0 rounded-sm max-md:w-11", item.isPicked && "opacity-60")}
+          />
+        </CardImagePreview>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={cn("truncate text-control font-medium", item.isPicked && "line-through")}>
             {card.name}

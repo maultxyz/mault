@@ -30,8 +30,9 @@ import {
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { useOnOpen } from "@/hooks/use-on-open";
 import { useTranslation } from "react-i18next";
 
 function roundToCents(value: number): number {
@@ -63,10 +64,17 @@ export function BuyFinishDialog({
     mode: "onChange",
   });
 
+  const shownInitialTotal = useRef(initialTotal);
+  useOnOpen(open, () => {
+    shownInitialTotal.current = initialTotal;
+    form.reset({ payoutMethod: "cash", totalPaid: initialTotal, printReceipt: false });
+  });
   useEffect(() => {
-    if (open) {
-      form.reset({ payoutMethod: "cash", totalPaid: initialTotal, printReceipt: false });
+    if (!open || Object.is(shownInitialTotal.current, initialTotal)) return;
+    if (Object.is(form.getValues("totalPaid"), shownInitialTotal.current)) {
+      form.setValue("totalPaid", initialTotal, { shouldValidate: true });
     }
+    shownInitialTotal.current = initialTotal;
   }, [open, initialTotal, form]);
 
   const [payoutMethod, totalPaid] = useWatch({

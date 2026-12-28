@@ -109,6 +109,7 @@ export const fabAdapter: CardSearchAdapter = {
   foilPrintingVariants: fabFoilPrintingVariants,
   tcgplayer: {
     categoryId: FAB_TCGPLAYER_CATEGORY_ID,
+    productIdSql: sql`(SELECT nullif(own_printing->>'tcgplayerProductId', '') FROM jsonb_array_elements(data->'cardPrintings') AS own_printing WHERE own_printing->>'uniqueId' = card_id LIMIT 1)`,
     productIdFromRaw: (card) =>
       (card.raw as { printing?: FabPrinting }).printing?.tcgplayer_product_id,
     subTypes: (card) => {

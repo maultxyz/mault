@@ -32,7 +32,7 @@
   },
   "signInMethods": {
     "heading": "Anmeldemethoden",
-    "description": "Möglichkeiten, dich bei diesem Konto anzumelden. Um einen Anbieter hinzuzufügen, melde dich damit mit der E-Mail-Adresse dieses Kontos an.",
+    "description": "Um einen Anbieter hinzuzufügen, melde dich damit mit der E-Mail-Adresse dieses Kontos an.",
     "password": "E-Mail und Passwort",
     "linkedOn": "Verknüpft am {{date}}",
     "onlyMethod": "Deine einzige Anmeldemethode",
@@ -40,7 +40,7 @@
     "unlinkProvider": "{{provider}} trennen",
     "unlinkHint": "Trennt diese Anmeldemethode",
     "unlinkConfirmTitle": "{{provider}} trennen?",
-    "unlinkConfirmDescription": "Du kannst dich dann nicht mehr mit {{provider}} anmelden. Meldest du dich wieder damit mit der E-Mail-Adresse dieses Kontos an, wird es erneut hinzugefügt.",
+    "unlinkConfirmDescription": "Du kannst dich nicht mehr mit {{provider}} anmelden, bis du es wieder hinzufügst.",
     "unlinked": "{{provider}} getrennt",
     "unlinkFailed": "{{provider}} konnte nicht getrennt werden",
     "loadFailed": "Anmeldemethoden konnten nicht geladen werden",
@@ -56,7 +56,7 @@
     "revokeAllConfirmDescription": "Du wirst auf jedem anderen Gerät abgemeldet. Dieses Gerät bleibt angemeldet.",
     "revokeConfirmTitle": "Diese Sitzung widerrufen?",
     "revokeConfirmDescription": "Das Gerät wird sofort abgemeldet.",
-    "revokeCurrentConfirmDescription": "Dies ist deine aktuelle Sitzung - du wirst sofort abgemeldet und zur Anmeldeseite zurückgeleitet.",
+    "revokeCurrentConfirmDescription": "Dies ist deine aktuelle Sitzung. Du wirst sofort abgemeldet.",
     "revoked": "Sitzung widerrufen",
     "revokeFailed": "Sitzung konnte nicht widerrufen werden",
     "allRevoked": "Andere Sitzungen widerrufen",
@@ -70,7 +70,7 @@
   },
   "discord": {
     "heading": "Discord-Konto",
-    "description": "Verknüpfe dein Discord-Konto, damit der Mault-Bot weiß, wer du bist, und dir deine Rolle auf dem Mault-Discord-Server gibt.",
+    "description": "Verknüpfe Discord, um deine Rolle auf dem Mault-Discord-Server zu erhalten.",
     "linked": "Mit einem Discord-Konto verknüpft",
     "linkedAs": "Verknüpft als @{{username}}",
     "unlink": "Trennen",
@@ -118,7 +118,7 @@
   },
   "seasonalDecor": {
     "heading": "Saisonale Dekorationen",
-    "description": "Pixel-Art-Girlanden oben in der App und eine Feiertags-Enthüllung bei wertvollen Karten, etwa ein Geschenk zu Weihnachten, ein aufbrechendes Ei zu Ostern und ein Kürbis zu Halloween. Automatisch richtet sich nach dem Datum. Wird auf diesem Gerät gespeichert.",
+    "description": "Festliche Girlanden und Enthüllungen bei wertvollen Karten. Wird auf diesem Gerät gespeichert.",
     "label": "Saisonale Dekorationen",
     "options": {
       "auto": "Automatisch (nach Datum)",
@@ -127,9 +127,9 @@
   },
   "deleteAccount": {
     "heading": "Konto löschen",
-    "description": "Lösche dein Konto, deine Anmeldemethoden und deine persönlichen Einstellungen dauerhaft. Das kann nicht rückgängig gemacht werden.",
+    "description": "Lösche Konto, Anmeldemethoden und persönliche Einstellungen dauerhaft. Das kann nicht rückgängig gemacht werden.",
     "button": "Konto löschen",
-    "dialogDescription": "Dein Konto wird endgültig gelöscht. Organisationen, die nur dir gehören, werden mit allen Daten gelöscht.",
+    "dialogDescription": "Dein Konto und Organisationen, die nur dir gehören, werden mit allen Daten endgültig gelöscht.",
     "organizationsHeading": "Deine Organisationen",
     "organizationDeleted": "Wird mit allen Daten gelöscht",
     "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",

@@ -1,0 +1,1 @@
+ALTER TABLE "org_profiles" ADD COLUMN "contact" jsonb DEFAULT '{"email":"","phone":"","address":""}'::jsonb NOT NULL;

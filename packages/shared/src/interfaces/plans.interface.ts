@@ -109,6 +109,7 @@ export interface BillingStatus {
   longShareLinks?: boolean;
   fullResolutionScanPhotos?: boolean;
   customCsvExports?: boolean;
+  scanPhotoZips?: boolean;
   shareLinkLengths?: BillingShareLinkLengths;
   shortLinkDomains?: BillingShortLinkDomains;
   featureFlags?: ResolvedFeatureFlags;

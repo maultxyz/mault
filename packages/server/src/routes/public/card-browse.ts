@@ -14,21 +14,30 @@ import { PUBLIC_CARD_NOT_FOUND_MESSAGE } from "../../lib/constants/public-cards"
 import type { PublicCardBrowseRouteOptions } from "../../lib/interfaces/public-cards";
 import { loadOrgPricing } from "../../lib/price-source";
 import {
+  loadNarrowedPublicCardFacets,
   loadPublicCardDetail,
   loadPublicCardFacets,
   loadPublicCardGames,
   loadPublicCardPage,
   loadPublicCardScanImage,
+  narrowsPublicCardFacets,
   parsePublicCardsRequest,
   publicCardFacetsCache,
   publicCardFacetsCacheKey,
   publicCardReadsKey,
 } from "../../lib/public-card-browse";
+import { loadStoredShopLogos, resolveShopLogos } from "../../lib/shop-logos";
 import { loadShopPhotoRow, resolveShopPhotoUrl } from "../../lib/shop-photo";
 import type { AppEnv } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
 import { watermarksScanImageDownloads } from "../../lib/scan-image-watermark";
+
+const showsShopLogos = (orgId: string) =>
+  isFeatureEnabled("shopLogos", { orgId, isStaff: false });
+const helpsFindCards = (orgId: string) =>
+  isFeatureEnabled("publicCardFinding", { orgId, isStaff: false });
 
 export function createPublicCardBrowseRoute({
   resolveScope,
@@ -56,12 +65,13 @@ export function createPublicCardBrowseRoute({
     .get("/", async (c) => {
       const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
-      const extras = infoExtras ? await infoExtras(c) : {};
+      const extras = infoExtras ? await infoExtras(c, scope.orgId) : {};
       const data = await cached(publicCardReadsKey(scope, "info", {}), () =>
         db.transaction(async (tx) => {
           const pricing = await loadOrgPricing(tx, scope.orgId);
           const { cardCount, games } = await loadPublicCardGames(tx, scope);
-          const shopPhotoUrl = (await orgHasFeature(tx, scope.orgId, "businessTools"))
+          const hasBusinessTools = await orgHasFeature(tx, scope.orgId, "businessTools");
+          const shopPhotoUrl = hasBusinessTools
             ? await resolveShopPhotoUrl(await loadShopPhotoRow(tx, scope.orgId))
             : null;
           const [settings] = await tx
@@ -77,21 +87,36 @@ export function createPublicCardBrowseRoute({
             conditionMultipliers: pricing.conditionMultipliers,
             games,
             shopPhotoUrl,
+            ...(hasBusinessTools && showsShopLogos(scope.orgId)
+              ? { shopLogos: await resolveShopLogos(await loadStoredShopLogos(tx, scope.orgId)) }
+              : {}),
             primaryColor: settings?.primaryColor ?? null,
           };
           return info;
         }),
       );
-      return c.json({ success: true, data: { ...extras, ...(data as object) } });
+      return c.json({
+        success: true,
+        data: {
+          ...extras,
+          ...(data as object),
+          ...(helpsFindCards(scope.orgId) ? { helpsFindCards: true } : {}),
+        },
+      });
     })
     .get("/facets", async (c) => {
       const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const gameKey = c.req.query("game") || null;
+      const request = parsePublicCardsRequest(c.req.query(), scope.showsPrices);
+      const narrowsFacets = helpsFindCards(scope.orgId) && narrowsPublicCardFacets(request);
       const load = () =>
-        db.transaction(async (tx) =>
-          loadPublicCardFacets(tx, scope, gameKey, await loadOrgPricing(tx, scope.orgId)),
-        );
+        db.transaction(async (tx) => {
+          const pricing = await loadOrgPricing(tx, scope.orgId);
+          return narrowsFacets
+            ? loadNarrowedPublicCardFacets(tx, scope, request, pricing)
+            : loadPublicCardFacets(tx, scope, gameKey, pricing);
+        });
       const facetsKey = publicCardFacetsCacheKey(scope, c.req.query());
       if (!facetsKey) {
         return c.json({ success: true, data: await cached(publicCardReadsKey(scope, "facets", c.req.query()), load) });

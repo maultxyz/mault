@@ -1,3 +1,5 @@
+import type { SourceCard } from "@magic-vault/shared";
+
 export interface MoveByRulesTargets {
   collectionIdByGuid: Map<string, number>;
   locationIdByGuid: Map<string, number>;
@@ -9,4 +11,9 @@ export interface CardToMoveByRules {
   collectionId: number;
   collectionGuid: string;
   locationId: number | null;
+}
+
+export interface CardForRules {
+  row: CardToMoveByRules;
+  ruleCard: SourceCard;
 }

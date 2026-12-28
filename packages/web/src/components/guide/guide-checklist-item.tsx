@@ -26,7 +26,7 @@ export function GuideChecklistItem({
         id={id}
         checked={checked}
         onCheckedChange={onToggle}
-        className="mt-0.5"
+        className="mt-0.75"
       />
       <div className="min-w-0 flex-1">
         <label
@@ -36,7 +36,7 @@ export function GuideChecklistItem({
           {number && (
             <span
               className={cn(
-                "min-w-7 shrink-0 font-heading text-sm font-semibold text-primary tabular-nums",
+                "min-w-9 shrink-0 font-heading text-sm font-semibold text-primary tabular-nums",
                 checked && "text-foreground/70",
               )}
             >
@@ -60,7 +60,7 @@ export function GuideChecklistItem({
           </span>
         </label>
         {description && !checked && (
-          <div className="mt-0.5 max-w-2xl text-sm/relaxed">
+          <div className="mt-1 max-w-2xl text-sm/relaxed text-pretty">
             {description}
           </div>
         )}

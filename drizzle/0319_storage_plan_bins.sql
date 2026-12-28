@@ -1,0 +1,1 @@
+ALTER TABLE "bin_sets" ADD COLUMN "fill_storage_location_bins" jsonb DEFAULT '{}'::jsonb NOT NULL;

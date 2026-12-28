@@ -12,6 +12,8 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { TextField } from "@/components/ui/text-field";
+import { useEmployeeTitles } from "@/features/business/api/use-employee-titles";
+import { ShopLogosSettings } from "@/features/business/components/shop-logos-settings";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
@@ -56,6 +58,7 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
   const orgId = org?.id ?? null;
   const role = (org?.role ?? "member") as OrgRole;
   const canManage = role === "owner" || role === "admin";
+  const { titleNameOf } = useEmployeeTitles();
   const showsActivityLog = useMobileAccountToolsEnabled() && showsMembers && canManage && AUTH_PROVIDER === "local";
   const details = useQuery(organizationQueryOptions(orgId, org?.name ?? ""));
   const { data: billing } = useQuery(billingQueryOptions(orgId));
@@ -180,6 +183,7 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
       {part === "all" ? <OrgProfileDomainsSection /> : null}
 
       {part === "all" ? <ShopPhotoSettings /> : null}
+      {part === "all" ? <ShopLogosSettings /> : null}
 
       {showsMembers ? (
         <SettingsSection title={t("settings.org.membersHeading")}>
@@ -197,7 +201,9 @@ export function OrganizationSettings({ part }: OrganizationSettingsProps) {
                     key={member.id}
                     icon="account"
                     title={member.name || member.email}
-                    subtitle={isSelf ? `${member.email} · ${t("settings.org.you")}` : member.email}
+                    subtitle={[member.email, isSelf ? t("settings.org.you") : null, titleNameOf(member.userId)]
+                      .filter(Boolean)
+                      .join(" · ")}
                     value={t(`settings.org.roles.${member.role}`)}
                     onPress={editable ? () => setRoleSheet(member) : undefined}
                     onLongPress={editable ? () => setRoleSheet(member) : undefined}

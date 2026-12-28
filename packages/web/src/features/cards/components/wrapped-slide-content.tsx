@@ -156,7 +156,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconSparkles className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.intro.eyebrow")}
           </p>
           <h2 className="text-4xl font-heading font-bold text-balance">
@@ -211,7 +211,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconTrophy className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.set.eyebrow")}
           </p>
           <h2 className="text-4xl font-heading font-bold text-balance">
@@ -229,7 +229,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconStars className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.rarity.eyebrow")}
           </p>
           <div className="flex w-full max-w-xs flex-col gap-2.5 pt-2">
@@ -256,7 +256,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconPalette className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.color.eyebrow")}
           </p>
           <div className="flex items-center gap-3">
@@ -281,7 +281,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconCrown className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.mvp.eyebrow")}
           </p>
           <h2 className="text-3xl font-heading font-bold text-balance px-4">
@@ -300,7 +300,7 @@ export function WrappedSlideContent({
           <SlideIcon>
             <IconCoin className={iconClass} />
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.value.eyebrow")}
           </p>
           <p className="text-6xl font-heading font-bold tabular-nums">
@@ -324,7 +324,7 @@ export function WrappedSlideContent({
               <IconClock className={iconClass} />
             )}
           </SlideIcon>
-          <p className="text-sm font-medium uppercase tracking-widest text-white/70">
+          <p className="text-sm font-medium text-white/70">
             {t("sessionWrapped.speed.eyebrow")}
           </p>
           {slide.cardsPerHour != null && (

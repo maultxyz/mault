@@ -58,7 +58,7 @@
     "count": "{{count}} cards this run",
     "pause": "Pause",
     "resume": "Resume",
-    "stop": "Stop",
+    "stop": "End scan",
     "openScanner": "Open scanner",
     "requestFailed": "Couldn't reach the Pi. Check its connection and try again."
   },
@@ -77,32 +77,32 @@
     "recentSorterUnplugged": "Make sure the sorter is plugged in and turned on, then try again.",
     "connectionLost": {
       "title": "Connection lost",
-      "description": "The sorter disconnected unexpectedly. If you're connected over USB, make sure no other application (like the Arduino IDE's Serial Monitor) is using the port, then reconnect."
+      "description": "The sorter disconnected. On USB, close any other app using the port, then reconnect."
     },
     "testingDevice": "Testing device…",
     "deviceReady": "Device ready",
     "sensorBlocked": {
       "title": "Card on a sensor",
-      "description": "Module {{module}}'s sensor sees a card, so the self-test didn't run. Drop the card or clear it by hand, then mark it cleared to rerun the test.",
+      "description": "Module {{module}} has a card, so the self-test didn't run. Clear it, then mark it cleared.",
       "dropped": "Cards dropped. Mark it cleared to rerun the self-test.",
       "stillBlocked": "Module {{module}} still sees a card. Clear it, then mark it cleared.",
       "noResponse": "The sorter didn't respond. Reconnect it and try again."
     },
     "emergencyStopped": {
       "title": "Sorter is emergency-stopped",
-      "description": "The sorter is still locked by an emergency stop, so the self-test didn't run. Remove any card left in it, then reset the sorter.",
+      "description": "The self-test didn't run. Remove any card left in the sorter, then reset it.",
       "reset": "Reset sorter",
       "resetFailedTitle": "Couldn't reset the sorter",
       "resetFailedDescription": "The sorter didn't confirm the reset. Check that it's powered on, then try again."
     },
     "deviceTestFailed": {
       "title": "Device test failed",
-      "description": "Connected but got no response. Check the power supply and firmware on the Connection page, then reconnect.",
+      "description": "No response from the sorter. Check its power and firmware on the Connection page, then reconnect.",
       "openSetup": "Check firmware"
     },
     "servoDriverMissing": {
       "title": "Servo driver not detected",
-      "description": "The sorter is connected, but its PCA9685 servo driver board isn't answering. Check the SDA/SCL and VCC/GND wires between the controller and the driver board, then reconnect."
+      "description": "The PCA9685 board isn't answering. Check its SDA/SCL and VCC/GND wires, then reconnect."
     },
     "dropCard": "Drop Card",
     "copyCommunication": "Copy Communication",
@@ -122,7 +122,7 @@
       "browserButton": "Update now",
       "manualButton": "Get update",
       "dialogTitle": "Update firmware",
-      "dialogDescription": "Flashes the latest firmware to your connected ESP32 over this browser tab. Don't disconnect the device or close this tab while it's in progress.",
+      "dialogDescription": "Installs the latest firmware on your ESP32. Don't disconnect it or close this tab meanwhile.",
       "startButton": "Start update",
       "flashing": "Flashing, do not disconnect the device…",
       "success": "Firmware flashed. Unplug the ESP32's USB cable, then plug it back in to start the new firmware.",
@@ -138,7 +138,7 @@
     },
     "unidentifiedBoard": {
       "title": "Older firmware detected",
-      "description": "This sorter's firmware doesn't report a serial number, so it will use whatever calibration is set for the current device ({{name}}). Update the firmware so each sorter keeps its own calibration.",
+      "description": "This sorter uses the calibration of {{name}}. Update the firmware so each sorter keeps its own.",
       "descriptionNoDevice": "This sorter's firmware doesn't report a serial number, so it will use whatever calibration is set for the current device. Update the firmware so each sorter keeps its own calibration."
     },
     "flash": {
@@ -152,7 +152,7 @@
       },
       "newBoard": {
         "dialogTitle": "Flash a new board",
-        "dialogDescription": "Installs the sorter firmware on an ESP32-S3 straight from this browser. It works on blank boards and boards running other firmware.",
+        "dialogDescription": "Installs the sorter firmware on any ESP32-S3, blank or not, from this browser.",
         "hintPort": "Plug the board in using its left USB-C port (labeled USB, not UART or COM), then pick it in the browser's port prompt.",
         "hintBootMode": "If flashing can't start, hold BOOT, tap RESET, release BOOT, and try again.",
         "startButton": "Choose board and flash",
@@ -169,12 +169,12 @@
     },
     "pushBlocked": {
       "title": "Pusher blocked",
-      "description": "A card is on module {{module}}'s platform. Lower its side paddle before moving the pusher."
+      "description": "Module {{module}} holds a card. Lower its side paddle before moving the pusher."
     },
     "deviceReadyNoTest": "Device ready (self-test skipped)",
     "unexpectedReset": {
       "title": "Sorter restarted",
-      "description": "The sorter restarted on its own: {{reason}} A card that was moving wasn't routed, so check the modules before resuming. The self-test is skipped so cards still inside aren't swept around."
+      "description": "The sorter restarted: {{reason}} A moving card wasn't routed, so check the modules before resuming."
     },
     "abnormalBoot": {
       "title": "Sorter restarted before connecting",
@@ -182,7 +182,7 @@
     },
     "heartbeatLost": {
       "title": "Sorter stopped responding",
-      "description": "It didn't answer two status checks in a row, so it was disconnected. Check its power and cable, then reconnect."
+      "description": "It was disconnected. Check its power and cable, then reconnect."
     },
     "resetReasons": {
       "power_on": "power was cut or it was plugged in.",
@@ -240,11 +240,11 @@
     },
     "sorterNotReady": {
       "title": "Sorter isn't ready",
-      "description": "The card wasn't saved. Wait for the sorter to finish its self-test, then resume to scan it again."
+      "description": "The card wasn't saved. Wait for the self-test to finish, then resume to rescan it."
     },
     "cardMissingBeforeRoute": {
       "title": "Card missing before sorting",
-      "description": "Module 1 no longer detects the scanned card, so nothing was sent to bin {{binNumber}}. Check module 1, then resume."
+      "description": "The card left module 1, so nothing went to bin {{binNumber}}. Check module 1, then resume."
     },
     "sorterError": {
       "title": "Sorter error"
@@ -255,11 +255,11 @@
     },
     "saveFailed": {
       "title": "Card not saved",
-      "description": "{{name}} was sorted but the server refused to save it. Scanning is paused. Take the card back out and rescan it."
+      "description": "{{name}} was sorted but not saved. Scanning is paused. Take it out and rescan it."
     },
     "saveFailedUnmatched": {
       "title": "Unmatched card not saved",
-      "description": "A card went to the catch-all but the server refused to save it. Scanning is paused. Take the card back out and rescan it."
+      "description": "A card in the catch-all wasn't saved. Scanning is paused. Take it out and rescan it."
     },
     "pickListComplete": {
       "title": "Pick list complete",
@@ -324,11 +324,11 @@
     "lastSearchImageAlt": "Last search image",
     "pausedAfterUnmatchedScans": {
       "title": "Two cards in a row didn't match",
-      "description": "Scanning is paused. Check that cards sit straight under the camera, the lighting and the collection's game, then press Resume."
+      "description": "Scanning is paused. Check card position, lighting and the collection's game, then press Resume."
     },
     "pausedTabHidden": {
       "title": "Scanning paused",
-      "description": "The scanner tab was hidden, so scanning and auto-feed were paused. The camera preview freezes while the tab isn't visible. Press Resume to continue.",
+      "description": "Scanning stops while the scanner tab is hidden. Press Resume to continue.",
       "desktopAppHint": "The MAULT desktop app keeps scanning while its window is in the background.",
       "desktopAppLink": "Get the desktop app"
     },
@@ -396,7 +396,7 @@
     "setCount_other": "{{count}} sets",
     "setSearchPlaceholder": "Search sets",
     "noSets": "No sets found",
-    "setHint": "Scanned cards use their printing from one of these sets when one exists. Pick as many as you need.",
+    "setHint": "Scanned cards use their printing from these sets when one exists.",
     "start": "Start scanning",
     "sessionSummary_one": "{{count}} card scanned · {{time}}",
     "sessionSummary_other": "{{count}} cards scanned · {{time}}",
@@ -466,7 +466,7 @@
     "cameraSettings": "Camera settings"
   },
   "phoneCamera": {
-    "scanDescription": "Scan this QR code on your phone, or open the link, so it can be used as this scanner's camera.",
+    "scanDescription": "Scan this QR code or open the link to use your phone as this scanner's camera.",
     "connectedDescription": "Your phone is ready. It'll take a photo whenever this scanner needs one.",
     "qrAlt": "QR code to pair a phone camera",
     "statusWaiting": "Waiting for phone…",
@@ -481,7 +481,7 @@
     "cameraFallbackLabel": "Camera {{number}}",
     "disconnected": "Disconnected from the sorter.",
     "sessionEndedTitle": "Session ended",
-    "sessionEndedDescription": "The scanner disconnected this camera. You can turn off the camera or scan a new QR code to reconnect."
+    "sessionEndedDescription": "The scanner disconnected this camera. Scan a new QR code to reconnect."
   },
   "scanMark": {
     "label": "Last scanned card",
@@ -557,12 +557,12 @@
       "card_back": "Face down"
     },
     "reasonHints": {
-      "too_far": "The closest card was beyond the match distance limit. If the right card is listed below, the limit may be too strict. If not, the card may not be synced or the photo may be poor.",
+      "too_far": "No close enough card. If the right one is below, the limit may be too strict.",
       "ambiguous": "Two different cards were almost equally close, so neither was picked.",
-      "empty_index": "No cards are synced for this game and language yet. Run a sync from the admin panel.",
-      "no_consensus": "Scan attempts disagreed on the card, so none reached the required number of matching results. Check lighting, focus and card movement.",
+      "empty_index": "No cards are synced for this game and language. Run a sync from the admin panel.",
+      "no_consensus": "Scan attempts found different cards. Check lighting, focus and card movement.",
       "lookup_failed": "A card was matched, but its details could not be loaded.",
-      "card_back": "The scan looked like this game's card back, so the search stopped early. Flip the card and scan it again."
+      "card_back": "The scan looked like a card back. Flip the card and scan it again."
     },
     "candidates": "Nearest cards (match limit {{threshold}})",
     "runnerUp": "Too close to {{name}} at {{distance}}",
@@ -588,12 +588,12 @@
     "removeAll": "Remove all",
     "removeAllTitle_one": "Remove {{count}} unmatched card?",
     "removeAllTitle_other": "Remove all {{count}} unmatched cards?",
-    "removeAllDescription": "Use this for misscans. The photos are deleted and the cards leave the review queue. Nothing is added to the collection.",
+    "removeAllDescription": "For misscans. Deletes the photos and adds nothing to the collection.",
     "removedAll_one": "Removed {{count}} unmatched card.",
     "removedAll_other": "Removed {{count}} unmatched cards.",
     "removeAllFailed": "Couldn't remove the unmatched cards. Try again.",
     "gridTitle": "Unmatched cards",
-    "gridDescription": "Every unmatched scan, newest first. Open one to see why it didn't match and fix it.",
+    "gridDescription": "Open a scan to see why it didn't match and fix it.",
     "gridNearest": "Nearest: {{name}}",
     "showingRecent": "Latest {{count}}",
     "viewAll_one": "View unmatched card",
@@ -602,7 +602,7 @@
     "previous": "Previous card",
     "next": "Next card",
     "skip": "Skip",
-    "reviewIdentifyHint": "Search for the card in this photo and pick it to add it to the collection.",
+    "reviewIdentifyHint": "Search for this card and pick it to add it to the collection.",
     "reviewReadOnlyHint": "You can look through these cards, but not identify them.",
     "reviewDone": "All caught up",
     "reviewDoneDescription": "There are no more unmatched cards to review.",
@@ -621,7 +621,7 @@
       "progress_other": "Checked {{checked}} of {{total}}, {{count}} matches",
       "confirmTitle_one": "Retry {{count}} unmatched card with higher accuracy?",
       "confirmTitle_other": "Retry {{count}} unmatched cards with higher accuracy?",
-      "confirmDescription": "Mault reads the printed name, set and number on each saved scan and checks the image again. Cards it identifies move into this collection, marked for review. Each match counts toward today's scans, and the rest stay unmatched.",
+      "confirmDescription": "Matches move into this collection, marked for review. Each one counts toward today's scans.",
       "confirm": "Retry cards",
       "matched_one": "Matched {{count}} card out of {{checked}}. It's marked for review.",
       "matched_other": "Matched {{count}} cards out of {{checked}}. They're marked for review.",
@@ -667,8 +667,8 @@
     "emptyAction": "Empty bin {{bin}}",
     "emptyAll": "Empty all",
     "emptyAllTitle": "Empty all bins?",
-    "emptyAllDescription_one": "Mark every bin as emptied. The {{count}} card in the bins stays in the collection, but stops counting toward bin levels.",
-    "emptyAllDescription_other": "Mark every bin as emptied. The {{count}} cards in the bins stay in the collection, but stop counting toward bin levels.",
+    "emptyAllDescription_one": "Marks every bin as emptied. The {{count}} card in the bins stays in the collection.",
+    "emptyAllDescription_other": "Marks every bin as emptied. The {{count}} cards in the bins stay in the collection.",
     "emptyAllConfirm": "Empty all bins",
     "summaryFullest_one": "{{count}} card · fullest Bin {{bin}} at {{percent}}%",
     "summaryFullest_other": "{{count}} cards · fullest Bin {{bin}} at {{percent}}%",
@@ -721,14 +721,14 @@
   },
   "repackCompleteDialog": {
     "title": "All packs complete",
-    "description_one": "Scanning is paused. Take the pack out of bin {{bins}}, then empty it to start the next round. Packs aren't put in a storage location.",
-    "description_other": "Scanning is paused. Take the packs out of bins {{bins}}, then empty them all to start the next round. Packs aren't put in a storage location.",
+    "description_one": "Take the pack out of bin {{bins}} and empty it to start the next round.",
+    "description_other": "Take the packs out of bins {{bins}} and empty them to start the next round.",
     "notNow": "Not now",
     "emptyAll": "Empty all and resume"
   },
   "binLimitDialog": {
     "title": "Bin {{number}} is full",
-    "description": "Bin {{number}} has reached its limit of {{limit}} cards, so scanning is paused. Take the cards out, choose where they're going if you want to record it, then continue.",
+    "description": "Bin {{number}} reached its limit of {{limit}} cards. Take them out, then continue.",
     "notNow": "Not now"
   },
   "feederEmpty": {
@@ -738,8 +738,8 @@
   "feederError": {
     "title": "Feeder error"
   },
-  "feederCommandFailedDescription": "Could not send the feed command. Check the sorter's cable or Wi-Fi connection, then try again.",
-  "feederTimeoutDescription": "The feeder didn't answer in time. Check that the hopper isn't jammed, then try again.",
+  "feederCommandFailedDescription": "Could not feed a card. Check the sorter's cable or Wi-Fi, then try again.",
+  "feederTimeoutDescription": "The feeder didn't answer. Check that the hopper isn't jammed, then try again.",
   "feederUnexpectedResponseDescription": "Unexpected response from feeder.",
   "totalCards": "Total Cards",
   "unique": "Unique",
@@ -757,32 +757,32 @@
   "cameraAccessError": "Could not access camera. Please check your device.",
   "staleDeviceDialog": {
     "title": "Calibration is over 30 days old",
-    "description": "This sorter's calibration hasn't changed in over 30 days. Run the self-test as it is, or check the calibration first. After that, you won't be asked again for 30 days.",
+    "description": "Run the self-test now or check calibration first. You won't be asked again for 30 days.",
     "runTest": "Run test anyway",
     "calibrateFirst": "Calibrate first"
   },
   "cameraFocus": {
     "label": "Focus",
     "auto": "Auto",
-    "autoOnHelp": "Auto keeps refocusing, so a frame can blur while the lens hunts. On a sorter the card always sits at the same distance: turn Auto off and slide until the card text is sharp. Leave Auto on only when you hold cards by hand at changing distances.",
-    "autoOffHelp": "Manual focus stays where you set it, which is best for a sorter because every card sits at the same distance. Slide until the card text is sharp. Turn Auto on if you hold cards by hand."
+    "autoOnHelp": "On a sorter, turn Auto off and slide until the card text is sharp.",
+    "autoOffHelp": "Slide until the card text is sharp. Turn Auto on if you hold cards by hand."
   },
   "cameraZoom": {
     "label": "Zoom",
-    "description": "Zoom in until the card fills most of the scan box. More pixels on the card means a better match; leave a small margin so the edges stay in view."
+    "description": "Zoom in until the card nearly fills the scan box, with its edges still in view."
   },
   "cameraImageControls": {
     "exposure": {
       "label": "Exposure",
       "value": "{{value}} ms",
-      "autoOnHelp": "Auto changes the exposure whenever the light changes, so the same card can look brighter or darker from one scan to the next. Turn Auto off to lock it at the current exposure.",
-      "autoOffHelp": "Exposure is locked at {{value}}. Slide until the card is bright without washing out its light areas. Turn Auto on if the light around the scanner changes."
+      "autoOnHelp": "Auto can make the same card look brighter or darker. Turn it off to lock exposure.",
+      "autoOffHelp": "Locked at {{value}}. Slide until the card is bright without washing out its light areas."
     },
     "whiteBalance": {
       "label": "White balance",
       "value": "{{value}} K",
-      "autoOnHelp": "Auto shifts the colors to suit whatever is in view, so a card's colors can change between scans. Turn Auto off to lock it at the current white balance.",
-      "autoOffHelp": "White balance is locked at {{value}}. Slide until a white card border looks white. Turn Auto on if the light around the scanner changes."
+      "autoOnHelp": "Auto can change a card's colors between scans. Turn it off to lock the white balance.",
+      "autoOffHelp": "Locked at {{value}}. Slide until a white card border looks white."
     }
   },
   "stations": {
@@ -794,7 +794,7 @@
     "overview": {
       "open": "All sorters",
       "title": "All sorters",
-      "description": "Every sorter in this organization with the last card it scanned, plus the live camera of each connected one. Click a connected sorter to open it in the scanner.",
+      "description": "See each sorter's last card and live camera. Click a connected one to open it.",
       "openStation": "Switch to {{name}}",
       "offline": "Not connected",
       "noCamera": "No camera",
@@ -836,13 +836,13 @@
       "renameFailed": "Couldn't rename the sorter",
       "renameDialog": {
         "title": "Rename sorter",
-        "description": "The name shows on the sorter tabs, on this page and in Bluetooth device lists once the sorter is connected with firmware 2.14.0 or later.",
+        "description": "Shows in Mault, and in Bluetooth lists with firmware 2.14.0 or later.",
         "nameLabel": "Name",
         "submit": "Save"
       },
       "deleteConfirm": {
         "title": "Delete {{name}}?",
-        "description": "This removes the sorter and everything saved for it: its calibration, bin routes, bin heights, feeder settings and their change history. Scanned cards and collections are kept. If you plug it in again, it shows up as a new, uncalibrated sorter."
+        "description": "Deletes the sorter with its calibration, settings and change history. Scanned cards and collections are kept."
       },
       "start": "Start",
       "pauseAll": "Pause all",
@@ -869,7 +869,7 @@
     },
     "cpuInferenceLimitReached": {
       "title": "WASM runs one sorter at a time",
-      "description": "Card recognition on the CPU (WASM) keeps up with one sorter. Switch the AI Detection Backend to WebGPU on the Camera calibration page to run more sorters at once."
+      "description": "To run more sorters, switch the AI Detection Backend to WebGPU on the Camera calibration page."
     },
     "hardCapReached": {
       "title": "Up to {{max}} sorters at a time",
@@ -877,7 +877,7 @@
     },
     "limitReached": {
       "title": "Your plan's sorter limit is reached",
-      "description": "Your plan runs a limited number of sorters at a time. Disconnect another sorter, or upgrade your plan in Settings to run more at once."
+      "description": "Disconnect another sorter, or upgrade your plan in Settings to run more at once."
     },
     "attention": {
       "needsAttention": "Needs attention",
@@ -954,11 +954,11 @@
   "watchPage": {
     "liveBadge": "Live",
     "invalidTitle": "This link doesn't work",
-    "invalidDescription": "It may have expired or been revoked. Ask the person who shared it for a new link."
+    "invalidDescription": "It may have expired or been revoked. Ask whoever shared it for a new one."
   },
   "unmatchedRateToast": {
     "title": "Lots of cards aren't matching",
-    "description": "Several of your recent scans didn't match any card. Check your calibration: the scan region, capture delay and match settings for this sorter.",
+    "description": "Check this sorter's scan region, capture delay and match settings.",
     "descriptionWithOcr": "Several of your recent scans didn't match any card. Check your calibration: the scan region, capture delay and match settings for this sorter. Turning on OCR can also help find cards by the text printed on them.",
     "calibration": "Calibration",
     "turnOnOcr": "Turn on OCR",
@@ -966,7 +966,7 @@
   },
   "onnxRuntimeFailure": {
     "title": "In-browser card detection stopped working",
-    "description": "The AI detection engine crashed in this tab. Scans are being matched on the server for now, which is slower and skips corner detection. Reload the page to fix it.",
+    "description": "Scans are matched on the server for now, which is slower. Reload to fix it.",
     "reload": "Reload"
   },
   "mobileMonitor": {
@@ -995,7 +995,7 @@
     "targetLabel": "Belongs in",
     "move": {
       "title": "Move {{name}} to Bin {{to}}",
-      "description": "It's in Bin {{from}} now, but after the correction it belongs in Bin {{to}}. Move it, then confirm so the bin counts stay right.",
+      "description": "Move it from Bin {{from}} to Bin {{to}}, then confirm so bin counts stay right.",
       "descriptionNoBin": "After the correction it belongs in Bin {{to}}. Put it there, then confirm so the bin counts stay right."
     },
     "staysIn": {
@@ -1026,14 +1026,14 @@
     },
     "added": {
       "title": "Put {{name}} in Bin {{to}}",
-      "description": "Based on your sorting rules it belongs in Bin {{to}}. Put it there, then confirm so the bin counts stay right.",
+      "description": "Your rules put it in Bin {{to}}. Place it, then confirm so bin counts stay right.",
       "noBinDescription": "None of your bins take this card, so keep it aside."
     }
   },
   "deployPause": {
     "title": "Update in progress",
-    "description_one": "Mault is being updated, so scanning has been paused to make sure no cards are lost. You can resume now, but scans may fail until the update finishes.",
-    "description_other": "Mault is being updated, so scanning has been paused on {{count}} sorters to make sure no cards are lost. You can resume now, but scans may fail until the update finishes.",
+    "description_one": "Paused so no cards are lost. Scans may fail if you resume now.",
+    "description_other": "Paused on {{count}} sorters so no cards are lost. Scans may fail if you resume now.",
     "stayPaused": "Stay paused",
     "resume_one": "Resume scanning",
     "resume_other": "Resume all {{count}}"
@@ -1069,14 +1069,14 @@
     "saving": {
       "title_one": "Saving {{count}} scan",
       "title_other": "Saving {{count}} scans",
-      "description": "The server couldn't be reached. Scans are kept in this browser and retried automatically, even after a reload."
+      "description": "The server couldn't be reached. Scans are kept in this browser and retried automatically."
     },
     "saved": {
       "title": "All scans saved"
     },
     "rejected": {
       "title": "A queued scan couldn't be saved",
-      "description": "The server refused a scan that was waiting to be saved. Check the collection for the missing card."
+      "description": "The server refused it. Check the collection for the missing card."
     }
   },
   "mobileScan": {
@@ -1150,9 +1150,9 @@
     "allowDuplicates": "Allow duplicates",
     "allowDuplicatesDescription": "Save the same printing more than once",
     "handScan": "Auto-detect cards",
-    "handScanDescription": "Scan without a sorter. Hold a card still in view and it scans on its own.",
+    "handScanDescription": "No sorter needed. Hold a card still in view and it scans on its own.",
     "handScanBins": "Sort into bins",
-    "handScanBinsDescription": "Show which bin each card goes in, using your rule preset. Leave off to just save cards to the collection.",
+    "handScanBinsDescription": "Shows which bin each card goes in, using your rule preset.",
     "camera": "Camera",
     "preset": "Rule preset",
     "choosePreset": "Choose a preset",
@@ -1271,7 +1271,7 @@
   },
   "sorterWifi": {
     "title": "Wi-Fi remote access",
-    "description": "Connect the sorter to your Wi-Fi so you can control it from anywhere, including a phone without Bluetooth.",
+    "description": "Control the sorter from anywhere, even from a phone without Bluetooth.",
     "connectFirst": "Connect your sorter over USB or Bluetooth to set up Wi-Fi.",
     "needsWifiBoard": "Wi-Fi remote access needs an ESP32 or Arduino Uno R4 WiFi board. On an Uno R4 WiFi, update the sorter to the latest firmware.",
     "sharesRadio": "On the Uno R4 WiFi, Wi-Fi and Bluetooth share one radio, so Bluetooth is off while Wi-Fi is set up. The sorter restarts when you set up or turn off Wi-Fi.",
@@ -1291,7 +1291,7 @@
     "saveFailed": "Couldn't save Wi-Fi",
     "saveFailedDescription": "The sorter didn't accept the settings. Check that it's still connected and try again.",
     "dialogTitle": "Connect sorter to Wi-Fi",
-    "dialogDescription": "The sorter remembers this network and reconnects to the server on its own. It supports 2.4 GHz networks only.",
+    "dialogDescription": "The sorter remembers this network and reconnects on its own. 2.4 GHz networks only.",
     "ssid": "Network name",
     "password": "Password",
     "passwordHint": "Leave empty for an open network.",
@@ -1326,7 +1326,7 @@
   },
   "scanRemoval": {
     "title": "Scan to remove",
-    "description": "Scan cards to queue them for removal from {{collection}}. Nothing is removed until you confirm.",
+    "description": "Scan cards to remove from {{collection}}. Nothing is removed until you confirm.",
     "exit": "Stop removing",
     "queuedCount_one": "{{count}} queued",
     "queuedCount_other": "{{count}} queued",
@@ -1427,7 +1427,7 @@
     "page": {
       "back": "Back to scanner",
       "title": "Control cards",
-      "description": "Feed one of these through the sorter to switch settings mid-run. It goes where unmatched cards go and is never saved to a collection. A batch separator goes into the same bin as the last sorted card instead, so you can see where each batch ends.",
+      "description": "Feed one through the sorter to switch settings mid-run. They're never saved to a collection.",
       "print": "Print",
       "printTip": "Print on Letter cardstock at 100% scale (Actual size) with margins set to None. Each page holds 9 cards. Cut along the corner marks and keep the QR code flat and free of glare."
     },
@@ -1478,15 +1478,15 @@
     "archiveFailed": "Couldn't save the scan to {{folder}}",
     "moveFlatbedCard": {
       "title": "Move the card into the sorter",
-      "description": "Take the scanned card off the glass and put it in module 1, then place the next card on the glass."
+      "description": "Move the scanned card to module 1, then place the next card on the glass."
     }
   },
   "feederCardSetup": {
     "title": "Card side and orientation",
-    "description": "Tell the app which side of the sheet has the card face and how the card comes out of the scanner.",
+    "description": "Set which side shows the card face and how the card leaves the scanner.",
     "savesBackPhoto": {
       "label": "Save a photo of the card back",
-      "description": "Scans both sides of every card. Leave this off to scan only the card face, which is faster."
+      "description": "Scans both sides of every card. Scanning only the face is faster."
     },
     "sheetSide": {
       "label": "Scanned side",
@@ -1518,7 +1518,7 @@
     "testScan": "Test scan",
     "testAgain": "Scan again",
     "testScanning": "Scanning...",
-    "testResultHint": "This is how scanned cards will look. The card should be upright and show its face.",
+    "testResultHint": "The scanned card should be upright and show its face.",
     "testPreviewAlt": "Test scan of the card",
     "testFailed": "Couldn't show the test scan.",
     "cancel": "Cancel",
@@ -1560,7 +1560,7 @@
         "widthMm": "Width (mm)",
         "heightMm": "Height (mm)"
       },
-      "fieldsHint": "You can also type the box position and size, measured from the top left corner of the glass.",
+      "fieldsHint": "Or type the box position and size, measured from the glass's top left corner.",
       "save": "Save position",
       "cancel": "Cancel",
       "previewAlt": "Scan of the whole flatbed glass",
@@ -1569,6 +1569,7 @@
     }
   },
   "emergencyStop": {
+    "label": "Emergency stop",
     "stop": "Stop",
     "stopTooltip": "Emergency stop: halt the feeder, paddles and pushers now",
     "stoppedTitle": "Sorter stopped",
@@ -1577,7 +1578,7 @@
     "reset": "Reset sorter",
     "unsupported": {
       "title": "The current card will still be sorted",
-      "description": "This sorter's firmware can't stop mid-card. Scanning stops after this card. Update the firmware to stop instantly."
+      "description": "Scanning stops after this card. Update the sorter's firmware to stop instantly."
     },
     "unconfirmed": {
       "title": "The sorter didn't confirm the stop",
@@ -1651,7 +1652,7 @@
     "game": "Game",
     "chooseGame": "Choose a game",
     "language": "Language",
-    "languageDescription": "Pick the language of the cards you're scanning, or All languages to match any language.",
+    "languageDescription": "Pick the language of your cards, or All languages to match any.",
     "allLanguages": "All languages",
     "allLanguagesBadge": "All languages",
     "summary_one": "{{count}} card",
@@ -1659,7 +1660,7 @@
     "summaryWithValue_one": "{{count}} card · {{value}}",
     "summaryWithValue_other": "{{count}} cards · {{value}}",
     "emptyTitle": "Your pile is empty",
-    "emptyDescription": "Cards you scan by hand land here. When you're done, file them into a collection.",
+    "emptyDescription": "Cards you scan by hand land here, ready to file into a collection.",
     "cardsHeading_one": "{{count}} card in the pile",
     "cardsHeading_other": "{{count}} cards in the pile",
     "groupTitle_one": "{{game}} · {{language}} ({{count}} card)",
@@ -1670,7 +1671,7 @@
     "newCollectionName": "{{game}} {{language}}",
     "severalGroupsTitle_one": "This pile has cards in {{count}} language",
     "severalGroupsTitle_other": "This pile has cards in {{count}} languages",
-    "severalGroupsDescription": "Choose a collection for each language. If one doesn't exist yet, create it from the list.",
+    "severalGroupsDescription": "Choose a collection for each language, or create one from the list.",
     "file_one": "File {{count}} card",
     "file_other": "File {{count}} cards",
     "filingProgress": "Filed {{filed}} of {{total}}",

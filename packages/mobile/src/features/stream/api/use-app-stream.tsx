@@ -35,6 +35,7 @@ import {
   type PiHostStatusEvent,
   BULK_JOB_PROGRESS_EVENT,
   bulkJobsWithEvent,
+  hasScanPhotoZipDownload,
   isIntakeBulkJob,
   isPricingBulkJob,
   lotsWithBulkJobEvent,
@@ -198,9 +199,11 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
           );
         }
         if (outcome === "finished") {
-          void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
-          void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
           void queryClient.invalidateQueries({ queryKey: BULK_JOB_NOTICES_QUERY_KEY });
+          if (!hasScanPhotoZipDownload(job)) {
+            void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
+            void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+          }
           if (isIntakeBulkJob(job) || isPricingBulkJob(job)) {
             void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
           }
@@ -218,7 +221,10 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       on(TRADE_OFFERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] }));
       on(
         CARD_RESERVATIONS_CHANGED_EVENT,
-        () => void queryClient.invalidateQueries({ queryKey: BUSINESS_RESERVATIONS_QUERY_KEY }),
+        () => {
+          void queryClient.invalidateQueries({ queryKey: BUSINESS_RESERVATIONS_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+        },
       );
       on(
         MY_TRADE_OFFERS_CHANGED_EVENT,

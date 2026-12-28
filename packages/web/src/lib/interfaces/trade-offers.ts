@@ -52,6 +52,7 @@ export interface TradeOfferContextValue {
   toggleWanted: (entry: PublicCard) => void;
   removeWanted: (scanId: string) => void;
   clearWanted: () => void;
+  restoreWanted: (entries: PublicCard[]) => void;
   offered: OfferedCardDraft[];
   setOffered: Dispatch<SetStateAction<OfferedCardDraft[]>>;
   addOffered: (option: TradeOfferCardOption) => boolean;
@@ -72,6 +73,7 @@ export interface OutgoingTradeOfferDetailProps {
 }
 
 export interface TradeOfferProviderProps {
+  isActive: boolean;
   draftLinkToken: string | null;
   onOpenComposer: () => void;
   children: ReactNode;
@@ -87,10 +89,15 @@ export interface TradeOfferPageProps {
   isVisible: boolean;
   onBack: () => void;
   onOpenLookingFor: () => void;
+  pageEnd?: ReactNode;
+}
+
+export interface TradeOfferReviewBarProps {
+  showsPrices: boolean;
 }
 
 export interface TradeOfferPanelProps {
-  step: number;
+  step?: number;
   title: string;
   description: string;
   headingId: string;
@@ -121,12 +128,9 @@ export interface TradeOfferTileSkeletonsProps {
   minWidthClassName: string;
 }
 
-export type TradeOfferOfferedRowLayout = "compact" | "cart";
-
 export interface TradeOfferOfferedRowProps {
   draft: OfferedCardDraft;
   priceLabel: ReactNode;
-  layout?: TradeOfferOfferedRowLayout;
   defaultLanguage?: string;
   onChange: (draft: OfferedCardDraft) => void;
   onRemove: () => void;
@@ -251,11 +255,6 @@ export interface TradeOfferCounterFormProps {
   offer: TradeOffer;
 }
 
-export interface DeclinedTradeOfferTraySectionProps {
-  offers: OutgoingTradeOffer[];
-  onNavigate: () => void;
-}
-
 export interface TradeOfferCounterCashProps {
   cash: TradeOfferCash | null;
 }
@@ -371,6 +370,19 @@ export type TradeOfferSide = (typeof TRADE_OFFER_SIDES)[number];
 export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
 
 export type { TradeOfferAcceptChoice } from "@magic-vault/shared";
+
+export interface UnavailableTradeOffersDialogProps {
+  guids: string[];
+}
+
+export interface UnavailableTradeOffersNoticeProps {
+  offers: readonly TradeOffer[];
+}
+
+export interface TradeOfferConflictNoticesProps {
+  offer: TradeOffer;
+  canCounter: boolean;
+}
 
 export interface RespondToTradeOfferInput {
   guid: string;

@@ -54,7 +54,7 @@ export function PresetWorkflowStageCard({
         isCurrent ? "ring-primary" : "ring-border",
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b bg-sidebar px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b bg-muted/50 px-3 py-2">
         <Badge variant="outline">
           {t("presetWorkflows.stageHeading", { number: index + 1 })}
         </Badge>

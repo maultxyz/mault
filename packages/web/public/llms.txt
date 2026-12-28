@@ -20,6 +20,7 @@ Key facts:
 - [Home](https://mault.xyz/): what Mault does, supported games, features and pricing
 - [Feature guides](https://mault.xyz/features): what every Mault feature does, how to set it up and which plans include it
 - [Build guide](https://mault.xyz/build): bill of materials, wiring diagrams, 3D printed parts, firmware and step-by-step assembly of the sorting machine
+- [Pricing](https://mault.xyz/pricing): every limit and feature of the Free, Enthusiast and Business plans, side by side
 - [Self-hosting guide](https://mault.xyz/self-host): running Mault with Docker Compose, Coolify or on a Raspberry Pi or Linux host
 - [Discord bot](https://mault.xyz/discord-bot): posting sorted cards, sorter alerts and collection stats to a Discord server
 - [Chrome extension](https://mault.xyz/chrome-extension): coming soon, listing cards marked ready in Mault on TCGplayer at prices from your pricing rules

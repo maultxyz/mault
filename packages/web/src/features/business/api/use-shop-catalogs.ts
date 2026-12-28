@@ -18,7 +18,7 @@ export function useShopCatalogs() {
   const { activeOrg } = useOrg();
   const { access, isLoading: isAccessLoading } = useBusinessAccess();
   const queryClient = useQueryClient();
-  const canManage = !!access?.canManageSettings;
+  const canManage = !!access?.canManageCatalogs;
   const listOptions = shopCatalogsQueryOptions(canManage ? activeOrg?.id : undefined);
   const { data, isLoading, isError, refetch } = useQuery(listOptions);
 

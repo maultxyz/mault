@@ -37,7 +37,7 @@ export const collectionCardActivityRoute = new Hono<AppEnv>().get(
       CARD_ACTIVITY_PAGE_SIZE_MAX,
     );
     const activity = await authQuery(c.get("jwtClaims"), (tx) =>
-      loadCardActivity(tx, orgId, c.get("orgRole"), scanId, { offset, limit }),
+      loadCardActivity(tx, orgId, c.get("orgRole"), c.get("userId"), scanId, { offset, limit }),
     );
     return c.json({ success: true, data: activity });
   },

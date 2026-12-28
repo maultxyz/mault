@@ -1,57 +1,53 @@
-import { PROGRESS_TRACK_CLASS } from "@/lib/constants/ui";
-import { DemoCountedPrice } from "@/features/landing/components/demo-counted-price";
+import { Slider } from "@/components/ui/slider";
+import { demoCard } from "@/lib/demo-cards";
+import { formatDemoPrice } from "@/lib/demo-format";
 import {
   DEMO_CHART_HEIGHT,
   DEMO_CHART_WIDTH,
-  DEMO_COLLECTION_RARITY_VALUES,
   DEMO_COLLECTION_VALUE_HISTORY,
-  DEMO_REVEAL_STAGGER_MS,
+  DEMO_TOP_CARD_IDS,
 } from "@/lib/constants/landing";
-import { raritySwatch } from "@/lib/card-swatches";
-import type { FeatureSpotlightDemoProps } from "@/lib/interfaces/landing";
-import { cn } from "@/lib/utils";
-import { formatPrice, rarityLabel } from "@magic-vault/shared";
-import { IconTrendingUp } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function DemoCollectionValue({ isRevealed }: FeatureSpotlightDemoProps) {
-  const { t } = useTranslation("landing");
-  const firstValue = DEMO_COLLECTION_VALUE_HISTORY[0];
-  const latestValue = DEMO_COLLECTION_VALUE_HISTORY.at(-1) ?? firstValue;
-  const changePercent = ((latestValue - firstValue) / firstValue) * 100;
-  const minValue = Math.min(...DEMO_COLLECTION_VALUE_HISTORY);
-  const maxValue = Math.max(...DEMO_COLLECTION_VALUE_HISTORY);
-  const chartPoints = DEMO_COLLECTION_VALUE_HISTORY.map((value, index) => ({
-    x: (index / (DEMO_COLLECTION_VALUE_HISTORY.length - 1)) * DEMO_CHART_WIDTH,
-    y:
-      DEMO_CHART_HEIGHT -
-      ((value - minValue) / (maxValue - minValue)) * (DEMO_CHART_HEIGHT - 8) -
-      4,
-  }));
-  const linePoints = chartPoints.map(({ x, y }) => `${x},${y}`).join(" ");
-  const areaPoints = `0,${DEMO_CHART_HEIGHT} ${linePoints} ${DEMO_CHART_WIDTH},${DEMO_CHART_HEIGHT}`;
-  const largestRarityValue = Math.max(
-    ...DEMO_COLLECTION_RARITY_VALUES.map(({ value }) => value),
-  );
+const lastDayIndex = DEMO_COLLECTION_VALUE_HISTORY.length - 1;
+const lowestValue = Math.min(...DEMO_COLLECTION_VALUE_HISTORY);
+const highestValue = Math.max(...DEMO_COLLECTION_VALUE_HISTORY);
+const chartPoints = DEMO_COLLECTION_VALUE_HISTORY.map((value, index) => ({
+  x: (index / lastDayIndex) * DEMO_CHART_WIDTH,
+  y:
+    DEMO_CHART_HEIGHT -
+    ((value - lowestValue) / (highestValue - lowestValue)) * (DEMO_CHART_HEIGHT - 8) -
+    4,
+}));
+
+function svgPoints(points: typeof chartPoints): string {
+  return points.map(({ x, y }) => `${x},${y}`).join(" ");
+}
+
+export function DemoCollectionValue() {
+  const { t, i18n } = useTranslation("landing");
+  const [dayIndex, setDayIndex] = useState(lastDayIndex);
+  const value = DEMO_COLLECTION_VALUE_HISTORY[dayIndex];
+  const change = value - DEMO_COLLECTION_VALUE_HISTORY[0];
+  const daysAgo = lastDayIndex - dayIndex;
+  const dayText = daysAgo === 0 ? t("features.demo.today") : t("features.demo.daysAgo", { count: daysAgo });
+  const shownPoints = chartPoints.slice(0, dayIndex + 1);
+  const changeText = `${change >= 0 ? "+" : "-"}${formatDemoPrice(Math.abs(change), i18n.language)}`;
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-foreground/70">
-            {t("features.demo.collectionValue")}
-          </p>
-          <DemoCountedPrice
-            value={latestValue}
-            isRevealed={isRevealed}
-            className="block font-heading text-3xl font-semibold tracking-tight tabular-nums"
-          />
-        </div>
-        <span className="flex items-center gap-1 rounded-sm border border-success px-1.5 py-0.5 font-heading text-sm font-medium text-success-foreground tabular-nums">
-          <IconTrendingUp className="size-4" />+{changePercent.toFixed(1)}%
-        </span>
+    <div className="flex flex-col gap-5">
+      <div>
+        <p className="text-sm text-foreground/75">
+          {t("features.demo.collectionValue")}, {dayText}
+        </p>
+        <p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
+          {formatDemoPrice(value, i18n.language)}
+        </p>
+        <p className="text-base text-foreground/75 tabular-nums">
+          {t("features.demo.sinceStart", { change: changeText })}
+        </p>
       </div>
-
       <div className="flex flex-col gap-1">
         <svg
           viewBox={`0 0 ${DEMO_CHART_WIDTH} ${DEMO_CHART_HEIGHT}`}
@@ -60,50 +56,56 @@ export function DemoCollectionValue({ isRevealed }: FeatureSpotlightDemoProps) {
           role="img"
           aria-label={t("features.demo.valueHistory")}
         >
+          <polyline
+            points={svgPoints(chartPoints)}
+            fill="none"
+            className="stroke-border"
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+          />
           <polygon
-            points={areaPoints}
-            className={cn(
-              "fill-primary/10 transition-opacity delay-700 duration-1000 motion-reduce:transition-none",
-              isRevealed ? "opacity-100" : "opacity-0",
-            )}
+            points={`0,${DEMO_CHART_HEIGHT} ${svgPoints(shownPoints)} ${chartPoints[dayIndex].x},${DEMO_CHART_HEIGHT}`}
+            className="fill-primary/10"
           />
           <polyline
-            points={linePoints}
+            points={svgPoints(shownPoints)}
             fill="none"
-            pathLength={1}
-            strokeDasharray={1}
-            strokeDashoffset={isRevealed ? 0 : 1}
-            className="stroke-primary transition-[stroke-dashoffset] duration-[1600ms] ease-out motion-reduce:transition-none"
+            className="stroke-primary"
             strokeWidth={2}
-            strokeLinecap="round"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <p className="text-sm text-foreground/70">
-          {t("features.demo.valueHistory")}
-        </p>
+        <Slider
+          aria-label={t("features.demo.chooseDay")}
+          getAriaValueText={() => `${dayText}, ${formatDemoPrice(value, i18n.language)}`}
+          min={0}
+          max={lastDayIndex}
+          value={dayIndex}
+          onValueChange={setDayIndex}
+        />
       </div>
-
-      <div className="flex flex-col gap-2">
-        {DEMO_COLLECTION_RARITY_VALUES.map(({ rarity, value }, index) => (
-          <div key={rarity} className="flex items-center gap-3 text-sm">
-            <span className="w-20 shrink-0">{rarityLabel(rarity)}</span>
-            <span className={cn(PROGRESS_TRACK_CLASS, "h-2 flex-1")}>
-              <span
-                className="block h-full origin-left rounded-full transition-transform duration-1000 ease-out motion-reduce:transition-none"
-                style={{
-                  backgroundColor: raritySwatch(rarity).bg,
-                  transform: `scaleX(${isRevealed ? value / largestRarityValue : 0})`,
-                  transitionDelay: `${400 + index * DEMO_REVEAL_STAGGER_MS}ms`,
-                }}
-              />
-            </span>
-            <span className="shrink-0 text-right font-medium whitespace-nowrap tabular-nums">
-              {formatPrice(value, "tcgplayer")}
-            </span>
-          </div>
-        ))}
+      <div>
+        <h4 className="mb-2 text-base font-medium">{t("features.demo.topCards")}</h4>
+        <ul className="divide-y border-y">
+          {DEMO_TOP_CARD_IDS.map((cardId) => {
+            const card = demoCard(cardId);
+            return (
+              <li key={cardId} className="flex items-center gap-3 py-2 text-base">
+                <img
+                  src={card.image}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-5/7 w-9 shrink-0 rounded-sm object-cover"
+                />
+                <span className="min-w-0 flex-1 truncate font-medium">{card.name}</span>
+                <span className="font-semibold tabular-nums">
+                  {formatDemoPrice(card.price, i18n.language)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

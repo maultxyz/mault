@@ -4,6 +4,7 @@ import { markSyncFetchIncomplete } from "../sync-job/fetch-completeness";
 import { CARD_API_HEADERS } from "../constants/card-search";
 import {
   TCGTRACKING_CATALOG_TTL_MS,
+  TCGTRACKING_FAILED_SETS_RETRY_WAIT_MS,
   TCGTRACKING_FALLBACK_ID_PREFIX,
   TCGTRACKING_IMAGE_WIDTH_NORMAL,
   TCGTRACKING_IMAGE_WIDTH_SMALL,
@@ -167,7 +168,20 @@ async function fetchCatalog(
   addLog(`Fetching TCGTracking sets for category ${categoryId}...`);
   const sets = await fetchTcgtrackingSets(categoryId, signal);
   const entries: TcgtrackingCatalogEntry[] = [];
+  const failedSets: TcgtrackingSet[] = [];
   for (const set of sets) {
+    if (signal?.aborted) break;
+    try {
+      entries.push(...(await fetchTcgtrackingSetEntries(categoryId, set, signal)));
+    } catch {
+      failedSets.push(set);
+    }
+  }
+  if (failedSets.length > 0 && !signal?.aborted) {
+    addLog(`Retrying ${failedSets.length} TCGTracking sets that failed...`);
+    await pause(TCGTRACKING_FAILED_SETS_RETRY_WAIT_MS);
+  }
+  for (const set of failedSets) {
     if (signal?.aborted) break;
     try {
       entries.push(...(await fetchTcgtrackingSetEntries(categoryId, set, signal)));

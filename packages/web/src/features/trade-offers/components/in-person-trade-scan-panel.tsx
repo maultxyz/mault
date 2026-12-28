@@ -134,7 +134,7 @@ export function InPersonTradeScanPanel({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid gap-3 rounded-card bg-card p-4 animate-in fade-in motion-reduce:animate-none md:grid-cols-[18rem_minmax(0,1fr)] md:gap-2.5 md:p-2.5"
+      className="grid gap-3 rounded-card border bg-card p-4 animate-in fade-in motion-reduce:animate-none md:grid-cols-[18rem_minmax(0,1fr)] md:gap-2.5 md:p-2.5"
     >
       <div className="flex flex-col gap-3 md:gap-2">
         <CardScanCamera

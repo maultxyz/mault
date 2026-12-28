@@ -102,7 +102,7 @@ export function MobileNav() {
     <nav
       aria-label={t("a11y.mainNavigation")}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-40 grid bg-sidebar pb-[env(safe-area-inset-bottom)]",
+        "absolute inset-x-0 bottom-0 z-40 grid border-t bg-sidebar pb-[env(safe-area-inset-bottom)]",
         hasBusinessTools ? "grid-cols-5" : "grid-cols-4",
       )}
     >

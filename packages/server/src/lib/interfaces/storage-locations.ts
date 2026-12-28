@@ -84,3 +84,16 @@ export interface StorageLocationSizes {
   capacity: number | null | undefined;
   batchSize: number | null | undefined;
 }
+
+export interface FillClaimBin {
+  id: number;
+  binNumber: number;
+  claimedStorageLocationId: number | null;
+  canClaim: boolean;
+  cardCount?: number;
+}
+
+export interface BinCardCountRow {
+  bin_number: number;
+  card_count: number;
+}

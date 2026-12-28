@@ -22,6 +22,7 @@ const rulesDraft: BinModeDraft = {
   isResortMode: false,
   matchGameKeys: [],
   fillStorageLocationGuids: [],
+  fillStorageLocationBins: {},
 };
 
 describe("sortingModeOfDraft", () => {

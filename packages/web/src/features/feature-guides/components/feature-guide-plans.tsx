@@ -1,4 +1,5 @@
 import { paidPlansAddingExtras } from "@/features/feature-guides/lib/feature-guide-plans";
+import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { planLimitValue } from "@/lib/plan-bullets";
 import type { FeatureGuidePlansProps } from "@/lib/interfaces/feature-guides";
 import { PUBLIC_PLAN_KEYS } from "@magic-vault/shared";
@@ -63,7 +64,7 @@ export function FeatureGuidePlans({ guide, availability }: FeatureGuidePlansProp
       <span>
         {lines.join(" ")}{" "}
         <Link
-          to="/#pricing"
+          to={MARKETING_PAGE_PATHS.pricing}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
           {t("plans.comparePlans")}

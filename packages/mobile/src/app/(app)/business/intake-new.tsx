@@ -16,8 +16,11 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { createIntakeLot } from "@/features/business/api/business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
+import { IntakeCollectionField } from "@/features/business/components/intake-collection-field";
 import { readBuyStartDefaults, saveBuyStartDefaults } from "@/features/business/lib/buy-start-defaults";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { listenForCreatedCollection } from "@/features/collections/lib/created-collection-listener";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -49,7 +52,22 @@ export default function StartBuyScreen() {
   const sourceType = form.watch("sourceType");
   const collectionGuid = form.watch("collectionGuid");
   const storageLocationGuid = form.watch("storageLocationGuid");
+  const canCreateCollection = useBusinessWorkflowEnabled();
   const collectionError = form.formState.errors.collectionGuid?.message;
+
+  const chooseCollection = (guid: string) => form.setValue("collectionGuid", guid, { shouldValidate: true });
+  const addCollection = () => {
+    listenForCreatedCollection(chooseCollection);
+    router.push({
+      pathname: "/collection-new",
+      params: {
+        forIntake: "1",
+        initialName: form.getValues("name").trim(),
+        initialGameGuid: selectedCollection?.game?.guid,
+        initialLang: selectedCollection?.lang,
+      },
+    });
+  };
 
   useEffect(() => {
     if (!orgId || collections.length === 0 || form.getValues("collectionGuid")) return;
@@ -81,17 +99,18 @@ export default function StartBuyScreen() {
         collectionGuid: values.collectionGuid,
         destinationStorageLocationGuid: canStore && values.storageLocationGuid ? values.storageLocationGuid : null,
       }),
-    onSuccess: (_created, values) => {
+    onSuccess: (created, values) => {
+      const startedCollectionGuid = created.collectionGuid ?? values.collectionGuid;
       if (orgId) {
         saveBuyStartDefaults(orgId, {
           sourceType: values.sourceType,
-          collectionGuid: values.collectionGuid,
+          collectionGuid: startedCollectionGuid,
           storageLocationGuid: values.storageLocationGuid,
         });
       }
       void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ["collections"] });
-      setScanTargetGuid(values.collectionGuid);
+      setScanTargetGuid(startedCollectionGuid);
       router.back();
       router.navigate("/scan");
     },
@@ -166,11 +185,12 @@ export default function StartBuyScreen() {
           />
         ) : null}
         <View style={{ gap: SPACING.xs }}>
-          <SelectField
+          <IntakeCollectionField
             label={t("business.buy.collection")}
             value={selectedCollection?.name ?? null}
-            placeholder={t("business.intake.collectionPlaceholder")}
+            disabled={collections.length === 0}
             onPress={() => setSheet("collection")}
+            onAddCollection={canCreateCollection ? addCollection : undefined}
           />
           {collectionError ? (
             <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
@@ -216,7 +236,7 @@ export default function StartBuyScreen() {
         selected={[collectionGuid]}
         onSelect={(value) => {
           setSheet(null);
-          form.setValue("collectionGuid", value, { shouldValidate: true });
+          chooseCollection(value);
         }}
         onClose={() => setSheet(null)}
       />

@@ -92,6 +92,11 @@ export function CardReservationsProvider({
       removeFromCart: (scanId) =>
         setCart((current) => current.filter((entry) => entry.scanId !== scanId)),
       clearCart: () => setCart([]),
+      restoreToCart: (entries) =>
+        setCart((current) => [
+          ...entries,
+          ...current.filter((entry) => !entries.some((restored) => restored.scanId === entry.scanId)),
+        ].slice(0, cartMax)),
       openComposer: onOpenComposer,
       mine,
       activeMineCount: activeMine.length,

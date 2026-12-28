@@ -17,6 +17,7 @@ import { NOTIFICATION_RULE_NAME_MAX_LENGTH } from "../constants/integrations.con
 import { PRICE_SOURCES } from "../constants/price-source.constant";
 import {
   SHOP_CATALOG_NAME_MAX_LENGTH,
+  SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
   SHOP_CATALOG_SOURCES_MAX,
 } from "../constants/shop-catalogs.constant";
 import { SET_DESCRIPTION_MAX_LENGTH, SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
@@ -52,7 +53,9 @@ import {
   WEBHOOK_URL_MAX_LENGTH,
 } from "../constants/webhooks.constant";
 import { isConditionMultiplier } from "../card-condition";
+import { EMPLOYEE_TITLE_NAME_MAX_LENGTH } from "../constants/business.constant";
 import { formValidationMessage } from "../form-validation";
+import { businessPermissionsSchema } from "./business-forms.schema";
 import { PI_HOST_NAME_MAX_LENGTH, PI_SETUP_WIFI_COUNTRY_PATTERN } from "../constants/pi-link.constant";
 import { wifiPasswordSchema, wifiSsidSchema } from "../sorter-wifi";
 import { isPiPairingCode, normalizePiPairingCode } from "../pi-link";
@@ -179,6 +182,12 @@ export const piHostNameFormSchema = z.object({
   name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
 });
 
+export const employeeTitleFormSchema = z.object({
+  name: nameSchema(EMPLOYEE_TITLE_NAME_MAX_LENGTH),
+  permissions: businessPermissionsSchema,
+  memberUserIds: z.array(z.string().min(1)),
+});
+
 export const piHostSetupFormSchema = z
   .object({
     name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
@@ -220,6 +229,14 @@ const shopCatalogReservationHoldDaysSchema = z
   .number()
   .refine((days) => (CARD_RESERVATION_HOLD_DAY_CHOICES as readonly number[]).includes(days));
 
+const shopCatalogReservationPolicySchema = z
+  .string()
+  .trim()
+  .max(
+    SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH,
+    formValidationMessage("nameTooLong", { max: SHOP_CATALOG_RESERVATION_POLICY_MAX_LENGTH }),
+  );
+
 function hasShopCatalogSource(
   values: Pick<z.infer<typeof shopCatalogFieldsSchema>, "collectionGuids" | "storageLocationGuids">,
 ): boolean {
@@ -238,6 +255,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
+    reservationPolicy: shopCatalogReservationPolicySchema,
     shortDomain: z.string().nullable(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
@@ -250,6 +268,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
+    reservationPolicy: shopCatalogReservationPolicySchema.optional(),
     shortDomain: z.string().nullable().optional(),
   })
   .refine(hasShopCatalogSource, SHOP_CATALOG_SOURCES_REQUIRED);
@@ -576,6 +595,7 @@ export const presetDetailsFormSchema = presetDescriptionFormSchema.extend({
 export type PresetDetailsFormValues = z.infer<typeof presetDetailsFormSchema>;
 export type PiHostClaimFormInput = z.input<typeof piHostClaimFormSchema>;
 export type PiHostClaimFormValues = z.output<typeof piHostClaimFormSchema>;
+export type EmployeeTitleFormValues = z.infer<typeof employeeTitleFormSchema>;
 export type PiHostNameFormValues = z.infer<typeof piHostNameFormSchema>;
 export type RaspberryPiRunFormValues = z.infer<typeof raspberryPiRunFormSchema>;
 export type PiHostSetupFormInput = z.input<typeof piHostSetupFormSchema>;

@@ -12,7 +12,7 @@ export function EnvBanner({ className }: { className?: string }) {
 
   return (
     <div
-      className={`rounded-full px-2 py-0.5 text-center text-xs font-semibold tracking-widest uppercase select-none ${ENV_BANNER_CONFIG[APP_ENV]} ${className ?? ""}`}
+      className={`rounded-full px-2 py-0.5 text-center text-xs font-semibold select-none ${ENV_BANNER_CONFIG[APP_ENV]} ${className ?? ""}`}
     >
       {t(`envBanner.${APP_ENV}`)}
     </div>

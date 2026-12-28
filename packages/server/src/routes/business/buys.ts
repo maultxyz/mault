@@ -1,6 +1,5 @@
 import {
   csvEscape,
-  isSaleChannel,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_EXPORT_MAX_ROWS,
   SALES_REPORT_FROM_PARAM,
@@ -8,7 +7,6 @@ import {
   SALES_REPORT_TO_PARAM,
   type BuyPerformance,
   type InventoryMargin,
-  type SaleChannel,
   type SaleRow,
   type SalesReport,
   type SalesReportTotals,
@@ -39,6 +37,7 @@ import {
 import { findIntakeLot } from "../../lib/intake";
 import { businessCardSql, inventoryCardSql } from "../../lib/inventory-sql";
 import { createOrgReadCache } from "../../lib/org-read-cache";
+import { saleChannelOf } from "../../lib/card-sales";
 import { loadOrgPricing } from "../../lib/price-source";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { containsLikePattern, parseBusinessListSearch } from "../../lib/business-list-search";
@@ -165,11 +164,7 @@ async function resolveBuyLotId(
 function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
   const salePrice = row.sale_price == null ? null : Number(row.sale_price);
   const cost = canViewCosts && row.acquisition_cost != null ? Number(row.acquisition_cost) : null;
-  const channel: SaleChannel = isSaleChannel(row.sold_through)
-    ? row.sold_through
-    : row.order_id == null
-      ? "reservation"
-      : "pick";
+  const channel = saleChannelOf(row);
   return {
     guid: row.guid,
     soldAt: new Date(row.sold_at).toISOString(),
@@ -189,6 +184,7 @@ function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
     currency: row.currency,
     collectionName: row.collection_name,
     channel,
+    orderGuid: row.order_guid,
     buyGuid: row.buy_guid,
     buyName: row.buy_name,
   };
@@ -198,18 +194,18 @@ const SALE_SELECT = sql`
   SELECT cs.guid::text AS guid, cs.sold_at, cs.card_id, cs.game_key, cs.lang, cat.image_small AS image_url,
     cs.card_name, cs.set_code, cs.collector_number,
     cs.is_foil, cs.condition, COALESCE(cs.language, cs.lang) AS language, cs.sale_price, cs.acquisition_cost, cs.currency,
-    cs.collection_name, cs.order_id, cs.sold_through, il.guid::text AS buy_guid, il.customer_name AS buy_name
+    cs.collection_name, cs.order_id, fo.guid::text AS order_guid, cs.sold_through, il.guid::text AS buy_guid, il.customer_name AS buy_name
   FROM card_sales cs
   LEFT JOIN intake_lots il ON il.id = cs.intake_lot_id
+  LEFT JOIN fulfilment_orders fo ON fo.id = cs.order_id AND fo.org_id = cs.org_id AND fo.is_deleted = false
   LEFT JOIN cards cat ON cat.game_key = cs.game_key AND cat.lang = cs.lang AND cat.card_id = cs.card_id`;
 
 function salesAccessResult(access: {
   isLocked: boolean;
-  canViewCosts: boolean;
-  canFulfilOrders: boolean;
+  canViewSales: boolean;
 }): BusinessResult | null {
   if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-  if (!access.canViewCosts && !access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+  if (!access.canViewSales) return BUSINESS_FORBIDDEN_RESULT;
   return null;
 }
 
@@ -301,6 +297,21 @@ export const buysRoute = new Hono<AppEnv>()
         marginPercent: access.canViewCosts ? percentOf(profit, costedRevenue) : null,
         costedCount: access.canViewCosts ? Number(totalsRow?.costed_count ?? 0) : 0,
       };
+      const daysResult = await tx.execute(sql`
+        SELECT to_char(cs.sold_at, 'YYYY-MM-DD') AS day, count(*)::int AS card_count,
+          sum(cs.sale_price) FILTER (WHERE cs.currency = ${currency}) AS revenue
+        FROM card_sales cs
+        WHERE ${where}
+        GROUP BY 1
+        ORDER BY 1
+      `);
+      const salesByDay = (
+        daysResult.rows as { day: string; card_count: number; revenue: number | string | null }[]
+      ).map((row) => ({
+        day: row.day,
+        cardCount: Number(row.card_count),
+        revenue: roundMoney(Number(row.revenue ?? 0)),
+      }));
       const rows = await tx.execute(sql`
         ${SALE_SELECT}
         WHERE ${where}
@@ -314,6 +325,7 @@ export const buysRoute = new Hono<AppEnv>()
         page,
         pageSize: SALES_REPORT_PAGE_SIZE,
         totals,
+        salesByDay,
       };
       return { success: true, data };
     }),

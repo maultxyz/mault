@@ -4,18 +4,17 @@
     "description": "Add the Mault bot to your Discord server to post every sorted card, get alerts when something goes wrong, and check collection stats with /stats."
   },
   "hero": {
-    "eyebrow": "Discord Integration",
     "title": "Bring your card sorter into Discord",
-    "description": "Mault's Discord bot posts a message for every card as it's sorted, alerts your server when something goes wrong, and answers /stats on demand, so you don't have to keep the monitor page open to know what's happening.",
+    "description": "Posts every sorted card, alerts your server when something goes wrong and answers /stats.",
     "addToDiscord": "Add to Discord",
     "getStarted": "Get started",
     "openSettings": "Open Settings",
     "seeSetup": "See setup steps",
-    "selfHostedNote": "The bot runs as its own process (packages/bot) alongside the rest of Mault. See the README for the env vars it needs if you're self-hosting."
+    "selfHostedNote": "Self-hosting? The bot runs as its own process (packages/bot). See the README for its env vars."
   },
   "setup": {
     "title": "Link a server in under a minute",
-    "description": "Connecting Discord doesn't touch your hardware or scanning setup. It's a few steps in the app and in Discord.",
+    "description": "A few steps in the app and in Discord. Your hardware and scanning setup stay unchanged.",
     "installLink": "Add to Discord →",
     "steps": [
       {
@@ -24,22 +23,21 @@
       },
       {
         "title": "Generate a code",
-        "description": "In Mault, open Settings > Discord and generate a link code. It's only valid for a few minutes."
+        "description": "Generate a link code in Settings > Discord. It's valid for a few minutes."
       },
       {
         "title": "Run /link",
-        "description": "In your Discord server, run /link <code> with the code from Settings > Discord. Requires the Manage Server permission."
+        "description": "In your Discord server, run /link <code>. Requires the Manage Server permission."
       },
       {
         "title": "Pick your channels",
-        "description": "Back in Settings > Discord, choose where scans and alerts get posted, per collection if you like, and add rules for which cards go where."
+        "description": "In Settings > Discord, choose where scans and alerts go and add rules for cards."
       }
-    ],
-    "eyebrow": "Setup"
+    ]
   },
   "commands": {
     "title": "Commands",
-    "description": "Link a server and your own account, then check stats or show off your collection. Everything else is set up in the app.",
+    "description": "Link a server and your account, check stats or show off your collection.",
     "items": {
       "link": {
         "usage": "/link <code>",
@@ -51,7 +49,7 @@
       },
       "linkAccount": {
         "usage": "/link-account <code>",
-        "description": "Link your Discord account to your Mault account, using the code from Account > Discord account."
+        "description": "Link your Discord and Mault accounts with the code from Account > Discord account."
       },
       "showoff": {
         "usage": "/showoff",
@@ -59,52 +57,54 @@
       },
       "myReservations": {
         "usage": "/my-reservations",
-        "description": "See your card reservations, what is held for you and until when. Only you see the reply. Needs a linked account."
+        "description": "See your card reservations. Only you see the reply. Needs a linked account."
       },
       "myTrades": {
         "usage": "/my-trades",
-        "description": "See the trade offers you have sent and where each one stands. Only you see the reply. Needs a linked account."
+        "description": "See the trade offers you've sent. Only you see the reply. Needs a linked account."
       },
       "showcase": {
         "usage": "/showcase collection|storage <name>",
-        "description": "Post one collection or storage location with its card count, total value and five most valuable cards. Needs a linked account."
+        "description": "Post a collection or storage location with its value and top cards. Needs a linked account."
       },
       "shareCalibration": {
         "usage": "/share-calibration",
-        "description": "Pick one of your sorters from a dropdown and post its module and feeder calibration values. Needs a linked account."
+        "description": "Post one of your sorters' calibration values. Needs a linked account."
       },
       "sharePreset": {
         "usage": "/share-preset",
-        "description": "Pick one of your rule presets from a dropdown and post its bins and rules. Needs a linked account."
+        "description": "Post one of your presets with its bins and rules. Needs a linked account."
       },
       "leaderboard": {
         "usage": "/leaderboard [ranking] [period]",
-        "description": "Show the organizations that have scanned the most cards with Mault, the same list as the leaderboard in Stats. Pick the cards per hour ranking to see whose single machine scans fastest, from its best 5 minutes."
+        "description": "Show who has scanned the most cards, or whose machine scans the most cards per hour."
       }
-    },
-    "eyebrow": "Commands"
+    }
   },
   "features": {
     "title": "What gets posted",
-    "description": "Once a server is linked, the bot keeps it updated automatically. No polling, no refreshing a dashboard.",
+    "description": "Once a server is linked, the bot keeps it updated automatically.",
     "items": [
       {
         "title": "Card-scan notifications",
-        "description": "Every card sorted posts an embed with its name, price (and foil price), collection, game, the captured scan photo, and a link straight to the live monitor."
+        "description": "Every sorted card posts its name, price, scan photo and a link to the live monitor."
       },
       {
         "title": "Error & status alerts",
-        "description": "Sorter jams, feeder issues, and other errors post separately so they don't get lost in the scan feed."
+        "description": "Jams, feeder issues and other errors post separately from the scan feed."
       },
       {
         "title": "On-demand stats",
-        "description": "/stats replies with card count and estimated value for the whole org or a single collection, right in Discord."
+        "description": "/stats shows card count and estimated value for the organization or one collection."
       },
       {
         "title": "Live presence",
-        "description": "The bot's status cycles through the games your Mault instance supports, so it's obviously online and connected."
+        "description": "The bot's status cycles through supported games, so you can see it's online."
       }
-    ],
-    "eyebrow": "Features"
+    ]
+  },
+  "closing": {
+    "heading": "Give your server something to talk about",
+    "subtitle": "Link the bot with one code, and your next great find posts itself."
   }
 }

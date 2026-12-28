@@ -26,7 +26,7 @@ export const priceWarningsRoute = new Hono<AppEnv>()
     const noWarnings = { success: true, data: { count: 0, latestWarnedAt: null } };
     if (!(await arePriceWarningsEnabled(c))) return c.json(noWarnings);
     return businessQuery(c, async (tx, access) =>
-      access.isLocked || !access.canViewActivity
+      access.isLocked || !access.canViewPriceReviews
         ? noWarnings
         : { success: true, data: await loadPriceWarningSummary(tx, c.get("orgId")) },
     );
@@ -37,7 +37,7 @@ export const priceWarningsRoute = new Hono<AppEnv>()
     const search = (c.req.query("search") ?? "").trim();
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canViewPriceReviews) return BUSINESS_FORBIDDEN_RESULT;
       return { success: true, data: await loadPriceWarningPage(tx, c.get("orgId"), page, search) };
     });
   })
@@ -49,7 +49,7 @@ export const priceWarningsRoute = new Hono<AppEnv>()
     }
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
       const data: ReviewedPriceWarnings = {
         reviewedCount: await markPriceWarningsReviewed(tx, c.get("orgId"), parsed.data),
       };

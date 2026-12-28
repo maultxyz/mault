@@ -1,13 +1,13 @@
-import { Button } from "@/components/ui/button";
-import { FeatureSpotlightRow } from "@/features/landing/components/feature-spotlight-row";
-import { MarketingSectionHeader } from "@/components/marketing-section-header";
+import { MarketingSection } from "@/components/marketing-section";
+import { buttonVariants } from "@/components/ui/button";
+import { FeatureSpotlightPanel } from "@/features/landing/components/feature-spotlight-panel";
+import { LandingFeatureWall } from "@/features/landing/components/feature-wall";
 import { LANDING_FEATURE_SPOTLIGHTS } from "@/features/landing/lib/feature-highlights";
-import { LANDING_SPOTLIGHT_BAND_TONES } from "@/lib/constants/landing";
 import {
-  MARKETING_BAND_TONE_CLASSES,
   MARKETING_PAGE_PATHS,
+  MARKETING_PANEL_TITLE_CLASS,
 } from "@/lib/constants/marketing-pages";
-import { IconArrowRight } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -15,48 +15,48 @@ export function LandingFeatures() {
   const { t } = useTranslation("landing");
 
   return (
-    <section id="features" className="scroll-mt-14">
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-10 md:pt-24 md:pb-14">
-        <MarketingSectionHeader
-          eyebrow={t("features.eyebrow")}
-          heading={t("features.heading")}
-          subtitle={t("features.subtitle")}
-        />
+    <MarketingSection
+      id="features"
+      heading={t("features.heading")}
+      subtitle={t("features.subtitle")}
+    >
+      <LandingFeatureWall />
+
+      <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border bg-border md:mt-18 lg:grid-cols-2">
+        {LANDING_FEATURE_SPOTLIGHTS.map((spotlight) => (
+          <FeatureSpotlightPanel key={spotlight.key} spotlight={spotlight} />
+        ))}
       </div>
 
-      {LANDING_FEATURE_SPOTLIGHTS.map((spotlight, index) => {
-        const tone = LANDING_SPOTLIGHT_BAND_TONES[index % LANDING_SPOTLIGHT_BAND_TONES.length] ?? "plain";
-        return (
-          <div key={spotlight.key} className={MARKETING_BAND_TONE_CLASSES[tone].band}>
-            <div className="mx-auto max-w-6xl px-4">
-              <FeatureSpotlightRow
-                spotlight={spotlight}
-                isMirrored={index % 2 === 1}
-                tone={tone}
-              />
-            </div>
-          </div>
-        );
-      })}
+      <p className="mx-auto mt-8 max-w-3xl text-center text-base/relaxed text-balance text-foreground/75">
+        <strong className="font-semibold text-foreground">{t("features.stores.title")}</strong>{" "}
+        {t("features.stores.description")}{" "}
+        <Link
+          to={`${MARKETING_PAGE_PATHS.features}#intake`}
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          {t("features.stores.cta")}
+        </Link>
+      </p>
 
-      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <h3 className="text-3xl font-heading font-semibold tracking-tight text-balance md:text-4xl">
-            {t("features.more.heading")}
-          </h3>
-          <p className="max-w-lg text-base/relaxed text-foreground/70">
-            {t("features.more.description")}
-          </p>
-          <Button
-            size="lg"
-            nativeButton={false}
-            render={<Link to={MARKETING_PAGE_PATHS.features} />}
+      <div className="mx-auto mt-14 flex max-w-xl flex-col items-center gap-3 text-center md:mt-20">
+        <h3 className={MARKETING_PANEL_TITLE_CLASS}>{t("features.more.heading")}</h3>
+        <p className="text-base/relaxed text-pretty text-foreground/75">{t("features.more.description")}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+          <Link
+            to="/auth/sign-up"
+            className={cn(buttonVariants({ variant: "default", size: "marketing-lg" }))}
+          >
+            {t("getStartedFree")}
+          </Link>
+          <Link
+            to={MARKETING_PAGE_PATHS.features}
+            className={cn(buttonVariants({ variant: "secondary", size: "marketing-lg" }))}
           >
             {t("features.more.cta")}
-            <IconArrowRight aria-hidden />
-          </Button>
+          </Link>
         </div>
       </div>
-    </section>
+    </MarketingSection>
   );
 }

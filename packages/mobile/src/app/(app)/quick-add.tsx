@@ -47,10 +47,11 @@ export default function QuickAddScreen() {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const params = useLocalSearchParams<QuickAddScreenParams>();
+  const addsToIntakeLot = params.addsToIntakeLot === "1";
   const finishPricesText = useFinishPricesText();
   const collectionsQuery = useQuery(collectionsQueryOptions(orgId));
   const billing = useQuery(billingQueryOptions(orgId));
-  const canUseStorage = !!billing.data && billing.data.storage !== false;
+  const canUseStorage = !addsToIntakeLot && !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(orgId, canUseStorage)).data ?? [];
   const collections = (collectionsQuery.data ?? []).filter((candidate) => !candidate.sortsByGame);
   const [preferences, setPreferences] = useState<QuickAddPreferences>(() => {
@@ -64,7 +65,12 @@ export default function QuickAddScreen() {
   const changePreferences = (changes: Partial<QuickAddPreferences>) => {
     const next = { ...preferences, ...changes };
     setPreferences(next);
-    saveQuickAddPreferences(next);
+    const stored = readQuickAddPreferences();
+    saveQuickAddPreferences(
+      addsToIntakeLot
+        ? { ...next, collectionGuid: stored.collectionGuid, locationGuid: stored.locationGuid }
+        : next,
+    );
   };
   const [chosenLanguage, setChosenLanguage] = useState<string | null>(null);
   const [picker, setPicker] = useState<QuickAddPicker | null>(null);
@@ -124,7 +130,7 @@ export default function QuickAddScreen() {
   const header = (
     <PageHeader
       title={t("quickAdd.title")}
-      subtitle={t("quickAdd.description")}
+      subtitle={t(addsToIntakeLot ? "quickAdd.intakeDescription" : "quickAdd.description")}
       onBack={() => router.back()}
     />
   );
@@ -225,12 +231,14 @@ export default function QuickAddScreen() {
         <>
           {entries.length > 0 ? <QuickAddLog entries={entries} onUndo={(entry) => void undoEntry(entry)} /> : null}
           <ListGroup>
-            <ListRow
-              icon="collections"
-              title={t("quickAdd.collection")}
-              value={collection.name}
-              onPress={() => setPicker("collection")}
-            />
+            {addsToIntakeLot ? null : (
+              <ListRow
+                icon="collections"
+                title={t("quickAdd.collection")}
+                value={collection.name}
+                onPress={() => setPicker("collection")}
+              />
+            )}
             {canUseStorage && locations.length > 0 ? (
               <ListRow
                 icon="storage"

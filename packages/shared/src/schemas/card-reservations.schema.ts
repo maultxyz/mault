@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  CARD_RESERVATION_BULK_ACTION_MAX,
+  CARD_RESERVATION_BULK_ACTIONS,
   CARD_RESERVATION_CARDS_PER_REQUEST_MAX,
   CARD_RESERVATION_PICK_NAME_MAX_LENGTH,
   MY_CARD_RESERVATION_ALERTS_SEEN_MAX,
@@ -24,6 +26,13 @@ export const cardReservationPickRequestSchema = z.object({
 });
 
 export type CardReservationPickRequest = z.infer<typeof cardReservationPickRequestSchema>;
+
+export const cardReservationBulkRequestSchema = z.object({
+  action: z.enum(CARD_RESERVATION_BULK_ACTIONS),
+  requestGuids: z.array(z.uuid()).min(1).max(CARD_RESERVATION_BULK_ACTION_MAX),
+});
+
+export type CardReservationBulkRequest = z.infer<typeof cardReservationBulkRequestSchema>;
 
 export const seenCardReservationAlertsRequestSchema = z.object({
   guids: z.array(z.uuid()).min(1).max(MY_CARD_RESERVATION_ALERTS_SEEN_MAX),

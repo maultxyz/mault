@@ -10,7 +10,7 @@ import {
 import type { ShopCatalogShortTargetRow } from "./interfaces/short-links";
 import { loadOrgPublicOrigin } from "./org-domains";
 import { loadPublishedOrgProfileHandles, orgProfileShortTarget } from "./org-profiles";
-import { findPublicShareLinkSignedPath, shareLinkShortTarget } from "./share-links";
+import { findShareLinkSignedPath, shareLinkShortTarget } from "./share-links";
 import { shopCatalogLinkToken } from "./shop-catalogs";
 import {
   releaseLabelLinksOfDeletedStorageLocations,
@@ -41,7 +41,7 @@ export async function shopCatalogShortTarget(
 }
 
 export async function resolveShortLinkPath(shortCode: string): Promise<string | null> {
-  return (await findPublicShareLinkSignedPath(shortCode)) ?? findShortLinkTargetPath(shortCode);
+  return (await findShareLinkSignedPath(shortCode)) ?? findShortLinkTargetPath(shortCode);
 }
 
 async function loadOrgTargetOrigins(orgIds: string[]): Promise<Map<string, string | null>> {
@@ -91,7 +91,6 @@ async function loadLiveShortTargets(orgId?: string): Promise<ShortenerLink[]> {
   const origins = await loadOrgTargetOrigins([
     ...liveShareLinks.map((link) => link.orgId),
     ...liveCatalogs.map((catalog) => catalog.orgId),
-    ...profiles.map((profile) => profile.orgId),
     ...(orgId ? [orgId] : []),
   ]);
   for (const [originOrgId, origin] of origins) registeredOrgOrigins.set(originOrgId, origin);
@@ -110,7 +109,7 @@ async function loadLiveShortTargets(orgId?: string): Promise<ShortenerLink[]> {
         labelShortCode: location.labelShortCode!,
       }),
     ),
-    ...profiles.map((profile) => orgProfileShortTarget(profile.handle, originOf(profile.orgId))),
+    ...profiles.map((profile) => orgProfileShortTarget(profile.handle)),
   ];
 }
 

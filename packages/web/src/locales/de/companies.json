@@ -36,7 +36,8 @@
     "deleteCancelsSubscription": "Beim Löschen wird auch ihr Abo sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
     "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation, offene Einladungen mitgezählt. Upgrade deinen Tarif, um mehr einzuladen.",
     "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation, offene Einladungen mitgezählt. Upgrade deinen Tarif, um mehr einzuladen.",
-    "memberLimitUpgrade": "Tarife ansehen"
+    "memberLimitUpgrade": "Tarife ansehen",
+    "employeeTitlesLink": "Mitarbeiterrollen einrichten"
   },
   "orgSwitcher": {
     "switchFrom": "{{name}}, Organisation wechseln",
@@ -50,7 +51,7 @@
   },
   "discordBot": {
     "heading": "Discord-Bot",
-    "description": "Verknüpfe einen Discord-Server mit dieser Organisation, damit alle darin Sammlungsstatistiken abrufen und Karten mit Slash-Befehlen nachschlagen können.",
+    "description": "Verknüpfe einen Discord-Server, damit alle darin Sammlungsstatistiken abrufen und Karten nachschlagen können.",
     "linked": "Mit einem Discord-Server verknüpft",
     "unlink": "Trennen",
     "unlinkSuccess": "Discord-Server getrennt.",
@@ -84,7 +85,7 @@
     "emailPlaceholder": "jemand@beispiel.de",
     "roleLabel": "Rolle",
     "revealTitle": "Teile diesen Einladungslink",
-    "revealDescription": "Er wurde nicht automatisch per E-Mail verschickt. Schick ihn selbst weiter. Nach dem Schließen siehst du ihn nicht mehr.",
+    "revealDescription": "Er wurde nicht per E-Mail verschickt, schick ihn selbst weiter. Nach dem Schließen siehst du ihn nicht mehr.",
     "revealDescriptionEmailed": "Wir haben ihn auch per E-Mail verschickt, aber hier ist der Link zur Sicherheit. Nach dem Schließen siehst du ihn nicht mehr.",
     "revealDone": "Fertig",
     "copied": "In die Zwischenablage kopiert",

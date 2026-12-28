@@ -1,3 +1,4 @@
+import type { SHOP_LOGO_THEMES } from "../constants/shop-catalogs.constant";
 import type { PublicCardBrowseInfo } from "./public-cards.interface";
 
 export interface ShopCatalogSource {
@@ -16,6 +17,7 @@ export interface ShopCatalog {
   acceptsTradeOffers?: boolean;
   isKiosk?: boolean;
   reservationHoldDays?: number;
+  reservationPolicy?: string;
   collections: ShopCatalogSource[];
   storageLocations: ShopCatalogSource[];
   linkToken: string | null;
@@ -35,6 +37,7 @@ export interface ShopCatalogInput {
   acceptsTradeOffers?: boolean;
   isKiosk?: boolean;
   reservationHoldDays?: number;
+  reservationPolicy?: string;
   shortDomain?: string | null;
   collectionGuids: string[];
   storageLocationGuids: string[];
@@ -48,8 +51,16 @@ export interface ShopCatalogInfo extends PublicCardBrowseInfo {
   acceptsTradeOffers?: boolean;
   isKiosk?: boolean;
   reservationHoldDays?: number;
+  reservationPolicy?: string;
 }
 
 export interface ShopPhoto {
   url: string | null;
+}
+
+export type ShopLogoTheme = (typeof SHOP_LOGO_THEMES)[number];
+
+export interface ShopLogos {
+  lightUrl: string | null;
+  darkUrl: string | null;
 }

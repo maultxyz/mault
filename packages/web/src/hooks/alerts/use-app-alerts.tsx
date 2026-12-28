@@ -11,11 +11,11 @@ import { usePiHost } from "@/hooks/use-pi-host";
 import { usePiUpdate } from "@/hooks/use-pi-update";
 import { useRole } from "@/hooks/use-role";
 import type { AppAlert, AppAlertsContextValue } from "@/lib/interfaces/alerts";
-import { DISMISSED_ALERTS_STORAGE_KEY } from "@/lib/constants/storage-keys";
+import { CLEARED_ALERTS_STORAGE_KEY, DISMISSED_ALERTS_STORAGE_KEY } from "@/lib/constants/storage-keys";
 import {
   createContext,
+  useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -23,15 +23,34 @@ import {
 
 const AppAlertsContext = createContext<AppAlertsContextValue | null>(null);
 
-export function AppAlertsProvider({ children }: { children: ReactNode }) {
-  const [dismissedIds, setDismissedIds] = useState<Record<string, boolean>>({});
+function readStoredAlertIds(storageKey: string): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(DISMISSED_ALERTS_STORAGE_KEY);
-      if (raw) setDismissedIds(JSON.parse(raw));
-    } catch {}
-  }, []);
+function useStoredAlertIds(storageKey: string): [Record<string, boolean>, (id: string) => void] {
+  const [ids, setIds] = useState(() => readStoredAlertIds(storageKey));
+  const add = useCallback(
+    (id: string) =>
+      setIds((previous) => {
+        const next = { ...previous, [id]: true };
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(next));
+        } catch {}
+        return next;
+      }),
+    [storageKey],
+  );
+  return [ids, add];
+}
+
+export function AppAlertsProvider({ children }: { children: ReactNode }) {
+  const [dismissedIds, dismiss] = useStoredAlertIds(DISMISSED_ALERTS_STORAGE_KEY);
+  const [clearedIds, clear] = useStoredAlertIds(CLEARED_ALERTS_STORAGE_KEY);
 
   const emailVerification = useEmailVerificationAlert();
   const channelLayout = useChannelLayoutAlert();
@@ -75,18 +94,12 @@ export function AppAlertsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppAlertsContextValue>(
     () => ({
       visibleAlerts: alerts.filter((a) => !dismissedIds[a.id]),
-      trayAlerts: alerts.filter((a) => dismissedIds[a.id]),
+      trayAlerts: alerts.filter((a) => dismissedIds[a.id] && !clearedIds[a.id]),
       portals: firmwareVersion.portal,
-      dismiss: (id) =>
-        setDismissedIds((prev) => {
-          const next = { ...prev, [id]: true };
-          try {
-            localStorage.setItem(DISMISSED_ALERTS_STORAGE_KEY, JSON.stringify(next));
-          } catch {}
-          return next;
-        }),
+      dismiss,
+      clear,
     }),
-    [alerts, dismissedIds, firmwareVersion.portal],
+    [alerts, clear, clearedIds, dismiss, dismissedIds, firmwareVersion.portal],
   );
 
   return (

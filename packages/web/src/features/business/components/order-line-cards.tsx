@@ -57,7 +57,7 @@ export function OrderLineCards({
               <OrderRefLabel orderRef={group.orderRef} binNumber={group.binNumber} />
             </h3>
           )}
-          <ul className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+          <ul className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
             {group.lineIndexes.map((index) => {
               const line = order.lines[index];
               const copies = copiesByLine.get(index) ?? [];
@@ -78,7 +78,7 @@ export function OrderLineCards({
                 .join(" · ");
               return (
                 <li key={index} className="flex items-start gap-3 py-2.5">
-                  <CardThumbnail image={firstCopy?.card.image} className="w-10" />
+                  <CardThumbnail image={firstCopy?.card.image} previewName={name} className="w-10" />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <div className="flex items-baseline gap-2">
                       <p className="min-w-0 flex-1 truncate text-sm font-medium">{name}</p>

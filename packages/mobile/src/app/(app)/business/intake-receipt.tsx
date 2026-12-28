@@ -1,3 +1,4 @@
+import { intakeReference } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -58,7 +59,7 @@ export default function IntakeReceiptScreen() {
             title,
             customer: t("business.receipt.customer"),
             date: t("business.receipt.date"),
-            reference: t("business.receipt.reference", { reference: receipt.guid.slice(0, 8) }),
+            reference: t("business.receipt.reference", { reference: intakeReference(receipt.guid) }),
             card: t("business.packingSlips.card"),
             set: t("business.packingSlips.set"),
             condition: t("business.packingSlips.condition"),
@@ -77,7 +78,7 @@ export default function IntakeReceiptScreen() {
         pageWidthMm: PACKING_SLIP_PAGE.pageWidth,
         pageHeightMm: PACKING_SLIP_PAGE.pageHeight,
         pageMarginMm: PACKING_SLIP_PAGE_MARGIN_MM,
-        fileName: `${INTAKE_RECEIPT_FILE_NAME_PREFIX}-${receipt.guid.slice(0, 8)}.pdf`,
+        fileName: `${INTAKE_RECEIPT_FILE_NAME_PREFIX}-${intakeReference(receipt.guid)}.pdf`,
       };
       await (action === "print" ? printDocument(document) : shareDocumentAsPdf(document));
     } catch {
@@ -135,7 +136,8 @@ export default function IntakeReceiptScreen() {
               title={t("business.receipt.date")}
               value={formatDateTime(receipt.acceptedAt ?? receipt.createdAt, i18n.language)}
             />
-            <ListRow title={t("business.receipt.cards")} value={String(receipt.cardCount)} />
+            <ListRow title={t("business.intake.reference")} value={intakeReference(receipt.guid)} />
+            <ListRow title={t("business.receipt.cards")} value={String(receipt.cardCount + (receipt.goneCards?.length ?? 0))} />
             {showsMoney && total != null ? (
               <ListRow title={isAccepted ? paidLabel : t("business.intake.stats.cash")} value={format(total)} />
             ) : null}

@@ -1,5 +1,6 @@
 import {
-  toBusinessPermissions,
+  basicBusinessPermissions,
+  mergeBusinessPermissionsUpdate,
   toBuylistConfig,
   mergeSellPriceConfigUpdate,
   type BusinessSettings,
@@ -8,7 +9,7 @@ import { Hono } from "hono";
 import { afterTransactionCommit } from "../../db/after-commit";
 import { orgSettings } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
-import { loadBusinessSettings } from "../../lib/business-access";
+import { isEmployeeTitlesEnabled, loadBusinessSettings } from "../../lib/business-access";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { loadOrgPricing } from "../../lib/price-source";
 import { applyPriceWarningSettingsInBackground } from "../../lib/price-warnings";
@@ -22,27 +23,31 @@ import {
 
 export const businessSettingsRoute = new Hono<AppEnv>()
   .get("/settings", requireAuth, requireOrg, revalidateWithEtag, (c) =>
-    businessQuery(c, async (tx, access, audit) => ({
-      success: true,
-      data: {
-        settings: await loadBusinessSettings(tx, c.get("orgId")),
-        access,
-      },
-    })),
+    businessQuery(c, async (tx, access) => {
+      const { buylist, sell, permissions } = await loadBusinessSettings(tx, c.get("orgId"));
+      return { success: true, data: { settings: { buylist, sell, permissions }, access } };
+    }),
   )
   .put("/settings", requireAuth, requireOrg, async (c) => {
     const body = await readJson<BusinessSettings>(c);
     const buylist = toBuylistConfig(body.buylist);
-    const permissions = toBusinessPermissions(body.permissions);
     const audience = { orgId: c.get("orgId"), isStaff: await isPlatformStaff(c.get("userId")) };
     const arePriceWarningsEnabled = isFeatureEnabled("priceWarnings", audience);
     const arePriceApprovalsEnabled = isFeatureEnabled("priceChangeApprovals", audience);
+    const areDetailedPermissionsEnabled = await isEmployeeTitlesEnabled(audience.orgId, c.get("userId"));
     const isMarketplacePricingEnabled = isFeatureEnabled("marketplacePricing", audience);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canManageSettings && !access.canManagePricing) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const storedSell = (await loadBusinessSettings(tx, orgId)).sell;
+      const stored = await loadBusinessSettings(tx, orgId);
+      const storedSell = stored.sell;
+      const permissions = access.canManageSettings
+        ? mergeBusinessPermissionsUpdate(
+            stored.permissions,
+            areDetailedPermissionsEnabled ? body.permissions : basicBusinessPermissions(body.permissions ?? {}),
+          )
+        : stored.permissions;
       const mergedSell =
         body.sell === undefined
           ? storedSell

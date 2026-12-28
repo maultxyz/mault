@@ -145,6 +145,7 @@ async function loadShopCatalogClaims(
       acceptsTradeOffers: catalog.acceptsTradeOffers && !catalog.isKiosk,
       isKiosk,
       reservationHoldDays: catalog.reservationHoldDays,
+      reservationPolicy: catalog.allowsReservations ? catalog.reservationPolicy : "",
       hidesMarketplaceListedCards: shopCatalogHidesMarketplaceListedCards(catalog),
     };
   });

@@ -1338,7 +1338,7 @@ export function CardScanner({
       >
         <div
           className={cn(
-            "relative isolate overflow-hidden rounded-card bg-card",
+            "relative isolate overflow-hidden rounded-card border bg-card",
             isSideControls
               ? "h-full aspect-[2.5/3.5] shrink-0"
               : "w-full h-full max-w-full",

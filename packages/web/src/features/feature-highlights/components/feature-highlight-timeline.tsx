@@ -33,7 +33,7 @@ import { useSearchParams } from "react-router-dom";
 
 function TimelineEntrySkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-card bg-card p-4 md:gap-3 md:p-2.5">
+    <div className="flex flex-col gap-4 rounded-card border bg-card p-4 md:gap-3 md:p-2.5">
       <div className="flex h-5 items-center">
         <Skeleton className="h-3 w-24" />
       </div>

@@ -26,7 +26,7 @@ export function ScannerBuyPanel() {
         <section
           aria-label={t("scannerBuy.panelLabel")}
           data-tour="scanner-buy-panel"
-          className="mx-2 mt-2 shrink-0 rounded-card bg-card p-4 animate-in fade-in-0 motion-reduce:animate-none md:p-2.5"
+          className="mx-2 mt-2 shrink-0 rounded-card border bg-card p-4 animate-in fade-in-0 motion-reduce:animate-none md:p-2.5"
         >
           {state.openBuy ? (
             <ScannerBuyOverview

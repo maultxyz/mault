@@ -147,7 +147,7 @@ export function AutoAssignPanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
   return (
     <Field
       className={cn(
-        "gap-2 rounded-card bg-card p-3 md:p-2.5",
+        "gap-2 rounded-card border bg-card p-3 md:p-2.5",
         isMobile && "gap-3",
       )}
       data-tour="auto-assign-panel"

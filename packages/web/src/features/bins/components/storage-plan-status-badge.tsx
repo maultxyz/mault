@@ -8,7 +8,10 @@ export function StoragePlanStatusBadge({ row }: StoragePlanStatusBadgeProps) {
   return (
     <Badge variant={STORAGE_PLAN_STATUS_BADGE_VARIANT[row.status]}>
       {row.status === "filling"
-        ? t("storagePlan.status.filling", { number: row.fillingBinNumber })
+        ? t("storagePlan.assign.bins", {
+            count: row.fillingBinNumbers.length,
+            numbers: row.fillingBinNumbers.join(", "),
+          })
         : t(`storagePlan.status.${row.status}`)}
     </Badge>
   );

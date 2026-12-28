@@ -31,7 +31,7 @@ export function AppShellSkeleton({ className }: { className?: string }) {
           <Skeleton className="h-4 w-36 rounded-sm" />
           <Skeleton className="ml-auto size-6 rounded-full" />
         </div>
-        <div className="flex min-h-0 flex-1 pr-1.5 pb-6">
+        <div className="flex min-h-0 flex-1 pb-6">
           <div
             className={cn(
               "flex flex-none flex-col gap-2 pt-8",
@@ -45,7 +45,7 @@ export function AppShellSkeleton({ className }: { className?: string }) {
               />
             ))}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-card bg-background">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-card border-t border-l bg-background">
             <SeasonalGarlandStrip />
             <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
               <div className="flex flex-col gap-2">

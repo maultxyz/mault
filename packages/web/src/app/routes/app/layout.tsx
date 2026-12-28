@@ -11,6 +11,7 @@ import { ImpersonationBanner } from "@/components/impersonation-banner";
 import { PlanPreviewBanner } from "@/components/plan-preview-banner";
 import { IntakeBanner } from "@/features/business/components/intake-banner";
 import { FeatureHighlightsHost } from "@/features/feature-highlights/components/feature-highlights-host";
+import { UnavailableTradeOffersHost } from "@/features/trade-offers/components/unavailable-trade-offers-host";
 import { GlobalSearchCommand } from "@/features/search/components/global-search-command";
 import { KeyboardShortcutsButton } from "@/components/keyboard-shortcuts-dialog";
 import { MobileNav } from "@/components/mobile-nav";
@@ -68,6 +69,7 @@ export default function AppLayout() {
       <DesktopFeatureSync />
       <PrivateMoveConfirmationHost />
       <UnmatchedExportCardsHost />
+      <UnavailableTradeOffersHost />
       {isMobile ? (
         <div
           className={cn(
@@ -107,12 +109,12 @@ export default function AppLayout() {
           <div aria-hidden className={SHELL_GRADIENT_CLASS} />
           <div aria-hidden className={GRADIENT_BURST_CLASS} />
           <AppTopBar />
-          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden pr-1.5">
+          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden">
             <AppNav />
             <main
               id={MAIN_CONTENT_ID}
               tabIndex={-1}
-              className="relative flex-1 min-w-0 overflow-hidden flex flex-col rounded-card bg-background outline-none"
+              className="relative flex-1 min-w-0 overflow-hidden flex flex-col rounded-tl-card border-t border-l bg-background text-foreground outline-none"
             >
               <SeasonalGarlandStrip />
               <ImpersonationBanner />
@@ -130,7 +132,7 @@ export default function AppLayout() {
           <ScannerPip />
           <DesktopScannerPip />
           <AppHotkeys />
-          <footer className="absolute bottom-0 left-0 px-4 h-6 flex items-center w-full gap-3 text-xs">
+          <footer className="absolute bottom-0 left-0 border-t px-4 h-6 flex items-center w-full gap-3 text-xs">
             <StatusFooter />
             <div className="ml-auto flex items-center gap-3 shrink-0">
               <KeyboardShortcutsButton />

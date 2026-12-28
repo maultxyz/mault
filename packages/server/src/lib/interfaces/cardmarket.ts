@@ -1,4 +1,7 @@
-export interface CardmarketPriceGuideEntry {
+export type CardmarketPriceGuideMeasure = "avg" | "low" | "trend" | "avg1" | "avg7" | "avg30";
+
+export interface CardmarketPriceGuideEntry
+  extends Partial<Record<`${CardmarketPriceGuideMeasure}-${"foil" | "holo"}`, number | null>> {
   idProduct: number;
   avg: number | null;
   low: number | null;
@@ -6,12 +9,6 @@ export interface CardmarketPriceGuideEntry {
   avg1: number | null;
   avg7: number | null;
   avg30: number | null;
-  "avg-foil": number | null;
-  "low-foil": number | null;
-  "trend-foil": number | null;
-  "avg1-foil": number | null;
-  "avg7-foil": number | null;
-  "avg30-foil": number | null;
 }
 
 export interface CardmarketPriceGuideFile {

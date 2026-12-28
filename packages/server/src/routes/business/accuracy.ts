@@ -41,6 +41,7 @@ import {
 import { withCardAudit } from "../../lib/audit/card-changes";
 import type { StoredAccuracySample } from "../../lib/interfaces/business";
 import {
+  BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
   SPOT_CHECK_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/business";
@@ -229,6 +230,7 @@ export const accuracyRoute = new Hono<AppEnv>()
     }
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      if (!access.canRunSpotChecks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const batch = await findBatch(
         tx,
@@ -336,6 +338,7 @@ export const accuracyRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid sample." }, 400);
     }
     return businessQuery(c, async (tx, access, audit) => {
+      if (!access.canRunSpotChecks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const found = await findCheck(tx, orgId, c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
@@ -371,6 +374,7 @@ export const accuracyRoute = new Hono<AppEnv>()
   })
   .post("/accuracy/checks/:guid/complete", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {
+      if (!access.canRunSpotChecks) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const found = await findCheck(tx, orgId, c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
@@ -399,6 +403,7 @@ export const accuracyRoute = new Hono<AppEnv>()
   )
   .delete("/accuracy/checks/:guid", requireAuth, requireOrg, (c) =>
     businessQuery(c, async (tx, access, audit) => {
+      if (!access.canRunSpotChecks) return BUSINESS_FORBIDDEN_RESULT;
       const found = await findCheck(tx, c.get("orgId"), c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
       await tx

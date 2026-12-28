@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WorkingGlow } from "@/components/working-glow";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { useReviewGridActions } from "@/features/cards/api/use-review-grid-actions";
 import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
@@ -171,6 +172,9 @@ export function ReviewGrid({
 
   return (
     <div className="flex min-h-full shrink-0 flex-col">
+      <WorkingGlow
+        isActive={autoCheck.status === "running" || autoCheck.status === "pausing"}
+      />
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b bg-background/80 p-2 backdrop-blur-2xl">
         <div className="mr-auto min-w-0">
           <h2 className="truncate font-heading text-base font-semibold">
@@ -286,7 +290,7 @@ export function ReviewGrid({
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="flex min-w-0 flex-col gap-2 rounded-card bg-card p-2"
+                className="flex min-w-0 flex-col gap-2 rounded-card border bg-card p-2"
               >
                 <div className="grid grid-cols-2 gap-2">
                   {Array.from({ length: 2 }).map((_, image) => (

@@ -24,7 +24,7 @@ import { CardResultsHeader } from "@/features/cards/components/card-results-head
 import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
 import { useScanSelection } from "@/hooks/use-scan-selection";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
-import { STORAGE_PAGE_SEARCH_PARAM, STORAGE_TOOLBAR_TOP_CSS_VARIABLE } from "@/lib/constants/storage";
+import { STORAGE_PAGE_SEARCH_PARAM, STORAGE_PANEL_PADDING, STORAGE_TOOLBAR_TOP_CSS_VARIABLE } from "@/lib/constants/storage";
 import type {
   StorageLocationCardsProps,
   StoredCardSelectionProps,
@@ -115,6 +115,7 @@ export function StorageLocationCards({
   const topRef = useRef<HTMLDivElement>(null);
   const [toolbarElement, setToolbarElement] = useState<HTMLDivElement | null>(null);
   const toolbarHeight = useElementHeight(toolbarElement);
+  const stickyContentTop = `calc(var(${STORAGE_TOOLBAR_TOP_CSS_VARIABLE}, 0px) + ${toolbarHeight}px)`;
   const total = data?.total ?? 0;
   const pageSize = data?.pageSize ?? 1;
   const page = data?.page ?? 1;
@@ -236,6 +237,8 @@ export function StorageLocationCards({
       {hasFilterSidebar && isFilterSidebarOpen && (
         <CardFilterSidebar
           className="-ml-3 -mt-2"
+          stickyTop={stickyContentTop}
+          scrollAreaPaddingBottom={STORAGE_PANEL_PADDING}
           filterableFields={cardQuery.filterableFields}
           activeFilters={cardQuery.filters}
           onFiltersChange={cardQuery.setFilters}
@@ -296,7 +299,7 @@ export function StorageLocationCards({
         <StorageCardList
           entries={entries}
           onOpenCard={onOpenCard}
-          stickyHeaderTop={`calc(var(${STORAGE_TOOLBAR_TOP_CSS_VARIABLE}, 0px) + ${toolbarHeight}px)`}
+          stickyHeaderTop={stickyContentTop}
           {...selectionProps}
         />
       )}

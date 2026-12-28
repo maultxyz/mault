@@ -16,6 +16,7 @@ import {
 } from "@magic-vault/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +34,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>
       values ? `${key} ${JSON.stringify(values)}` : key,
+    i18n: { language: "en" },
   }),
 }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({
@@ -47,18 +49,23 @@ vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({ useFeatureFlag
 vi.mock("@/features/business/api/use-business", () => ({
   useBusinessAccess: () => ({
     orgId: "org-1",
-    access: { canManageSettings: true },
+    access: { canManagePricing: true, canManageListings: true },
     settings: { sell: { rulesUpdatedAt: null, lastRepricedAt: "2026-12-20T04:00:00.000Z" } },
   }),
 }));
 vi.mock("@/features/business/api/use-price-update-card-count", () => ({ usePriceUpdateCardCount: () => 0 }));
+vi.mock("@/features/business/api/use-business-stages", () => ({
+  useBusinessWorkflowEnabled: () => true,
+  useBusinessStages: () => [{ stage: "listings", views: ["listings"], path: "/app/orders/listings" }],
+}));
+vi.mock("@/features/business/components/business-page-header", () => ({
+  BusinessPageHeader: ({ actions }: { actions: ReactNode }) => <header>{actions}</header>,
+}));
+vi.mock("@/features/business/components/business-tour", () => ({ BusinessTour: () => null }));
 vi.mock("@/features/business/api/use-pricing-workspace-views", () => ({
   usePricingWorkspaceViews: () => ["held", "base", "rule", "newRule", "buy", "marketplaces", "schedule"],
 }));
-vi.mock("@/features/business/api/use-price-warnings", () => ({
-  usePriceWarningsEnabled: () => false,
-  usePriceWarningSummary: () => null,
-}));
+vi.mock("@/features/business/api/use-price-warnings", () => ({ usePriceWarningsEnabled: () => false }));
 vi.mock("@/components/unsaved-changes-guard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("@/features/business/api/use-marketplace-listings-enabled", () => ({
   useMarketplacePriceUpdatesEnabled: () => true,
@@ -102,6 +109,12 @@ const EXAMPLE: PricingPipelineExample = {
   buyPrice: 5.4,
 };
 
+async function invalidPathOf(form: ReturnType<typeof useForm<BusinessSettingsDraftValues>>) {
+  if (form.getValues("buylist.minCardValue") >= 0) return null;
+  form.setError("buylist.minCardValue", { type: "too_small" });
+  return { draft: "business" as const, path: "buylist.minCardValue" };
+}
+
 function Harness() {
   const orgForm = useForm<OrgSettingsDraftFormValues>({
     defaultValues: { priceSource: "tcgplayer", conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS },
@@ -132,7 +145,10 @@ function Harness() {
     } as unknown as BusinessSettingsDraft,
     isDirty: orgForm.formState.isDirty || form.formState.isDirty,
     isSaving: false,
-    save,
+    save: async () => {
+      save();
+      return invalidPathOf(form);
+    },
     discard: () => {
       orgForm.reset();
       form.reset();
@@ -158,12 +174,19 @@ const requests = () => apiPost.mock.calls.map(([, body]) => body as PricingPipel
 describe("pricing workspace", () => {
   beforeEach(() => {
     save.mockReset();
+    Element.prototype.scrollIntoView = vi.fn();
     apiPost.mockReset();
     apiGet.mockReset();
     apiGet.mockImplementation((path: string) =>
       Promise.resolve({
         success: true,
-        data: path.includes("/summary") ? { ruleCounts: [{ ruleId: RULE_A, count: 212 }] } : { cards: [EXAMPLE] },
+        data: path.includes("/summary")
+          ? { ruleCounts: [{ ruleId: RULE_A, count: 212 }] }
+          : path.startsWith("/api/collections")
+            ? [{ guid: EXAMPLE.collectionGuid, name: "Showcase", game: { key: "mtg", name: "Magic" } }]
+            : path.startsWith("/api/games")
+              ? []
+              : { cards: [EXAMPLE] },
       }),
     );
     apiPost.mockImplementation((_path: string, body: PricingPipelineRequest) =>
@@ -233,6 +256,39 @@ describe("pricing workspace", () => {
     );
   });
 
+  it("opens on the prices that wait for a decision", async () => {
+    apiGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        success: true,
+        data: path.includes("/summary")
+          ? { ruleCounts: [], attention: { held: 3, atLimit: 0, noPrice: 0 } }
+          : { entries: [], total: 0, page: 1, pageSize: 50, latestHeldAt: null },
+      }),
+    );
+    renderWorkspace();
+    expect(await screen.findByRole("heading", { name: "pricingWorkspace.views.held" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "pricingWorkspace.next.openListings" })).not.toBeInTheDocument();
+  });
+
+  it("opens on the first rule and leads to Listings when no price needs a decision", async () => {
+    renderWorkspace();
+    expect(await screen.findByRole("heading", { name: "Chase cards" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "pricingWorkspace.next.openListings" })).toHaveAttribute(
+      "href",
+      "/app/orders/listings",
+    );
+    fireEvent.click(within(rail()).getByRole("link", { name: /Cheap cards/ }));
+    expect(await screen.findByRole("heading", { name: "Cheap cards" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "pricingWorkspace.next.openListings" })).not.toBeInTheDocument();
+  });
+
+  it("limits a rule to the collections that are ticked", async () => {
+    renderWorkspace(`?rule=${RULE_A}`);
+    fireEvent.click(await screen.findByRole("button", { name: "pricingRules.editor.cards.some" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Showcase" }));
+    await waitFor(() => expect(latestRules[0].match.collectionGuids).toEqual([EXAMPLE.collectionGuid]));
+  });
+
   it("shows the price a card gets on a marketplace with its own adjustment", async () => {
     renderWorkspace("?view=marketplaces");
     const [tcgplayer] = await screen.findAllByRole("spinbutton");
@@ -299,6 +355,17 @@ describe("pricing workspace", () => {
         screen.getByRole("spinbutton", { name: "pricingRules.editor.price.amountLabels.lower" }),
       ).toHaveAttribute("aria-invalid", "true"),
     );
+  });
+
+  it("opens the view with the invalid field and focuses it when Save is refused", async () => {
+    renderWorkspace("?view=buy");
+    fireEvent.change(await screen.findByLabelText("settings.buylist.minCardValue"), { target: { value: "-5" } });
+    fireEvent.click(within(rail()).getByRole("link", { name: /Cheap cards/ }));
+    expect(await screen.findByRole("heading", { name: "Cheap cards" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /unsavedChanges\.save/ }));
+    const field = await screen.findByLabelText("settings.buylist.minCardValue");
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAttribute("aria-invalid", "true");
   });
 
   it("adds, moves and deletes rules in the same draft, and Discard brings them back", async () => {

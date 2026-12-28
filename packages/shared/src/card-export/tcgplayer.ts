@@ -93,7 +93,7 @@ export const tcgplayerAdapter: ExportAdapter = {
       csvEscape(product ? (product.number ?? "") : (entry.card.collectorNumber ?? "")),
       csvEscape(product?.rarity ?? entry.card.rarity ?? ""),
       csvEscape(tcgplayerCondition(entry, ctx)),
-      String(entry.quantity),
+      ctx.addsNoCopies ? "0" : String(entry.quantity),
       listingPriceOr(entry, ctx, tcgplayerMarketPrice(entry, ctx)),
     ];
   },

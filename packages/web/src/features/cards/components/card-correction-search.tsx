@@ -129,7 +129,7 @@ export function CardCorrectionSearch({
       {(!inline || query.trim().length > 0) && (
         <ScrollArea
           className={cn(
-            "overflow-y-auto border rounded-lg p-1 bg-sidebar",
+            "overflow-y-auto border rounded-lg p-1 bg-muted/50",
             inline ? "max-h-[32rem]" : "flex-1 min-h-48",
           )}
         >

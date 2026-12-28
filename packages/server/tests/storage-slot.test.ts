@@ -75,11 +75,11 @@ test("storage plan rows mark full, filling and waiting locations in list order",
     [{ binNumber: 1, claimedStorageLocation: { guid: "a2", name: "A2", capacity: 50, remainingSlots: 19 } }],
   );
   assert.deepEqual(
-    rows.map((row) => [row.order, row.location.guid, row.status, row.fillingBinNumber, row.fillPercent]),
+    rows.map((row) => [row.order, row.location.guid, row.status, row.fillingBinNumbers, row.fillPercent]),
     [
-      [1, "a1", "full", null, 100],
-      [2, "a2", "filling", 1, 62],
-      [3, "a3", "waiting", null, null],
+      [1, "a1", "full", [], 100],
+      [2, "a2", "filling", [1], 62],
+      [3, "a3", "waiting", [], null],
     ],
   );
   assert.deepEqual(summarizeStoragePlan(rows), { total: 3, full: 1, firstName: "A1", lastName: "A3" });
@@ -107,10 +107,10 @@ test("presets using a location list where it sits in each plan and which bin fil
     "a2",
   );
   assert.deepEqual(
-    uses.map((use) => [use.presetName, use.isActive, use.planPosition, use.planLength, use.fillingBinNumber]),
+    uses.map((use) => [use.presetName, use.isActive, use.planPosition, use.planLength, use.fillingBinNumbers]),
     [
-      ["Bulk", true, 1, 1, 2],
-      ["Zeta", false, 2, 2, null],
+      ["Bulk", true, 1, 1, [2]],
+      ["Zeta", false, 2, 2, []],
     ],
   );
 });

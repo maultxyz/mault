@@ -132,6 +132,7 @@ export const POKEMON_JAPAN_EXT_KEYS = {
 export const POKEMON_JAPAN_RARITY_NONE = "None";
 
 export const DIGIMON_TCGPLAYER_CATEGORY_ID = 63;
+export const MTG_CARDMARKET_GAME_ID = 1;
 export const DIGIMON_CARDMARKET_GAME_ID = 17;
 export const DIGIMON_LANGUAGES = ["en"];
 export const DIGIMON_EXT_KEYS = {

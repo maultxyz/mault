@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
+import { useEmployeeTitles } from "@/features/business/api/use-employee-titles";
 import { useBilling } from "@/features/billing/api/use-billing";
 import { apiDelete } from "@/lib/api/client";
 import { neon } from "@/lib/auth/client";
@@ -25,6 +26,8 @@ import {
 } from "@/schemas/companies.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconTrash } from "@tabler/icons-react";
+import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -61,6 +64,7 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
   const canManage = myRole === "owner" || myRole === "admin";
   const isOwner = myRole === "owner";
 
+  const { isAvailable: hasEmployeeTitles, titleNameOf } = useEmployeeTitles();
   const { billing } = useBilling();
   const deletionCancelsSubscription = organizationDeletionCancelsSubscription(billing);
 
@@ -323,9 +327,11 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
                       <p className="truncate font-medium">
                         {m.user.name || m.user.email}
                       </p>
-                      {m.user.name && (
+                      {(m.user.name || titleNameOf(m.userId)) && (
                         <p className="text-xs text-foreground/70 truncate">
-                          {m.user.email}
+                          {[m.user.name && m.user.email, titleNameOf(m.userId)]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       )}
                     </div>
@@ -385,6 +391,13 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
                   </div>
                 ))}
               </div>
+              {hasEmployeeTitles && (
+                <p className="text-xs text-foreground/70">
+                  <Link to={SETTINGS_PATHS.business} className="text-primary underline underline-offset-2">
+                    {t("orgSettings.employeeTitlesLink")}
+                  </Link>
+                </p>
+              )}
             </div>
             )}
 
@@ -491,7 +504,7 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
             )}
 
             {showsDangerZone && isOwner && (
-              <div className="flex flex-col gap-3 md:gap-2 bg-destructive rounded-lg p-4 text-destructive-foreground">
+              <div className="flex flex-col items-start gap-3 border-t pt-4 md:gap-2">
                 <h3 className="font-heading text-sm font-semibold">
                   {t("orgSettings.dangerZoneHeading")}
                 </h3>
@@ -505,7 +518,7 @@ export function OrgSettings({ part = "all" }: OrgSettingsProps) {
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   <Button
-                    variant="secondary"
+                    variant="destructive"
                     onClick={() => setDeleteOrgOpen(true)}
                   >
                     {t("orgSettings.deleteOrganization")}

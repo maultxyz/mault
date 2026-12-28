@@ -13,7 +13,7 @@ export function usePhonePricing(): PhonePricingAccess {
   const isMarketplacePricingEnabled = useFeatureFlag("marketplacePricing");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const isEnabled =
-    isMobile && isPhonePricingEnabled && !!access && !access.isLocked && access.canManageSettings;
+    isMobile && isPhonePricingEnabled && !!access && !access.isLocked && access.canManagePricing;
   return {
     isEnabled,
     canTestCards: isEnabled && isPipelineEnabled,

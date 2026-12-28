@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { usePriceWarningSummary } from "@/features/business/api/use-price-warnings";
-import { BUSINESS_PRICING_PATH, PRICE_WARNINGS_PATH } from "@/lib/constants/business";
+import { PRICE_ALERTS_SHOWN_ON_PAGE_PATHS, PRICE_WARNINGS_PATH } from "@/lib/constants/business";
 import { ALERT_BANNER_ACTION_CLASS } from "@/lib/constants/colors";
 import type { AppAlert } from "@/lib/interfaces/alerts";
 import { IconAlertTriangle } from "@tabler/icons-react";
@@ -11,7 +11,7 @@ export function usePriceWarningsAlert(): AppAlert | null {
   const { t } = useTranslation("common");
   const summary = usePriceWarningSummary();
   const { pathname } = useLocation();
-  if (!summary || pathname === BUSINESS_PRICING_PATH) return null;
+  if (!summary || PRICE_ALERTS_SHOWN_ON_PAGE_PATHS.includes(pathname)) return null;
   return {
     id: `price-warnings-${summary.latestWarnedAt}`,
     severity: "warning",

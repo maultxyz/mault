@@ -3,7 +3,7 @@ import {
   TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   TCGTRACKING_PRODUCT_ID_SQL,
 } from "../../constants/tcgtracking";
-import type { PlayingCard } from "@magic-vault/shared";
+import { POKEMON_FINISH_BASE_LABELS, type PlayingCard } from "@magic-vault/shared";
 import {
   POKEMON_JAPAN_CARDMARKET_GAME_ID,
   POKEMON_JAPAN_EXT_KEYS,
@@ -98,6 +98,7 @@ export const pokemonJapanAdapter: CardSearchAdapter = {
     gameId: POKEMON_JAPAN_CARDMARKET_GAME_ID,
     siteGamePath: "Pokemon",
     listsFoilOnlyCardsAsRegular: "always",
+    foilColumnFoilType: POKEMON_FINISH_BASE_LABELS.reverse,
     productIdFromRaw: (card) => rawEntry(card).product.cardmarket_id,
     productIdSql: TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   },

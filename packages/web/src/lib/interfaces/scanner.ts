@@ -836,6 +836,7 @@ export interface SecondAttemptActionsProps {
   onTryAgain: () => void;
   onSortAnyway: () => void;
   disabled?: boolean;
+  actionClassName?: string;
 }
 
 export interface ScanSecondAttemptHoldControls
@@ -1824,12 +1825,6 @@ export interface ScannerStatusBarProps {
   onHandScanChange: (enabled: boolean) => void;
   handScanBins: boolean;
   onHandScanBinsChange: (enabled: boolean) => void;
-}
-
-export interface SessionStatsPanelProps {
-  stats: ScanStats | null;
-  totalCards: number;
-  isBordered?: boolean;
 }
 
 export interface DebugCardSet {

@@ -17,6 +17,7 @@ export interface OrgSettingsDraft {
   isSaving: boolean;
   saveError: boolean;
   save: () => void;
+  findInvalidField: () => Promise<string | null>;
   discard: () => void;
 }
 

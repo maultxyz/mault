@@ -40,7 +40,7 @@ jobs:
       should-release: ${{ steps.changes.outputs.should-release }}
     steps:
       # master publishes the production app (desktop-latest); dev publishes the
-      # separately installed Mault Dev app (desktop-dev) that loads dev.mault.xyz.
+      # separately installed Mault Dev app (desktop-dev) that loads mault.dev.
       - name: Pick channel
         id: channel
         run: |
@@ -237,7 +237,7 @@ jobs:
             gh release create "$RELEASE_TAG" installers/* \
               --target "$SOURCE_SHA" \
               --title "Mault Desktop Dev v$VERSION" \
-              --notes "Development build of the Mault desktop app from ${{ github.sha }}. It installs as Mault Dev next to the production app and loads dev.mault.xyz." \
+              --notes "Development build of the Mault desktop app from ${{ github.sha }}. It installs as Mault Dev next to the production app and loads mault.dev." \
               --prerelease \
               --latest=false
           else

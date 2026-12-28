@@ -51,9 +51,9 @@ function scriptRedemption(responses: (() => Response | Promise<Response>)[]) {
 
 const json = (body: unknown, status = 200) => () => new Response(JSON.stringify(body), { status });
 
-test("dev.mault.xyz offers the dev SD image and every other host the release image", () => {
-  assert.equal(piSetupImageUrl("dev.mault.xyz"), PI_SETUP_DEV_IMAGE_URL);
-  assert.equal(piSetupImageUrl("DEV.MAULT.XYZ"), PI_SETUP_DEV_IMAGE_URL);
+test("mault.dev offers the dev SD image and every other host the release image", () => {
+  assert.equal(piSetupImageUrl("mault.dev"), PI_SETUP_DEV_IMAGE_URL);
+  assert.equal(piSetupImageUrl("MAULT.DEV"), PI_SETUP_DEV_IMAGE_URL);
   assert.equal(piSetupImageUrl("mault.xyz"), PI_SETUP_IMAGE_URL);
   assert.equal(piSetupImageUrl("localhost"), PI_SETUP_IMAGE_URL);
 });

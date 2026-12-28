@@ -22,6 +22,8 @@ export function HomeHighlightRow({ icon, tone, title, description, actionLabel, 
         borderRadius: SURFACE_RADIUS,
         borderCurve: "continuous",
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >

@@ -9,7 +9,7 @@ export function usePriceUpdatesQuery(): PriceUpdatesQueryState {
   const orgId = useActiveOrgId();
   const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled();
   const { data: access } = useQuery(businessAccessQueryOptions(orgId));
-  const isAvailable = isPriceUpdatesEnabled && !!access && !access.isLocked && access.canManageSettings;
+  const isAvailable = isPriceUpdatesEnabled && !!access && !access.isLocked && access.canManageListings;
   const { data } = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isAvailable));
   return { isAvailable, data };
 }

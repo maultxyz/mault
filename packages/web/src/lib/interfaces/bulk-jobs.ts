@@ -32,17 +32,13 @@ export interface BulkJobActionsProps {
   job: BulkJob;
   onDismiss: () => void;
   onOpen?: () => void;
-}
-
-export interface BackgroundTasksTraySectionProps {
-  tasks: BackgroundTasks;
-  onNavigate: () => void;
+  showsOnlyExtraActions?: boolean;
 }
 
 export interface BulkJobTrayRowProps {
   job: BulkJob;
   detail?: string;
-  onDismiss: () => void;
+  onDismiss?: () => void;
 }
 
 export interface BulkJobNoticeTrayRowProps {

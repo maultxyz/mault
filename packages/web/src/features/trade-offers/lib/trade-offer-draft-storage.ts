@@ -20,8 +20,16 @@ export function readTradeOfferDraft(linkToken: string): TradeOfferDraftSnapshot 
   }
 }
 
-export function clearTradeOfferDraft(linkToken: string): void {
-  try {
-    sessionStorage.removeItem(draftStorageKey(linkToken));
-  } catch {}
+export function keepTradeOfferCards(
+  linkToken: string,
+  { wanted, offered = [] }: Pick<TradeOfferDraftSnapshot, "wanted" | "offered">,
+): void {
+  if (wanted.length === 0 && offered.length === 0) {
+    try {
+      sessionStorage.removeItem(draftStorageKey(linkToken));
+    } catch {}
+    return;
+  }
+  const values = readTradeOfferDraft(linkToken)?.values;
+  saveTradeOfferDraft(linkToken, { wanted, offered, ...(values ? { values } : {}) });
 }

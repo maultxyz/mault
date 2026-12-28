@@ -24,6 +24,7 @@ import {
   yugiohProductPrintingKey,
 } from "../adapters/yugioh/tcgtracking-products";
 import type { GundamCard } from "../interfaces/gundam";
+import type { RiftboundCard } from "../interfaces/riftbound";
 import type { SorceryCard } from "../interfaces/sorcery";
 import type { TcgtrackingGameConfig } from "../interfaces/tcgtracking";
 import { collectorNumberKey, pokemonAbbreviatedNameKey } from "./keys";
@@ -90,6 +91,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   pokemon: {
     numbering: "per-set",
     linksCardmarketProducts: true,
+    checksCardmarketProductNames: true,
     abbreviatedNameKeyOf: pokemonAbbreviatedNameKey,
     comparableProductName: (name) =>
       name.replace(POKEMON_BASIC_ENERGY_PREFIX_PATTERN, ""),
@@ -110,6 +112,8 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
   },
   riftbound: {
     numbering: "per-set",
+    checksCardmarketProductNames: true,
+    sourcePrintingIdOf: (card) => (card.raw as RiftboundCard).riftbound_id || null,
     primaryShapedFieldsOf: riftboundPrimaryShape,
     normalizesFallbackThroughPrimaryAdapter: true,
   },

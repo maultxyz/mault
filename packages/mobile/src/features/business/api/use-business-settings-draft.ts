@@ -9,6 +9,7 @@ import {
   DEFAULT_BUSINESS_PERMISSIONS,
   DEFAULT_BUYLIST_CONFIG,
   DEFAULT_SELL_PRICE_CONFIG,
+  firstFormErrorPath,
   sortBuylistTiers,
   toSellPriceConfig,
 } from "@magic-vault/shared";
@@ -58,7 +59,8 @@ export function useBusinessSettingsDraft(): BusinessSettingsDraft {
 
   return {
     control: form.control,
-    canManage: !!data?.access.canManageSettings,
+    canManage: !!data?.access.canManagePricing,
+    canManagePermissions: !!data?.access.canManageSettings,
     hasBusinessTools: !!data && !data.access.isLocked,
     isLoading: !data && !isLoadError,
     isLoadError,
@@ -71,6 +73,13 @@ export function useBusinessSettingsDraft(): BusinessSettingsDraft {
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },
+    findInvalidField: () =>
+      new Promise<string | null>((resolve) => {
+        void form.handleSubmit(
+          () => resolve(null),
+          (errors) => resolve(firstFormErrorPath(errors)),
+        )();
+      }),
     discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

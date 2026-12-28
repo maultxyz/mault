@@ -7,6 +7,13 @@ import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { fulfilOrder, orderQueryOptions } from "@/features/business/api/business";
 import {
   useBusinessAccess,
@@ -26,8 +33,12 @@ import {
   packingSlipsPath,
   PICKS_PATH,
   picksPath,
+  salesPath,
 } from "@/lib/constants/business";
-import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
+import {
+  MOBILE_CIRCLE_BUTTON_CLASS,
+  MOBILE_NAV_SCROLL_PADDING_CLASS,
+} from "@/lib/constants/nav";
 import type { OrderBatchPickProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -41,7 +52,9 @@ import { useClaimPicksForBatch } from "@/features/business/api/use-pick-assignme
 import {
   IconAlertTriangle,
   IconArrowsSort,
+  IconCircleCheck,
   IconDeviceMobile,
+  IconDots,
   IconInfoCircle,
   IconPackageExport,
   IconPlayerStop,
@@ -57,6 +70,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const { access } = useBusinessAccess();
   const run = useBusinessAction();
   const [completeOpen, setCompleteOpen] = useState(false);
@@ -82,6 +96,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   const entries = buildPickWalk(openOrders);
   const completedOrders = fullyPickedOrders(openOrders, pickedSet);
   const canAct = access?.canFulfilOrders ?? false;
+  const canComplete = access?.canCompletePicks ?? false;
   const isPending = orderQueries.some((query) => query.isPending);
   const failedQuery = orderQueries.find((query) => query.isError);
 
@@ -127,9 +142,63 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
     picks: openOrders.length,
     cards: entries.length,
   });
+  const isEveryCardPicked =
+    entries.length > 0 && entries.every((entry) => pickedSet.has(entry.scanId));
+  const isDone = orders.length > 0 && orders.every((order) => order.status === "fulfilled");
+  const printsPackingSlips = !isMobile || hasMobileShopTools;
+  const printPackingSlips = () => {
+    const path = packingSlipsPath(orderGuids);
+    if (isMobile) void navigate(path);
+    else window.open(path, "_blank");
+  };
+  const phonePickButton = canAct && !isMobile && (
+    <Button
+      variant="outline"
+      disabled={entries.length === 0}
+      onClick={() => setPhonePickOpen(true)}
+    >
+      <IconDeviceMobile />
+      {t("orders.phonePick.button")}
+    </Button>
+  );
+  const moreActionsMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            className={isMobile ? MOBILE_CIRCLE_BUTTON_CLASS : undefined}
+            aria-label={t("orders.moreActions")}
+            title={t("orders.moreActions")}
+          />
+        }
+      >
+        <IconDots />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {canAct && isMobile && (
+          <DropdownMenuItem disabled={entries.length === 0} onClick={() => setPhonePickOpen(true)}>
+            <IconDeviceMobile />
+            {t("orders.phonePick.button")}
+          </DropdownMenuItem>
+        )}
+        {printsPackingSlips && (
+          <DropdownMenuItem disabled={orders.length === 0} onClick={printPackingSlips}>
+            <IconPrinter />
+            {t("orders.packingSlips.printAll")}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem title={t("orders.batch.stopHint")} onClick={stopPickingTogether}>
+          <IconPlayerStop />
+          {t("orders.batch.stop")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   const actions = (
     <>
-      {canAct && !isMobile && pickWalkPileCount(entries) > 1 && (
+      {canAct && pickWalkPileCount(entries) > 1 && (
         <Button
           variant="outline"
           title={t("orders.batch.sortPresetHint")}
@@ -139,42 +208,19 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
           {t("orders.batch.sortPresetButton")}
         </Button>
       )}
-      {canAct && (
+      {phonePickButton}
+      {moreActionsMenu}
+      {canComplete && (
         <Button
-          variant="outline"
-          disabled={entries.length === 0}
-          onClick={() => setPhonePickOpen(true)}
-        >
-          <IconDeviceMobile />
-          {t("orders.phonePick.button")}
-        </Button>
-      )}
-      {!isMobile && (
-        <Button
-          variant="outline"
-          disabled={orders.length === 0}
-          onClick={() => window.open(packingSlipsPath(orderGuids), "_blank")}
-        >
-          <IconPrinter />
-          {t("orders.packingSlips.printAll")}
-        </Button>
-      )}
-      <Button
-        variant="outline"
-        title={t("orders.batch.stopHint")}
-        onClick={stopPickingTogether}
-      >
-        <IconPlayerStop />
-        {t("orders.batch.stop")}
-      </Button>
-      {canAct && (
-        <Button
+          variant={isEveryCardPicked ? "default" : "outline"}
           disabled={completedOrders.length === 0 || isCompleting}
           title={completedOrders.length === 0 ? t("orders.batch.completeHint") : undefined}
           onClick={() => setCompleteOpen(true)}
         >
           <IconPackageExport />
-          {t("orders.batch.complete", { count: completedOrders.length })}
+          {completedOrders.length === 0
+            ? t("orders.batch.completeNone")
+            : t("orders.batch.complete", { count: completedOrders.length })}
         </Button>
       )}
     </>
@@ -183,16 +229,20 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   return (
     <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
-        <MobilePageHeader title={title} subtitle={description} backTo={PICKS_PATH}>
-          {actions}
-        </MobilePageHeader>
+        <MobilePageHeader
+          title={title}
+          subtitle={isDone ? undefined : description}
+          backTo={PICKS_PATH}
+          actions={isDone ? undefined : moreActionsMenu}
+        />
       ) : (
         <PageHeader
           title={title}
-          description={description}
+          description={isDone ? undefined : description}
           backTo={PICKS_PATH}
           backLabel={t("orders.batch.back")}
-          actions={actions}
+          actions={isDone ? undefined : actions}
+          spansFullWidth
         />
       )}
       <div className="flex flex-col gap-4 p-4 md:gap-3 md:px-3 md:py-2">
@@ -204,6 +254,28 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
           <LoadErrorCallout
             message={t("errors.loadFailed")}
             onRetry={() => void failedQuery.refetch()}
+          />
+        ) : isDone ? (
+          <EmptyState
+            icon={IconCircleCheck}
+            title={t("orders.batch.doneTitle", { count: orders.length })}
+            description={t("orders.nextStep.completedDescription")}
+            action={
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {printsPackingSlips && (
+                  <Button variant="outline" onClick={printPackingSlips}>
+                    <IconPrinter />
+                    {t("orders.packingSlips.printAll")}
+                  </Button>
+                )}
+                <Button variant="outline" nativeButton={false} render={<Link to={PICKS_PATH} />}>
+                  {t("orders.batch.back")}
+                </Button>
+                <Button nativeButton={false} render={<Link to={salesPath()} />}>
+                  {t("orders.nextStep.seeSales")}
+                </Button>
+              </div>
+            }
           />
         ) : entries.length === 0 ? (
           <EmptyState
@@ -243,7 +315,7 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
               pickedScanIds={pickedSet}
               onPickedChange={pickProgress.changePicked}
               canPick={canAct}
-              completedCount={completedOrders.length}
+              completedCount={canComplete ? completedOrders.length : 0}
               isCompleting={isCompleting}
               onComplete={() => setCompleteOpen(true)}
             />

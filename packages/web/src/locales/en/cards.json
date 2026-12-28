@@ -65,7 +65,7 @@
     "viewOptions": "View",
     "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
-    "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
+    "catalogCardRemovedDescription": "{{name}} was removed for incorrect data. Search for the correct printing to keep the price current.",
     "catalogCardRemovedAction": "Find the correct card",
     "pricePaidSaveFailed": "Couldn't save the cost.",
     "markCorrect": "Mark as correct",
@@ -82,7 +82,7 @@
     "matchedCard": "Matched card",
     "enlargeImage": "Click to enlarge",
     "similarMatches": "Cards your scan could be",
-    "similarMatchesHint": "Your scan looked like more than one card. The one marked Current match is the card that was saved. If it's wrong, pick the right card here.",
+    "similarMatchesHint": "The card marked Current match was saved. If it's wrong, pick the right one.",
     "currentMatch": "Current match",
     "largerMatchCards": "Larger cards",
     "searchForCorrectVersion": "Your scanned card, search for the correct version below",
@@ -181,15 +181,15 @@
     "exportSelectedFailed": "Couldn't export the selected cards",
     "exportedDeleteTitle_one": "Delete the exported card?",
     "exportedDeleteTitle_other": "Delete the {{count}} exported cards?",
-    "exportedDeleteDescription_one": "Your export is downloading. You can delete this card from the collection now, or keep it here. Deleting can't be undone.",
-    "exportedDeleteDescription_other": "Your export is downloading. You can delete these {{count}} cards from the collection now, or keep them here. Deleting can't be undone.",
+    "exportedDeleteDescription_one": "Your export is downloading. Delete this card from the collection too? This can't be undone.",
+    "exportedDeleteDescription_other": "Your export is downloading. Delete these {{count}} cards from the collection too? This can't be undone.",
     "exportedDeleteConfirm_one": "Delete card",
     "exportedDeleteConfirm_other": "Delete {{count}} cards",
     "exportedKeep": "Keep cards",
     "deleteCardsTitle_one": "Delete {{count}} card?",
     "deleteCardsTitle_other": "Delete {{count}} cards?",
-    "deleteCardsDescription_one": "This will permanently remove the selected card from your collection. This action cannot be undone.",
-    "deleteCardsDescription_other": "This will permanently remove the selected cards from your collection. This action cannot be undone.",
+    "deleteCardsDescription_one": "Permanently removes the selected card from your collection. This can't be undone.",
+    "deleteCardsDescription_other": "Permanently removes the selected cards from your collection. This can't be undone.",
     "downloadedHidden_one": "1 downloaded card is hidden by the downloaded filter.",
     "downloadedHidden_other": "{{count}} downloaded cards are hidden by the downloaded filter.",
     "moveToLocation": "Move",
@@ -286,7 +286,7 @@
     "needsCheck": "Check",
     "multipleMatchesTooltip": "Multiple close matches, tap to review",
     "multipleMatchesResolvedTooltip": "Multiple close matches, reviewed",
-    "lowConfidenceTooltip": "Low-confidence match: identified from the card name only, or the image match was below the low-match threshold. Tap to review",
+    "lowConfidenceTooltip": "Low-confidence match. Tap to review",
     "lowConfidenceResolvedTooltip": "Low-confidence match, reviewed",
     "reviewedTooltip": "Reviewed",
     "matchTooltip": "How closely the scanned image matches this card, based on visual similarity search",
@@ -311,7 +311,7 @@
     "sellPrice": "Sell price"
   },
   "sessionSummaryDialog": {
-    "title": "Session Summary",
+    "title": "Export cards",
     "totalCards": "Total Cards",
     "unique": "Unique",
     "totalValue": "Total Value",
@@ -519,12 +519,12 @@
     "acceptAll_other": "Accept these {{count}}",
     "acceptAllConfirmTitle_one": "Accept {{count}} card?",
     "acceptAllConfirmTitle_other": "Accept these {{count}} cards?",
-    "acceptAllConfirmDescription": "Every card shown is marked as reviewed with its current match. Cards you have not looked at are accepted too. Cards not shown here stay in review.",
+    "acceptAllConfirmDescription": "Marks every card shown as reviewed with its current match, even ones you haven't looked at.",
     "acceptEverything_one": "Accept all {{count}}",
     "acceptEverything_other": "Accept all {{count}}",
     "acceptEverythingConfirmTitle_one": "Accept {{count}} card waiting for review?",
     "acceptEverythingConfirmTitle_other": "Accept all {{count}} cards waiting for review?",
-    "acceptEverythingConfirmDescription": "Every card waiting for review is marked as reviewed with its current match, including cards not loaded on this page. Changes you made to cards shown here are kept.",
+    "acceptEverythingConfirmDescription": "Marks every card waiting for review as reviewed, including cards not loaded on this page.",
     "acceptEverythingFailed": "Couldn't load every card waiting for review. Nothing was accepted. Try again.",
     "accept": "Looks right",
     "correct": "Correct",
@@ -584,8 +584,8 @@
   "exportedDialog": {
     "title_one": "1 card exported",
     "title_other": "{{count}} cards exported",
-    "description_one": "Your export is downloading. Move the card into a storage location so you can find it later, or delete it from the collection.",
-    "description_other": "Your export is downloading. Move the {{count}} cards into a storage location so you can find them later, or delete them from the collection.",
+    "description_one": "Your export is downloading. Move the card to storage or delete it from the collection.",
+    "description_other": "Your export is downloading. Move the {{count}} cards to storage or delete them from the collection.",
     "move": "Move to location",
     "delete_one": "Delete card",
     "delete_other": "Delete {{count}} cards"
@@ -609,10 +609,10 @@
   "quickAdd": {
     "button": "Quick add",
     "title": "Quick add cards",
-    "description": "Type a card and press Enter to add it. The field clears right away, so you can keep typing the next card.",
+    "description": "Type a card and press Enter to add it.",
     "searchLabel": "Card to add",
     "placeholder": "4x Lightning Bolt (m10) 146 *f*",
-    "syntaxHint": "Start with a quantity (4x), add a set code in brackets (m10) and a collector number, or *f* for foil. Up and Down pick a printing, Enter adds it.",
+    "syntaxHint": "Add 4x for quantity, (m10) for set, a collector number, *f* for foil. Arrows pick printings.",
     "collection": "Collection",
     "location": "Storage location",
     "noLocation": "No location",
@@ -636,12 +636,13 @@
     "addedAnnouncement_one": "Added {{name}}",
     "addedAnnouncement_other": "Added {{count}} copies of {{name}}",
     "failedAnnouncement": "Couldn't add {{name}}",
-    "undoneAnnouncement": "Removed {{name}} again"
+    "undoneAnnouncement": "Removed {{name}} again",
+    "intakeDescription": "Type a card and press Enter to add it to this intake."
   },
   "externalCardDrop": {
     "overlayTitle": "Drop to add cards",
     "overlayDescription": "Cards and deck links from Scryfall, Moxfield or Archidekt are added to {{collection}}.",
-    "hint": "You can also drag a card from Scryfall, Moxfield or Archidekt onto the collection to add it. Drop a deck link to import the whole deck.",
+    "hint": "Or drag a card or deck link here from Scryfall, Moxfield or Archidekt.",
     "finding_one": "Finding the card...",
     "finding_other": "Finding {{count}} cards...",
     "unrecognized": "Drop a card from Scryfall, Moxfield or Archidekt to add it.",
@@ -650,7 +651,7 @@
   "importScans": {
     "button": "Import scans",
     "title": "Import scanned images",
-    "description": "Add cards from a document scanner or saved photos. Each image is identified and added to this collection.",
+    "description": "Identify and add cards from a document scanner or saved photos.",
     "tip": "Scan only the front of each card and save the images as JPEG or PNG. Files are imported in name order, so the collection keeps the order of your stack. Images that don't match go to unmatched scans for review.",
     "dropZone": "Drop images here or choose files",
     "dropZoneHint": "JPEG, PNG or WebP",
@@ -729,7 +730,7 @@
     },
     "button": "Import cards",
     "title": "Import cards from a CSV or deck link",
-    "description": "Upload a collection export from Moxfield, Archidekt, ManaBox, Deckbox, Dragon Shield, TCGplayer or any CSV with a card name column.",
+    "description": "Upload an export from another collection app, or any CSV with a card name column.",
     "detectedFormat": "Format: {{format}}.",
     "genericFormat": "generic CSV",
     "skipped_one": "{{count, compact}} row without a card name or quantity was skipped.",
@@ -784,7 +785,7 @@
     "empty": "No cards here yet",
     "noResults": "No cards match your search",
     "loadFailed": "Couldn't load cards. Try again.",
-    "searchPlaceholder": "Search cards",
+    "searchPlaceholder": "Search by name, set, number or text",
     "sortLabel": "Sort by",
     "gameFilter": "Game",
     "sorts": {
@@ -818,15 +819,32 @@
     "cardLoadFailed": "Couldn't load this card.",
     "referenceImage": "Reference image",
     "backToCards": "Back to cards",
-    "tradeHint": "Tap + on a card or open it to add it to your trade offer",
+    "tradeHint": "Press Trade on the cards you want, then review your offer.",
     "catalogModeLabel": "What do you want to do?",
-    "catalogModeReserve": "Reserve cards",
-    "catalogModeTrade": "Make a trade offer",
-    "shopPrice": "Price",
+    "catalogModeReserve": "Reserve",
+    "catalogModeTrade": "Trade",
     "logIn": "Log in",
     "myTradeOffers": "My trade offers",
     "myReservations": "My reservations",
-    "signedInAs": "Signed in as {{name}}."
+    "signedInAs": "Signed in as {{name}}.",
+    "cardCount_one": "{{count}} card",
+    "cardCount_other": "{{count}} cards",
+    "tileAdded": "Added",
+    "clearSearch": "Clear search",
+    "noResultsHint": "Try fewer words, or remove a filter.",
+    "otherGames": "Also found in",
+    "otherGameMatches": "{{name}} ({{count}})",
+    "copiesHeading": "Other copies here",
+    "showAllCopies_one": "Show {{count}} copy",
+    "showAllCopies_other": "Show all {{count}} copies",
+    "copyDetails": "View {{name}} ({{details}})",
+    "previousCard": "Previous card",
+    "nextCard": "Next card",
+    "cardPosition": "{{position}} of {{total}}",
+    "pictures": "Pictures",
+    "scanPhoto": "Photo of this card",
+    "scanPhotoBack": "Photo of the back",
+    "shopProfile": "Shop profile"
   },
   "tradeOffers": {
     "game": "Game",
@@ -872,11 +890,11 @@
     "quickAdd": "Add {{name}} to trade offer",
     "quickRemove": "Remove {{name}} from trade offer",
     "wantedLimit": "A trade offer can ask for up to {{max}} cards.",
-    "pageDescription": "Pick the cards you want from {{source}}, add what you'll give in return, then send it. The owner accepts or declines.",
+    "pageDescription": "Pick the cards you want from {{source}}, add what you'll give, then send it.",
     "getTitle_one": "You get ({{count}})",
     "getTitle_other": "You get ({{count}})",
     "getDescription": "Cards from {{source}}",
-    "getEmpty": "Nothing yet. Open a card and choose Add to trade offer.",
+    "getEmpty": "Nothing yet. Press Trade on the cards you want.",
     "browseCards": "Browse cards",
     "addMoreCards": "Add more cards",
     "giveTitle_one": "You give ({{count}})",
@@ -894,7 +912,7 @@
     "yourOffers_one": "Your sent offers ({{count}})",
     "yourOffers_other": "Your sent offers ({{count}})",
     "account": {
-      "logInHint": "Log in to keep track of the offers you send. They show up under Trades > Sent in your account.",
+      "logInHint": "Log in to track the offers you send under Trades > Sent.",
       "signedInHint": "Offers you send show up under Trades > Sent in your account.",
       "logInRequiredHint": "This shop asks you to log in before you send a trade offer.",
       "sentLogInPrompt": "Log in to get updates on your offer and see it on any device."
@@ -903,8 +921,8 @@
     "sendDescription": "So {{source}} knows who you are and how to reach you.",
     "nothingInReturn": {
       "title": "Send without giving anything?",
-      "description_one": "You're asking {{source}} for {{count}} card and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
-      "description_other": "You're asking {{source}} for {{count}} cards and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
+      "description_one": "You're asking {{source}} for {{count}} card. Offers with cards or cash get accepted more often.",
+      "description_other": "You're asking {{source}} for {{count}} cards. Offers with cards or cash get accepted more often.",
       "confirm": "Send anyway",
       "cancel": "Add something"
     },
@@ -933,16 +951,14 @@
       "showMorePrintings": "Show more printings"
     },
     "giveCards": {
-      "title": "Give cards",
-      "description": "Search for a card and pick the exact printing you have.",
       "pick": "Pick a card",
       "pickAnother": "Pick another card"
     },
     "giveCash": {
       "title": "Give cash ({{currency}})"
     },
-    "giveOr": "or",
-    "giveAnd": "and"
+    "emptyOffer": "Empty offer",
+    "offerEmptied": "Offer emptied."
   },
   "shareCardLink": {
     "action": "Copy share link",
@@ -951,7 +967,7 @@
     "sharedPage": {
       "readOnly": "Shared card · View only",
       "invalidTitle": "This link doesn't work anymore",
-      "invalidDescription": "It may have been revoked, or the card was removed. Ask the person who shared it for a new link."
+      "invalidDescription": "Ask the person who shared it for a new link."
     }
   },
   "downloadScanImage": {
@@ -962,7 +978,7 @@
     "reserveNote_one": "The shop holds it for you for {{count}} day.",
     "reserveNote_other": "The shop holds it for you for {{count}} days.",
     "reservedNote_one": "{{count}} person has reserved this card. You get it if they don't pick it up.",
-    "reservedNote_other": "{{count}} people are in line for this card. You get it if they don't pick it up.",
+    "reservedNote_other": "{{count}} people have reserved this card. You get it if they don't pick it up.",
     "youReserved": "This card is reserved for you",
     "youAreInLine": "You're number {{position}} in line for this card",
     "held": "The shop is holding it for you.",
@@ -1006,23 +1022,19 @@
     "quickRemove": "Remove {{name}} from reservation",
     "cartLimit": "You can have up to {{max}} cards reserved at a time.",
     "composerTitle": "Reserve cards",
-    "composerDescription_one": "Reserve cards from {{source}} and pick them up in store. The shop holds each card for {{count}} day.",
-    "composerDescription_other": "Reserve cards from {{source}} and pick them up in store. The shop holds each card for {{count}} days.",
+    "composerDescription_one": "Pick up cards from {{source}} in store. Each card is held for {{count}} day.",
+    "composerDescription_other": "Pick up cards from {{source}} in store. Each card is held for {{count}} days.",
     "detailsTitle": "Your details",
     "detailsDescription": "So the shop knows who the cards are for.",
     "cardsTitle_one": "Cards to reserve (1)",
     "cardsTitle_other": "Cards to reserve ({{count}})",
-    "cardsDescription": "If someone already reserved a card, you join the line and get it if they don't pick it up.",
-    "cartEmpty": "Add cards from the catalog with the + button.",
+    "cardsDescription": "If a card is already reserved, you join the line for it.",
+    "cartEmpty": "Nothing yet. Press Reserve on the cards you want.",
     "browseCards": "Browse cards",
     "addMoreCards": "Add more cards",
     "cartRowHeld_one": "Held for you for {{count}} day",
     "cartRowHeld_other": "Held for you for {{count}} days",
     "cartRowInLine": "You'll be number {{position}} in line",
-    "cartCardSet": "Set",
-    "cartCardRarity": "Rarity",
-    "cartCardFinish": "Finish",
-    "cartCardNonFoil": "Non-foil",
     "reservedWarningTitle_one": "{{name}} is already reserved",
     "reservedWarningTitle_other": "{{count}} cards are already reserved",
     "reservedWarningNext_one": "You will be in the queue. If they don't pick it up, you're next.",
@@ -1034,7 +1046,6 @@
     "summaryWithLine_one": "1 card, you'll join the line",
     "summaryWithLine_other": "{{count}} cards: {{held}} held for you, {{waiting}} in line",
     "total": "Total {{total}}",
-    "totalMissingPrices": "Total {{total}} (some cards have no price)",
     "submit_zero": "Reserve cards",
     "submit_one": "Reserve 1 card",
     "submit_other": "Reserve {{count}} cards",
@@ -1064,11 +1075,17 @@
     "cancelAllFor_one": "Cancel your reservation at {{name}}",
     "cancelAllFor_other": "Cancel all {{count}} open reservations at {{name}}",
     "account": {
-      "logInHint": "Log in to keep track of your reservations. They show up under Trades > My reservations in your account.",
+      "logInHint": "Log in to track your reservations under Trades > My reservations.",
       "logInRequiredHint": "This shop asks you to log in before you reserve cards.",
       "signedInHint": "Reservations you make show up under Trades > My reservations in your account.",
       "sentLogInPrompt": "Log in to get updates on your reservation and see it on any device."
-    }
+    },
+    "missingPrices": "Some cards have no price, so the total may be off.",
+    "emptyCart": "Empty cart",
+    "cartEmptied": "Cart emptied.",
+    "policyTitle": "Reservation policy",
+    "policyShowAll": "Show full policy",
+    "policyShowLess": "Show less"
   },
   "marketplaceListing": {
     "listed": "Listed on {{marketplace}}",
@@ -1188,10 +1205,10 @@
     "manage": {
       "description": "Cards you want. People see them on your trade links and shop catalogs.",
       "addCards": "Add cards",
-      "addDescription": "Search for a card and add it. Press the star to make it one of your most wanted.",
+      "addDescription": "Search for a card to add it. Star your most wanted.",
       "done": "Done",
       "mostWantedCount": "{{current}} of {{max}}",
-      "mostWantedDescription": "Up to {{max}} cards, shown large at the top of the list on your links.",
+      "mostWantedDescription": "Up to {{max}} cards, shown large at the top of your links.",
       "mostWantedEmpty": "No most wanted cards yet",
       "mostWantedEmptyHint": "Press the star next to a card to show it first.",
       "addMostWanted": "Add a most wanted card",
@@ -1216,7 +1233,7 @@
     "import": {
       "button": "Import list",
       "title": "Import a want list",
-      "description": "Type or paste a card list, or upload a CSV. Quantities are ignored: each card is listed once.",
+      "description": "Type or paste a card list, or upload a CSV. Quantities are ignored.",
       "ready_one": "{{count, compact}} new card to add.",
       "ready_other": "{{count, compact}} new cards to add.",
       "alreadyListed_one": "{{count, compact}} card is already on your list.",
@@ -1233,7 +1250,7 @@
         "review": "Review and add"
       },
       "intros": {
-        "source": "Pick the game, then upload a file or paste its contents. A plain list like \"Lightning Bolt\", one card per line, works too.",
+        "source": "Pick the game, then upload a file or paste a list, one card per line.",
         "columns": "Choose which column holds each detail. Only the card name is required.",
         "review": "Check the cards that were found, then add them to your list."
       },
@@ -1249,8 +1266,8 @@
   },
   "cardPrintings": {
     "title": "Other printings",
-    "description_one": "{{count}} printing of this card. Select one to change this copy to it. Prices are shown for each finish in this copy's condition.",
-    "description_other": "{{count}} printings of this card. Select one to change this copy to it. Prices are shown for each finish in this copy's condition.",
+    "description_one": "{{count}} printing. Select one to change this copy to it. Prices match this copy's condition.",
+    "description_other": "{{count}} printings. Select one to change this copy to it. Prices match this copy's condition.",
     "columns": {
       "printing": "Printing",
       "price": "Price"
@@ -1337,5 +1354,6 @@
     "clearAll": "Clear all",
     "sortDirection": "{{name}}, {{direction}}",
     "thenBy": "then"
-  }
+  },
+  "undo": "Undo"
 }

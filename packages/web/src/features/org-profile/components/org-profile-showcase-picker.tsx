@@ -193,8 +193,8 @@ function OrgProfileShowcasePickerBody({
                       )}
                     </span>
                     <span className="truncate text-2xs font-medium">{entry.card.name}</span>
-                    <span className="truncate text-2xs uppercase text-foreground/70">
-                      {entry.card.set}
+                    <span className="truncate text-2xs text-foreground/70">
+                      {entry.card.set.toUpperCase()}
                     </span>
                   </button>
                 </li>

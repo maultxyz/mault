@@ -23,6 +23,13 @@ export const tradeShareLinksQueryOptions = (orgId: string | null, isEnabled: boo
     enabled: !!orgId && isEnabled,
   });
 
+export const collectionShareLinksQueryOptions = (orgId: string | null, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: [SHARE_LINKS_QUERY_KEY, orgId, "collections"] as const,
+    queryFn: () => unwrap(apiGet<Result<OrgShareLink[]>>("/api/share-links/collections")),
+    enabled: !!orgId && isEnabled,
+  });
+
 export function revokeShareLink(linkGuid: string): Promise<unknown> {
   return unwrap(apiPost<Result<unknown>>(`/api/share-links/${linkGuid}/revoke`));
 }

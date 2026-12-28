@@ -66,7 +66,7 @@ export const cardPricingRoute = new Hono<AppEnv>()
     const request = parsed.data;
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canSetSellPrices) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const pricing = await loadOrgPricing(tx, orgId);
       const currency = pricingCurrency(pricing);
@@ -123,7 +123,7 @@ export const cardPricingRoute = new Hono<AppEnv>()
     const request = parsed.data;
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canEditCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const pricing = await loadOrgPricing(tx, orgId);
       const currency = pricingCurrency(pricing);

@@ -6,6 +6,8 @@ import {
   guestCardReservationCounts,
   isTradeOfferBeingPicked,
   isTradeOfferCountered,
+  isTradeOfferUnavailable,
+  unavailableTradeOffers,
   PRICE_SOURCE_FIELDS,
   TRADES_INBOX_KINDS,
   tradeOfferOfferedCardCount,
@@ -40,6 +42,7 @@ import {
 import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { tradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
+import { useUnavailableTradeOffersPrompt } from "@/features/trade-offers/api/use-unavailable-trade-offers-prompt";
 import { NewTradeSheets } from "@/features/trade-offers/components/new-trade-sheets";
 import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
 import { useMobileSellingToolsEnabled } from "@/features/business/api/use-mobile-selling-tools-enabled";
@@ -110,6 +113,8 @@ function TradesInboxRow({
                 label={t("tradeOffers.library.picking", { count: offer.remainingPickScanIds?.length ?? 0 })}
                 tone="info"
               />
+            ) : isTradeOfferUnavailable(offer) ? (
+              <Pill label={t("tradeOffers.conflicts.badge")} tone="warning" />
             ) : isTradeOfferCountered(offer) ? (
               <Pill label={t("tradeOffers.counter.badge")} tone="info" />
             ) : offer.status !== "pending" ? (
@@ -207,6 +212,8 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const sentOffers = useQuery(outgoingTradeOffersQueryOptions(userId));
   const myReservations = useQuery(myCardReservationsQueryOptions(userId));
   const newReservationGuids = useMyCardReservationNewGuids();
+  const blockedOffers = unavailableTradeOffers(receivedOffers.data ?? []);
+  const promptUnavailableOffers = useUnavailableTradeOffersPrompt();
   const billing = useQuery(billingQueryOptions(orgId));
   const areTradeLinksListed = billing.data?.featureFlags?.tradeLinksList === true;
   const [openReservation, setOpenReservation] = useState<MyCardReservationGroup | null>(null);
@@ -271,6 +278,21 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
       ) : null}
       {kind === "sent" ? <StatusMessagesSwitch kind="tradeOffers" /> : null}
       {kind === "reservations" ? <StatusMessagesSwitch kind="cardReservations" /> : null}
+      {blockedOffers.length > 0 && (kind === null || kind === "received") ? (
+        <Callout
+          tone="warning"
+          title={t("tradeOffers.conflicts.blockedTitle", { count: blockedOffers.length })}
+          description={t("tradeOffers.conflicts.blockedDescription")}
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t("tradeOffers.conflicts.review")}
+              onPress={() => promptUnavailableOffers(blockedOffers)}
+            />
+          }
+        />
+      ) : null}
       {failures.map(({ kind: failedKind, query }) => (
         <Callout
           key={failedKind}

@@ -69,6 +69,7 @@ export default function AppLayout() {
           <Stack.Screen name="card/[scanId]" options={sheetOptions} />
           <Stack.Screen name="review-grid" />
           <Stack.Screen name="bulk-move" />
+          <Stack.Screen name="bulk-export" />
           <Stack.Screen name="unmatched/[guid]" />
           <Stack.Screen name="unmatched-card" options={sheetOptions} />
           <Stack.Screen name="rules/index" />
@@ -111,6 +112,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/raspberry-pi-link" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-setup" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-rename" options={sheetOptions} />
+          <Stack.Screen name="settings/employee-title" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-connect" options={sheetOptions} />
           <Stack.Screen name="settings/sound-clip-name" options={sheetOptions} />
@@ -133,6 +135,7 @@ export default function AppLayout() {
           <Stack.Screen name="business/set-prices" options={sheetOptions} />
           <Stack.Screen name="business/pricing-rule" />
           <Stack.Screen name="business/price-review" />
+          <Stack.Screen name="business/listed-cards" />
           <Stack.Screen name="business/intake/[guid]" />
           <Stack.Screen name="business/order/[guid]" />
           <Stack.Screen name="business/order-edit" />

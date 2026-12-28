@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/api-docs",
-  "version": "1.0.249",
+  "version": "1.0.250",
   "private": true,
   "scripts": {
     "openapi": "tsx scripts/generate-openapi.ts",

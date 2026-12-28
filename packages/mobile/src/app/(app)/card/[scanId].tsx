@@ -198,7 +198,8 @@ export default function CardDetailScreen() {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const availableTags = useAvailableCardTags();
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
-  const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
+  const canEditCosts = canViewCosts && !!businessAccess.data?.canEditCosts;
+  const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canSetSellPrices;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
   const openBuy = useOpenBuy(hasBusinessTools ? guid : null);
   const isInOpenOpenedProductBuy = !!cardPricing.data?.isInOpenIntake && openBuy?.sourceType === "opened";
@@ -1181,7 +1182,7 @@ export default function CardDetailScreen() {
                       canEditSellRule={canEditSellRule}
                       onEditSellRule={() => setIsSellPriceSheetOpen(true)}
                       costField={
-                        canViewCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
+                        canEditCosts && cardPricing.data && !isInOpenOpenedProductBuy ? (
                           <Surface>
                             <DecimalTextField
                               label={t(

@@ -150,7 +150,7 @@ export function PickImportReview({
           <h3 id="pick-import-cards" className="text-sm font-medium">
             {t("pickImport.review.cards", { count: plainListLines.length })}
           </h3>
-          <ul className="flex flex-col divide-y divide-border rounded-card bg-card px-3">
+          <ul className="flex flex-col divide-y divide-border rounded-card border bg-card px-3">
             {plainListLines.map((line, index) => (
               <li key={index} className="flex gap-2 py-1.5 text-sm">
                 <span className="w-8 shrink-0 text-right tabular-nums text-foreground/70">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ImageProps } from "expo-image";
-import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
+import type { SharedValue } from "react-native-reanimated";
+import type { AUTO_CHECK_GLOW_LAYERS, CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
@@ -50,6 +51,19 @@ export interface ReviewAutoCheckOptions {
 }
 
 export type ReviewGridAttributeField = keyof ReviewGridAttributes;
+
+export interface ReviewAutoCheckGlowProps {
+  isActive: boolean;
+}
+
+export interface ReviewAutoCheckGlowLayerProps {
+  layer: (typeof AUTO_CHECK_GLOW_LAYERS)[number];
+  index: number;
+  width: number;
+  height: number;
+  bottomCornerRadius: number;
+  cycleProgress: SharedValue<number>;
+}
 
 export interface ReviewGridAttributePicker {
   card: ReviewGridCard;
@@ -392,6 +406,21 @@ export interface BulkMoveSelection {
   onFinished: () => void;
 }
 
+export interface ExportRulesSelection extends BulkMoveSelection {
+  exportName: string;
+}
+
+export interface ScanPhotoZipOptions {
+  exportName: string;
+  onStarted: () => void;
+}
+
+export interface ScanPhotoZipRowProps {
+  isPlanLocked: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
 export interface MoveRulesSample {
   cards: ScannedCard[];
   isLoading: boolean;
@@ -400,6 +429,7 @@ export interface MoveRulesSample {
 
 export interface MoveRulePreviewProps extends MoveRulesSample {
   total: number;
+  isForExport?: boolean;
 }
 
 export interface CardSelectionState {
@@ -504,6 +534,7 @@ export type QuickAddPicker = "collection" | "location" | "condition" | "language
 export type QuickAddScreenParams = {
   collectionGuid?: string;
   locationGuid?: string;
+  addsToIntakeLot?: string;
 };
 
 export interface CardBulkUnmatchedActions {

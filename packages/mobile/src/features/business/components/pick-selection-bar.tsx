@@ -32,7 +32,7 @@ import type { OptionItem } from "@/lib/interfaces/ui";
 
 const guidsOf = (orders: FulfilmentOrder[]) => orders.map((order) => order.guid);
 
-export function PickSelectionBar({ selection, canAct }: PickSelectionBarProps) {
+export function PickSelectionBar({ selection, canAct, canComplete, canCancel }: PickSelectionBarProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { run, announce } = useBusinessAction();
@@ -109,7 +109,7 @@ export function PickSelectionBar({ selection, canAct }: PickSelectionBarProps) {
   };
 
   const menuOptions: OptionItem[] = [
-    ...(canAct && readyOrders.length > 0
+    ...(canComplete && readyOrders.length > 0
       ? [{ value: ORDER_BULK_ACTION_COMPLETE, label: t("business.picks.bulk.complete", { count: readyOrders.length }) }]
       : []),
     ...(canAct && assignment.changeableOrders.length > 0
@@ -133,10 +133,14 @@ export function PickSelectionBar({ selection, canAct }: PickSelectionBarProps) {
     ...(canAct && openOrders.length > 0
       ? [
           { value: ORDER_BULK_ACTION_ALLOCATE, label: t("business.picks.bulk.allocate", { count: openOrders.length }) },
+        ]
+      : []),
+    ...(canCancel && openOrders.length > 0
+      ? [
           { value: ORDER_BULK_ACTION_CANCEL, label: t("business.picks.bulk.cancel", { count: openOrders.length }) },
         ]
       : []),
-    ...(canAct && closedOrders.length > 0
+    ...(canCancel && closedOrders.length > 0
       ? [{ value: ORDER_BULK_ACTION_DELETE, label: t("business.picks.bulk.delete", { count: closedOrders.length }) }]
       : []),
   ];

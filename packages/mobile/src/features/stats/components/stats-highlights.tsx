@@ -26,6 +26,8 @@ export function StatsHighlights({ insights, heading }: StatsHighlightsProps) {
             borderRadius: SURFACE_RADIUS,
             borderCurve: "continuous",
             backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: colors.border,
           } as const;
           const content = (
             <>

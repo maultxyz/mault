@@ -1,5 +1,6 @@
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -143,12 +144,11 @@ export function ScannedCardTable({
                 </TableCell>
               )}
               <TableCell>
-                <div className="relative h-10 aspect-[2.5/3.5] overflow-hidden rounded-sm">
-                  <CardImage
-                    src={card.image?.small || card.image?.normal}
-                    alt=""
-                  />
-                </div>
+                <CardImagePreview image={card.image} name={card.name} className="w-fit">
+                  <span className="relative block h-10 aspect-[2.5/3.5] overflow-hidden rounded-sm">
+                    <CardImage src={card.image?.small || card.image?.normal} alt="" />
+                  </span>
+                </CardImagePreview>
               </TableCell>
               <TableCell className="max-w-64">
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -196,7 +196,7 @@ export function ScannedCardTable({
                 className="hidden sm:table-cell text-xs text-foreground/70"
                 title={card.setName}
               >
-                <span className="uppercase">{card.set}</span> #
+                {card.set.toUpperCase()} #
                 {card.collectorNumber}
               </TableCell>
               <TableCell className="hidden md:table-cell text-xs">

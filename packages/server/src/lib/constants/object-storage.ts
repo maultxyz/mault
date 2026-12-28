@@ -8,3 +8,4 @@ export const SCAN_IMAGE_URL_EXPIRY_SECONDS = 60 * 60;
 export const S3_DELETE_BATCH_SIZE = 1000;
 export const SYSTEM_SOUND_CLIP_PREFIX = "system/sounds/";
 export const SCAN_IMAGE_BACKFILL_BATCH_SIZE = 50;
+export const MISSING_OBJECT_ERROR_NAMES: readonly string[] = ["NoSuchKey", "NotFound"];

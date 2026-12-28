@@ -17,6 +17,7 @@ export function useExportListingPrompt(runExport: RunCardExport, cardCount: numb
   const { billing } = useBilling();
   const queryClient = useQueryClient();
   const [adapter, setAdapter] = useState<ExportAdapter | null>(null);
+  const [scanIds, setScanIds] = useState<string[]>();
   const [isOpen, setIsOpen] = useState(false);
   const choicesFor = (candidate: ExportAdapter) =>
     exportMarketplaceChoices(candidate, canListOnMarketplaces, billing?.featureFlags);
@@ -24,7 +25,7 @@ export function useExportListingPrompt(runExport: RunCardExport, cardCount: numb
   const exportCards = async (listedOn: MarketplaceKey | null) => {
     setIsOpen(false);
     if (!adapter) return;
-    await runExport(adapter, listedOn);
+    await runExport(adapter, listedOn, scanIds);
     if (!listedOn) return;
     for (const queryKey of [collectionCardsKeys.root(), storageLocationKeys.root(), businessKeys.root()]) {
       void queryClient.invalidateQueries({ queryKey });
@@ -32,12 +33,13 @@ export function useExportListingPrompt(runExport: RunCardExport, cardCount: numb
   };
 
   return {
-    startExport: (selected) => {
+    startExport: (selected, selectedScanIds) => {
       if (choicesFor(selected).length === 0) {
-        void runExport(selected);
+        void runExport(selected, undefined, selectedScanIds);
         return;
       }
       setAdapter(selected);
+      setScanIds(selectedScanIds);
       setIsOpen(true);
     },
     dialog: {
@@ -45,7 +47,7 @@ export function useExportListingPrompt(runExport: RunCardExport, cardCount: numb
       onOpenChange: setIsOpen,
       marketplaces: adapter ? choicesFor(adapter) : [],
       suggestedMarketplace: adapter?.marketplace ?? null,
-      cardCount,
+      cardCount: scanIds?.length ?? cardCount,
       onExport: (listedOn) => void exportCards(listedOn),
     },
   };

@@ -44,13 +44,11 @@ import { recentStorageLocationsQueryOptions } from "@/features/storage/api/stora
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { BACKGROUND_TASKS_PATH } from "@/lib/constants/bulk-jobs";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {
-  BUSINESS_SECTION_VIEWS,
-  BUSINESS_VIEW_PATHS,
+  BUSINESS_PAGE_VIEW_PATHS,
+  BUSINESS_STAGE_ICONS,
   ORDERS_PATH,
   reservationRequestsPath,
 } from "@/lib/constants/business";
@@ -76,7 +74,6 @@ import {
   IconSettings,
   IconExternalLink,
   IconShoppingCart,
-  IconStack2,
   IconStarFilled,
 } from "@tabler/icons-react";
 import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
@@ -87,6 +84,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { PlanLockTag } from "@/components/plan-lock-tag";
 import { HotkeyHint } from "@/components/hotkey-hint";
+import { useBusinessStages } from "@/features/business/api/use-business-stages";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
@@ -345,6 +343,7 @@ function ExpandedNavItem({
 
 function SubItem({
   to,
+  activePaths,
   label,
   icon,
   groupLabel,
@@ -352,6 +351,8 @@ function SubItem({
   onClick,
 }: NavSubItemProps) {
   const { t } = useTranslation("common");
+  const { pathname } = useLocation();
+  const isAlsoActive = !!activePaths?.some((path) => pathname.startsWith(path));
   return (
     <NavLink
       to={to}
@@ -359,7 +360,7 @@ function SubItem({
       className={({ isActive }) =>
         cn(
           "flex items-center gap-2 pl-9 pr-2 py-1 rounded-lg text-xs transition-colors",
-          isActive
+          isActive || isAlsoActive
             ? "bg-sidebar-selected font-medium text-primary"
             : "text-sidebar-foreground hover:bg-sidebar-accent",
         )
@@ -381,6 +382,7 @@ function SubItem({
 export function AppNav() {
   const { t, i18n } = useTranslation("common");
   const { t: tBusiness } = useTranslation("business");
+  const businessStages = useBusinessStages();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
   const { data: githubStars } = useQuery(
     githubStarsQueryOptions(areSecondaryRequestsEnabled),
@@ -395,7 +397,6 @@ export function AppNav() {
       : t("nav.githubAriaLabel");
   const { isStaff } = useRole();
   const isSortersPageEnabled = useIsSortersPageEnabled();
-  const showsBackgroundTasks = useFeatureFlag("queuedOperations");
   const { planLockFor } = usePlanLockedPath();
   const planGated = (path: string) => {
     const lock = planLockFor(path);
@@ -528,28 +529,22 @@ export function AppNav() {
       ...planGated(ORDERS_PATH),
       subItems: planLockFor(ORDERS_PATH)
         ? undefined
-        : BUSINESS_SECTION_VIEWS.map((view) => ({
-            key: view,
-            to: BUSINESS_VIEW_PATHS[view],
-            label: tBusiness(`views.${view}`),
-          })),
+        : businessStages.map(({ stage, path, views }) => {
+            const StageIcon = BUSINESS_STAGE_ICONS[stage];
+            return {
+              key: stage,
+              to: path,
+              activePaths: views.map((view) => BUSINESS_PAGE_VIEW_PATHS[view]),
+              label: tBusiness(`stages.${stage}`),
+              icon: <StageIcon aria-hidden />,
+            };
+          }),
     },
-
-
     {
       to: "/app/calibrate",
       icon: <IconAdjustments size={16} />,
       label: t("nav.calibrate"),
     },
-    ...(showsBackgroundTasks
-      ? [
-          {
-            to: BACKGROUND_TASKS_PATH,
-            icon: <IconStack2 size={16} />,
-            label: t("bulkJobs.page.title"),
-          },
-        ]
-      : []),
     {
       to: SETTINGS_PATHS.root,
       icon: <IconSettings size={16} />,
@@ -608,6 +603,7 @@ export function AppNav() {
                     <SubItem
                       key={sub.key}
                       to={sub.to}
+                      activePaths={sub.activePaths}
                       label={sub.label}
                       icon={sub.icon}
                       groupLabel={sub.groupLabel}

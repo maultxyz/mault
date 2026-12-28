@@ -31,6 +31,7 @@ import {
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { linkedPiScanHostGuid } from "@/features/scanner/lib/pi-scan-target";
 import { useAppStreamSource, useCollectionStream } from "@/lib/app-stream";
+import { isScannerPagePath } from "@/lib/scanner-pathname";
 import { PI_SCAN_CARD_EVENTS } from "@/lib/constants/scanner";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -39,6 +40,7 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconPlayerStop,
+  IconScan,
 } from "@tabler/icons-react";
 import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
 import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
@@ -110,7 +112,7 @@ export function PiScanStatusBar() {
     : undefined;
   const eventSource = useCollectionStream(watchGuid);
   const followed = useRef<string | null>(null);
-  const onScanner = pathname === "/app" || pathname === "/app/";
+  const onScanner = isScannerPagePath(pathname);
 
   useEffect(() => {
     const kind = takePiScanAnnouncement(state);
@@ -191,65 +193,72 @@ export function PiScanStatusBar() {
   };
 
   return (
-    <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 text-xs">
-      {!onScanner && (
-        <div className="relative h-14 w-10 shrink-0 overflow-hidden rounded-md bg-muted">
-          <PiCameraPreview
-            cameraId={state.cameraId}
-            alt={t("piScan.preview")}
-            rotated
-            flipped={device?.flipCamera}
-            className="absolute max-w-none"
-          />
-        </div>
-      )}
-      <StationStatusDot status={paused ? "paused" : "sorting"} />
-      <div className="min-w-0 flex-1">
-        <p
-          role="status"
-          aria-live="polite"
-          className="truncate font-medium text-foreground"
-        >
-          {collection ? `${collection.name} · ${status}` : status}
-        </p>
-        {secondAttemptHold && (
-          <p className="truncate text-2xs text-foreground/70">
-            {secondAttemptHoldText(t, secondAttemptHold)}
-          </p>
+    <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 text-xs max-md:flex-col max-md:items-stretch">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        {!onScanner && (
+          <div className="relative h-14 w-10 shrink-0 overflow-hidden rounded-md bg-muted">
+            <PiCameraPreview
+              cameraId={state.cameraId}
+              alt={t("piScan.preview")}
+              rotated
+              flipped={device?.flipCamera}
+              className="absolute max-w-none"
+            />
+          </div>
         )}
-        <p className="text-2xs text-foreground/70">
-          {t("piScan.count", { count: state.cardsScanned })}
-        </p>
+        <StationStatusDot status={paused ? "paused" : "sorting"} />
+        <div className="min-w-0 flex-1">
+          <p
+            role="status"
+            aria-live="polite"
+            className="truncate font-medium text-foreground"
+          >
+            {collection ? `${collection.name} · ${status}` : status}
+          </p>
+          {secondAttemptHold && (
+            <p className="text-2xs text-foreground/70 md:truncate">
+              {secondAttemptHoldText(t, secondAttemptHold)}
+            </p>
+          )}
+          <p className="text-2xs text-foreground/70">
+            {t("piScan.count", { count: state.cardsScanned })}
+          </p>
+        </div>
       </div>
-      {!onScanner && (
-        <Button
-          variant="ghost"
-          nativeButton={false}
-          render={<Link to="/app" />}
-        >
-          {t("piScan.openScanner")}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 max-md:justify-end">
+        {!onScanner && (
+          <Button
+            variant="ghost"
+            nativeButton={false}
+            render={<Link to="/app" />}
+          >
+            <IconScan className="md:hidden" />
+            <span className="max-md:sr-only">{t("piScan.openScanner")}</span>
+          </Button>
+        )}
+        {secondAttemptHold ? (
+          <SecondAttemptActions
+            disabled={state.stopping}
+            onTryAgain={() => resumeHeldCard("tryAgain")}
+            onSortAnyway={() => resumeHeldCard("sortAnyway")}
+          />
+        ) : (
+          <Button variant="outline" onClick={onPause} disabled={state.stopping}>
+            {paused ? <IconPlayerPlay /> : <IconPlayerPause />}
+            <span className="max-md:sr-only">
+              {paused ? t("piScan.resume") : t("piScan.pause")}
+            </span>
+          </Button>
+        )}
+        <Button variant="outline" onClick={onStop} disabled={state.stopping}>
+          <IconPlayerStop />
+          <span className="max-md:sr-only">{t("piScan.stop")}</span>
         </Button>
-      )}
-      {secondAttemptHold ? (
-        <SecondAttemptActions
-          disabled={state.stopping}
-          onTryAgain={() => resumeHeldCard("tryAgain")}
-          onSortAnyway={() => resumeHeldCard("sortAnyway")}
-        />
-      ) : (
-        <Button variant="outline" onClick={onPause} disabled={state.stopping}>
-          {paused ? <IconPlayerPlay /> : <IconPlayerPause />}
-          {paused ? t("piScan.resume") : t("piScan.pause")}
+        <Button variant="destructive" onClick={onEmergencyStop}>
+          <IconHandStop />
+          {t("emergencyStop.label")}
         </Button>
-      )}
-      <Button variant="outline" onClick={onStop} disabled={state.stopping}>
-        <IconPlayerStop />
-        {t("piScan.stop")}
-      </Button>
-      <Button variant="destructive" onClick={onEmergencyStop}>
-        <IconHandStop />
-        {t("emergencyStop.stop")}
-      </Button>
+      </div>
     </div>
   );
 }

@@ -59,6 +59,8 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
   const closedOrders = checkedOrders.filter((order) => order.status !== "open");
   const printableOrders = checkedOrders.filter((order) => order.status !== "cancelled");
   const canAct = access?.canFulfilOrders ?? false;
+  const canComplete = access?.canCompletePicks ?? false;
+  const canCancel = access?.canCancelPicks ?? false;
   const readyOrders = openOrders.filter(
     (order) => order.allocated > 0 && order.picked >= order.allocated,
   );
@@ -126,7 +128,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
         <Button
           variant="ghost"
           className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-          disabled={!canAct || readyOrders.length === 0 || isCompleting}
+          disabled={!canComplete || readyOrders.length === 0 || isCompleting}
           onClick={() => setCompleteOpen(true)}
         >
           <IconCircleCheck />
@@ -149,11 +151,13 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
                 {t("orders.bulk.packingSlips", { count: printableOrders.length })}
               </DropdownMenuItem>
               {canAct && (
+                <DropdownMenuItem disabled={openOrders.length === 0} onClick={() => void runBulkAction("allocate")}>
+                  <IconListCheck />
+                  {t("orders.bulk.allocate", { count: openOrders.length })}
+                </DropdownMenuItem>
+              )}
+              {canCancel && (
                 <>
-                  <DropdownMenuItem disabled={openOrders.length === 0} onClick={() => void runBulkAction("allocate")}>
-                    <IconListCheck />
-                    {t("orders.bulk.allocate", { count: openOrders.length })}
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
@@ -199,7 +203,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
             <Button
               variant="ghost"
               className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-              disabled={!canAct || openOrders.length === 0 || pendingAction !== null}
+              disabled={!canCancel || openOrders.length === 0 || pendingAction !== null}
               onClick={() => setConfirmAction("cancel")}
             >
               <IconBan />
@@ -207,7 +211,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
             </Button>
             <Button
               className={SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS}
-              disabled={!canAct || closedOrders.length === 0 || pendingAction !== null}
+              disabled={!canCancel || closedOrders.length === 0 || pendingAction !== null}
               onClick={() => setConfirmAction("delete")}
             >
               <IconTrash />

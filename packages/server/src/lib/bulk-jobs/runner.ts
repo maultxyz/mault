@@ -2,7 +2,7 @@ import {
   BULK_JOB_PROGRESS_EVENT,
   type BulkJobProgressEvent,
 } from "@magic-vault/shared";
-import { and, asc, eq, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../../db";
 import { bulkJobs } from "../../db/schema";
 import { createAuditRecorder } from "../audit/audit-log";
@@ -54,6 +54,29 @@ function emitBulkJobEvent(orgId: string, event: BulkJobProgressEvent): void {
   emitToOrg(orgId, BULK_JOB_PROGRESS_EVENT, event);
 }
 
+async function prepareNextBulkJobChunk(jobId: number): Promise<void> {
+  const kindsWithPreparation = Object.entries(BULK_JOB_HANDLERS).flatMap(([kind, handler]) =>
+    handler.prepareChunk ? [kind] : [],
+  );
+  const [row]: BulkJobRowWithChunkItems[] = await db
+    .select({ ...bulkJobRowColumns, chunkItems: chunkItemsSql() })
+    .from(bulkJobs)
+    .where(
+      and(
+        eq(bulkJobs.id, jobId),
+        eq(bulkJobs.status, "running"),
+        inArray(bulkJobs.kind, kindsWithPreparation),
+      ),
+    );
+  if (!row) return;
+  const { chunkItems, ...job } = row;
+  await handlerFor(job).prepareChunk?.({
+    job,
+    items: chunkItems as BulkJobPlan["items"],
+    startIndex: job.processedCount,
+  });
+}
+
 async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> {
   return db.transaction(async (tx) => {
     const [row]: BulkJobRowWithChunkItems[] = await tx
@@ -89,6 +112,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
         starterUserId,
         outcome: "finished",
         changesNonCardData: handler.finishChangesNonCardData,
+        leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
         afterCommit: () => {
           afterChunk();
           afterFinish();
@@ -105,6 +129,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
       starterUserId,
       outcome: "progress",
       changesNonCardData: false,
+      leavesCardsUnchanged: handler.leavesCardsUnchanged === true,
       afterCommit: afterChunk,
     };
   });
@@ -124,10 +149,11 @@ async function markBulkJobFailed(jobId: number): Promise<void> {
 }
 
 async function runAndAnnounceBulkJobStep(jobId: number): Promise<{ hasMoreSteps: boolean }> {
+  await prepareNextBulkJobChunk(jobId);
   const step = await runBulkJobStep(jobId);
   if (!step) return { hasMoreSteps: false };
   if (step.changesNonCardData) invalidateOrgReadCaches(step.orgId);
-  else invalidateOrgCardReadCaches(step.orgId);
+  else if (!step.leavesCardsUnchanged) invalidateOrgCardReadCaches(step.orgId);
   step.afterCommit();
   emitBulkJobEvent(step.orgId, { job: step.job, outcome: step.outcome });
   if (step.outcome !== "finished") return { hasMoreSteps: true };

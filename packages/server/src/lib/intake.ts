@@ -68,7 +68,7 @@ export async function findOpenIntakeLotId(
   return lot?.id ?? null;
 }
 
-async function uniqueCollectionName(
+export async function uniqueCollectionName(
   tx: Transaction,
   orgId: string,
   base: string,
@@ -84,7 +84,7 @@ export async function createIntakeCollection(
   orgId: string,
   customerName: string,
   input: IntakeNewCollectionInput,
-): Promise<{ id: number; name: string } | null> {
+): Promise<{ id: number; guid: string | null; name: string } | null> {
   const game = await tx.query.games.findFirst({
     where: and(
       eq(games.guid, input.gameGuid),
@@ -97,14 +97,14 @@ export async function createIntakeCollection(
   const name = await uniqueCollectionName(
     tx,
     orgId,
-    `${INTAKE_COLLECTION_NAME_PREFIX} ${customerName}`
+    (input.name?.trim() || `${INTAKE_COLLECTION_NAME_PREFIX} ${customerName}`)
       .slice(0, SET_NAME_MAX_LENGTH - INTAKE_COLLECTION_NAME_SUFFIX_ROOM)
       .trim(),
   );
   const [created] = await tx
     .insert(collections)
     .values({ name, orgId, gameId: game.id, lang: input.lang, isActive: false })
-    .returning({ id: collections.id, name: collections.name });
+    .returning({ id: collections.id, guid: collections.guid, name: collections.name });
   return created;
 }
 

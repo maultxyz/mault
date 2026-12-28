@@ -1,3 +1,4 @@
+import { GUIDE_SECTION_DESCRIPTION_CLASS } from "@/lib/constants/guide";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { useBuildSetup } from "@/features/build/api/use-build-setup";
@@ -147,11 +148,11 @@ export function WiringReference({
       {mode === "table" ? (
         <>
           {description && (
-            <p className="max-w-md text-sm/relaxed text-foreground/70">{description}</p>
+            <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>{description}</p>
           )}
           {children}
           {footnote && (
-            <p className="max-w-md text-sm/relaxed text-foreground/70">{footnote}</p>
+            <p className={GUIDE_SECTION_DESCRIPTION_CLASS}>{footnote}</p>
           )}
         </>
       ) : (

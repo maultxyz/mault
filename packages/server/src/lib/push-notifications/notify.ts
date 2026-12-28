@@ -13,7 +13,7 @@ import { authProvider } from "../../auth";
 import { db } from "../../db";
 import { tradeOffers } from "../../db/schema";
 import { findOrgMembership, isPlatformStaff } from "../../middleware/auth";
-import { isBusinessManager, loadBusinessSettings } from "../business-access";
+import { isBusinessManager, loadBusinessSettings, memberPermissionsOf } from "../business-access";
 import {
   PUSH_NOTIFICATION_COLLECTION_PATH_PREFIX,
   PUSH_NOTIFICATION_HOME_PATH,
@@ -84,13 +84,14 @@ async function notifyOrgMembers(
 ): Promise<void> {
   const devices = await loadPushDevicesOfUsers(await authProvider.listOrgMemberUserIdsBySeat(orgId));
   if (!devices.some((device) => device.kinds.includes(delivery.kind))) return;
-  const membersHavePermission = requiredPermission
-    ? (await loadBusinessSettings(db, orgId)).permissions[requiredPermission]
-    : true;
+  const settings = requiredPermission ? await loadBusinessSettings(db, orgId) : null;
   const recipients = await selectPushRecipients(devices, delivery.kind, async (userId) => {
     const membership = await findOrgMembership(userId, orgId);
     if (!membership) return false;
-    if (!membersHavePermission && !isBusinessManager(membership.role)) return false;
+    if (settings && requiredPermission && !isBusinessManager(membership.role)) {
+      const permissions = await memberPermissionsOf(settings, orgId, userId);
+      if (!permissions[requiredPermission]) return false;
+    }
     for (const flag of ["pushNotifications", ...requiredFlags] as const) {
       if (!(await isFlagOnForUser(flag, orgId, userId))) return false;
     }
@@ -169,7 +170,7 @@ export function notifyCardReservationRequested(orgId: string, guestName: string,
         event: { type: "reservationRequested", guestName, cardCount },
         data: { kind: "cardReservations", orgId, path: PUSH_NOTIFICATION_RESERVATIONS_PATH },
       },
-      { requiredPermission: "fulfilOrders" },
+      { requiredPermission: "manageReservations" },
     ),
   );
 }

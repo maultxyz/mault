@@ -85,7 +85,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
 
       let locationGuid = requestedLocationGuid;
       if (!locationGuid && storeInClaimedLocation && shownBinSet) {
-        await reclaimFillLocations(tx, shownBinSet.id);
+        await reclaimFillLocations(tx, shownBinSet.id, collection?.id);
         const bin = await tx.query.bins.findFirst({
           where: (t, { eq, and }) =>
             and(
@@ -168,7 +168,7 @@ export const emptyBinRoute = new Hono<AppEnv>().post(
           await markBinsEmptied(tx, audit, orgId, [binNumber], targetCollectionId);
         }
       }
-      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id);
+      if (shownBinSet) await reclaimFillLocations(tx, shownBinSet.id, collection?.id);
 
       return {
         message: "Bin marked as emptied.",

@@ -3,10 +3,13 @@ import { Readable } from "node:stream";
 import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import { createGunzip } from "node:zlib";
 import type { SyncSource, SyncSourceCard } from "../../interfaces/card-search";
-import { CARD_API_HEADERS } from "../../constants/card-search";
+import { CARD_API_HEADERS, MTG_CARDMARKET_GAME_ID } from "../../constants/card-search";
 import { SCRYFALL_VOLATILE_DATA_KEYS } from "../../constants/sync";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
+import type { CardmarketCardLink } from "../../interfaces/cardmarket-links";
 import type { ScryfallBulkCard } from "../../interfaces/scryfall";
+import { downloadCardmarketProductsWithRetries } from "../../cardmarket-catalog";
+import { correctedCardmarketIds as correctedCardmarketIdsOf } from "../../cardmarket-links";
 import { loadScryfallSymbolSetIndex, withScryfallSymbolSet } from "./scryfall-sets";
 import { loadScryfallLandCycleIndex, withScryfallLandCycles } from "./scryfall-tags";
 
@@ -106,6 +109,12 @@ async function downloadBulkData(
   const catalogDataOf = (raw: ScryfallBulkCard, data: string) =>
     withScryfallSymbolSet(raw, withScryfallLandCycles(raw, data, landCycleIndex), symbolSetIndex);
 
+  addLog("Downloading Cardmarket's product list...");
+  const cardmarketProducts = await downloadCardmarketProductsWithRetries(
+    MTG_CARDMARKET_GAME_ID,
+    signal,
+  );
+
   addLog(`Downloading bulk "${bulkType}" data...`);
 
   const bulkRes = await fetch(entry.jsonl_download_uri, {
@@ -126,11 +135,20 @@ async function downloadBulkData(
 
   const borrowsEnglishCardmarketIds = !!lang && lang !== "en";
   const englishCardmarketIdByPrinting = new Map<string, number>();
+  const cardmarketLinks: CardmarketCardLink[] = [];
   let foreignOnlyPrintingCount = 0;
   for await (const line of lines) {
     if (!line) continue;
     seen++;
     const raw = JSON.parse(line) as ScryfallBulkCard;
+    if (raw.cardmarket_id) {
+      cardmarketLinks.push({
+        key: printingKeyOf(raw),
+        name: raw.name,
+        set: raw.set,
+        cardmarketId: raw.cardmarket_id,
+      });
+    }
     if (borrowsEnglishCardmarketIds && raw.lang === "en" && raw.cardmarket_id) {
       englishCardmarketIdByPrinting.set(printingKeyOf(raw), raw.cardmarket_id);
     }
@@ -152,7 +170,14 @@ async function downloadBulkData(
   if (foreignOnlyPrintingCount > 0) {
     addLog(`Kept ${foreignOnlyPrintingCount} printings only printed in another language.`);
   }
+  const correctedCardmarketIds = correctedCardmarketIdsOf(cardmarketLinks, cardmarketProducts);
+  const corrected = correctCardmarketIds(cards, correctedCardmarketIds);
+  addLog(`Corrected the Cardmarket product of ${corrected} cards.`);
   if (borrowsEnglishCardmarketIds) {
+    for (const [printingKey, cardmarketId] of correctedCardmarketIds) {
+      if (cardmarketId === null) englishCardmarketIdByPrinting.delete(printingKey);
+      else englishCardmarketIdByPrinting.set(printingKey, cardmarketId);
+    }
     const stamped = stampEnglishPrintingCardmarketIds(
       cards,
       englishCardmarketIdByPrinting,
@@ -165,6 +190,26 @@ async function downloadBulkData(
 
 function printingKeyOf(raw: Pick<ScryfallBulkCard, "set" | "collector_number">): string {
   return `${raw.set}|${raw.collector_number ?? ""}`;
+}
+
+function correctCardmarketIds(
+  cards: SyncSourceCard[],
+  correctedCardmarketIds: ReadonlyMap<string, number | null>,
+): number {
+  if (correctedCardmarketIds.size === 0) return 0;
+  const correctedSets = new Set(
+    [...correctedCardmarketIds.keys()].map((printingKey) => printingKey.split("|")[0]),
+  );
+  let corrected = 0;
+  for (const card of cards) {
+    if (!card.setCode || !correctedSets.has(card.setCode)) continue;
+    const raw = JSON.parse(card.data) as ScryfallBulkCard;
+    const cardmarketId = correctedCardmarketIds.get(printingKeyOf(raw));
+    if (!raw.cardmarket_id || cardmarketId === undefined) continue;
+    card.data = JSON.stringify({ ...raw, cardmarket_id: cardmarketId ?? undefined });
+    corrected++;
+  }
+  return corrected;
 }
 
 function withEnglishPrintingCardmarketId(

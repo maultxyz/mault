@@ -67,7 +67,7 @@ export default function PickWalkScreen() {
   const progressText = t("business.picks.walk.progress", { picked: walk.pickedCount, total });
 
   const canScan = canPick && !!walk.nextEntry;
-  const canComplete = canPick && walk.completedOrders.length > 0;
+  const canComplete = !!access.data?.canCompletePicks && walk.completedOrders.length > 0;
   const pinnedActions =
     canScan || canComplete ? (
       <>

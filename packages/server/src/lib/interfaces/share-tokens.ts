@@ -160,6 +160,7 @@ export interface ShopCatalogClaims {
   acceptsTradeOffers: boolean;
   isKiosk: boolean;
   reservationHoldDays: number;
+  reservationPolicy: string;
   hidesMarketplaceListedCards: boolean;
 }
 

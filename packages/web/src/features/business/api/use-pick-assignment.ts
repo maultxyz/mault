@@ -48,7 +48,7 @@ export function usePickAssignment(order: FulfilmentOrder | null | undefined) {
   const { orgId, access } = useBusinessAccess();
   const queryClient = useQueryClient();
   const run = useBusinessAction();
-  const isManager = access?.canManageSettings ?? false;
+  const isManager = access?.canAssignPicks ?? false;
   const isTracked = !!order && isPickAssignmentTracked(order);
   const state = order && isTracked ? pickAssignmentState(order, userId) : null;
   const assignees = useQuery(pickAssigneesQueryOptions(orgId, isTracked && isManager));
@@ -101,7 +101,7 @@ export function useBulkPickAssignment() {
   const { data: session } = useAuthSession();
   const userId = session?.user?.id ?? null;
   const { orgId, access } = useBusinessAccess();
-  const isManager = access?.canManageSettings ?? false;
+  const isManager = access?.canAssignPicks ?? false;
   const queryClient = useQueryClient();
   const run = useBusinessAction();
   const assignees = useQuery(pickAssigneesQueryOptions(orgId, isManager));

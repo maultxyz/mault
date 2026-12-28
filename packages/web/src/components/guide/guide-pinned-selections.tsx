@@ -25,7 +25,7 @@ export function GuidePinnedSelections({
     <div
       role="region"
       aria-label={label}
-      className="fixed inset-x-0 top-14 z-20 lg:left-68 h-10 border-b bg-background/90 backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
+      className="fixed inset-x-0 top-14 z-20 lg:left-[max(17rem,calc(50vw-23rem))] h-10 border-b bg-background/90 backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
     >
       <div className={cn("flex h-full items-center gap-3 text-sm", GUIDE_PAGE_GUTTER_CLASS)}>
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">

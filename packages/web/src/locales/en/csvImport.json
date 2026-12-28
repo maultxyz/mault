@@ -74,7 +74,7 @@
     }
   },
   "pickImport": {
-    "description": "Turn a TCGplayer or Shopify export, any CSV with a card name column, or a plain card list into a pick.",
+    "description": "Turn a TCGplayer or Shopify export, a CSV or a card list into a pick.",
     "back": "Back to picks",
     "stepsLabel": "Import steps",
     "stepDone": "(done)",
@@ -90,11 +90,11 @@
       "review": "Review and create"
     },
     "intros": {
-      "source": "Upload a file or paste its contents. A plain list like \"4 Lightning Bolt\" works too.",
-      "columns": "Choose which column holds each detail. Only the card name is required; leave anything your file doesn't have as \"Not in this file\".",
+      "source": "Upload a file or paste its contents, or a list like \"4 Lightning Bolt\".",
+      "columns": "Choose which column holds each detail. Only the card name is required.",
       "review": "Check how the rows become orders, then create the pick."
     },
-    "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Business.",
+    "noAccess": "Your role can't create picks. Ask an owner or admin to allow it in Settings > Buy and sell.",
     "source": {
       "dropTitle": "Drop a CSV file here",
       "dropHint": "or click to choose a file",
@@ -131,8 +131,8 @@
     },
     "fieldHints": {
       "name": "The card to pull. Variant text like \"- Foil\" is read too.",
-      "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing and fills in the name when it is missing.",
-      "cardmarketId": "Cardmarket product ID. Pulls exactly that printing and fills in the name when it is missing.",
+      "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing.",
+      "cardmarketId": "Cardmarket product ID. Pulls exactly that printing.",
       "quantity": "How many copies. Each row counts as 1 without it.",
       "orderRef": "Order number or name. Rows with the same value form one order.",
       "setCode": "Short set code, such as MH3. Narrows which printing is pulled.",
@@ -151,7 +151,7 @@
         "referenceHint": "Rows with the same order number go together.",
         "referenceDisabled": "Match the order reference column in the previous step to use this.",
         "masterdetail": "Header rows start each order",
-        "masterdetailHint": "A row with order details but no card starts a new order, and the card rows below it belong to it.",
+        "masterdetailHint": "A row with order details but no card starts a new order.",
         "single": "The whole file is one order",
         "singleHint": "Every row goes into a single order."
       },
@@ -182,7 +182,9 @@
       "next": "Next",
       "create_one": "Create pick",
       "create_other": "Create {{count}} picks"
-    }
+    },
+    "descriptionWithManapool": "Turn a TCGplayer, Shopify or Mana Pool export, any CSV with a card name column, or a plain card list into a pick.",
+    "manapoolHint": "Add your Mana Pool orders CSV. Save the column layout to reuse it next time."
   },
   "lookingForFieldHints": {
     "name": "The card you want.",

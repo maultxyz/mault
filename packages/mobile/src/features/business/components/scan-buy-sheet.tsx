@@ -102,7 +102,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
             disabled={cancel.isPending}
             onPress={() => closeThen(() => router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } }))}
           />
-          {canAccept && !bulkJob ? (
+          {access.data?.canCancelIntakes && !bulkJob ? (
             <Button
               size="lg"
               variant="destructive"

@@ -38,10 +38,10 @@ export const BUSINESS_OVERVIEW_TOUR: BusinessTourDefinition = {
   triggerTooltipKey: "businessTours.overview.triggerTooltip",
   steps: [
     businessTourWelcomeStep("overview"),
+    businessTourStep("overview", "flow", '[data-tour="business-flow"]'),
     businessTourStep("overview", "todo", '[data-tour="business-todo"]'),
     businessTourStep("overview", "sales", '[data-tour="business-sales"]'),
     businessTourStep("overview", "stock", '[data-tour="business-stock"]'),
-    businessTourStep("overview", "views", '[data-tour="business-overview-views"]'),
     businessTourStep("overview", "nav", '[data-tour="business-nav"]', "right"),
   ],
 };
@@ -53,6 +53,7 @@ export const BUSINESS_BUYS_TOUR: BusinessTourDefinition = {
     businessTourStep("buys", "newBuy", '[data-tour="intake-new"]'),
     businessTourStep("buys", "list", '[data-tour="intake-list"]'),
     businessTourStep("buys", "unmoved", '[data-tour="intake-unmoved"]'),
+    businessTourStep("buys", "nextStep", '[data-tour="intake-next-step"]'),
     businessTourStep("buys", "stats", '[data-tour="intake-stats"]'),
     businessTourStep("buys", "cards", '[data-tour="intake-cards"]'),
     businessTourStep("buys", "finish", '[data-tour="intake-finish"]'),
@@ -128,6 +129,7 @@ export const PRICING_RULES_TOUR: BusinessTourDefinition = {
   triggerTooltipKey: "businessTours.pricingRules.triggerTooltip",
   steps: [
     businessTourWelcomeStep("pricingRules"),
+    businessTourStep("pricingRules", "review", '[data-tour="pricing-review"]'),
     businessTourStep("pricingRules", "list", '[data-tour="pricing-rules-list"]'),
     businessTourStep("pricingRules", "controls", '[data-tour="pricing-rule-row-controls"]'),
     businessTourStep("pricingRules", "everythingElse", '[data-tour="pricing-rules-everything-else"]'),

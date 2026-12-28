@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { ConnectSorterButtons } from "@/features/scanner/components/connect-sorter-buttons";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
@@ -39,6 +40,7 @@ import {
   CATCH_ALL_WARNING_HIDDEN_STATUSES,
   FLATBED_OVERRIDDEN_STATUSES,
 } from "@/lib/constants/scanner";
+import { STATUS_PILL_ACTION_CLASS } from "@/lib/constants/colors";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATUS_CHANGE_CLASS } from "@/lib/constants/motion";
 import { StatusPillChangeKeyContext } from "@/lib/status-pill-change-key-context";
@@ -243,7 +245,7 @@ export function ScannerOverlay({
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              {!isPhoneMode && !window.maultDesktop && (
+              {IS_HOSTED_INSTANCE && !isPhoneMode && !window.maultDesktop && (
                 <Button variant="ghost" nativeButton={false} role="link" render={<Link to={DOWNLOAD_PATH} />}>
                   <IconScan />
                   {t("scannerOverlay.connectingScanner")}
@@ -319,7 +321,7 @@ export function ScannerOverlay({
               onConnectCloud={onConnectScannerCloud}
               offersOtherConnections={!!bluetoothSupported || hasWifiSorters}
             />
-            <Button variant="secondary" onClick={onEnableHandScan}>
+            <Button variant="outline" className={STATUS_PILL_ACTION_CLASS} onClick={onEnableHandScan}>
               {t("scannerOverlay.scanByHand")}
             </Button>
           </div>
@@ -336,7 +338,7 @@ export function ScannerOverlay({
           <span className="flex-1">
             {t("scannerOverlay.sensorBlocked", { module: sensorBlockedModule })}
           </span>
-          <Button variant="secondary" onClick={onResolveSensorBlocked}>
+          <Button variant="outline" className={STATUS_PILL_ACTION_CLASS} onClick={onResolveSensorBlocked}>
             {t("scannerOverlay.resolveSensorBlocked")}
           </Button>
         </StatusPill>
@@ -361,7 +363,8 @@ export function ScannerOverlay({
             {t("scannerOverlay.runTest")}
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
+            className={STATUS_PILL_ACTION_CLASS}
             nativeButton={false}
             render={<Link to={CALIBRATE_PATH} />}
           >
@@ -386,7 +389,8 @@ export function ScannerOverlay({
           <IconAlertTriangle className="size-3.5 shrink-0" />
           <span className="flex-1">{t("scannerOverlay.noCatchAllBin")}</span>
           <Button
-            variant="secondary"
+            variant="outline"
+            className={STATUS_PILL_ACTION_CLASS}
             nativeButton={false}
             render={<Link to={SORTING_RULES_PATH} />}
           >
@@ -407,7 +411,7 @@ export function ScannerOverlay({
           <span className="flex-1">
             {secondAttemptHoldText(t, secondAttemptHold)}
           </span>
-          <SecondAttemptActions {...secondAttemptHold} />
+          <SecondAttemptActions {...secondAttemptHold} actionClassName={STATUS_PILL_ACTION_CLASS} />
         </StatusPill>
       );
     }
@@ -473,7 +477,7 @@ export function ScannerOverlay({
               variant="outline"
               size="icon"
               onClick={onRetryError}
-              className="shrink-0"
+              className={STATUS_PILL_ACTION_CLASS}
             >
               <IconRefresh />
             </Button>
@@ -514,7 +518,11 @@ export function ScannerOverlay({
                 : t("scannerOverlay.paused")}
             </span>
             {pauseFix && (
-              <Button variant="secondary" onClick={pauseFix.onClick}>
+              <Button
+                variant={pauseReason ? "outline" : "secondary"}
+                className={pauseReason ? STATUS_PILL_ACTION_CLASS : undefined}
+                onClick={pauseFix.onClick}
+              >
                 {pauseFix.label}
               </Button>
             )}

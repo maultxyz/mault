@@ -116,6 +116,7 @@ function operation(endpoint: PublicApiEndpoint) {
       ...(endpoint.pathParams
         ? { "404": error("No object with that id.") }
         : {}),
+      ...(endpoint.conflict ? { "409": error(endpoint.conflict) } : {}),
       "429": {
         ...error("Too many requests."),
         headers: {
@@ -201,7 +202,7 @@ export function buildPublicApiOpenApiDocument({
     info: {
       title: PUBLIC_API_TITLE,
       version,
-      description: `Look up where an organization's scanned cards are stored, and take them out of their box, move or delete them with a read and write key. Lists are paged with has_more and next_page (at most ${PUBLIC_API_PAGE_SIZE_MAX} per page), and every object carries an object field naming its type, like Scryfall's API.`,
+      description: `Look up where an organization's scanned cards are stored. With a read and write key, take them out of their box, move or delete them, and create collections. Lists are paged with has_more and next_page (at most ${PUBLIC_API_PAGE_SIZE_MAX} per page), and every object carries an object field naming its type, like Scryfall's API.`,
     },
     servers: [{ url: "/", description: "Your Mault API server" }],
     security: [{ apiKey: [] }],

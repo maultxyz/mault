@@ -35,6 +35,7 @@ export interface LabelSheetPrinting {
 
 export interface LabelSheetOptionFieldsProps {
   idPrefix: string;
+  isStacked?: boolean;
   templateId: LabelSheetTemplateId;
   onTemplateIdChange: (templateId: LabelSheetTemplateId) => void;
   startPositionField: {

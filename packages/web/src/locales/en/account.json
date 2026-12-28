@@ -32,7 +32,7 @@
   },
   "signInMethods": {
     "heading": "Sign-in methods",
-    "description": "Ways you can sign in to this account. To add a provider, sign in with it using this account's email address.",
+    "description": "To add a provider, sign in with it using this account's email address.",
     "password": "Email and password",
     "linkedOn": "Linked {{date}}",
     "onlyMethod": "Your only sign-in method",
@@ -40,7 +40,7 @@
     "unlinkProvider": "Unlink {{provider}}",
     "unlinkHint": "Unlinks this sign-in method",
     "unlinkConfirmTitle": "Unlink {{provider}}?",
-    "unlinkConfirmDescription": "You won't be able to sign in with {{provider}} anymore. Signing in with it again using this account's email address adds it back.",
+    "unlinkConfirmDescription": "You won't be able to sign in with {{provider}} until you add it again.",
     "unlinked": "{{provider}} unlinked",
     "unlinkFailed": "Couldn't unlink {{provider}}",
     "loadFailed": "Couldn't load sign-in methods",
@@ -56,7 +56,7 @@
     "revokeAllConfirmDescription": "You'll be signed out on every other device. This one stays signed in.",
     "revokeConfirmTitle": "Revoke this session?",
     "revokeConfirmDescription": "The device will be signed out immediately.",
-    "revokeCurrentConfirmDescription": "This is your current session. You'll be signed out immediately and returned to the sign-in page.",
+    "revokeCurrentConfirmDescription": "This is your current session. You'll be signed out immediately.",
     "revoked": "Session revoked",
     "revokeFailed": "Couldn't revoke session",
     "allRevoked": "Other sessions revoked",
@@ -94,7 +94,7 @@
   },
   "discord": {
     "heading": "Discord account",
-    "description": "Link your Discord account so the Mault bot knows who you are and gives you your role in the Mault Discord server.",
+    "description": "Link Discord to get your role in the Mault Discord server.",
     "linked": "Linked to a Discord account",
     "linkedAs": "Linked as @{{username}}",
     "unlink": "Unlink",
@@ -118,7 +118,7 @@
   },
   "seasonalDecor": {
     "heading": "Seasonal decorations",
-    "description": "Pixel art garlands across the top of the app, and a holiday reveal when you scan a big pull, like a present at Christmas, a cracking egg at Easter and a pumpkin at Halloween. Automatic follows the date. Saved on this device.",
+    "description": "Holiday garlands and big pull reveals. Saved on this device.",
     "label": "Seasonal decorations",
     "options": {
       "auto": "Automatic (by date)",
@@ -127,9 +127,9 @@
   },
   "deleteAccount": {
     "heading": "Delete account",
-    "description": "Permanently delete your account, your sign-in methods and your personal settings. This cannot be undone.",
+    "description": "Permanently delete your account, sign-in methods and personal settings. This cannot be undone.",
     "button": "Delete account",
-    "dialogDescription": "Your account is deleted for good. Organizations that only you own are deleted with all their data.",
+    "dialogDescription": "Your account and organizations only you own are deleted for good, with all their data.",
     "organizationsHeading": "Your organizations",
     "organizationDeleted": "Deleted with all its data",
     "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",

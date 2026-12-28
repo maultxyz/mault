@@ -19,6 +19,7 @@ export const TRADE_OFFER_OWN_ORG_MESSAGE = "You can't send a trade offer to your
 export const TRADE_OFFER_UNKNOWN_GAME_MESSAGE = "Unknown game.";
 export const TRADE_OFFER_PRINTINGS_NAME_MESSAGE = "Choose a card to see its printings.";
 export const TRADE_OFFERS_NOT_ALLOWED_MESSAGE = "Trade offers can only be sent from a trade link.";
+export const DECLINE_UNAVAILABLE_TRADE_OFFERS_INVALID_MESSAGE = "Choose the trade offers to decline.";
 export const TRADE_OFFER_NOT_FOUND_MESSAGE = "This trade offer no longer exists.";
 export const TRADE_OFFER_NOTHING_TO_PICK_MESSAGE = "This trade offer has no cards left to pick.";
 export const TRADE_OFFER_INVALID_ACCEPT_MESSAGE = "Invalid trade offer answer.";

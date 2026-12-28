@@ -4,17 +4,15 @@
     "description": "Download the Mault desktop app for Windows and Linux. Scanning keeps running in the background, with a floating preview, taskbar controls and desktop notifications. On Windows, document scanners are detected automatically."
   },
   "hero": {
-    "eyebrow": "Desktop app",
     "title": "Keep sorting while you do something else",
-    "description": "The Mault desktop app is the full web app in its own window. Scanning keeps running when it is minimized or behind other apps, and a floating preview keeps the sorter in view. On Windows, plug in a document scanner and Mault finds it automatically.",
+    "description": "The full web app in its own window. Scanning keeps running in the background.",
     "downloadFor": "Download for {{platform}}",
     "otherPlatforms": "Other platforms",
     "choosePlatform": "Choose your platform",
     "alreadyInstalled": "You are already using the desktop app. It keeps itself up to date, so there is nothing to download.",
-    "note": "Free, signs in with your existing Mault account, and installs updates on its own."
+    "note": "Free, signs in with your mault.xyz account, and installs updates on its own."
   },
   "platforms": {
-    "eyebrow": "Download",
     "title": "Pick your platform",
     "description": "Every link is the latest version. Once installed, the app updates itself.",
     "download": "Download",
@@ -35,29 +33,28 @@
     }
   },
   "features": {
-    "eyebrow": "Why the app",
     "title": "Built for long sorting sessions",
-    "description": "A browser pauses tabs it can't see. The desktop app keeps the sorter running and lets you watch it from anywhere on your screen.",
+    "description": "Browsers pause hidden tabs. The desktop app keeps the sorter running and in view.",
     "items": [
       {
         "title": "Automatic scanner support",
-        "description": "On Windows, plug in a sheet-fed or flatbed document scanner and Mault finds it on its own. Load a stack of cards and each one is scanned, identified and saved."
+        "description": "On Windows, plug in a document scanner and Mault finds it on its own."
       },
       {
         "title": "Scans in the background",
-        "description": "Minimize the window or cover it with other apps and the sorter keeps scanning and routing cards."
+        "description": "Minimize or cover the window and the sorter keeps going."
       },
       {
         "title": "Floating preview",
-        "description": "When Mault goes into the background, a small always-on-top window shows the camera, status, card count and timer, with play, pause, auto-feed and drop all controls."
+        "description": "A small always-on-top window shows the camera, status and controls while Mault is in the background."
       },
       {
         "title": "Taskbar controls",
-        "description": "On Windows, hover the taskbar icon to pause, resume, toggle auto-feed or drop all without opening the app."
+        "description": "On Windows, pause, resume, toggle auto-feed or drop all from the taskbar icon."
       },
       {
         "title": "Desktop notifications",
-        "description": "Errors and warnings show up as system notifications while you are working in another app."
+        "description": "Errors and warnings show up while you work in another app."
       },
       {
         "title": "Always up to date",
@@ -66,18 +63,21 @@
     ]
   },
   "install": {
-    "eyebrow": "Install",
     "title": "Installing the app",
     "description": "Some platforms ask for an extra click the first time you open it.",
     "items": {
       "windows": {
         "title": "Windows",
-        "body": "Run MAULT-windows.exe. If Windows SmartScreen says it protected your PC, choose More info, then Run anyway. Mault opens when it finishes and adds a Start menu shortcut."
+        "body": "Run MAULT-windows.exe. If SmartScreen appears, choose More info, then Run anyway."
       },
       "linux": {
         "title": "Linux",
-        "body": "Make the file executable with chmod +x MAULT-linux.AppImage, then run it. To connect a sorter over USB, your user may need to be in the dialout group."
+        "body": "Run chmod +x MAULT-linux.AppImage, then open it. USB sorters may need the dialout group."
       }
     }
+  },
+  "closing": {
+    "heading": "Load a stack and get on with your day",
+    "subtitle": "Install the app, sign in and let the sorter work while you do something else."
   }
 }

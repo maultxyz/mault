@@ -11,6 +11,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { marketplacePriceUpdatesQueryOptions } from "@/features/business/api/business";
+import { useBusinessWorkflowEnabled } from "@/features/business/api/use-business-workflow-enabled";
+import { useMarketplacePriceFile } from "@/features/business/api/use-marketplace-price-file";
 import { useUpdateMarketplacePrices } from "@/features/business/api/use-update-marketplace-prices";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -70,6 +72,8 @@ export function MarketplacePriceUpdatesSection() {
   const orgId = useActiveOrgId();
   const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, true));
   const updatePrices = useUpdateMarketplacePrices();
+  const canExportPriceFile = useBusinessWorkflowEnabled();
+  const priceFile = useMarketplacePriceFile();
   const data = priceUpdates.data;
   if (priceUpdates.isError) {
     return (
@@ -96,7 +100,7 @@ export function MarketplacePriceUpdatesSection() {
   const hiddenUpdateCount = data.totalUpdateCount - data.updates.length;
   return (
     <SettingsSection
-      title={t("business.overview.priceUpdates.heading")}
+      title={t("business.pricingWorkspace.views.updates")}
       description={t("business.overview.priceUpdates.description")}
     >
       <View style={{ gap: 2 }}>
@@ -106,8 +110,12 @@ export function MarketplacePriceUpdatesSection() {
             {marketplace && marketplace.integration.priceUpdates !== "automatic"
               ? ` ${t(
                   marketplace.integration.priceUpdates === "csvExport"
-                    ? "business.overview.priceUpdates.csvExportHint"
-                    : "business.overview.priceUpdates.pricingToolHint",
+                    ? canExportPriceFile
+                      ? "business.priceFile.hint"
+                      : "business.overview.priceUpdates.csvExportHint"
+                    : canExportPriceFile
+                      ? "business.priceFile.pricingToolHint"
+                      : "business.overview.priceUpdates.pricingToolHint",
                   { marketplace: marketplace.name },
                 )}`
               : ""}
@@ -127,6 +135,19 @@ export function MarketplacePriceUpdatesSection() {
             onPress={() => updatePrices.mutate()}
           />
         ) : null}
+        {canExportPriceFile
+          ? marketplaces.map(({ marketplace }) =>
+              marketplace ? (
+                <ListRow
+                  key={marketplace.key}
+                  icon="share"
+                  title={t("business.priceFile.forMarketplace", { marketplace: marketplace.name })}
+                  disabled={priceFile.isPending}
+                  onPress={() => priceFile.askToCreateFile(marketplace.key)}
+                />
+              ) : null,
+            )
+          : null}
         {data.updates.map((update) => (
           <MarketplacePriceUpdateRow key={update.scanIds[0]} update={update} currency={data.currency} />
         ))}

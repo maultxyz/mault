@@ -43,7 +43,7 @@ export function MachineRecentCards({ machine }: MachinePanelProps) {
                 <Link
                   to={collectionCardPath(machine.collectionGuid!, entry.scanId)}
                   aria-label={t("recent.open", { name: entry.card.name })}
-                  className="flex h-full gap-3 rounded-card bg-card p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-full gap-3 rounded-card border bg-card p-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="relative aspect-[2.5/3.5] w-16 shrink-0 overflow-hidden rounded-sm bg-muted">
                     <CardImage src={entry.card.image?.small} alt="" className="absolute inset-0" />

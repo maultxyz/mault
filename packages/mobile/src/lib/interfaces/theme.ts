@@ -13,6 +13,7 @@ export interface ThemeColors {
   foregroundSecondary: string;
   card: string;
   muted: string;
+  loadingLogo: string;
   mutedForeground: string;
   border: string;
   primary: string;

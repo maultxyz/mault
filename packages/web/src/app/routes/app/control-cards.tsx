@@ -79,7 +79,7 @@ export default function ControlCardsPage() {
       <style>{CONTROL_CARD_PRINT_PAGE_STYLE}</style>
       {header}
       <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-y-auto border-r bg-sidebar/70 p-2 lg:col-span-3">
+        <section className="col-span-4 flex h-full flex-col gap-2 overflow-y-auto border-r bg-muted/50 p-2 lg:col-span-3">
           {builder}
         </section>
         <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">

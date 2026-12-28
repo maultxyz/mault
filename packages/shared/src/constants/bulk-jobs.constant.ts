@@ -10,6 +10,7 @@ export const BULK_JOB_KINDS = [
   "csvImport",
   "reprice",
   "repriceUndo",
+  "scanPhotoZip",
 ] as const;
 
 export const BULK_COLLECTION_CARD_ACTIONS = [

@@ -1,3 +1,4 @@
+import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { IconBadge } from "@/components/icon-badge";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -26,13 +27,11 @@ import {
   COLLECTIONS_GRID_CLASS,
   COLLECTIONS_SKELETON_COUNT,
 } from "@/lib/constants/collections";
+import { CARD_GRID_SELECTION_GROUP_CLASS } from "@/lib/constants/card-grid";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { useSkeletonReveal } from "@/hooks/use-skeleton-reveal";
-import {
-  IconAlbum,
-  IconPlus,
-} from "@tabler/icons-react";
+import { IconAlbum, IconBroadcast, IconCards, IconDeviceGamepad2, IconPlus } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -123,24 +122,28 @@ export default function CollectionsPage() {
   };
 
   const liveCount = collections.filter((c) => !!locks[c.guid]).length;
-  const stats = [
+  const stats: StatGroupTile[] = [
     {
       key: "collections",
+      icon: IconAlbum,
       label: t("page.stats.collections"),
       value: collections.length,
     },
     {
       key: "live",
+      icon: IconBroadcast,
       label: t("page.stats.live"),
       value: liveCount,
     },
     {
       key: "cards",
+      icon: IconCards,
       label: t("page.stats.cards"),
       value: collections.reduce((sum, c) => sum + c.cardCount, 0),
     },
     {
       key: "games",
+      icon: IconDeviceGamepad2,
       label: t("page.stats.games"),
       value: new Set(collections.flatMap((c) => (c.game ? [c.game.guid] : [])))
         .size,
@@ -282,7 +285,7 @@ export default function CollectionsPage() {
           )}
 
         {sortedCollections.length > 0 && (
-          <div className={cn(COLLECTIONS_GRID_CLASS, skeletonRevealClass)}>
+          <div className={cn(COLLECTIONS_GRID_CLASS, CARD_GRID_SELECTION_GROUP_CLASS, skeletonRevealClass)}>
             {sortedCollections.map((collection) => {
               const target = { guid: collection.guid, name: collection.name };
               const scannerLock = locks[collection.guid];

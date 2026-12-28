@@ -52,7 +52,7 @@ export function BackgroundTasksList() {
   if (isError && jobs.length === 0) {
     return <LoadErrorCallout message={t("bulkJobs.page.loadFailed")} onRetry={() => void refetch()} />;
   }
-  if (isLoading) return <DividedRowsSkeleton className="rounded-card bg-card" />;
+  if (isLoading) return <DividedRowsSkeleton className="rounded-card border bg-card" />;
   if (jobs.length === 0 && notices.length === 0) {
     return (
       <EmptyState

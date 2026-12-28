@@ -1,0 +1,1 @@
+ALTER TABLE "shop_catalogs" ADD COLUMN "reservation_policy" text DEFAULT '' NOT NULL;

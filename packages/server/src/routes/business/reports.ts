@@ -89,7 +89,7 @@ export const reportsRoute = new Hono<AppEnv>()
     let changedOpenLotCollectionGuid: string | null = null;
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canEditCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const card = await findCostCard(tx, orgId, scanId);
       if (!card) return notFound("Card not found.");

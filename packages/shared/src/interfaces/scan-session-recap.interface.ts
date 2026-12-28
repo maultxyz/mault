@@ -8,6 +8,7 @@ export interface ScanSessionRecapEntry {
   card: PlayingCard | null;
   isFoil?: boolean;
   foilType?: string;
+  stamp?: string;
   condition?: CardCondition;
 }
 

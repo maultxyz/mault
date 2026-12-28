@@ -23,6 +23,7 @@ import { invalidateOrgReadCaches } from "./org-read-cache";
 import { deleteUserPushDevices } from "./push-notifications/devices";
 import { deleteScanImagePrefix, orgScanImagePrefix } from "./scan-images";
 import { detachOrgScanStats } from "./scan-stats";
+import { removeOrgScanPhotoZips } from "./scan-photo-zip-files";
 
 export async function loadAccountDeletionPlan(
   userId: string,
@@ -65,6 +66,7 @@ export async function purgeOrganizationOwnedOnlyByUser(
   await purgeOrgServerData(orgId);
   await detachOrgScanStats(orgId);
   deleteScanImagePrefix(orgScanImagePrefix(orgId));
+  removeOrgScanPhotoZips(orgId);
   invalidateOrgReadCaches(orgId);
 }
 

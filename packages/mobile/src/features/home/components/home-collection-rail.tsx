@@ -61,6 +61,8 @@ export function HomeCollectionRail({ title, collections, action }: HomeCollectio
                 borderRadius: SURFACE_RADIUS,
                 borderCurve: "continuous",
                 backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.border,
                 transform: [{ scale: pressed ? 0.98 : 1 }],
               })}
             >

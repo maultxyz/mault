@@ -62,7 +62,7 @@ export function BinBoard({ onOpenBin }: BinBoardProps) {
           </ul>
         </Callout>
       )}
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {draftConfigs.map((config) => (
           <li key={config.binNumber}>
             <button

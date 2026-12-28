@@ -13,7 +13,7 @@ import { loadAllCards } from "../routes/collections/cards-query";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
 import { businessCardSql, inventoryCardSql } from "./inventory-sql";
-import type { ListedCopyRow } from "./interfaces/marketplace-price-updates";
+import type { ListedCopyPrices, ListedCopyRow } from "./interfaces/marketplace-price-updates";
 import { MARKETPLACE_LISTING_PRICES } from "./marketplace-price-updaters";
 import { adjustedSellPrices, marketplaceAdjustPercent } from "./marketplace-pricing";
 import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "./marketplace-listings";
@@ -28,20 +28,22 @@ function biggestChange(update: MarketplacePriceUpdate): number {
   return Math.max(...update.changes.map((change) => Math.abs(change.price - (change.sentPrice ?? 0))));
 }
 
-export async function loadMarketplacePriceUpdates(
+export async function loadListedCopyPrices(
   tx: Transaction,
   orgId: string,
   marketplaces: readonly MarketplaceKey[],
-): Promise<MarketplacePriceUpdates> {
+): Promise<ListedCopyPrices> {
   const pricing = await loadOrgPricing(tx, orgId);
   const currency = pricingCurrency(pricing);
   const checked = marketplaces.filter((marketplace) => marketplaceByKey(marketplace)?.listingCurrency === currency);
-  if (checked.length === 0) return { currency, counts: [], updates: [], totalUpdateCount: 0 };
+  if (checked.length === 0) {
+    return { currency, pricing, checked, cards: [], rowsByGuid: new Map(), listingPrices: [] };
+  }
   const listings = sql`cc.marketplace_listings`;
   const sentPrices = sql`cc.marketplace_sent_prices`;
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS guid, c.id AS collection_id, c.guid::text AS collection_guid,
-      c.lang AS collection_lang, g.key AS game_key,
+      c.lang AS collection_lang, g.key AS game_key, g.name AS game_name,
       ${sql.join(
         checked.map(
           (marketplace, index) => sql`
@@ -93,19 +95,39 @@ export async function loadMarketplacePriceUpdates(
       adjustedSellPrices(sellPrices, adjustPercents[index]!),
     ),
   );
+  return { currency, pricing, checked, cards, rowsByGuid, listingPrices };
+}
+
+export function listedCopyPriceChange(
+  { rowsByGuid, listingPrices }: Pick<ListedCopyPrices, "rowsByGuid" | "listingPrices">,
+  scanId: string,
+  marketplaceIndex: number,
+): Omit<MarketplacePriceChange, "marketplace"> | null {
+  const row = rowsByGuid.get(scanId);
+  if (row?.[`listed_${marketplaceIndex}`] !== true) return null;
+  const price = listingPrices[marketplaceIndex]?.get(scanId);
+  if (price == null) return null;
+  const rawSentPrice = row[`sent_${marketplaceIndex}`];
+  const sentPrice = rawSentPrice == null ? null : Number(rawSentPrice);
+  return sentPrice != null && cents(sentPrice) === cents(price) ? null : { sentPrice, price };
+}
+
+export async function loadMarketplacePriceUpdates(
+  tx: Transaction,
+  orgId: string,
+  marketplaces: readonly MarketplaceKey[],
+): Promise<MarketplacePriceUpdates> {
+  const listedCopies = await loadListedCopyPrices(tx, orgId, marketplaces);
+  const { currency, checked, cards, rowsByGuid } = listedCopies;
   const counts = checked.map((marketplace) => ({ marketplace, copyCount: 0 }));
   const groups = new Map<string, MarketplacePriceUpdate>();
   for (const card of cards) {
     const row = rowsByGuid.get(card.scanId)!;
     const changes: MarketplacePriceChange[] = [];
     checked.forEach((marketplace, index) => {
-      if (row[`listed_${index}`] !== true) return;
-      const price = listingPrices[index]!.get(card.scanId);
-      if (price == null) return;
-      const rawSentPrice = row[`sent_${index}`];
-      const sentPrice = rawSentPrice == null ? null : Number(rawSentPrice);
-      if (sentPrice != null && cents(sentPrice) === cents(price)) return;
-      changes.push({ marketplace, sentPrice, price });
+      const change = listedCopyPriceChange(listedCopies, card.scanId, index);
+      if (!change) return;
+      changes.push({ marketplace, ...change });
       counts[index]!.copyCount += 1;
     });
     if (changes.length === 0) continue;

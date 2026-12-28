@@ -12,7 +12,6 @@ import { useSelfHostToc } from "@/features/self-host/api/use-self-host-toc";
 import { GuideCompletionPanel } from "@/components/guide/guide-completion-panel";
 import { Button } from "@/components/ui/button";
 import { GUIDE_PAGE_GUTTER_CLASS } from "@/lib/constants/guide";
-import { GuideFooter } from "@/components/guide-footer";
 import { SelfHostCommandReference } from "@/features/self-host/components/command-reference";
 import { SelfHostGuideSection } from "@/features/self-host/components/guide-section";
 import { SelfHostSetup } from "@/features/self-host/components/setup";
@@ -62,7 +61,6 @@ export default function SelfHostPage() {
 
   return (
     <GuidePage
-      footer={<GuideFooter showOpenSourceLink />}
       sidebar={<GuideSidebarToc entries={toc} resume={resume} />}
       sidebarLabel={tCommon("guide.contents")}
     >
@@ -73,7 +71,6 @@ export default function SelfHostPage() {
         setupAnchorId={SELF_HOST_SETUP_ANCHOR}
       />
       <GuideHero
-        eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
         description={t("hero.description")}
       >
@@ -84,7 +81,7 @@ export default function SelfHostPage() {
         <SelfHostGuideSection
           key={section.key}
           section={section}
-          step={String(index + 2).padStart(2, "0")}
+          step={index + 2}
           checked={checked}
           toggle={toggle}
           stepNumbers={stepNumbers}
@@ -115,7 +112,7 @@ export default function SelfHostPage() {
         <SelfHostCommandReference
           groups={commandGroups}
           copyKey={isBoardHost ? "board" : "cli"}
-          step={String(sections.length + 2).padStart(2, "0")}
+          step={sections.length + 2}
         />
       )}
     </GuidePage>

@@ -162,7 +162,7 @@ export function BuildPhaseSection({
             </span>
             <span aria-hidden>{index + 1}</span>
           </span>
-          <h3 className="min-w-0 truncate font-heading text-sm font-semibold md:text-base">
+          <h3 className="min-w-0 truncate font-heading text-base font-semibold">
             {phase.title}
           </h3>
           {!isWatchingWithSteps && <AnchorLinkButton id={phaseAnchorId(phase.key)} />}

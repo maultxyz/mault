@@ -27,7 +27,7 @@ export function BinSlot({
   }));
   return (
     <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs, padding: SPACING.sm, backgroundColor: colors.card }}>
-      <AppText size="2xs" weight="medium" tone="secondary" style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+      <AppText size="2xs" weight="medium" tone="secondary">
         {label}
       </AppText>
       <SelectField

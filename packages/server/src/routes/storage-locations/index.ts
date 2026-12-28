@@ -238,7 +238,7 @@ const router = new Hono<AppEnv>()
             asc(collectionCards.locationPosition),
           )
           .limit(STORAGE_SEARCH_RESULT_LIMIT),
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       ),
     );
     return c.json({ success: true, data });
@@ -257,7 +257,7 @@ const router = new Hono<AppEnv>()
         tx,
         orgId,
         entries,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       ),
     );
     return c.json({ success: true, data });
@@ -621,7 +621,7 @@ const router = new Hono<AppEnv>()
         .orderBy(asc(storedCardPosition), asc(collectionCards.id));
       const data: StorageLocationCard[] = await toStoredCards(
         rows,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       );
       return { success: true, data };
     });
@@ -659,7 +659,7 @@ const router = new Hono<AppEnv>()
       const data: StorageLocationCardPage = {
         cards: await toStoredCards(
           await loadStoredCardsByRowIds(tx, rowIds),
-          await canViewCardCosts(tx, orgId, c.get("orgRole")),
+          await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
         ),
         total,
         page,
@@ -746,7 +746,7 @@ const router = new Hono<AppEnv>()
         card: (
           await toStoredCards(
             [current],
-            await canViewCardCosts(tx, orgId, c.get("orgRole")),
+            await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
           )
         )[0],
         ...navigation,
@@ -766,7 +766,7 @@ const router = new Hono<AppEnv>()
       const data: StorageLocationSearchResult[] = await loadStorageVerifyCards(
         tx,
         locationId,
-        await canViewCardCosts(tx, orgId, c.get("orgRole")),
+        await canViewCardCosts(tx, orgId, c.get("orgRole"), c.get("userId")),
       );
       return { success: true, data };
     });

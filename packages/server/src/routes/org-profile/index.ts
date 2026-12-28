@@ -14,6 +14,7 @@ import {
   ORG_PROFILE_INVALID_MESSAGE,
   ORG_PROFILE_SOURCES_INVALID_MESSAGE,
 } from "../../lib/constants/org-profiles";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
   findOrgProfileRow,
   forgetOrgProfile,
@@ -28,6 +29,7 @@ import {
 } from "../../lib/org-profiles";
 import { ensureOrgSubdomain } from "../../lib/org-domains";
 import {
+  isPlatformStaff,
   rejectAccountChangesWhileImpersonating,
   requireAuth,
   requireOrg,
@@ -52,11 +54,19 @@ async function readJsonBody(c: Context<AppEnv>): Promise<unknown> {
   }
 }
 
+async function canUseProfileContact(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("profileContact", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
 export const orgProfileRouter = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
+    const showsContact = await canUseProfileContact(c);
     const data = await authQuery(c.get("jwtClaims"), (tx) =>
-      loadOrgProfileSettings(tx, orgId, canManageOrgSettings(c.get("orgRole"))),
+      loadOrgProfileSettings(tx, orgId, canManageOrgSettings(c.get("orgRole")), showsContact),
     );
     const result: Result<OrgProfileSettings> = { success: true, message: "Loaded.", data };
     return c.json(result);
@@ -69,6 +79,7 @@ export const orgProfileRouter = new Hono<AppEnv>()
     if (!input.success) return saveFailure(c, "invalid", ORG_PROFILE_INVALID_MESSAGE);
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
+    const showsContact = await canUseProfileContact(c);
     const previous = await authQuery(jwtClaims, (tx) => findOrgProfileRow(tx, orgId));
     const claimsNewShortCode =
       input.data.isPublished && (!previous?.isPublished || previous.handle !== input.data.handle);
@@ -91,12 +102,12 @@ export const orgProfileRouter = new Hono<AppEnv>()
       const saved = await saveOrgProfileRow(
         tx,
         orgId,
-        input.data,
+        { ...input.data, contact: showsContact ? input.data.contact : undefined },
         { showcaseCollectionCardIds, shopCatalogIds },
       );
       await ensureOrgSubdomain(tx, orgId);
       await syncOrgProfileShortLink(tx, { previous: previous ?? null, next: saved });
-      return { profile: await toOrgProfile(tx, saved) };
+      return { profile: await toOrgProfile(tx, saved, showsContact) };
     });
     if (previous) forgetOrgProfile(previous.handle);
     forgetOrgProfile(input.data.handle);

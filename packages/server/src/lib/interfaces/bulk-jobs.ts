@@ -41,6 +41,7 @@ export interface IntakeTransferJobPlan {
   targetCollectionGuid: string;
   ownsCollection: boolean;
   deleteSource: boolean;
+  changesOpenIntake?: boolean;
   items: number[];
 }
 
@@ -130,6 +131,12 @@ export interface RepriceUndoJobPlan {
   items: number[];
 }
 
+export interface ScanPhotoZipJobPlan {
+  kind: "scanPhotoZip";
+  watermarksPhotos: boolean;
+  items: number[];
+}
+
 export type BulkJobPlan =
   | IntakeAcceptJobPlan
   | IntakeTransferJobPlan
@@ -141,7 +148,8 @@ export type BulkJobPlan =
   | MoveByRulesJobPlan
   | CsvImportJobPlan
   | RepriceJobPlan
-  | RepriceUndoJobPlan;
+  | RepriceUndoJobPlan
+  | ScanPhotoZipJobPlan;
 
 export interface BulkJobTotals {
   changedCount: number;
@@ -182,10 +190,14 @@ export interface BulkJobChunk<TPlan extends BulkJobPlan> {
   totals: BulkJobTotals;
 }
 
+export type PreparedBulkJobChunk<TPlan extends BulkJobPlan> = Omit<BulkJobChunk<TPlan>, "totals">;
+
 export interface BulkJobHandler<TPlan extends BulkJobPlan> {
   chunkSize: number;
   chunkSizeByAction?: Partial<Record<CollectionCardsJobAction["action"], number>>;
   finishChangesNonCardData: boolean;
+  leavesCardsUnchanged?: boolean;
+  prepareChunk?: (chunk: PreparedBulkJobChunk<TPlan>) => Promise<void>;
   runChunk: (
     tx: Transaction,
     audit: AuditRecorder,
@@ -204,6 +216,7 @@ export interface BulkJobStepResult {
   starterUserId: string | null;
   outcome: BulkJobOutcome;
   changesNonCardData: boolean;
+  leavesCardsUnchanged: boolean;
   afterCommit: AfterBulkJobCommit;
 }
 

@@ -50,7 +50,7 @@ export const priceChangesRoute = new Hono<AppEnv>().get(
     const search = (c.req.query("search") ?? "").trim();
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
+      if (!access.canViewPriceReviews) return BUSINESS_FORBIDDEN_RESULT;
       const where = and(
         eq(auditLog.orgId, orgId),
         eq(auditLog.action, CARD_SELL_PRICE_CHANGED_ACTION),

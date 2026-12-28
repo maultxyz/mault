@@ -9,10 +9,14 @@ import {
   FALLBACK_PRICING_RULE_ID,
   sellPricingRules,
   evaluatePricingRules,
+  formValuesToPricingRule,
   mergeSellPriceConfigUpdate,
+  pricedCollectionOptions,
   pricingInputsForCurrency,
+  pricingRuleToFormValues,
   toAutoRepriceRun,
   toSellPriceConfig,
+  type Game,
   type PricingRule,
   type RepriceCardInputs,
   type SellPriceConfig,
@@ -22,6 +26,8 @@ import type { RepriceCardRow } from "../src/lib/interfaces/reprice";
 
 const RULE_A = "11111111-1111-4111-8111-111111111111";
 const RULE_B = "22222222-2222-4222-8222-222222222222";
+const COLLECTION_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const COLLECTION_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 function rule(overrides: {
   id?: string;
@@ -35,6 +41,7 @@ function rule(overrides: {
     isEnabled: overrides.isEnabled ?? true,
     match: {
       gameKeys: [],
+      collectionGuids: [],
       setCodes: [],
       rarities: [],
       finish: "any",
@@ -66,6 +73,7 @@ function rule(overrides: {
 function card(overrides: Partial<RepriceCardInputs> = {}): RepriceCardInputs {
   return {
     gameKey: "mtg",
+    collectionGuid: COLLECTION_A,
     setCode: "neo",
     rarity: "rare",
     isFoil: false,
@@ -117,6 +125,47 @@ test("stored rules without languages match every language and old app saves keep
     new Date(),
   );
   assert.deepEqual(fromOldApp.rules[0]?.match.languages, ["ja"]);
+});
+
+test("a collection filter only prices cards in those collections", () => {
+  const showcaseOnly = [rule({ match: { collectionGuids: [COLLECTION_A] } })];
+  assert.equal(evaluatePricingRules(card(), showcaseOnly, "USD")?.price, 8);
+  assert.equal(evaluatePricingRules(card({ collectionGuid: COLLECTION_B }), showcaseOnly, "USD"), null);
+  assert.equal(evaluatePricingRules(card({ collectionGuid: null }), showcaseOnly, "USD"), null);
+  const values = pricingRuleToFormValues(showcaseOnly[0]);
+  assert.equal(values.coversAllCards, false);
+  assert.deepEqual(formValuesToPricingRule(RULE_A, values).match.collectionGuids, [COLLECTION_A]);
+  assert.deepEqual(
+    formValuesToPricingRule(RULE_A, { ...values, coversAllCards: true }).match.collectionGuids,
+    [],
+  );
+});
+
+test("saves from apps that don't know the collection filter keep it", () => {
+  const { collectionGuids: _collectionGuids, ...oldMatch } = rule({}).match;
+  assert.deepEqual(toSellPriceConfig({ rules: [{ ...rule({}), match: oldMatch }] }).rules[0]?.match.collectionGuids, []);
+  const stored = toSellPriceConfig({ rules: [rule({ match: { collectionGuids: [COLLECTION_A] } })] });
+  const fromOldApp = mergeSellPriceConfigUpdate(stored, { rules: [{ ...rule({}), match: oldMatch }] }, new Date());
+  assert.deepEqual(fromOldApp.rules[0]?.match.collectionGuids, [COLLECTION_A]);
+  const cleared = mergeSellPriceConfigUpdate(stored, { rules: [rule({})] }, new Date());
+  assert.deepEqual(cleared.rules[0]?.match.collectionGuids, []);
+});
+
+test("collection options follow the chosen game and keep selected and deleted collections", () => {
+  const magic = { key: "mtg" } as Game;
+  const pokemon = { key: "pokemon" } as Game;
+  const collections = [
+    { guid: COLLECTION_A, name: "Magic stock", game: magic },
+    { guid: COLLECTION_B, name: "Pokemon stock", game: pokemon },
+    { guid: "c", name: "My own", game: magic, isPrivate: true },
+    { guid: "d", name: "All games", game: null },
+  ];
+  const guids = (gameKey: string, selected: string[] = []) =>
+    pricedCollectionOptions(collections, gameKey, selected).map((option) => option.guid);
+  assert.deepEqual(guids(""), [COLLECTION_A, COLLECTION_B]);
+  assert.deepEqual(guids("mtg"), [COLLECTION_A]);
+  assert.deepEqual(guids("mtg", [COLLECTION_B]), [COLLECTION_A, COLLECTION_B]);
+  assert.deepEqual(pricedCollectionOptions(collections, "mtg", ["gone"]).at(-1), { guid: "gone", name: null });
 });
 
 test("inputs fall back in order and a rule without any input falls through", () => {
@@ -320,6 +369,7 @@ test("rules are described in plain language for both apps", () => {
       values ? `${key}:${JSON.stringify(values)}` : key,
     formatPrice: (value: number) => `$${value.toFixed(2)}`,
     gameName: () => "Magic",
+    collectionName: () => "Show case",
   };
   const description = describePricingRule(
     rule({

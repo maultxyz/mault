@@ -36,8 +36,8 @@ export function WatchDisplayCard({ entry, showsPrices }: WatchDisplayCardProps) 
           {entry.card.name}
         </p>
         <p className="flex items-center justify-between gap-2 text-xs text-foreground/70 2xl:text-base">
-          <span className="truncate uppercase">
-            {entry.card.set}
+          <span className="truncate">
+            {entry.card.set.toUpperCase()}
             {entry.card.collectorNumber && ` #${entry.card.collectorNumber}`}
           </span>
           {showsPrices && formattedPrice && (

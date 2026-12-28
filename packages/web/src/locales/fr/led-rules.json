@@ -6,7 +6,7 @@
   "sections": {
     "event": {
       "heading": "Événements du scanner",
-      "description": "Allume le trieur quand un événement survient pendant le scan. Seule la règle la plus haute joue pour chaque événement.",
+      "description": "Allume le trieur lors d'événements de scan. Seule la règle la plus haute joue pour chaque événement.",
       "add": "Ajouter une règle d'événement",
       "empty": "Aucune règle d'événement pour l'instant."
     },
@@ -83,7 +83,7 @@
     },
     "attention": {
       "label": "Intervention requise",
-      "description": "Se déclenche quand le scan se met en pause parce qu'il a besoin de toi, par exemple un bourrage ou un bac plein."
+      "description": "Se déclenche quand le scan se met en pause parce qu'il a besoin de toi, par exemple un bourrage."
     }
   },
   "colors": {
@@ -137,10 +137,10 @@
   "unified": {
     "sections": {
       "event": {
-        "description": "Joue un son, allume le trieur, ou les deux quand un événement survient pendant le scan. La règle la plus haute avec un son le joue, et la plus haute avec des lumières les affiche."
+        "description": "Joue un son ou allume le trieur lors d'événements de scan. La règle la plus haute l'emporte pour chacun."
       },
       "card": {
-        "description": "Joue un son, allume le trieur, ou les deux quand une carte triée correspond. La première règle qui correspond avec un son le joue, et la première avec des lumières les affiche."
+        "description": "Joue un son ou allume le trieur quand une carte correspond. La première règle correspondante l'emporte pour chacun."
       }
     },
     "addTitle": "Ajouter une règle de son et de lumière",
@@ -173,7 +173,7 @@
   },
   "transfer": {
     "heading": "Partager les règles lumineuses",
-    "description": "Copiez ou exportez vos règles lumineuses pour les utiliser dans une autre organisation ou en garder une sauvegarde. L'import ajoute les règles du fichier aux vôtres. Les sons ne sont pas inclus, et les règles de cartes ne s'importent que dans une collection du même jeu.",
+    "description": "Copiez ou sauvegardez vos règles lumineuses, sans les sons. L'import s'ajoute à vos règles existantes.",
     "copy": "Copier les règles",
     "export": "Exporter dans un fichier",
     "import": "Importer depuis un fichier",

@@ -124,7 +124,7 @@ export function ScannerBuyOverview({
           {t("banner.open")}
           <IconArrowRight />
         </Button>
-        {canAccept && (
+        {access?.canCancelIntakes && (
           <Button
             variant="ghost"
             onClick={() => onOpenDialog({ kind: "cancel", lot })}
@@ -134,7 +134,7 @@ export function ScannerBuyOverview({
           </Button>
         )}
       </div>
-      <ScannerBuyRecentCards lot={lot} editsOffers={editsOffers} />
+      <ScannerBuyRecentCards lot={lot} editsOffers={editsOffers && (access?.canEditCosts ?? false)} />
     </div>
   );
 }

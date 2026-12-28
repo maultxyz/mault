@@ -56,7 +56,7 @@ export function ScanCardsPanel({ source, mode }: ScanCardsPanelProps) {
   };
 
   return (
-    <section className="flex flex-col gap-3 md:gap-2 rounded-card bg-card p-3 md:p-2.5 animate-in fade-in motion-reduce:animate-none">
+    <section className="flex flex-col gap-3 md:gap-2 rounded-card border bg-card p-3 md:p-2.5 animate-in fade-in motion-reduce:animate-none">
       <CardScanCamera
         canScan={canScan}
         isScanning={isScanning}

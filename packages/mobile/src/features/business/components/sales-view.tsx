@@ -1,4 +1,4 @@
-import { copyConditionLanguageLabel, MISSING_PRICE_TEXT, SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
+import { copyConditionLanguageLabel, MISSING_PRICE_TEXT, SALES_REPORT_BUY_PARAM, type SaleRow } from "@magic-vault/shared";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatGroup } from "@/components/ui/stat-group";
@@ -30,6 +31,9 @@ import { usePricing } from "@/hooks/use-pricing";
 import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   BUSINESS_LIST_SKELETON_ROWS,
+  SALE_ACTION_CARD,
+  SALE_ACTION_INTAKE,
+  SALE_ACTION_PICK,
   SALES_CUSTOM_RANGE,
   SALES_CUSTOM_RANGE_INITIAL_DAYS,
   SALES_DEFAULT_RANGE,
@@ -47,7 +51,7 @@ function localDayDaysAgo(days: number): string {
   return isoDayFromDate(day);
 }
 
-function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
+function SaleRowItem({ sale, showProfit, onOpenOptions }: SaleRowItemProps) {
   const { t, i18n } = useTranslation();
   const { format } = usePricing();
   const printing = [
@@ -74,9 +78,11 @@ function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
       subtitle={printing ? `${printing}\n${details}` : details}
       subtitleNumberOfLines={2}
       onPress={
-        gameKey
-          ? () => router.push({ pathname: "/catalog-card", params: { id: sale.cardId, gameKey } })
-          : undefined
+        sale.buyGuid || sale.orderGuid
+          ? onOpenOptions
+          : gameKey
+            ? () => router.push({ pathname: "/catalog-card", params: { id: sale.cardId, gameKey } })
+            : undefined
       }
       right={
         <View
@@ -98,7 +104,7 @@ function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
   );
 }
 
-export function SalesView({ buyGuid }: SalesViewProps) {
+export function SalesView({ buyGuid, onOpenPicks }: SalesViewProps) {
   const { t, i18n } = useTranslation();
   const orgId = useActiveOrgId();
   const compactCount = useCompactCount();
@@ -110,6 +116,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
   const { announce } = useBusinessAction();
   const [customFromDay, setCustomFromDay] = useState(() => localDayDaysAgo(SALES_CUSTOM_RANGE_INITIAL_DAYS));
   const [customToDay, setCustomToDay] = useState(() => localDayDaysAgo(1));
+  const [optionsFor, setOptionsFor] = useState<SaleRow | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const isCustomRange = range === SALES_CUSTOM_RANGE;
   const days = isCustomRange ? null : SALES_RANGE_DAYS[range];
@@ -141,6 +148,19 @@ export function SalesView({ buyGuid }: SalesViewProps) {
   const percent = (value: number) =>
     `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value)}%`;
 
+  const openIntake = (guid: string) => router.push({ pathname: "/business/intake/[guid]", params: { guid } });
+  const chooseSaleAction = (action: string) => {
+    const sale = optionsFor;
+    setOptionsFor(null);
+    if (action === SALE_ACTION_INTAKE && sale?.buyGuid) openIntake(sale.buyGuid);
+    if (action === SALE_ACTION_PICK && sale?.orderGuid) {
+      router.push({ pathname: "/business/order/[guid]", params: { guid: sale.orderGuid } });
+    }
+    if (action === SALE_ACTION_CARD && sale?.gameKey) {
+      router.push({ pathname: "/catalog-card", params: { id: sale.cardId, gameKey: sale.gameKey } });
+    }
+  };
+
   const filters = (
     <View style={{ gap: SPACING.sm }}>
       {buyGuid ? (
@@ -152,6 +172,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
             accessibilityHint={t("business.sales.showAllHint")}
             onPress={() => router.setParams({ [SALES_REPORT_BUY_PARAM]: "" })}
           />
+          <ListRow title={t("business.sales.openIntake")} onPress={() => openIntake(buyGuid)} />
         </ListGroup>
       ) : null}
       <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.salesPlaceholder")} />
@@ -252,11 +273,21 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           description={t("business.search.noResultsDescription", { query: debouncedSearch })}
         />
       ) : items.length === 0 ? (
-        <EmptyState icon="store" title={t(isCustomRange ? "business.sales.emptyRangeTitle" : "business.sales.emptyTitle")} description={t("business.sales.emptyDescription")} />
+        <EmptyState
+          icon="store"
+          title={t(isCustomRange ? "business.sales.emptyRangeTitle" : "business.sales.emptyTitle")}
+          description={t("business.sales.emptyDescription")}
+          action={<Button variant="secondary" icon="checkAll" label={t("business.sales.openPicks")} onPress={onOpenPicks} />}
+        />
       ) : (
         <ListGroup>
           {items.map((sale) => (
-            <SaleRowItem key={sale.guid} sale={sale} showProfit={showProfit} />
+            <SaleRowItem
+              key={sale.guid}
+              sale={sale}
+              showProfit={showProfit}
+              onOpenOptions={() => setOptionsFor(sale)}
+            />
           ))}
         </ListGroup>
       )}
@@ -268,6 +299,26 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           onPress={() => void sales.fetchNextPage()}
         />
       ) : null}
+      <OptionSheet
+        visible={optionsFor !== null}
+        title={optionsFor?.cardName ?? ""}
+        options={[
+          ...(optionsFor?.gameKey ? [{ value: SALE_ACTION_CARD, label: t("business.sales.openCard") }] : []),
+          ...(optionsFor?.buyGuid
+            ? [
+                {
+                  value: SALE_ACTION_INTAKE,
+                  label: t("business.sales.openIntake"),
+                  description: optionsFor.buyName ?? undefined,
+                },
+              ]
+            : []),
+          ...(optionsFor?.orderGuid ? [{ value: SALE_ACTION_PICK, label: t("business.sales.openPick") }] : []),
+        ]}
+        selected={[]}
+        onSelect={chooseSaleAction}
+        onClose={() => setOptionsFor(null)}
+      />
     </View>
   );
 }

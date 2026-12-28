@@ -21,7 +21,7 @@
     "message": "Gib einen API-Schlüssel ein."
   },
   "connectIntro": {
-    "message": "Verbinde dein Mault-Konto mit einem API-Schlüssel. Nutze einen Schlüssel mit Lese- und Schreibrechten, damit sich die Erweiterung merken kann, welche Karten schon eingestellt sind."
+    "message": "Verbinde dich mit einem API-Schlüssel mit Lese- und Schreibzugriff, damit eingestellte Karten gemerkt werden."
   },
   "connectKeyLabel": {
     "message": "API-Schlüssel"
@@ -108,13 +108,13 @@
     "message": "CSV herunterladen"
   },
   "sendHint_csvImport": {
-    "message": "Öffnet das TCGplayer-Verkäuferportal und hängt die Datei an den CSV-Import an. Den Import schließt du auf TCGplayer ab."
+    "message": "Hängt die Datei an den CSV-Import von TCGplayer an. Du schließt ihn dort ab."
   },
   "sendHint_checklist": {
-    "message": "Öffnet jede Karte im Verkäuferportal von TCGplayer. Du trägst sie ein und speicherst, und Mault geht zur nächsten Karte weiter."
+    "message": "Öffnet jede Karte im Verkäuferportal von TCGplayer, du trägst sie ein und speicherst."
   },
   "sendHint_autofill": {
-    "message": "Öffnet jede Karte im Verkäuferportal von TCGplayer mit eingetragenem Preis und Menge. Drücke für jede Karte Speichern und weiter, oder Automatisch ausführen, damit Mault sie nacheinander speichert."
+    "message": "Füllt jede Karte auf TCGplayer aus. Drücke Speichern und weiter oder Automatisch ausführen."
   },
   "methodLegend": {
     "message": "So wird eingestellt"
@@ -135,7 +135,7 @@
     "message": "Karte für Karte, für dich ausgefüllt"
   },
   "method_autofill_hint": {
-    "message": "Jedes Verkäuferlevel. Mault trägt Preis und Menge ein. Du prüfst sie und drückst Speichern und weiter, oder lässt es automatisch laufen."
+    "message": "Jedes Verkäuferlevel. Mault trägt Preis und Menge ein, du speicherst oder lässt es laufen."
   },
   "handTitle": {
     "message": "Einstellen auf TCGplayer"

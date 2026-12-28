@@ -12,6 +12,7 @@ import type {
   RepackConfigPatch,
   Result,
   ScanOnlyConfig,
+  StoragePlanBinAssignments,
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api/client";
 import type { BinSetAuditEntry } from "@/lib/interfaces/audit";
@@ -154,9 +155,11 @@ export async function setMatchGames(
 export async function setFillStorageLocations(
   guid: string,
   storageLocationGuids: string[],
+  binNumbersByLocationGuid?: StoragePlanBinAssignments,
 ): Promise<Result<BinSet[]>> {
   return apiPut<Result<BinSet[]>>(`/api/bins/${guid}/fill-locations`, {
     storageLocationGuids,
+    binNumbersByLocationGuid,
   });
 }
 

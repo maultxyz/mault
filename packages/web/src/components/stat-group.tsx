@@ -4,21 +4,27 @@ import type { StatGroupProps, StatTileContentProps } from "@/lib/interfaces/stat
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { STAT_TILE_LINK_CLASS } from "@/lib/constants/ui";
+import {
+  STAT_TILE_CLASS,
+  STAT_TILE_GRID_CLASS,
+  STAT_TILE_LINK_CLASS,
+} from "@/lib/constants/ui";
 
 function StatTileContent({ tile, prominent }: StatTileContentProps) {
   const TileIcon = tile.icon;
   return (
     <>
-      {TileIcon && (
-        <IconBadge aria-hidden size="compact" className="mb-2 md:mb-1.5">
-          <TileIcon className="size-4" />
-        </IconBadge>
-      )}
-      <p className="flex items-center gap-1.5 text-xs text-foreground/70">
-        {tile.labelAdornment}
-        {tile.label}
-      </p>
+      <div className="flex max-w-full flex-col items-start gap-2 md:flex-row md:items-center md:gap-1.5">
+        {TileIcon && (
+          <IconBadge aria-hidden size="compact" className="md:size-5">
+            <TileIcon className="size-4 md:size-3" />
+          </IconBadge>
+        )}
+        <p className="flex min-w-0 items-center gap-1.5 text-xs text-foreground/70">
+          {tile.labelAdornment}
+          {tile.label}
+        </p>
+      </div>
       <div
         className={cn(
           "font-semibold tabular-nums text-foreground",
@@ -43,6 +49,7 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
 
 export function StatGroup({
   heading,
+  isHeadingHidden = false,
   description,
   tiles,
   live,
@@ -53,7 +60,7 @@ export function StatGroup({
   const { t } = useTranslation("common");
   return (
     <section data-tour={dataTour} className="flex flex-col gap-2">
-      <div className="flex items-center gap-1.5">
+      <div className={cn("flex items-center gap-1.5", isHeadingHidden && "sr-only")}>
         <h2 className="font-heading text-base font-semibold text-foreground md:text-sm">
           {heading}
         </h2>
@@ -75,10 +82,10 @@ export function StatGroup({
         )}
       </div>
       {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
-      <div className={cn("grid gap-2", gridClassName)}>
+      <div className={cn(STAT_TILE_GRID_CLASS, "flex-1", gridClassName)}>
         {tiles.map((tile) =>
           tile.to ? (
-            <Link key={tile.key} to={tile.to} className={STAT_TILE_LINK_CLASS}>
+            <Link key={tile.key} to={tile.to} className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}>
               <StatTileContent tile={tile} prominent={prominent} />
             </Link>
           ) : tile.onClick ? (
@@ -86,12 +93,12 @@ export function StatGroup({
               key={tile.key}
               type="button"
               onClick={tile.onClick}
-              className={STAT_TILE_LINK_CLASS}
+              className={cn(STAT_TILE_CLASS, STAT_TILE_LINK_CLASS)}
             >
               <StatTileContent tile={tile} prominent={prominent} />
             </button>
           ) : (
-            <div key={tile.key} className="flex flex-col items-start rounded-card bg-card p-3 md:p-2">
+            <div key={tile.key} className={STAT_TILE_CLASS}>
               <StatTileContent tile={tile} prominent={prominent} />
               {tile.action}
             </div>

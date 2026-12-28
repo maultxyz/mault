@@ -1,6 +1,6 @@
 {
   "heading": "Announcements",
-  "description": "Broadcast a message to everyone using the app. It shows as a banner and stays in each viewer's notification tray until you deactivate it.",
+  "description": "Shows a message to everyone using the app until you deactivate it.",
   "addAnnouncement": "Add announcement",
   "loading": "Loading...",
   "active": "Active",

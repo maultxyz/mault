@@ -1,15 +1,11 @@
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { RarityBadge } from "@/components/rarity-badge";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  PreviewCard,
-  PreviewCardContent,
-  PreviewCardTrigger,
-} from "@/components/ui/preview-card";
 import {
   Select,
   SelectContent,
@@ -31,7 +27,6 @@ import { groupPrintingsBySet } from "@/features/cards/lib/card-printing-groups";
 import { cardPrintingsQueryOptions } from "@/features/search/api/global-search";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
-  CARD_PRINTING_PREVIEW_DELAY_MS,
   CARD_PRINTINGS_ALL_SETS,
   CARD_PRINTINGS_INITIAL_ROWS,
   CARD_PRINTINGS_MORE_ROWS,
@@ -69,24 +64,16 @@ function CardPrintingRow({
   const isBrowsing = purpose === "browse";
 
   const thumbnail = (
-    <PreviewCard open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-      <PreviewCardTrigger
-        delay={CARD_PRINTING_PREVIEW_DELAY_MS}
-        closeDelay={0}
-        render={<span className="relative z-10 block w-8 shrink-0" />}
-      >
-        <CardImage src={printing.image?.small} alt="" />
-      </PreviewCardTrigger>
-      <PreviewCardContent>
-        <CardImage
-          src={printing.image?.normal || printing.image?.small}
-          placeholderSrc={printing.image?.small}
-          alt={t("cardPrintings.previewAlt", { name: printing.name, set: setName })}
-          className="w-64"
-          loading="eager"
-        />
-      </PreviewCardContent>
-    </PreviewCard>
+    <CardImagePreview
+      image={printing.image}
+      name={t("cardPrintings.previewAlt", { name: printing.name, set: setName })}
+      side="left"
+      open={isPreviewOpen}
+      onOpenChange={setIsPreviewOpen}
+      className="relative z-10 w-8"
+    >
+      <CardImage src={printing.image?.small} alt="" />
+    </CardImagePreview>
   );
 
   const label = (
@@ -306,8 +293,8 @@ export function CardPrintingsSection({
                       {group.setName}
                     </span>
                     {group.setName !== group.setCode && (
-                      <span className="shrink-0 text-xs font-semibold uppercase text-foreground/70">
-                        {group.setCode}
+                      <span className="shrink-0 text-xs font-semibold text-foreground/70">
+                        {group.setCode.toUpperCase()}
                       </span>
                     )}
                   </span>

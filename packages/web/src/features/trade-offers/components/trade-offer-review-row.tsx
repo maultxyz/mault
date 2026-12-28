@@ -1,6 +1,7 @@
 import { MissingPrice } from "@/components/missing-price";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
+import { CardImagePreview } from "@/components/card-image-preview";
 import { Badge } from "@/components/ui/badge";
 import { tradeOfferPlacementLines } from "@/features/trade-offers/lib/placement-lines";
 import type { TradeOfferReviewRowProps } from "@/lib/interfaces/trade-offers";
@@ -21,11 +22,13 @@ export function TradeOfferReviewRow({
 
   return (
     <li className="flex items-start gap-2 py-2 md:py-1.5">
-      <CardImage
-        src={card.imageUrl ?? undefined}
-        alt=""
-        className="aspect-[2.5/3.5] w-9 shrink-0 rounded-sm max-md:w-11"
-      />
+      <CardImagePreview image={{ small: card.imageUrl }} name={card.name}>
+        <CardImage
+          src={card.imageUrl ?? undefined}
+          alt=""
+          className="aspect-[2.5/3.5] w-9 shrink-0 rounded-sm max-md:w-11"
+        />
+      </CardImagePreview>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-control font-medium">{card.name}</span>
         <span className="truncate text-xs text-foreground/70">

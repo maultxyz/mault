@@ -1,10 +1,12 @@
 import { binsQueryOptions } from "@/features/bins/api/sort-bins";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
 import type { StoragePlanDialogsState } from "@/lib/interfaces/bins";
 import {
   PRESET_FILL_STORAGE_LOCATIONS_MAX,
+  assignStoragePlanLocations,
   buildStoragePlanRows,
   moveStoragePlanLocation,
   storagePlanBinClaims,
@@ -29,24 +31,30 @@ export function useStoragePlan() {
   const { locations, isLoading, update, createSeries } = useStorageLocations();
   const { isLocked } = useStorageAccess();
   const locationGuids = effectiveMode.fillStorageLocationGuids;
-  const rows = buildStoragePlanRows(locationGuids, locations, configs);
+  const binAssignments = effectiveMode.fillStorageLocationBins;
+  const rows = buildStoragePlanRows(locationGuids, locations, configs, binAssignments);
+  const claims = storagePlanBinClaims(configs, selectedSet);
+  const assignsBins = useFeatureFlag("storagePlanBins");
 
   const setLocationGuids = (next: string[]) =>
     stageMode({
       fillStorageLocationGuids: next.slice(0, PRESET_FILL_STORAGE_LOCATIONS_MAX),
     });
-  const add = (guids: string[]) =>
-    setLocationGuids([
-      ...locationGuids,
-      ...guids.filter((guid) => !locationGuids.includes(guid)),
-    ]);
+  const add = (guids: string[], binNumbers: number[] = []) => {
+    const addedGuids = guids.filter((guid) => !locationGuids.includes(guid));
+    stageMode({
+      fillStorageLocationGuids: [...locationGuids, ...addedGuids].slice(0, PRESET_FILL_STORAGE_LOCATIONS_MAX),
+      fillStorageLocationBins: assignStoragePlanLocations(binAssignments, addedGuids, binNumbers),
+    });
+  };
   const refreshClaims = () =>
     void queryClient.invalidateQueries({ queryKey: binsQueryOptions.queryKey });
 
   return {
     hasPreset: !!selectedSet,
     rows,
-    claims: storagePlanBinClaims(configs, selectedSet),
+    claims,
+    assignableBinNumbers: assignsBins ? claims.map((claim) => claim.binNumber) : null,
     summary: summarizeStoragePlan(rows),
     availableLocations: locations.filter(
       (location) => !locationGuids.includes(location.guid),
@@ -56,6 +64,8 @@ export function useStoragePlan() {
     isLoading,
     disabled: isPresetMutating || isSavingMode,
     add,
+    assign: (guid: string, binNumbers: number[]) =>
+      stageMode({ fillStorageLocationBins: assignStoragePlanLocations(binAssignments, [guid], binNumbers) }),
     move: (guid: string, offset: number) => {
       const listedGuids = rows.map((row) => row.location.guid);
       setLocationGuids(

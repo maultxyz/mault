@@ -107,6 +107,7 @@ export interface TcgtrackingGameConfig {
   prefersPrimaryProductId?: boolean;
   severalCardsShareOneProduct?: boolean;
   linksCardmarketProducts?: boolean;
+  checksCardmarketProductNames?: boolean;
   abbreviatedNameKeyOf?(nameKey: string): string;
   comparableProductName?(name: string): string;
   storedNameOf?(productName: string): string;
@@ -128,6 +129,7 @@ export interface TcgtrackingGameConfig {
   alignsSetsByName?: boolean;
   fallbacksForEveryPrinting?: boolean;
   isNonCardProduct?(product: TcgtrackingProduct): boolean;
+  sourcePrintingIdOf?(card: PlayingCard): string | null;
 }
 
 export interface TcgtrackingPrimaryCard {
@@ -140,6 +142,7 @@ export interface TcgtrackingPrimaryCard {
   baseNameKey: string;
   variantProductIds: number[];
   sourceCardmarketProductId: number | null;
+  sourcePrintingId: string | null;
 }
 
 export interface TcgtrackingLinkData {
@@ -147,9 +150,11 @@ export interface TcgtrackingLinkData {
   tcgtrackingFinishProducts?: TcgtrackingFinishProduct[];
   tcgtrackingRefusedProductIds?: number[];
   tcgtrackingCardmarketId?: number;
+  supersededByCardId?: string;
 }
 
 export interface TcgtrackingStoredLink {
+  supersededByCardId?: string;
   productId: number | null;
   refusedProductIds: number[];
   cardmarketProductId?: number;
@@ -221,6 +226,7 @@ export interface TcgtrackingCatalogSyncSourceOptions {
   defaultUrl: string;
   languages: string[];
   categoryId: number;
+  cardmarketGameIdForNameChecks?: number;
   cardName: (entry: TcgtrackingCatalogEntry) => string;
   setCode: (entry: TcgtrackingCatalogEntry) => string;
 }

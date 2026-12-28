@@ -1,6 +1,6 @@
 import { MobilePageHeader } from "@/components/mobile-page-header";
-import { PageIntro } from "@/components/page-intro";
-import { SectionNav } from "@/components/section-nav";
+import { SettingsSearchTargetProvider } from "@/components/settings-search-target-provider";
+import { SettingsPageShell } from "@/components/settings-page-shell";
 import { useBilling } from "@/features/billing/api/use-billing";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
@@ -53,7 +53,9 @@ export default function AdminLayout() {
         >
           <div className="flex w-full flex-col gap-5 md:gap-2 p-4">
             <SettingsSectionLayoutContext value="card">
+              <SettingsSearchTargetProvider>
               <Outlet />
+            </SettingsSearchTargetProvider>
             </SettingsSectionLayoutContext>
           </div>
         </div>
@@ -62,35 +64,15 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-hidden lg:grid lg:grid-cols-12">
-      <SectionNav
-        title={t("page.title")}
-        subtitle={t("page.subtitle")}
-        items={sections.map((section, index) => ({
-          groupLabel:
-            sections[index - 1]?.group !== section.group
-              ? t(`groups.${section.group}`)
-              : undefined,
-          to: section.path,
-          icon: <section.icon size={16} />,
-          label: t(section.labelKey),
-        }))}
-        className="lg:col-span-2"
-      />
-
-      <div className="flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto">
-        <div className="flex flex-col p-4 md:px-3 md:py-2 max-w-4xl w-full gap-4">
-          <PageIntro
-            isPageHeading
-            className="mb-2"
-            title={current ? t(current.labelKey) : t("page.title")}
-            description={current ? t(current.introKey) : t("page.subtitle")}
-          />
-          <SettingsSectionLayoutContext value="card">
-            <Outlet />
-          </SettingsSectionLayoutContext>
-        </div>
-      </div>
-    </div>
+    <SettingsPageShell
+      key={pathname}
+      searchScope={{ area: "admin", page: current?.path }}
+      title={current ? t(current.labelKey) : t("page.title")}
+      description={current ? t(current.introKey) : t("page.subtitle")}
+      backTo={current && ADMIN_PATH}
+      backLabel={t("page.title")}
+    >
+      <Outlet />
+    </SettingsPageShell>
   );
 }

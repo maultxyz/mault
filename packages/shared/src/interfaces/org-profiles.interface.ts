@@ -3,13 +3,20 @@ import type {
   ORG_PROFILE_LINK_KINDS,
   ORG_PROFILE_SAVE_ERROR_CODES,
 } from "../constants/org-profiles.constant";
-import type { orgProfileFormSchema, orgProfileLinkSchema } from "../schemas/org-profiles.schema";
+import type {
+  orgProfileContactSchema,
+  orgProfileFormSchema,
+  orgProfileLinkSchema,
+} from "../schemas/org-profiles.schema";
 import type { PublicCardBrowseInfo, PublicCardGame } from "./public-cards.interface";
+import type { OrgEvent } from "./org-events.interface";
 import type { Result } from "./result.interface";
 
 export type OrgProfileLinkKind = (typeof ORG_PROFILE_LINK_KINDS)[number];
 
 export type OrgProfileLink = z.output<typeof orgProfileLinkSchema>;
+
+export type OrgProfileContact = z.output<typeof orgProfileContactSchema>;
 
 export type OrgProfileFormValues = z.input<typeof orgProfileFormSchema>;
 
@@ -32,6 +39,7 @@ export interface OrgProfile {
   handle: string;
   displayName: string;
   bio: string;
+  contact?: OrgProfileContact;
   links: OrgProfileLink[];
   showcaseCards: OrgProfileShowcaseCard[];
   shopCatalogGuids: string[];
@@ -65,8 +73,10 @@ export interface PublicOrgProfileInfo extends PublicCardBrowseInfo {
   handle: string;
   displayName: string;
   bio: string;
+  contact?: OrgProfileContact;
   links: OrgProfileLink[];
   shopCatalogs: PublicOrgProfileShopCatalog[];
+  events?: OrgEvent[];
 }
 
 export interface ShareableOrgProfile {

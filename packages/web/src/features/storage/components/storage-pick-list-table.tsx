@@ -106,7 +106,7 @@ export function StoragePickListTable({
                   )}
                 </TableCell>
                 <TableCell>
-                  <CardThumbnail image={row.entry.card.image} />
+                  <CardThumbnail image={row.entry.card.image} previewName={row.entry.card.name} />
                 </TableCell>
                 <TableCell
                   className={cn(

@@ -39,7 +39,7 @@ export function OrderSortPassControl() {
   );
 
   return (
-    <div className="flex flex-none flex-col gap-2 rounded-card bg-card p-3 md:p-2.5">
+    <div className="flex flex-none flex-col gap-2 rounded-card border bg-card p-3 md:p-2.5">
       <div className="flex min-w-0 flex-col">
         <span className="text-sm font-medium">
           {t("orderSortControl.range", {

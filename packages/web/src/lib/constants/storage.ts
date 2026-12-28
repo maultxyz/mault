@@ -78,7 +78,7 @@ export const STORAGE_LOCATION_VIEWS: readonly StorageLocationView[] = [
   "cards",
   "verify",
 ];
-export const STORAGE_PANEL_PADDING_TOP = "0.5rem";
+export const STORAGE_PANEL_PADDING = "0.5rem";
 export const STORAGE_TOOLBAR_TOP_CSS_VARIABLE = "--storage-toolbar-top";
 
 export function storageLabelsPath(locationGuids: string[] = []): string {

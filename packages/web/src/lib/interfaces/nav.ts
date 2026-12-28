@@ -1,11 +1,12 @@
 import type { IconBadgeTone } from "@/lib/interfaces/icon-badge";
-import type { DOMAttributes, ReactNode } from "react";
+import type { DOMAttributes, ReactNode, Ref } from "react";
 import type { THEME_OPTIONS } from "@/lib/constants/nav";
 import type { PlanFeatureKey } from "@magic-vault/shared";
 
 export interface NavSubItemDef {
   key: string;
   to: string;
+  activePaths?: string[];
   label: string;
   icon?: ReactNode;
   groupLabel?: string;
@@ -33,21 +34,15 @@ export interface NavItemWithSubItemsProps extends NavItemDef {
   subItems: NavSubItemDef[];
 }
 
-export interface SectionNavItem {
+export interface SectionTabItem {
   to: string;
-  icon: ReactNode;
   label: string;
-  lockTag?: string;
-  disabled?: boolean;
-  groupLabel?: string;
 }
 
-export interface SectionNavProps {
-  title: string;
-  subtitle: string;
-  items: SectionNavItem[];
-  className?: string;
-  "data-tour"?: string;
+export interface SectionTabsProps {
+  label: string;
+  items: SectionTabItem[];
+  dataTour?: string;
 }
 
 export interface MobileNavTabProps {
@@ -158,6 +153,11 @@ export interface SearchDraftOptions {
   delayMs: number;
 }
 
+export interface ThemeToggleProps {
+  variant?: "ghost" | "outline";
+  size?: "icon" | "icon-lg";
+}
+
 export interface DeferredSearchInputProps {
   value: string;
   onValueChange: (value: string) => void;
@@ -175,7 +175,9 @@ export interface DeferredSearchInputProps {
 export type ThemeOption = (typeof THEME_OPTIONS)[number];
 
 export interface PageHeaderProps {
+  ref?: Ref<HTMLDivElement>;
   title: string;
+  currentPage?: string;
   titleAccessory?: ReactNode;
   description?: string;
   backTo?: string;

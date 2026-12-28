@@ -79,6 +79,10 @@ export function cardNameKeysAgree(nameKey: string, otherNameKey: string): boolea
   return [...fewer].every((word) => more.has(word));
 }
 
+export function setNameKey(setName: string): string {
+  return cardNameKey(setName.replace(/\bfirst\b/gi, "1st")).replaceAll(" ", "");
+}
+
 export function setCodeKey(setCode: string): string {
   return setCode.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 }

@@ -1,4 +1,4 @@
-import type { OrgProfileLink, PublicOrgProfileShopCatalog } from "@magic-vault/shared";
+import type { OrgEvent, OrgProfileContact, OrgProfileLink, PublicOrgProfileShopCatalog } from "@magic-vault/shared";
 import type { orgProfiles } from "../../db/schema";
 
 export type OrgProfileRow = typeof orgProfiles.$inferSelect;
@@ -13,9 +13,11 @@ export interface PublishedOrgProfile extends OrgProfileShowcaseRows {
   handle: string;
   displayName: string;
   bio: string;
+  contact: OrgProfileContact | null;
   links: OrgProfileLink[];
   showsPrices: boolean;
   shopCatalogs: PublicOrgProfileShopCatalog[];
+  events: OrgEvent[];
 }
 
 export interface OrgProfileShortLinkChange {

@@ -167,7 +167,7 @@ function ThemedScanGiftWrap({ reveal, variant, revealTheme }: ThemedScanGiftWrap
                     animation: prefersReducedMotion ? undefined : SCAN_GIFT_WRAP_ANIMATIONS.tag,
                   }}
                 >
-                  <span className="text-2xs font-semibold uppercase">
+                  <span className="text-2xs font-semibold">
                     {t("scanGiftReveal.heading")}
                   </span>
                   <span className="text-sm font-bold">

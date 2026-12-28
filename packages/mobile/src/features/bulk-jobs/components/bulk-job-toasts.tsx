@@ -1,4 +1,4 @@
-import { bulkJobLabel, bulkJobsWithEvent, finishedBulkJobCount, type BulkJob } from "@magic-vault/shared";
+import { bulkJobLabel, bulkJobsWithEvent, finishedBulkJobCount, hasScanPhotoZipDownload, type BulkJob } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
 import { useToast } from "@/components/ui/toast-provider";
 import { retryBulkJob } from "@/features/bulk-jobs/api/bulk-jobs";
+import { useScanPhotoZipDownload } from "@/features/bulk-jobs/api/use-scan-photo-zip-download";
 import { useUndoReprice } from "@/features/bulk-jobs/api/use-undo-reprice";
 import { bulkJobHref } from "@/features/bulk-jobs/lib/bulk-job-href";
 import { subscribeToQueuedBulkJobs, takeBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
@@ -19,6 +20,7 @@ export function BulkJobToasts() {
   const queryClient = useQueryClient();
   const notice = useBulkJobNotice();
   const { mutate: undoReprice } = useUndoReprice();
+  const { mutate: downloadPhotoZip } = useScanPhotoZipDownload();
   const shownNotice = useRef(notice);
 
   useEffect(
@@ -60,7 +62,13 @@ export function BulkJobToasts() {
                 onPress: () => undoReprice({ runId: undoRunId, changedCount: count }),
               },
             }
-          : { action: href ? { label: t("bulkJobs.open"), onPress: () => router.push(href) } : undefined }),
+          : {
+              action: hasScanPhotoZipDownload(job)
+                ? { label: t("bulkJobs.download"), onPress: () => downloadPhotoZip(job.guid) }
+                : href
+                  ? { label: t("bulkJobs.open"), onPress: () => router.push(href) }
+                  : undefined,
+            }),
       });
       AccessibilityInfo.announceForAccessibility(message);
       return;
@@ -72,7 +80,7 @@ export function BulkJobToasts() {
       action: { label: t("bulkJobs.retry"), onPress: () => void retryBulkJob(job.guid).catch(() => undefined) },
     });
     AccessibilityInfo.announceForAccessibility(message);
-  }, [notice, showToast, t, undoReprice]);
+  }, [downloadPhotoZip, notice, showToast, t, undoReprice]);
 
   return null;
 }

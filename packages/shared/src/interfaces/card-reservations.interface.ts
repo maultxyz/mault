@@ -1,7 +1,9 @@
 import type {
   CARD_RESERVATION_ACTIVE_STATUSES,
+  CARD_RESERVATION_BULK_ACTIONS,
   CARD_RESERVATION_GUEST_ALERTS,
   CARD_RESERVATION_HOLD_DAY_CHOICES,
+  CARD_RESERVATION_LIST_FILTERS,
   CARD_RESERVATION_LIST_VIEWS,
   CARD_RESERVATION_OPEN_STAGES,
   CARD_RESERVATION_STAGES,
@@ -18,6 +20,15 @@ export type CardReservationActiveStatus = (typeof CARD_RESERVATION_ACTIVE_STATUS
 export type CardReservationHoldDays = (typeof CARD_RESERVATION_HOLD_DAY_CHOICES)[number];
 
 export type CardReservationListView = (typeof CARD_RESERVATION_LIST_VIEWS)[number];
+
+export type CardReservationListFilter = (typeof CARD_RESERVATION_LIST_FILTERS)[number];
+
+export type CardReservationBulkAction = (typeof CARD_RESERVATION_BULK_ACTIONS)[number];
+
+export interface CardReservationBulkResult {
+  updatedCount: number;
+  skippedCount: number;
+}
 
 export type CardReservationStage = (typeof CARD_RESERVATION_STAGES)[number];
 
@@ -73,6 +84,7 @@ export interface CardReservation extends PublicCardReservation {
   placement: TradeOfferWantedPlacement | null;
   pickOrderGuid: string | null;
   pickOrderName: string | null;
+  canReopen?: boolean;
 }
 
 export interface CardReservationPickOrder {
@@ -95,6 +107,11 @@ export interface ReleasedCardReservations {
   releasedCount: number;
 }
 
+export interface ReopenedCardReservations {
+  reopenedCount: number;
+  skippedCount: number;
+}
+
 export interface CardReservationRequestGroup {
   requestGuid: string;
   guestName: string;
@@ -113,6 +130,20 @@ export interface CardReservationRequestGroup {
   pickOrders: CardReservationPickOrder[];
   heldPriceTotal: number;
   hasMissingHeldPrices: boolean;
+}
+
+export interface CardReservationGroupSections {
+  ready: CardReservationRequestGroup[];
+  pull: CardReservationRequestGroup[];
+  waiting: CardReservationRequestGroup[];
+  closed: CardReservationRequestGroup[];
+}
+
+export interface CardReservationBulkTargets {
+  pull: CardReservationRequestGroup[];
+  collect: CardReservationRequestGroup[];
+  release: CardReservationRequestGroup[];
+  reopen: CardReservationRequestGroup[];
 }
 
 export interface CardReservationsChangedEvent {

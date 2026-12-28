@@ -34,6 +34,13 @@ export const CARD_RESERVATIONS_ACTIVE_PER_GUEST_MAX = 10;
 export const CARD_RESERVATION_CARDS_PER_REQUEST_MAX = CARD_RESERVATIONS_ACTIVE_PER_GUEST_MAX;
 export const CARD_RESERVATION_LIST_VIEWS = ["active", "closed"] as const;
 export const CARD_RESERVATION_LIST_VIEW_PARAM = "view";
+export const CARD_RESERVATION_LIST_FILTERS = [
+  "open",
+  ...CARD_RESERVATION_OPEN_STAGES,
+  "closed",
+] as const;
+export const CARD_RESERVATION_BULK_ACTIONS = ["collect", "release", "reopen"] as const;
+export const CARD_RESERVATION_BULK_ACTION_MAX = 100;
 export const CARD_RESERVATIONS_CLOSED_LIST_MAX = 100;
 export const CARD_RESERVATION_HOLDER_QUEUE_POSITION = 1;
 export const CARD_RESERVATIONS_WEB_PATH = "/app/orders/reservations";

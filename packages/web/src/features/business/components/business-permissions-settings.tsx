@@ -1,41 +1,37 @@
-import { Switch } from "@/components/ui/switch";
+import { PermissionSwitchGroups } from "@/features/business/components/permission-switch-groups";
+import { PermissionSwitchRow } from "@/features/business/components/permission-switch-row";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import type { BusinessPermissionsSettingsProps } from "@/lib/interfaces/business";
-import { BUSINESS_PERMISSION_KEYS } from "@magic-vault/shared";
+import { BUSINESS_BASIC_PERMISSION_KEYS } from "@magic-vault/shared";
 import { Controller } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 export function BusinessPermissionsSettings({
   control,
   disabled,
 }: BusinessPermissionsSettingsProps) {
-  const { t } = useTranslation("business");
+  const showsDetailedPermissions = useFeatureFlag("employeeTitles");
   return (
-    <div className="divide-y divide-border">
-      {BUSINESS_PERMISSION_KEYS.map((key) => (
-        <Controller
-          key={key}
-          control={control}
-          name={`permissions.${key}`}
-          render={({ field }) => (
-            <label className="flex min-h-12 items-center justify-between gap-3 py-2.5 first:pt-0 md:min-h-0 md:px-3 md:py-2 md:first:pt-2">
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm">
-                  {t(`settings.permissions.${key}.label`)}
-                </span>
-                <span className="text-xs text-foreground/70">
-                  {t(`settings.permissions.${key}.description`)}
-                </span>
-              </span>
-              <Switch
-                aria-label={t(`settings.permissions.${key}.label`)}
-                checked={field.value}
+    <Controller
+      control={control}
+      name="permissions"
+      render={({ field }) =>
+        showsDetailedPermissions ? (
+          <PermissionSwitchGroups permissions={field.value} disabled={disabled} onChange={field.onChange} />
+        ) : (
+          <div className="divide-y divide-border">
+            {BUSINESS_BASIC_PERMISSION_KEYS.map((permission) => (
+              <PermissionSwitchRow
+                key={permission}
+                isBasic
+                permission={permission}
+                permissions={field.value}
                 disabled={disabled}
-                onCheckedChange={field.onChange}
+                onChange={field.onChange}
               />
-            </label>
-          )}
-        />
-      ))}
-    </div>
+            ))}
+          </div>
+        )
+      }
+    />
   );
 }

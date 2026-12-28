@@ -10,6 +10,7 @@ import {
   PUBLIC_API_TCGPLAYER_SENT_PRICE_MAX,
   PUBLIC_API_PAGE_SIZE_MAX,
 } from "../constants/api-keys.constant";
+import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { DEVICE_ALERT_TYPES } from "../constants/business.constant";
 import { TCGPLAYER_RECENTLY_LISTED_WINDOW_HOURS } from "../constants/tcgplayer-listings.constant";
 import {
@@ -32,6 +33,7 @@ export const apiErrorSchema = z
       "unauthorized",
       "forbidden",
       "not_found",
+      "conflict",
       "rate_limited",
       "internal_error",
     ]),
@@ -58,6 +60,32 @@ export const apiCollectionSchema = z
     card_count: z.number().int(),
   })
   .meta({ id: "Collection" });
+
+export const apiCreateCollectionBodySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(SET_NAME_MAX_LENGTH)
+      .describe("Has to be unique in the organization. Upper and lower case count as the same."),
+    game: z.string().min(1).describe("Game key, e.g. mtg."),
+    lang: z
+      .string()
+      .min(1)
+      .describe("Language code of the cards, e.g. en. The game needs synced cards in it."),
+    match_all_languages: z
+      .boolean()
+      .optional()
+      .describe("Match cards in every language. Defaults to false."),
+    match_languages: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "Only look for these languages, e.g. en and fr. Needs match_all_languages to be true. Leave it out or empty for every language.",
+      ),
+  })
+  .meta({ id: "CreateCollectionRequest" });
 
 export const apiLocationRefSchema = z
   .object({

@@ -31,6 +31,7 @@ export function HomeCollectionRow({
   onLongPress,
   longPressLabel,
   swipeDestructiveAction,
+  sideAction,
 }: HomeCollectionRowProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -40,66 +41,70 @@ export function HomeCollectionRow({
       moreAction={onLongPress ? { label: longPressLabel ?? t("listRow.moreActions"), onPress: onLongPress } : undefined}
       destructiveAction={swipeDestructiveAction}
     >
-      <Pressable
-        accessibilityRole={checked === undefined ? "button" : "checkbox"}
-        accessibilityState={checked === undefined ? undefined : { checked }}
-        accessibilityLabel={[
-          name,
-          isPrivate ? t("collections.private") : null,
-          subtitle,
-          caption,
-          trailing ? trailingAccessibilityLabel : (exactValue ?? value),
-        ]
-          .filter(Boolean)
-          .join(", ")}
-        onPress={onPress}
-        onPressIn={onPressIn}
-        {...longPressHandlers}
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: SPACING.md,
-          minHeight: LIST_ROW_MIN_HEIGHT,
-          paddingHorizontal: SPACING.lg,
-          paddingVertical: SPACING.sm,
-          backgroundColor: pressed ? colors.tonal : "transparent",
-        })}
-      >
-        {checked === undefined ? null : <CheckboxIndicator checked={checked} />}
-        <View style={{ width: Math.max(LIST_ROW_ICON_SIZE, LIBRARY_PREVIEW_FAN_WIDTH), alignItems: "center" }}>
-          {previewImageUrls.length > 0 && !isLive ? (
-            <CollectionPreviewFan imageUrls={previewImageUrls} />
-          ) : (
-            <IconBadge
-              name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
-              tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
-              size={LIST_ROW_ICON_SIZE}
-            />
-          )}
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-            <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {name}
-            </AppText>
-            {isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+      <View style={{ flexDirection: "row", alignItems: "center", paddingRight: sideAction ? SPACING.sm : 0 }}>
+        <Pressable
+          accessibilityRole={checked === undefined ? "button" : "checkbox"}
+          accessibilityState={checked === undefined ? undefined : { checked }}
+          accessibilityLabel={[
+            name,
+            isPrivate ? t("collections.private") : null,
+            subtitle,
+            caption,
+            trailing ? trailingAccessibilityLabel : (exactValue ?? value),
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          onPress={onPress}
+          onPressIn={onPressIn}
+          {...longPressHandlers}
+          style={({ pressed }) => ({
+            flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: SPACING.md,
+            minHeight: LIST_ROW_MIN_HEIGHT,
+            paddingHorizontal: SPACING.lg,
+            paddingVertical: SPACING.sm,
+            backgroundColor: pressed ? colors.tonal : "transparent",
+          })}
+        >
+          {checked === undefined ? null : <CheckboxIndicator checked={checked} />}
+          <View style={{ width: Math.max(LIST_ROW_ICON_SIZE, LIBRARY_PREVIEW_FAN_WIDTH), alignItems: "center" }}>
+            {previewImageUrls.length > 0 && !isLive ? (
+              <CollectionPreviewFan imageUrls={previewImageUrls} />
+            ) : (
+              <IconBadge
+                name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
+                tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
+                size={LIST_ROW_ICON_SIZE}
+              />
+            )}
           </View>
-          <AppText size="xs" tone="secondary" numberOfLines={1}>
-            {subtitle}
-          </AppText>
-          {caption ? (
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+              <AppText weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {name}
+              </AppText>
+              {isPrivate ? <Icon name="lock" size={14} color={colors.foregroundSecondary} /> : null}
+            </View>
             <AppText size="xs" tone="secondary" numberOfLines={1}>
-              {caption}
+              {subtitle}
             </AppText>
-          ) : null}
-        </View>
-        {trailing ??
-          (value ? (
-            <AppText weight="semibold" numberOfLines={1}>
-              {value}
-            </AppText>
-          ) : null)}
-      </Pressable>
+            {caption ? (
+              <AppText size="xs" tone="secondary" numberOfLines={1}>
+                {caption}
+              </AppText>
+            ) : null}
+          </View>
+          {trailing ??
+            (value ? (
+              <AppText weight="semibold" numberOfLines={1}>
+                {value}
+              </AppText>
+            ) : null)}
+        </Pressable>
+        {sideAction}
+      </View>
     </SwipeRowActions>
   );
 }

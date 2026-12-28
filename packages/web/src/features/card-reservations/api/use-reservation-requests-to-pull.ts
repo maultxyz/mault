@@ -19,7 +19,7 @@ export function useReservationRequestsToPull(): CardReservationRequestGroup[] {
   });
   const { data } = useQuery({
     ...cardReservationsQueryOptions(orgId, "active"),
-    enabled: loadsBusinessData && business?.access.canFulfilOrders === true,
+    enabled: loadsBusinessData && business?.access.canManageReservations === true,
   });
   return useMemo(
     () => groupCardReservationsByRequest(data ?? []).filter((group) => group.toPullCount > 0),

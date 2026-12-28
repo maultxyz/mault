@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LabelSheetTemplate, PriceLabelItem } from "@magic-vault/shared";
 
 export type PriceLabelSheetKind = "source" | "sourceItem" | "template";
@@ -37,7 +38,8 @@ export interface PriceLabelCustomPriceSheetProps {
   onClose: () => void;
 }
 
-export interface PriceLabelsScreenParams {
-  source?: string;
-  guid?: string;
+export interface PriceLabelsProps {
+  header: ReactNode;
+  initialSource?: string;
+  initialSourceGuid?: string;
 }

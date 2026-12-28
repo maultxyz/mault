@@ -1,4 +1,9 @@
-import { MAX_CONNECTED_SORTERS, unreleasedPlanKeys } from "@magic-vault/shared";
+import {
+  MAX_CONNECTED_SORTERS,
+  unreleasedPlanComparisonRows,
+  unreleasedPlanKeys,
+  type FeatureFlagKey,
+} from "@magic-vault/shared";
 import { Hono } from "hono";
 import { PUBLIC_PRICING_CACHE_CONTROL } from "../../lib/constants/timing";
 import { isFeatureEnabled } from "../../lib/feature-flags";
@@ -7,6 +12,10 @@ import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getPaidPlanPrices, isBillingEnabled } from "../../lib/stripe";
 import type { AppEnv } from "../../middleware/auth";
 
+function isReleasedToEveryone(flag: FeatureFlagKey): boolean {
+  return isFeatureEnabled(flag, { orgId: null, isStaff: false });
+}
+
 function planDetails() {
   const plans = getPlanConfig();
   return {
@@ -14,9 +23,8 @@ function planDetails() {
       ? { ...plans, business: plans.legacyBusiness }
       : plans,
     maxConnectedSorters: MAX_CONNECTED_SORTERS,
-    unreleasedPlanKeys: unreleasedPlanKeys((flag) =>
-      isFeatureEnabled(flag, { orgId: null, isStaff: false }),
-    ),
+    unreleasedPlanKeys: unreleasedPlanKeys(isReleasedToEveryone),
+    unreleasedComparisonRows: unreleasedPlanComparisonRows(isReleasedToEveryone),
   };
 }
 

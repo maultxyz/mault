@@ -38,6 +38,7 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     csvImport: "Importing cards",
     reprice: "Repricing",
     repriceUndo: "Undoing a reprice",
+    scanPhotoZip: "Making a photo ZIP",
   },
   de: {
     intakeAccept: "Wareneingang abschließen",
@@ -56,6 +57,7 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     csvImport: "Karten importieren",
     reprice: "Neubepreisung",
     repriceUndo: "Neubepreisung rückgängig machen",
+    scanPhotoZip: "Foto-ZIP erstellen",
   },
   fr: {
     intakeAccept: "Finalisation d'une entrée de stock",
@@ -74,6 +76,7 @@ export const BULK_JOB_PUSH_TASKS: Record<PushNotificationLocale, Record<BulkJobL
     csvImport: "Importation de cartes",
     reprice: "Recalcul des prix",
     repriceUndo: "Annulation d'un recalcul des prix",
+    scanPhotoZip: "Création d'un ZIP de photos",
   },
 };
 

@@ -9,6 +9,7 @@ export const TCGTRACKING_LINK_DATA_KEYS = [
   "tcgtrackingFinishProducts",
   "tcgtrackingRefusedProductIds",
   "tcgtrackingCardmarketId",
+  "supersededByCardId",
 ] as const;
 export const TCGTRACKING_NO_CARDMARKET_PRODUCT_ID = 0;
 export const TCGTRACKING_MISSPELLED_WORD_MIN_LENGTH = 7;
@@ -16,6 +17,7 @@ export const TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL = sql`(data->'product'->>'car
 export const TCGTRACKING_LINKED_CARDMARKET_ID_SQL = sql`(data->>'tcgtrackingCardmarketId')`;
 export const TCGTRACKING_PRODUCT_PRINTED_SET_TOTAL_SQL = sql`(substring(data->'product'->>'number' from '/\\s*([0-9]+)\\s*$'))::int`;
 export const TCGTRACKING_REQUEST_DELAY_MS = 150;
+export const TCGTRACKING_FAILED_SETS_RETRY_WAIT_MS = 5000;
 export const TCGTRACKING_CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
 export const TCGTRACKING_IMAGE_WIDTH_NORMAL = "1000w";
 export const TCGTRACKING_IMAGE_WIDTH_SMALL = "400w";

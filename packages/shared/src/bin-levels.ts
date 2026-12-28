@@ -2,6 +2,7 @@ import { BIN_LEVEL_FULL_PERCENT, BIN_LEVEL_WARNING_PERCENT } from "./constants/b
 import type { BinFillLevel, BinLevelStatus, BinLevelSummary } from "./interfaces/bin-levels.interface";
 
 export function binFillPercent(count: number, capacity: number | null): number {
+  if (capacity != null && capacity <= 0) return 100;
   return capacity ? Math.min(100, Math.round((count / capacity) * 100)) : 0;
 }
 

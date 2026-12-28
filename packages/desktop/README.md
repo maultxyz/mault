@@ -14,13 +14,26 @@ Download it from the [`desktop-latest` release](https://github.com/maultxyz/maul
 pnpm --filter @magic-vault/desktop start
 ```
 
-An unpackaged run loads `http://localhost:5173` (run `pnpm dev` first); packaged builds load mault.xyz, or dev.mault.xyz on the dev channel. `MAULT_URL` overrides both.
+An unpackaged run loads `http://localhost:5173` (run `pnpm dev` first); `MAULT_URL` picks another address. Packaged builds ignore `MAULT_URL`: they only load the address built into them, which is mault.xyz, or mault.dev on the dev channel.
 
 | Command | What it does |
 | --- | --- |
 | `pnpm --filter @magic-vault/desktop build` | Builds the main and preload code with tsup |
 | `pnpm --filter @magic-vault/desktop scanner-helper` | Builds the Windows document scanner helper |
 | `pnpm --filter @magic-vault/desktop dist` | Builds installers with electron-builder into `release/` |
+
+## Your own server
+
+The published app only works with mault.xyz. To use a desktop app with your own server, build one with its address and your own identity:
+
+```bash
+MAULT_DESKTOP_APP_URL=https://mault.example.com \
+MAULT_DESKTOP_APP_ID=com.example.mault \
+MAULT_DESKTOP_RELEASE_REPOSITORY=your-name/your-fork \
+pnpm --filter @magic-vault/desktop dist
+```
+
+The release repository is where your build looks for updates, so it must be your own.
 
 ## Release
 

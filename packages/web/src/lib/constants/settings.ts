@@ -225,12 +225,15 @@ export const REGROUPED_SETTINGS_REDIRECTS = {
   "raspberry-pis": SETTINGS_PATHS.sorter,
 } as const;
 
+export const SETTINGS_HEADER_HEIGHT_CSS_VARIABLE = "--settings-header-height";
+export const SETTINGS_TAB_PARAM = "tab";
+
 export const SCANNING_SETTINGS_GROUP_IDS = {
-  recognition: "scanning-recognition",
-  photos: "scanning-photos",
-  foil: "scanning-foil",
-  corrections: "scanning-corrections",
-  sessions: "scanning-sessions",
+  recognition: "recognition",
+  photos: "photos",
+  foil: "foil",
+  corrections: "corrections",
+  sessions: "sessions",
 } as const;
 
 export const SORTER_SETTINGS_GROUP_IDS = {
@@ -239,10 +242,11 @@ export const SORTER_SETTINGS_GROUP_IDS = {
 } as const;
 
 export const PUBLIC_PAGE_SETTINGS_GROUP_IDS = {
-  profile: "public-page-profile",
-  lookingFor: "public-page-looking-for",
-  domains: "public-page-domains",
-  guests: "public-page-guests",
+  profile: "profile",
+  events: "events",
+  lookingFor: "looking-for",
+  domains: "domains",
+  guests: "guests",
 } as const;
 
 export const BILLING_RETURN_PARAM = "billing";
@@ -253,6 +257,6 @@ export const SECOND_ATTEMPT_SETTING_FIELDS = [
 ] as const;
 
 export const SETTINGS_FLAT_ITEM_CLASS_NAME =
-  "border-t pt-6 first:border-t-0 first:pt-0 md:pt-5";
-export const SETTINGS_FLAT_STACK_CLASS_NAME = "flex flex-col gap-6 md:gap-5";
+  "border-t pt-4 first:border-t-0 first:pt-0";
+export const SETTINGS_FLAT_STACK_CLASS_NAME = "flex flex-col gap-4";
 export const SETTINGS_GROUPED_ITEM_CLASS_NAME = "not-first:border-t not-first:pt-4 md:not-first:pt-2.5";

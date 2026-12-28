@@ -31,6 +31,7 @@ export function useOpenBuy(collectionGuid: string | undefined): OpenBuyState {
       hasBusinessTools &&
       !!access &&
       !access.isLocked &&
+      access.canOpenIntakes &&
       !!collectionGuid &&
       openBuysQuery.isSuccess &&
       !collectionBuy,

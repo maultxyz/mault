@@ -3,9 +3,13 @@ import { apiGet, apiPost } from "@/lib/api/client";
 import { TRADE_OFFER_PICK_UNDO_TOAST_ID_PREFIX, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { collectionCardsKeys } from "@/features/collections/api/collection-cards";
 import { toast } from "@/lib/toast";
+import { openUnavailableTradeOffers } from "@/lib/unavailable-trade-offers-store";
 import {
+  DECLINE_UNAVAILABLE_TRADE_OFFERS_API_PATH,
   TRADE_OFFER_PICK_UNDO_WINDOW_MS,
   rememberTradeOfferPlacements,
+  tradeOffersBlockedByAcceptedOffer,
+  type DeclinedUnavailableTradeOffers,
   type AddedTradeOfferOfferedCards,
   type Result,
   type TradeOffer,
@@ -62,6 +66,12 @@ export function useRespondToTradeOffer() {
   const { t } = useTranslation("common");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { activeOrg } = useOrg();
+  const reviewOffersBlockedBy = async (acceptedOfferGuid: string) => {
+    const offers = await queryClient.fetchQuery({ ...tradeOffersQueryOptions(activeOrg?.id), staleTime: 0 });
+    const blockedOffers = tradeOffersBlockedByAcceptedOffer(acceptedOfferGuid, offers);
+    if (blockedOffers.length > 0) openUnavailableTradeOffers(blockedOffers.map((offer) => offer.guid));
+  };
   return useMutation({
     mutationFn: async ({ guid, accepts, guestName, removesCardsNow }: RespondToTradeOfferInput) => {
       const result = accepts
@@ -73,7 +83,7 @@ export function useRespondToTradeOffer() {
       if (!result.success) throw new Error(result.message);
       return { accepts, removesCardsNow, removedCount: result.data?.removedCount ?? 0, pickGuid: result.data?.pickGuid ?? null };
     },
-    onSuccess: ({ accepts, removesCardsNow, removedCount, pickGuid }) => {
+    onSuccess: async ({ accepts, removesCardsNow, removedCount, pickGuid }, { guid }) => {
       toast.success(
         !accepts
           ? t("tradeOffers.declined")
@@ -84,9 +94,29 @@ export function useRespondToTradeOffer() {
               : t("tradeOffers.pickList.started"),
       );
       if (pickGuid) navigate(picksPath(pickGuid));
-      return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+      await queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+      if (accepts) await reviewOffersBlockedBy(guid).catch(() => undefined);
     },
     onError: (error: Error) => toast.error(error.message || t("tradeOffers.respondFailed")),
+  });
+}
+
+export function useDeclineUnavailableTradeOffers() {
+  const { t } = useTranslation("common");
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (guids: string[]) => {
+      const result = await apiPost<Result<DeclinedUnavailableTradeOffers>>(DECLINE_UNAVAILABLE_TRADE_OFFERS_API_PATH, {
+        guids,
+      });
+      if (!result.success || !result.data) throw new Error(result.message);
+      return result.data;
+    },
+    onSuccess: ({ declinedCount }) => {
+      toast.success(t("tradeOffers.conflicts.declined", { count: declinedCount }));
+      return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+    },
+    onError: (error: Error) => toast.error(error.message || t("tradeOffers.conflicts.declineFailed")),
   });
 }
 

@@ -47,9 +47,13 @@ export function CreateCollectionDialog({
   open: controlledOpen,
   onOpenChange,
   prefill = null,
+  locksPrefilledGame = false,
+  offersAllGames = true,
+  activatesCreated = true,
+  onCreated,
 }: CreateCollectionDialogProps) {
   const { t } = useTranslation("collections");
-  const { isMutating, createCollection } = useCollections();
+  const { isMutating, createCollection, activeCollection, activateCollection } = useCollections();
   const { activeOrg } = useOrg();
   const { data: billing } = useQuery(billingQueryOptions(activeOrg?.id));
   const collectionLimit = billing?.maxCollections ?? null;
@@ -58,7 +62,7 @@ export function CreateCollectionDialog({
     (billing?.collectionCount ?? 0) >= collectionLimit;
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const activeGames = games.filter((g) => g.isActive);
-  const isGameSortEnabled = useFeatureFlag("gameSortCollections");
+  const isGameSortEnabled = useFeatureFlag("gameSortCollections") && offersAllGames;
   const canMarkPrivate = usePrivateInventoryEnabled();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -173,10 +177,22 @@ export function CreateCollectionDialog({
             },
       );
       if (!created) return;
+      if (!activatesCreated && activeCollection) await activateCollection(activeCollection.guid);
+      onCreated?.(created);
       form.reset();
       setOpen(false);
     },
-    [createCollection, form, gameLanguages, selectedGameKey, setOpen],
+    [
+      createCollection,
+      activatesCreated,
+      activeCollection,
+      activateCollection,
+      onCreated,
+      form,
+      gameLanguages,
+      selectedGameKey,
+      setOpen,
+    ],
   );
 
   return (
@@ -250,7 +266,11 @@ export function CreateCollectionDialog({
                   }
                 }}
               >
-                <SelectTrigger id="collection-game" autoFocus>
+                <SelectTrigger
+                  id="collection-game"
+                  autoFocus={!locksPrefilledGame}
+                  disabled={locksPrefilledGame}
+                >
                   <SelectValue placeholder={t("createDialog.gamePlaceholder")}>
                     {sortsByGame
                       ? t("createDialog.allGamesOption")

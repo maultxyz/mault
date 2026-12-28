@@ -4,7 +4,7 @@ import { FoilGradient } from "@/components/cards/foil-gradient";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { BADGE_RADIUS, CARD_ART_BADGE_RADIUS, SPACING } from "@/lib/constants/theme";
-import { FOIL_PILL_OVER_CARD_ART_SHADOW, FOIL_TEXT_COLOR, PILL_MIN_HEIGHT, PILL_STATUS_LETTER_SPACING } from "@/lib/constants/ui";
+import { FOIL_PILL_OVER_CARD_ART_SHADOW, FOIL_TEXT_COLOR, PILL_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { FoilPillProps } from "@/lib/interfaces/ui";
 
 export function FoilPill({ foilType, floatsOverCardArt = false }: FoilPillProps) {
@@ -31,7 +31,7 @@ export function FoilPill({ foilType, floatsOverCardArt = false }: FoilPillProps)
         size="2xs"
         weight="semibold"
         numberOfLines={1}
-        style={{ flexShrink: 1, color: FOIL_TEXT_COLOR, lineHeight: 14, textTransform: "uppercase", letterSpacing: PILL_STATUS_LETTER_SPACING }}
+        style={{ flexShrink: 1, color: FOIL_TEXT_COLOR, lineHeight: 14 }}
       >
         {foilType ?? t("cards.foil")}
       </AppText>

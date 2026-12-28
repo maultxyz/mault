@@ -34,7 +34,7 @@ export function MobileHomeQuickActions() {
       >
         <span
           aria-hidden
-          className={cn(MOBILE_HOME_QUICK_ACTION_ICON_CLASS, "bg-card")}
+          className={cn(MOBILE_HOME_QUICK_ACTION_ICON_CLASS, "border bg-card")}
         >
           <IconPlus className="size-5.5" />
         </span>
@@ -43,7 +43,7 @@ export function MobileHomeQuickActions() {
       <Link to={IN_PERSON_TRADE_PATH} className={MOBILE_HOME_QUICK_ACTION_CLASS}>
         <span
           aria-hidden
-          className={cn(MOBILE_HOME_QUICK_ACTION_ICON_CLASS, "bg-card")}
+          className={cn(MOBILE_HOME_QUICK_ACTION_ICON_CLASS, "border bg-card")}
         >
           <IconArrowsExchange className="size-5.5" />
         </span>

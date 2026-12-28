@@ -1,7 +1,8 @@
 import { CardRightsNotice } from "@/components/card-rights-notice";
-import { CountDot } from "@/components/count-dot";
-import { BrandIcon } from "@/components/brand-icon";
-import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
+import { PublicPageBrand } from "@/features/public-cards/components/public-page-brand";
+import { PublicCardNoResults } from "@/features/public-cards/components/public-card-no-results";
+import { PublicCardResultsToolbar } from "@/features/public-cards/components/public-card-results-toolbar";
+import { usePublicCardAppliedFilters } from "@/features/public-cards/lib/use-public-card-applied-filters";
 import { ViewTabs } from "@/components/view-tabs";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import {
@@ -17,11 +18,14 @@ import {
 } from "@/lib/constants/looking-for-list";
 import type { PublicBrowseView } from "@/lib/interfaces/looking-for-list";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import {
   publicCardsFacetsQueryOptions,
+  publicCardsNarrowedFacetsQueryOptions,
   publicCardsPageQueryOptions,
 } from "@/features/public-cards/api/public-cards";
 import { CardReservationsHeaderButton } from "@/features/card-reservations/components/card-reservations-header-button";
@@ -38,12 +42,13 @@ import { TradeOfferPage } from "@/features/trade-offers/components/trade-offer-p
 import { TradeOfferReviewBar } from "@/features/trade-offers/components/trade-offer-review-bar";
 import { TradeOfferProvider } from "@/features/trade-offers/components/trade-offer-provider";
 import { PoweredByMault } from "@/features/public-cards/components/powered-by-mault";
-import { PublicCardDetailView } from "@/features/public-cards/components/public-card-detail";
+import { PublicCardDetailOverlay } from "@/features/public-cards/components/public-card-detail-overlay";
 import { PublicCardGameSwitcher } from "@/features/public-cards/components/public-card-game-switcher";
 import { PublicCardFilterPanel } from "@/features/public-cards/components/public-card-filter-panel";
 import { PublicCardResults } from "@/features/public-cards/components/public-card-results";
 import {
-  countActivePublicCardFilters,
+  facetsFollowingSearch,
+  hasPublicCardFilters,
   parsePriceInput,
 } from "@/features/public-cards/lib/public-card-filters";
 import { useDebouncedSearchParamText } from "@/hooks/use-debounced-search-param-text";
@@ -74,13 +79,16 @@ import {
   PUBLIC_CATALOG_TRADE_MODE,
   PUBLIC_TRADE_OFFER_PARAM,
   PUBLIC_TRADE_OFFER_PARAM_VALUE,
+  PUBLIC_PAGE_FOOTER_CLASS,
+  PUBLIC_PAGE_HEADER_CLASS,
+  PUBLIC_PAGE_PANEL_CLASS,
+  PUBLIC_PAGE_SHELL_CLASS,
+  PUBLIC_PAGE_SIDEBAR_CLASS,
 } from "@/lib/constants/public-cards";
 import { applyPrimaryColorName } from "@/lib/primary-color";
 import { cn } from "@/lib/utils";
 import type { PublicCardBrowserProps, PublicCatalogMode } from "@/lib/interfaces/public-cards";
 import {
-  BRAND_ICON_TIGHT_ASPECT_RATIO,
-  BRAND_ICON_TIGHT_VIEW_BOX,
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_PUBLIC_CARD_FILTERS,
   PRICE_SOURCE_FIELDS,
@@ -91,7 +99,6 @@ import {
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
-import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -103,12 +110,14 @@ export function PublicCardBrowser({
   title,
   info,
   resultsNote,
-  sidebarTop,
+  resultsTop,
+  sidebarBottom,
   lookingForSource,
   tradeOfferLink,
   reservationHoldDays = null,
   reservationsRequireAccount = false,
   reservationsAreKiosk = false,
+  reservationPolicy,
 }: PublicCardBrowserProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -171,6 +180,16 @@ export function PublicCardBrowser({
     [filters, debouncedMinPrice, debouncedMaxPrice],
   );
   const facets = useQuery(publicCardsFacetsQueryOptions(source, shownGameKey));
+  const helpsFindCards = info.helpsFindCards === true;
+  const isNarrowed = !!debouncedSearch || hasPublicCardFilters(appliedFilters);
+  const narrowedFacets = useQuery({
+    ...publicCardsNarrowedFacetsQueryOptions(source, shownGameKey, debouncedSearch, appliedFilters),
+    enabled: helpsFindCards && isNarrowed,
+  });
+  const shownFacets =
+    facets.data && isNarrowed && narrowedFacets.data
+      ? facetsFollowingSearch(facets.data, narrowedFacets.data, appliedFilters)
+      : facets.data;
   const cards = useQuery(
     publicCardsPageQueryOptions(source, {
       page: requestedPage,
@@ -181,7 +200,6 @@ export function PublicCardBrowser({
       filters: appliedFilters,
     }),
   );
-  const activeFilterCount = countActivePublicCardFilters(appliedFilters);
   const openScanId = searchParams.get(PUBLIC_CARD_PARAM);
   const takesReservations = reservationHoldDays !== null;
   const offersCatalogModes = !!tradeOfferLink && takesReservations;
@@ -190,6 +208,8 @@ export function PublicCardBrowser({
       ? PUBLIC_CATALOG_TRADE_MODE
       : PUBLIC_CATALOG_RESERVE_MODE;
   const activeTradeOfferLink = catalogMode === PUBLIC_CATALOG_TRADE_MODE ? tradeOfferLink : undefined;
+  const [hasOpenedTradeMode, setHasOpenedTradeMode] = useState(!!activeTradeOfferLink);
+  if (activeTradeOfferLink && !hasOpenedTradeMode) setHasOpenedTradeMode(true);
   const showsTradeOffer =
     !!activeTradeOfferLink &&
     searchParams.get(PUBLIC_TRADE_OFFER_PARAM) === PUBLIC_TRADE_OFFER_PARAM_VALUE;
@@ -198,21 +218,18 @@ export function PublicCardBrowser({
     searchParams.get(PUBLIC_RESERVATION_COMPOSER_PARAM) === PUBLIC_RESERVATION_COMPOSER_PARAM_VALUE;
   const showsComposer = showsTradeOffer || showsReservationComposer;
   const listScrollTop = useRef(0);
-  const lastOpenedScanId = useRef<string | null>(null);
   const restoresListScroll = useRef(false);
 
   const openTradeOffer = useCallback(() => {
-    if (!searchParams.get(PUBLIC_CARD_PARAM)) {
-      listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
-      restoresListScroll.current = true;
-    }
+    listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
+    restoresListScroll.current = true;
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
       next.set(PUBLIC_TRADE_OFFER_PARAM, PUBLIC_TRADE_OFFER_PARAM_VALUE);
       next.delete(PUBLIC_CARD_PARAM);
       return next;
     });
-  }, [searchParams, setSearchParams]);
+  }, [setSearchParams]);
   const closeTradeOffer = () =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -221,17 +238,15 @@ export function PublicCardBrowser({
     });
 
   const openReservationComposer = useCallback(() => {
-    if (!searchParams.get(PUBLIC_CARD_PARAM)) {
-      listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
-      restoresListScroll.current = true;
-    }
+    listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
+    restoresListScroll.current = true;
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
       next.set(PUBLIC_RESERVATION_COMPOSER_PARAM, PUBLIC_RESERVATION_COMPOSER_PARAM_VALUE);
       next.delete(PUBLIC_CARD_PARAM);
       return next;
     });
-  }, [searchParams, setSearchParams]);
+  }, [setSearchParams]);
   const closeReservationComposer = () =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -255,16 +270,15 @@ export function PublicCardBrowser({
       { replace: true },
     );
 
-  const openCard = (scanId: string) => {
-    if (!showsComposer) listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
-    lastOpenedScanId.current = scanId;
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set(PUBLIC_CARD_PARAM, scanId);
-      next.delete(PUBLIC_RESERVATION_COMPOSER_PARAM);
-      return next;
-    });
-  };
+  const openCard = (scanId: string) =>
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set(PUBLIC_CARD_PARAM, scanId);
+        return next;
+      },
+      { replace: openScanId !== null },
+    );
   const closeCard = () =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -313,8 +327,7 @@ export function PublicCardBrowser({
       return next;
     });
 
-  const leaveCardForResults = () => {
-    lastOpenedScanId.current = null;
+  const leaveComposerForResults = () =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
       next.delete(PUBLIC_CARD_PARAM);
@@ -322,28 +335,16 @@ export function PublicCardBrowser({
       next.delete(PUBLIC_RESERVATION_COMPOSER_PARAM);
       return next;
     });
-  };
 
   useLayoutEffect(() => {
-    if (openScanId || showsComposer || !restoresListScroll.current) return;
+    if (showsComposer || !restoresListScroll.current) return;
     restoresListScroll.current = false;
     resultsRef.current?.scrollTo({ top: listScrollTop.current });
-  }, [openScanId, showsComposer]);
-
-  useLayoutEffect(() => {
-    const scanId = lastOpenedScanId.current;
-    if (openScanId || !scanId) return;
-    lastOpenedScanId.current = null;
-    resultsRef.current?.scrollTo({ top: listScrollTop.current });
-    document
-      .querySelector<HTMLElement>(`[data-shop-card="${CSS.escape(scanId)}"]`)
-      ?.focus();
-  }, [openScanId]);
+  }, [showsComposer]);
 
   const changeResultsViewState = (
     writeViewState: (nextSearchParams: URLSearchParams) => void,
   ) => {
-    lastOpenedScanId.current = null;
     setSearchParams(
       (previous) => {
         const next = new URLSearchParams(previous);
@@ -390,6 +391,23 @@ export function PublicCardBrowser({
       clearPublicCardPriceSearchParams(nextSearchParams);
     });
   };
+  const clearPrice = () => {
+    setMinPriceInput("");
+    setMaxPriceInput("");
+    changeResultsViewState(clearPublicCardPriceSearchParams);
+  };
+  const appliedFilterList = usePublicCardAppliedFilters({
+    filters: appliedFilters,
+    facets: facets.data,
+    gameKey: shownGameKey,
+    onFiltersChange: changeFilters,
+    onClearPrice: clearPrice,
+  });
+  const showAllCopies = (cardName: string) => {
+    clearFilters();
+    setSearch(cardName.slice(0, PUBLIC_CARDS_SEARCH_MAX_LENGTH));
+    resultsRef.current?.scrollTo({ top: 0 });
+  };
   const changePage = (nextPage: number) =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -399,11 +417,11 @@ export function PublicCardBrowser({
   const filterPanel = (
     <PublicCardFilterPanel
       info={info}
-      facets={facets.data}
+      facets={shownFacets}
+      isLoading={facets.isPending}
       gameKey={shownGameKey}
-      sort={sort}
-      sorts={sorts}
-      onSortChange={changeSort}
+      isHeadingHidden={isMobile}
+      activeFilterCount={appliedFilterList.length}
       filters={filters}
       onFiltersChange={changeFilters}
       minPriceInput={minPriceInput}
@@ -414,200 +432,224 @@ export function PublicCardBrowser({
     />
   );
 
-  const page = (
-    <main
-      id={MAIN_CONTENT_ID}
-      tabIndex={-1}
-      className="flex h-dvh flex-col bg-background outline-none"
-    >
-      <header className="grid shrink-0 grid-cols-1 items-center gap-3 border-b px-4 py-3 md:px-3 md:py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]">
-        <div className="flex min-w-0 items-center gap-3">
-          <ShopPhoto
-            src={info.shopPhotoUrl}
-            className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24"
-            fallback={
-              <span
-                aria-hidden
-                className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-card text-foreground md:size-14"
-              >
-                <BrandIcon
-                  viewBox={BRAND_ICON_TIGHT_VIEW_BOX}
-                  className="h-5 shrink-0 md:h-6"
-                  style={{ aspectRatio: BRAND_ICON_TIGHT_ASPECT_RATIO }}
-                />
-              </span>
-            }
+  const gameSwitcher = info.games.length > 1 && shownGameKey && (
+    <PublicCardGameSwitcher
+      games={info.games}
+      selectedGameKey={shownGameKey}
+      onChange={changeGameKey}
+    />
+  );
+  const joinsGameSwitcher = !isMobile && !!gameSwitcher;
+  const viewBar = (offersCatalogModes || hasLookingForList) && (
+    <div className="flex shrink-0 items-end gap-3 border-b px-4 md:min-h-10 md:px-3">
+      {hasLookingForList && (
+        <ViewTabs<PublicBrowseView>
+          className="border-b-0"
+          label={t("lookingFor.tabsLabel")}
+          items={[
+            { key: "cards", label: t("lookingFor.cardsTab") },
+            { key: "lookingFor", label: t("lookingFor.heading") },
+          ]}
+          value={browseView}
+          onChange={changeBrowseView}
+        />
+      )}
+      {offersCatalogModes && (
+        <div className={cn("py-1.5", hasLookingForList && "ml-auto")}>
+          <ResponsiveSegmented<PublicCatalogMode>
+            label={t("publicBrowse.catalogModeLabel")}
+            items={[
+              { key: PUBLIC_CATALOG_RESERVE_MODE, label: t("publicBrowse.catalogModeReserve") },
+              { key: PUBLIC_CATALOG_TRADE_MODE, label: t("publicBrowse.catalogModeTrade") },
+            ]}
+            value={catalogMode}
+            onChange={changeCatalogMode}
           />
-          <h1 className="min-w-0 truncate font-heading text-base font-semibold md:text-sm">
-            {title}
-          </h1>
         </div>
-        <div className="flex w-full min-w-0 flex-col gap-1.5 md:flex-row md:items-center">
-          {info.games.length > 1 && shownGameKey && (
-            <PublicCardGameSwitcher
-              games={info.games}
-              selectedGameKey={shownGameKey}
-              onChange={changeGameKey}
-            />
+      )}
+    </div>
+  );
+  const pageEnd = (
+    <div className="mt-8 flex flex-col gap-3 pb-2">
+      <CardRightsNotice />
+      <PoweredByMault className="self-center md:hidden" />
+    </div>
+  );
+
+  const page = (
+    <main id={MAIN_CONTENT_ID} tabIndex={-1} className={PUBLIC_PAGE_SHELL_CLASS}>
+      <header className={PUBLIC_PAGE_HEADER_CLASS}>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <PublicPageBrand
+            title={title}
+            shopLogos={info.shopLogos}
+            shopPhotoUrl={info.shopPhotoUrl}
+            cardCount={info.cardCount}
+            profileUrl={info.profileUrl}
+          />
+          {isMobile && (
+            <>
+              <TradeOfferHeaderButton isIconOnly />
+              <CardReservationsHeaderButton isIconOnly />
+              <ThemeToggle variant="outline" size="icon" />
+              <PublicAccountHeaderButton isIconOnly />
+            </>
           )}
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
-            <DeferredSearchInput
-              value={search}
-              onValueChange={setSearch}
-              onDraftChange={() => {
-                if (openScanId || showsComposer) leaveCardForResults();
-                if (browseView === "lookingFor") changeBrowseView("cards");
-              }}
-              placeholder={t("publicBrowse.searchPlaceholder")}
-              maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
-              delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
-              isLoading={cards.isPlaceholderData}
-              variant="responsive"
-            />
-            {isMobile && (
-              <>
-                <TradeOfferHeaderButton isIconOnly />
-                <CardReservationsHeaderButton isIconOnly />
-                <PublicAccountHeaderButton isIconOnly />
-                <Button
-                  variant={activeFilterCount > 0 ? "selected" : "outline"}
-                  size="icon"
-                  className="relative shrink-0"
-                  aria-label={
-                    activeFilterCount > 0
-                      ? t("publicBrowse.filtersWithCount", { count: activeFilterCount })
-                      : t("publicBrowse.filtersHeading")
-                  }
-                  onClick={() => setShowsFilterDrawer(true)}
-                >
-                  <IconAdjustmentsHorizontal />
-                  <CountDot count={activeFilterCount} />
-                </Button>
-              </>
-            )}
-          </div>
         </div>
+        <ButtonGroup
+          aria-label={t("publicBrowse.searchPlaceholder")}
+          className={cn("w-full min-w-0", isMobile && showsComposer && "hidden")}
+        >
+          {joinsGameSwitcher && gameSwitcher}
+          <DeferredSearchInput
+            value={search}
+            onValueChange={setSearch}
+            onDraftChange={() => {
+              if (showsComposer) leaveComposerForResults();
+              if (browseView === "lookingFor") changeBrowseView("cards");
+            }}
+            placeholder={t("publicBrowse.searchPlaceholder")}
+            maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
+            delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+            isLoading={cards.isPlaceholderData}
+            variant="responsive"
+            className={cn(
+              joinsGameSwitcher && "focus-within:z-10 [&_input]:rounded-l-none [&_input]:border-l-0",
+            )}
+          />
+        </ButtonGroup>
         {!isMobile && (
-          <div className="flex items-center gap-1.5 justify-end">
+          <div className="flex items-center justify-end gap-1.5">
             <TradeOfferHeaderButton />
             <CardReservationsHeaderButton />
+            <ThemeToggle variant="outline" size="icon" />
             <PublicAccountHeaderButton />
           </div>
         )}
       </header>
-      <div className={cn("flex min-h-0 flex-1", (openScanId || showsComposer) && "hidden")}>
-        {browseView === "cards" && (
-          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted/50 p-4 md:flex md:flex-col md:gap-5 lg:w-72">
-            {sidebarTop}
-            {filterPanel}
-          </aside>
-        )}
-        <div
-          ref={resultsRef}
-          aria-busy={cards.isPlaceholderData}
-          className={cn(
-            "min-w-0 flex-1 overflow-y-auto p-4 transition-opacity duration-150 motion-reduce:transition-none md:px-3 md:py-2",
-            cards.isPlaceholderData && "opacity-60",
-          )}
-        >
-          {offersCatalogModes && (
-            <div className="mb-4 md:mb-2">
-              <ResponsiveSegmented<PublicCatalogMode>
-                label={t("publicBrowse.catalogModeLabel")}
-                items={[
-                  { key: PUBLIC_CATALOG_RESERVE_MODE, label: t("publicBrowse.catalogModeReserve") },
-                  { key: PUBLIC_CATALOG_TRADE_MODE, label: t("publicBrowse.catalogModeTrade") },
-                ]}
-                value={catalogMode}
-                onChange={changeCatalogMode}
-              />
-            </div>
-          )}
-          {hasLookingForList && (
-            <div className="sticky top-0 z-40 -mx-4 -mt-4 mb-4 bg-background px-4 pt-4 md:-mx-3 md:-mt-2 md:mb-2 md:px-3 md:pt-2">
-              <ViewTabs<PublicBrowseView>
-                label={t("lookingFor.tabsLabel")}
-                items={[
-                  { key: "cards", label: t("lookingFor.cardsTab") },
-                  { key: "lookingFor", label: t("lookingFor.heading") },
-                ]}
-                value={browseView}
-                onChange={changeBrowseView}
-              />
-            </div>
-          )}
-          {browseView === "lookingFor" && lookingForSource && fullLookingForList ? (
-            <PublicLookingForBoard source={lookingForSource} overview={fullLookingForList} />
-          ) : browseView === "lookingFor" ? (
-            <PublicLookingForPanel cards={lookingForCards} />
-          ) : (
-            <>
-              {resultsNote && (
-                <p className="mb-3 text-sm text-foreground/70 md:mb-2">{resultsNote}</p>
+      <div className={PUBLIC_PAGE_PANEL_CLASS}>
+        <div className={cn("flex min-h-0 flex-1 flex-col", showsComposer && "hidden")}>
+          {!isMobile && viewBar}
+          <div className="flex min-h-0 flex-1">
+            {browseView === "cards" && !isMobile && (
+              <aside className={PUBLIC_PAGE_SIDEBAR_CLASS}>
+                {filterPanel}
+                {sidebarBottom}
+              </aside>
+            )}
+            <div ref={resultsRef} className="min-w-0 flex-1 overflow-y-auto px-4 md:px-3">
+              {isMobile && viewBar && <div className="-mx-4">{viewBar}</div>}
+              {browseView === "lookingFor" && lookingForSource ? (
+                <div className="py-4 md:py-3">
+                  {fullLookingForList ? (
+                    <PublicLookingForBoard source={lookingForSource} overview={fullLookingForList} />
+                  ) : (
+                    <PublicLookingForPanel cards={lookingForCards} />
+                  )}
+                </div>
+              ) : (
+                <>
+                  {resultsTop && <div className="pt-3 md:pt-2">{resultsTop}</div>}
+                  <PublicCardResultsToolbar
+                    total={cards.data?.total}
+                    appliedFilters={appliedFilterList}
+                    onClearFilters={clearFilters}
+                    onOpenFilters={() => setShowsFilterDrawer(true)}
+                    sort={sort}
+                    sorts={sorts}
+                    onSortChange={changeSort}
+                    gameSwitcher={isMobile && gameSwitcher}
+                  />
+                  {resultsNote && (
+                    <p className="pb-2 text-xs text-foreground/70">{resultsNote}</p>
+                  )}
+                  <div
+                    aria-busy={cards.isPlaceholderData}
+                    className={cn(
+                      "transition-opacity duration-150 motion-reduce:transition-none",
+                      cards.isPlaceholderData && "opacity-60",
+                    )}
+                  >
+                    <PublicCardResults
+                      info={info}
+                      page={cards.data}
+                      isPending={cards.isPending}
+                      isError={cards.isError}
+                      onRetry={() => void cards.refetch()}
+                      onPageChange={(next) => {
+                        changePage(next);
+                        resultsRef.current?.scrollTo({ top: 0 });
+                      }}
+                      onOpenCard={openCard}
+                      noResults={
+                        <PublicCardNoResults
+                          source={source}
+                          search={debouncedSearch}
+                          games={info.games}
+                          shownGameKey={shownGameKey}
+                          suggestsOtherGames={helpsFindCards}
+                          activeFilterCount={appliedFilterList.length}
+                          onClearFilters={clearFilters}
+                          onClearSearch={() => setSearch("")}
+                          onChangeGame={changeGameKey}
+                        />
+                      }
+                    />
+                  </div>
+                </>
               )}
-              <PublicCardResults
-                info={info}
-                page={cards.data}
-                isPending={cards.isPending}
-                isError={cards.isError}
-                onRetry={() => void cards.refetch()}
-                onPageChange={(next) => {
-                  changePage(next);
-                  resultsRef.current?.scrollTo({ top: 0 });
-                }}
-                onOpenCard={openCard}
-              />
-            </>
-          )}
-          <CardRightsNotice className="mt-8" />
-        </div>
-      </div>
-      {activeTradeOfferLink && (
-        <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsTradeOffer && "hidden")}>
-          <TradeOfferPage
-            link={activeTradeOfferLink}
-            sourceName={title}
-            defaultGameKey={shownGameKey}
-            cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
-            priceSource={info.priceSource}
-            showsPrices={info.showsPrices}
-            isVisible={showsTradeOffer}
-            onBack={closeTradeOffer}
-            onOpenLookingFor={openLookingFor}
-          />
-          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
-        </div>
-      )}
-      {takesReservations && (
-        <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsReservationComposer && "hidden")}>
-          <ReservationComposerPage
-            source={source}
-            sourceName={title}
-            showsPrices={info.showsPrices}
-            isVisible={showsReservationComposer}
-            onBack={closeReservationComposer}
-            onOpenCard={openCard}
-          />
-          <CardRightsNotice className="mx-auto max-w-6xl p-4 md:px-3" />
-        </div>
-      )}
-      {openScanId && !showsComposer && (
-        <div key={openScanId} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-6xl">
-            <PublicCardDetailView
-              source={source}
-              scanId={openScanId}
-              games={info.games}
-              onClose={closeCard}
-            />
-            <CardRightsNotice className="p-4 md:px-3" />
+              {pageEnd}
+            </div>
           </div>
         </div>
+        {tradeOfferLink && hasOpenedTradeMode && (
+          <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsTradeOffer && "hidden")}>
+            <TradeOfferPage
+              link={tradeOfferLink}
+              sourceName={title}
+              defaultGameKey={shownGameKey}
+              cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
+              priceSource={info.priceSource}
+              showsPrices={info.showsPrices}
+              isVisible={showsTradeOffer}
+              onBack={closeTradeOffer}
+              onOpenLookingFor={openLookingFor}
+              pageEnd={pageEnd}
+            />
+          </div>
+        )}
+        {takesReservations && (
+          <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsReservationComposer && "hidden")}>
+            <ReservationComposerPage
+              source={source}
+              sourceName={title}
+              showsPrices={info.showsPrices}
+              policy={reservationPolicy}
+              isVisible={showsReservationComposer}
+              onBack={closeReservationComposer}
+              onOpenCard={openCard}
+              pageEnd={pageEnd}
+            />
+          </div>
+        )}
+      </div>
+      {isMobile && activeTradeOfferLink && !showsComposer && (
+        <TradeOfferReviewBar showsPrices={info.showsPrices} />
       )}
-      {isMobile && activeTradeOfferLink && !showsTradeOffer && <TradeOfferReviewBar />}
-      {isMobile && takesReservations && !activeTradeOfferLink && !showsReservationComposer && (
-        <ReservationReviewBar />
+      {isMobile && takesReservations && !activeTradeOfferLink && !showsComposer && (
+        <ReservationReviewBar showsPrices={info.showsPrices} />
       )}
+      <PublicCardDetailOverlay
+        source={source}
+        scanId={openScanId}
+        cards={cards.data?.cards ?? []}
+        games={info.games}
+        onOpenCard={openCard}
+        onClose={closeCard}
+        copies={
+          helpsFindCards ? { showsPrices: info.showsPrices, onShowAll: showAllCopies } : undefined
+        }
+      />
       <DynamicDialog
         open={showsFilterDrawer}
         onOpenChange={setShowsFilterDrawer}
@@ -618,11 +660,11 @@ export function PublicCardBrowser({
           </Button>
         }
       >
-        {sidebarTop}
         {filterPanel}
+        {sidebarBottom}
       </DynamicDialog>
-      <footer className="flex shrink-0 items-center justify-center bg-black px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] dark:border-t md:justify-end md:px-3 md:py-1">
-        <PoweredByMault isInverted />
+      <footer className={PUBLIC_PAGE_FOOTER_CLASS}>
+        <PoweredByMault />
       </footer>
     </main>
   );
@@ -646,8 +688,12 @@ export function PublicCardBrowser({
       </CardReservationsProvider>
     );
 
-  return activeTradeOfferLink ? (
-    <TradeOfferProvider draftLinkToken={activeTradeOfferLink.draftKey} onOpenComposer={openTradeOffer}>
+  return tradeOfferLink ? (
+    <TradeOfferProvider
+      isActive={!!activeTradeOfferLink}
+      draftLinkToken={tradeOfferLink.draftKey}
+      onOpenComposer={openTradeOffer}
+    >
       {pageWithReservations}
     </TradeOfferProvider>
   ) : (

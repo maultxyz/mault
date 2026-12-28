@@ -1,4 +1,4 @@
-import { BUSINESS_OVERVIEW_SALES_DAYS } from "@magic-vault/shared";
+import { BUSINESS_OVERVIEW_SALES_DAYS, BUSINESS_STAGES } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
@@ -19,8 +19,12 @@ export function BusinessOverviewSkeleton() {
   return (
     <View style={{ gap: BUSINESS_OVERVIEW_BAND_GAP }}>
       <View style={{ gap: SPACING.sm }}>
+        <SectionHeader title={t("business.overview.flow.heading")} />
+        <ListSkeleton rows={BUSINESS_STAGES.length} />
+      </View>
+      <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("business.overview.todo.heading")} />
-        <ListSkeleton rows={BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT} hasSubtitle />
+        <ListSkeleton rows={BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT} />
       </View>
       <View style={{ gap: SPACING.md }}>
         <StatGroup heading={t("business.overview.sales.heading", { days: BUSINESS_OVERVIEW_SALES_DAYS })}>

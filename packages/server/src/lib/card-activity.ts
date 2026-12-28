@@ -334,6 +334,7 @@ export async function loadCardActivity(
   tx: Transaction,
   orgId: string,
   orgRole: OrgRole,
+  userId: string,
   scanId: string,
   page: CardActivityPageRequest,
 ): Promise<CardActivity | null> {
@@ -355,7 +356,7 @@ export async function loadCardActivity(
     .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)))
     .limit(1);
   if (!card) return null;
-  const access = await loadBusinessAccess(tx, orgId, orgRole);
+  const access = await loadBusinessAccess(tx, orgId, orgRole, userId);
   const showsBusinessHistory = !access.isLocked;
   const auditRows = await loadAuditHistory(tx, {
     orgId,

@@ -6,7 +6,7 @@ export function MachinePresetRow({ machine }: MachinePanelProps) {
   const { t } = useTranslation("machines");
 
   return (
-    <div className="flex items-center gap-3 rounded-card bg-card px-3 py-2.5 md:p-2.5">
+    <div className="flex items-center gap-3 rounded-card border bg-card px-3 py-2.5 md:p-2.5">
       <IconArrowsSplit aria-hidden className="size-5 shrink-0 text-foreground/70" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs text-foreground/70">{t("preset.label")}</span>

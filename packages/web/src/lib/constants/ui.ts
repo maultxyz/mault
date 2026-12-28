@@ -39,7 +39,7 @@ export const SHELL_GRADIENT_CLASS =
   "pointer-events-none absolute inset-0 -z-10 bg-linear-to-br from-primary/10 via-primary/4 via-35% to-transparent to-60% dark:from-primary/25 dark:via-primary/8";
 
 export const GRADIENT_BURST_CLASS =
-  "pointer-events-none absolute top-8 left-8 size-60 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/50 blur-[60px]";
+  "pointer-events-none absolute top-8 left-8 -z-10 size-60 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/50 blur-[60px]";
 
 export const MENU_SCROLL_LIST_CLASS =
   "h-auto [&>[data-slot=scroll-area-viewport]]:max-h-64";
@@ -98,5 +98,18 @@ export const TOGGLE_TILE_UNSELECTED_CLASS =
 
 export const REDUCED_MOTION_MEDIA_QUERY = "(prefers-reduced-motion: reduce)";
 
+export const STAT_TILE_GRID_CLASS =
+  "grid overflow-hidden rounded-card border bg-card";
+
+export const STAT_TILE_CLASS =
+  "flex min-w-0 flex-col items-start p-3 text-left shadow-[1px_1px_0_var(--border)] md:px-2.5 md:py-2";
+
 export const STAT_TILE_LINK_CLASS =
-  "flex cursor-pointer flex-col items-start rounded-card bg-card p-3 md:p-2 text-left transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "cursor-pointer transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+
+export const OVERLAY_BACKDROP_CLASS = "bg-black/50 supports-backdrop-filter:backdrop-blur-xs";
+
+export const LAYERED_OVERLAY_BACKDROP_CLASS = "bg-black/40 supports-backdrop-filter:backdrop-blur-xs";
+
+export const TRAY_ROW_LINK_CLASS =
+  "outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring";

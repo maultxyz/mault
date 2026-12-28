@@ -37,7 +37,7 @@
     "cards": "Jeux et cartes",
     "users": "Organisations",
     "plans": "Offres",
-    "discord": "Discord",
+    "discord": "Notifications",
     "sounds": "Sons",
     "shortLinks": "Liens courts",
     "appSettings": "Réglages de l'app",
@@ -51,7 +51,7 @@
   "kitTest": {
     "board": {
       "heading": "Carte",
-      "description": "Connecte une carte de kit et flashe le firmware si elle est neuve. La connexion ici saute l'autotest automatique, donc une carte nue sans rien de branché fonctionne quand même.",
+      "description": "Connecte une carte de kit et flashe le firmware si elle est neuve. Aucun autotest n'est lancé.",
       "connect": "Connecter",
       "connectUsb": "USB",
       "connectBluetooth": "Bluetooth",
@@ -64,7 +64,7 @@
     },
     "servos": {
       "heading": "Banc servo",
-      "description": "Branche un servo sur un canal, fais-lui parcourir sa course, puis marque-le comme réussi ou échoué. Centrer le met au milieu de sa course, prêt pour monter le palonnier.",
+      "description": "Fais parcourir sa course à un servo, puis marque-le comme réussi ou échoué.",
       "reset": "Remettre à zéro",
       "channel": "Canal",
       "sweep": "Balayer",
@@ -73,7 +73,7 @@
       "max": "Max",
       "release": "Relâcher",
       "pulse": "Impulsion",
-      "centerHint": "Le centre correspond à l'impulsion {{pulse}}. Relâcher coupe l'alimentation pour pouvoir tourner le servo à la main.",
+      "centerHint": "Le centre correspond à l'impulsion {{pulse}}. Relâcher coupe l'alimentation pour tourner le servo à la main.",
       "verdictPrompt": "Servo sur le canal {{channel}} :",
       "pass": "Réussi",
       "fail": "Échoué",
@@ -85,9 +85,9 @@
     },
     "stress": {
       "heading": "Test d'endurance",
-      "description": "Fait aller les servos du minimum au maximum sans arrêt pour savoir combien de temps ils tiennent. Pointez une webcam sur les servos et le test repère ceux qui s'arrêtent, ou surveillez-les vous-même et marquez chacun dès qu'il s'arrête.",
+      "description": "Fait aller les servos du minimum au maximum sans arrêt pour tester leur durée de vie.",
       "channels": "Canaux",
-      "hint": "Choisissez un ou plusieurs canaux. Le test se termine quand chaque servo est marqué, quand vous appuyez sur Arrêter ou quand la carte ne répond plus. Les servos arrêtés sont libérés immédiatement.",
+      "hint": "Choisissez un ou plusieurs canaux. Le test se termine quand chaque servo est marqué ou quand vous appuyez sur Arrêter.",
       "start": "Démarrer",
       "stop": "Arrêter",
       "running": "En cours",
@@ -110,7 +110,7 @@
       "cameraStoppedAfter": "Caméra : arrêté après {{elapsed}}",
       "camera": {
         "heading": "Surveiller avec une caméra",
-        "description": "Fixez une webcam pour qu'elle voie les palonniers des servos, puis tracez un cadre autour de chacun. Le premier cycle apprend ce qui change quand chaque servo bouge. Ensuite, un servo dont le cadre ne change plus pendant 3 mouvements de suite est marqué comme arrêté. Les changements lents de lumière sont suivis pendant le test.",
+        "description": "Fixez une webcam face aux palonniers et tracez un cadre autour de chacun pour repérer les servos arrêtés.",
         "camera": "Caméra",
         "pickCamera": "Choisir une caméra",
         "noCameras": "Aucune caméra trouvée",
@@ -123,7 +123,7 @@
         "channelWithBox": "Canal {{channel}} (avec cadre)",
         "clearBox": "Effacer le cadre",
         "editorLabel": "Aperçu de la caméra, cadre du canal {{channel}}",
-        "editorHint": "Faites glisser sur l'aperçu pour tracer un cadre autour du palonnier, ou placez-le et redimensionnez-le avec les boutons. Les canaux sans cadre sont surveillés par vous.",
+        "editorHint": "Tracez un cadre autour du palonnier ou utilisez les boutons. Surveillez vous-même les canaux sans cadre.",
         "reached": "Caméra : {{percent}} % de mouvement",
         "status": {
           "learning": "Caméra : apprentissage des positions",
@@ -142,7 +142,7 @@
         }
       },
       "channelButton": "Canal {{channel}}, {{role}}",
-      "calibrationHint": "Les servos des modules se déplacent entre leurs positions calibrées pour ce trieur, et les autres canaux utilisent toute la plage. La palette et le poussoir d'un même module ne peuvent pas tourner ensemble, car le firmware abaisse la palette avant chaque mouvement du poussoir.",
+      "calibrationHint": "Les servos des modules restent dans leurs positions calibrées. La palette et le poussoir d'un même module ne peuvent pas tourner ensemble.",
       "calibrationHintWithFeeder": "Les servos des modules se déplacent entre leurs positions calibrées pour ce trieur, et les autres canaux utilisent toute la plage. La palette et le poussoir d'un même module ne peuvent pas tourner ensemble, car le firmware abaisse la palette avant chaque mouvement du poussoir. Le canal {{channel}} est le chargeur, qui tourne au lieu de tenir une position : il ne peut donc pas être testé.",
       "defaultCalibration": "Aucun trieur n'est enregistré pour cette carte, les servos des modules utilisent donc la calibration par défaut. Calibrez d'abord le trieur si ses tringleries sont montées.",
       "role": {
@@ -161,7 +161,7 @@
     },
     "leds": {
       "heading": "Bandes LED",
-      "description": "Une bande RGBW de 8 LED sur le GPIO 14. Choisissez une LED pour l'allumer ou l'éteindre et régler son rouge, son vert, son bleu, son blanc et sa luminosité, ou basculez une bande entière d'un coup.",
+      "description": "Réglez la couleur et la luminosité d'une LED ou d'une bande entière sur le GPIO 14.",
       "reload": "Recharger depuis la carte",
       "needsFirmware": "La bande LED nécessite le firmware {{version}} ou plus récent. Flashez la carte pour l'utiliser.",
       "strip": "Bande {{strip}}",
@@ -191,7 +191,7 @@
     },
     "rawCommands": {
       "heading": "Commandes brutes",
-      "description": "Envoie n'importe quelle commande JSON directement à la carte, une ligne à la fois. Les impulsions brutes ignorent l'étalonnage : commence près du centre et surveille la mécanique. Tout arrêter coupe l'alimentation de chaque servo ; envoie Neutre pour reprendre.",
+      "description": "Envoie du JSON directement à la carte. Les impulsions brutes ignorent l'étalonnage : commence près du centre. Tout arrêter coupe l'alimentation des servos.",
       "presets": "Exemples",
       "preset": {
         "servoPulse": "Impulsion servo",
@@ -202,7 +202,7 @@
         "status": "État"
       },
       "command": "Commande (JSON)",
-      "commandHint": "Un objet JSON, par exemple {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Les impulsions vont de 120 à 490. Toutes les commandes sont dans firmware/PROTOCOL.md.",
+      "commandHint": "Par exemple {\"servo\": \"pusher\", \"module\": 1, \"value\": 305}. Impulsions de 120 à 490. Commandes : firmware/PROTOCOL.md.",
       "send": "Envoyer",
       "stopAll": "Tout arrêter",
       "history": "Réponses",
@@ -234,7 +234,7 @@
     "startSyncButton": "Démarrer la synchro",
     "startOnComputerButton": "Démarrer sur cet ordinateur",
     "browserStopped": "Vectorisation du navigateur arrêtée",
-    "browserStoppedHint": "Le navigateur n’a pas pu exécuter le modèle d’image. Rechargez cette page avant de réessayer. Les cartes enregistrées sont conservées.",
+    "browserStoppedHint": "Le modèle d’image a échoué. Rechargez cette page et réessayez. Les cartes enregistrées sont conservées.",
     "browserWorking": "Cet ordinateur vectorise jusqu’à {{count}} cartes à la fois. Laissez cette page ouverte.",
     "browserReadingPrintingMarks": "Cet ordinateur lit les marques d’impression de {{count}} cartes à la fois au maximum. Laissez cette page ouverte.",
     "ratePerMinute": "{{count}}/min",
@@ -277,17 +277,17 @@
   "syncCardById": {
     "cardIdLabel": "ID de la carte",
     "heading": "Synchroniser une carte par ID",
-    "description": "Récupère et vectorise une seule carte, en l'ajoutant si elle n'est pas encore dans la base de données",
+    "description": "Récupère et vectorise une seule carte, en l'ajoutant si elle manque",
     "cardIdPlaceholder": "ID de la carte...",
     "syncButton": "Synchroniser",
     "syncingButton": "Synchronisation..."
   },
   "syncApiKeys": {
     "heading": "Clés d'API de synchronisation",
-    "description": "Des clés qui permettent aux scripts et planificateurs de lancer des synchronisations de la base de cartes sans connexion. Chaque clé ne fait que ce que ses autorisations permettent.",
+    "description": "Pour que scripts et planificateurs lancent des synchronisations de la base de cartes sans connexion.",
     "create": "Créer une clé",
     "createTitle": "Créer une clé d'API de synchronisation",
-    "createDescription": "Choisis ce que cette clé peut faire. Les autorisations ne peuvent pas être modifiées ensuite : révoque la clé et recrée-la.",
+    "createDescription": "Choisis ce que cette clé peut faire. Les autorisations ne peuvent pas être modifiées ensuite.",
     "nameLabel": "Nom",
     "namePlaceholder": "Synchro nocturne",
     "permissionsLabel": "Autorisations",
@@ -310,7 +310,7 @@
       },
       "prices_synced": {
         "label": "Signaler de nouveaux prix",
-        "description": "Indique au serveur que de nouveaux prix du marché sont arrivés, pour qu'il lance le recalcul nocturne et les alertes de prix."
+        "description": "Lance le recalcul nocturne et les alertes de prix dès l'arrivée de nouveaux prix du marché."
       }
     },
     "empty": "Aucune clé d'API de synchronisation",
@@ -359,7 +359,7 @@
     "viewAuditLog": "Voir le journal d'audit des emprunts d'identité",
     "confirmDialog": {
       "title": "Emprunter l'identité de cet utilisateur ?",
-      "description": "Tu verras l'application exactement comme {{email}}, y compris ses organisations et ses données. Ceci est journalisé. Tu peux quitter l'emprunt d'identité à tout moment depuis le bandeau en haut de l'écran.",
+      "description": "Tu verras l'application comme {{email}}, y compris ses organisations et ses données. Ceci est journalisé.",
       "confirm": "Démarrer l'emprunt d'identité"
     },
     "toasts": {
@@ -377,7 +377,7 @@
   },
   "subscriptionSummary": {
     "heading": "Abonnements",
-    "description": "Organisations avec un abonnement payant, par offre. Le revenu mensuel récurrent utilise le prix catalogue de chaque offre, les offres annuelles réparties sur 12 mois, avant remises et taxes. Les essais comptent comme abonnés mais n'ajoutent aucun revenu.",
+    "description": "Abonnements payants par offre. Revenu au prix catalogue avant remises et taxes, hors essais.",
     "subscribersHeading": "Abonnés",
     "revenueHeading": "Revenu mensuel récurrent",
     "total": "Total",
@@ -389,7 +389,7 @@
   },
   "metricsStats": {
     "heading": "Statistiques de scan",
-    "description": "Activité de scan à l'échelle de l'application, toutes organisations confondues, et si chaque scan a été vectorisé sur le serveur ou dans le navigateur. Une personne est comptée comme scannant tant qu'elle a enregistré un scan au cours des {{minutes}} dernières minutes.",
+    "description": "Scans de toutes les organisations. Actif signifie un scan enregistré au cours des {{minutes}} dernières minutes.",
     "allTimeHeading": "Depuis le début",
     "totalScannedLabel": "Total scanné",
     "matchedLabel": "Trouvés",
@@ -440,9 +440,9 @@
       "legacyBusiness": "Business (ancienne offre)"
     },
     "featuresHeading": "Fonctionnalités",
-    "featuresDescription": "Quelles offres peuvent utiliser chaque fonctionnalité. Les fonctionnalités sont définies dans le code, une nouvelle apparaît ici une fois développée.",
+    "featuresDescription": "Quelles offres peuvent utiliser chaque fonctionnalité.",
     "limitsHeading": "Limites",
-    "limitsDescription": "Combien une organisation peut avoir de chaque élément selon son offre. Activez Illimité pour retirer une limite.",
+    "limitsDescription": "Combien une organisation peut avoir de chaque élément selon son offre.",
     "restoreDefaults": "Valeurs par défaut",
     "unlimited": "Illimité",
     "billingDisabled": "La facturation est désactivée sur ce serveur, chaque organisation a donc toutes les fonctionnalités sans limite. Ces réglages s'appliquent une fois la facturation activée.",
@@ -455,11 +455,11 @@
     "features": {
       "chaosSort": {
         "label": "Tri chaos",
-        "description": "Remplir les bacs dans l'ordre, sans règles. Le désactiver empêche seulement d'autres préréglages de l'activer."
+        "description": "Remplir les bacs dans l'ordre, sans règles. Le désactiver ne concerne que d'autres préréglages."
       },
       "orderSort": {
         "label": "Tri par RI",
-        "description": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau. Le désactiver empêche seulement d'autres préréglages de l'activer."
+        "description": "Trie une RI TCGplayer dans l'ordre du bordereau. Le désactiver ne concerne que d'autres préréglages."
       },
       "storage": {
         "label": "Emplacements de rangement",
@@ -467,39 +467,43 @@
       },
       "apiAccess": {
         "label": "Accès API",
-        "description": "Créer des clés API d'organisation et lire les cartes et les emplacements via l'API publique. Révoquer une clé existante reste toujours possible."
+        "description": "Créer des clés API pour lire les cartes et les emplacements. Les clés existantes restent révocables."
       },
       "businessTools": {
         "label": "Achat et vente",
-        "description": "Entrées de stock avec offres de rachat, import et expédition des commandes, ventes, rapports de coûts et de marges, et contrôles par échantillon. Les fiches existantes restent consultables dans tous les cas."
+        "description": "Entrées de stock, commandes, ventes, rapports et contrôles. Les fiches existantes restent toujours consultables."
       },
       "reviewAutoCheck": {
         "label": "Vérification auto",
-        "description": "Le bouton Vérification auto de la grille de revue. Il analyse à nouveau en haute précision les photos des cartes à revoir, valide celles qui correspondent et signale les autres."
+        "description": "Analyse à nouveau les photos des cartes à revoir, valide celles qui correspondent et signale les autres."
       },
       "repacks": {
         "label": "Repacks",
-        "description": "Créer des repacks à partir des créneaux des bacs. Le désactiver empêche seulement les préréglages de l'activer. Ceux qui créent déjà des repacks continuent de fonctionner."
+        "description": "Créer des repacks à partir des créneaux des bacs. Une fois désactivé, les préréglages qui en créent déjà continuent de fonctionner."
       },
       "customSounds": {
         "label": "Sons personnalisés",
-        "description": "Importer des clips sonores personnalisés pour les règles sonores. Le désactiver bloque seulement les nouveaux imports. Les clips déjà importés continuent d'être joués."
+        "description": "Importer des clips pour les règles sonores. Une fois désactivé, les clips existants continuent d'être joués."
       },
       "fleetHealth": {
         "label": "Santé du parc",
-        "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+        "description": "État, cartes triées et historique des alertes. Une fois désactivé, les alertes sont toujours envoyées."
       },
       "longShareLinks": {
         "label": "Liens de consultation plus longs",
-        "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+        "description": "Les liens de consultation peuvent utiliser les durées plus longues définies dans Admin > Liens de partage."
       },
       "fullResolutionScanPhotos": {
         "label": "Photos de scan en pleine résolution",
-        "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
+        "description": "Enregistrer les photos de scan à la pleine résolution de la caméra. Les photos déjà enregistrées restent si vous le désactivez."
       },
       "customCsvExports": {
         "label": "Exports CSV personnalisés",
-        "description": "Créer des modèles d'export dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
+        "description": "Créer des modèles d'export. Une fois désactivé, les modèles existants continuent d'exporter."
+      },
+      "scanPhotoZips": {
+        "label": "ZIP de photos de scan",
+        "description": "Télécharger les photos de scan des cartes sélectionnées dans un seul fichier ZIP."
       }
     },
     "limits": {
@@ -525,11 +529,11 @@
       },
       "organizations": {
         "label": "Appartenances aux organisations",
-        "description": "Nombre d'organisations avec limite qu'un membre peut utiliser. Les appartenances comptent dans l'ordre d'arrivée, et une organisation sur cette offre est verrouillée pour toute personne qui a déjà autant d'appartenances plus anciennes à des organisations avec limite. Laisse illimité pour les offres qui ne comptent pas, comme Business. Les appartenances utilisées quand le flag organizationMembershipLimit était désactivé, ou quand l'organisation n'avait pas de limite, restent déverrouillées."
+        "description": "Nombre d'organisations avec limite qu'un membre peut utiliser, dans l'ordre d'arrivée. Les suivantes sont verrouillées."
       },
       "membersPerOrg": {
         "label": "Membres par organisation",
-        "description": "Membres par organisation, comptés propriétaires d'abord, puis par date d'arrivée. Les membres au-delà de la limite sont bloqués jusqu'à ce que l'offre soit améliorée ou que des membres soient retirés."
+        "description": "Les membres au-delà de la limite sont bloqués. Les propriétaires comptent d'abord, puis par date d'arrivée."
       },
       "collections": {
         "label": "Collections",
@@ -538,7 +542,7 @@
     },
     "preview": {
       "heading": "Prévisualiser une offre",
-      "description": "Voyez l'application comme une organisation avec une autre offre : les limites, les fonctions verrouillées et la page de facturation suivent l'offre choisie. Ne concerne que vos propres requêtes dans ce navigateur.",
+      "description": "Voyez l'application comme une organisation avec une autre offre. Ne concerne que vous dans ce navigateur.",
       "off": "Désactivé"
     },
     "pricingMode": {
@@ -548,24 +552,24 @@
       "saveFailed": "Impossible de mettre à jour le mode de tarification.",
       "legacy": {
         "badge": "Anciens tarifs",
-        "description": "Seules les offres Gratuite et Business d'origine sont en vente, aux anciens prix Business. Les nouveaux abonnés Business obtiennent l'offre Business historique.",
+        "description": "Seules les offres Gratuite et Business d'origine sont en vente, aux anciens prix.",
         "switch": "Passer aux nouveaux tarifs",
         "confirmTitle": "Passer aux nouveaux tarifs ?",
-        "confirmDescription": "Passionné et la nouvelle offre Business sont mises en vente immédiatement, avec les prix STRIPE_PRICE_ID_ENTHUSIAST et STRIPE_PRICE_ID_BUSINESS. Les abonnés Business actuels conservent leur offre, désormais indiquée comme historique."
+        "confirmDescription": "Passionné et la nouvelle offre Business sont mises en vente immédiatement. Les abonnés Business actuels conservent leur offre."
       },
       "tiered": {
         "badge": "Nouveaux tarifs",
-        "description": "Les offres Gratuite, Passionné et Business sont en vente. Les abonnés à l'offre Business d'origine la conservent comme offre historique.",
+        "description": "Les offres Gratuite, Passionné et Business sont en vente. Les abonnés Business d'origine gardent leur offre historique.",
         "switch": "Revenir aux anciens tarifs",
         "confirmTitle": "Revenir aux anciens tarifs ?",
-        "confirmDescription": "Passionné et la nouvelle offre Business ne sont plus vendues, et le paiement Business repasse aux anciens prix. Les personnes déjà abonnées à une nouvelle offre la conservent."
+        "confirmDescription": "Passionné et la nouvelle offre Business ne sont plus vendues, et les anciens prix reviennent. Les abonnés existants conservent leur offre."
       }
     },
     "loadFailed": "Impossible de charger les paramètres des forfaits."
   },
   "deletedItems": {
     "typeLabel": "Type d'élément",
-    "description": "Tout ce qui a été supprimé ici, sauf les cartes scannées. La restauration remet un élément exactement tel qu'il était.",
+    "description": "Restaurez tout ce qui a été supprimé ici, sauf les cartes scannées.",
     "searchPlaceholder": "Rechercher par nom",
     "allTypes": "Tous les types",
     "empty": "Rien n'a été supprimé",
@@ -591,7 +595,8 @@
       "accuracyCheck": "Contrôle",
       "shopCatalog": "Catalogue boutique",
       "featureHighlight": "Nouveauté",
-      "csvExportTemplate": "Modèle d'export"
+      "csvExportTemplate": "Modèle d'export",
+      "orgEvent": "Événement"
     },
     "toasts": {
       "restored": "{{name}} restauré",
@@ -612,7 +617,7 @@
       },
       "devices": {
         "label": "Appareils calibrés",
-        "description": "Trieuses calibrées : au moins un module enregistré avec des valeurs de servo différentes des valeurs par défaut. Les appareils supprimés sont exclus."
+        "description": "Trieuses dont au moins un module a des valeurs de servo différentes des valeurs par défaut."
       },
       "users": {
         "label": "Utilisateurs",
@@ -628,7 +633,7 @@
       }
     },
     "scheduleHeading": "Planification",
-    "scheduleDescription": "Les publications sont envoyées quand cette commande s'exécute. Ajoute-la comme tâche planifiée dans Coolify sur l'application serveur, avec le cron de ton choix.",
+    "scheduleDescription": "Les publications sont envoyées quand cette commande s'exécute. Planifie-la dans Coolify sur l'application serveur.",
     "postNow": "Publier maintenant",
     "lastPosted": "Dernière publication le {{date}}.",
     "neverPosted": "Pas encore publié.",
@@ -648,15 +653,15 @@
     "channels": {
       "stats": {
         "heading": "Statistiques de la plateforme",
-        "description": "Où les statistiques de la plateforme sont publiées, et quels chiffres chaque publication inclut. Laissez le salon vide pour ne plus publier les statistiques."
+        "description": "Où les statistiques sont publiées, et quels chiffres. Laissez le salon vide pour arrêter."
       },
       "donations": {
         "heading": "Dons",
-        "description": "Où chaque don Buy Me a Coffee est publié. Laissez vide pour ne plus publier les dons."
+        "description": "Où chaque don Buy Me a Coffee est publié. Laissez vide pour arrêter."
       },
       "pricing": {
         "heading": "Mises à jour des prix",
-        "description": "Où un résumé est publié chaque fois que la synchronisation des prix récupère de nouveaux prix. Laissez vide pour ne plus publier les mises à jour des prix."
+        "description": "Où un résumé de chaque synchronisation des prix est publié. Laissez vide pour arrêter."
       }
     },
     "priceSyncCommand": "Les prix sont récupérés quand cette commande s'exécute. Ajoute-la comme tâche planifiée dans Coolify sur l'application serveur, toutes les quelques heures. Elle ne télécharge que ce qui a changé.",
@@ -665,7 +670,7 @@
     "saveFailed": "Impossible d'enregistrer les salons Discord.",
     "linkedRole": {
       "heading": "Rôle des comptes liés",
-      "description": "Les membres de ce serveur qui lient leur compte Mault avec /link-account reçoivent ce rôle, et le perdent s'ils le dissocient. Le bot a besoin de la permission Gérer les rôles, et son propre rôle doit être placé au-dessus de celui-ci.",
+      "description": "Attribué aux membres qui lient leur compte Mault. Le bot a besoin de Gérer les rôles et d'un rôle plus élevé.",
       "role": "Rôle",
       "saved": "Rôle des comptes liés enregistré.",
       "saveFailed": "Impossible d'enregistrer le rôle des comptes liés."
@@ -674,7 +679,7 @@
   },
   "errorReportingTest": {
     "heading": "Tester Better Stack",
-    "description": "Envoie une erreur de test à Better Stack depuis le client et/ou le serveur pour vérifier que le signalement des erreurs fonctionne",
+    "description": "Envoie une erreur de test pour vérifier que le signalement des erreurs fonctionne",
     "testClientButton": "Tester le client",
     "testServerButton": "Tester le serveur",
     "testingButton": "Envoi...",
@@ -685,7 +690,7 @@
   },
   "serverCaches": {
     "heading": "Caches du serveur",
-    "description": "Vide les caches en mémoire de l'API pour que les prochaines requêtes lisent des données à jour : tous, les entrées d'une organisation, un cache ou des clés précises. Seul le processus serveur qui traite la requête est concerné.",
+    "description": "Vide les caches en mémoire pour que les prochaines requêtes lisent des données à jour. Un seul processus serveur est concerné.",
     "clearButton": "Vider tous les caches",
     "clearingButton": "Vidage...",
     "reloadMatchIndexButton": "Recharger l'index de correspondance des cartes",
@@ -702,7 +707,7 @@
     },
     "org": {
       "heading": "Une organisation",
-      "description": "Supprime chaque entrée dont la clé contient cet identifiant (lectures de l'organisation, adhésions, places de membres, tarification, forfait) et marque les lectures de l'organisation comme périmées.",
+      "description": "Supprime toutes les entrées en cache de cette organisation et marque ses lectures comme périmées.",
       "idLabel": "Identifiant de l'organisation",
       "idPlaceholder": "Collez un identifiant d'organisation",
       "clearButton": "Vider les caches de l'organisation"
@@ -724,7 +729,7 @@
     },
     "keys": {
       "title": "Clés de {{name}}",
-      "description": "Clés du processus serveur qui a répondu. Les parties d'une clé sont séparées par un point médian.",
+      "description": "Clés du processus serveur qui a répondu.",
       "searchLabel": "Filtrer les clés",
       "searchPlaceholder": "Texte contenu dans la clé",
       "shownCount": "{{shown}} sur {{count}} clés correspondantes.",
@@ -737,13 +742,13 @@
   },
   "systemSoundClips": {
     "heading": "Clips sonores système",
-    "description": "Des clips que chaque organisation peut utiliser dans ses règles sonores. Les organisations peuvent les écouter, mais pas les renommer ni les supprimer.",
+    "description": "Chaque organisation peut utiliser ces clips dans ses règles sonores, mais pas les renommer ni les supprimer.",
     "empty": "Aucun clip sonore système pour le moment.",
     "loadFailed": "Impossible de charger les sons système."
   },
   "apiUsage": {
     "heading": "Utilisation de l'API",
-    "description": "Requêtes par clé d'API et par route publique, pour repérer les interrogations répétées. Les compteurs sont enregistrés environ une fois par minute tant que la base de données est active, donc les requêtes les plus récentes peuvent mettre un peu de temps à apparaître.",
+    "description": "Requêtes par clé d'API et par route publique. Les plus récentes peuvent tarder à apparaître.",
     "daysLabel": "Période",
     "dayOption_one": "Dernier {{count}} jour",
     "dayOption_other": "{{count}} derniers jours",
@@ -765,7 +770,7 @@
   "shortLinks": {
     "domainLabel": "Afficher les liens sur",
     "heading": "Liens courts personnalisés",
-    "description": "Des liens courts sur votre domaine de liens courts qui redirigent où vous voulez, comme une invitation Discord ou une page promotionnelle.",
+    "description": "Des liens courts sur votre domaine qui redirigent où vous voulez.",
     "create": "Ajouter un lien court",
     "createTitle": "Ajouter un lien court",
     "editTitle": "Modifier le lien court",
@@ -780,7 +785,7 @@
     "updated": "Lien court mis à jour.",
     "loadFailed": "Impossible de charger les liens courts.",
     "disabledTitle": "Les liens courts sont désactivés",
-    "disabledDescription": "Définissez SHORT_LINK_BASE_URL sur l'API et lancez le service de liens courts pour créer des liens personnalisés.",
+    "disabledDescription": "Définissez SHORT_LINK_BASE_URL sur l'API et lancez le service de liens courts.",
     "empty": "Aucun lien court personnalisé pour l'instant.",
     "updatedOn": "Mis à jour le {{date}}",
     "clicks_one": "{{count}} clic",
@@ -803,7 +808,7 @@
   },
   "shortLinkDomains": {
     "heading": "Domaines des liens courts",
-    "description": "Le domaine utilisé par chaque type de lien, sauf si quelqu'un en choisit un autre. Les liens déjà partagés fonctionnent toujours sur tous les domaines. La liste vient de SHORT_LINK_BASE_URL sur l'API.",
+    "description": "Le domaine par défaut de chaque type de lien. Les liens déjà partagés fonctionnent toujours.",
     "uses": {
       "share": {
         "label": "Collections, rangements et cartes partagés",
@@ -821,19 +826,19 @@
   },
   "shareLinkLengths": {
     "heading": "Durée des liens de partage",
-    "description": "Combien de temps durent les nouveaux liens de suivi et d'échange. Une durée plus courte raccourcit aussi les liens déjà partagés. Une durée plus longue s'applique aux liens créés après l'enregistrement.",
+    "description": "Durée des liens de suivi et d'échange. Une durée plus courte raccourcit aussi les liens déjà partagés.",
     "fields": {
       "tradeLinkHours": {
         "label": "Choix pour les liens d'échange (heures)",
-        "description": "Les durées proposées pour les liens d'échange, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
+        "description": "Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures, séparés par des virgules. Le plus long limite aussi les liens déjà partagés."
       },
       "restrictedShareLinkHours": {
         "label": "Choix pour les liens de consultation courts (heures)",
-        "description": "Les durées proposées aux offres sans liens de consultation plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
+        "description": "Pour les offres sans liens plus longs : jusqu'à {{maxOptions}} choix de 1 à {{max}} heures, séparés par des virgules. Le plus long limite aussi les liens déjà partagés."
       },
       "monitorLinkExpiryDays": {
         "label": "Choix pour les liens de consultation (jours)",
-        "description": "Les durées proposées aux offres avec des liens de consultation plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} jours. La plus longue limite aussi les liens déjà partagés."
+        "description": "Pour les offres avec des liens plus longs : jusqu'à {{maxOptions}} choix de 1 à {{max}} jours, séparés par des virgules. Le plus long limite aussi les liens déjà partagés."
       }
     }
   },
@@ -846,7 +851,7 @@
   },
   "appLimits": {
     "heading": "Limites",
-    "description": "Plafonds appliqués à chaque organisation. Baisser une limite ne supprime jamais rien : les organisations au-dessus ne peuvent simplement plus en ajouter.",
+    "description": "Plafonds pour chaque organisation. Les baisser ne supprime jamais rien, mais bloque les nouveaux ajouts.",
     "fields": {
       "storageLocationsPerOrg": {
         "label": "Emplacements de rangement par organisation",
@@ -856,50 +861,50 @@
   },
   "dataSections": {
     "heading": "Données et stockage",
-    "description": "Désactivez les parties de l'app dont ce serveur n'a pas besoin pour enregistrer moins de données dans la base. Utile avec les petites offres de base de données comme l'offre gratuite de Neon. Une section désactivée n'enregistre plus de nouvelles données et est masquée sur le web et dans l'app mobile. Les données déjà enregistrées restent jusqu'à ce que vous les supprimiez.",
+    "description": "Désactivez les parties inutiles pour économiser l'espace de la base. Les données déjà enregistrées restent.",
     "clearStarted": "Suppression des données enregistrées. Elle se fait en arrière-plan et peut prendre quelques minutes.",
     "clearFailed": "Impossible de lancer la suppression des données enregistrées.",
     "clearConfirmLabel": "Supprimer",
     "sections": {
       "scanPhotos": {
         "label": "Photos de scan",
-        "description": "Conserve la photo de chaque carte scannée, recto et verso, pour vérifier les scans. Sans stockage d'objets, ces photos sont enregistrées dans la base et occupent le plus de place. Désactivé, les cartes affichent leur image du catalogue et les scans non reconnus n'ont pas de photo.",
+        "description": "Conserve la photo de chaque scan. Désactivé, les cartes affichent leur image du catalogue.",
         "clear": "Supprimer les photos de scan enregistrées",
         "clearConfirm": "Toutes les photos de scan enregistrées sont supprimées, y compris celles des scans non reconnus. Cette action est irréversible."
       },
       "scanDiagnostics": {
         "label": "Diagnostics de scan",
-        "description": "Conserve les détails techniques de l'identification de chaque carte, pour dépanner la reconnaissance. Désactivé, les nouveaux scans n'ont pas de diagnostics.",
+        "description": "Conserve les détails techniques de l'identification de chaque carte, pour le dépannage.",
         "clear": "Supprimer les diagnostics enregistrés",
         "clearConfirm": "Les diagnostics sont retirés de tous les scans enregistrés. Cette action est irréversible."
       },
       "changeHistory": {
         "label": "Historique des modifications",
-        "description": "Journalise les modifications des cartes, des préréglages, de l'étalonnage et de l'activité commerciale, avec les vues d'historique et les restaurations. Désactivé, les vues d'historique, l'activité des cartes et le rapport du personnel sont masqués. Les changements de prix issus d'une réévaluation restent enregistrés pour pouvoir l'annuler.",
+        "description": "Journalise les modifications pour les restaurations. Désactivé, l'historique, l'activité des cartes et le rapport du personnel sont masqués.",
         "clear": "Supprimer l'historique des modifications enregistré",
         "clearConfirm": "L'historique des modifications de toutes les organisations est supprimé, sauf les changements de prix issus d'une réévaluation. Cette action est irréversible."
       },
       "priceHistory": {
         "label": "Historique des prix",
-        "description": "Enregistre chaque jour le prix du marché de chaque carte pour les graphiques et l'évolution des prix. Désactivé, les graphiques de prix sont masqués et les prix actuels continuent d'être mis à jour.",
+        "description": "Enregistre chaque jour les prix du marché pour les graphiques. Désactivé, seuls les prix actuels sont mis à jour.",
         "clear": "Supprimer l'historique des prix enregistré",
         "clearConfirm": "Tous les prix quotidiens enregistrés sont supprimés. Les prix actuels sont conservés. Cette action est irréversible."
       },
       "scanStats": {
         "label": "Statistiques de scan",
-        "description": "Conserve un enregistrement par scan pour le rapport du personnel, les classements et les indicateurs d'administration. Désactivé, le rapport du personnel est masqué. Les limites de scan continuent de fonctionner.",
+        "description": "Enregistre chaque scan pour le rapport du personnel, les classements et les indicateurs. Les limites de scan fonctionnent toujours.",
         "clear": "Supprimer les statistiques de scan enregistrées",
         "clearConfirm": "Tous les enregistrements par scan sont supprimés, les classements et indicateurs d'administration repartent de zéro. Cette action est irréversible."
       },
       "restorableDeletes": {
         "label": "Suppression réversible",
-        "description": "Conserve les éléments supprimés pendant une semaine pour que l'équipe puisse les restaurer. Désactivé, les éléments supprimés sont effacés définitivement environ 30 secondes après leur suppression.",
+        "description": "Conserve les éléments supprimés une semaine. Désactivé, ils sont effacés définitivement après environ 30 secondes.",
         "clear": "Effacer les éléments supprimés maintenant",
         "clearConfirm": "Tout ce qui a été supprimé la semaine dernière est effacé définitivement et ne peut plus être restauré. Cette action est irréversible."
       },
       "matchValidation": {
         "label": "Validation des correspondances",
-        "description": "Permet aux utilisateurs connectés de vérifier si les scans ont été associés à la bonne carte, et conserve leurs réponses pour améliorer la reconnaissance. Désactivée, la page de validation et son bouton dans la barre du haut sont masqués et aucune nouvelle réponse n'est enregistrée.",
+        "description": "Les utilisateurs connectés vérifient les scans, et leurs réponses sont conservées pour améliorer la reconnaissance.",
         "clear": "Supprimer les validations enregistrées",
         "clearConfirm": "Toutes les validations enregistrées sont supprimées, ainsi que les photos de scans conservées uniquement pour elles. Cette action est irréversible."
       }
@@ -907,7 +912,7 @@
   },
   "visionWork": {
     "heading": "Reconnaissance des cartes",
-    "description": "Choisissez où tourne le travail lourd de reconnaissance des cartes. Client retire la charge de ce serveur et la confie à l’ordinateur qui vérifie ou scanne les cartes. Les téléphones et l’app mobile laissent toujours ce travail au serveur.",
+    "description": "Où tourne la reconnaissance. Client utilise l’ordinateur qui vérifie ou scanne ; les téléphones utilisent toujours le serveur.",
     "locations": {
       "client": "Client",
       "server": "Serveur"
@@ -915,17 +920,17 @@
     "kinds": {
       "embedding": {
         "label": "Embeddings d’image",
-        "description": "Où la vérification automatique calcule l’embedding d’image de chaque photo de scan enregistrée. Client utilise le navigateur ou l’app de bureau sur un ordinateur. Le scan calcule toujours les embeddings sur l’appareil qui scanne."
+        "description": "Où la vérification automatique calcule les embeddings des photos de scan enregistrées."
       },
       "ocr": {
         "label": "Lecture du texte des cartes (OCR)",
-        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client le lit dans le navigateur ou l’app de bureau sur un ordinateur (l’app de bureau est plus rapide) ; sur téléphone, le serveur le lit toujours. Les premiers scans après le chargement de la page passent encore par le serveur pendant le téléchargement des modèles de texte."
+        "description": "Où le texte des cartes est lu. Client utilise un ordinateur ; les téléphones utilisent toujours le serveur."
       }
     }
   },
   "featureHighlights": {
     "heading": "Présentations de fonctionnalités",
-    "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
+    "description": "Affichées à chaque personne après la connexion. Les nouveautés de version n'apparaissent pas ici.",
     "add": "Ajouter une nouveauté",
     "loadFailed": "Impossible de charger les nouveautés.",
     "empty": "Aucune nouveauté pour l'instant.",
@@ -949,7 +954,7 @@
       "description": "Chaque diapositive affiche un média, un titre, un texte et un lien facultatif.",
       "publishedAt": "Date de publication",
       "published": "Publiée",
-      "publishHint": "Une nouveauté publiée est visible à partir de sa date de publication, jusqu'à ce qu'elle ait plus de 45 jours.",
+      "publishHint": "Visible à partir de la date de publication, jusqu'à plus de 45 jours.",
       "slideHeading": "Diapositive {{number}}",
       "moveUp": "Monter la diapositive {{number}}",
       "moveDown": "Descendre la diapositive {{number}}",
@@ -972,7 +977,7 @@
       "saving": "Enregistrement...",
       "discord": {
         "postToDiscord": "Publier sur Discord",
-        "hint": "Publie la nouveauté dans un salon Discord à l'enregistrement, en mentionnant un rôle si vous le souhaitez.",
+        "hint": "Publie dans un salon Discord à l'enregistrement, avec mention d'un rôle si vous le souhaitez.",
         "publishFirst": "Publiez la nouveauté pour la poster sur Discord.",
         "pingRole": "Rôle à mentionner",
         "loadFailed": "Impossible de charger les serveurs Discord."
@@ -1007,7 +1012,7 @@
       "flags": "Flags",
       "removal": "Prêts à supprimer"
     },
-    "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
+    "description": "Activez les nouvelles fonctionnalités pour l'équipe, des organisations choisies ou tout le monde.",
     "searchPlaceholder": "Rechercher des feature flags",
     "noMatches": "Aucun feature flag ne correspond à votre recherche et à votre filtre.",
     "readOnlyNote": "Seuls les administrateurs peuvent modifier les feature flags.",
@@ -1039,8 +1044,8 @@
     },
     "removalReport": {
       "heading": "Prêts à supprimer",
-      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
-      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
+      "description_one": "Activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
+      "description_other": "Activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
       "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",
@@ -1065,553 +1070,613 @@
       },
       "documentScannerSpeedups": {
         "name": "Scanner de documents plus rapide",
-        "description": "Reconnaît une carte du scanner de documents pendant qu'elle tombe dans le trieur, ne numérise que la face à 200 DPI dans une bande plus étroite apprise des cartes précédentes, lit chaque page une seule fois et numérise la carte suivante à l'avance sans trieur (web sur ordinateur et application)."
+        "description": "Reconnaît les cartes pendant qu'elles tombent dans le trieur et numérise les pages plus vite."
       },
       "documentScannerContinuousFeed": {
         "name": "Alimentation continue du scanner de documents",
-        "description": "Garde une seule tâche de numérisation du chargeur ouverte pendant toute la session au lieu d'en lancer une par carte, ce qui réduit le temps de démarrage du scanner pour chaque carte (application de bureau). À tester sur chaque modèle de scanner."
+        "description": "Réduit le temps de démarrage du scanner par carte (application de bureau). À tester sur chaque modèle de scanner."
       },
       "documentScannerEarlyFeed": {
         "name": "Alimentation anticipée du scanner de documents",
-        "description": "Fait passer la carte suivante du scanner de documents dès que le module 1 est libre, au lieu d'attendre que la carte triée atteigne son bac (web sur ordinateur et application, micrologiciel 2.16.0 ou plus récent)."
+        "description": "Fait passer la carte suivante dès que le module 1 est libre. Nécessite le micrologiciel 2.16.0 ou plus récent."
       },
       "rollerCleaning": {
         "name": "Nettoyage des rouleaux",
-        "description": "Un bouton Nettoyer les rouleaux dans la barre de Réglage du trieur, qui fait tourner l'alimentation jusqu'à ce que vous l'arrêtiez pour pouvoir essuyer les rouleaux (web, application mobile et hôte Raspberry Pi)."
+        "description": "Un bouton dans Réglage du trieur qui fait tourner l'alimentation pour essuyer les rouleaux."
       },
       "marketplaceListings": {
         "name": "Annonces sur les places de marché",
-        "description": "Prête à mettre en vente, badges, tags et filtres des cartes en vente, le panneau de mise en vente d'Achat et vente, et l'API de l'extension Mault Pricing Tool."
+        "description": "Prête à mettre en vente, badges et filtres, le panneau de mise en vente et l'API de l'extension."
       },
       "accountDeletion": {
         "name": "Suppression du compte",
-        "description": "Supprimer le compte sur la page Compte de l'application web et de l'application mobile, via le point de terminaison de Neon Auth qui supprime les utilisateurs."
+        "description": "Ajoute Supprimer le compte à la page Compte sur le web et dans l'application."
       },
       "thermalRollLabels": {
         "name": "Étiquettes sur rouleau thermique",
-        "description": "Ajoute le rouleau thermique 40 x 30 mm aux types d'étiquettes des pages d'étiquettes de rangement et d'étiquettes de prix."
+        "description": "Ajoute un rouleau thermique 40 x 30 mm pour les étiquettes de rangement et de prix."
       },
       "priceChangeHistory": {
         "name": "Historique des changements de prix",
-        "description": "Ajoute l'onglet Prix à l'aperçu Achat & vente, qui liste chaque changement du prix de vente d'une carte dû aux recalculs, aux nouvelles cartes et aux prix fixés à la main."
+        "description": "Ajoute à l'aperçu Achat & vente l'onglet Prix, qui liste chaque changement de prix de vente."
       },
       "shareLinkScanVisibility": {
         "name": "Visibilité des photos scannées dans les liens de partage",
-        "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de collection, de stockage et d'échange ainsi qu'aux catalogues."
+        "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de partage, aux liens d'échange et aux catalogues."
       },
       "shortLinkDomainChoice": {
         "name": "Choix du domaine des liens courts",
-        "description": "Ajoute un choix du domaine de lien court aux liens de partage, aux liens d'échange et aux catalogues de boutique, ainsi que des domaines par défaut par type de lien dans les réglages de l'application. N'apparaît que si SHORT_LINK_BASE_URL contient plusieurs domaines."
+        "description": "Choisir le domaine court de chaque lien. Nécessite plusieurs domaines dans SHORT_LINK_BASE_URL."
       },
       "shareLinkStatsVisibility": {
         "name": "Statistiques sur les liens de partage",
-        "description": "Ajoute un interrupteur Afficher les statistiques lors de la création d'un lien de partage ou d'échange pour une collection. Une fois désactivé, les totaux, la valeur, la carte la plus chère et les raretés à côté des cartes partagées sont masqués, mais le prix des cartes reste visible. Les liens déjà créés affichent toujours les statistiques."
+        "description": "Ajoute un interrupteur Afficher les statistiques aux nouveaux liens de collection. Désactivé, le prix des cartes reste visible."
       },
       "unmatchedExportCardsWarning": {
         "name": "Avertissement pour les cartes sans correspondance à l'export",
-        "description": "Après un export TCGplayer, TCG Quick Ship, Sort Swift, Powertools, TCG Powertools ou liste de rachat Card Kingdom, liste les cartes que Mault n'a pas pu associer à un produit TCGplayer, Cardmarket ou Card Kingdom et propose cette liste en CSV (web, web mobile et application mobile). Le fichier exporté ne change pas."
+        "description": "Après un export pour une place de marché, liste les cartes qui n'ont pu être associées à aucun produit."
       },
       "shareLinkEditing": {
         "name": "Modifier les liens de partage",
-        "description": "Ajoute Modifier aux liens de partage et d'échange sur le web et dans l'application, pour changer le libellé, le domaine du lien court et ce que les visiteurs voient ou doivent remplir. Les personnes qui ont déjà le lien reçoivent les nouveaux réglages."
+        "description": "Modifier les liens de partage et d'échange après leur création. Les liens déjà envoyés reçoivent les nouveaux réglages."
       },
       "cardActivity": {
         "name": "Activité des cartes",
-        "description": "Ajoute aux détails des cartes une section Activité indiquant quand la carte a été ajoutée, modifiée, déplacée, tarifée, mise en vente, réservée ou reçue lors d'un échange."
+        "description": "Ajoute aux détails des cartes une section Activité avec l'historique de la carte."
       },
       "cardHoverActions": {
         "name": "Actions rapides sur les cartes",
-        "description": "Affiche une petite barre d'actions au survol ou au focus d'une carte dans la grille d'une collection sur ordinateur : marquer comme correcte, état, finition, étiquettes, copier le lien de partage, déplacer et retirer."
+        "description": "Affiche une barre d'actions au survol ou au focus d'une carte dans la grille d'une collection."
       },
       "systemBenchmark": {
         "name": "Test de performance du système",
-        "description": "Ajoute une section Test de performance du système à l'onglet Caméra de la calibration (web et application mobile). Elle mesure sur cet appareil la détection des cartes, les embeddings et la connexion au serveur, ainsi que les embeddings, la correspondance et la lecture du texte côté serveur sur un hôte Raspberry Pi, et explique ce qui rend la numérisation lente ou rapide."
+        "description": "Ajoute à l'onglet Caméra de la calibration un test qui explique ce qui ralentit la numérisation."
       },
       "cardCorrectionConfirmation": {
         "name": "Confirmation des corrections",
-        "description": "Ajoute un réglage de numérisation (web et application mobile) qui demande une confirmation avant de corriger une carte vers une autre correspondance, depuis la recherche, les correspondances similaires ou la vérification."
+        "description": "Ajoute un réglage qui demande une confirmation avant de corriger une carte."
       },
       "guestModeration": {
         "name": "Signaler et bloquer",
-        "description": "Permet aux boutiques de signaler et de bloquer les personnes qui leur envoient des offres d'échange et des réservations, sur le web et dans l'application mobile. Les signalements apparaissent sur la page d'administration Signalements. Les paramètres de l'organisation listent toutes les personnes bloquées, avec Débloquer."
+        "description": "Les boutiques peuvent signaler et bloquer les auteurs d'offres d'échange et de réservations."
       },
       "scanCalendar": {
         "name": "Calendrier des scans",
-        "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
+        "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique sur l'accueil."
       },
       "captureStillCardTimeout": {
         "name": "Délai max. carte immobile",
-        "description": "Un curseur Délai max. carte immobile sur la page Calibrage de la caméra : après le délai avant capture, combien de temps le scanner web et bureau attend encore que la carte soit immobile avant de capturer quand même (non utilisé par l'application mobile ni par l'hôte Raspberry Pi)."
+        "description": "Définit combien de temps le scanner web et bureau attend une carte immobile avant de capturer quand même."
       },
       "sorterLeds": {
         "name": "Éclairage LED du trieur",
-        "description": "Réglage de la luminosité des LED sur la page de calibration de la caméra, et allumage de la bande LED du trieur uniquement pendant un scan (web, application mobile et hôte Raspberry Pi)."
+        "description": "Ajoute le réglage de la luminosité des LED et n'allume la bande du trieur que pendant un scan."
       },
       "ledRules": {
         "name": "Règles LED",
-        "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
+        "description": "Fait clignoter la bande LED selon les cartes ou événements. Nécessite le firmware 2.15.0 et Éclairage LED du trieur."
       },
       "foilLightingCalibration": {
         "name": "Calibrage de la détection foil",
-        "description": "Outil de calibration sur la page Caméra qui fait passer une pile de cartes foil et une pile de cartes non foil dans le trieur et recommande les LED et le seuil de variation de couleur que la vérification foil par LED doit utiliser ; les réglages choisis sont enregistrés par trieur et utilisés pendant le scan (web de bureau uniquement)."
+        "description": "Trouve les meilleurs réglages de la vérification foil par LED pour chaque trieur avec des piles foil et non foil."
       },
       "foilCalibrationWizard": {
         "name": "Assistant de calibrage foil",
-        "description": "Guide pas à pas dans le calibrage de la détection foil sur la page Caméra : vérifie que la caméra et la trieuse sont prêtes, accompagne la pile foil puis la pile non foil et explique le résultat avant d'appliquer les réglages (web sur ordinateur uniquement)."
+        "description": "Guide pas à pas dans le calibrage de la détection foil."
       },
       "foilLightingDetection": {
         "name": "Détection des foils par variation de couleur LED",
-        "description": "Ajoute aux réglages de scan un interrupteur Vérifier les foils par variation de couleur LED. Pendant les scans au trieur, allume une à une des LED de la bande, photographie la carte sous chacune et la marque foil quand ses couleurs changent d'une LED à l'autre (web de bureau uniquement). Ne fonctionne que sur les trieurs dont le calibrage de la détection foil est enregistré, et nécessite donc aussi son flag. Ajoute quelques secondes par carte. Nécessite le firmware 2.14.0 et une exposition de la caméra réglée à la main."
+        "description": "Détecte les foils avec la bande LED, en quelques secondes par carte. Nécessite le flag de calibrage foil, un trieur calibré, le firmware 2.14.0 et une exposition manuelle."
       },
       "cameraExposureLock": {
         "name": "Verrouillage de l'exposition et de la balance des blancs",
-        "description": "Réglages d'exposition et de balance des blancs sur la page de calibration de la caméra, chacun avec un interrupteur Auto et un curseur, pour les webcams et la caméra du Raspberry Pi (web de bureau uniquement). Les valeurs verrouillées sont conservées par caméra et réappliquées à son démarrage."
+        "description": "Verrouiller l'exposition et la balance des blancs par caméra sur la page de calibration."
       },
       "mobileSetupGuide": {
         "name": "Guide de configuration mobile",
-        "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis le menu > Guide de configuration."
+        "description": "Un assistant affiché une fois sur téléphone aux nouvelles organisations sans cartes."
       },
       "missingNumbersAsZero": {
         "name": "Les nombres manquants comptent comme 0",
-        "description": "Ajoute une option aux champs numériques des jeux (éditeur de jeux de l'admin, web et application) pour que les cartes sans valeur comptent comme 0 dans les règles supérieur à et inférieur à, par exemple les cartes Pokémon sans PV. Les champs sans l'option continuent d'envoyer ces cartes vers d'autres bacs."
+        "description": "Ajoute une option aux champs numériques des jeux pour que les valeurs manquantes comptent comme 0 dans les règles."
       },
       "repackDuplicates": {
         "name": "Doublons de repack",
-        "description": "Permet aux préréglages de repack d'autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet, sur le web et dans l'application mobile."
+        "description": "Les préréglages de repack peuvent autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet."
       },
       "yugiohEditions": {
         "name": "Éditions Yu-Gi-Oh",
-        "description": "Permet de définir l'édition d'une carte Yu-Gi-Oh (1st Edition, Unlimited ou Limited Edition) dans le détail des cartes et la vérification, avec les prix TCGplayer, sur le web et dans l'application mobile."
+        "description": "Définir l'édition d'une carte Yu-Gi-Oh, avec les prix TCGplayer."
       },
       "backgroundBulkActions": {
         "name": "Actions groupées en arrière-plan",
-        "description": "Exécute les grandes actions (plus de 500 cartes) par étapes en arrière-plan, avec une progression en direct : finaliser, déplacer et annuler des entrées de stock, modifications groupées de cartes dans les collections (état, finition, étiquettes, déplacer, accepter les vérifications, retirer) et ranger toute une collection dans un emplacement. Désactivé, elles s'exécutent en une seule requête comme avant."
+        "description": "Exécute en arrière-plan les actions sur plus de 500 cartes, avec une progression en direct."
       },
       "sortingRulesBuilder": {
         "name": "Constructeur de règles de tri",
-        "description": "La page des règles de tri repensée : conditions en langage clair, un seul brouillon pour tous les bacs, un aperçu en direct avec les cartes récentes, des avertissements et un ordre de vérification visible (web et application mobile)."
+        "description": "La page des règles de tri repensée, avec conditions en langage clair et aperçu en direct."
       },
       "sortingPasses": {
         "name": "Passes de tri",
-        "description": "Les préréglages multi-étapes affichés comme onglets de passes sur la page des règles de tri (web de bureau) : ajouter une passe avec « Trier à nouveau », gérer les passes dans une fenêtre, et les préréglages utilisés comme passes sont masqués du sélecteur. Désactivé, la page multi-étapes séparée est conservée."
+        "description": "Affiche les préréglages multi-étapes comme onglets de passes sur la page des règles de tri (web de bureau)."
       },
       "desktopSetupChecklist": {
         "name": "Liste de démarrage (ordinateur)",
-        "description": "Une carte Bien démarrer en haut de l'accueil sur le web pour ordinateur : collection, premier scan, trieur et règles de tri, cochés selon la progression réelle et masquables. Le web mobile et l'application gardent le guide de configuration."
+        "description": "Une carte Bien démarrer sur l'accueil qui suit les premières étapes (web pour ordinateur)."
       },
       "shareLinkLabels": {
         "name": "Libellés des liens partagés",
-        "description": "Un libellé facultatif à la création d'un lien de collection ou d'emplacement, affiché dans la liste des liens pour les distinguer. Les invités ne le voient jamais."
+        "description": "Un libellé facultatif pour distinguer les liens. Les invités ne le voient jamais."
       },
       "tradeReceivedCards": {
         "name": "Ajouter les cartes reçues en échange",
-        "description": "Après avoir accepté une offre d'échange par lien, les propriétaires peuvent ajouter une fois les cartes proposées à une collection depuis la page de l'offre (web ordinateur et mobile). L'application Expo ne l'affiche pas encore."
+        "description": "Les propriétaires peuvent ajouter à une collection les cartes d'une offre d'échange acceptée."
       },
       "tradeCardLanguages": {
         "name": "Langues des cartes reçues",
-        "description": "En enregistrant un échange en personne, les propriétaires choisissent la langue de chaque carte reçue, et l'impression dans cette langue est enregistrée (ordinateur, web mobile et app Expo)."
+        "description": "Choisir la langue de chaque carte reçue lors d'un échange en personne."
+      },
+      "pricingByCollection": {
+        "name": "Prix par collection",
+        "description": "Limiter les règles de prix ou un recalcul à certaines collections."
       },
       "pricingRuleLanguages": {
         "name": "Langues des règles de prix",
-        "description": "Les règles de prix peuvent cibler les cartes par langue, selon la langue de chaque exemplaire (éditeur de règles sur le web pour ordinateur)."
+        "description": "Les règles de prix peuvent cibler les cartes selon la langue de chaque exemplaire."
       },
       "repriceReview": {
         "name": "Vérifier et annuler une remise à prix",
-        "description": "Dans l'aperçu de remise à prix (web ordinateur et mobile), décochez des cartes pour garder leur prix actuel comme prix fixe, et annulez toute une remise à prix depuis son message de réussite, ce qui remet chaque carte modifiée à son ancien prix comme prix fixe."
+        "description": "Garder le prix de certaines cartes lors d'une remise à prix, ou l'annuler. Les deux fixent les prix."
       },
       "shortLinkClicks": {
         "name": "Clics sur les liens courts",
-        "description": "Indique combien de fois le lien court de chaque lien de partage a été ouvert, dans les listes de liens de partage sur le web et dans l'application mobile. Les aperçus de liens des applications de discussion et des bots ne comptent pas."
+        "description": "Indique combien de fois le lien court de chaque lien de partage a été ouvert, hors aperçus et bots."
       },
       "pickAssignment": {
         "name": "Attribution des préparations",
-        "description": "Les préparations sont attribuées à la personne qui les prépare. Une préparation ouverte doit passer par M'attribuer avant d'être préparée, les propriétaires et admins peuvent l'attribuer à n'importe qui, et la liste a un interrupteur Attribuées à moi. Préparer ensemble prend les préparations non attribuées et laisse de côté celles des autres. Web et application mobile."
+        "description": "Une préparation doit être attribuée avant de commencer. Les propriétaires et admins peuvent l'attribuer à n'importe qui."
       },
       "routeReasons": {
         "name": "Motifs de tri",
-        "description": "Enregistre pourquoi chaque carte triée est allée dans son bac (la règle correspondante, un bac prioritaire, un débordement, une limite de copies, aucune règle correspondante, une correspondance faible, une liste de préparation, l’attribution automatique ou le mode de tri). Le détail de la carte affiche le motif sous l’emplacement du bac, et les vignettes de scan affichent un badge Redirigée quand un bac plein ou à sa limite de copies a envoyé la carte ailleurs. Seules les cartes scannées avec le drapeau actif ont un motif. Web, hôte Pi et application mobile."
+        "description": "Indique pourquoi chaque carte est allée dans son bac. Seulement pour les cartes scannées avec le drapeau actif."
       },
       "gridPriceChange": {
         "name": "Variation de prix dans les grilles",
-        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan en pourcentage et en montant (cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
+        "description": "Les grilles affichent la variation de prix de chaque exemplaire depuis son scan et permettent de trier dessus."
       },
       "lookingForList": {
         "name": "Liste de recherche",
-        "description": "Les propriétaires et admins composent une liste de cartes recherchées dans Paramètres, Recherché (jusqu'à 60 cartes du catalogue, dans leur ordre). Les liens d'échange et les catalogues boutique la montrent aux visiteurs, et une personne qui fait une offre d'échange peut ajouter une carte recherchée à son offre en un geste. Web de bureau et mobile, et application mobile. Les pages publiques n'affichent la liste que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe."
+        "description": "Affiche jusqu'à 60 cartes recherchées sur les liens d'échange et les catalogues boutique. Organisations uniquement, pas l'équipe."
       },
       "lookingForPage": {
         "name": "Page de la liste de recherche",
-        "description": "La liste de recherche a sa propre page dans la Bibliothèque (web de bureau, web mobile et application), sans limite de cartes, avec jusqu'à 10 cartes les plus recherchées, recherche, tri et retrait groupé. Les liens d'échange et les catalogues boutique affichent en grand les cartes les plus recherchées et le reste dans une liste avec recherche. Nécessite la liste de recherche. Les pages publiques ne changent que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe. Désactivé, l'ancien éditeur des Paramètres reste en place et affiche les 60 premières cartes."
+        "description": "Une page Bibliothèque pour les cartes recherchées, sans limite. Nécessite la liste de recherche. Pages publiques : organisations uniquement."
       },
       "alphabetIgnoredWords": {
         "name": "Ignorer les mots initiaux dans le tri alphabétique",
-        "description": "Les préréglages alphabétiques reçoivent une liste de mots à ignorer au début des noms de cartes (comme The) : The Ur-Dragon est trié sous U. Web bureau et mobile ainsi que l'application mobile ; le trieur, l'hôte Pi et l'aperçu des règles utilisent tous la liste."
+        "description": "Les préréglages alphabétiques peuvent ignorer des mots comme The au début des noms de cartes."
       },
       "sortTestCardSearch": {
         "name": "Recherche de carte dans le test de tri",
-        "description": "Le test de tri de la page du préréglage s'ouvre sur une recherche de carte, pour tester la carte voulue, avec un bouton Carte aléatoire pour l'ancien comportement. Web bureau et mobile."
+        "description": "Rechercher la carte à tester, ou toujours en prendre une aléatoire."
       },
       "cardPrintingsTable": {
         "name": "Tableau des autres impressions",
-        "description": "Ajoute à la page de détail d’une carte, dans l’app web et l’app mobile, la liste de toutes ses impressions avec leur prix. Sélectionner une impression change l’exemplaire pour celle-ci, et sur ordinateur, survoler une miniature affiche une image plus grande."
+        "description": "Liste toutes les impressions d’une carte avec leur prix. En sélectionner une change l’exemplaire."
       },
       "collectionCopyRules": {
         "name": "Règles d’exemplaires dans la collection",
-        "description": "Ajoute aux règles de tri des conditions sur le nombre d’exemplaires d’une carte dans la collection, en comptant la carte scannée (même impression ou même nom). Ainsi « au plus 4 » garde quatre exemplaires et envoie les autres dans un autre bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
+        "description": "Trier selon le nombre d’exemplaires d’une carte dans la collection."
       },
       "cardKingdomBuylistRules": {
         "name": "Règles de tri selon la liste de rachat Card Kingdom",
-        "description": "Ajoute deux conditions aux règles de tri pour Magic : Sur la liste de rachat Card Kingdom (oui ou non) et Prix de rachat Card Kingdom (USD), pour envoyer les cartes que Card Kingdom rachète dans des bacs selon le prix payé. Une carte n'est considérée sur la liste que tant que Card Kingdom rachète des exemplaires dans cette finition, et le prix vaut pour l'état Near Mint. Fonctionne sur l'application web, l'application mobile et les hôtes Raspberry Pi. À activer après une synchronisation des prix avec cette version : d'ici là, les cartes ne correspondent ni à oui ni à non."
+        "description": "Trier les cartes Magic selon la liste et le prix de rachat Card Kingdom. À activer après une synchronisation des prix."
       },
       "collectorNumberRules": {
         "name": "Règles de numéro de collection pour tous les jeux",
-        "description": "Propose la condition de règle de tri Numéro de collection (numérique) pour chaque jeu avec des numéros de collection, pas seulement Magic. Une règle de 1 à 5 peut ainsi envoyer Yu-Gi-Oh! EN001 à EN005 ou Pokémon 1 à 5 dans un même bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
+        "description": "Trier par numéro de collection dans chaque jeu qui en a, pas seulement Magic."
       },
       "orderSort": {
         "name": "Tri par RI TCGplayer",
-        "description": "Un mode de tri qui importe le CSV du bordereau d'une RI TCGplayer Direct et répartit les sections choisies dans les bacs dans l'ordre de la RI, avec des passages de rechargement, un arrêt pour les cartes absentes de la RI et la liste de ce qui manque. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
+        "description": "Trie les cartes dans les bacs dans l'ordre d'une RI TCGplayer Direct importée."
       },
       "organizationMembershipLimit": {
         "name": "Limite d'appartenance aux organisations",
-        "description": "Chaque membre peut utiliser autant d'organisations hors de l'offre Business que la limite Appartenances aux organisations des offres le permet (une par défaut), plus un nombre illimité d'organisations Business. Les organisations au-delà de la limite restent verrouillées pour ce membre jusqu'à leur passage à Business, et les appartenances utilisées avant l'activation du flag continuent de fonctionner. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
+        "description": "Verrouille les organisations au-delà de la limite d'un membre jusqu'à leur passage à Business. Les appartenances déjà utilisées continuent de fonctionner."
       },
       "advancedCardFilters": {
         "name": "Filtres de cartes avancés",
-        "description": "Les grilles et listes de cartes gagnent des modes de correspondance des couleurs (contient une, contient toutes, exactement, au plus), des filtres sur toute propriété de carte du jeu (type, valeur de mana, force, texte de règles, artiste et plus) et un tri Puis par. Collections, rangements et listes du suivi en direct sur le web ordinateur, le web mobile et l'application ; les catalogues publics et liens de partage ne sont pas inclus."
+        "description": "Ajoute des modes de correspondance des couleurs, des filtres sur toute propriété de carte et un second tri."
       },
       "duplicatesSort": {
         "name": "Trier par doublons",
-        "description": "Le menu de tri des grilles de collection gagne Doublons, qui classe les cartes selon le nombre d'exemplaires partageant la même impression, la même finition, le même tampon, le même état et la même langue (le nombre affiché sur une tuile groupée), compté dans la recherche et les filtres en cours. Les cartes au même nombre sont classées par nom. Web sur ordinateur et mobile ainsi que l'application mobile ; les listes de rangement ne sont pas incluses."
+        "description": "Trier les grilles de collection selon le nombre d'exemplaires identiques."
       },
       "linkedPiDevices": {
         "name": "Pi liés dans Machines",
-        "description": "Un Raspberry Pi lié à mault.xyz apparaît sur la page Machines pendant qu'il exécute un scan, avec sa caméra, sa progression, le remplissage des bacs, la pause, la reprise et l'arrêt d'urgence. Fonctionne même si aucun navigateur n'a le scanner ouvert. Web sur ordinateur et mobile ainsi que l'application mobile. Organisations uniquement : l'étape Équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+        "description": "Suivre et piloter le scan d'un Raspberry Pi lié depuis Machines. Organisations uniquement, pas l'étape Équipe."
       },
       "linkedPiCameraCalibration": {
         "name": "Calibrage de la caméra des Pi liés",
-        "description": "Dans Calibrer > Caméra, un trieur piloté par un Raspberry Pi lié affiche la caméra de ce Pi, et la mise au point et le zoom changent sur le Pi. Web sur ordinateur et application de bureau ; le Pi doit être mis à jour. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+        "description": "Calibrer la caméra d'un Pi lié depuis le web. Le Pi doit être mis à jour. Organisations uniquement, pas l'étape équipe."
       },
       "linkedPiLocalCalibration": {
         "name": "Calibrer depuis la page du Pi",
-        "description": "La page web d'un Raspberry Pi lié propose les pages de calibrage à toute personne sur son réseau, sans connexion. Les modifications sont enregistrées dans l'organisation sur mault.xyz et attribuées au Pi dans l'historique. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+        "description": "Toute personne sur le réseau d'un Pi lié peut le calibrer sans connexion. Organisations uniquement, pas l'étape équipe."
       },
       "gameSortCollections": {
         "name": "Collections triées par jeu",
-        "description": "Ajoute un type de collection Tous les jeux qui trie seulement les cartes par jeu dans les bacs, sur l'application web et l'application mobile, sans les identifier ni les enregistrer."
+        "description": "Un type de collection qui trie seulement les cartes par jeu, sans les identifier ni les enregistrer."
       },
       "cardBackDetection": {
         "name": "Détection du dos des cartes",
-        "description": "Reconnaît les cartes face cachée grâce aux photos de dos que l'équipe importe pour chaque jeu, afin qu'elles sautent la recherche complète et la lecture du texte et soient aussitôt marquées non reconnues, sur l'application web, l'application mobile et les hôtes Raspberry Pi."
+        "description": "Marque aussitôt les cartes face cachée comme non reconnues. Nécessite des photos de dos pour chaque jeu."
       },
       "cardLanguageRules": {
         "name": "Règles de tri par langue",
-        "description": "Ajoute une condition Langue aux règles de tri, pour envoyer les cartes dans un bac par langue (par exemple anglais, français et japonais). La langue vient de la carte reconnue, donc la collection doit avoir Reconnaître les cartes dans toutes les langues activé. Fonctionne sur l'application web, l'application mobile et les hôtes Raspberry Pi."
+        "description": "Trier les cartes par langue. La collection doit avoir Reconnaître les cartes dans toutes les langues activé."
       },
       "dataSectionSwitches": {
         "name": "Interrupteurs des données et du stockage",
-        "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
+        "description": "Les admins peuvent désactiver des données comme les photos de scan pour économiser l'espace de la base."
       },
       "salesChannels": {
         "name": "Canaux de vente",
-        "description": "Les listes de préparation demandent où la commande a été vendue (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, en boutique ou autre), et l'aperçu Acheter et vendre montre la répartition des 30 derniers jours : ventes et part, commandes et carte moyenne par canal (web et app). Les listes importées de TCGplayer, Shopify et Mana Pool et les retraits de réservations sont remplis automatiquement ; les listes existantes ont été complétées de la même façon. Les versions de l'app sans ce champ continuent de créer des listes sans canal."
+        "description": "Les listes de préparation demandent où la commande a été vendue, et l'aperçu montre les ventes par canal."
       },
       "kioskCatalogs": {
         "name": "Catalogues en mode borne",
-        "description": "Ajoute un interrupteur Mode borne aux catalogues de boutique qui acceptent les réservations (web et app). Un catalogue en mode borne masque la connexion, ignore tout compte connecté et ne garde rien sur l'appareil : chaque réservation reçoit une clé invité à usage unique, elle n'est donc ni listée ni annulable depuis cet appareil. Les noms et coordonnées des clients sont toujours envoyés à la boutique. Vérifié pour l'organisation du catalogue."
+        "description": "Permet aux catalogues de boutique de prendre des réservations anonymes sur un appareil partagé, sans connexion."
       },
       "storefrontSignIn": {
         "name": "Connexion sur les domaines des boutiques",
-        "description": "Permet aux clients de se connecter sur le sous-domaine ou le domaine personnalisé d'une organisation sans le quitter. Ils confirment une fois dans l'app principale, qui donne à la boutique un code à usage unique (lié à ce domaine et au navigateur qui l'a demandé), échangé contre un jeton client valable une heure. Ce jeton ne sert qu'à envoyer des offres d'échange et réserver des cartes sur ce domaine. Nécessite orgDomains et IMPERSONATION_SECRET. Déploiement par organisation : le flag est vérifié pour l'organisation de la boutique, pas pour le client."
+        "description": "Les clients peuvent se connecter sur le domaine d'une organisation. Nécessite orgDomains et IMPERSONATION_SECRET."
       },
       "orgDomains": {
         "name": "Domaines de profil",
-        "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Chaque organisation avec une page de profil publiée obtient une adresse comme nom.maultsorter.com ; les organisations Business peuvent aussi connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement réservé au personnel n'affiche rien publiquement."
+        "description": "Donne aux organisations un sous-domaine public, ou leur propre domaine avec Business. Hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME."
       },
       "publicShareLinks": {
         "name": "Liens de partage publics",
-        "description": "Un interrupteur Lien public lors de la création d'un lien de partage de collection ou d'emplacement : le lien s'ouvre à /watch/<id du lien> ou /shared/storage/<id du lien> sans jeton dans l'URL, et la révocation ou l'expiration y met quand même fin. Les liens privés (par défaut, et ceux créés par les versions de l'app sur les stores) gardent le jeton signé ?t=."
+        "description": "Les liens de partage de collection et d'emplacement peuvent être publics, avec une URL sans jeton."
       },
       "phoneUnmatchedScans": {
         "name": "Scans sans correspondance sur téléphone",
-        "description": "Sur téléphone (l'application mobile et le web mobile) : connecté à une trieuse, le scan se met en pause quand 2 cartes d'affilée n'ont pas de correspondance, pour vérifier la position de la carte, l'éclairage ou la collection avant de continuer (une carte reconnue remet le compteur à zéro). En scan à la main sans trieuse, les cartes sans correspondance sont ignorées : rien n'est enregistré ni listé, et il suffit de réessayer."
+        "description": "Sur téléphone, le tri se met en pause après 2 cartes sans correspondance d'affilée. Les scans à la main les ignorent."
       },
       "desktopNativeInference": {
         "name": "Reconnaissance native des cartes sur ordinateur",
-        "description": "Dans l’application de bureau Mault (Windows, macOS, Linux), la détection des cartes et les embeddings de reconnaissance s’exécutent directement sur l’ordinateur plutôt que dans le moteur du navigateur. C’est plusieurs fois plus rapide, cela lève la limite d’un seul trieur du moteur WASM et donne les mêmes embeddings que le serveur. Revient au moteur du navigateur si le moteur natif échoue."
+        "description": "Reconnaît les cartes directement sur l’ordinateur dans l’application de bureau, plusieurs fois plus vite que dans le navigateur."
       },
       "desktopLocalOcr": {
         "name": "Lecture locale du texte sur ordinateur",
-        "description": "Dans l’application de bureau Mault, le texte de la carte (nom, ligne d’extension, numéro) est lu sur l’ordinateur et envoyé avec la recherche par texte, ce qui évite au serveur sa propre file de lecture du texte. Le serveur vérifie toujours le résultat et lit le texte lui-même s’il manque ou concerne un autre jeu."
+        "description": "Lit le texte des cartes sur l’ordinateur dans l’application de bureau, sans attendre le serveur."
       },
       "desktopVersionInfo": {
         "name": "Version de bureau dans le pied de page",
-        "description": "Affiche les versions de l'application de bureau et de l'application web dans le pied de page de l'application de bureau. Un clic copie les informations pour un rapport de bug."
+        "description": "Affiche les versions de l'application de bureau et web dans le pied de page, à copier pour un rapport de bug."
       },
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
-        "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
+        "description": "Fermer la fenêtre de bureau pendant un scan la masque dans la zone de notification, et le tri continue."
       },
       "clientVisionWork": {
         "name": "Reconnaissance des cartes sur le client ou le serveur",
-        "description": "Ajoute une section Reconnaissance des cartes à la page admin Paramètres de l’app (web sur ordinateur), où les admins choisissent si les embeddings d’image et la lecture du texte des cartes tournent sur le serveur ou sur l’ordinateur qui fait le travail. Tant que ce flag est désactivé, tout fonctionne comme avant."
+        "description": "Les admins choisissent dans Paramètres de l’app si la reconnaissance tourne sur le serveur ou sur l’ordinateur de l’utilisateur."
       },
       "manapoolSync": {
         "name": "Envois vers Mana Pool",
-        "description": "Les organisations avec Achat et vente peuvent associer un compte vendeur Mana Pool dans Réglages > API et webhooks et envoyer les cartes Magic marquées Prête à mettre en vente, et leurs ventes Mana Pool deviennent des préparations. Affiche aussi l'étiquette En vente sur Mana Pool, son filtre et ses chiffres dans l'aperçu. Le réglage Annonces sur les places de marché doit aussi être activé."
+        "description": "Mettre des cartes Magic en vente sur Mana Pool et importer les ventes comme préparations. Nécessite Annonces sur les places de marché."
       },
       "marketplacePriceUpdates": {
         "name": "Mises à jour de prix des marketplaces",
-        "description": "Ajoute à la page Prix un onglet Mises à jour de prix avec les cartes dont le prix de vente a changé depuis le dernier envoi à leurs marketplaces, un bouton Mettre à jour les prix pour les marketplaces que Mault peut mettre à jour directement, et une tâche dans l'aperçu Achat et vente qui les compte. Nécessite aussi les annonces marketplace."
+        "description": "Affiche les cartes en vente dont le prix a changé et envoie les nouveaux prix. Nécessite les annonces marketplace."
       },
       "deprecatedRuleFields": {
         "name": "Champs de règle obsolètes",
-        "description": "Ajoute une option Obsolète aux champs de jeu (éditeur de jeux admin, web et app). Les champs obsolètes disparaissent du choix de champ dans les règles de tri, donc les nouvelles conditions ne peuvent pas les utiliser, tandis que les règles qui en utilisent déjà un continuent de fonctionner et affichent une note invitant à choisir un autre champ. Utile pour des champs comme un Prix (USD) du catalogue qui ignore la finition scannée."
+        "description": "Masque les champs de jeu obsolètes dans les nouvelles règles de tri. Les règles qui les utilisent déjà fonctionnent toujours."
       },
       "piQuickSetup": {
         "name": "Configuration rapide du Raspberry Pi",
-        "description": "Ajoute Configurer un Raspberry Pi dans Paramètres, Raspberry Pis (web et application). Mault crée un code de configuration à usage unique et un fichier de configuration avec les informations Wi-Fi pour la carte SD : un nouveau Pi rejoint le réseau et s'associe tout seul à l'organisation, sans code d'association. Le code de configuration peut aussi être saisi sur le réseau Wi-Fi Mault-Setup qu'une carte ouvre quand elle démarre sans réseau."
+        "description": "Configure un nouveau Raspberry Pi avec un fichier sur sa carte SD, sans code d'association."
       },
       "sorterHub": {
         "name": "Espace Raspberry Pi",
-        "description": "Les Raspberry Pi liés apparaissent en tuiles sur Trieuses et en pages sur Machines, avec caméra, bacs, commandes et Lancer un tri, plus des lignes sur l'accueil pendant qu'un Pi trie."
+        "description": "Affiche les Raspberry Pi liés sur Trieuses, Machines et l'accueil, avec leur caméra, leurs bacs et leurs commandes."
       },
       "sortersPage": {
         "name": "Page Trieuses",
-        "description": "La page Trieuses affiche d'abord les trieuses qui ont besoin de vous, avec ce qu'il faut faire, montre le préréglage, le nombre de cartes du tri, la vitesse et les bacs presque pleins de chaque trieuse, liste les trieuses non connectées de façon compacte avec Connecter et ajoute une entrée Trieuses dans la barre latérale. Machines affiche aussi d'abord les trieuses qui ont besoin de vous."
+        "description": "Ajoute une page Trieuses qui montre d'abord celles qui ont besoin de vous, avec ce qu'il faut faire."
       },
       "scanPile": {
         "name": "Pile de scans sur téléphone",
-        "description": "Sur téléphone (application mobile et web mobile) : les scans à la main sans trieuse vont dans une pile gardée sur le téléphone au lieu d’une collection. L’écran de scan choisit un jeu et une langue, et une fois terminé, l’utilisateur range la pile dans une collection (une par langue) et un emplacement de rangement facultatif."
+        "description": "Les scans à la main sur téléphone vont d’abord dans une pile, à ranger ensuite dans une collection."
       },
       "unmatchedCardActions": {
         "name": "Actions sur les cartes non reconnues",
-        "description": "Un clic droit ou un appui long sur un scan non reconnu, dans la grille de la collection ou la liste des cartes non reconnues, permet de l’identifier, le sélectionner, le réessayer ou le supprimer, comme une carte normale. Fonctionne sur le web pour ordinateur, le web mobile et l’application mobile."
+        "description": "Un clic droit ou un appui long sur un scan non reconnu permet de l’identifier, le sélectionner, le réessayer ou le supprimer."
       },
       "marketplaceSync": {
         "name": "Synchro des places de marché",
-        "description": "Réglages > Places de marché montre ce que Mault fait sur chaque place de marché (mise en vente, mises à jour des prix, import des commandes, synchro du stock) et quand ça a tourné. Garder le stock aligné retire les exemplaires des autres places de marché quand ils sont vendus ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimés : automatiquement sur Mana Pool, sous forme de liste (web, app et extension Chrome) pour TCGplayer. Les picks avec une place de marché comme canal de vente ignorent les commandes déjà importées."
+        "description": "Retire des autres places de marché les exemplaires vendus, réservés ou supprimés : automatiquement sur Mana Pool, par liste pour TCGplayer."
       },
       "reservationCatalogsHideListedCards": {
         "name": "Masquer les cartes en vente des catalogues avec réservations",
-        "description": "Les catalogues de boutique qui acceptent les réservations n'affichent plus les exemplaires marqués comme en vente sur une place de marché (TCGplayer, Mana Pool et autres), pour qu'un client ne réserve pas une carte qui pourrait se vendre en ligne. Retirer l'étiquette affiche à nouveau l'exemplaire. Les catalogues sans réservations ne changent pas. Vérifié pour l'organisation du catalogue."
+        "description": "Masque les exemplaires en vente sur une place de marché dans les catalogues de boutique qui acceptent les réservations."
       },
       "cardSyncQueue": {
         "name": "File de synchronisation des cartes",
-        "description": "Les admins peuvent mettre en file jusqu'à deux synchronisations de vecteurs d'images de cartes pendant qu'une autre tourne. Chacune démarre seule à la fin de la précédente, y compris si celle-ci échoue ou est annulée. La file vit dans le processus serveur, un redémarrage la vide."
+        "description": "Les admins peuvent mettre en file deux autres synchronisations d'images de cartes. Un redémarrage du serveur vide la file."
       },
       "tradePicks": {
         "name": "Échanges en préparation",
-        "description": "Avec Business, accepter une offre d'échange demande s'il faut créer une préparation : oui place les cartes demandées dans une préparation ordinaire liée à l'échange, non les retire tout de suite de l'inventaire. Sans Business, accepter retire tout de suite les cartes de l'inventaire. La terminer enregistre les cartes comme vendues via Échange à leur valeur d'échange. Les échanges déjà en préparation gardent leur liste. Sur le web et dans l'application mobile."
+        "description": "Avec Business, un échange accepté peut devenir une préparation. Sinon, accepter retire tout de suite les cartes de l'inventaire."
       },
       "catalogTradeOffers": {
         "name": "Offres d'échange dans les catalogues",
-        "description": "Ajoute aux catalogues de boutique l'interrupteur Accepter les offres d'échange, pour que les clients puissent envoyer une offre d'échange depuis la page du catalogue en plus de réserver des cartes. Les offres arrivent dans Échanges comme celles des liens d'échange. Vérifié pour l'organisation du catalogue. Sur le web et dans l'application mobile."
+        "description": "Permet aux clients d'envoyer des offres d'échange depuis les catalogues de boutique qui les acceptent."
       },
       "tradeCounterOffers": {
         "name": "Contre-offres d’échange",
-        "description": "Les propriétaires peuvent faire une contre-offre sur ordinateur à une offre d’échange d’un expéditeur connecté. L’expéditeur l’accepte ou la refuse sur le web ou dans l’app, et l’accepter conclut l’échange."
+        "description": "Les propriétaires peuvent faire une contre-offre aux expéditeurs connectés. L’accepter conclut l’échange."
       },
       "tradeDeclineAlerts": {
         "name": "Alertes d’échanges refusés",
-        "description": "Les expéditeurs connectés voient une notification dans la cloche quand une boutique refuse leur offre d’échange. Ouvrir l’offre ou masquer la notification la supprime."
+        "description": "Prévient les expéditeurs connectés dans la cloche quand une boutique refuse leur offre d’échange."
       },
       "tradeLinksList": {
         "name": "Liste des liens d'échange",
-        "description": "Un bouton Liens d'échange sur la page Échanges liste tous les liens d'échange actifs de l'organisation, avec copie, code QR et révocation."
+        "description": "Liste tous les liens d'échange actifs sur la page Échanges, à copier, afficher en code QR ou révoquer."
       },
       "sorterLedControls": {
         "name": "Commandes de l'éclairage du trieur",
-        "description": "Un interrupteur dans Paramètres > Scan pour scanner sans la bande LED du trieur, et un bouton sur le scanner pour allumer ou éteindre l'éclairage. Quand le lancement allume l'éclairage, la première carte est alimentée une demi-seconde plus tard."
+        "description": "Scanner sans la bande LED du trieur, ou allumer et éteindre l'éclairage depuis le scanner."
       },
       "fullResolutionScanPhotos": {
         "name": "Photos de scan en pleine résolution",
-        "description": "Un interrupteur dans Paramètres > Scan pour les forfaits avec Photos de scan en pleine résolution (réglé par forfait dans Admin > Offres), qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu du carré de 448 px."
+        "description": "Enregistre les photos de scan à la pleine résolution de la caméra, avec les forfaits qui l'incluent."
       },
       "scanImageWatermarkSetting": {
         "name": "Réglage du filigrane des photos de scan",
-        "description": "Un interrupteur dans Paramètres > Général (propriétaires et admins) qui retire la bande Mault des photos de scan téléchargées, dans l'app et sur les liens publics, pour télécharger la photo telle qu'elle a été enregistrée."
+        "description": "Les propriétaires et admins peuvent retirer la bande Mault des photos de scan téléchargées, liens publics compris."
       },
       "scanSecondAttempt": {
         "name": "Pause sur les scans incertains",
-        "description": "Interrupteurs dans Paramètres > Scan qui arrêtent une trieuse automatique avant de trier une carte non identifiée ou une correspondance incertaine, pour pouvoir redresser la carte et la scanner à nouveau, ou la trier quand même. Stations navigateur, hôtes Pi et application mobile."
+        "description": "Met en pause les trieuses automatiques sur les cartes non identifiées ou incertaines, pour rescanner ou trier quand même."
+      },
+      "settingsSearch": {
+        "name": "Recherche dans les paramètres",
+        "description": "Ajoute une barre de recherche pour trouver un réglage dans les paramètres, l'administration et la configuration de la trieuse."
       },
       "settingsRegroup": {
         "name": "Paramètres regroupés",
-        "description": "Paramètres répartis sur des pages plus claires (Préférences, Organisation, Membres, Page publique, Scan, Trieuse), avec des titres de groupe dans le menu et une liste de raccourcis sur les pages longues. Les anciennes adresses des paramètres redirigent vers les nouvelles pages."
+        "description": "Répartit les paramètres sur des pages plus claires, avec des titres de groupe. Les anciennes adresses redirigent."
       },
       "customCsvExports": {
         "name": "Exports CSV personnalisés",
-        "description": "Page de paramètres (web sur ordinateur) pour des modèles d'export avec leurs propres colonnes, ordre et en-têtes, listés dans chaque menu d'export CSV de leur jeu (web, web mobile et application mobile). Fonctionnalité de forfait customCsvExports."
+        "description": "Modèles d'export avec leurs propres colonnes, ordre et en-têtes. Fonctionnalité de forfait customCsvExports."
+      },
+      "scanPhotoZips": {
+        "name": "ZIP de photos de scan",
+        "description": "Exporte les photos de scan des cartes sélectionnées en ZIP. Nécessite queuedOperations, backgroundBulkActions et la fonction de forfait scanPhotoZips."
+      },
+      "exportRules": {
+        "name": "Export selon des règles",
+        "description": "Exporte seulement les cartes sélectionnées qui correspondent à des règles."
       },
       "soundAndLightRules": {
         "name": "Règles de son et de lumière",
-        "description": "Les règles de son et de lumière deviennent une seule liste dans Paramètres > Sons et lumières : chaque règle joue un son, allume le trieur, ou les deux, pour une carte scannée ou un événement du scanner (web, web mobile, app mobile et hôtes Pi). Nécessite aussi les règles LED."
+        "description": "Réunit les règles de son et de lumière en une liste, une règle pouvant faire les deux. Nécessite les règles LED."
       },
       "listSellPrices": {
         "name": "Prix de vente dans les listes de cartes",
-        "description": "Ajoute une colonne Prix de vente à la vue en liste des collections et à la liste des cartes des emplacements de rangement, pour les organisations Achat et vente (web sur ordinateur). Fonctionnalité de plan businessTools."
+        "description": "Ajoute les prix de vente aux listes de cartes des collections et emplacements sur ordinateur. Fonctionnalité de plan businessTools."
       },
       "exportSellPrices": {
         "name": "Prix de vente dans les exports marketplace",
-        "description": "Les exports CSV TCGplayer, TCG Quick Ship, Sort Swift et TCG Powertools indiquent chaque carte à son prix de vente, pour les organisations Achat et vente dont la source de prix utilise la même devise que le format (USD pour TCGplayer, Quick Ship et Sort Swift, EUR pour Powertools). Généré sur le serveur, donc valable sur le web, le web mobile et l’app mobile. Fonctionnalité de plan businessTools."
+        "description": "Les exports CSV pour marketplaces utilisent vos prix de vente si la devise correspond. Fonctionnalité de plan businessTools."
       },
       "binCopyRules": {
         "name": "Limites d’exemplaires par bac en règles",
-        "description": "Les règles gagnent des conditions Exemplaires dans le bac avec la même impression, le même nom ou la même valeur d’un champ de carte, comptées en incluant la carte scannée. Une carte qui n’en remplit pas une va dans le bac suivant qui correspond ou dans le bac fourre-tout. Ouvrir un bac transforme son ancienne limite d’exemplaires N en « est inférieur à N+1 », enregistrée avec le bac ; les bacs avec un bac de débordement gardent l’ancienne limite. Web, web mobile, l’app mobile et l’hôte Pi. Les anciennes versions de l’app ne trient jamais de cartes vers un bac enregistré avec ces conditions."
+        "description": "Les règles peuvent limiter les exemplaires par impression, nom ou champ. Les anciennes versions de l’app ne remplissent jamais ces bacs."
       },
       "mobileGiveUpSession": {
         "name": "Abandonner la session sur téléphone",
-        "description": "Ajoute Abandonner la session au menu de la collection sur le web mobile et dans l'application, pour libérer une collection dans laquelle vous scannez sans attendre l'expiration du verrou."
+        "description": "Libérez depuis un téléphone une collection dans laquelle vous scannez, sans attendre l'expiration du verrou."
       },
       "sorterOnlyScanLocks": {
         "name": "Seuls les trieurs verrouillent les collections",
-        "description": "Les scans à la main, depuis un téléphone et les piles classées ne verrouillent plus la collection et ne comptent plus comme un trieur connecté. Seuls les scans d'un trieur connecté verrouillent la collection. Le verrou du trieur d'un autre membre bloque toujours les enregistrements des autres."
+        "description": "Seuls les scans d'un trieur connecté verrouillent une collection. Les scans à la main ou au téléphone ne le font plus."
       },
       "pushNotifications": {
         "name": "Notifications push",
-        "description": "L'application mobile peut s'inscrire aux notifications push. Chaque personne choisit lesquelles elle reçoit dans l'application sous Paramètres > Notifications : nouvelles offres d'échange, contre-offres et offres envoyées refusées, demandes de réservation, nouvelles ventes sur les places de marché et alertes du trieur. Application mobile uniquement."
+        "description": "Notifications push de l'application mobile pour échanges, réservations, ventes et alertes du trieur. Chacun choisit les siennes."
       },
       "mobileShopTools": {
         "name": "Outils de boutique sur téléphone",
-        "description": "Apporte les contrôles par échantillon, les contre-offres, les étiquettes de prix et les bordereaux d'expédition à l'application mobile et au web mobile. Les contre-offres demandent aussi Contre-offres, et les étiquettes en rouleau thermique demandent Étiquettes en rouleau thermique."
+        "description": "Contrôles par échantillon, contre-offres, étiquettes de prix et bordereaux. Contre-offres et Étiquettes en rouleau thermique demandent aussi leur flag."
       },
       "ledRulesTransfer": {
         "name": "Exporter et importer les règles lumineuses",
-        "description": "Copier, exporter et importer les règles lumineuses sous forme de fichier dans les réglages Sons et lumières (web et application mobile), pour les déplacer vers une autre organisation ou en garder une sauvegarde."
+        "description": "Copier les règles lumineuses vers une autre organisation, ou les sauvegarder, sous forme de fichier."
       },
       "sorterConnectFlow": {
         "name": "Connexion des trieuses simplifiée",
-        "description": "Web sur ordinateur : une première étape de configuration pour nommer une nouvelle trieuse et la reconnecter automatiquement, une option Reconnecter automatiquement dans le menu des trieuses, un bouton Connecter en un clic pour la dernière trieuse et des onglets de trieuses dans la barre du haut (G puis 1 à 3) quand plusieurs sont connectées."
+        "description": "Nommer les nouvelles trieuses, les reconnecter automatiquement et passer de l'une à l'autre dans la barre du haut. Web sur ordinateur."
       },
       "feederSetupPrompt": {
         "name": "Invite de configuration du chargeur",
-        "description": "App de bureau : ouvre la configuration des cartes du chargeur (face de la feuille, bord d'entrée et orientation de la carte) la première fois qu'un scanner de documents est utilisé en mode chargeur, comme l'étape de position de la carte sur la vitre."
+        "description": "Ouvre la configuration des cartes la première fois qu'un scanner de documents est utilisé en mode chargeur."
       },
       "phoneVideoFrameCapture": {
         "name": "Capture d’image vidéo sur téléphone",
-        "description": "Dans l’onglet Scan de l’application mobile : les cartes sont identifiées à partir de l’image vidéo de la caméra au lieu d’une photo. En scan à la main, c’est exactement l’image qui a passé le contrôle d’immobilité qui est utilisée, sans délai de photo ni seconde détection de carte."
+        "description": "Identifie les cartes à partir de la vidéo du téléphone au lieu d’une photo, sans délai de photo."
       },
       "handScanRepeatTap": {
         "name": "Toucher pour ajouter les cartes répétées",
-        "description": "En scan à la main : quand une carte est la même impression que la dernière carte enregistrée, elle n’est pas enregistrée automatiquement. Sur téléphone, un message l’indique et toucher la caméra (ou Ajouter un exemplaire) ajoute un autre exemplaire ; sur ordinateur, c’est le bouton Ajouter à nouveau. Une carte laissée en vue n’est jamais ajoutée encore et encore."
+        "description": "En scan à la main, une carte identique à la dernière n’est ajoutée qu’après un toucher ou un clic."
       },
       "handScanCardTracking": {
         "name": "Scanner les cartes dès qu’elles sont posées",
-        "description": "En scan à la main (web sur ordinateur, web mobile et application) : les cartes peuvent être posées l’une après l’autre et chacune est scannée une fois. Une carte laissée en vue, déplacée ou cachée par une main n’est pas scannée à nouveau, et un autre exemplaire de la même impression est ajouté sans toucher l’écran, ce qui remplace Toucher pour ajouter les cartes répétées. Sur le web, les cartes posées pendant l’identification d’une carte précédente attendent dans une courte file ; l’application fait de même si la capture d’image vidéo sur téléphone est aussi activée."
+        "description": "Posez les cartes l’une après l’autre en scan à la main, même identiques. Remplace Toucher pour ajouter les cartes répétées."
       },
       "scanCardMarking": {
         "name": "Marquer les cartes pendant le scan",
-        "description": "Sur le scanner de bureau sans trieuse : une barre affiche la carte qui vient d’être scannée, avec des boutons et des raccourcis pour son état (1 à 5) et sa finition (F). Seule cette carte change, et l’offre d’une entrée de stock en cours est mise à jour."
+        "description": "Définir l’état et la finition de la carte qui vient d’être scannée, sur ordinateur sans trieuse."
       },
       "scanPileSwipeActions": {
         "name": "Actions par balayage dans la pile",
-        "description": "Sur téléphone (app et web mobile) : balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions, sans ouvrir chaque carte. Toucher une carte ouvre toujours ses actions."
+        "description": "Sur téléphone, balayez une carte de la pile vers la gauche pour la retirer ou ouvrir ses actions."
       },
       "batchScanRedetect": {
         "name": "Détecter à nouveau une carte du scan photo",
-        "description": "Dans la vérification du scan photo de l'app mobile : la fiche de correction d'une carte propose Détecter à nouveau cette carte, qui recherche à nouveau les coins de la carte dans la photo et la reconnaît de nouveau. Utile quand le contour ou la correspondance est faux."
+        "description": "Détecte et reconnaît à nouveau une carte d'un scan photo quand le contour ou la correspondance est faux."
       },
       "scanPileFinish": {
         "name": "Finition dans la pile",
-        "description": "Sur téléphone (app et web mobile) : les actions d'une carte de la pile incluent sa finition, pour la passer en non foil ou en toute finition de son impression avant de classer la pile. La finition s'affiche sous le nom de la carte."
+        "description": "Définir la finition d'une carte de la pile sur téléphone avant de classer la pile."
       },
       "scanModelDownloadStatus": {
         "name": "Progression du téléchargement des modèles pendant le scan",
-        "description": "Sur le scanner web (ordinateur et web mobile) : dès que la caméra est allumée, les modèles de reconnaissance des cartes, et les modèles de lecture du texte quand le texte est lu dans le navigateur, commencent à se télécharger, et l'état du scan indique l'avancement de chaque téléchargement. Les modèles déjà enregistrés dans le navigateur, ou exécutés par l'application de bureau, n'affichent rien."
+        "description": "Affiche l'avancement du téléchargement des modèles de reconnaissance sur le scanner web."
       },
       "handScanDing": {
         "name": "Bip après chaque scan à la main",
-        "description": "En scan à la main (web sur ordinateur, web mobile et application) : un bip court retentit dès qu'une carte est identifiée, pour poser la carte suivante sans regarder l'écran. Les cartes non identifiées gardent leur propre son, plus grave."
+        "description": "Émet un bip quand une carte scannée à la main est identifiée, sans avoir à regarder l'écran."
       },
       "autoRepriceAlerts": {
         "name": "Alertes de recalcul automatique",
-        "description": "Quand le recalcul automatique nocturne modifie des prix de vente, les personnes qui peuvent voir l'historique des changements de prix reçoivent une alerte dans la cloche (web sur ordinateur, web mobile et application) et, si elles l'ont activée, une notification push dans l'application. L'ouvrir affiche Achat & vente > Prix > Changements de prix, désormais aussi sur téléphone. Historique des changements de prix doit aussi être activé."
+        "description": "Prévient quand le recalcul nocturne modifie des prix de vente. Nécessite Historique des changements de prix."
       },
       "privateInventory": {
         "name": "Collections et emplacements privés",
-        "description": "Les organisations avec Achat & vente peuvent marquer une collection ou un emplacement comme privé (interrupteur dans les fenêtres de création et de modification sur le web ordinateur, le web mobile et l'application). Les cartes privées sont exclues du prélèvement, du recalcul des prix, des mises en vente et mises à jour de prix sur les marketplaces, des échanges, des catalogues et de l'aperçu Achat & vente. Les collections et emplacements privés affichent un cadenas à côté de leur nom."
+        "description": "Les organisations avec Achat & vente peuvent exclure des collections et emplacements des ventes, échanges, catalogues et recalculs de prix."
       },
       "binEmptyIntoCollection": {
         "name": "Déplacer les cartes d'un bac vers une collection au vidage",
-        "description": "Chaque bac de tri peut indiquer une collection vers laquelle ses cartes sont déplacées quand il est vidé (réglages du bac sur le web ordinateur, le web mobile et l'app). Les cartes restent dans la collection scannée tant qu'elles sont dans le bac, pour que le nombre d'exemplaires et le remplissage des bacs restent justes. Pratique pour envoyer les exemplaires en trop vers une collection de vente."
+        "description": "Chaque bac peut indiquer une collection où vont ses cartes quand il est vidé."
       },
       "overlappingRoutes": {
         "name": "Vitesse démentielle",
-        "description": "Un réglage par trieuse (Calibrer > Connexion, web ordinateur, web mobile et app) qui garde plusieurs cartes en mouvement à la fois : la carte suivante est alimentée dès que la dernière est tombée sous le module 1, et son trajet commence pendant que la dernière est encore poussée dehors. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0. Désactivé pour chaque trieuse jusqu'à son activation."
+        "description": "Les trieuses peuvent déplacer plusieurs cartes à la fois. Nécessite le firmware 2.17.0 ou le contrôleur Pi pi-0.5.0."
       },
       "priceWarnings": {
         "name": "Alertes de prix",
-        "description": "Achat & vente > Prix > Vente reçoit des limites de variation de prix, en pourcentage et en montant. Après la mise à jour nocturne des prix, les cartes au-delà d'une limite affichent une alerte sur la page Prix et dans les notifications, envoient une notification push et peuvent être vérifiées dans une liste filtrée. Web ordinateur, web mobile et app. Les notifications push nécessitent aussi leur propre flag."
+        "description": "Alerte quand les changements de prix nocturnes dépassent vos limites. Les notifications push nécessitent aussi leur propre flag."
       },
       "pricingPipeline": {
         "name": "Espace de tarification",
-        "description": "Acheter et vendre > Prix devient un seul espace de travail sur ordinateur pour les propriétaires et admins : une liste latérale avec les prix à vérifier, les règles de vente, les prix d'achat et les limites, des règles modifiables sur place et un test de carte qui calcule le prix de n'importe quelle carte avec les réglages non enregistrés. Le web mobile et l'application gardent leurs onglets."
+        "description": "Réunit vérification des prix, règles et test de carte dans un espace sur ordinateur, pour les propriétaires et admins."
       },
       "priceChangeApprovals": {
         "name": "Approbation des changements de prix",
-        "description": "Dans l'espace de tarification, le recalcul nocturne peut retenir les changements au-delà de la limite d'alerte jusqu'à ce que quelqu'un les approuve ou garde le prix actuel. Ajoute les listes À approuver, À une limite et Sans prix. Nécessite les options espace de tarification et alertes de prix."
+        "description": "Retient les gros changements de prix nocturnes pour approbation. Nécessite les options espace de tarification et alertes de prix."
       },
       "marketplacePricing": {
         "name": "Prix par place de marché",
-        "description": "Dans l'espace de tarification, augmenter ou baisser les prix affichés par place de marché d'un pourcentage et envoyer automatiquement les nouveaux prix à Mana Pool après un recalcul. Nécessite les options espace de tarification et mises à jour des prix."
+        "description": "Ajuste les prix affichés par place de marché. Nécessite les options espace de tarification et mises à jour des prix."
       },
       "exportListingChoice": {
         "name": "Marquer les cartes en vente à l'export",
-        "description": "À chaque export CSV de cartes, quel que soit le format, demander s'il est destiné à une place de marché et marquer les cartes comme en vente sur celle choisie (web, web mobile et application mobile). Ajoute Cardmarket comme place de marché. Nécessite l'option des annonces sur les places de marché. Tant qu'elle est désactivée, le format TCGplayer marque les cartes sans demander."
+        "description": "Demande à chaque export CSV sur quelle place de marché marquer les cartes en vente. Nécessite l'option des annonces."
       },
       "queuedOperations": {
         "name": "File d'attente et avis pour les grandes opérations",
-        "description": "Les grands recalculs de prix (et leur annulation), les importations de cartes et la sortie de cartes du rangement rejoignent la même file d'attente que les actions groupées en arrière-plan. Chacun voit les tâches en arrière-plan dans ses notifications, et la personne qui les a lancées reçoit un avis et une notification push quand elles se terminent ou s'interrompent. Nécessite les actions groupées en arrière-plan."
+        "description": "Exécute en arrière-plan les grands recalculs, importations et sorties de rangement, avec des avis. Nécessite les actions groupées en arrière-plan."
       },
       "bulkMoveRules": {
         "name": "Déplacer des cartes selon des règles",
-        "description": "Lors du déplacement de plusieurs cartes sélectionnées, on peut activer Utiliser des règles et créer des règles avec le même éditeur que les règles de tri, chacune avec son emplacement ou sa collection. Le nombre de cartes par destination s'affiche avant tout déplacement."
+        "description": "Répartir les cartes sélectionnées entre emplacements ou collections avec des règles, après un aperçu."
+      },
+      "apiCollectionCreation": {
+        "name": "Créer des collections via l'API",
+        "description": "Les clés API avec accès en écriture peuvent créer des collections vides."
       },
       "mobileCatchUp": {
         "name": "Outils d'inventaire et de préparation sur téléphone",
-        "description": "Application mobile : vider des collections vers le rangement, vérifier les cartes d'une entrée de stock, retirer les cartes sous le minimum, afficher les préparations prêtes à terminer et reprendre une préparation groupée."
+        "description": "Dans l'application mobile, vider des collections vers le rangement, vérifier les entrées et reprendre une préparation groupée."
       },
       "mobilePricing": {
         "name": "Outils de prix sur téléphone",
-        "description": "Application mobile et site mobile : créer, modifier, ordonner et tester les règles de prix, vérifier les changements de prix retenus, définir le prix ou le coût de plusieurs cartes, ajuster les prix par place de marché et voir les prix de vente dans les listes. Tester et vérifier demandent aussi l'espace de prix et l'approbation des prix."
+        "description": "Modifier les prix et règles de prix sur mobile. Tester et vérifier demandent l'espace de prix et l'approbation des prix."
       },
       "mobileSellingTools": {
         "name": "Outils de vente sur téléphone",
-        "description": "Application et web mobile : attribuer, imprimer, réallouer, annuler ou supprimer plusieurs prélèvements à la fois, modifier un prélèvement, partager sa fiche de prélèvement, consulter le rapport d'équipe et le journal d'activité, rechercher dans les échanges et prélever toutes les réservations ensemble. L'application reçoit aussi l'import de prélèvements par fichier, le tri par commande, les reçus d'achat, l'export des ventes avec dates personnalisées et le graphique de valeur du stock."
+        "description": "Gérer plusieurs prélèvements à la fois, rechercher des échanges et voir les rapports d'équipe sur mobile."
       },
       "mobileScanTools": {
         "name": "Outils de scan et de cartes sur téléphone",
-        "description": "Application mobile et web mobile : statistiques de session en direct avec un résumé, niveaux des bacs pendant le scan et ajout rapide. L'application mobile reçoit aussi un avertissement quand beaucoup de cartes ne sont pas reconnues, le choix de photos pour le scan par lot, une étape après l'export, la correction des lignes d'import, les boutons précédent et suivant sur les détails d'une carte, plus d'actions à l'appui long et l'impression d'étiquettes de rangement. Marquer le dernier scan demande aussi cette fonctionnalité."
+        "description": "Ajoute statistiques de session, niveaux des bacs et ajout rapide sur mobile. Marquer le dernier scan demande aussi cette fonctionnalité."
       },
       "mobileSorterTools": {
         "name": "Outils de trieuse sur téléphone",
-        "description": "Application mobile et web mobile : tester les règles de tri avec une carte, ordonner les bacs vérifiés en premier, trier à nouveau avec une autre passe, et rechercher, compter et mettre en pause toutes les machines à la fois avec des alertes sur l'état des trieuses. L'application mobile reçoit aussi des cartes d'exemple pour un bac, la progression par carte des listes de prélèvement, l'historique de calibration, la copie et l'import de la calibration, la modification de la calibration sans trieuse connectée, les avis de firmware et de disposition des canaux, la calibration de la caméra des Raspberry Pi et l'impression des cartes de contrôle. La calibration de la caméra des Raspberry Pi demande aussi sa propre option. Trier à nouveau demande aussi la fonctionnalité des passes."
+        "description": "Tester les règles, gérer toutes les machines et calibrer sur mobile. La calibration caméra des Pi et les passes demandent leur propre option."
       },
       "mobileCameraTools": {
         "name": "Outils caméra sur téléphone",
-        "description": "Application mobile et site mobile : régler le zoom et la mise au point de la caméra de scan, et comparer une image à une impression connue."
+        "description": "Régler le zoom et la mise au point de la caméra sur mobile, et comparer une image à une impression connue."
       },
       "phoneSorterScanSpeedups": {
         "name": "Scans au trieur plus rapides sur téléphone",
-        "description": "Application mobile avec un trieur : capturer dès que la carte est immobile, et trier une carte avant la lecture de son texte quand toutes les correspondances proches vont dans le même bac."
+        "description": "Capture et trie les cartes plus tôt quand l'application mobile pilote un trieur."
       },
       "mobileAccountTools": {
         "name": "Outils de compte et d'export sur téléphone",
-        "description": "Application et web mobile : créer des modèles d'export CSV et une nouvelle organisation depuis le sélecteur d'organisation. L'application permet aussi de vérifier l'adresse e-mail, de masquer les avis de la cloche et, sur les serveurs auto-hébergés, d'utiliser les liens d'invitation, le journal d'activité et les clés API personnelles. Les modèles d'export demandent aussi la fonction d'exports CSV personnalisés."
+        "description": "Créer des organisations et des modèles d'export CSV sur mobile. Les modèles demandent aussi la fonction d'exports CSV personnalisés."
       },
       "mobileStaffTools": {
         "name": "Outils de l'équipe sur téléphone",
-        "description": "Application et web mobile : signalements d'invités et réglages de l'application pour l'équipe. L'application permet aussi de parcourir les organisations avec leurs utilisateurs et éléments supprimés, de voir les sessions de scan actives, et de rechercher, importer et exporter des jeux."
+        "description": "Donne à l'équipe les signalements d'invités, réglages, organisations, sessions de scan et jeux sur mobile."
       },
       "collectionMatchLanguages": {
         "name": "Choisir les langues à reconnaître",
-        "description": "Une collection avec Reconnaître les cartes dans toutes les langues activé peut être limitée aux langues choisies, par exemple l'anglais et le japonais. Le choix se trouve dans les paramètres de la collection et dans les options de scan, et les scans ne reconnaissent jamais une impression dans une autre langue."
+        "description": "Limite aux langues choisies une collection qui reconnaît toutes les langues."
+      },
+      "businessWorkflow": {
+        "name": "Parcours d'achat et de vente",
+        "description": "Ajoute la page Mise en vente et des chiffres à l'aperçu. Permet de rouvrir prélèvements, réservations et entrées annulées."
+      },
+      "storagePlanBins": {
+        "name": "Bacs pour les emplacements",
+        "description": "Réserver des emplacements à certains bacs. Ils les remplissent d'abord et aucun autre bac ne les utilise."
+      },
+      "employeeTitles": {
+        "name": "Postes",
+        "description": "Droits d'achat et de vente plus précis, et postes créés et attribués par les propriétaires."
+      },
+      "publicCardFinding": {
+        "name": "Recherche facilitée sur les pages partagées",
+        "description": "Les filtres suivent la recherche, avec les autres exemplaires et les autres jeux."
+      },
+      "shopLogos": {
+        "name": "Logos de boutique",
+        "description": "Les boutiques importent des logos clair et sombre pour leurs pages publiques."
+      },
+      "publicEvents": {
+        "name": "Calendrier d'événements",
+        "description": "Les organisations affichent un calendrier d'événements sur leur page de profil publique."
+      },
+      "profileContact": {
+        "name": "Coordonnées du profil",
+        "description": "Les organisations affichent e-mail, téléphone et adresse sur leur page de profil."
+      },
+      "collectionShareLinksMenu": {
+        "name": "Liens de partage dans la liste des collections",
+        "description": "Chaque collection affiche ses liens de partage actifs dans un menu."
+      },
+      "tradeOfferConflicts": {
+        "name": "Conflits entre offres d'échange",
+        "description": "Signale les offres visant les mêmes cartes et refuse celles devenues impossibles."
+      },
+      "catalogReservationPolicy": {
+        "name": "Conditions de réservation",
+        "description": "Les boutiques peuvent rédiger des conditions affichées lors d'une réservation dans un catalogue."
       }
     }
   },
   "organizations": {
     "heading": "Toutes les organisations",
-    "description": "Trouvez une organisation pour voir ses utilisateurs ou restaurer un élément supprimé. La recherche porte sur les noms d'organisation ainsi que sur les noms et e-mails des membres.",
+    "description": "Trouvez une organisation pour voir ses utilisateurs ou restaurer un élément supprimé. Recherche par organisation ou membre.",
     "searchPlaceholder": "Rechercher des organisations ou des membres...",
     "loadFailed": "Impossible de charger les organisations.",
     "empty": "Aucune organisation trouvée",
@@ -1629,7 +1694,7 @@
   },
   "contentReports": {
     "heading": "Signalements d'invités",
-    "description": "Signalements envoyés par les boutiques au sujet des personnes qui leur ont envoyé des offres d'échange ou des réservations. Examinez chacun d'eux et marquez-le comme traité une fois réglé.",
+    "description": "Signalements des boutiques sur les personnes qui leur ont envoyé des offres d'échange ou des réservations.",
     "statusLabel": "Statut du signalement",
     "status": {
       "open": "Ouverts",
@@ -1682,12 +1747,12 @@
     },
     "tasks": {
       "heading": "Tâches en arrière-plan",
-      "description": "Les grandes opérations lancées par les utilisateurs. Chaque organisation en exécute une à la fois, et les tâches terminées quittent cette liste.",
+      "description": "Les grandes opérations lancées par les utilisateurs. Chaque organisation en exécute une à la fois.",
       "empty": "Aucune tâche en arrière-plan pour le moment"
     },
     "priceSync": {
       "heading": "Synchronisation nocturne des prix",
-      "description": "Le recalcul, les alertes de prix et l'historique de valeur de chaque organisation après la dernière synchronisation. En cours comprend aussi les minutes avant un nouvel essai.",
+      "description": "Le recalcul, les alertes de prix et l'historique de valeur de chaque organisation après la dernière synchronisation.",
       "empty": "Aucune synchronisation n'a encore mis d'organisation en file",
       "status": {
         "failed": "Échec",

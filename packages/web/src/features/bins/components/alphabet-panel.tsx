@@ -98,7 +98,7 @@ export function AlphabetPanel() {
         {configs.map((config) => (
           <div
             key={config.binNumber}
-            className="flex items-center justify-between gap-2 rounded-card bg-card p-3 md:p-2.5"
+            className="flex items-center justify-between gap-2 rounded-card border bg-card p-3 md:p-2.5"
           >
             <span className="text-sm font-medium">
               {t("binLabel", { number: config.binNumber })}

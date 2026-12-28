@@ -35,7 +35,7 @@ export function DeferredSearchInput({
   );
 
   return (
-    <div className={cn("relative min-w-0 flex-1", className)}>
+    <div data-slot="search-input" className={cn("relative min-w-0 flex-1", className)}>
       {isPending || isLoading ? (
         <IconLoader2
           className={cn(iconClassName, "animate-spin motion-reduce:animate-none")}
