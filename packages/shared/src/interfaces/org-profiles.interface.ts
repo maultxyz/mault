@@ -53,6 +53,7 @@ export interface OrgProfileSettings {
   profile: OrgProfile | null;
   canEdit: boolean;
   shopCatalogChoices: OrgProfileShopCatalogChoice[];
+  profileOrigin?: string;
 }
 
 export type OrgProfileSaveErrorCode = (typeof ORG_PROFILE_SAVE_ERROR_CODES)[number];

@@ -58,6 +58,7 @@ export const CARD_VIEW_MODE_STORAGE_KEY = "magic-vault:card-view-mode";
 export const STORAGE_CARD_VIEW_MODE_STORAGE_KEY =
   "magic-vault:storage-card-view-mode";
 export const CARD_REVIEW_LAYOUT_STORAGE_KEY = "magic-vault:card-review-layout";
+export const PHONE_REVIEW_LAYOUT_STORAGE_KEY = "mault:phone-review-layout";
 export const CARD_GROUP_DUPLICATES_STORAGE_KEY =
   "magic-vault:card-group-duplicates";
 export const CARD_SCAN_TIMELINE_STORAGE_KEY = "magic-vault:card-scan-timeline";

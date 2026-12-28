@@ -10,7 +10,7 @@ import { soleSeparateFoilProduct } from "../src/lib/card-search/tcgplayer-prices
 import { ADAPTERS_BY_GAME_KEY } from "../src/lib/card-search/resolve";
 import type { TcgplayerSkuRow } from "../src/lib/interfaces/tcgplayer-skus";
 import type { TcgtrackingProduct } from "../src/lib/interfaces/tcgtracking";
-import { exactSkuRow, skuTargetsFor } from "../src/lib/tcgplayer-skus";
+import { entrySkuId, exactSkuRow, skuTargetsFor } from "../src/lib/tcgplayer-skus";
 
 type Finish = Partial<Pick<GroupedEntry, "isFoil" | "foilType" | "stamp">>;
 
@@ -125,4 +125,26 @@ test("a card's foil price comes from its only separate foil product, unless the 
   assert.equal(soleSeparateFoilProduct([surge], 10, subTypes, new Set(["Normal", "Foil"])), undefined);
   assert.equal(soleSeparateFoilProduct([surge, etched], 10, subTypes, new Set(["Normal"])), undefined);
   assert.equal(soleSeparateFoilProduct([surge], 10, subTypes, undefined), undefined);
+});
+
+test("a copy resolves to the SKU of its own finish, condition and language", () => {
+  const rows = [
+    { productId: 233373, variant: "Normal", language: "EN", nearMintSkuId: 1, lightlyPlayedSkuId: 2 },
+    { productId: 233373, variant: "Foil", language: "EN", nearMintSkuId: 3 },
+    { productId: 233373, variant: "Normal", language: "DE", nearMintSkuId: 4 },
+    { productId: 233374, variant: "Foil", language: "EN", nearMintSkuId: 5 },
+  ] as TcgplayerSkuRow[];
+  const skuOf = (copy: Partial<GroupedEntry>) =>
+    entrySkuId(
+      ADAPTERS_BY_GAME_KEY.mtg.tcgplayer!,
+      { card: opt, quantity: 1, isFoil: false, condition: "NM", language: "en", ...copy } as GroupedEntry,
+      rows,
+    );
+  assert.equal(skuOf({}), 1);
+  assert.equal(skuOf({ condition: "LP" }), 2);
+  assert.equal(skuOf({ isFoil: true, foilType: "Traditional" }), 3);
+  assert.equal(skuOf({ language: "de" }), 4);
+  assert.equal(skuOf({ isFoil: true, foilType: "Etched" }), 5);
+  assert.equal(skuOf({ isFoil: true }), null);
+  assert.equal(skuOf({ condition: "HP" }), null);
 });

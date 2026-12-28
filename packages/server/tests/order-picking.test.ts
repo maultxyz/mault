@@ -254,6 +254,17 @@ test("order picking: moving a line to another order keeps its allocated copies",
   assert.deepEqual(carried.map((l) => l.allocations), [["b"], ["a"]]);
 });
 
+test("order picking: an edit from an app without SKUs keeps the copies and the SKU", async () => {
+  const { carryOverOrderAllocations } = await import("../src/lib/orders");
+  const [carried] = carryOverOrderAllocations(
+    [{ name: "Sol Ring", quantity: 1, orderRef: "1001" }],
+    [{ ...line("Sol Ring", "1001", ["a"]), tcgplayerSkuId: 5 }],
+    { keepPreviousUnitPrices: false },
+  );
+  assert.deepEqual(carried.allocations, ["a"]);
+  assert.equal(carried.tcgplayerSkuId, 5);
+});
+
 test("order picking: combining imported orders tags every line with its order", async () => {
   const { combineOrdersIntoPick } = await import("@magic-vault/shared");
   assert.deepEqual(

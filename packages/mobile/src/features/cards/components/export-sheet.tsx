@@ -20,6 +20,7 @@ export function ExportSheet({
   combineDuplicates,
   onCombineDuplicatesChange,
   cardCount,
+  asksForMarketplace,
   onExport,
   onClose,
 }: ExportSheetProps) {
@@ -46,6 +47,7 @@ export function ExportSheet({
           adapters={adapters}
           disabled={exporting}
           cardCount={cardCount}
+          asksForMarketplace={asksForMarketplace}
           onExport={onExport}
         />
       )}

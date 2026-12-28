@@ -2013,6 +2013,9 @@
     "remaining_other": "{{count}} cards left to review",
     "layoutGrid": "Grid",
     "layoutOneByOne": "One by one",
+    "layoutSwipe": "Swipe",
+    "fix": "Fix",
+    "swipeHint": "Swipe right if it looks right, left to fix it.",
     "acceptAll_one": "Accept {{count}} card",
     "acceptAll_other": "Accept these {{count}}",
     "acceptAllConfirmTitle_one": "Accept {{count}} card?",
@@ -9140,6 +9143,7 @@
       "fieldHints": {
         "name": "The card to pull. Variant text like \"- Foil\" is read too.",
         "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing.",
+        "tcgplayerSkuId": "TCGplayer SkuId. Pulls that exact printing, finish and condition.",
         "cardmarketId": "Cardmarket product ID. Pulls exactly that printing.",
         "quantity": "How many copies. Each row counts as 1 without it.",
         "orderRef": "Order number or name. Rows with the same value form one order.",
@@ -9193,6 +9197,7 @@
       "fields": {
         "name": "Card name",
         "tcgplayerId": "TCGplayer ID",
+        "tcgplayerSkuId": "TCGplayer SKU",
         "cardmarketId": "Cardmarket ID",
         "quantity": "Quantity",
         "orderRef": "Order reference",
@@ -10381,6 +10386,9 @@
   },
   "scanPile": {
     "title": "Pile",
+    "export": "Export pile",
+    "exportMissing_one": "{{count}} card isn't in the catalog anymore, so it was left out.",
+    "exportMissing_other": "{{count}} cards aren't in the catalog anymore, so they were left out.",
     "finish": "Finish",
     "finishButton": "Finish: {{finish}}",
     "nonFoil": "Non-foil",
@@ -10437,6 +10445,7 @@
     "deletePileCancel": "Cancel",
     "deletePileDelete": "Delete ({{countdown}})",
     "deletePileDeleteReady": "Delete",
+    "deleted": "Pile deleted",
     "noAlternatives": "No other matches for this card.",
     "addBatchCards_one": "Add {{count}} card to pile",
     "addBatchCards_other": "Add {{count}} cards to pile",

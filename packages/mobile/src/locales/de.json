@@ -2013,6 +2013,9 @@
     "remaining_other": "Noch {{count}} Karten zu prüfen",
     "layoutGrid": "Raster",
     "layoutOneByOne": "Einzeln",
+    "layoutSwipe": "Wischen",
+    "fix": "Korrigieren",
+    "swipeHint": "Wische nach rechts, wenn es stimmt, nach links zum Korrigieren.",
     "acceptAll_one": "{{count}} Karte bestätigen",
     "acceptAll_other": "Diese {{count}} bestätigen",
     "acceptAllConfirmTitle_one": "{{count}} Karte bestätigen?",
@@ -9148,6 +9151,7 @@
         "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
         "language": "Kartensprache, etwa Englisch oder EN.",
         "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version.",
+        "tcgplayerSkuId": "TCGplayer-SkuId. Zieht genau diese Version, Ausführung und Kartenzustand.",
         "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version.",
         "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
       },
@@ -9201,6 +9205,7 @@
         "foil": "Foil",
         "language": "Sprache",
         "tcgplayerId": "TCGplayer-ID",
+        "tcgplayerSkuId": "TCGplayer-SKU",
         "cardmarketId": "Cardmarket-ID",
         "unitPrice": "Einzelpreis"
       },
@@ -10381,6 +10386,9 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "export": "Stapel exportieren",
+    "exportMissing_one": "{{count}} Karte ist nicht mehr im Katalog und wurde ausgelassen.",
+    "exportMissing_other": "{{count}} Karten sind nicht mehr im Katalog und wurden ausgelassen.",
     "finish": "Veredelung",
     "finishButton": "Veredelung: {{finish}}",
     "nonFoil": "Nicht-Foil",
@@ -10437,6 +10445,7 @@
     "deletePileCancel": "Abbrechen",
     "deletePileDelete": "Löschen ({{countdown}})",
     "deletePileDeleteReady": "Löschen",
+    "deleted": "Stapel gelöscht",
     "noAlternatives": "Keine weiteren Treffer für diese Karte.",
     "addBatchCards_one": "{{count}} Karte zum Stapel hinzufügen",
     "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",

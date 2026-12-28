@@ -117,6 +117,10 @@
         "title": "Vérification des cartes incertaines",
         "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."
       },
+      "swipeReview": {
+        "title": "Vérification par balayage sur téléphone",
+        "description": "Balayez à droite pour accepter une carte, à gauche pour la corriger."
+      },
       "tokenBackChoices": {
         "title": "Jetons double face",
         "description": "Choisissez le dos d'un jeton Magic pour obtenir le bon produit et le bon prix."
@@ -140,6 +144,10 @@
       "exportRules": {
         "title": "Export selon des règles",
         "description": "N'exportez que les cartes qui correspondent à vos règles de couleur, de rareté, de prix et plus."
+      },
+      "scanPileExport": {
+        "title": "Export depuis la pile de scans",
+        "description": "Exportez les cartes scannées sur téléphone sans les enregistrer dans une collection."
       },
       "customCsvExports": {
         "title": "Exports CSV personnalisés",
@@ -203,7 +211,7 @@
       },
       "profilePage": {
         "title": "Page de profil",
-        "description": "Une page publique sur mault.xyz/@handle avec les cartes que vous voulez montrer."
+        "description": "Une page publique sur maultsorter.com/@handle avec les cartes que vous voulez montrer."
       },
       "shopSubdomain": {
         "title": "Votre propre sous-domaine",

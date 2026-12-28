@@ -29,6 +29,7 @@ const CSV_IMPORT_FIELD_KEYS = [
   "unitPrice",
   "language",
   "tcgplayerId",
+  "tcgplayerSkuId",
   "cardmarketId",
 ] as const satisfies readonly CsvImportField[];
 

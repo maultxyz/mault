@@ -11,6 +11,7 @@ import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   addScanPileCard,
+  clearScanPile,
   deleteUnusedScanPileImages,
   readScanPile,
   removeScanPileCards,
@@ -19,7 +20,6 @@ import {
   scanPileOwnerKey,
   setScanPileScope,
   subscribeToScanPiles,
-  clearScanPile,
 } from "@/features/scanner/lib/scan-pile-store";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useSession } from "@/lib/auth/session";
@@ -86,7 +86,7 @@ export function useScanPile(): ScanPileState {
       if (ownerKey) restoreScanPileCards(ownerKey, cards);
     },
     [ownerKey],
-  ):
+  );
   const clear = useCallback(() => {
     if (ownerKey) {
       clearScanPile(ownerKey);

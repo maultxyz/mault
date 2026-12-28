@@ -1039,6 +1039,7 @@ export default function ScanScreen() {
             isActive={cameraMounted && appState === "active"}
             outputs={[photoOutput, ...(liveFrameOutput ? [liveFrameOutput] : []), ...scannerQr.outputs]}
             resizeMode="cover"
+            orientationSource="interface"
             zoom={cameraTuning.appliedZoom}
             enableNativeTapToFocusGesture={!cameraTuning.isFocusLocked}
             onStarted={() => {

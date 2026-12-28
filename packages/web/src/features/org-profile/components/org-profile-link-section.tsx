@@ -8,6 +8,7 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 import { copyWithToast } from "@/lib/clipboard";
+import { ORG_PROFILES_ORIGIN } from "@/lib/constants/org-domains";
 import type { OrgProfileLinkSectionProps } from "@/lib/interfaces/org-profile";
 import {
   ORG_PROFILE_HANDLE_MAX_LENGTH,
@@ -33,7 +34,7 @@ export function OrgProfileLinkSection({
   const handle = (useWatch({ control, name: "handle" }) ?? "").trim().toLowerCase();
   const isPublished = useWatch({ control, name: "isPublished" });
   const isSavedHandle = handle === savedHandle;
-  const url = buildOrgProfileUrl(window.location.origin, {
+  const url = buildOrgProfileUrl(ORG_PROFILES_ORIGIN ?? window.location.origin, {
     handle,
     shortUrl: isSavedHandle ? shortUrl : null,
   });

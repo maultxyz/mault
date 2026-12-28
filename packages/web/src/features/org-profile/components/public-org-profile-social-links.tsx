@@ -7,7 +7,7 @@ export function PublicOrgProfileSocialLinks({ links, className }: PublicOrgProfi
   const { t } = useTranslation("org-profile");
   return (
     <nav aria-label={t("public.socialsLabel")}>
-      <ul className={cn("flex flex-wrap justify-center gap-1", className)}>
+      <ul className={cn("flex flex-wrap justify-center gap-2", className)}>
         {links.map((link, index) => {
           const KindIcon = ORG_PROFILE_LINK_KIND_ICONS[link.kind];
           return (
@@ -19,7 +19,7 @@ export function PublicOrgProfileSocialLinks({ links, className }: PublicOrgProfi
                 title={t(`kinds.${link.kind}`)}
                 className={ORG_PROFILE_PUBLIC_SOCIAL_LINK_CLASS}
               >
-                <KindIcon aria-hidden className="size-6" />
+                <KindIcon aria-hidden className="size-5" />
                 <span className="sr-only">
                   {t(`kinds.${link.kind}`)} {t("public.opensInNewTab")}
                 </span>

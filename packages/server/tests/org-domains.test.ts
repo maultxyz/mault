@@ -16,6 +16,7 @@ import {
   isCustomDomainAllowed,
   isOrgSubdomainHostname,
   orgPublicLinkUrl,
+  orgProfilesOrigin,
   orgPublicSiteHostname,
   orgShopCatalogPublicPath,
   orgShopCatalogPublicUrl,
@@ -166,11 +167,23 @@ test("the catalog chosen for the domain opens at the domain root", () => {
 });
 
 test("profile visits leave subdomains but stay on custom domains", () => {
+  process.env.WEB_URL = "https://mault.xyz";
   process.env.ORG_DOMAINS_ROOT_HOSTNAME = ROOT;
   assert.equal(isOrgSubdomainHostname("demo.mault.xyz"), true);
   assert.equal(isOrgSubdomainHostname("mault.xyz"), false);
   assert.equal(isOrgSubdomainHostname("shop.example.com"), false);
   assert.deepEqual(orgProfileShortTarget("demo"), { code: "demo", targetPath: "/@demo", targetOrigin: null, expiresAt: null });
+  delete process.env.WEB_URL;
+});
+
+test("profiles live on the storefront root when it isn't the app's own host", () => {
+  process.env.WEB_URL = "https://mault.xyz";
+  process.env.ORG_DOMAINS_ROOT_HOSTNAME = "maultsorter.com";
+  assert.equal(orgProfilesOrigin(), "https://maultsorter.com");
+  assert.equal(orgProfileShortTarget("demo").targetOrigin, "https://maultsorter.com");
+  process.env.ORG_DOMAINS_ROOT_HOSTNAME = ROOT;
+  assert.equal(orgProfilesOrigin(), null);
+  delete process.env.WEB_URL;
 });
 
 test("customDomainProviderState maps Cloudflare states and keeps verification records", () => {

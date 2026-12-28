@@ -1,9 +1,8 @@
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   correctedScanPileCard,
   LANGUAGE_LABELS,
@@ -22,6 +21,7 @@ import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -33,32 +33,33 @@ import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { useToast } from "@/components/ui/toast-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
+import { ExportSheet } from "@/features/cards/components/export-sheet";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { useScanPileExport } from "@/features/scanner/api/use-scan-pile-export";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
 import { useTheme } from "@/hooks/use-theme";
-import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
+import { NO_STORAGE_LOCATION_OPTION_VALUE, SCAN_PILE_DELETE_COUNTDOWN_SECONDS } from "@/lib/constants/scan-pile";
 import { NOT_FOIL_OPTION_VALUE } from "@/lib/constants/scanner";
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 import { privateTitleIcon } from "@/lib/private-title-icon";
-import { useEffect } from "react";
 
 export default function ScanPileScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
-  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { showToast } = useToast();
   const pricing = usePricing();
   const pile = useScanPile();
   const queryClient = useQueryClient();
   const filing = useScanPileFiling(pile);
+  const pileExport = useScanPileExport(pile.cards);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const { activeOrgId } = useSession();
   const { data: billing } = useQuery(billingQueryOptions(activeOrgId));
@@ -71,14 +72,11 @@ export default function ScanPileScreen() {
   const choosingGroup = filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
-  const [deleteCountdown, setDeleteCountdown] = useState(5);
-    
-  useEffect(() => {
-  if (!deleteDialogVisible) {
-      setDeleteCountdown(5);
-      return;
-    }
+  const [deleteCountdown, setDeleteCountdown] = useState(SCAN_PILE_DELETE_COUNTDOWN_SECONDS);
 
+  useEffect(() => {
+    if (!deleteDialogVisible) return;
+    setDeleteCountdown(SCAN_PILE_DELETE_COUNTDOWN_SECONDS);
     const interval = setInterval(() => {
       setDeleteCountdown((prev) => {
         if (prev <= 1) {
@@ -130,14 +128,7 @@ export default function ScanPileScreen() {
   const handleDeletePile = () => {
     pile.clear();
     setDeleteDialogVisible(false);
-    setDeleteCountdown(5);
     showToast({ message: t("scanPile.deleted"), tone: "success" });
-  };
-
-  const handleDeleteConfirm = () => {
-    if (deleteCountdown === 0) {
-      handleDeletePile();
-    }
   };
 
   const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
@@ -226,7 +217,7 @@ export default function ScanPileScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {focused ? <StatusBar style="auto" /> : null}
       <PageHeader
         title={t("scanPile.title")}
@@ -237,13 +228,25 @@ export default function ScanPileScreen() {
         }
         onBack={() => router.back()}
         actions={
-          pile.cards.length > 0 ? (
-            <Button
-              icon="trash"
-              tone="destructive"
-              onPress={() => setDeleteDialogVisible(true)}
-              accessibilityLabel={t("scanPile.deletePile")}
-            />
+          pile.cards.length > 0 || pileExport.isOffered ? (
+            <>
+              {pileExport.isOffered ? (
+                <IconButton
+                  icon="upload"
+                  accessibilityLabel={t("scanPile.export")}
+                  disabled={filing.progress != null}
+                  onPress={pileExport.open}
+                />
+              ) : null}
+              {pile.cards.length > 0 ? (
+                <IconButton
+                  icon="trash"
+                  accessibilityLabel={t("scanPile.deletePile")}
+                  disabled={filing.progress != null}
+                  onPress={() => setDeleteDialogVisible(true)}
+                />
+              ) : null}
+            </>
           ) : undefined
         }
       />
@@ -309,6 +312,7 @@ export default function ScanPileScreen() {
           />
         </BottomActionBar>
       ) : null}
+      <ExportSheet {...pileExport.sheet} title={t("scanPile.export")} />
       <OptionSheet
         visible={!!choosingGroup}
         title={t("scanPile.chooseCollection")}
@@ -455,28 +459,27 @@ export default function ScanPileScreen() {
           />
         ) : null}
       </Sheet>
-            {deleteDialogVisible && (
-        <Alert
-          title={t("scanPile.deletePileConfirmTitle")}
-          message={t("scanPile.deletePileConfirmDescription", { count: pile.cards.length })}
-          buttons={[
-            {
-              text: t("scanPile.deletePileCancel"),
-              onPress: () => {
-                setDeleteDialogVisible(false);
-                setDeleteCountdown(5);
-              },
-              style: "cancel",
-            },
-            {
-              text: deleteCountdown === 0 ? t("scanPile.deletePileDeleteReady") : t("scanPile.deletePileDelete", { countdown: deleteCountdown }),
-              onPress: handleDeleteConfirm,
-              style: "destructive",
-              disabled: deleteCountdown > 0,
-            },
-          ]}
-        />
-      )}
+      <Sheet
+        visible={deleteDialogVisible}
+        onClose={() => setDeleteDialogVisible(false)}
+        title={t("scanPile.deletePileConfirmTitle")}
+        description={t("scanPile.deletePileConfirmDescription", { count: pile.cards.length })}
+      >
+        <View style={{ gap: SPACING.sm }}>
+          <Button
+            variant="destructive"
+            icon="trash"
+            label={
+              deleteCountdown === 0
+                ? t("scanPile.deletePileDeleteReady")
+                : t("scanPile.deletePileDelete", { countdown: deleteCountdown })
+            }
+            disabled={deleteCountdown > 0}
+            onPress={handleDeletePile}
+          />
+          <Button variant="secondary" label={t("scanPile.deletePileCancel")} onPress={() => setDeleteDialogVisible(false)} />
+        </View>
+      </Sheet>
     </View>
   );
 }

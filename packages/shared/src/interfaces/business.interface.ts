@@ -317,6 +317,7 @@ export interface OrderLineInput {
   unitPrice?: number | null;
   orderRef?: string | null;
   tcgplayerProductId?: number | null;
+  tcgplayerSkuId?: number | null;
   cardmarketProductId?: number | null;
 }
 

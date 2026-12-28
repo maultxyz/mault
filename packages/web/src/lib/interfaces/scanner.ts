@@ -1981,6 +1981,11 @@ export interface MobileScanPileTargetSheetProps {
   onOpenPile: () => void;
 }
 
+export interface ScanPileExportMenuProps {
+  cards: ScanPileCard[];
+  disabled: boolean;
+}
+
 export interface MobileScanPileBarProps {
   count: number;
   onOpen: () => void;

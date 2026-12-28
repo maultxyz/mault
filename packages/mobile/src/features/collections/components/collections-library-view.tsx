@@ -272,7 +272,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           scansToday={overviewData?.scansToday ?? null}
           reviewCount={summaryData?.review.needsReviewCount ?? 0}
           isLoading={overview.isPending || collectionsQuery.isPending}
-          onOpenReview={() => openOrgReview(summaryData?.review.cards[0])}
+          onOpenReview={() => openOrgReview(summaryData?.review.cards[0], billing?.featureFlags?.swipeReview === true)}
         />
       ) : null}
       {widgetSummary.isError ? (

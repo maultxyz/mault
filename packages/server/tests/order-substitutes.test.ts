@@ -71,3 +71,10 @@ test("ignores attributes the line leaves open", () => {
     [],
   );
 });
+
+test("TCGplayer set prefixes and number totals are not a printing difference", () => {
+  const wanted = { ...line, setCode: null, setName: "SV: Prismatic Evolutions", collectorNumber: "029/131" };
+  const owned = { setCode: "sv08.5", setName: "Prismatic Evolutions", collectorNumber: "029" };
+  assert.deepEqual(orderSubstituteDifferences(wanted, candidate(owned)), []);
+  assert.deepEqual(orderSubstituteDifferences(wanted, candidate({ ...owned, collectorNumber: "30" })), ["printing"]);
+});
