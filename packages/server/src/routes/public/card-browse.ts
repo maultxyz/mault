@@ -1,6 +1,7 @@
 import {
   SCAN_IMAGE_SIDE_QUERY_PARAM,
   parseScanImageSide,
+  toConditionScale,
   type PublicCardBrowseInfo,
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
@@ -31,6 +32,7 @@ import { loadShopPhotoRow, resolveShopPhotoUrl } from "../../lib/shop-photo";
 import type { AppEnv } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import { watermarksScanImageDownloads } from "../../lib/scan-image-watermark";
 
@@ -75,7 +77,7 @@ export function createPublicCardBrowseRoute({
             ? await resolveShopPhotoUrl(await loadShopPhotoRow(tx, scope.orgId))
             : null;
           const [settings] = await tx
-            .select({ primaryColor: orgSettings.primaryColor })
+            .select({ primaryColor: orgSettings.primaryColor, conditionScale: orgSettings.conditionScale })
             .from(orgSettings)
             .where(eq(orgSettings.orgId, scope.orgId))
             .limit(1);
@@ -91,6 +93,9 @@ export function createPublicCardBrowseRoute({
               ? { shopLogos: await resolveShopLogos(await loadStoredShopLogos(tx, scope.orgId)) }
               : {}),
             primaryColor: settings?.primaryColor ?? null,
+            ...(acceptsCardmarketConditions({ orgId: scope.orgId, isStaff: false }) && {
+              conditionScale: toConditionScale(settings?.conditionScale),
+            }),
           };
           return info;
         }),
@@ -115,7 +120,7 @@ export function createPublicCardBrowseRoute({
           const pricing = await loadOrgPricing(tx, scope.orgId);
           return narrowsFacets
             ? loadNarrowedPublicCardFacets(tx, scope, request, pricing)
-            : loadPublicCardFacets(tx, scope, gameKey, pricing);
+            : loadPublicCardFacets(tx, scope, gameKey, pricing, request.conditionScale);
         });
       const facetsKey = publicCardFacetsCacheKey(scope, c.req.query());
       if (!facetsKey) {

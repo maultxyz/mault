@@ -3,10 +3,12 @@ import {
   CARD_CONDITIONS,
   DEFAULT_CARD_CONDITION,
   DEFAULT_ORG_SETTINGS,
-  ORG_SETTINGS_MANAGER_ONLY_KEYS,
   isConditionMultiplier,
+  isConditionScale,
   isPriceSource,
+  ORG_SETTINGS_MANAGER_ONLY_KEYS,
   toConditionMultipliers,
+  toConditionScale,
   toCorrectionAutoCloseSeconds,
   toPriceSource,
   type OrgPricing,
@@ -20,6 +22,7 @@ import { orgSettings } from "../../db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ORG_SETTINGS_RESPONSE_FIELDS_FOR_OLD_APPS } from "../../lib/constants/org-settings-compatibility";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { acceptsCardmarketConditions } from "../../lib/condition-scale";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
@@ -57,6 +60,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       correctionAutoCloseSeconds?: number | null;
       priceSource?: string;
       conditionMultipliers?: Record<string, unknown>;
+      conditionScale?: unknown;
     }>();
     if (
       body.correctionAutoCloseSeconds != null &&
@@ -87,6 +91,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       );
     }
     const isStaff = await isPlatformStaff(c.get("userId"));
+    const isCardmarketConditionsEnabled = acceptsCardmarketConditions({ orgId, isStaff });
+    if (isCardmarketConditionsEnabled && "conditionScale" in body && !isConditionScale(body.conditionScale)) {
+      return c.json({ success: false, message: "Invalid condition scale." }, 400);
+    }
     const isCorrectionConfirmationEnabled = isFeatureEnabled(
       "cardCorrectionConfirmation",
       { orgId, isStaff },
@@ -209,6 +217,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             ? body.conditionMultipliers
             : existing?.conditionMultipliers,
         ),
+        conditionScale: toConditionScale(
+          isCardmarketConditionsEnabled && "conditionScale" in body ? body.conditionScale : existing?.conditionScale,
+        ),
       };
       const current = {
         leaderboardOptIn: existing?.leaderboardOptIn ?? DEFAULT_ORG_SETTINGS.leaderboardOptIn,
@@ -220,6 +231,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           existing?.discordScanUseThreads ?? DEFAULT_ORG_SETTINGS.discordScanUseThreads,
         priceSource: toPriceSource(existing?.priceSource),
         conditionMultipliers: toConditionMultipliers(existing?.conditionMultipliers),
+        conditionScale: toConditionScale(existing?.conditionScale),
       };
       const changesManagerOnlySetting = ORG_SETTINGS_MANAGER_ONLY_KEYS.some(
         (key) => JSON.stringify(merged[key]) !== JSON.stringify(current[key]),
@@ -298,6 +310,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           correctionAutoCloseSeconds: merged.correctionAutoCloseSeconds,
           priceSource: merged.priceSource,
           conditionMultipliers: merged.conditionMultipliers,
+          ...(isCardmarketConditionsEnabled && { conditionScale: merged.conditionScale }),
           discordGuildId: existing?.discordGuildId ?? null,
           canManageOrgSettings: canManageOrgSettings(c.get("orgRole")),
         },

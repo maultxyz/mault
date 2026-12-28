@@ -2,7 +2,7 @@ import type {
   PUBLIC_CARD_FINISHES,
   PUBLIC_CARD_SORTS,
 } from "../constants/public-cards.constant";
-import type { ConditionMultipliers } from "./card-condition.interface";
+import type { ConditionMultipliers, ConditionScale } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
 import type { ShopLogos } from "./shop-catalogs.interface";
 import type { SharedStorageCard } from "./storage-locations.interface";
@@ -23,6 +23,7 @@ export interface PublicCardBrowseInfo {
   showsScans: boolean;
   priceSource: PriceSource;
   conditionMultipliers: ConditionMultipliers;
+  conditionScale?: ConditionScale;
   games: PublicCardGame[];
   shopPhotoUrl: string | null;
   shopLogos?: ShopLogos;

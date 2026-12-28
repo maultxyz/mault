@@ -1,4 +1,10 @@
-import { cardPriceFor, toCardCondition, type ApiScannedCard, type PlayingCard } from "@magic-vault/shared";
+import {
+  cardPriceFor,
+  isCardmarketCondition,
+  toCardCondition,
+  type ApiScannedCard,
+  type PlayingCard,
+} from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { cardPricesJoinSql, isInPricedLanguageSql } from "../card-price-sql";
@@ -50,7 +56,7 @@ async function selectCards(
       LIMIT ${limit}
     )
     SELECT cc.id, cc.guid::text AS scan_id, cc.card_id, cc.is_foil, cc.foil_type, cc.stamp,
-      cc.condition,
+      cc.condition, cc.cardmarket_condition,
       ((cc.low_confidence_match OR cc.has_alternative_matches) AND NOT cc.is_corrected) AS needs_review,
       cc.is_reviewed,
       cc.card_name AS name, cc.card_set AS set_code,
@@ -204,6 +210,7 @@ export function toApiScannedCard(row: PublicApiCardRow): ApiScannedCard {
     foil_type: row.is_foil ? row.foil_type : null,
     stamp: row.stamp,
     condition: toCardCondition(row.condition),
+    ...(isCardmarketCondition(row.cardmarket_condition) && { cardmarket_condition: row.cardmarket_condition }),
     prices: copyPrices(row),
     purchase_uris: toApiPurchaseUris(
       row,

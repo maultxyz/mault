@@ -246,5 +246,5 @@ export interface StorageShareLinkInfo {
 
 export type SharedStorageCard = Pick<
   StorageLocationCard,
-  "scanId" | "position" | "card" | "isFoil" | "foilType" | "stamp" | "condition" | "language"
+  "scanId" | "position" | "card" | "isFoil" | "foilType" | "stamp" | "condition" | "cardmarketCondition" | "language"
 >;

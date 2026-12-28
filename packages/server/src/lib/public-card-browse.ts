@@ -18,7 +18,10 @@ import {
   type PublicCardGame,
   type PublicCardSort,
   type ScanImageSide,
+  toConditionScale,
+  type ConditionScale,
 } from "@magic-vault/shared";
+import { conditionGradeSql } from "./condition-scale";
 import { sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { cardFilterSql, loadCardStatsForSource } from "../routes/collections/cards-query";
@@ -120,6 +123,7 @@ export function parsePublicCardsRequest(
     sort: parseSort(query.sort, showsPrices),
     gameKey: query.game || null,
     filters: parseFilters(query.filters, showsPrices),
+    conditionScale: toConditionScale(query.conditionScale),
     pageSize: Math.min(
       Math.max(
         Number.parseInt(query.limit ?? "", 10) ||
@@ -188,6 +192,7 @@ function publicFilterSqlByDimension(
   filters: PublicCardFilters,
   pricing: OrgPricing,
   sellPrices: SellPriceSqlContext | null,
+  conditionScale: ConditionScale,
 ): Record<PublicCardFilterDimension, SQL> {
   const prices: SQL[] = [];
   if (filters.minPrice !== null) {
@@ -203,7 +208,7 @@ function publicFilterSqlByDimension(
     foilTypes: catalogFilterSql({ foilTypes: filters.foilTypes }),
     conditions:
       filters.conditions.length > 0
-        ? sql`cc.condition = ANY(${pgTextArray(filters.conditions)}::text[])`
+        ? sql`${conditionGradeSql("cc", conditionScale)} = ANY(${pgTextArray(filters.conditions)}::text[])`
         : sql`TRUE`,
     languages:
       filters.languages.length > 0
@@ -227,7 +232,7 @@ function publicFiltersSql(
   return sql.join(
     [
       catalogFilterSql({}, request.search),
-      ...Object.values(publicFilterSqlByDimension(request.filters, pricing, sellPrices)),
+      ...Object.values(publicFilterSqlByDimension(request.filters, pricing, sellPrices, request.conditionScale)),
     ],
     sql` AND `,
   );
@@ -306,6 +311,7 @@ export async function loadPublicCardDetail(
     foilType: stored.foilType,
     stamp: stored.stamp,
     condition: stored.condition,
+    cardmarketCondition: stored.cardmarketCondition,
     language: stored.language,
     scanImageUrl: !scope.showsScans
       ? null
@@ -355,6 +361,7 @@ export async function loadPublicCardFacets(
   scope: PublicCardBrowseScope,
   gameKey: string | null,
   pricing: OrgPricing,
+  conditionScale: ConditionScale,
 ): Promise<PublicCardFacets> {
   const where = publicCardsWhere(scope, gameKey);
   const stats = await loadCardStatsForSource(
@@ -363,7 +370,7 @@ export async function loadPublicCardFacets(
     pricing,
   );
   const result = await tx.execute(sql`
-    SELECT cc.condition, ${PUBLIC_CARD_LANGUAGE} AS language, cc.is_foil,
+    SELECT ${conditionGradeSql("cc", conditionScale)} AS condition, ${PUBLIC_CARD_LANGUAGE} AS language, cc.is_foil,
       count(*)::int AS count
     FROM collection_cards cc ${PUBLIC_CARD_JOINS}
     WHERE ${where}
@@ -403,7 +410,7 @@ export function narrowedPublicCardFacetsSql(
   sellPrices: SellPriceSqlContext | null,
 ): SQL {
   const { filters } = request;
-  const matches = publicFilterSqlByDimension(filters, pricing, sellPrices);
+  const matches = publicFilterSqlByDimension(filters, pricing, sellPrices, request.conditionScale);
   const usesPrices = filters.minPrice !== null || filters.maxPrice !== null;
   const matchingEveryOther = (dimension: PublicCardFilterDimension) =>
     sql.join(
@@ -427,7 +434,7 @@ export function narrowedPublicCardFacetsSql(
         ${CATALOG_CC_ALIAS_COLUMNS.rarity} AS rarity,
         ${CATALOG_CC_ALIAS_COLUMNS.colorIdentity} AS colors,
         COALESCE(cc.foil_type, CASE WHEN cc.is_foil THEN 'Foil' END) AS foil_type,
-        cc.condition,
+        ${conditionGradeSql("cc", request.conditionScale)} AS condition,
         ${PUBLIC_CARD_LANGUAGE} AS language,
         cc.is_foil,
         ${sql.join(
@@ -540,6 +547,7 @@ export async function loadPublicCardPage(
       foilType: stored.foilType,
       stamp: stored.stamp,
       condition: stored.condition,
+      cardmarketCondition: stored.cardmarketCondition,
       language: stored.language,
     })),
     total,
