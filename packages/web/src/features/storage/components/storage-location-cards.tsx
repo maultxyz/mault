@@ -1,5 +1,4 @@
 import { EmptyState } from "@/components/empty-state";
-import { LoadErrorCallout } from "@/components/load-error-callout";
 import { StorageCardsSkeleton } from "@/features/storage/components/storage-cards-skeleton";
 import { ListPagination } from "@/components/list-pagination";
 import { storageLocationCardPageQueryOptions } from "@/features/storage/api/storage-locations";
@@ -21,6 +20,7 @@ import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MobileCardQuickFilterChips } from "@/features/collections/components/mobile-card-quick-filter-chips";
 import { CardFilterSidebar } from "@/features/cards/components/card-filter-sidebar";
+import { CardListLoadError } from "@/features/cards/components/card-list-load-error";
 import { CardResultsHeader } from "@/features/cards/components/card-results-header";
 import { useCardFilterSidebarOpen } from "@/features/cards/api/use-card-filter-sidebar-open";
 import { useScanSelection } from "@/hooks/use-scan-selection";
@@ -34,6 +34,7 @@ import type {
   StorageLocationCardReference,
   StorageLocationSearchResult,
 } from "@magic-vault/shared";
+import { EMPTY_CARD_FILTERS } from "@magic-vault/shared";
 import { IconCards, IconFilterOff } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -187,16 +188,14 @@ export function StorageLocationCards({
     topRef.current?.scrollIntoView({ block: "start" });
   };
 
-  if (isError && !data) {
-    return (
-      <LoadErrorCallout
-        message={t("cards.loadFailed")}
-        onRetry={() => void refetch()}
-      />
-    );
-  }
+  const showsLoadError = isError && !data;
 
-  if (location.cardCount === 0 && !isPending && total === 0) {
+  if (
+    location.cardCount === 0 &&
+    !isPending &&
+    total === 0 &&
+    !showsLoadError
+  ) {
     return (
       <EmptyState
         size="compact"
@@ -291,6 +290,18 @@ export function StorageLocationCards({
       )}
       {isLoading ? (
         <StorageCardsSkeleton viewMode={viewMode} density={density} />
+      ) : showsLoadError ? (
+        <CardListLoadError
+          message={t("cards.loadFailed")}
+          hasQuery={
+            !!cardQuery.searchQuery.trim() || cardQuery.activeFilterCount > 0
+          }
+          onClearQuery={() => {
+            cardQuery.setSearchQuery("");
+            cardQuery.setFilters(EMPTY_CARD_FILTERS);
+          }}
+          onRetry={() => void refetch()}
+        />
       ) : entries.length === 0 ? (
         <EmptyState
           size="compact"

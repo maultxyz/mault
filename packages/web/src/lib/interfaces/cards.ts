@@ -757,6 +757,13 @@ export interface CardActionDialogsProps {
   onMoveToLocationOpenChange: (open: boolean) => void;
 }
 
+export interface CardListLoadErrorProps {
+  message: string;
+  hasQuery: boolean;
+  onClearQuery: () => void;
+  onRetry: () => void;
+}
+
 export interface ClearCardQueryButtonProps {
   searchQuery: string;
   activeFilterCount: number;

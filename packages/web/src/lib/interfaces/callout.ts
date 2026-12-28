@@ -19,5 +19,6 @@ export interface CalloutProps {
 export interface LoadErrorCalloutProps {
   message: string;
   onRetry: () => void;
+  secondaryAction?: ReactNode;
   className?: string;
 }
