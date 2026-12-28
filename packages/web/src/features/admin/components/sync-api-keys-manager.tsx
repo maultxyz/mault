@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { EmptyState } from "@/components/empty-state";
@@ -216,7 +217,7 @@ export function SyncApiKeysManager() {
       >
         <div className="flex flex-col gap-3 md:gap-2">
           <div className="flex items-center gap-2 rounded-lg bg-foreground/6 p-2">
-            <code className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
+            <code ref={keyboardScrollable} className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
               {newRawKey}
             </code>
             <Button
@@ -237,7 +238,7 @@ export function SyncApiKeysManager() {
             </Button>
           </div>
           <p className="text-xs text-foreground/70">{t("syncApiKeys.exampleLabel")}</p>
-          <pre className="overflow-x-auto rounded-lg bg-foreground/6 px-3 py-2 text-xs">
+          <pre ref={keyboardScrollable} className="overflow-x-auto rounded-lg bg-foreground/6 px-3 py-2 text-xs">
             {exampleCommand}
           </pre>
         </div>

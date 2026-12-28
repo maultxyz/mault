@@ -27,8 +27,11 @@ export function isAppOrigin(origin: string | undefined): boolean {
   }
 }
 
-export function getStrings(): DesktopStrings {
+export function getDesktopLocale(): DesktopLocale {
   const language = app.getLocale().split("-")[0];
-  const locale = (language in DESKTOP_STRINGS ? language : DEFAULT_LOCALE) as DesktopLocale;
-  return DESKTOP_STRINGS[locale];
+  return (language in DESKTOP_STRINGS ? language : DEFAULT_LOCALE) as DesktopLocale;
+}
+
+export function getStrings(): DesktopStrings {
+  return DESKTOP_STRINGS[getDesktopLocale()];
 }

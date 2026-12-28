@@ -95,10 +95,9 @@ export default function MePage() {
         <div className={MOBILE_PAGE_BODY_CLASS}>
           <Link
             to="/app/account/settings"
-            aria-label={t("breadcrumb.account")}
             className="flex items-center gap-3 rounded-card border bg-card p-4 md:p-2.5"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
               {getInitials(name)}
             </span>
             <div className="min-w-0 flex-1">
@@ -113,6 +112,7 @@ export default function MePage() {
                   {activeOrg.name}
                 </p>
               )}
+              <span className="sr-only">{t("breadcrumb.account")}</span>
             </div>
             <IconChevronRight
               aria-hidden

@@ -1,7 +1,7 @@
 import { BrowserWindow, ipcMain, nativeTheme } from "electron";
 import path from "path";
 import { appIconPath } from "./app-icon";
-import { getStrings } from "./app-url";
+import { getDesktopLocale, getStrings } from "./app-url";
 import { PICKER_CHANNELS, PICKER_WINDOW_SIZE, WINDOW_BACKGROUND } from "./constants/desktop";
 import type {
   ActivePicker,
@@ -17,6 +17,7 @@ function stateOf(picker: ActivePicker): PickerState {
   return {
     kind: picker.kind,
     devices: picker.devices,
+    language: getDesktopLocale(),
     strings: {
       title: picker.kind === "serial" ? strings.serialTitle : strings.bluetoothTitle,
       searching: strings.searching,

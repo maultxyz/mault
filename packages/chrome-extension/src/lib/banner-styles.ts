@@ -2,7 +2,7 @@ export const BANNER_STYLES = `
 :host { all: initial; display: block; }
 .panel, .pill {
   --bg: #ffffff; --fg: #18181b; --muted: #52525b; --border: #d4d4d8; --hover: #f4f4f5;
-  --primary: #6366f1; --primary-hover: #4f46e5; --primary-fg: #ffffff;
+  --primary: #6265f0; --primary-hover: #4f46e5; --primary-fg: #ffffff;
   --success-bg: #dcfce7; --success-fg: #166534; --error-bg: #fee2e2; --error-fg: #991b1b;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12);
   z-index: 2147483647; box-sizing: border-box; color: var(--fg);
@@ -20,6 +20,10 @@ export const BANNER_STYLES = `
   display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
 }
 .panel > * { pointer-events: auto; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap;
+}
 .bar {
   display: flex; flex-wrap: nowrap; align-items: center; gap: 6px 16px; width: 100%; box-sizing: border-box;
   padding: 6px 8px 6px 10px; border-radius: 12px; border: 1px solid var(--border);

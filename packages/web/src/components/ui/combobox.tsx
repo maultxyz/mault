@@ -15,6 +15,7 @@ import {
   MOBILE_SHEET_POPUP_CLASS,
   MOBILE_SHEET_POSITIONER_CLASS,
 } from "@/lib/constants/ui"
+import { useFieldControlAttributes } from "@/lib/field-control-context"
 import { cn } from "@/lib/utils"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { Button } from "@/components/ui/button"
@@ -77,6 +78,7 @@ function ComboboxInput({
   showClear?: boolean
 }) {
   const { t } = useTranslation("common")
+  const fieldControlAttributes = useFieldControlAttributes(props["aria-describedby"])
   const isMobile = useIsMobile()
   if (isMobile) {
     return (
@@ -84,6 +86,8 @@ function ComboboxInput({
         data-slot="combobox-trigger"
         id={props.id}
         aria-label={props["aria-label"]}
+        aria-describedby={props["aria-describedby"]}
+        {...fieldControlAttributes}
         disabled={disabled}
         className={cn(MOBILE_COMBOBOX_TRIGGER_CLASS, className)}
       >

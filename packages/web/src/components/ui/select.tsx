@@ -10,6 +10,7 @@ import {
   MOBILE_SHEET_POPUP_CLASS,
   MOBILE_SHEET_POSITIONER_CLASS,
 } from "@/lib/constants/ui"
+import { useFieldControlAttributes } from "@/lib/field-control-context"
 import { cn } from "@/lib/utils"
 import { usePortalContainer } from "@/components/ui/portal-container"
 import { IconSelector, IconCheck, IconChevronUp, IconChevronDown } from "@tabler/icons-react"
@@ -44,6 +45,7 @@ function SelectTrigger({
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default"
 }) {
+  const fieldControlAttributes = useFieldControlAttributes(props["aria-describedby"])
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -53,6 +55,7 @@ function SelectTrigger({
         className
       )}
       {...props}
+      {...fieldControlAttributes}
     >
       {children}
       <SelectPrimitive.Icon

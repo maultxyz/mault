@@ -1,8 +1,10 @@
 import * as React from "react"
 
+import { useFieldControlAttributes } from "@/lib/field-control-context"
 import { cn } from "@/lib/utils"
 
 function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
+  const fieldControlAttributes = useFieldControlAttributes(props["aria-describedby"])
   return (
     <select
       data-slot="native-select"
@@ -11,6 +13,7 @@ function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
         className
       )}
       {...props}
+      {...fieldControlAttributes}
     />
   )
 }

@@ -1,5 +1,6 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { useLabelledByHiddenInput } from "@/hooks/use-labelled-by-hidden-input"
+import { useFieldControlAttributes } from "@/lib/field-control-context"
 import { cn } from "@/lib/utils"
 import { IconCheck, IconMinus } from "@tabler/icons-react"
 
@@ -8,6 +9,7 @@ function Checkbox({ className, ref, ...props }: CheckboxPrimitive.Root.Props) {
     ref,
     Boolean(props["aria-label"] || props["aria-labelledby"])
   )
+  const fieldControlAttributes = useFieldControlAttributes(props["aria-describedby"])
   return (
     <CheckboxPrimitive.Root
       ref={controlRef}
@@ -17,6 +19,7 @@ function Checkbox({ className, ref, ...props }: CheckboxPrimitive.Root.Props) {
         className
       )}
       {...props}
+      {...fieldControlAttributes}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"

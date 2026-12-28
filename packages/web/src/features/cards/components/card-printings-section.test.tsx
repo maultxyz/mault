@@ -101,7 +101,7 @@ describe("CardPrintingsSection", () => {
   it("changes the copy to the printing whose row is selected", async () => {
     const onSelectPrinting = vi.fn();
     renderSection(onSelectPrinting);
-    fireEvent.click(await screen.findByRole("button", { name: "cardPrintings.select:LEA set" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^cardPrintings\.select:LEA set, / }));
     expect(onSelectPrinting).toHaveBeenCalledWith(PRINTINGS[0]);
   });
 });

@@ -513,7 +513,7 @@
         "title": "Die Strukturteile drucken",
         "steps": {
           "printSortingModule": {
-            "text": "Drucke Platte 1 \"Sorting Module - Print to Need\" {{count}}-mal, einmal pro Sortiermodul, aus dem <mesh>MakerWorld-Modell</mesh> (oder exportiere neu aus <source>Card Sorter.f3d</source>). Jeder Druck ist ein komplettes Modul: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) und pusher servo horn.",
+            "text": "Drucke Platte 1 \"Sorting Module - Print to Need\" {{count}}-mal, einmal pro Sortiermodul, aus dem <mesh>MakerWorld-Modell</mesh> (oder exportiere neu aus <modelSource>Card Sorter.f3d</modelSource>). Jeder Druck ist ein komplettes Modul: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) und pusher servo horn.",
             "alternativesNote": "Optional: Platte 2 \"Alternative Horns\" hat lockere (loose fit) und straffe (snug fit) Versionen aller Servohörner, für Servos, auf deren Welle die Standardhörner zu fest oder zu locker sitzen.",
             "autoFeederAlert": "Du hast einen automatischen Einzug gewählt, daher fehlen hier der gedruckte Einzug, seine Abdeckung und die höchste Säule der Basisstützen. Die Scannerplattform, auf der dein Einzug steht, hat eigene Druckschritte weiter unten, direkt vor der Trockenanpassung.",
             "title": "Platte 1: Sorting Module ×{{count}}"

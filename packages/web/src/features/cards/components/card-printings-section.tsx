@@ -112,10 +112,15 @@ function CardPrintingRow({
               if (event.currentTarget.matches(":focus-visible")) setIsPreviewOpen(true);
             }}
             onBlur={() => setIsPreviewOpen(false)}
-            aria-label={t(isBrowsing ? "cardPrintings.selectBrowse" : "cardPrintings.select", {
-              set: setName,
-              number: printing.collectorNumber ?? "",
-            })}
+            aria-label={[
+              t(isBrowsing ? "cardPrintings.selectBrowse" : "cardPrintings.select", {
+                set: setName,
+                number: printing.collectorNumber ?? "",
+              }),
+              rarity,
+            ]
+              .filter(Boolean)
+              .join(", ")}
             className="flex w-full min-w-0 items-center gap-2 rounded-sm text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {thumbnail}

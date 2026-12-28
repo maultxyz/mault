@@ -1137,7 +1137,7 @@ export default function ScanScreen() {
             {(collection || inPile) && !session.removal.isEnabled ? (
               <CameraSessionChip
                 label={session.scanCondition}
-                accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+                accessibilityLabel={`${t("scan.options.condition")}: ${session.scanCondition}, ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
                 onPress={() => setConditionPickerOpen(true)}
               />
             ) : null}

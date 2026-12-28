@@ -161,7 +161,8 @@ export function HeroPileSort() {
               {bestFind && `${bestFind.name}, ${formatDemoPrice(bestFind.price, i18n.language)}`}
             </dd>
             <dd
-              role="status"
+              aria-live="polite"
+              aria-atomic="true"
               className={cn(
                 "min-h-10 text-base text-foreground/75 transition-opacity duration-500 max-sm:min-h-20 motion-reduce:transition-none",
                 !isDone && "opacity-0",

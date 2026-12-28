@@ -58,6 +58,7 @@ export interface CatalogCardSearchButtonProps {
 }
 
 export interface GlobalSearchSectionHeadingProps {
+  id: string;
   label: string;
   isCollapsed: boolean;
   onToggle: () => void;

@@ -10,8 +10,10 @@ export function CardScanOriginList({ origin }: CardScanOriginListProps) {
     <dl className="flex flex-col gap-1.5 text-sm">
       {origin.scannedAt && (
         <div className="flex items-center gap-2">
-          <IconClock className="size-4 shrink-0 text-foreground/70" />
-          <dt className="text-foreground/70">{t("scanOrigin.scannedAt")}</dt>
+          <dt className="flex items-center gap-2 text-foreground/70">
+            <IconClock aria-hidden className="size-4 shrink-0" />
+            {t("scanOrigin.scannedAt")}
+          </dt>
           <dd className="min-w-0 truncate font-medium">
             <time dateTime={origin.scannedAt}>
               {formatDateTime(origin.scannedAt)}
@@ -21,8 +23,10 @@ export function CardScanOriginList({ origin }: CardScanOriginListProps) {
       )}
       {origin.scannedBy && (
         <div className="flex items-center gap-2">
-          <IconUser className="size-4 shrink-0 text-foreground/70" />
-          <dt className="text-foreground/70">{t("scanOrigin.scannedBy")}</dt>
+          <dt className="flex items-center gap-2 text-foreground/70">
+            <IconUser aria-hidden className="size-4 shrink-0" />
+            {t("scanOrigin.scannedBy")}
+          </dt>
           <dd className="min-w-0 truncate font-medium">
             {origin.scannedBy.name}
           </dd>
@@ -30,8 +34,10 @@ export function CardScanOriginList({ origin }: CardScanOriginListProps) {
       )}
       {origin.device && (
         <div className="flex items-center gap-2">
-          <IconDeviceDesktop className="size-4 shrink-0 text-foreground/70" />
-          <dt className="text-foreground/70">{t("scanOrigin.sorter")}</dt>
+          <dt className="flex items-center gap-2 text-foreground/70">
+            <IconDeviceDesktop aria-hidden className="size-4 shrink-0" />
+            {t("scanOrigin.sorter")}
+          </dt>
           <dd className="min-w-0 truncate font-medium">
             {origin.device.isDeleted
               ? t("scanOrigin.deletedSorter", { name: origin.device.name })

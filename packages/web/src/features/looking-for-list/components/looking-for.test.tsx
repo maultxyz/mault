@@ -172,7 +172,7 @@ describe("public looking for board", () => {
       () => expect(publicGet.mock.calls.some(([path]) => path.includes("search=bolt"))).toBe(true),
       WAIT,
     );
-    expect(screen.queryByRole("button", { name: /offerCard/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /offerThis/ })).toBeNull();
   });
 
   it("adds and removes a card from the offer on a trade link", async () => {
@@ -181,7 +181,7 @@ describe("public looking for board", () => {
         <PublicLookingForBoard source={source} overview={overview} />
       </TradeOfferProvider>,
     );
-    const toggle = screen.getByRole("button", { name: "lookingFor.offerCard Black Lotus" });
+    const toggle = screen.getByRole("button", { name: "lookingFor.offerThis: Black Lotus" });
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(toggle);
