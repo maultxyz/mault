@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toReviewGridCard } from "@magic-vault/shared";
-import { useReviewLayout } from "@/features/cards/api/use-card-view-preferences";
+import { useReviewLayout, useSwipeReviewEnabled } from "@/features/cards/api/use-card-view-preferences";
 import { ReviewGrid } from "@/features/cards/components/review-grid";
 import {
   collectionCardsPageQueryOptions,
@@ -54,6 +54,7 @@ export function MobileSessionMonitor({
   const reviewingGrid = reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const reviewing = reviewParam !== null && !reviewingGrid;
   const [reviewLayout, setReviewLayout] = useReviewLayout();
+  const isSwipeReviewEnabled = useSwipeReviewEnabled();
   const { collection, status, unmatchedCount, errors } = session;
   const { collections } = useCollections();
   const currentCollection =
@@ -135,9 +136,12 @@ export function MobileSessionMonitor({
   const reviewAwaitsFirstCard = reviewing && !openScanId;
   const startOneByOneReviewRef = useRef(startOneByOneReview);
   startOneByOneReviewRef.current = startOneByOneReview;
+  const openReviewGridRef = useRef(openReviewGrid);
+  openReviewGridRef.current = openReviewGrid;
   useEffect(() => {
-    if (reviewAwaitsFirstCard) void startOneByOneReviewRef.current();
-  }, [reviewAwaitsFirstCard]);
+    if (reviewing && isSwipeReviewEnabled) openReviewGridRef.current();
+    else if (reviewAwaitsFirstCard) void startOneByOneReviewRef.current();
+  }, [reviewing, isSwipeReviewEnabled, reviewAwaitsFirstCard]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

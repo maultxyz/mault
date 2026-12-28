@@ -117,6 +117,10 @@
         "title": "Review of uncertain cards",
         "description": "Mault flags the matches it isn't sure about, so you only check those."
       },
+      "swipeReview": {
+        "title": "Swipe review on phones",
+        "description": "Swipe right to accept a card, or left to fix it."
+      },
       "tokenBackChoices": {
         "title": "Double-sided tokens",
         "description": "Choose what is on the back of a Magic token to get the right product and price."

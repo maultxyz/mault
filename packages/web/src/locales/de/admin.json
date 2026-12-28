@@ -1546,6 +1546,10 @@
         "name": "Stapel exportieren",
         "description": "Stapelkarten auf Handys exportieren, ohne sie in einer Sammlung abzulegen."
       },
+      "swipeReview": {
+        "name": "Prüfen durch Wischen",
+        "description": "Karten auf Handys prüfen: rechts wischen bestätigt, links wischen korrigiert."
+      },
       "scanPileFinish": {
         "name": "Veredelung im Stapel",
         "description": "Die Veredelung einer Stapelkarte auf Handys vor dem Einsortieren festlegen."

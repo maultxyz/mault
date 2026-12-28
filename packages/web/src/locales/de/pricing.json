@@ -117,6 +117,10 @@
         "title": "Prüfung unsicherer Karten",
         "description": "Mault markiert unsichere Treffer. Nur die musst du prüfen."
       },
+      "swipeReview": {
+        "title": "Prüfen durch Wischen auf dem Handy",
+        "description": "Wische nach rechts zum Bestätigen oder nach links zum Korrigieren."
+      },
       "tokenBackChoices": {
         "title": "Doppelseitige Spielsteine",
         "description": "Wähle die Rückseite eines Magic-Spielsteins für das richtige Produkt und den richtigen Preis."

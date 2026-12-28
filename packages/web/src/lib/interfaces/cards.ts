@@ -943,6 +943,54 @@ export interface CardDetailPanelProps {
 
 export type ReviewLayout = "grid" | "single";
 
+export type PhoneReviewLayout = "swipe" | "grid";
+
+export type ReviewSwipeDirection = "approve" | "fix";
+
+export interface ReviewSwipeExit {
+  scanId: string;
+  direction: ReviewSwipeDirection;
+}
+
+export interface ReviewSwipeCardProps {
+  card: ReviewGridCard;
+  attributes: ReviewGridAttributes;
+  autoCheckOutcome?: ReviewAutoCheckOutcome;
+  isAutoChecking: boolean;
+  isTop: boolean;
+  exitDirection: ReviewSwipeDirection | null;
+  onSwipe: (direction: ReviewSwipeDirection) => void;
+}
+
+export interface ReviewSwipeDeckProps {
+  cards: ReviewGridCard[];
+  attributesOf: (card: ReviewGridCard) => ReviewGridAttributes;
+  autoCheckOutcomes: ReadonlyMap<string, ReviewAutoCheckOutcome>;
+  checkingScanIds: ReadonlySet<string>;
+  onApprove: (card: ReviewGridCard) => void;
+  onFix: (card: ReviewGridCard) => void;
+}
+
+export interface ReviewSwipeOptions {
+  isEnabled: boolean;
+  exitDirection: ReviewSwipeDirection | null;
+  onSwipe: (direction: ReviewSwipeDirection) => void;
+}
+
+export interface ReviewSwipeState {
+  surfaceRef: RefObject<HTMLDivElement | null>;
+  surfaceHandlers: CardSwipeSurfaceHandlers & Pick<DOMAttributes<HTMLElement>, "onDragStart">;
+}
+
+export interface ReviewFixDialogProps {
+  card: ReviewGridCard | null;
+  attributes: ReviewGridAttributes | null;
+  onAttributesChange: (card: ReviewGridCard, attributes: ReviewGridAttributes) => void;
+  onApprove: (card: ReviewGridCard) => void;
+  onSelect: (card: ReviewGridCard, correctedCard: PlayingCard) => void;
+  onClose: () => void;
+}
+
 export interface ReviewGridProps {
   cards: ReviewGridCard[];
   total: number;

@@ -1546,6 +1546,10 @@
         "name": "Export the pile",
         "description": "Export pile cards on phones without filing them into a collection."
       },
+      "swipeReview": {
+        "name": "Swipe review",
+        "description": "Review cards on phones by swiping right to accept or left to fix."
+      },
       "scanPileFinish": {
         "name": "Finish in the pile",
         "description": "Set a pile card's finish on phones before filing the pile."

@@ -173,4 +173,11 @@ export const CARD_SWIPE_END_OF_LIST_RESISTANCE = 0.2;
 export const CARD_SWIPE_RETURN_TRANSITION = "transform 200ms ease-out";
 export const CARD_SWIPE_IGNORED_TARGETS = 'input, textarea, select, [role="slider"], [contenteditable="true"]';
 export const CARD_SWIPE_SURFACE_CLASS = "touch-pan-y touch-pinch-zoom";
+export const REVIEW_SWIPE_DISTANCE_PX = 100;
+export const REVIEW_SWIPE_LEAVE_MS = 200;
+export const REVIEW_SWIPE_MAX_TILT_DEGREES = 12;
+export const REVIEW_SWIPE_BADGE_CLASS =
+  "pointer-events-none absolute top-3 z-10 flex items-center gap-1 rounded-lg border px-3 py-1.5 text-base font-semibold";
+export const REVIEW_SWIPE_IMAGE_BUTTON_CLASS =
+  "relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary";
 export const FOCUS_REVEALED_CLASS = "not-focus-within:sr-only";

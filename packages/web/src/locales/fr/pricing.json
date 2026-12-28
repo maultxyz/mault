@@ -117,6 +117,10 @@
         "title": "Vérification des cartes incertaines",
         "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."
       },
+      "swipeReview": {
+        "title": "Vérification par balayage sur téléphone",
+        "description": "Balayez à droite pour accepter une carte, à gauche pour la corriger."
+      },
       "tokenBackChoices": {
         "title": "Jetons double face",
         "description": "Choisissez le dos d'un jeton Magic pour obtenir le bon produit et le bon prix."

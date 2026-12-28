@@ -110,7 +110,7 @@ import {
 import { RADIUS, FLOATING_BUTTON_SHADOW, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { BUTTON_HEIGHTS, TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/constants/ui";
 import type { CardSize, CardViewMode, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
-import { readReviewLayout } from "@/lib/review-layout";
+import { opensReviewScreen } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 import { errorMessageWithReason } from "@/lib/error-reason";
@@ -367,7 +367,7 @@ export default function CollectionScreen() {
 
   const reviewFirstScanId = reviewQueue.data?.firstScanId;
   const openReview = () =>
-    readReviewLayout() === "grid"
+    opensReviewScreen(featureFlags?.swipeReview === true)
       ? router.push({ pathname: "/review-grid", params: { guid } })
       : router.push({
           pathname: "/card/[scanId]",

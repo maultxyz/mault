@@ -1546,6 +1546,10 @@
         "name": "Export de la pile",
         "description": "Exporter les cartes de la pile sur téléphone sans les ranger dans une collection."
       },
+      "swipeReview": {
+        "name": "Vérification par balayage",
+        "description": "Vérifier les cartes sur téléphone : à droite pour accepter, à gauche pour corriger."
+      },
       "scanPileFinish": {
         "name": "Finition dans la pile",
         "description": "Définir la finition d'une carte de la pile sur téléphone avant de classer la pile."

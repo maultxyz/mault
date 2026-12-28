@@ -167,6 +167,7 @@ export default function CardDetailScreen() {
     storage: storageGuid,
     intake: intakeGuid,
     list,
+    fromDeck,
   } = useLocalSearchParams<{
     scanId: string;
     guid: string;
@@ -174,8 +175,10 @@ export default function CardDetailScreen() {
     storage?: string;
     intake?: string;
     list?: string;
+    fromDeck?: string;
   }>();
   const reviewMode = review === "1";
+  const returnsToReviewDeck = reviewMode && fromDeck === "1";
   const neighbours = list === "1" && !reviewMode ? cardNeighboursOf(scanId) : null;
   const isScreenReaderEnabled = useScreenReaderEnabled();
   const openNeighbour = (neighbour: CardNeighbourReference) =>
@@ -587,6 +590,10 @@ export default function CardDetailScreen() {
   });
 
   const goToNextInReview = async (leavingCard: "accepted" | "skipped" = "accepted") => {
+    if (returnsToReviewDeck) {
+      router.back();
+      return;
+    }
     const finishReview = () => {
       router.back();
       if (leavingCard === "accepted") showToast({ message: t("cardDetail.reviewCompleteTitle"), tone: "success" });
@@ -766,7 +773,7 @@ export default function CardDetailScreen() {
       <Button
         style={{ flex: 1 }}
         icon="check"
-        label={nextScanId ? t("cardDetail.acceptNext") : t("cardDetail.acceptFinish")}
+        label={nextScanId && !returnsToReviewDeck ? t("cardDetail.acceptNext") : t("cardDetail.acceptFinish")}
         loading={markCorrect.isPending}
         onPress={() => void acceptInReview()}
       />
@@ -823,7 +830,7 @@ export default function CardDetailScreen() {
             </View>
           ) : !editing && entry ? (
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-              {reviewMode ? (
+              {reviewMode && !returnsToReviewDeck ? (
                 <IconButton icon="layout" accessibilityLabel={t("reviewGrid.layoutGrid")} onPress={showReviewGrid} />
               ) : null}
               {canShowActivity ? (

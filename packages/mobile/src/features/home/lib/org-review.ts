@@ -1,15 +1,18 @@
 import { isPreviousDayYesterday, type OrgOverviewCard } from "@magic-vault/shared";
 import { router } from "expo-router";
 import type { TFunction } from "i18next";
-import { readReviewLayout } from "@/lib/review-layout";
+import { opensReviewScreen } from "@/lib/review-layout";
 
-export function openOrgReview(firstReviewCard: Pick<OrgOverviewCard, "scanId" | "collectionGuid"> | undefined): void {
+export function openOrgReview(
+  firstReviewCard: Pick<OrgOverviewCard, "scanId" | "collectionGuid"> | undefined,
+  isSwipeReviewEnabled: boolean,
+): void {
   if (!firstReviewCard) {
     router.navigate("/collections");
     return;
   }
   const { scanId, collectionGuid } = firstReviewCard;
-  if (readReviewLayout() === "grid") router.push({ pathname: "/review-grid", params: { guid: collectionGuid } });
+  if (opensReviewScreen(isSwipeReviewEnabled)) router.push({ pathname: "/review-grid", params: { guid: collectionGuid } });
   else router.push({ pathname: "/card/[scanId]", params: { scanId, guid: collectionGuid, review: "1" } });
 }
 
