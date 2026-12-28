@@ -8,7 +8,9 @@ export interface OrderLineCandidateRequest {
   name: string;
   set_code: string | null;
   set_name: string | null;
+  set_name_without_code: string | null;
   collector_number: string | null;
+  collector_number_key: string | null;
   condition: string | null;
   is_foil: boolean | null;
   language: string | null;

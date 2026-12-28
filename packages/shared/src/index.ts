@@ -407,6 +407,7 @@ export * from "./constants/scan-timeline.constant";
 export * from "./scan-timeline";
 export * from "./detail-prefetch";
 export * from "./order-import";
+export * from "./order-line-printing";
 export * from "./natural-text-order";
 export * from "./storage-location-sort";
 export * from "./relative-time";

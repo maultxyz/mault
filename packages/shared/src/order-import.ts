@@ -1,4 +1,5 @@
 import {
+  ORDER_CONDITION_FOIL_PATTERN,
   ORDER_CONDITION_PATTERNS,
   ORDER_FOIL_PATTERN,
   ORDER_IMPORT_HEADER_ALIASES,
@@ -101,6 +102,12 @@ export function foilFromText(value: string | null | undefined): boolean | null {
   if (ORDER_NON_FOIL_PATTERN.test(text)) return false;
   if (ORDER_FOIL_PATTERN.test(text)) return true;
   return null;
+}
+
+export function foilFromCondition(value: string | null | undefined): boolean | null {
+  if (!value) return null;
+  if (ORDER_NON_FOIL_PATTERN.test(value)) return false;
+  return ORDER_CONDITION_FOIL_PATTERN.test(value) ? true : null;
 }
 
 export function parsePrice(value: string | undefined): number | null {
@@ -222,8 +229,7 @@ function parseMappedRows(headers: string[], rows: string[][]) {
       collectorNumber: cleanText(cell(row, "collectorNumber")),
       condition: conditionFromText(conditionText),
       isFoil:
-        foilFromText(cell(row, "foil")) ??
-        (conditionText && ORDER_FOIL_PATTERN.test(conditionText) ? true : null),
+        foilFromText(cell(row, "foil")) ?? foilFromCondition(conditionText),
       quantity: parseQuantity(cell(row, "quantity")),
       unitPrice: parsePrice(cell(row, "unitPrice")),
       orderRef: cleanText(cell(row, "orderRef")),

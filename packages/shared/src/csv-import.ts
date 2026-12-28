@@ -1,6 +1,7 @@
 import {
   cleanText,
   conditionFromText,
+  foilFromCondition,
   foilFromText,
   orderLineIdentity,
   parseCsvRows,
@@ -239,9 +240,7 @@ function parseItemLine(
   const name = rawName ? (split?.name ?? (stripNameSuffix(rawName) || rawName)) : "";
   const condition = conditionFromText(conditionText) ?? split?.condition ?? null;
   const foilFromColumn = foilFromText(cell(row, mapping, "foil")) ?? split?.isFoil ?? null;
-  const isFoil =
-    foilFromColumn ??
-    (conditionText && condition === null && /foil/i.test(conditionText) ? true : null);
+  const isFoil = foilFromColumn ?? foilFromCondition(conditionText);
   return {
     name,
     tcgplayerProductId,

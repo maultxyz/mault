@@ -227,6 +227,8 @@ export const ORDER_CONDITION_PATTERNS: readonly {
 ];
 
 export const ORDER_FOIL_PATTERN = /\bfoil\b/i;
+export const ORDER_CONDITION_FOIL_PATTERN = /foil\b/i;
+export const ORDER_LINE_SET_CODE_PREFIX_PATTERN = /^[A-Z]{1,5}\d{0,3}[a-z]?(?::\s+|\s+-\s+)(?=\S)/;
 export const ORDER_NON_FOIL_PATTERN = /\b(non[- ]?foil|normal|nonfoil)\b/i;
 
 export const CARD_PRICE_CHANGE_SOURCES = ["reprice", "autoReprice", "newCard", "manual"] as const;

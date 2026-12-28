@@ -470,6 +470,15 @@ describe("product ids on order lines", () => {
     assert.deepEqual(lines.map(({ tcgplayerProductId, quantity }) => [tcgplayerProductId, quantity]), [[245678, 3]]);
   });
 
+  it("reads the finish from a condition such as Near Mint Holofoil", () => {
+    const text = "Name,Condition\nA,Near Mint Holofoil\nB,Near Mint Foil\nC,Near Mint\nD,Near Mint Non-Foil";
+    const table = parseCsvTable(text);
+    const { orders } = composeCsvOrders(table.rows, inferCsvMapping("orders", table.headers));
+    const expected = [true, true, null, false];
+    assert.deepEqual(orders[0].lines.map(({ isFoil }) => isFoil), expected);
+    assert.deepEqual(parseOrderImport(text).lines.map(({ isFoil }) => isFoil), expected);
+  });
+
   it("reads SKUs from a TCGplayer pull sheet and leaves its footer out", () => {
     const text = [
       "Product Line,Product Name,Condition,Number,Set,Rarity,Quantity,Main Photo URL,Set Release Date,SkuId,Order Quantity",

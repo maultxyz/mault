@@ -4,6 +4,7 @@ import {
   ORDER_SUBSTITUTE_PRINTING_DIFFERENCE_COST,
   ORDER_SUBSTITUTE_WORSE_CONDITION_EXTRA_COST,
 } from "./constants/business.constant";
+import { collectorNumberKey, setNameKey, setNameKeyWithoutCode } from "./order-line-printing";
 import { CARD_CONDITIONS } from "./constants/card-condition.constant";
 import type {
   OrderLineInput,
@@ -16,9 +17,8 @@ function sameText(left: string | null | undefined, right: string | null | undefi
 }
 
 function sameSetName(left: string | null | undefined, right: string | null | undefined): boolean {
-  const normalize = (value: string | null | undefined) =>
-    (value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  return normalize(left) === normalize(right);
+  const candidateKey = setNameKey(right);
+  return candidateKey === setNameKey(left) || candidateKey === setNameKeyWithoutCode(left);
 }
 
 export function orderSubstituteDifferences(
@@ -29,7 +29,7 @@ export function orderSubstituteDifferences(
   const printingDiffers =
     (line.setCode ? !sameText(line.setCode, candidate.setCode) : false) ||
     (!line.setCode && line.setName ? !sameSetName(line.setName, candidate.setName) : false) ||
-    (line.collectorNumber ? !sameText(line.collectorNumber, candidate.collectorNumber) : false);
+    (line.collectorNumber ? collectorNumberKey(line.collectorNumber) !== collectorNumberKey(candidate.collectorNumber) : false);
   if (printingDiffers) differences.push("printing");
   if (line.condition && line.condition !== candidate.condition) differences.push("condition");
   if (line.isFoil != null && line.isFoil !== candidate.isFoil) differences.push("finish");
