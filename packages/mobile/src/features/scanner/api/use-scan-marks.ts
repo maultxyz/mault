@@ -1,20 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { conditionRequestFields } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import type { HeldScanMark, ScanFeedEntry, ScanMark, ScanMarkFields, ScanMarksInputs } from "@/lib/interfaces/scanner";
 
-function markedFields({ condition, foilType }: ScanMark): ScanMarkFields {
+function markedFields({ condition, cardmarketCondition, foilType }: ScanMark): ScanMarkFields {
   return {
-    ...(condition ? { condition } : {}),
+    ...(condition ? { condition, cardmarketCondition } : {}),
     ...(foilType !== undefined ? { isFoil: foilType !== null, foilType: foilType ?? undefined } : {}),
   };
 }
 
 function fieldsBeforeMark(entry: ScanFeedEntry, { condition, foilType }: ScanMark): ScanMarkFields {
   return {
-    ...(condition ? { condition: entry.condition } : {}),
+    ...(condition ? { condition: entry.condition, cardmarketCondition: entry.cardmarketCondition } : {}),
     ...(foilType !== undefined ? { isFoil: entry.isFoil, foilType: entry.foilType } : {}),
   };
 }
@@ -31,7 +32,9 @@ export function useScanMarks({ feed, updateFeedEntry, replacePileCard }: ScanMar
       lastSendRef.current = lastSendRef.current.then(async () => {
         try {
           await updateCollectionCard(collectionGuid, scanId, {
-            ...(mark.condition ? { condition: mark.condition } : {}),
+            ...(mark.condition
+              ? conditionRequestFields({ condition: mark.condition, cardmarketCondition: mark.cardmarketCondition ?? null })
+              : {}),
             ...(mark.foilType !== undefined ? { isFoil: mark.foilType !== null, foilType: mark.foilType } : {}),
           });
           invalidateCollectionCards(queryClient, collectionGuid);

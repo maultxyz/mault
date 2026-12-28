@@ -16,6 +16,8 @@ import type {
   CardConditionGradeOption,
   CardConditionWriteRequest,
   CardmarketCondition,
+  ConditionGradeLabels,
+  ConditionGrades,
   ConditionScale,
 } from "./interfaces/card-condition.interface";
 
@@ -144,4 +146,38 @@ export function newCopyConditionFields(
       cardmarketCondition: null,
     }
   );
+}
+
+export function conditionGradesFor(scale: ConditionScale, labels: ConditionGradeLabels): ConditionGrades {
+  const labelOfGrade = (grade: string) => {
+    if (scale === "cardmarket" && isCardmarketCondition(grade)) return labels.cardmarket(grade);
+    if (scale === "tcgplayer" && isCardCondition(grade)) return labels.tcgplayer(grade);
+    return grade;
+  };
+  return {
+    scale,
+    choices: conditionGradeOptions(scale).map((option) => ({
+      value: option.value,
+      label: labelOfGrade(option.value),
+      fields: { condition: option.condition, cardmarketCondition: option.cardmarketCondition },
+    })),
+    gradeOf: (copy) => conditionGradeOf(copy, scale),
+    labelOf: (copy) => labelOfGrade(conditionGradeOf(copy, scale)),
+    labelOfGrade,
+    fieldsOfGrade: (grade) => conditionFieldsOfGrade(grade, scale),
+    facetOptions: (facets) => {
+      const counts = new Map(
+        ((scale === "cardmarket" ? facets?.cardmarketConditions : facets?.conditions) ?? []).map(
+          ({ key, count }) => [key, count],
+        ),
+      );
+      return conditionGradeOptions(scale)
+        .filter((option) => counts.has(option.value))
+        .map((option) => ({ key: option.value, label: labelOfGrade(option.value), count: counts.get(option.value) }));
+    },
+    activityLabel: (value) => {
+      const fields = conditionFieldsOfActivityValue(value);
+      return fields ? labelOfGrade(conditionGradeOf(fields, scale)) : value;
+    },
+  };
 }

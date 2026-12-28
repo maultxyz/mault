@@ -8,6 +8,7 @@ import {
   scanSettingsForGame,
   serializePersistedScanSettings,
   type CardCondition,
+  type CardmarketCondition,
   type Collection,
   type PersistedScanSettings,
 } from "@magic-vault/shared";
@@ -96,7 +97,8 @@ export function usePersistedScanSettings(
     [applyChosenSettings],
   );
   const setCondition = useCallback(
-    (condition: CardCondition) => applyChosenSettings({ ...settingsRef.current, condition }),
+    (condition: CardCondition, cardmarketCondition: CardmarketCondition | null = null) =>
+      applyChosenSettings({ ...settingsRef.current, condition, cardmarketCondition }),
     [applyChosenSettings],
   );
   const resetScanSettings = useCallback(
@@ -106,6 +108,7 @@ export function usePersistedScanSettings(
         foilType: null,
         preferredSetCodes: [],
         condition: DEFAULT_CARD_CONDITION,
+        cardmarketCondition: null,
       }),
     [applyChosenSettings],
   );

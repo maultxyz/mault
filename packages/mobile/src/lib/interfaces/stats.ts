@@ -118,6 +118,7 @@ export interface StatsBreakdown {
   colors: StatsBreakdownEntry[];
   foilTypes: StatsBreakdownEntry[];
   conditions: { key: string; count: number }[];
+  cardmarketConditions: { key: string; count: number }[];
   languages: { key: string; count: number }[];
   foilCount: number;
   nonFoilCount: number;

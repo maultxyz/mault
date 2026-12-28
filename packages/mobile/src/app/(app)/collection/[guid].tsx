@@ -86,6 +86,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePrefetchCollectionCard } from "@/hooks/use-prefetch-collection-card";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelWidth } from "@/hooks/use-panel-width";
 import {
@@ -171,9 +172,10 @@ export default function CollectionScreen() {
   const pagesFetchedForRestoreRef = useRef(0);
   const sorter = useSorter();
   const { isEnabled: showsUnmatchedCardsInGrid } = useUnmatchedCardsInGrid();
+  const conditionScale = useConditionScale();
   const cardsQuery = useMemo(
-    () => buildCollectionCardsQuery({ search: debounced, sort, filters, grouped, scanTimeline }),
-    [debounced, sort, filters, grouped, scanTimeline],
+    () => buildCollectionCardsQuery({ search: debounced, sort, filters, grouped, scanTimeline, conditionScale }),
+    [debounced, sort, filters, grouped, scanTimeline, conditionScale],
   );
   const cards = useInfiniteQuery({
     ...collectionCardsQueryOptions(guid, cardsQuery, showsUnmatchedCardsInGrid),

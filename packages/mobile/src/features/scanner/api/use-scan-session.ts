@@ -485,6 +485,7 @@ export function useScanSession({
   const persistedScanSettings = usePersistedScanSettings(orgId, collection);
   const scanSettingsRef = persistedScanSettings.settingsRef;
   const scanCondition = persistedScanSettings.settings.condition;
+  const scanCardmarketCondition = persistedScanSettings.settings.cardmarketCondition ?? null;
   const setScanCondition = persistedScanSettings.setCondition;
   const forcedFoilType = persistedScanSettings.settings.foilType;
   const setForcedFoilType = persistedScanSettings.setFoilType;
@@ -976,6 +977,7 @@ export function useScanSession({
         sessionFoilType: scanSettingsRef.current.foilType,
         fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
         condition: scanSettingsRef.current.condition,
+        cardmarketCondition: scanSettingsRef.current.cardmarketCondition,
         lowConfidenceMatch: outcome.matched?.lowConfidenceMatch,
         diagnostics: outcome.matched?.diagnostics,
         vectorizedOn: "web",
@@ -1055,6 +1057,7 @@ export function useScanSession({
           capturedImageUrl: record.capturedImageUrl,
           lowConfidence: record.lowConfidenceMatch,
           condition: record.condition,
+          cardmarketCondition: record.cardmarketCondition,
           isFoil: record.isFoil,
           foilType: record.foilType,
           stamp: record.stamp,
@@ -1241,6 +1244,7 @@ export function useScanSession({
             capturedImageUrl: record.capturedImageUrl,
             lowConfidence: record.lowConfidenceMatch,
             condition: record.condition,
+            cardmarketCondition: record.cardmarketCondition,
             isFoil: record.isFoil,
             foilType: record.foilType,
             stamp: record.stamp,
@@ -2337,6 +2341,7 @@ export function useScanSession({
     forcedSetCodes,
     setForcedSetCodes,
     scanCondition,
+    scanCardmarketCondition,
     setScanCondition,
     controlCardNotice,
     retainedSettingsNotice,

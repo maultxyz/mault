@@ -1,6 +1,7 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ScanPhoto } from "@/components/cards/scan-photo";
@@ -24,6 +25,7 @@ import { cardStampLabelKeys, cardStampOptionsFor, needsTokenBackChoice } from "@
 
 export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, languageError, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled, areTokenBacksEnabled }: ReviewGridTileProps) {
   const { t } = useTranslation();
+  const conditionGrades = useConditionGrades();
   const colors = useTheme();
   const image = useQuery(scanImageQueryOptions(card.collectionGuid, card.scanId));
   const capturedUrl = absoluteUrl(image.data?.capturedImageUrl);
@@ -36,7 +38,7 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
   const attributeFieldStyle = { width: SCAN_ATTRIBUTE_FIELD_WIDTH, flexGrow: 1 } as const;
   const [isEditingDetails, setIsEditingDetails] = useState(false);
   const attributeSummary = [
-    t(`cardDetail.conditions.${attributes.condition}`),
+    conditionGrades.labelOf(attributes),
     attributes.foilType ?? t("cardDetail.foilNone"),
     needsTokenBack ? t("tokenBack.badge") : attributes.stamp,
     LANGUAGE_LABELS[attributes.language] ?? attributes.language,
@@ -149,8 +151,8 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
         <View style={attributeFieldStyle}>
           <SelectField
             label={t("cardDetail.condition")}
-            value={t(`cardDetail.conditions.${attributes.condition}`)}
-            placeholder={t(`cardDetail.conditions.${attributes.condition}`)}
+            value={conditionGrades.labelOf(attributes)}
+            placeholder={conditionGrades.labelOf(attributes)}
             onPress={() => onPickAttribute("condition")}
           />
         </View>

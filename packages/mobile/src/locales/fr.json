@@ -2005,7 +2005,16 @@
       "rulesModeHint": "La carte suit vos règles de prix dans Achat et vente > Tarifs."
     },
     "previousCard": "Précédente",
-    "nextCard": "Suivante"
+    "nextCard": "Suivante",
+    "cardmarketConditions": {
+      "MT": "Mint (MT)",
+      "NM": "Near Mint (NM)",
+      "EX": "Excellent (EX)",
+      "GD": "Good (GD)",
+      "LP": "Light Played (LP)",
+      "PL": "Played (PL)",
+      "PO": "Poor (PO)"
+    }
   },
   "reviewGrid": {
     "title": "Vérifier les cartes",
@@ -5388,6 +5397,21 @@
       "prizesLabel": "Lots (facultatif)",
       "prizesPlaceholder": "1er : display de boosters. Top 8 : bon d'achat.",
       "addLastDay": "Indiquer un dernier jour"
+    },
+    "conditionScale": {
+      "heading": "Échelle des états",
+      "description": "L'échelle d'états que votre équipe voit et choisit pour chaque copie.",
+      "switchNote": "Changer d'échelle garde l'état de chaque copie. LP chez TCGplayer est EX chez Cardmarket, LP chez Cardmarket est MP chez TCGplayer.",
+      "scales": {
+        "tcgplayer": {
+          "name": "TCGplayer",
+          "grades": "NM, LP, MP, HP, DMG"
+        },
+        "cardmarket": {
+          "name": "Cardmarket",
+          "grades": "MT, NM, EX, GD, LP, PL, PO"
+        }
+      }
     }
   },
   "binCorrection": {

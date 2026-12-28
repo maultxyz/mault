@@ -16,7 +16,6 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, Linking, Pressable, View } from "react-native";
 import {
-  CARD_CONDITIONS,
   CARD_LANGUAGES,
   READY_TO_LIST_CARD_TAG,
   cardTagNameKey,
@@ -33,6 +32,7 @@ import {
   isCardLanguage,
   scanLanguage,
   type CardCondition,
+  conditionRequestFields,
   type CardTag,
   type CatalogGame,
   type PlayingCard,
@@ -131,6 +131,7 @@ import {
   storageLocationsQueryOptions,
 } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -348,6 +349,7 @@ export default function CardDetailScreen() {
             foilType: entry.foilType ?? (entry.isFoil ? gameFoilOptions[0] : null),
             stamp: entry.stamp ?? null,
             condition: entry.condition ?? DEFAULT_CARD_CONDITION,
+            cardmarketCondition: entry.cardmarketCondition ?? null,
             language: scanLanguage(entry),
             acquisitionCost: savedBuyPrice,
           }
@@ -364,6 +366,13 @@ export default function CardDetailScreen() {
   const draftFoil = form.watch("foilType");
   const draftStamp = form.watch("stamp");
   const draftCondition = form.watch("condition") as CardCondition;
+  const draftCardmarketCondition = form.watch("cardmarketCondition");
+  const conditionGrades = useConditionGrades();
+  const draftConditionGrade = conditionGrades.gradeOf({
+    condition: draftCondition,
+    cardmarketCondition: draftCardmarketCondition,
+  });
+  const draftConditionLabel = conditionGrades.labelOfGrade(draftConditionGrade);
   const draftLanguage = form.watch("language");
   const languageOptions: string[] =
     !draftLanguage || isCardLanguage(draftLanguage) ? [...CARD_LANGUAGES] : [draftLanguage, ...CARD_LANGUAGES];
@@ -398,11 +407,20 @@ export default function CardDetailScreen() {
 
   const saveDraft = useMutation({
     mutationFn: async ({ values, dirtyFields }: ScanDraftSave) => {
-      if (dirtyFields.foilType || dirtyFields.stamp || dirtyFields.condition || dirtyFields.language) {
+      if (
+        dirtyFields.foilType ||
+        dirtyFields.stamp ||
+        dirtyFields.condition ||
+        dirtyFields.cardmarketCondition ||
+        dirtyFields.language
+      ) {
         await updateCollectionCard(guid, scanId, {
           isFoil: values.foilType != null,
           foilType: values.foilType,
-          condition: values.condition as CardCondition,
+          ...conditionRequestFields({
+            condition: values.condition as CardCondition,
+            cardmarketCondition: values.cardmarketCondition,
+          }),
           ...(dirtyFields.stamp ? { stamp: values.stamp } : {}),
           ...(dirtyFields.language ? { language: values.language } : {}),
         });
@@ -415,7 +433,9 @@ export default function CardDetailScreen() {
       const snapshot = await patchCardsInCaches(queryClient, guid, [scanId], {
         ...(dirtyFields.foilType ? { isFoil: values.foilType != null, foilType: values.foilType } : {}),
         ...(dirtyFields.stamp ? { stamp: values.stamp, ...tokenBackReviewPatch(entry?.card, values.stamp) } : {}),
-        ...(dirtyFields.condition ? { condition: values.condition as CardCondition } : {}),
+        ...(dirtyFields.condition || dirtyFields.cardmarketCondition
+          ? { condition: values.condition as CardCondition, cardmarketCondition: values.cardmarketCondition ?? undefined }
+          : {}),
         ...(dirtyFields.language && values.language ? { language: values.language } : {}),
       });
       return { snapshot };
@@ -1019,8 +1039,8 @@ export default function CardDetailScreen() {
               {entry ? (
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
                   <CardAttributeChip
-                    label={t(`cardDetail.conditions.${draftCondition}`)}
-                    accessibilityLabel={`${t("cardDetail.condition")}: ${t(`cardDetail.conditions.${draftCondition}`)}`}
+                    label={draftConditionLabel}
+                    accessibilityLabel={`${t("cardDetail.condition")}: ${draftConditionLabel}`}
                     onPress={() => setSheet("condition")}
                   />
                   <CardAttributeChip
@@ -1425,10 +1445,14 @@ export default function CardDetailScreen() {
       <OptionSheet
         visible={sheet === "condition"}
         title={t("cardDetail.condition")}
-        options={CARD_CONDITIONS.map((value) => ({ value, label: t(`cardDetail.conditions.${value}`) }))}
-        selected={[draftCondition]}
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
+        selected={[draftConditionGrade]}
         onSelect={(value) => {
-          form.setValue("condition", value as CardCondition, { shouldDirty: true });
+          const fields = conditionGrades.fieldsOfGrade(value);
+          if (fields) {
+            form.setValue("condition", fields.condition, { shouldDirty: true });
+            form.setValue("cardmarketCondition", fields.cardmarketCondition, { shouldDirty: true });
+          }
           setSheet(null);
         }}
         onClose={() => setSheet(null)}

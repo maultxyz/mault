@@ -9,6 +9,7 @@ import type {
   BinConfig,
   BinSet,
   CardCondition,
+  CardmarketCondition,
   CardContour,
   CornerDetection,
   PersistedScanSettings,
@@ -203,6 +204,7 @@ export interface ScanFeedEntry {
   capturedImageUrl?: string;
   lowConfidence?: boolean;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   isFoil?: boolean;
   foilType?: string;
   stamp?: string;
@@ -318,7 +320,8 @@ export interface ScanSessionValue extends ScanSessionState {
   forcedSetCodes: string[];
   setForcedSetCodes: (setCodes: string[]) => void;
   scanCondition: CardCondition;
-  setScanCondition: (condition: CardCondition) => void;
+  scanCardmarketCondition: CardmarketCondition | null;
+  setScanCondition: (condition: CardCondition, cardmarketCondition?: CardmarketCondition | null) => void;
   controlCardNotice: ControlCardNotice | null;
   retainedSettingsNotice: RetainedScanSettingsNotice | null;
   resetScanSettings: () => void;
@@ -760,10 +763,11 @@ export interface ScanResultPanelProps {
 
 export interface ScanMark {
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   foilType?: string | null;
 }
 
-export type ScanMarkFields = Pick<ScanFeedEntry, "condition" | "isFoil" | "foilType">;
+export type ScanMarkFields = Pick<ScanFeedEntry, "condition" | "cardmarketCondition" | "isFoil" | "foilType">;
 
 export interface HeldScanMark {
   mark: ScanMark;

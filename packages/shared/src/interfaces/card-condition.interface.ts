@@ -28,3 +28,46 @@ export interface CardConditionGradeOption {
   condition: CardCondition;
   cardmarketCondition: CardmarketCondition | null;
 }
+
+export interface ConditionGradeChoice {
+  value: string;
+  label: string;
+  fields: CardConditionFields;
+}
+
+export interface ConditionGradeCopy {
+  condition?: string | null;
+  cardmarketCondition?: string | null;
+}
+
+export interface ConditionFacetCount {
+  key: string;
+  count: number;
+}
+
+export interface ConditionFacets {
+  conditions?: ConditionFacetCount[];
+  cardmarketConditions?: ConditionFacetCount[];
+}
+
+export interface ConditionFacetOption {
+  key: string;
+  label: string;
+  count?: number;
+}
+
+export interface ConditionGrades {
+  scale: ConditionScale;
+  choices: ConditionGradeChoice[];
+  gradeOf: (copy: ConditionGradeCopy) => string;
+  labelOf: (copy: ConditionGradeCopy) => string;
+  labelOfGrade: (grade: string) => string;
+  fieldsOfGrade: (grade: string) => CardConditionFields | null;
+  facetOptions: (facets: ConditionFacets | null | undefined) => ConditionFacetOption[];
+  activityLabel: (value: string) => string;
+}
+
+export interface ConditionGradeLabels {
+  tcgplayer: (condition: CardCondition) => string;
+  cardmarket: (condition: CardmarketCondition) => string;
+}

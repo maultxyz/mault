@@ -4,13 +4,11 @@ import { View } from "react-native";
 import * as Crypto from "expo-crypto";
 import {
   CARD_COLOR_MATCHES,
-  CARD_CONDITIONS,
   countActiveAdvancedCardFilters,
   DEFAULT_CARD_COLOR_MATCH,
   hasActiveAdvancedCardFilters,
   EMPTY_CARD_FILTERS,
   type BinCondition,
-  isCardCondition,
   LANGUAGE_LABELS,
   PRICE_SOURCE_FIELDS,
   PUBLIC_CARD_FINISHES,
@@ -23,6 +21,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Sheet } from "@/components/ui/sheet";
 import { CardPriceRangeFields } from "@/features/collections/components/card-price-range-fields";
 import { usePricing } from "@/hooks/use-pricing";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { useMarketplaceListingsEnabled, useReleasedMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
 import { FilterChip } from "@/features/collections/components/filter-chip";
 import { CardPropertyFiltersSection } from "@/features/collections/components/card-property-filters-section";
@@ -106,11 +105,8 @@ export function CardViewOptionsSheet({
   };
   const withCount = (label: string, count: number | undefined) =>
     count === undefined ? label : t("collection.filters.optionWithCount", { label, count });
-  const conditionOptions = [...(breakdown?.conditions ?? [])].sort(
-    (left, right) =>
-      CARD_CONDITIONS.indexOf(left.key as (typeof CARD_CONDITIONS)[number]) -
-      CARD_CONDITIONS.indexOf(right.key as (typeof CARD_CONDITIONS)[number]),
-  );
+  const conditionGrades = useConditionGrades();
+  const conditionOptions = conditionGrades.facetOptions(breakdown);
   const finishCounts = { all: undefined, foil: breakdown?.foilCount, nonfoil: breakdown?.nonFoilCount };
   const normalizedSetQuery = setQuery.trim().toLowerCase();
   const setOptions = (breakdown?.sets ?? []).filter(({ code }) => !!code);
@@ -227,10 +223,10 @@ export function CardViewOptionsSheet({
     conditionOptions.length > 0
       ? section(
           t("collection.filters.condition"),
-          conditionOptions.map(({ key, count }) => (
+          conditionOptions.map(({ key, label, count }) => (
             <FilterChip
               key={key}
-              label={withCount(isCardCondition(key) ? t(`cardDetail.conditions.${key}`) : key, count)}
+              label={withCount(label, count)}
               selected={filters.conditions.includes(key)}
               onPress={() => onChange({ ...filters, conditions: toggle(filters.conditions, key) })}
             />

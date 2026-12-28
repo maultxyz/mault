@@ -5,6 +5,7 @@ import type { AUTO_CHECK_GLOW_LAYERS, CARD_DETAIL_MENU_SHEETS } from "@/lib/cons
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
+  CardmarketCondition,
   CardSearchScope,
   CardTag,
   CollectionCardPosition,
@@ -52,7 +53,7 @@ export interface ReviewAutoCheckOptions {
   onFinished: () => void;
 }
 
-export type ReviewGridAttributeField = keyof ReviewGridAttributes;
+export type ReviewGridAttributeField = Exclude<keyof ReviewGridAttributes, "cardmarketCondition">;
 
 export interface ReviewAutoCheckGlowProps {
   isActive: boolean;
@@ -81,6 +82,7 @@ export interface CardUpdateBody {
   foilType?: string | null;
   stamp?: string | null;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
   language?: string;
 }
 
@@ -523,6 +525,7 @@ export interface QuickAddRequest {
   quantity: number;
   isFoil: boolean;
   condition: CardCondition;
+  cardmarketCondition?: CardmarketCondition;
 }
 
 export type QuickAddLogEntryStatus = "saving" | "added" | "failed" | "undoing" | "undone";
@@ -537,6 +540,7 @@ export interface QuickAddPreferences {
   collectionGuid: string | null;
   locationGuid: string | null;
   condition: CardCondition;
+  cardmarketCondition: CardmarketCondition | null;
   isFoil: boolean;
 }
 

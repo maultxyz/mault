@@ -1,5 +1,5 @@
 import {
-  CARD_CONDITIONS,
+  conditionRequestFields,
   CARD_LANGUAGES,
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   LANGUAGE_LABELS,
@@ -29,6 +29,7 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { cardSearchQueryOptions } from "@/features/cards/api/card-search";
 import { useCollectionCardSearchLanguage } from "@/features/cards/api/use-collection-card-search-language";
 import { useQuickAddCards } from "@/features/cards/api/use-quick-add-cards";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { QuickAddLog } from "@/features/cards/components/quick-add-log";
 import { readQuickAddPreferences, saveQuickAddPreferences } from "@/features/cards/lib/quick-add-preferences";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -102,6 +103,7 @@ export default function QuickAddScreen() {
   const matchingResults = results.filter((card) => matchesQuickAddCollectorNumber(card, searchedLine.collectorNumber));
   const searchHasSettled = debouncedLine === line && !search.isFetching;
   const { entries, addCards, undoEntry } = useQuickAddCards();
+  const conditionGrades = useConditionGrades();
 
   const addResult = (card: PlayingCard) => {
     if (!collection) return;
@@ -112,7 +114,10 @@ export default function QuickAddScreen() {
       card,
       quantity: typedLine.quantity,
       isFoil: addsFoil,
-      condition: preferences.condition,
+      ...conditionRequestFields({
+        condition: preferences.condition,
+        cardmarketCondition: conditionGrades.scale === "cardmarket" ? preferences.cardmarketCondition : null,
+      }),
     });
     setLine("");
   };
@@ -160,7 +165,11 @@ export default function QuickAddScreen() {
     );
   }
 
-  const conditionLabel = t(`cardDetail.conditions.${preferences.condition}`);
+  const conditionGrade = conditionGrades.gradeOf({
+    condition: preferences.condition,
+    cardmarketCondition: preferences.cardmarketCondition,
+  });
+  const conditionLabel = conditionGrades.labelOfGrade(conditionGrade);
   const resultsContent = !isSearchable ? (
     <AppText tone="secondary" style={{ textAlign: "center", paddingVertical: SPACING.xl }}>
       {t("cardDetail.startTyping")}
@@ -302,12 +311,12 @@ export default function QuickAddScreen() {
       <OptionSheet
         visible={picker === "condition"}
         title={t("quickAdd.condition")}
-        options={CARD_CONDITIONS.map((value) => ({ value, label: t(`cardDetail.conditions.${value}`) }))}
-        selected={[preferences.condition]}
+        options={conditionGrades.choices.map((choice) => ({ value: choice.value, label: choice.label }))}
+        selected={[conditionGrade]}
         onSelect={(value) => {
           setPicker(null);
-          const condition = CARD_CONDITIONS.find((candidate) => candidate === value);
-          if (condition) changePreferences({ condition });
+          const fields = conditionGrades.fieldsOfGrade(value);
+          if (fields) changePreferences(fields);
         }}
         onClose={() => setPicker(null)}
       />

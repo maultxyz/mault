@@ -35,6 +35,7 @@ export const SETTINGS_SEARCH_DEFINITIONS: readonly SettingsSearchDefinition[] = 
   { path: "/settings/sounds", titleKey: "settings.sounds.library.heading" },
   { path: "/settings/sounds", featureFlag: "ledRulesTransfer", titleKey: "settings.ledRules.transfer.heading" },
   { path: "/settings/pricing", titleKey: "settings.pricing.heading" },
+  { path: "/settings/pricing", featureFlag: "cardmarketConditions", titleKey: "settings.conditionScale.heading" },
   { path: "/settings/pricing", titleKey: "settings.conditionPricing.heading" },
   { path: "/settings/business", titleKey: "settings.business.permissions.heading" },
   { path: "/settings/business", titleKey: "settings.business.employeeTitles.heading", featureFlag: "employeeTitles", condition: "businessTools" },

@@ -5,6 +5,7 @@ import { AccessibilityInfo, View } from "react-native";
 import {
   CARD_CONDITIONS,
   CONDITION_MULTIPLIER_MAX,
+  CONDITION_SCALES,
   PRICE_SOURCE_FIELDS,
   PRICE_SOURCES,
   pricingTabOfBusinessField,
@@ -28,6 +29,7 @@ import { MarketplacePricingSection } from "@/features/business/components/market
 import { PricingReviewLink } from "@/features/business/components/pricing-review-link";
 import { PricingRulesOverview } from "@/features/business/components/pricing-rules-overview";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
+import { useCardmarketConditionsEnabled } from "@/hooks/use-condition-grades";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { PRICING_CHANGES_TAB, PRICING_SETTINGS_TABS } from "@/lib/constants/business";
@@ -39,6 +41,7 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
   const { t } = useTranslation();
   const { showToast } = useToast();
   const draft = useOrgSettingsDraft();
+  const hasCardmarketConditions = useCardmarketConditionsEnabled();
   const businessDraft = useBusinessSettingsDraft();
   const isSaving = draft.isSaving || businessDraft.isSaving;
   const disabled = draft.isLoading || isSaving || !draft.canManageOrgSettings;
@@ -125,6 +128,31 @@ export function PricingSettingsPage({ title, initialTab }: PricingSettingsPagePr
               )}
             />
           </SettingsSection>
+          {hasCardmarketConditions ? (
+            <SettingsSection title={t("settings.conditionScale.heading")} description={t("settings.conditionScale.description")}>
+              <Controller
+                control={draft.control}
+                name="conditionScale"
+                render={({ field }) => (
+                  <ListGroup>
+                    {CONDITION_SCALES.map((scale) => (
+                      <ListRow
+                        key={scale}
+                        title={t(`settings.conditionScale.scales.${scale}.name`)}
+                        subtitle={t(`settings.conditionScale.scales.${scale}.grades`)}
+                        selected={field.value === scale}
+                        disabled={disabled}
+                        onPress={() => field.onChange(scale)}
+                      />
+                    ))}
+                  </ListGroup>
+                )}
+              />
+              <AppText size="xs" tone="secondary">
+                {t("settings.conditionScale.switchNote")}
+              </AppText>
+            </SettingsSection>
+          ) : null}
           <SettingsSection title={t("settings.conditionPricing.heading")} description={t("settings.conditionPricing.description")}>
             <Controller
               control={draft.control}

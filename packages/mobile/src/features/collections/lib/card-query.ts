@@ -30,9 +30,16 @@ export function buildCollectionCardsQuery({
   filters,
   grouped,
   scanTimeline,
+  conditionScale,
 }: CollectionCardsQueryInput): CollectionCardsQuery {
   const isTimeline = scanTimeline !== "off";
-  return { search, sort: isTimeline ? null : sort, filters, grouped: isTimeline ? false : grouped };
+  return {
+    search,
+    sort: isTimeline ? null : sort,
+    filters,
+    grouped: isTimeline ? false : grouped,
+    ...(conditionScale === "cardmarket" ? { conditionScale } : {}),
+  };
 }
 
 function sortFieldLabel(field: FieldMeta, direction: CardSortDirection | null, t: TFunction): string {

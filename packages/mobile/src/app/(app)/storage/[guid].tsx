@@ -67,6 +67,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { usePanelWidth } from "@/hooks/use-panel-width";
 import { usePrefetchCollectionCard } from "@/hooks/use-prefetch-collection-card";
 import { usePricing } from "@/hooks/use-pricing";
+import { useConditionScale } from "@/hooks/use-condition-grades";
 import {
   CARD_GRID_COLUMNS,
   CARD_GRID_GAP_X,
@@ -126,9 +127,16 @@ export default function StorageLocationScreen() {
     setViewMode(mode);
     writeKv(STORAGE_CARD_VIEW_MODE_KEY, mode);
   };
+  const conditionScale = useConditionScale();
   const cardsQuery = useMemo(
-    () => ({ search: debouncedSearch, sort, filters, grouped: false }),
-    [debouncedSearch, sort, filters],
+    () => ({
+      search: debouncedSearch,
+      sort,
+      filters,
+      grouped: false,
+      ...(conditionScale === "cardmarket" ? { conditionScale } : {}),
+    }),
+    [debouncedSearch, sort, filters, conditionScale],
   );
   const cards = useInfiniteQuery({
     ...storageLocationCardsPageQueryOptions(guid, cardsQuery),

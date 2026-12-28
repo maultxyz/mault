@@ -36,6 +36,7 @@ export function toStatsBreakdown(
       .sort((a, b) => b.count - a.count)
       .map(({ key, count }) => ({ key, label: key, count })),
     conditions: aggregate.conditions ?? [],
+    cardmarketConditions: aggregate.cardmarketConditions ?? [],
     languages: [...(aggregate.languages ?? [])].sort((a, b) => b.count - a.count),
     foilCount: aggregate.foilCount ?? 0,
     nonFoilCount: aggregate.nonFoilCount ?? 0,

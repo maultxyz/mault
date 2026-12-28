@@ -2,7 +2,6 @@ import {
   cardActivityActorMessage,
   cardActivityMessage,
   formatPriceInCurrency,
-  isCardCondition,
   LANGUAGE_LABELS,
   PRICE_SOURCE_FIELDS,
   uniqueCardActivityEvents,
@@ -20,6 +19,7 @@ import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Surface } from "@/components/ui/surface";
 import { cardActivityQueryOptions } from "@/features/cards/api/card-activity";
 import { usePricing } from "@/hooks/use-pricing";
+import { useConditionGrades } from "@/hooks/use-condition-grades";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CARD_ACTIVITY_EVENT_ICONS,
@@ -35,11 +35,12 @@ export function CardActivityTimeline({ collectionGuid, scanId }: CardActivityTim
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const { source } = usePricing();
+  const conditionGrades = useConditionGrades();
   const activity = useInfiniteQuery(cardActivityQueryOptions(collectionGuid, scanId));
   const formatters = useMemo<CardActivityFormatters>(
     () => ({
       price: (amount, currency) => formatPriceInCurrency(amount, currency ?? PRICE_SOURCE_FIELDS[source].currency),
-      condition: (condition) => (isCardCondition(condition) ? t(`cardDetail.conditions.${condition}`) : condition),
+      condition: conditionGrades.activityLabel,
       language: (language) => LANGUAGE_LABELS[language] ?? language,
       finish: (finish) => (finish === null ? t("cardDetail.foilNone") : finish === "foil" ? t("cardDetail.foil") : finish),
       stamp: (stamp) => stamp ?? t("cardDetail.stampNone"),
