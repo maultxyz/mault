@@ -5,6 +5,7 @@ import {
   DEFAULT_DATA_SECTIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
   DEFAULT_SHORT_LINK_DOMAIN_CHOICES,
+  DEFAULT_SHOWS_MATCH_CONFIDENCE,
   DEFAULT_VISION_WORK_LOCATIONS,
   type AdminAppSettings,
   type AdminAppSettingsResponse,
@@ -14,6 +15,7 @@ import { db } from "../../db";
 import { refreshAppLimits, saveAppLimits } from "../../lib/app-limits";
 import { isDataSectionBeingCleared, startClearingDataSection } from "../../lib/data-section-clearing";
 import { getStoredDataSections, saveDataSections } from "../../lib/data-sections";
+import { getStoredShowsMatchConfidence, saveShowsMatchConfidence } from "../../lib/match-confidence";
 import {
   parseShareLinkLengths,
   refreshShareLinkLengths,
@@ -46,6 +48,7 @@ async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
       limits,
       dataSections: getStoredDataSections(),
       visionWork: getStoredVisionWork(),
+      showsMatchConfidence: getStoredShowsMatchConfidence(),
     },
     defaults: {
       shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
@@ -53,6 +56,7 @@ async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
       limits: DEFAULT_APP_LIMITS,
       dataSections: DEFAULT_DATA_SECTIONS,
       visionWork: DEFAULT_VISION_WORK_LOCATIONS,
+      showsMatchConfidence: DEFAULT_SHOWS_MATCH_CONFIDENCE,
     },
     shortLinkBaseUrls: getShortLinkBaseUrls(),
   };
@@ -69,6 +73,7 @@ function parseAdminAppSettings(input: unknown): AdminAppSettings | null {
         limits: parsed.data.limits,
         dataSections: parsed.data.dataSections,
         visionWork: parsed.data.visionWork,
+        showsMatchConfidence: parsed.data.showsMatchConfidence ?? getStoredShowsMatchConfidence(),
       }
     : null;
 }
@@ -88,6 +93,7 @@ export const appSettingsRoute = new Hono<AppEnv>()
       await saveAppLimits(tx, settings.limits);
       await saveDataSections(tx, settings.dataSections);
       await saveVisionWork(tx, settings.visionWork);
+      await saveShowsMatchConfidence(tx, settings.showsMatchConfidence);
     });
     return c.json({ success: true, data: await loadAdminAppSettings() });
   })

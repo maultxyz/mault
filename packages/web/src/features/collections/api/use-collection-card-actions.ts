@@ -17,6 +17,7 @@ import {
   withCardTags,
   type GroupedScannedCard,
   type Result,
+  tokenBackReviewPatch,
 } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -99,7 +100,11 @@ export function useCollectionCardActions(
       setCardStamp: (scanId, stamp) =>
         apply(
           scanId,
-          (item) => ({ ...item, stamp: stamp ?? undefined }),
+          (item) => ({
+            ...item,
+            stamp: stamp ?? undefined,
+            ...tokenBackReviewPatch(item.card, stamp),
+          }),
           (guid) => setCollectionCardStamp(guid, scanId, stamp),
           "update card stamp",
         ),

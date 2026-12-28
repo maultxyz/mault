@@ -910,6 +910,12 @@
       }
     }
   },
+  "matchConfidence": {
+    "heading": "Fiabilité des correspondances",
+    "description": "Indique si chacun voit la fiabilité de chaque correspondance.",
+    "label": "Afficher la fiabilité",
+    "hint": "Désactivé, les pourcentages sont masqués. Les correspondances à vérifier restent signalées."
+  },
   "visionWork": {
     "heading": "Reconnaissance des cartes",
     "description": "Où tourne la reconnaissance. Client utilise l’ordinateur qui vérifie ou scanne ; les téléphones utilisent toujours le serveur.",
@@ -1643,6 +1649,18 @@
       "employeeTitles": {
         "name": "Postes",
         "description": "Droits d'achat et de vente plus précis, et postes créés et attribués par les propriétaires."
+      },
+      "matchConfidenceSetting": {
+        "name": "Réglage de la fiabilité des correspondances",
+        "description": "Les admins choisissent dans Paramètres de l’app si les cartes affichent leur pourcentage de correspondance."
+      },
+      "tokenBackChoices": {
+        "name": "Choisir l'autre face des jetons",
+        "description": "Marque les jetons Magic scannés à vérifier pour que vous choisissiez leur autre face."
+      },
+      "finishChoicePrompts": {
+        "name": "Choisir le motif foil",
+        "description": "Signale les cartes foil enregistrées sans motif et propose leurs finitions possibles."
       },
       "publicCardFinding": {
         "name": "Recherche facilitée sur les pages partagées",

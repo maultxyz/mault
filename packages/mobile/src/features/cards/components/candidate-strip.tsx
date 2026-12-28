@@ -8,7 +8,15 @@ import { SPACING } from "@/lib/constants/theme";
 import type { CandidateStripProps } from "@/lib/interfaces/cards";
 import { cardTileArtSources } from "@/lib/card-art";
 
-export function CandidateStrip({ candidates, selectedId, selectedLabel, thumbWidth, onSelect, disabled = false }: CandidateStripProps) {
+export function CandidateStrip({
+  candidates,
+  condition,
+  selectedId,
+  selectedLabel,
+  thumbWidth,
+  onSelect,
+  disabled = false,
+}: CandidateStripProps) {
   const pricing = usePricing();
   return (
     <ScrollView
@@ -18,7 +26,7 @@ export function CandidateStrip({ candidates, selectedId, selectedLabel, thumbWid
       contentContainerStyle={{ paddingHorizontal: CANDIDATE_SECTION_PADDING, gap: SPACING.md }}
     >
       {candidates.map((candidate) => {
-        const price = pricing.priceOf(candidate, savedCardFinish(candidate));
+        const price = pricing.priceOf(candidate, savedCardFinish(candidate), condition);
         const printing = `${candidate.set.toUpperCase()} #${candidate.collectorNumber}`;
         const isSelected = candidate.id === selectedId;
         const rarityCaptions = candidate.rarity ? [rarityLabel(candidate.rarity)] : NO_EXTRA_CAPTIONS;

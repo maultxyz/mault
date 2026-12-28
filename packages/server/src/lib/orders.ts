@@ -25,18 +25,20 @@ import {
   type PullSheetEntry,
 } from "@magic-vault/shared";
 import { and, eq, ne, sql } from "drizzle-orm";
-import { uuidArraySql } from "./sql-arrays";
+import { textArraySql, uuidArraySql } from "./sql-arrays";
 import type { Transaction } from "../db";
 import { fulfilmentOrders, tradeOffers } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
 import { activelyReservedScanIds, lockOrgCardHolds } from "./card-reservation-sql";
 import {
   ORDER_LINE_CARD_KEY_SEPARATOR,
+  ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR,
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
 } from "./constants/business";
 import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
 import { businessCardSql } from "./inventory-sql";
 import { resolveOrderLineProducts } from "./order-line-products";
+import { TOKEN_BACK_GAME_KEYS } from "./constants/token-pairings";
 import type {
   OrderSubstituteCandidateRow,
   PullSheetRow,
@@ -246,7 +248,13 @@ async function findCandidatesForLines(
         AND ${businessCardSql(sql`cc.collection_id`, sql`cc.location_id`)}
         AND CASE
           WHEN l.card_keys IS NOT NULL
-            THEN (g.key || ${ORDER_LINE_CARD_KEY_SEPARATOR} || cc.card_id) = ANY(l.card_keys)
+            THEN (
+              g.key || ${ORDER_LINE_CARD_KEY_SEPARATOR} || cc.card_id || CASE
+                WHEN g.key = ANY(${textArraySql(TOKEN_BACK_GAME_KEYS)}) AND cc.stamp IS NOT NULL
+                  THEN ${ORDER_LINE_CARD_KEY_TOKEN_BACK_SEPARATOR} || cc.stamp
+                ELSE ''
+              END
+            ) = ANY(l.card_keys)
           ELSE (
             lower(cc.card_name) = l.name
             OR lower(split_part(cc.card_name, ' // ', 1)) = l.name

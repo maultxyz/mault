@@ -22,6 +22,8 @@ export function CardRow({
   foilPrice,
   binNumber,
   lowConfidence,
+  needsFinishChoice,
+  needsTokenBack,
   checked,
   onPress,
   onPressIn,
@@ -43,6 +45,8 @@ export function CardRow({
         quantity && quantity > 1 ? t("cards.quantity", { count: quantity }) : null,
         binNumber != null ? t("cards.bin", { number: binNumber }) : null,
         lowConfidence ? t("cards.needsReview") : null,
+        needsFinishChoice ? t("finishChoice.badge") : null,
+        needsTokenBack ? t("tokenBack.badge") : null,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -70,10 +74,12 @@ export function CardRow({
         <AppText size="xs" tone="secondary" numberOfLines={1}>
           {subtitle}
         </AppText>
-        {binNumber != null || lowConfidence ? (
-          <View style={{ flexDirection: "row", gap: SPACING.xs, marginTop: 2 }}>
+        {binNumber != null || lowConfidence || needsFinishChoice || needsTokenBack ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.xs, marginTop: 2 }}>
             {binNumber != null ? <Pill label={t("cards.bin", { number: binNumber })} /> : null}
             {lowConfidence ? <Pill tone="warning" label={t("cards.needsReview")} /> : null}
+            {needsFinishChoice ? <Pill tone="warning" label={t("finishChoice.badge")} /> : null}
+            {needsTokenBack ? <Pill tone="warning" label={t("tokenBack.badge")} /> : null}
           </View>
         ) : null}
       </View>

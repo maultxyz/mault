@@ -11,8 +11,8 @@ import { cardmarketProductIdOf } from "./cardmarket-product";
 const FOIL_FINISH_TYPE = "Foil";
 const REGULAR_FINISH_TYPE = "Regular";
 
-function cardmarketId({ card, isFoil }: GroupedEntry): string {
-  return String(cardmarketProductIdOf(card, isFoil) ?? "");
+function cardmarketId({ card, isFoil, stamp }: GroupedEntry): string {
+  return String(cardmarketProductIdOf(card, isFoil, stamp) ?? "");
 }
 
 function cardmarketPrice({ card, isFoil, foilType, stamp }: GroupedEntry): string {

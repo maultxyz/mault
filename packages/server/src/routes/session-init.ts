@@ -13,6 +13,7 @@ import { loadStoredCollectionCardCount } from "../lib/collection-card-stats";
 import type { ViewerInfo } from "../lib/interfaces/session-stream";
 import { resolveScanImageUrl } from "../lib/scan-images";
 import { isPiHost } from "../lib/pi-host";
+import { applyCardPricesToAlternativeMatches } from "../lib/card-search/card-prices";
 import { hydrateSavedScans } from "../lib/saved-cards";
 import { toScannedCard, toUnmatchedCard } from "./collections/shared";
 
@@ -146,10 +147,15 @@ async function querySessionInit(
       createdAt: collection.createdAt,
       updatedAt: collection.updatedAt,
     } satisfies Collection,
-    recentCards: await hydrateSavedScans(
-      { gameKey: game?.key ?? null, lang: collection.lang },
-      cardRows.map(toScannedCard),
-      { includeRaw: false },
+    recentCards: await applyCardPricesToAlternativeMatches(
+      game?.key,
+      collection.lang,
+      await hydrateSavedScans(
+        { gameKey: game?.key ?? null, lang: collection.lang },
+        cardRows.map(toScannedCard),
+        { includeRaw: false },
+      ),
+      tx,
     ),
     unmatchedCards: await Promise.all(
       unmatchedRows.map(async (row) =>

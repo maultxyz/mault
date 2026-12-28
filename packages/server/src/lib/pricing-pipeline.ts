@@ -2,6 +2,7 @@ import {
   buylistOfferFor,
   cardSellPrice,
   conditionFactor,
+  DEFAULT_CARD_CONDITION,
   evaluatePricingRules,
   mergeSellPriceConfigUpdate,
   PRICE_SOURCE_FIELDS,
@@ -152,10 +153,17 @@ export function pricingPipelineExample(
   const hasFixedPrice = nextRule.fixedPrice != null && nextRule.fixedCurrency === currency;
   const rule = hasFixedPrice ? undefined : rules.find((entry) => entry.id === result?.ruleId);
   const factor = conditionFactor(card.condition, pricing.conditionMultipliers);
+  const usesConditionMarketPrice =
+    pricing.source === "tcgplayer" &&
+    card.condition !== DEFAULT_CARD_CONDITION &&
+    inputs.prices.tcgConditionMarket != null;
+  const adjustedNearMintPrice = usesConditionMarketPrice ? inputs.prices.tcgMarket : marketPrice;
   return {
     ...card,
     conditionPercent: pricing.conditionMultipliers[card.condition],
-    nearMintPrice: marketPrice == null || factor <= 0 ? null : roundCurrency(marketPrice / factor),
+    usesConditionMarketPrice,
+    nearMintPrice:
+      adjustedNearMintPrice == null || factor <= 0 ? null : roundCurrency(adjustedNearMintPrice / factor),
     marketPrice: marketPrice == null ? null : roundCurrency(marketPrice),
     ruleId: rule?.id ?? null,
     steps: rule ? pricingRulePriceSteps(rule, inputs, currency) : null,

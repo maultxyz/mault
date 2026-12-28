@@ -1,7 +1,14 @@
 import { PGlite } from "@electric-sql/pglite";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_ORG_PRICING, tcgplayerHeadlinePrices, type PlayingCard } from "@magic-vault/shared";
+import {
+  CARD_CONDITIONS,
+  cardPriceFor,
+  DEFAULT_ORG_PRICING,
+  PRICE_SOURCES,
+  tcgplayerHeadlinePrices,
+  type PlayingCard,
+} from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { cardPriceHistoryChanges, cardPriceHistoryKey } from "../src/lib/card-price-history";
@@ -186,6 +193,55 @@ test("a price that moved because the rules changed is never held", async () => {
   const result = { ruleId: "rule", price: 10 } as Parameters<typeof heldPriceOf>[1];
   assert.ok(heldPriceOf(row, result, 100, 10, "USD", limits));
   assert.equal(heldPriceOf({ ...row, has_new_price_rules: true }, result, 100, 10, "USD", limits), null);
+});
+
+test("the shown price and the SQL price agree for every finish, stamp and condition", async () => {
+  const details = {
+    mainFoilTypes: ["Traditional"],
+    priceByCondition: { LP: 6, HP: 2 },
+    priceFoilByCondition: { LP: 25 },
+    finishPrices: {
+      Etched: { priceFoil: 50, priceFoilByCondition: { LP: 31 } },
+      Surge: { priceFoil: 70 },
+      Halo: { priceEurFoil: 12 },
+      Foil: { priceEurFoil: 5 },
+    },
+    stampPrices: { Judge: { price: 90, priceByCondition: { MP: 44 }, priceFoil: 95 } },
+  };
+  const prices = { price: 10, priceFoil: 20, priceEur: 9, priceEurFoil: null, priceCardKingdom: 8, priceCardKingdomFoil: 16 };
+  const card = { id: "copy-prices", name: "Bolt", ...prices, ...details } as unknown as PlayingCard;
+  await database.execute(sql`INSERT INTO card_prices VALUES
+    ('mtg', 'en', 'copy-prices', 10, 20, 9, NULL, 8, 16, ${JSON.stringify(details)}::jsonb)`);
+  const finishes = [
+    { isFoil: false, foilType: null, stamp: null },
+    ...[null, "Foil", "Traditional", "Etched", "Surge", "Halo", "Unknown"].map((foilType) => ({
+      isFoil: true,
+      foilType,
+      stamp: null,
+    })),
+    { isFoil: false, foilType: null, stamp: "Judge" },
+    { isFoil: true, foilType: null, stamp: "Judge" },
+  ];
+  for (const source of PRICE_SOURCES) {
+    const pricing = { ...DEFAULT_ORG_PRICING, source };
+    for (const finish of finishes) {
+      for (const condition of CARD_CONDITIONS) {
+        const { rows } = await database.execute<{ price: number | null }>(sql`
+          SELECT ${scannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS)} AS price
+          FROM (SELECT 1 AS collection_id, 'copy-prices' AS card_id, NULL AS card_lang, NULL AS language,
+            ${condition}::text AS condition, ${finish.isFoil}::boolean AS is_foil,
+            ${finish.foilType}::text AS foil_type, ${finish.stamp}::text AS stamp) cc`);
+        const shown = cardPriceFor(card, finish, source, condition, pricing.conditionMultipliers);
+        assert.equal(
+          rows[0]?.price?.toFixed(4),
+          shown?.toFixed(4),
+          JSON.stringify({ source, condition, ...finish }),
+        );
+      }
+    }
+  }
+  assert.equal(cardPriceFor(card, { isFoil: true, foilType: "Foil" }, "cardmarket"), 5);
+  assert.equal(cardPriceFor(card, false, "tcgplayer", "LP", DEFAULT_ORG_PRICING.conditionMultipliers), 6);
 });
 
 test("a price taken from the lowest listing says so", () => {

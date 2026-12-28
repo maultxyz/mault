@@ -31,11 +31,13 @@ import type {
   TcgtrackingSetAlignment,
   TcgtrackingStoredLink,
 } from "../interfaces/tcgtracking";
+import type { TcgtrackingTokenPairing } from "../interfaces/token-pairings";
 import {
   loadTcgtrackingCatalog,
   tcgtrackingCardImage,
   tcgtrackingProductIdOf,
 } from "./catalog";
+import { downloadCardmarketProductsWithRetries } from "../cardmarket-catalog";
 import { correctCardmarketProducts } from "./cardmarket-products";
 import {
   isTcgtrackingFallbackData,
@@ -473,7 +475,8 @@ function stampLink<T extends SyncSourceCardDetail>(
   link: TcgtrackingStoredLink,
   context: MergeContext,
 ): T {
-  const { productId, refusedProductIds, cardmarketProductId, supersededByCardId } = link;
+  const { productId, refusedProductIds, cardmarketProductId, supersededByCardId, tokenPairings } =
+    link;
   const unlinkedData: TcgtrackingLinkData = {
     ...(refusedProductIds.length
       ? { tcgtrackingRefusedProductIds: [...refusedProductIds].sort((a, b) => a - b) }
@@ -482,6 +485,7 @@ function stampLink<T extends SyncSourceCardDetail>(
       ? {}
       : { tcgtrackingCardmarketId: cardmarketProductId }),
     ...(supersededByCardId ? { supersededByCardId } : {}),
+    ...(tokenPairings?.length ? { tcgtrackingTokenPairings: tokenPairings } : {}),
   };
   if (productId === null) {
     return Object.keys(unlinkedData).length > 0
@@ -569,6 +573,7 @@ async function loadStoredLink(
     refusedProductIds: refusedProductIdsOf(data),
     cardmarketProductId: data?.tcgtrackingCardmarketId,
     supersededByCardId: data?.supersededByCardId,
+    tokenPairings: data?.tcgtrackingTokenPairings,
   };
 }
 
@@ -600,6 +605,18 @@ async function loadContext(
     productsBySetId,
     productNumberKeys: productNumberKeysOf(config, catalog, productsBySetId),
   };
+}
+
+async function loadTokenPairings(
+  { config, adapter, catalog }: MergeContext,
+  cards: SyncSourceCard[],
+  signal?: AbortSignal,
+): Promise<Map<string, TcgtrackingTokenPairing[]>> {
+  const cardmarketGameId = adapter.cardmarket?.gameId;
+  if (!config.tokenPairingsOf || cardmarketGameId === undefined) return new Map();
+  return config.tokenPairingsOf(cards, catalog, () =>
+    downloadCardmarketProductsWithRetries(cardmarketGameId, signal),
+  );
 }
 
 export async function mergeTcgtrackingCatalog(
@@ -848,6 +865,7 @@ export async function mergeTcgtrackingCatalog(
 
   const linkedIndexByRepeat = linkedIndexByRepeatedPrinting(primaries, linkedProductIdByIndex);
   const cardmarketProductIdOf = cardmarketProductIdResolver(context, knownPrimaries);
+  const tokenPairingsByCardId = await loadTokenPairings(context, primaryCards, signal);
   for (let index = 0; index < primaryCards.length; index++) {
     const primary = primaries[index];
     const supersedingIndex = linkedIndexByRepeat.get(index);
@@ -860,6 +878,7 @@ export async function mergeTcgtrackingCatalog(
         cardmarketProductId: primary ? cardmarketProductIdOf(primary, linkedProductId) : undefined,
         supersededByCardId:
           supersedingIndex === undefined ? undefined : primaries[supersedingIndex]?.id,
+        tokenPairings: tokenPairingsByCardId.get(primaryCards[index].id),
       },
       context,
     );

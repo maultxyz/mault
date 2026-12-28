@@ -216,7 +216,7 @@ export function CardPriceDetails({
     {
       source: "cardmarket",
       headline: {
-        label: t("priceTable.cardmarketAvg"),
+        label: t("priceTable.cardmarketTrend"),
         price: cardmarketReference.regular,
         foilPrice: cardmarketReference.foil,
         priceAtScan: stamp ? null : card.pricesAtScan?.priceEur,
@@ -237,10 +237,10 @@ export function CardPriceDetails({
             label: t("priceTable.regular"),
             values: [
               card.cardmarketPrice?.low ?? null,
-              card.cardmarketPrice?.trend ?? null,
               card.cardmarketPrice
-                ? card.cardmarketPrice.avg
+                ? card.cardmarketPrice.trend
                 : (card.priceEur ?? null),
+              card.cardmarketPrice?.avg ?? null,
               card.cardmarketPrice?.avg7 ?? null,
               card.cardmarketPrice?.avg30 ?? null,
             ],
@@ -249,16 +249,16 @@ export function CardPriceDetails({
             label: t("priceTable.foil"),
             values: [
               card.cardmarketPriceFoil?.low ?? null,
-              card.cardmarketPriceFoil?.trend ?? null,
               card.cardmarketPriceFoil
-                ? card.cardmarketPriceFoil.avg
+                ? card.cardmarketPriceFoil.trend
                 : (card.priceEurFoil ?? null),
+              card.cardmarketPriceFoil?.avg ?? null,
               card.cardmarketPriceFoil?.avg7 ?? null,
               card.cardmarketPriceFoil?.avg30 ?? null,
             ],
           },
         ],
-        highlightColumn: 2,
+        highlightColumn: 1,
         format: formatEur,
       },
     },

@@ -163,6 +163,7 @@ export async function loadRepricePage(
       ${sourcePriceDaysAgo(7)} AS source_price_7_days_ago,
       ${sourcePriceDaysAgo(30)} AS source_price_30_days_ago,
       cp.price AS tcg_price, cp.price_foil AS tcg_price_foil,
+      cp.price_eur_foil AS cm_price_foil,
       cp.price_card_kingdom AS ck_price, cp.price_card_kingdom_foil AS ck_price_foil,
       cp.details,
       ${isInPricedLanguageSql("cp", CC_ALIAS_SQL_COLUMNS)} AS is_in_priced_language,
@@ -234,19 +235,25 @@ function cardmarketCopyPrices(
   const details = row.details ?? {};
   const { cardmarketPrice, cardmarketPriceFoil, foilOnlyFoilType } = details;
   const pricing = ADAPTERS_BY_GAME_KEY[row.game_key]?.cardmarket;
-  if (row.stamp || (!isFoil && foilOnlyFoilType)) return null;
+  if (row.stamp) {
+    const stampPrices = details.stampPrices?.[row.stamp];
+    return isFoil ? stampPrices?.cardmarketPriceFoil : stampPrices?.cardmarketPrice;
+  }
+  if (!isFoil && foilOnlyFoilType) return null;
   if (isFoil && foilOnlyFoilType && row.foil_type?.trim() === foilOnlyFoilType) {
-    return foilOnlyCardmarketPrice(
+    const onlyFinishPrice = foilOnlyCardmarketPrice(
       pricing,
       details,
       cardmarketPrice,
       cardmarketPriceFoil,
     );
+    if (onlyFinishPrice) return onlyFinishPrice;
   }
   if (isFoil && pricing?.foilColumnFoilType && row.foil_type?.trim() === pricing.foilColumnFoilType) {
     return cardmarketPriceFoil;
   }
   if (!mainPriceAppliesToRow(row, isFoil)) return null;
+  if (isFoil && row.cm_price_foil === null) return null;
   return isFoil ? cardmarketPriceFoil : cardmarketPrice;
 }
 

@@ -1,5 +1,5 @@
 import { max, sql } from "drizzle-orm";
-import { db } from "../db";
+import { db, type Transaction } from "../db";
 import { cardmarketPrices, cardmarketProducts } from "../db/schema";
 import { downloadCardmarketProducts, requestCardmarketFile } from "./cardmarket-catalog";
 import { cardmarketMatchName } from "./card-search/cardmarket-prices";
@@ -57,12 +57,13 @@ export function cardmarketPriceRow(gameId: number, entry: CardmarketPriceGuideEn
 }
 
 async function upsertPrices(
+  tx: Transaction,
   gameId: number,
   entries: CardmarketPriceGuideEntry[],
 ): Promise<void> {
   for (let i = 0; i < entries.length; i += CARDMARKET_PRICE_UPSERT_BATCH_SIZE) {
     const batch = entries.slice(i, i + CARDMARKET_PRICE_UPSERT_BATCH_SIZE);
-    await db
+    await tx
       .insert(cardmarketPrices)
       .values(batch.map((entry) => cardmarketPriceRow(gameId, entry)))
       .onConflictDoUpdate({
@@ -188,7 +189,7 @@ export async function syncCardmarketPrices({
       const guide = (await (
         await requestCardmarketFile(guideUrl)
       ).json()) as CardmarketPriceGuideFile;
-      await upsertPrices(gameId, guide.priceGuides);
+      await db.transaction((tx) => upsertPrices(tx, gameId, guide.priceGuides));
       result.changedGameIds.push(gameId);
 
       result.prices += guide.priceGuides.length;

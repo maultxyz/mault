@@ -21,6 +21,7 @@ import {
   showsInlineUnmatchedCards,
 } from "./cards-inline-unmatched";
 import {
+  applyCardPricesToAlternativeMatches,
   applyStoredPricesToScans,
   loadStoredScanPrices,
 } from "../../lib/card-search/card-prices";
@@ -197,10 +198,14 @@ export async function readCardsPage(
         COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY,
     },
   );
-  const pricedItems = await applyStoredPricesToScans(
-    { gameKey: collection.gameKey, lang: collection.lang },
-    hydratedItems,
-    storedPrices,
+  const pricedItems = await applyCardPricesToAlternativeMatches(
+    collection.gameKey,
+    collection.lang,
+    await applyStoredPricesToScans(
+      { gameKey: collection.gameKey, lang: collection.lang },
+      hydratedItems,
+      storedPrices,
+    ),
   );
   const items =
     params[COLLECTION_CARDS_RAW_CARD_DATA_PARAM] ===

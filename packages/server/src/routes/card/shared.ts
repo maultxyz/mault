@@ -112,6 +112,7 @@ import {
 } from "../../lib/printing-marks/scan";
 import { printingMarkReferencesFor } from "../../lib/printing-marks/references";
 import { rankByPrintingMarks } from "../../lib/printing-marks/ranking";
+import { withOriginalSetSymbols } from "../../lib/printing-marks/list-reprints";
 import { printingMarkContenderFaces } from "../../lib/printing-marks/contenders";
 import { preferClosestNameMissingUnreadWords } from "../../lib/ocr-name-choice";
 import { stripLeadingZeros } from "../../lib/ocr-calibration/match";
@@ -261,7 +262,7 @@ function isPreferredSetCode(setCode: string, preferredSetCodes: string[] = []) {
 }
 
 async function rankFacesByPrintingMarks(
-  gameKey: string,
+  { gameKey, lang }: CollectionMatchScope,
   grids: PrintingMarkScanGrids | null | undefined,
   faces: CardFaceMatch[],
   regularPrintingFace: CardFaceMatch | undefined,
@@ -272,10 +273,15 @@ async function rankFacesByPrintingMarks(
     grids && contenders.length > 1
       ? await printingMarkReferencesFor(gameKey)
       : null,
-    contenders.map((face) => ({
-      cardId: cardIdOfRow(face.segment, face.row),
-      groups: printingMarkGroupsOfRow(face.segment, face.row),
-    })),
+    withOriginalSetSymbols(
+      contenders.map((face) => ({
+        cardId: cardIdOfRow(face.segment, face.row),
+        groups: printingMarkGroupsOfRow(face.segment, face.row),
+        setCode: setCodeOfRow(face.segment, face.row),
+        collectorNumber: collectorNumberOfRow(face.segment, face.row),
+      })),
+      resolveCardSearchForGame(gameKey, lang)?.adapter.printedCollectorLine,
+    ),
   );
 }
 
@@ -527,7 +533,7 @@ export async function findCardMatches({
   const regularMatch = regularPrinting?.match;
   const markRanking = await measure("printingMarks", () =>
     rankFacesByPrintingMarks(
-      gameKey,
+      scope,
       printingMarkGrids,
       nearest,
       regularPrinting?.face,
@@ -923,6 +929,7 @@ export async function findCardMatchesByTextInSegments(
         cardId: cardIdOfRow(segment, row),
         lang: segment.lang,
         setCode,
+        collectorNumber,
         printedSetCode,
         distance,
         setLineMatch,
@@ -966,10 +973,15 @@ export async function findCardMatchesByTextInSegments(
     printingMarkGrids && contenders.length > 1
       ? await printingMarkReferencesFor(scope.gameKey)
       : null,
-    contenders.map((printing) => ({
-      cardId: printing.cardId,
-      groups: printing.printingMarkGroups,
-    })),
+    withOriginalSetSymbols(
+      contenders.map((printing) => ({
+        cardId: printing.cardId,
+        groups: printing.printingMarkGroups,
+        setCode: printing.setCode,
+        collectorNumber: printing.collectorNumber,
+      })),
+      adapter?.printedCollectorLine,
+    ),
   );
   const markWinner = textRankedPrintings.find(
     (printing) => printing.cardId === markRanking.winnerCardId,

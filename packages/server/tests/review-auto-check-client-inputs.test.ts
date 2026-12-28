@@ -49,3 +49,11 @@ test("app settings only take client or server for vision work", () => {
   assert.equal(visionWorkError({ embedding: "client", ocr: "server" }), false);
   assert.equal(visionWorkError({ embedding: "gpu", ocr: "server" }), true);
 });
+
+test("app settings from apps without the match confidence switch are accepted", () => {
+  const issueFields = (extra: object) =>
+    adminAppSettingsSchema.safeParse(extra).error?.issues.map((issue) => issue.path[0]) ?? [];
+  assert.ok(!issueFields({}).includes("showsMatchConfidence"));
+  assert.ok(!issueFields({ showsMatchConfidence: false }).includes("showsMatchConfidence"));
+  assert.ok(issueFields({ showsMatchConfidence: "off" }).includes("showsMatchConfidence"));
+});

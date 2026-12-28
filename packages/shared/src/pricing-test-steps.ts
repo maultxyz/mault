@@ -15,12 +15,12 @@ export function describePricingTestSteps(
     { key: "nearMint", label: translate("pricingWorkspace.tester.nearMint"), price: example.nearMintPrice },
   ];
   if (example.condition !== DEFAULT_CARD_CONDITION) {
+    const condition = translate(`pricingRules.conditions.${example.condition}`);
     described.push({
       key: "condition",
-      label: translate("pricingWorkspace.tester.condition", {
-        condition: translate(`pricingRules.conditions.${example.condition}`),
-        percent: example.conditionPercent,
-      }),
+      label: example.usesConditionMarketPrice
+        ? translate("pricingWorkspace.tester.conditionMarket", { condition })
+        : translate("pricingWorkspace.tester.condition", { condition, percent: example.conditionPercent }),
       price: example.marketPrice,
     });
   }

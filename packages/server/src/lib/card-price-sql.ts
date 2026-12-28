@@ -2,6 +2,7 @@ import {
   CARD_CONDITIONS,
   CARD_PRICE_AT_SCAN_KEYS,
   conditionFactor,
+  DEFAULT_CARD_CONDITION,
   FOIL_FINISH_LABEL,
   PRICE_SOURCE_FIELDS,
   type ConditionMultipliers,
@@ -18,6 +19,7 @@ import {
 import {
   ALL_LANGUAGES_PRICE_DETAIL_KEYS,
   ALL_LANGUAGES_PRICE_KEYS,
+  CARDMARKET_STAMP_PRICE_KEYS,
   CARD_PRICE_COLUMNS,
   COLLECTION_CARD_SQL_COLUMNS,
   INVENTORY_PRICE_DETAIL_KEYS,
@@ -61,6 +63,22 @@ function finishPriceSql(details: SQL, cols: CardFinishSqlColumns, key: CardPrice
 
 function stampPriceSql(details: SQL, cols: CardFinishSqlColumns, key: CardPriceKey): SQL {
   return sql`(${details} -> 'stampPrices' -> ${cols.stamp} ->> ${key}::text)::float8`;
+}
+
+function tcgplayerConditionPriceSql(
+  details: SQL,
+  cols: CardFinishSqlColumns & Pick<ScannedCardSqlColumns, "condition">,
+  mainPriceApplies: SQL<boolean>,
+): SQL {
+  const stampPrices = sql`${details} -> 'stampPrices' -> ${cols.stamp}`;
+  const finishPrices = sql`${details} -> 'finishPrices' -> btrim(${cols.foilType})`;
+  return sql`(CASE WHEN ${cols.condition} <> ${DEFAULT_CARD_CONDITION}::text THEN (CASE
+      WHEN ${cols.stamp} IS NOT NULL
+        THEN CASE WHEN ${cols.isFoil} THEN ${stampPrices} -> 'priceFoilByCondition' ELSE ${stampPrices} -> 'priceByCondition' END
+      WHEN ${cols.isFoil} AND ${finishPrices} ->> 'priceFoil' IS NOT NULL THEN ${finishPrices} -> 'priceFoilByCondition'
+      WHEN ${mainPriceApplies}
+        THEN CASE WHEN ${cols.isFoil} THEN ${details} -> 'priceFoilByCondition' ELSE ${details} -> 'priceByCondition' END
+    END ->> ${cols.condition})::float8 END)`;
 }
 
 function isFoilTypeUnspecifiedSql(cols: CardFinishSqlColumns): SQL {
@@ -120,20 +138,23 @@ function scannedPriceFrom(
 ): SQL<number | null> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const details = sql.raw(`${cardPricesAlias}.details`);
-  const mainPrice = sql`CASE WHEN ${mainPriceAppliesSql(cardPricesAlias, cols, pricing.source)} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
-  const stampPrice =
-    pricing.source === "tcgplayer"
-      ? sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`
-      : sql`NULL::float8`;
+  const mainPriceApplies = mainPriceAppliesSql(cardPricesAlias, cols, pricing.source);
+  const mainPrice = sql`CASE WHEN ${mainPriceApplies} THEN CASE WHEN ${cols.isFoil} THEN ${value(fields.priceFoil)} ELSE ${value(fields.price)} END END`;
+  const stampPrice = sql`CASE WHEN ${cols.isFoil} THEN ${stampPriceSql(details, cols, fields.priceFoil)} ELSE ${stampPriceSql(details, cols, fields.price)} END`;
   const exactPrice = includesFinishAndStampPrices
     ? sql`CASE WHEN NOT ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)} THEN NULL
         WHEN ${cols.stamp} IS NOT NULL THEN ${stampPrice}
         WHEN ${cols.isFoil} THEN COALESCE(${finishPriceSql(details, cols, fields.priceFoil)}, ${mainPrice})
         ELSE ${mainPrice} END`
     : mainPrice;
-  return sql<
+  const priceForCondition = sql<
     number | null
   >`((${exactPrice}) * ${conditionFactorSql(cols.condition, pricing.conditionMultipliers)})`;
+  if (!includesFinishAndStampPrices || pricing.source !== "tcgplayer") return priceForCondition;
+  return sql<number | null>`COALESCE(
+    CASE WHEN ${appliesToCopyLanguageSql(pricing.source, cardPricesAlias, cols)}
+      THEN ${tcgplayerConditionPriceSql(details, cols, mainPriceApplies)} END,
+    ${priceForCondition})`;
 }
 
 function currentMainPriceSql(
@@ -247,10 +268,18 @@ function allLanguagesPricesJsonSql(cardPricesAlias: string): SQL {
     ),
     ...ALL_LANGUAGES_PRICE_DETAIL_KEYS.map((key) => sql`${key}::text, ${cp}.details -> ${key}::text`),
   ];
+  const stampPairs = sql.join(
+    CARDMARKET_STAMP_PRICE_KEYS.map((key) => sql`${key}::text, stamp.value -> ${key}::text`),
+    sql`, `,
+  );
   return sql`jsonb_strip_nulls(jsonb_build_object(${sql.join(pairs, sql`, `)}, 'finishPrices', (
       SELECT jsonb_object_agg(finish.key, jsonb_build_object('priceEurFoil', finish.value -> 'priceEurFoil'))
       FROM jsonb_each(${cp}.details -> 'finishPrices') finish
       WHERE finish.value -> 'priceEurFoil' IS NOT NULL
+    ), 'stampPrices', (
+      SELECT jsonb_object_agg(stamp.key, jsonb_build_object(${stampPairs}))
+      FROM jsonb_each(${cp}.details -> 'stampPrices') stamp
+      WHERE stamp.value ? 'cardmarketPrice' OR stamp.value ? 'cardmarketPriceFoil'
     )))`;
 }
 

@@ -1,6 +1,7 @@
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
@@ -11,6 +12,7 @@ import { cardFinishPricesFor, cardTileImageUrl, savedCardFinish } from "@magic-v
 
 export function CardSearchResultTile({
   card,
+  condition,
   disabled = false,
   isSelected = false,
   selectedLabel,
@@ -19,11 +21,12 @@ export function CardSearchResultTile({
   onClick,
   onKeyDown,
 }: CardSearchResultTileProps) {
-  const { source } = usePriceSource();
+  const { source, conditionMultipliers } = usePriceSource();
+  const showsMatchConfidence = useShowsMatchConfidence();
   const finish = savedCardFinish(card);
-  const prices = cardFinishPricesFor(card, source);
+  const prices = cardFinishPricesFor(card, source, condition, conditionMultipliers);
   const matchPercent =
-    "distance" in card && card.distance != null ? getMatchPercent(card) : null;
+    showsMatchConfidence && "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const matchBadge = matchPercent != null && (
     <Badge
       variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}

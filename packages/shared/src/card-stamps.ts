@@ -8,6 +8,7 @@ import type {
   StampTemplate,
 } from "./interfaces/card-stamps.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
+import type { CardStampLabelKeys } from "./interfaces/token-backs.interface";
 import type { PrintingMarkRegion } from "./interfaces/printing-regions.interface";
 import type { RgbaImage } from "./interfaces/vision-model.interface";
 import { PRINTING_REGIONS_BY_GAME_KEY } from "./constants/printing-regions.constant";
@@ -197,13 +198,28 @@ export function detectedStampOf(
   return stampDetection?.isStampDetected ? stampDetection.stamp : null;
 }
 
+export function cardStampLabelKeys(
+  card: Pick<PlayingCard, "gameKey" | "tokenBacks"> | null | undefined,
+): CardStampLabelKeys {
+  if (card?.tokenBacks?.length) return { label: "tokenBackLabel", none: "tokenBackNone" };
+  return usesEditionStamps(card)
+    ? { label: "edition", none: "editionNone" }
+    : { label: "stamp", none: "stampNone" };
+}
+
 export function cardStampOptionsFor(
-  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+  card: Pick<PlayingCard, "stamps" | "gameKey" | "tokenBacks"> | null | undefined,
   currentStamp: string | null | undefined,
   areEditionsEnabled: boolean,
+  areTokenBacksEnabled = false,
 ): string[] {
-  const stamps =
-    usesEditionStamps(card) && !areEditionsEnabled ? [] : (card?.stamps ?? []);
+  const tokenBacks = areTokenBacksEnabled
+    ? (card?.tokenBacks ?? []).map((tokenBack) => tokenBack.name)
+    : [];
+  const stamps = [
+    ...(usesEditionStamps(card) && !areEditionsEnabled ? [] : (card?.stamps ?? [])),
+    ...tokenBacks,
+  ];
   return currentStamp && !stamps.includes(currentStamp)
     ? [currentStamp, ...stamps]
     : stamps;

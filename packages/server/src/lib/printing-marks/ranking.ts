@@ -1,7 +1,6 @@
 import {
   alignToReference,
   encodePrintingMarkGrids,
-  LIST_ICON_GROUP_PREFIX,
   PRINTING_MARK_CONFIRM_MARGIN,
   PRINTING_MARK_REORDER_MARGIN,
   printingMarkEvidence,
@@ -20,6 +19,7 @@ import type {
   PrintingMarkRanking,
   PrintingMarkReferenceSet,
 } from "../interfaces/printing-marks";
+import { hasListIconGroup } from "./list-reprints";
 import { candidateReference } from "./references";
 
 function cachedAligner(grid: PrintingMarkScanGrid) {
@@ -82,10 +82,6 @@ function compare(
   return diagnostic;
 }
 
-function hasListIcon(candidate: PrintingMarkCandidate): boolean {
-  return !!candidate.groups?.listIcon?.startsWith(LIST_ICON_GROUP_PREFIX);
-}
-
 function listIconPresence(
   leader: PrintingMarkCandidate,
   challengers: PrintingMarkCandidate[],
@@ -93,10 +89,11 @@ function listIconPresence(
 ): PrintingMarkPresence | undefined {
   let strongest: PrintingMarkPresence | undefined;
   challengers.forEach((challenger, index) => {
-    if (hasListIcon(challenger) === hasListIcon(leader)) return;
+    const challengerHasListIcon = hasListIconGroup(challenger.groups);
+    if (challengerHasListIcon === hasListIconGroup(leader.groups)) return;
     const evidence = diagnostics[index].areas.listIcon?.evidence;
     if (!evidence) return;
-    const evidenceForListIcon = hasListIcon(challenger) ? evidence : -evidence;
+    const evidenceForListIcon = challengerHasListIcon ? evidence : -evidence;
     if (!strongest || Math.abs(evidenceForListIcon) > Math.abs(strongest.evidence)) {
       strongest = { detected: evidenceForListIcon > 0, evidence: evidenceForListIcon };
     }

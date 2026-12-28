@@ -191,7 +191,7 @@
       "body": "Avec Business, des règles fixent vos prix de vente, et vous voyez chaque changement avant de l'appliquer.",
       "steps": [
         "Ouvrez Paramètres, puis Prix, et choisissez votre source de prix. Avec Business, elle se trouve dans Achat & vente, puis Prix.",
-        "Les cartes jouées valent plus ou moins pour vous ? Ajustez Prix selon l'état.",
+        "Les cartes jouées utilisent le prix TCGplayer de leur état. S'il manque, Prix selon l'état s'applique.",
         "Un tiret indique qu'il n'y a pas de prix pour cette carte exacte. Vérifiez sa langue, sa finition et son édition.",
         "Avec Business, ajoutez-y des règles pour fixer vos prix de vente.",
         "Appuyez sur Recalculer les prix du stock, vérifiez l'aperçu et appliquez."

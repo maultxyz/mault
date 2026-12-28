@@ -5,6 +5,7 @@ import {
   type ManapoolUploadSkipped,
   type ScannedCard,
 } from "@magic-vault/shared";
+import { scryfallFoilTreatment } from "../adapters/scryfall/foil-printings";
 import { SCRYFALL_ETCHED_FINISH } from "../constants/card-search";
 import {
   MANAPOOL_ENGLISH_LANGUAGE,
@@ -34,16 +35,23 @@ function copyLanguage(card: MarketplaceListableCopy): string {
 
 function finishIdOf(card: MarketplaceListableCopy): ManapoolFinishId {
   if (!card.isFoil) return "NF";
-  return card.foilType === SCRYFALL_ETCHED_FINISH ? "EF" : "FO";
+  const foilType = card.foilType?.trim() || card.card.foilOnlyFoilType;
+  return foilType && scryfallFoilTreatment(foilType) === SCRYFALL_ETCHED_FINISH ? "EF" : "FO";
 }
 
-function productIdOf(card: MarketplaceListableCopy, language: string): { idKind: ManapoolProductIdKind; productId: string } | null {
+function productIdOf(
+  card: MarketplaceListableCopy,
+  language: string,
+  finishId: ManapoolFinishId,
+): { idKind: ManapoolProductIdKind; productId: string } | null {
+  const scryfallProduct =
+    language === MANAPOOL_ENGLISH_LANGUAGE && UUID_PATTERN.test(card.card.id)
+      ? { idKind: "scryfall_id" as const, productId: card.card.id.toLowerCase() }
+      : null;
+  if (finishId === "EF" && scryfallProduct) return scryfallProduct;
   const tcgplayerProductId = card.card.tcgplayerId ?? "";
   if (MANAPOOL_TCGPLAYER_ID_PATTERN.test(tcgplayerProductId)) return { idKind: "tcgplayer_id", productId: tcgplayerProductId };
-  if (language === MANAPOOL_ENGLISH_LANGUAGE && UUID_PATTERN.test(card.card.id)) {
-    return { idKind: "scryfall_id", productId: card.card.id.toLowerCase() };
-  }
-  return null;
+  return scryfallProduct;
 }
 
 export function manapoolListingKey(
@@ -60,9 +68,9 @@ export function manapoolCopyListing(card: MarketplaceListableCopy): ManapoolCopy
   const language = copyLanguage(card);
   const languageId = MANAPOOL_LANGUAGE_IDS[language];
   if (!languageId) return "unsupportedLanguage";
-  const product = productIdOf(card, language);
-  if (!product) return "noProduct";
   const finishId = finishIdOf(card);
+  const product = productIdOf(card, language, finishId);
+  if (!product) return "noProduct";
   const conditionId = card.condition ?? "NM";
   return {
     key: manapoolListingKey(product.idKind, product.productId, languageId, finishId, conditionId),

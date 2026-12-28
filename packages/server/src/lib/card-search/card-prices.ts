@@ -1,5 +1,6 @@
 import {
   cardPricesAtScan,
+  tokenBackOf,
   type PlayingCard,
   type ScannedCard,
 } from "@magic-vault/shared";
@@ -15,7 +16,7 @@ import type {
 import type { CardSearchAdapter } from "../interfaces/card-search";
 import { applyCardKingdomPrices } from "./cardkingdom-prices";
 import { applyCardmarketPrices } from "./cardmarket-prices";
-import { purchaseLinksFor } from "./purchase-links";
+import { purchaseLinksFor, purchaseLinksForTokenBack } from "./purchase-links";
 import { ADAPTERS_BY_GAME_KEY } from "./resolve";
 import { applyTcgplayerPrices } from "./tcgplayer-prices";
 
@@ -61,10 +62,12 @@ export async function loadStoredCardPrices(
   return new Map(rows.map(({ cardId, ...prices }) => [cardId, prices]));
 }
 
-function stampsWithPrices(
-  stamps: string[] | undefined,
-  stampPrices: PlayingCard["stampPrices"],
-): string[] | undefined {
+function stampsWithPrices({
+  stamps,
+  stampPrices,
+  tokenBacks,
+}: PlayingCard): string[] | undefined {
+  if (tokenBacks) return stamps;
   return stampPrices ? [...new Set([...(stamps ?? []), ...Object.keys(stampPrices)])] : stamps;
 }
 
@@ -115,7 +118,7 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
         : card;
     return {
       ...pricedCard,
-      stamps: stampsWithPrices(pricedCard.stamps, pricedCard.stampPrices),
+      stamps: stampsWithPrices(pricedCard),
       foilOnlyFoilType: adapter.sourceListsNonFoilPrinting?.(pricedCard)
         ? undefined
         : pricedCard.foilOnlyFoilType,
@@ -212,7 +215,20 @@ function withAllLanguagesPricesOnly<T extends PlayingCard>(card: T): T {
   };
 }
 
-export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
+function withTokenBackPurchaseLinks<T extends PlayingCard>(
+  adapter: CardSearchAdapter,
+  card: T,
+  stamp: string | null | undefined,
+): T {
+  const tokenBack = tokenBackOf(card, stamp);
+  return tokenBack
+    ? { ...card, purchaseLinks: purchaseLinksForTokenBack(adapter, card, tokenBack) }
+    : card;
+}
+
+export async function applyStoredPricesToScans<
+  T extends Pick<ScannedCard, "card" | "language"> & Partial<Pick<ScannedCard, "stamp">>,
+>(
   { gameKey, lang }: { gameKey: string | null | undefined; lang: string },
   scans: T[],
   stored: Map<string, StoredCardPrices> | null,
@@ -232,18 +248,69 @@ export async function applyStoredPricesToScans<T extends Pick<ScannedCard, "card
   );
   return scans.map((scan, i) => ({
     ...scan,
-    card: isInPricedLanguage(scan, lang) ? cards[i] : withAllLanguagesPricesOnly(cards[i]),
+    card: withTokenBackPurchaseLinks(
+      adapter,
+      isInPricedLanguage(scan, lang) ? cards[i] : withAllLanguagesPricesOnly(cards[i]),
+      scan.stamp,
+    ),
   }));
 }
 
-export async function applyCardPricesToScans<T extends Pick<ScannedCard, "card" | "language">>(
+function alternativeMatchScans(
+  scans: Partial<Pick<ScannedCard, "alternativeMatches">>[],
+): Pick<ScannedCard, "card">[] {
+  return scans.flatMap(({ alternativeMatches }) => (alternativeMatches ?? []).map((card) => ({ card })));
+}
+
+async function applyStoredPricesToAlternativeMatches<
+  T extends Partial<Pick<ScannedCard, "alternativeMatches">>,
+>(
+  scope: { gameKey: string | null | undefined; lang: string },
+  scans: T[],
+  stored: Map<string, StoredCardPrices> | null,
+): Promise<T[]> {
+  const priced = await applyStoredPricesToScans(scope, alternativeMatchScans(scans), stored);
+  let next = 0;
+  return scans.map((scan) =>
+    scan.alternativeMatches
+      ? { ...scan, alternativeMatches: scan.alternativeMatches.map(() => priced[next++].card) }
+      : scan,
+  );
+}
+
+export async function applyCardPricesToAlternativeMatches<
+  T extends Partial<Pick<ScannedCard, "alternativeMatches">>,
+>(
+  gameKey: string | null | undefined,
+  lang: string,
+  scans: T[],
+  reader: Pick<Transaction, "select"> = db,
+): Promise<T[]> {
+  const alternatives = alternativeMatchScans(scans);
+  if (alternatives.length === 0) return scans;
+  return applyStoredPricesToAlternativeMatches(
+    { gameKey, lang },
+    scans,
+    await loadStoredScanPrices(reader, gameKey, lang, alternatives),
+  );
+}
+
+export async function applyCardPricesToScans<
+  T extends Pick<ScannedCard, "card" | "language"> &
+    Partial<Pick<ScannedCard, "stamp" | "alternativeMatches">>,
+>(
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],
 ): Promise<T[]> {
-  return applyStoredPricesToScans(
-    { gameKey, lang },
-    scans,
-    await loadStoredScanPrices(db, gameKey, lang, scans),
+  const scope = { gameKey, lang };
+  const stored = await loadStoredScanPrices(db, gameKey, lang, [
+    ...scans,
+    ...alternativeMatchScans(scans),
+  ]);
+  return applyStoredPricesToAlternativeMatches(
+    scope,
+    await applyStoredPricesToScans(scope, scans, stored),
+    stored,
   );
 }

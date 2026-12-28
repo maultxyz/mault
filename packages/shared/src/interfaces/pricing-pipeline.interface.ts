@@ -24,6 +24,7 @@ export interface PricingInventorySummary {
 
 export interface PricingPipelineExample extends PricingTestCard {
   conditionPercent: number;
+  usesConditionMarketPrice?: boolean;
   nearMintPrice: number | null;
   marketPrice: number | null;
   ruleId: string | null;

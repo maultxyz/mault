@@ -1,4 +1,5 @@
 import {
+  DEFAULT_CARD_CONDITION,
   ORG_OVERVIEW_ACTIVITY_DAYS,
   ORG_OVERVIEW_RECENT_CARDS_LIMIT,
   ORG_OVERVIEW_TOP_CARDS_LIMIT,
@@ -109,7 +110,7 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
     ),
     inventory_card_keys AS MATERIALIZED (
       SELECT live.game_key, COALESCE(${groupAlias}.card_lang, live.lang) AS lang, ${groupAlias}.card_id,
-        bool_or(${groupAlias}.is_foil OR ${groupAlias}.stamp IS NOT NULL) AS needs_price_details
+        bool_or(${groupAlias}.is_foil OR ${groupAlias}.stamp IS NOT NULL OR ${groupAlias}.condition <> ${DEFAULT_CARD_CONDITION}::text) AS needs_price_details
       FROM inventory_groups ${groupAlias}
       JOIN live ON live.id = ${groupAlias}.collection_id
       GROUP BY 1, 2, 3

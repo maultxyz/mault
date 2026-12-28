@@ -1,3 +1,4 @@
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { CardImagePreview } from "@/components/card-image-preview";
@@ -32,7 +33,8 @@ import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
-import { rarityLabel } from "@magic-vault/shared";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { needsTokenBackChoice, rarityLabel, unresolvedFinishOptions } from "@magic-vault/shared";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 
@@ -48,6 +50,9 @@ export function ScannedCardTable({
   const { t } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
   const rarityGameKey = useRarityGameKey();
+  const showsMatchConfidence = useShowsMatchConfidence();
+  const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
+  const showsTokenBackPrompts = useFeatureFlag("tokenBackChoices");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const selectable = !!onToggleSelect;
   const selectedCount = rows.filter((row) => row.isSelected).length;
@@ -90,9 +95,11 @@ export function ScannedCardTable({
               {t("scannedCardTable.quantity")}
             </TableHead>
           )}
-          <TableHead className="text-right">
-            {t("scannedCardTable.match")}
-          </TableHead>
+          {showsMatchConfidence && (
+            <TableHead className="text-right">
+              {t("scannedCardTable.match")}
+            </TableHead>
+          )}
           <TableHead>{t("scannedCardTable.bin")}</TableHead>
           <TableHead className="text-right">
             {t("scannedCardTable.price")}
@@ -175,6 +182,22 @@ export function ScannedCardTable({
                   {row.isFoil && (
                     <FoilFinishBadge foilType={row.foilType} className="shrink-0" />
                   )}
+                  {showsFinishPrompts &&
+                    unresolvedFinishOptions(card, row).length > 0 && (
+                      <Badge variant="warning" className="shrink-0">
+                        {t("finishChoice.badge")}
+                      </Badge>
+                    )}
+                  {showsTokenBackPrompts &&
+                    needsTokenBackChoice({
+                      card,
+                      stamp: row.stamp,
+                      reviewed: row.isReviewed,
+                    }) && (
+                      <Badge variant="warning" className="shrink-0">
+                        {t("tokenBack.badge")}
+                      </Badge>
+                    )}
                   {row.isDownloaded && (
                     <span
                       className="shrink-0"
@@ -213,23 +236,25 @@ export function ScannedCardTable({
                   {row.quantity}
                 </TableCell>
               )}
-              <TableCell className="text-right">
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Badge
-                        variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
-                        className="tabular-nums"
-                      >
-                        {formatMatchPercent(matchPercent)}
-                      </Badge>
-                    }
-                  />
-                  <TooltipContent>
-                    {t("scannedCardItem.matchTooltip")}
-                  </TooltipContent>
-                </Tooltip>
-              </TableCell>
+              {showsMatchConfidence && (
+                <TableCell className="text-right">
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Badge
+                          variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
+                          className="tabular-nums"
+                        >
+                          {formatMatchPercent(matchPercent)}
+                        </Badge>
+                      }
+                    />
+                    <TooltipContent>
+                      {t("scannedCardItem.matchTooltip")}
+                    </TooltipContent>
+                  </Tooltip>
+                </TableCell>
+              )}
               <TableCell className="max-w-48">
                 {row.storageLocation && (
                   <StorageLocationBadge location={row.storageLocation} />

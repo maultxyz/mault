@@ -26,6 +26,8 @@ export interface CollectionCardTileProps {
   showsListingState?: boolean;
   showsRouteReasons?: boolean;
   showsPriceChangeSinceScan?: boolean;
+  showsFinishPrompts?: boolean;
+  showsTokenBackPrompts?: boolean;
   isSelecting?: boolean;
   isSelected?: boolean;
   onToggleSelected?: (item: GroupedScannedCard) => void;

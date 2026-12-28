@@ -1,5 +1,6 @@
 import {
   decideReviewAutoCheck,
+  needsTokenBackChoice,
   type CardsReviewedEvent,
   type PlayingCard,
   type ReviewAutoCheckDecision,
@@ -23,7 +24,7 @@ import type {
   ReviewAutoCheckRowInputs,
 } from "./interfaces/review-auto-check";
 import { printedLanguageCodeFromImageBuffer } from "./printing-marks/scan";
-import { toSavedCardSnapshots } from "./saved-cards";
+import { hydrateSavedCards, toSavedCardSnapshots } from "./saved-cards";
 import { loadScanImage } from "./scan-images";
 import { emitCollectionCardsChanged, emitToSession } from "./session-stream";
 import { readStoredScanText } from "./unmatched-rematch";
@@ -56,6 +57,7 @@ async function loadUnreviewedRows(
       scanId: collectionCards.guid,
       cardId: collectionCards.cardId,
       cardLang: collectionCards.cardLang,
+      stamp: collectionCards.stamp,
       card: collectionCards.card,
       alternativeMatches: collectionCards.alternativeMatches,
       gameKey: games.key,
@@ -167,6 +169,21 @@ async function reidentifyRows(
   return checked;
 }
 
+async function withUnpairedTokensUnsure(
+  checked: CheckedReviewAutoCheckRow[],
+): Promise<CheckedReviewAutoCheckRow[]> {
+  const cards = await hydrateSavedCards(
+    checked.map(({ row }) => ({ gameKey: row.gameKey, lang: row.lang, card: row.card })),
+    { includeRaw: false },
+  );
+  return checked.map((entry, index) =>
+    entry.decision.verdict === "confirmed" &&
+    needsTokenBackChoice({ card: cards[index], stamp: entry.row.stamp })
+      ? { ...entry, decision: UNSURE_DECISION }
+      : entry,
+  );
+}
+
 async function withSuggestionFirst(
   row: ReviewAutoCheckRow,
   suggestion: PlayingCard,
@@ -248,7 +265,10 @@ export async function autoCheckReviewCards(
     const rows = await authQuery(request.jwtClaims, (tx) =>
       loadUnreviewedRows(tx, request),
     );
-    const checked = await reidentifyRows(rows, rowInputsFromClient(request));
+    const reidentified = await reidentifyRows(rows, rowInputsFromClient(request));
+    const checked = request.keepsUnpairedTokensForReview
+      ? await withUnpairedTokensUnsure(reidentified)
+      : reidentified;
     const suggestedAlternatives = new Map<string, PlayingCard[] | null>();
     for (const { row, decision } of checked) {
       if (decision.verdict !== "different" || !decision.suggestion?.card)

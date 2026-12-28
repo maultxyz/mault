@@ -41,7 +41,7 @@ test("groups copies of one printing, finish and condition into one listing at th
 test("maps foil and etched finishes and Chinese languages", () => {
   const plan = planManapoolListings([
     copy("foil", { isFoil: true }),
-    copy("etched", { isFoil: true, foilType: "etched" }),
+    copy("etched", { isFoil: true, foilType: "Etched" }),
     copy("chinese", { language: "zhs" }),
   ]);
   assert.deepEqual(
@@ -50,6 +50,24 @@ test("maps foil and etched finishes and Chinese languages", () => {
       ["foil", "FO", "EN"],
       ["etched", "EF", "EN"],
       ["chinese", "NF", "CS"],
+    ],
+  );
+});
+
+test("lists etched foils by Scryfall id, apart from the same card's regular foils", () => {
+  const plan = planManapoolListings([
+    copy("etched", { isFoil: true, foilType: "Etched" }),
+    copy("etchedOnly", { isFoil: true, condition: "LP" }, { foilOnlyFoilType: "Etched" }),
+    copy("traditional", { isFoil: true, foilType: "Traditional" }),
+    copy("japanese", { isFoil: true, foilType: "Etched", language: "ja" }),
+  ]);
+  assert.deepEqual(
+    plan.listings.map((listing) => [listing.cardIds[0], listing.finishId, listing.idKind, listing.productId]),
+    [
+      ["etched", "EF", "scryfall_id", SCRYFALL_ID],
+      ["etchedOnly", "EF", "scryfall_id", SCRYFALL_ID],
+      ["traditional", "FO", "tcgplayer_id", "4841"],
+      ["japanese", "EF", "tcgplayer_id", "4841"],
     ],
   );
 });

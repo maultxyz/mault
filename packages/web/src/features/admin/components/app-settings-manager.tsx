@@ -14,6 +14,7 @@ import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft";
 import { ShortLinkDomainDefaultsFields } from "@/features/admin/components/short-link-domain-defaults-fields";
 import { DataSectionSwitches } from "@/features/admin/components/data-section-switches";
+import { MatchConfidenceField } from "@/features/admin/components/match-confidence-field";
 import { VisionWorkLocationFields } from "@/features/admin/components/vision-work-location-fields";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
@@ -40,6 +41,7 @@ export function AppSettingsManager() {
     useFeatureFlag("shortLinkDomainChoice") && shortLinkBaseUrls.length > 1;
   const showsDataSectionSwitches = useFeatureFlag("dataSectionSwitches");
   const showsVisionWorkLocations = useFeatureFlag("clientVisionWork");
+  const showsMatchConfidenceSetting = useFeatureFlag("matchConfidenceSetting");
   const { isDirty, isSubmitting, errors } = form.formState;
 
   if (isError) {
@@ -180,6 +182,12 @@ export function AppSettingsManager() {
         <VisionWorkLocationFields
           form={form}
           onRestoreDefaults={() => restoreDefaults("visionWork")}
+        />
+      )}
+      {showsMatchConfidenceSetting && (
+        <MatchConfidenceField
+          form={form}
+          onRestoreDefaults={() => restoreDefaults("matchConfidence")}
         />
       )}
       <SaveBar

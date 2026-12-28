@@ -78,6 +78,7 @@ export interface TcgplayerPricing {
   hasNoFoilVariants?: boolean;
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
   stampSubTypes?: Record<string, string[]>;
+  tokenPairingsSql?: SQL;
   editionSubTypes?: TcgplayerEditionSubTypes;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
@@ -256,6 +257,7 @@ export interface TextRankedPrinting extends TextRankedPrintingEvidence {
   cardId: string;
   lang: string;
   setCode: string;
+  collectorNumber: string | null;
   printedSetCode: string;
   printingMarkGroups: PrintingMarkGroups | null;
 }
