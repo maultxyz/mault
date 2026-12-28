@@ -69,7 +69,7 @@ export function SessionStorySlide({ slide, collectionName }: SessionStorySlidePr
 
   return (
     <View style={{ alignItems: "center", gap: SPACING.md }}>
-      <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.onBrandSurface }}>
+      <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.onBrandSurface }}>
         <Icon name={SESSION_STORY_SLIDE_ICONS[slide.type]} size={28} color={colors.onCamera} />
       </View>
       {eyebrow ? (

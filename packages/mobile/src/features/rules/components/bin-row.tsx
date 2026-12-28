@@ -6,7 +6,7 @@ import { Pill } from "@/components/ui/pill";
 import { overflowSourcesFor, ruleChips, summarizeRulesPlainly } from "@/features/rules/lib/rules";
 import { useTheme } from "@/hooks/use-theme";
 import { BIN_ROW_MAX_CHIPS, BIN_ROW_SUMMARY_MAX_LINES } from "@/lib/constants/rules";
-import { CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
+import { BADGE_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import { DISABLED_OPACITY, ICON_BADGE_SIZE } from "@/lib/constants/ui";
 import type { BinRowProps } from "@/lib/interfaces/rules";
 
@@ -67,7 +67,7 @@ export function BinRow({
           borderRadius: RADIUS.full,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: bin.isCatchAll ? colors.primaryMuted : colors.muted,
+          backgroundColor: bin.isCatchAll ? colors.primaryMuted : colors.tonal,
           opacity: bin.isDisabled ? DISABLED_OPACITY : 1,
         }}
       >
@@ -108,9 +108,9 @@ export function BinRow({
                 key={`${index}-${chip}`}
                 style={{
                   maxWidth: "100%",
-                  paddingHorizontal: SPACING.sm + 2,
+                  paddingHorizontal: SPACING.sm,
                   paddingVertical: 3,
-                  borderRadius: CONTROL_RADIUS,
+                  borderRadius: BADGE_RADIUS,
                   backgroundColor: colors.tonal,
                 }}
               >

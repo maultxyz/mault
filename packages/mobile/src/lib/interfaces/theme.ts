@@ -12,6 +12,7 @@ export interface ThemeColors {
   foreground: string;
   foregroundSecondary: string;
   card: string;
+  popover: string;
   muted: string;
   loadingLogo: string;
   mutedForeground: string;

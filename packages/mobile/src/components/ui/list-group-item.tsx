@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { ListDivider } from "@/components/ui/list-divider";
 import { useTheme } from "@/hooks/use-theme";
 import { SURFACE_RADIUS } from "@/lib/constants/theme";
 import type { ListGroupItemProps } from "@/lib/interfaces/ui";
@@ -22,10 +23,9 @@ export function ListGroupItem({ index, count, children }: ListGroupItemProps) {
         borderTopRightRadius: isFirst ? SURFACE_RADIUS : 0,
         borderBottomLeftRadius: isLast ? SURFACE_RADIUS : 0,
         borderBottomRightRadius: isLast ? SURFACE_RADIUS : 0,
-        paddingTop: isFirst ? 4 : 0,
-        paddingBottom: isLast ? 4 : 0,
       }}
     >
+      {isFirst ? null : <ListDivider />}
       {children}
     </View>
   );

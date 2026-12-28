@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
-import { BADGE_RADIUS, CARD_ART_BADGE_RADIUS, SPACING } from "@/lib/constants/theme";
+import { BADGE_RADIUS, CARD_ART_BADGE_RADIUS, SPACING, STATUS_BADGE_BORDER_ALPHA_HEX } from "@/lib/constants/theme";
 import { PILL_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { PillProps } from "@/lib/interfaces/ui";
 
@@ -10,13 +10,12 @@ export function Pill({ label, tone = "neutral", icon, floatsOverCardArt = false 
   const colors = useTheme();
   const palette = {
     neutral: { bg: colors.tonal, border: "transparent", fg: colors.foreground },
-    info: { bg: colors.infoMuted, border: "transparent", fg: colors.infoForeground },
-    success: { bg: colors.successMuted, border: "transparent", fg: colors.successForeground },
-    warning: { bg: colors.warningMuted, border: "transparent", fg: colors.warningForeground },
-    destructive: { bg: colors.destructiveTint, border: "transparent", fg: colors.destructiveForeground },
+    info: { bg: colors.infoMuted, border: colors.infoBorder + STATUS_BADGE_BORDER_ALPHA_HEX, fg: colors.infoForeground },
+    success: { bg: colors.successMuted, border: colors.successBorder + STATUS_BADGE_BORDER_ALPHA_HEX, fg: colors.successForeground },
+    warning: { bg: colors.warningMuted, border: colors.warningBorder + STATUS_BADGE_BORDER_ALPHA_HEX, fg: colors.warningForeground },
+    destructive: { bg: colors.destructiveMuted, border: colors.destructiveBorder + STATUS_BADGE_BORDER_ALPHA_HEX, fg: colors.destructiveForeground },
     primary: { bg: colors.primary, border: "transparent", fg: colors.primaryForeground },
   }[tone];
-  const isStatusTone = tone !== "neutral";
   return (
     <View
       style={{
@@ -25,7 +24,7 @@ export function Pill({ label, tone = "neutral", icon, floatsOverCardArt = false 
         alignSelf: "flex-start",
         minHeight: PILL_MIN_HEIGHT,
         gap: SPACING.xs,
-        paddingHorizontal: SPACING.sm,
+        paddingHorizontal: SPACING.xs + 2,
         borderRadius: floatsOverCardArt ? CARD_ART_BADGE_RADIUS : BADGE_RADIUS,
         borderWidth: 1,
         backgroundColor: palette.bg,
@@ -35,7 +34,7 @@ export function Pill({ label, tone = "neutral", icon, floatsOverCardArt = false 
       {icon ? <Icon name={icon} size={10} color={palette.fg} /> : null}
       <AppText
         size="2xs"
-        weight={isStatusTone ? "semibold" : "medium"}
+        weight="medium"
         style={{ color: palette.fg, lineHeight: 14 }}
       >
         {label}

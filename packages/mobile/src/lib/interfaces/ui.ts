@@ -97,6 +97,10 @@ export interface SearchInputProps {
   keepsKeyboardOpenOnSubmit?: boolean;
 }
 
+export interface PopoverColorScopeProps {
+  children: ReactNode;
+}
+
 export interface SurfaceProps {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;

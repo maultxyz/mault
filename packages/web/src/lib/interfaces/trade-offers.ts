@@ -1,6 +1,7 @@
 import type {
   CardCondition,
   CardLanguage,
+  Collection,
   LookingForCardRef,
   OutgoingTradeOffer,
   PublicTradeOffer,
@@ -42,6 +43,7 @@ export interface OfferedCardDraft {
   condition: CardCondition;
   isFoil: boolean;
   language?: CardLanguage;
+  scannedLang?: string;
 }
 
 export interface TradeOfferContextValue {
@@ -155,6 +157,33 @@ export interface InPersonGivenCardDraft {
 export interface InPersonGivenCardSearchProps {
   selectedScanIds: string[];
   onAdd: (card: InPersonGivenCardDraft) => void;
+}
+
+export type InPersonTradeScanNoticeKind =
+  | "added-given"
+  | "added-received"
+  | "not-owned"
+  | "limit-reached"
+  | "no-match"
+  | "failed";
+
+export interface InPersonTradeScanNotice {
+  noticeId: number;
+  kind: InPersonTradeScanNoticeKind;
+  cardName?: string;
+  isUnsureMatch?: boolean;
+  undo?: () => void;
+}
+
+export interface InPersonTradeScanPanelProps {
+  collection: Collection;
+  givenScanIds: string[];
+  receivedCount: number;
+  onAddGiven: (card: InPersonGivenCardDraft) => boolean;
+  onUndoGiven: (scanId: string) => void;
+  onAddReceived: (draft: OfferedCardDraft) => boolean;
+  onUndoReceived: (draft: OfferedCardDraft) => void;
+  onClose: () => void;
 }
 
 export interface InPersonReceivedCardSearchProps {

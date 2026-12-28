@@ -5,15 +5,15 @@ export const IOS_BUTTON_CONTROL_SIZES = { sm: "small", md: "large", lg: "extraLa
 export const IOS_BUTTON_LABEL_FONT_SIZES = { sm: 15, md: 17, lg: 17 } as const;
 export const IOS_BUTTON_ICON_SIZE = 17;
 export const IOS_BUTTON_STYLES = {
-  primary: "glassProminent",
-  secondary: "glass",
-  destructive: "glassProminent",
+  primary: "borderedProminent",
+  secondary: "bordered",
+  destructive: "borderedProminent",
   ghost: "borderless",
   apple: "borderedProminent",
 } as const;
 export const IOS_ICON_BUTTON_STYLES = {
-  neutral: "glass",
-  primary: "glassProminent",
+  neutral: "bordered",
+  primary: "borderedProminent",
   plain: "borderless",
   camera: "glass",
 } as const;
@@ -110,3 +110,4 @@ export const FOIL_FRAME_WIDTH = 2;
 export const FOIL_PILL_OVER_CARD_ART_SHADOW = "0px 1px 4px rgba(0, 0, 0, 0.45)";
 
 export const STAT_TILE_DOT_SIZE = 8;
+export const STAT_TILE_ICON_SIZE = 32;

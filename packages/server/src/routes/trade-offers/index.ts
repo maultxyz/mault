@@ -5,6 +5,7 @@ import {
   SHARE_LINK_GUEST_KEY_HEADER,
   TRADE_OFFERS_CHANGED_EVENT,
   TRADE_OFFER_STATUSES,
+  inPersonTradeGivenCopiesRequestSchema,
   inPersonTradeQuoteRequestSchema,
   inPersonTradeRequestSchema,
   tradeOfferAcceptRequestSchema,
@@ -39,8 +40,10 @@ import {
   recordInPersonTrade,
   withReceivedCardLanguagesAllowed,
 } from "../../lib/in-person-trades";
+import { findInPersonTradeGivenCopies } from "../../lib/in-person-trade-given-copies";
 import {
   IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE,
+  IN_PERSON_TRADE_GIVEN_COPIES_INVALID_MESSAGE,
   IN_PERSON_TRADE_GIVEN_NOT_FOUND_MESSAGE,
   IN_PERSON_TRADE_INVALID_MESSAGE,
   IN_PERSON_TRADE_RECEIVED_NOT_FOUND_MESSAGE,
@@ -230,6 +233,13 @@ async function areTradeOfferConflictsEnabled(c: Context<AppEnv>): Promise<boolea
 
 async function isTradeCardLanguagesEnabled(c: Context<AppEnv>): Promise<boolean> {
   return isFeatureEnabled("tradeCardLanguages", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+async function isTradeScanningEnabled(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("tradeScanning", {
     orgId: c.get("orgId"),
     isStaff: await isPlatformStaff(c.get("userId")),
   });
@@ -451,6 +461,20 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       await isTradeCardLanguagesEnabled(c),
     );
     const data = await authQuery(c.get("jwtClaims"), (tx) => quoteInPersonTrade(tx, orgId, request));
+    return c.json({ success: true, data });
+  })
+  .post("/in-person/given-copies", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
+    if (!(await isTradeScanningEnabled(c))) {
+      return c.json({ success: false, message: TRADE_OFFER_NOT_FOUND_MESSAGE }, 404);
+    }
+    const input = inPersonTradeGivenCopiesRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!input.success) {
+      return c.json({ success: false, message: IN_PERSON_TRADE_GIVEN_COPIES_INVALID_MESSAGE }, 400);
+    }
+    const orgId = c.get("orgId");
+    const data = await authQuery(c.get("jwtClaims"), (tx) =>
+      findInPersonTradeGivenCopies(tx, orgId, input.data),
+    );
     return c.json({ success: true, data });
   })
   .post("/in-person", requireAuth, requireOrg, async (c) => {

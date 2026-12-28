@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { View } from "react-native";
+import { ListDivider } from "@/components/ui/list-divider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
@@ -21,10 +23,11 @@ export function ListSkeleton({
   const colors = useTheme();
   const shownSubtitleLines = hasSubtitle ? subtitleLines : 0;
   return (
-    <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: SURFACE_RADIUS, paddingVertical: 4 }}>
+    <View style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: SURFACE_RADIUS }}>
       {Array.from({ length: rows }).map((_, index) => (
+        <Fragment key={index}>
+        {index > 0 ? <ListDivider /> : null}
         <View
-          key={index}
           style={{
             flexDirection: "row",
             alignItems: "center",
@@ -56,6 +59,7 @@ export function ListSkeleton({
           </View>
           {hasTrailing ? <Skeleton width={48} height={12} /> : null}
         </View>
+        </Fragment>
       ))}
     </View>
   );

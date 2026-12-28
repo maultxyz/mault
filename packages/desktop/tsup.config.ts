@@ -23,6 +23,7 @@ export default defineConfig({
     "process.env.MAULT_DESKTOP_CHANNEL": JSON.stringify(desktopChannel),
     "process.env.MAULT_DESKTOP_APP_URL": JSON.stringify(ownServerUrl),
     "process.env.MAULT_DESKTOP_APP_USER_MODEL_ID": JSON.stringify(appUserModelId),
+    "process.env.MAULT_DESKTOP_DISCORD_APP_ID": JSON.stringify(process.env.MAULT_DESKTOP_DISCORD_APP_ID ?? ""),
   },
   external: ["electron", /^@koromix\//, "onnxruntime-node", "sharp"],
   noExternal: [/^(?!electron$|@koromix\/|onnxruntime-node$|sharp$).*/],

@@ -214,6 +214,14 @@
     "description": "An unexpected error occurred. Try reloading the page.",
     "reload": "Reload page"
   },
+  "discordPresence": {
+    "scanning": "Scanning cards",
+    "scanningGame": "Scanning {{game}} cards",
+    "paused": "Scanning paused",
+    "idle": "Organizing cards",
+    "cardsScanned_one": "{{count}} card scanned",
+    "cardsScanned_other": "{{count}} cards scanned"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Desktop v{{version}}",
@@ -862,6 +870,28 @@
       "goToCollections": "Go to collections"
     },
     "inPerson": {
+      "scanGiven": "Scan cards you give",
+      "scanGet": "Scan cards you get",
+      "giveEmptyScan": "Scan or search your cards to add what you're giving.",
+      "getEmptyScan": "Scan or search to add the cards you're getting.",
+      "scanAddedGiven": "Added {{name}} to the cards you give",
+      "scanNotOwned": "You have no more copies of {{name}} to give",
+      "scanGiveHint": "Hold a card you're giving in the frame and scan it.",
+      "scanUnsure": "Not sure about this match. Check the printing.",
+      "scanUndo": "Undo",
+      "chooseCopyTitle": "Which copy are you giving?",
+      "chooseCopyDescription": "You own copies that differ, or only another printing.",
+      "copiesOwned_one": "{{count}} copy",
+      "copiesOwned_other": "{{count}} copies",
+      "scanCards": "Scan cards",
+      "closeScanner": "Close scanner",
+      "scanSide": "Which side to scan",
+      "scanButton": "Scan card",
+      "scanAdded": "Added {{name}} to the cards you get",
+      "scanGetHint": "Hold a card you're getting in front of the camera and scan it.",
+      "scanNoMatch": "No match. Hold the card flat and try again.",
+      "scanFailed": "Couldn't scan the card. Try again.",
+      "cameraFailed": "The camera couldn't be started. Check that this browser is allowed to use it.",
       "title": "In-person trade",
       "description": "Cards you give leave your inventory. Cards you get are added to a collection.",
       "detailsTitle": "Trade partner",

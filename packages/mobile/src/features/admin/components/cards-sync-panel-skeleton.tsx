@@ -35,7 +35,7 @@ export function CardsSyncPanelSkeleton() {
             <View style={{ flex: 1 }}>
               <TextLineSkeleton width="55%" />
             </View>
-            <Skeleton width={51} height={31} radius={CONTROL_RADIUS} />
+            <Skeleton width={51} height={31} radius={RADIUS.full} />
           </View>
           <View style={{ gap: SPACING.xs }}>
             <SelectFieldSkeleton />
@@ -49,7 +49,7 @@ export function CardsSyncPanelSkeleton() {
         description={t("admin.cards.sync.logDescription", { count: ADMIN_SYNC_LOG_VISIBLE_LINES })}
       >
         <Surface style={{ gap: SPACING.sm }}>
-          <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted, gap: 2 }}>
+          <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal, gap: 2 }}>
             <TextLineSkeleton size="2xs" width="70%" />
           </View>
         </Surface>

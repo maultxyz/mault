@@ -108,7 +108,7 @@ export function ScanResultPanel({
       style={[swipeStyle, {
         gap: SPACING.sm,
         padding: SPACING.md,
-        borderRadius: RADIUS.md,
+        borderRadius: RADIUS.lg,
         backgroundColor: colors.cameraScrim,
         borderWidth: 2,
         borderColor: isUnsure || !card ? colors.warning : "transparent",

@@ -23,9 +23,11 @@ import {
 } from "@/features/trade-offers/api/in-person-trades";
 import { InPersonGivenCardSearch } from "@/features/trade-offers/components/in-person-given-card-search";
 import { InPersonReceivedCardSearch } from "@/features/trade-offers/components/in-person-received-card-search";
+import { InPersonTradeScanPanel } from "@/features/trade-offers/components/in-person-trade-scan-panel";
 import { TradeOfferGuestBalance } from "@/features/trade-offers/components/trade-offer-guest-balance";
 import { TradeOfferOfferedRow } from "@/features/trade-offers/components/trade-offer-offered-row";
 import { TradeOfferPanel } from "@/features/trade-offers/components/trade-offer-panel";
+import { isSameReceivedCardDraft } from "@/features/trade-offers/lib/received-card-draft";
 import { tradeOfferPath } from "@/lib/constants/trade-offers";
 import type { InPersonGivenCardDraft, OfferedCardDraft } from "@/lib/interfaces/trade-offers";
 import { toast } from "@/lib/toast";
@@ -35,18 +37,21 @@ import {
   IN_PERSON_TRADE_GIVEN_CARDS_MAX,
   IN_PERSON_TRADE_RECEIVED_CARDS_MAX,
   PRICE_SOURCE_FIELDS,
+  addScannedReceivedTradeCard,
+  defaultReceiveCollection,
   formatPrice,
   formatPriceInCurrency,
   inPersonTradeBalance,
   inPersonTradeFormSchema,
   parseTradeOfferCashInput,
+  removeScannedReceivedTradeCard,
   type InPersonTradeCashDirection,
   type InPersonTradeFormValues,
   type InPersonTradeQuoteRequest,
 } from "@magic-vault/shared";
-import { IconArrowsExchange, IconCheck, IconLoader2, IconTrash } from "@tabler/icons-react";
+import { IconArrowsExchange, IconCamera, IconCheck, IconLoader2, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -64,12 +69,20 @@ export function InPersonTradeForm() {
   const cashId = useId();
   const collectionSelectId = useId();
   const { activeOrg } = useOrg();
-  const { collections } = useCollections();
+  const { collections, activeCollection } = useCollections();
+  const isTradeScanningEnabled = useFeatureFlag("tradeScanning");
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const { source: orgPriceSource } = usePriceSource();
   const [given, setGiven] = useState<InPersonGivenCardDraft[]>([]);
   const [received, setReceived] = useState<OfferedCardDraft[]>([]);
+  const latestReceived = useRef(received);
+  latestReceived.current = received;
   const canChooseLanguage = useFeatureFlag("tradeCardLanguages");
-  const [receiveCollectionGuid, setReceiveCollectionGuid] = useState("");
+  const [chosenReceiveCollectionGuid, setReceiveCollectionGuid] = useState("");
+  const suggestedReceiveCollection = isTradeScanningEnabled
+    ? defaultReceiveCollection(collections, activeCollection)
+    : null;
+  const receiveCollectionGuid = chosenReceiveCollectionGuid || (suggestedReceiveCollection?.guid ?? "");
   const receiveCollection = collections.find((collection) => collection.guid === receiveCollectionGuid) ?? null;
   const form = useForm<InPersonTradeFormValues>({
     resolver: zodResolver(inPersonTradeFormSchema),
@@ -88,6 +101,7 @@ export function InPersonTradeForm() {
         quantity: draft.quantity,
         condition: draft.condition,
         isFoil: draft.isFoil,
+        ...(draft.scannedLang ? { lang: draft.scannedLang } : {}),
         ...(canChooseLanguage && draft.language ? { language: draft.language } : {}),
       })),
     }),
@@ -125,6 +139,21 @@ export function InPersonTradeForm() {
   };
   const announceCardLimit = (limit: number) =>
     toast.error(t("tradeOffers.inPerson.cardLimitReached", { count: limit }));
+
+  const addGiven = (card: InPersonGivenCardDraft) => {
+    if (given.length >= IN_PERSON_TRADE_GIVEN_CARDS_MAX) return false;
+    setGiven((current) => (current.some((item) => item.scanId === card.scanId) ? current : [...current, card]));
+    return true;
+  };
+  const removeGiven = (scanId: string) => setGiven((current) => current.filter((item) => item.scanId !== scanId));
+  const addScannedReceived = (scanned: OfferedCardDraft) => {
+    const { cards, isAdded } = addScannedReceivedTradeCard(latestReceived.current, scanned, isSameReceivedCardDraft);
+    if (isAdded) {
+      setReceiveCollectionGuid(receiveCollectionGuid);
+      setReceived(cards);
+    }
+    return isAdded;
+  };
 
   const recordTrade = async ({ cash, ...values }: InPersonTradeFormValues) => {
     const parsedCash = parseTradeOfferCashInput(cash);
@@ -216,6 +245,37 @@ export function InPersonTradeForm() {
           </Field>
         </TradeOfferPanel>
 
+        {isTradeScanningEnabled &&
+          receiveCollection?.game &&
+          (isScannerOpen ? (
+            <InPersonTradeScanPanel
+              key={receiveCollection.guid}
+              collection={receiveCollection}
+              givenScanIds={given.map((card) => card.scanId)}
+              receivedCount={receivedCount}
+              onAddGiven={addGiven}
+              onUndoGiven={removeGiven}
+              onAddReceived={addScannedReceived}
+              onUndoReceived={(scanned) =>
+                setReceived((current) => removeScannedReceivedTradeCard(current, scanned, isSameReceivedCardDraft))
+              }
+              onClose={() => setIsScannerOpen(false)}
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="md:self-start"
+              onClick={() => {
+                setReceiveCollectionGuid(receiveCollectionGuid);
+                setIsScannerOpen(true);
+              }}
+            >
+              <IconCamera />
+              {t("tradeOffers.inPerson.scanCards")}
+            </Button>
+          ))}
+
         <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-1.5">
           <TradeOfferPanel
             step={2}
@@ -226,16 +286,12 @@ export function InPersonTradeForm() {
             <InPersonGivenCardSearch
               selectedScanIds={given.map((card) => card.scanId)}
               onAdd={(card) => {
-                if (given.length >= IN_PERSON_TRADE_GIVEN_CARDS_MAX) {
-                  announceCardLimit(IN_PERSON_TRADE_GIVEN_CARDS_MAX);
-                  return;
-                }
-                setGiven((current) => [...current, card]);
+                if (!addGiven(card)) announceCardLimit(IN_PERSON_TRADE_GIVEN_CARDS_MAX);
               }}
             />
             {given.length === 0 ? (
               <p className="rounded-lg bg-foreground/6 p-4 text-center text-xs text-foreground/70">
-                {t("tradeOffers.inPerson.giveEmpty")}
+                {t(isTradeScanningEnabled ? "tradeOffers.inPerson.giveEmptyScan" : "tradeOffers.inPerson.giveEmpty")}
               </p>
             ) : (
               <ul className="flex flex-col divide-y divide-border">
@@ -260,7 +316,7 @@ export function InPersonTradeForm() {
                         variant="ghost"
                         size="icon"
                         aria-label={t("a11y.removeItem", { name: card.name })}
-                        onClick={() => setGiven((current) => current.filter((item) => item.scanId !== card.scanId))}
+                        onClick={() => removeGiven(card.scanId)}
                       >
                         <IconTrash />
                       </Button>
@@ -315,6 +371,7 @@ export function InPersonTradeForm() {
                     announceCardLimit(IN_PERSON_TRADE_RECEIVED_CARDS_MAX);
                     return;
                   }
+                  setReceiveCollectionGuid(receiveCollectionGuid);
                   setReceived((current) => [
                     ...current,
                     { option, quantity: 1, condition: DEFAULT_CARD_CONDITION, isFoil: false },
@@ -324,7 +381,9 @@ export function InPersonTradeForm() {
             )}
             {received.length === 0 ? (
               <p className="rounded-lg bg-foreground/6 p-4 text-center text-xs text-foreground/70">
-                {receiveCollection ? t("tradeOffers.inPerson.getEmpty") : t("tradeOffers.inPerson.pickCollectionFirst")}
+                {receiveCollection
+                  ? t(isTradeScanningEnabled ? "tradeOffers.inPerson.getEmptyScan" : "tradeOffers.inPerson.getEmpty")
+                  : t("tradeOffers.inPerson.pickCollectionFirst")}
               </p>
             ) : (
               <ul className="flex flex-col divide-y divide-border">
@@ -333,7 +392,7 @@ export function InPersonTradeForm() {
                     key={`${draft.option.cardId}-${index}`}
                     draft={draft}
                     priceLabel={rowPriceLabel(currentQuote?.offeredPrices[index])}
-                    defaultLanguage={canChooseLanguage ? receiveCollection?.lang : undefined}
+                    defaultLanguage={canChooseLanguage ? (draft.scannedLang ?? receiveCollection?.lang) : undefined}
                     onChange={(next) =>
                       setReceived((current) => current.map((item, itemIndex) => (itemIndex === index ? next : item)))
                     }

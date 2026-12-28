@@ -8,7 +8,7 @@ import type { IconBadgeProps } from "@/lib/interfaces/ui";
 export function IconBadge({ name, tone = "neutral", size = ICON_BADGE_SIZE }: IconBadgeProps) {
   const colors = useTheme();
   const palette = {
-    neutral: { bg: colors.muted, fg: colors.foreground },
+    neutral: { bg: colors.tonal, fg: colors.foreground },
     primary: { bg: colors.primaryMuted, fg: colors.primaryText },
     destructive: { bg: colors.destructiveTint, fg: colors.destructive },
     success: { bg: colors.successMuted, fg: colors.successForeground },

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CONTROL_RADIUS, FONT_SIZE, SPACING } from "@/lib/constants/theme";
+import { FONT_SIZE, RADIUS, SPACING } from "@/lib/constants/theme";
 import { SWITCH_ROW_SKELETON_SWITCH_SIZE } from "@/lib/constants/ui";
 import type { SwitchRowSkeletonProps } from "@/lib/interfaces/ui";
 
@@ -14,7 +14,7 @@ export function SwitchRowSkeleton({ hasDescription = false }: SwitchRowSkeletonP
       <Skeleton
         width={SWITCH_ROW_SKELETON_SWITCH_SIZE.width}
         height={SWITCH_ROW_SKELETON_SWITCH_SIZE.height}
-        radius={CONTROL_RADIUS}
+        radius={RADIUS.full}
       />
     </View>
   );

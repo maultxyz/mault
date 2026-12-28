@@ -3,8 +3,8 @@ import { Icon } from "@/components/ui/icon";
 import { AppText } from "@/components/ui/app-text";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { useTheme } from "@/hooks/use-theme";
-import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
-import { STAT_TILE_DOT_SIZE } from "@/lib/constants/ui";
+import { SPACING } from "@/lib/constants/theme";
+import { STAT_TILE_DOT_SIZE, STAT_TILE_ICON_SIZE } from "@/lib/constants/ui";
 import type { StatTileProps } from "@/lib/interfaces/ui";
 
 export function StatTile({
@@ -22,19 +22,14 @@ export function StatTile({
   const tileStyle = {
     flex: 1,
     minWidth: 0,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-    borderRadius: SURFACE_RADIUS,
-    borderCurve: "continuous",
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    padding: SPACING.md,
+    gap: SPACING.sm,
   } as const;
   const content = (
     <>
       {icon || onPress ? (
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          {icon ? <IconBadge name={icon} tone="primary" /> : <View />}
+          {icon ? <IconBadge name={icon} tone="primary" size={STAT_TILE_ICON_SIZE} /> : <View />}
           {onPress ? <Icon name="chevron" size={18} color={colors.foregroundSecondary} /> : null}
         </View>
       ) : null}
@@ -54,7 +49,7 @@ export function StatTile({
             {label}
           </AppText>
         </View>
-        <AppText size="2xl" heading weight="bold" numberOfLines={1} adjustsFontSizeToFit>
+        <AppText size="xl" heading weight="semibold" numberOfLines={1} adjustsFontSizeToFit>
           {value}
         </AppText>
         {hint ? (
@@ -71,13 +66,13 @@ export function StatTile({
     </>
   );
   return (
-    <View style={{ flexGrow: 1, flexBasis: "50%", paddingHorizontal: SPACING.xs }}>
+    <View style={{ flexGrow: 1, flexBasis: "50%", borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
           onPress={onPress}
-          style={({ pressed }) => ({ ...tileStyle, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+          style={({ pressed }) => ({ ...tileStyle, backgroundColor: pressed ? colors.tonal : "transparent" })}
         >
           {content}
         </Pressable>

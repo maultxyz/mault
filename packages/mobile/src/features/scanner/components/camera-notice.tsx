@@ -38,7 +38,7 @@ export function CameraNotice({
         gap: SPACING.sm,
         paddingHorizontal: SPACING.md,
         paddingVertical: SPACING.sm,
-        borderRadius: RADIUS.md,
+        borderRadius: RADIUS.lg,
         backgroundColor: colors.cameraScrim,
       }}
     >

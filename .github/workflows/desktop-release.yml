@@ -183,6 +183,7 @@ jobs:
         env:
           MAULT_DESKTOP_CHANNEL: ${{ needs.version.outputs.channel }}
           MAULT_DESKTOP_APP_ID: ${{ vars.DESKTOP_APP_ID }}
+          MAULT_DESKTOP_DISCORD_APP_ID: ${{ vars.DESKTOP_DISCORD_APP_ID }}
           MAULT_DESKTOP_SIGNING_PUBLISHER: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_PUBLISHER || '' }}
           MAULT_DESKTOP_SIGNING_ENDPOINT: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_ENDPOINT || '' }}
           MAULT_DESKTOP_SIGNING_ACCOUNT: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_ACCOUNT || '' }}

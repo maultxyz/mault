@@ -1,6 +1,7 @@
 import { BottomSheet, Group, Host, Rectangle, RNHostView } from "@expo/ui/swift-ui";
 import { foregroundStyle, preferredColorScheme, presentationDragIndicator } from "@expo/ui/swift-ui/modifiers";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
+import { PopoverColorScope } from "@/components/ui/popover-color-scope";
 import { SheetContent } from "@/components/ui/sheet-content";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SHEET_TOP_PADDING } from "@/lib/constants/ui";
@@ -21,7 +22,7 @@ export function Sheet({ visible, onClose, ...contentProps }: SheetProps) {
         }}
         onDismiss={onSheetDismissed}
         fitToContents
-        presentationBackground={<Rectangle modifiers={[foregroundStyle(colors.background)]} />}
+        presentationBackground={<Rectangle modifiers={[foregroundStyle(colors.popover)]} />}
       >
         <Group
           modifiers={[
@@ -30,11 +31,13 @@ export function Sheet({ visible, onClose, ...contentProps }: SheetProps) {
           ]}
         >
           <RNHostView matchContents={{ vertical: true }}>
-            <SheetContent
-              {...contentProps}
-              topPadding={IOS_SHEET_TOP_PADDING}
-              contentWidth={Platform.OS === "ios" && Platform.isPad ? undefined : windowWidth}
-            />
+            <PopoverColorScope>
+              <SheetContent
+                {...contentProps}
+                topPadding={IOS_SHEET_TOP_PADDING}
+                contentWidth={Platform.OS === "ios" && Platform.isPad ? undefined : windowWidth}
+              />
+            </PopoverColorScope>
           </RNHostView>
         </Group>
       </BottomSheet>

@@ -1,4 +1,5 @@
 import { Host, ModalBottomSheet, RNHostView } from "@expo/ui/jetpack-compose";
+import { PopoverColorScope } from "@/components/ui/popover-color-scope";
 import { SheetContent } from "@/components/ui/sheet-content";
 import { useTheme } from "@/hooks/use-theme";
 import { ANDROID_SHEET_DRAG_HANDLE_HEIGHT, ANDROID_SHEET_TOP_PADDING } from "@/lib/constants/ui";
@@ -11,16 +12,18 @@ export function Sheet({ visible, onClose, ...contentProps }: SheetProps) {
     <Host style={{ position: "absolute", width: 0, height: 0 }}>
       <ModalBottomSheet
         onDismissRequest={onClose}
-        containerColor={colors.background}
+        containerColor={colors.popover}
         contentColor={colors.foreground}
         scrimColor={colors.overlay}
       >
         <RNHostView matchContents={{ vertical: true }}>
-          <SheetContent
-            {...contentProps}
-            topPadding={ANDROID_SHEET_TOP_PADDING}
-            dragHandleHeight={ANDROID_SHEET_DRAG_HANDLE_HEIGHT}
-          />
+          <PopoverColorScope>
+            <SheetContent
+              {...contentProps}
+              topPadding={ANDROID_SHEET_TOP_PADDING}
+              dragHandleHeight={ANDROID_SHEET_DRAG_HANDLE_HEIGHT}
+            />
+          </PopoverColorScope>
         </RNHostView>
       </ModalBottomSheet>
     </Host>

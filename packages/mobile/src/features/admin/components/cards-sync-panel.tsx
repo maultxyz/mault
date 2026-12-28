@@ -239,7 +239,7 @@ export function CardsSyncPanel() {
         description={t("admin.cards.sync.logDescription", { count: ADMIN_SYNC_LOG_VISIBLE_LINES })}
       >
         <Surface style={{ gap: SPACING.sm }}>
-          <View style={{ padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted, gap: 2 }}>
+          <View style={{ padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal, gap: 2 }}>
             {visibleLogLines.length > 0 ? (
               visibleLogLines.map((line, index) => (
                 <AppText key={`${index}-${line}`} size="2xs" mono tone="secondary" selectable>

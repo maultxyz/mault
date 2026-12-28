@@ -107,7 +107,7 @@ export default function BillingSettingsScreen() {
                       </AppText>
                     ) : null}
                     {usagePercent != null ? (
-                      <View style={{ height: 4, borderRadius: RADIUS.full, backgroundColor: colors.muted }}>
+                      <View style={{ height: 4, borderRadius: RADIUS.full, backgroundColor: colors.tonal }}>
                         <View style={{ width: `${usagePercent}%`, height: 4, borderRadius: RADIUS.full, backgroundColor: colors.primary }} />
                       </View>
                     ) : null}

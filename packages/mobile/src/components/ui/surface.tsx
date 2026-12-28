@@ -14,7 +14,7 @@ export function Surface({ children, style, padded = true }: SurfaceProps) {
           borderColor: colors.border,
           borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
-          padding: padded ? SPACING.lg + 2 : 0,
+          padding: padded ? SPACING.lg : 0,
           overflow: "hidden",
         },
         style,

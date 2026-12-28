@@ -64,7 +64,7 @@ export function ServoControl({
             borderRadius: CONTROL_RADIUS,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: pressed ? colors.muted : "transparent",
+            backgroundColor: pressed ? colors.tonal : "transparent",
             opacity: !canTest || !calibration ? DISABLED_OPACITY : 1,
           })}
         >
@@ -90,8 +90,8 @@ export function ServoControl({
         accessibilityLabel={t(`calibration.servos.${servo.name}`)}
         style={{
           flexDirection: "row",
-          borderRadius: RADIUS.md,
-          backgroundColor: colors.muted,
+          borderRadius: RADIUS.lg,
+          backgroundColor: colors.tonal,
           padding: 2,
           gap: 2,
           overflow: "hidden",
@@ -113,7 +113,7 @@ export function ServoControl({
                 paddingVertical: SPACING.xs,
                 alignItems: "center",
                 justifyContent: "center",
-                borderRadius: RADIUS.md - 2,
+                borderRadius: RADIUS.md,
                 backgroundColor: selected ? colors.primarySelected : pressed ? colors.tonal : "transparent",
               })}
             >

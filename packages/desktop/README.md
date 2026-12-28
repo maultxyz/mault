@@ -5,6 +5,7 @@ The Mault desktop app for Windows and Linux: an Electron shell that loads the ho
 - Native card recognition and text reading (onnxruntime-node in a utility process)
 - Windows document scanners (WIA, through the NAPS2-based `scanner-helper`)
 - Serial port picking, close to tray, thumbnail and tray scanner buttons, and auto updates
+- Discord Rich Presence, for people who turn it on under Account
 
 Download it from the [`desktop-latest` release](https://github.com/maultxyz/mault/releases/tag/desktop-latest) or [mault.xyz/download](https://mault.xyz/download).
 
@@ -21,6 +22,10 @@ An unpackaged run loads `http://localhost:5173` (run `pnpm dev` first); `MAULT_U
 | `pnpm --filter @magic-vault/desktop build` | Builds the main and preload code with tsup |
 | `pnpm --filter @magic-vault/desktop scanner-helper` | Builds the Windows document scanner helper |
 | `pnpm --filter @magic-vault/desktop dist` | Builds installers with electron-builder into `release/` |
+
+## Discord Rich Presence
+
+Set `MAULT_DESKTOP_DISCORD_APP_ID` to the application ID of a Discord application (its name is what Discord shows after "Playing"). Unpackaged runs read it from the root `.env`, builds bake it in, and releases take it from the `DESKTOP_DISCORD_APP_ID` variable. Without it the setting stays hidden.
 
 ## Your own server
 

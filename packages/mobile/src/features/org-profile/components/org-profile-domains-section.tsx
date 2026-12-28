@@ -137,7 +137,7 @@ function CustomDomainDetails({
               title={t("settings.orgProfile.domains.custom.rootDomainNote", { hostname: customDomain.hostname })}
             />
           ) : null}
-          <View style={{ gap: SPACING.sm, padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+          <View style={{ gap: SPACING.sm, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal }}>
             <AppText size="sm">
               {t("settings.orgProfile.domains.custom.recordsIntro", { hostname: customDomain.hostname })}
             </AppText>

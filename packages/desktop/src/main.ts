@@ -16,6 +16,7 @@ import {
 import { loadDevelopmentEnv } from "./lib/development-env";
 import { registerDevelopmentTools } from "./lib/development-tools";
 import { registerDevicePickerIpc } from "./lib/device-picker";
+import { registerDiscordPresenceIpc, trackDiscordPresence } from "./lib/discord-presence";
 import { registerDocumentScanIpc } from "./lib/document-scan";
 import { registerBluetoothPicker, registerSerialPicker } from "./lib/devices";
 import { registerNavigation } from "./lib/navigation";
@@ -72,6 +73,7 @@ function createMainWindow() {
   trackScannerControls(window);
   trackScannerThumbar(window);
   trackCloseToTray(window);
+  trackDiscordPresence(window);
   trackWindowState(window);
   registerDevelopmentTools(window);
   void window.loadURL(getStartUrl());
@@ -105,6 +107,7 @@ if (!app.requestSingleInstanceLock()) {
     registerDesktopNotifications();
     registerWindowStateIpc();
     registerAppInfoIpc();
+    registerDiscordPresenceIpc();
     registerDocumentScanIpc();
     createMainWindow();
     startAutoUpdates();

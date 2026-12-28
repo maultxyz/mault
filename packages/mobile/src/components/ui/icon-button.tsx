@@ -3,6 +3,7 @@ import {
   FilledTonalIconButton,
   Host,
   IconButton as MaterialIconButton,
+  Shape,
 } from "@expo/ui/jetpack-compose";
 import { fillMaxSize, semantics } from "@expo/ui/jetpack-compose/modifiers";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
+import { CONTROL_CORNER_RADII } from "@/lib/constants/theme";
 import { DISABLED_OPACITY, PAGE_HEADER_ICON_BUTTON_SIZE } from "@/lib/constants/ui";
 import type { IconButtonProps } from "@/lib/interfaces/ui";
 
@@ -47,6 +49,7 @@ export function IconButton({
         <MaterialComponent
           onClick={onPress}
           enabled={!disabled}
+          shape={variant === "camera" ? undefined : Shape.RoundedCorner({ cornerRadii: CONTROL_CORNER_RADII })}
           colors={{
             containerColor: appearance.container,
             contentColor: appearance.content,

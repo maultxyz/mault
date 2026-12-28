@@ -38,7 +38,7 @@ export function CardDetailsList({ card }: CardDetailsListProps) {
         <DetailRow label={t("cardDetail.dataSource")} value={t("cardDetail.fallbackData")} />
       ) : null}
       {card.text ? (
-        <View style={{ marginTop: SPACING.xs, padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+        <View style={{ marginTop: SPACING.xs, padding: SPACING.md, borderRadius: RADIUS.lg, backgroundColor: colors.tonal }}>
           <AppText style={{ lineHeight: 20 }}>{card.text}</AppText>
         </View>
       ) : null}

@@ -13,6 +13,7 @@ import {
   TRAY_CHANNELS,
   WINDOW_STATE_CHANNELS,
 } from "./lib/constants/desktop";
+import { DISCORD_PRESENCE_CHANNEL } from "./lib/constants/discord";
 import { VISION_CHANNELS } from "./lib/constants/vision";
 
 const bridge: DesktopBridge = {
@@ -67,6 +68,7 @@ const bridge: DesktopBridge = {
   readCardText: (request) => ipcRenderer.invoke(VISION_CHANNELS.readText, request),
   setCloseToTray: (enabled) => ipcRenderer.send(TRAY_CHANNELS.closeToTray, enabled),
   getAppInfo: () => ipcRenderer.invoke(APP_INFO_CHANNEL),
+  setDiscordPresence: (presence) => ipcRenderer.send(DISCORD_PRESENCE_CHANNEL, presence),
 };
 
 contextBridge.exposeInMainWorld("maultDesktop", bridge);

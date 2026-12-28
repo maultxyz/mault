@@ -13,8 +13,8 @@ export function DiscordScriptCommand({ command, description }: DiscordScriptComm
       </AppText>
       <View
         style={{
-          borderRadius: RADIUS.md,
-          backgroundColor: colors.muted,
+          borderRadius: RADIUS.lg,
+          backgroundColor: colors.tonal,
           paddingHorizontal: SPACING.md,
           paddingVertical: SPACING.sm,
         }}

@@ -98,7 +98,7 @@ export function RuleGroupEditor({
         ) : null}
       </View>
 
-      <View style={{ borderRadius: RADIUS.md, backgroundColor: cardColor, overflow: "hidden", paddingVertical: SPACING.xs }}>
+      <View style={{ borderRadius: RADIUS.lg, backgroundColor: cardColor, overflow: "hidden", paddingVertical: SPACING.xs }}>
         {group.conditions.map((item, index) => (
           <View key={item.id}>
             {isRuleGroup(item) ? (

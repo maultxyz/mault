@@ -20,6 +20,7 @@ import {
 } from "@/features/scanner/api/use-stations";
 import { StationOverviewTile } from "@/features/scanner/components/station-overview-tile";
 import { StationPanel } from "@/features/scanner/components/station-panel";
+import { StationScanActivityReporter } from "@/features/scanner/components/station-scan-activity-reporter";
 import { StationSummaryReporter } from "@/features/scanner/components/station-summary-reporter";
 import { MachineStatusPublisher } from "@/features/machines/components/machine-status-publisher";
 import { SorterLedControlProvider } from "@/features/scanner/api/use-sorter-led-control";
@@ -84,6 +85,7 @@ export function StationScope({
                                     >
                                       {isActive && children}
                                       {isActive && <DeviceSetupWizard />}
+                                      {window.maultDesktop && <StationScanActivityReporter />}
                                       {connectedStationIds.has(station.id) && (
                                         <StationSummaryReporter />
                                       )}

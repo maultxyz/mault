@@ -26,7 +26,9 @@ export function FilterChip({ label, accessibilityLabel, selected, selectionRole 
         paddingVertical: SPACING.xs,
         paddingHorizontal: SPACING.md + 2,
         borderRadius: CONTROL_RADIUS,
-        backgroundColor: selected ? colors.primarySelected : pressed ? colors.tonalPressed : colors.tonal,
+        borderWidth: 1,
+        borderColor: selected ? colors.primarySelected : colors.border,
+        backgroundColor: selected ? colors.primaryMuted : pressed ? colors.tonal : colors.card,
       })}
     >
       {swatch ? (
@@ -34,7 +36,7 @@ export function FilterChip({ label, accessibilityLabel, selected, selectionRole 
           style={{ width: 10, height: 10, borderRadius: RADIUS.full, borderWidth: 1, borderColor: colors.border, backgroundColor: swatch }}
         />
       ) : null}
-      <AppText size="sm" weight="semibold" style={{ color: selected ? colors.primaryText : colors.foreground }}>
+      <AppText size="sm" weight="medium" style={{ color: selected ? colors.primaryText : colors.foreground }}>
         {label}
       </AppText>
     </Pressable>

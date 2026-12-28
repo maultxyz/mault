@@ -61,6 +61,10 @@
         "title": "Desktop app",
         "description": "Keeps sorting while it's minimized, on Windows and Linux."
       },
+      "discordRichPresence": {
+        "title": "Discord status",
+        "description": "Show friends what you're scanning, from the desktop app."
+      },
       "fullResolutionScanPhotos": {
         "title": "Full-resolution scan photos",
         "description": "Save each card's photo at your camera's full resolution, ready for listings."

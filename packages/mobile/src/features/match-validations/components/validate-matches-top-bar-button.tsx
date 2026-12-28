@@ -45,7 +45,7 @@ export function ValidateMatchesTopBarButton() {
             width: TOP_BAR_PROGRESS_WIDTH,
             height: 3,
             borderRadius: RADIUS.full,
-            backgroundColor: colors.border,
+            backgroundColor: colors.tonalPressed,
             overflow: "hidden",
           }}
         >

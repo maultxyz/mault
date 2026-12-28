@@ -80,7 +80,7 @@ export function Slider({
           height: SLIDER_TRACK_HEIGHT,
           marginHorizontal: SLIDER_THUMB_SIZE / 2,
           borderRadius: RADIUS.full,
-          backgroundColor: colors.muted,
+          backgroundColor: colors.tonal,
           overflow: "hidden",
         }}
       >

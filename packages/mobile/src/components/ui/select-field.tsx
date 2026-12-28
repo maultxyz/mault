@@ -35,7 +35,7 @@ export function SelectField({ label, value, placeholder, accessibilityLabel, onP
           borderRadius: CONTROL_RADIUS,
           borderWidth: 1,
           borderColor: error ? colors.destructive : colors.input,
-          backgroundColor: pressed ? colors.muted : colors.inputBackground,
+          backgroundColor: pressed ? colors.tonal : colors.inputBackground,
           opacity: disabled ? DISABLED_OPACITY : 1,
         })}
       >

@@ -214,6 +214,14 @@
     "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu.",
     "reload": "Seite neu laden"
   },
+  "discordPresence": {
+    "scanning": "Scannt Karten",
+    "scanningGame": "Scannt Karten von {{game}}",
+    "paused": "Scannen pausiert",
+    "idle": "Ordnet Karten",
+    "cardsScanned_one": "{{count}} Karte gescannt",
+    "cardsScanned_other": "{{count}} Karten gescannt"
+  },
   "appVersionInfo": {
     "web": "Web v{{version}}",
     "desktop": "Desktop v{{version}}",
@@ -862,6 +870,28 @@
       "goToCollections": "Zu den Sammlungen"
     },
     "inPerson": {
+      "scanGiven": "Karten scannen, die du gibst",
+      "scanGet": "Karten scannen, die du bekommst",
+      "giveEmptyScan": "Scanne oder durchsuche deine Karten, um hinzuzufügen, was du gibst.",
+      "getEmptyScan": "Scanne oder suche, um die Karten hinzuzufügen, die du bekommst.",
+      "scanAddedGiven": "{{name}} zu den Karten hinzugefügt, die du gibst",
+      "scanNotOwned": "Du hast keine weiteren Exemplare von {{name}} zum Geben",
+      "scanGiveHint": "Halte eine Karte, die du gibst, in den Rahmen und scanne sie.",
+      "scanUnsure": "Dieser Treffer ist unsicher. Prüfe die Druckversion.",
+      "scanUndo": "Rückgängig",
+      "chooseCopyTitle": "Welches Exemplar gibst du?",
+      "chooseCopyDescription": "Du besitzt unterschiedliche Exemplare oder nur eine andere Druckversion.",
+      "copiesOwned_one": "{{count}} Exemplar",
+      "copiesOwned_other": "{{count}} Exemplare",
+      "scanCards": "Karten scannen",
+      "closeScanner": "Scanner schließen",
+      "scanSide": "Welche Seite scannen",
+      "scanButton": "Karte scannen",
+      "scanAdded": "{{name}} zu den Karten hinzugefügt, die du bekommst",
+      "scanGetHint": "Halte eine Karte, die du bekommst, vor die Kamera und scanne sie.",
+      "scanNoMatch": "Kein Treffer. Halte die Karte flach und versuche es noch einmal.",
+      "scanFailed": "Die Karte konnte nicht gescannt werden. Versuche es noch einmal.",
+      "cameraFailed": "Die Kamera konnte nicht gestartet werden. Prüfe, ob dieser Browser sie verwenden darf.",
       "title": "Tausch vor Ort",
       "description": "Karten, die du gibst, verlassen deinen Bestand. Karten, die du bekommst, kommen in eine Sammlung.",
       "detailsTitle": "Tauschpartner",

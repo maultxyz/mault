@@ -5,6 +5,8 @@ import {
   type TradeOfferStatus,
   type TradesInboxKind,
 } from "@magic-vault/shared";
+import type { CalloutVariant } from "@/lib/interfaces/callout";
+import type { InPersonTradeScanNoticeKind } from "@/lib/interfaces/trade-offers";
 import { IconBookmark, IconInbox, IconSend, type Icon } from "@tabler/icons-react";
 
 export const TRADE_OFFERS_QUERY_KEY = "trade-offers";
@@ -57,6 +59,14 @@ export const IN_PERSON_TRADE_SEARCH_RESULTS_MAX = 20;
 export const IN_PERSON_TRADE_COLLECTION_CARDS_QUERY_KEY = "in-person-trade-collection-cards";
 export const IN_PERSON_TRADE_COLLECTION_CARDS_PAGE_SIZE = 30;
 export const IN_PERSON_GIVEN_ALL_COLLECTIONS = "all";
+export const IN_PERSON_TRADE_SCAN_NOTICE_VARIANTS = {
+  "added-given": "success",
+  "added-received": "success",
+  "not-owned": "warning",
+  "limit-reached": "warning",
+  "no-match": "info",
+  failed: "error",
+} as const satisfies Record<InPersonTradeScanNoticeKind, CalloutVariant>;
 export const TRADE_OFFER_SIDES = ["wanted", "offered"] as const;
 export const OUTGOING_TRADE_OFFERS_QUERY_KEY = "outgoing-trade-offers";
 export const TRADE_OFFER_DRAFT_STORAGE_KEY_PREFIX = "mault:trade-offer-draft:";
