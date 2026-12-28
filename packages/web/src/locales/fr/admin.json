@@ -1086,6 +1086,10 @@
         "name": "Alimentation anticipée du scanner de documents",
         "description": "Fait passer la carte suivante dès que le module 1 est libre. Nécessite le micrologiciel 2.16.0 ou plus récent."
       },
+      "tofSensorCalibration": {
+        "name": "Étalonnage des capteurs ToF",
+        "description": "Configure une plage de détection des cartes pour chaque capteur ToF connecté."
+      },
       "rollerCleaning": {
         "name": "Nettoyage des rouleaux",
         "description": "Un bouton dans Réglage du trieur qui fait tourner l'alimentation pour essuyer les rouleaux."

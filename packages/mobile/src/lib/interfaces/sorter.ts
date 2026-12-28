@@ -59,6 +59,7 @@ export type SorterErrorCode =
   | "bluetooth-off"
   | "bluetooth-unauthorized"
   | "connect-failed"
+  | "tof-setup-failed"
   | "identify-failed"
   | "sorter-limit"
   | "servo-driver-missing"
@@ -92,6 +93,7 @@ export interface SorterStatusReply {
   bleMtu?: number;
   uptimeMs?: number;
   servoDriver?: string;
+  tofMuxes?: number;
   wifi?: string;
 }
 

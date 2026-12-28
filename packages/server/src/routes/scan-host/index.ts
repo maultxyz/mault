@@ -92,6 +92,10 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     }),
+    isToFSensorCalibrationEnabled: isFeatureEnabled("tofSensorCalibration", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
   };
 }
 

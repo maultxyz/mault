@@ -29,6 +29,7 @@ export interface ScanHostContextFeatures {
   isFullResolutionScanPhotosEnabled: boolean;
   isScanSecondAttemptEnabled: boolean;
   isOverlappingRoutesEnabled: boolean;
+  isToFSensorCalibrationEnabled?: boolean;
 }
 
 export interface ScanHostContextRequest {

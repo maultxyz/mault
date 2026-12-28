@@ -19,11 +19,24 @@ import { FeederCalibrationPanel } from "@/features/calibration/components/feeder
 import { ModuleCalibrationGrid } from "@/features/calibration/components/module-calibration-grid";
 import { OfflineCalibrationBanner } from "@/features/calibration/components/offline-calibration-banner";
 import { SorterCalibrationSection } from "@/features/calibration/components/sorter-calibration-section";
+import { ToFCalibrationPanel } from "@/features/calibration/components/tof-calibration-panel";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsSessionActive } from "@/features/scanner/api/use-is-session-active";
+import { useSerial } from "@/features/scanner/api/use-serial";
 import { useSorterModelBeta } from "@/features/calibration/lib/sorter-model-beta";
 import { IconClockHour3, IconRestore } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  createToFCalibration,
+  isToFCalibrationDirty,
+  isToFDistanceDetected,
+  parseSerialReply,
+  readToFReadings,
+  type ToFReadings,
+  type ToFSensorReading,
+} from "@magic-vault/shared";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import type { AuditEntry } from "@/lib/interfaces/audit";
@@ -140,6 +153,19 @@ export default function CalibrateCalibrationPage() {
   const [feederHistoryOpen, setFeederHistoryOpen] = useState(false);
   const calibrationState = useCalibrationOutletContext();
   const [modelEnabled, setModelEnabled] = useSorterModelBeta();
+  const isToFEnabled = useFeatureFlag("tofSensorCalibration");
+  const isSessionActive = useIsSessionActive();
+  const { sendRequest, isTestRunning } = useSerial();
+  const tof = useMemo(() => createToFCalibration(sendRequest), [sendRequest]);
+  const tofSnapshot = useSyncExternalStore(tof.subscribe, tof.getSnapshot);
+  const [monitoredToFModules, setMonitoredToFModules] = useState<number[]>([]);
+  const [tofReadings, setTofReadings] = useState<ToFReadings | null>(null);
+  const [tofIrFallback, setTofIrFallback] = useState<{ ir: boolean[]; hopper: boolean | null } | null>(null);
+  const tofPollBusyRef = useRef(false);
+  const tofDraftRef = useRef(tofSnapshot.draft);
+  tofDraftRef.current = tofSnapshot.draft;
+  const monitoredToFRef = useRef(monitoredToFModules);
+  monitoredToFRef.current = monitoredToFModules;
 
   const {
     configs,
@@ -182,6 +208,105 @@ export default function CalibrateCalibrationPage() {
     handleDiscardFeederModuleCalibration,
     handleResetServosToDefaults,
   } = calibrationState;
+  const canReadToF = isToFEnabled && isConnected && !isTestRunning && !isSessionActive;
+  const canMonitorToF = isToFEnabled && isReady && !isTestRunning && !isSessionActive && !tofSnapshot.saving;
+  useEffect(() => {
+    if (!canReadToF) return;
+    void tof.load();
+    return () => tof.stop();
+  }, [canReadToF, tof]);
+  const handleToggleToFMonitor = useCallback((module: number) => {
+    setMonitoredToFModules((prev) =>
+      prev.includes(module) ? prev.filter((item) => item !== module) : [...prev, module],
+    );
+  }, []);
+  useEffect(() => {
+    if (!isConnected) {
+      setMonitoredToFModules([]);
+      setTofReadings(null);
+      setTofIrFallback(null);
+    }
+  }, [isConnected]);
+  useEffect(() => {
+    if (monitoredToFModules.length === 0 || !canMonitorToF) return;
+    let cancelled = false;
+    const pollSensors = async () => {
+      if (tofPollBusyRef.current) return;
+      tofPollBusyRef.current = true;
+      try {
+        const draft = tofDraftRef.current;
+        const monitored = monitoredToFRef.current;
+        const needsToF = monitored.some((module) => {
+          const range = module === 0 ? draft?.hopper : draft?.modules[module - 1];
+          return range?.tof === true;
+        });
+        const needsIr = monitored.some((module) => {
+          const range = module === 0 ? draft?.hopper : draft?.modules[module - 1];
+          return range?.tof === false;
+        });
+        let readings: ToFReadings | null = null;
+        if (needsToF) {
+          readings = await readToFReadings(sendRequest);
+          if (!cancelled && readings) setTofReadings(readings);
+        }
+        if (needsIr || (needsToF && readings === null)) {
+          const { line: response } = await sendRequest({ readIR: true }, 2000);
+          const parsed = parseSerialReply(response);
+          if (!cancelled && parsed) {
+            setTofIrFallback((prev) => ({
+              ir: Array.isArray(parsed.ir) ? (parsed.ir as boolean[]) : (prev?.ir ?? []),
+              hopper: typeof parsed.hopper === "boolean" ? parsed.hopper : (prev?.hopper ?? null),
+            }));
+          }
+        }
+      } catch {} finally {
+        tofPollBusyRef.current = false;
+      }
+    };
+    void pollSensors();
+    const id = setInterval(() => {
+      void pollSensors();
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [monitoredToFModules.length, canMonitorToF, sendRequest]);
+  const tofSensorReadings = useMemo<Record<number, ToFSensorReading>>(() => {
+    const draft = tofSnapshot.draft;
+    if (!draft) return {};
+    const result: Record<number, ToFSensorReading> = {};
+    const build = (module: number): ToFSensorReading => {
+      const range = module === 0 ? draft.hopper : draft.modules[module - 1];
+      const mm = module === 0
+        ? (tofReadings?.hopperMm ?? null)
+        : (tofReadings?.modules[module - 1] ?? null);
+      const tofDetected = isToFDistanceDetected(mm, range, draft.enabled);
+      const fallbackDetected = module === 0
+        ? (tofIrFallback?.hopper ?? null)
+        : (typeof tofIrFallback?.ir[module - 1] === "boolean" ? tofIrFallback.ir[module - 1] : null);
+      return {
+        mm: range?.tof ? mm : null,
+        detected: tofDetected ?? fallbackDetected,
+      };
+    };
+    result[0] = build(0);
+    for (let i = 1; i <= modules.length; i++) result[i] = build(i);
+    return result;
+  }, [tofSnapshot.draft, tofReadings, tofIrFallback, modules.length]);
+  const isToFDirty = isToFEnabled && isToFCalibrationDirty(tofSnapshot);
+  const discardCalibration = () => {
+    tof.discard();
+    handleDiscardFeederModuleCalibration();
+  };
+  const saveCalibration = async () => {
+    if (isToFDirty && !(await tof.save())) {
+      toast.error(t("tof.saveFailed"));
+      return;
+    }
+    if (isFeederModuleDirty) await handleSaveFeederModuleCalibration();
+    else toast.success(t("useCalibrationPage.toasts.calibrationSaved"));
+  };
 
   const { data: moduleHistoryResult, isLoading: moduleHistoryLoading } =
     useQuery({
@@ -389,6 +514,19 @@ export default function CalibrateCalibrationPage() {
           </SettingsSection>
         </>
       )}
+      {isToFEnabled && isConnected && (
+        <ToFCalibrationPanel
+          snapshot={tofSnapshot}
+          moduleCount={modules.length}
+          disabled={!canReadToF || !tofSnapshot.draft?.enabled}
+          onChange={tof.change}
+          onRetry={() => void tof.load()}
+          monitoredModules={monitoredToFModules}
+          sensorReadings={tofSensorReadings}
+          canMonitor={canMonitorToF}
+          onToggleMonitor={handleToggleToFMonitor}
+        />
+      )}
 
       <AuditDrawer
         open={feederHistoryOpen}
@@ -411,14 +549,14 @@ export default function CalibrateCalibrationPage() {
       />
 
       <SaveBar
-        show={isFeederModuleDirty}
-        onSave={handleSaveFeederModuleCalibration}
-        isSaving={isSavingFeederModule}
-        onDiscard={handleDiscardFeederModuleCalibration}
+        show={isFeederModuleDirty || isToFDirty}
+        onSave={saveCalibration}
+        isSaving={isSavingFeederModule || tofSnapshot.saving}
+        onDiscard={discardCalibration}
       />
       <UnsavedChangesGuard
-        isDirty={isFeederModuleDirty}
-        onDiscard={handleDiscardFeederModuleCalibration}
+        isDirty={isFeederModuleDirty || isToFDirty}
+        onDiscard={discardCalibration}
       />
     </>
   );

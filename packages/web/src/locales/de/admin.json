@@ -1086,6 +1086,10 @@
         "name": "Früher Einzug am Dokumentenscanner",
         "description": "Zieht die nächste Karte ein, sobald Modul 1 frei ist. Braucht Firmware 2.16.0 oder neuer."
       },
+      "tofSensorCalibration": {
+        "name": "ToF-Sensorkalibrierung",
+        "description": "Konfiguriert individuelle Kartenerkennungsbereiche für verbundene ToF-Sensoren."
+      },
       "rollerCleaning": {
         "name": "Rollenreinigung",
         "description": "Eine Schaltfläche in Sortierer einrichten, die die Zuführung zum Abwischen der Rollen dreht."

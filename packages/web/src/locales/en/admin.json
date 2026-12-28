@@ -1086,6 +1086,14 @@
         "name": "Early document scanner feed",
         "description": "Feeds the next card as soon as module 1 is clear. Needs firmware 2.16.0 or later."
       },
+      "tofSensorCalibration": {
+        "name": "ToF sensor calibration",
+        "description": "Configures individual card detection ranges for connected ToF sensors."
+      },
+      "tofSensorCalibration": {
+        "name": "ToF sensor calibration",
+        "description": "Configures individual card detection ranges for connected ToF sensors."
+      },
       "rollerCleaning": {
         "name": "Roller cleaning",
         "description": "A Sorter setup button that spins the feeder so you can wipe the rollers."

@@ -71,6 +71,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   overlappingRoutes?: boolean;
   ledBrightness: number | null;
   sorterLedControls?: boolean;
+  tofSensorCalibrationEnabled?: boolean;
   lightsLedsWhileScanning?: boolean;
   savesFullResolutionScanPhotos?: boolean;
   secondAttempt?: import("@magic-vault/shared").ScanSecondAttemptSettings | null;

@@ -292,6 +292,7 @@ async function loadRunContext(
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
       : null,
     sorterLedControls: features.isSorterLedControlsEnabled,
+    ...(features.isToFSensorCalibrationEnabled ? { tofSensorCalibrationEnabled: true } : {}),
     lightsLedsWhileScanning: lightsSorterLedsWhileScanning(
       features.isSorterLedControlsEnabled,
       settings?.scanLedsEnabled,
