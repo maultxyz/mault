@@ -392,7 +392,7 @@ code {
 
 @media (width < 48rem) {
   :root {
-    --card-radius: 1.25rem;
+    --card-radius: 0.75rem;
     --radius: 0.5rem;
     --text-base: 1rem;
     --text-base--line-height: 1.5rem;

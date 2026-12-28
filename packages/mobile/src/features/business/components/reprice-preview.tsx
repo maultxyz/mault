@@ -158,8 +158,6 @@ export function RepricePreview({ scope, header, onDone }: RepricePreviewProps) {
           <StatGroup>
             <StatTile label={t("business.reprice.cardCount")} value={String(summary.cardCount)} />
             <StatTile label={t("business.reprice.changedCount")} value={String(summary.changedCount)} />
-          </StatGroup>
-          <StatGroup>
             <StatTile label={t("business.reprice.unmatchedCount")} value={String(summary.unmatchedCount)} />
             <StatTile
               label={t("business.reprice.listedValue")}

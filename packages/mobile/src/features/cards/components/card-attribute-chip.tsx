@@ -25,6 +25,8 @@ export function CardAttributeChip({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: CONTROL_RADIUS,
+    borderWidth: 1,
+    borderColor: colors.border,
   };
   const content = (
     <>

@@ -19,7 +19,6 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
 import { useMachinesOverview } from "@/features/machines/api/use-machines-overview";
 import { FleetAlertList } from "@/features/machines/components/fleet-alert-list";
-import { MACHINES_STAT_TILE_WIDTH } from "@/lib/constants/machines";
 import { SPACING } from "@/lib/constants/theme";
 import { formatDateTime } from "@/lib/dates";
 
@@ -78,9 +77,7 @@ export default function MachinesOverviewScreen() {
         <>
           <StatGroup>
             {stats.map((stat) => (
-              <View key={stat.key} style={{ width: MACHINES_STAT_TILE_WIDTH, paddingHorizontal: SPACING.xs }}>
-                <StatTile label={t(`machines.overview.stats.${stat.key}`)} value={String(stat.value)} />
-              </View>
+              <StatTile key={stat.key} label={t(`machines.overview.stats.${stat.key}`)} value={String(stat.value)} />
             ))}
           </StatGroup>
           {overview.onlineEntries.length > 1 ? (

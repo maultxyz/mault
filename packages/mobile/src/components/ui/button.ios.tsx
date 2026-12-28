@@ -24,7 +24,7 @@ import { LoadingLogo } from "@/components/ui/loading-logo";
 import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
-import { SPACING } from "@/lib/constants/theme";
+import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
 import {
   BUTTON_HEIGHTS,
   IOS_BUTTON_CONTROL_SIZES,
@@ -51,7 +51,7 @@ export function Button({
   const colorScheme = useNativeColorScheme();
   const appearance = {
     primary: { tintColor: colors.primary, foregroundColor: colors.primaryForeground },
-    secondary: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
+    secondary: { tintColor: colors.foreground, foregroundColor: colors.foreground },
     destructive: { tintColor: colors.destructive, foregroundColor: colors.onDestructive },
     ghost: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
     apple: { tintColor: colors.appleSignIn, foregroundColor: colors.onAppleSignIn },
@@ -100,7 +100,7 @@ export function Button({
           onPress={inactive ? undefined : onPress}
           modifiers={[
             buttonStyle(IOS_BUTTON_STYLES[variant]),
-            buttonBorderShape("capsule"),
+            buttonBorderShape("roundedRectangle", CONTROL_RADIUS),
             controlSize(IOS_BUTTON_CONTROL_SIZES[size]),
             tint(appearance.tintColor),
             disabledModifier(inactive),

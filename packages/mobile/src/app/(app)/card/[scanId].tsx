@@ -1144,6 +1144,8 @@ export default function CardDetailScreen() {
                   gap: SPACING.sm,
                   padding: CANDIDATE_SECTION_PADDING,
                   borderRadius: SURFACE_RADIUS,
+                  borderWidth: 1,
+                  borderColor: colors.border,
                   backgroundColor: colors.card,
                 }}
               >

@@ -13,7 +13,7 @@ export function ModuleCardSkeleton() {
         {SERVOS.map((servo) => (
           <View key={servo.name} style={{ gap: SPACING.sm }}>
             <Skeleton width={72} height={FONT_SIZE.xs} />
-            <Skeleton height={MIN_TOUCH_TARGET + 4} radius={RADIUS.md} />
+            <Skeleton height={MIN_TOUCH_TARGET + 4} radius={RADIUS.lg} />
             <View>
               <Skeleton width="45%" height={FONT_SIZE.xs} />
               <View style={{ height: SLIDER_HIT_HEIGHT, justifyContent: "center" }}>

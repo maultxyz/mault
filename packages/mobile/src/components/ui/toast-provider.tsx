@@ -174,7 +174,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                   borderCurve: "continuous",
                   borderWidth: 1,
                   borderColor: colors.border,
-                  backgroundColor: colors.card,
+                  backgroundColor: colors.popover,
                   shadowColor: colors.popoverShadow,
                   shadowOffset: { width: 0, height: 6 },
                   shadowOpacity: 1,

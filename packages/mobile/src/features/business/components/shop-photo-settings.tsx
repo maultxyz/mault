@@ -78,7 +78,7 @@ export function ShopPhotoSettings() {
           style={{
             width: SHOP_PHOTO_PREVIEW_WIDTH,
             height: SHOP_PHOTO_PREVIEW_HEIGHT,
-            borderRadius: RADIUS.md,
+            borderRadius: RADIUS.lg,
             overflow: "hidden",
             backgroundColor: colors.muted,
           }}

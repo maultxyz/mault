@@ -19,7 +19,7 @@ export function FoilPill({ foilType, floatsOverCardArt = false }: FoilPillProps)
         maxWidth: "100%",
         minHeight: PILL_MIN_HEIGHT,
         gap: SPACING.xs,
-        paddingHorizontal: SPACING.sm,
+        paddingHorizontal: SPACING.xs + 2,
         borderRadius: badgeRadius,
         overflow: "hidden",
         boxShadow: floatsOverCardArt ? FOIL_PILL_OVER_CARD_ART_SHADOW : undefined,

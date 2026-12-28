@@ -110,7 +110,7 @@ export function CardPriceHistory({ card, gameKey, lang, isFoil, foilType, stamp 
                 flex: 1,
                 flexDirection: "row",
                 padding: SPACING.sm,
-                borderRadius: RADIUS.md,
+                borderRadius: RADIUS.lg,
                 backgroundColor: colors.muted,
               }}
             >

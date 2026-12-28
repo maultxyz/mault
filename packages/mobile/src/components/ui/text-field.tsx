@@ -19,7 +19,7 @@ export function TextField({ label, error, autoComplete, multiline, prefix, secur
     ...(multiline
       ? { minHeight: MULTILINE_INPUT_MIN_HEIGHT, paddingVertical: SPACING.sm }
       : { minHeight: INPUT_HEIGHT }),
-    borderRadius: multiline ? RADIUS.md : CONTROL_RADIUS,
+    borderRadius: multiline ? RADIUS.lg : CONTROL_RADIUS,
     borderWidth: 1,
     borderColor: error ? colors.destructive : colors.input,
     backgroundColor: colors.inputBackground,

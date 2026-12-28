@@ -33,7 +33,7 @@ export function SwipeRowActions({ moreAction, destructiveAction, children }: Swi
         justifyContent: "center",
         gap: SPACING.xs,
         paddingHorizontal: SPACING.xs,
-        backgroundColor: isDestructive ? colors.destructiveStrong : colors.muted,
+        backgroundColor: isDestructive ? colors.destructiveStrong : colors.tonal,
         opacity: pressed ? 0.7 : 1,
       })}
     >
@@ -58,7 +58,7 @@ export function SwipeRowActions({ moreAction, destructiveAction, children }: Swi
       animationOptions={SWIPE_ANIMATION_OPTIONS}
       onSwipeableWillOpen={() => setIsOpen(true)}
       onSwipeableClose={() => setIsOpen(false)}
-      childrenContainerStyle={{ backgroundColor: colors.background }}
+      childrenContainerStyle={{ backgroundColor: colors.card }}
       renderRightActions={() => (
         <View
           accessibilityElementsHidden={!isOpen}

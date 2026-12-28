@@ -2,7 +2,7 @@ import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { useTheme } from "@/hooks/use-theme";
 import { RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE } from "@/lib/constants/ui";
+import { COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { TabStripProps } from "@/lib/interfaces/ui";
 
 export function TabStrip<T extends string>({ items, value, onChange, inline = false }: TabStripProps<T>) {
@@ -23,20 +23,19 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
             key={item.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            hitSlop={{ top: 2, bottom: 2 }}
             onPress={() => onChange(item.value)}
             style={{
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
-              minHeight: 40,
+              minHeight: MIN_TOUCH_TARGET,
               paddingHorizontal: SPACING.sm,
               marginBottom: -1,
               borderBottomWidth: 2,
-              borderBottomColor: active ? colors.primaryText : "transparent",
+              borderBottomColor: active ? colors.primary : "transparent",
             }}
           >
-            <AppText weight={active ? "semibold" : "medium"} tone={active ? "primary" : "secondary"}>
+            <AppText weight="medium" tone={active ? "default" : "secondary"}>
               {item.label}
             </AppText>
             {item.badge ? (
@@ -46,7 +45,7 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
                   minHeight: COUNT_BADGE_MIN_SIZE,
                   paddingHorizontal: 4,
                   paddingVertical: 1,
-                  borderRadius: RADIUS.full,
+                  borderRadius: RADIUS.sm,
                   backgroundColor: colors.destructiveStrong,
                   alignItems: "center",
                   justifyContent: "center",

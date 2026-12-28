@@ -41,7 +41,7 @@ export function ScanRegionDragSurface({ region, onChange, aspectRatio, children 
       style={{
         width: "100%",
         aspectRatio,
-        borderRadius: RADIUS.md,
+        borderRadius: RADIUS.lg,
         overflow: "hidden",
         backgroundColor: colors.camera,
       }}

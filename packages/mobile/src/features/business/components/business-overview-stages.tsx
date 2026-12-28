@@ -50,7 +50,7 @@ export function BusinessOverviewStages({ stages, summaries, onOpenView }: Busine
                 alignItems: "center",
                 gap: SPACING.md,
                 paddingHorizontal: SPACING.lg,
-                backgroundColor: pressed ? colors.muted : "transparent",
+                backgroundColor: pressed ? colors.tonal : "transparent",
               })}
             >
               <View style={{ alignSelf: "stretch", width: ICON_BADGE_SIZE, alignItems: "center" }}>

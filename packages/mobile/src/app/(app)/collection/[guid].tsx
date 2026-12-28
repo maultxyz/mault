@@ -107,7 +107,7 @@ import {
   COLLECTION_SCROLL_EVENT_THROTTLE_MS,
   COLLECTION_SCROLL_RESTORE_MAX_PAGES,
 } from "@/lib/constants/navigation-memory";
-import { BADGE_RADIUS, FLOATING_BUTTON_SHADOW, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { RADIUS, FLOATING_BUTTON_SHADOW, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { BUTTON_HEIGHTS, TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/constants/ui";
 import type { CardSize, CardViewMode, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
 import { readReviewLayout } from "@/lib/review-layout";
@@ -704,7 +704,7 @@ export default function CollectionScreen() {
                     flexShrink: 1,
                     paddingHorizontal: SPACING.md,
                     paddingVertical: SPACING.xs,
-                    borderRadius: BADGE_RADIUS,
+                    borderRadius: RADIUS.full,
                     backgroundColor: colors.tonal,
                   }}
                 >

@@ -236,7 +236,7 @@ export default function TradeScanScreen() {
         <TorchBrightness torch={torch} />
         {choosesSide ? (
           <CameraColorScope>
-            <View style={{ padding: SPACING.xs, borderRadius: RADIUS.md, backgroundColor: colors.cameraScrim }}>
+            <View style={{ padding: SPACING.xs, borderRadius: RADIUS.lg, backgroundColor: colors.cameraScrim }}>
               <SegmentedControl<InPersonTradeSide>
                 options={[
                   { value: "give", label: t("tradeOffers.inPerson.giveTitle", { count: inPersonDraft.given.length }) },

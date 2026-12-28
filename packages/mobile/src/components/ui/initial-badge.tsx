@@ -8,7 +8,7 @@ import type { InitialBadgeProps } from "@/lib/interfaces/ui";
 export function InitialBadge({ initials, tone = "neutral", size = ICON_BADGE_SIZE }: InitialBadgeProps) {
   const colors = useTheme();
   const palette = {
-    neutral: { bg: colors.muted, fg: colors.foreground },
+    neutral: { bg: colors.tonal, fg: colors.foreground },
     primary: { bg: colors.primaryMuted, fg: colors.primaryText },
     solid: { bg: colors.primary, fg: colors.primaryForeground },
   }[tone];

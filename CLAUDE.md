@@ -657,7 +657,8 @@ Product rules:
 
 UI:
 
-- Native controls (Compose in base files, SwiftUI in `*.ios.tsx`), not the web look; radii from `theme.ts` by role. The background and cards are both white, so every `colors.card` panel needs a `colors.border` hairline.
+- Native controls (Compose in base files, SwiftUI in `*.ios.tsx`) dressed in the web's style system: `theme.ts` colors mirror `web/src/index.css` (change both together) and radii go by role: `SURFACE_RADIUS` cards, `CONTROL_RADIUS` buttons, fields and chips, `BADGE_RADIUS` badges, `RADIUS.full` only for avatars, icon wells, dots, tracks, floating labels and camera buttons.
+- The background and cards are the same color (white, black in dark mode), so every `colors.card` panel needs a `colors.border` hairline. Inset wells and pressed rows are `colors.tonal`, image placeholders `colors.muted`, field and switch boundaries `colors.input`. `ListGroup`/`ListGroupItem` draw the dividers between rows and `StatGroup` is one divided strip, never separate cards. Sheets get the `popover` surface through `PopoverColorScope`; only the tab shell uses `colors.shell`.
 - Loading is skeletons or `LoadingLogo`, never `ActivityIndicator`. A failed load with no data renders `QueryErrorState`, never defaults or an empty list.
 - Settings pages render through `SettingsPage` (native sections, draft `SaveBar`).
 - iOS sliders are the SwiftUI `Slider` (`slider.ios.tsx`): a JS `PanResponder` can never win against the navigation back swipe or a sheet drag.

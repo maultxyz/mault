@@ -7,7 +7,7 @@ export function MultilineFieldSkeleton() {
   return (
     <View style={{ gap: SPACING.xs + 2 }}>
       <Skeleton width={96} height={12} />
-      <Skeleton height={MULTILINE_INPUT_MIN_HEIGHT} radius={RADIUS.md} />
+      <Skeleton height={MULTILINE_INPUT_MIN_HEIGHT} radius={RADIUS.lg} />
     </View>
   );
 }
