@@ -8,6 +8,7 @@ import type {
   LedRule,
   LedRuleEvent,
   CardCondition,
+  CardmarketCondition,
   ResolvedCardSearchMatches,
   BinConfig,
   BinRoute,
@@ -131,6 +132,7 @@ export interface PiScanLive {
   current: PiScanSessionSight | null;
   lastCard: PiScanSessionSight | null;
   condition: CardCondition;
+  cardmarketCondition: CardmarketCondition | null;
   foilType: string | null;
   preferredSetCodes: string[];
   autoFeed: boolean;

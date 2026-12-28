@@ -36,7 +36,6 @@ import {
   isOrderSortMode,
   ORDER_SORT_PI_MISSING_LINES_MAX,
   DEFAULT_CARD_CONDITION,
-  toCardCondition,
   DEWARP_OUTPUT_SIZE,
   OCR_CROP_HEIGHT,
   OCR_CROP_WIDTH,
@@ -75,6 +74,9 @@ import {
   type CardContour,
   type RgbaImage,
   type ScanOrientation,
+  newCopyConditionFields,
+  resolveCardConditionWrite,
+  type CardConditionWriteRequest,
 } from "@magic-vault/shared";
 import { piUpdateRunning } from "../pi-update";
 import type {
@@ -234,6 +236,7 @@ function publicState(session: PiScanLive | undefined): PiScanSessionState {
       (event) => event.at > Date.now() - 10_000,
     ),
     condition: session.condition,
+    ...(session.cardmarketCondition && { cardmarketCondition: session.cardmarketCondition }),
     foilType: session.foilType,
     preferredSetCodes: [...session.preferredSetCodes],
     orderSortProgress: piScanOrderSortProgress(session),
@@ -1025,6 +1028,7 @@ function matchedScanPlanInput(
     capturedImageUrl: jpegDataUrl(matched.fullResolutionPhoto ?? matched.image),
     alternativeMatches: matched.resolved.alternativeMatches,
     condition: session.condition,
+    ...(session.cardmarketCondition && { cardmarketCondition: session.cardmarketCondition }),
     sessionFoilType: session.foilType,
     fallbackFoilTypes: context.foilTypes,
     gameKey: context.gameKey,
@@ -1515,7 +1519,7 @@ async function applyControlCardWhenIdle(
       session.preferredSetCodes = [];
     }
     Object.assign(context, fresh);
-    if (command.condition) session.condition = command.condition;
+    if (command.condition) setSessionCondition(session, { condition: command.condition });
     if (command.forcedFoilType !== undefined)
       session.foilType = command.forcedFoilType;
     if (command.forcedSetCode !== undefined)
@@ -1966,7 +1970,10 @@ function createSession(
     activity: null,
     current: null,
     lastCard: null,
-    condition: toCardCondition(body.condition ?? DEFAULT_CARD_CONDITION),
+    ...newCopyConditionFields(
+      { condition: body.condition ?? DEFAULT_CARD_CONDITION, cardmarketCondition: body.cardmarketCondition },
+      true,
+    ),
     foilType: body.foilType ?? null,
     preferredSetCodes: cleanSetCodes(body.preferredSetCodes),
     autoFeed: body.autoFeed !== false,
@@ -2125,6 +2132,13 @@ export async function emergencyStopPiScanSession(
   return publicState(session);
 }
 
+function setSessionCondition(session: PiScanLive, request: CardConditionWriteRequest): void {
+  const fields = resolveCardConditionWrite(request, session, true);
+  if (!fields) return;
+  session.condition = fields.condition;
+  session.cardmarketCondition = fields.cardmarketCondition;
+}
+
 export function updatePiScanSettings(
   orgId: string,
   foilType: string | null | undefined,
@@ -2132,6 +2146,7 @@ export function updatePiScanSettings(
   autoFeed?: boolean,
   condition?: unknown,
   workflowSettings?: {
+    cardmarketCondition?: unknown;
     allowDuplicates?: boolean;
     removalEnabled?: boolean;
     removalBinNumber?: number | null;
@@ -2152,7 +2167,7 @@ export function updatePiScanSettings(
     Number.isInteger(workflowSettings?.removalBinNumber)
   )
     session.removalBinNumber = workflowSettings!.removalBinNumber!;
-  if (condition !== undefined) session.condition = toCardCondition(condition);
+  setSessionCondition(session, { condition, cardmarketCondition: workflowSettings?.cardmarketCondition });
   if (foilType !== undefined) session.foilType = foilType;
   if (preferredSetCodes !== undefined) {
     session.preferredSetCodes = cleanSetCodes(preferredSetCodes);

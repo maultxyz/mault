@@ -1,5 +1,5 @@
 import type { ScanRemovalEntry } from "./scan-removal.interface";
-import type { CardCondition } from "./card-condition.interface";
+import type { CardCondition, CardmarketCondition } from "./card-condition.interface";
 import type { OrderSortProgress } from "./order-sort.interface";
 
 export type PiScanSessionPhase =
@@ -54,6 +54,7 @@ export interface PiScanSessionState {
   removalEnabled?: boolean;
   removalBinNumber?: number | null;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   foilType?: string | null;
   preferredSetCodes?: string[];
   removalBusy?: boolean;
@@ -81,6 +82,7 @@ export interface PiScanSessionStartBody {
   removalEnabled?: boolean;
   removalBinNumber?: number | null;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   collectionGuid: string;
   foilType?: string | null;
   preferredSetCodes?: string[];
@@ -92,6 +94,7 @@ export interface PiScanSessionSettingsBody {
   removalEnabled?: boolean;
   removalBinNumber?: number | null;
   condition?: CardCondition;
+  cardmarketCondition?: CardmarketCondition | null;
   foilType?: string | null;
   preferredSetCodes?: string[];
   autoFeed?: boolean;
