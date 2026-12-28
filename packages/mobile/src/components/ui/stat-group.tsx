@@ -12,14 +12,12 @@ export function StatGroup({ heading, children }: StatGroupProps) {
       <View
         style={{
           overflow: "hidden",
-          borderWidth: 1,
-          borderColor: colors.border,
           borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
           backgroundColor: colors.card,
         }}
       >
-        <View style={{ flexDirection: "row", flexWrap: "wrap", marginRight: -1, marginBottom: -1 }}>{children}</View>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", padding: SPACING.xs }}>{children}</View>
       </View>
     </View>
   );

@@ -6,16 +6,18 @@ import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { HOME_HERO_SPARKLINE } from "@/lib/constants/home";
 import { sparklinePaths } from "@magic-vault/shared";
-import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { HomeHeroProps } from "@/lib/interfaces/home";
 
 export function HomeHero({ label, value, change, changeCaption, stats, sparklineValues, onPress, accessibilityHint }: HomeHeroProps) {
   const sparklineFillId = useId();
   const colors = useTheme();
   const [panelWidth, setPanelWidth] = useState(0);
+  const sparklineWidth = panelWidth > 0 ? panelWidth + SCREEN_GUTTER * 2 : 0;
   const sparkline = sparklinePaths(
     sparklineValues,
-    panelWidth,
+    sparklineWidth,
     HOME_HERO_SPARKLINE.lineHeight,
     HOME_HERO_SPARKLINE.top,
   );
@@ -45,15 +47,8 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
       onPress={onPress}
       onLayout={(event) => setPanelWidth(event.nativeEvent.layout.width)}
       style={({ pressed }) => ({
-        borderRadius: SURFACE_RADIUS,
-        borderCurve: "continuous",
-        overflow: "hidden",
-        padding: SPACING.lg,
-        gap: SPACING.md,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.card,
-        transform: [{ scale: pressed ? 0.99 : 1 }],
+        gap: SPACING.lg,
+        opacity: pressed ? PRESSED_OPACITY : 1,
       })}
     >
       <View style={{ gap: SPACING.xs }}>
@@ -61,7 +56,7 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
           {label}
         </AppText>
         <AppText
-          size="3xl"
+          size="display"
           heading
           weight="bold"
           numberOfLines={1}
@@ -86,8 +81,8 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
       {sparkline ? (
         <Svg
           pointerEvents="none"
-          style={{ marginHorizontal: -SPACING.lg }}
-          width={panelWidth}
+          style={{ marginHorizontal: -SCREEN_GUTTER }}
+          width={sparklineWidth}
           height={HOME_HERO_SPARKLINE.height}
         >
           <Defs>
@@ -108,23 +103,20 @@ export function HomeHero({ label, value, change, changeCaption, stats, sparkline
         </Svg>
       ) : null}
 
-      <View style={{ flexDirection: "row" }}>
-        {stats.map((stat, index) => (
+      <View style={{ flexDirection: "row", gap: SPACING.md }}>
+        {stats.map((stat) => (
           <View
             key={stat.label}
             style={{
               flex: 1,
               minWidth: 0,
               gap: 2,
-              paddingLeft: index === 0 ? 0 : SPACING.md,
-              borderLeftWidth: index === 0 ? 0 : 1,
-              borderLeftColor: colors.border,
             }}
           >
             <AppText
-              size="xl"
+              size="lg"
               heading
-              weight="bold"
+              weight="semibold"
               numberOfLines={1}
               adjustsFontSizeToFit
             >

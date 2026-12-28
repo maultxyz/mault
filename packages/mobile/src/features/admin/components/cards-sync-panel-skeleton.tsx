@@ -6,7 +6,7 @@ import { Surface } from "@/components/ui/surface";
 import { TextLineSkeleton } from "@/components/ui/text-line-skeleton";
 import { useTheme } from "@/hooks/use-theme";
 import { ADMIN_SYNC_LOG_VISIBLE_LINES } from "@/lib/constants/admin-cards";
-import { BADGE_RADIUS, CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
+import { BADGE_RADIUS, CONTROL_RADIUS, FIELD_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import { BUTTON_HEIGHTS, INPUT_HEIGHT, PILL_MIN_HEIGHT } from "@/lib/constants/ui";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 
@@ -14,7 +14,7 @@ function SelectFieldSkeleton() {
   return (
     <View style={{ gap: SPACING.xs + 2 }}>
       <TextLineSkeleton size="xs" width={96} />
-      <Skeleton height={INPUT_HEIGHT} radius={CONTROL_RADIUS} />
+      <Skeleton height={INPUT_HEIGHT} radius={FIELD_RADIUS} />
     </View>
   );
 }

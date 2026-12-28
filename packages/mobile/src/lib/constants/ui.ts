@@ -1,9 +1,11 @@
 export const DECIMAL_INPUT_PATTERN = /^\d*\.?\d{0,2}$/;
 export const SIGNED_DECIMAL_INPUT_PATTERN = /^-?\d*\.?\d{0,2}$/;
-export const BUTTON_HEIGHTS = { sm: 34, md: 44, lg: 52 } as const;
-export const IOS_BUTTON_CONTROL_SIZES = { sm: "small", md: "large", lg: "extraLarge" } as const;
-export const IOS_BUTTON_LABEL_FONT_SIZES = { sm: 15, md: 17, lg: 17 } as const;
-export const IOS_BUTTON_ICON_SIZE = 17;
+export const BUTTON_HEIGHTS = { sm: 32, md: 40, lg: 48 } as const;
+export const BUTTON_PADDING_HORIZONTAL = { sm: 14, md: 18, lg: 24 } as const;
+export const IOS_BUTTON_CONTROL_SIZES = { sm: "small", md: "regular", lg: "regular" } as const;
+export const IOS_BUTTON_LABEL_MIN_HEIGHTS = { sm: 20, md: 26, lg: 34 } as const;
+export const IOS_BUTTON_LABEL_FONT_SIZES = { sm: 15, md: 16, lg: 17 } as const;
+export const IOS_BUTTON_ICON_SIZE = 16;
 export const IOS_BUTTON_STYLES = {
   primary: "borderedProminent",
   secondary: "bordered",
@@ -20,7 +22,7 @@ export const IOS_ICON_BUTTON_STYLES = {
 export const MIN_TOUCH_TARGET = 44;
 export const CAMERA_TEXT_ROW_PRESSABLE_HEIGHT = 36;
 export const CAMERA_TEXT_ROW_HIT_SLOP = (MIN_TOUCH_TARGET - CAMERA_TEXT_ROW_PRESSABLE_HEIGHT) / 2;
-export const CHIP_MIN_HEIGHT = 36;
+export const CHIP_MIN_HEIGHT = 34;
 export const COMPACT_CONTROL_MIN_HEIGHT = 32;
 export const COUNT_BADGE_MIN_SIZE = 16;
 export const COUNT_BADGE_LINE_HEIGHT = 14;
@@ -29,12 +31,15 @@ export const TOP_BAR_BRAND_ICON_SIZE = 34;
 export const TOP_BAR_SWITCHER_HEIGHT = 32;
 export const TOP_BAR_AVATAR_SIZE = 28;
 export const PRESSED_OPACITY = 0.7;
-export const QUICK_ACTION_ICON_SIZE = 52;
-export const INPUT_HEIGHT = 48;
+export const QUICK_ACTION_ICON_SIZE = 48;
+export const INPUT_HEIGHT = 44;
+export const FIELD_OUTLINE_WIDTH = 1.5;
 export const SEARCH_INPUT_CLEAR_BUTTON_HIT_SLOP = 12;
-export const SEARCH_INPUT_HEIGHT = 44;
+export const SEARCH_INPUT_HEIGHT = 40;
 export const LIST_ROW_MIN_HEIGHT = 48;
 export const LIST_ROW_ICON_SIZE = 36;
+export const LIST_ROW_GLYPH_SIZE = 22;
+export const LIST_ROW_GLYPH_SLOT_WIDTH = 28;
 export const PAGE_HEADER_ICON_BUTTON_SIZE = 40;
 export const IOS_HEADER_BAR_ICON_BUTTON_SIZE = 36;
 export const SKELETON_PULSE_MS = 900;
@@ -43,14 +48,6 @@ export const SLIDER_THUMB_SIZE = 24;
 export const SLIDER_TRACK_HEIGHT = 4;
 export const SLIDER_HIT_HEIGHT = 40;
 export const ICON_BADGE_SIZE = 36;
-
-export const GRADIENT_BURST_SIZE = 360;
-export const GRADIENT_BURST_CENTER = 32;
-export const GRADIENT_BURST_STOPS = [
-  { offset: "0", opacity: 0.45 },
-  { offset: "0.35", opacity: 0.3 },
-  { offset: "1", opacity: 0 },
-] as const;
 
 export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
 
@@ -110,4 +107,4 @@ export const FOIL_FRAME_WIDTH = 2;
 export const FOIL_PILL_OVER_CARD_ART_SHADOW = "0px 1px 4px rgba(0, 0, 0, 0.45)";
 
 export const STAT_TILE_DOT_SIZE = 8;
-export const STAT_TILE_ICON_SIZE = 32;
+export const STAT_TILE_ICON_SIZE = 16;

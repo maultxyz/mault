@@ -13,7 +13,6 @@ import {
 import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
-import { CONTROL_RADIUS } from "@/lib/constants/theme";
 import { IOS_HEADER_BAR_ICON_BUTTON_SIZE, IOS_ICON_BUTTON_STYLES, PAGE_HEADER_ICON_BUTTON_SIZE } from "@/lib/constants/ui";
 import { useIsInHeaderBar } from "@/lib/header-bar-item-context";
 import type { IconButtonProps } from "@/lib/interfaces/ui";
@@ -45,7 +44,8 @@ export function IconButton({
         onPress={disabled ? undefined : onPress}
         modifiers={[
           buttonStyle(style),
-          ...(variant === "camera" ? [buttonBorderShape("circle")] : [buttonBorderShape("roundedRectangle", CONTROL_RADIUS), controlSize("mini")]),
+          buttonBorderShape("circle"),
+          ...(variant === "camera" ? [] : [controlSize("mini")]),
           tint(appearance.tintColor),
           disabledModifier(disabled),
           accessibilityLabelModifier(accessibilityLabel),

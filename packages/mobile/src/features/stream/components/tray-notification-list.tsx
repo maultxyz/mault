@@ -31,8 +31,6 @@ export function TrayNotificationList({ title, action, notifications }: TrayNotif
           borderRadius: SURFACE_RADIUS,
           borderCurve: "continuous",
           backgroundColor: colors.card,
-          borderWidth: 1,
-          borderColor: colors.border,
         }}
       >
         {notifications.map((notification, index) => {

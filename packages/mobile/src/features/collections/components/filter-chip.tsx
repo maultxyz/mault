@@ -26,9 +26,7 @@ export function FilterChip({ label, accessibilityLabel, selected, selectionRole 
         paddingVertical: SPACING.xs,
         paddingHorizontal: SPACING.md + 2,
         borderRadius: CONTROL_RADIUS,
-        borderWidth: 1,
-        borderColor: selected ? colors.primarySelected : colors.border,
-        backgroundColor: selected ? colors.primaryMuted : pressed ? colors.tonal : colors.card,
+        backgroundColor: selected ? colors.primarySelected : pressed ? colors.tonalPressed : colors.tonal,
       })}
     >
       {swatch ? (

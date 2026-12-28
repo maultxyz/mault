@@ -141,8 +141,8 @@ export function RepricePreview({ scope, header, onDone }: RepricePreviewProps) {
       {preview.isLoading ? (
         <View style={{ gap: SPACING.md }}>
           <StatGroup>
-            <StatTileSkeleton hasIcon={false} hasHint={false} />
-            <StatTileSkeleton hasIcon={false} hasHint={false} />
+            <StatTileSkeleton hasHint={false} />
+            <StatTileSkeleton hasHint={false} />
           </StatGroup>
           <ListSkeleton />
         </View>

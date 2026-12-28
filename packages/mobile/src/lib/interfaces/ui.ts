@@ -698,7 +698,6 @@ export interface SectionHeaderSkeletonProps {
 }
 
 export interface StatTileSkeletonProps {
-  hasIcon?: boolean;
   hasHint?: boolean;
 }
 

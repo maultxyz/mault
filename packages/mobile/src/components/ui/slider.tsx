@@ -94,7 +94,7 @@ export function Slider({
           width: SLIDER_THUMB_SIZE,
           height: SLIDER_THUMB_SIZE,
           borderRadius: RADIUS.full,
-          backgroundColor: colors.background,
+          backgroundColor: colors.card,
           borderWidth: 2,
           borderColor: colors.primary,
         }}

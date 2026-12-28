@@ -345,9 +345,7 @@ export function ConditionSheet({
                           minHeight: BUTTON_HEIGHTS.sm,
                           justifyContent: "center",
                           borderRadius: CONTROL_RADIUS,
-                          borderWidth: 1,
-                          borderColor: active ? colors.primarySelected : colors.border,
-                          backgroundColor: active ? colors.primarySelected : pressed ? colors.muted : colors.background,
+                          backgroundColor: active ? colors.primarySelected : pressed ? colors.tonalPressed : colors.tonal,
                         })}
                       >
                         <AppText size="sm" weight="medium" style={{ color: active ? colors.primaryText : colors.foreground }}>

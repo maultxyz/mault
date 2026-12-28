@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { useTheme } from "@/hooks/use-theme";
-import { RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
+import { CONTROL_RADIUS, RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { CHIP_MIN_HEIGHT, COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { TabStripProps } from "@/lib/interfaces/ui";
 
 export function TabStrip<T extends string>({ items, value, onChange, inline = false }: TabStripProps<T>) {
@@ -13,7 +13,9 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
       style={{
         flexDirection: "row",
         flexWrap: "wrap",
-        paddingHorizontal: inline ? 0 : SCREEN_GUTTER - SPACING.sm,
+        columnGap: SPACING.xs,
+        rowGap: SPACING.sm,
+        paddingHorizontal: inline ? 0 : SCREEN_GUTTER,
       }}
     >
       {items.map((item) => {
@@ -23,19 +25,19 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
             key={item.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            hitSlop={{ top: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2, bottom: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2 }}
             onPress={() => onChange(item.value)}
-            style={{
+            style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
-              minHeight: MIN_TOUCH_TARGET,
-              paddingHorizontal: SPACING.sm,
-              marginBottom: -1,
-              borderBottomWidth: 2,
-              borderBottomColor: active ? colors.primary : "transparent",
-            }}
+              minHeight: CHIP_MIN_HEIGHT,
+              paddingHorizontal: SPACING.md + 2,
+              borderRadius: CONTROL_RADIUS,
+              backgroundColor: active ? colors.primarySelected : pressed ? colors.tonal : "transparent",
+            })}
           >
-            <AppText weight="medium" tone={active ? "default" : "secondary"}>
+            <AppText size="sm" weight={active ? "semibold" : "medium"} tone={active ? "primary" : "secondary"}>
               {item.label}
             </AppText>
             {item.badge ? (
@@ -45,7 +47,7 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
                   minHeight: COUNT_BADGE_MIN_SIZE,
                   paddingHorizontal: 4,
                   paddingVertical: 1,
-                  borderRadius: RADIUS.sm,
+                  borderRadius: RADIUS.full,
                   backgroundColor: colors.destructiveStrong,
                   alignItems: "center",
                   justifyContent: "center",

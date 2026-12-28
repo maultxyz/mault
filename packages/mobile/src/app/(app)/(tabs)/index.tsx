@@ -18,6 +18,7 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ListGroup } from "@/components/ui/list-group";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
@@ -213,7 +214,7 @@ export default function HomeScreen() {
           pendingTradeOfferList.length > 0 ||
           pendingSaveCount > 0 ||
           priceUpdateCardCount > 0 ? (
-            <View style={{ gap: SPACING.sm }}>
+            <ListGroup>
               {pendingSaveCount > 0 ? (
                 <HomeHighlightRow
                   icon="upload"
@@ -293,7 +294,7 @@ export default function HomeScreen() {
                   onPress={() => router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } })}
                 />
               ) : null}
-            </View>
+            </ListGroup>
           ) : null}
 
           <HomeCollectionRail

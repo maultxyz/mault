@@ -1,10 +1,9 @@
 import { usePathname } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useTranslation } from "react-i18next";
-import { useColorScheme, View } from "react-native";
+import { Platform, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
-import { GradientBurst } from "@/components/ui/gradient-burst";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useTheme } from "@/hooks/use-theme";
@@ -22,14 +21,12 @@ export function AppTabs() {
   const contentStyle = { backgroundColor: colors.background };
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.shell }}>
-      <GradientBurst />
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
       <AppTopBar opensNotificationsFromWidgetLink showsMenuButton />
       {pathname === SCAN_TAB_PATHNAME ? null : <OfflineBanner />}
-      <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }}>
       <OfflineBannerHostContext.Provider value>
       <NativeTabs
-        backgroundColor={colors.shell}
+        backgroundColor={Platform.OS === "android" ? colors.background : undefined}
         unstable_nativeProps={{ colorScheme: colorScheme === "dark" ? "dark" : "light" }}
         tintColor={colors.primaryText}
         indicatorColor={colors.primarySelected}
@@ -58,7 +55,6 @@ export function AppTabs() {
         </NativeTabs.Trigger>
       </NativeTabs>
       </OfflineBannerHostContext.Provider>
-      </View>
     </View>
   );
 }

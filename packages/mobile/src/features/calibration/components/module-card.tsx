@@ -47,7 +47,7 @@ export function ModuleCard({ module, state, firmwareVersion }: ModuleCardProps) 
               value={showRaw}
               onValueChange={setShowRaw}
               trackColor={{ false: colors.input, true: colors.primary }}
-              thumbColor={colors.background}
+              thumbColor={colors.card}
             />
           </View>
         }

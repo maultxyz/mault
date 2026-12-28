@@ -28,10 +28,10 @@ export function QuickActions({ actions }: QuickActionsProps) {
             style={{
               width: QUICK_ACTION_ICON_SIZE,
               height: QUICK_ACTION_ICON_SIZE,
-              borderRadius: RADIUS.xl,
+              borderRadius: RADIUS.full,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: action.isPrimary ? colors.primary : colors.tonal,
+              backgroundColor: action.isPrimary ? colors.primary : colors.card,
             }}
           >
             <Icon name={action.icon} size={22} color={action.isPrimary ? colors.primaryForeground : action.isDestructive ? colors.destructiveForeground : colors.foreground} />

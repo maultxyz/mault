@@ -27,7 +27,7 @@ export function SubscriptionSummaryPanel() {
           {[t("admin.plans.subscriptions.subscribersHeading"), t("admin.plans.subscriptions.revenueHeading")].map((heading) => (
             <StatGroup key={heading} heading={heading}>
               {[...PAID_PLAN_KEYS, "total"].map((key) => (
-                <StatTileSkeleton key={key} hasIcon={false} hasHint={false} />
+                <StatTileSkeleton key={key} hasHint={false} />
               ))}
             </StatGroup>
           ))}

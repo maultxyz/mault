@@ -2,7 +2,6 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
-import { GradientBurst } from "@/components/ui/gradient-burst";
 import { CalibrationTargetProvider } from "@/features/calibration/api/use-calibration-target";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { PushNotificationSync } from "@/features/push-notifications/components/push-notification-sync";
@@ -38,12 +37,11 @@ export default function AppLayout() {
     <View
       style={{
         flex: 1,
-        backgroundColor: showsShellChrome ? colors.shell : colors.background,
+        backgroundColor: colors.background,
         paddingTop: showsShellChrome ? insets.top : 0,
       }}
     >
       <PushNotificationSync />
-      {showsShellChrome ? <GradientBurst /> : null}
       {showsShellChrome ? <AppTopBar /> : null}
       {accessLock ? (
         <View style={panelStyle}>

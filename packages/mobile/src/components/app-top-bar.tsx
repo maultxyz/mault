@@ -61,14 +61,11 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         height: TOP_BAR_HEIGHT,
         flexDirection: "row",
         alignItems: "center",
-        gap: SPACING.xs,
-        paddingHorizontal: SPACING.sm + 2,
+        gap: SPACING.sm,
+        paddingHorizontal: SPACING.md,
       }}
     >
       <BrandIcon size={TOP_BAR_BRAND_ICON_SIZE} color={colors.foreground} />
-      {org ? (
-        <View style={{ width: 1, height: 16, marginHorizontal: SPACING.xs, backgroundColor: colors.border }} />
-      ) : null}
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
         {org && canSwitchOrganization ? (
           <Pressable
@@ -85,7 +82,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
               paddingHorizontal: SPACING.sm,
               marginLeft: -SPACING.sm,
               borderRadius: CONTROL_RADIUS,
-              backgroundColor: pressed ? colors.shellAccent : "transparent",
+              backgroundColor: pressed ? colors.tonal : "transparent",
             })}
           >
             <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
@@ -112,7 +109,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
           borderRadius: CONTROL_RADIUS,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: pressed ? colors.shellAccent : "transparent",
+          backgroundColor: pressed ? colors.tonal : "transparent",
         })}
       >
         <Icon name="bell" size={20} color={colors.foreground} />
@@ -131,7 +128,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
               justifyContent: "center",
               backgroundColor: colors.destructiveStrong,
               borderWidth: 2,
-              borderColor: colors.shell,
+              borderColor: colors.background,
             }}
           >
             <AppText size="2xs" weight="semibold" style={{ color: colors.onStatusStrong, lineHeight: COUNT_BADGE_LINE_HEIGHT }}>

@@ -35,9 +35,9 @@ export function LedColorPicker({ label, value, onChange }: LedColorPickerProps) 
                 gap: SPACING.sm,
                 paddingHorizontal: SPACING.md,
                 borderRadius: CONTROL_RADIUS,
-                borderWidth: selected ? 2 : 1,
-                borderColor: selected ? colors.foreground : colors.border,
-                backgroundColor: selected ? colors.primarySelected : colors.card,
+                borderWidth: 2,
+                borderColor: selected ? colors.foreground : "transparent",
+                backgroundColor: selected ? colors.primarySelected : colors.tonal,
                 opacity: pressed ? 0.7 : 1,
               })}
             >

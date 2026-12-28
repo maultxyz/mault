@@ -23,7 +23,7 @@ export function CardReservationGroupsSkeleton({ groupCount, cardsPerGroup }: Car
       <SectionHeaderSkeleton />
       <View style={{ gap: SPACING.md }}>
         {Array.from({ length: groupCount }).map((_, groupIndex) => (
-          <View key={groupIndex} style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: SURFACE_RADIUS }}>
+          <View key={groupIndex} style={{ backgroundColor: colors.card, borderRadius: SURFACE_RADIUS }}>
             <View style={rowStyle}>
               <Skeleton width={LIST_ROW_ICON_SIZE} height={LIST_ROW_ICON_SIZE} radius={RADIUS.full} />
               <View style={{ flex: 1 }}>

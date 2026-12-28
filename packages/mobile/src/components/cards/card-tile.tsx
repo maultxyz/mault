@@ -143,7 +143,7 @@ export const CardTile = memo(function CardTile({
               right: overlayInset,
               paddingHorizontal: SPACING.xs,
               borderRadius: CARD_ART_BADGE_RADIUS,
-              backgroundColor: colors.background,
+              backgroundColor: colors.card,
               opacity: 0.92,
             }}
           >
