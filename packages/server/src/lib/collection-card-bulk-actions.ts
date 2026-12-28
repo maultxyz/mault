@@ -54,21 +54,22 @@ export async function setCardsCondition(
     collectionGuid: string;
     scanIds: string[];
     condition: CardCondition;
-    cardmarketCondition: CardmarketCondition | null;
+    cardmarketCondition?: CardmarketCondition | null;
   },
 ): Promise<AfterBulkJobCommit> {
   const where = scanIdsWhere(input.orgId, input.scanIds);
+  const cardmarketCondition =
+    input.cardmarketCondition === undefined
+      ? sql`CASE WHEN ${collectionCards.condition} = ${input.condition} THEN ${collectionCards.cardmarketCondition} ELSE NULL END`
+      : input.cardmarketCondition;
   await withCardAudit(tx, audit, { where }, () =>
-    tx
-      .update(collectionCards)
-      .set({ condition: input.condition, cardmarketCondition: input.cardmarketCondition })
-      .where(where),
+    tx.update(collectionCards).set({ condition: input.condition, cardmarketCondition }).where(where),
   );
   return () => {
     emitToSession(input.orgId, input.collectionGuid, "cards_condition_changed", {
       scanIds: input.scanIds,
       condition: input.condition,
-      ...(input.cardmarketCondition && { cardmarketCondition: input.cardmarketCondition }),
+      ...(input.cardmarketCondition !== undefined && { cardmarketCondition: input.cardmarketCondition }),
     });
     priceUnpricedCardsSoon(input.orgId);
   };
@@ -366,7 +367,7 @@ async function runCollectionCardsChunk(
         collectionGuid,
         scanIds,
         condition: plan.condition,
-        cardmarketCondition: plan.cardmarketCondition ?? null,
+        cardmarketCondition: plan.cardmarketCondition,
       });
     case "foil":
       return setCardsFoil(tx, audit, {

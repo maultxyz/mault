@@ -102,7 +102,11 @@ export function resolveCardConditionWrite(
     if (!isCardmarketCondition(requested)) return null;
     return { condition: usConditionOfCardmarketCondition(requested), cardmarketCondition: requested };
   }
-  if (request.condition === undefined) return undefined;
+  if (request.condition === undefined) {
+    return requested === null && stored?.cardmarketCondition
+      ? { condition: stored.condition, cardmarketCondition: null }
+      : undefined;
+  }
   if (!isCardCondition(request.condition)) return null;
   if (requested === undefined && stored && stored.condition === request.condition)
     return { condition: request.condition, cardmarketCondition: stored.cardmarketCondition };

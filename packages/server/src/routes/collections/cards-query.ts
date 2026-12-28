@@ -34,6 +34,7 @@ import {
   MARKETPLACE_KEYS,
   MARKETPLACE_LISTING_STATES,
   DEFAULT_CONDITION_SCALE,
+  type ConditionScale,
 } from "@magic-vault/shared";
 import { storedScanPricesFromRows } from "../../lib/card-search/card-prices";
 import { and, eq, sql, type SQL } from "drizzle-orm";
@@ -277,7 +278,9 @@ const COLOR_IDENTITY = CATALOG_CC_ALIAS_COLUMNS.colorIdentity;
 
 const FOIL_LABEL = sql`COALESCE(cc.foil_type, CASE WHEN cc.is_foil THEN 'Foil' END)`;
 
-const DUPLICATE_KEY = sql`(cc.card_id || ':' || cc.is_foil::text || ':' || COALESCE(cc.foil_type, '') || ':' || COALESCE(cc.stamp, '') || ':' || ${cardmarketConditionSql("cc")} || ':' || COALESCE(cc.language, cc.card_lang, 'en'))`;
+function duplicateKeySql(conditionScale: ConditionScale | undefined): SQL {
+  return sql`(cc.card_id || ':' || cc.is_foil::text || ':' || COALESCE(cc.foil_type, '') || ':' || COALESCE(cc.stamp, '') || ':' || ${conditionGradeSql("cc", conditionScale ?? DEFAULT_CONDITION_SCALE)} || ':' || COALESCE(cc.language, cc.card_lang, 'en'))`;
+}
 
 function isCardPriceKey(path: string): path is CardPriceKey {
   return path in CARD_PRICE_COLUMNS;
@@ -535,13 +538,14 @@ function duplicatesOrderSql(
 export function cardOrderSql(
   sort: string | null,
   sortScope: CardSortScope,
+  conditionScale?: ConditionScale,
 ): SQL {
   const parsed = parseCardSort(sort, sortScope);
   if (parsed?.kind === "duplicates") {
     return duplicatesOrderSql(parsed.dir, {
-      copies: sql`count(*) OVER (PARTITION BY ${DUPLICATE_KEY})`,
+      copies: sql`count(*) OVER (PARTITION BY ${duplicateKeySql(conditionScale)})`,
       cardName: sql`cc.card_name`,
-      duplicateKey: DUPLICATE_KEY,
+      duplicateKey: duplicateKeySql(conditionScale),
       scannedAt: sql`cc.scanned_at`,
       id: sql`cc.id`,
     });
@@ -632,8 +636,8 @@ function rankedCardRowsCte(
       FROM (
         SELECT
           cc.id, cc.guid, cc.card_name, cc.scanned_at, sl.id AS location_id,
-          ${DUPLICATE_KEY} AS dup_key,
-          count(*) OVER (PARTITION BY ${DUPLICATE_KEY}) AS copies
+          ${duplicateKeySql(query.conditionScale)} AS dup_key,
+          count(*) OVER (PARTITION BY ${duplicateKeySql(query.conditionScale)}) AS copies
         ${source}
       ) counted
     )`;
@@ -642,8 +646,8 @@ function rankedCardRowsCte(
     ranked AS (
       SELECT
         cc.id, cc.guid, sl.id AS location_id,
-        ${DUPLICATE_KEY} AS dup_key,
-        row_number() OVER (ORDER BY ${cardOrderSql(query.sort, collection)}) AS rn
+        ${duplicateKeySql(query.conditionScale)} AS dup_key,
+        row_number() OVER (ORDER BY ${cardOrderSql(query.sort, collection, query.conditionScale)}) AS rn
       ${source}
     )`;
 }
@@ -771,7 +775,7 @@ async function loadUngroupedCardsPage(
       ${cardQueryUsesCatalog(query, collection) ? cardCatalogJoinSql(collection, CC_ALIAS_SQL_COLUMNS) : sql``}
       ${sortUsesStoredPrices(query.sort, collection) ? cardPricesJoinSql("cp", collection, CC_ALIAS_SQL_COLUMNS) : sql``}
       WHERE cc.collection_id = ${collection.id} AND ${filter}
-      ORDER BY ${cardOrderSql(query.sort, collection)}
+      ORDER BY ${cardOrderSql(query.sort, collection, query.conditionScale)}
       LIMIT ${pageSize}::int OFFSET ${page * pageSize}::int
     `);
     return {
@@ -798,7 +802,7 @@ async function loadUngroupedCardsPage(
     ${sortUsesStoredPrices(query.sort, collection) ? cardPricesJoinSql("cp", collection, CC_ALIAS_SQL_COLUMNS) : sql``}
     CROSS JOIN totals
     WHERE cc.collection_id = ${collection.id} AND ${filter}
-    ORDER BY ${cardOrderSql(query.sort, collection)}
+    ORDER BY ${cardOrderSql(query.sort, collection, query.conditionScale)}
     LIMIT ${pageSize}::int OFFSET ${page * pageSize}::int
   `);
   const rows = result.rows as unknown as CardsPageRow[];

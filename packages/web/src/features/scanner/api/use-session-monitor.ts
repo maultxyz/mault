@@ -172,10 +172,23 @@ export function useSessionEvents(
     on(scoped("cards_condition_changed"), (e) => {
       const { scanIds, condition, cardmarketCondition } = JSON.parse(
         (e as MessageEvent).data,
-      ) as { scanIds: string[]; condition: CardCondition; cardmarketCondition?: CardmarketCondition };
+      ) as { scanIds: string[]; condition: CardCondition; cardmarketCondition?: CardmarketCondition | null };
       const ids = new Set(scanIds);
       setRecentCards((prev) =>
-        prev.map((c) => (ids.has(c.scanId) ? { ...c, condition, cardmarketCondition } : c)),
+        prev.map((c) =>
+          ids.has(c.scanId)
+            ? {
+                ...c,
+                condition,
+                cardmarketCondition:
+                  cardmarketCondition !== undefined
+                    ? (cardmarketCondition ?? undefined)
+                    : c.condition === condition
+                      ? c.cardmarketCondition
+                      : undefined,
+              }
+            : c,
+        ),
       );
       cardsChanged();
     });

@@ -202,3 +202,12 @@ test("a Pi run starts without a Cardmarket grade", () => {
     true,
   );
 });
+
+test("an explicit empty Cardmarket grade without a condition clears the stored grade", () => {
+  assert.deepEqual(
+    resolveCardConditionWrite({ cardmarketCondition: null }, { condition: "MP", cardmarketCondition: "LP" }, true),
+    { condition: "MP", cardmarketCondition: null },
+  );
+  assert.equal(resolveCardConditionWrite({ cardmarketCondition: null }, { condition: "MP", cardmarketCondition: null }, true), undefined);
+  assert.equal(resolveCardConditionWrite({ cardmarketCondition: null }, { condition: "MP", cardmarketCondition: "LP" }, false), undefined);
+});

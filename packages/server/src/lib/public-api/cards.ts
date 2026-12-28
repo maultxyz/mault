@@ -16,6 +16,7 @@ import { CC_ALIAS_SQL_COLUMNS } from "../constants/card-prices";
 import { CATALOG_CC_ALIAS_COLUMNS } from "../constants/saved-cards";
 import { textArraySql } from "../sql-arrays";
 import { GAME_KEYS_PREFERRING_PRIMARY_PRODUCT_ID } from "../tcgtracking/games";
+import { acceptsCardmarketConditions } from "../condition-scale";
 import type {
   PublicApiCardCursor,
   PublicApiCardFilters,
@@ -188,7 +189,7 @@ function toApiPurchaseUris(
   };
 }
 
-export function toApiScannedCard(row: PublicApiCardRow): ApiScannedCard {
+export function toApiScannedCard(row: PublicApiCardRow, orgId: string): ApiScannedCard {
   const tcgplayerProductId =
     row.token_pairing?.productId ?? toProductId(row.tcgplayer_product_id);
   const products = marketplaceProducts(row);
@@ -210,7 +211,8 @@ export function toApiScannedCard(row: PublicApiCardRow): ApiScannedCard {
     foil_type: row.is_foil ? row.foil_type : null,
     stamp: row.stamp,
     condition: toCardCondition(row.condition),
-    ...(isCardmarketCondition(row.cardmarket_condition) && { cardmarket_condition: row.cardmarket_condition }),
+    ...(isCardmarketCondition(row.cardmarket_condition) &&
+      acceptsCardmarketConditions({ orgId, isStaff: false }) && { cardmarket_condition: row.cardmarket_condition }),
     prices: copyPrices(row),
     purchase_uris: toApiPurchaseUris(
       row,
@@ -319,7 +321,7 @@ export async function loadPublicApiCards(
         : { i: last.id }
       : null;
   return {
-    items: page.map(toApiScannedCard),
+    items: page.map((row) => toApiScannedCard(row, orgId)),
     nextCursor: nextCursor ? encodeCursor(nextCursor) : null,
     nextSince,
   };
@@ -337,7 +339,7 @@ export async function loadPublicApiCard(
     sql`cc.id`,
     1,
   );
-  return row ? toApiScannedCard(row) : null;
+  return row ? toApiScannedCard(row, orgId) : null;
 }
 
 export async function loadPublicApiLocationCards(
@@ -373,7 +375,7 @@ export async function loadPublicApiLocationCards(
       ? { p: last.location_position ?? 0, i: last.id }
       : null;
   return {
-    items: page.map(toApiScannedCard),
+    items: page.map((row) => toApiScannedCard(row, orgId)),
     nextCursor: nextCursor ? encodeCursor(nextCursor) : null,
   };
 }
@@ -396,5 +398,5 @@ export async function loadPublicApiCardsByScanIds(
     sql`COALESCE(cc.location_position, 0), cc.id`,
     scanIds.length,
   );
-  return rows.map(toApiScannedCard);
+  return rows.map((row) => toApiScannedCard(row, orgId));
 }
