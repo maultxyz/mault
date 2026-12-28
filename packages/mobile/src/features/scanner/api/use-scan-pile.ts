@@ -19,6 +19,7 @@ import {
   scanPileOwnerKey,
   setScanPileScope,
   subscribeToScanPiles,
+  clearScanPile,
 } from "@/features/scanner/lib/scan-pile-store";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useSession } from "@/lib/auth/session";
@@ -85,7 +86,12 @@ export function useScanPile(): ScanPileState {
       if (ownerKey) restoreScanPileCards(ownerKey, cards);
     },
     [ownerKey],
-  );
+  ):
+  const clear = useCallback(() => {
+    if (ownerKey) {
+      clearScanPile(ownerKey);
+    }
+  }, [ownerKey]);
 
   return {
     isEnabled: billing?.featureFlags?.scanPile === true && ownerKey != null,
@@ -98,5 +104,6 @@ export function useScanPile(): ScanPileState {
     replace,
     remove,
     restore,
+    clear,
   };
 }
