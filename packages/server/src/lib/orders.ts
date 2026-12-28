@@ -7,6 +7,7 @@ import {
   ORDER_LINE_QUANTITY_MAX,
   ORDER_LINE_TEXT_MAX_LENGTH,
   ORDER_LINES_MAX,
+  ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN,
   ORDER_SUBSTITUTES_LIMIT,
   orderSubstituteCost,
   orderSubstituteDifferences,
@@ -85,7 +86,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
   const lines: OrderLineInput[] = [];
   for (const raw of value) {
     const line = (raw ?? {}) as Record<string, unknown>;
-    const name = text(line.name);
+    const name = text(line.name)?.replace(ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN, "") ?? null;
     const tcgplayerProductId = parseProductId(line.tcgplayerProductId);
     const cardmarketProductId = parseProductId(line.cardmarketProductId);
     if (!name && !tcgplayerProductId && !cardmarketProductId) return null;
