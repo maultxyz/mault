@@ -16,8 +16,8 @@ ambiguous, so the two scales never share a column.
 - `collection_cards.condition` keeps its meaning: always a US grade, never null. Every existing
   row, every price rule, every SQL total, `/v1`, the Chrome extension and every store app keep
   reading it unchanged.
-- New nullable `collection_cards.cardmarket_condition` (check constraint on the seven codes) holds
-  the exact Cardmarket grade when one was chosen. Invariant: when it is set,
+- New nullable `collection_cards.cardmarket_condition` (text, validated on write by shared
+  `toCardmarketCondition`) holds the exact Cardmarket grade when one was chosen. Invariant: when it is set,
   `condition = usConditionOfCardmarketCondition(cardmarket_condition)`.
 - `card_sales.cardmarket_condition` keeps the grade on sales the same way.
 - New `org_settings.condition_scale` (`tcgplayer` default, `cardmarket`) picks which scale an
@@ -55,7 +55,8 @@ the multiplier of the US grade, exactly as today; a Cardmarket copy is priced th
 does not depend on the condition, and multipliers stay keyed by US grade, so
 `CARD_PRICE_RULES_VERSION` is not bumped. On the Cardmarket scale the multiplier rows are labelled
 with the Cardmarket grades they cover (`MT, NM`, `EX`, `GD, LP`, `PL`, `PO`). Pricing rules and
-sorting rules keep matching US grades the same way.
+sorting rules keep matching US grades the same way; on the Cardmarket scale the pricing rule
+condition step lists the Cardmarket grades each US grade covers.
 
 ## Writes
 
@@ -67,6 +68,10 @@ Requests take a new optional `cardmarketCondition` beside `condition` (shared
    app resending an unchanged condition never drops it.
 3. Only `condition` given and different: store it and clear the Cardmarket grade (the copy then
    reads as the Cardmarket equivalent of the new US grade).
+4. `cardmarketCondition: null` clears the Cardmarket grade.
+
+Clients send `cardmarketCondition` only when it is set (shared `conditionRequestFields`), so Pi
+hosts and servers that predate it keep accepting their requests.
 
 ## Old store apps
 
@@ -89,3 +94,21 @@ a US grade, handled by rules 2 and 3. They never see `cardmarketCondition`.
 On the Cardmarket scale condition filters, facet counts and grouped tiles use the effective
 Cardmarket grade, so `GD` and `LP` copies are counted and grouped apart. On the US scale nothing
 changes.
+
+Change history records a Cardmarket grade as `cardmarket:<code>` beside plain US values, so old
+entries keep their meaning.
+
+## Clients
+
+- Grade lists, labels, facet options and history labels come from shared `conditionGradesFor`
+  (web `useConditionGrades`, Expo `useConditionGrades`), so every picker shows the same grades.
+- Card lists send `conditionScale=cardmarket` (part of their query keys) while that scale is on.
+- Scan mark hotkeys are positional: 1 to 5 keep their ids, 6 and 7 apply only on the Cardmarket
+  scale.
+- Quick add remembers a Cardmarket grade under its own storage key, so a stored `LP` is never read
+  on the wrong scale.
+- Public share pages and catalogs get the organization's scale in `info.conditionScale`.
+
+## Not changed
+
+Trade offers, control cards, price detail columns and pricing rule matching stay on US grades.

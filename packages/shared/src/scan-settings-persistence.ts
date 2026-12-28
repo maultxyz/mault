@@ -34,10 +34,9 @@ export function parsePersistedScanSettings(
         )
       : [],
     condition,
-    cardmarketCondition:
-      cardmarketCondition && usConditionOfCardmarketCondition(cardmarketCondition) === condition
-        ? cardmarketCondition
-        : null,
+    ...(cardmarketCondition && usConditionOfCardmarketCondition(cardmarketCondition) === condition
+      ? { cardmarketCondition }
+      : {}),
     gameKey: typeof value.gameKey === "string" ? value.gameKey : null,
   };
 }

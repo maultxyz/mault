@@ -20,6 +20,7 @@ const gridCard = (overrides: Partial<ReviewGridCard>): ReviewGridCard => ({
   foilType: null,
   stamp: null,
   condition: "NM",
+  cardmarketCondition: null,
   language: null,
   ...overrides,
 });

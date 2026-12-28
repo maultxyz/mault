@@ -36,6 +36,7 @@ export const PLAN_COMPARISON_GROUPS: readonly PlanComparisonGroup[] = [
       { key: "reviewQueue" },
       { key: "finishChoicePrompts", releaseFlags: ["finishChoicePrompts"] },
       { key: "tokenBackChoices", releaseFlags: ["tokenBackChoices"] },
+      { key: "cardmarketConditions", releaseFlags: ["cardmarketConditions"] },
       { key: "reviewAutoCheck", planFeature: "reviewAutoCheck" },
       { key: "bulkMoveRules", releaseFlags: ["bulkMoveRules"] },
       { key: "importExport" },

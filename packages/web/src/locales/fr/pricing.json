@@ -412,6 +412,10 @@
       "catalogReservationPolicy": {
         "title": "Conditions de réservation",
         "description": "Rédigez vos propres conditions, affichées avant chaque réservation."
+      },
+      "cardmarketConditions": {
+        "title": "États Cardmarket",
+        "description": "Notez vos exemplaires en MT, NM, EX, GD, LP, PL ou PO plutôt qu'en grades US."
       }
     }
   },

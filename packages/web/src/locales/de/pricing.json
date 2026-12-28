@@ -412,6 +412,10 @@
       "catalogReservationPolicy": {
         "title": "Reservierungsregeln",
         "description": "Schreib eigene Regeln, die Kunden vor dem Reservieren lesen."
+      },
+      "cardmarketConditions": {
+        "title": "Cardmarket-Zustände",
+        "description": "Erfasse Kopien als MT, NM, EX, GD, LP, PL oder PO statt nach US-Skala."
       }
     }
   },

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  DEFAULT_PERSISTED_SCAN_SETTINGS,
+  parsePersistedScanSettings,
+  raspberryPiRunFormSchema,
   CARD_CONDITIONS,
   CARDMARKET_CONDITIONS,
   POWERTOOLS_CONDITION_CODES,
@@ -178,4 +181,24 @@ test("cardmarket conditions: change history keeps the two LP grades apart", () =
   assert.deepEqual(conditionFieldsOfActivityValue("cardmarket:LP"), { condition: "MP", cardmarketCondition: "LP" });
   assert.deepEqual(conditionFieldsOfActivityValue("LP"), { condition: "LP", cardmarketCondition: null });
   assert.equal(conditionFieldsOfActivityValue("cardmarket:DMG"), null);
+});
+
+test("stored scan settings keep a Cardmarket grade only when it matches the US grade", () => {
+  assert.deepEqual(
+    parsePersistedScanSettings(JSON.stringify({ condition: "MP", cardmarketCondition: "LP" })),
+    { ...DEFAULT_PERSISTED_SCAN_SETTINGS, condition: "MP", cardmarketCondition: "LP" },
+  );
+  assert.deepEqual(
+    parsePersistedScanSettings(JSON.stringify({ condition: "LP", cardmarketCondition: "LP" })),
+    { ...DEFAULT_PERSISTED_SCAN_SETTINGS, condition: "LP" },
+  );
+});
+
+test("a Pi run starts without a Cardmarket grade", () => {
+  assert.equal(raspberryPiRunFormSchema.safeParse({ collectionGuid: "c", condition: "MP", autoFeed: true }).success, true);
+  assert.equal(
+    raspberryPiRunFormSchema.safeParse({ collectionGuid: "c", condition: "MP", cardmarketCondition: "GD", autoFeed: true })
+      .success,
+    true,
+  );
 });

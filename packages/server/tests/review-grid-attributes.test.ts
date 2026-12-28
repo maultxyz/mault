@@ -24,7 +24,7 @@ const gridCard = (overrides: Partial<ReviewGridCard> = {}): ReviewGridCard =>
 
 test("a foil scan without a saved finish reads as the default foil type", () => {
   const attributes = reviewGridAttributesOf(gridCard({ isFoil: true }), "Foil");
-  assert.deepEqual(attributes, { foilType: "Foil", stamp: null, condition: "NM", language: "en" });
+  assert.deepEqual(attributes, { foilType: "Foil", stamp: null, condition: "NM", cardmarketCondition: null, language: "en" });
 });
 
 test("an untouched tile saves nothing on accept", () => {

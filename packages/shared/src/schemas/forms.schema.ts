@@ -177,7 +177,7 @@ export const piHostClaimFormSchema = z.object({
 export const raspberryPiRunFormSchema = z.object({
   collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
   condition: z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]),
-  cardmarketCondition: z.enum(CARDMARKET_CONDITIONS as [CardmarketCondition, ...CardmarketCondition[]]).nullable(),
+  cardmarketCondition: z.enum(CARDMARKET_CONDITIONS as [CardmarketCondition, ...CardmarketCondition[]]).nullish(),
   autoFeed: z.boolean(),
 });
 
