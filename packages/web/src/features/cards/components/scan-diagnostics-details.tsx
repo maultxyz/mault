@@ -1,3 +1,4 @@
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { DetailSection } from "@/features/cards/components/detail-section";
 import type {
   ScanDiagnosticsProps,
@@ -105,6 +106,7 @@ export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
 
 export function ScanDiagnosticsSections({ diagnostics }: ScanDiagnosticsProps) {
   const { t } = useTranslation("cards");
+  const showsMatchConfidence = useShowsMatchConfidence();
   return (
     <>
       {diagnostics.candidates.length > 0 && (
@@ -116,7 +118,7 @@ export function ScanDiagnosticsSections({ diagnostics }: ScanDiagnosticsProps) {
                   {candidate.name ?? candidate.cardId}
                 </span>
                 <span className="shrink-0 tabular-nums text-foreground/70">
-                  {t("technicalDetails.candidateScore", {
+                  {t(showsMatchConfidence ? "technicalDetails.candidateScore" : "technicalDetails.candidateDistance", {
                     distance: formatDiagnosticNumber(candidate.distance),
                     confidence: formatDiagnosticNumber(candidate.confidence),
                   })}

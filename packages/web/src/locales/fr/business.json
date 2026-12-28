@@ -2338,6 +2338,7 @@
       "loadFailed": "Impossible de calculer le prix de cette carte.",
       "nearMint": "Prix du marché en Near Mint",
       "condition": "{{condition}}, {{percent}} %",
+      "conditionMarket": "Prix du marché en {{condition}}",
       "raised": "Augmenté de {{amount}}",
       "lowered": "Baissé de {{amount}}",
       "limits": {

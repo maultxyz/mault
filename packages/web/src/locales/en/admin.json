@@ -910,6 +910,12 @@
       }
     }
   },
+  "matchConfidence": {
+    "heading": "Match confidence",
+    "description": "Whether people see how sure each card match is.",
+    "label": "Show match confidence",
+    "hint": "Off hides match percentages on cards. Matches to check are still marked."
+  },
   "visionWork": {
     "heading": "Card recognition",
     "description": "Where recognition runs. Client uses the computer checking or scanning cards; phones always use the server.",
@@ -1639,6 +1645,18 @@
       "employeeTitles": {
         "name": "Employee titles",
         "description": "Finer Buy and sell permissions, plus employee titles owners create and assign."
+      },
+      "matchConfidenceSetting": {
+        "name": "Match confidence setting",
+        "description": "Admins choose in App settings whether match percentages are shown on cards."
+      },
+      "tokenBackChoices": {
+        "name": "Choose the other side of tokens",
+        "description": "Marks scanned Magic tokens for review so you can choose their other side."
+      },
+      "finishChoicePrompts": {
+        "name": "Choose the foil pattern",
+        "description": "Flags foil cards saved without their pattern and offers the finishes they come in."
       },
       "publicCardFinding": {
         "name": "Easier card finding on shared pages",

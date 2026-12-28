@@ -37,6 +37,7 @@ import {
   withCardTags,
   type CardTag,
   type StorageLocationCreateResult,
+  tokenBackReviewPatch,
 } from "@magic-vault/shared";
 import type {
   CardCondition,
@@ -574,7 +575,11 @@ export function useSetStoredCardStamp() {
       entry: StorageLocationSearchResult;
       stamp: string | null;
     }) => setCollectionCardStamp(entry.collectionGuid, entry.scanId, stamp),
-    onMutate: ({ entry, stamp }) => patchStoredCard(queryClient, entry, { stamp }),
+    onMutate: ({ entry, stamp }) =>
+      patchStoredCard(queryClient, entry, {
+        stamp,
+        ...tokenBackReviewPatch(entry.card, stamp),
+      }),
     onSuccess: (result) => {
       if (!result.success) toast.error(result.message ?? t("toasts.failed"));
     },

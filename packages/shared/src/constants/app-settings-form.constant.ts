@@ -7,6 +7,7 @@ import type {
 import {
   DEFAULT_APP_LIMITS,
   DEFAULT_DATA_SECTIONS,
+  DEFAULT_SHOWS_MATCH_CONFIDENCE,
   DEFAULT_VISION_WORK_LOCATIONS,
 } from "./app-settings.constant";
 import {
@@ -24,6 +25,7 @@ export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormV
   limits: DEFAULT_APP_LIMITS,
   dataSections: DEFAULT_DATA_SECTIONS,
   visionWork: DEFAULT_VISION_WORK_LOCATIONS,
+  showsMatchConfidence: DEFAULT_SHOWS_MATCH_CONFIDENCE,
 });
 export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
   {
@@ -54,4 +56,5 @@ export const APP_SETTINGS_SECTION_FIELDS: Record<
   limits: ["storageLocationsPerOrg"],
   dataSections: ["dataSections"],
   visionWork: ["visionWork"],
+  matchConfidence: ["showsMatchConfidence"],
 };

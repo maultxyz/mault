@@ -24,6 +24,7 @@ export interface OrderLineProductMatch {
 export interface OrderLineOwnedProductRow {
   game_key: string;
   card_id: string;
+  stamp: string | null;
   name: string;
   tcgplayer_product_id: string | null;
   cardmarket_product_id: string | null;

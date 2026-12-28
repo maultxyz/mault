@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/tooltip";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Label } from "@/components/ui/label";
+import { FinishChoicePrompt } from "@/features/cards/components/finish-choice-prompt";
+import { TokenBackPrompt } from "@/features/cards/components/token-back-prompt";
 import { useCardPricing } from "@/features/business/api/use-business";
 import { CardPricingBlock } from "@/features/business/components/card-pricing-block";
 import {
@@ -122,6 +124,7 @@ import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
+  unresolvedFinishOptions,
   DEFAULT_CARD_CONDITION,
   DEFAULT_CARD_LANGUAGE,
   isCardLanguage,
@@ -134,8 +137,9 @@ import {
   type CatalogGame,
   type PlayingCard,
   type PlayingCardWithDistance,
+  cardStampLabelKeys,
   cardStampOptionsFor,
-  usesEditionStamps,
+  needsTokenBackChoice,
   printingMarkRegionsFor,
   scanImageDownloadFileName,
   cardMarketplaceListings,
@@ -322,6 +326,8 @@ export function CardDetailPanel({
     !wasCorrected;
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const showsFinishPrompts = useFeatureFlag("finishChoicePrompts");
+  const showsTokenBackPrompts = useFeatureFlag("tokenBackChoices");
   const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
   const isCardPrintingsTableEnabled = useFeatureFlag("cardPrintingsTable");
   const binNumber = binNumberWhileInBin({
@@ -663,11 +669,11 @@ export function CardDetailPanel({
     selectedCard,
     currentStamp,
     areYugiohEditionsEnabled,
+    showsTokenBackPrompts,
   );
-  const stampLabel = usesEditionStamps(selectedCard) ? t("edition") : t("stamp");
-  const stampNoneLabel = usesEditionStamps(selectedCard)
-    ? t("editionNone")
-    : t("stampNone");
+  const stampLabelKeys = cardStampLabelKeys(selectedCard);
+  const stampLabel = t(stampLabelKeys.label);
+  const stampNoneLabel = t(stampLabelKeys.none);
   const conditionHandler = (value: CardCondition) =>
     isViewing && scanId ? () => scanDraft.setCondition(value) : undefined;
 
@@ -695,6 +701,19 @@ export function CardDetailPanel({
   };
 
   const acceptInReview = () => acceptMatchInReview(selectedCard);
+
+  const chooseTokenBack = (tokenBack: string) => {
+    if (!scanId) return;
+    setCardStamp(scanId, tokenBack);
+    if (!reviewMode) return;
+    onReviewed?.(scanId);
+    runAfterCommit(goToNextInReview);
+  };
+
+  const chooseNoTokenBack = () => {
+    if (reviewMode) acceptMatchInReview(currentCard);
+    else if (scanId) markCardReviewed(scanId);
+  };
 
   const markMatchCorrect = () => {
     if (!scanId) return;
@@ -976,6 +995,7 @@ export function CardDetailPanel({
               <CardSearchResultTile
                 key={c.id}
                 card={c}
+                condition={currentCondition}
                 isSelected={c.id === selectedId}
                 selectedLabel={t("cardDetailPanel.currentMatch")}
                 isCompact={!showsLargeMatchCards}
@@ -1718,6 +1738,30 @@ export function CardDetailPanel({
             </div>
           )}
           {attributeBadgeNotes}
+          {showsFinishPrompts && scanId && !editing && !isShowingActivity && (
+            <FinishChoicePrompt
+              key={scanId}
+              finishOptions={
+                scanDraft.isDirty
+                  ? []
+                  : unresolvedFinishOptions(currentCard, { isFoil, foilType })
+              }
+              onChoose={(finish) => setCardFoilType(scanId, finish)}
+            />
+          )}
+          {showsTokenBackPrompts && scanId && !editing && !isShowingActivity && (
+            <TokenBackPrompt
+              key={`token-back-${scanId}`}
+              tokenBacks={
+                !scanDraft.isDirty &&
+                needsTokenBackChoice({ card: currentCard, stamp, reviewed: isReviewed })
+                  ? (currentCard?.tokenBacks ?? [])
+                  : []
+              }
+              onChoose={chooseTokenBack}
+              onChooseNone={chooseNoTokenBack}
+            />
+          )}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"

@@ -8,6 +8,7 @@ import { FlatList, View } from "react-native";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
   cardReviewStatus,
+  unresolvedFinishOptions,
   DEFAULT_CARD_SORT,
   EMPTY_CARD_FILTERS,
   exportFilename,
@@ -15,6 +16,7 @@ import {
   type CardFilters,
   formatStorageSlot,
   priceChangeSinceScan,
+  needsTokenBackChoice,
 } from "@magic-vault/shared";
 import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
 import { CardRow } from "@/components/cards/card-row";
@@ -100,6 +102,8 @@ export default function StorageLocationScreen() {
   const orgId = useActiveOrgId();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const showsPriceChangeSinceScan = billing?.featureFlags?.gridPriceChange === true;
+  const showsFinishPrompts = billing?.featureFlags?.finishChoicePrompts === true;
+  const showsTokenBackPrompts = billing?.featureFlags?.tokenBackChoices === true;
   const isStorageLocked = billing?.storage === false;
   const locationQuery = useQuery({
     ...storageLocationQueryOptions(guid),
@@ -427,6 +431,8 @@ export default function StorageLocationScreen() {
               ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType, stamp: entry.stamp }, entry.condition)
               : null;
             const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
+            const needsFinishChoice = showsFinishPrompts && unresolvedFinishOptions(entry.card, entry).length > 0;
+            const needsTokenBack = showsTokenBackPrompts && needsTokenBackChoice(entry);
             const isEntrySelected = selection.isSelected([entry.scanId]);
             const openEntry = () => {
               if (selection.isSelecting) {
@@ -473,6 +479,8 @@ export default function StorageLocationScreen() {
                       wasCorrected: entry.corrected,
                       isReviewed: entry.reviewed,
                     })}
+                    needsFinishChoice={needsFinishChoice}
+                    needsTokenBack={needsTokenBack}
                     selected={isEntrySelected}
                     onPress={openEntry}
                     onPressIn={prefetchEntry}
@@ -491,6 +499,8 @@ export default function StorageLocationScreen() {
                     price={value != null ? pricing.format(value) : null}
                     sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
                     lowConfidence={entry.lowConfidenceMatch && !entry.reviewed}
+                    needsFinishChoice={needsFinishChoice}
+                    needsTokenBack={needsTokenBack}
                     checked={selection.isSelecting ? isEntrySelected : undefined}
                     onPress={openEntry}
                     onPressIn={prefetchEntry}

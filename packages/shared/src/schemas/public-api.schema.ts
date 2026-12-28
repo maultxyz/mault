@@ -123,8 +123,8 @@ export const apiPricesSchema = z
   .object({
     usd: price.describe("TCGplayer market price."),
     usd_foil: price.describe("TCGplayer foil market price."),
-    eur: price.describe("Cardmarket average sell price."),
-    eur_foil: price.describe("Cardmarket foil average sell price."),
+    eur: price.describe("Cardmarket price trend."),
+    eur_foil: price.describe("Cardmarket foil price trend."),
   })
   .meta({ id: "Prices" });
 

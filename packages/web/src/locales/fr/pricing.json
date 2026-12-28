@@ -113,6 +113,14 @@
         "title": "Vérification des cartes incertaines",
         "description": "Mault signale les correspondances dont il doute, et vous ne vérifiez que celles-là."
       },
+      "tokenBackChoices": {
+        "title": "Jetons double face",
+        "description": "Choisissez le dos d'un jeton Magic pour obtenir le bon produit et le bon prix."
+      },
+      "finishChoicePrompts": {
+        "title": "Choix du motif foil",
+        "description": "Mault signale les cartes foil à plusieurs motifs, pour que vous choisissiez le bon."
+      },
       "reviewAutoCheck": {
         "title": "Vérification auto",
         "description": "Analyse à nouveau en haute précision les photos à vérifier et valide celles qui correspondent."

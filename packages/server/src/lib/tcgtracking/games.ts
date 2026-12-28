@@ -35,6 +35,7 @@ import {
   pokemonProductCardName,
   riftboundPrimaryShape,
 } from "./primary-shapes";
+import { scryfallTokenPairings } from "../adapters/scryfall/token-pairings";
 
 function gundamRarityKey(rarity: string | null | undefined): string {
   return (rarity ?? "").replace(/\s+/g, "").toUpperCase();
@@ -47,6 +48,7 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     primaryCardIdOf: (product) => product.scryfall_id ?? null,
     mainProductOf: scryfallMainProduct,
     finishProductsOf: scryfallSeparateFoilProducts,
+    tokenPairingsOf: scryfallTokenPairings,
     prefersPrimaryProductId: true,
     severalCardsShareOneProduct: true,
     colorIdentityOf: (colors) =>

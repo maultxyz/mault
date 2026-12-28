@@ -4,6 +4,7 @@ import {
   cardFoilTypeOptions,
   cardPriceFor,
   scanFoilType,
+  unresolvedFinishOptions,
   type PlayingCard,
 } from "@magic-vault/shared";
 import {
@@ -95,6 +96,19 @@ test("the session finish narrows to the card's only pattern in that family", () 
   const twoPatterns = { foilTypes: ["Reverse Holo (Poké Ball)", "Reverse Holo (Master Ball)"] } as PlayingCard;
   assert.equal(scanFoilType(twoPatterns, "Reverse Holo"), "Reverse Holo");
   assert.equal(scanFoilType(twoPatterns, "Reverse Holo (Master Ball)"), "Reverse Holo (Master Ball)");
+});
+
+test("a generic finish the card never comes in offers the patterns in its family", () => {
+  const foilTypes = ["Holo", "Reverse Holo (Love Ball)", "Reverse Holo (Energy Symbol)"];
+  const card = { foilTypes } as PlayingCard;
+  const optionsFor = (foilType: string | null, isFoil = true) =>
+    unresolvedFinishOptions(card, { isFoil, foilType });
+  assert.deepEqual(optionsFor("Reverse Holo"), foilTypes.slice(1));
+  assert.deepEqual(optionsFor("Reverse Holo (Love Ball)"), []);
+  assert.deepEqual(optionsFor("Holo"), []);
+  assert.deepEqual(optionsFor(null, false), []);
+  const withPlainReverse = { foilTypes: ["Reverse Holo", "Reverse Holo (Poké Ball)"] } as PlayingCard;
+  assert.deepEqual(unresolvedFinishOptions(withPlainReverse, { isFoil: true, foilType: "Reverse Holo" }), []);
 });
 
 test("a card TCGdex lists only in foil scans as foil even with no session finish", () => {

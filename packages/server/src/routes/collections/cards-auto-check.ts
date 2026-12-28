@@ -44,6 +44,7 @@ export const autoCheckReviewCardsRoute = new Hono<AppEnv>().post(
       );
     }
     const clientInputs = parsed.data.clientInputs ?? [];
+    const isStaff = await isPlatformStaff(c.get("userId"));
     const outcomes = await autoCheckReviewCards({
       jwtClaims: c.get("jwtClaims"),
       orgId,
@@ -54,10 +55,8 @@ export const autoCheckReviewCardsRoute = new Hono<AppEnv>().post(
       usesClientOcrReadouts:
         clientInputs.some((input) => input.ocrReadouts) &&
         (clientDoesVisionWork("ocr") ||
-          isFeatureEnabled("desktopLocalOcr", {
-            orgId,
-            isStaff: await isPlatformStaff(c.get("userId")),
-          })),
+          isFeatureEnabled("desktopLocalOcr", { orgId, isStaff })),
+      keepsUnpairedTokensForReview: isFeatureEnabled("tokenBackChoices", { orgId, isStaff }),
     });
     const data: ReviewAutoCheckResult = { outcomes };
     return c.json({ success: true, data });

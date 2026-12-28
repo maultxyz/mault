@@ -47,7 +47,7 @@
     "tcgplayerMarketCondition": "TCGplayer Marktpreis ({{condition}})",
     "tcgplayerLowestListing": "TCGplayer niedrigstes Angebot",
     "tcgplayerLowestListingNote": "Das ist das günstigste aktuelle Angebot. TCGplayer hat keinen Marktpreis für diese Karte.",
-    "cardmarketAvg": "Cardmarket Durchschnitt",
+    "cardmarketTrend": "Cardmarket Trend",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Beim Scan {{price}}",
     "priceChangeSinceScan": "{{change}} seit dem Scan bei {{price}}",
@@ -282,6 +282,20 @@
     "orderSortNotOnList": "Sie steht nicht in diesem RI-Durchgang und kam deshalb in Fach {{bin}}",
     "orderSortAllCopiesScanned": "Alle Kopien dieses RI-Durchgangs waren schon sortiert, deshalb kam sie in Fach {{bin}}"
   },
+  "tokenBack": {
+    "badge": "Rückseite wählen",
+    "title": "Was ist auf der anderen Seite?",
+    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
+    "none": "Kein Spielstein auf der Rückseite",
+    "chosen": "Andere Seite auf {{back}} gesetzt",
+    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+  },
+  "finishChoice": {
+    "badge": "Veredelung wählen",
+    "title": "Welches Muster hat diese Karte?",
+    "description": "Der Preis dieser Karte hängt vom Muster ab.",
+    "chosen": "Veredelung auf {{finish}} gesetzt"
+  },
   "scannedCardItem": {
     "needsCheck": "Prüfen",
     "multipleMatchesTooltip": "Mehrere ähnliche Treffer - zum Überprüfen tippen",
@@ -380,6 +394,8 @@
   "foilNone": "Kein Foil",
   "stamp": "Stempel",
   "stampNone": "Kein Stempel",
+  "tokenBackLabel": "Andere Seite",
+  "tokenBackNone": "Nicht gewählt",
   "edition": "Auflage",
   "editionNone": "Nicht festgelegt",
   "language": "Sprache",
@@ -408,6 +424,7 @@
     "no": "Nein",
     "noDiagnostics": "Für diese Karte wurden keine Scan-Diagnosedaten gespeichert. Sie wurde gescannt, bevor diese gespeichert wurden, oder von Hand hinzugefügt.",
     "candidates": "Nächste Kandidaten",
+    "candidateDistance": "Distanz {{distance}}",
     "candidateScore": "Distanz {{distance}}, Konfidenz {{confidence}}",
     "attempts": "Versuche ({{needed}} gleiche nötig)",
     "attemptNoMatch": "Kein Treffer",

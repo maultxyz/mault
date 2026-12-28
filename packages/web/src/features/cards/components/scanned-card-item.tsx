@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import {
   CARD_TILE_OFFSCREEN_SKIP_CLASS,
@@ -27,14 +28,16 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconArrowsSplit, IconDownload, IconHelpCircle } from "@tabler/icons-react";
+import { IconArrowsSplit, IconCards, IconDownload, IconHelpCircle, IconSparkles } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
+  needsTokenBackChoice,
   DEFAULT_CARD_CONDITION,
   isUnexpectedScanRoute,
   scanRouteReasonMessage,
   cardTileImageUrl,
+  unresolvedFinishOptions,
 } from "@magic-vault/shared";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -72,9 +75,16 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       scannedAt != null &&
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
-  const matchPercent = card.distance != null ? getMatchPercent(card) : null;
+  const showsMatchConfidence = useShowsMatchConfidence();
+  const matchPercent = showsMatchConfidence && card.distance != null ? getMatchPercent(card) : null;
   const { priceOf, priceAtScanOf } = usePriceSource();
   const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
+  const needsFinishChoice =
+    useFeatureFlag("finishChoicePrompts") &&
+    unresolvedFinishOptions(card, { isFoil, foilType }).length > 0;
+  const needsTokenBack =
+    useFeatureFlag("tokenBackChoices") &&
+    needsTokenBackChoice({ card, stamp, reviewed: isReviewed });
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType, stamp }, condition);
   const displayPriceAtScan = showsPriceChangeSinceScan
@@ -121,6 +131,12 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       >
         {reviewLabel && <span className="sr-only">{reviewLabel}</span>}
         {reroutedLabel && <span className="sr-only">{reroutedLabel}</span>}
+        {needsFinishChoice && (
+          <span className="sr-only">{t("finishChoice.badge")}</span>
+        )}
+        {needsTokenBack && (
+          <span className="sr-only">{t("tokenBack.badge")}</span>
+        )}
         <div
           className={cn(
             "aspect-[2.5/3.5] rounded-lg overflow-hidden relative",
@@ -146,6 +162,18 @@ export const ScannedCardItem = memo(function ScannedCardItem({
                 <Badge variant="warning" aria-hidden className="shadow-md">
                   <IconHelpCircle data-icon="inline-start" />
                   {t("scannedCardItem.needsCheck")}
+                </Badge>
+              )}
+              {needsFinishChoice && (
+                <Badge variant="warning" aria-hidden className="shadow-md">
+                  <IconSparkles data-icon="inline-start" />
+                  {t("finishChoice.badge")}
+                </Badge>
+              )}
+              {needsTokenBack && (
+                <Badge variant="warning" aria-hidden className="shadow-md">
+                  <IconCards data-icon="inline-start" />
+                  {t("tokenBack.badge")}
                 </Badge>
               )}
               {reroutedLabel && (

@@ -16,8 +16,8 @@ import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
+  cardStampLabelKeys,
   cardStampOptionsFor,
-  usesEditionStamps,
   isCardCondition,
   isCardLanguage,
 } from "@magic-vault/shared";
@@ -46,15 +46,16 @@ export function ReviewGridAttributeFields({
     attributes.foilType,
   );
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const areTokenBacksEnabled = useFeatureFlag("tokenBackChoices");
   const stampOptions = cardStampOptionsFor(
     card.card,
     attributes.stamp,
     areYugiohEditionsEnabled,
+    areTokenBacksEnabled,
   );
-  const stampLabel = usesEditionStamps(card.card) ? t("edition") : t("stamp");
-  const stampNoneLabel = usesEditionStamps(card.card)
-    ? t("editionNone")
-    : t("stampNone");
+  const stampLabelKeys = cardStampLabelKeys(card.card);
+  const stampLabel = t(stampLabelKeys.label);
+  const stampNoneLabel = t(stampLabelKeys.none);
   const languageOptions: string[] = isCardLanguage(attributes.language)
     ? [...CARD_LANGUAGES]
     : [attributes.language, ...CARD_LANGUAGES];

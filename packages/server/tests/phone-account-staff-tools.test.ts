@@ -46,6 +46,7 @@ const settings = {
   limits: DEFAULT_APP_LIMITS,
   dataSections: DEFAULT_DATA_SECTIONS,
   visionWork: DEFAULT_VISION_WORK_LOCATIONS,
+  showsMatchConfidence: false,
 };
 
 test("a new export template starts valid once it is named and sends empty headers as null", () => {

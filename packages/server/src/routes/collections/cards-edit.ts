@@ -3,6 +3,7 @@ import {
   isCardCondition,
   isCardLanguage,
   pickedCardLanguage,
+  tokenBackOf,
   type CardCondition,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
@@ -96,7 +97,12 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
         );
         const [{ card: existingCard }] = await applyStoredPricesToScans(
           scope,
-          [{ card: hydratedCard }],
+          [
+            {
+              card: hydratedCard,
+              stamp: (stamp !== undefined ? stamp : existing.stamp) ?? undefined,
+            },
+          ],
           await loadStoredScanPrices(tx, scope.gameKey, scope.lang, [{ card: hydratedCard }]),
         );
         const foilPrinting =
@@ -142,7 +148,8 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           updates.routeReason = null;
           if (existing.locationId === null) updates.binEmptiedAt = null;
         }
-        const resolvesReview = card !== undefined || !!confirmed || !!reviewed;
+        const resolvesReview =
+          card !== undefined || !!confirmed || !!reviewed || !!tokenBackOf(existingCard, stamp);
         if (resolvesReview) {
           updates.isReviewed = true;
           updates.isAutoReviewed = false;
@@ -158,7 +165,13 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
         }
         if (isFoil !== undefined) updates.isFoil = isFoil;
         if (foilType !== undefined) updates.foilType = foilType;
+        const newCard = card ?? swappedPrinting;
+        const losesTokenBack =
+          !!newCard &&
+          !!tokenBackOf(existingCard, existing.stamp) &&
+          !tokenBackOf(newCard, existing.stamp);
         if (stamp !== undefined) updates.stamp = stamp;
+        else if (losesTokenBack) updates.stamp = null;
         if (condition !== undefined) updates.condition = condition;
         if (language !== undefined) updates.language = language;
         else if (card !== undefined) updates.language = pickedCardLanguage(card);
@@ -193,7 +206,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
               updates.binEmptiedAt === undefined && existing.binEmptiedAt != null,
             isFoil: updates.isFoil ?? existing.isFoil,
             foilType: updates.foilType !== undefined ? updates.foilType : existing.foilType,
-            stamp: stamp !== undefined ? stamp : existing.stamp,
+            stamp: updates.stamp !== undefined ? updates.stamp : existing.stamp,
             condition: condition ?? existing.condition,
             language:
               language ??

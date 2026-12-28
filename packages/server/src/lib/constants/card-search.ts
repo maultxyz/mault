@@ -48,6 +48,7 @@ export const SCRYFALL_TCGPLAYER_NAME_TAG_PATTERN = /\s*\(([^()]*)\)$/;
 export const SCRYFALL_TCGPLAYER_ETCHED_TAG = "Foil Etched";
 export const SCRYFALL_TCGPLAYER_FOIL_TAG_PATTERN = /^(.+) Foil$/;
 export const SCRYFALL_TCGPLAYER_FOIL_SUBTYPES = ["Foil"];
+export const SCRYFALL_TCGPLAYER_NON_FOIL_SUBTYPES = ["Normal"];
 
 export const SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = {
   Foil: "Traditional",

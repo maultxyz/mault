@@ -1863,6 +1863,20 @@
     "text": "Don't want this prompt? Turn it off in Scanning settings.",
     "openSettings": "Scanning settings"
   },
+  "tokenBack": {
+    "badge": "Choose other side",
+    "title": "What is on the other side?",
+    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
+    "none": "No token on the back",
+    "chosen": "Other side set to {{back}}",
+    "noneChosen": "Saved without a token on the back"
+  },
+  "finishChoice": {
+    "badge": "Choose finish",
+    "title": "Which pattern does this card have?",
+    "description": "This card's price depends on its pattern.",
+    "chosen": "Finish set to {{finish}}"
+  },
   "cardDetail": {
     "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
@@ -1926,6 +1940,8 @@
     "foilNone": "Not foil",
     "stamp": "Stamp",
     "stampNone": "No stamp",
+    "tokenBackLabel": "Other side",
+    "tokenBackNone": "Not chosen",
     "edition": "Edition",
     "editionNone": "Not set",
     "condition": "Condition",
@@ -3839,7 +3855,7 @@
     "conditionPricing": {
       "heading": "Condition pricing",
       "description": "How much of the Near Mint price a card in each condition is worth.",
-      "baseNote": "Near Mint is always the full market price. The defaults match most big sellers."
+      "baseNote": "Used when TCGplayer has no price for a card's condition. Near Mint is always the full price."
     },
     "conditions": {
       "NM": "Near Mint (NM)",
@@ -5428,7 +5444,7 @@
     "tcgplayerMarketCondition": "TCGplayer market ({{condition}})",
     "tcgplayerLowestListing": "TCGplayer lowest listing",
     "tcgplayerLowestListingNote": "This is the cheapest current listing. TCGplayer has no market price for this card.",
-    "cardmarketAvg": "Cardmarket average",
+    "cardmarketTrend": "Cardmarket trend",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "At scan {{price}}",
     "priceChangeSinceScan": "{{change}} since scan at {{price}}",
@@ -6804,6 +6820,12 @@
             "clearConfirm": "Every saved match check is deleted, and scan photos kept only for match checks are removed. This can't be undone."
           }
         }
+      },
+      "matchConfidence": {
+        "heading": "Match confidence",
+        "description": "Whether people see how sure each card match is.",
+        "label": "Show match confidence",
+        "hint": "Off hides match percentages on cards. Matches to check are still marked."
       },
       "visionWork": {
         "heading": "Card recognition",
@@ -8986,6 +9008,7 @@
         "loadFailed": "Couldn't price this card.",
         "nearMint": "Near mint market price",
         "condition": "{{condition}}, {{percent}}%",
+        "conditionMarket": "{{condition}} market price",
         "raised": "Raised by {{amount}}",
         "lowered": "Lowered by {{amount}}",
         "limits": {

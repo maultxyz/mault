@@ -47,7 +47,7 @@
     "tcgplayerMarketCondition": "TCGplayer market ({{condition}})",
     "tcgplayerLowestListing": "TCGplayer lowest listing",
     "tcgplayerLowestListingNote": "This is the cheapest current listing. TCGplayer has no market price for this card.",
-    "cardmarketAvg": "Cardmarket average",
+    "cardmarketTrend": "Cardmarket trend",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "At scan {{price}}",
     "priceChangeSinceScan": "{{change}} since scan at {{price}}",
@@ -282,6 +282,20 @@
     "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
     "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}"
   },
+  "tokenBack": {
+    "badge": "Choose other side",
+    "title": "What is on the other side?",
+    "description": "TCGplayer and Cardmarket sell each token pair as its own product.",
+    "none": "No token on the back",
+    "chosen": "Other side set to {{back}}",
+    "noneChosen": "Saved without a token on the back"
+  },
+  "finishChoice": {
+    "badge": "Choose finish",
+    "title": "Which pattern does this card have?",
+    "description": "This card's price depends on its pattern.",
+    "chosen": "Finish set to {{finish}}"
+  },
   "scannedCardItem": {
     "needsCheck": "Check",
     "multipleMatchesTooltip": "Multiple close matches, tap to review",
@@ -380,6 +394,8 @@
   "foilNone": "Not foil",
   "stamp": "Stamp",
   "stampNone": "No stamp",
+  "tokenBackLabel": "Other side",
+  "tokenBackNone": "Not chosen",
   "edition": "Edition",
   "editionNone": "Not set",
   "language": "Language",
@@ -408,6 +424,7 @@
     "no": "No",
     "noDiagnostics": "No scan diagnostics were recorded for this card. It was scanned before they were saved, or added by hand.",
     "candidates": "Nearest candidates",
+    "candidateDistance": "distance {{distance}}",
     "candidateScore": "distance {{distance}}, confidence {{confidence}}",
     "attempts": "Attempts ({{needed}} matching needed)",
     "attemptNoMatch": "No match",

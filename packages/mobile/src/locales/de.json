@@ -1863,6 +1863,20 @@
     "text": "Du möchtest diese Abfrage nicht? Schalte sie in den Scan-Einstellungen aus.",
     "openSettings": "Scan-Einstellungen"
   },
+  "tokenBack": {
+    "badge": "Rückseite wählen",
+    "title": "Was ist auf der anderen Seite?",
+    "description": "TCGplayer und Cardmarket verkaufen jedes Spielsteinpaar als eigenes Produkt.",
+    "none": "Kein Spielstein auf der Rückseite",
+    "chosen": "Andere Seite auf {{back}} gesetzt",
+    "noneChosen": "Ohne Spielstein auf der Rückseite gespeichert"
+  },
+  "finishChoice": {
+    "badge": "Veredelung wählen",
+    "title": "Welches Muster hat diese Karte?",
+    "description": "Der Preis dieser Karte hängt vom Muster ab.",
+    "chosen": "Veredelung auf {{finish}} gesetzt"
+  },
   "cardDetail": {
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
@@ -1926,6 +1940,8 @@
     "foilNone": "Kein Foil",
     "stamp": "Stempel",
     "stampNone": "Kein Stempel",
+    "tokenBackLabel": "Andere Seite",
+    "tokenBackNone": "Nicht gewählt",
     "edition": "Auflage",
     "editionNone": "Nicht festgelegt",
     "condition": "Bedingung",
@@ -3839,7 +3855,7 @@
     "conditionPricing": {
       "heading": "Preise nach Zustand",
       "description": "Wie viel des Near-Mint-Preises eine Karte in jedem Zustand wert ist.",
-      "baseNote": "Near Mint ist immer der volle Marktpreis. Die Standardwerte entsprechen den meisten großen Händlern."
+      "baseNote": "Gilt, wenn TCGplayer keinen Preis für den Zustand hat. Near Mint ist immer der volle Preis."
     },
     "conditions": {
       "NM": "Near Mint (NM)",
@@ -5428,7 +5444,7 @@
     "tcgplayerMarketCondition": "TCGplayer Marktpreis ({{condition}})",
     "tcgplayerLowestListing": "TCGplayer niedrigstes Angebot",
     "tcgplayerLowestListingNote": "Das ist das günstigste aktuelle Angebot. TCGplayer hat keinen Marktpreis für diese Karte.",
-    "cardmarketAvg": "Cardmarket Durchschnitt",
+    "cardmarketTrend": "Cardmarket Trend",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Beim Scan {{price}}",
     "priceChangeSinceScan": "{{change}} seit dem Scan bei {{price}}",
@@ -6804,6 +6820,12 @@
             "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
           }
         }
+      },
+      "matchConfidence": {
+        "heading": "Trefferquote",
+        "description": "Ob Nutzer sehen, wie sicher ein Kartentreffer ist.",
+        "label": "Trefferquote anzeigen",
+        "hint": "Aus blendet Prozentwerte auf Karten aus. Treffer zum Prüfen bleiben markiert."
       },
       "visionWork": {
         "heading": "Kartenerkennung",
@@ -8986,6 +9008,7 @@
         "loadFailed": "Der Preis dieser Karte konnte nicht berechnet werden.",
         "nearMint": "Marktpreis in Near Mint",
         "condition": "{{condition}}, {{percent}} %",
+        "conditionMarket": "Marktpreis für {{condition}}",
         "raised": "Um {{amount}} erhöht",
         "lowered": "Um {{amount}} gesenkt",
         "limits": {

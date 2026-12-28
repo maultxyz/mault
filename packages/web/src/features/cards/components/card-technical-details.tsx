@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DetailSection } from "@/features/cards/components/detail-section";
 import { cardDiagnosticsQueryOptions } from "@/features/collections/api/collections";
+import { useShowsMatchConfidence } from "@/features/cards/api/use-shows-match-confidence";
 import { useCardDetailCollection } from "@/features/cards/api/use-card-detail-scope";
 import {
   ScanDiagnosticRows,
@@ -23,6 +24,7 @@ export function CardTechnicalDetails({
   isReviewed = false,
 }: CardTechnicalDetailsProps) {
   const { t } = useTranslation("cards");
+  const showsMatchConfidence = useShowsMatchConfidence();
   const collection = useCardDetailCollection();
   const guid = collection?.guid;
 
@@ -51,17 +53,21 @@ export function CardTechnicalDetails({
               ? t(`technicalDetails.matchedByValue.${diagnostics.matchedBy}`)
               : "n/a"}
           </Row>
-          <Row label={t("technicalDetails.matchPercent")}>
-            {card.distance != null
-              ? `${matchPercent(card).toFixed(2)}%`
-              : "n/a"}
-          </Row>
+          {showsMatchConfidence && (
+            <Row label={t("technicalDetails.matchPercent")}>
+              {card.distance != null
+                ? `${matchPercent(card).toFixed(2)}%`
+                : "n/a"}
+            </Row>
+          )}
           <Row label={t("technicalDetails.distance")}>
             {formatNumber(card.distance)}
           </Row>
-          <Row label={t("technicalDetails.confidence")}>
-            {formatNumber(card.confidence)}
-          </Row>
+          {showsMatchConfidence && (
+            <Row label={t("technicalDetails.confidence")}>
+              {formatNumber(card.confidence)}
+            </Row>
+          )}
           <Row label={t("technicalDetails.lowConfidenceMatch")}>
             {yesNo(lowConfidenceMatch)}
           </Row>

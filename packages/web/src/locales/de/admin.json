@@ -910,6 +910,12 @@
       }
     }
   },
+  "matchConfidence": {
+    "heading": "Trefferquote",
+    "description": "Ob Nutzer sehen, wie sicher ein Kartentreffer ist.",
+    "label": "Trefferquote anzeigen",
+    "hint": "Aus blendet Prozentwerte auf Karten aus. Treffer zum Prüfen bleiben markiert."
+  },
   "visionWork": {
     "heading": "Kartenerkennung",
     "description": "Wo die Erkennung läuft. Client nutzt den prüfenden oder scannenden Computer, Smartphones immer den Server.",
@@ -1639,6 +1645,18 @@
       "employeeTitles": {
         "name": "Mitarbeiterrollen",
         "description": "Feinere Rechte für An- & Verkauf und Mitarbeiterrollen, die Inhaber anlegen und vergeben."
+      },
+      "matchConfidenceSetting": {
+        "name": "Einstellung für die Trefferquote",
+        "description": "Admins wählen in den App-Einstellungen, ob Karten die Trefferquote in Prozent zeigen."
+      },
+      "tokenBackChoices": {
+        "name": "Andere Seite von Spielsteinen wählen",
+        "description": "Markiert gescannte Magic-Spielsteine zur Prüfung, damit du ihre andere Seite wählen kannst."
+      },
+      "finishChoicePrompts": {
+        "name": "Foil-Muster wählen",
+        "description": "Markiert Foil-Karten ohne gespeichertes Muster und bietet ihre möglichen Veredelungen an."
       },
       "publicCardFinding": {
         "name": "Karten auf geteilten Seiten leichter finden",

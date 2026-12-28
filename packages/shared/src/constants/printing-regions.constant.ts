@@ -1,6 +1,6 @@
 import type { PrintingRegion } from "../interfaces/printing-regions.interface";
 
-export const PRINTING_MARK_VERSION = 7;
+export const PRINTING_MARK_VERSION = 8;
 export const LIST_ICON_GROUP_PREFIX = "list|";
 
 export const PRINTING_REGIONS_BY_GAME_KEY: Record<string, PrintingRegion[]> = {
@@ -16,8 +16,8 @@ export const PRINTING_REGIONS_BY_GAME_KEY: Record<string, PrintingRegion[]> = {
     },
     {
       key: "setSymbol",
-      x: 0.82,
-      y: 0.545,
+      x: 0.8,
+      y: 0.552,
       width: 0.13,
       height: 0.065,
       gridWidth: 26,

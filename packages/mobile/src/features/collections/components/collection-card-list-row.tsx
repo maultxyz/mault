@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { cardReviewStatus, DEFAULT_CARD_CONDITION, hasAlternativeMatches, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { cardReviewStatus, DEFAULT_CARD_CONDITION, hasAlternativeMatches, MISSING_PRICE_TEXT, unresolvedFinishOptions, needsTokenBackChoice } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { CardRow } from "@/components/cards/card-row";
 import { cardThumbnailUrl } from "@/lib/card-art";
@@ -12,6 +12,8 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
   onOpen,
   onPrefetch,
   onShowActions,
+  showsFinishPrompts = false,
+  showsTokenBackPrompts = false,
   isSelecting = false,
   isSelected = false,
   onToggleSelected,
@@ -40,6 +42,8 @@ export const CollectionCardListRow = memo(function CollectionCardListRow({
       price={price != null ? pricing.format(price) : MISSING_PRICE_TEXT}
       sellPrice={sellPrice != null ? pricing.format(sellPrice) : null}
       lowConfidence={needsReview}
+      needsFinishChoice={showsFinishPrompts && unresolvedFinishOptions(item.card, item).length > 0}
+      needsTokenBack={showsTokenBackPrompts && needsTokenBackChoice(item)}
       checked={isSelecting ? isSelected : undefined}
       onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}
       onPressIn={isSelecting ? undefined : () => onPrefetch(item.scanId)}

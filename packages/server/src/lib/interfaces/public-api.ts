@@ -1,5 +1,6 @@
 import type { CardPriceDetails } from "./card-prices";
 import type { ApiCollection, ApiScannedCard } from "@magic-vault/shared";
+import type { TcgtrackingTokenPairing } from "./token-pairings";
 
 export interface PublicApiCardCursor {
   t?: string;
@@ -66,6 +67,7 @@ export interface PublicApiCardRow {
   collector_number: string;
   rarity: string;
   tcgplayer_product_id: string | null;
+  token_pairing?: TcgtrackingTokenPairing | null;
   is_in_priced_language?: boolean | null;
   price_usd: number | string | null;
   price_usd_foil: number | string | null;

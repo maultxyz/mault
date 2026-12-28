@@ -13,6 +13,7 @@ import {
   SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN,
   SCRYFALL_LIST_SET_CODES,
   SCRYFALL_TCGPLAYER_FOIL_SUBTYPES,
+  SCRYFALL_TCGPLAYER_NON_FOIL_SUBTYPES,
 } from "../../constants/card-search";
 import { sql, type SQL } from "drizzle-orm";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
@@ -26,6 +27,7 @@ import { scryfallPrintingMarkGroups } from "../../printing-marks/groups";
 import type {
   ScryfallApiCard,
 } from "../../interfaces/scryfall";
+import { scryfallTokenBacks } from "./token-pairings";
 
 export function scryfallPrintedCollectorLine(
   setCode: string,
@@ -78,6 +80,7 @@ function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
   const backFaceImageUris = raw.image_uris
     ? undefined
     : raw.card_faces?.[1]?.image_uris;
+  const tokenBacks = scryfallTokenBacks(raw);
 
   return {
     id: raw.id,
@@ -106,6 +109,7 @@ function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
       raw.tcgplayer_id != null ? String(raw.tcgplayer_id) : undefined,
     cmc: raw.cmc,
     foilOnlyFoilType: foilOnlyFoilTypeOf(raw),
+    tokenBacks: tokenBacks.length > 0 ? tokenBacks : undefined,
     raw,
   };
 }
@@ -139,12 +143,28 @@ export const scryfallAdapter: CardSearchAdapter = {
     categoryId: 1,
     foilTypeOfVariant: (variant) =>
       SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
-    subTypes: () => ({ price: ["Normal"], priceFoil: SCRYFALL_TCGPLAYER_FOIL_SUBTYPES }),
+    subTypes: () => ({ price: SCRYFALL_TCGPLAYER_NON_FOIL_SUBTYPES, priceFoil: SCRYFALL_TCGPLAYER_FOIL_SUBTYPES }),
     finishProducts: scryfallFinishProducts,
     mainFoilTypes: scryfallMainFoilTypes,
     mainProductHasFoilType: scryfallMainProductHasFoilType,
     productIdFromRaw: (card) => (card.raw as ScryfallApiCard).tcgplayer_id,
     productIdSql: sql`(data->>'tcgplayer_id')`,
+    tokenPairingsSql: sql`(data->'tcgtrackingTokenPairings')`,
+    stampProducts: (card) =>
+      (card.tokenBacks ?? []).flatMap(({ name, tcgplayerProductId }) => [
+        {
+          stamp: name,
+          isFoil: false,
+          productId: tcgplayerProductId,
+          subTypes: SCRYFALL_TCGPLAYER_NON_FOIL_SUBTYPES,
+        },
+        {
+          stamp: name,
+          isFoil: true,
+          productId: tcgplayerProductId,
+          subTypes: SCRYFALL_TCGPLAYER_FOIL_SUBTYPES,
+        },
+      ]),
   },
   cardmarket: {
     gameId: MTG_CARDMARKET_GAME_ID,

@@ -2,7 +2,7 @@ import {
   CARD_NAME_TRAILING_TAGS_PATTERN,
   FINISH_PATTERN_SUFFIX_PATTERN,
 } from "./constants/card-finish.constant";
-import type { PlayingCard, ScanFinishChoices } from "./interfaces/card.interface";
+import type { CardFinish, PlayingCard, ScanFinishChoices } from "./interfaces/card.interface";
 
 export function cardFoilTypeOptions(
   gameFoilTypes: string[],
@@ -41,6 +41,15 @@ export function scanFoilType(
     (foilType) => finishFamily(foilType) === family,
   );
   return options.length === 1 ? options[0] : sessionFoilType;
+}
+
+export function unresolvedFinishOptions(
+  card: PlayingCard | null | undefined,
+  { isFoil, foilType }: CardFinish,
+): string[] {
+  const listedFoilTypes = card?.foilTypes ?? [];
+  if (!isFoil || !foilType || listedFoilTypes.includes(foilType)) return [];
+  return listedFoilTypes.filter((option) => finishFamily(option) === foilType);
 }
 
 function cardListsFinish(card: PlayingCard, foilType: string): boolean {

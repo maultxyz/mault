@@ -2785,6 +2785,7 @@ export const platformAppSettings = pgTable("platform_app_settings", {
   disabledDataSections: text("disabled_data_sections").array().notNull().default(sql`'{}'::text[]`),
   embeddingWorkLocation: text("embedding_work_location").notNull().default("server"),
   ocrWorkLocation: text("ocr_work_location").notNull().default("server"),
+  showsMatchConfidence: boolean("shows_match_confidence").notNull().default(true),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
