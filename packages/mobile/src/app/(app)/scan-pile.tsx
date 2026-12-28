@@ -3,7 +3,6 @@ import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   correctedScanPileCard,
   LANGUAGE_LABELS,
@@ -54,7 +53,6 @@ import { privateTitleIcon } from "@/lib/private-title-icon";
 export default function ScanPileScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
-  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { showToast } = useToast();
   const pricing = usePricing();
@@ -196,7 +194,7 @@ export default function ScanPileScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {focused ? <StatusBar style="auto" /> : null}
       <PageHeader
         title={t("scanPile.title")}
