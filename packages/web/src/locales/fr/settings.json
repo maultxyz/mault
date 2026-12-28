@@ -400,7 +400,7 @@
       "heading": "Retire-les de {{marketplace}}",
       "markAllRemoved": "Tout marquer comme retiré",
       "markRemoved": "Marquer comme retiré",
-      "markRemovedLabel": "Marquer {{card}} comme retiré",
+      "markRemovedLabel": "Marquer comme retiré : {{card}}",
       "markedRemoved_one": "{{count}} exemplaire marqué comme retiré.",
       "markedRemoved_other": "{{count}} exemplaires marqués comme retirés.",
       "markFailed": "Impossible de marquer ces exemplaires comme retirés.",

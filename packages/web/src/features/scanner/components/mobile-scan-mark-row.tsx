@@ -25,7 +25,7 @@ export function MobileScanMarkRow({ entry, foilOptions, onMark }: MobileScanMark
           <MobileScanMarkChip
             key={option}
             label={option}
-            accessibleName={tCards(`condition.names.${option}`)}
+            accessibleName={`${option}: ${tCards(`condition.names.${option}`)}`}
             isSelected={condition === option}
             onSelect={() => mark({ condition: option }, tCards(`condition.names.${option}`))}
           />

@@ -6,7 +6,7 @@ import { IconChevronDown } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 
 function Accordion({ ...props }: AccordionPrimitive.Root.Props) {
-  return <AccordionPrimitive.Root data-slot="accordion" {...props} />
+  return <AccordionPrimitive.Root data-slot="accordion" role="group" {...props} />
 }
 
 function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
@@ -49,6 +49,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
+      role="group"
       className="-mx-1 -mb-1 h-(--accordion-panel-height) overflow-hidden px-1 pb-1 transition-[height] duration-200 ease-out data-ending-style:h-0 data-ending-style:duration-150 data-starting-style:h-0 motion-reduce:transition-none"
       {...props}
     >

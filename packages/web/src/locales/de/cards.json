@@ -767,7 +767,7 @@
     "previewFailed": "Die Datei konnte nicht geprüft werden.",
     "failed": "Die Karten konnten nicht importiert werden.",
     "pickCard": "Karte wählen",
-    "pickCardFor": "Karte für Zeile {{line}} wählen",
+    "pickCardFor": "Karte wählen: Zeile {{line}}",
     "pickCardTitle": "Zeile {{line}}: Karte für {{name}} wählen",
     "importedWithSkipped_one": "{{count, compact}} Karte importiert. Ausgelassene, nicht erkannte Zeilen: {{skipped}}.",
     "importedWithSkipped_other": "{{count, compact}} Karten importiert. Ausgelassene, nicht erkannte Zeilen: {{skipped}}."
@@ -1089,8 +1089,8 @@
     "cancelAll_other": "Alle stornieren ({{count}})",
     "requestTitle_one": "Reservierung (1 Karte)",
     "requestTitle_other": "Reservierung ({{count}} Karten)",
-    "cancelAllFor_one": "Deine Reservierung bei {{name}} stornieren",
-    "cancelAllFor_other": "Alle {{count}} offenen Reservierungen bei {{name}} stornieren",
+    "cancelAllFor_one": "Stornieren: {{name}}",
+    "cancelAllFor_other": "Alle stornieren ({{count}}): {{name}}",
     "account": {
       "logInHint": "Melde dich an, um deine Reservierungen unter Tausch > Meine Reservierungen zu verfolgen.",
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du Karten reservierst.",
@@ -1195,7 +1195,6 @@
     "addedToOffer": "{{name}} zu deinem Angebot hinzugefügt",
     "openOffer": "Angebot öffnen",
     "offerThis": "Habe ich",
-    "offerCard": "{{name}} anbieten",
     "openFullList_one": "{{count}} Karte auf der Liste ansehen",
     "openFullList_other": "Alle {{count}} Karten auf der Liste ansehen",
     "list": {

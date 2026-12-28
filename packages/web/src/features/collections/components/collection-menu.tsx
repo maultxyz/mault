@@ -112,6 +112,7 @@ export function CollectionMenu() {
         onOpenChangeComplete={handleMenuOpenChangeComplete}
       >
         <DropdownMenuTrigger
+          aria-haspopup="dialog"
           render={
             <Button
               variant="ghost"
@@ -145,6 +146,8 @@ export function CollectionMenu() {
           }
         />
         <DropdownMenuContent
+          role="dialog"
+          aria-orientation={undefined}
           side="bottom"
           align="start"
           sideOffset={8}
@@ -162,87 +165,93 @@ export function CollectionMenu() {
               />
             )}
             {matchingCollections.length === 0 && (
-              <p className="px-2 py-1.5 text-xs text-foreground/70">
+              <p role="status" className="px-2 py-1.5 text-xs text-foreground/70">
                 {collections.length === 0
                   ? t("noCollectionsYet")
                   : t("noMatchingCollections")}
               </p>
             )}
-            <ScrollArea className={MENU_SCROLL_LIST_CLASS}>
-              {matchingCollections.map((collection) => {
-                const lockedByOther = isLockedByOther(collection.guid);
-                return (
-                  <DropdownMenuItem
-                    key={collection.guid}
-                    disabled={lockedByOther || isActivating}
-                    onClick={() => activateCollection(collection.guid)}
-                  >
-                    <span className="flex-1 truncate">{collection.name}</span>
-                    <PrivateLockIcon isPrivate={collection.isPrivate} />
-                    <CollectionGameBadge collection={collection} />
-                    {lockedByOther && (
-                      <IconLock
-                        size={12}
-                        role="img"
-                        aria-label={t("switcher.lockedByOther")}
-                        className="shrink-0 text-foreground/70"
-                      />
-                    )}
-                    <span className="shrink-0 text-2xs text-foreground/70 tabular-nums">
-                      {collection.cardCount}
-                    </span>
-                    <IconCheck
-                      size={14}
-                      className={
-                        collection.guid === activeCollection?.guid
-                          ? "shrink-0 text-primary"
-                          : "invisible shrink-0"
-                      }
-                    />
-                    {collection.guid === activeCollection?.guid && (
-                      <span className="sr-only">{t("page.activeBadge")}</span>
-                    )}
-                  </DropdownMenuItem>
-                );
-              })}
-            </ScrollArea>
+            {matchingCollections.length > 0 && (
+              <ScrollArea className={MENU_SCROLL_LIST_CLASS}>
+                <div role="menu" aria-label={t("common:nav.collections")}>
+                  {matchingCollections.map((collection) => {
+                    const lockedByOther = isLockedByOther(collection.guid);
+                    return (
+                      <DropdownMenuItem
+                        key={collection.guid}
+                        disabled={lockedByOther || isActivating}
+                        onClick={() => activateCollection(collection.guid)}
+                      >
+                        <span className="flex-1 truncate">{collection.name}</span>
+                        <PrivateLockIcon isPrivate={collection.isPrivate} />
+                        <CollectionGameBadge collection={collection} />
+                        {lockedByOther && (
+                          <IconLock
+                            size={12}
+                            role="img"
+                            aria-label={t("switcher.lockedByOther")}
+                            className="shrink-0 text-foreground/70"
+                          />
+                        )}
+                        <span className="shrink-0 text-2xs text-foreground/70 tabular-nums">
+                          {collection.cardCount}
+                        </span>
+                        <IconCheck
+                          size={14}
+                          className={
+                            collection.guid === activeCollection?.guid
+                              ? "shrink-0 text-primary"
+                              : "invisible shrink-0"
+                          }
+                        />
+                        {collection.guid === activeCollection?.guid && (
+                          <span className="sr-only">{t("page.activeBadge")}</span>
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+            )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={!activeCollection || isSharing}
-            onClick={copyMonitorLink}
-          >
-            {isSharing ? (
-              <IconLoader2 size={14} className="animate-spin" />
-            ) : (
-              <IconShare size={14} />
+          <div role="menu" aria-label={t("common:a11y.moreActions")}>
+            <DropdownMenuItem
+              disabled={!activeCollection || isSharing}
+              onClick={copyMonitorLink}
+            >
+              {isSharing ? (
+                <IconLoader2 size={14} className="animate-spin" />
+              ) : (
+                <IconShare size={14} />
+              )}
+              {t("switcher.copyMonitorLink")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate(COLLECTIONS_PATH)}>
+              <IconEdit size={14} />
+              {t("switcher.manageCollections")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!hasActiveGames || isMutating}
+              title={hasActiveGames ? undefined : t("switcher.noGamesHint")}
+              onClick={() => setCreateOpen(true)}
+            >
+              <IconPlus size={14} />
+              {t("newCollection")}
+            </DropdownMenuItem>
+            {canStartBuy && (
+              <DropdownMenuItem onClick={() => setStartBuyOpen(true)}>
+                <IconCoins size={14} />
+                {t("business:intake.newTitle")}
+              </DropdownMenuItem>
             )}
-            {t("switcher.copyMonitorLink")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => navigate(COLLECTIONS_PATH)}>
-            <IconEdit size={14} />
-            {t("switcher.manageCollections")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!hasActiveGames || isMutating}
-            title={hasActiveGames ? undefined : t("switcher.noGamesHint")}
-            onClick={() => setCreateOpen(true)}
-          >
-            <IconPlus size={14} />
-            {t("newCollection")}
-          </DropdownMenuItem>
-          {canStartBuy && (
-            <DropdownMenuItem onClick={() => setStartBuyOpen(true)}>
-              <IconCoins size={14} />
-              {t("business:intake.newTitle")}
-            </DropdownMenuItem>
-          )}
-          {canStartBuy && isBuyStartBarHidden && hasIntakeHistory && (
-            <DropdownMenuItem onClick={() => setBuyStartBarHidden(false)}>
-              <IconEye size={14} />
-              {t("business:scannerBuy.startPrompt.show")}
-            </DropdownMenuItem>
-          )}
+            {canStartBuy && isBuyStartBarHidden && hasIntakeHistory && (
+              <DropdownMenuItem onClick={() => setBuyStartBarHidden(false)}>
+                <IconEye size={14} />
+                {t("business:scannerBuy.startPrompt.show")}
+              </DropdownMenuItem>
+            )}
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
       <CreateCollectionDialog open={createOpen} onOpenChange={setCreateOpen} />

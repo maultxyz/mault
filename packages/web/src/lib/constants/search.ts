@@ -1,3 +1,4 @@
+import type { GlobalSearchSectionKey } from "@magic-vault/shared";
 export const SEARCH_PATH = "/app/search";
 export const SEARCH_QUERY_PARAM = "q";
 export const GLOBAL_SEARCH_ARIA_KEY_SHORTCUTS = "Control+/ Meta+/";
@@ -38,3 +39,11 @@ export function selectedCatalogPrintingId(searchParams: URLSearchParams, openedC
 
 export const CATALOG_CARD_SEARCH_BUTTON_CLASS =
   "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-left text-base shadow-input outline-none transition-colors hover:bg-foreground/6 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 max-md:h-11 max-md:px-3 md:text-control dark:bg-border/30";
+
+export const GLOBAL_SEARCH_SECTION_KEYS: readonly GlobalSearchSectionKey[] = [
+  "cards",
+  "catalog",
+  "collections",
+  "locations",
+  "settings",
+];

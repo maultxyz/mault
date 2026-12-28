@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { EmptyState } from "@/components/empty-state";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
@@ -214,7 +215,7 @@ export function ApiKeysManager() {
         }
       >
         <div className="flex items-center gap-2 rounded-lg bg-foreground/6 p-2">
-          <code className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
+          <code ref={keyboardScrollable} className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
             {newRawKey}
           </code>
           <Button

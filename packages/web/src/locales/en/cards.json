@@ -767,7 +767,7 @@
     "previewFailed": "Couldn't check the file.",
     "failed": "Couldn't import the cards.",
     "pickCard": "Pick card",
-    "pickCardFor": "Pick the card for line {{line}}",
+    "pickCardFor": "Pick card: line {{line}}",
     "pickCardTitle": "Line {{line}}: pick the card for {{name}}",
     "importedWithSkipped_one": "Imported {{count, compact}} card. Unmatched rows left out: {{skipped}}.",
     "importedWithSkipped_other": "Imported {{count, compact}} cards. Unmatched rows left out: {{skipped}}."
@@ -1089,8 +1089,8 @@
     "cancelAll_other": "Cancel all ({{count}})",
     "requestTitle_one": "Reservation (1 card)",
     "requestTitle_other": "Reservation ({{count}} cards)",
-    "cancelAllFor_one": "Cancel your reservation at {{name}}",
-    "cancelAllFor_other": "Cancel all {{count}} open reservations at {{name}}",
+    "cancelAllFor_one": "Cancel: {{name}}",
+    "cancelAllFor_other": "Cancel all ({{count}}): {{name}}",
     "account": {
       "logInHint": "Log in to track your reservations under Trades > My reservations.",
       "logInRequiredHint": "This shop asks you to log in before you reserve cards.",
@@ -1195,7 +1195,6 @@
     "addedToOffer": "{{name}} added to your offer",
     "openOffer": "Open offer",
     "offerThis": "I have this",
-    "offerCard": "Offer {{name}}",
     "openFullList_one": "See the {{count}} card on their list",
     "openFullList_other": "See all {{count}} cards on their list",
     "list": {

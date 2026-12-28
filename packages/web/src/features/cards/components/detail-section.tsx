@@ -5,6 +5,7 @@ export function DetailSection({
   title,
   children,
   className,
+  headingLevel: Heading = "h3",
 }: DetailSectionProps) {
   return (
     <section
@@ -13,9 +14,9 @@ export function DetailSection({
         className,
       )}
     >
-      <h3 className="font-heading text-sm font-semibold text-foreground">
+      <Heading className="font-heading text-sm font-semibold text-foreground">
         {title}
-      </h3>
+      </Heading>
       {children}
     </section>
   );

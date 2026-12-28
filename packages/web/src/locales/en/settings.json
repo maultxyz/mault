@@ -400,7 +400,7 @@
       "heading": "Take these off {{marketplace}}",
       "markAllRemoved": "Mark all removed",
       "markRemoved": "Mark removed",
-      "markRemovedLabel": "Mark {{card}} removed",
+      "markRemovedLabel": "Mark removed: {{card}}",
       "markedRemoved_one": "Marked {{count}} copy as removed.",
       "markedRemoved_other": "Marked {{count}} copies as removed.",
       "markFailed": "Couldn't mark these copies as removed.",

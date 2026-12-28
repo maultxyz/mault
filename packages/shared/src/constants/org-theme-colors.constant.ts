@@ -12,7 +12,7 @@ export const ORG_THEME_COLORS: readonly OrgThemeColor[] = [
   { name: "Cyan", value: "#0e7490", fg: "#ffffff" },
   { name: "Sky", value: "#0369a1", fg: "#ffffff" },
   { name: "Blue", value: "#2563eb", fg: "#ffffff" },
-  { name: "Indigo", value: "#6366f1", fg: "#ffffff" },
+  { name: "Indigo", value: "#6265f0", fg: "#ffffff" },
   { name: "Violet", value: "#7c3aed", fg: "#ffffff" },
   { name: "Purple", value: "#9333ea", fg: "#ffffff" },
   { name: "Fuchsia", value: "#c026d3", fg: "#ffffff" },
@@ -20,9 +20,7 @@ export const ORG_THEME_COLORS: readonly OrgThemeColor[] = [
   { name: "Rose", value: "#e11d48", fg: "#ffffff" },
 ];
 
-export const DEFAULT_PRIMARY_COLOR_VALUE = "#6366f1";
-
-export const DEFAULT_PRIMARY_COLOR_MIN_CONTRAST_RATIO = 4.4;
+export const DEFAULT_PRIMARY_COLOR_VALUE = "#6265f0";
 
 export const LIGHT_PRIMARY_TEXT_MAX_OKLAB_LIGHTNESS = 0.48;
 

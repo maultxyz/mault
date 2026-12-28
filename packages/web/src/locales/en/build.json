@@ -513,7 +513,7 @@
         "title": "Print the structural parts",
         "steps": {
           "printSortingModule": {
-            "text": "Print Plate 1 \"Sorting Module - Print to Need\" {{count}} times, once per sorting module, from the <mesh>MakerWorld model</mesh> (or re-export from <source>Card Sorter.f3d</source>). Each print is one complete module: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) and pusher servo horn.",
+            "text": "Print Plate 1 \"Sorting Module - Print to Need\" {{count}} times, once per sorting module, from the <mesh>MakerWorld model</mesh> (or re-export from <modelSource>Card Sorter.f3d</modelSource>). Each print is one complete module: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) and pusher servo horn.",
             "alternativesNote": "Optional: Plate 2 \"Alternative Horns\" has loose fit and snug fit versions of every servo horn, for servos whose shafts fit the standard horns too tightly or too loosely.",
             "autoFeederAlert": "You chose an auto feeder, so the parts here leave out the printed feeder, its shroud and the tallest column of base supports. The scanner platform your feeder sits on has its own print steps further down, just before the dry fit.",
             "title": "Plate 1: Sorting Module ×{{count}}"

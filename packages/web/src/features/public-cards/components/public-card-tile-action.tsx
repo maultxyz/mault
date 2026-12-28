@@ -10,17 +10,17 @@ export function PublicCardTileAction({
   onToggle,
 }: PublicCardTileActionProps) {
   const { t } = useTranslation("cards");
+  const visibleLabel = isAdded ? t("publicBrowse.tileAdded") : label;
   return (
     <Button
       type="button"
       variant={isAdded ? "outline-selected" : "outline"}
       className="ml-auto max-md:grow"
-      aria-pressed={isAdded}
-      aria-label={accessibleLabel}
+      aria-label={`${visibleLabel}: ${accessibleLabel}`}
       onClick={onToggle}
     >
       {isAdded && <IconCheck />}
-      {isAdded ? t("publicBrowse.tileAdded") : label}
+      {visibleLabel}
     </Button>
   );
 }

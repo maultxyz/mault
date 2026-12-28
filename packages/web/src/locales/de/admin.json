@@ -1734,7 +1734,7 @@
     "reportedOn": "Gemeldet",
     "resolvedOn": "Erledigt",
     "resolve": "Als erledigt markieren",
-    "resolveFor": "Meldung über {{name}} als erledigt markieren",
+    "resolveFor": "Als erledigt markieren: {{name}}",
     "resolved": "Meldung als erledigt markiert",
     "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
     "reasons": {

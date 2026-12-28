@@ -96,7 +96,7 @@ export function StationOverviewCard({
         <button
           type="button"
           onClick={onOpen}
-          aria-label={openLabel}
+          aria-label={[attentionLabel, openLabel].filter(Boolean).join(": ")}
           className="block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {cameraArea}

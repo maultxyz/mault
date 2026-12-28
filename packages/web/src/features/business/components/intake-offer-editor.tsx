@@ -73,7 +73,7 @@ export function IntakeOfferEditor({ card }: IntakeOfferEditorProps) {
           </Button>
         }
       />
-      <PopoverContent align="end" className="gap-3 p-3">
+      <PopoverContent aria-label={t("offerEditor.title", { name })} align="end" className="gap-3 p-3">
         <form
           className="flex flex-col gap-3 md:gap-2"
           onSubmit={form.handleSubmit((values) => save(values.offer))}

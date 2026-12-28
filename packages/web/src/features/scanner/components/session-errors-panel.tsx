@@ -1,5 +1,6 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { useTranslation } from "react-i18next";
-import type { SessionError } from "@/lib/interfaces/scanner";
+import type { SessionError } from "@/lib/interfaces/scanner";
 import { appLocale } from "@/lib/format";
 
 export function SessionErrorsPanel({ errors }: { errors: SessionError[] }) {
@@ -12,7 +13,9 @@ export function SessionErrorsPanel({ errors }: { errors: SessionError[] }) {
         {t("sessionErrorsPanel.heading")}
       </p>
       <div
+        ref={keyboardScrollable}
         role="log"
+        aria-label={t("sessionErrorsPanel.heading")}
         className="flex flex-col divide-y divide-destructive/10 max-h-48 overflow-y-auto"
       >
         {errors.map((err) => (

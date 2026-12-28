@@ -57,6 +57,7 @@ export function AlertTrayTrigger({
 
   return (
     <DynamicPopover
+      label={t("alerts.tray.title")}
       open={openLocationKey === location.key}
       onOpenChange={(isOpen) => {
         setStatus("");

@@ -108,7 +108,6 @@ export function EditCollectionDialog({
       }}
       title={t("editDialog.title")}
       description={t("editDialog.description")}
-      trigger={<span />}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>

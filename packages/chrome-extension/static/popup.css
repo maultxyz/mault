@@ -4,7 +4,8 @@
   --fg: #18181b;
   --muted: #52525b;
   --border: #e4e4e7;
-  --primary: #6366f1;
+  --primary: #6265f0;
+  --control-border: #767a83;
   --primary-text: #4f46e5;
   --primary-fg: #ffffff;
   --success-bg: #dcfce7;
@@ -22,6 +23,7 @@
     --fg: #fafafa;
     --muted: #a1a1aa;
     --border: #3f3f46;
+    --control-border: #787c85;
     --primary-text: #818cf8;
     --success-bg: #14532d;
     --success-fg: #bbf7d0;
@@ -113,7 +115,7 @@ select {
   min-height: 34px;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--card);
   color: var(--fg);
   font: inherit;
@@ -121,6 +123,8 @@ select {
 
 input:focus-visible,
 select:focus-visible,
+summary:focus-visible,
+.preview:focus-visible,
 .button:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

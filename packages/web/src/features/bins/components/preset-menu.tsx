@@ -98,6 +98,7 @@ export function PresetMenu() {
         onOpenChangeComplete={handleMenuOpenChangeComplete}
       >
         <DropdownMenuTrigger
+          aria-haspopup="dialog"
           render={
             <Button
               variant="ghost"
@@ -129,6 +130,8 @@ export function PresetMenu() {
           }
         />
         <DropdownMenuContent
+          role="dialog"
+          aria-orientation={undefined}
           side="bottom"
           align="start"
           sideOffset={8}
@@ -148,73 +151,79 @@ export function PresetMenu() {
               />
             )}
             {hasItems && matchingItems.length === 0 && (
-              <p className="px-2 py-1.5 text-xs text-foreground/70">
+              <p role="status" className="px-2 py-1.5 text-xs text-foreground/70">
                 {t("presetSelector.noMatchingSets")}
               </p>
             )}
-            <ScrollArea className={MENU_SCROLL_LIST_CLASS}>
-              {matchingItems.map((item) => (
-                <DropdownMenuItem
-                  key={item.guid}
-                  disabled={isActivating}
-                  aria-current={picker.isSelected(item) || undefined}
-                  onClick={() => picker.choose(item)}
-                >
-                  <span className="flex-1 truncate">{item.name}</span>
-                  <PresetPickerBadge item={item} />
-                  <IconCheck
-                    className={
-                      picker.isSelected(item)
-                        ? "shrink-0 text-primary"
-                        : "invisible shrink-0"
-                    }
-                  />
-                </DropdownMenuItem>
-              ))}
-            </ScrollArea>
+            {matchingItems.length > 0 && (
+              <ScrollArea className={MENU_SCROLL_LIST_CLASS}>
+                <div role="menu" aria-label={t("presetSelector.sortingLogic")}>
+                  {matchingItems.map((item) => (
+                    <DropdownMenuItem
+                      key={item.guid}
+                      disabled={isActivating}
+                      aria-current={picker.isSelected(item) || undefined}
+                      onClick={() => picker.choose(item)}
+                    >
+                      <span className="flex-1 truncate">{item.name}</span>
+                      <PresetPickerBadge item={item} />
+                      <IconCheck
+                        className={
+                          picker.isSelected(item)
+                            ? "shrink-0 text-primary"
+                            : "invisible shrink-0"
+                        }
+                      />
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={!activeCollection}
-            onClick={() => navigate(SORTING_RULES_PATH)}
-          >
-            <IconEdit />
-            {t("presetSelector.editSortingLogic")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!selectedSet}
-            onClick={() =>
-              navigate(controlCardsPath({ presetGuid: selectedSet?.guid }))
-            }
-          >
-            <IconQrcode />
-            {t("presetSelector.printControlCard")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isPresetMutating}
-            onClick={() => setOpenDialog("create")}
-          >
-            <IconPlus />
-            {t("presetSelector.newSetTitle")}
-          </DropdownMenuItem>
-          {!!selectedSet?.autoAssignField && (
+          <div role="menu" aria-label={t("common:a11y.moreActions")}>
+            <DropdownMenuItem
+              disabled={!activeCollection}
+              onClick={() => navigate(SORTING_RULES_PATH)}
+            >
+              <IconEdit />
+              {t("presetSelector.editSortingLogic")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!selectedSet}
+              onClick={() =>
+                navigate(controlCardsPath({ presetGuid: selectedSet?.guid }))
+              }
+            >
+              <IconQrcode />
+              {t("presetSelector.printControlCard")}
+            </DropdownMenuItem>
             <DropdownMenuItem
               disabled={isPresetMutating}
-              onClick={() => setOpenDialog("resetAutoAssign")}
+              onClick={() => setOpenDialog("create")}
             >
-              <IconRefresh />
-              {t("presetSelector.resetAutoAssign")}
+              <IconPlus />
+              {t("presetSelector.newSetTitle")}
             </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            disabled={!selectedSet || isPresetMutating || sets.length <= 1}
-            onClick={() => setOpenDialog("delete")}
-          >
-            <IconTrash />
-            {t("presetSelector.deleteSetTitle")}
-          </DropdownMenuItem>
+            {!!selectedSet?.autoAssignField && (
+              <DropdownMenuItem
+                disabled={isPresetMutating}
+                onClick={() => setOpenDialog("resetAutoAssign")}
+              >
+                <IconRefresh />
+                {t("presetSelector.resetAutoAssign")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={!selectedSet || isPresetMutating || sets.length <= 1}
+              onClick={() => setOpenDialog("delete")}
+            >
+              <IconTrash />
+              {t("presetSelector.deleteSetTitle")}
+            </DropdownMenuItem>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
       <PresetActionDialogs

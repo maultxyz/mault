@@ -24,7 +24,7 @@ export function ScanMarkRow({ entry, foilTypes, onMark }: ScanMarkRowProps) {
           <ScanMarkChip
             key={option}
             label={option}
-            accessibilityLabel={t(`cardDetail.conditions.${option}`)}
+            accessibilityLabel={`${option}: ${t(`cardDetail.conditions.${option}`)}`}
             isSelected={condition === option}
             onSelect={() => mark({ condition: option }, t(`cardDetail.conditions.${option}`))}
           />

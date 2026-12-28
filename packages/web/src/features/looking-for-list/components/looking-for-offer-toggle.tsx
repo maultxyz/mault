@@ -25,16 +25,18 @@ export function LookingForOfferToggle({ card }: LookingForOfferToggleProps) {
     });
   };
 
+  const visibleLabel = t(isOffered ? "lookingFor.inOffer" : "lookingFor.offerThis");
+
   return (
     <Button
       type="button"
       variant={isOffered ? "selected" : "outline"}
       aria-pressed={isOffered}
-      aria-label={t("lookingFor.offerCard", { name: card.name })}
+      aria-label={`${visibleLabel}: ${card.name}`}
       onClick={toggle}
     >
       {isOffered ? <IconCheck /> : <IconPlus />}
-      {t(isOffered ? "lookingFor.inOffer" : "lookingFor.offerThis")}
+      {visibleLabel}
     </Button>
   );
 }

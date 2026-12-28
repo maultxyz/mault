@@ -46,6 +46,7 @@ export function LabelSetupPanel({ printTip, children }: LabelSetupPanelProps) {
           {t("labelSheets.setupTitle")}
         </h2>
         <DynamicPopover
+          label={t("labelSheets.printTips")}
           align="end"
           contentClassName="max-w-80 text-sm"
           trigger={

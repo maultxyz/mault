@@ -72,7 +72,6 @@ export function ScannerPipPreview({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={t("scannerPip.returnToScanner")}
         className={cn(
           "block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           isWindow && "flex min-h-0 flex-1 flex-col",

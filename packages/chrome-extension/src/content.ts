@@ -6,6 +6,7 @@ import {
   AUTO_RUN_TAB_TOKEN_KEY,
   AUTO_SAVE_DELAY_MS,
   TCGPLAYER_PRODUCT_PAGES_URL_PREFIX,
+  BANNER_ANNOUNCER_ID,
   BANNER_HOST_ID,
   MESSAGE_TYPES,
   PAGE_POLL_INTERVAL_MS,
@@ -19,7 +20,7 @@ import {
   STORAGE_KEYS,
   TCGPLAYER_SAVE_BUTTON_SELECTOR,
 } from "./lib/constants";
-import { button, element } from "./lib/dom";
+import { announce, button, element, replaceChildrenKeepingFocus } from "./lib/dom";
 import { attachCsvToPage, downloadCsv } from "./lib/file-input";
 import {
   handListingDoneCount,
@@ -356,10 +357,10 @@ function itemAction(item: TcgplayerHandListingItem): string {
     : t("handItemActionPrice", formatUsd(item.price));
 }
 
-function statusChip(text: string, tone: PanelStatusTone, isLive: boolean, isWorking = false): HTMLElement {
+function statusChip(text: string, tone: PanelStatusTone, isWorking = false): HTMLElement {
   return element(
     "p",
-    { className: "status", attrs: isLive ? { role: tone === "error" ? "alert" : "status" } : {} },
+    { className: "status" },
     [
       element("span", { className: `chip chip-${tone}` }, [
         element("span", {
@@ -374,7 +375,7 @@ function statusChip(text: string, tone: PanelStatusTone, isLive: boolean, isWork
 }
 
 function statusLine(): HTMLElement | null {
-  return status ? statusChip(status.text, status.tone, true, status.isWorking) : null;
+  return status ? statusChip(status.text, status.tone, status.isWorking) : null;
 }
 
 function isStatusChip(child: ElementChild): boolean {
@@ -463,7 +464,7 @@ function moreMenu(children: ElementChild[]): HTMLElement {
 }
 
 function statusOrGuidance(guidance: string | null): HTMLElement | null {
-  return statusLine() ?? (guidance ? statusChip(guidance, "info", false) : null);
+  return statusLine() ?? (guidance ? statusChip(guidance, "info") : null);
 }
 
 function currentItemBlocks(handListing: HandListing): ElementChild[] {
@@ -664,8 +665,11 @@ async function render() {
     return;
   }
   if (!host) {
-    host = element("div", { attrs: { id: BANNER_HOST_ID } });
-    host.attachShadow({ mode: "open" });
+    host = element("div", { attrs: { id: BANNER_HOST_ID, lang: t("languageCode") } });
+    host.attachShadow({ mode: "open" }).append(
+      element("style", { text: BANNER_STYLES }),
+      element("div", { className: "visually-hidden", attrs: { id: BANNER_ANNOUNCER_ID, role: "status" } }),
+    );
     document.body.append(host);
   }
   const shadow = host.shadowRoot!;
@@ -680,7 +684,11 @@ async function render() {
         : successBody();
   const details = body.querySelector("details");
   if (details) details.open = openDetails;
-  shadow.replaceChildren(element("style", { text: BANNER_STYLES }), body);
+  replaceChildrenKeepingFocus(shadow, () => {
+    shadow.querySelector(".panel, .pill")?.remove();
+    shadow.append(body);
+  });
+  announce(shadow.getElementById(BANNER_ANNOUNCER_ID)!, status?.text ?? "");
   if (showsPill) host.style.height = "0";
   else panelHeightObserver.observe(body);
 }

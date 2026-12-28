@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import type { ShareLinkStatusScreenProps } from "@/lib/interfaces/share-links";
 import { PoweredByMault } from "@/features/public-cards/components/powered-by-mault";
@@ -14,6 +15,8 @@ export function ShareLinkStatusScreen({
 }: ShareLinkStatusScreenProps) {
   const { t } = useTranslation("common");
   const isFailed = status === "failed";
+  const title = isFailed ? t("shareLink.checkFailedTitle") : invalidTitle;
+  useDocumentTitle(status === "checking" ? null : title);
   const StatusIcon = isFailed ? IconWifiOff : IconLinkOff;
 
   if (status === "checking") return <PublicCardsLoadingScreen />;
@@ -26,7 +29,7 @@ export function ShareLinkStatusScreen({
     >
       <StatusIcon className="size-8 text-foreground/70" aria-hidden />
       <h1 className="font-heading text-base font-semibold">
-        {isFailed ? t("shareLink.checkFailedTitle") : invalidTitle}
+        {title}
       </h1>
       <p role={isFailed ? "alert" : undefined} className="max-w-sm text-sm text-foreground/70">
         {isFailed ? t("shareLink.checkFailedDescription") : invalidDescription}

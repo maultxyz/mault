@@ -187,6 +187,7 @@ export function PickWalkWorkspace({
             className="flex shrink-0 flex-wrap items-center gap-1.5"
           >
             <DynamicPopover
+              label={t("orders.pickWalk.aboutView")}
               align="end"
               contentClassName="flex w-80 flex-col gap-2 max-md:w-auto"
               trigger={

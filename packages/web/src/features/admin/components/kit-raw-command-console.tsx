@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -133,21 +134,24 @@ export function KitRawCommandConsole({ disabled }: KitRawCommandConsoleProps) {
             {t("kitTest.rawCommands.clear")}
           </Button>
         </div>
-        <ol
+        <div
+          ref={keyboardScrollable}
           role="log"
           aria-labelledby={historyLabelId}
-          className="flex max-h-80 flex-col overflow-y-auto rounded-lg bg-foreground/6 font-mono text-xs"
+          className="max-h-80 overflow-y-auto rounded-lg bg-foreground/6 font-mono text-xs"
         >
           {history.length === 0 ? (
-            <li className="px-2 py-1.5 font-sans text-foreground/70">
+            <p className="px-2 py-1.5 font-sans text-foreground/70">
               {t("kitTest.rawCommands.empty")}
-            </li>
+            </p>
           ) : (
-            history.map((entry) => (
-              <RawCommandHistoryRow key={entry.id} entry={entry} />
-            ))
+            <ol className="flex flex-col">
+              {history.map((entry) => (
+                <RawCommandHistoryRow key={entry.id} entry={entry} />
+              ))}
+            </ol>
           )}
-        </ol>
+        </div>
       </div>
     </SettingsSection>
   );

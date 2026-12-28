@@ -1,3 +1,4 @@
+import { keyboardScrollable } from "@/lib/keyboard-scrollable";
 import { PlanNotice } from "@/components/plan-notice";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -254,7 +255,7 @@ export function WebhooksSection() {
         }
       >
         <div className="flex items-center gap-2 rounded-lg bg-foreground/6 p-2">
-          <code className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
+          <code ref={keyboardScrollable} className="flex-1 overflow-x-auto whitespace-nowrap text-sm">
             {newSecret}
           </code>
           <Button
