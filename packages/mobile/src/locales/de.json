@@ -4670,7 +4670,6 @@
       "notFound": "Diesen Katalog gibt es nicht mehr.",
       "showScans": "Gescannte Fotos zeigen",
       "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
-      "profilePageQuestion": "Suchst du deine Profilseite?",
       "editProfilePage": "Profilseite bearbeiten"
     },
     "orgProfile": {
@@ -7828,45 +7827,6 @@
           "flat": "jetzt"
         }
       },
-      "flow": {
-        "nothingWaiting": "Nichts offen",
-        "about": {
-          "intake": "Karten ankaufen",
-          "pricing": "Verkaufspreise festlegen",
-          "listings": "Karten zum Verkauf anbieten",
-          "orders": "Picken und übergeben",
-          "reports": "Verkäufe auswerten"
-        },
-        "facts": {
-          "openIntakes_one": "offen",
-          "openIntakes_other": "offen",
-          "openIntakeCards_one": "Karte",
-          "openIntakeCards_other": "Karten",
-          "noPrice_one": "ohne Preis",
-          "noPrice_other": "ohne Preis",
-          "heldPrices_one": "freizugeben",
-          "heldPrices_other": "freizugeben",
-          "priceWarnings_one": "geändert",
-          "priceWarnings_other": "geändert",
-          "priceUpdates_one": "Preis zu senden",
-          "priceUpdates_other": "Preise zu senden",
-          "readyToList_one": "einstellbereit",
-          "readyToList_other": "einstellbereit",
-          "takeDown_one": "zu entfernen",
-          "takeDown_other": "zu entfernen",
-          "toPick_one": "zu picken",
-          "toPick_other": "zu picken",
-          "readyToComplete_one": "abzuschließen",
-          "readyToComplete_other": "abzuschließen",
-          "toPull_one": "zu ziehen",
-          "toPull_other": "zu ziehen",
-          "readyForPickup_one": "abholbereit",
-          "readyForPickup_other": "abholbereit",
-          "sold_one": "in {{days}} Tagen verkauft",
-          "sold_other": "in {{days}} Tagen verkauft"
-        },
-        "heading": "Schritte"
-      },
       "recentSales": {
         "title": "Letzte Verkäufe",
         "all": "Alle Verkäufe",
@@ -8128,8 +8088,6 @@
       "rowCards_one": "{{count}} Karte",
       "rowCards_other": "{{count}} Karten",
       "rowPicked": "{{picked}} von {{quantity}} gepickt",
-      "pickAllOpen_one": "{{count}} offenen Pick picken",
-      "pickAllOpen_other": "Alle {{count}} offenen Picks picken",
       "noPermission": "Du kannst diesen Pick sehen, aber deine Rolle darf keine Karten als gepickt markieren.",
       "complete_one": "Pick abschließen",
       "complete_other": "{{count}} Picks abschließen",
@@ -8199,8 +8157,6 @@
         "changeHint": "Wählt aus, wer diesen Pick pickt",
         "unassign": "Zuweisung aufheben",
         "assignToMe": "Mir zuweisen",
-        "unassignedTitle": "Diesen Pick hat noch niemand übernommen",
-        "unassignedDescription": "Weise ihn dir zu, um mit dem Picken zu beginnen.",
         "someoneElseTitle": "{{name}} zugewiesen",
         "someoneElseDescription": "Nur diese Person kann ihn picken. Bitte einen Inhaber oder Admin, ihn neu zuzuweisen.",
         "someoneElseManagerDescription": "Weise ihn dir zu, um ihn zu picken.",
@@ -8270,7 +8226,9 @@
         },
         "stillToPick_one": "{{count}} Karte noch zu picken",
         "stillToPick_other": "{{count}} Karten noch zu picken"
-      }
+      },
+      "pickTogether_one": "{{count}} picken",
+      "pickTogether_other": "Alle {{count}} picken"
     },
     "order": {
       "title": "Pick",
@@ -8287,7 +8245,8 @@
         "quantity": "Karten",
         "allocated": "Auf Lager",
         "picked": "Gepickt",
-        "revenue": "Umsatz"
+        "revenue": "Umsatz",
+        "pickedOf": "{{picked}} von {{total}}"
       },
       "shortLines_one": "{{count}} Karte in diesem Pick ist nicht vollständig auf Lager.",
       "shortLines_other": "{{count}} Karten in diesem Pick sind nicht vollständig auf Lager.",
@@ -8513,7 +8472,6 @@
     },
     "filters": {
       "status": "Status",
-      "allStatuses": "Alle",
       "noMatchesDescription": "Nichts passt zu diesem Status."
     },
     "search": {
@@ -8592,7 +8550,8 @@
         "row_other": "{{count}} Karten in {{collection}}",
         "move": "In den Bestand",
         "moveHint": "Öffnet das Verschieben für diesen Wareneingang"
-      }
+      },
+      "contactAndNotes": "Kontakt und Notizen"
     },
     "sales": {
       "fromBuy": "Aus {{name}}",
@@ -8949,7 +8908,6 @@
       "description": "Jedes Mal, wenn Mault den Verkaufspreis einer Karte setzt oder ändert.",
       "searchPlaceholder": "Nach Kartenname suchen",
       "filterSource": "Nach Grund filtern",
-      "allSources": "Alle Änderungen",
       "sources": {
         "reprice": "Neu bepreist",
         "autoReprice": "Automatisch neu bepreist",
@@ -9426,12 +9384,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "Angebotsstatus",
-        "notReady": "Wird keinem Marktplatz angeboten",
-        "ready": "Warten auf das Einstellen",
-        "listed": "{{formattedCount}} in den letzten {{hours}} Stunden eingestellt",
-        "pricesToSend": "Zu einem alten Preis eingestellt",
-        "takeDown": "Verkauft oder zurückgelegt, noch eingestellt"
+        "heading": "Angebotsstatus"
       },
       "notLinked": "Nicht verknüpft",
       "how": {
@@ -9860,10 +9813,6 @@
         "title": "Was Kaufen und Verkaufen ist",
         "description": "Nimm Karten auf, ziehe verkaufte Karten aus dem Lager und behalte deine Einnahmen im Blick."
       },
-      "rightNow": {
-        "title": "Schritte",
-        "description": "Jeder Schritt zeigt, wie viel offen ist. Tippe darauf, um ihn zu öffnen."
-      },
       "attention": {
         "title": "Zu erledigen",
         "description": "Zeigt, was als Nächstes zu tun ist, etwa ein Pick zum Abschließen."
@@ -9908,7 +9857,7 @@
       "title": "So funktionieren Picks",
       "create": {
         "title": "Picks erstellen oder importieren",
-        "description": "Füge die Karten ein oder importiere Bestellungen im Web."
+        "description": "Füge die Karten ein oder importiere eine Bestelldatei."
       },
       "together": {
         "title": "Mehrere auf einmal picken",
@@ -9919,8 +9868,8 @@
         "description": "Die Karten stehen in Lagerreihenfolge, so läufst du nie zurück."
       },
       "phone": {
-        "title": "Auf dem Handy picken",
-        "description": "Wähle im Web Auf dem Handy picken und scanne den QR-Code hier."
+        "title": "Zum Picken scannen",
+        "description": "Scanne jede Karte beim Herausnehmen, um sie abzuhaken."
       },
       "complete": {
         "title": "Pick abschließen",

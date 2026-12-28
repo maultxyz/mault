@@ -15,16 +15,29 @@ export function StatTile({
   dotColor,
   icon,
   onPress,
+  isCompact = false,
 }: StatTileProps) {
   const colors = useTheme();
   const accessibilityLabel = [`${label}: ${exactValue ?? value}`, hint, secondaryHint].filter(Boolean).join(", ");
   const tileStyle = {
     flex: 1,
     minWidth: 0,
-    padding: SPACING.md,
+    padding: isCompact ? SPACING.sm : SPACING.md,
     borderRadius: RADIUS.lg,
   } as const;
-  const content = (
+  const content = isCompact ? (
+      <View style={{ gap: 2 }}>
+        <AppText size="lg" heading weight="semibold" numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          <AppText size="xs" tone="secondary" numberOfLines={2} style={{ flexShrink: 1 }}>
+            {label}
+          </AppText>
+          {onPress ? <Icon name="chevron" size={12} color={colors.foregroundSecondary} /> : null}
+        </View>
+      </View>
+  ) : (
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
           {dotColor ? (
@@ -59,7 +72,7 @@ export function StatTile({
       </View>
   );
   return (
-    <View style={{ flexGrow: 1, flexBasis: "50%" }}>
+    <View style={isCompact ? { width: "33.33%" } : { flexGrow: 1, flexBasis: "50%" }}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"

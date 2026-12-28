@@ -254,9 +254,10 @@ export const REPORT_FIGURES_GRID_CLASS = {
   2: "grid-cols-2",
   3: "grid-cols-3",
   4: "grid-cols-2 md:grid-cols-4",
-  5: "grid-cols-2 max-md:*:first:col-span-2 md:grid-cols-5",
+  5: "grid-cols-2 md:grid-cols-5",
   6: "grid-cols-2 md:grid-cols-3 lg:grid-cols-6",
 } as const;
+export const REPORT_FIGURES_UNCOMPACTED_TILE_COUNT = 4;
 export const SALES_TABLE_SKELETON_ROWS = 8;
 export const BUY_START_MEMORY_STORAGE_KEY = "mault:buy-start";
 export const PACKING_SLIP_PRINT_OPTIONS_KEY = "packing-slips:print";

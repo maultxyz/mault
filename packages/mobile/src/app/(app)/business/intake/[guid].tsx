@@ -97,7 +97,7 @@ export default function IntakeLotScreen() {
   const hasScanTools = useMobileScanToolsEnabled();
   const isWorkflowEnabled = useBusinessWorkflowEnabled();
   const startReview = useStartIntakeReview(guid);
-  const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
+  const tips = useBusinessTips("buys");
   const canAccept = !!access.data?.canAcceptIntake;
   const canCancel = !!access.data?.canCancelIntakes;
   const showMoney = !!access.data?.canViewCosts;
@@ -470,7 +470,7 @@ export default function IntakeLotScreen() {
             />
           ) : null}
           <BusinessNextSteps steps={nextSteps} />
-          {performance.data ? <BuyPerformanceSection performance={performance.data} /> : null}
+          {performance.data && performance.data.soldCount > 0 ? <BuyPerformanceSection performance={performance.data} /> : null}
           {performance.isError && !performance.data ? (
             <QueryErrorState
               title={t("business.buy.performance.loadFailed")}

@@ -1,4 +1,3 @@
-import { MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -32,7 +31,7 @@ import { SPACING } from "@/lib/constants/theme";
 import type { ListingsViewProps } from "@/lib/interfaces/business";
 
 export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const compactCount = useCompactCount();
   const marketplaces = useReleasedMarketplaces();
@@ -79,7 +78,6 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
   });
   const readyCardCount = readiness?.readyCardCount ?? 0;
   const listedCardCount = collections.reduce((sum, collection) => sum + collection.listedCardCount, 0);
-  const recentlyListedCardCount = rows.reduce((sum, row) => sum + row.recentlyListedCardCount, 0);
   const takeDownCardCount = rows.reduce(
     (sum, { status }) => sum + (status?.syncsStock ? status.pendingStockRemovalCount : 0),
     0,
@@ -92,42 +90,34 @@ export function ListingsView({ onOpenIntakes }: ListingsViewProps) {
     <View style={{ gap: SPACING.xl }}>
       <StatGroup heading={t("business.listings.figures.heading")}>
         <StatTile
-          icon="tag"
+          isCompact
           label={t("business.listings.columns.notReady")}
           {...compactCount(readiness?.notReadyCardCount ?? 0)}
-          secondaryHint={t("business.listings.figures.notReady")}
         />
         <StatTile
-          icon="flag"
+          isCompact
           label={t("business.listings.columns.ready")}
           {...compactCount(readyCardCount)}
-          secondaryHint={t("business.listings.figures.ready")}
         />
         <StatTile
-          icon="store"
+          isCompact
           label={t("business.listings.columns.listed")}
           {...compactCount(listedCardCount)}
-          secondaryHint={t("business.listings.figures.listed", {
-            formattedCount: recentlyListedCardCount.toLocaleString(i18n.language),
-            hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
-          })}
           onPress={listedCardCount > 0 ? () => router.push(LISTED_CARDS_ROUTE) : undefined}
         />
-        {showsPriceUpdates && priceUpdates.data ? (
+        {showsPriceUpdates && priceUpdates.data && priceUpdates.data.totalUpdateCount > 0 ? (
           <StatTile
-            icon="refresh"
+            isCompact
             label={t("business.listings.columns.pricesToSend")}
             {...compactCount(priceUpdates.data.totalUpdateCount)}
-            secondaryHint={t("business.listings.figures.pricesToSend")}
             onPress={() => router.push({ pathname: PRICE_REVIEW_ROUTE, params: { view: PRICE_UPDATES_REVIEW_VIEW } })}
           />
         ) : null}
-        {showsActivity && statuses ? (
+        {showsActivity && takeDownCardCount > 0 ? (
           <StatTile
-            icon="download"
+            isCompact
             label={t("business.listings.columns.takeDown")}
             {...compactCount(takeDownCardCount)}
-            secondaryHint={t("business.listings.figures.takeDown")}
             onPress={() => router.push(MARKETPLACES_SETTINGS_PATH)}
           />
         ) : null}

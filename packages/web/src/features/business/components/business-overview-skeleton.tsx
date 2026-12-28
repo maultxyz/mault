@@ -66,6 +66,7 @@ export function BusinessOverviewSkeleton() {
         className={cn(
           BUSINESS_OVERVIEW_FLOW_CLASS,
           BUSINESS_OVERVIEW_FLOW_GRID_CLASS[BUSINESS_STAGES.length],
+          "max-md:hidden",
         )}
       >
         {BUSINESS_STAGES.map((stage) => (

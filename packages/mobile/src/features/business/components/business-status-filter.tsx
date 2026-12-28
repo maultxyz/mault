@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ListGroup } from "@/components/ui/list-group";
-import { ListRow } from "@/components/ui/list-row";
-import { OptionSheet } from "@/components/ui/option-sheet";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { BUSINESS_STATUS_FILTER_ALL, BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS } from "@/lib/constants/business";
+import { ScrollView } from "react-native";
+import { FilterChip } from "@/features/collections/components/filter-chip";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { CHIP_TOUCH_TARGET_PADDING } from "@/lib/constants/ui";
 import type { BusinessStatusFilterProps } from "@/lib/interfaces/business";
 
 export function BusinessStatusFilter<T extends string>({
@@ -13,43 +11,34 @@ export function BusinessStatusFilter<T extends string>({
   onChange,
   labelOf,
   title,
-  allLabel,
+  extraFilters = [],
 }: BusinessStatusFilterProps<T>) {
   const { t } = useTranslation();
-  const filterTitle = title ?? t("business.filters.status");
-  const allOptionLabel = allLabel ?? t("business.filters.allStatuses");
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const options = [
-    { value: BUSINESS_STATUS_FILTER_ALL, label: allOptionLabel },
-    ...statuses.map((status) => ({ value: status as string, label: labelOf(status) })),
-  ];
-  const selectedValue = value ?? BUSINESS_STATUS_FILTER_ALL;
-  const select = (next: string) => onChange(statuses.find((status) => status === next) ?? null);
-
-  if (options.length <= BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS) {
-    return <SegmentedControl options={options} value={selectedValue} onChange={select} />;
-  }
   return (
-    <>
-      <ListGroup>
-        <ListRow
-          icon="adjust"
-          title={filterTitle}
-          value={value ? labelOf(value) : allOptionLabel}
-          onPress={() => setIsPickerOpen(true)}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      accessibilityLabel={title ?? t("business.filters.status")}
+      style={{ marginHorizontal: -SCREEN_GUTTER, marginVertical: -CHIP_TOUCH_TARGET_PADDING, flexGrow: 0 }}
+      contentContainerStyle={{
+        paddingHorizontal: SCREEN_GUTTER,
+        paddingVertical: CHIP_TOUCH_TARGET_PADDING,
+        gap: SPACING.sm,
+        alignItems: "center",
+      }}
+    >
+      {extraFilters.map((filter) => (
+        <FilterChip key={filter.key} label={filter.label} selected={filter.isSelected} onPress={filter.onToggle} />
+      ))}
+      {statuses.map((status) => (
+        <FilterChip
+          key={status}
+          label={labelOf(status)}
+          selected={status === value}
+          onPress={() => onChange(status === value ? null : status)}
         />
-      </ListGroup>
-      <OptionSheet
-        visible={isPickerOpen}
-        title={filterTitle}
-        options={options}
-        selected={[selectedValue]}
-        onSelect={(next) => {
-          select(next);
-          setIsPickerOpen(false);
-        }}
-        onClose={() => setIsPickerOpen(false)}
-      />
-    </>
+      ))}
+    </ScrollView>
   );
 }

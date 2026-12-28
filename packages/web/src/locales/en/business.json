@@ -354,6 +354,7 @@
     "newTitle": "Start an intake",
     "newDescription": "Cards scanned into its collection are added until you finish or cancel.",
     "customerContact": "Contact (optional)",
+    "contactAndNotes": "Contact and notes",
     "customerContactPlaceholder": "Email or phone",
     "collection": "Scan into",
     "chooseCollection": "Choose a collection",

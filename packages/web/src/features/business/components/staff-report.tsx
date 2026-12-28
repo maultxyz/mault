@@ -113,7 +113,7 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
         />
       ) : isLoading || !staff ? (
         <SkeletonStatus className={REPORT_PAGE_STACK_CLASS}>
-          <ReportFiguresSkeleton tiles={4} />
+          {!isMobile && <ReportFiguresSkeleton tiles={4} />}
           <TableSkeleton columns={STAFF_THROUGHPUT_SKELETON_COLUMNS} rows={4} />
         </SkeletonStatus>
       ) : staff.rows.length === 0 ? (
@@ -130,35 +130,37 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
         />
       ) : (
         <>
-          <ReportFigures
-            heading={t("reports.staff.throughput")}
-            tiles={[
-              {
-                key: "scans",
-                icon: IconScan,
-                label: t("table.scans"),
-                value: scanCount,
-              },
-              {
-                key: "matched",
-                icon: IconTargetArrow,
-                label: t("table.matchRate"),
-                value: formatPercent(scanCount ? matchedCount / scanCount : null),
-              },
-              {
-                key: "corrected",
-                icon: IconPencil,
-                label: t("table.corrected"),
-                value: rows.reduce((total, row) => total + row.corrected, 0),
-              },
-              {
-                key: "actions",
-                icon: IconListCheck,
-                label: t("table.actions"),
-                value: rows.reduce((total, row) => total + row.actions, 0),
-              },
-            ]}
-          />
+          {!isMobile && (
+            <ReportFigures
+              heading={t("reports.staff.throughput")}
+              tiles={[
+                {
+                  key: "scans",
+                  icon: IconScan,
+                  label: t("table.scans"),
+                  value: scanCount,
+                },
+                {
+                  key: "matched",
+                  icon: IconTargetArrow,
+                  label: t("table.matchRate"),
+                  value: formatPercent(scanCount ? matchedCount / scanCount : null),
+                },
+                {
+                  key: "corrected",
+                  icon: IconPencil,
+                  label: t("table.corrected"),
+                  value: rows.reduce((total, row) => total + row.corrected, 0),
+                },
+                {
+                  key: "actions",
+                  icon: IconListCheck,
+                  label: t("table.actions"),
+                  value: rows.reduce((total, row) => total + row.actions, 0),
+                },
+              ]}
+            />
+          )}
           {isMobile ? (
             <StaffPhoneList rows={rows} />
           ) : (

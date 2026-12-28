@@ -1,17 +1,29 @@
-import { useState } from "react";
-import { Pressable, View, type LayoutRectangle } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, View, type LayoutRectangle, type ScrollViewInstance } from "react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { AppText } from "@/components/ui/app-text";
 import { useTheme } from "@/hooks/use-theme";
 import { SELECTION_SPRING } from "@/lib/constants/motion";
 import { CONTROL_RADIUS, RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { CHIP_MIN_HEIGHT, COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
+import { CHIP_MIN_HEIGHT, CHIP_TOUCH_TARGET_PADDING, COUNT_BADGE_LINE_HEIGHT, COUNT_BADGE_MIN_SIZE } from "@/lib/constants/ui";
 import type { TabStripProps } from "@/lib/interfaces/ui";
 
-export function TabStrip<T extends string>({ items, value, onChange, inline = false }: TabStripProps<T>) {
+export function TabStrip<T extends string>({ items, value, onChange, inline = false, accessibilityLabel }: TabStripProps<T>) {
   const colors = useTheme();
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<string, LayoutRectangle>>>({});
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const hasScrolledRef = useRef(false);
+  const [visibleWidth, setVisibleWidth] = useState(0);
   const activeLayout = tabLayouts[value];
+  const centeredOffset =
+    activeLayout && visibleWidth > 0 ? Math.max(0, activeLayout.x - (visibleWidth - activeLayout.width) / 2) : null;
+
+  useEffect(() => {
+    if (centeredOffset === null) return;
+    scrollRef.current?.scrollTo({ x: centeredOffset, animated: hasScrolledRef.current });
+    hasScrolledRef.current = true;
+  }, [centeredOffset]);
+
   const selectionStyle = useAnimatedStyle(() => {
     if (!activeLayout) return { opacity: 0 };
     return {
@@ -25,13 +37,21 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
     };
   });
   return (
+    <ScrollView
+      ref={scrollRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      style={{ flexGrow: 0, flexShrink: 1, marginVertical: -CHIP_TOUCH_TARGET_PADDING }}
+      onLayout={(event) => setVisibleWidth(event.nativeEvent.layout.width)}
+    >
     <View
       accessibilityRole="tablist"
+      accessibilityLabel={accessibilityLabel}
       style={{
         flexDirection: "row",
-        flexWrap: "wrap",
-        columnGap: SPACING.xs,
-        rowGap: SPACING.sm,
+        gap: SPACING.xs,
+        paddingVertical: CHIP_TOUCH_TARGET_PADDING,
         paddingHorizontal: inline ? 0 : SCREEN_GUTTER,
       }}
     >
@@ -51,7 +71,7 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
             key={item.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            hitSlop={{ top: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2, bottom: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2 }}
+            hitSlop={{ top: CHIP_TOUCH_TARGET_PADDING, bottom: CHIP_TOUCH_TARGET_PADDING }}
             onLayout={(event) => {
               const { layout } = event.nativeEvent;
               setTabLayouts((current) => ({ ...current, [item.value]: layout }));
@@ -93,5 +113,6 @@ export function TabStrip<T extends string>({ items, value, onChange, inline = fa
         );
       })}
     </View>
+    </ScrollView>
   );
 }

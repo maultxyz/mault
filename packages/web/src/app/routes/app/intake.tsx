@@ -164,7 +164,7 @@ export default function IntakePage() {
       {t("intake.new")}
     </Button>
   );
-  const hasNoIntakes = lots.length === 0 && !debouncedListSearch && statusFilter === null;
+  const hasNoIntakes = !isLoading && lots.length === 0 && !debouncedListSearch && statusFilter === null;
 
   if (isMobile) {
     if (isGridReviewing) {
@@ -264,7 +264,7 @@ export default function IntakePage() {
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
             {access?.isLocked && <BusinessUpgradeCallout />}
-            {listSearchInput}
+            {!hasNoIntakes && listSearchInput}
             <UnmovedBuysCallout />
             <IntakeLotList
               lots={lots}

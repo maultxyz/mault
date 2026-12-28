@@ -29,13 +29,7 @@ export function PickAssignmentSection({ order, canFulfilOrders }: PickAssignment
 
   return (
     <View style={{ gap: SPACING.sm }}>
-      {state === "unassigned" ? (
-        <Callout
-          tone="info"
-          title={t("business.picks.assignment.unassignedTitle")}
-          description={t("business.picks.assignment.unassignedDescription")}
-        />
-      ) : state === "someoneElse" ? (
+      {state === "someoneElse" ? (
         <Callout
           tone="info"
           title={t("business.picks.assignment.someoneElseTitle", { name: order.assignedToName ?? "" })}
@@ -46,7 +40,7 @@ export function PickAssignmentSection({ order, canFulfilOrders }: PickAssignment
           }
         />
       ) : null}
-      {isManager || state === "mine" ? (
+      {isManager || state !== "someoneElse" ? (
         <ListGroup>
           <ListRow
             icon="users"
@@ -55,7 +49,14 @@ export function PickAssignmentSection({ order, canFulfilOrders }: PickAssignment
             onPress={isManager && canFulfilOrders ? () => setPickerOpen(true) : undefined}
             accessibilityHint={isManager ? t("business.picks.assignment.changeHint") : undefined}
             right={
-              !isManager && state === "mine" && canFulfilOrders ? (
+              state === "unassigned" && canFulfilOrders ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label={t("business.picks.assignment.assignToMe")}
+                  onPress={() => void assign(userId)}
+                />
+              ) : !isManager && state === "mine" && canFulfilOrders ? (
                 <Button
                   size="sm"
                   variant="secondary"
@@ -64,17 +65,9 @@ export function PickAssignmentSection({ order, canFulfilOrders }: PickAssignment
                 />
               ) : undefined
             }
-            rightIsInteractive={!isManager && state === "mine" && canFulfilOrders}
+            rightIsInteractive={canFulfilOrders && (state === "unassigned" || (!isManager && state === "mine"))}
           />
         </ListGroup>
-      ) : null}
-      {state === "unassigned" && canFulfilOrders ? (
-        <Button
-          size="lg"
-          icon="check"
-          label={t("business.picks.assignment.assignToMe")}
-          onPress={() => void assign(userId)}
-        />
       ) : null}
       <OptionSheet
         visible={pickerOpen}

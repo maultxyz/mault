@@ -276,6 +276,7 @@ export interface StatTileProps {
   dotColor?: string;
   icon?: IconName;
   onPress?: () => void;
+  isCompact?: boolean;
 }
 
 export interface CardRowProps {
@@ -333,6 +334,7 @@ export interface TabStripProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   inline?: boolean;
+  accessibilityLabel?: string;
 }
 
 export interface HomeCollectionRowProps {
@@ -700,6 +702,7 @@ export interface SectionHeaderSkeletonProps {
 
 export interface StatTileSkeletonProps {
   hasHint?: boolean;
+  isCompact?: boolean;
 }
 
 export interface FoilGradientProps {

@@ -4670,7 +4670,6 @@
       "notFound": "Ce catalogue n'existe plus.",
       "showScans": "Afficher les photos scannées",
       "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
-      "profilePageQuestion": "Vous cherchez votre page de profil ?",
       "editProfilePage": "Modifier la page de profil"
     },
     "orgProfile": {
@@ -7828,45 +7827,6 @@
           "flat": "maintenant"
         }
       },
-      "flow": {
-        "nothingWaiting": "Rien en attente",
-        "about": {
-          "intake": "Faire entrer des cartes",
-          "pricing": "Fixer vos prix de vente",
-          "listings": "Mettre des cartes en vente",
-          "orders": "Préparer et remettre",
-          "reports": "Suivre vos ventes"
-        },
-        "facts": {
-          "openIntakes_one": "ouverte",
-          "openIntakes_other": "ouvertes",
-          "openIntakeCards_one": "carte",
-          "openIntakeCards_other": "cartes",
-          "noPrice_one": "sans prix",
-          "noPrice_other": "sans prix",
-          "heldPrices_one": "à approuver",
-          "heldPrices_other": "à approuver",
-          "priceWarnings_one": "modifié",
-          "priceWarnings_other": "modifiés",
-          "priceUpdates_one": "prix à envoyer",
-          "priceUpdates_other": "prix à envoyer",
-          "readyToList_one": "prête à mettre en vente",
-          "readyToList_other": "prêtes à mettre en vente",
-          "takeDown_one": "à retirer de la vente",
-          "takeDown_other": "à retirer de la vente",
-          "toPick_one": "à préparer",
-          "toPick_other": "à préparer",
-          "readyToComplete_one": "à terminer",
-          "readyToComplete_other": "à terminer",
-          "toPull_one": "à sortir",
-          "toPull_other": "à sortir",
-          "readyForPickup_one": "prête à retirer",
-          "readyForPickup_other": "prêtes à retirer",
-          "sold_one": "vendue en {{days}} jours",
-          "sold_other": "vendues en {{days}} jours"
-        },
-        "heading": "Étapes"
-      },
       "recentSales": {
         "title": "Dernières ventes",
         "all": "Toutes les ventes",
@@ -8128,8 +8088,6 @@
       "rowCards_one": "{{count}} carte",
       "rowCards_other": "{{count}} cartes",
       "rowPicked": "{{picked}} sur {{quantity}} préparées",
-      "pickAllOpen_one": "Préparer {{count}} préparation ouverte",
-      "pickAllOpen_other": "Préparer les {{count}} préparations ouvertes",
       "noPermission": "Vous pouvez voir cette préparation, mais votre rôle ne permet pas de cocher des cartes.",
       "complete_one": "Terminer la préparation",
       "complete_other": "Terminer {{count}} préparations",
@@ -8199,8 +8157,6 @@
         "changeHint": "Choisit qui prépare cette préparation",
         "unassign": "Retirer l'attribution",
         "assignToMe": "M'attribuer",
-        "unassignedTitle": "Personne ne prépare encore cette préparation",
-        "unassignedDescription": "Attribuez-la-vous pour commencer la préparation.",
         "someoneElseTitle": "Attribuée à {{name}}",
         "someoneElseDescription": "Seule cette personne peut la préparer. Demandez à un propriétaire ou un admin de la réattribuer.",
         "someoneElseManagerDescription": "Attribuez-la-vous pour la préparer.",
@@ -8270,7 +8226,9 @@
         },
         "stillToPick_one": "{{count}} carte restant à prélever",
         "stillToPick_other": "{{count}} cartes restant à prélever"
-      }
+      },
+      "pickTogether_one": "Préparer {{count}}",
+      "pickTogether_other": "Tout préparer ({{count}})"
     },
     "order": {
       "title": "Préparation",
@@ -8287,7 +8245,8 @@
         "quantity": "Cartes",
         "allocated": "En stock",
         "picked": "Préparées",
-        "revenue": "Chiffre d'affaires"
+        "revenue": "Chiffre d'affaires",
+        "pickedOf": "{{picked}} sur {{total}}"
       },
       "shortLines_one": "{{count}} carte de cette préparation n'est pas entièrement en stock.",
       "shortLines_other": "{{count}} cartes de cette préparation ne sont pas entièrement en stock.",
@@ -8513,7 +8472,6 @@
     },
     "filters": {
       "status": "Statut",
-      "allStatuses": "Tous",
       "noMatchesDescription": "Rien ne correspond à ce statut."
     },
     "search": {
@@ -8592,7 +8550,8 @@
         "row_other": "{{count}} cartes dans {{collection}}",
         "move": "Mettre en stock",
         "moveHint": "Ouvre le déplacement pour cette entrée de stock"
-      }
+      },
+      "contactAndNotes": "Contact et notes"
     },
     "sales": {
       "fromBuy": "De {{name}}",
@@ -8949,7 +8908,6 @@
       "description": "Chaque fois que Mault fixe ou modifie le prix de vente d'une carte.",
       "searchPlaceholder": "Rechercher par nom de carte",
       "filterSource": "Filtrer par motif",
-      "allSources": "Tous les changements",
       "sources": {
         "reprice": "Prix recalculé",
         "autoReprice": "Recalcul automatique",
@@ -9426,12 +9384,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "État des annonces",
-        "notReady": "Proposées à aucune place de marché",
-        "ready": "En attente de mise en vente",
-        "listed": "{{formattedCount}} mises en vente ces {{hours}} dernières heures",
-        "pricesToSend": "En vente à un ancien prix",
-        "takeDown": "Vendues ou réservées, encore en vente"
+        "heading": "État des annonces"
       },
       "notLinked": "Non lié",
       "how": {
@@ -9860,10 +9813,6 @@
         "title": "Ce qu'est Achat et vente",
         "description": "Faites entrer des cartes, sortez les cartes vendues du stock et suivez vos gains."
       },
-      "rightNow": {
-        "title": "Étapes",
-        "description": "Chaque étape indique ce qui est en attente. Touchez-en une pour l’ouvrir."
-      },
       "attention": {
         "title": "À faire",
         "description": "Indique quoi faire ensuite, comme une préparation à terminer."
@@ -9908,7 +9857,7 @@
       "title": "Comment fonctionnent les préparations",
       "create": {
         "title": "Créer ou importer",
-        "description": "Collez les cartes à sortir, ou importez des commandes sur le web."
+        "description": "Collez les cartes à sortir, ou importez un fichier de commande."
       },
       "together": {
         "title": "Préparer plusieurs à la fois",
@@ -9919,8 +9868,8 @@
         "description": "Les cartes sont listées dans l'ordre du stockage, vous ne revenez jamais en arrière."
       },
       "phone": {
-        "title": "Préparer sur le téléphone",
-        "description": "Sur le web, choisissez Préparer sur le téléphone et scannez le code QR ici."
+        "title": "Scanner pour préparer",
+        "description": "Scannez chaque carte en la sortant pour la cocher."
       },
       "complete": {
         "title": "Terminer la préparation",

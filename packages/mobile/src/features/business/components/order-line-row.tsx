@@ -44,6 +44,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
   const progress = isOpen
     ? t("business.order.linePicked", { picked: pickedCount, quantity: line.quantity })
     : t("business.order.lineQuantity", { count: line.quantity });
+  const showsProgress = !isOpen || isShort || isDone || line.quantity > 1;
   const shortLabel = isShort ? t("business.order.inStock", { count: line.allocations.length }) : null;
   const priceLabel = line.unitPrice == null ? t("business.order.noPrice") : price;
 
@@ -99,6 +100,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
               {location}
             </AppText>
           ) : null}
+          {showsProgress ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
             {isDone ? <Icon name="success" size={14} color={colors.successForeground} /> : null}
             {isShort ? <Icon name="warning" size={14} color={colors.warningForeground} /> : null}
@@ -106,6 +108,7 @@ export function OrderLineRow({ line, copies, pickedCount, isOpen, onOpenActions 
               {[progress, shortLabel].filter(Boolean).join(" · ")}
             </AppText>
           </View>
+          ) : null}
         </View>
       </View>
       {onOpenActions ? (

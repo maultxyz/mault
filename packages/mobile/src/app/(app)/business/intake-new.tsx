@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
@@ -53,6 +54,7 @@ export default function StartBuyScreen() {
   const collectionGuid = form.watch("collectionGuid");
   const storageLocationGuid = form.watch("storageLocationGuid");
   const canCreateCollection = useBusinessWorkflowEnabled();
+  const hasDetailErrors = !!form.formState.errors.contact || !!form.formState.errors.notes;
   const collectionError = form.formState.errors.collectionGuid?.message;
 
   const chooseCollection = (guid: string) => form.setValue("collectionGuid", guid, { shouldValidate: true });
@@ -167,23 +169,6 @@ export default function StartBuyScreen() {
             />
           )}
         />
-        {sourceType === "customer" ? (
-          <Controller
-            control={form.control}
-            name="contact"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={t("business.intake.customerContact")}
-                placeholder={t("business.intake.customerContactPlaceholder")}
-                autoCapitalize="none"
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
-              />
-            )}
-          />
-        ) : null}
         <View style={{ gap: SPACING.xs }}>
           <IntakeCollectionField
             label={t("business.buy.collection")}
@@ -214,20 +199,43 @@ export default function StartBuyScreen() {
             </AppText>
           </View>
         ) : null}
-        <Controller
-          control={form.control}
-          name="notes"
-          render={({ field, fieldState }) => (
-            <TextField
-              label={t("business.intake.notes")}
-              multiline
-              value={field.value}
-              onBlur={field.onBlur}
-              onChangeText={field.onChange}
-              error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
+        <CollapsibleSection
+          key={hasDetailErrors ? "invalid" : "valid"}
+          title={t(sourceType === "customer" ? "business.buy.contactAndNotes" : "business.intake.notesTitle")}
+          initiallyOpen={hasDetailErrors}
+        >
+          {sourceType === "customer" ? (
+            <Controller
+              control={form.control}
+              name="contact"
+              render={({ field, fieldState }) => (
+                <TextField
+                  label={t("business.intake.customerContact")}
+                  placeholder={t("business.intake.customerContactPlaceholder")}
+                  autoCapitalize="none"
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  onChangeText={field.onChange}
+                  error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
+                />
+              )}
             />
-          )}
-        />
+          ) : null}
+          <Controller
+            control={form.control}
+            name="notes"
+            render={({ field, fieldState }) => (
+              <TextField
+                label={t("business.intake.notes")}
+                multiline
+                value={field.value}
+                onBlur={field.onBlur}
+                onChangeText={field.onChange}
+                error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
+              />
+            )}
+          />
+        </CollapsibleSection>
       </PinnedActionsLayout>
       <OptionSheet
         visible={sheet === "collection"}

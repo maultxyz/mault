@@ -15,7 +15,7 @@ export function AccuracyReportSkeleton() {
       <SectionSkeleton>
         <StatGroup>
           {Array.from({ length: ACCURACY_STAT_TILE_COUNT }).map((_, index) => (
-            <StatTileSkeleton key={index} />
+            <StatTileSkeleton key={index} isCompact />
           ))}
         </StatGroup>
       </SectionSkeleton>

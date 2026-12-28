@@ -71,3 +71,9 @@ export function pickWalkOrderLabel(
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
+
+export function pickWalkPickLabel(entry: PickWalkEntry, t: TFunction): string {
+  return entry.orderRef == null
+    ? t("orders.pickCopy", { name: entry.card.name })
+    : t("orders.pickCopyForOrder", { name: entry.card.name, order: entry.orderRef });
+}

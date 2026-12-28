@@ -555,8 +555,11 @@ export function ReservationsView({ canAct, onOpenCatalogs, selection }: Reservat
     </>
   );
 
+  const showsFilters = groups.length > 0 || !!search || !!debouncedSearch || !!statusFilter;
+
   return (
     <View style={{ gap: SPACING.lg }}>
+      {showsFilters ? (
       <View style={{ gap: SPACING.sm }}>
         <BusinessListSearch
           value={search}
@@ -576,6 +579,7 @@ export function ReservationsView({ canAct, onOpenCatalogs, selection }: Reservat
           }
         />
       </View>
+      ) : null}
       {isSellingToolsEnabled && canAct && !selection?.isSelecting && sections.pull.length > 1 ? (
         <Button
           icon="checkAll"

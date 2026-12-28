@@ -4670,7 +4670,6 @@
       "notFound": "This catalog no longer exists.",
       "showScans": "Show scanned photos",
       "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
-      "profilePageQuestion": "Looking for your profile page?",
       "editProfilePage": "Edit profile page"
     },
     "orgProfile": {
@@ -7828,45 +7827,6 @@
           "flat": "now"
         }
       },
-      "flow": {
-        "nothingWaiting": "Nothing waiting",
-        "about": {
-          "intake": "Buy cards in",
-          "pricing": "Set your sell prices",
-          "listings": "Put cards up for sale",
-          "orders": "Pick and hand over",
-          "reports": "See what sold"
-        },
-        "facts": {
-          "openIntakes_one": "open",
-          "openIntakes_other": "open",
-          "openIntakeCards_one": "card",
-          "openIntakeCards_other": "cards",
-          "noPrice_one": "no price",
-          "noPrice_other": "no price",
-          "heldPrices_one": "to approve",
-          "heldPrices_other": "to approve",
-          "priceWarnings_one": "changed",
-          "priceWarnings_other": "changed",
-          "priceUpdates_one": "price to send",
-          "priceUpdates_other": "prices to send",
-          "readyToList_one": "ready to list",
-          "readyToList_other": "ready to list",
-          "takeDown_one": "to take down",
-          "takeDown_other": "to take down",
-          "toPick_one": "to pick",
-          "toPick_other": "to pick",
-          "readyToComplete_one": "to complete",
-          "readyToComplete_other": "to complete",
-          "toPull_one": "to pull",
-          "toPull_other": "to pull",
-          "readyForPickup_one": "ready for pickup",
-          "readyForPickup_other": "ready for pickup",
-          "sold_one": "sold in {{days}} days",
-          "sold_other": "sold in {{days}} days"
-        },
-        "heading": "Stages"
-      },
       "recentSales": {
         "title": "Recent sales",
         "all": "All sales",
@@ -8128,8 +8088,6 @@
       "rowCards_one": "{{count}} card",
       "rowCards_other": "{{count}} cards",
       "rowPicked": "{{picked}} of {{quantity}} picked",
-      "pickAllOpen_one": "Pick {{count}} open pick",
-      "pickAllOpen_other": "Pick all {{count}} open picks",
       "noPermission": "You can see this pick, but your role can't mark cards as picked.",
       "complete_one": "Complete pick",
       "complete_other": "Complete {{count}} picks",
@@ -8199,8 +8157,6 @@
         "changeHint": "Chooses who picks this",
         "unassign": "Unassign",
         "assignToMe": "Assign to me",
-        "unassignedTitle": "Nobody is picking this yet",
-        "unassignedDescription": "Assign it to yourself to start picking.",
         "someoneElseTitle": "Assigned to {{name}}",
         "someoneElseDescription": "Only they can pick it. Ask an owner or admin to reassign it.",
         "someoneElseManagerDescription": "Reassign it to yourself to pick it.",
@@ -8270,7 +8226,9 @@
         },
         "stillToPick_one": "{{count}} card still to pick",
         "stillToPick_other": "{{count}} cards still to pick"
-      }
+      },
+      "pickTogether_one": "Pick {{count}}",
+      "pickTogether_other": "Pick all {{count}}"
     },
     "order": {
       "title": "Pick",
@@ -8287,7 +8245,8 @@
         "quantity": "Cards",
         "allocated": "In stock",
         "picked": "Picked",
-        "revenue": "Revenue"
+        "revenue": "Revenue",
+        "pickedOf": "{{picked}} of {{total}}"
       },
       "shortLines_one": "{{count}} card on this pick isn't fully in stock.",
       "shortLines_other": "{{count}} cards on this pick aren't fully in stock.",
@@ -8513,7 +8472,6 @@
     },
     "filters": {
       "status": "Status",
-      "allStatuses": "All",
       "noMatchesDescription": "Nothing matches this status."
     },
     "search": {
@@ -8592,7 +8550,8 @@
         "row_other": "{{count}} cards in {{collection}}",
         "move": "Move into stock",
         "moveHint": "Opens the move for this intake"
-      }
+      },
+      "contactAndNotes": "Contact and notes"
     },
     "sales": {
       "fromBuy": "From {{name}}",
@@ -8949,7 +8908,6 @@
       "description": "Every time Mault sets or changes a card's sell price.",
       "searchPlaceholder": "Search by card name",
       "filterSource": "Filter by reason",
-      "allSources": "All changes",
       "sources": {
         "reprice": "Repriced",
         "autoReprice": "Automatic repricing",
@@ -9426,12 +9384,7 @@
     },
     "listings": {
       "figures": {
-        "heading": "Listing status",
-        "notReady": "Not offered to any marketplace",
-        "ready": "Waiting to be listed",
-        "listed": "{{formattedCount}} listed in the last {{hours}} hours",
-        "pricesToSend": "Listed at an old price",
-        "takeDown": "Sold or set aside, still listed"
+        "heading": "Listing status"
       },
       "notLinked": "Not linked",
       "how": {
@@ -9860,10 +9813,6 @@
         "title": "What Buy and sell is",
         "description": "Bring cards in, pull sold cards from storage and track what you earn."
       },
-      "rightNow": {
-        "title": "Stages",
-        "description": "Each stage shows how much is waiting. Tap one to open it."
-      },
       "attention": {
         "title": "To do",
         "description": "Shows what to do next, like a pick to complete."
@@ -9908,7 +9857,7 @@
       "title": "How picks work",
       "create": {
         "title": "Create or import picks",
-        "description": "Paste the cards to pull, or import orders on the web."
+        "description": "Paste the cards to pull, or import an order file."
       },
       "together": {
         "title": "Pick several at once",
@@ -9919,8 +9868,8 @@
         "description": "Cards are listed in storage order, so you never double back."
       },
       "phone": {
-        "title": "Pick on your phone",
-        "description": "On the web, choose Pick on phone and scan its QR code here."
+        "title": "Scan to pick",
+        "description": "Scan each card to tick it off as you pull it."
       },
       "complete": {
         "title": "Complete the pick",

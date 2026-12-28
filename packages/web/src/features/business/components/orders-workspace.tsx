@@ -15,6 +15,9 @@ import { BUSINESS_PICKS_TOUR } from "@/features/business/lib/business-tours";
 import { OrderDetail } from "@/features/business/components/order-detail";
 import { OrderList } from "@/features/business/components/order-list";
 import { OrderSelectionBar } from "@/features/business/components/order-selection-bar";
+import { MobileFilterChip } from "@/features/business/components/mobile-filter-chip";
+import { useSellingToolsEnabled } from "@/features/business/api/use-selling-tools-enabled";
+import { useAuthSession } from "@/lib/auth";
 import { AssignedToMeToggle } from "@/features/business/components/assigned-to-me-toggle";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
@@ -39,6 +42,7 @@ import {
   PICK_IMPORT_PATH,
   pickBatchPath,
 } from "@/lib/constants/business";
+import { isOrderClaimableForBatch, ORDER_PICK_LINK_MAX_ORDERS } from "@magic-vault/shared";
 import { ListSearchInput } from "@/components/list-search-input";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
@@ -90,8 +94,14 @@ export function OrdersWorkspace() {
   const hasNoPicks =
     !isLoading && !isError && orders.length === 0 && !debouncedListSearch && !isFiltered;
   const canCreatePick = !access?.isLocked && !!access?.canFulfilOrders;
+  const { data: session } = useAuthSession();
+  const hasSellingTools = useSellingToolsEnabled();
+  const pickableOrderGuids = orders
+    .filter((order) => order.allocated > 0 && isOrderClaimableForBatch(order, session?.user?.id ?? null))
+    .slice(0, ORDER_PICK_LINK_MAX_ORDERS)
+    .map((order) => order.guid);
   const toolbar = (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5 max-md:flex-col max-md:flex-nowrap max-md:items-stretch max-md:gap-3">
       <div className="min-w-26 flex-1">
         <ListSearchInput
           value={listSearch}
@@ -105,8 +115,17 @@ export function OrdersWorkspace() {
         value={statusFilter}
         onChange={setStatusFilter}
         labelOf={(status) => t(`status.${status}`)}
+        leadingChips={
+          tracksPickAssignment && (
+            <MobileFilterChip
+              label={t("orders.assignment.onlyMine")}
+              isSelected={onlyAssignedToMe}
+              onToggle={() => setOnlyAssignedToMe(!onlyAssignedToMe)}
+            />
+          )
+        }
       />
-      {tracksPickAssignment && (
+      {tracksPickAssignment && !isMobile && (
         <AssignedToMeToggle checked={onlyAssignedToMe} onCheckedChange={setOnlyAssignedToMe} />
       )}
     </div>
@@ -159,6 +178,8 @@ export function OrdersWorkspace() {
     });
   };
   const checkedOrderGuids = new Set(checkedOrders.keys());
+  const showsPickTogether =
+    hasSellingTools && canCreatePick && checkedOrders.size === 0 && pickableOrderGuids.length > 1;
 
   const select = (guid: string | null) =>
     setSearchParams(guid ? { [ORDER_PARAM]: guid } : {}, { replace: true });
@@ -265,7 +286,17 @@ export function OrdersWorkspace() {
             {resumeBatch}
             {access?.isLocked && <BusinessUpgradeCallout />}
             <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-4">
-              {toolbar}
+              {!hasNoPicks && toolbar}
+              {showsPickTogether && (
+                <Button
+                  variant="secondary"
+                  className="self-end"
+                  onClick={() => navigate(pickBatchPath(pickableOrderGuids))}
+                >
+                  <IconListCheck />
+                  {t("orders.bulk.pickTogether", { count: pickableOrderGuids.length })}
+                </Button>
+              )}
               <OrderList
                 orders={orders}
                 pagination={pagination}

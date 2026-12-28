@@ -22,7 +22,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { staffActivityQueryOptions, staffReportQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
-import { OptionPickerField } from "@/features/business/components/option-picker-field";
+import { OptionPickerChip } from "@/features/business/components/option-picker-chip";
 import { StaffThroughputCard } from "@/features/business/components/staff-throughput-card";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BUSINESS_LIST_SKELETON_ROWS, STAFF_ACTIVITY_ALL } from "@/lib/constants/business";
@@ -74,19 +74,20 @@ export function StaffReport({ header }: BusinessHubPageProps) {
           </View>
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title={t("business.staff.activity")} />
-            <OptionPickerField
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm, paddingBottom: SPACING.xs }}>
+            <OptionPickerChip
               label={t("business.staff.filterUser")}
-              placeholder={t("business.staff.allPeople")}
+              allValue={STAFF_ACTIVITY_ALL}
               options={[
                 { value: STAFF_ACTIVITY_ALL, label: t("business.staff.allPeople") },
                 ...people.map((row) => ({ value: row.userId, label: row.userName })),
               ]}
-              selected={[userId]}
+              selected={userId}
               onSelect={setUserId}
             />
-            <OptionPickerField
+            <OptionPickerChip
               label={t("business.staff.filterAction")}
-              placeholder={t("business.staff.allActions")}
+              allValue={STAFF_ACTIVITY_ALL}
               searchPlaceholder={t("business.staff.searchActions")}
               options={[
                 { value: STAFF_ACTIVITY_ALL, label: t("business.staff.allActions") },
@@ -95,9 +96,10 @@ export function StaffReport({ header }: BusinessHubPageProps) {
                   label: t(`business.activity.labels.${ACTIVITY_ACTION_KEYS[value]}`),
                 })),
               ]}
-              selected={[actionFilter]}
+              selected={actionFilter}
               onSelect={setActionFilter}
             />
+            </View>
             {activity.isPending ? (
               <ListSkeleton rows={BUSINESS_LIST_SKELETON_ROWS} hasSubtitle />
             ) : activity.isError && !activity.data ? (

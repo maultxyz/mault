@@ -3,6 +3,7 @@ import { CardThumbnail } from "@/components/card-thumbnail";
 import { HotkeyHint } from "@/components/hotkey-hint";
 import {
   pickWalkOrderLabel,
+  pickWalkPickLabel,
   pickWalkPlaceTitle,
   pickWalkPrintingLabel,
   pickWalkSpotLabel,
@@ -24,7 +25,7 @@ export function PickWalkNextUp({
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const orderLabel = pickWalkOrderLabel(entry, showOrderName, t);
-  const showsHotkeys = isCurrent && !isMobile;
+  const showsHotkeys = isCurrent;
 
   return (
     <section
@@ -47,12 +48,23 @@ export function PickWalkNextUp({
           </p>
         </div>
       </div>
-      {canPick && (
+      {canPick && isMobile && (
+        <Button
+          variant="ghost"
+          className="-my-1 self-end text-foreground/70"
+          disabled={isReleasing}
+          aria-label={t("orders.pickWalk.cantFindCard", { name: entry.card.name })}
+          onClick={onMissing}
+        >
+          <IconEyeOff />
+          {t("orders.pickWalk.cantFind")}
+        </Button>
+      )}
+      {canPick && !isMobile && (
         <div className="flex shrink-0 gap-1.5">
           <Button
             variant="outline"
             size="lg"
-            className="max-md:flex-1"
             disabled={isReleasing}
             aria-label={t("orders.pickWalk.cantFindCard", { name: entry.card.name })}
             onClick={onMissing}
@@ -64,15 +76,8 @@ export function PickWalkNextUp({
           <Button
             size="lg"
             data-next-up-pick
-            className="max-md:flex-2 md:min-w-36"
-            aria-label={
-              entry.orderRef == null
-                ? t("orders.pickCopy", { name: entry.card.name })
-                : t("orders.pickCopyForOrder", {
-                    name: entry.card.name,
-                    order: entry.orderRef,
-                  })
-            }
+            className="min-w-36"
+            aria-label={pickWalkPickLabel(entry, t)}
             onClick={onPicked}
           >
             <IconCheck />

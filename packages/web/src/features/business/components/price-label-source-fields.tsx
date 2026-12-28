@@ -6,6 +6,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ResponsiveSegmented } from "@/components/responsive-segmented";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { intakeLotsQueryOptions } from "@/features/business/api/business";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
@@ -26,6 +28,7 @@ import { useSearchParams } from "react-router-dom";
 
 export function PriceLabelSourceFields({ form, orgId, loadedSourceName }: PriceLabelSourceFieldsProps) {
   const { t } = useTranslation("business");
+  const isMobile = useIsMobile();
   const [, setSearchParams] = useSearchParams();
   const { collections } = useCollections();
   const source = useWatch({ control: form.control, name: "source" });
@@ -79,26 +82,38 @@ export function PriceLabelSourceFields({ form, orgId, loadedSourceName }: PriceL
 
   return (
     <div data-tour="labels-source" className="grid gap-3 md:gap-2">
-      <Field>
-        <FieldLabel htmlFor="price-label-source">{t("priceLabels.form.source")}</FieldLabel>
-        <Select
+      {isMobile ? (
+        <ResponsiveSegmented<PriceLabelSource>
+          label={t("priceLabels.form.source")}
+          items={PRICE_LABEL_SOURCES.map((sourceOption) => ({
+            key: sourceOption,
+            label: t(`priceLabels.sources.${sourceOption}`),
+          }))}
           value={source}
-          onValueChange={(value) => {
-            if (value) changeSource(value as PriceLabelSource);
-          }}
-        >
-          <SelectTrigger id="price-label-source" className="w-full">
-            <SelectValue>{t(`priceLabels.sources.${source}`)}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {PRICE_LABEL_SOURCES.map((sourceOption) => (
-              <SelectItem key={sourceOption} value={sourceOption}>
-                {t(`priceLabels.sources.${sourceOption}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+          onChange={changeSource}
+        />
+      ) : (
+        <Field>
+          <FieldLabel htmlFor="price-label-source">{t("priceLabels.form.source")}</FieldLabel>
+          <Select
+            value={source}
+            onValueChange={(value) => {
+              if (value) changeSource(value as PriceLabelSource);
+            }}
+          >
+            <SelectTrigger id="price-label-source" className="w-full">
+              <SelectValue>{t(`priceLabels.sources.${source}`)}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {PRICE_LABEL_SOURCES.map((sourceOption) => (
+                <SelectItem key={sourceOption} value={sourceOption}>
+                  {t(`priceLabels.sources.${sourceOption}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
       <Field>
         <FieldLabel htmlFor="price-label-source-item">
           {t(`priceLabels.sourceItems.${source}`)}

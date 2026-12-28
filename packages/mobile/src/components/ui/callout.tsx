@@ -55,8 +55,9 @@ export function Callout({ tone = "info", title, description: givenDescription, e
             {description}
           </AppText>
         ) : null}
+        {action && description ? <View style={{ alignItems: "flex-start", paddingTop: SPACING.xs + 2 }}>{action}</View> : null}
       </View>
-      {action ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
+      {action && !description ? <View style={{ flexShrink: 0 }}>{action}</View> : null}
     </Animated.View>
   );
 }

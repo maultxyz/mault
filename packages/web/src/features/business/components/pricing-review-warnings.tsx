@@ -85,6 +85,17 @@ export function PricingReviewWarnings({ onShowAllChanges }: PricingReviewWarning
           key: warning.scanId,
           card: { collectionGuid: warning.collectionGuid, scanId: warning.scanId },
           detail: <PriceWarningSellPrice warning={warning} />,
+          phoneAction: canManage && (
+            <Button
+              variant="secondary"
+              size="icon"
+              disabled={isPending}
+              aria-label={t("priceWarnings.markCardReviewed", { name: warning.cardName })}
+              onClick={() => markReviewed({ scanIds: [warning.scanId] })}
+            >
+              <IconCheck />
+            </Button>
+          ),
           action: canManage && (
             <Button
               variant="outline"

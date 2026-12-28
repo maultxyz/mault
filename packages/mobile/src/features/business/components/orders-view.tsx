@@ -19,7 +19,6 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionHeaderSkeleton } from "@/components/ui/section-header-skeleton";
-import { SwitchRow } from "@/components/ui/switch-row";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
@@ -74,17 +73,19 @@ export function OrdersView({ canAct, initialFilter = null, selection }: OrdersVi
         value={statusFilter}
         onChange={setStatusFilter}
         labelOf={(status) => t(`business.status.${status}`)}
+        extraFilters={
+          tracksPickAssignment
+            ? [
+                {
+                  key: "assignedToMe",
+                  label: t("business.picks.assignment.onlyMine"),
+                  isSelected: onlyAssignedToMe,
+                  onToggle: () => setOnlyAssignedToMe((current) => !current),
+                },
+              ]
+            : []
+        }
       />
-      {tracksPickAssignment ? (
-        <ListGroup>
-          <SwitchRow
-            isListGroupRow
-            title={t("business.picks.assignment.onlyMine")}
-            value={onlyAssignedToMe}
-            onValueChange={setOnlyAssignedToMe}
-          />
-        </ListGroup>
-      ) : null}
     </View>
   );
   const prefetchOrder = (guid: string) => void queryClient.prefetchQuery(orderQueryOptions(guid));
@@ -183,18 +184,26 @@ export function OrdersView({ canAct, initialFilter = null, selection }: OrdersVi
       {searchInput}
       {canAct && isCatchUpEnabled && !isSelecting ? <ResumePickBatch /> : null}
       {isSelecting ? null : manapoolImportButton}
-      {canAct && !isSelecting && pickableOrderGuids.length > 1 ? (
-        <Button
-          icon="checkAll"
-          label={t("business.picks.pickAllOpen", { count: pickableOrderGuids.length })}
-          onPress={() =>
-            router.push({ pathname: "/business/pick", params: { orders: pickableOrderGuids.join(PICK_WALK_ORDERS_SEPARATOR) } })
-          }
-        />
-      ) : null}
       {openOrders.length > 0 ? (
         <View style={{ gap: SPACING.sm }}>
-          <SectionHeader title={t("business.picks.openSection")} />
+          <SectionHeader
+            title={t("business.picks.openSection")}
+            action={
+              canAct && !isSelecting && pickableOrderGuids.length > 1 ? (
+                <Button
+                  size="sm"
+                  icon="checkAll"
+                  label={t("business.picks.pickTogether", { count: pickableOrderGuids.length })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/business/pick",
+                      params: { orders: pickableOrderGuids.join(PICK_WALK_ORDERS_SEPARATOR) },
+                    })
+                  }
+                />
+              ) : undefined
+            }
+          />
           <ListGroup>
             {openOrders.map((order) => (
               <OrderRow

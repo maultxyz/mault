@@ -55,6 +55,7 @@ export function BusinessOverviewOpenWork({ overview }: BusinessOverviewOpenWorkP
                 key={pick.guid}
                 icon="checkAll"
                 title={pick.name}
+                titleNumberOfLines={2}
                 value={t("business.overview.picks.progress", { picked: pick.picked, total: pick.quantity })}
                 onPress={() => router.push({ pathname: "/business/order/[guid]", params: { guid: pick.guid } })}
               />

@@ -57,7 +57,12 @@ export function PageHeader({ title, titleAccessory, subtitle, subtitleAccessory,
               }}
             >
               {subtitleAccessory}
-              <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+              <AppText
+                size="xs"
+                tone="secondary"
+                numberOfLines={isPresentedAsSheet ? 2 : 1}
+                style={{ flexShrink: 1, textAlign: isPresentedAsSheet ? "center" : "auto" }}
+              >
                 {subtitle}
               </AppText>
             </View>

@@ -587,7 +587,7 @@ Install, updates and privileges:
 - Card art: web `CardImage`, Expo `CardArt`/`CardThumbnail`; never a bare `img`/`Image`. Scan photos are stored square (the dewarped card squeezed to 448x448), so every scan photo renders through `ScanPhoto` (web `components/scan-photo.tsx`, Expo `components/cards/scan-photo.tsx`), which stretches it back to the card's aspect ratio.
 - Numbers use tabular figures by default. Counts and money in tight spots go through shared `formatCompactNumber`/`formatCompactPriceInCurrency`, never `notation: "compact"` (German has no short thousands).
 - Global search ranking lives in shared `global-search.ts`; catalog results load one query per game.
-- Shared components: page headers `PageHeader`; view switches web `ViewTabs`, Expo `TabStrip`; toggles in forms web `ResponsiveSegmented`, Expo `SegmentedControl`.
+- Shared components: page headers `PageHeader`; view switches web `ViewTabs`, Expo `TabStrip`; toggles in forms web `ResponsiveSegmented`, Expo `SegmentedControl`. On phones, list status filters are one scrolling row of chips (`BusinessStatusFilter`), figures sit three across (web `isCompactOnPhones`, Expo `isCompact`), and Buy and sell tours and tips open only from their help button.
 
 ### Web
 
