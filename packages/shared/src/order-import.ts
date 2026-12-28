@@ -13,8 +13,10 @@ import {
   ORDER_NON_FOIL_PATTERN,
   SHOPIFY_ORDER_HEADERS,
   TCGPLAYER_DETECT_HEADERS,
+  TCGPLAYER_PULL_SHEET_FOOTER_PATTERN,
 } from "./constants/business.constant";
 import { DECKLIST_PRINTING_SUFFIX_PATTERN } from "./constants/pick-list.constant";
+import { ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN } from "./constants/order-sort.constant";
 import type {
   OrderImport,
   OrderLine,
@@ -66,7 +68,11 @@ export function parseCsvRows(text: string): string[][] {
     row.push(field);
     rows.push(row);
   }
-  return rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+  return rows.filter(
+    (r) =>
+      r.some((cell) => cell.trim() !== "") &&
+      !TCGPLAYER_PULL_SHEET_FOOTER_PATTERN.test(r[0].trim()),
+  );
 }
 
 export function cleanText(value: string | undefined): string | null {
@@ -127,7 +133,10 @@ function findColumn(headers: string[], aliases: readonly string[]): number {
 export function stripNameSuffix(value: string): string {
   let name = value.trim();
   for (;;) {
-    const next = name.replace(DECKLIST_PRINTING_SUFFIX_PATTERN, "").trim();
+    const next = name
+      .replace(DECKLIST_PRINTING_SUFFIX_PATTERN, "")
+      .replace(ORDER_SORT_NAME_NUMBER_SUFFIX_PATTERN, "")
+      .trim();
     if (next === name || !next) return name;
     name = next;
   }
@@ -206,6 +215,7 @@ function parseMappedRows(headers: string[], rows: string[][]) {
     lines.push({
       name: name ?? "",
       tcgplayerProductId,
+      tcgplayerSkuId: parseProductId(cell(row, "tcgplayerSkuId")),
       cardmarketProductId,
       setCode: cleanText(cell(row, "setCode")),
       setName: cleanText(cell(row, "setName")),
@@ -303,6 +313,7 @@ export function toOrderLineInput(line: OrderLine): OrderLineInput {
     unitPrice: line.unitPrice,
     orderRef: line.orderRef,
     tcgplayerProductId: line.tcgplayerProductId ?? null,
+    tcgplayerSkuId: line.tcgplayerSkuId ?? null,
     cardmarketProductId: line.cardmarketProductId ?? null,
   };
 }
@@ -319,6 +330,7 @@ export function orderLineIdentity(line: OrderLineInput): string {
     line.orderRef?.toLowerCase() ?? null,
     line.tcgplayerProductId ?? null,
     line.cardmarketProductId ?? null,
+    line.tcgplayerSkuId ?? null,
   ]);
 }
 

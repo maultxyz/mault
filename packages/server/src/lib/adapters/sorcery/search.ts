@@ -65,6 +65,7 @@ export const sorceryAdapter: CardSearchAdapter = {
   tcgplayer: {
     categoryId: SORCERY_TCGPLAYER_CATEGORY_ID,
     subTypes: () => SORCERY_TCGPLAYER_SUBTYPES,
+    separateProductIdsSql: sql`jsonb_path_query_array(data, '$.tcgtrackingFinishProducts[*].productId')`,
     finishProducts: (card) =>
       tcgtrackingFinishProductsOf(card).map((finishProduct) => ({
         ...finishProduct,

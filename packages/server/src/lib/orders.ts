@@ -38,6 +38,7 @@ import {
 import { JOINED_COLLECTION_CARD_LANGUAGE_SQL } from "./constants/collections";
 import { businessCardSql } from "./inventory-sql";
 import { resolveOrderLineProducts } from "./order-line-products";
+import { resolveOrderLineSkus } from "./order-line-skus";
 import { TOKEN_BACK_GAME_KEYS } from "./constants/token-pairings";
 import type {
   OrderSubstituteCandidateRow,
@@ -89,6 +90,7 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
     lines.push({
       name: name ?? "",
       tcgplayerProductId,
+      tcgplayerSkuId: parseProductId(line.tcgplayerSkuId),
       cardmarketProductId,
       setCode: text(line.setCode),
       setName: text(line.setName),
@@ -148,9 +150,18 @@ export function carryOverOrderAllocations(
       takeMatch(
         (candidate) => orderLineIdentity({ ...candidate, orderRef: null }),
         line,
+      ) ??
+      takeMatch(
+        (candidate) => orderLineIdentity({ ...candidate, tcgplayerSkuId: null }),
+        line,
+      ) ??
+      takeMatch(
+        (candidate) => orderLineIdentity({ ...candidate, orderRef: null, tcgplayerSkuId: null }),
+        line,
       );
     return {
       ...line,
+      tcgplayerSkuId: line.tcgplayerSkuId ?? match?.tcgplayerSkuId ?? null,
       unitPrice: keepPreviousUnitPrices
         ? (match?.unitPrice ?? null)
         : line.unitPrice,
@@ -373,6 +384,11 @@ export async function allocateOrderLines(
     (line, index) => line.quantity - Math.min(kept[index].length, line.quantity),
   );
   const productMatches = await resolveOrderLineProducts(tx, orgId, lines);
+  const skuScanIds = await resolveOrderLineSkus(
+    tx,
+    orgId,
+    lines.map((line, index) => (missingByLine[index] > 0 ? line : { ...line, tcgplayerSkuId: null })),
+  );
   const candidateLimits = orderLineCandidateLimits(
     lines.map((line, index) => ({
       normalizedName: normalizeOrderLineCandidateName(
@@ -385,7 +401,7 @@ export async function allocateOrderLines(
     tx,
     orgId,
     lines.flatMap((line, index) =>
-      missingByLine[index] > 0
+      missingByLine[index] > 0 && !skuScanIds.has(index)
         ? [
             toOrderLineCandidateRequest(
               line,
@@ -407,7 +423,7 @@ export async function allocateOrderLines(
     const missing = missingByLine[index];
     if (missing > 0) {
       const found = takeOrderLineCandidates(
-        candidatesByLineIndex.get(index) ?? [],
+        skuScanIds.get(index) ?? candidatesByLineIndex.get(index) ?? [],
         excluded,
         missing,
       );

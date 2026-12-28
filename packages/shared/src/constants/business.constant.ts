@@ -187,6 +187,7 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
     "product id",
     "productid",
   ],
+  tcgplayerSkuId: ["skuid", "sku id", "tcgplayer sku", "tcgplayer sku id", "tcgplayer skuid"],
   cardmarketId: [
     "cardmarket id",
     "cardmarket product id",
@@ -197,6 +198,8 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
     "mkm product id",
   ],
 } as const;
+
+export const TCGPLAYER_PULL_SHEET_FOOTER_PATTERN = /^orders contained in pull sheet/i;
 
 export const SHOPIFY_ORDER_HEADERS = {
   orderRef: "name",

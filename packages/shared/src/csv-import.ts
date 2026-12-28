@@ -245,6 +245,7 @@ function parseItemLine(
   return {
     name,
     tcgplayerProductId,
+    tcgplayerSkuId: parseProductId(cell(row, mapping, "tcgplayerSkuId")),
     cardmarketProductId,
     setCode: cleanText(cell(row, mapping, "setCode")),
     setName: cleanText(cell(row, mapping, "setName")),

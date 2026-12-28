@@ -35,6 +35,7 @@
     "unitPrice": "Prix unitaire",
     "language": "Langue",
     "tcgplayerId": "ID TCGplayer",
+    "tcgplayerSkuId": "SKU TCGplayer",
     "cardmarketId": "ID Cardmarket"
   },
   "validation": {
@@ -140,6 +141,7 @@
       "foil": "Foil ou non. Oui/Non, Foil/Normal et similaires fonctionnent.",
       "language": "Langue de la carte, comme Anglais ou EN.",
       "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version.",
+      "tcgplayerSkuId": "SkuId TCGplayer. Prélève exactement cette version, finition et état.",
       "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version.",
       "unitPrice": "Prix de vente par carte, pour le chiffre d'affaires."
     },

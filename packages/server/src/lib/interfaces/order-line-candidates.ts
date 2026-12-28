@@ -30,6 +30,23 @@ export interface OrderLineOwnedProductRow {
   cardmarket_product_id: string | null;
 }
 
+export interface OrderLineSkuCardRow {
+  card_id: string;
+  lang: string;
+  data: unknown;
+}
+
+export interface OrderLineSkuCopyRow {
+  scan_id: string;
+  card_id: string;
+  lang: string;
+  condition: string | null;
+  language: string;
+  is_foil: boolean | null;
+  foil_type: string | null;
+  stamp: string | null;
+}
+
 export interface OrderLineCandidateRow {
   line_index: number;
   scan_id: string;

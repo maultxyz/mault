@@ -71,6 +71,7 @@ test("a Mana Pool order becomes pick lines for the singles still to ship", () =>
     {
       name: "Lightning Bolt",
       tcgplayerProductId: 4841,
+      tcgplayerSkuId: null,
       cardmarketProductId: null,
       setCode: "m10",
       setName: null,
