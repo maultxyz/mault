@@ -1,6 +1,6 @@
 import {
   ORG_PROFILE_LINK_KIND_ICONS,
-  ORG_PROFILE_PUBLIC_HEADING_CLASS,
+  ORG_PROFILE_PUBLIC_ACTIONS_HEADING_CLASS,
   ORG_PROFILE_PUBLIC_LINK_CLASS,
 } from "@/lib/constants/org-profile";
 import type { PublicOrgProfileLinksProps } from "@/lib/interfaces/org-profile";
@@ -13,10 +13,10 @@ export function PublicOrgProfileLinks({ links }: PublicOrgProfileLinksProps) {
   const headingId = useId();
   return (
     <nav aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h2 id={headingId} className={ORG_PROFILE_PUBLIC_HEADING_CLASS}>
+      <h2 id={headingId} className={ORG_PROFILE_PUBLIC_ACTIONS_HEADING_CLASS}>
         {t("public.linksHeading")}
       </h2>
-      <ul className="flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card border bg-card shadow-xs">
+      <ul className="flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card border bg-card">
         {links.map((link, index) => {
           const KindIcon = ORG_PROFILE_LINK_KIND_ICONS[link.kind];
           return (

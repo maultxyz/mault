@@ -87,6 +87,10 @@ export interface PublicOrgProfileSocialLinksProps extends PublicOrgProfileLinksP
   className?: string;
 }
 
+export interface PublicOrgProfileShowcaseSkeletonProps {
+  cardCount?: number;
+}
+
 export interface PublicOrgProfileShowcaseTileProps {
   entry: PublicCard;
   onOpen: (scanId: string) => void;

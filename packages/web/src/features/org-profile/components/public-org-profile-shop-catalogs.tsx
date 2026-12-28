@@ -1,5 +1,5 @@
 import {
-  ORG_PROFILE_PUBLIC_HEADING_CLASS,
+  ORG_PROFILE_PUBLIC_ACTIONS_HEADING_CLASS,
   ORG_PROFILE_PUBLIC_SHOP_CLASS,
 } from "@/lib/constants/org-profile";
 import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
@@ -15,7 +15,7 @@ export function PublicOrgProfileShopCatalogs({ catalogs }: PublicOrgProfileShopC
 
   return (
     <nav aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h2 id={headingId} className={ORG_PROFILE_PUBLIC_HEADING_CLASS}>
+      <h2 id={headingId} className={ORG_PROFILE_PUBLIC_ACTIONS_HEADING_CLASS}>
         {t("public.shopsHeading")}
       </h2>
       <ul className="flex flex-col gap-2">
